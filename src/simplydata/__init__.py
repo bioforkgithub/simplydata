@@ -66,6 +66,7 @@ from ._spread_points import make_spread_out_points  # batch 32 (S1): SciPy stats
 from .learn import help, show_all_words, show_lesson  # noqa: E402
 from .learn_days import go_to_next_day, show_answers, show_day, show_today, start_30_days  # noqa: E402
 from ._cite import show_packages_used  # noqa: E402
+from ._memory_word import use_memory_up_to  # noqa: E402  memory batch 1: the memory guard's limit
 
 __version__ = "0.2.0"
 
@@ -140,7 +141,7 @@ __all__ = [
     "show_colours", "show_packages_used", "show_stretching_notes", "show_whats_inside", "show_today", "solve",
     "solve_matrix_equation",  # families for 100 %, batch 19
     "stack_up", "start_30_days",
-    "stretch_to_same_shape", "system", "table", "__version__",
+    "stretch_to_same_shape", "system", "table", "use_memory_up_to", "__version__",
 ]
 
 # Remember the packages that do the work behind each word (sdata.show_packages_used()), and print the short list

@@ -296,13 +296,20 @@ def lr_p_values(model, refit):
 # ---------------------------------------------------------------------------- bootstrap intervals
 def bootstrap_effects(model, refit, resamples, seed):
     """BCa 95 % intervals of every effect from SciPy stats.bootstrap: the rows are drawn again whole (with
-    replacement) resamples times, and refit(rows) fits the same statsmodels model to them."""
+    replacement) resamples times, and refit(rows) fits the same statsmodels model to them. Small and medium tables
+    go to SciPy in one batch (bit for bit as without batch=); big ones in batches of about 256 MB (the same draws;
+    the BCa ends the same to about 1e-15, as the jackknife is then worked out in parts)."""
     from scipy import stats
 
+    from .._memory_guard import batch_for
     from .resampling import check_seed_and_count
 
     check_seed_and_count(seed, resamples, "resamples")
     n = model["n"]
+    # one batch when everything fits (bit for bit SciPy without batch=); above that, batches of about 256 MB, which
+    # split the BCa jackknife: the vector of effects is then the same to about 1e-15, not always to the last bit
+    batch = batch_for(n)
+    batch = None if batch >= max(n, int(resamples)) else batch
 
     def statistic(rows):
         return refit(np.asarray(rows, dtype=int))
@@ -313,7 +320,7 @@ def bootstrap_effects(model, refit, resamples, seed):
             with np.errstate(all="ignore"):
                 result = stats.bootstrap((np.arange(n),), statistic, n_resamples=int(resamples),
                                          confidence_level=0.95, method="BCa", vectorized=False,
-                                         rng=np.random.default_rng(int(seed)))
+                                         batch=batch, rng=np.random.default_rng(int(seed)))
     except LostColumns as lost:
         X = model["X"]
         counts = _list_words(f'"{label}" ({int(np.count_nonzero(X[:, j]))} of {n} rows)'
