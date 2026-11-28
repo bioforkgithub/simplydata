@@ -1073,8 +1073,13 @@ class ColumnWords:
                     raise SimplydataError(f'length() and count_text() work on text, but "{column}" holds '
                                           f'{self._kind(column)} values. Make it text first: '
                                           f'table.turn_into_text("{column}").')
+            from .text_date_words import yes_no_object_columns
+
+            # a pandas column of True, False and empty cells is held as objects; Polars holds it as Boolean: both are
+            # yes or no columns, read as pandas "boolean" for the formula (one answer on both engines)
+            mixed = yes_no_object_columns(self._frame, reader.yes_no_used)
             for column in reader.yes_no_used:  # "resit if took_resit else marks" (batch 31, T15)
-                if self._kind(column) != "true/false":
+                if self._kind(column) != "true/false" and column not in mixed:
                     raise SimplydataError(f'After "if" comes a column of yes or no values (True or False), but '
                                           f'"{column}" holds {self._kind(column)} values. Make one first, such as '
                                           'table.add_column("usable", "is_a_finite_number(marks)").')
@@ -1086,8 +1091,14 @@ class ColumnWords:
                 )
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
-                frame, temporary = _apply_summaries(self._frame, reader, keys)
+                start = self._frame
+                if mixed:  # pandas "boolean" for the formula; the table keeps its own columns
+                    start = start.with_columns([nw.from_native(start[c].to_native().astype("boolean"),
+                                                               series_only=True).alias(c) for c in mixed])
+                frame, temporary = _apply_summaries(start, reader, keys)
                 frame = frame.with_columns(expr.alias(name))
+                if mixed:
+                    frame = frame.with_columns([self._frame[c] for c in mixed])
             if temporary:
                 frame = frame.drop(temporary)
             words = formula + (f" (summaries for each {', '.join(map(str, keys))})" if keys else "")
@@ -1816,10 +1827,11 @@ class ColumnWords:
 
     # ------------------------------------------------------------------ text
     @friendly
-    def split_column(self: _Same, column=None, separator=" ", into=None, written_as=None) -> _Same:
+    def split_column(self: _Same, column=None, separator=None, into=None, written_as=None) -> _Same:
         """Split a text column into several columns at a separator, such as a comma or a space.
 
-        into= names the new columns; they take the place of the old column. The last new
+        separator= is a space unless you give another; into= names the new columns; they take the place of
+        the old column. The last new
         column keeps the rest of the text when there are more pieces. Spaces at the ends of
         each piece are removed, and missing pieces give empty cells.
           table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])   (with sdata.get_example("fruit"))
@@ -1839,7 +1851,8 @@ class ColumnWords:
         from .text_date_words import is_record_column, split_record_column
 
         if written_as is not None or is_record_column(self._frame, column):  # families for 100 %, batch 31 (T4)
-            return split_record_column(self, column, written_as, into)
+            return split_record_column(self, column, written_as, into, separator)
+        separator = " " if separator is None else separator
         self._text_of(step, column, example)
         if not isinstance(separator, str) or separator == "":
             raise SimplydataError(f'separator= should be the text to split at, like separator="," or separator=" ".\n{example}')

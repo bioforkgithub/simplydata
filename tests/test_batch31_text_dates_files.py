@@ -440,6 +440,11 @@ BATCH_31_POINTERS = [
     ("write_avro", "save"), ("is_finite", "add_column"), ("is_infinite", "add_column"),
     ("bitwise_count_zeros", "work_on_bits"), ("bitwise_trailing_ones", "work_on_bits"), ("zip_with", "add_column"),
     ("dot", "number_grid"), ("PartitionBy", "save"),
+    # part C (owner's decision D2)
+    ("str.swapcase", "turn_into_swapped_case"), ("np.strings.swapcase", "turn_into_swapped_case"),
+    ("str.reverse", "turn_into_backwards_text"), ("str.repeat", "repeat_text_in"),
+    ("np.strings.multiply", "repeat_text_in"), ("str.wrap", "break_text_into_lines_in"),
+    ("pl.DataFrame.clear", "keep_first_rows"),
 ]
 
 
@@ -457,3 +462,236 @@ def test_a_table_style_names_colour_scale_on():
     with pytest.raises(MissingWordError) as info:
         sdata.table(sdata.get_example("marks")).style  # noqa: B018 - the pointer is the point
     assert "colour_scale_on=" in str(info.value)
+
+
+# ---------------------------------------------------------------- part C (owner's decision D2): four text words
+@pytest.mark.parametrize("fast", ENGINES)
+def test_turn_into_swapped_case_matches_pandas_swapcase(fast, capsys):
+    df = pd.DataFrame({"name": ["aBc", "Ölja 2", None, "ABC"]})
+    table = sdata.table(df, fast=fast).turn_into_swapped_case("name")
+    assert table.get_column("name") == _empty_as_none(df["name"].str.swapcase().tolist()) == ["AbC", "öLJA 2", None,
+                                                                                            "abc"]
+    assert '"aBc" became "AbC"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_turn_into_backwards_text_matches_polars_reverse(fast):
+    df = pd.DataFrame({"seq": ["ACGT", "é1", None, ""]})
+    table = sdata.table(df, fast=fast).turn_into_backwards_text("seq")
+    assert table.get_column("seq") == pl.from_pandas(df)["seq"].str.reverse().to_list()
+    assert table.get_column("seq")[0] == "TGCA"
+    assert table.get_column("seq")[:3] == _empty_as_none([v[::-1] if isinstance(v, str) else v for v in df["seq"]])[:3]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_repeat_text_in_matches_pandas_repeat(fast):
+    df = pd.DataFrame({"code": ["ab", None, "x"]})
+    for n in (0, 1, 3):
+        table = sdata.table(df, fast=fast).repeat_text_in("code", how_many_times=n)
+        assert table.get_column("code") == _empty_as_none(df["code"].str.repeat(n).tolist())
+    with pytest.raises(sdata.SimplydataError, match="whole number of 0 or more"):
+        sdata.table(df, fast=fast).repeat_text_in("code", how_many_times=-1)
+    with pytest.raises(sdata.SimplydataError, match="whole number of 0 or more"):
+        sdata.table(df, fast=fast).repeat_text_in("code", how_many_times=1.5)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_break_text_into_lines_in_matches_pandas_wrap(fast):
+    df = pd.DataFrame({"note": ["the quick brown fox jumps over", None, "short", "averyveryverylongword here"]})
+    table = sdata.table(df, fast=fast).break_text_into_lines_in("note", line_length=10)
+    assert table.get_column("note") == _empty_as_none(df["note"].str.wrap(10).tolist())
+    assert all(len(line) <= 10 for v in table.get_column("note") if v for line in v.split("\n"))
+    with pytest.raises(sdata.SimplydataError, match="line_length="):
+        sdata.table(df, fast=fast).break_text_into_lines_in("note", line_length=0)
+
+
+def test_clear_points_to_keep_first_rows_zero(capsys, marks):
+    sdata.help("pl.DataFrame.clear")
+    assert "keep_first_rows(0)" in capsys.readouterr().out
+    table = sdata.table(marks).keep_first_rows(0)
+    assert table.count_rows() == 0 and table.get_column_names() == list(marks.columns)
+
+
+# ---------------------------------------------------------------- owner's decision D3: HDF5 and .ods ([files])
+@pytest.mark.parametrize("fast", ENGINES)
+def test_hdf5_save_and_read_back_by_table_name(fast, tmp_path):
+    pytest.importorskip("tables")
+    df = pd.DataFrame({"site": ["N1", None, "S1"], "depth": [1.5, np.nan, 3.0], "n": [1, 2, 3]})
+    path = tmp_path / "store.h5"
+    sdata.table(df, fast=fast).save(path, in_table="samples")
+    sdata.table(df.head(1), fast=fast).save(path, in_table="first")
+    back = sdata.table(path, in_table="samples", fast=fast)
+    parent = pd.read_hdf(path, key="samples")
+    assert back.get_column("site") == _empty_as_none(parent["site"].tolist()) == ["N1", None, "S1"]
+    assert back.get_column("n").as_numpy().tolist() == [1, 2, 3]
+    with pytest.raises(sdata.SimplydataError, match="holds 2 tables"):
+        sdata.table(path)
+    with pytest.raises(sdata.SimplydataError, match='no table called "other"'):
+        sdata.table(path, in_table="other")
+
+
+def test_hdf5_and_ods_without_their_package_say_how_to_install(tmp_path, monkeypatch):
+    import builtins
+
+    real = builtins.__import__
+
+    def blocked(name, *args, **kwargs):
+        if name in ("tables", "fastexcel"):
+            raise ImportError(name)
+        return real(name, *args, **kwargs)
+
+    (tmp_path / "x.h5").write_bytes(b"not hdf5")
+    (tmp_path / "x.ods").write_bytes(b"not ods")
+    monkeypatch.setattr(builtins, "__import__", blocked)
+    for name in ("x.h5", "x.ods"):
+        with pytest.raises(sdata.SimplydataError, match=r'pip install "simplydata\[files\]"'):
+            sdata.table(tmp_path / name)
+    with pytest.raises(sdata.SimplydataError, match=r'pip install "simplydata\[files\]"'):
+        sdata.table(pd.DataFrame({"a": [1]})).save(tmp_path / "y.h5")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_ods_is_read_by_polars_read_ods(fast, tmp_path):
+    pytest.importorskip("fastexcel")
+    pytest.importorskip("odf", reason="odfpy writes the test file (pandas to_excel(engine='odf'))")
+    df = pd.DataFrame({"site": ["N1", "S1"], "depth": [1.5, 3.0]})
+    df.to_excel(tmp_path / "sheet.ods", index=False, engine="odf")
+    table = sdata.table(tmp_path / "sheet.ods", fast=fast)
+    parent = pl.read_ods(tmp_path / "sheet.ods")
+    assert table.get_column("site") == parent["site"].to_list()
+    assert table.get_column("depth").as_numpy().tolist() == parent["depth"].to_list()
+
+
+# ---------------------------------------------------------------- the review of batch 31
+def test_one_file_for_each_refuses_folder_names_one_computer_counts_as_the_same(tmp_path):
+    df = pd.DataFrame({"site": ["N1", "n1", "N2"], "v": [1, 2, 3]})
+    for target in (tmp_path / "parquet", tmp_path / "csv" / "s.csv"):
+        with pytest.raises(sdata.SimplydataError, match="count as the same name"):
+            sdata.table(df).save(target, one_file_for_each="site")
+    assert not any(p.is_file() for p in tmp_path.rglob("*"))  # nothing written
+
+
+def test_one_file_for_each_writes_trailing_dots_spaces_and_device_names_safely(tmp_path):
+    df = pd.DataFrame({"site": ["N1", "N1.", "N1 ", "CON", "a\\b", ".."], "v": [1, 2, 3, 4, 5, 6]})
+    sdata.table(df).save(tmp_path / "out", one_file_for_each="site")
+    names = sorted(p.parent.name for p in (tmp_path / "out").rglob("*.parquet"))
+    assert len(names) == 6 and len({n.casefold() for n in names}) == 6
+    assert all(not n.endswith((".", " ")) for n in names)
+    back = sdata.table(tmp_path / "out")
+    assert sorted(back.get_column("site")) == sorted(df["site"])  # every group read back, none lost
+    assert all(tmp_path / "out" in p.parents for p in tmp_path.rglob("*.parquet"))
+
+
+def test_one_file_for_each_refuses_a_folder_that_is_not_empty_or_a_file(tmp_path):
+    df = pd.DataFrame({"site": ["N1", "N2"], "v": [1, 2]})
+    sdata.table(df).save(tmp_path / "out", one_file_for_each="site")
+    with pytest.raises(sdata.SimplydataError, match="is not empty"):
+        sdata.table(df.head(1)).save(tmp_path / "out", one_file_for_each="site")
+    (tmp_path / "afile").write_text("x")
+    with pytest.raises(sdata.SimplydataError, match="is a file"):
+        sdata.table(df).save(tmp_path / "afile", one_file_for_each="site")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_a_folder_of_group_files_reads_back(fast, tmp_path):
+    df = pd.DataFrame({"site": ["N1", "N2", "N1"], "v": [1, 2, 3]})
+    sdata.table(df, fast=fast).save(tmp_path / "pq", one_file_for_each="site")
+    sdata.table(df, fast=fast).save(tmp_path / "cs" / "s.csv", one_file_for_each="site")
+    for folder in ("pq", "cs"):
+        back = sdata.table(tmp_path / folder, fast=fast)
+        assert back.count_rows() == 3 and sorted(back.get_column("v").as_numpy().tolist()) == [1, 2, 3]
+
+
+def test_orc_with_dates_never_leaves_a_half_file(tmp_path):
+    df = pd.DataFrame({"t": pd.to_datetime(["2024-01-01 10:00", None]), "n": [1, 2]})
+    path = tmp_path / "d.orc"
+    try:
+        sdata.table(df).save(path)
+    except sdata.SimplydataError as error:
+        assert "could not be saved as ORC" in str(error)
+        assert not path.exists()
+    else:
+        back = sdata.table(path)
+        assert back.count_rows() == 2 and str(back.get_column("t")[0]).startswith("2024-01-01 10:00")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_colour_scale_page_writes_cells_and_names_as_text(fast, tmp_path):
+    pytest.importorskip("jinja2")
+    import warnings
+
+    df = pd.DataFrame({"<b>name</b>": ["<script>alert(1)</script>", None], "marks": [1.0, None],
+                       "m": [1.0, np.inf]})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        sdata.table(df, fast=fast).save(tmp_path / "c.html", colour_scale_on=["marks", "m"])
+    html = (tmp_path / "c.html").read_text(encoding="utf-8")
+    assert "<script>" not in html and "&lt;script&gt;" in html and "<b>name</b>" not in html
+    assert ">nan<" not in html.lower() and ">none<" not in html.lower()
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_yes_no_column_with_empty_cells_on_both_engines(fast):
+    df = pd.DataFrame({"took": pd.Series([True, None, False], dtype=object), "a": [1.0, 2.0, 3.0],
+                       "b": [9.0, 8.0, 7.0]})
+    table = sdata.table(df, fast=fast).add_column("c", "a if took else b")
+    assert _empty_as_none(table.get_column("c").as_numpy().tolist()) == [1.0, None, 7.0]
+    grid = sdata.number_grid(sdata.table(df, fast=fast))
+    np.testing.assert_array_equal(grid.as_numpy()[:, 0], [1.0, np.nan, 0.0])
+
+
+def test_a_pandas_record_column_keeps_every_field():
+    records = [{"a": 1}] * 150 + [{"a": 2, "late": "x"}, None]
+    table = sdata.table(pd.DataFrame({"r": records})).split_column("r")
+    assert table.get_column_names() == ["a", "late"]
+    assert table.get_column("late")[150] == "x" and table.get_column("late")[151] is None
+    with pytest.raises(sdata.SimplydataError, match="numbers in some rows and text"):
+        sdata.table(pd.DataFrame({"r": [{"a": 1}, {"a": "x"}]})).split_column("r")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("raw, said", [
+    (['{"a.b": 1, "a": {"b": 2}}'], "would both give"), (['{"a": 1, "a": 2}'], "twice"),
+    (['{"a": NaN}'], "not JSON"), (['{"a": 99999999999999999999}'], "too big"), (["{}", "{}"], "every record is empty"),
+])
+def test_split_column_json_refuses_what_cannot_be_columns(fast, raw, said):
+    table = sdata.table(pd.DataFrame({"raw": raw}), fast=fast)
+    with pytest.raises(sdata.SimplydataError, match=said):
+        table.split_column("raw", written_as="json")
+    assert table.get_column_names() == ["raw"]  # the column is kept
+
+
+def test_split_column_json_refuses_separator():
+    with pytest.raises(sdata.SimplydataError, match="separator="):
+        sdata.table(pd.DataFrame({"raw": ['{"a": 1}']})).split_column("raw", separator=",", written_as="json")
+
+
+def test_avro_with_a_time_zone_saves_utc_with_a_note(tmp_path, capsys):
+    df = pd.DataFrame({"t": pd.to_datetime(["2024-07-01 10:00"]).tz_localize("Europe/Oslo")})
+    sdata.table(df).save(tmp_path / "z.avro")
+    assert "UTC" in capsys.readouterr().out
+    assert str(pl.read_avro(tmp_path / "z.avro")["t"][0]) == "2024-07-01 08:00:00"
+
+
+def test_xml_refuses_names_and_control_characters_it_cannot_hold(tmp_path):
+    with pytest.raises(sdata.SimplydataError, match="XML needs column names"):
+        sdata.table(pd.DataFrame({"my col": [1]})).save(tmp_path / "a.xml")
+    with pytest.raises(sdata.SimplydataError, match="control character"):
+        sdata.table(pd.DataFrame({"a": ["x\x01y"]})).save(tmp_path / "b.xml")
+    assert not list(tmp_path.iterdir())
+
+
+def test_from_json_path_says_when_text_is_not_json():
+    with pytest.raises(sdata.SimplydataError, match="Row 2"):
+        sdata.table(pd.DataFrame({"raw": ['{"a": 1}', "not json"]})).add_column_with_part_of_text(
+            "a", from_column="raw", from_json_path="a")
+
+
+def test_change_part_of_date_in_a_summer_time_gap_says_so_and_microseconds_keep_nanoseconds():
+    zoned = pd.DataFrame({"t": pd.to_datetime(["2024-03-31 01:30"]).tz_localize("Europe/Oslo")})
+    with pytest.raises(sdata.SimplydataError, match="summer time") as info:
+        sdata.table(zoned).change_part_of_date_in("t", part="hour", to=2)
+    assert "ambiguous=" not in str(info.value) and "non_existent=" not in str(info.value)
+    ns = pd.DataFrame({"t": pd.to_datetime(["2026-01-01 00:00:01.123456789"])})
+    out = sdata.table(ns).change_part_of_date_in("t", part="microsecond", to=5)
+    assert pd.Timestamp(out.get_column("t")[0]).nanosecond == 789

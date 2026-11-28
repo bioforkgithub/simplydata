@@ -102,7 +102,8 @@ GROUPS = [
                      "table.replace_values_in", "table.round_numbers_in", "table.change_column",
                      "table.turn_into_categories", "table.turn_into_title_case",
                      # families for 100 %, batch 31 (approved by Manish 2026-11-28)
-                     "table.turn_into_sentence_case", "table.turn_into_standard_characters"]),
+                     "table.turn_into_sentence_case", "table.turn_into_standard_characters",
+                     "table.turn_into_swapped_case", "table.turn_into_backwards_text"]),
     ("Sort and new columns", ["table.sort_by", "table.add_column", "table.add_group_column",
                               "table.add_rank_column", "table.add_z_score_column", "table.add_row_summary_column",
                               "table.add_row_number_column"]),
@@ -110,7 +111,8 @@ GROUPS = [
                         "table.replace_text_in", "table.split_into_rows",
                         "table.round_dates_in", "table.change_time_zone_in", "table.add_zeros_in_front_of",
                         # families for 100 %, batch 31 (approved by Manish 2026-11-28)
-                        "table.fill_text_to_length_in", "table.change_part_of_date_in"]),
+                        "table.fill_text_to_length_in", "table.change_part_of_date_in", "table.repeat_text_in",
+                        "table.break_text_into_lines_in"]),
     ("Row after row", ["table.add_rolling_column", "table.add_previous_value_column", "table.add_change_column",
                        "table.add_running_column", "table.add_run_number_column"]),
     ("Summaries", ["table.count_rows", "table.count_each", "table.find_average_of", "table.find_median_of",
@@ -2014,6 +2016,11 @@ HELP_EXAMPLES.update({
                                                         'table.count_different_values_in("name")'),
     "table.change_part_of_date_in": _tx("shop", 'table.change_part_of_date_in("date", part="year", to=2026)\n'
                                                 'table.show_first_rows()'),
+    "table.turn_into_swapped_case": _tx("marks", 'table.turn_into_swapped_case("name")\ntable.show_first_rows()'),
+    "table.turn_into_backwards_text": _tx("marks", 'table.turn_into_backwards_text("name")\ntable.show_first_rows()'),
+    "table.repeat_text_in": _tx("marks", 'table.repeat_text_in("name", how_many_times=2)\ntable.show_first_rows()'),
+    "table.break_text_into_lines_in": _tx("marks", 'table.break_text_into_lines_in("name", line_length=3)\n'
+                                                   'table.show_first_rows()'),
 })
 
 

@@ -36,8 +36,9 @@ SAVE_TYPES = ("csv", "tsv", "xlsx", "parquet", "json",
               # families for 100 %, batches 1-2: a finished table for a paper (Polars Markdown, pandas to_latex,
               # python-docx)
               "md", "tex", "docx",
-              # families for 100 %, batch 31 (T8): Polars write_avro, pandas to_orc and to_xml
-              "avro", "orc", "xml")
+              # families for 100 %, batch 31 (T8): Polars write_avro, pandas to_orc and to_xml; HDF5 (owner's
+              # decision D3: pandas to_hdf, PyTables)
+              "avro", "orc", "xml", "h5", "hdf5")
 PAPER_TYPES = ("md", "tex", "docx")
 DATABASE_TYPES = ("sqlite", "db", "duckdb")  # these hold tables by name: save(..., in_table="river")
 # Times with a time zone in files that have no place for the zone name (see Table._file_frame)
@@ -414,8 +415,9 @@ class BaseTable:
         to_clipboard; nothing leaves this computer).
 
         Three more file types: .avro (Polars write_avro), .orc (pandas to_orc, with pyarrow) and .xml (pandas
-        to_xml, one element for each row). colour_scale_on=["marks", "hours"] with a .html file colours each cell
-        of those number columns by its value, light for small and dark for big, each column on its own scale
+        to_xml, one element for each row). An HDF5 file (.h5, .hdf5) holds tables by name: in_table="samples"
+        saves one and keeps the others (pandas to_hdf, PyTables; pip install "simplydata[files]").
+        colour_scale_on=["marks", "hours"] with a .html file colours each cell of those number columns by its value, light for small and dark for big, each column on its own scale
         (pandas Styler.background_gradient; pip install "simplydata[files]" for jinja2):
             table.save("report.html", colour_scale_on=["marks", "hours"])
         one_file_for_each="site" writes one file for each group, each in a folder named after its group
@@ -449,6 +451,13 @@ class BaseTable:
         if colour_scale_on is not None and kind != "html":  # families for 100 %, batch 31 (T11)
             raise SimplydataError(f'colour_scale_on= colours the cells of a web-page table: save it as .html, such as '
                                   f'table.save("{path.stem}.html", colour_scale_on={colour_scale_on!r}).')
+        if kind in ("h5", "hdf5"):  # owner's decision D3
+            if in_sheet is not None:
+                raise SimplydataError("in_sheet= is for Excel files; an HDF5 file holds tables by name: in_table=.")
+            from .text_date_words import save_hdf5
+
+            save_hdf5(self._frame, path, in_table)
+            return self
         if in_table is not None or kind in DATABASE_TYPES:  # tables phase, batch 3 (P38)
             if in_sheet is not None:
                 raise SimplydataError("in_sheet= is for Excel files and in_table= for databases; give one of them.")

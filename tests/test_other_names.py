@@ -219,7 +219,8 @@ AUDIT_POINTERS = [
     ("str.extract_groups", "add_column_with_part_of_text"), ("str.head", "add_column_with_part_of_text"),
     ("str.join", "add_column"), ("str.len", "add_column"), ("str.ljust", "fill_text_to_length_in"),
     ("str.lstrip", "remove_extra_spaces_in"), ("str.pad", "fill_text_to_length_in"),
-    ("str.replace", "replace_text_in"), ("str.replace_all", "replace_text_in"), ("str.reverse", "as_polars"),
+    ("str.replace", "replace_text_in"), ("str.replace_all", "replace_text_in"),
+    ("str.reverse", "turn_into_backwards_text"),
     ("str.rstrip", "remove_extra_spaces_in"), ("str.slice", "add_column_with_part_of_text"),
     ("str.split", "split_column"), ("str.strip_chars", "remove_extra_spaces_in"),
     ("str.strip_chars_end", "remove_extra_spaces_in"), ("str.strip_chars_start", "remove_extra_spaces_in"),
@@ -945,7 +946,7 @@ def test_review_fixes_of_the_number_pointers(typed, word, not_word, capsys):
     ("pl.Expr.nan_max", "find_biggest_of", "count_empty_cells_in"),
     ("pl.Expr.nan_min", "find_smallest_of", "count_empty_cells_in"),
     ("pl.Expr.over", "for_each_group_in=", "keep_columns"),
-    ("pl.DataFrame.clear", "as_polars()", "make_copy(), as in"),
+    ("pl.DataFrame.clear", "keep_first_rows(0)", "as_polars()"),
     ("pl.Expr.bitwise_count_ones", 'work_on_bits("count ones")', '"and"'),
     ("pl.Expr.rolling_rank", "as_polars()", "add_rank_column(\"rank\", from_column"),
     ("pl.Expr.rolling_skew", 'show="skewness"', "left to pandas"),
@@ -1004,7 +1005,7 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
 
 @pytest.mark.parametrize("typed, word, not_word", [
     ("np.strings.add", "by_joining_text", "numbers.add"),
-    ("np.strings.multiply", "as_pandas()", "numbers.times"),
+    ("np.strings.multiply", "repeat_text_in", "numbers.times"),
     ("np.strings.less", "as_pandas", "is_below"),
     ("np.less", "is_below=20", "is_above"),
     ("np.ndarray.choose", "choose works", "show_all_words"),

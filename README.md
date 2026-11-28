@@ -222,7 +222,7 @@ on your own computer, and in Jupyter or IPython on the server you press Tab. See
 
 ## What simplydata handles
 
-**652 words (commands) in 67 groups, with 566 different options, on top of 22 Python packages (10 installed always, 12 with an extra; patsy comes with statsmodels) and
+**652 words (commands) in 67 groups, with 566 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
 87 R packages that it runs (plus R's own `stats`, and 20 more used only to check its answers), checked by 47851 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
@@ -426,7 +426,7 @@ micromamba create -n simplydata -c conda-forge simplydata   # the same with micr
 Extras, in the same environment (replace `conda` with `mamba` or `micromamba` if you use those):
 
 ```
-conda install -c conda-forge python-docx pyreadstat jinja2 lxml   # Word, SPSS and Stata files, .tex tables, web pages
+conda install -c conda-forge python-docx pyreadstat jinja2 lxml pytables fastexcel   # Word, SPSS, Stata, HDF5, .ods files, .tex tables, web pages
 conda install -c conda-forge control                  # rise time, settling time and margins of systems
 conda install -c conda-forge python-duckdb            # SQL on a table or on files (run_sql)
 conda install -c conda-forge xarray                   # blocks of numbers line up by the names of their directions
@@ -509,7 +509,7 @@ shows the same job written in the package underneath, in a grey box that a test 
   every entry of the table below, with its references, was read again by automated review passes told to act as
   hostile statistical referees (AI review, not named human reviewers). Their findings were applied.
 
-[How simplydata chooses methods](docs/how_simplydata_chooses.md) gives all 812 defaults: for each, the default,
+[How simplydata chooses methods](docs/how_simplydata_chooses.md) gives all 816 defaults: for each, the default,
 the alternatives, why it was chosen, what simplydata checks in the data, and its references (each DOI checked in
 Crossref). The manual has the same table as its last part.
 

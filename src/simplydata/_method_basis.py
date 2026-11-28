@@ -6438,7 +6438,8 @@ BASIS["f.find_wronskian whole_numbers_only="] = _b(
 BASIS["table.fill_text_to_length_in"] = _b(
     "The text filled at the end (at=\"end\") with a space up to to_length= characters: the text stays at the left, "
     "as in a printed list (pandas str.pad(side=\"right\"), Polars str.pad_end); a longer text is never cut; "
-    "\"both ends\" is pandas str.pad(side=\"both\") on both engines, the extra character at the start.",
+    "\"both ends\" is pandas str.pad(side=\"both\") on both engines, the extra character where Python str.center "
+    "places it.",
     "at=\"start\" (the text at the right, as numbers line up) or \"both ends\"; with_character= any one character; "
     "add_zeros_in_front_of for zeros in front of numbers written as text (a minus sign kept in front).",
     "Data handling: the end is where pandas ljust and Polars pad_end put the filling, and a space is the filling of "
@@ -6514,6 +6515,26 @@ BASIS['nums.work_on_bits how="count trailing zeros"'] = _b(
     "(NumPy bitwise_count).",
     "Data handling: simplydata keeps whole numbers as 64-bit, so the count of leading zeros is of 64 bits; NumPy "
     "has no word for these counts.", (), "P3", "Whole numbers.", "convention")
+BASIS["table.turn_into_swapped_case"] = _b(
+    "Each capital becomes small and each small letter a capital (pandas str.swapcase(), Python's rule, on both "
+    "engines).", "turn_into_lowercase(), turn_into_uppercase(), turn_into_title_case(), turn_into_sentence_case().",
+    "Data handling: Polars has no swapcase, so one parent library on both engines gives one answer.", (), "P3",
+    "A column of text.", "convention")
+BASIS["table.turn_into_backwards_text"] = _b(
+    "Each text written backwards, character by character (Polars str.reverse() on both engines).",
+    "None.", "Data handling: one parent library on both engines gives one answer.", (), "P3", "A column of text.",
+    "convention")
+BASIS["table.repeat_text_in"] = _b(
+    "The text written how_many_times= times in a row, nothing between (pandas str.repeat() on both engines).",
+    "add_column(by_joining_text=[...], separator=...) to put a mark between the copies.",
+    "Data handling: Polars has no repeat for text, so one parent library on both engines gives one answer.", (),
+    "P3", "A whole number of 0 or more.", "convention")
+BASIS["table.break_text_into_lines_in"] = _b(
+    "Line breaks put in between words so no line is longer than line_length=; a longer word is cut and spaces at a "
+    "break are left out (pandas str.wrap(), Python textwrap's defaults, on both engines).",
+    "None here; other textwrap settings are left to pandas (table.as_pandas()).",
+    "Data handling: textwrap's defaults keep every line within the length asked, the promise of the word.", (),
+    "P3", "A whole number of 1 or more.", "convention")
 REFERENCES.update({
     "unicode_uax15": _ref("Unicode Consortium, UAX 15", "Whistler K (ed.). Unicode Standard Annex #15: Unicode "
                           "Normalization Forms. The Unicode Consortium.", url="https://unicode.org/reports/tr15/"),

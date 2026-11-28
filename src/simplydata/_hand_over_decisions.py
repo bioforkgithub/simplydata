@@ -99,12 +99,6 @@ DECISIONS = [
     ('LEAVE', 'groups',
      'G12 (approved): simplydata has no pipe; words chain one after the other',
      'pipe'),
-    ('LEAVE', 'text',
-     'rare; df["name"].str.swapcase() is one line',
-     'swapcase'),
-    ('LEAVE', 'table',
-     'an empty table with the same columns is one Polars call (table.as_polars().clear())',
-     'clear'),
     ('LEAVE', 'table',
      'hash values are not stable across Polars versions, so not safe as IDs; table.show_duplicate_rows() finds '
      'repeats',
@@ -123,9 +117,6 @@ DECISIONS = [
      'G12 (approved): simplydata keeps one value in each cell (packing columns into one record column is Polars '
      'plumbing)',
      'to_struct'),
-    ('LEAVE', 'text',
-     'rare; pl.col("name").str.reverse() is one line',
-     'reverse'),
     ('LEAVE', 'table',
      'Polars engines, settings, catalogs, cloud credentials and extension types: how Polars runs, not a data job '
      '(simplydata makes no network connections)',
@@ -159,9 +150,9 @@ DECISIONS = [
      'bytes and character codes: simplydata keeps text as text',
      'decode encode'),
     ('LEAVE', 'npstrings',
-     'rare text steps on NumPy arrays (tabs, % formatting, repeating, swapping capitals, ordering text); text in '
-     'simplydata lives in table columns',
-     'expandtabs greater greater_equal less less_equal mod multiply swapcase translate'),
+     'rare text steps on NumPy arrays (tabs, % formatting, ordering text); text in simplydata lives in table '
+     'columns',
+     'expandtabs greater greater_equal less less_equal mod translate'),
     ('NETWORKS', 'sparse',
      '',
      'SparseEfficiencyWarning SparseWarning bsr_array bsr_matrix coo_array coo_matrix csc_array csc_matrix '
@@ -303,12 +294,6 @@ DECISIONS = [
     ('LEAVE', 'text',
      'bytes and character codes: simplydata keeps text as text',
      'decode encode len_bytes'),
-    ('LEAVE', 'text',
-     'rare; add_column(by_joining_text=) joins text, df["name"].str.repeat(2) repeats it',
-     'repeat'),
-    ('LEAVE', 'text',
-     'wrapping text for display is one pandas call (df["name"].str.wrap(20)); not a data step',
-     'wrap'),
     ('LEAVE', 'dates',
      'storage types and units of dates and numbers: simplydata chooses them itself',
      'as_unit freq to_pydatetime unit cast_time_unit'),

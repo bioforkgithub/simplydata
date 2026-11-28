@@ -36,14 +36,30 @@ Approved by Manish 2026-11-28 (T1-T15). Each works on pandas and Polars tables a
 - `numbers.work_on_bits("count zeros")`, `"count leading zeros"`, `"count trailing zeros"`, `"count leading ones"`
   and `"count trailing ones"` (Polars bit counts).
 - `sdata.number_grid(table)` takes a table of numbers (then `grid.multiply_as_matrix_by`, as pandas `DataFrame.dot`).
+- Four more text words (owner's decision D2): `table.turn_into_swapped_case("name")` (pandas `str.swapcase`),
+  `table.turn_into_backwards_text("seq")` (Polars `str.reverse`), `table.repeat_text_in("code", how_many_times=3)`
+  (pandas `str.repeat`) and `table.break_text_into_lines_in("note", line_length=40)` (pandas `str.wrap`);
+  `DataFrame.clear` points to `table.keep_first_rows(0)`.
 - `table.save("by_site/", one_file_for_each="site")` writes one file for each group (Polars
   `write_parquet(partition_by=)`; CSV files with a file name such as `"by_site/sales.csv"`).
 
 The pandas and Polars names these close (`str.pad`, `str.center`, `str.capitalize`, `str.normalize`, `unnest`,
 `str.json_decode`, `str.json_path_match`, `dt.replace`, `dt.millisecond`, `read_orc`, `read_avro`, `read_lines`,
 `to_orc`, `to_xml`, `write_avro`, `is_finite`, the bit counts, `zip_with`, `dot`, `PartitionBy` ...) now point to
-their words. HDF5 (`.h5`) and OpenDocument (`.ods`) files wait for the owner's decision on a new optional dependency
-(PyTables, fastexcel).
+their words.
+
+- HDF5 files (owner's decision D3): `sdata.table("store.h5", in_table="samples")` and
+  `table.save("store.h5", in_table="samples")` (pandas `read_hdf` and `to_hdf`, with PyTables), and `.ods`
+  spreadsheets read by Polars `read_ods` (with fastexcel); both are new optional packages of `simplydata[files]`.
+- `sdata.table("by_site/")` reads back a folder that `one_file_for_each=` wrote.
+- Review fixes: `one_file_for_each=` writes only into a new or empty folder, refuses group folders that Windows or
+  macOS would count as one name (N1 and n1), writes a dot at the end, backslashes and Windows device names with %
+  codes, and removes what it wrote if it stops half way; a failed ORC, Avro or XML save leaves no file behind;
+  Avro saves times with a time zone as UTC times (with a note); XML refuses column names and control characters it
+  cannot hold; a coloured web page writes cells and column names as text (never as HTML) and empty cells as empty;
+  a pandas yes or no column with empty cells works in "a if yes_no else b" and `sdata.number_grid(table)`; a
+  pandas record column keeps every field; JSON with a field named twice, NaN, whole numbers beyond 64 bits or two
+  fields giving one column name stops with a plain sentence; `part="microsecond"` keeps the nanoseconds.
 
 ### Changed: 11 option names (old names still work)
 

@@ -298,4 +298,86 @@ ENTRIES = [
         choices=("each number as a 64-bit whole number (NumPy has no word for these counts).",),
         also=TOLD,
     ),
+    Entry(
+        word="table.turn_into_swapped_case",
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.turn_into_swapped_case("name")
+        """,
+        code={
+            "pandas": """
+                import pandas as pd
+                df = pd.read_csv("marks.csv")
+                # turn_into_swapped_case("name")
+                df.assign(name=df["name"].str.swapcase())   # (1)
+            """,
+        },
+        compare="table",
+        choices=("pandas str.swapcase() (Python's rule) on both engines: Polars has no word for it.",),
+        also=SAID,
+    ),
+    Entry(
+        word="table.turn_into_backwards_text",
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.turn_into_backwards_text("name")
+        """,
+        code={
+            "pandas": """
+                import pandas as pd
+                df = pd.read_csv("marks.csv")
+                # turn_into_backwards_text("name")
+                df.assign(name=df["name"].str[::-1])   # (1)
+            """,
+            "Polars": """
+                import polars as pl
+                df = pl.read_csv("marks.csv")
+                # turn_into_backwards_text("name")
+                df.with_columns(pl.col("name").str.reverse())
+            """,
+        },
+        compare="table",
+        choices=("Polars str.reverse() on both engines, letter by letter.",),
+        also=SAID,
+    ),
+    Entry(
+        word="table.repeat_text_in",
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.repeat_text_in("name", how_many_times=2)
+        """,
+        code={
+            "pandas": """
+                import pandas as pd
+                df = pd.read_csv("marks.csv")
+                # repeat_text_in("name", how_many_times=2)
+                df.assign(name=df["name"].str.repeat(2))   # (1)
+            """,
+        },
+        compare="table",
+        choices=("pandas str.repeat() on both engines: Polars has no word for it.",),
+        also=SAID,
+    ),
+    Entry(
+        word="table.break_text_into_lines_in",
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.break_text_into_lines_in("name", line_length=3)
+        """,
+        code={
+            "pandas": """
+                import pandas as pd
+                df = pd.read_csv("marks.csv")
+                # break_text_into_lines_in("name", line_length=3)
+                df.assign(name=df["name"].str.wrap(3))   # (1)
+            """,
+        },
+        compare="table",
+        choices=("pandas str.wrap() (Python textwrap: words cut when longer than a line) on both engines.",),
+        also=SAID,
+    ),
 ]

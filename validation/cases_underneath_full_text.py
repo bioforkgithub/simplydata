@@ -247,6 +247,36 @@ def cases(Case):
              text = df.to_pandas().style.background_gradient(subset=["Sepal.Length"]).set_uuid("simplydata").to_html()
              {"coloured cells": float(text.count("background-color")), "darkest": float(text.count("#023858"))}
          """, polars_label="pandas Styler.background_gradient (a Polars table goes to pandas for its web page)")
+    for word, call, pandas, polars, label_pd, label_pl in [
+        ("table.turn_into_swapped_case", 'turn_into_swapped_case("Species")', 'data["Species"].str.swapcase()',
+         'df["Species"].to_pandas().str.swapcase()', "pandas Series.str.swapcase()",
+         "pandas Series.str.swapcase() (Polars has no swapcase)"),
+        ("table.turn_into_backwards_text", 'turn_into_backwards_text("Species")', 'data["Species"].str[::-1]',
+         'df["Species"].str.reverse().to_pandas()', "pandas str[::-1]", "Polars Series.str.reverse()"),
+        ("table.repeat_text_in", 'repeat_text_in("Species", how_many_times=3)', 'data["Species"].str.repeat(3)',
+         'df["Species"].to_pandas().str.repeat(3)', "pandas Series.str.repeat(3)",
+         "pandas Series.str.repeat(3) (Polars has no repeat for text)"),
+        ("table.break_text_into_lines_in", 'break_text_into_lines_in("Species", line_length=4)',
+         'data["Species"].str.wrap(4)', 'df["Species"].to_pandas().str.wrap(4)', "pandas Series.str.wrap(4)",
+         "pandas Series.str.wrap(4) (Polars has no wrap)"),
+    ]:
+        both(word, f"iris: {call.split('(')[0].replace('_', ' ')} on the species names; the values counted",
+             "iris", "real data",
+             ours=f"""
+                 v = sdata.table(source).{call}.get_column("Species")
+                 {{"characters": float(sum(len(x) for x in v)), "different values": float(len(set(v))),
+                  "first letters capital": float(sum(x[:1].isupper() for x in v))}}
+             """,
+             pandas=f"""
+                 v = {pandas}.tolist()
+                 {{"characters": float(sum(len(x) for x in v)), "different values": float(len(set(v))),
+                  "first letters capital": float(sum(x[:1].isupper() for x in v))}}
+             """, pandas_label=label_pd,
+             polars=f"""
+                 v = {polars}.tolist()
+                 {{"characters": float(sum(len(x) for x in v)), "different values": float(len(set(v))),
+                  "first letters capital": float(sum(x[:1].isupper() for x in v))}}
+             """, polars_label=label_pl)
     out.append(Case("nums.work_on_bits", "mtcars: the trailing zero bits of each horsepower (powers of 2 in it)",
                     "mtcars", "real data", option="how=\"count trailing zeros\"",
                     ours="""

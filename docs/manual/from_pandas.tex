@@ -141,7 +141,9 @@ file type (\href{https://pandas.pydata.org/docs/user_guide/io.html}{IO tools}); 
 name says the type. \code{table.save("file")} writes them. \code{sdata.run\_sql} and
 \code{table.run\_sql} run SQL with DuckDB. Avro files (.avro, Polars \code{read\_avro} and
 \code{write\_avro}) and ORC files (.orc, pandas \code{read\_orc} and \code{to\_orc}) are read and written the
-same way, and .xml is written by pandas \code{to\_xml}. \code{sdata.table("run.log", one\_row\_per\_line=True)}
+same way, and .xml is written by pandas \code{to\_xml}. HDF5 files (.h5, pandas \code{read\_hdf} and
+\code{to\_hdf}) hold tables by name, \code{in\_table="samples"} both ways, and .ods spreadsheets are read by Polars
+\code{read\_ods}; both need \code{pip install "simplydata[files]"}. \code{sdata.table("run.log", one\_row\_per\_line=True)}
 reads any text file as one column, one row for each line (Polars \code{read\_lines}), and
 \code{table.save("by\_site/", one\_file\_for\_each="site")} writes one file for each group, each in a folder
 named after its group (Polars \code{write\_parquet(partition\_by=)}).
@@ -382,7 +384,9 @@ fruit.show()
 \code{add\_zeros\_in\_front\_of} (\code{str.zfill}), \code{fill\_text\_to\_length\_in} (\code{str.pad},
 \code{str.ljust}, \code{str.center}; Polars \code{str.pad\_end}), \code{turn\_into\_title\_case}
 (\code{str.title}), \code{turn\_into\_sentence\_case} (\code{str.capitalize}),
-\code{turn\_into\_standard\_characters} (\code{str.normalize}), and the conditions \code{contains=},
+\code{turn\_into\_standard\_characters} (\code{str.normalize}), \code{turn\_into\_swapped\_case}
+(\code{str.swapcase}), \code{turn\_into\_backwards\_text} (Polars \code{str.reverse}), \code{repeat\_text\_in}
+(\code{str.repeat}), \code{break\_text\_into\_lines\_in} (\code{str.wrap}), and the conditions \code{contains=},
 \code{starts\_with=} and \code{matches\_pattern=} of \code{keep\_rows\_where} (\code{str.contains},
 \code{str.match}). In a formula, \code{length(name)} is \code{str.len} and
 \code{count\_text(name, ";")} is \code{str.count}.
@@ -419,6 +423,8 @@ table.turn_into_standard_characters("name")
 table.fill_text_to_length_in("code", to_length=6, at="end", with_character=".")
 table.add_column_with_part_of_text("numbers", from_column="code", matches_pattern=r"\d+", every_match=True)
 table.add_column_with_part_of_text("dash_at", from_column="code", position_of="-")
+table.turn_into_backwards_text("code")
+table.break_text_into_lines_in("name", line_length=5)
 table.show()
 \end{lstlisting}
 

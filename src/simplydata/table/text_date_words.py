@@ -19,6 +19,7 @@ Polars table give one answer.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import narwhals as nw
@@ -85,7 +86,8 @@ class TextDateWords:
         table.fill_text_to_length_in("name", to_length=8, at="end", with_character="-")   (with
         sdata.get_example("marks")): "Asha" becomes "Asha----". at= "end" (the default: the text stays at the
         left, as in a printed list), "start" (the text moves to the right, as numbers line up) or "both ends"
-        (the text in the middle; when the filling cannot be split evenly, the extra character goes at the start).
+        (the text in the middle; when the filling cannot be split evenly, the extra character goes where Python
+        str.center places it).
         with_character= is one character (a space without it). A longer text is never cut, and an empty cell
         stays empty. As pandas str.pad(8, side="right", fillchar="-") and Polars str.pad_end(8, "-") (str.pad_start
         for at="start"); "both ends" is pandas str.pad(side="both") on both engines (Polars has no word for it).
@@ -229,17 +231,129 @@ class TextDateWords:
             # Polars Expr.dt.replace(year=2026): the other parts kept, on the column's own clock
             new = pl.DataFrame({column: values}).select(
                 pl.col(column).dt.replace(**{DATE_PARTS_TO_SET[part]: to}))[column]
-        except pl.exceptions.ComputeError as error:
+        except pl.exceptions.PolarsError as error:
             bad = str(error).splitlines()[0]
-            raise SimplydataError(f"Setting the {part} of \"{column}\" to {to} would make a date that does not "
-                                  f"exist ({bad.split('(', 1)[-1].rstrip(') supplied').strip() or bad}), such as 31 "
-                                  "April or 29 February in a year that is not a leap year. Nothing was changed."
-                                  ) from None
+            zone = getattr(values.dtype, "time_zone", None)
+            if zone and ("non-existent" in bad or "ambiguous" in bad):
+                raise SimplydataError(f'Setting the {part} of "{column}" to {to} would make a clock time that does '
+                                      f"not exist, or happens twice, on the {zone} clock (the hour skipped or repeated "
+                                      "when summer time starts or ends). Nothing was changed. Set the times on the "
+                                      f'UTC clock first: table.change_time_zone_in("{column}", to="UTC").') from None
+            if "date components" in bad.lower():
+                raise SimplydataError(f'Setting the {part} of "{column}" to {to} would make a date that does not '
+                                      "exist, such as 31 April or 29 February in a year that is not a leap year. "
+                                      "Nothing was changed.") from None
+            raise SimplydataError(f'The {part} of "{column}" could not be set to {to}. Nothing was changed.') from None
+        if part == "microsecond" and isinstance(values.dtype, pl.Datetime) and values.dtype.time_unit == "ns":
+            # Polars dt.replace(microsecond=) sets the nanoseconds below it to 0: they are kept, as for the other parts
+            new = pl.DataFrame({"new": new, "old": values}).select(
+                pl.col("new") + pl.duration(nanoseconds=pl.col("old").dt.nanosecond() % 1000))["new"]
         frame = self._frame.with_columns(_back(self._frame, new, column).alias(column))
         changed = sum(1 for old, now in zip(values.to_list(), new.to_list()) if old is not None and old != now)
         print(f'The {part} of each date in "{column}" is now {to}, the other parts kept: {changed} '
               f"{'date' if changed == 1 else 'dates'} changed.")
         return self._change(f'change the {part} of "{column}" to {to}', frame)
+
+    # ================================================================== part C (owner's decision D2, 2026-11-28)
+    def _text_by_pandas(self, step, column, change, what, said):
+        """Change a text column with one pandas .str call on both engines (Polars has no word for these jobs, or
+        one that differs); an empty cell stays empty."""
+        self._need_text(step, column, f'table.{step}("name")')
+        native = self._frame[column].to_native()
+        plain = native.to_pandas() if self._frame.implementation.is_polars() else native
+        values = change(plain.astype("string")).astype(object).where(plain.notna(), None).tolist()
+        before = plain.astype(object).where(plain.notna(), None).tolist()
+        count = sum(1 for old, new in zip(before, values) if old is not None and old != new)
+        example = next((f': "{old}" became "{new}"' for old, new in zip(before, values)
+                        if old is not None and old != new), "")
+        changed = self._frame.with_columns(nw.new_series(column, values, nw.String,
+                                                         backend=self._frame.implementation))
+        print(f'{said}: {count} {"value" if count == 1 else "values"} changed{example}.')
+        return self._change(what, changed)
+
+    @friendly
+    def turn_into_swapped_case(self: _Same, column=None) -> _Same:
+        """Swap capital and small letters in a column: "aBc" becomes "AbC". table.turn_into_swapped_case("name")
+
+        table.turn_into_swapped_case("name")   (with sdata.get_example("marks"))
+        Each capital letter becomes small and each small letter a capital; anything that is not a letter stays. As
+        pandas str.swapcase() (Python's str.swapcase), on both engines: Polars has no word for it.
+        """
+        step = "turn_into_swapped_case"
+        # pandas Series.str.swapcase(), on both engines
+        return self._text_by_pandas(step, column, lambda s: s.str.swapcase(), f"turn {column} into swapped case",
+                                    f'Capital and small letters in "{column}" are swapped')
+
+    @friendly
+    def turn_into_backwards_text(self: _Same, column=None) -> _Same:
+        """Write the text in a column backwards: "abc" becomes "cba". table.turn_into_backwards_text("name")
+
+        table.turn_into_backwards_text("name")   (with sdata.get_example("marks"))
+        Letter by letter from the end (a DNA sequence read from the other end, before its complement). An empty cell
+        stays empty. As Polars str.reverse(), on both engines (pandas writes it as str[::-1]).
+        """
+        step = "turn_into_backwards_text"
+        self._need_text(step, column, f'table.{step}("name")')
+        values = _polars_of(self._frame, column)
+        import polars as pl
+
+        new = values.cast(pl.String).str.reverse()  # Polars Series.str.reverse()
+        frame = self._frame.with_columns(_back(self._frame, new, column).alias(column))
+        count = sum(1 for old, now in zip(values.to_list(), new.to_list()) if old is not None and old != now)
+        print(f'The text in "{column}" is now written backwards: {count} {"value" if count == 1 else "values"} '
+              "changed (Polars str.reverse).")
+        return self._change(f"turn {column} into backwards text", frame)
+
+    @friendly(others={"times": "how_many_times", "repeats": "how_many_times"})
+    def repeat_text_in(self: _Same, column=None, how_many_times=None) -> _Same:
+        """Repeat the text in each cell: "ab" 3 times becomes "ababab". table.repeat_text_in("name", how_many_times=3)
+
+        table.repeat_text_in("name", how_many_times=2)   (with sdata.get_example("marks"))
+        how_many_times= a whole number of 0 or more (0 gives empty text ""). As pandas str.repeat(2), on both
+        engines: Polars has no word for it.
+        """
+        step = "repeat_text_in"
+        if (isinstance(how_many_times, bool) or not isinstance(how_many_times, int) or how_many_times < 0):
+            raise SimplydataError(f"how_many_times= is how often the text is written: a whole number of 0 or more, "
+                                  f"such as 3 (not {how_many_times!r})." + _example(
+                                      f'table.{step}("name", how_many_times=2)', "marks"))
+        # pandas Series.str.repeat(n), on both engines
+        return self._text_by_pandas(step, column, lambda s: s.str.repeat(how_many_times),
+                                    f"repeat the text in {column} {how_many_times} times",
+                                    f'The text in "{column}" is now written {how_many_times} '
+                                    f'{"time" if how_many_times == 1 else "times"}')
+
+    @friendly(others={"width": "line_length"})
+    def break_text_into_lines_in(self: _Same, column=None, line_length=None) -> _Same:
+        """Break text into lines of line_length= characters. table.break_text_into_lines_in("name", line_length=3)
+
+        table.break_text_into_lines_in("name", line_length=3)   (with sdata.get_example("marks"))
+        The text stays in its cell, with a line break ("\\n") put in between words so that no line is longer than
+        line_length= characters; a word longer than that is cut, and spaces at a break are left out. As pandas
+        str.wrap(40) (Python textwrap), on both engines: Polars has no word for it.
+        """
+        step = "break_text_into_lines_in"
+        if isinstance(line_length, bool) or not isinstance(line_length, int) or line_length < 1:
+            raise SimplydataError(f"line_length= is the most characters on one line: a whole number such as 40 (not "
+                                  f"{line_length!r})." + _example(f'table.{step}("name", line_length=3)', "marks"))
+        # pandas Series.str.wrap(line_length) (Python textwrap), on both engines
+        return self._text_by_pandas(step, column, lambda s: s.str.wrap(line_length),
+                                    f"break the text in {column} into lines of {line_length}",
+                                    f'The text in "{column}" is broken into lines of at most {line_length} '
+                                    "characters")
+
+
+def yes_no_object_columns(frame, columns) -> list:
+    """The columns of a pandas table held as objects whose filled cells are all True or False (pandas keeps True,
+    False and empty cells that way; Polars keeps them as Boolean)."""
+    out = []
+    for column in columns:
+        if frame.schema[column] != nw.Object:
+            continue
+        filled = [v for v in frame[column].to_list() if v is not None and v == v]
+        if filled and all(isinstance(v, bool) or type(v).__name__ == "bool_" for v in filled):
+            out.append(column)
+    return out
 
 
 # ====================================================================== T4: JSON text and record (struct) columns
@@ -280,7 +394,69 @@ def _flatten(struct, prefix=""):
     return out
 
 
-def split_record_column(table, column, written_as, into):
+_INT64 = (-(2 ** 63), 2 ** 63 - 1)  # the whole numbers a column can hold
+
+
+def _strict_json(text, row, column):
+    """One cell of JSON text, read by Python's json with three checks Polars does not make: a field named twice in
+    one record, NaN or Infinity (not JSON), and a whole number too big for a column (beyond 64 bits)."""
+    def pairs_once(pairs):
+        names = [k for k, _ in pairs]
+        twice = sorted({k for k in names if names.count(k) > 1})
+        if twice:
+            raise SimplydataError(f'Row {row} of "{column}" names the field "{twice[0]}" twice in one record, so it '
+                                  "is not clear which value to keep. Fix the text first.")
+        return dict(pairs)
+
+    def no_constant(word):
+        raise SimplydataError(f'Row {row} of "{column}" holds {word}, which is not JSON (JSON has no NaN or '
+                              "Infinity); write null for an empty value.")
+
+    def whole(text_number):
+        number = int(text_number)
+        if not _INT64[0] <= number <= _INT64[1]:
+            raise SimplydataError(f'Row {row} of "{column}" holds the whole number {text_number}, too big for a '
+                                  "column of whole numbers (64 bits). Write it in quotes to keep it as text.")
+        return number
+
+    try:
+        return json.loads(text, object_pairs_hook=pairs_once, parse_constant=no_constant, parse_int=whole)
+    except SimplydataError:
+        raise
+    except ValueError as error:
+        raise SimplydataError(f'Row {row} of "{column}" is not JSON text simplydata can read ({error}): '
+                              f"{text[:60]!r}.") from None
+
+
+def _records_as_struct(values, column):
+    """A pandas column of dicts as one Polars struct Series, the fields and their types read from every row (Polars
+    from_dicts(infer_schema_length=None)), an empty cell kept empty."""
+    import polars as pl
+
+    filled = [v if isinstance(v, dict) else {} for v in values]
+    kinds: dict = {}
+    for record in filled:  # Polars would turn the numbers of a field that also holds text into text: refuse that
+        for key, value in record.items():
+            if value is not None and not isinstance(value, bool):
+                kinds.setdefault(key, set()).add("text" if isinstance(value, str) else
+                                                 "number" if isinstance(value, (int, float)) else "other")
+    mixed = sorted(key for key, found in kinds.items() if {"text", "number"} <= found)
+    if mixed:
+        raise SimplydataError(f'The field "{mixed[0]}" of "{column}" holds numbers in some rows and text in others, '
+                              "so it cannot be one column. Make them one kind first.")
+    try:
+        frame = pl.from_dicts(filled, infer_schema_length=None)
+    except Exception as error:  # noqa: BLE001 - the parent's refusal (a field with two kinds of values), said in words
+        raise SimplydataError(f'The records in "{column}" could not be read as one table: '
+                              f"{str(error).splitlines()[0]}. A field that holds numbers in some rows and text in "
+                              "others is the usual cause.") from None
+    struct = frame.to_struct(column)
+    both = pl.DataFrame({"record": struct, "empty": [not isinstance(v, dict) for v in values]})
+    kept = pl.when(pl.col("empty")).then(None).otherwise(pl.col("record")).alias("record")
+    return both.select(kept)["record"].rename(column)
+
+
+def split_record_column(table, column, written_as, into, separator=None):
     """split_column(column, written_as="json"), or split_column(column) on a record column: one column per field.
 
     Polars Series.str.json_decode(infer_schema_length=None) reads every cell (on a pandas table too: pandas has no
@@ -292,9 +468,10 @@ def split_record_column(table, column, written_as, into):
     frame = table._frame
     if written_as is not None and written_as != "json":
         raise choice_error(step, "written_as", written_as, ["json"])
-    if into is not None:
-        raise SimplydataError('into= names the columns of a split at a separator; a JSON or record column gives one '
-                              'column for each field, named after it (rename them after with table.rename_columns).')
+    if into is not None or separator is not None:
+        raise SimplydataError('into= and separator= are for a split at a separator; a JSON or record column gives '
+                              'one column for each field, named after it (rename them after with '
+                              'table.rename_columns).')
     native = frame[column].to_native()
     if written_as == "json":
         kind = table._kind(column)
@@ -307,11 +484,7 @@ def split_record_column(table, column, written_as, into):
         for row, text in enumerate(values.to_list(), 1):
             if text is None:
                 continue
-            try:
-                found = json.loads(text)
-            except ValueError as error:
-                raise SimplydataError(f'Row {row} of "{column}" is not JSON text simplydata can read ({error}): '
-                                      f"{text[:60]!r}.") from None
+            found = _strict_json(text, row, column)
             if not isinstance(found, dict):
                 raise SimplydataError(f'Row {row} of "{column}" is JSON, but not a record in {{ }} with named fields: '
                                       f"{text[:60]!r}. Each cell needs fields such as {{\"site\": \"N1\"}}.")
@@ -322,13 +495,18 @@ def split_record_column(table, column, written_as, into):
         how = "Polars str.json_decode, then unnest"
         what = "JSON text"
     else:
-        struct = native if frame.implementation.is_polars() else pl.Series(column, native.tolist())
+        struct = native if frame.implementation.is_polars() else _records_as_struct(native.tolist(), column)
         how = "Polars unnest"
         what = "records"
-    if not isinstance(struct.dtype, pl.Struct):
-        raise SimplydataError(f'"{column}" holds no records with named fields to split.')
+    if not isinstance(struct.dtype, pl.Struct) or not struct.struct.fields:
+        raise SimplydataError(f'"{column}" holds no records with named fields to split (every record is empty, {{}}); '
+                              "the column is kept as it is.")
     parts = _flatten(struct)
     names = [p.name for p in parts]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        raise SimplydataError(f'Two fields of "{column}" would both give the column "{twice[0]}" (a field named with a '
+                              "dot and a record inside a record). Rename one in the text first.")
     taken = [n for n in names if n in table._columns and n != column]
     if taken:
         raise SimplydataError(f"The table already has a column called {', '.join(taken)}, the name of a field in "
@@ -358,12 +536,15 @@ def json_path_column(table, name, from_column, path):
     path = path.strip()
     full = path if path.startswith("$") else "$." + path
     values = _polars_of(table._frame, from_column).cast(pl.String)
-    try:
-        # Polars Series.str.json_path_match("$.site.name"): the first match as text, empty where there is none
-        found = values.str.json_path_match(full).rename(name)
-    except pl.exceptions.ComputeError as error:
-        raise SimplydataError(f'A cell of "{from_column}" is not JSON text simplydata can read: '
-                              f"{str(error).splitlines()[0]}") from None
+    for row, text in enumerate(values.to_list(), 1):  # Polars gives an empty cell for text that is not JSON: say so
+        if text is not None and text.strip():
+            try:
+                json.loads(text)
+            except ValueError as error:
+                raise SimplydataError(f'Row {row} of "{from_column}" is not JSON text simplydata can read ({error}): '
+                                      f"{text[:60]!r}.") from None
+    # Polars Series.str.json_path_match("$.site.name"): the first match as text, empty where there is none
+    found = values.str.json_path_match(full).rename(name)
     frame = table._frame.with_columns(_back(table._frame, found, name).alias(name))
     missing = int(found.null_count() - values.null_count())
     print(f'"{name}" is the value at {full} in the JSON text of "{from_column}", as text (turn_into_numbers("{name}") '
@@ -412,33 +593,136 @@ def sub_second_difference(table, name, end, start, unit):
 
 
 # ====================================================================== T8, T11, T14: more files for table.save
-def save_avro(frame, path):
-    """table.save("out.avro"): Polars DataFrame.write_avro (a pandas table goes through pl.from_pandas)."""
+_XML_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")  # an XML element name (and not starting with "xml")
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")  # characters XML 1.0 cannot hold
+
+
+def _remove_partial(path):
+    """A file a failed writer left behind is removed, so no empty or half file is read back later."""
+    try:
+        Path(path).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _utc_without_zone(frame, file_kind):
+    """Columns with a time zone, as UTC times without the zone name (the file kind has no place for it), with a note;
+    Polars dt.convert_time_zone("UTC") then dt.replace_time_zone(None), on both engines."""
+    import polars as pl
+
     native = frame.to_native() if frame.implementation.is_polars() else frame.to_polars()
-    native.write_avro(str(path))  # Polars write_avro
+    zoned = [name for name, kind in native.schema.items() if isinstance(kind, pl.Datetime) and kind.time_zone]
+    if not zoned:
+        return native
+    names = ", ".join(f'"{name}"' for name in zoned)
+    print(f"Note: {file_kind} keeps times on the UTC clock, so {names} {'is' if len(zoned) == 1 else 'are'} saved as "
+          "UTC times without the zone name; sdata.table() reads them back on the UTC clock, and "
+          f'table.change_time_zone_in("{zoned[0]}", to=...) puts them back on their own clock.')
+    return native.with_columns([pl.col(name).dt.convert_time_zone("UTC").dt.replace_time_zone(None) for name in zoned])
+
+
+def save_avro(frame, path):
+    """table.save("out.avro"): Polars DataFrame.write_avro (a pandas table goes through pl.from_pandas); times with a
+    time zone are saved as UTC times (Avro timestamps are UTC)."""
+    native = _utc_without_zone(frame, "an Avro file")
+    try:
+        native.write_avro(str(path))  # Polars write_avro
+    except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words; no half file is left
+        _remove_partial(path)
+        raise SimplydataError(f"The table could not be saved as Avro: {str(error).splitlines()[0]}") from None
 
 
 def save_orc(frame, path):
-    """table.save("out.orc"): pandas DataFrame.to_orc (pyarrow's ORC writer)."""
+    """table.save("out.orc"): pandas DataFrame.to_orc (pyarrow's ORC writer). If pyarrow cannot write it (on Windows,
+    pyarrow needs the IANA time zone text files for dates and times), the half-written file is removed and a plain
+    sentence says why."""
     try:
         import pyarrow.orc  # noqa: F401 - pandas to_orc needs it; pyarrow builds for a few systems leave it out
     except ImportError:
         raise SimplydataError("ORC files need the ORC part of pyarrow, which the pyarrow installed here does not "
                               "have. Save as .parquet instead, a file type that keeps the same columns and types."
                               ) from None
-    frame.to_pandas().to_orc(path, index=False)  # pandas to_orc
+    try:
+        frame.to_pandas().to_orc(path, index=False)  # pandas to_orc
+    except Exception as error:  # noqa: BLE001 - pyarrow's refusal, said in words; no half file is left
+        _remove_partial(path)
+        first = str(error).splitlines()[0]
+        hint = (" pyarrow writes dates and times into ORC files with the IANA time zone database, which it cannot find "
+                "on this computer (on Windows it needs those files in the Downloads folder; simplydata never "
+                "downloads anything). Save as .parquet instead, which keeps dates and times."
+                if "time zone" in first.lower() or "tzdata" in first.lower() or "timezone" in first.lower() else "")
+        raise SimplydataError(f"The table could not be saved as ORC: {first}.{hint}") from None
 
 
 def save_xml(frame, path):
     """table.save("out.xml"): pandas DataFrame.to_xml(index=False, parser="etree") (Python's own XML writer, as
-    sdata.table reads .xml with parser="etree")."""
-    frame.to_pandas().to_xml(path, index=False, parser="etree")  # pandas to_xml
+    sdata.table reads .xml with parser="etree"). Column names must be XML element names and the text must hold no
+    control characters; both are checked first, with a plain sentence."""
+    bad = [str(name) for name in frame.columns
+           if not _XML_NAME.match(str(name)) or str(name).lower().startswith("xml")]
+    if bad:
+        raise SimplydataError(f"XML needs column names that start with a letter or _ and hold only letters, digits, "
+                              f"_ . and - (and do not start with \"xml\"): {', '.join(repr(b) for b in bad[:5])} "
+                              "cannot be one. Rename them first, such as table.clean_column_names().")
+    pandas_table = frame.to_pandas()
+    for name in pandas_table.columns:
+        column = pandas_table[name]
+        if column.dtype == object or str(column.dtype).startswith(("string", "str")):
+            text = column.dropna().astype(str)
+            found = text[text.str.contains(_CONTROL)]
+            if len(found):
+                raise SimplydataError(f'"{name}" holds a control character that XML cannot store (in '
+                                      f"{found.iloc[0]!r}). Remove it first with table.replace_text_in and "
+                                      "matches_pattern=.")
+    try:
+        pandas_table.to_xml(path, index=False, parser="etree")  # pandas to_xml
+    except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words; no half file is left
+        _remove_partial(path)
+        raise SimplydataError(f"The table could not be saved as XML: {str(error).splitlines()[0]}") from None
+
+
+def save_hdf5(frame, path, in_table):
+    """table.save("store.h5", in_table="samples"): pandas DataFrame.to_hdf(key=, mode="a", format="table"), with
+    PyTables; the other tables of the file are kept, a table of that name is replaced (said)."""
+    try:
+        import tables  # noqa: F401 - pandas to_hdf needs PyTables
+    except ImportError:
+        raise SimplydataError('HDF5 files need PyTables: pip install "simplydata[files]"') from None
+    import pandas as pd
+
+    name = "data" if in_table is None else in_table
+    if not isinstance(name, str) or not name.strip():
+        raise SimplydataError('in_table= is the name of the table inside the HDF5 file, in quotes, such as '
+                              'in_table="samples".')
+    target = Path(path)
+    if target.parent and not target.parent.exists():
+        raise SimplydataError(f'The folder "{target.parent}" does not exist. Create it first.')
+    there = []
+    if target.exists():
+        with pd.HDFStore(str(target), mode="r") as store:  # pandas HDFStore: the tables already inside
+            there = [key.lstrip("/") for key in store.keys()]
+    pandas_table = frame.to_pandas()
+    text = [c for c in pandas_table.columns if str(pandas_table[c].dtype) in ("str", "string")]
+    if text:  # PyTables stores text as Python objects
+        pandas_table = pandas_table.astype({c: object for c in text})
+    try:
+        pandas_table.to_hdf(str(target), key=name, mode="a", format="table")  # pandas to_hdf (PyTables)
+    except Exception as error:  # noqa: BLE001 - the parent's refusal, said in words
+        if not there:
+            _remove_partial(target)
+        raise SimplydataError(f"The table could not be saved in {target.name}: {str(error).splitlines()[0]}") from None
+    print(f'Saved the table as "{name}" in {target.name}' + (" (the table of that name before is replaced)."
+                                                             if name in there else ".")
+          + ("" if in_table is not None else ' Read it back with sdata.table("' + target.name + '").'))
 
 
 def colour_scale_html(table, path, columns):
     """table.save("report.html", colour_scale_on=["marks"]): pandas Styler.background_gradient(subset=[...]) and
-    Styler.to_html(), with the row numbers hidden (Styler.hide(axis="index")) and one fixed name inside the page
-    (Styler.set_uuid("simplydata"))."""
+    Styler.to_html(), with the row numbers hidden (Styler.hide(axis="index")), one fixed name inside the page
+    (Styler.set_uuid("simplydata")), every cell and column name written as text, never as HTML
+    (Styler.format(escape="html"), format_index(escape="html", axis=1)), and empty cells left empty."""
+    import warnings
+
     if isinstance(columns, str):
         columns = [columns]
     if not isinstance(columns, (list, tuple)) or not columns or not all(isinstance(c, str) for c in columns):
@@ -454,26 +738,59 @@ def colour_scale_html(table, path, columns):
     except ImportError:
         raise SimplydataError('A web-page table with coloured cells needs jinja2: pip install "simplydata[files]"'
                               ) from None
-    styled = table._frame.to_pandas().style.background_gradient(subset=list(columns))  # pandas Styler, cmap "PuBu"
-    # one fixed name inside the page (pandas Styler.set_uuid), so the same table gives the same file
-    html = styled.set_uuid("simplydata").hide(axis="index").to_html()
+    import numpy as np
+
+    pandas_table = table._frame.to_pandas()
+    endless = int(sum(np.isinf(pandas_table[c].astype(float)).sum() for c in columns))
+    with warnings.catch_warnings():  # inf has no place on a colour scale: such a cell is left white, said below
+        warnings.simplefilter("ignore", RuntimeWarning)
+        # pandas Styler: the colours "PuBu"; cells and names as text (escape="html"), empty cells as ""
+        styled = (pandas_table.style.background_gradient(subset=list(columns))
+                  .format(escape="html", na_rep="").format_index(escape="html", axis=1))
+        # one fixed name inside the page (pandas Styler.set_uuid), so the same table gives the same file
+        html = styled.set_uuid("simplydata").hide(axis="index").to_html()
     Path(path).write_text(html, encoding="utf-8")
     names = ", ".join(f'"{c}"' for c in columns)
     print(f"Saved {Path(path).name} as a web-page table; the cells of {names} are coloured by their value, light for "
           "small and dark for big, each column on its own scale (pandas Styler.background_gradient, the colours "
-          '"PuBu").')
+          '"PuBu").' + (f" {endless} infinite {'value has' if endless == 1 else 'values have'} no colour."
+                        if endless else ""))
+
+
+# Windows refuses these as a file or folder name, with or without an ending
+_DEVICE_NAMES = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(10)), *(f"lpt{i}" for i in range(10))}
+
+
+def _part_name(text: str) -> str:
+    """One part of a group folder name, written so that every computer keeps it as it is: urllib.parse.quote with
+    nothing kept (/ \\ : and the other signs as %2F ...), and a dot or space at the end, a name of only dots and a
+    Windows device name (CON, NUL ...) written with % codes too."""
+    from urllib.parse import quote
+
+    part = quote(text, safe="")
+    if part.endswith("."):  # quote writes a space as %20 already
+        part = part[:-1] + "%2E"
+    if part.strip(".") == "" and part:
+        part = part.replace(".", "%2E")
+    if part.split(".", 1)[0].lower() in _DEVICE_NAMES:
+        part = "%" + format(ord(part[0]), "02X") + part[1:]
+    return part
 
 
 def save_one_file_for_each(table, path, keys):
     """table.save("by_site/", one_file_for_each="site"): one file for each group, in a folder for each value
     (site=N1/...), as Hive and Spark lay them out.
 
-    Parquet in a folder ("by_site/"): Polars write_parquet(partition_by=). A file name ("by_site/sales.csv" or
-    "by_site/sales.parquet"): Polars partition_by(as_dict=True), each group written with Polars write_csv or
-    write_parquet under that name. Nothing is written outside the folder: each value is part of a folder name, with
-    / and other signs written as %2F (urllib.parse.quote), as Polars writes them."""
+    Polars partition_by(as_dict=True) groups the rows, and each group is written by Polars write_parquet (as
+    write_parquet(partition_by=) names it, 00000000.parquet) or, under a file name such as "by_site/sales.csv",
+    by Polars write_csv / write_parquet under that name. Before anything is written: the folder must be new or empty,
+    and the group folder names must all differ on every computer (Windows and macOS do not tell N1 from n1, and
+    Windows drops a dot or space at the end), so no group can overwrite another. Each value is written with % codes
+    for / \\ : and the other signs (urllib.parse.quote), so nothing is written outside the folder. If writing stops
+    half way, every file and folder written is removed again."""
+    import shutil
+
     import polars as pl
-    from urllib.parse import quote
 
     if isinstance(keys, str):
         keys = [keys]
@@ -481,7 +798,6 @@ def save_one_file_for_each(table, path, keys):
         raise SimplydataError('one_file_for_each= is the column whose groups get a file each, such as '
                               'one_file_for_each="site".')
     table._need_columns(*keys)
-    text = str(path)
     target = Path(path)
     ending = target.suffix.lower()
     if ending not in ("", ".parquet", ".csv"):
@@ -491,6 +807,13 @@ def save_one_file_for_each(table, path, keys):
     if str(folder) in ("", "."):
         raise SimplydataError('one_file_for_each= needs a folder for the files, such as "by_site/" or '
                               '"by_site/sales.csv".')
+    if folder.exists() and not folder.is_dir():
+        raise SimplydataError(f'"{folder}" is a file, not a folder. Give a new folder name, such as "{folder.stem}_by_'
+                              f'{keys[0]}/".')
+    if folder.is_dir() and any(folder.iterdir()):
+        raise SimplydataError(f'The folder "{folder}" is not empty. one_file_for_each= writes into a new or empty '
+                              "folder only, so groups from an earlier save cannot mix with these: give a new folder "
+                              "name, or empty that folder first.")
     native = table._frame.to_native() if table._frame.implementation.is_polars() else table._frame.to_polars()
     empty_keys = native.select(pl.any_horizontal([pl.col(k).is_null() for k in keys]).sum()).item()
     if empty_keys:
@@ -498,28 +821,51 @@ def save_one_file_for_each(table, path, keys):
                               f"{', '.join(keys)}, so {'it belongs' if empty_keys == 1 else 'they belong'} to no "
                               "group. Fill or remove them first: table.fill_empty_cells_in(...) or "
                               "table.remove_rows_with_empty_cells_in(...).")
-    folder.mkdir(parents=True, exist_ok=True)
-    if ending == "":
-        # Polars write_parquet(partition_by=[...]): a folder for each group (site=N1/00000000.parquet)
-        native.write_parquet(str(folder), partition_by=list(keys))
-        written = native.select(keys).unique().height
-    else:
+    # Polars DataFrame.partition_by(as_dict=True): the rows of each group, in the order of first appearance
+    groups = native.partition_by(keys, as_dict=True, maintain_order=True)
+    places = {}
+    for values in groups:
+        parts = tuple(f"{_part_name(k)}={_part_name(str(v))}" for k, v in zip(keys, values))
+        same = tuple(part.casefold() for part in parts)
+        if same in places:
+            first = ", ".join(str(v) for v in places[same][1])
+            raise SimplydataError(f"The groups {first!r} and {', '.join(str(v) for v in values)!r} of "
+                                  f"{', '.join(keys)} would get folders that Windows and macOS count as the same "
+                                  "name (capitals do not count there), so one would overwrite the other. Nothing was "
+                                  "written. Make the values differ by more than capitals first, such as "
+                                  f'table.turn_into_lowercase("{keys[0]}").')
+        places[same] = (parts, values)
+    name = "00000000.parquet" if ending == "" else target.name
+    made_folder = not folder.exists()
+    root = folder.resolve() if folder.exists() else None
+    written = []
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
         root = folder.resolve()
-        written = 0
-        # Polars partition_by(as_dict=True) groups the rows; each group goes to Polars write_csv (write_parquet) in
-        # a folder named as Polars names them
-        for values, rows in native.partition_by(keys, as_dict=True, maintain_order=True).items():
-            place = root.joinpath(*(f"{quote(k, safe='')}={quote(str(v), safe='')}" for k, v in zip(keys, values)))
+        for parts, values in places.values():
+            place = root.joinpath(*parts)
             if root not in place.resolve().parents:
-                raise SimplydataError(f"A value of {', '.join(keys)} would make a folder outside {text}; nothing "
-                                      "more was written.")
+                raise SimplydataError(f"A value of {', '.join(keys)} would make a folder outside {folder}.")
             place.mkdir(parents=True, exist_ok=True)
+            rows = groups[values]
             if ending == ".csv":
-                rows.write_csv(place / target.name)  # Polars write_csv
+                rows.write_csv(place / name)  # Polars write_csv
             else:
-                rows.write_parquet(place / target.name)  # Polars write_parquet
-            written += 1
+                rows.write_parquet(place / name)  # Polars write_parquet
+            written.append(place / name)
+    except Exception as error:
+        # every file and folder this save made is removed again, so no half-written folder is read back later
+        if made_folder:
+            shutil.rmtree(folder, ignore_errors=True)
+        else:
+            for child in list(folder.iterdir()):
+                shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink(missing_ok=True)
+        if isinstance(error, SimplydataError):
+            raise SimplydataError(f"{error} Nothing was kept: the files written before it were removed.") from None
+        raise SimplydataError(f"Saving one file for each group stopped ({str(error).splitlines()[0]}); nothing was "
+                              "kept: the files written before it were removed.") from None
     kind = "CSV" if ending == ".csv" else "Parquet"
-    print(f"Saved {written} {kind} {'file' if written == 1 else 'files'} in {folder}, one for each group of "
+    count = len(written)
+    print(f"Saved {count} {kind} {'file' if count == 1 else 'files'} in {folder}, one for each group of "
           f"{', '.join(keys)}, each in a folder named after its group ({keys[0]}=...), as Polars and Hive lay them "
-          "out; each file keeps every column.")
+          f'out; each file keeps every column. sdata.table("{folder}/") reads them back as one table.')

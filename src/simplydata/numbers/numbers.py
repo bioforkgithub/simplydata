@@ -675,9 +675,9 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
         column, counting from 1 (NumPy fromfunction)
     sdata.number_grid([[1, "1/3"], ["a", 2]], exactly=True)   an exact grid (SymPy Matrix): fractions stay
                                                  fractions and a cell may be a formula with letters, up to 12 x 12
-    sdata.number_grid(table)                     a table of numbers as a grid, one row for each row and one column for
-                                                 each column (pandas DataFrame.to_numpy); then grid.multiply_as_matrix_by
-                                                 does what pandas DataFrame.dot and Polars dot do
+    sdata.number_grid(table)                     a table of numbers as a grid, one row for each row and one column
+                                                 for each column (pandas DataFrame.to_numpy); then
+                                                 grid.multiply_as_matrix_by does what pandas DataFrame.dot does
     """
     if not isinstance(exactly, bool):
         raise SimplydataError("exactly= should be True or False.")
@@ -788,7 +788,12 @@ def _grid_from_table(values, rows, columns):
                               "For example:  grid = sdata.number_grid(table)")
     import narwhals as nw
 
-    other = [name for name, kind in frame.schema.items() if not (kind.is_numeric() or kind == nw.Boolean)]
+    from ..table.text_date_words import yes_no_object_columns
+
+    # a pandas column of True, False and empty cells is held as objects (Polars: Boolean): 1, 0 and empty on both
+    yes_no = yes_no_object_columns(frame, [name for name, kind in frame.schema.items() if kind == nw.Object])
+    other = [name for name, kind in frame.schema.items()
+             if not (kind.is_numeric() or kind == nw.Boolean) and name not in yes_no]
     if other:
         raise SimplydataError(f"A grid holds numbers only, and the table has columns that do not: "
                               f"{', '.join(map(str, other[:5]))}{' ...' if len(other) > 5 else ''}. Keep the number "

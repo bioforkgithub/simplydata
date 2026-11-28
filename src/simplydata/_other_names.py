@@ -1138,8 +1138,7 @@ _TEXT = [
     ('table.turn_into_title_case("name")', "title to_titlecase"),
     ('table.turn_into_sentence_case("name") (a capital for the first letter of the whole text only; '
      'table.turn_into_title_case("name") gives every word one)', "capitalize"),
-    ('table.as_pandas(), then df["name"].str.swapcase() in pandas, and give the result to sdata.table to come back: '
-     "simplydata has no word that swaps capital and small letters", "swapcase"),
+    ('table.turn_into_swapped_case("name") swaps capital and small letters', "swapcase"),
     ('table.remove_extra_spaces_in("name")', "strip lstrip rstrip strip_chars strip_chars_start strip_chars_end"),
     ('table.add_zeros_in_front_of("sample_id", to_length=3) (zeros at the start, a minus sign kept in front)', "zfill"),
     ('table.fill_text_to_length_in("code", to_length=8, at="end", with_character="-") (at="start" or "both ends" '
@@ -1149,8 +1148,7 @@ _TEXT = [
     ('table.turn_into_numbers("price")', "to_integer to_decimal"),
     ('table.turn_into_standard_characters("name") (form="NFC", or "NFD", "NFKC", "NFKD"; the manual chapter "From '
      'pandas (and Polars) to simplydata" says when you need it)', "normalize"),
-    ('table.as_polars(), then pl.col("name").str.reverse() in Polars, and give the result to sdata.table to come '
-     "back: simplydata has no word for text written backwards", "reverse"),
+    ('table.turn_into_backwards_text("name") writes each text backwards', "reverse"),
 ]
 
 # dt.<name>: pandas Series.dt and Polars Expr.dt (the date steps)
@@ -1918,14 +1916,15 @@ _SCIPY = [
     # families for 100 %, batches 17-18 (plan 2.7, approved by Manish 2026-11-28): scipy.signal's filter design,
     # system forms, spectra over time, FIR filters and the other signal tools
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, find_steepness_for={"loss_at": 20}): the smallest '
-     "steepness for the losses asked (SciPy buttord, cheb1ord, cheb2ord or ellipord, by test_method=; band_stop_obj is their "
-     "helper for a band removed)", "buttord cheb1ord cheb2ord ellipord band_stop_obj"),
+     "steepness for the losses asked (SciPy buttord, cheb1ord, cheb2ord or ellipord, by test_method=; band_stop_obj "
+     "is their helper for a band removed)", "buttord cheb1ord cheb2ord ellipord band_stop_obj"),
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", find_steepness_for={"loss_at": 20}): '
      "the number of weights and the Kaiser window (SciPy kaiserord, which uses kaiser_beta)", "kaiserord kaiser_beta"),
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", how_many_weights=31), then '
      "system.frequency_response() shows how much the filter removes at each frequency", "kaiser_atten"),
     ("sdata.frequency_filter(keep_between=[1, 5], continuous_time=True): the analog (continuous) filter, which SciPy "
-     "makes from its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, lp2bp, lp2bs)",
+     "makes from its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, "
+     "lp2bp, lp2bs)",
      "buttap cheb1ap cheb2ap ellipap besselap lp2lp lp2hp lp2bp lp2bs lp2lp_zpk lp2hp_zpk lp2bp_zpk lp2bs_zpk"),
     ('sdata.system("1 / (s + 1)"), then system.in_steps(time_step=0.1, test_method="bilinear") (SciPy cont2discrete '
      "with the bilinear transform)", "bilinear bilinear_zpk"),
@@ -2917,8 +2916,8 @@ _TABLE_FINAL = [
     ('table.count_rows() for the rows, or table.count_columns() for the columns', "ndim is_empty"),
     ("table.count_rows() is how many values a column has (empty ones too); table.count_empty_cells_in() counts the "
      "empty ones", "size"),
-    (_POLARS_HAND_OVER + " clear works (an empty table with the same columns); table.make_copy() copies a table",
-     "clear"),
+    ("table.keep_first_rows(0) gives an empty table with the same columns (table.make_copy() first keeps the full "
+     "table too)", "clear"),
     ("table.swap_rows_and_columns() turns rows into columns; other shapes are left to pandas: table.as_pandas()",
      "reshape squeeze"),
     # second review of numbers-int-2: pandas and Polars classes whose names SymPy uses too
@@ -2952,10 +2951,10 @@ _TEXT_FINAL = [
     ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) splits text at the separator',
      "partition rpartition"),
     ('table.replace_text_in("name", "Mr ", with_value="") replaces part of a text', "slice_replace translate"),
-    ('table.add_column("name_twice", by_joining_text=["name", "name"], separator="") joins text; repeating it is '
-     "left to pandas: table.as_pandas()", "repeat"),
-    ('table.add_column("name_length", "length(name)") counts the characters; bytes, wrapping and codes are left to '
-     "pandas and Polars: table.as_pandas()", "len_bytes wrap encode decode"),
+    ('table.repeat_text_in("code", how_many_times=3) writes the text in each cell several times', "repeat"),
+    ('table.break_text_into_lines_in("name", line_length=40) breaks long text into lines', "wrap"),
+    ('table.add_column("name_length", "length(name)") counts the characters; bytes and codes are left to '
+     "pandas and Polars: table.as_pandas()", "len_bytes encode decode"),
     ('table.keep_rows_where("name", contains="an") reads the text as it is; a pattern goes in matches_pattern=, where '
      "\\. matches a dot", "escape_regex"),
     ('table.split_column("raw", written_as="json") gives one column for each field of the JSON text in a column',
@@ -3301,10 +3300,14 @@ _NPSTRINGS = [
      '(letters: "^[A-Za-z]+$")',
      'isalnum isalpha isdecimal isdigit isnumeric islower isupper isspace istitle'),
     (_PANDAS_HAND_OVER
-     + ' the other text steps on arrays work (the last match, repeating, formatting, comparing text '
+     + ' the other text steps on arrays work (the last match, formatting, comparing text '
      'by order, codes); text in simplydata lives in table ' 'columns',
-     'decode encode expandtabs greater greater_equal less less_equal mod multiply rfind '
-     'rindex rpartition swapcase translate'),
+     'decode encode expandtabs greater greater_equal less less_equal mod rfind '
+     'rindex rpartition translate'),
+    ('table.repeat_text_in("code", how_many_times=3) writes the text in each cell several times',
+     'multiply'),
+    ('table.turn_into_swapped_case("name") swaps capital and small letters',
+     'swapcase'),
 ]
 _SPARSE = [
     ('sdata.number_grid(kind="identity", size=3)',
