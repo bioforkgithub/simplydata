@@ -24,12 +24,18 @@ import math
 
 import numpy as np
 
+from .._memory_guard import need_memory, pair_bytes
+
 # full_turn= -> the units R circular knows; any other full turn is put into degrees first (a change of unit)
 CIRCULAR_UNITS = {360.0: "degrees", 24.0: "hours", round(2 * math.pi, 12): "radians"}
 # of_kind= -> gstat's model code
 VARIOGRAM_MODELS = {"spherical": "Sph", "exponential": "Exp", "gaussian": "Gau", "matern": "Mat"}
 MEAN_EXCESS_POINTS = 100  # extRemes::mrlplot's own nint
 SHAPE_POINTS = 10  # extRemes::threshrange.plot's own nint
+# R's working memory for Moran's I with every pair of places as neighbours (spdep dnearneigh(0, Inf), nb2listwdist
+# and moran.mc / moran.test), in bytes per pair of places, measured as community_r.R_BYTES_PER_PAIR (103 per pair
+# between 700 and 1,400 places; 184 at 1,400 places, straight-line and on_globe=True alike)
+MORAN_BYTES_PER_PAIR = 256
 
 
 def _need(packages, what):
@@ -72,8 +78,21 @@ def rayleigh(x, full_turn):
 
 
 # ---------------------------------------------------------------- Moran's I
-def moran_code(on_globe, nearest, permutations, seed) -> str:
+def moran_code(on_globe, nearest, permutations, seed, places) -> str:
+    """The R code of Moran's I for `places` places. With every pair of places as neighbours (no nearest=), R keeps a
+    neighbour, a distance and a weight for each pair, so the memory is checked first; the sentence suggests
+    nearest=8 but never switches by itself, because other weights give another Moran's I."""
     crs = ", crs = 4326" if on_globe else ""
+    if not nearest:
+        from .community_r import pairs_words, rows_that_fit
+
+        fit = rows_that_fit(MORAN_BYTES_PER_PAIR)
+        need_memory("find_autocorrelation_of", pair_bytes(places, bytes_per_pair=MORAN_BYTES_PER_PAIR),
+                    pairs_words("Moran's I with every pair of places as neighbours", places,
+                                "R spdep::dnearneigh(0, Inf) and nb2listwdist", unit="places"),
+                    f"To go on, keep fewer places first, such as table.keep_random_rows({fit}, with_seed=1), or give "
+                    "nearest=8 (each place's 8 nearest places as neighbours, which needs little memory). nearest= "
+                    "changes the weights, so Moran's I changes too: say the weights when you report it.")
     if nearest:
         weights = (f"nb <- spdep::knn2nb(spdep::knearneigh(pts, k = {int(nearest)})); "
                    'lw <- spdep::nb2listw(nb, style = "W"); ')
@@ -89,11 +108,12 @@ def moran_code(on_globe, nearest, permutations, seed) -> str:
 
 def moran(x, y, z, on_globe=False, nearest=None, permutations=999, seed=1):
     """spdep::moran.mc() on 1 / distance weights between all pairs (or the k nearest), row-standardised."""
-    found = _call(moran_code(on_globe, nearest, permutations, seed), "Moran's I (R spdep::moran.mc())",
+    code = moran_code(on_globe, nearest, permutations, seed, len(z))
+    found = _call(code, "Moran's I (R spdep::moran.mc())",
                   ("spdep", "sf"), "spdep::moran.mc", x=np.asarray(x, dtype=float), y=np.asarray(y, dtype=float),
                   z=np.asarray(z, dtype=float))
     return {"i": _number(found["i"]), "p": _number(found["p"]), "expected": _number(found["expected"]),
-            "p_less": _number(found["p_less"])}
+            "p_less": _number(found["p_less"]), "code": code}
 
 
 # ---------------------------------------------------------------- variogram
