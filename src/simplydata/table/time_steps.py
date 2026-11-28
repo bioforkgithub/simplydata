@@ -73,6 +73,8 @@ class TimeStepWords:
             raise SimplydataError('with_the= on add_missing_dates is "nearest": the new rows take the values of the '
                                   'nearest date. Other ways to fill come next with table.fill_empty_cells_in(...).')
         native = self._frame.to_pandas()
+        if not len(native):
+            raise SimplydataError("add_missing_dates() needs a table with rows: this table has none.")
         if native[column].isna().any():
             raise SimplydataError(f'"{column}" has empty cells; remove those rows or fill them first.')
         given = None if every is None else _dates.read_every(every, step_name)

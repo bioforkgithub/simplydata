@@ -6432,3 +6432,127 @@ BASIS["f.find_wronskian whole_numbers_only="] = _b(
     "SymPy's own default (zero=True) puts 0 in for the letter, which gives a number where a reader of a "
     "difference-equation text expects the formula; the formula at 0 is then find_value_at(n=0).",
     ("meurer2017",), "P4", "The letter that counts is the formulas' one letter, or for_letter=.", "convention")
+
+# ---- batch 30 (approved by Manish 2026-11-28): the pandas and Polars completion for windows and groups
+BASIS['table.add_running_column show="standard deviation"'] = _b(
+    "The summary of the filled values from the first row up to this one (pandas expanding(), n - 1 below the line "
+    "for the spread), in the order of sorted_by= within each group; the row of an empty cell stays empty.",
+    "show=\"median\", \"variance\", \"skewness\", \"kurtosis\", \"percentile\", \"standard error\", \"count of "
+    "different values\", \"rank\", \"first\", \"last\"; add_rolling_column for a window that moves.",
+    "As pandas expanding() and Polars cumulative_eval, so results agree with them; the empty row stays empty as for "
+    "every running value (pandas expanding() would carry the value on), so one rule holds for all show= values.",
+    (), "P3", "A column of numbers.", "convention")
+BASIS['table.add_running_column show="rank"'] = _b(
+    "The place of this row's value among the filled values so far, 1 for the smallest; ties share the average place.",
+    "add_rank_column ranks the whole column, with when_tied= for other tie rules.",
+    "As pandas expanding().rank() and Polars rolling_rank (method \"average\"), their default.", (), "P3",
+    "A column of numbers.", "convention")
+BASIS["table.add_running_column with_column="] = _b(
+    "The correlation (or covariance) of the rows so far in which both columns are filled; a row with an empty cell "
+    "in either column stays empty.",
+    "show=\"covariance\"; add_rolling_column(with_column=) for a moving window.",
+    "As pandas expanding().corr(), which leaves out the rows where either value is empty.", (), "P3",
+    "Goes with show=\"correlation\" or \"covariance\"; one column name each, both of numbers.", "convention")
+BASIS["table.add_running_column percent="] = _b(
+    "The percentile drawn between the two nearest values (linear, R quantile type 7).",
+    "Any percent= from 0 to 100.",
+    "The same rule as add_rolling_column and find_percentile_of: pandas quantile(interpolation=\"linear\") and R's "
+    "default type 7.", (), "P3", "Goes with show=\"percentile\"; from 0 to 100.", "convention")
+BASIS["table.add_running_column by_running="] = _b(
+    "Your function gets the filled values of the rows so far as a list of numbers (empty cells left out) and gives "
+    "back one number; the row of an empty cell stays empty.",
+    "show= for the usual summaries, which are faster.",
+    "pandas expanding().apply(raw=True) hands over empty values as NaN, which most functions turn into NaN; leaving "
+    "them out matches the other running values.", (), "P5",
+    "The function itself (not its name in quotes); one number back for each row.", "convention")
+BASIS["table.add_running_column across="] = _b(
+    "From left to right in the order the columns are given, one new column for each, named after it (so_far_q1); an "
+    "empty cell is left out of the cells after it and stays empty itself.",
+    "show=\"product\", \"smallest\" or \"biggest\"; add_row_summary_column for one value per row.",
+    "pandas cumsum(axis=1) skips an empty cell; Polars cum_sum_horizontal would empty the rest of the row. Skipping "
+    "is the rule of every running value in simplydata, so pandas' rule is used on both engines.", (), "P5",
+    "Two or more columns of numbers; no from_column=, for_each_group_in= or sorted_by=.", "convention")
+BASIS['table.add_rolling_column show="rank"'] = _b(
+    "The place of this row's value among the readings of its window, 1 for the smallest, ties sharing the average "
+    "place; a window of rows must be full.",
+    "needs_at_least= for an answer before the window is full; add_rank_column for the whole column.",
+    "As pandas rolling().rank() and Polars rolling_rank and rolling_rank_by (method \"average\"), their default.",
+    (), "P3", "A column of numbers.", "convention")
+BASIS['table.add_rolling_column show="count of different values"'] = _b(
+    "The number of different filled values in each full window.",
+    "show=\"first\", \"last\", \"standard error\" for the other new window summaries.",
+    "As pandas rolling().nunique(), with a window that must be full as for every rolling summary.", (), "P3",
+    "A column of numbers.", "convention")
+BASIS["table.add_rolling_column by_running="] = _b(
+    "Your function gets the filled values of each full window (or window of time) as a list of numbers and gives "
+    "back one number.",
+    "needs_at_least= for windows that are not full; show= for the usual summaries.",
+    "As pandas rolling().apply(raw=True) and Polars rolling_map, with empty cells left out as in the other words.",
+    (), "P5", "The function itself; not with weights= or window_shape=.", "convention")
+BASIS["table.add_rolling_column window_shape="] = _b(
+    "The symmetric SciPy window of that name over the rows of each full window, its weights scaled to add to 1 for "
+    "the average.",
+    "\"hann\", \"triangle\", \"hamming\", \"blackman\", (\"gaussian\", 2) and the other windows of "
+    "sdata.make_window_shape; show=\"total\", \"variance\", \"standard deviation\".",
+    "As pandas rolling(win_type=), which calls SciPy's window functions with sym=True (the same as "
+    "sdata.make_window_shape and Polars rolling_mean(weights=)).", (), "P3",
+    "A window of rows; show=\"average\", \"total\", \"variance\" or \"standard deviation\".", "convention")
+BASIS['table.add_rolling_column weights="exponential"'] = _b(
+    "start_from_first_value=True: the weights start at the first value (pandas and Polars adjust=False), the same "
+    "weights as add_smoothed_column(test_method=\"exponential\"); empty_cells=\"keep\": an empty cell still counts as "
+    "a step (pandas ignore_na=False, Polars ignore_nulls=False); the row of an empty cell stays empty; one value is "
+    "enough for an answer.",
+    "start_from_first_value=False for the pandas and Polars default (adjust=True); empty_cells=\"leave out\"; "
+    "needs_at_least= for more values before an answer; half_life=, span= or alpha= for the weights.",
+    "The smoothed average of the same data (add_smoothed_column) is adjust=False, so its spread uses the same weights "
+    "and the two agree; pandas and Polars default to adjust=True, which the sentence names and one option gives. The "
+    "empty row stays empty as Polars leaves it (pandas carries the value on); the other values are those of pandas "
+    "and Polars, which agree.", (), "P5",
+    "One of half_life=, span= or alpha=; show= \"standard deviation\", \"variance\", \"total\" (with "
+    "start_from_first_value=False, as pandas ewm().sum()), \"correlation\" or \"covariance\".", "convention")
+BASIS["table.add_rolling_column start_from_first_value="] = _b(
+    "True (adjust=False), so the spread uses the weights of the exponential average of add_smoothed_column.",
+    "False: the weights start afresh at each row (pandas and Polars adjust=True, their default).",
+    "One set of weights for the average and its spread in simplydata; the pandas and Polars default is named in the "
+    "sentence and in the help.", (), "P5", "Goes with weights=\"exponential\".", "convention")
+BASIS["table.add_rolling_column half_life="] = _b(
+    "A half-life in rows (half_life=10); a half-life in time (half_life=\"2 days\") weighs each value by the time "
+    "since it, with show=\"total\" (Polars ewm_sum_by on both engines).",
+    "span= or alpha= for the weights in rows.",
+    "pandas ewm(times=) gives only the average, and Polars has a time-weighted version for the total only "
+    "(ewm_sum_by), so simplydata offers time weights where a parent library has them.", (), "P3",
+    "A time needs sorted_by= one date column and show=\"total\".", "convention")
+BASIS["table.add_rolling_column needs_at_least="] = _b(
+    "Without it, a window of rows must be full and a window of time or exponential weights needs one value; with it, "
+    "an answer once the window holds that many filled values.",
+    "Any whole number from 1 up to the window's rows.",
+    "As pandas min_periods and Polars min_samples, whose defaults these are, so results agree with them.", (), "P3",
+    "A whole number from 1, at most the window of rows.", "convention")
+BASIS["table.add_column every="] = _b(
+    "The calendar period of each date (a week starts on Monday), as find_summary_of(every=) groups it; each row gets "
+    "the summary of its own period; empty cells are left out of the summary.",
+    "\"hour\", \"day\", \"week\", \"month\", \"quarter\", \"year\"; other group columns can come with the date.",
+    "As pandas resample(\"MS\").transform() and Polars over(dt.truncate(\"1mo\")), and the same periods as every "
+    "find_..._of word, so a share and its total match.", (), "P5",
+    "A date column in for_each_group_in= and a summary word in the formula.", "convention")
+BASIS['table.add_missing_dates with_the="nearest"'] = _b(
+    "The other cells of each new row come from the nearest date of its group; when two dates are as near, the later "
+    "one.",
+    "Without with_the=: empty cells, to fill next with fill_empty_cells_in (value above, line between neighbours ...).",
+    "As pandas resample().nearest(), which is reindex(method=\"nearest\") and takes the later date of a tie.", (),
+    "P3", "The same checks as add_missing_dates.", "convention")
+BASIS["table.run_on_each_group"] = _b(
+    "The groups in sorted order, an empty group last; the group columns first in the new table; the function gets "
+    "each group's rows as a simplydata table; the sentences of the words inside it are not printed; the table itself "
+    "does not change.",
+    "find_summary_of(show={\"marks\": my_measure}) for one summary per group; make_one_table_for_each_group_in for "
+    "the tables themselves.",
+    "As pandas groupby().apply() (which sorts the groups) and Polars group_by().map_groups(); one sentence instead "
+    "of one per group keeps the output readable.", (), "P5",
+    "The function itself and for_each_group_in=; it gives back a table, a dictionary or one value.", "convention")
+BASIS['table.fill_empty_cells_in with_the="value above"'] = _b(
+    "Each gap takes the last filled value before it in its own group (for_each_group_in=), in the order of "
+    "sorted_by=; the rows keep their place; a gap at the start of a group stays empty.",
+    "with_the=\"value below\"; with_the=\"line between neighbours\" for numbers between two readings.",
+    "As pandas groupby().ffill() and Polars forward_fill().over(): a value is never carried from one group into the "
+    "next.", (), "P3", "Column names that exist; the column to fill is not a group or order column.", "convention")

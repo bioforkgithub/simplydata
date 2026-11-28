@@ -424,3 +424,27 @@ def test_fill_value_above_in_groups_is_new_and_other_choices_still_refuse_groups
     assert np.isnan(_values(table, "customers")).sum() == 0
     with pytest.raises(SimplydataError, match='and with with_the="value above" or "value below"'):
         table.fill_empty_cells_in("customers", with_the="median", for_each_group_in="shop")
+
+
+def test_the_groupby_ffill_pointer_runs_and_matches_pandas(capsys):
+    """help("groupby.ffill") pointed to the hand-over until batch 30; its pointer now names a call that runs."""
+    import re
+
+    sdata.help("groupby.ffill")
+    out = " ".join(capsys.readouterr().out.split())
+    call = re.search(r'(table\.fill_empty_cells_in\("price", with_the="value above", sorted_by="date", '
+                     r'for_each_group_in="shop"\))', out).group(1)
+    df = pd.DataFrame({"date": pd.to_datetime(["2026-01-03", "2026-01-01", "2026-01-02", "2026-01-01",
+                                               "2026-01-02"]),
+                       "shop": ["n", "n", "n", "s", "s"], "price": [np.nan, 2.0, np.nan, 5.0, np.nan]})
+    for fast in ENGINES:
+        table = sdata.table(df, fast=fast)
+        eval(call, {"table": table})
+        ordered = df.sort_values("date", kind="stable")
+        _same(_values(table, "price"), ordered.groupby("shop")["price"].ffill().sort_index())
+
+
+def test_add_missing_dates_refuses_a_table_without_rows():
+    df = pd.DataFrame({"date": pd.to_datetime([]), "level": []})
+    with pytest.raises(SimplydataError, match="has none"):
+        sdata.table(df).add_missing_dates("date", every="day")

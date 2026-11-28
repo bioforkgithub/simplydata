@@ -415,7 +415,8 @@ simplydata calls both an empty cell and says so.
 
 \textbf{In simplydata.} \code{count\_empty\_cells\_in} (\code{isna().sum()}),
 \code{show\_rows\_with\_empty\_cells\_in}, \code{remove\_rows\_with\_empty\_cells\_in} (\code{dropna}),
-\code{fill\_empty\_cells\_in} (\code{fillna}, \code{ffill}, \code{interpolate}) and
+\code{fill\_empty\_cells\_in} (\code{fillna}, \code{ffill}, \code{interpolate}; with
+\code{for\_each\_group\_in=} the value above inside each group, \code{groupby().ffill()}) and
 \code{add\_is\_empty\_column} (\code{isna}).
 
 \begin{lstlisting}[style=py]
@@ -544,26 +545,23 @@ genes_table = sdata.table(genes)
 genes_table.show_first_rows(3)
 \end{lstlisting}
 
-\textbf{Left to pandas and Polars.}
-\begin{itemize}
-  \item \textbf{Your own function on each group} (pandas \code{groupby().apply(f)}, Polars
-    \code{map\_groups}). A function per row is \code{add\_column(..., by\_running=f)}; per group, hand
-    the table over, as in the example below.
-  \item \textbf{A number for each group} (pandas \code{ngroup}). Route:
-    \code{add\_rank\_column(..., from\_column="class", biggest\_first=False, when\_tied="no gaps")}.
-\end{itemize}
+\textbf{Your own function on each group} (pandas \code{groupby().apply(f)}, Polars
+\code{map\_groups}). \code{run\_on\_each\_group} gives your function the rows of each group as a
+simplydata table and joins the answers into a new table, the group columns first. The function gives back a
+table, a dictionary (one row) or one value (a function per row is \code{add\_column(..., by\_running=f)}):
 
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
-df = table.as_pandas()
 
-def best_subject(group):
-    return group.loc[group["marks"].idxmax(), "subject"]
+def best_subject(rows):
+    return rows.keep_biggest_rows(1, by="marks").get_cell_at(1, "subject")
 
-best = df.groupby("name").apply(best_subject, include_groups=False).reset_index(name="best_subject")
-best_table = sdata.table(best)
+best_table = table.run_on_each_group(best_subject, for_each_group_in="name")
 best_table.show_first_rows(3)
 \end{lstlisting}
+
+\textbf{Left to pandas and Polars.} A number for each group (pandas \code{ngroup}). Route:
+\code{add\_rank\_column(..., from\_column="class", biggest\_first=False, when\_tied="no gaps")}.
 
 \unsection{Windows: running, rolling and the rows before}{from-pandas:windows}
 
@@ -576,6 +574,20 @@ the value of the row before or after. In the guides:
 \code{expanding}), \code{add\_rolling\_column} (\code{rolling}), \code{add\_smoothed\_column}
 (\code{ewm} and more), \code{add\_previous\_value\_column} (\code{shift}) and \code{add\_change\_column}
 (\code{diff}, \code{pct\_change}). Each takes \code{for\_each\_group\_in=} and \code{sorted\_by=}.
+The running and rolling words share one list of summaries for \code{show=}: besides the total, average,
+smallest and biggest, the median, standard deviation, variance, skewness, kurtosis, percentile, standard error,
+count of different values, rank, first and last, and the correlation and covariance with \code{with\_column=}
+(pandas \code{expanding()} and \code{rolling()}, Polars \code{cumulative\_eval}, \code{rolling\_rank} and
+\code{rolling\_rank\_by}). \code{by\_running=} runs your own function on the rows so far or on each window
+(\code{expanding().apply}, \code{rolling().apply}, Polars \code{rolling\_map}); \code{window\_shape="hann"}
+weighs each window (\code{rolling(win\_type=)}); \code{weights="exponential"} with \code{half\_life=},
+\code{span=} or \code{alpha=} gives the exponentially weighted spread, variance, total, correlation and
+covariance (\code{ewm()}, Polars \code{ewm\_std}, \code{ewm\_var}, \code{ewm\_sum}, \code{ewm\_sum\_by});
+\code{needs\_at\_least=} is \code{min\_periods=} (Polars \code{min\_samples=}); and
+\code{add\_running\_column(..., across=[...])} runs from left to right across columns (\code{cumsum(axis=1)},
+Polars \code{cum\_sum\_horizontal}). The exponential weights start from the first value
+(\code{start\_from\_first\_value=True}, pandas \code{adjust=False}), as \code{add\_smoothed\_column} does;
+\code{start\_from\_first\_value=False} gives the pandas and Polars default, \code{adjust=True}.
 
 \begin{lstlisting}[style=py]
 shop = sdata.get_example("shop")
@@ -584,6 +596,23 @@ shop.add_rolling_column("sales_week", from_column="sales", window=7, show="avera
                         for_each_group_in="shop", sorted_by="date")
 shop.add_previous_value_column("sales_yesterday", from_column="sales", for_each_group_in="shop",
                                sorted_by="date")
+shop.show_first_rows(3)
+\end{lstlisting}
+
+\begin{lstlisting}[style=py]
+shop = sdata.get_example("shop")
+shop.add_running_column("spread_so_far", from_column="sales", show="standard deviation",
+                        for_each_group_in="shop", sorted_by="date")
+shop.add_rolling_column("rank_in_week", from_column="sales", window="7 days", show="rank",
+                        for_each_group_in="shop", sorted_by="date")
+shop.add_rolling_column("volatility", from_column="sales", weights="exponential", half_life=10,
+                        show="standard deviation", for_each_group_in="shop", sorted_by="date")
+
+def sales_range(values):
+    return max(values) - min(values)
+
+shop.add_rolling_column("range_week", from_column="sales", window=7, needs_at_least=3,
+                        by_running=sales_range, for_each_group_in="shop", sorted_by="date")
 shop.show_first_rows(3)
 \end{lstlisting}
 
@@ -609,9 +638,8 @@ growth = sdata.table(df)
 growth.show_first_rows(3)
 \end{lstlisting}
 
-\textbf{Left to pandas and Polars.} A rolling window that starts with fewer rows (pandas
-\code{min\_periods=}, Polars \code{min\_samples=}): simplydata leaves the first cells empty until the
-window is full. Runs of the same value (Polars \code{rle\_id}) are rare outside time series:
+\textbf{Left to pandas and Polars.} Runs of the same value (Polars \code{rle\_id}) are rare outside
+time series:
 
 \begin{lstlisting}[style=py]
 import polars as pl
@@ -636,8 +664,9 @@ up by week or month. pandas keeps the date steps under \code{.dt}
 \code{add\_column\_with\_part\_of\_date} (\code{dt.year}, \code{dt.month}, \code{dt.day\_name}),
 \code{round\_dates\_in} (\code{dt.floor}, \code{dt.truncate}), \code{add\_column(..., plus="1 month")}
 (\code{DateOffset}, \code{dt.offset\_by}), \code{change\_time\_zone\_in} (\code{tz\_localize} and
-\code{tz\_convert}), \code{add\_missing\_dates} (\code{asfreq}) and \code{every=} on every summary word
-(\code{resample}, \code{group\_by\_dynamic}).
+\code{tz\_convert}), \code{add\_missing\_dates} (\code{asfreq}; \code{with\_the="nearest"} is
+\code{resample().nearest()}) and \code{every=} on every summary word (\code{resample}, \code{group\_by\_dynamic})
+and on \code{add\_column} (\code{resample().transform}: a value for each row from its own month).
 
 \begin{lstlisting}[style=py]
 shop = sdata.get_example("shop")
@@ -799,9 +828,9 @@ simplydata leaves these jobs to pandas and Polars on purpose. Each is shown abov
   \item[The row index] set and reset an index, choose and slice rows by label, a MultiIndex, sort by the
     index, repeated labels, and lining up two tables by the index (\code{add(fill\_value=0)}).
     \hyperref[from-pandas:choosing]{Choosing rows and columns}, \hyperref[from-pandas:joining]{Joining}.
-  \item[Functions in a chain] choose rows with a function (\code{loc[lambda d: ...]}), your own function on
-    each group (\code{groupby().apply}), and \code{pipe}. \hyperref[from-pandas:groups]{Groups},
-    \hyperref[from-pandas:functions]{Your own functions}.
+  \item[Functions in a chain] choose rows with a function (\code{loc[lambda d: ...]}) and \code{pipe}
+    (your own function on each group, \code{groupby().apply}, is \code{run\_on\_each\_group}).
+    \hyperref[from-pandas:groups]{Groups}, \hyperref[from-pandas:functions]{Your own functions}.
   \item[Storage] memory use, smaller types, codes of categories, periods, lazy plans and streaming.
     \hyperref[from-pandas:kinds]{Kinds of columns}, \hyperref[from-pandas:categories]{Categories},
     \hyperref[from-pandas:dates]{Dates and times}, \hyperref[from-pandas:speed]{Speed}.
@@ -814,14 +843,14 @@ The Polars guide has a page for readers who move the other way, from pandas to P
 \paragraph{How complete is simplydata?}
 We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
 pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the top level, and the
-rolling, expanding, ewm and resample objects, 800 names. 635 lead to a simplydata word or option, 58
-hand over to pandas for now (jobs that get words next: own functions on groups, more running and exponential
-summaries, padding text, HDF5 and ORC files), 106 are left to pandas on purpose, each with its reason in
+rolling, expanding, ewm and resample objects, 800 names. 673 lead to a simplydata word or option, 20
+hand over to pandas for now (jobs that get words next: padding text, HDF5 and ORC files), 106 are left to pandas
+on purpose, each with its reason in
 \code{sdata.help()} (no row index and no \code{pipe}; object settings, memory and storage types; pickle files,
 which can run code when read), and one is a setting. Polars: DataFrame, Series, expressions, \code{.str},
-\code{.dt}, \code{.list}, group\_by and the functions and classes at the top level, 958 names. 743 lead to
-a word or option, 67 hand over to Polars for now (such as its exponentially weighted spread, rolling rank,
-record and JSON columns, running totals across columns), 147 are left to Polars on purpose (list columns, because
+\code{.dt}, \code{.list}, group\_by and the functions and classes at the top level, 958 names. 770 lead to
+a word or option, 40 hand over to Polars for now (such as record and JSON columns), 147 are left to Polars on
+purpose (list columns, because
 simplydata keeps one value in each cell, lazy plans, engines, settings, cloud credentials, memory layout, and
 connections to servers, because simplydata makes none), and one is a setting. Every other name has an answer in
 \code{sdata.help()}.

@@ -2143,7 +2143,8 @@ class ColumnWords:
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_rolling_column(self: _Same, name=None, from_column=None, window=3, show="average", for_each_group_in=None, sorted_by=None,
-                           centre=False, percent=None, center=None, with_column=None, by_running=None, window_shape=None,
+                           centre=False, percent=None, center=None, with_column=None, by_running=None,
+                           window_shape=None,
                            weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
                            start_from_first_value=True, empty_cells="keep") -> _Same:
         """Add a rolling (moving) summary: for each row, the average of this row and the rows just before it.

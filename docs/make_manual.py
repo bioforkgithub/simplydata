@@ -254,7 +254,9 @@ UNDERNEATH = {
     "table.turn_into_dates": "pandas (to_datetime) or Polars (str.strptime), trying the date formats in a fixed order",
     "table.split_column": "pandas (str.split) or Polars (str.splitn), whichever holds the table",
     "table.add_rolling_column": "narwhals (rolling_mean, rolling_sum, rolling_std with over(order_by=)); "
-                                "pandas or Polars rolling for median, smallest and biggest",
+                                "pandas or Polars rolling for median, smallest and biggest; pandas rolling, "
+                                "expanding and ewm for the other summaries, by_running=, window_shape= and "
+                                "weights=\"exponential\"; Polars ewm_sum_by for a half-life in time",
     "table.find_summary_of": "narwhals (group summaries); SciPy (stats: gmean, variation, median_abs_deviation, "
                         "trim_mean, mode, skew, kurtosis, hmean, mstats.winsorize, and the t distribution for the "
                         "confidence interval)",
@@ -682,6 +684,8 @@ UNDERNEATH = {
     "f.split_into_top_and_bottom": "SymPy (fraction)",
     "f.find_repeated_parts": "SymPy (cse)",
     "f.find_fact": "SymPy (discriminant, resultant, groebner, minimal_polynomial, galois_group, sturm, viete ...)",
+    # batch 30 (each also has a tested entry in simplydata._underneath)
+    "table.run_on_each_group": "pandas (groupby().apply) or Polars (group_by().map_groups), whichever holds the table",
     # families for 100 %, batches 24-26 (each also has a tested entry in simplydata._underneath)
     "f.take_transform": "SymPy (laplace_transform, fourier_transform, mellin_transform ... and their inverses)",
     "f.find_area_along_path": "SymPy (line_integrate along a Curve)",

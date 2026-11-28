@@ -131,7 +131,8 @@ def read_exponential(show, half_life, span, alpha, start_from_first_value, empty
 
     if show == "average":
         raise SimplydataError('The exponentially weighted average has its own word: table.add_smoothed_column('
-                              '"smooth", from_column="sales", test_method="exponential", half_life=3, sorted_by="date").'
+                              '"smooth", from_column="sales", test_method="exponential", half_life=3, '
+                              'sorted_by="date").'
                               '\nweights="exponential" on add_rolling_column gives show="standard deviation", '
                               '"variance", "total", "correlation" or "covariance".')
     if show not in EXPONENTIAL_SHOWS:

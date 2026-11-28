@@ -476,7 +476,8 @@ class MoreTableWords:
         example = (f'For example: table.{step}("sales_so_far", from_column="sales", show="total", '
                    'for_each_group_in="shop", sorted_by="date")   (with sdata.get_example("shop"))')
         if across is not None:
-            if any(v is not None for v in (from_column, for_each_group_in, sorted_by, percent, with_column, by_running)):
+            given = (from_column, for_each_group_in, sorted_by, percent, with_column, by_running)
+            if any(v is not None for v in given):
                 raise SimplydataError("across= goes along each row, so leave out from_column=, for_each_group_in=, "
                                       "sorted_by=, percent=, with_column= and by_running=.\nFor example: "
                                       'table.add_running_column("so_far", across=["q1", "q2", "q3"], show="total")')
