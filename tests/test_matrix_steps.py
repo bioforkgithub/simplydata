@@ -218,23 +218,25 @@ def test_grid_facts_give_plain_errors(call, message):
 KIND_GRIDS = {
     "positive definite": [[2, 1], [1, 2]], "positive semidefinite": [[1, 1], [1, 1]],
     "negative definite": [[-2, 1], [1, -2]], "negative semidefinite": [[-1, -1], [-1, -1]],
-    "indefinite": [[1, 2], [2, 1]], "diagonalizable": [[2, 0], [1, 3]], "nilpotent": [[0, 1], [0, 0]],
+    "mixed signs": [[1, 2], [2, 1]], "diagonalizable": [[2, 0], [1, 3]], "power becomes zero": [[0, 1], [0, 0]],
     "anti-symmetric": [[0, 2], [-2, 0]], "square": [[1, 2], [3, 4]], "all zeros": [[0, 0], [0, 0]],
-    "identity": [[1, 0], [0, 1]], "upper hessenberg": [[1, 2, 3], [4, 5, 6], [0, 7, 8]],
-    "lower hessenberg": [[1, 2, 0], [4, 5, 6], [7, 8, 9]], "strongly diagonally dominant": [[3, 1], [1, 3]],
-    "weakly diagonally dominant": [[2, 2], [1, 3]], "row echelon form": [[1, 2, 3], [0, 0, 4]],
+    "identity": [[1, 0], [0, 1]], "almost upper triangle": [[1, 2, 3], [4, 5, 6], [0, 7, 8]],
+    "almost lower triangle": [[1, 2, 0], [4, 5, 6], [7, 8, 9]], "strongly diagonally dominant": [[3, 1], [1, 3]],
+    "weakly diagonally dominant": [[2, 2], [1, 3]], "staircase form": [[1, 2, 3], [0, 0, 4]],
 }
-NOT_GRIDS = {"positive definite": [[1, 2], [2, 1]], "nilpotent": [[1, 1], [0, 1]], "diagonalizable": [[1, 1], [0, 1]],
-             "strongly diagonally dominant": [[2, 2], [1, 3]], "row echelon form": [[0, 1], [1, 0]],
-             "identity": [[1, 0], [0, 2]], "upper hessenberg": [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}
+NOT_GRIDS = {"positive definite": [[1, 2], [2, 1]], "power becomes zero": [[1, 1], [0, 1]],
+             "diagonalizable": [[1, 1], [0, 1]],
+             "strongly diagonally dominant": [[2, 2], [1, 3]], "staircase form": [[0, 1], [1, 0]],
+             "identity": [[1, 0], [0, 2]], "almost upper triangle": [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}
 SYMPY_NAMES = {"positive definite": "is_positive_definite", "positive semidefinite": "is_positive_semidefinite",
                "negative definite": "is_negative_definite", "negative semidefinite": "is_negative_semidefinite",
-               "indefinite": "is_indefinite", "diagonalizable": "is_diagonalizable()", "nilpotent": "is_nilpotent()",
+               "mixed signs": "is_indefinite", "diagonalizable": "is_diagonalizable()",
+               "power becomes zero": "is_nilpotent()",
                "anti-symmetric": "is_anti_symmetric()", "square": "is_square", "all zeros": "is_zero_matrix",
-               "identity": "is_Identity", "upper hessenberg": "is_upper_hessenberg",
-               "lower hessenberg": "is_lower_hessenberg",
+               "identity": "is_Identity", "almost upper triangle": "is_upper_hessenberg",
+               "almost lower triangle": "is_lower_hessenberg",
                "strongly diagonally dominant": "is_strongly_diagonally_dominant",
-               "weakly diagonally dominant": "is_weakly_diagonally_dominant", "row echelon form": "is_echelon",
+               "weakly diagonally dominant": "is_weakly_diagonally_dominant", "staircase form": "is_echelon",
                "with letters": "is_symbolic()"}
 
 
@@ -269,13 +271,13 @@ def test_indefinite_on_real_data_where_sympy_alone_cannot_tell():
     matrix = sp.Matrix([[exact_number(sp, v) for v in row] for row in IRIS])
     assert matrix.is_indefinite is None  # SymPy's own call leaves it open; its definition settles it
     expected = not matrix.is_positive_semidefinite and not matrix.is_negative_semidefinite
-    assert _quiet(_grid(IRIS).check_if_grid_is, "indefinite") is expected is False
+    assert _quiet(_grid(IRIS).check_if_grid_is, "mixed signs") is expected is False
     assert _quiet(_grid(IRIS).check_if_grid_is, "positive definite") is True
 
 
 def test_nonsymmetric_definite_kinds_use_the_symmetric_part_as_sympy():
     for rows in ([[1, 5], [-5, -1]], [[1, 4], [0, -1]], [[2, 3], [-3, 2]]):
-        for kind in ("positive definite", "indefinite", "positive semidefinite"):
+        for kind in ("positive definite", "mixed signs", "positive semidefinite"):
             assert _quiet(_grid(rows).check_if_grid_is, kind) is _sympy_answer(rows, kind), (rows, kind)
 
 
@@ -284,8 +286,8 @@ def test_kind_errors_on_an_exact_grid():
         _quiet(_exact([["a", 1], [1, "a"]]).check_if_grid_is, "positive definite")
     with pytest.raises(SimplydataError, match="an exact grid is checked exactly"):
         _quiet(_exact([[1, 0], [0, 1]]).check_if_grid_is, "identity", within=0.1)
-    with pytest.raises(SimplydataError, match='within= goes with "symmetric" and "hermitian"'):
-        _quiet(_grid([[1, 0], [0, 1]]).check_if_grid_is, "identity", within=0.1)
+    with pytest.raises(SimplydataError, match='within= goes with "symmetric", "hermitian" and the definite kinds'):
+        _quiet(_grid([[1, 0], [0, 1]]).check_if_grid_is, "identity", within=0.1)  # within= of the definite kinds only
     with pytest.raises(SimplydataError, match="banded"):
         _quiet(_exact([[1, 0], [0, 1]]).check_if_grid_is, "banded")
 
@@ -306,7 +308,7 @@ def test_exact_break_down_is_sympys_decomposition():
     parts = _quiet(_exact(A).break_down, test_method="rank")
     c, f = sp.Matrix(A).rank_decomposition()
     assert _matrix(parts["C"]) == c and _matrix(parts["F"]) == f
-    parts = _quiet(_exact([[3, 1], [1, 4]]).break_down, test_method="bidiagonal")
+    parts = _quiet(_exact([[3, 1], [1, 4]]).break_down, test_method="two diagonals")
     u, b, vt = sp.Matrix([[3, 1], [1, 4]]).bidiagonal_decomposition()
     for mine, theirs in ((parts["U"], u), (parts["B"], b), (parts["Vt"], vt)):
         assert sp.simplify(_matrix(mine) - theirs) == sp.zeros(2, 2)
@@ -330,7 +332,7 @@ def test_break_down_on_numbers_new_values():
     parts = _quiet(_grid(A).break_down, test_method="rank")
     c, f = sp.Matrix(A).rank_decomposition()
     assert np.array_equal(parts["C"].as_numpy(), np.array(c.tolist(), dtype=float))
-    parts = _quiet(_grid(IRIS).break_down, test_method="bidiagonal")
+    parts = _quiet(_grid(IRIS).break_down, test_method="two diagonals")
     u, b, vt = (parts[k].as_numpy() for k in ("U", "B", "Vt"))
     assert np.allclose(u @ b @ vt, IRIS, rtol=0, atol=1e-14)
     assert np.array_equal(b, np.triu(np.tril(b, 1)))
@@ -482,7 +484,7 @@ def test_the_new_exact_words_go_through_the_time_limit(monkeypatch):
     grid = _exact(A)
     _quiet(grid.find_staircase_form, reduced=True)
     _quiet(grid.find_fact, "adjugate")
-    _quiet(grid.check_if_grid_is, "nilpotent")
+    _quiet(grid.check_if_grid_is, "power becomes zero")
     _quiet(grid.do_row_step, "swap", rows=[1, 2])
     assert {"rref", "adjugate", "elementary_row_op"} <= set(seen) and len(seen) >= 4
 
@@ -585,3 +587,115 @@ def test_noncentral_chi_is_not_the_noncentral_chi_square():
     assert chi != pytest.approx(scipy_stats.ncx2(3, 4).pdf(1.5), rel=1e-3)
     assert chi == pytest.approx(scipy_stats.ncx2(3, 4).pdf(1.5 ** 2) * 2 * 1.5, rel=1e-12)
     assert 'distribution("noncentral chi-square"' not in OTHER_NAMES["sympystats"]["ChiNoncentral"]
+
+
+# ------------------------------------------------------------------------------------------------ review of batch 29
+# (independent review, 2026-11-28): plain names for the kinds, honest answers on decimals, plain errors
+@pytest.mark.parametrize("old, new, rows", [
+    ("indefinite", "mixed signs", [[1, 2], [2, 1]]), ("nilpotent", "power becomes zero", [[0, 1], [0, 0]]),
+    ("upper hessenberg", "almost upper triangle", [[1, 2, 3], [4, 5, 6], [0, 7, 8]]),
+    ("lower hessenberg", "almost lower triangle", [[1, 2, 0], [4, 5, 6], [7, 8, 9]]),
+    ("row echelon form", "staircase form", [[1, 2, 3], [0, 0, 4]]),
+    ("skew-symmetric", "anti-symmetric", [[0, 2], [-2, 0]]), ("skew symmetric", "anti-symmetric", [[0, 2], [-2, 0]]),
+])
+def test_the_textbook_names_of_the_kinds_still_work(old, new, rows):
+    for grid in (_exact(rows), _grid(rows)):
+        found, said = _said(grid.check_if_grid_is, old)
+        assert found is True and found is _quiet(grid.check_if_grid_is, new)
+
+
+def test_two_diagonals_is_the_bidiagonal_form_and_its_old_name_works():
+    found = _quiet(_grid(IRIS).break_down, test_method="two diagonals")["B"].as_numpy()
+    again = _quiet(_grid(IRIS).break_down, test_method="bidiagonal")["B"].as_numpy()
+    assert np.array_equal(found, again)
+    exact = _quiet(_exact([[3, 1], [1, 4]]).break_down, test_method="bidiagonal")
+    assert set(exact) == {"U", "B", "Vt"}
+
+
+def test_a_near_miss_of_skew_symmetric_never_suggests_symmetric():
+    with pytest.raises(SimplydataError) as info:
+        _quiet(_grid([[0, 1], [-1, 0]]).check_if_grid_is, "skew-symetric")
+    assert 'kind="anti-symmetric"' in str(info.value) and 'kind="symmetric"' not in str(info.value)
+
+
+def test_hessenberg_alone_asks_which():
+    for grid in (_grid(A), _exact(A)):
+        with pytest.raises(SimplydataError, match='say which: "almost upper triangle"'):
+            _quiet(grid.check_if_grid_is, "hessenberg")
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_definite_kinds_on_decimals_count_rounding_eigenvalues_as_zero(seed):
+    """Correlations of a, b and a + b: one eigenvalue is 0 in theory and about 1e-17 in decimals. The answer must not
+    depend on the rounding (exact fractions of the decimals flipped it from seed to seed)."""
+    rng = np.random.default_rng(seed)
+    a, b = rng.normal(size=50), rng.normal(size=50)
+    corr = np.corrcoef(np.vstack([a, b, a + b])).tolist()
+    grid = _grid(corr)
+    found, said = _said(grid.check_if_grid_is, "positive semidefinite")
+    assert found is True and "counts as 0" in said and "SciPy linalg.eigvalsh" in said
+    assert _quiet(grid.check_if_grid_is, "positive definite") is False
+    assert _quiet(grid.check_if_grid_is, "mixed signs") is False
+    smallest = min(abs(np.linalg.eigvalsh(np.array(corr))))
+    assert smallest < 1e-14  # the eigenvalue really is rounding-sized
+    assert _quiet(grid.check_if_grid_is, "positive definite", within=0) is (bool(np.all(np.linalg.eigvalsh(
+        np.array(corr)) > 0)))  # within= sets the tolerance
+
+
+def test_staircase_on_decimals_says_when_a_step_is_rounding_sized():
+    """0.1 * 3 is 0.30000000000000004 in decimals, so the second row is not exactly 0.1 times the first: the exact
+    fractions keep a step of 4.4e-17 in column 2, and the note says it may be rounding."""
+    found, said = _said(_grid([[1, 3], [0.1, 0.1 * 3]]).find_staircase_form)
+    assert "Note: the step in column 2 starts with only 4.44e-17" in said
+    assert 0 < found.as_numpy()[1, 1] < 1e-16  # kept by the exact fractions, said in the note
+    clean, said = _said(_grid([[1, 3], [2, 7]]).find_staircase_form)
+    assert "Note:" not in said
+
+
+@pytest.mark.parametrize("rows, function, power", [
+    ([[1, 1], [1, 1]], "power", -1), ([[0, 1], [0, 0]], "power", "1/2"), ([[0, 1], [0, 0]], "log", None),
+    ([[0, 0], [0, 1]], "log", None),
+])
+def test_matrix_functions_without_an_answer_give_plain_errors(rows, function, power):
+    with pytest.raises(SimplydataError, match="take_matrix_function"):
+        _quiet(_exact(rows).take_matrix_function, function, power=power)
+
+
+def test_size_limits_on_numbers_do_not_mention_exactly():
+    big = _grid(np.arange(169.0).reshape(13, 13).tolist())
+    for call in (lambda: big.find_staircase_form(), lambda: big.find_fact("adjugate"),
+                 lambda: big.check_if_grid_is("diagonalizable"), lambda: big.break_down(test_method="rank")):
+        with pytest.raises(SimplydataError) as info:
+            _quiet(call)
+        assert "exactly=True" not in str(info.value) and "up to 12 rows and 12 columns" in str(info.value)
+
+
+def test_long_fractions_from_decimals_suggest_rounding():
+    from simplydata._matrix_steps import on_decimals
+
+    with pytest.raises(SimplydataError, match="round the numbers first"):
+        with on_decimals():
+            raise SimplydataError("grid.find_fact() gives a number of 1,200 digits; exact answers may have up to 1000 "
+                                  "digits. Use smaller numbers.")
+
+
+def test_inverse_modulo_too_big_for_a_grid_of_numbers_is_a_plain_error():
+    with pytest.raises(SimplydataError, match="up to 2\*\*63 - 1"):
+        _quiet(_grid([[3, 3], [2, 5]]).take_inverse, modulo=2**89 - 1)
+    exact = _exact([[3, 3], [2, 5]])
+    _quiet(exact.take_inverse, modulo=2**89 - 1)
+    assert _matrix(exact) == _sp().Matrix([[3, 3], [2, 5]]).inv_mod(2**89 - 1)
+
+
+def test_pointers_of_custom_row_functions_and_blocks_hand_over_the_rest():
+    from simplydata._other_names import OTHER_NAMES
+
+    for name in ("zip_row_op", "row_op", "copyin_list", "copyin_matrix"):
+        text = OTHER_NAMES["matrix"][name]
+        assert "left to SymPy" in text and "as_sympy()" in text, (name, text)
+
+
+def test_exact_and_number_grids_agree_on_a_list():
+    for grid in (_grid([[1, 2]]), _exact([[1, 2]])):
+        assert _quiet(grid.check_if_same_as, [1, 2]) is False
+        assert _quiet(grid.check_if_same_as, [[1, 2]]) is True

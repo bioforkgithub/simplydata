@@ -24,12 +24,26 @@ NUMPY_STEPS = {"swap": "NumPy take, with the two swapped", "multiply": "NumPy mu
 
 def _exact(values, step: str):
     """The grid's numbers as a SymPy Matrix of exact fractions (up to 12 x 12, as the exact determinant)."""
-    from .._formula import MAX_EXACT_GRID, exact_matrix
+    from .._matrix_steps import exact_cells
 
-    values = np.asarray(values, dtype=float)
-    if np.isnan(values).any():
-        raise SimplydataError(f"{step}() needs a number in every cell (no empty ones).")
-    return exact_matrix(values, step, MAX_EXACT_GRID)
+    return exact_cells(values, step)
+
+
+def _tiny_pivots(values, matrix) -> None:
+    """Warn when a step of the staircase starts with a number about the size of rounding: on a grid of decimals the
+    exact fractions keep it, but with measured or rounded numbers that column may not start a step."""
+    from .._matrix_steps import ROUNDING_SIZE, on_decimals
+
+    scale = float(np.max(np.abs(values))) if np.size(values) else 0.0
+    with on_decimals():
+        form, _, pivots, _ = staircase(matrix, False, None)
+    for row, column in enumerate(pivots):
+        size = abs(float(form[row, column]))
+        if 0 < size < ROUNDING_SIZE * scale:
+            print(f"Note: the step in column {column + 1} starts with only {size:.3g}, about the size of rounding in "
+                  "decimals (below 1e-12 times the biggest number). The fractions keep it, so it counts as a step; "
+                  "if the numbers were measured or rounded, it may be 0, and the rank smaller. "
+                  "grid.round_to(with_decimals=...) first shows the staircase of the rounded numbers.")
 
 
 class GridWords29:
@@ -45,15 +59,21 @@ class GridWords29:
         zeros above and below it ([[1, 0, -1], [0, 1, 2]]); the pivot columns (where the steps start) are printed,
         and how many there are is the rank. together_with= a right side (a list, one number for each row, or rows)
         carries it along through the same row steps, which solves grid times x = right side by hand (with
-        reduced=True). SymPy echelon_form, rref and rref_rhs on the numbers as exact fractions (NumPy and SciPy have
-        no row echelon form), for grids up to 12 x 12; the fractions are printed and the answer is a new grid of
-        decimals (with together_with=, a dict of the staircase form and the right side). Nothing changes in the
-        grid. Also on an exact grid (sdata.number_grid(..., exactly=True)). As MATLAB rref, R pracma::rref.
+        reduced=True). SymPy echelon_form, rref and rref_rhs on the numbers as exact fractions, exactly as they are
+        typed (NumPy and SciPy have no row echelon form), for grids up to 12 x 12; a step that starts with a number
+        below 1e-12 times the biggest number is said in a note, as it may be rounding; the fractions are printed
+        and the answer is a new grid of decimals (with together_with=, a dict of the staircase form and the right
+        side). Nothing changes in the grid. Also on an exact grid (sdata.number_grid(..., exactly=True)). As MATLAB
+        rref, R pracma::rref.
         """
+        from .._matrix_steps import on_decimals
+
         matrix = _exact(self._values, "find_staircase_form")
         right = None if together_with is None else matrix_of(together_with, "together_with=")
-        form, carried, pivots, how = staircase(matrix, reduced, right)
+        with on_decimals():
+            form, carried, pivots, how = staircase(matrix, reduced, right)
         say_staircase(form, carried, pivots, reduced, how, exact=False)
+        _tiny_pivots(np.asarray(self._values, dtype=float), matrix)
         print("The answer is a new grid of these as decimals.")
         from .numbers import NumberGrid
         from .._matrix_steps import decimals
@@ -153,8 +173,11 @@ class GridWords29:
         if key == "jacobian":
             raise SimplydataError('"jacobian" works on formulas with letters: sdata.number_grid([["x*y"], ["x + y"]], '
                                   'exactly=True).find_fact("jacobian", letters=["x", "y"]).')
+        from .._matrix_steps import on_decimals
+
         matrix = _exact(self._values, "find_fact")
-        kind, answer, how = exact_fact(matrix, key, row, column, letters)
+        with on_decimals():
+            kind, answer, how = exact_fact(matrix, key, row, column, letters)
         say_fact(key, kind, answer, how + ", on the numbers as exact fractions", row, column)
         if kind == "grid":
             return NumberGrid(decimals(answer, "find_fact"))

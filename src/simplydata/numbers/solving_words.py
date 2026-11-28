@@ -48,7 +48,7 @@ BREAK_DOWN = {
                       "grid = P times D times (P's inverse)"),
     "rank": ("the rank (full-rank) factorisation", "SymPy Matrix.rank_decomposition, the numbers as fractions",
              "grid = C times F"),
-    "bidiagonal": ("the bidiagonal form", "SymPy Matrix.bidiagonal_decomposition, on the decimals",
+    "two diagonals": ("the bidiagonal form", "SymPy Matrix.bidiagonal_decomposition, on the decimals",
                    "grid = U times B times Vt"),
 }
 JORDAN_HINT = ('The exact Jordan form is slow when the eigenvalues are not simple numbers (roots of a cubic ...); '
@@ -61,7 +61,8 @@ BREAK_DOWN_SPELLINGS = {"cossin": "cs", "cosine-sine": "cs", "cosine sine": "cs"
                         # batch 29: SymPy's names of the new values
                         "diagonalize": "diagonal form", "diagonalise": "diagonal form",
                         "rank_decomposition": "rank", "rank decomposition": "rank",
-                        "bidiagonal_decomposition": "bidiagonal", "bidiagonalize": "bidiagonal"}
+                        "bidiagonal_decomposition": "two diagonals", "bidiagonalize": "two diagonals",
+                        "bidiagonal": "two diagonals"}
 
 PARTS = {
     "svd": {"U": "columns of length 1 at right angles (the directions in the rows' space)",
@@ -99,7 +100,7 @@ PARTS = {
                       "D": "the eigenvalues on the diagonal, 0 elsewhere"},
     "rank": {"C": "the grid's columns that start a step of its staircase (as many as the rank)",
              "F": "the rows of the reduced staircase form that are not all zeros"},
-    "bidiagonal": {"U": "columns of length 1 at right angles", "B": "numbers on the diagonal and the one just above "
+    "two diagonals": {"U": "columns of length 1 at right angles", "B": "numbers on the diagonal and the one just above "
                                                                     "it only (upper bidiagonal)",
                    "Vt": "rows of length 1 at right angles"},
 }
@@ -221,15 +222,18 @@ def _jordan_parts(values) -> dict:
 
 
 def _sympy_parts(values, method: str) -> dict:
-    """break_down(test_method="rank" or "bidiagonal") on a grid of numbers (batch 29): SymPy rank_decomposition on the
+    """break_down(test_method="rank" or "two diagonals") on a grid of numbers (batch 29): SymPy rank_decomposition on
+    the
     numbers as exact fractions, and bidiagonal_decomposition on the decimals (SymPy Floats: exact square roots of
     fractions grow too fast; neither NumPy nor SciPy has a bidiagonal form)."""
-    from .._formula import MAX_EXACT_GRID, _guarded, exact_matrix, need_sympy
+    from .._formula import _guarded, need_sympy
+    from .._matrix_steps import exact_cells, on_decimals
 
     sp = need_sympy(f'break_down(test_method="{method}")')
     if method == "rank":
-        matrix = exact_matrix(values, "break_down", MAX_EXACT_GRID)
-        c, f = _guarded(matrix.rank_decomposition, what="SymPy rank_decomposition")
+        matrix = exact_cells(values, "break_down")
+        with on_decimals():
+            c, f = _guarded(matrix.rank_decomposition, what="SymPy rank_decomposition")
         return {"C": np.array(c.evalf().tolist(), dtype=float).reshape(c.shape),
                 "F": np.array(f.evalf().tolist(), dtype=float).reshape(f.shape)}
     u, b, vt = _guarded(sp.Matrix(values.tolist()).bidiagonal_decomposition, what="SymPy bidiagonal_decomposition")
@@ -411,7 +415,7 @@ class SolvingWords:
         Jordan form, exactly; SymPy jordan_form), "diagonal form" (grid = P D P^-1 with the eigenvalues in D; SciPy
         linalg.eig, for a grid with real eigenvalues and enough eigenvectors), "rank" (grid = C F, a column grid and
         a row grid as wide as the rank; SymPy rank_decomposition on the numbers as exact fractions, up to 12 x 12)
-        or "bidiagonal" (grid = U B Vt with B upper bidiagonal; SymPy bidiagonal_decomposition on the decimals,
+        or "two diagonals" (grid = U B Vt with B upper bidiagonal; SymPy bidiagonal_decomposition on the decimals,
         Householder steps, as LAPACK gebrd; rounding left outside the two diagonals is set to 0). All from SciPy
         linalg, as R svd(), qr(), chol() and MATLAB svd,
         qr, lu, chol, schur, ldl, hess, qz, jordan. svd, qr and rq give the short (economic) form, as R. Nothing
@@ -501,7 +505,7 @@ class SolvingWords:
                                       "eigenvalue without enough eigenvectors, so P has almost no inverse). "
                                       'test_method="jordan" gives its Jordan form.')
             parts = {"P": np.real(v), "D": np.diag(np.real(w))}
-        elif test_method in ("rank", "bidiagonal"):
+        elif test_method in ("rank", "two diagonals"):
             parts = _sympy_parts(values, test_method)
         else:
             other = _values_of(together_with, "break_down", f'{self._name}.break_down(test_method="qz", '

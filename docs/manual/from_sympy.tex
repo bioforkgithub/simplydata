@@ -236,11 +236,15 @@ to columns. \code{grid.find\_fact} gives the facts with no word of their own: \c
 \code{"cofactors"}, \code{"cofactor"} and \code{"minor"} (with \code{row=} and \code{column=}), \code{"minor
 grid"}, \code{"characteristic polynomial"}, \code{"row space"}, \code{"left eigenvectors"}, \code{"jacobian"} (a
 column of formulas, by \code{letters=}) and \code{"unit length"}. \code{grid.check\_if\_grid\_is} knows SymPy's
-kinds of matrix (\code{"positive definite"}, \code{"nilpotent"}, \code{"diagonalizable"}, \code{"row echelon
-form"}, \code{"with letters"} and more); \code{break\_down} adds \code{"diagonal form"} (\code{diagonalize}),
-\code{"rank"} and \code{"bidiagonal"}; \code{take\_inverse(modulo=26)} is \code{inv\_mod}, as in the Hill
-cipher; and \code{add\_rows} and \code{add\_columns} are \code{row\_insert} and \code{col\_insert}. On an exact
-grid the grid words for rows, columns, parts, turns, sums and products work too, with SymPy underneath.
+kinds of matrix in plain words (\code{"positive definite"}, \code{"mixed signs"} for indefinite, \code{"power
+becomes zero"} for nilpotent, \code{"almost upper triangle"} for upper Hessenberg, \code{"staircase form"} for row
+echelon form, \code{"diagonalizable"}, \code{"with letters"} and more; the textbook names work too). On a grid of
+numbers the definite kinds come from SciPy's eigenvalues of the symmetric part, with an eigenvalue of the size of
+rounding counted as 0 (the sentence prints the tolerance). \code{break\_down} adds \code{"diagonal form"}
+(\code{diagonalize}), \code{"rank"} and \code{"two diagonals"} (the bidiagonal form);
+\code{take\_inverse(modulo=26)} is \code{inv\_mod}, as in the Hill cipher; and \code{add\_rows} and
+\code{add\_columns} are \code{row\_insert} and \code{col\_insert}. On an exact grid the grid words for rows,
+columns, parts, turns, sums and products work too, with SymPy underneath.
 
 \begin{lstlisting}[style=py]
 grid = sdata.number_grid([[2, 4], [1, 3]], exactly=True)

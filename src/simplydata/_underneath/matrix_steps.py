@@ -83,18 +83,18 @@ KINDS = [
     ("positive semidefinite", "[[1, 1], [1, 1]]", "m.is_positive_semidefinite"),
     ("negative definite", "[[-2, 1], [1, -2]]", "m.is_negative_definite"),
     ("negative semidefinite", "[[-1, -1], [-1, -1]]", "m.is_negative_semidefinite"),
-    ("indefinite", "[[1, 2], [2, 1]]", "m.is_indefinite"),
+    ("mixed signs", "[[1, 2], [2, 1]]", "m.is_indefinite"),
     ("diagonalizable", "[[1, 1], [0, 1]]", "m.is_diagonalizable()"),
-    ("nilpotent", "[[0, 1, 2], [0, 0, 3], [0, 0, 0]]", "m.is_nilpotent()"),
+    ("power becomes zero", "[[0, 1, 2], [0, 0, 3], [0, 0, 0]]", "m.is_nilpotent()"),
     ("anti-symmetric", "[[0, 2], [-2, 0]]", "m.is_anti_symmetric()"),
     ("square", "[[1, 2, 3], [4, 5, 6]]", "m.is_square"),
     ("all zeros", "[[0, 0], [0, 0]]", "m.is_zero_matrix"),
     ("identity", "[[1, 0], [0, 1]]", "m.is_Identity"),
-    ("upper hessenberg", "[[1, 2, 3], [4, 5, 6], [0, 7, 8]]", "m.is_upper_hessenberg"),
-    ("lower hessenberg", "[[1, 2, 0], [4, 5, 6], [7, 8, 9]]", "m.is_lower_hessenberg"),
+    ("almost upper triangle", "[[1, 2, 3], [4, 5, 6], [0, 7, 8]]", "m.is_upper_hessenberg"),
+    ("almost lower triangle", "[[1, 2, 0], [4, 5, 6], [7, 8, 9]]", "m.is_lower_hessenberg"),
     ("strongly diagonally dominant", "[[3, 1], [1, 3]]", "m.is_strongly_diagonally_dominant"),
     ("weakly diagonally dominant", "[[2, 2], [1, 3]]", "m.is_weakly_diagonally_dominant"),
-    ("row echelon form", "[[1, 2, 3], [0, 0, 4]]", "m.is_echelon"),
+    ("staircase form", "[[1, 2, 3], [0, 0, 4]]", "m.is_echelon"),
     ("with letters", '[["a", 1], [0, 1]]', "m.is_symbolic()"),
 ]
 
@@ -114,8 +114,8 @@ ENTRIES = [
         """},
         compare="value",
         tolerance=0.0,
-        choices=("the numbers as exact fractions (NumPy and SciPy have no row echelon form), so no rounding tips a "
-                 "cell to 0 or away from it.",
+        choices=("the numbers as exact fractions, exactly as typed (NumPy and SciPy have no row echelon form); a "
+                 "step that starts with a number below 1e-12 times the biggest number is said in a note.",
                  "the plain row echelon form unless reduced=True asks for the reduced one.",),
         also="simplydata also prints the pivot columns and the rank, and works on an exact grid with letters.",
     ),
@@ -209,16 +209,26 @@ ENTRIES = [
             grid = sdata.number_grid([[2, 0.5], [0.5, 1]])
             grid.check_if_grid_is("positive definite")
         """,
-        code={"SymPy": """
-            import sympy as sp
+        code={"SciPy": """
+            import numpy as np
+            from scipy import linalg
             # grid.check_if_grid_is("positive definite")
-            m = sp.Matrix([[2, sp.Rational(1, 2)], [sp.Rational(1, 2), 1]])   # (1)
+            g = np.array([[2, 0.5], [0.5, 1]])
+            e = linalg.eigvalsh((g + g.T) / 2)   # (1)
+            bool(np.all(e > len(e) * np.finfo(float).eps * np.abs(e).max()))   # (2)
+        """, "SymPy": """
+            import sympy as sp
+            # on an exact grid: grid.check_if_grid_is("positive definite")
+            m = sp.Matrix([[2, sp.Rational(1, 2)], [sp.Rational(1, 2), 1]])
             bool(m.is_positive_definite)
         """},
         compare="value",
-        choices=("on a grid of numbers, the numbers as exact fractions, so rounding cannot tip an eigenvalue of "
-                 "0 one way or the other.",),
-        also="simplydata also says what the kind means, and works on an exact grid with letters.",
+        choices=("the eigenvalues of the symmetric part (grid + its transpose) / 2, as SymPy defines the definite "
+                 "kinds for a grid that is not symmetric.",
+                 "an eigenvalue within n x machine epsilon x the biggest eigenvalue size of 0 counts as 0 (NumPy "
+                 "matrix_rank's tolerance); within= sets another.",),
+        also="simplydata also prints the smallest and biggest eigenvalue and the tolerance, and gives SymPy's exact "
+             "answer on an exact grid with letters.",
     ),
     *[_kind(kind, rows, line) for kind, rows, line in KINDS],
     # ------------------------------------------------------------------ M5: three more decompositions
@@ -266,16 +276,16 @@ ENTRIES = [
         choices=("the numbers as exact fractions, so the rank and the staircase have no rounding.",),
     ),
     Entry(
-        word="grid.break_down", option='test_method="bidiagonal"',
+        word="grid.break_down", option='test_method="two diagonals"',
         ours="""
             grid = sdata.number_grid([[4, 1, 0], [1, 3, 1], [0, 1, 2]])
-            parts = grid.break_down(test_method="bidiagonal")
+            parts = grid.break_down(test_method="two diagonals")
             parts["B"].as_numpy().tolist()
         """,
         code={"SymPy": """
             import numpy as np
             import sympy as sp
-            # grid.break_down(test_method="bidiagonal")
+            # grid.break_down(test_method="two diagonals")
             m = sp.Matrix([[4.0, 1, 0], [1, 3, 1], [0, 1, 2]])   # (1)
             u, b, vt = m.bidiagonal_decomposition()
             np.triu(np.tril(np.array(b.tolist(), dtype=float), 1)).tolist()   # (2)

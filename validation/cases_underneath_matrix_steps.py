@@ -224,7 +224,8 @@ def cases(Case):
              parent=_code("""
                  import sympy as sp
                  x, y = sp.symbols("x y")
-                 found = np.array(sp.Matrix([x * y, x + y**2]).jacobian([x, y]).subs({x: 2, y: 3}).tolist(), dtype=float)
+                 slopes = sp.Matrix([x * y, x + y**2]).jacobian([x, y]).subs({x: 2, y: 3})
+                 found = np.array(slopes.tolist(), dtype=float)
                  {f"cell {i + 1}": float(v) for i, v in enumerate(np.ravel(found))}
              """), parent_label="SymPy jacobian", parent_tolerance=0.0),
         # ---------------------------------------------------------------- M4: the kinds of grid
@@ -238,7 +239,7 @@ def cases(Case):
              r=f"list(answer = as.numeric(all(eigen(-{IRIS_R})$values < 0)))"),
         kind("negative semidefinite", "minus the iris correlations is negative semidefinite", "iris", f"-{CORR}",
              "np.all(np.linalg.eigvalsh(g) <= 0)", "NumPy eigvalsh: no eigenvalue above 0"),
-        kind("indefinite", "the iris correlations minus 0.5 on the diagonal are indefinite (eigenvalues of both "
+        kind("mixed signs", "the iris correlations minus 0.5 on the diagonal are indefinite (eigenvalues of both "
              "signs)", "iris", f"{CORR} - 0.5 * np.eye(4)",
              "np.any(np.linalg.eigvalsh(g) > 0) and np.any(np.linalg.eigvalsh(g) < 0)",
              "NumPy eigvalsh: eigenvalues of both signs",
@@ -246,7 +247,8 @@ def cases(Case):
         kind("diagonalizable", "the iris correlations are diagonalizable (a symmetric grid always is)", "iris", CORR,
              "np.linalg.cond(np.linalg.eig(g)[1]) < 1e8",
              "NumPy eig: the eigenvectors have an inverse (condition number below 1e8)"),
-        kind("nilpotent", "the part of AirPassengers' first 3 years x 3 months above the diagonal is nilpotent",
+        kind("power becomes zero", "the part of AirPassengers' first 3 years x 3 months above the diagonal is "
+             "nilpotent (a power of it becomes zero)",
              "AirPassengers", f"np.triu({AP}[:3, :3], 1)", "not np.any(np.linalg.matrix_power(g, 3))",
              "NumPy matrix_power: its cube is all zeros"),
         kind("anti-symmetric", "AirPassengers' first 3 years x 3 months minus its transpose is anti-symmetric",
@@ -258,10 +260,10 @@ def cases(Case):
              f"{AP}[:3, :3]", "not np.any(g)", "NumPy any"),
         kind("identity", "the iris correlations are not the identity", "iris", CORR, "np.array_equal(g, np.eye(4))",
              "NumPy array_equal with eye"),
-        kind("upper hessenberg", "the Hessenberg form of the iris correlations (SciPy hessenberg) is upper "
+        kind("almost upper triangle", "the Hessenberg form of the iris correlations (SciPy hessenberg) is upper "
              "Hessenberg", "iris", f"__import__('scipy.linalg').linalg.hessenberg({CORR})",
              "not np.any(np.tril(g, -2))", "NumPy tril: zeros below the first diagonal under the main one"),
-        kind("lower hessenberg", "the Hessenberg form of the iris correlations, turned round, is lower Hessenberg",
+        kind("almost lower triangle", "the Hessenberg form of the iris correlations, turned round, is lower Hessenberg",
              "iris", f"__import__('scipy.linalg').linalg.hessenberg({CORR}).T", "not np.any(np.triu(g, 2))",
              "NumPy triu: zeros above the first diagonal over the main one"),
         kind("strongly diagonally dominant", "the iris correlations plus 2 on the diagonal are strongly diagonally "
@@ -271,7 +273,7 @@ def cases(Case):
         kind("weakly diagonally dominant", "the iris correlations are not weakly diagonally dominant", "iris", CORR,
              "np.all(2 * np.abs(np.diag(g)) >= np.abs(g).sum(axis=1))",
              "NumPy: each diagonal number at least as big in size as the rest of its row"),
-        kind("row echelon form", "AirPassengers' first 3 years x 4 months is not in row echelon form",
+        kind("staircase form", "AirPassengers' first 3 years x 4 months is not in row echelon form",
              "AirPassengers", f"{AP}[:3, :4]", "__import__('sympy').Matrix(g.tolist()).is_echelon",
              "SymPy is_echelon"),
         kind("with letters", "the iris correlations hold no letters", "iris", CORR, "False",
@@ -304,16 +306,16 @@ def cases(Case):
                  found = {AP}[:3, :4].astype(float)
                  {{**{CELLS}, "columns of C": float(np.linalg.matrix_rank(found))}}
              """, "the grid itself, and NumPy matrix_rank", option='test_method="rank"', tolerance=1e-12),
-        real("grid.break_down", 'test_method="bidiagonal": B has the singular values of the iris correlations',
+        real("grid.break_down", 'test_method="two diagonals": B has the singular values of the iris correlations',
              "iris",
              f"""
-                 parts = sdata.number_grid({CORR}.tolist()).break_down(test_method="bidiagonal")
+                 parts = sdata.number_grid({CORR}.tolist()).break_down(test_method="two diagonals")
                  found = np.linalg.svd(parts["B"].as_numpy(), compute_uv=False)
                  {CELLS}
              """, f"""
                  found = np.linalg.svd({CORR}, compute_uv=False)
                  {CELLS}
-             """, "NumPy svd of the grid (U and Vt keep the singular values)", option='test_method="bidiagonal"',
+             """, "NumPy svd of the grid (U and Vt keep the singular values)", option='test_method="two diagonals"',
              tolerance=1e-12,
              r=f"""
                  found <- svd({IRIS_R})$d

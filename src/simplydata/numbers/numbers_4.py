@@ -205,6 +205,10 @@ class GridWords4:
         from .._matrix_steps import inverse_mod
 
         sp = need_sympy("take_inverse(modulo=)")
+        if isinstance(modulo, (int, np.integer)) and not isinstance(modulo, bool) and modulo > np.iinfo(np.int64).max:
+            raise SimplydataError("take_inverse(modulo=) on a grid of numbers takes a modulo up to 2**63 - 1 (the "
+                                  "biggest whole number a grid of numbers holds); for a bigger one use an exact grid: "
+                                  "sdata.number_grid(..., exactly=True).take_inverse(modulo=...).")
         values = np.asarray(self._values)
         if values.dtype.kind == "f" and not (np.isfinite(values).all() and np.array_equal(values, np.round(values))):
             raise SimplydataError("take_inverse(modulo=) needs whole numbers in every cell (as the numbers of letters "

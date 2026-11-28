@@ -23,13 +23,19 @@ over for now point to a word; every new word works on a grid of numbers and on a
   (`letters=`, on a column of formulas) and `"unit length"` (SymPy `adjugate`, `cofactor_matrix`, `cofactor`,
   `minor`, `minor_submatrix`, `charpoly`, `rowspace`, `left_eigenvects`, `jacobian`, `normalized`).
 - `grid.check_if_grid_is(...)`: 17 new kinds: `"positive definite"`, `"positive semidefinite"`, `"negative
-  definite"`, `"negative semidefinite"`, `"indefinite"`, `"diagonalizable"`, `"nilpotent"`, `"anti-symmetric"`,
-  `"square"`, `"all zeros"`, `"identity"`, `"upper hessenberg"`, `"lower hessenberg"`, `"strongly diagonally
-  dominant"`, `"weakly diagonally dominant"`, `"row echelon form"`, `"with letters"` (SymPy `is_positive_definite`
-  ... `is_symbolic`; on a grid of numbers the eigenvalue kinds are SymPy's answers on the exact fractions, the
-  others are read from the cells with NumPy and SciPy `bandwidth`).
+  definite"`, `"negative semidefinite"`, `"mixed signs"`, `"diagonalizable"`, `"power becomes zero"`,
+  `"anti-symmetric"`, `"square"`, `"all zeros"`, `"identity"`, `"almost upper triangle"`, `"almost lower triangle"`, `"strongly diagonally
+  dominant"`, `"weakly diagonally dominant"`, `"staircase form"`, `"with letters"` (SymPy `is_positive_definite`
+  ... `is_symbolic`). Plain names, with the textbook names as other names: "mixed signs" (indefinite), "power
+  becomes zero" (nilpotent), "almost upper triangle" and "almost lower triangle" (upper and lower Hessenberg),
+  "staircase form" (row echelon form), "anti-symmetric" (skew-symmetric). On a grid of numbers the definite kinds
+  come from SciPy `eigvalsh` on the symmetric part, an eigenvalue within n x machine epsilon x the biggest of 0
+  counting as 0 (`within=` sets another tolerance); "diagonalizable" and "power becomes zero" are SymPy's answers on
+  the numbers as typed, with a note for decimals; the others are read from the cells with NumPy and SciPy
+  `bandwidth`.
 - `grid.break_down(test_method=...)`: `"diagonal form"` (SciPy `eig`; SymPy `diagonalize` on an exact grid),
-  `"rank"` (SymPy `rank_decomposition`) and `"bidiagonal"` (SymPy `bidiagonal_decomposition`); an exact grid also
+  `"rank"` (SymPy `rank_decomposition`) and `"two diagonals"` (the bidiagonal form, SymPy
+  `bidiagonal_decomposition`; "bidiagonal" works too); an exact grid also
   takes `"jordan"`.
 - `grid.take_inverse(modulo=26)`: the inverse modulo a whole number, as in the Hill cipher (SymPy `inv_mod`).
 - `grid.add_rows([[...]], before_row=2)` and `grid.add_columns([[...]], before_column=2)`: rows and columns put in

@@ -41,15 +41,17 @@ MATRIX_SPELLINGS = {"logm": "log", "logarithm": "log", "ln": "log", "sqrtm": "sq
 # check_if_grid_is(kind): SciPy linalg.issymmetric, ishermitian, and bandwidth for the shapes
 GRID_KINDS = ("symmetric", "hermitian", "diagonal", "upper triangle", "lower triangle", "banded",
               # batch 29 (approved by Manish 2026-11-28, M4): SymPy's kinds of matrix
-              "positive definite", "positive semidefinite", "negative definite", "negative semidefinite", "indefinite",
-              "diagonalizable", "nilpotent", "anti-symmetric", "square", "all zeros", "identity", "upper hessenberg",
-              "lower hessenberg", "strongly diagonally dominant", "weakly diagonally dominant", "row echelon form",
-              "with letters")
+              "positive definite", "positive semidefinite", "negative definite", "negative semidefinite", "mixed signs",
+              "diagonalizable", "power becomes zero", "anti-symmetric", "square", "all zeros", "identity",
+              "almost upper triangle", "almost lower triangle", "strongly diagonally dominant",
+              "weakly diagonally dominant", "staircase form", "with letters")
 OLD_KINDS = GRID_KINDS[:6]
-# batch 29: kinds checked by SymPy on the numbers as exact fractions (they depend on the eigenvalues or on exact
-# elimination, which rounding could tip one way or the other); the other new kinds are read from the cells directly
-EXACT_FRACTION_KINDS = ("positive definite", "positive semidefinite", "negative definite", "negative semidefinite",
-                        "indefinite", "diagonalizable", "nilpotent")
+# batch 29: the definite kinds come from the eigenvalues of the symmetric part (SciPy linalg.eigvalsh, through
+# find_eigenvalues), with an eigenvalue within a stated tolerance of 0 counted as 0; "diagonalizable" and "power becomes
+# zero" are SymPy's answers on the numbers exactly as typed; the other new kinds are read from the cells directly
+DEFINITE_KINDS = ("positive definite", "positive semidefinite", "negative definite", "negative semidefinite",
+                  "mixed signs")
+EXACT_FRACTION_KINDS = ("diagonalizable", "power becomes zero")
 GRID_KIND_SPELLINGS = {"issymmetric": "symmetric", "ishermitian": "hermitian", "bandwidth": "banded",
                        "upper triangular": "upper triangle", "lower triangular": "lower triangle",
                        "triangular upper": "upper triangle", "triangular lower": "lower triangle", "band": "banded"}
@@ -212,14 +214,20 @@ class MatrixWords:
         SciPy. R isSymmetric() and MATLAB issymmetric, bandwidth.
 
         Batch 29 (SymPy's kinds of matrix): "positive definite", "positive semidefinite", "negative definite",
-        "negative semidefinite" and "indefinite" (the signs that x times grid times x can take, from the symmetric
-        part of the grid, as SymPy), "diagonalizable" (grid = P D P^-1) and "nilpotent" (a power of it is all
-        zeros) are checked by SymPy (is_positive_definite ... is_nilpotent) on the numbers as exact fractions, so
-        rounding cannot tip the answer, for grids up to 12 x 12. "anti-symmetric", "square", "all zeros",
-        "identity", "upper hessenberg" and "lower hessenberg" (zeros below, or above, the first diagonal next to the
+        "negative semidefinite" and "mixed signs" (indefinite: the signs that x times grid times x can take) come from
+        the eigenvalues of the symmetric part of the grid ((grid + its transpose) / 2, as SymPy defines them; SciPy
+        linalg.eigvalsh), and an eigenvalue within n x machine epsilon x the biggest eigenvalue size of 0 counts as 0
+        (NumPy matrix_rank's tolerance; within= sets another, and the sentence prints it). "diagonalizable" (grid = P
+        D P^-1) and "power becomes zero" (nilpotent: a power of it is all zeros) are SymPy's answers (is_diagonalizable,
+        is_nilpotent) on the numbers exactly as typed, for grids up to 12 x 12; for measured decimals a tiny change
+        can flip them, and the sentence says so. "anti-symmetric", "square", "all zeros",
+        "identity", "almost upper triangle" and "almost lower triangle" (upper and lower Hessenberg: zeros below, or
+        above, the first diagonal next to the
         main one; SciPy linalg.bandwidth), "strongly diagonally dominant" and "weakly diagonally dominant" (each
         diagonal number bigger, or at least as big, in size than the sizes of the rest of its row added up; NumPy)
-        and "row echelon form" (a staircase; SymPy is_echelon) are read from the cells. "with letters" is always No
+        and "staircase form" (row echelon form; SymPy is_echelon) are read from the cells. The textbook names
+        "indefinite", "nilpotent", "upper hessenberg", "lower hessenberg", "row echelon form" and "skew-symmetric"
+        work too. "with letters" is always No
         on a grid of numbers. A grid that is not square is none of the kinds that need a square grid, and the
         sentence says so. On an exact grid (sdata.number_grid(..., exactly=True)) every kind is SymPy's own answer.
         """
@@ -331,6 +339,35 @@ def _kind_words(kind: str) -> str:
             "banded": "banded (zeros away from a band round the diagonal)"}[kind]
 
 
+def _definite(values, chosen: str, within) -> bool:
+    """The definite kinds on a grid of numbers: the signs of the eigenvalues of the symmetric part, from SciPy
+    linalg.eigvalsh through find_eigenvalues (simplydata's eigenvalue word), with an eigenvalue within the tolerance of
+    0 counted as 0."""
+    import contextlib
+    import io
+
+    from .._matrix_steps import say_kind
+    from .numbers import NumberGrid
+
+    symmetric = np.divide(np.add(values, values.T), 2)
+    with contextlib.redirect_stdout(io.StringIO()):
+        table = NumberGrid(symmetric).find_eigenvalues()
+    found = np.asarray(table.get_column("eigenvalue").as_numpy(), dtype=float)
+    biggest = float(np.max(np.abs(found))) if found.size else 0.0
+    tolerance = float(within) if within is not None else found.size * float(np.finfo(float).eps) * biggest
+    above, below = bool(np.any(found > tolerance)), bool(np.any(found < -tolerance))
+    zero = bool(np.any(np.abs(found) <= tolerance))
+    answer = {"positive definite": above and not below and not zero, "positive semidefinite": not below,
+              "negative definite": below and not above and not zero, "negative semidefinite": not above,
+              "mixed signs": above and below}[chosen]
+    rule = (f"within={say(within)}" if within is not None else
+            f"{found.size} x machine epsilon x {biggest:.6g} = {tolerance:.3g}, NumPy matrix_rank's tolerance")
+    low, high = float(np.min(found)), float(np.max(found))
+    return say_kind(chosen, answer, f"SciPy linalg.eigvalsh on the symmetric part (grid + its transpose) / 2: "
+                                    f"smallest eigenvalue {low:.6g}, biggest {high:.6g}; an eigenvalue within "
+                                    f"{tolerance:.3g} of 0 counts as 0 ({rule})")
+
+
 def _new_kind(values, chosen: str, within):
     """check_if_grid_is with a kind of batch 29 (approved by Manish 2026-11-28, M4), on a grid of numbers."""
     from scipy import linalg
@@ -338,9 +375,9 @@ def _new_kind(values, chosen: str, within):
     from .._matrix_steps import SQUARE_KINDS, exact_kind, say_kind, say_not_square
 
     rows, columns = values.shape
-    if within is not None:
-        raise SimplydataError(f'within= goes with "symmetric" and "hermitian"; "{chosen}" is checked on the numbers '
-                              "exactly as they are.")
+    if within is not None and chosen not in DEFINITE_KINDS:
+        raise SimplydataError(f'within= goes with "symmetric", "hermitian" and the definite kinds; "{chosen}" is '
+                              "checked on the numbers exactly as they are.")
     if chosen == "with letters":
         print('No: a grid of numbers holds no letters (an exact grid may: sdata.number_grid([["a", 1], [0, 1]], '
               "exactly=True)).")
@@ -349,21 +386,29 @@ def _new_kind(values, chosen: str, within):
         return say_kind(chosen, rows == columns, f"{amount(rows, 'row')} and {amount(columns, 'column')}")
     if chosen in SQUARE_KINDS and rows != columns:
         return say_not_square(chosen, rows, columns)
+    if chosen in DEFINITE_KINDS:
+        return _definite(values, chosen, within)
     if chosen in EXACT_FRACTION_KINDS:
-        from .._formula import MAX_EXACT_GRID, exact_matrix
+        from .._matrix_steps import exact_cells, on_decimals
 
-        found, how = exact_kind(exact_matrix(values, "check_if_grid_is", MAX_EXACT_GRID), chosen)
+        with on_decimals():
+            found, how = exact_kind(exact_cells(values, "check_if_grid_is"), chosen)
         if found is None:  # pragma: no cover - SymPy settles a grid of exact fractions or runs out of time
             raise SimplydataError(f"SymPy cannot tell whether the grid is {chosen}.")
-        return say_kind(chosen, found, how + ", on the numbers as exact fractions")
-    if chosen == "row echelon form":
+        said = say_kind(chosen, found, how + ", on the numbers exactly as typed")
+        if not np.array_equal(values, np.round(values)):
+            print("Note: this is about the numbers exactly as typed; for measured or rounded decimals a change in the "
+                  "last digit can flip it (a grid of measurements is almost never exactly "
+                  + ("defective" if chosen == "diagonalizable" else "nilpotent") + ").")
+        return said
+    if chosen == "staircase form":
         from .._formula import need_sympy
 
-        sp = need_sympy('grid.check_if_grid_is("row echelon form")')
+        sp = need_sympy('grid.check_if_grid_is("staircase form")')
         return say_kind(chosen, bool(sp.Matrix(values.tolist()).is_echelon), "SymPy is_echelon")
-    if chosen in ("upper hessenberg", "lower hessenberg"):
+    if chosen in ("almost upper triangle", "almost lower triangle"):
         below, above = linalg.bandwidth(values)
-        found = (below if chosen == "upper hessenberg" else above) <= 1
+        found = (below if chosen == "almost upper triangle" else above) <= 1
         return say_kind(chosen, found, f"SciPy linalg.bandwidth: numbers on {amount(int(below), 'diagonal')} below "
                                        f"the main one and {amount(int(above), 'diagonal')} above it")
     if chosen == "all zeros":

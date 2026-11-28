@@ -54,54 +54,68 @@ EXACT_KINDS = {
     # batch 29 (approved by Manish 2026-11-28, M4)
     "positive definite": ("is_positive_definite", False), "positive semidefinite": ("is_positive_semidefinite", False),
     "negative definite": ("is_negative_definite", False), "negative semidefinite": ("is_negative_semidefinite", False),
-    "indefinite": ("is_indefinite", False), "diagonalizable": ("is_diagonalizable", True),
-    "nilpotent": ("is_nilpotent", True), "anti-symmetric": ("is_anti_symmetric", True), "square": ("is_square", False),
+    "mixed signs": ("is_indefinite", False), "diagonalizable": ("is_diagonalizable", True),
+    "power becomes zero": ("is_nilpotent", True), "anti-symmetric": ("is_anti_symmetric", True),
+    "square": ("is_square", False),
     "all zeros": ("is_zero_matrix", False), "identity": ("is_Identity", False),
-    "upper hessenberg": ("is_upper_hessenberg", False), "lower hessenberg": ("is_lower_hessenberg", False),
+    "almost upper triangle": ("is_upper_hessenberg", False), "almost lower triangle": ("is_lower_hessenberg", False),
     "strongly diagonally dominant": ("is_strongly_diagonally_dominant", False),
-    "weakly diagonally dominant": ("is_weakly_diagonally_dominant", False), "row echelon form": ("is_echelon", False),
+    "weakly diagonally dominant": ("is_weakly_diagonally_dominant", False), "staircase form": ("is_echelon", False),
     "with letters": ("is_symbolic", True),
 }
 NEW_KINDS = tuple(list(EXACT_KINDS)[5:])
 # the kinds a grid that is not square never is (said without asking SymPy, as for symmetric)
 SQUARE_KINDS = ("positive definite", "positive semidefinite", "negative definite", "negative semidefinite",
-                "indefinite", "diagonalizable", "nilpotent", "anti-symmetric", "identity",
+                "mixed signs", "diagonalizable", "power becomes zero", "anti-symmetric", "identity",
                 "strongly diagonally dominant", "weakly diagonally dominant")
 KIND_WORDS = {
     "positive definite": "positive definite (x times grid times x is above 0 for every x that is not 0)",
     "positive semidefinite": "positive semidefinite (x times grid times x is 0 or more for every x)",
     "negative definite": "negative definite (x times grid times x is below 0 for every x that is not 0)",
     "negative semidefinite": "negative semidefinite (x times grid times x is 0 or less for every x)",
-    "indefinite": "indefinite (x times grid times x is above 0 for some x and below 0 for others)",
+    "mixed signs": "of mixed signs, indefinite (x times grid times x is above 0 for some x and below 0 for "
+                   "others)",
     "diagonalizable": "diagonalizable (grid = P D P^-1 with D diagonal)",
-    "nilpotent": "nilpotent (a power of it is all zeros)",
+    "power becomes zero": "one whose power becomes zero, nilpotent (a power of it is all zeros)",
     "anti-symmetric": "anti-symmetric (swapping rows and columns changes every sign)",
     "square": "square (as many rows as columns)", "all zeros": "all zeros",
     "identity": "the identity (1 on the diagonal, 0 elsewhere)",
-    "upper hessenberg": "upper Hessenberg (zeros below the first diagonal under the main one)",
-    "lower hessenberg": "lower Hessenberg (zeros above the first diagonal over the main one)",
+    "almost upper triangle": "almost an upper triangle, upper Hessenberg (zeros below the first diagonal under the "
+                             "main one)",
+    "almost lower triangle": "almost a lower triangle, lower Hessenberg (zeros above the first diagonal over the "
+                             "main one)",
     "strongly diagonally dominant": "strongly diagonally dominant (in each row the diagonal number is bigger in size "
                                     "than the sizes of the others added up)",
     "weakly diagonally dominant": "weakly diagonally dominant (in each row the diagonal number is at least as big in "
                                   "size as the sizes of the others added up)",
-    "row echelon form": "in row echelon form (a staircase: each row starts further right than the one above, rows of "
-                        "zeros at the bottom)",
+    "staircase form": "in staircase form, row echelon form (each row starts further right than the one above, rows "
+                      "of zeros at the bottom)",
     "with letters": "with letters (a cell holds a letter, such as a or x)",
     "symmetric": "symmetric", "hermitian": "hermitian", "diagonal": "diagonal (numbers on the main diagonal only)",
     "upper triangle": "an upper triangle (zeros below the diagonal)",
     "lower triangle": "a lower triangle (zeros above the diagonal)",
 }
 KIND_SPELLINGS = {"antisymmetric": "anti-symmetric", "anti symmetric": "anti-symmetric", "zero": "all zeros",
-                  "is_zero_matrix": "all zeros", "echelon": "row echelon form", "is_echelon": "row echelon form",
+                  "is_zero_matrix": "all zeros", "echelon": "staircase form", "is_echelon": "staircase form",
                   "diagonalisable": "diagonalizable", "positive semi-definite": "positive semidefinite",
                   "negative semi-definite": "negative semidefinite", "symbolic": "with letters",
-                  "is_symbolic": "with letters", "hessenberg": "upper hessenberg"}
+                  "is_symbolic": "with letters",
+                  # the textbook names (approved by Manish 2026-11-28): other names of the plain kinds
+                  "indefinite": "mixed signs", "is_indefinite": "mixed signs", "nilpotent": "power becomes zero",
+                  "is_nilpotent": "power becomes zero", "upper hessenberg": "almost upper triangle",
+                  "lower hessenberg": "almost lower triangle", "row echelon form": "staircase form",
+                  "echelon form": "staircase form", "skew-symmetric": "anti-symmetric",
+                  "skew symmetric": "anti-symmetric", "skewsymmetric": "anti-symmetric"}
+# a name that means two kinds: say which
+TWO_KINDS = {"hessenberg": ('"almost upper triangle" (upper Hessenberg: zeros below the first diagonal under the '
+                            'main one) or "almost lower triangle" (lower Hessenberg)')}
 
 # break_down(test_method=) on an exact grid: (SymPy call, what it is, how the parts multiply back, the part names)
 EXACT_BREAK_DOWN = {
     "diagonal form": ("diagonalize", "the diagonal form", "grid = P times D times (P's inverse)", ("P", "D")),
     "rank": ("rank_decomposition", "the rank (full-rank) factorisation", "grid = C times F", ("C", "F")),
-    "bidiagonal": ("bidiagonal_decomposition", "the bidiagonal form", "grid = U times B times Vt", ("U", "B", "Vt")),
+    "two diagonals": ("bidiagonal_decomposition", "the form with two diagonals (bidiagonal)",
+                      "grid = U times B times Vt", ("U", "B", "Vt")),
     "jordan": ("jordan_form", "the Jordan form", "grid = P times J times (P's inverse)", ("P", "J")),
 }
 BREAK_DOWN_HINT = ("Exact decompositions grow fast with square roots (the bidiagonal form of a 3 x 3 grid already "
@@ -192,6 +206,41 @@ def matrix_of(other, what: str, one_column: bool = True):
     raise SimplydataError(f"{what} needs a grid, or rows of numbers or formula text, such as [[1, 2], [3, 4]].")
 
 
+# a grid of decimals read as exact fractions: a pivot or value this small next to the biggest cell may be rounding
+ROUNDING_SIZE = 1e-12
+LONG_DECIMALS = ("A grid of decimals becomes long exact fractions (each decimal is the fraction it stands for); round "
+                 "the numbers first, such as grid.round_to(with_decimals=6), then try again.")
+
+
+def exact_cells(values, step: str, most: int | None = None):
+    """A grid of numbers as SymPy's exact fractions, with a size limit said in this word's own terms (the user gave no
+    exactly=True)."""
+    from ._formula import MAX_EXACT_GRID, exact_matrix
+
+    most = MAX_EXACT_GRID if most is None else most
+    values = np.asarray(values, dtype=float)
+    rows, columns = values.shape
+    if max(rows, columns) > most:
+        raise SimplydataError(f"grid.{step}() works on the numbers as exact fractions (SymPy), on grids of up to "
+                              f"{most} rows and {most} columns; this one is {rows} x {columns}.")
+    if not np.isfinite(values).all():
+        raise SimplydataError(f"grid.{step}() needs a number in every cell (no empty or infinite ones).")
+    return exact_matrix(values, step, most)
+
+
+class on_decimals:
+    """Around SymPy work on a grid of decimals: the 1000-digit stop says that decimals become long fractions."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, error, trace):
+        if isinstance(error, SimplydataError) and "exact answers may have up to" in str(error):
+            text = str(error).replace(" Use smaller numbers.", "")
+            raise SimplydataError(f"{text} {LONG_DECIMALS}") from None
+        return False
+
+
 def decimals(matrix, step: str):
     """An exact answer as decimals (SymPy evalf), for a grid of numbers."""
     found = _run(matrix.evalf, what="SymPy evalf")
@@ -228,7 +277,7 @@ def staircase(matrix, reduced, right, step: str = "find_staircase_form"):
 
 def say_staircase(form, carried, pivots, reduced: bool, how: str, exact: bool) -> None:
     rows, columns = form.shape
-    kind = "reduced row echelon form" if reduced else "row echelon form"
+    kind = "reduced row echelon form" if reduced else "staircase form"
     steps = ": each step starts with 1, with 0 above and below it" if reduced else ""
     how_exact = "exactly" if exact else "as exact fractions"
     print(f"The {kind} of the {rows} x {columns} grid (a staircase{steps}), {how_exact} ({how}):")
@@ -459,8 +508,13 @@ def read_kind(kind, kinds) -> str:
         raise SimplydataError("check_if_grid_is() needs a kind of grid, one of: " + ", ".join(f'"{k}"' for k in kinds)
                               + ".\nFor example:  grid.check_if_grid_is(\"symmetric\")")
     key = kind.strip().lower()
+    if key in TWO_KINDS:
+        raise SimplydataError(f'"{kind}" is two kinds of grid; say which: {TWO_KINDS[key]}.')
     key = KIND_SPELLINGS.get(key, GRID_KIND_SPELLINGS.get(key, key))
     if key not in kinds:
+        if "skew" in key or "anti" in key:  # a near miss of skew-symmetric is anti-symmetric, never "symmetric"
+            raise SimplydataError(f'.check_if_grid_is() does not know kind="{kind}".\nDid you mean '
+                                  'kind="anti-symmetric"? (skew-symmetric is its other name)')
         raise choice_error("check_if_grid_is", "kind", kind, list(kinds))
     return key
 
@@ -477,7 +531,7 @@ def exact_kind(matrix, kind: str):
     name, is_method = EXACT_KINDS[kind]
     call = operator.methodcaller(name) if is_method else operator.attrgetter(name)
     found = _run(call, matrix, what=f"SymPy {name}")
-    if kind == "indefinite" and found is None:
+    if kind == "mixed signs" and found is None:
         # SymPy's is_indefinite asks for the eigenvalues' signs, which it may not settle for big fractions; its own
         # definition: neither positive nor negative semidefinite (x times grid times x takes both signs)
         positive = _run(operator.attrgetter("is_positive_semidefinite"), matrix, what="SymPy is_positive_semidefinite")
@@ -517,7 +571,7 @@ def exact_parts(matrix, method: str) -> dict:
                               f"{matrix.cols}.")
     sp = _sympy("grid.break_down()")
     found = _guarded_parts(matrix, call)
-    if method == "bidiagonal":  # SymPy leaves its nested square roots unsimplified (a 0 below the band among them)
+    if method == "two diagonals":  # SymPy leaves its nested square roots unsimplified (a 0 below the band among them)
         found = [_run(sp.simplify, part, what="SymPy simplify") for part in found]
     return {name: _checked(part, "break_down") for name, part in zip(names, found)}
 
@@ -632,6 +686,16 @@ def exact_function(function, power):
     if {str(s) for s in expr.free_symbols} != {"x"}:
         raise SimplydataError('take_matrix_function() takes a formula of x, such as "1 / (1 + x)".')
     return sp.Lambda(next(iter(expr.free_symbols)), expr), None, function.strip()
+
+
+def _no_function_words(name: str, power) -> str:
+    """Why a matrix function has no answer on this exact grid, in words."""
+    if name == "power":
+        return (f"take_matrix_function(\"power\", power={power}): this grid has no such power (a negative power needs "
+                "an inverse, so the determinant must not be 0; a fractional power of a grid with an eigenvalue 0 and "
+                "too few eigenvectors, such as [[0, 1], [0, 0]], does not exist)")
+    return (f"take_matrix_function(\"{name}\"): the function has no value at an eigenvalue of this grid (log and "
+            "square root at 0, for example), or the grid has too few eigenvectors for it")
 
 
 # ---------------------------------------------------------------------------------------------- exact grid words
@@ -836,7 +900,11 @@ class ExactGridSteps:
 
     @friendly
     def multiply_as_matrix_by(self, other=None, from_the_left=False):
-        """Multiply the exact grid by another as matrices. answer = grid.multiply_as_matrix_by(other_grid)"""
+        """Multiply the exact grid by another as matrices. answer = grid.multiply_as_matrix_by(other_grid)
+
+        A list of numbers is a column (with from_the_left=True a row), and the answer is an exact grid of one column
+        (or row); on a grid of numbers a list gives numbers back.
+        """
         if not isinstance(from_the_left, bool):
             raise SimplydataError("from_the_left= needs True or False (no quotes).")
         if other is None:
@@ -862,6 +930,12 @@ class ExactGridSteps:
         if other is None:
             raise SimplydataError("check_if_same_as() needs the other grid.\nFor example:  "
                                   "grid.check_if_same_as(other)")
+        if isinstance(other, (list, tuple)) and other and not any(isinstance(v, (list, tuple)) for v in other) or \
+                getattr(getattr(other, "_values", None), "ndim", 2) == 1:
+            count = len(other) if isinstance(other, (list, tuple)) else other._values.size
+            print(f"No: the shapes differ (a grid of {self._matrix.rows} x {self._matrix.cols} against a list of "
+                  f"{count}), as on a grid of numbers.")
+            return False
         theirs = matrix_of(other, "check_if_same_as()", one_column=False)
         if theirs.shape != self._matrix.shape:
             print(f"No: the shapes differ ({self._matrix.rows} x {self._matrix.cols} against {theirs.rows} x "
@@ -883,16 +957,22 @@ class ExactGridSteps:
         from ._exact_grid import _check_size
 
         _check_size(self._matrix, "take_matrix_function")
-        if f is None:
-            new = _run(self._matrix.pow, exact_power, what="SymPy pow")
-            how = "SymPy pow"
-            said = f"the grid to the power {exact_power}"
-        else:
-            sp = _sympy("take_matrix_function()")
-            x = sp.Dummy("x")
-            new = _run(self._matrix.analytic_func, f(x), x, what="SymPy analytic_func")
-            how = "SymPy analytic_func"
-            said = f"the matrix function {name} of the grid"
+        sp = _sympy("take_matrix_function()")
+        try:
+            if f is None:
+                new = _run(self._matrix.pow, exact_power, what="SymPy pow")
+                how = "SymPy pow"
+                said = f"the grid to the power {exact_power}"
+            else:
+                x = sp.Dummy("x")
+                new = _run(self._matrix.analytic_func, f(x), x, what="SymPy analytic_func")
+                how = "SymPy analytic_func"
+                said = f"the matrix function {name} of the grid"
+        except (ValueError, ZeroDivisionError, NotImplementedError, sp.matrices.exceptions.MatrixError) as error:
+            raise SimplydataError(f"{_no_function_words(name, exact_power)} (SymPy: {error}).") from None
+        if any(cell.has(sp.zoo, sp.nan, sp.oo, -sp.oo) for cell in new):
+            raise SimplydataError(_no_function_words(name, exact_power) + " (SymPy's answer has an infinite or "
+                                  "undefined cell).")
         new = _checked(new, "take_matrix_function")
         print(f"{said[0].upper() + said[1:]} ({n} x {n}), exactly ({how}); not the {name} of each cell:")
         _print_rows(new)
