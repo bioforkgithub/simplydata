@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import re
 
+from ._hand_over_decisions import decide as decide_hand_overs
+
 # sdata.<name>: top-level words, and words people expect on sdata that live on a table or a chart.
 _SDATA = [
     ('sdata.get_example("lung", from_r_package="survival")', "get_rdataset rdata load_dataset"),
@@ -3824,6 +3826,10 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL), "table": _build(_TABLE + 
                "ndarray": _build(_NDARRAY), "npma": _build(_NPMA), "npstrings": _build(_NPSTRINGS),
                "matrix": _build(_MATRIX), "sympystats": _build(_SYMPYSTATS), "hierarchy": _build(_HIERARCHY),
                "sparse": _build(_SPARSE)}
+# hand-over decisions (approved by Manish 2026-11-28, "Yes go ahead"): each hand-over that stays one says why
+# (left on purpose, coming with the networks phase, or coming later), and the names an existing word already
+# does point to it (_hand_over_decisions.py)
+OTHER_NAMES = decide_hand_overs(OTHER_NAMES)
 
 # The namespaces: how each is typed in pandas and Polars, and how simplydata writes it ("str.replace")
 NAMESPACES = {"str": "text", "dt": "dates", "groupby": "groups", "group_by": "groups", "GroupBy": "groups",
