@@ -463,8 +463,8 @@ class MoreTableWords:
         show= also takes the summaries of add_rolling_column: "median", "standard deviation", "variance", "skewness",
         "kurtosis", "percentile" (percent=90), "standard error", "count of different values", "rank" (the place of
         this row's value among the rows so far, 1 for the smallest), "first", "last", and "correlation" or
-        "covariance" (with_column=), as pandas expanding().median(), std(), var(), skew(), kurt(), quantile(), sem(),
-        nunique(), rank(), first(), last(), corr() and cov():
+        "covariance" (with_column=), as pandas expanding() with median(), std(), var(), skew(), kurt(), quantile(),
+        sem(), nunique(), rank(), first(), last(), corr() and cov():
           table.add_running_column("spread_so_far", from_column="sales", show="standard deviation", sorted_by="date")
         by_running= runs a function you wrote on the rows so far: it gets their filled values as a list of numbers
         and gives back one number (pandas expanding().apply(f), Polars cumulative_eval).

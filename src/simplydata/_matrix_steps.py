@@ -898,27 +898,27 @@ class ExactGridSteps:
         _print_rows(new)
         return self._change(said, new)
 
-    @friendly
-    def multiply_as_matrix_by(self, other=None, from_the_left=False):
+    @friendly(others={"from_the_left": "other_first"})
+    def multiply_as_matrix_by(self, other=None, other_first=False):
         """Multiply the exact grid by another as matrices. answer = grid.multiply_as_matrix_by(other_grid)
 
-        A list of numbers is a column (with from_the_left=True a row), and the answer is an exact grid of one column
+        A list of numbers is a column (with other_first=True a row), and the answer is an exact grid of one column
         (or row); on a grid of numbers a list gives numbers back.
         """
-        if not isinstance(from_the_left, bool):
-            raise SimplydataError("from_the_left= needs True or False (no quotes).")
+        if not isinstance(other_first, bool):
+            raise SimplydataError("other_first= needs True or False (no quotes).")
         if other is None:
             raise SimplydataError("multiply_as_matrix_by() needs another grid.\nFor example:  "
                                   "grid.multiply_as_matrix_by(other_grid)")
-        theirs = matrix_of(other, "multiply_as_matrix_by()", one_column=not from_the_left)
-        first, second = (theirs, self._matrix) if from_the_left else (self._matrix, theirs)
+        theirs = matrix_of(other, "multiply_as_matrix_by()", one_column=not other_first)
+        first, second = (theirs, self._matrix) if other_first else (self._matrix, theirs)
         if first.cols != second.rows:
             raise SimplydataError(f"The two do not fit as matrices: the first has {first.cols} columns and the second "
                                   f"{second.rows} rows; they need to be the same.")
-        found = _checked(_run(self._matrix.rmultiply if from_the_left else self._matrix.multiply, theirs,
-                              what="SymPy " + ("rmultiply" if from_the_left else "multiply")), "multiply_as_matrix_by")
-        print(f"{'The other times the grid' if from_the_left else 'The grid times the other'}, as matrices, exactly "
-              f"(SymPy {'rmultiply' if from_the_left else 'multiply'}):")
+        found = _checked(_run(self._matrix.rmultiply if other_first else self._matrix.multiply, theirs,
+                              what="SymPy " + ("rmultiply" if other_first else "multiply")), "multiply_as_matrix_by")
+        print(f"{'The other times the grid' if other_first else 'The grid times the other'}, as matrices, exactly "
+              f"(SymPy {'rmultiply' if other_first else 'multiply'}):")
         _print_rows(found)
         return type(self)(found)
 

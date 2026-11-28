@@ -417,7 +417,8 @@ class BaseTable:
         Three more file types: .avro (Polars write_avro), .orc (pandas to_orc, with pyarrow) and .xml (pandas
         to_xml, one element for each row). An HDF5 file (.h5, .hdf5) holds tables by name: in_table="samples"
         saves one and keeps the others (pandas to_hdf, PyTables; pip install "simplydata[files]").
-        colour_scale_on=["marks", "hours"] with a .html file colours each cell of those number columns by its value, light for small and dark for big, each column on its own scale
+        colour_scale_on=["marks", "hours"] with a .html file colours each cell of those number columns by its
+        value, light for small and dark for big, each column on its own scale
         (pandas Styler.background_gradient; pip install "simplydata[files]" for jinja2):
             table.save("report.html", colour_scale_on=["marks", "hours"])
         one_file_for_each="site" writes one file for each group, each in a folder named after its group

@@ -5,6 +5,44 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: the audit after batches 29-32 (the final numbers integration)
+
+Every public name of the namespaces below was typed into `sdata.help()` again with batches 29-32 joined (pandas 3.1.1,
+Polars 2.1.0, NumPy 2.5.4, SciPy 1.18.1, SymPy 1.14.0, seaborn 0.13.2), and each answer was classed by the audit's
+second classifier (a name whose help says a job "is left to" the library counts as a hand-over, never as a pointer):
+
+| library | names | word or pointer to a word or option | hand-over (to build) | left on purpose | networks phase | coming later | types, classes, settings | not covered |
+|---|---|---|---|---|---|---|---|---|
+| pandas | 800 | 695 | 1 | 103 | 0 | 0 | 1 | 0 |
+| Polars | 958 | 812 | 1 | 144 | 0 | 0 | 1 | 0 |
+| NumPy | 986 | 748 | 0 | 128 | 0 | 2 | 108 | 0 |
+| SciPy | 1612 | 1251 | 0 | 198 | 100 | 22 | 41 | 0 |
+| SymPy | 1265 | 860 | 5 | 244 | 5 | 131 | 20 | 0 |
+| seaborn | 98 | 98 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The 7 hand-overs still to build: `pd.DataFrame.style` and `pl.DataFrame.style` (cell formats other than the colour
+scale of a .html file), SymPy `Matrix.copyin_list` and `Matrix.copyin_matrix` (a block copied into a place other than
+the diagonal or a triangle), `Matrix.row_op` and `Matrix.zip_row_op` (a row made by a function of your own) and
+`sympy.stats.ChiNoncentral`. Checked: pandas DataFrame, Series, groupby, `.str`, `.dt`, the top level and the
+rolling, expanding, ewm and resample objects; Polars DataFrame, Series, expressions, `.str`, `.dt`, `.list`,
+group_by and the top level; NumPy's top level, `linalg`, `fft`, a Generator, `np.random`, array methods,
+`np.polynomial`, `np.ma` and `np.strings`; SciPy `stats` (with `qmc`), `optimize`, `integrate`, `interpolate`,
+`signal`, `linalg`, `special`, `fft`, `ndimage`, `spatial` (with `distance` and `transform`), `sparse` (with
+`sparse.linalg` and `csgraph`), `cluster`, `io` and `constants`; SymPy's top level, `Matrix` methods and
+`sympy.stats`; seaborn and `seaborn.objects`. Not checked name by name: `np.char`, `np.rec`, `np.emath`, `np.lib`,
+`np.testing`; SciPy `odr`, `datasets`, `differentiate`, `misc`; SymPy's other submodules; pandas `.cat`, `.sparse`,
+`.plot`, Index methods, `pd.api` and date offsets; Polars LazyFrame, `.cat`, `.struct`, `.arr`, `.bin`, `.name`,
+`.meta` and the selectors. (`np.expm1x`, which appears on NumPy only after SciPy is imported and is NumPy's `expm1`,
+is not a NumPy name and is left out of the count.)
+
+- Help for `pd.read_hdf`, `DataFrame.to_hdf`, `Series.to_hdf`, `pd.HDFStore` and `pl.read_ods` now points to
+  `sdata.table("store.h5", in_table=...)`, `table.save("store.h5", in_table=...)` and `sdata.table("sheet.ods")`
+  (batch 31 built them; their help still said they were left to pandas and Polars).
+- The exact grid's `multiply_as_matrix_by` takes `other_first=`, as the grid of numbers does since the renames of
+  batch 31; `from_the_left=` works for good as its other name.
+- CI: the ubuntu Python 3.12 job installs odfpy, so the .ods test writes its file and runs (`[files]` already brings
+  PyTables and fastexcel to every job).
+
 ### Added: batch 29: SymPy's matrix steps on grids (hand-over classes M1-M9)
 
 Approved by Manish 2026-11-28 (hand-over classes, "BUILD proposals" M1-M9). 81 of the 82 SymPy names that handed

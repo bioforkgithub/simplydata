@@ -658,22 +658,21 @@ grid.find_determinant()
 \end{lstlisting}
 
 \paragraph{How complete is simplydata?}
-We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
-NumPy: the top level, \code{linalg}, \code{fft}, a random Generator and \code{np.random}, the methods of an
-array, \code{np.polynomial}, \code{np.ma} and \code{np.strings}, 986 names. 743 lead to a simplydata word or
-option, 3 hand over to NumPy for now, 2 are coming later, and 130 are left to NumPy on purpose,
-each with its reason in \code{sdata.help()}: the masked arrays of \code{np.ma} (simplydata keeps an empty cell
-where NumPy masks a value), memory, storage types and random-number engines, and one-line calls such as
-\code{einsum} and \code{trim\_zeros}; the other 108 are data types, classes and settings, which simplydata
-chooses by itself. Not checked name by name: \code{np.char}, \code{np.rec}, \code{np.emath}, \code{np.lib} and
-\code{np.testing}.
+We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026,
+after batches 29-32). NumPy: the top level, \code{linalg}, \code{fft}, a random Generator and \code{np.random}, the
+methods of an array, \code{np.polynomial}, \code{np.ma} and \code{np.strings}, 986 names. 748 lead to a simplydata
+word or option, none hands over to NumPy for now, 2 are coming later, and 128 are left to NumPy on purpose, each
+with its reason in \code{sdata.help()}: the masked arrays of \code{np.ma} (simplydata keeps an empty cell where
+NumPy masks a value), memory, storage types and random-number engines, and one-line calls such as \code{einsum}
+and \code{trim\_zeros}; the other 108 are data types, classes and settings, which simplydata chooses by itself.
+Not checked name by name: \code{np.char}, \code{np.rec}, \code{np.emath}, \code{np.lib} and \code{np.testing}.
 SciPy: \code{stats} (with \code{stats.qmc}), \code{optimize}, \code{integrate}, \code{interpolate},
 \code{signal}, \code{linalg}, \code{special}, \code{fft}, \code{ndimage}, \code{spatial} (with
 \code{distance} and \code{transform}), \code{sparse} (with \code{sparse.linalg} and \code{csgraph}),
 \code{cluster}, \code{io} and \code{constants}, 1,612 names. 1,251 lead to a word or option (since batch 32
-also the spread-out points, the other distances and linkages, and MATLAB files), 100 come with the networks phase
-(sparse grids, sparse solvers and graph routines), 22 are coming later (rare filter-design and rotation tools),
-198 are left to SciPy on purpose, each with its reason (the physical constants and units, already plain names in
-\code{scipy.constants}; building blocks for writing numerical algorithms; \code{HalfspaceIntersection}), and
-41 are classes, warnings and settings. Not checked name by name: SciPy's \code{odr}, \code{datasets},
-\code{differentiate} and \code{misc}.
+also the spread-out points, the other distances and linkages, and MATLAB files), none hands over for now, 100
+come with the networks phase (sparse grids, sparse solvers and graph routines), 22 are coming later (rare
+filter-design and rotation tools), 198 are left to SciPy on purpose, each with its reason (the physical constants
+and units, already plain names in \code{scipy.constants}; building blocks for writing numerical algorithms;
+\code{HalfspaceIntersection}), and 41 are classes, warnings and settings. Not checked name by name: SciPy's
+\code{odr}, \code{datasets}, \code{differentiate} and \code{misc}.

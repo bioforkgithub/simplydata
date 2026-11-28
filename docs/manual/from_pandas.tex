@@ -888,16 +888,19 @@ The Polars guide has a page for readers who move the other way, from pandas to P
 \href{https://docs.pola.rs/user-guide/migration/pandas/}{Coming from pandas}.
 
 \paragraph{How complete is simplydata?}
-We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
-pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the top level, and the
-rolling, expanding, ewm and resample objects, 800 names. 673 lead to a simplydata word or option, 20
-hand over to pandas for now (jobs that get words next: padding text, HDF5 and ORC files), 106 are left to pandas
-on purpose, each with its reason in
-\code{sdata.help()} (no row index and no \code{pipe}; object settings, memory and storage types; pickle files,
-which can run code when read), and one is a setting. Polars: DataFrame, Series, expressions, \code{.str},
-\code{.dt}, \code{.list}, group\_by and the functions and classes at the top level, 958 names. 770 lead to
-a word or option, 40 hand over to Polars for now (such as record and JSON columns), 147 are left to Polars on
-purpose (list columns, because
-simplydata keeps one value in each cell, lazy plans, engines, settings, cloud credentials, memory layout, and
-connections to servers, because simplydata makes none), and one is a setting. Every other name has an answer in
-\code{sdata.help()}.
+We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026,
+after batches 29-32). pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the
+top level, and the rolling, expanding, ewm and resample objects, 800 names. 695 lead to a simplydata word or option
+(since batches 30 and 31 also the running and rolling summaries, group functions, padding and other text steps,
+JSON text, HDF5 and .ods files), one still hands over to pandas for now (\code{DataFrame.style}: simplydata
+colours cells by their value in a .html file, and the other cell formats are left to pandas), 103 are left to
+pandas on purpose, each with its reason in \code{sdata.help()} (no row index and no \code{pipe}; object settings,
+memory and storage types; pickle files, which can run code when read), and one is a setting. Polars: DataFrame,
+Series, expressions, \code{.str}, \code{.dt}, \code{.list}, group\_by and the functions and classes at the top
+level, 958 names. 812 lead to a word or option, one hands over to Polars for now (\code{DataFrame.style}, as in
+pandas), 144 are left to Polars on purpose (list columns, because simplydata keeps one value in each cell, lazy
+plans, engines, settings, cloud credentials, memory layout, and connections to servers, because simplydata makes
+none), and one is a setting. Not checked name by name: pandas' \code{.cat}, \code{.sparse} and \code{.plot}
+accessors, Index methods, \code{pd.api} and the date offsets; Polars' LazyFrame (lazy plans are left to Polars),
+the \code{.cat}, \code{.struct}, \code{.arr}, \code{.bin}, \code{.name} and \code{.meta} namespaces and the
+column selectors.

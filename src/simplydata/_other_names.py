@@ -2947,9 +2947,11 @@ _TABLE_FINAL = [
     ('table.save("results.orc"): the end of the file name chooses the type (also .avro and .xml)',
      "to_orc to_xml write_avro"),
     ('table.save("results.csv"): the end of the file name chooses the type (.csv, .xlsx, .parquet, .json, .feather, '
-     ".dta, .html, .avro, .orc, .xml); HDF5, pickle, Delta and Iceberg files are left to pandas and Polars: "
+     ".dta, .html, .avro, .orc, .xml, .h5); pickle, Delta and Iceberg files are left to pandas and Polars: "
      "table.as_pandas() or table.as_polars()",
-     "to_hdf to_pickle to_iceberg write_delta write_iceberg write_ipc_stream serialize deserialize"),
+     "to_pickle to_iceberg write_delta write_iceberg write_ipc_stream serialize deserialize"),
+    ('table.save("store.h5", in_table="samples") saves the table in an HDF5 file under a name and keeps the other '
+     'tables there (pandas to_hdf with PyTables; pip install "simplydata[files]")', "to_hdf"),
     ("table.as_pandas() gives the table as pandas, table.as_polars() as Polars (and Arrow from there)",
      "to_pandas to_arrow to_init_repr"),
     # plumbing: Polars' memory layout and pandas' flags and attributes
@@ -3009,10 +3011,14 @@ _SDATA_FINAL = [
     ('sdata.table("run.log", one_row_per_line=True) reads a text file as one column, one row for each line',
      "read_lines"),
     ('sdata.table("my_file.csv") reads CSV, Excel, Parquet, JSON, Stata, SPSS, ORC, Avro and more by the end of the '
-     "name; HDF5, pickle, Delta, Iceberg, ODS and Arrow streams are left to pandas and Polars (then give the table "
+     "name; pickle, Delta, Iceberg and Arrow streams are left to pandas and Polars (then give the table "
      "to sdata.table)",
-     "read_hdf read_pickle read_delta read_iceberg read_ods read_ipc_stream read_ipc_schema "
+     "read_pickle read_delta read_iceberg read_ipc_stream read_ipc_schema "
      "read_parquet_metadata read_parquet_schema read_database_uri from_torch from_repr"),
+    ('sdata.table("store.h5", in_table="samples") reads one table of an HDF5 file by its name (pandas read_hdf with '
+     'PyTables; pip install "simplydata[files]")', "read_hdf"),
+    ('sdata.table("sheet.ods") reads an OpenDocument sheet by the end of the name (Polars read_ods with fastexcel; '
+     'pip install "simplydata[files]")', "read_ods"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes a run of dates or times',
      "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime duration "
      "to_timedelta infer_freq"),
@@ -3187,8 +3193,10 @@ _TABLE_REVIEW = [
      'NamedAgg NamedFunc'),
     ('sdata.table("my_file.csv") reads Excel files too, by the end of the name',
      'ExcelFile'),
-    (_PANDAS_HAND_OVER + ' its HDF5 store and flags work',
-     'Flags HDFStore'),
+    (_PANDAS_HAND_OVER + ' its flags work',
+     'Flags'),
+    ('sdata.table("store.h5", in_table="samples") reads a table of an HDF5 store and table.save("store.h5", '
+     'in_table="samples") adds one (pandas HDFStore with PyTables; pip install "simplydata[files]")', 'HDFStore'),
     ('table.as_polars(), then Polars: every word already runs at once (fast=True runs Polars '
      'underneath), so simplydata has no lazy plans',
      'LazyFrame'),
@@ -3706,7 +3714,7 @@ _MATRIX = [
      'rot90'),
     ('grid.add(1) (on an exact grid: a number, formula text or another grid)',
      'add'),
-    ('grid.multiply_as_matrix_by(grid, from_the_left=True)',
+    ('grid.multiply_as_matrix_by(grid, other_first=True)',
      'rmultiply'),
     ('grid.check_if_same_as(grid) (on an exact grid: SymPy equals)',
      'equals'),

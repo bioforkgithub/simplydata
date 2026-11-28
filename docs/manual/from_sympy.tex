@@ -295,15 +295,17 @@ back.find_value_at(x=0.5)
 \end{lstlisting}
 
 \paragraph{How complete is simplydata?}
-We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
-SymPy's top level, the methods of a \code{Matrix} and \code{sympy.stats}, 1,265 names: 864 lead to a
-simplydata word or option (since batch 29 also \code{rref}, the row operations, cofactors, the checks of a grid,
-and SymPy's \code{Wald}, \code{BoundedPareto}, \code{MultivariateBeta}, \code{MatrixNormal}, \code{MatrixStudentT},
-\code{Coin} and \code{Die}, which are \code{sdata.distribution} under their usual names), 1 hands over to SymPy for
-now (\code{ChiNoncentral}, the noncentral chi distribution, whose square is the noncentral chi-square), 131 are
-coming later (random processes, random
-matrices, matrices written as letters and other rare tools), 5 come with the networks phase, and 244 are left to
-SymPy on purpose, each with its reason: sets, logic, geometry, tensors and number transforms, SymPy's polynomial
-machinery and the tools for programming SymPy itself. The other 20 are SymPy's own errors and settings. Not
-checked name by name: SymPy's other submodules (\code{physics}, \code{combinatorics}, \code{vector},
-\code{codegen} and the rest), which are left to SymPy.
+We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026,
+after batches 29-32). SymPy's top level, the methods of a \code{Matrix} and \code{sympy.stats}, 1,265 names: 860
+lead to a simplydata word or option (since batch 29 also \code{rref}, the row operations, cofactors, the checks
+of a grid, and SymPy's \code{Wald}, \code{BoundedPareto}, \code{MultivariateBeta}, \code{MatrixNormal},
+\code{MatrixStudentT}, \code{Coin} and \code{Die}, which are \code{sdata.distribution} under their usual names). 5
+still hand over to SymPy for now: \code{ChiNoncentral} (the noncentral chi distribution, whose square is the
+noncentral chi-square), \code{copyin\_list} and \code{copyin\_matrix} (\code{grid.replace\_part} replaces the
+diagonal or a triangle; a block copied into any other place is left to SymPy) and \code{row\_op} and
+\code{zip\_row\_op} (\code{grid.do\_row\_step} does the elementary row steps; a row made by a function of your own
+is left to SymPy). 131 are coming later (random processes, random matrices, matrices written as letters and other
+rare tools), 5 come with the networks phase, and 244 are left to SymPy on purpose, each with its reason: sets,
+logic, geometry, tensors and number transforms, SymPy's polynomial machinery and the tools for programming SymPy
+itself. The other 20 are SymPy's own errors and settings. Not checked name by name: SymPy's other submodules
+(\code{physics}, \code{combinatorics}, \code{vector}, \code{codegen} and the rest), which are left to SymPy.

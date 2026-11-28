@@ -2351,8 +2351,9 @@ class ColumnWords:
         weights at the first value (pandas adjust=False); start_from_first_value=False gives the weights that start
         afresh at each row (pandas and Polars adjust=True, their default); show="total" always adds each value to
         the weighted total before it (pandas ewm().sum() and Polars ewm_sum, adjust=True). empty_cells="keep" (the
-        default, as pandas and Polars) counts an empty cell as a step in the weights, "leave out" skips it; the row of an empty cell stays
-        empty. half_life="2 days" with sorted_by= a date column weighs by time (show="total", Polars ewm_sum_by).
+        default, as pandas and Polars) counts an empty cell as a step in the weights, "leave out" skips it; the row
+        of an empty cell stays empty. half_life="2 days" with sorted_by= a date column weighs by time (show="total",
+        Polars ewm_sum_by).
           table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10,
                                    show="standard deviation", sorted_by="date")
         needs_at_least=3 gives an answer once a window holds 3 filled values (pandas min_periods, Polars min_samples);
