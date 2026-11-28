@@ -299,8 +299,11 @@ is unchanged; a test pins it). The limits at 2 GB:
 - `add_clusters`: the silhouette width is an extra figure, so above about 9,100 rows it is left out with a note and
   the clusters stay the same; `how_many="automatic"` (chosen by the silhouette width) and `show="silhouette"` are
   refused before R starts above that size.
-- `explain_profiles_of` (db-RDA) and every R word that builds vegan distances check vegdist's own share (about
-  12,000 rows).
+- `explain_profiles_of` (db-RDA, R `vegan::dbrda` and its tests): about 3,500 rows (320 bytes a pair; corrected
+  in the review of memory batch 3, which found only vegdist's share checked). Every R word that builds vegan
+  distances also checks vegdist's own share (about 12,000 rows).
+- `add_nmds` checks its size before the distances are made, also for the distances only R gives (`"hellinger"`,
+  `"aitchison"`, `"robust aitchison"`), and `add_nmds` and `compare_profiles_of` check it before R is loaded.
 
 `sdata.use_memory_up_to(gigabytes=8)` raises the limit for the session on a big computer. For builders:
 `community_r.R_BYTES_PER_PAIR` and `places_r.MORAN_BYTES_PER_PAIR` (MAINTAINING.md, "The memory guard", point 4);

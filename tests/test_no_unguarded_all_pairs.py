@@ -13,7 +13,7 @@ This test reads the source (ast, nothing is run) and finds every call that can g
   sobol_indices (also when imported by name, with or without `as`);
 * R code (any string that is not a sentence for people: docstrings and what is given to print(), an error, need_r()
   or a what=/python_note= option are left out): stats::dist, vegdist, cmdscale, metaMDS, adonis2, betadisper,
-  anosim, simper, mantel, protest, dnearneigh, silhouette.
+  anosim, simper, mantel, protest, dnearneigh, silhouette, dbrda, capscale.
 
 Each one is guarded when its own resampling call has batch=batch_for(...) (or a name set from batch_for(...)), or
 when need_memory( is called on an earlier line of the same top-level function or method. Every place not guarded
@@ -53,6 +53,8 @@ R_PATTERNS = {
     "metaMDS": r"\bmetaMDS\s*\(", "adonis2": r"\badonis2\s*\(", "betadisper": r"\bbetadisper\s*\(",
     "anosim": r"\banosim\s*\(", "simper": r"\bsimper\s*\(", "mantel": r"\bmantel\s*\(", "protest": r"\bprotest\s*\(",
     "dnearneigh": r"\bdnearneigh\s*\(", "silhouette": r"\bsilhouette\s*\(",
+    # review of memory batch 3: constrained ordination on distances keeps n x n matrices
+    "dbrda": r"\bdbrda\s*\(", "capscale": r"\bcapscale\s*\(",
 }
 
 # Places not guarded yet: "file::function::what" -> why. It may only shrink (memory batch 3 took 15 off and

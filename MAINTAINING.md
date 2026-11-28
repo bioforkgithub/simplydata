@@ -178,7 +178,9 @@ happening; the parent package still does all the maths.
    (`gc(reset = TRUE)`, run, `gc()[, 6]`) and keep the numbers above what R takes;
    `tests/test_memory_guard_r.py` checks in a fresh process that a word stays below its estimate.
    `community_r.distance_code()` checks vegdist's own share, so every R word that builds vegan
-   distances is covered. The sentence names the size and the way out: `keep_fewer()` gives a
+   distances checks at least that; a word whose R calculation takes more (NMDS, PERMANOVA, db-RDA
+   through `model_call(..., rows=)`) checks its own, bigger estimate before the distances are made
+   and before `need_r`. The sentence names the size and the way out: `keep_fewer()` gives a
    `table.keep_random_rows(...)` call with a number of rows that fits. Never switch to a lighter
    method by yourself when it changes the answer: Moran's I suggests `nearest=8` in the sentence
    but does not use it. The silhouette width of `add_clusters` is an extra figure, so it is left

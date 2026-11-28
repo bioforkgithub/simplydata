@@ -251,17 +251,20 @@ def _nmds_tries(tries):
     return first, max(first, NMDS_TRIES_UP_TO)
 
 
+def _nmds_need(rows: int) -> tuple:
+    """(bytes, what, instead) for need_memory before NMDS: vegdist and metaMDS with its random starts in R."""
+    return (pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["nmds"]),
+            pairs_words("the NMDS map", rows, "R vegan::metaMDS"), f"To go on, {keep_fewer(R_BYTES_PER_PAIR['nmds'])}.")
+
+
 def _r_nmds(x, measure, dimensions, tries, seed):
     """R vegan::metaMDS on vegdist distances, set.seed(seed): (points, stress, best repeated?)."""
     from .._r import r_call
 
     from .._r import need_r
 
+    need_memory("add_nmds", *_nmds_need(len(x)))  # before R is asked anything (review of memory batch 3)
     need_r(packages_for(measure), "NMDS (R vegan::metaMDS())")
-    rows = len(x)
-    need_memory("add_nmds", pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["nmds"]),
-                pairs_words("the NMDS map", rows, "R vegan::metaMDS"),
-                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['nmds'])}.")
     out = r_call(f"set.seed({int(seed)}); " + distance_code(measure, x, step="add_nmds") +
                  f"fit <- vegan::metaMDS(d, k = {int(dimensions)}, try = {_nmds_tries(tries)[0]}, "
                  f"trymax = {_nmds_tries(tries)[1]}, "
@@ -282,11 +285,11 @@ def _r_permanova(x, measure, groups, permutations, seed):
 
     from .._r import need_r
 
-    need_r(packages_for(measure), "PERMANOVA (R vegan::adonis2())")
     rows = len(x)
     need_memory("compare_profiles_of", pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["permanova"]),
                 pairs_words("PERMANOVA and its spread check", rows, "R vegan::adonis2 and betadisper"),
-                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['permanova'])}.")
+                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['permanova'])}.")  # before R is asked anything
+    need_r(packages_for(measure), "PERMANOVA (R vegan::adonis2())")
     out = r_call(f"set.seed({int(seed)}); " + distance_code(measure, x, step="compare_profiles_of") + "g <- factor(g); "
                  f"a <- vegan::adonis2(d ~ g, permutations = {int(permutations)}); "
                  f"b <- vegan::betadisper(d, g); t <- vegan::permutest(b, permutations = {int(permutations)}); "
@@ -956,6 +959,9 @@ class PatternWords:
         columns = self._pattern_columns(step, columns, example)
         x, keep = self._pattern_matrix(step, columns, least_rows=dimensions + 3)
         self._check_measure(measure, x, columns, step)
+        # review of memory batch 3: the NMDS size first, before the distances (R vegdist for "hellinger",
+        # "aitchison" and "robust aitchison") are made
+        need_memory(step, *_nmds_need(len(x)))
         delta = _distances(x, measure, step)
         if not (delta > 0).any():
             raise SimplydataError("Every row is the same in these columns, so there is nothing to draw.")

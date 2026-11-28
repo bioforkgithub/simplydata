@@ -2493,7 +2493,8 @@ BASIS["table.explain_profiles_of"] = _b(
     "whole model, and by = \"terms\" would test in order. Marginal tests lose power when columns overlap and skip "
     "main effects that also appear in an interaction. Bray-Curtis and marginal tests are simplydata's choices.",
     ("legendre1999", "mcardle2001", "peresneto2006"), "P3",
-    "More columns than rows - 2 are refused; collinear columns get a note.", "convention")
+    "More columns than rows - 2 are refused; collinear columns get a note. " + _R_MEMORY.format(
+        rows="3,500", per_pair=320, what="vegdist, dbrda and its permutation tests"), "convention")
 BASIS["table.explain_profiles_of measure=\"hellinger\""] = _b(
     "RDA on the Hellinger-transformed counts (square roots of the shares), never on raw counts; each column tested "
     "after all the others.",

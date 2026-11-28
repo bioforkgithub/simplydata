@@ -135,6 +135,36 @@ def test_nmds_refuses_before_r(small_limit):
                      "R vegan::metaMDS", "19,900 pairs")
 
 
+@pytest.mark.parametrize("measure", ["hellinger", "aitchison", "robust aitchison"])
+def test_nmds_on_distances_only_r_gives_refuses_before_r(small_limit, measure):
+    # review of memory batch 3: these distances come from R vegdist, which add_nmds asked for before its own
+    # (bigger) check; 200 rows: vegdist's share fits 1 MB (0.5 MB), the NMDS does not (7.6 MB)
+    table = _counts(200)
+    _refused_quickly(small_limit, lambda: table.add_nmds(columns=COUNTS, measure=measure),
+                     "add_nmds() would need about", "R vegan::metaMDS", "19,900 pairs")
+
+
+def test_nmds_and_permanova_check_the_memory_before_asking_for_r(small_limit, monkeypatch):
+    # review of memory batch 3: the size is checked before need_r (which loads R and its packages)
+    def need_r(*args, **kwargs):
+        small_limit.append("need_r")
+        raise RCalled("need_r")
+
+    monkeypatch.setattr(_r, "need_r", need_r)
+    table = _counts(200)
+    _refused_quickly(small_limit, lambda: table.add_nmds(columns=COUNTS), "add_nmds() would need about")
+    _refused_quickly(small_limit, lambda: table.compare_profiles_of(COUNTS, for_each_group_in="group"),
+                     "compare_profiles_of() would need about")
+
+
+def test_db_rda_refuses_before_r(small_limit):
+    # review of memory batch 3: only vegdist's share (24 bytes a pair) was checked; vegan::dbrda and its tests take
+    # about 320 (200 rows: vegdist fits 1 MB, dbrda does not)
+    table = _counts(200)
+    _refused_quickly(small_limit, lambda: table.explain_profiles_of(columns=COUNTS, using=["temperature", "salinity"]),
+                     "explain_profiles_of() would need about", "R vegan::dbrda", "19,900 pairs")
+
+
 def test_automatic_clusters_refuse_before_r(small_limit):
     table = _counts(250)  # 31,125 pairs x 48 bytes = 1.5 MB: the silhouette widths choose the number
     _refused_quickly(small_limit, lambda: table.add_clusters(columns=COUNTS, how_many="automatic"),
@@ -289,18 +319,22 @@ PEAK_CODE = """
 import json, sys
 import numpy as np, pandas as pd
 import simplydata as sdata
-from simplydata._r import r_ready
 
 def peak():
-    if sys.platform == "win32":
+    if sys.platform == "win32":  # the process's peak private memory (commit), which R's own memory is part of
         import ctypes
         from ctypes import wintypes
         class Counters(ctypes.Structure):
             _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
-                (n, ctypes.c_size_t) for n in ("peak", "now", "a", "b", "c", "d", "e", "f")]
+                (n, ctypes.c_size_t) for n in ("peak_set", "now_set", "a", "b", "c", "d", "commit", "peak_commit")]
+        kernel, psapi = ctypes.windll.kernel32, ctypes.windll.psapi
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
         c = Counters(); c.cb = ctypes.sizeof(c)
-        ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(c), c.cb)
-        return c.peak
+        if not psapi.GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            raise OSError("GetProcessMemoryInfo failed")
+        return c.peak_commit
     import resource
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
 
@@ -317,21 +351,36 @@ def run(rows):
 run(30)  # R and its packages loaded first
 before = peak()
 run({rows})
-print(json.dumps({{"grew": peak() - before}}))
+print(json.dumps({{"before": before, "grew": peak() - before}}))
 """
 
 
-@pytest.mark.parametrize("call, rows, per_pair", [
-    ('t.add_principal_coordinates(columns=list("abcdef"))', 2000, "principal coordinates"),
-    ('t.compare_profiles_of(list("abcdef"), for_each_group_in="group", permutations=99)', 1200, "permanova"),
-    ('t.add_clusters(columns=list("abcdef"), how_many=3, test_method="hierarchical", show="silhouette")', 2500,
-     "silhouette"),
-])
-def test_the_memory_a_word_takes_stays_below_its_estimate(needs_r, call, rows, per_pair):
+def _grew(call, rows):
+    """The growth of the peak memory of a fresh process while the word runs once on `rows` rows."""
     code = textwrap.dedent(PEAK_CODE).format(call=call, rows=rows)
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=900,
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=1800,
                           env={**__import__("os").environ, "MPLBACKEND": "Agg", "SIMPLYDATA_NO_CITE_LIST": "1"})
     assert done.returncode == 0, done.stderr[-2000:]
-    grew = json.loads(done.stdout.strip().splitlines()[-1])["grew"]
-    estimate = guard.pair_bytes(rows, bytes_per_pair=community_r.R_BYTES_PER_PAIR[per_pair])
-    assert grew < estimate + 150 * 10 ** 6, (grew, estimate)  # 150 MB for the allocator and Python's own copies
+    found = json.loads(done.stdout.strip().splitlines()[-1])
+    assert found["before"] > 0, found  # the peak could be read (it reads 0 when the call fails)
+    return found["grew"]
+
+
+# review of memory batch 3: two sizes, so the fixed overhead of the allocator cancels, and the growth per pair of
+# rows between them must stay below the estimate; at the larger size the estimate is several times the margin
+@pytest.mark.parametrize("call, rows, per_pair", [
+    ('t.add_principal_coordinates(columns=list("abcdef"))', (1500, 3000), "principal coordinates"),
+    ('t.compare_profiles_of(list("abcdef"), for_each_group_in="group", permutations=99)', (1200, 2500),
+     "permanova"),
+    ('t.add_clusters(columns=list("abcdef"), how_many=3, test_method="hierarchical", show="silhouette")',
+     (2500, 5000), "silhouette"),
+])
+def test_the_memory_a_word_takes_stays_below_its_estimate(needs_r, call, rows, per_pair):
+    small, big = rows
+    grew_small, grew_big = _grew(call, small), _grew(call, big)
+    per = community_r.R_BYTES_PER_PAIR[per_pair]
+    estimate = guard.pair_bytes(big, bytes_per_pair=per)
+    assert estimate > 3 * 150 * 10 ** 6, estimate  # the margin below is small next to the estimate
+    assert grew_big < estimate + 150 * 10 ** 6, (grew_big, estimate)  # 150 MB for the allocator and Python's copies
+    growth = (grew_big - grew_small) / (guard.pairs(big) - guard.pairs(small))
+    assert 0 < growth < per, (growth, per, grew_small, grew_big)

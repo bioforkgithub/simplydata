@@ -48,6 +48,12 @@ R_BYTES_PER_PAIR = {
     "mantel": 160,  # two sets of distances and mantel (999 permutations, each a shuffled copy) (92; 138 at 1,400)
     "procrustes": 160,  # two sets of distances, cmdscale of each and protest (999 permutations) (108; 124 at 2,000)
     "nmds": 384,  # vegdist and metaMDS with 20 to 100 random starts (192; 264 at 1,100 rows)
+    # review of memory batch 3: vegan::dbrda keeps n x n matrices (the centred distances and a full eigen
+    # decomposition), and anova (overall and by = "margin", 999 permutations each) works on them: measured at 600 and
+    # 1,200 rows (6 columns, 2 explaining columns), R's own peak grew 191 bytes a pair (the process's 206) and was
+    # 240 a pair at 1,200 rows; 320 leaves room in case it rises with the rows (it takes 4 minutes at 1,200 rows,
+    # so larger sizes were not measured)
+    "dbrda": 320,
 }
 def pairs_words(what: str, rows: int, in_r: str, unit: str = "rows") -> str:
     """The what= of need_memory: "PERMANOVA (R vegan::adonis2) on the 449,985,000 pairs of the 30,000 rows"."""
@@ -189,8 +195,13 @@ def _term(name):
     return "`" + str(name).replace("`", "") + "`"
 
 
-def model_call(kind, measure, using, allowing_for):
-    """The vegan call as R code (shown in the printout): kind "rda", "dbrda" or "cca"."""
+def model_call(kind, measure, using, allowing_for, rows=None):
+    """The vegan call as R code (shown in the printout): kind "rda", "dbrda" or "cca". With rows= (the code that is
+    run, from constrained()), dbrda first checks R's working memory (R_BYTES_PER_PAIR["dbrda"]) before R is asked."""
+    if kind == "dbrda" and rows is not None:
+        need_memory("explain_profiles_of", pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["dbrda"]),
+                    pairs_words("distance-based RDA and its tests", rows, "R vegan::dbrda and anova"),
+                    f"To go on, {keep_fewer(R_BYTES_PER_PAIR['dbrda'])}.")
     rhs = " + ".join(_term(u) for u in using)
     if allowing_for:
         rhs += " + Condition(" + " + ".join(_term(a) for a in allowing_for) + ")"
@@ -215,7 +226,7 @@ def constrained(x, kind, measure, using, allowing_for, env, permutations, seed):
         prepare = distance_code(measure, x, step="explain_profiles_of")
     else:
         prepare = "y <- x; "
-    fit = model_call(kind, measure, using, allowing_for)
+    fit = model_call(kind, measure, using, allowing_for, rows=len(x))  # dbrda: R's memory checked here, before R
     adjusted = (f"set.seed({int(seed)}); r2 <- vegan::RsquareAdj(m, permutations = {int(permutations)}); "
                 if kind == "cca" else "r2 <- vegan::RsquareAdj(m); ")
     code = (prepare + _env_code(names) + f"m <- {fit}; " + adjusted +
