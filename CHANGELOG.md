@@ -47,7 +47,8 @@ their words. HDF5 (`.h5`) and OpenDocument (`.ods`) files wait for the owner's d
 
 ### Changed: 11 option names (old names still work)
 
-Approved by Manish 2026-11-28 (retro name review). Each old name still works, with a one-line note:
+Approved by Manish 2026-11-28 (retro name review). Each earlier name works for good as an other name, with a
+one-line note (sdata.help("from_the_left=") names the word):
 `analog=` is `continuous_time=` (`sdata.frequency_filter`), `basis=` is `written_as=` (`curve.show_pieces`),
 `brewer_type=` is `brewer_kind=` (`sdata.pick_colours_with_sliders`), `colour_letters=` is `one_letter_colours=`
 (`chart.use_style`), `digits=` is `how_many_digits=` (`formula.show_as_decimal`), `find_order_for=` is

@@ -12,8 +12,8 @@ from .._time_axis import need_filled, need_regular, series_of
 
 
 class SignalMoreTableWords:
-    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in", "numtaps": "how_many_weights",
-                       "find_order_for": "find_steepness_for"})
+    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in", "numtaps": "how_many_weights"},
+              others={"find_order_for": "find_steepness_for"})
     def add_filtered_column(self: _Same, name=None, from_column=None, keep_below=None, keep_above=None, keep_between=None,
                             remove_between=None, remove_at=None, sorted_by=None, for_each_group_in=None, test_method="butterworth",
                             steepness=4, both_ways=True, ripple=0.5, removed_by=40, width=1, show_filter=False,

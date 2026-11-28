@@ -1824,7 +1824,7 @@ class Formula(_AlgebraWords, _CalculusWords):
         print(f"{_show(self._expr)} with {_places(values)}: {_show(new)}   (SymPy subs)")
         return Formula(new)
 
-    @friendly(renamed={"over_lines": "one_term_per_line"})
+    @friendly(others={"over_lines": "one_term_per_line"})
     def show_as_latex(self, left_side=None, one_term_per_line=False) -> str:
         """Show the formula as LaTeX, to paste into a paper; also gives the text back. formula.show_as_latex()
 
@@ -1849,7 +1849,7 @@ class Formula(_AlgebraWords, _CalculusWords):
         print(text)
         return text
 
-    @friendly(renamed={"digits": "how_many_digits"})
+    @friendly(others={"digits": "how_many_digits"})
     def show_as_decimal(self, how_many_digits=15) -> str:
         """Show a formula without letters as a decimal with as many digits as you ask; also gives the text back.
 

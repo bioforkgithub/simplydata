@@ -389,7 +389,7 @@ class Curve:
         print(said)
         return Curve(made, "curve", said, self._low, self._high, extra)
 
-    @friendly(renamed={"basis": "written_as"})
+    @friendly(others={"basis": "written_as"})
     def show_pieces(self, written_as="powers"):
         """The polynomial pieces of the curve, one row per piece. pieces = curve.show_pieces()
 

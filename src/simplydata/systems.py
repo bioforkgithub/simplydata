@@ -1230,8 +1230,8 @@ def _from_partial_fractions(residues, poles, direct_terms, time_step):
     return made
 
 
-@friendly(renamed={"method": "test_method", "numtaps": "how_many_weights", "analog": "continuous_time",
-                   "find_order_for": "find_steepness_for"})
+@friendly(renamed={"method": "test_method", "numtaps": "how_many_weights"},
+          others={"analog": "continuous_time", "find_order_for": "find_steepness_for"})
 def frequency_filter(keep_below=None, keep_above=None, keep_between=None, remove_between=None, remove_at=None,
                      time_step=None, test_method="butterworth", steepness=4, ripple=0.5, removed_by=40, width=1,
                      and_multiples=False, sampling_rate=None, fs=None, how_many_weights=None, window_shape="hamming",

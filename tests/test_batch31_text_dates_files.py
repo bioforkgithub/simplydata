@@ -349,7 +349,8 @@ def test_one_file_for_each_refuses_empty_groups(tmp_path):
 
 # ---------------------------------------------------------------- part B: 11 option names renamed (old names work)
 def _note(old, new):
-    return f'Note: "{old}" is now called "{new}". The old name will stop working in a later version.'
+    """The note of an other name (owner's decision D1: the earlier names work for good, with no end date)."""
+    return f"Note: {old} is {new} in simplydata."
 
 
 def test_renamed_options_give_the_same_answer_with_a_note(capsys):
@@ -379,6 +380,7 @@ def test_renamed_options_give_the_same_answer_with_a_note(capsys):
                                ("from_the_left=", "other_first="), ("analog=", "continuous_time="),
                                ("find_order_for=", "find_steepness_for="), ("basis=", "written_as=")):
         assert out.count(_note(old_name, new_name)) == 1, (old_name, out)
+    assert "will stop working" not in out and "is now called" not in out
 
 
 def test_renamed_chart_and_colour_options(capsys, marks):
@@ -409,7 +411,8 @@ def test_renamed_distribution_parameters(name, old, new, other, capsys):
     before = sdata.distribution(name, **other, **{old: value})
     after = sdata.distribution(name, **other, **{new: value})
     assert before.find_chance_that_value(is_below=1) == pytest.approx(after.find_chance_that_value(is_below=1))
-    assert _note(f"{old}=", f"{new}=") in capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert _note(f"{old}=", f"{new}=") in said and "will stop working" not in said
     assert new.replace("_", " ") in repr(after) or new in repr(after)
 
 
@@ -417,7 +420,9 @@ def test_help_for_the_old_options_points_to_the_new_names(capsys):
     for old, new in (("from_the_left=", "other_first="), ("over_lines=", "one_term_per_line="),
                      ("brewer_type=", "brewer_kind="), ("colour_letters=", "one_letter_colours=")):
         sdata.help(old)
-        assert f'"{old}" is now called "{new}"' in capsys.readouterr().out
+        out = capsys.readouterr().out
+        assert f'"{old}" is another name for "{new}"' in out and "both names work" in out, out
+        assert "stop working" not in out
 
 
 # ---------------------------------------------------------------- the names batch 31 closes point to their words

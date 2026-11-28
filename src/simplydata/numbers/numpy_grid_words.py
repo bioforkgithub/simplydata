@@ -198,7 +198,7 @@ def log_determinant(values):
 class NumPyGridWords:
     """The NumPy and SciPy words of plan section 2.4 on a grid."""
 
-    @friendly(renamed={"from_the_left": "other_first"})
+    @friendly(others={"from_the_left": "other_first"})
     def multiply_as_matrix_by(self, other=None, other_first=False):
         """Multiply the grid by another as matrices: rows times columns. answer = grid.multiply_as_matrix_by(other_grid)
 

@@ -210,7 +210,7 @@ def _label_colour_bar(ctx, text):
 
 
 class LookWords:
-    @friendly(renamed={"colour_letters": "one_letter_colours"})
+    @friendly(others={"colour_letters": "one_letter_colours"})
     def use_style(self: _Same, name, one_letter_colours=None) -> _Same:
         """The overall look. chart.use_style("school")
 

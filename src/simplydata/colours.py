@@ -103,7 +103,7 @@ def _jupyter_and_widgets() -> str | None:
     return None
 
 
-@friendly(renamed={"brewer_type": "brewer_kind"})
+@friendly(others={"brewer_type": "brewer_kind"})
 def pick_colours_with_sliders(kind="brewer", brewer_kind="sequential"):
     """Choose a set of colours with sliders in Jupyter. sdata.pick_colours_with_sliders(kind="dark")
 

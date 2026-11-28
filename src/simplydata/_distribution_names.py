@@ -138,7 +138,8 @@ PLAIN = {
 DATA_UNITS = {"truncnorm": ("a", "b"), "truncexpon": ("b",), "truncweibull_min": ("a", "b"), "truncpareto": ("c",),
               "trapezoid": ("c", "d")}
 LOC_SCALE = {"loc": "location", "scale": "scale"}  # smooth distributions
-# Old plain names of parameters (batch 31, approved by Manish 2026-11-28): they still work, with a note once.
+# Earlier plain names of parameters (batch 31, approved by Manish 2026-11-28): they work for good as other names, with
+# a note once.
 # asymmetry is the family name of a skew parameter that is not the skewness; how_many_ says a count.
 OLD_NAMES = {"levy_stable": {"skew": "asymmetry"}, "irwinhall": {"terms": "how_many_terms"},
              "boltzmann": {"values": "how_many_values"}}
@@ -182,10 +183,10 @@ class Named(str):
         out, in_data_units = {}, []
         old = OLD_NAMES.get(str(self), {})
         for key, value in given.items():
-            if key in old and key not in back:  # an old plain name (batch 31): it still works, with a note once
-                from ._errors import renamed_note
+            if key in old and key not in back:  # an earlier plain name (batch 31): an other name, with a note once
+                from ._errors import other_option_note
 
-                renamed_note(f"{key}=", f"{old[key]}=")
+                other_option_note(key, old[key])
                 key = old[key]
             name = back.get(key, key)
             if name in out:

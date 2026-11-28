@@ -2561,6 +2561,25 @@ def _print_shared_option(word) -> bool:
     return True
 
 
+def _print_other_option(word) -> bool:
+    """sdata.help("from_the_left="): an other name of an option (@friendly others=), which works for good; the words
+    that take it and the option's own name. True when printed."""
+    typed = str(word).strip()
+    if not typed.endswith("="):
+        return False
+    name = _normalise(typed).split("=", 1)[0].strip()
+    found = [(key, (getattr(func, "_other_options", None) or {})[name]) for key, func in _words_with_options()
+             if func is not None and name in (getattr(func, "_other_options", None) or {})]
+    if not found:
+        return False
+    own = found[0][1]
+    calls = list(dict.fromkeys(_call_form(k) for k, _ in found))
+    shown = ", ".join(calls[:4]) + (f" and {len(calls) - 4} more" if len(calls) > 4 else "")
+    print(f'"{name}=" is another name for "{own}=" in {shown}; both names work.')
+    print(f'To learn more, type sdata.help("{_call_form(found[0][0])[:-2]}").')
+    return True
+
+
 def _options_text(key: str) -> list[str]:
     func = _function(key)
     if func is None:
@@ -2760,6 +2779,8 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
     if not keys and _print_other_names(word):
         return None
     if not keys and _print_shared_option(word):
+        return None
+    if not keys and _print_other_option(word):  # families for 100 %, batch 31: other names of options
         return None
     if not keys and isinstance(word, str):  # pl.DataFrame.show, pl.Series.clear: the library's name is a word too
         from ._other_names import other_name_parts
