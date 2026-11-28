@@ -96,9 +96,33 @@ def _shown(stamp) -> str:
 WORKING_DAY_WORDS = ("working day", "working days", "business day", "business days", "weekday", "weekdays")
 
 
-def _working_days_run(first, to, how_many, fast):
+def read_skipping_dates(skipping_dates, step_name="make_run_of_dates"):
+    """skipping_dates=["2026-12-25", "2026-12-26"] (batch 32, S5): the days to leave out of the working days, as
+    NumPy datetime64[D] days, in order and each once (np.unique), as numpy busdaycalendar(holidays=) takes them."""
+    import numpy as np
+    import pandas as pd
+
+    example = 'skipping_dates=["2026-12-25", "2026-12-26"]'
+    if isinstance(skipping_dates, str) or not isinstance(skipping_dates, (list, tuple)) or not skipping_dates:
+        raise SimplydataError(f"{step_name}() needs skipping_dates= as a list of dates in quotes, such as {example}.")
+    days = []
+    for value in skipping_dates:
+        try:
+            stamp = pd.Timestamp(value)
+        except (ValueError, TypeError):
+            stamp = None
+        if stamp is None or pd.isna(stamp):
+            raise SimplydataError(f"skipping_dates= needs dates such as \"2026-12-25\" (year-month-day); {value!r} is "
+                                  f"not one.\nFor example, {example}")
+        days.append(np.datetime64(stamp.date(), "D"))
+    return np.unique(np.asarray(days, dtype="datetime64[D]"))
+
+
+def _working_days_run(first, to, how_many, fast, skipping_dates=None):
     """make_run_of_dates(every="working day"): Monday to Friday, as pandas bdate_range (a first date on a weekend
-    starts on the Monday after)."""
+    starts on the Monday after). skipping_dates= (batch 32): NumPy busdaycalendar(holidays=) with is_busday and
+    busday_offset leave those days out too."""
+    import numpy as np
     import pandas as pd
 
     from .table import Table
@@ -106,21 +130,44 @@ def _working_days_run(first, to, how_many, fast):
     if (to is None) == (how_many is None):
         raise SimplydataError("make_run_of_dates() needs either to= (the last date) or how_many= (how many dates), not "
                               f"{'both' if to is not None else 'neither'}.\nFor example, {EXAMPLE}")
+    skipped = read_skipping_dates(skipping_dates) if skipping_dates is not None else None
+    calendar = np.busdaycalendar(holidays=skipped) if skipped is not None else None
     if how_many is not None:
         if isinstance(how_many, bool) or not isinstance(how_many, int) or not 1 <= how_many <= MAX_DATES:
             raise SimplydataError("make_run_of_dates() needs how_many= as a whole number of at least 1, such as "
                                   "how_many=24.")
-        made = pd.bdate_range(start=first, periods=how_many)  # pandas bdate_range
+        if calendar is None:
+            made = pd.bdate_range(start=first, periods=how_many)  # pandas bdate_range
+        else:  # NumPy: the first working day on or after the start, then the next ones
+            day = np.busday_offset(np.datetime64(first.date(), "D"), 0, roll="forward", busdaycal=calendar)
+            made = pd.DatetimeIndex(np.busday_offset(day, np.arange(how_many), busdaycal=calendar)).as_unit(first.unit)
     else:
         last = read_date(to, "to")
         if last < first:
             raise SimplydataError(f"to= ({_shown(last)}) comes before the first date ({_shown(first)}).")
-        made = pd.bdate_range(start=first, end=last)  # pandas bdate_range: Monday to Friday
+        if calendar is None:
+            made = pd.bdate_range(start=first, end=last)  # pandas bdate_range: Monday to Friday
+        else:  # NumPy is_busday on every day from the first to the last
+            one_day = np.timedelta64(1, "D")
+            days = np.arange(np.datetime64(first.date(), "D"), np.datetime64(last.date(), "D") + one_day)
+            # the same time unit as pandas bdate_range gives (that of the first date), so the runs join alike
+            made = pd.DatetimeIndex(days[np.is_busday(days, busdaycal=calendar)]).as_unit(first.unit)
     if not len(made):
-        raise SimplydataError("There is no working day (Monday to Friday) between those dates.")
+        raise SimplydataError("There is no working day (Monday to Friday) between those dates"
+                              + (", once the skipped dates are left out." if skipped is not None else "."))
     frame = pd.DataFrame({"date": pd.DatetimeIndex(made)})
+    left_out = ""
+    if skipped is not None:
+        # the range asked for: from the first date to to= (or, with how_many=, to the last working day made)
+        ends = (np.datetime64(first.date(), "D"),
+                np.datetime64((last if to is not None else made[-1]).date(), "D"))
+        hits = int((np.is_busday(skipped) & (skipped >= ends[0]) & (skipped <= ends[1])).sum())
+        others = len(skipped) - hits
+        left_out = (f", leaving out {hits} skipped date{'s' if hits != 1 else ''}"
+                    + (f" ({others} more fall{'s' if others == 1 else ''} on a weekend or outside the run)"
+                       if others else "") + "; NumPy busdaycalendar(holidays=...)")
     print(f"{len(made)} working day{'s' if len(made) != 1 else ''} (Monday to Friday) from {_shown(made[0])} to "
-          f"{_shown(made[-1])}.")
+          f"{_shown(made[-1])}{left_out}.")
     if fast:
         import polars as pl
 
@@ -128,8 +175,8 @@ def _working_days_run(first, to, how_many, fast):
     return Table(frame)
 
 
-@friendly
-def make_run_of_dates(start=None, to=None, every="day", how_many=None, fast=False):
+@friendly(others={"holidays": "skipping_dates"})  # holidays= is the approved other name (pandas, NumPy)
+def make_run_of_dates(start=None, to=None, every="day", how_many=None, fast=False, skipping_dates=None):
     """A table with one column, "date": regular dates from start, every day (or week, month ...).
 
     sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")
@@ -144,6 +191,9 @@ def make_run_of_dates(start=None, to=None, every="day", how_many=None, fast=Fals
     every="working day" gives the days from Monday to Friday only (pandas bdate_range, NumPy busday_offset;
     no public holidays are left out):
     sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day")
+    skipping_dates= leaves out the dates you give too, such as public holidays (NumPy busdaycalendar(holidays=)):
+    sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day",
+                            skipping_dates=["2026-12-25", "2026-12-26"])
     """
     import pandas as pd
 
@@ -153,7 +203,11 @@ def make_run_of_dates(start=None, to=None, every="day", how_many=None, fast=Fals
         raise SimplydataError(f"make_run_of_dates() needs a first date.\nFor example, {EXAMPLE}")
     first = read_date(start, "start")
     if isinstance(every, str) and every.strip().lower() in WORKING_DAY_WORDS:  # families for 100 %, batches 1-2
-        return _working_days_run(first, to, how_many, fast)
+        return _working_days_run(first, to, how_many, fast, skipping_dates)
+    if skipping_dates is not None:
+        raise SimplydataError('skipping_dates= goes with every="working day": the working days without those dates, '
+                              'such as sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", '
+                              'skipping_dates=["2026-12-25"]).')
     count, unit = read_every(every)
     if (to is None) == (how_many is None):
         raise SimplydataError(f"make_run_of_dates() needs either to= (the last date) or how_many= (how many dates), not "

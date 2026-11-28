@@ -3310,6 +3310,22 @@ BASIS["sdata.make_random_numbers"] = _b(
     "with_seed= for the same numbers every time.",
     "NumPy recommends its Generator over the old global seed; \"between 1 and 6\" includes 6, like a dice.", (),
     "P3", "", "convention")
+# batch 32 (S1, approved by Manish 2026-11-28): spread-out points
+BASIS["sdata.make_spread_out_points"] = _b(
+    "Sobol' points scrambled, as SciPy stats.qmc.Sobol gives them by default (a random linear matrix scramble with a "
+    "digital shift), with the seed given; the points lie in the unit square (or cube) unless between= gives ends.",
+    "\"halton\", \"latin hypercube\", \"poisson disk\", \"normal\" or \"multinomial\"; with_seed= for the same "
+    "points every time.",
+    "SciPy's own default: scrambling keeps the evenness of Sobol' points and lets the seed give independent "
+    "repetitions, which bare Sobol' points cannot; the points agree with SciPy's for the same seed.", (), "P3",
+    "how_many= that is not a power of 2 gets a note (SciPy's warning: the points are a little less even).",
+    "convention")
+BASIS['sdata.make_spread_out_points kind="poisson disk"'] = _b(
+    "No two points closer than 0.05 of the unit square or cube (SciPy PoissonDisk's own radius), before between= "
+    "moves them.",
+    "\"sobol\" or \"halton\" when every point asked for is needed.",
+    "SciPy's own default radius; no published rule fixes it. When the space is full SciPy gives fewer points, and "
+    "simplydata says so.", (), "P5", "A note when fewer points fit than how_many= asked for.", "convention")
 BASIS["sdata.make_run_of_dates"] = _b(
     "Month, quarter and year steps are counted from the first date, staying on its day or on the month's last "
     "day when the month is shorter.",
@@ -4803,6 +4819,22 @@ BASIS["block.save"] = _b(
     "netCDF-4 is the usual file of ocean and climate grids and keeps names, labels and units with the numbers; "
     "compression loses nothing (the numbers come back exactly) and level 4 is the middle of zlib's range.", (), "P3",
     "Web addresses are refused: simplydata opens only the file you name; it never downloads or sends anything.", "convention")
+# batch 32 (S4, approved by Manish 2026-11-28): MATLAB files
+BASIS["sdata.number_block values= (a MATLAB file)"] = _b(
+    "A .mat file is read with SciPy io.loadmat, keeping MATLAB's own size: a MATLAB column of 5 numbers is a block "
+    "of 5 x 1; values= picks the variable, and the variables are listed when there are several.",
+    "values=[\"a\", \"b\"] stacks variables of the same size as a new direction \"variable\"; "
+    "block.remove_directions_of_size_one() drops the directions of size 1 afterwards.",
+    "Keeping the size means a block saved back gives the same MATLAB array, and a row and a column are never mixed "
+    "up. MATLAB 7.3 files are HDF5, which SciPy does not read: they are refused with the way to save them as "
+    "version 7.",
+    (), "P5", "Only arrays of numbers; text, cells and structs are refused. Web addresses are refused.", "convention")
+BASIS['block.save "out.mat"'] = _b(
+    "A .mat file is written by SciPy io.savemat with one compressed variable, named as in the file the block came "
+    "from (or \"values\").",
+    ".nc keeps the directions' names and labels too.",
+    "MATLAB arrays have no direction names or labels, so the numbers alone go in; compression loses nothing.", (),
+    "P5", "Web addresses are refused: simplydata writes only the file you name.", "convention")
 BASIS["sdata.number_block keep_on_disk="] = _b(
     "Off: the numbers of a file are read at once. keep_on_disk=True leaves them in the file; keep_where, "
     "keep_by_position_in and get_numbers_nearest_to cut it there (xarray isel), and any other word reads them once, "
@@ -5291,6 +5323,18 @@ BASIS["table.find_regions_around_points longitude="] = _b(
 BASIS["table.find_distances_between_rows measure=\"minkowski\""] = _b(
     "power= is the p of the Minkowski distance (SciPy distance.cdist): 1 is Manhattan, 2 straight-line.",
     "measure=\"euclidean\" or \"manhattan\".", _SCIPY_OWN, (), "P3", "power= of 1 or more.", "convention")
+# batch 32 (S2, approved by Manish 2026-11-28): the measures on present / absent read a value above 0 as present
+for _measure, _name in (("dice", "Dice"), ("rogers-tanimoto", "Rogers-Tanimoto"), ("russell-rao", "Russell-Rao"),
+                        ("sokal-sneath", "Sokal-Sneath"), ("yule", "Yule")):
+    BASIS[f'table.find_distances_between_rows measure="{_measure}"'] = _b(
+        f"{_name} distances on present / absent: a value above 0 is present (SciPy pdist on the yes or no values), "
+        "as measure=\"jaccard\" (R vegan::vegdist(binary = TRUE)).",
+        "measure=\"jaccard\", the other present / absent measures, or \"bray-curtis\" to use the amounts.",
+        "These measures are defined for present / absent data; a count above 0 is the usual reading of presence in "
+        "ecology, and the same rule as measure=\"jaccard\" keeps the measures comparable.", (), "P3",
+        "No values below 0; a pair that the measure cannot compare (rows with nothing present) is refused.",
+        "convention")
+del _measure, _name
 BASIS["grid.convolve_with"] = _b(
     "Cells outside the grid count as 0 (SciPy convolve2d's boundary \"fill\"), and keep=\"all\" keeps every overlap, "
     "as numbers.convolve_with.",
@@ -5443,13 +5487,15 @@ BASIS["table.add_column add_working_days() count_working_days()"] = _b(
     "add_working_days: a date on a weekend first moves to the Monday (roll=\"forward\"), then Monday to Friday are "
     "counted, no holidays (Polars dt.add_business_days, NumPy busday_offset); count_working_days counts them from "
     "the start up to the end, the end not counted (Polars business_day_count, NumPy busday_count).",
-    "There is no holiday calendar here.",
+    "skipping_dates=[\"2026-12-25\"] inside either function leaves out holidays too (NumPy busdaycalendar, Polars "
+    "holidays=).",
     "The forward roll and the end left out are what NumPy and Polars do, so the dates agree with them.", (), "P3",
     "Columns of dates; a whole number of days or a column of them.", "convention")
 BASIS['sdata.make_run_of_dates every="working day"'] = _b(
     "Monday to Friday (pandas bdate_range); a first date on a weekend starts on the Monday after; no public holidays "
-    "are left out.",
-    "how_many= gives that many working days instead of to=; every=\"day\" for every day.",
+    "are left out unless skipping_dates= names them.",
+    "how_many= gives that many working days instead of to=; every=\"day\" for every day; skipping_dates= leaves "
+    "out holidays too (NumPy busdaycalendar(holidays=)).",
     "Public holidays differ from country to country; pandas bdate_range without holidays is the package default.",
     (), "P3", "Either to= or how_many=; at least one working day between the dates.", "convention")
 BASIS["table.add_rolling_column with_column="] = _b(

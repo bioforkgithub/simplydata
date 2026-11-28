@@ -65,6 +65,7 @@ FORMULA_HELP = (
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     "  add_working_days(d, 10)    the date 10 working days (Monday to Friday) after a date column\n"
     "  count_working_days(a, b)   working days from date a up to (not counting) date b\n"
+    "                             (both take skipping_dates=['2026-12-25'] to leave out holidays too)\n"
     "  length(x)                  how many characters the text in a column has\n"
     "  count_text(x, \";\")         how many times a piece of text is in the text of a column\n"
     "  is_a_finite_number(x)      True for a number that is not inf, -inf or empty, False otherwise\n"
@@ -118,6 +119,8 @@ OTHER_TOOL_NAMES = {"mean": "average", "avg": "average", "sum": "total", "min": 
                     "gammaln": "lgamma", "loggamma": "lgamma", "psi": "digamma", "jv": "bessel_j",
                     "power": "**", "pow": "**"}
 MAX_FORMULA_LENGTH = 500
+MAX_SKIPPED_LETTERS = 15_000  # the dates of skipping_dates=[...] in a formula (batch 32 review)
+_SKIPPING_LIST = re.compile(r"skipping_dates\s*=\s*\[[^\]]*\]")
 
 KEEP_CHOICES = {
     "matching rows": "inner",
@@ -258,8 +261,15 @@ class _FormulaReader:
         what = self._what()
         if not isinstance(text, str) or not text.strip():
             raise self._error(f'The {what} should be some text, for example "marks / hours".')
-        if len(text) > MAX_FORMULA_LENGTH:
-            raise self._error(f"That {what} is very long. Keep it under {MAX_FORMULA_LENGTH} letters.")
+        # review of batch 32: the dates of skipping_dates=[...] do not count towards the length, so a year of public
+        # holidays fits (the lists themselves are at most MAX_SKIPPED_LETTERS letters)
+        lists = _SKIPPING_LIST.findall(text)
+        if len(_SKIPPING_LIST.sub("skipping_dates=[]", text)) > MAX_FORMULA_LENGTH:
+            raise self._error(f"That {what} is very long. Keep it under {MAX_FORMULA_LENGTH} letters (the dates in "
+                              "skipping_dates=[...] are not counted).")
+        if sum(map(len, lists)) > MAX_SKIPPED_LETTERS:
+            raise self._error(f"The skipping_dates= lists are very long. Keep them under {MAX_SKIPPED_LETTERS:,} "
+                              "letters (about 1,000 dates).")
 
         def backtick(match):
             name = match.group(1)
@@ -499,9 +509,26 @@ class _FormulaReader:
         Friday), worked out by Polars on both engines (families for 100 %, batches 1-2)."""
         name = node.func.id
         example = "add_working_days(sent, 10)" if name == "add_working_days" else "count_working_days(start, end)"
-        if node.keywords or any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) != 2:
+        if any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) != 2 or any(
+                k.arg != "skipping_dates" for k in node.keywords):
             what = "a date column and a number of days" if name == "add_working_days" else "two date columns"
-            raise self._error(f"{name}() takes {what}, for example {example}.")
+            other = [k.arg for k in node.keywords if k.arg == "holidays"]
+            hint = " holidays= is skipping_dates= in simplydata." if other else ""
+            raise self._error(f"{name}() takes {what}, for example {example}; skipping_dates=[\"2026-12-25\"] leaves "
+                              f"out dates too.{hint}")
+        if len(node.keywords) > 1:  # review of batch 32: Python's own reader keeps both, so say it plainly
+            raise self._error(f"skipping_dates= is given {len(node.keywords)} times in {name}(); give it once, with "
+                              "all the dates in one list.")
+        skipped = None
+        if node.keywords:  # batch 32 (S5): skipping_dates=["2026-12-25", ...] inside the formula
+            given = node.keywords[0].value
+            if not (isinstance(given, (ast.List, ast.Tuple)) and given.elts and all(
+                    isinstance(e, ast.Constant) and isinstance(e.value, str) for e in given.elts)):
+                raise self._error(f'skipping_dates= in {name}() needs a list of dates in quotes, for example '
+                                  f"{example[:-1]}, skipping_dates=['2026-12-25', '2026-12-26']).")
+            from .._dates import read_skipping_dates
+
+            skipped = read_skipping_dates([e.value for e in given.elts], name)
         first = self._column_name(node.args[0])
         if first is None:
             raise self._error(f"The first thing in {name}() is a column of dates, for example {example}.")
@@ -523,6 +550,8 @@ class _FormulaReader:
         for item in inside:
             if isinstance(item, str):
                 self._column(item, needs_number=False)
+        if skipped is not None:
+            inside.append(skipped)  # the third item: the days to leave out (NumPy datetime64[D])
         key = f"_simplydata_special_{len(self.steps)}_"
         self.specials.append((key, [], name))
         self.steps.append(("working_days", key, inside, name))
@@ -604,11 +633,14 @@ def _working_days(frame, key, inside, word):
             if data.schema[c] not in (pl.Date,) and not isinstance(data.schema[c], pl.Datetime):
                 raise SimplydataError(f'{word}() needs dates in "{c}". If it holds dates written as text, first '
                                       f'write table.turn_into_dates("{c}").')
+    # batch 32 (S5): skipping_dates= gives Polars the days to leave out (holidays=, as NumPy busdaycalendar)
+    holidays = [d.item() for d in inside[2]] if len(inside) > 2 else []
     if word == "add_working_days":
         days = pl.col(inside[1]) if isinstance(inside[1], str) else inside[1]
-        expr = pl.col(inside[0]).dt.add_business_days(days, roll="forward")
+        expr = pl.col(inside[0]).dt.add_business_days(days, holidays=holidays, roll="forward")
     else:
-        expr = pl.business_day_count(pl.col(inside[0]).cast(pl.Date), pl.col(inside[1]).cast(pl.Date)).cast(pl.Int64)
+        expr = pl.business_day_count(pl.col(inside[0]).cast(pl.Date), pl.col(inside[1]).cast(pl.Date),
+                                     holidays=holidays).cast(pl.Int64)
     values = data.select(expr.alias(key))[key]
     if not polars:
         values = _zone_clock._back_to_pandas(values, native.index)
@@ -1889,7 +1921,8 @@ class ColumnWords:
 
     # ------------------------------------------------------------------ text
     @friendly
-    def split_column(self: _Same, column=None, separator=None, into=None, written_as=None) -> _Same:
+    def split_column(self: _Same, column=None, separator=None, into=None, written_as=None,
+                     from_the_end=False) -> _Same:
         """Split a text column into several columns at a separator, such as a comma or a space.
 
         separator= is a space unless you give another; into= names the new columns; they take the place of
@@ -1903,6 +1936,9 @@ class ColumnWords:
         them, splits the same way without written_as=. As Polars str.json_decode() and unnest() on both engines
         (pandas json_normalize gives the same columns):
           table.split_column("raw", written_as="json")
+        from_the_end=True splits at the last separators instead, so the first new column keeps the rest of the
+        text (pandas str.rsplit, on both engines; with two columns it is str.rpartition without the separator):
+          table.split_column("file", separator=".", into=["name", "ending"], from_the_end=True)
         """
         step = "split_column"
         example = ('For example: table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])'
@@ -1913,6 +1949,9 @@ class ColumnWords:
         from .text_date_words import is_record_column, split_record_column
 
         if written_as is not None or is_record_column(self._frame, column):  # families for 100 %, batch 31 (T4)
+            if from_the_end is not False:
+                raise SimplydataError("from_the_end=True splits text at a separator; a JSON or record column splits "
+                                      "into its fields, so leave from_the_end= out there.")
             return split_record_column(self, column, written_as, into, separator)
         separator = " " if separator is None else separator
         self._text_of(step, column, example)
@@ -1922,6 +1961,8 @@ class ColumnWords:
             raise SimplydataError(f"into= needs a list of two or more names for the new columns.\n{example}")
         if len(set(into)) != len(into):
             raise SimplydataError("into= needs different names for the new columns.")
+        if not isinstance(from_the_end, bool):
+            raise SimplydataError("from_the_end= needs True or False (no quotes).")
         taken = [n for n in into if n in self._columns and n != column]
         if taken:
             raise SimplydataError(
@@ -1930,7 +1971,15 @@ class ColumnWords:
             )
         k = len(into)
         native = self._frame[column].to_native()
-        if self._frame.implementation.is_polars():
+        if from_the_end:  # batch 32 (S6): pandas str.rsplit on both engines (Polars has no split from the end)
+            import pandas as pd
+
+            split = self._frame[column].to_pandas().astype(object).str.rsplit(separator, n=k - 1, expand=True)
+            cells = [[None if pd.isna(v) else str(v) for v in split[i]] if i in split.columns else [None] * len(split)
+                     for i in range(k)]
+            frame = self._frame.with_columns([nw.new_series(n, c, nw.String, backend=self._frame.implementation)
+                                              for n, c in zip(into, cells)])
+        elif self._frame.implementation.is_polars():
             parts = native.str.splitn(separator, k)
             pieces = [parts.struct.field(f"field_{i}").rename(into[i]) for i in range(k)]
         else:
@@ -1939,8 +1988,9 @@ class ColumnWords:
             split = native.str.split(separator, n=k - 1, expand=True, regex=False)
             pieces = [split[i].rename(into[i]) if i in split.columns
                       else pd.Series(None, index=native.index, dtype=native.dtype, name=into[i]) for i in range(k)]
-        frame = self._frame.with_columns([nw.from_native(p, series_only=True).cast(nw.String).alias(n)
-                                          for p, n in zip(pieces, into)])
+        if not from_the_end:
+            frame = self._frame.with_columns([nw.from_native(p, series_only=True).cast(nw.String).alias(n)
+                                              for p, n in zip(pieces, into)])
         frame = frame.with_columns([_blank_to_empty(nw.col(n).str.strip_chars()).alias(n) for n in into])
         position = self._columns.index(column)
         others = [c for c in self._columns if c != column]
@@ -1948,16 +1998,18 @@ class ColumnWords:
         source = "_simplydata_source_"
         filled_frame = (frame.with_columns(self._frame[column].alias(source))
                         .filter(~_blank_to_empty(nw.col(source).cast(nw.String)).is_null()))
+        rest = into[0] if from_the_end else into[-1]  # the column that keeps the rest of a longer text
         short = int(filled_frame.select(nw.col(into[-1]).is_null().cast(nw.Int64).sum()).item() or 0) if len(filled_frame) else 0
-        longer = int(filled_frame.select(nw.col(into[-1]).str.contains(separator, literal=True).fill_null(False)
+        longer = int(filled_frame.select(nw.col(rest).str.contains(separator, literal=True).fill_null(False)
                                          .cast(nw.Int64).sum()).item() or 0) if len(filled_frame) else 0
         gone = "" if column in into else f' The column "{column}" is replaced by them.'
-        print(f'Split "{column}" at {_plain(separator)} into {", ".join(into)}.{gone}')
+        where = " from the end (pandas str.rsplit)" if from_the_end else ""
+        print(f'Split "{column}" at {_plain(separator)}{where} into {", ".join(into)}.{gone}')
         if short:
             print(f"{_cells_word(short)} had fewer than {k} pieces, so {into[-1]} is empty there.")
         if longer:
-            print(f"{_cells_word(longer)} had more than {k} pieces; the rest stays in {into[-1]}.")
-        return self._change(f"split {column} at {_plain(separator)} into {', '.join(into)}", frame)
+            print(f"{_cells_word(longer)} had more than {k} pieces; the rest stays in {rest}.")
+        return self._change(f"split {column} at {_plain(separator)}{where} into {', '.join(into)}", frame)
 
     @friendly(renamed={"pattern": "matches_pattern"},
               pointers={"case": "capitals_matter= (case=False is capitals_matter=False)",
@@ -2074,7 +2126,7 @@ class ColumnWords:
     def add_column_with_part_of_text(self: _Same, name=None, from_column=None, first_characters=None, last_characters=None,
                                      characters=None, before=None, after=None, matches_pattern=None,
                                      every_match=False, separator=None, position_of=None,
-                                     from_json_path=None) -> _Same:
+                                     from_json_path=None, from_the_end=False) -> _Same:
         """Add a column with one part of each text, such as its first letters or the text before a mark.
 
         Choose one way:
@@ -2099,6 +2151,8 @@ class ColumnWords:
         as text, and an empty cell where there is no such value (Polars str.json_path_match("$.site.name"), on both
         engines):
           table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")
+        from_the_end=True with position_of= gives where the last one starts (pandas str.rfind, plus 1):
+          table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)
         """
         step = "add_column_with_part_of_text"
         example = ('For example: table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)'
@@ -2121,8 +2175,13 @@ class ColumnWords:
             raise SimplydataError(f"add_column_with_part_of_text() {start}. Choose one:\n{TEXT_PART_WAYS}")
         option = given[0]
         value = options[option]
+        if not isinstance(from_the_end, bool):
+            raise SimplydataError("from_the_end= needs True or False (no quotes).")
+        if from_the_end and option != "position_of":
+            raise SimplydataError('from_the_end=True goes with position_of=: where the last one starts, such as '
+                                  'position_of="an", from_the_end=True.')
         if option == "position_of":  # families for 100 %, batches 1-2
-            return self._text_position(name, from_column, value)
+            return self._text_position(name, from_column, value, from_the_end)
         if option == "from_json_path":  # families for 100 %, batch 31 (T5)
             from .text_date_words import json_path_column
 
@@ -2177,13 +2236,15 @@ class ColumnWords:
             print(f'{_cells_word(n)} of {from_column} had {missing}, so "{name}" is empty there.')
         return self._finish(name, frame, f'add text part column "{name}" = {words}')
 
-    def _text_position(self, name, from_column, piece):
+    def _text_position(self, name, from_column, piece, from_the_end=False):
         """position_of="an": where the piece starts, counting from 1, or empty (pandas str.find + 1, on both engines:
-        it counts characters, where Polars str.find counts bytes)."""
+        it counts characters, where Polars str.find counts bytes). from_the_end=True (batch 32, S6): the last one
+        (pandas str.rfind + 1)."""
         if not isinstance(piece, str) or piece == "":
             raise SimplydataError('position_of= is a piece of text in quotes, such as position_of="an".')
         native = self._frame[from_column].to_pandas()
-        found = native.str.find(piece)  # pandas str.find: -1 where it is not there
+        # pandas str.find / str.rfind: -1 where it is not there
+        found = native.str.rfind(piece) if from_the_end else native.str.find(piece)
         values = (found + 1).where((found >= 0) & native.notna())
         cells = [None if v != v else float(v) for v in values.to_numpy(dtype=float)]  # empty, not NaN, on Polars
         column = nw.new_series(name, cells, nw.Float64, backend=self._frame.implementation)
@@ -2193,7 +2254,8 @@ class ColumnWords:
         n = int(((found < 0) & native.notna()).sum())
         if n:
             print(f'{_cells_word(n)} of {from_column} had no {_plain(piece)}, so "{name}" is empty there.')
-        return self._finish(name, frame, f'add text part column "{name}" = position of {_plain(piece)} in '
+        last = "the last " if from_the_end else ""
+        return self._finish(name, frame, f'add text part column "{name}" = position of {last}{_plain(piece)} in '
                                          f"{from_column}")
 
     def _every_match(self, name, from_column, pattern, separator):

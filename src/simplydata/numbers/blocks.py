@@ -1246,13 +1246,18 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         .nc writes a netCDF-4 file (compressed), with the directions' names and labels and, for a block read from a
         netCDF file, its variable name and units (xarray to_netcdf with the h5netcdf engine; simplydata[xarray]).
         .csv, .xlsx, .parquet and the other table types write the block's long table (turn_into_table()).
+        .mat writes a MATLAB file (compressed) with one variable, named as in the file the block came from (or
+        "values"); SciPy io.savemat. MATLAB arrays have no direction names or labels, so those are not kept.
         """
-        from .block_files import NETCDF_ENDINGS, is_file_name, save_block
+        from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, is_file_name, save_block, save_mat
 
-        if is_file_name(file_name) and str(file_name).lower().endswith(NETCDF_ENDINGS):
+        if is_file_name(file_name) and str(file_name).lower().endswith(NETCDF_ENDINGS + MAT_ENDINGS):
             if time_step is not None or bits != 32:
-                raise SimplydataError("time_step= and bits= go with a .wav file, not a .nc file.")
-            save_block(self, file_name)
+                raise SimplydataError("time_step= and bits= go with a .wav file, not a .nc or .mat file.")
+            if str(file_name).lower().endswith(MAT_ENDINGS):
+                save_mat(self, file_name)
+            else:
+                save_block(self, file_name)
             return self
         return BaseNumbers.save(self, file_name, time_step, bits)
 
@@ -1613,6 +1618,9 @@ number_block.__doc__ = """Make a block of numbers with any number of directions 
     sdata.number_block("sst.nc", values="sst")                 one variable of a netCDF file (values=["u", "v"] stacks
         two as a new direction "variable"; "argo_*.nc" joins several files; keep_on_disk=True leaves the numbers in
         the file until a word needs them; empty_values=[-999] makes those numbers empty). Needs simplydata[xarray].
+    sdata.number_block("experiment.mat", values="signals")    one variable of a MATLAB file (SciPy io.loadmat; the
+        variables are listed when there are several and values= is left out; values=["a", "b"] stacks two of the
+        same shape as a new direction "variable"). block.save("out.mat") writes one back (io.savemat).
     with_labels={"time": dates} gives directions labels (block.add_labels_to does it later).
     Without names the directions are called row and column (the last two), page, book, then direction a, b ...
     filled_with=None makes every number empty.

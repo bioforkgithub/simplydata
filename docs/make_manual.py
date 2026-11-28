@@ -252,7 +252,8 @@ UNDERNEATH = {
     "table.fill_empty_cells_in": "narwhals; NumPy (interp) for the line between neighbours; SciPy (CubicSpline, "
                               "PchipInterpolator) for the curves",
     "table.turn_into_dates": "pandas (to_datetime) or Polars (str.strptime), trying the date formats in a fixed order",
-    "table.split_column": "pandas (str.split) or Polars (str.splitn), whichever holds the table",
+    "table.split_column": "pandas (str.split) or Polars (str.splitn), whichever holds the table; pandas str.rsplit "
+                          "for from_the_end=True",
     "table.add_rolling_column": "narwhals (rolling_mean, rolling_sum, rolling_std with over(order_by=)); "
                                 "pandas or Polars rolling for median, smallest and biggest; pandas rolling, "
                                 "expanding and ewm for the other summaries, by_running=, window_shape= and "
@@ -412,7 +413,7 @@ UNDERNEATH = {
     "table.add_trend_and_season": "statsmodels (STL with R's settings, seasonal_decompose, OLS with season effects); "
                                   "R stats::stl(s.window = \"periodic\") for a fixed season (simplydata[r])",
     "table.find_trend_of": "SciPy (stats.theilslopes); R trend::mk.test, smk.test, sea.sens.slope (simplydata[r])",
-    "sdata.make_run_of_dates": "pandas (Timestamp, DateOffset)",
+    "sdata.make_run_of_dates": "pandas (Timestamp, DateOffset); NumPy (busdaycalendar, is_busday) for skipping_dates=",
     "table.add_missing_dates": "pandas (dates by DateOffset; concat), as reindex / Polars upsample",
     "table.add_smoothed_column": "SciPy (ndimage.convolve1d, gaussian_filter1d, signal.savgol_filter, whittaker_henderson, "
                                  "wiener), pandas (rolling, ewm), statsmodels (lowess); R stats::runmed for the median "
@@ -497,10 +498,14 @@ UNDERNEATH = {
     "table.add_principal_components": "statsmodels (multivariate.pca.PCA, by singular value decomposition)",
     "table.find_principal_components_of": "statsmodels (multivariate.pca.PCA, by singular value decomposition)",
     "table.add_clusters": "R stats::kmeans (k-means; needs R) or SciPy (cluster.hierarchy, for "
-                          "test_method=\"hierarchical\"); the silhouette width from R cluster::silhouette",
+                          "test_method=\"hierarchical\"; cophenet for show=\"tree fit\"); the silhouette width from R "
+                          "cluster::silhouette",
     "table.find_distances_between_rows": "SciPy (spatial.distance.pdist; spatial.distance.cdist for "
                                          "measure=\"minkowski\"); R vegan::vegdist for the Aitchison, robust "
                                          "Aitchison and Hellinger distances",
+    # batch 32 (approved by Manish 2026-11-28, S1): spread-out points
+    "sdata.make_spread_out_points": "SciPy (stats.qmc: Sobol, Halton, LatinHypercube, PoissonDisk, "
+                                    "MultivariateNormalQMC, MultinomialQMC, scale, discrepancy, geometric_discrepancy)",
     "table.add_nmds": "R vegan::metaMDS on vegan::vegdist distances (needs R)",
     "table.compare_profiles_of": "R vegan::adonis2 or anosim, betadisper and permutest; simper for "
                                  "show=\"contributions\" (needs R)",
@@ -528,7 +533,8 @@ UNDERNEATH = {
     "nums.find_percentile": "NumPy (nanpercentile, the usual \"linear\" method, as pandas and R)",
     "sdata.number_block": "NumPy (asarray, full); pandas (reindex on every combination of the labels) for a table; "
                           "an xarray DataArray brings its names and labels; a netCDF file is read with xarray "
-                          "(open_dataset, combine_by_coords for several files; h5netcdf or SciPy's netCDF-3 engine)",
+                          "(open_dataset, combine_by_coords for several files; h5netcdf or SciPy's netCDF-3 engine); "
+                          "a MATLAB file with SciPy (io.loadmat, whosmat)",
     "block.find_average": "NumPy (the nan summaries with axis=); xarray (groupby, resample) for in_each=\"month\" and "
                           "every=; NumPy reshape (as xarray coarsen) for in_groups_of=",
     "block.rotate": "NumPy (rot90); SciPy (ndimage.rotate) for by_degrees=",
@@ -541,7 +547,8 @@ UNDERNEATH = {
     # NumPy + SciPy phase, batch 2
     "sdata.show_whats_inside": "xarray (open_dataset: names, sizes, units and labels only), NumPy (np.lib.format "
                                "header readers) and openpyxl (read only)",
-    "block.save": "xarray (to_netcdf, h5netcdf engine, zlib) for .nc; pandas for table files",
+    "block.save": "xarray (to_netcdf, h5netcdf engine, zlib) for .nc; SciPy (io.savemat) for .mat; pandas for table "
+                  "files",
     "block.get_labels_of": "xarray (coords)",
     "block.add_labels_to": "xarray (assign_coords)",
     "block.find_values_at": "SciPy (interpolate.interpn, as xarray interp); xarray interp for dates",
@@ -591,8 +598,8 @@ UNDERNEATH = {
     "table.add_axes_that_separate_groups": "R MASS (lda, predict, lda with CV = TRUE; needs R)",
     "table.add_correspondence_axes": "R vegan::cca (CA) or ca::mjca (MCA; needs R)",
     "draw_richness_curves": "R vegan::rarecurve (needs R), drawn with matplotlib",
-    "draw_cluster_tree": "SciPy (cluster.hierarchy linkage, dendrogram, cophenet), drawn with matplotlib; vegan "
-                         "vegdist for the Aitchison and Hellinger distances",
+    "draw_cluster_tree": "SciPy (cluster.hierarchy linkage, dendrogram, cophenet, optimal_leaf_ordering), drawn with "
+                         "matplotlib; vegan vegdist for the Aitchison and Hellinger distances",
     # S3c-2: hidden factors (each also has a tested entry in simplydata._underneath)
     "table.find_hidden_factors_behind": "R psych (fa.parallel, fa with minres and oblimin, KMO) with GPArotation",
     "table.check_hidden_factors": "R lavaan (cfa or sem with maximum likelihood, fitMeasures, standardizedSolution, "
@@ -644,7 +651,8 @@ UNDERNEATH = {
     "grid.take_matrix_exp": "SciPy (linalg.expm)",
     "grid.find_null_space": "SciPy (linalg.null_space); SymPy nullspace for exactly=True",
     "table.find_nearest_rows_to": "SciPy (spatial.KDTree: query, query_ball_point; spatial.distance.cdist)",
-    "table.find_distances_to_rows_of": "SciPy (spatial.distance.cdist)",
+    "table.find_distances_to_rows_of": "SciPy (spatial.distance.cdist; directed_hausdorff for "
+                                       "test_method=\"hausdorff\")",
     "table.find_fence_around": "SciPy (spatial.ConvexHull, Qhull)",
     # families for 100 %, batches 19-21 (approved by Manish 2026-11-28, plan sections 2.8 and 2.9)
     "grid.take_matrix_function": "SciPy (linalg.logm, sqrtm, expm, cosm, sinm, tanm, coshm, sinhm, tanhm, signm, "

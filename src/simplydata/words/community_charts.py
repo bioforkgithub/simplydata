@@ -170,7 +170,8 @@ class CommunityChartWords:
                          thin=thin)
 
     @friendly
-    def draw_cluster_tree(self: _Same, columns=None, measure=None, linkage=None, same_scale=True, names=None, colour=None) -> _Same:
+    def draw_cluster_tree(self: _Same, columns=None, measure=None, linkage=None, same_scale=True, names=None,
+                          colour=None, order_leaves_best=False) -> _Same:
         """The cluster tree (a dendrogram): which rows join first, and at what distance.
 
         chart.draw_cluster_tree(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], measure="bray-curtis", names="sample")
@@ -184,7 +185,9 @@ class CommunityChartWords:
         matches the clusters; linkage= chooses "average", "complete", "single" or "ward". names=
         labels the leaves. Prints the cophenetic correlation: how well the heights of the tree keep
         the distances (1 = exactly). SciPy (cluster.hierarchy); measure="aitchison", "robust
-        aitchison" and "hellinger" need R (vegan).
+        aitchison" and "hellinger" need R (vegan). linkage="centroid", "median" (straight-line distances only) and
+        "weighted" work as in table.add_clusters. order_leaves_best=True turns the branches so that neighbouring
+        leaves are as similar as possible (SciPy optimal_leaf_ordering); the tree and its heights stay the same.
         """
         from ..table import patterns
         from ..table._compositions import whole_numbers
@@ -203,10 +206,12 @@ class CommunityChartWords:
         straight = (measure or "euclidean") in patterns.STRAIGHT
         chosen = linkage if linkage is not None else ("ward" if straight else "average")
         self._check_choice(word, "linkage", chosen, list(patterns.LINKAGES))
-        if chosen == "ward" and not straight:
-            raise SimplydataError(f'linkage="ward" assumes straight-line (Euclidean) distances, and '
+        if chosen in patterns.STRAIGHT_ONLY and not straight:
+            raise SimplydataError(f'linkage="{chosen}" assumes straight-line (Euclidean) distances, and '
                                   f'{patterns.MEASURES[measure]} distances are not. Use linkage="average":\n'
                                   f'  chart.draw_cluster_tree(columns=[...], measure="{measure}", linkage="average")')
+        if not isinstance(order_leaves_best, bool):
+            raise SimplydataError("order_leaves_best= needs True or False (no quotes).")
         if names is not None:
             if not isinstance(names, str):
                 raise SimplydataError(f".{word}() needs names= as one column name in quotes.")
@@ -228,6 +233,13 @@ class CommunityChartWords:
             patterns.PatternWords._check_measure(measure, x, columns, word)
             d = patterns._distances(x, measure)
         tree = make_tree(d, method=chosen)
+        if order_leaves_best:
+            from scipy.cluster.hierarchy import optimal_leaf_ordering
+
+            tree = optimal_leaf_ordering(tree, d)
+            print("The branches are turned so that neighbouring leaves are as similar as possible (SciPy "
+                  "cluster.hierarchy.optimal_leaf_ordering, Bar-Joseph et al. 2001); the joins and their heights stay "
+                  "the same.")
         r, _ = cophenet(tree, d)
         name = patterns.MEASURES[measure or "euclidean"]
         print(f"Cluster tree of {len(x)} rows from {len(columns)} columns: {name} distances"

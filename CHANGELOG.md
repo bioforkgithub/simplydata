@@ -167,6 +167,46 @@ one-line note (sdata.help("from_the_left=") names the word):
 distribution parameters: `skew` is `asymmetry` (`sdata.distribution("stable")`), `terms` is `how_many_terms`
 (`"irwin-hall"`) and `values` is `how_many_values` (`"boltzmann"`).
 
+### Added: batch 32: SciPy and NumPy specialist words (hand-over classes S1-S7)
+
+Approved by Manish 2026-11-28 (hand-over classes, "BUILD proposals" S1-S7). The 29 SciPy names and the 4 NumPy names
+of S1-S7 that handed over for now point to a word or option; the parent library does every piece of maths.
+
+- `sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, between=[0, 1], with_seed=1)`: points that fill
+  the space evenly (quasi-random points): `"sobol"`, `"halton"`, `"latin hypercube"`, `"poisson disk"`, `"normal"`
+  (`averages=`, `covariance=`, as `sdata.distribution("multivariate normal")`) and `"multinomial"` (`tries=`,
+  `chances=`, as `sdata.distribution("multinomial")`). SciPy `stats.qmc.Sobol`, `Halton`, `LatinHypercube`,
+  `PoissonDisk`, `MultivariateNormalQMC`, `MultinomialQMC`; `between=` is `qmc.scale`, and the sentence gives the
+  discrepancy (`qmc.discrepancy`) and the smallest distance between two points (`qmc.geometric_discrepancy`). A
+  number of Sobol' points that is not a power of 2 gets SciPy's warning as a plain note.
+- `table.find_distances_between_rows(measure=...)`: `"correlation"`, `"jensen-shannon"`, `"mahalanobis"`,
+  `"standardized euclidean"`, `"squared euclidean"`, and on present / absent (a value above 0 is present, as
+  `"jaccard"`) `"dice"`, `"rogers-tanimoto"`, `"russell-rao"`, `"sokal-sneath"` and `"yule"` (SciPy
+  `spatial.distance.pdist`); what a measure cannot compare is refused in a sentence.
+  `table.find_distances_to_rows_of(other, test_method="hausdorff")`: the Hausdorff distance each way, with the rows
+  that are that far apart (SciPy `directed_hausdorff`).
+- `linkage="centroid"`, `"median"` (straight-line distances only, as `"ward"`) and `"weighted"` on
+  `table.add_clusters(test_method="hierarchical")` and `chart.draw_cluster_tree`; `show="tree fit"` gives each pair
+  of rows with its distance and its height in the tree and prints the cophenetic correlation (SciPy `cophenet`);
+  `chart.draw_cluster_tree(order_leaves_best=True)` turns the branches so that neighbouring leaves are as similar as
+  possible (SciPy `optimal_leaf_ordering`).
+- MATLAB files: `sdata.number_block("experiment.mat", values="signals")` (SciPy `io.loadmat`; without `values=` the
+  variables are listed, `io.whosmat`), `block.save("out.mat")` (`io.savemat`, compressed) and
+  `sdata.show_whats_inside("experiment.mat")`. MATLAB 7.3 files (HDF5), text, cells and structs are refused in a
+  sentence; web addresses are refused as for netCDF files.
+- `skipping_dates=["2026-12-25", "2026-12-26"]` on `sdata.make_run_of_dates(..., every="working day")` (NumPy
+  `busdaycalendar(holidays=)`, `is_busday`, `busday_offset`) and inside the formulas
+  `count_working_days(start, end, skipping_dates=[...])` and `add_working_days(date, 10, skipping_dates=[...])`
+  (Polars `holidays=` on both engines).
+- `from_the_end=True` on `table.split_column` (splits at the last separators, pandas `str.rsplit`) and on
+  `table.add_column_with_part_of_text(position_of=)` (where the last one starts, pandas `str.rfind`), on both
+  engines.
+- Help pointers: `scipy.signal.correlation_lags` points to `table.find_correlation_between(..., rows_back=)`, whose
+  column "shift" holds the lags; the SciPy and NumPy names above point to their words.
+- 29 underneath entries, 29 reliability cases (iris, mtcars, the US state centres, AirPassengers and the dune
+  meadows, against SciPy, NumPy, pandas and R), 9 method-basis entries, help examples, and the "From NumPy and
+  SciPy" and "From pandas and Polars" chapters.
+
 ### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
 
 Approved by Manish 2026-11-28 ("Yes go ahead"). The final audit counted 1,016 names whose help hands over to the

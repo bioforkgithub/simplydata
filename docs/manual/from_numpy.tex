@@ -314,6 +314,22 @@ picked = heights.make_random_picks(how_many=5, with_seed=1)
 print(picked)
 \end{lstlisting}
 
+Random numbers clump and leave gaps by chance. For a computer experiment, a sampling plan or an average over
+many inputs, \code{sdata.make\_spread\_out\_points} gives points that fill the space evenly (SciPy's
+\code{stats.qmc}, quasi-random points): \code{"sobol"} (best with a power of 2 points, such as 64),
+\code{"halton"}, \code{"latin hypercube"} (one point in each row and column of a chequerboard),
+\code{"poisson disk"} (no two points too close), \code{"normal"} (with \code{averages=} and \code{covariance=},
+as \code{sdata.distribution("multivariate normal")}) and \code{"multinomial"} (with \code{tries=} and
+\code{chances=}). \code{between=} is \code{qmc.scale}, and the sentence gives the discrepancy
+(\code{qmc.discrepancy}: smaller is more even) and the smallest distance between two points
+(\code{qmc.geometric\_discrepancy}).
+
+\begin{lstlisting}[style=py]
+points = sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, between=[0, 10], with_seed=1)
+plan = sdata.make_spread_out_points("latin hypercube", how_many=20, dimensions=3, with_seed=1)
+plan.count_rows()
+\end{lstlisting}
+
 \unsection{Saving and reading numbers}{from-numpy:files}
 
 \textbf{The job.} Write numbers to a file and read them back (NumPy's \code{save}, \code{savetxt},
@@ -323,7 +339,9 @@ print(picked)
 \textbf{In simplydata.} \code{numbers.save("file.csv")} writes CSV, Excel, Parquet, JSON or a sound
 file, as the end of the name says. \code{sdata.number\_list("file.csv")} reads them back, and
 \code{empty\_values=[-999]} is \code{genfromtxt}'s \code{missing\_values}. A netCDF file opens as a
-block with \code{sdata.number\_block("file.nc")}.
+block with \code{sdata.number\_block("file.nc")}, and a MATLAB file with
+\code{sdata.number\_block("file.mat", values="A")} (SciPy's \code{io.loadmat}); \code{block.save("out.mat")}
+is \code{io.savemat}.
 
 \begin{lstlisting}[style=py]
 numbers = sdata.number_list([4.1, 3.9, -999, 4.4])
@@ -500,6 +518,14 @@ grid.check_if_grid_is("symmetric")
 \code{table.find\_nearest\_rows\_to}, \code{table.find\_distances\_to\_rows\_of} and
 \code{table.find\_fence\_around}. \code{table.find\_triangles\_between\_points} is \code{Delaunay} and
 \code{table.find\_regions\_around\_points} is \code{Voronoi}, with the area of each region.
+\code{table.find\_distances\_between\_rows(measure=)} takes SciPy's other distances by their plain names:
+\code{"squared euclidean"} (\code{sqeuclidean}), \code{"standardized euclidean"} (\code{seuclidean}),
+\code{"mahalanobis"}, \code{"correlation"}, \code{"jensen-shannon"}, and, on present / absent, \code{"dice"},
+\code{"rogers-tanimoto"}, \code{"russell-rao"}, \code{"sokal-sneath"} and \code{"yule"}.
+\code{find\_distances\_to\_rows\_of(other, test\_method="hausdorff")} is \code{directed\_hausdorff}, each way.
+The cluster tree takes \code{linkage="centroid"}, \code{"median"} and \code{"weighted"};
+\code{table.add\_clusters(test\_method="hierarchical", show="tree fit")} is \code{cophenet}, and
+\code{chart.draw\_cluster\_tree(order\_leaves\_best=True)} is \code{optimal\_leaf\_ordering}.
 
 \begin{lstlisting}[style=py]
 island = sdata.get_example("island")
@@ -507,6 +533,8 @@ island.find_nearest_rows_to({"east": 4, "north": 1}, how_many=3)
 island.find_fence_around(x="east", y="north")
 island = sdata.get_example("island")
 island.find_triangles_between_points(x="east", y="north")
+meadow = sdata.table(sdata.get_example("meadow"))
+meadow.find_distances_between_rows(measure="mahalanobis", names="plot")
 \end{lstlisting}
 
 \unsection{Special functions}{from-numpy:special}
@@ -584,8 +612,10 @@ grid.find_edges()
 (scipy.io)}.
 
 \textbf{In simplydata.} \code{numbers.save("sound.wav", time\_step=)} and
-\code{sdata.number\_list("sound.wav")}. netCDF files open as a block, and
-\code{sdata.show\_whats\_inside("file.nc")} lists what is in one.
+\code{sdata.number\_list("sound.wav")}. netCDF and MATLAB files open as a block
+(\code{sdata.number\_block("experiment.mat", values="signals")} is \code{io.loadmat}, and without
+\code{values=} the variables are listed, as \code{io.whosmat}); \code{block.save("out.mat")} is
+\code{io.savemat}, and \code{sdata.show\_whats\_inside("file.nc")} lists what is in a file.
 
 \begin{lstlisting}[style=py]
 tone = sdata.make_wave("sine", frequency=440, time_step=1 / 8000, how_many=8000)
@@ -630,8 +660,8 @@ grid.find_determinant()
 \paragraph{How complete is simplydata?}
 We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
 NumPy: the top level, \code{linalg}, \code{fft}, a random Generator and \code{np.random}, the methods of an
-array, \code{np.polynomial}, \code{np.ma} and \code{np.strings}, 986 names. 740 lead to a simplydata word or
-option, 6 hand over to NumPy for now, 2 are coming later, and 130 are left to NumPy on purpose,
+array, \code{np.polynomial}, \code{np.ma} and \code{np.strings}, 986 names. 743 lead to a simplydata word or
+option, 3 hand over to NumPy for now, 2 are coming later, and 130 are left to NumPy on purpose,
 each with its reason in \code{sdata.help()}: the masked arrays of \code{np.ma} (simplydata keeps an empty cell
 where NumPy masks a value), memory, storage types and random-number engines, and one-line calls such as
 \code{einsum} and \code{trim\_zeros}; the other 108 are data types, classes and settings, which simplydata
@@ -640,8 +670,8 @@ chooses by itself. Not checked name by name: \code{np.char}, \code{np.rec}, \cod
 SciPy: \code{stats} (with \code{stats.qmc}), \code{optimize}, \code{integrate}, \code{interpolate},
 \code{signal}, \code{linalg}, \code{special}, \code{fft}, \code{ndimage}, \code{spatial} (with
 \code{distance} and \code{transform}), \code{sparse} (with \code{sparse.linalg} and \code{csgraph}),
-\code{cluster}, \code{io} and \code{constants}, 1,612 names. 1,222 lead to a word or option, 29 hand over to
-SciPy for now (spread-out points, more distances and linkages, MATLAB files), 100 come with the networks phase
+\code{cluster}, \code{io} and \code{constants}, 1,612 names. 1,251 lead to a word or option (since batch 32
+also the spread-out points, the other distances and linkages, and MATLAB files), 100 come with the networks phase
 (sparse grids, sparse solvers and graph routines), 22 are coming later (rare filter-design and rotation tools),
 198 are left to SciPy on purpose, each with its reason (the physical constants and units, already plain names in
 \code{scipy.constants}; building blocks for writing numerical algorithms; \code{HalfspaceIntersection}), and

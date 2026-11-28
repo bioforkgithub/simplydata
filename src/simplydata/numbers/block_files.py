@@ -33,6 +33,11 @@ from ._directions import say_shape
 
 INSTALL = 'pip install "simplydata[xarray]"'
 NETCDF_ENDINGS = (".nc", ".nc4", ".cdf", ".netcdf")
+# batch 32 (S4, approved by Manish 2026-11-28): MATLAB files, read and written by SciPy io.loadmat, savemat, whosmat
+MAT_ENDINGS = (".mat",)
+MAT_NUMBERS = ("double", "single", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
+               "logical")
+_MAT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,62}$")  # a MATLAB variable name
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*://")
 _HDF5_MAGIC = b"\x89HDF\r\n\x1a\n"
 
@@ -236,10 +241,13 @@ def read_block(source, values=None, keep_on_disk=False, empty_values=None, direc
     if not isinstance(keep_on_disk, bool):
         raise SimplydataError("keep_on_disk= needs True or False (no quotes).")
     text = os.fspath(source)
+    if text.lower().endswith(MAT_ENDINGS):
+        return read_mat(text, values, keep_on_disk, empty_values, directions_named)
     if not text.lower().endswith(NETCDF_ENDINGS) and not any(ch in text for ch in "*?["):
         local_path(text, step)
-        raise SimplydataError(f'sdata.number_block() reads netCDF files (.nc). "{Path(text).name}" is another kind: '
-                              'for a table use sdata.table(...), for one list of numbers sdata.number_list(...).')
+        raise SimplydataError(f'sdata.number_block() reads netCDF files (.nc) and MATLAB files (.mat). '
+                              f'"{Path(text).name}" is another kind: for a table use sdata.table(...), for one list of '
+                              'numbers sdata.number_list(...).')
     files = _files(source, step)
     if keep_on_disk and len(files) > 1:
         raise SimplydataError(f"keep_on_disk=True keeps one file on disk; {len(files)} files match. Read them without "
@@ -299,6 +307,145 @@ def read_block(source, values=None, keep_on_disk=False, empty_values=None, direc
     block = NumberBlock(arr, names, [True] * len(names), labels)
     object.__setattr__(block, "_about", about)
     return block
+
+
+# ---------------------------------------------------------------------- MATLAB files (batch 32, S4)
+def _mat_variables(path: Path, step: str) -> list:
+    """SciPy io.whosmat: (name, shape, class) of each variable, without loading the numbers."""
+    from scipy.io import whosmat
+
+    try:
+        return whosmat(str(path))
+    except NotImplementedError:
+        raise SimplydataError(f'"{path.name}" is a MATLAB 7.3 file (an HDF5 file), which SciPy does not read. Save it '
+                              "in MATLAB with save(\"file.mat\", \"-v7\"), then read it here.") from None
+    except (ValueError, TypeError, OSError) as error:
+        raise SimplydataError(f'"{path.name}" is not a MATLAB file SciPy can read ({str(error).splitlines()[0]}).') \
+            from None
+
+
+def read_mat(text, values=None, keep_on_disk=False, empty_values=None, directions_named=None):
+    """sdata.number_block("file.mat", values="A"): one numeric variable of a MATLAB file (SciPy io.loadmat), or
+    several of the same shape stacked as a new first direction "variable", as for netCDF files."""
+    from scipy.io import loadmat
+
+    from ._directions import check_names, default_names
+    from .blocks import NumberBlock
+
+    step = "sdata.number_block()"
+    if keep_on_disk:
+        raise SimplydataError("keep_on_disk=True goes with netCDF files; a MATLAB file is read whole (SciPy "
+                              "io.loadmat).")
+    path = _existing(local_path(text, step), step)
+    found = _mat_variables(path, step)
+    numeric = [name for name, _, kind in found if kind in MAT_NUMBERS]
+    example = f'sdata.number_block("{path.name}", values="{numeric[0] if numeric else "A"}")'
+    listing = ", ".join(f"{name} ({' x '.join(map(str, shape))} {kind})" for name, shape, kind in found)
+    if not numeric:
+        raise SimplydataError(f'"{path.name}" holds no variables of numbers' + (f": {listing}." if found else "."))
+    if values is None:
+        if len(numeric) > 1:
+            raise SimplydataError(f"The file holds {len(numeric)} variables of numbers: {listing}. values= says which "
+                                  f"one.\nFor example:  {example}")
+        wanted = numeric
+        print(f'The file holds one variable of numbers, "{numeric[0]}"; values= names it next time.')
+    else:
+        wanted = [values] if isinstance(values, str) else values
+        if not isinstance(wanted, (list, tuple)) or not wanted or not all(isinstance(v, str) for v in wanted):
+            raise SimplydataError(f"values= needs a variable name in quotes, or a list of them.\nFor example:  "
+                                  f"{example}")
+        kinds = {name: kind for name, _, kind in found}
+        for name in wanted:
+            if name not in kinds:
+                from .._errors import suggest
+
+                guess = suggest(name, list(kinds))
+                hint = f' Did you mean "{guess[0]}"?' if guess else ""
+                raise SimplydataError(f'The file has no variable called "{name}".{hint} Its variables are: {listing}.'
+                                      f"\nFor example:  {example}")
+            if kinds[name] not in MAT_NUMBERS:
+                raise SimplydataError(f'"{name}" is a MATLAB {kinds[name]}, not an array of numbers; simplydata reads '
+                                      f"arrays of numbers. The variables are: {listing}.")
+    try:
+        # review of batch 32: MATLAB's own shapes are kept (no squeeze_me), so a 3 x 1 column stays 3 x 1 and
+        # comes back the same when saved
+        loaded = loadmat(str(path), variable_names=list(wanted))
+    except NotImplementedError:
+        _mat_variables(path, step)  # says it plainly (a MATLAB 7.3 file)
+        raise
+    arrays = [np.asarray(loaded[name]) for name in wanted]
+    hollow = [n for n, a in zip(wanted, arrays) if a.size == 0]
+    if hollow:
+        raise SimplydataError(f'"{hollow[0]}" holds no numbers (a MATLAB size of '
+                              f"{' x '.join(map(str, arrays[wanted.index(hollow[0])].shape))}).")
+    if any(a.dtype.kind == "c" for a in arrays):
+        raise SimplydataError("The variable holds complex numbers; simplydata blocks hold real numbers.")
+    if len(arrays) > 1:
+        if len({a.shape for a in arrays}) != 1:
+            raise SimplydataError("The variables in values= need the same shape to be stacked: "
+                                  + "; ".join(f"{n}: {' x '.join(map(str, a.shape))}" for n, a in zip(wanted, arrays))
+                                  + ".")
+        arr = np.stack(arrays)
+        names = ["variable"] + default_names(arr.ndim - 1)
+        labels = {"variable": np.asarray(list(wanted))}
+        name = "+".join(wanted)
+    else:
+        arr, name = arrays[0], wanted[0]
+        names, labels = default_names(arr.ndim), {}
+    if empty_values is not None:
+        markers = _markers(empty_values)
+        hits = np.isin(arr, markers)
+        arr = np.where(hits, np.nan, arr.astype(float))
+        count = int(hits.sum())
+        print(f"{count} value{'' if count == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
+              f"{'is' if count == 1 else 'are'} now empty (NumPy where).")
+    named = [name_ == "variable" for name_ in names]
+    if directions_named is not None:
+        new = check_names(directions_named, arr.ndim, "number_block", f'sdata.number_block("{path.name}", '
+                          f'values="{wanted[0]}", directions_named=["time", "channel"])')
+        labels = {new[names.index(o)]: lab for o, lab in labels.items()}
+        names, named = new, [True] * arr.ndim
+    print(describe(name, arr, names, labels, {}) + " (the MATLAB size, kept). SciPy io.loadmat")
+    block = NumberBlock(arr, names, named, labels)
+    object.__setattr__(block, "_about", {"name": name, "attrs": {}, "variables": None})
+    return block
+
+
+def save_mat(block, file_name) -> None:
+    """block.save("out.mat"): SciPy io.savemat, compressed; the variable keeps the block's name from its file."""
+    from scipy.io import savemat
+
+    step = "block.save()"
+    path = local_path(file_name, step)
+    about = getattr(block, "_about", None) or {}
+    name = about.get("name") or "values"
+    if not _MAT_NAME.match(str(name)):
+        name = "values"
+    values = np.atleast_2d(block._values)  # a block kept on disk is read now; MATLAB arrays have 2 directions or more
+    try:
+        savemat(str(path), {name: values}, do_compression=True)
+    except FileNotFoundError:
+        raise SimplydataError(f'"{file_name}" cannot be written: the folder "{path.parent}" does not exist. Make the '
+                              "folder first, or save in a folder that is there.") from None
+    except OSError:
+        raise SimplydataError(f'"{Path(file_name).name}" cannot be written: it may be open in another program. Save '
+                              "under another name.") from None
+    lost = [n for n, is_named in zip(block._names, block._named) if is_named] or list(block._labels)
+    print(f"Saved {say_shape(block._values.shape, block._names)} as \"{name}\" to {Path(file_name).name} (MATLAB 5 "
+          f"file, compressed; MATLAB size {' x '.join(map(str, values.shape))}). SciPy io.savemat(do_compression=True)")
+    if lost:
+        print("Note: a MATLAB file keeps only the numbers, not the names and labels of the directions; save as .nc "
+              "to keep them.")
+
+
+def _inside_mat(path: Path, step: str) -> None:
+    found = _mat_variables(path, step)
+    lines = [f"{path.name}: MATLAB file, {len(found)} variable{'' if len(found) == 1 else 's'}"]
+    for name, shape, kind in found:
+        lines.append(f"  {name}: {' x '.join(map(str, shape))} ({kind})")
+    lines.append('Read with SciPy io.whosmat: only the names, sizes and kinds; sdata.number_block("'
+                 f'{path.name}", values="...") reads the numbers.')
+    print("\n".join(lines))
 
 
 def _join(datasets, files, values, step):
@@ -393,6 +540,7 @@ def show_whats_inside(file_name=None) -> None:
     netCDF files (.nc): each variable with its directions, sizes, units and description, the labels' first and last
     values, then the file's own notes (xarray open_dataset reads only these). .npz and .npy: each array's name, shape
     and number type (NumPy reads the headers). .xlsx: each sheet with its rows and columns (openpyxl, read only).
+    .mat (MATLAB): each variable with its size and kind (SciPy io.whosmat).
     Nothing is written: simplydata opens only the file you name; it never downloads or sends anything.
     """
     step = "sdata.show_whats_inside()"
@@ -409,8 +557,11 @@ def show_whats_inside(file_name=None) -> None:
         _inside_npy(path)
     elif ending in (".xlsx", ".xlsm"):
         _inside_excel(path)
+    elif ending in MAT_ENDINGS:  # batch 32 (S4): SciPy io.whosmat
+        _inside_mat(path, step)
     else:
-        raise SimplydataError(f'sdata.show_whats_inside() looks inside .nc, .npz, .npy and .xlsx files; "{path.name}" '
+        raise SimplydataError(f'sdata.show_whats_inside() looks inside .nc, .mat, .npz, .npy and .xlsx files; '
+                              f'"{path.name}" '
                               "is another kind. For a table file, sdata.table(...) reads it and table.show() shows "
                               "it.")
     return None

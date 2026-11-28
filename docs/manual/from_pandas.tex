@@ -380,7 +380,8 @@ fruit.show()
 \textbf{In simplydata.} The text steps are table words that take the column name:
 \code{replace\_text\_in} (\code{str.replace}), \code{remove\_extra\_spaces\_in} (\code{str.strip}),
 \code{turn\_into\_lowercase} (\code{str.lower}), \code{add\_column\_with\_part\_of\_text}
-(\code{str.slice}, \code{str.extract}), \code{split\_column} (\code{str.split}),
+(\code{str.slice}, \code{str.extract}; \code{position\_of="an", from\_the\_end=True} is \code{str.rfind}),
+\code{split\_column} (\code{str.split}; \code{from\_the\_end=True} is \code{str.rsplit}),
 \code{add\_zeros\_in\_front\_of} (\code{str.zfill}), \code{fill\_text\_to\_length\_in} (\code{str.pad},
 \code{str.ljust}, \code{str.center}; Polars \code{str.pad\_end}), \code{turn\_into\_title\_case}
 (\code{str.title}), \code{turn\_into\_sentence\_case} (\code{str.capitalize}),
@@ -727,6 +728,11 @@ table.add_column("date", by_joining_text=["year", "month", "day"], separator="-"
 table.turn_into_dates("date", written_like="2026-5-31")
 table.show()
 \end{lstlisting}
+
+Working days leave out public holidays when you name them: \code{skipping\_dates=["2026-12-25"]} in
+\code{sdata.make\_run\_of\_dates(..., every="working day")} is NumPy's \code{busdaycalendar(holidays=)}, and the
+formulas \code{count\_working\_days(start, end, skipping\_dates=[...])} and \code{add\_working\_days(date, 10,
+skipping\_dates=[...])} pass them to Polars' \code{holidays=}.
 
 \textbf{Left to pandas and Polars.}
 \begin{itemize}

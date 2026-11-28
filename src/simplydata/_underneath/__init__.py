@@ -70,6 +70,8 @@ products, ways, the new kinds of solve, number theory, exact grids, the permanen
 matrix_steps.py (batch 29: SymPy's matrix steps on grids: the staircase form, row and column steps, the facts of a
 grid, the new kinds of check_if_grid_is and values of break_down, the inverse modulo a number, and rows and columns
 put in).
+points_distances_files.py (batch 32: spread-out points, more distances and the Hausdorff distance, three more
+linkages, the tree fit and the best leaf order, MATLAB files, working days without given dates and text from the end).
 signals.py (U3, batch 7): time series, cycles, waves and systems (spectra, filters, forecasts and sdata.system).
 windows_groups.py (batch 30: the new show= values, by_running=, window_shape=, weights="exponential",
 needs_at_least= and across= of the running and rolling words, every= on add_column, with_the="nearest" on
@@ -192,8 +194,8 @@ def _join() -> dict[str, Entry]:
                    full_numpy, full_optimize, full_options, full_pictures, full_polynomial, full_signals, full_stats,
                    full_tables, full_text_files, maths_functions, hidden_factors, lines, matrix_steps, models,
                    more_words, numbers, numbers_2, numbers_3, numbers_4, numbers_5, numbers_batch1, places, planning,
-                   planning_surveys, signals, small_additions, starting, statistics, survival, tables,
-                   windows_groups)
+                   planning_surveys, points_distances_files, signals, small_additions, starting, statistics,
+                   survival, tables, windows_groups)
 
     found: dict[str, Entry] = {}
     for module in (charts, charts_more, tables, numbers, statistics, models, lines, checking, survival, combining, planning,
@@ -202,7 +204,7 @@ def _join() -> dict[str, Entry]:
                    numbers_4, numbers_5, charts_seaborn, full_tables, full_text_files, full_options, full_stats,
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
-                   windows_groups):
+                   windows_groups, points_distances_files):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")

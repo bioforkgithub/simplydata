@@ -8,7 +8,8 @@ library. Each of them is one of:
 - LATER: a rare tool, an honest hand-over until a word comes later;
 - POINTERS: an existing word already does the job, so help points to it;
 - the rest are gaps that get words (batches 29-32): their help is unchanged until their batch is built. Batch 29
-  (SymPy's matrix steps and eight SymPy distributions) is built: those names now point to their words in
+  (SymPy's matrix steps and eight SymPy distributions) and batch 32 (SciPy's spread-out points, distances, linkages
+  and MATLAB files; NumPy's holidays and text from the end) are built: those names now point to their words in
   _other_names.py and are no longer hand-overs.
 decide() adds the reason to each help text; the tests check that every name below is still in its list.
 """
