@@ -20,15 +20,18 @@ def _code(*parts: str) -> str:
 
 
 def _both(Case, word, title, dataset, kind, *, ours, pandas, pandas_label, polars, polars_label, setup="",
-          r="", option=""):
-    """Two cases: simplydata on a pandas table against pandas (and R), and on a Polars table against Polars."""
+          r="", option="", r_tolerance=0.0, note=""):
+    """Two cases: simplydata on a pandas table against pandas (and R), and on a Polars table against Polars.
+
+    Every comparison is exact (r_tolerance=0.0), except where a case gives a reason in note for R adding up in a
+    different order."""
     pandas_case = Case(word, title, dataset, kind, ours=_code(setup, "source = data", ours),
                        parent=_code(setup, pandas), parent_label=pandas_label, parent_tolerance=0.0, r=r,
-                       r_tolerance=0.0, option=option)
+                       r_tolerance=r_tolerance, option=option, note=note)
     polars_case = Case(word, title + " (a Polars table)", dataset, kind,
                        ours=_code(setup, "import polars as pl", "source = pl.from_pandas(data)", ours),
                        parent=_code(setup, "import polars as pl", "df = pl.from_pandas(data)", polars),
-                       parent_label=polars_label, parent_tolerance=0.0, option=option)
+                       parent_label=polars_label, parent_tolerance=0.0, option=option, note=note)
     return [pandas_case, polars_case]
 
 
@@ -101,7 +104,7 @@ def cases(Case):
              t.change_part_of_date_in("month", part="year", to=2000)
              t.add_column_with_part_of_date("y", from_column="month", part="year")
              t.add_column_with_part_of_date("m", from_column="month", part="month")
-             {"rows in 2000": float(t.get_column("y").count_where(is_equal_to=2000)),
+             {"rows in 2000": float(t.get_column("y").count_numbers_that(is_equal_to=2000)),
               "sum of months": float(t.get_column("m").find_total())}
          """,
          pandas="""
@@ -147,11 +150,18 @@ def cases(Case):
              {"total": float(data["hp"].where(data["am"] == 1, data["qsec"]).sum())}
          """, pandas_label="pandas Series.where",
          polars="""
-             {"total": float(df["hp"].cast(pl.Float64).zip_with(df["am"] == 1, df["qsec"]).sum())}
-         """, polars_label="Polars Series.zip_with",
+             v = df["hp"].cast(pl.Float64).zip_with(df["am"] == 1, df["qsec"])
+             {"total": float(np.nansum(v.to_numpy()))}
+         """, polars_label="Polars Series.zip_with (the values added up by NumPy nansum, as find_total does)",
          r="""
              list(total = sum(ifelse(am == 1, hp, qsec)))
-         """)
+         """, r_tolerance=1e-14,
+         note="The 32 values are the same, value for value, on every side; only the adding up differs. Polars' "
+              "own sum adds in another order than NumPy's nansum (which find_total uses), so the Polars values are "
+              "added up by NumPy and the totals must agree exactly. R's sum() adds in long double precision, so "
+              "its total differs in the last bit (R 1994.48, NumPy 1994.4800000000002): R is compared within a "
+              "relative 1e-14, the bound for adding 32 positive numbers in another order (31 roundings of at most "
+              "2.2e-16 each, 6.9e-15).")
     json_rows = """
         import json
         rows = [json.dumps({"species": s, "sepal": {"length": a, "width": b}})
@@ -175,10 +185,13 @@ def cases(Case):
          """, pandas_label="pandas json_normalize",
          polars="""
              fields = df["raw"].str.json_decode(infer_schema_length=None).struct.unnest()
-             {"sepal.length total": float(fields["sepal"].struct.field("length").sum()),
-              "sepal.width total": float(fields["sepal"].struct.field("width").sum()),
+             {"sepal.length total": float(np.nansum(fields["sepal"].struct.field("length").to_numpy())),
+              "sepal.width total": float(np.nansum(fields["sepal"].struct.field("width").to_numpy())),
               "setosa rows": float((fields["species"] == "setosa").sum())}
-         """, polars_label="Polars Series.str.json_decode, then unnest")
+         """, polars_label="Polars Series.str.json_decode, then unnest (the values added up by NumPy nansum)",
+         note="The 150 values read back are the same, value for value, on every side. Polars' own sum adds in "
+              "another order than NumPy's nansum (which find_total uses) and gave a total that differs in the last "
+              "bit, so the Polars values are added up by NumPy and the totals must agree exactly.")
     both("table.add_column_with_part_of_text", "iris: the sepal width read out of each row's JSON text",
          "iris", "real data", option="from_json_path=", setup=json_rows,
          ours="""
@@ -193,8 +206,11 @@ def cases(Case):
          """, pandas_label="Python json.loads (pandas has no JSON path word)",
          polars="""
              w = df["raw"].str.json_path_match("$.sepal.width").cast(pl.Float64)
-             {"total": float(w.sum()), "values": float(w.len())}
-         """, polars_label="Polars Series.str.json_path_match")
+             {"total": float(np.nansum(w.to_numpy())), "values": float(w.len())}
+         """, polars_label="Polars Series.str.json_path_match (the values added up by NumPy nansum)",
+         note="The 150 widths are the same, value for value, on every side. Polars' own sum adds in another order "
+              "than NumPy's nansum (which find_total uses) and gave a total that differs in the last bit, so the "
+              "Polars values are added up by NumPy and the totals must agree exactly.")
     times = """
         import pandas as pd
         start = pd.Timestamp("2026-01-01 08:00:00")

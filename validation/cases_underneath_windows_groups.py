@@ -33,20 +33,25 @@ def _both(Case, word, title, dataset, *, ours, pandas, pandas_label, polars="", 
 
 
 def _summary(name):
-    """The simplydata side's reading of one new column: its total, its last value and its empty cells."""
-    return f"""
+    """The simplydata side's reading of one new column: its total, its last value and its empty cells.
+
+    Flush left (dedented here), because the cases add it straight after a one-line call: 'call' + _summary(...),
+    where _code's dedent cannot take the indent off the lines after an unindented first line. The empty cells and
+    the last value are read first: remove_empty_numbers() changes r itself."""
+    return textwrap.dedent(f"""
         r = t.get_column("{name}")
-        {{"total": r.remove_empty_numbers().find_total(), "last": r.get_number_at(r.count()),
-          "empty": r.count_empty_numbers()}}
-    """
+        empty = r.count_empty_numbers()
+        last = r.get_number_at(r.count())
+        {{"total": r.remove_empty_numbers().find_total(), "last": last, "empty": empty}}
+    """)
 
 
-PANDAS_SUMMARY = """
+PANDAS_SUMMARY = textwrap.dedent("""
     {"total": r.sum(), "last": r.iloc[-1], "empty": int(r.isna().sum())}
-"""
-POLARS_SUMMARY = """
+""")
+POLARS_SUMMARY = textwrap.dedent("""
     {"total": r.sum(), "last": r[-1], "empty": r.null_count() + int(r.is_nan().sum())}
-"""
+""")
 
 
 def cases(Case):
