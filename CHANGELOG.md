@@ -5,6 +5,36 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
+
+Approved by Manish 2026-11-28 ("Yes go ahead"). The final audit counted 1,016 names whose help hands over to the
+parent library; a check of the audit found 129 more whose help names a word but leaves part of the job to the
+library (its regex for "is left to ..." never matched). Each of the 1,145 now has a class, and `sdata.help()` says it:
+
+- 629 are left to the library on purpose, each with a one-line reason: SciPy's physical constants and units (161,
+  already plain names in `scipy.constants`), the masked arrays of `np.ma` (70; simplydata keeps an empty cell where
+  NumPy masks a value), Polars' engines, settings, catalogs and cloud credentials (22; how Polars runs, not a data
+  job, and simplydata makes no network connections), memory layout and storage types, SymPy's polynomial machinery
+  and its tools for programming SymPy, pickle files (they can run code when read), and calls that are one short line
+  in the library (`np.trim_zeros`, `table.as_polars().to_arrow()`). SymPy's tensors (G11) are counted as approved
+  leave now too.
+- 105 come with the networks phase: `scipy.sparse`, `sparse.linalg`, `csgraph`, Matrix Market files and a grid read
+  as a graph.
+- 155 are coming later: random processes and random matrices of `sympy.stats`, matrices written as letters, exact
+  distributions SciPy does not have, and rare filter-design and rotation tools.
+- 14 point to a word that already does the job: `np.polydiv` to `formula.divide_by`, `set_axis` to
+  `rename_columns`, `pl.fold` and `pl.reduce` to `add_column(by_running=)`, `to_pandas` to `table.as_pandas()`,
+  `Matrix.companion` to `sdata.number_grid(kind="companion")`, `Matrix.replace` to an exact grid's
+  `find_value_at` and others.
+- 242 are gaps that get words (batches 29-32: SymPy matrix steps such as `rref`, row operations, cofactors and the
+  checks of a grid; pandas and Polars windows, own functions on groups, padding text, JSON and record columns,
+  parts of a second, more file types; SciPy's spread-out points, distances and linkages). Their help is unchanged
+  until the words are built.
+
+The audit now reads: 4,221 names lead to a word or an option value, 242 hand over for now, 825 are approved leave,
+105 come with the networks phase, 155 are coming later, and 171 are data types, classes, warnings and settings, of
+5,719. The "How complete is simplydata?" paragraphs of the "From" chapters give the counts per library.
+
 ### Added: the proof of 100 %: the last help pointers, the final audit and the chapters (families for 100 %, batches 27-28)
 
 Approved by Manish 2026-11-28 (plan section 4, G21). 5,719 public names were typed into `sdata.help()`:

@@ -1031,3 +1031,47 @@ def test_second_review_fixes_of_the_probed_parts(typed, word, not_word, capsys):
     sdata.help(typed)
     out = capsys.readouterr().out
     assert word in out and not_word not in out, out
+
+
+# hand-over decisions (approved by Manish 2026-11-28, "Yes go ahead"): a hand-over that stays one says why (left to the
+# library on purpose, coming with the networks phase, or coming later); a name an existing word does points to it
+def test_every_hand_over_decision_is_in_its_list_and_says_why():
+    from simplydata._hand_over_decisions import DECISIONS, LATER_NOTE, LEAVE_NOTE, NETWORKS_NOTE, POINTERS
+
+    for cls, space, reason, names in DECISIONS:
+        note = {"LEAVE": LEAVE_NOTE + reason, "NETWORKS": NETWORKS_NOTE, "LATER": LATER_NOTE}[cls]
+        assert cls != "LEAVE" or reason.strip(), f"{space}: a name left on purpose needs its reason"
+        for name in names.split():
+            assert OTHER_NAMES[space][name].endswith(note), f"{space}.{name}: {OTHER_NAMES[space][name]}"
+    for (space, name), text in POINTERS.items():
+        assert OTHER_NAMES[space][name] == text
+
+
+@pytest.mark.parametrize("typed, said", [
+    ("scipy.constants.Avogadro", "on purpose: already plain in SciPy"),
+    ("np.ma.MaskedArray", "on purpose: simplydata keeps an empty cell"),
+    ("pl.GPUEngine", "on purpose: Polars engines"),
+    ("pd.read_pickle", "on purpose: pickle files can run code"),
+    ("sympy.Idx", "on purpose: G11"),
+    ("scipy.sparse.csr_matrix", "coming with the networks phase"),
+    ("scipy.sparse.linalg.cg", "coming with the networks phase"),
+    ("sympy.Matrix.connected_components", "coming with the networks phase"),
+    ("sympy.stats.WienerProcess", "coming later"),
+    ("sympy.stats.CircularEnsemble", "coming later"),
+    ("np.polydiv", 'formula.divide_by("x - 1")'),
+    ("pl.fold", "by_running=combine"),
+    ("sympy.Matrix.companion", 'kind="companion"'),
+    ("pl.DataFrame.to_pandas", "table.as_pandas() gives the table as pandas"),
+])
+def test_hand_over_decisions_show_in_help(typed, said, capsys):
+    sdata.help(typed)
+    out = " ".join(capsys.readouterr().out.split())
+    assert said in out, out
+
+
+@pytest.mark.parametrize("typed", ["sympy.Matrix.rref", "pl.Expr.ewm_std", "pl.Expr.str.json_path_match",
+                                   "df.expanding().std", "scipy.stats.qmc.Sobol"])
+def test_gaps_that_get_words_are_not_said_to_be_left_on_purpose(typed, capsys):
+    sdata.help(typed)
+    out = capsys.readouterr().out
+    assert "on purpose" not in out and "coming later" not in out and "networks phase" not in out, out
