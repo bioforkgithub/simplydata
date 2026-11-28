@@ -133,6 +133,11 @@ jobs:
           # rpy2 has no Windows wheel for every Python, and its C part does not build with MSVC;
           # ABI mode needs no compiler (rpy2's documented way on Windows)
           RPY2_CFFI_MODE: ${{ runner.os == 'Windows' && 'ABI' || 'BOTH' }}
+      # [files] brings PyTables (.h5) and fastexcel (.ods) to every job; the .ods test also needs odfpy to write its
+      # test file (pandas to_excel(engine="odf")), so one job installs it and that test runs there (batch 31, D3)
+      - name: Install odfpy for the .ods test (ubuntu, Python 3.12)
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: python -m pip install "odfpy>=1.4.1,<2"
       # In parallel inside the job (pytest-xdist): one worker per processor of the runner, but 2 on macOS, whose
       # runners have 7 GB of memory for 3 processors (3 workers, each with R and rstanarm, starved one runner).
       # loadgroup keeps tests marked @pytest.mark.xdist_group(name) on one worker; every other test goes to
