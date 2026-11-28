@@ -101,6 +101,7 @@ STRAIGHT = ("euclidean", "aitchison", "hellinger")
 # "centroid", "median" and "ward" are correct only with Euclidean distances)
 STRAIGHT_ONLY = ("ward", "centroid", "median")
 CLUSTER_SHOW = ("silhouette", "tree fit")
+SHOW_SPELLINGS = {"cophenetic correlation": "tree fit"}  # the field's name for the tree fit (approved other name)
 AUTOMATIC = "automatic"
 MOST_AUTOMATIC = 10  # how_many="automatic" tries 2 to 10 clusters
 PROFILE_METHODS = ("permanova", "anosim")
@@ -536,6 +537,8 @@ class PatternWords:
         example = 'with sdata.get_example("meadow"): table.add_clusters(how_many=3)'
         self._check_choice(step, "test_method", test_method, CLUSTER_METHODS)
         if show is not None:
+            if isinstance(show, str) and show.strip().lower() in SHOW_SPELLINGS:  # an approved other name
+                show = SHOW_SPELLINGS[show.strip().lower()]
             self._check_choice(step, "show", show, CLUSTER_SHOW)
             if show == "tree fit" and test_method != "hierarchical":
                 raise SimplydataError('show="tree fit" says how well the tree of hierarchical clustering keeps the '
@@ -566,6 +569,7 @@ class PatternWords:
         if test_method == "k-means":
             self._check_whole(step, "with_seed=", with_seed, 0, R_SEED_MAX, example)
         tree = None
+        inverted = False
         if test_method == "hierarchical":
             from scipy.cluster.hierarchy import linkage as make_tree
 
@@ -574,9 +578,11 @@ class PatternWords:
             if linkage in ("centroid", "median"):
                 from scipy.cluster.hierarchy import is_monotonic
 
-                if not is_monotonic(tree):
-                    print(f"Note: with {linkage} linkage a later join can be lower than an earlier one (an inversion "
-                          "of the tree, SciPy is_monotonic); the clusters are still cut by number.")
+                inverted = not is_monotonic(tree)
+                if inverted:
+                    print(f"Note: with {linkage} linkage this tree has an inversion: a later join is lower than an "
+                          "earlier one (SciPy is_monotonic). The clusters are cut by SciPy fcluster(criterion="
+                          '"maxclust"); R cutree refuses a tree with inversions.')
 
         def cut(k):
             if test_method == "k-means":
@@ -613,15 +619,19 @@ class PatternWords:
                    f"kmeans(x, {how_many}, nstart = {KMEANS_STARTS})")
         elif plain and linkage in ("centroid", "median"):
             how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage (SciPy "
-                   f'cluster.hierarchy.linkage), as R hclust(dist(x)^2, method = "{LINKAGES[linkage]}") and cutree(k '
-                   f"= {how_many}): R takes squared distances, and its heights are the squares of SciPy's")
+                   f'cluster.hierarchy.linkage), the tree of R hclust(dist(x)^2, method = "{LINKAGES[linkage]}") (R '
+                   "takes squared distances, and its heights are the squares of SciPy's), "
+                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                      else f"and cutree(k = {how_many})"))
         elif plain:
             how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage, as R "
                    f'hclust(dist(x), method = "{LINKAGES[linkage]}") and cutree(k = {how_many})')
         elif linkage in ("centroid", "median"):
             how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage (SciPy "
-                   f"cluster.hierarchy.linkage), as R hclust(vegan::{MEASURE_R[measure]}^2, method = "
-                   f'"{LINKAGES[linkage]}") and cutree(k = {how_many})')
+                   f"cluster.hierarchy.linkage), the tree of R hclust(vegan::{MEASURE_R[measure]}^2, method = "
+                   f'"{LINKAGES[linkage]}"), '
+                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                      else f"and cutree(k = {how_many})"))
         else:
             how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage, as R "
                    f'hclust(vegan::{MEASURE_R[measure]}, method = "{LINKAGES[linkage]}") and cutree(k = {how_many})')
@@ -640,7 +650,8 @@ class PatternWords:
                      "squares); the rest is within them.")
         print(line)
         if found < how_many:
-            print(f"Note: the tree could only be cut into {found} clusters, not {how_many}, because of tied heights.")
+            why = "it has an inversion (see above)" if inverted else "of tied heights"
+            print(f"Note: the tree could only be cut into {found} clusters, not {how_many}, because {why}.")
         if sil is None:
             from .._r import r_ready
 
@@ -661,7 +672,7 @@ class PatternWords:
         if chose_linkage:
             print(f'simplydata chooses linkage="{linkage}" for {MEASURES[measure or "euclidean"]} distances (the same '
                   "as chart.draw_cluster_tree).")
-        print(f'Method: {how}. Added the column "{name}".')
+        print(f"Method: {how}." + (f' Added the column "{name}".' if show is None else ""))
         if show == "silhouette":
             rows = np.flatnonzero(keep) + 1
             data = {"row": [int(r) for r in rows], name: [int(v) for v in labels],
@@ -798,6 +809,14 @@ class PatternWords:
                     f'measure="{measure}" is for counts or amounts (present above 0), which cannot be below 0, but '
                     f"{_quoted_list(bad)} has values below 0.\nUse measure=\"euclidean\" for values that can be "
                     "negative.")
+        if present:  # review of batch 32: a row with nothing present has no Dice, Sokal-Sneath or Yule distance,
+            # and SciPy gives some of them as 0; refused for all five, as measure="jaccard" refuses it
+            empty = int((~(x > 0).any(axis=1)).sum())
+            if empty:
+                raise SimplydataError(
+                    f'measure="{measure}" cannot compare a row with nothing present (every value 0), and '
+                    f"{empty} row{'s are' if empty > 1 else ' is'} like that. "
+                    "Remove them first, for example with table.remove_rows_where(...).")
         if measure == "standardized euclidean":
             flat = [c for c, s in zip(columns, x.std(axis=0, ddof=1)) if not s > 0]
             if flat:
@@ -828,6 +847,14 @@ class PatternWords:
         data = {first: labels}
         for j, lab in enumerate(labels):
             data[lab] = [float(v) for v in square[:, j]]
+        if measure == "yule":  # Yule's 2bc / (ad + bc) has no value when ad + bc = 0; SciPy then gives 0
+            p = (x > 0).astype(float)
+            a, b, c, d = p @ p.T, p @ (1 - p).T, (1 - p) @ p.T, (1 - p) @ (1 - p).T
+            undefined = int(np.triu((a * d + b * c == 0) & (b + c > 0), k=1).sum())
+            if undefined:
+                print(f"Note: {undefined} pair{'s' if undefined != 1 else ''} of different rows ha"
+                      f"{'ve' if undefined != 1 else 's'} no Yule distance (its formula divides by 0 for them): SciPy "
+                      'gives 0 there, which does not mean the same. measure="jaccard" or "dice" compare such rows.')
         on = " on present / absent (a value above 0 is present)" if present else ""
         print(f"{words} distances between {len(x)} rows from {_columns_used(columns)}{on} (SciPy "
               f'spatial.distance.pdist, metric "{metric}"). 0 means the same; the bigger, the more different.')

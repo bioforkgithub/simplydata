@@ -116,6 +116,8 @@ OTHER_TOOL_NAMES = {"mean": "average", "avg": "average", "sum": "total", "min": 
                     "gammaln": "lgamma", "loggamma": "lgamma", "psi": "digamma", "jv": "bessel_j",
                     "power": "**", "pow": "**"}
 MAX_FORMULA_LENGTH = 500
+MAX_SKIPPED_LETTERS = 15_000  # the dates of skipping_dates=[...] in a formula (batch 32 review)
+_SKIPPING_LIST = re.compile(r"skipping_dates\s*=\s*\[[^\]]*\]")
 
 KEEP_CHOICES = {
     "matching rows": "inner",
@@ -255,8 +257,15 @@ class _FormulaReader:
         what = self._what()
         if not isinstance(text, str) or not text.strip():
             raise self._error(f'The {what} should be some text, for example "marks / hours".')
-        if len(text) > MAX_FORMULA_LENGTH:
-            raise self._error(f"That {what} is very long. Keep it under {MAX_FORMULA_LENGTH} letters.")
+        # review of batch 32: the dates of skipping_dates=[...] do not count towards the length, so a year of public
+        # holidays fits (the lists themselves are at most MAX_SKIPPED_LETTERS letters)
+        lists = _SKIPPING_LIST.findall(text)
+        if len(_SKIPPING_LIST.sub("skipping_dates=[]", text)) > MAX_FORMULA_LENGTH:
+            raise self._error(f"That {what} is very long. Keep it under {MAX_FORMULA_LENGTH} letters (the dates in "
+                              "skipping_dates=[...] are not counted).")
+        if sum(map(len, lists)) > MAX_SKIPPED_LETTERS:
+            raise self._error(f"The skipping_dates= lists are very long. Keep them under {MAX_SKIPPED_LETTERS:,} "
+                              "letters (about 1,000 dates).")
 
         def backtick(match):
             name = match.group(1)
@@ -467,8 +476,13 @@ class _FormulaReader:
         if any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) != 2 or any(
                 k.arg != "skipping_dates" for k in node.keywords):
             what = "a date column and a number of days" if name == "add_working_days" else "two date columns"
+            other = [k.arg for k in node.keywords if k.arg == "holidays"]
+            hint = " holidays= is skipping_dates= in simplydata." if other else ""
             raise self._error(f"{name}() takes {what}, for example {example}; skipping_dates=[\"2026-12-25\"] leaves "
-                              "out dates too.")
+                              f"out dates too.{hint}")
+        if len(node.keywords) > 1:  # review of batch 32: Python's own reader keeps both, so say it plainly
+            raise self._error(f"skipping_dates= is given {len(node.keywords)} times in {name}(); give it once, with "
+                              "all the dates in one list.")
         skipped = None
         if node.keywords:  # batch 32 (S5): skipping_dates=["2026-12-25", ...] inside the formula
             given = node.keywords[0].value

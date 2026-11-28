@@ -239,7 +239,7 @@ def test_mat_file_variable_is_scipy_loadmat(tmp_path, capsys):
     stacked = sdata.number_block(str(path), values=["signals", "other"])
     np.testing.assert_array_equal(stacked.as_numpy(), np.stack([loadmat(path)["signals"], loadmat(path)["other"]]))
     vector = sdata.number_block(str(path), values="vector", empty_values=[-999])
-    np.testing.assert_array_equal(vector.as_numpy(), [1.5, np.nan, 3.0])
+    np.testing.assert_array_equal(vector.as_numpy(), [[1.5, np.nan, 3.0]])  # MATLAB keeps a row as 1 x 3
 
 
 def test_mat_file_lists_its_variables_and_refuses_what_is_not_numbers(tmp_path, capsys):
@@ -390,3 +390,144 @@ def test_parent_names_point_to_the_batch_32_words(typed, word, capsys):
     sdata.help(typed)
     out = capsys.readouterr().out
     assert word in out and "as_numpy()" not in out and "as_pandas()" not in out, out
+
+
+# ---------------------------------------------------------------- the independent review of batch 32
+def test_many_spread_out_points_need_no_table_of_every_pair(capsys):
+    """Laptop crash guard: 32,768 points made SciPy geometric_discrepancy build every pair (4.3 GB); the closest pair
+    now comes from SciPy spatial.KDTree, and the discrepancy is left out above 10,000 points."""
+    from scipy.spatial import KDTree
+    from scipy.stats import qmc
+
+    points = sdata.make_spread_out_points("sobol", how_many=2 ** 15, dimensions=2, with_seed=1).as_numpy()
+    unit = qmc.Sobol(2, rng=1).random(2 ** 15)
+    np.testing.assert_array_equal(points, unit)
+    closest = KDTree(unit).query(unit, k=2)[0][:, 1].min()
+    out = capsys.readouterr().out
+    assert f"Smallest distance between two points {closest:.3g}" in out and "up to 10,000 points only" in out
+    small = qmc.Sobol(2, rng=1).random(64)
+    sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with_seed=1)
+    assert f"points {qmc.geometric_discrepancy(small):.3g}" in capsys.readouterr().out  # the same number as SciPy's
+
+
+@pytest.mark.parametrize("call, words", [
+    (dict(how_many=2 ** 31, dimensions=2), "at most 1,000,000 points"),
+    (dict(how_many=1_000_000, dimensions=20), "at most 10,000,000"),
+])
+def test_too_many_spread_out_points_are_refused_plainly(call, words):
+    with pytest.raises(SimplydataError) as found:
+        sdata.make_spread_out_points("sobol", with_seed=1, **call)
+    assert words in str(found.value)
+
+
+def _inverted_points():
+    from scipy.cluster.hierarchy import is_monotonic, linkage as make_tree
+
+    rng = np.random.default_rng(3)  # the reviewer's data: the first 8 normal points of seed 3 with an inversion
+    for _ in range(200):
+        x = rng.normal(size=(8, 2))
+        if not is_monotonic(make_tree(x, "centroid")):
+            return x
+    raise AssertionError("no inverted tree found")
+
+
+def test_an_inverted_tree_is_named_and_not_said_to_be_cut_by_r(capsys):
+    x = _inverted_points()
+    table = sdata.table(pd.DataFrame(x, columns=["p", "q"]))
+    for k in range(2, 8):
+        table.make_copy().add_clusters(how_many=k, test_method="hierarchical", linkage="centroid", same_scale=False)
+        out = capsys.readouterr().out
+        assert "has an inversion" in out and "R cutree refuses" in out and "cutree(k" not in out, out
+        assert "tied heights" not in out, out
+
+
+def test_mat_files_keep_matlab_sizes(tmp_path):
+    from scipy.io import loadmat, savemat
+
+    path = tmp_path / "sizes.mat"
+    savemat(path, {"column": np.array([[1.0], [2.0], [3.0]]), "row": np.array([[1.0, 2.0, 3.0]]),
+                   "cube": np.arange(12.0).reshape(4, 1, 3), "empty": np.zeros((0, 3))})
+    column = sdata.number_block(str(path), values="column")
+    assert column.find_shape() == (3, 1)
+    column.save(str(tmp_path / "back.mat"))
+    assert loadmat(tmp_path / "back.mat")["column"].shape == (3, 1)
+    assert sdata.number_block(str(path), values="cube").find_shape() == (4, 1, 3)
+    with pytest.raises(SimplydataError, match="holds no numbers"):
+        sdata.number_block(str(path), values="empty")
+    with pytest.raises(SimplydataError, match="same shape"):
+        sdata.number_block(str(path), values=["row", "column"])
+    flat = sdata.number_block([1.0, 2.0, 3.0])
+    flat.save(str(tmp_path / "flat.mat"))
+    assert loadmat(tmp_path / "flat.mat")["values"].shape == (1, 3)
+    with pytest.raises(SimplydataError, match="does not exist"):
+        flat.save(str(tmp_path / "no_such_folder" / "x.mat"))
+
+
+def test_show_does_not_say_a_column_was_added(capsys):
+    table = _table("meadow", "pandas")
+    table.add_clusters(columns=PLANTS, test_method="hierarchical", show="tree fit")
+    out = capsys.readouterr().out
+    assert "Added the column" not in out and "does not change" in out
+    fit = table.add_clusters(columns=PLANTS, test_method="hierarchical", show="cophenetic correlation")
+    assert "height in the tree" in fit.as_pandas().columns  # the approved other name of "tree fit"
+
+
+@pytest.mark.parametrize("measure", ["dice", "rogers-tanimoto", "russell-rao", "sokal-sneath", "yule"])
+def test_present_absent_measures_refuse_rows_with_nothing_present(measure):
+    table = sdata.table(pd.DataFrame({"a": [0.0, 1, 2], "b": [0.0, 3, 0]}))
+    with pytest.raises(SimplydataError, match="nothing present"):
+        table.find_distances_between_rows(measure=measure)
+
+
+def test_yule_says_where_it_has_no_distance(capsys):
+    from scipy.spatial.distance import pdist
+
+    table = sdata.table(pd.DataFrame({"a": [1.0, 1, 0], "b": [1.0, 0, 1], "c": [1.0, 1, 1]}))
+    found = table.find_distances_between_rows(measure="yule").as_pandas()
+    assert found["2"][0] == pdist(np.array([[1, 1, 1], [1, 0, 1]]) > 0, "yule")[0] == 0.0
+    assert "no Yule distance" in capsys.readouterr().out
+
+
+def test_skipped_dates_are_counted_in_the_range_asked_for(capsys):
+    sdata.make_run_of_dates("2026-12-19", to="2026-12-31", every="working day", skipping_dates=["2026-12-21"])
+    assert "leaving out 1 skipped date;" in capsys.readouterr().out
+
+
+def test_skipping_dates_in_a_formula_once_and_long_lists():
+    table = sdata.table(pd.DataFrame({"a": pd.to_datetime(["2026-01-02"]), "b": pd.to_datetime(["2026-12-31"])}))
+    with pytest.raises(SimplydataError, match="give it once"):
+        table.add_column("n", "count_working_days(a, b, skipping_dates=['2026-12-25'], skipping_dates=['2026-12-24'])")
+    days = [str(d) for d in pd.bdate_range("2026-02-02", periods=40).date]
+    listed = ", ".join(f"'{d}'" for d in days)
+    table.add_column("n", f"count_working_days(a, b, skipping_dates=[{listed}])")
+    expected = np.busday_count("2026-01-02", "2026-12-31", holidays=days)
+    assert table.as_pandas()["n"].tolist() == [expected]
+
+
+def test_holidays_is_the_other_name_of_skipping_dates(capsys):
+    run = sdata.make_run_of_dates("2026-12-21", to="2026-12-31", every="working day", holidays=["2026-12-25"])
+    assert run.count_rows() == 8
+    assert "skipping_dates" in capsys.readouterr().out
+    table = sdata.table(pd.DataFrame({"a": pd.to_datetime(["2026-12-21"]), "b": pd.to_datetime(["2026-12-31"])}))
+    with pytest.raises(SimplydataError, match="holidays= is skipping_dates="):
+        table.add_column("n", "count_working_days(a, b, holidays=['2026-12-25'])")
+
+
+def test_spread_out_point_texts_and_numpy_inputs(capsys):
+    from scipy.stats import qmc
+
+    sdata.make_spread_out_points("latin hypercube", how_many=4, dimensions=2, with_seed=1)
+    assert "4 Latin hypercube points" in capsys.readouterr().out
+    sdata.make_spread_out_points("poisson disk", how_many=4, dimensions=3, with_seed=1)
+    assert "radius 0.05, in the unit cube" in capsys.readouterr().out
+    for bad in ("2", 2.7):
+        with pytest.raises(SimplydataError, match="whole number"):
+            sdata.make_spread_out_points("normal", how_many=4, averages=[0, 0], dimensions=bad, with_seed=1)
+    with pytest.raises(SimplydataError, match='"multinomial"'):
+        sdata.make_spread_out_points("multinomial", how_many=4, tries=0, chances=[0.5, 0.5], with_seed=1)
+    normal = sdata.make_spread_out_points("normal", how_many=4, averages=np.zeros(2), covariance=np.eye(2),
+                                          with_seed=1)
+    np.testing.assert_allclose(normal.as_numpy(), qmc.MultivariateNormalQMC([0, 0], np.eye(2), rng=1).random(4))
+    boxed = sdata.make_spread_out_points("sobol", how_many=4, dimensions=2, between=np.array([[0, 10], [5, 6]]),
+                                         with_seed=1)
+    np.testing.assert_allclose(boxed.as_numpy(), qmc.scale(qmc.Sobol(2, rng=1).random(4), [0, 5], [10, 6]))

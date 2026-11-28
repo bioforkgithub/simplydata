@@ -25,10 +25,9 @@ EXAMPLE = 'sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with
 # the kind -> (SciPy's class, the words the sentence uses)
 KINDS = {"sobol": ("Sobol", "Sobol' points (scrambled)"),
          "halton": ("Halton", "Halton points (scrambled)"),
-         "latin hypercube": ("LatinHypercube", "a Latin hypercube (one point in each row and column of a "
+         "latin hypercube": ("LatinHypercube", "Latin hypercube points (one point in each row and column of a "
                                                "how_many x how_many chequerboard, for every pair of directions)"),
-         "poisson disk": ("PoissonDisk", "Poisson disk points (no two closer than SciPy's radius 0.05 of the unit "
-                                         "square)"),
+         "poisson disk": ("PoissonDisk", "Poisson disk points (no two closer than SciPy's radius 0.05, {unit})"),
          "normal": ("MultivariateNormalQMC", "spread-out points of a normal distribution (Sobol' points turned by "
                                              "the inverse of the normal distribution)"),
          "multinomial": ("MultinomialQMC", "spread-out counts of a multinomial distribution")}
@@ -39,6 +38,13 @@ SPELLINGS = {"latin_hypercube": "latin hypercube", "latinhypercube": "latin hype
 UNIT_CUBE = ("sobol", "halton", "latin hypercube", "poisson disk")
 POISSON_RADIUS = 0.05  # SciPy PoissonDisk's own default radius (in the unit square or cube)
 UNIT_WORDS = {1: "from 0 to 1", 2: "in the unit square"}  # where the evenness is measured (more: the unit cube)
+# laptop crash guard (review of batch 32): the points themselves stay small, and the evenness is measured only where
+# it is cheap. The closest pair comes from SciPy spatial.KDTree (memory grows with the points, not their pairs); the
+# centred L2 discrepancy takes time that grows with the square of the points, so above DISCREPANCY_UP_TO it is left
+# out with a sentence
+MOST_POINTS = 1_000_000
+MOST_NUMBERS = 10_000_000  # how_many x dimensions (80 MB of decimals)
+DISCREPANCY_UP_TO = 10_000
 
 
 def _kind(kind) -> str:
@@ -52,11 +58,22 @@ def _kind(kind) -> str:
     return key
 
 
-def _whole(option, value, smallest=1, sample=64) -> int:
+def _whole(option, value, smallest=1, sample=64, example=EXAMPLE) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, np.integer)) or value < smallest:
         raise SimplydataError(f"{option} needs a whole number from {smallest} up, such as {option}{sample}.\n"
-                              f"For example:  {EXAMPLE}")
+                              f"For example:  {example}")
     return int(value)
+
+
+def _unit(d) -> str:
+    return UNIT_WORDS.get(d, "in the unit cube")
+
+
+def _plain_list(value):
+    """A NumPy array (or a simplydata list or grid) as a plain list, so between= and covariance= take them too."""
+    if hasattr(value, "_values"):
+        value = value._values
+    return value.tolist() if isinstance(value, np.ndarray) else value
 
 
 def _real(value) -> bool:
@@ -69,6 +86,7 @@ def _ends(between, dimensions):
     said = f"between= needs [low, high] for every direction, or one [low, high] for each of the {dimensions}"
     if between is None:
         return [0.0] * dimensions, [1.0] * dimensions
+    between = _plain_list(between)
     if (isinstance(between, (list, tuple)) and len(between) == 2 and all(_real(v) for v in between)):
         pairs = [list(between)] * dimensions
     elif (isinstance(between, (list, tuple)) and len(between) == dimensions
@@ -95,17 +113,21 @@ def _normal_parameters(averages, covariance, dimensions):
         raise SimplydataError('make_spread_out_points("normal") needs averages=, one average for each direction, as '
                               'sdata.distribution("multivariate normal") does.\nFor example:  '
                               'sdata.make_spread_out_points("normal", how_many=64, averages=[0, 0], with_seed=1)')
-    mean = [averages] if _real(averages) else averages
+    mean = [averages] if _real(averages) else _plain_list(averages)
     if not isinstance(mean, (list, tuple)) or not mean or not all(_real(v) for v in mean):
         raise SimplydataError("averages= needs a list of numbers, one for each direction, such as averages=[0, 0].")
+    if dimensions is not None:
+        _whole("dimensions=", dimensions, sample=len(mean))
     if dimensions is not None and int(dimensions) != len(mean):
         raise SimplydataError(f"dimensions={dimensions} and averages= with {len(mean)} numbers disagree; leave out "
                               "dimensions= (the averages say how many directions).")
     cov = None
     if covariance is not None:
-        cov = np.asarray(covariance, dtype=float) if isinstance(covariance, (list, tuple)) else None
-        if cov is None and hasattr(covariance, "_values"):
-            cov = np.asarray(covariance._values, dtype=float)
+        given = _plain_list(covariance)
+        try:
+            cov = np.asarray(given, dtype=float) if isinstance(given, (list, tuple)) else None
+        except (TypeError, ValueError):
+            cov = None
         if cov is None or cov.shape != (len(mean), len(mean)) or not np.isfinite(cov).all():
             raise SimplydataError(f"covariance= needs a grid of {len(mean)} rows and {len(mean)} columns of numbers "
                                   "(the variances on the diagonal), such as covariance=[[1, 0.5], [0.5, 2]].")
@@ -122,7 +144,7 @@ def _multinomial_parameters(tries, chances, dimensions):
         raise SimplydataError('make_spread_out_points("multinomial") needs tries= (how many tries in each point) and '
                               "chances= (the chance of each kind), as sdata.distribution(\"multinomial\") does.\n"
                               f"For example:  {example}")
-    tries = _whole("tries=", tries, sample=10)
+    tries = _whole("tries=", tries, sample=10, example=example)
     if (not isinstance(chances, (list, tuple)) or len(chances) < 2
             or not all(_real(v) and v >= 0 for v in chances)):
         raise SimplydataError(f"chances= needs a list of two or more chances, none below 0.\nFor example:  {example}")
@@ -142,7 +164,7 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
       "sobol"            Sobol' points (scrambled); how_many= a power of 2 (16, 32, 64 ...) keeps them balanced
       "halton"           Halton points (scrambled); any how_many=
       "latin hypercube"  one point in each row and column of a how_many x how_many chequerboard
-      "poisson disk"     no two points closer than 0.05 of the unit square (SciPy's radius); there may be fewer
+      "poisson disk"     no two points closer than 0.05 in the unit square (SciPy's radius); there may be fewer
                          points than how_many= when the space is full
       "normal"           spread-out points of a normal distribution: averages=[0, 0] and covariance=[[1, 0.5],
                          [0.5, 2]] (as sdata.distribution("multivariate normal"); without covariance= each
@@ -152,9 +174,10 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
     dimensions= is how many directions each point has (2 for points on a square); between=[0, 10] puts the points
     between those ends in every direction, between=[[0, 10], [5, 6]] gives each direction its own (SciPy
     qmc.scale). The sentence says how even the points are: the discrepancy (centred L2, SciPy qmc.discrepancy:
-    smaller is more even) and the smallest distance between two points (qmc.geometric_discrepancy), both in the
-    unit square or cube. with_seed=1 gives the same points every time. Gives back a grid with one row per point
-    and one column per direction (a list of numbers for dimensions=1).
+    smaller is more even; up to 10,000 points) and the smallest distance between two points (as
+    qmc.geometric_discrepancy, from spatial.KDTree), both in the unit square or cube. with_seed=1 gives the same points
+    every time. At most 1,000,000 points, and at most 10,000,000 numbers in all. Gives back a grid with one row per
+    point and one column per direction (a list of numbers for dimensions=1).
     """
     from scipy.stats import qmc
 
@@ -167,6 +190,9 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
         raise SimplydataError(f"sdata.make_spread_out_points() needs how_many=, the number of points.\n"
                               f"For example:  {EXAMPLE}")
     n = _whole("how_many=", how_many)
+    if n > MOST_POINTS:
+        raise SimplydataError(f"how_many= can be at most {MOST_POINTS:,} points (it was {n:,}), so the points fit in "
+                              "memory. Make them in parts, with a different with_seed= for each part.")
     if key not in ("normal",) and (averages is not None or covariance is not None):
         raise SimplydataError('averages= and covariance= go with make_spread_out_points("normal").')
     if key != "multinomial" and (tries is not None or chances is not None):
@@ -178,6 +204,7 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
                   else "no seed: different each run, add with_seed=1 to repeat them")
     if key == "normal":
         mean, cov = _normal_parameters(averages, covariance, dimensions)
+        _fits(n, len(mean), "directions")
         try:
             engine = qmc.MultivariateNormalQMC(mean, cov, rng=with_seed)
         except ValueError as error:
@@ -193,6 +220,7 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
         return Numbers(values[:, 0]) if len(mean) == 1 else NumberGrid(values)
     if key == "multinomial":
         trials, pvals = _multinomial_parameters(tries, chances, dimensions)
+        _fits(n, trials, "tries (SciPy draws a spread-out number for each try)")
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             values = qmc.MultinomialQMC(pvals, trials, rng=with_seed).random(n)
@@ -205,6 +233,7 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
         raise SimplydataError(f"sdata.make_spread_out_points() needs dimensions=, how many directions each point has "
                               f"(2 for points on a square).\nFor example:  {EXAMPLE}")
     d = _whole("dimensions=", dimensions, sample=2)
+    _fits(n, d, "directions")
     low, high = _ends(between, d)
     name = KINDS[key][0]
     engine = getattr(qmc, name)(d, rng=with_seed)
@@ -214,20 +243,44 @@ def make_spread_out_points(kind="sobol", how_many=None, dimensions=None, between
     _sobol_note(caught, n)
     found = len(unit)
     points = qmc.scale(unit, low, high) if (low != [0.0] * d or high != [1.0] * d) else unit
-    even = ""
-    if found >= 2:
-        spread = qmc.discrepancy(unit)
-        closest = qmc.geometric_discrepancy(unit)
-        even = (f" Discrepancy {spread:.3g} (centred L2: smaller is more even) and smallest distance between two "
-                f"points {closest:.3g}, {UNIT_WORDS.get(d, 'in the unit cube')} (SciPy "
-                "qmc.discrepancy, qmc.geometric_discrepancy).")
-    print(f"{found} {KINDS[key][1]} in {d} direction{'s' if d != 1 else ''}, {_say_ends(low, high)} ({seed_words})."
+    even = _evenness(unit, d) if found >= 2 else ""
+    words = KINDS[key][1].format(unit=_unit(d))
+    print(f"{found} {words} in {d} direction{'s' if d != 1 else ''}, {_say_ends(low, high)} ({seed_words})."
           f"{even} SciPy stats.qmc.{name}(d={d}, rng={with_seed}).random({n})"
           + ("" if points is unit else ", then qmc.scale"))
     if found < n:
         print(f"Note: only {found} of the {n} points fit with no two closer than the radius {POISSON_RADIUS:g} "
               "(SciPy PoissonDisk stops when the space is full); ask for fewer, or use \"sobol\" for more points.")
     return Numbers(points[:, 0]) if d == 1 else NumberGrid(points)
+
+
+def _fits(n, width, what) -> None:
+    """The laptop crash guard: how_many x width numbers at most MOST_NUMBERS."""
+    if n * width > MOST_NUMBERS:
+        raise SimplydataError(f"{n:,} points with {width:,} {what} each would be {n * width:,} numbers; "
+                              f"simplydata makes at most {MOST_NUMBERS:,} at once, so they fit in memory. Ask for "
+                              "fewer points, or make them in parts with a different with_seed= for each part.")
+
+
+def _evenness(unit, d) -> str:
+    """How even the points are: the smallest distance between two points from SciPy spatial.KDTree (each point's
+    nearest other point; the same number as qmc.geometric_discrepancy, without its table of every pair, which grows
+    with the square of the points), and the centred L2 discrepancy (qmc.discrepancy) up to DISCREPANCY_UP_TO points."""
+    from scipy.spatial import KDTree
+
+    from scipy.stats import qmc
+
+    gaps, _ = KDTree(unit).query(unit, k=2)
+    closest = float(gaps[:, 1].min())
+    where = _unit(d)
+    if len(unit) <= DISCREPANCY_UP_TO:
+        spread = qmc.discrepancy(unit)
+        return (f" Discrepancy {spread:.3g} (centred L2: smaller is more even) and smallest distance between two "
+                f"points {closest:.3g}, {where} (SciPy qmc.discrepancy; spatial.KDTree for the closest pair, as "
+                "qmc.geometric_discrepancy).")
+    return (f" Smallest distance between two points {closest:.3g}, {where} (SciPy spatial.KDTree, as "
+            f"qmc.geometric_discrepancy); the discrepancy is worked out up to {DISCREPANCY_UP_TO:,} points only (its "
+            "time grows with the square of the points).")
 
 
 def _sobol_note(caught, n, say=True) -> None:

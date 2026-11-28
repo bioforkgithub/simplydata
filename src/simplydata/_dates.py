@@ -158,7 +158,9 @@ def _working_days_run(first, to, how_many, fast, skipping_dates=None):
     frame = pd.DataFrame({"date": pd.DatetimeIndex(made)})
     left_out = ""
     if skipped is not None:
-        ends = np.datetime64(made[0].date(), "D"), np.datetime64(made[-1].date(), "D")
+        # the range asked for: from the first date to to= (or, with how_many=, to the last working day made)
+        ends = (np.datetime64(first.date(), "D"),
+                np.datetime64((last if to is not None else made[-1]).date(), "D"))
         hits = int((np.is_busday(skipped) & (skipped >= ends[0]) & (skipped <= ends[1])).sum())
         others = len(skipped) - hits
         left_out = (f", leaving out {hits} skipped date{'s' if hits != 1 else ''}"
@@ -173,7 +175,7 @@ def _working_days_run(first, to, how_many, fast, skipping_dates=None):
     return Table(frame)
 
 
-@friendly
+@friendly(others={"holidays": "skipping_dates"})  # holidays= is the approved other name (pandas, NumPy)
 def make_run_of_dates(start=None, to=None, every="day", how_many=None, fast=False, skipping_dates=None):
     """A table with one column, "date": regular dates from start, every day (or week, month ...).
 

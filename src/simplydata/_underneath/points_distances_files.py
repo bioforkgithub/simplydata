@@ -201,10 +201,10 @@ ENTRIES = [
             path = os.path.join(tempfile.mkdtemp(), "experiment.mat")
             savemat(path, {"values": np.arange(12.0).reshape(3, 4)})
             # number_block("experiment.mat", values="values")
-            loadmat(path, variable_names=["values"], squeeze_me=True)["values"]   # (1)
+            loadmat(path, variable_names=["values"])["values"]   # (1)
         """},
         compare="value", tolerance=0,
-        choices=("directions of size 1 are dropped (squeeze_me=True): a MATLAB column of 5 numbers is a block of 5.",),
+        choices=("MATLAB's own size is kept (no squeeze_me): a MATLAB column of 5 numbers is a block of 5 x 1.",),
         also="simplydata also lists the variables (SciPy whosmat) when values= is left out, refuses text, cells and "
              "structs plainly, and never opens a web address.",
     ),

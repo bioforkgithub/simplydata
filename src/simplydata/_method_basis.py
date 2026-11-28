@@ -4821,11 +4821,13 @@ BASIS["block.save"] = _b(
     "Web addresses are refused: simplydata opens only the file you name; it never downloads or sends anything.", "convention")
 # batch 32 (S4, approved by Manish 2026-11-28): MATLAB files
 BASIS["sdata.number_block values= (a MATLAB file)"] = _b(
-    "A .mat file is read with SciPy io.loadmat(squeeze_me=True): directions of size 1 are dropped, so a MATLAB column "
-    "of 5 numbers is a block of 5; values= picks the variable, and the variables are listed when there are several.",
-    "values=[\"a\", \"b\"] stacks variables of the same shape as a new direction \"variable\".",
-    "MATLAB keeps at least two directions for every array; dropping those of size 1 gives the block a reader expects. "
-    "MATLAB 7.3 files are HDF5, which SciPy does not read: they are refused with the way to save them as version 7.",
+    "A .mat file is read with SciPy io.loadmat, keeping MATLAB's own size: a MATLAB column of 5 numbers is a block "
+    "of 5 x 1; values= picks the variable, and the variables are listed when there are several.",
+    "values=[\"a\", \"b\"] stacks variables of the same size as a new direction \"variable\"; "
+    "block.remove_directions_of_size_one() drops the directions of size 1 afterwards.",
+    "Keeping the size means a block saved back gives the same MATLAB array, and a row and a column are never mixed "
+    "up. MATLAB 7.3 files are HDF5, which SciPy does not read: they are refused with the way to save them as "
+    "version 7.",
     (), "P5", "Only arrays of numbers; text, cells and structs are refused. Web addresses are refused.", "convention")
 BASIS['block.save "out.mat"'] = _b(
     "A .mat file is written by SciPy io.savemat with one compressed variable, named as in the file the block came "

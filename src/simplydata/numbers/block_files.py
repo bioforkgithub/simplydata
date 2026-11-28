@@ -367,11 +367,17 @@ def read_mat(text, values=None, keep_on_disk=False, empty_values=None, direction
                 raise SimplydataError(f'"{name}" is a MATLAB {kinds[name]}, not an array of numbers; simplydata reads '
                                       f"arrays of numbers. The variables are: {listing}.")
     try:
-        loaded = loadmat(str(path), variable_names=list(wanted), squeeze_me=True)
+        # review of batch 32: MATLAB's own shapes are kept (no squeeze_me), so a 3 x 1 column stays 3 x 1 and
+        # comes back the same when saved
+        loaded = loadmat(str(path), variable_names=list(wanted))
     except NotImplementedError:
         _mat_variables(path, step)  # says it plainly (a MATLAB 7.3 file)
         raise
-    arrays = [np.atleast_1d(np.asarray(loaded[name])) for name in wanted]
+    arrays = [np.asarray(loaded[name]) for name in wanted]
+    hollow = [n for n, a in zip(wanted, arrays) if a.size == 0]
+    if hollow:
+        raise SimplydataError(f'"{hollow[0]}" holds no numbers (a MATLAB size of '
+                              f"{' x '.join(map(str, arrays[wanted.index(hollow[0])].shape))}).")
     if any(a.dtype.kind == "c" for a in arrays):
         raise SimplydataError("The variable holds complex numbers; simplydata blocks hold real numbers.")
     if len(arrays) > 1:
@@ -399,7 +405,7 @@ def read_mat(text, values=None, keep_on_disk=False, empty_values=None, direction
                           f'values="{wanted[0]}", directions_named=["time", "channel"])')
         labels = {new[names.index(o)]: lab for o, lab in labels.items()}
         names, named = new, [True] * arr.ndim
-    print(describe(name, arr, names, labels, {}) + ". SciPy io.loadmat (squeeze_me=True)")
+    print(describe(name, arr, names, labels, {}) + " (the MATLAB size, kept). SciPy io.loadmat")
     block = NumberBlock(arr, names, named, labels)
     object.__setattr__(block, "_about", {"name": name, "attrs": {}, "variables": None})
     return block
@@ -415,15 +421,18 @@ def save_mat(block, file_name) -> None:
     name = about.get("name") or "values"
     if not _MAT_NAME.match(str(name)):
         name = "values"
-    values = block._values  # a block kept on disk is read now
+    values = np.atleast_2d(block._values)  # a block kept on disk is read now; MATLAB arrays have 2 directions or more
     try:
         savemat(str(path), {name: values}, do_compression=True)
+    except FileNotFoundError:
+        raise SimplydataError(f'"{file_name}" cannot be written: the folder "{path.parent}" does not exist. Make the '
+                              "folder first, or save in a folder that is there.") from None
     except OSError:
         raise SimplydataError(f'"{Path(file_name).name}" cannot be written: it may be open in another program. Save '
                               "under another name.") from None
     lost = [n for n, is_named in zip(block._names, block._named) if is_named] or list(block._labels)
-    print(f"Saved {say_shape(values.shape, block._names)} as \"{name}\" to {Path(file_name).name} (MATLAB 5 file, "
-          "compressed). SciPy io.savemat(do_compression=True)")
+    print(f"Saved {say_shape(block._values.shape, block._names)} as \"{name}\" to {Path(file_name).name} (MATLAB 5 "
+          f"file, compressed; MATLAB size {' x '.join(map(str, values.shape))}). SciPy io.savemat(do_compression=True)")
     if lost:
         print("Note: a MATLAB file keeps only the numbers, not the names and labels of the directions; save as .nc "
               "to keep them.")
