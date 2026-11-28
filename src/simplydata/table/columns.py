@@ -67,6 +67,8 @@ FORMULA_HELP = (
     "  count_working_days(a, b)   working days from date a up to (not counting) date b\n"
     "  length(x)                  how many characters the text in a column has\n"
     "  count_text(x, \";\")         how many times a piece of text is in the text of a column\n"
+    "  is_a_finite_number(x)      True for a number that is not inf, -inf or empty, False otherwise\n"
+    "  a if yes_no else b         a where the yes or no column yes_no is True, b where it is False\n"
     "  average(x)  median(x)      summary words: one value for the whole column,\n"
     "  total(x)  count(x)         or for each group with for_each_group_in=\n"
     "  smallest(x)  biggest(x)    (count counts the cells that are not empty)\n"
@@ -111,7 +113,8 @@ OTHER_TOOL_NAMES = {"mean": "average", "avg": "average", "sum": "total", "min": 
                     "len_chars": "length", "str_len": "length", "str_count": "count_text",
                     "count_matches": "count_text", "busday_offset": "add_working_days",
                     "add_business_days": "add_working_days", "busday_count": "count_working_days",
-                    "business_day_count": "count_working_days",
+                    "business_day_count": "count_working_days", "is_finite": "is_a_finite_number",
+                    "isfinite": "is_a_finite_number",
                     "gammaln": "lgamma", "loggamma": "lgamma", "psi": "digamma", "jv": "bessel_j",
                     "power": "**", "pow": "**"}
 MAX_FORMULA_LENGTH = 500
@@ -235,6 +238,7 @@ class _FormulaReader:
         self.specials: list = []  # (temporary column, expressions inside, function name)
         self.steps: list = []  # summaries and special functions, inner ones first
         self.text_used: list = []  # the columns length() and count_text() need to hold text
+        self.yes_no_used: list = []  # the columns "a if took_resit else b" needs to hold True or False (batch 31)
         self._in_summary = False
 
     def _error(self, problem):
@@ -360,6 +364,8 @@ class _FormulaReader:
             return left.cast(nw.Float64) ** right.cast(nw.Float64)
         if isinstance(node, ast.Call):
             return self._call(node)
+        if isinstance(node, ast.IfExp):  # families for 100 %, batch 31 (T15): Python's own "a if yes_no else b"
+            return self._if_else(node)
         if isinstance(node, ast.Attribute):
             raise self._error(
                 f'"{self._snippet(node)}" is not allowed: a {self._what()} cannot use a dot after a name.'
@@ -372,7 +378,37 @@ class _FormulaReader:
             )
         raise self._error(f'"{self._snippet(node)}" is not allowed in a {self._what()}.')
 
+    def _if_else(self, node):
+        """ "resit if took_resit else marks": the first value where the yes or no column is True, the second where it
+        is False, and an empty cell where it is empty (narwhals when/then/otherwise: pandas Series.where, Polars
+        when/then/otherwise, as Polars Series.zip_with)."""
+        test = node.test
+        column = self._column_name(test)
+        if column is not None:
+            condition = self._column(column, needs_number=False)
+            if column not in self.yes_no_used:
+                self.yes_no_used.append(column)
+        elif isinstance(test, ast.Call) and isinstance(test.func, ast.Name) and test.func.id == "is_a_finite_number":
+            condition = self._call(test)
+        else:
+            raise self._error(f'After "if" comes a column of yes or no values (True or False), such as "resit if '
+                              f'took_resit else marks", or is_a_finite_number(marks); "{self._snippet(test)}" is '
+                              "neither. A written condition such as marks < 40 goes in rules=: "
+                              'table.add_group_column("result", rules={"marks >= 60": "pass"}, otherwise="fail").')
+        yes, no = self._node(node.body), self._node(node.orelse)
+        return nw.when(~condition.is_null()).then(nw.when(condition).then(yes).otherwise(no))
+
+    def _finite(self, node):
+        """is_a_finite_number(marks): True for a number that is not inf, -inf or empty (narwhals is_finite: pandas
+        and NumPy isfinite, Polars is_finite), False otherwise, never empty."""
+        if node.keywords or len(node.args) != 1 or isinstance(node.args[0], ast.Starred):
+            raise self._error("is_a_finite_number() takes one column, for example is_a_finite_number(marks).")
+        inner = self._node(node.args[0])
+        return inner.cast(nw.Float64).is_finite().fill_null(False)
+
     def _call(self, node):
+        if isinstance(node.func, ast.Name) and node.func.id == "is_a_finite_number":  # batch 31 (T10)
+            return self._finite(node)
         if isinstance(node.func, ast.Name) and node.func.id in SUMMARY_WORDS:
             return self._summary(node)
         if isinstance(node.func, ast.Name) and node.func.id in TEXT_FUNCTIONS:
@@ -761,7 +797,9 @@ DATE_PARTS = ("year", "quarter", "month", "month name", "week", "day", "weekday"
               "year and month",
               # families for 100 %, batches 1-2 (approved by Manish 2026-11-28)
               "is month start", "is quarter start", "is quarter end", "is year start", "is year end", "month end",
-              "is working day", "unix time")
+              "is working day", "unix time",
+              # families for 100 %, batch 31 (T7): the parts of a second (Polars dt.millisecond ...)
+              "millisecond", "microsecond", "nanosecond")
 # the parts worked out by Polars on both engines (one rule on pandas and Polars tables)
 _POLARS_PARTS = ("is month start", "is quarter start", "is quarter end", "is year start", "is year end", "month end",
                  "is working day", "unix time")
@@ -769,7 +807,7 @@ _NOT_WHOLE_NUMBER_PARTS = ("month name", "weekday name", "date", "time", "is wee
                            "year and month", "is month start", "is quarter start", "is quarter end", "is year start",
                            "is year end", "month end", "is working day")
 # the parts that need a time of day in the column
-_TIME_PARTS = ("hour", "minute", "time", "second")
+_TIME_PARTS = ("hour", "minute", "time", "second", "millisecond", "microsecond", "nanosecond")
 
 # ---------------------------------------------------------------- tables phase, batch 2 (approved 2026-11-25)
 # add_column(from_column=<a date>, plus="1 month"): the units, and the narwhals dt.offset_by code of one of each
@@ -777,6 +815,8 @@ _TIME_PARTS = ("hour", "minute", "time", "second")
 DURATION_UNITS = {"second": "s", "minute": "m", "hour": "h", "day": "d", "week": "d", "month": "mo", "year": "y"}
 # add_column(by_subtracting=[end, start], counted_in=): the seconds in one of each unit
 COUNTED_IN = {"days": 86400, "hours": 3600, "minutes": 60, "weeks": 604800}
+# families for 100 %, batch 31 (T7): units below a second, counted by Polars dt.total_milliseconds() ...
+COUNTED_IN_BELOW_A_SECOND = ("milliseconds", "microseconds", "nanoseconds")
 # add_rank_column(when_tied=): the house words and the narwhals rank(method=) of each (pandas rank(method=),
 # Polars rank(method=); narwhals "ordinal" is pandas "first")
 WHEN_TIED = {"share the best place": "min", "share the average place": "average", "no gaps": "dense",
@@ -1033,6 +1073,11 @@ class ColumnWords:
                     raise SimplydataError(f'length() and count_text() work on text, but "{column}" holds '
                                           f'{self._kind(column)} values. Make it text first: '
                                           f'table.turn_into_text("{column}").')
+            for column in reader.yes_no_used:  # "resit if took_resit else marks" (batch 31, T15)
+                if self._kind(column) != "true/false":
+                    raise SimplydataError(f'After "if" comes a column of yes or no values (True or False), but '
+                                          f'"{column}" holds {self._kind(column)} values. Make one first, such as '
+                                          'table.add_column("usable", "is_a_finite_number(marks)").')
             keys = self._group_keys(for_each, share_example)
             if keys and not reader.summaries:
                 raise SimplydataError(
@@ -1144,8 +1189,12 @@ class ColumnWords:
         elif types[1] == nw.Date and types[0] != nw.Date:
             b = b.cast(types[0])
         unit = "days" if counted_in is None else counted_in
+        if unit in COUNTED_IN_BELOW_A_SECOND:  # families for 100 %, batch 31 (T7)
+            from .text_date_words import sub_second_difference
+
+            return sub_second_difference(self, name, end, start, unit)
         if unit not in COUNTED_IN:
-            raise choice_error("add_column", "counted_in", counted_in, list(COUNTED_IN))
+            raise choice_error("add_column", "counted_in", counted_in, [*COUNTED_IN, *COUNTED_IN_BELOW_A_SECOND])
         size = COUNTED_IN[unit]
         seconds = (a - b).dt.total_seconds()
         # whole units, counted towards zero: 1 day 23 hours is 1 day, and -1 day 23 hours is -1 day (as Polars
@@ -1263,7 +1312,9 @@ class ColumnWords:
         Days between two dates: by_subtracting=["end", "start"] with two date columns gives
         the number of whole days from start to end (a part of a day is not counted).
         counted_in="hours" (or "minutes", "weeks") counts whole hours instead, as Polars
-        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1):
+        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1); "milliseconds",
+        "microseconds" and "nanoseconds" count the parts of a second (Polars dt.total_milliseconds() ..., on both
+        engines, in whole numbers):
           table.add_column("hours", by_subtracting=["end", "start"], counted_in="hours")
         A date some time later or earlier: from_column= a date column with plus= or minus= a number
         and a unit, "30 days", "2 weeks", "1 month", "1 year" or "12 hours" (pandas + pd.DateOffset(months=1),
@@ -1637,6 +1688,8 @@ class ColumnWords:
         start", "is year end" (True or False, as pandas dt.is_month_start ...), "month end" (the date of the last
         day of the month, Polars dt.month_end()), "is working day" (Monday to Friday, as NumPy is_busday and
         Polars dt.is_business_day()) and "unix time" (seconds since 1 January 1970 UTC, Polars dt.epoch("s")).
+        "millisecond" (0 to 999), "microsecond" and "nanosecond" are the part of each time within its second, for
+        sensor and log data (Polars dt.millisecond(), dt.microsecond(), dt.nanosecond(), on both engines).
         As pandas dt.normalize(), dt.time, dt.second, dt.dayofweek >= 5,
         dt.days_in_month, dt.is_month_end, dt.is_leap_year and dt.strftime("%Y-%m"), and Polars
         dt.truncate("1d"), dt.time(), dt.second(), dt.weekday() >= 6, dt.days_in_month(),
@@ -1666,6 +1719,10 @@ class ColumnWords:
         dtype = self._frame.schema[from_column]
         if part in _TIME_PARTS and dtype == nw.Date:
             raise SimplydataError(f'"{from_column}" holds dates without a time of day, so it has no {part}s.')
+        if part in ("millisecond", "microsecond", "nanosecond"):  # families for 100 %, batch 31 (T7)
+            from .text_date_words import sub_second_part
+
+            return sub_second_part(self, name, from_column, part)
         col = nw.col(from_column)
         zoned = _zone_clock.on_pandas_with_zone(self._frame, [from_column])
         if part == "week" and not zoned:
@@ -1759,13 +1816,19 @@ class ColumnWords:
 
     # ------------------------------------------------------------------ text
     @friendly
-    def split_column(self: _Same, column=None, separator=" ", into=None) -> _Same:
+    def split_column(self: _Same, column=None, separator=" ", into=None, written_as=None) -> _Same:
         """Split a text column into several columns at a separator, such as a comma or a space.
 
         into= names the new columns; they take the place of the old column. The last new
         column keeps the rest of the text when there are more pieces. Spaces at the ends of
         each piece are removed, and missing pieces give empty cells.
           table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])   (with sdata.get_example("fruit"))
+        written_as="json" reads JSON text in each cell ({"site": "N1", "depth": 12}) into one column for each field,
+        named after it; a record inside a record gives "site.name" columns (as sdata.table names them for a .json
+        file), and a list its values joined with ";". A record (struct) column, as Parquet files and Polars keep
+        them, splits the same way without written_as=. As Polars str.json_decode() and unnest() on both engines
+        (pandas json_normalize gives the same columns):
+          table.split_column("raw", written_as="json")
         """
         step = "split_column"
         example = ('For example: table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])'
@@ -1773,6 +1836,10 @@ class ColumnWords:
         if not isinstance(column, str):
             raise SimplydataError(f".split_column() needs the column to split first.\n{example}")
         self._need_columns(column)
+        from .text_date_words import is_record_column, split_record_column
+
+        if written_as is not None or is_record_column(self._frame, column):  # families for 100 %, batch 31 (T4)
+            return split_record_column(self, column, written_as, into)
         self._text_of(step, column, example)
         if not isinstance(separator, str) or separator == "":
             raise SimplydataError(f'separator= should be the text to split at, like separator="," or separator=" ".\n{example}')
@@ -1931,7 +1998,8 @@ class ColumnWords:
     @friendly(renamed={"pattern": "matches_pattern"})
     def add_column_with_part_of_text(self: _Same, name=None, from_column=None, first_characters=None, last_characters=None,
                                      characters=None, before=None, after=None, matches_pattern=None,
-                                     every_match=False, separator=None, position_of=None) -> _Same:
+                                     every_match=False, separator=None, position_of=None,
+                                     from_json_path=None) -> _Same:
         """Add a column with one part of each text, such as its first letters or the text before a mark.
 
         Choose one way:
@@ -1952,6 +2020,10 @@ class ColumnWords:
         position_of="an" gives where a piece of text starts, counting from 1, and an empty cell where it is not
         found (pandas str.find, plus 1; capital letters matter):
           table.add_column_with_part_of_text("where_an", from_column="name", position_of="an")
+        from_json_path="site.name" gives one value out of JSON text in each cell (the field names joined with dots),
+        as text, and an empty cell where there is no such value (Polars str.json_path_match("$.site.name"), on both
+        engines):
+          table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")
         """
         step = "add_column_with_part_of_text"
         example = ('For example: table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)'
@@ -1967,7 +2039,7 @@ class ColumnWords:
             raise SimplydataError("separator= goes with every_match=True: it is what goes between the pieces.")
         options = {"first_characters": first_characters, "last_characters": last_characters,
                    "characters": characters, "before": before, "after": after, "pattern": matches_pattern,
-                   "position_of": position_of}
+                   "position_of": position_of, "from_json_path": from_json_path}
         given = [k for k, v in options.items() if v is not None]
         if len(given) != 1:
             start = "needs one way to say which part" if not given else f"was given {len(given)} ways at once"
@@ -1976,6 +2048,10 @@ class ColumnWords:
         value = options[option]
         if option == "position_of":  # families for 100 %, batches 1-2
             return self._text_position(name, from_column, value)
+        if option == "from_json_path":  # families for 100 %, batch 31 (T5)
+            from .text_date_words import json_path_column
+
+            return json_path_column(self, name, from_column, value)
         if every_match is True:
             return self._every_match(name, from_column, matches_pattern, ";" if separator is None else separator)
         if option in ("first_characters", "last_characters"):

@@ -62,6 +62,9 @@ _READERS = {
     # computer, read by pandas read_html (lxml, in simplydata[files])
     ".html": "html",
     ".htm": "html",
+    # families for 100 %, batch 31 (T8): Apache Avro (Polars read_avro) and ORC (pandas read_orc, with pyarrow)
+    ".avro": "avro",
+    ".orc": "orc",
 }
 CLIPBOARD = "clipboard"  # sdata.table("clipboard") and table.save("clipboard"): pandas read_clipboard / to_clipboard
 # file endings of two parts: the compressed text files
@@ -71,7 +74,7 @@ _KIND_NAMES = {
     "csv": "CSV and text", "tsv": "TSV", "excel": "Excel", "parquet": "Parquet", "json": "JSON",
     "word": "Word", "spss": "SPSS", "stata": "Stata",
     "feather": "Feather (Arrow)", "jsonl": "JSON lines", "xml": "XML", "sas": "SAS", "sqlite": "SQLite",
-    "duckdb": "DuckDB", "html": "web page (HTML)",
+    "duckdb": "DuckDB", "html": "web page (HTML)", "avro": "Avro", "orc": "ORC", "lines": "text read line by line",
 }
 
 # Which reading options make sense for which kind of file.
@@ -90,6 +93,7 @@ _OPTIONS_FOR = {
     "skip_lines_starting_with": ("csv", "tsv"),
     "table_name": ("sqlite", "duckdb"),  # tables phase, batch 3 (P38)
     "fixed_widths": ("csv",),  # families for 100 %, batches 1-2: pandas read_fwf
+    "one_row_per_line": ("lines",),  # families for 100 %, batch 31 (T9): Polars read_lines, any text file
 }
 
 READING_OPTIONS = tuple(_OPTIONS_FOR)
@@ -176,7 +180,7 @@ def _names_option(option, value, example) -> list:
 def reading_options(separator=None, decimal_mark=None, thousands_mark=None, empty_values=None,
                     skip_rows=None, encoding=None, table_number=None, read_as_text=None, columns=None,
                     column_names=None, skip_lines_starting_with=None, table_name=None,
-                    fixed_widths=None) -> dict:
+                    fixed_widths=None, one_row_per_line=None) -> dict:
     """Check the reading options at once and give back only the ones that were given.
 
     sdata.table(...) and sdata.chart(...) pass their options through here, so every
@@ -284,6 +288,14 @@ def reading_options(separator=None, decimal_mark=None, thousands_mark=None, empt
                 'For example:  sdata.table("lab.sqlite", table_name="samples")'
             )
         options["table_name"] = table_name
+    if one_row_per_line is not None and one_row_per_line is not False:  # families for 100 %, batch 31 (T9)
+        if one_row_per_line is not True:
+            raise SimplydataError("one_row_per_line= should be True or False (no quotes).\n"
+                                  'For example:  sdata.table("run.log", one_row_per_line=True)')
+        if options:
+            raise SimplydataError(f"one_row_per_line=True reads each line as it is, so it takes no other reading "
+                                  f"options: leave out {', '.join(o + '=' for o in options)}.")
+        options["one_row_per_line"] = True
     return options
 
 
@@ -437,6 +449,8 @@ def read_file(path, sheet=None, fast: bool = False, keep_fast: bool = False, opt
                           options=options, asked_for=text)
     if not path.exists():
         raise _missing_file_error(path)
+    if options.get("one_row_per_line"):  # families for 100 %, batch 31 (T9): any text file, by lines
+        return _read_lines(path, path.name, fast, keep_fast)
     kind = _kind_of(_file_suffix(path.name), path.name)
     return _read_one(path, kind, path.stat().st_size, path.name, sheet=sheet, fast=fast,
                      keep_fast=keep_fast, options=options)
@@ -624,6 +638,20 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
     return pd.read_stata(_rewind(source))
 
 
+def _read_lines(source, label, fast, keep_fast):
+    """sdata.table("run.log", one_row_per_line=True): each line of a text file is one row of one text column,
+    "line", as written (Polars read_lines, on both engines; a pandas table gets it through to_pandas)."""
+    import polars as pl
+
+    try:
+        found = pl.read_lines(_rewind(source) if not isinstance(source, Path) else str(source))  # Polars read_lines
+    except Exception as error:  # noqa: BLE001 - the parent's refusal (a file that is not text), said in words
+        raise SimplydataError(f'"{label}" could not be read one line at a time: {str(error).splitlines()[0]}. '
+                              "one_row_per_line=True reads text files written as UTF-8.") from None
+    print(f'Read {label} one line at a time: {found.height:,} rows in the column "line" (Polars read_lines).')
+    return found if (fast and keep_fast) else found.to_pandas()
+
+
 def pl_from(found):
     import polars as pl
 
@@ -709,7 +737,7 @@ def _read_clipboard(options):
 
 
 # ---------------------------------------------------------------- more file types (tables phase, batch 3, P38)
-_MORE_KINDS = ("feather", "jsonl", "xml", "sas", "sqlite", "duckdb")
+_MORE_KINDS = ("feather", "jsonl", "xml", "sas", "sqlite", "duckdb", "avro", "orc")
 
 # A date and time written with its UTC offset, as table.save() writes a column with a time zone to CSV or TSV
 # (2024-07-01 23:45:00-04:00; ISO 8601 with "T" and "Z" too)
@@ -767,6 +795,17 @@ def _read_more(source, kind, label, options):
         return pd.read_xml(_rewind(source), parser="etree")  # pandas read_xml, with Python's own XML reader
     if kind == "sas":
         return pd.read_sas(_rewind(source), format="sas7bdat", encoding="infer")  # pandas read_sas
+    if kind == "avro":  # families for 100 %, batch 31 (T8)
+        import polars as pl
+
+        return pl.read_avro(_rewind(source)).to_pandas()  # Polars read_avro (pandas has no Avro reader)
+    if kind == "orc":
+        try:
+            import pyarrow.orc  # noqa: F401 - pandas read_orc needs it; a few pyarrow builds leave it out
+        except ImportError:
+            raise SimplydataError(f'"{label}" is an ORC file, which needs the ORC part of pyarrow; the pyarrow '
+                                  "installed here does not have it.") from None
+        return pd.read_orc(_rewind(source))  # pandas read_orc
     if isinstance(source, io.BytesIO):
         raise SimplydataError(f'"{label}" is a database file. simplydata reads databases from this computer only: '
                               "download it, then read it by its file name.")

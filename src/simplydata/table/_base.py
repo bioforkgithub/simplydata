@@ -35,7 +35,9 @@ SAVE_TYPES = ("csv", "tsv", "xlsx", "parquet", "json",
               "csv.gz", "tsv.gz", "feather", "jsonl", "dta", "html", "sqlite", "db", "duckdb",
               # families for 100 %, batches 1-2: a finished table for a paper (Polars Markdown, pandas to_latex,
               # python-docx)
-              "md", "tex", "docx")
+              "md", "tex", "docx",
+              # families for 100 %, batch 31 (T8): Polars write_avro, pandas to_orc and to_xml
+              "avro", "orc", "xml")
 PAPER_TYPES = ("md", "tex", "docx")
 DATABASE_TYPES = ("sqlite", "db", "duckdb")  # these hold tables by name: save(..., in_table="river")
 # Times with a time zone in files that have no place for the zone name (see Table._file_frame)
@@ -347,9 +349,12 @@ class BaseTable:
 
         return chart(self)
 
-    @friendly(others={"sheet_name": "in_sheet", "sheetName": "in_sheet", "name": "in_table"},
-              pointers={"if_exists": 'in_table="river", which replaces that table and keeps the others'})
-    def save(self: _Same, file_name, in_sheet=None, in_table=None) -> _Same:
+    @friendly(others={"sheet_name": "in_sheet", "sheetName": "in_sheet", "name": "in_table",
+                      "partition_by": "one_file_for_each"},
+              pointers={"if_exists": 'in_table="river", which replaces that table and keeps the others',
+                        "background_gradient": 'colour_scale_on=["marks"] with a .html file'})
+    def save(self: _Same, file_name, in_sheet=None, in_table=None, colour_scale_on=None,
+             one_file_for_each=None) -> _Same:
         """Save the table; the end of the file name decides the type. table.save("clean.xlsx")
 
         File types: .xlsx (Excel), .csv, .tsv, .parquet and .json. Without in_sheet=, saving to an
@@ -407,11 +412,32 @@ class BaseTable:
         Each writes every row and column as it is; round the numbers first with round_numbers_in.
         table.save("clipboard") copies the table, to paste into Excel or a document (pandas
         to_clipboard; nothing leaves this computer).
+
+        Three more file types: .avro (Polars write_avro), .orc (pandas to_orc, with pyarrow) and .xml (pandas
+        to_xml, one element for each row). colour_scale_on=["marks", "hours"] with a .html file colours each cell
+        of those number columns by its value, light for small and dark for big, each column on its own scale
+        (pandas Styler.background_gradient; pip install "simplydata[files]" for jinja2):
+            table.save("report.html", colour_scale_on=["marks", "hours"])
+        one_file_for_each="site" writes one file for each group, each in a folder named after its group
+        (by_site/site=N1/...), as Polars and Hive lay them out: Parquet files for a folder name (Polars
+        write_parquet(partition_by=)), or CSV or Parquet files under a file name such as "by_site/sales.csv":
+            table.save("by_site/", one_file_for_each="site")
+        Nothing is written outside that folder.
         """
         from .._data import CLIPBOARD, _file_suffix
 
         if isinstance(file_name, str) and file_name.strip().lower() == CLIPBOARD:
+            if colour_scale_on is not None or one_file_for_each is not None:
+                raise SimplydataError("colour_scale_on= and one_file_for_each= are for files, not the clipboard.")
             return self._save_to_clipboard()
+        if one_file_for_each is not None:  # families for 100 %, batch 31 (T14)
+            if in_sheet is not None or in_table is not None or colour_scale_on is not None:
+                raise SimplydataError("one_file_for_each= writes a folder of files: leave out in_sheet=, in_table= and "
+                                      "colour_scale_on=.")
+            from .text_date_words import save_one_file_for_each
+
+            save_one_file_for_each(self, file_name, one_file_for_each)
+            return self
         path = Path(file_name)
         kind = _file_suffix(path.name).lstrip(".")
         if not kind:
@@ -420,6 +446,9 @@ class BaseTable:
             )
         if kind not in SAVE_TYPES:
             raise choice_error("save", "file type", kind, SAVE_TYPES)
+        if colour_scale_on is not None and kind != "html":  # families for 100 %, batch 31 (T11)
+            raise SimplydataError(f'colour_scale_on= colours the cells of a web-page table: save it as .html, such as '
+                                  f'table.save("{path.stem}.html", colour_scale_on={colour_scale_on!r}).')
         if in_table is not None or kind in DATABASE_TYPES:  # tables phase, batch 3 (P38)
             if in_sheet is not None:
                 raise SimplydataError("in_sheet= is for Excel files and in_table= for databases; give one of them.")
@@ -449,6 +478,15 @@ class BaseTable:
             frame.to_native().to_csv(path, index=False, lineterminator=LINE_END)  # pandas to_csv
         elif kind == "parquet":
             frame.write_parquet(str(path))
+        elif kind == "html" and colour_scale_on is not None:  # families for 100 %, batch 31 (T11)
+            from .text_date_words import colour_scale_html
+
+            colour_scale_html(self, path, colour_scale_on)
+        elif kind in ("avro", "orc", "xml"):  # families for 100 %, batch 31 (T8)
+            from . import text_date_words
+
+            {"avro": text_date_words.save_avro, "orc": text_date_words.save_orc,
+             "xml": text_date_words.save_xml}[kind](frame, path)
         elif kind in ("csv.gz", "tsv.gz", "feather", "jsonl", "dta", "html"):  # tables phase, batch 3 (P38)
             self._save_more(path, kind, frame)
         elif kind in PAPER_TYPES:  # families for 100 %, batches 1-2
