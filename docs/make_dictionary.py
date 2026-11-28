@@ -42,11 +42,14 @@ from make_manual import code, esc, rich  # noqa: E402
 
 import simplydata  # noqa: E402
 from simplydata import learn  # noqa: E402
-from simplydata._other_names import NAMESPACE_SHOWN, NUMBER_SPACES, OTHER_NAMES  # noqa: E402
+from simplydata._other_names import NAMESPACE_SHOWN, NUMBER_SPACES, OTHER_NAMES, PROBED_SPACES  # noqa: E402
 
 # the dictionary writes every namespaced name with its namespace; list. names are looked up only with list. in front
 # (so they are not in NAMESPACE_SHOWN), but the dictionary still shows them as list.sum, list.unique ...
-SHOWN_WITH_SPACE = {**NAMESPACE_SHOWN, "lists": "list"}
+# pandas' window and resample objects and the probed parts of NumPy, SciPy and SymPy are shown with their part
+# in front too (rolling.mean, np.strings.add, Matrix.rref), so they are never mistaken for a simplydata word
+SHOWN_WITH_SPACE = {**NAMESPACE_SHOWN, "lists": "list", **PROBED_SPACES,
+                    **{space: space for space in ("rolling", "expanding", "ewm", "resample")}}
 
 MANUAL = make_manual.MANUAL
 TEX = MANUAL / "simplydataDictionary.tex"
