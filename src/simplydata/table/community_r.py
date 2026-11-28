@@ -4,13 +4,27 @@ Each function runs R's own code (vegan, zCompositions, compositions, cluster, MA
 plain NumPy values; the words in communities.py and patterns.py check the input and say the result in words.
 Packages that would mask base R functions when attached (compositions masks var, cor, dist ...) are never
 attached: they are checked with need_r() and called as pkg::fun. vegan is attached as patterns.py always did.
+
+Memory (memory batch 3): R runs inside the Python process, so a word whose R code works on all pairs of rows calls
+need_memory() with R's own working memory BEFORE any R call, and stops with a plain sentence above the limit of one
+word (2 GB unless sdata.use_memory_up_to() raised it) or above half of the free memory. R_BYTES_PER_PAIR holds R's
+working memory per pair of rows for each R calculation, measured as the peak of R's own memory (gc() "max used",
+R 4.6.2, vegan 2.7, cluster 2.1, spdep 1.4) at two sizes, after a first small run had loaded the packages: each
+number is above both the growth per pair between the two sizes and the whole peak per pair at the larger size, with
+room to spare (the measured numbers are next to each one). R keeps numbers as
+doubles of 8 bytes and a set of distances (a dist object) holds n (n - 1) / 2 of them, so 24 bytes per pair means
+three such sets at once. The answers below the limit are exactly the same as before.
 """
 
 from __future__ import annotations
 
+import math
+from collections import Counter
+
 import numpy as np
 
 from .._errors import SimplydataError
+from .._memory_guard import _gigabytes, need_memory, pair_bytes, pairs, word_limit
 
 # measure= -> the vegan::vegdist() arguments
 VEGDIST = {"bray-curtis": 'method = "bray"', "euclidean": 'method = "euclidean"',
@@ -20,6 +34,51 @@ VEGDIST = {"bray-curtis": 'method = "bray"', "euclidean": 'method = "euclidean"'
 GBM = ('as.matrix(zCompositions::cmultRepl({x}, method = "GBM", output = "p-counts", z.delete = FALSE, '
        "suppress.print = TRUE))")
 R_ONLY_MEASURES = ("aitchison", "robust aitchison", "hellinger")
+
+# R's working memory in bytes per pair of rows (see the module text). In brackets: the growth per pair between the
+# two sizes measured, and the whole peak per pair at the larger size. SIMPER counts per pair of rows from two
+# different groups: a part per pair and a part per pair and column (the contribution of each column to each pair).
+R_BYTES_PER_PAIR = {
+    "vegdist": 24,  # vegan::vegdist: the distances and their working copies (20 at 2,000 rows)
+    "silhouette": 48,  # stats::dist or vegdist, then cluster::silhouette (24; 25 at 2,000 rows)
+    "principal coordinates": 128,  # vegdist, cmdscale once (n x n matrices, eigen), vegan::wcmdscale (85; 106 at 2,000)
+    "permanova": 256,  # vegdist, adonis2 (999 permutations), betadisper and permutest (155; 189 at 1,400 rows)
+    "anosim": 256,  # vegdist, anosim (999 permutations, ranks), betadisper and permutest (175; 224 at 1,400 rows)
+    "simper pair": 256,  # vegan::simper, per pair of rows from two groups (235 at 1,200 rows)
+    "simper column": 48,  # and per such pair and column (39; 45 at 1,200 rows and 40 columns)
+    "mantel": 160,  # two sets of distances and mantel (999 permutations, each a shuffled copy) (92; 138 at 1,400)
+    "procrustes": 160,  # two sets of distances, cmdscale of each and protest (999 permutations) (108; 124 at 2,000)
+    "nmds": 384,  # vegdist and metaMDS with 20 to 100 random starts (192; 264 at 1,100 rows)
+}
+KEEP_FEWER = "keep fewer rows first, such as table.keep_random_rows({rows}, with_seed=1)"
+
+
+def rows_that_fit(bytes_per_pair: float) -> int:
+    """The most rows whose pairs fit the memory one word may use now (the limit, and half of the free memory when
+    the computer can be asked), at bytes_per_pair bytes a pair, rounded down to two significant figures."""
+    from .. import _memory_guard
+
+    room = word_limit()
+    free = _memory_guard._ask_free_memory()
+    if free is not None:
+        room = min(room, free / 2)
+    rows = int((1 + math.sqrt(1 + 8 * room / float(bytes_per_pair))) / 2)
+    while rows > 2 and pair_bytes(rows, bytes_per_pair=1) * bytes_per_pair > room:
+        rows -= 1
+    if rows >= 100:
+        step = 10 ** (len(str(rows)) - 2)
+        rows = rows // step * step
+    return max(rows, 2)
+
+
+def keep_fewer(bytes_per_pair: float) -> str:
+    """The way out of a refusal: the table.keep_random_rows(...) call with a number of rows that fits."""
+    return KEEP_FEWER.format(rows=rows_that_fit(bytes_per_pair))
+
+
+def pairs_words(what: str, rows: int, in_r: str, unit: str = "rows") -> str:
+    """The what= of need_memory: "PERMANOVA (R vegan::adonis2) on the 449,985,000 pairs of the 30,000 rows"."""
+    return f"{what} ({in_r}) on the {pairs(rows):,} pairs of the {int(rows):,} {unit}"
 
 
 def packages_for(measure) -> tuple:
@@ -31,9 +90,14 @@ def replaced(x, measure) -> bool:
     return measure == "aitchison" and bool((x == 0).any())
 
 
-def distance_code(measure, x, name="x", out="d") -> str:
+def distance_code(measure, x, name="x", out="d", step="vegan::vegdist") -> str:
     """R code that makes `out`, the measure= distances between the rows of `name`; for "aitchison" the zeros are
-    replaced by estimated small values first (zCompositions GBM), as vegdist() refuses zeros."""
+    replaced by estimated small values first (zCompositions GBM), as vegdist() refuses zeros. The R words that run
+    it check their own (larger) memory first; this checks vegdist's own share, before the code is made."""
+    rows = len(x)
+    need_memory(step, pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["vegdist"]),
+                pairs_words("the distances", rows, "R vegan::vegdist"),
+                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['vegdist'])}.")
     prepare = f"{name} <- {GBM.format(x=name)}; " if replaced(x, measure) else ""
     return f"{prepare}{out} <- vegan::vegdist({name}, {VEGDIST[measure]}); "
 
@@ -110,13 +174,27 @@ def log_ratios(x, method, how, reference=None, zeros=True):
 
 
 # ---------------------------------------------------------------- PCoA
+GOF_FROM_EIG = ("sapply(seq_len({k}), function(j) {{ ev <- p$eig[seq_len(j)]; ev <- ev[ev > 0]; "
+                "(sum(ev) / c(sum(abs(p$eig)), sum(pmax(p$eig, 0))))[2] }})")
+
+
 def principal_coordinates(x, measure, k):
     """stats::cmdscale(d, k, eig = TRUE): the coordinates, the eigenvalues and cmdscale's goodness of fit for
     1 ... k axes (GOF[2]: the share of the positive eigenvalues); vegan's proportion for axis 1 (all eigenvalues,
-    negative ones included, as ape::pcoa) for the sentence that reconciles the two."""
-    code = (distance_code(measure, x) + f"p <- stats::cmdscale(d, k = {int(k)}, eig = TRUE); "
-            f"list(points = unname(p$points), eig = p$eig, "
-            f"gof = sapply(seq_len({int(k)}), function(j) stats::cmdscale(d, k = j, eig = TRUE)$GOF[2]), "
+    negative ones included, as ape::pcoa) for the sentence that reconciles the two.
+
+    cmdscale runs once: its eigenvalues do not depend on k, and its GOF for j axes is cmdscale's own expression on
+    them (the first j eigenvalues, those above 0 kept, over the sum of the absolute and of the positive
+    eigenvalues), so GOF_FROM_EIG gives the same numbers as cmdscale(d, k = j, eig = TRUE)$GOF[2] for j = 1 ... k
+    (before memory batch 3, cmdscale ran k + 1 times)."""
+    rows = len(x)
+    need_memory("add_principal_coordinates",
+                pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["principal coordinates"]),
+                pairs_words("the principal coordinates", rows, "R stats::cmdscale"),
+                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['principal coordinates'])}.")
+    code = (distance_code(measure, x, step="add_principal_coordinates") +
+            f"p <- stats::cmdscale(d, k = {int(k)}, eig = TRUE); "
+            f"list(points = unname(p$points), eig = p$eig, gof = {GOF_FROM_EIG.format(k=int(k))}, "
             "vegan_first = summary(vegan::eigenvals(vegan::wcmdscale(d, eig = TRUE)))[2, 1])")
     found = _call(code, "Principal coordinates (R stats::cmdscale())", packages_for(measure),
                   source="stats::cmdscale", x=x)
@@ -161,7 +239,7 @@ def constrained(x, kind, measure, using, allowing_for, env, permutations, seed):
         prepare = (f"y <- {GBM.format(x='x')}; " if replaced(x, measure) else "y <- x; ") + \
             "y <- unclass(compositions::clr(y)); "
     elif kind == "dbrda":
-        prepare = distance_code(measure, x)
+        prepare = distance_code(measure, x, step="explain_profiles_of")
     else:
         prepare = "y <- x; "
     fit = model_call(kind, measure, using, allowing_for)
@@ -194,7 +272,11 @@ def constrained(x, kind, measure, using, allowing_for, env, permutations, seed):
 # ---------------------------------------------------------------- ANOSIM and SIMPER
 def anosim(x, measure, groups, permutations, seed):
     """vegan::anosim on vegdist distances, then betadisper and permutest (the spread check), after set.seed."""
-    code = (f"set.seed({int(seed)}); " + distance_code(measure, x) + "g <- factor(g); "
+    rows = len(x)
+    need_memory("compare_profiles_of", pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["anosim"]),
+                pairs_words("ANOSIM and its spread check", rows, "R vegan::anosim and betadisper"),
+                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['anosim'])}.")
+    code = (f"set.seed({int(seed)}); " + distance_code(measure, x, step="compare_profiles_of") + "g <- factor(g); "
             f"a <- vegan::anosim(d, g, permutations = {int(permutations)}); "
             f"b <- vegan::betadisper(d, g); t <- vegan::permutest(b, permutations = {int(permutations)}); "
             "list(r = a$statistic, p = a$signif, spread_f = t$tab$F[1], spread_p = t$tab[['Pr(>F)']][1], "
@@ -204,7 +286,17 @@ def anosim(x, measure, groups, permutations, seed):
 
 
 def simper(x, groups, columns):
-    """vegan::simper(permutations = 0) and its summary: one table per pair of groups."""
+    """vegan::simper(permutations = 0) and its summary: one table per pair of groups. simper keeps the contribution
+    of each column for each pair of rows from two different groups, so its memory grows with those pairs x the
+    columns, checked first."""
+    sizes = [int(s) for s in Counter(str(g) for g in groups).values()]
+    between = (sum(sizes) ** 2 - sum(s * s for s in sizes)) // 2  # pairs of rows from two different groups
+    per_pair = R_BYTES_PER_PAIR["simper pair"] + len(columns) * R_BYTES_PER_PAIR["simper column"]
+    need_memory("compare_profiles_of", between * per_pair,
+                f"SIMPER (R vegan::simper): the contribution of each of the {len(columns):,} columns to each of the "
+                f"{between:,} pairs of rows from two different groups",
+                "To go on, keep fewer rows first (table.keep_random_rows(..., for_each_group_in=..., with_seed=1) "
+                "keeps the same number from each group), or fewer columns with columns=[...].")
     code = ("colnames(x) <- simplydata_columns; g <- factor(g); s <- summary(vegan::simper(x, g, permutations = 0)); "
             "lapply(s, function(t) list(column = rownames(t), average = t$average, sd = t$sd, ratio = t$ratio, "
             "ava = t$ava, avb = t$avb, cumsum = t$cumsum))")
@@ -217,7 +309,13 @@ def simper(x, groups, columns):
 # ---------------------------------------------------------------- Mantel and Procrustes
 def profile_correlation(x, y, measure_x, measure_y, method, permutations, seed):
     """vegan::mantel (Pearson) or vegan::protest on the first two principal coordinates of each set."""
-    second = (distance_code(measure_y, y, name="y", out="e") if measure_y != "scaled euclidean"
+    rows, step = len(x), "find_correlation_between_profiles"
+    per_pair = R_BYTES_PER_PAIR["mantel" if method == "mantel" else "procrustes"]
+    need_memory(step, pair_bytes(rows, bytes_per_pair=per_pair),
+                pairs_words(f"the {'Mantel test' if method == 'mantel' else 'Procrustes test'}", rows,
+                            f"R vegan::{'mantel' if method == 'mantel' else 'protest'}, two sets of distances"),
+                f"To go on, {keep_fewer(per_pair)}.")
+    second = (distance_code(measure_y, y, name="y", out="e", step=step) if measure_y != "scaled euclidean"
               else "e <- stats::dist(scale(y)); ")
     if method == "mantel":
         test = (f"t <- vegan::mantel(d, e, method = \"pearson\", permutations = {int(permutations)}); "
@@ -225,7 +323,7 @@ def profile_correlation(x, y, measure_x, measure_y, method, permutations, seed):
     else:
         test = (f"t <- vegan::protest(stats::cmdscale(d, k = 2), stats::cmdscale(e, k = 2), "
                 f"permutations = {int(permutations)}); list(r = t$t0, p = t$signif, ss = t$ss)")
-    code = f"set.seed({int(seed)}); " + distance_code(measure_x, x) + second + test
+    code = f"set.seed({int(seed)}); " + distance_code(measure_x, x, step=step) + second + test
     packages = tuple(dict.fromkeys(packages_for(measure_x) + (packages_for(measure_y) if measure_y != "scaled euclidean"
                                                               else ())))
     found = _call(code, f"{method.capitalize()} (R vegan::{'mantel' if method == 'mantel' else 'protest'}())",
@@ -234,10 +332,42 @@ def profile_correlation(x, y, measure_x, measure_y, method, permutations, seed):
 
 
 # ---------------------------------------------------------------- clusters
-def silhouettes(labels, x, measure):
+SILHOUETTE_IN_R = "R cluster::silhouette, a distance for each pair"
+
+
+def silhouette_bytes(rows: int) -> int:
+    """R's working memory for the silhouette widths of rows rows (stats::dist or vegdist, then silhouette)."""
+    return pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["silhouette"])
+
+
+def need_silhouette_room(step: str, rows: int, instead: str) -> None:
+    """Refuse before any R call when the silhouette widths are the answer (how_many="automatic", show="silhouette")
+    and would need more memory than one word may use."""
+    need_memory(step, silhouette_bytes(rows), pairs_words("the silhouette widths", rows, SILHOUETTE_IN_R),
+                f"{instead} Or {keep_fewer(R_BYTES_PER_PAIR['silhouette'])}.")
+
+
+def silhouette_left_out(step: str, rows: int):
+    """None when the silhouette widths fit the memory one word may use now, else the note that says they are left
+    out: the silhouette width is an extra figure, so the clusters are made all the same."""
+    try:
+        need_memory(step, silhouette_bytes(rows), "the silhouette widths", "")
+    except SimplydataError:
+        return (f"Note: the average silhouette width is left out: R cluster::silhouette would need about "
+                f"{_gigabytes(silhouette_bytes(rows))} of working memory for a distance for each of the "
+                f"{pairs(rows):,} pairs of the {int(rows):,} rows, more than one word may use now. The clusters "
+                f"do not depend on it. To see it, {keep_fewer(R_BYTES_PER_PAIR['silhouette'])} before "
+                "add_clusters.")
+    return None
+
+
+def silhouettes(labels, x, measure, step="add_clusters"):
     """cluster::silhouette(labels, d): each row's width and next best cluster, and the average width. measure None:
     straight-line distances between the rows of x as given (the columns already on the same scale)."""
-    d = "d <- stats::dist(x); " if measure is None else distance_code(measure, x)
+    rows = len(x)
+    need_memory(step, silhouette_bytes(rows), pairs_words("the silhouette widths", rows, SILHOUETTE_IN_R),
+                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['silhouette'])}.")
+    d = "d <- stats::dist(x); " if measure is None else distance_code(measure, x, step=step)
     code = (d + "s <- cluster::silhouette(as.integer(k), d); "
             "list(width = s[, \"sil_width\"], neighbour = s[, \"neighbor\"], average = summary(s)$avg.width)")
     found = _call(code, "Silhouette widths (R cluster::silhouette())",

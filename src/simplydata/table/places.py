@@ -408,7 +408,7 @@ class PlaceWords:
                   "more alike than distant ones.")
         print(_permutation_p_sentence(p, permutations, "the values were scattered over the places at random",
                                       "nearby values at least this alike", "that the values are scattered at random"))
-        call = places_r.moran_code(on_globe, nearest, permutations, int(with_seed)).split("t <- spdep::moran.test")[0]
+        call = found["code"].split("t <- spdep::moran.test")[0]
         print(f"Method: R {call.strip()} ({n} places; spdep::moran.test for the value with no pattern, and with "
               'alternative = "less" before a sentence about nearby places being less alike).')
         chosen = [("the 1 / distance weights between all pairs, row-standardised" if not nearest else None),

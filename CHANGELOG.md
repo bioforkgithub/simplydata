@@ -245,6 +245,35 @@ of S1-S7 that handed over for now point to a word or option; the parent library 
   meadows, against SciPy, NumPy, pandas and R), 9 method-basis entries, help examples, and the "From NumPy and
   SciPy" and "From pandas and Polars" chapters.
 
+### Changed: the R words on all pairs of rows check R's memory first (same answers; plain limits on very large data) (memory batch 3, 2026-11-28)
+
+R runs inside the Python process, with no memory cap of its own, so a big table could fill the computer's memory
+from R. Each R word that works on all pairs of rows now works out R's own working memory first (measured for each R
+calculation, in bytes per pair of rows) and, above the 2 GB one word may use (or half of the free memory), stops
+with a plain sentence before R starts: the size, what it was to make, and the way out, such as
+`table.keep_random_rows(3900, with_seed=1)`. Below the limit the answers are exactly the same as before (the R code
+is unchanged; a test pins it). The limits at 2 GB:
+
+- `add_principal_coordinates`: about 5,500 rows. It is also faster: R `cmdscale` now runs once instead of
+  `how_many= + 1` times, and the goodness of fit for 1, 2 ... axes is worked out from its eigenvalues with
+  cmdscale's own formula (the same numbers, bit for bit: checked against the old R code in 800 cases and in a test).
+- `compare_profiles_of` (PERMANOVA and ANOSIM): about 3,900 rows; `show="contributions"` (SIMPER) counts the pairs
+  of rows from two different groups and the columns (256 bytes a pair plus 48 bytes a pair and column).
+- `find_correlation_between_profiles` (Mantel and Procrustes): about 5,000 rows.
+- `add_nmds`: about 3,200 rows.
+- `find_autocorrelation_of(x=, y=)` (Moran's I with every pair of places as neighbours): about 3,900 places. The
+  sentence suggests `nearest=8`, but the word never switches to it by itself, because other weights give another
+  Moran's I.
+- `add_clusters`: the silhouette width is an extra figure, so above about 9,100 rows it is left out with a note and
+  the clusters stay the same; `how_many="automatic"` (chosen by the silhouette width) and `show="silhouette"` are
+  refused before R starts above that size.
+- `explain_profiles_of` (db-RDA) and every R word that builds vegan distances check vegdist's own share (about
+  12,000 rows).
+
+`sdata.use_memory_up_to(gigabytes=8)` raises the limit for the session on a big computer. For builders:
+`community_r.R_BYTES_PER_PAIR` and `places_r.MORAN_BYTES_PER_PAIR` (MAINTAINING.md, "The memory guard", point 4);
+15 places came off the allowlist of `tests/test_no_unguarded_all_pairs.py` (27 left; 31 with the four places of batch 32).
+
 ### Changed: resampling runs in batches (same answers, far less memory) (memory batch 1, 2026-11-28)
 
 Owner decision 2026-11-28: the memory batches come before the 0.3.0 launch, and every answer stays the same.

@@ -69,31 +69,6 @@ ALLOWLIST = {
         '(item 18)',
     'table/between.py::join_many_directions::RBFInterpolator':
         'guarded in memory batch 2: the smooth surface solves a dense (n + 3)^2 system; limit ~5k points (item 11)',
-    'table/community_r.py::anosim::anosim':
-        'guarded in memory batch 3: R vegan::anosim on all pairs of rows; pairs limit with a sentence (item 8)',
-    'table/community_r.py::anosim::betadisper':
-        'guarded in memory batch 3: R vegan::betadisper on all pairs of rows; pairs limit with a sentence (item 8)',
-    'table/community_r.py::distance_code::vegdist':
-        'guarded in memory batch 3: builds the R distance code; each R word that runs it gets the pairs limit (item '
-        '8)',
-    'table/community_r.py::principal_coordinates::cmdscale':
-        'guarded in memory batch 3: R cmdscale 2 + k times on all pairs; cmdscale once and a pairs limit (item 8)',
-    'table/community_r.py::profile_correlation::cmdscale':
-        "guarded in memory batch 3: R vegan::protest's cmdscale on all pairs of rows; pairs limit (item 8)",
-    'table/community_r.py::profile_correlation::mantel':
-        'guarded in memory batch 3: R vegan::mantel on two all-pairs distance sets; pairs limit (item 8)',
-    'table/community_r.py::profile_correlation::protest':
-        'guarded in memory batch 3: R vegan::protest on all pairs of rows; pairs limit (item 8)',
-    'table/community_r.py::profile_correlation::stats::dist':
-        'guarded in memory batch 3: R stats::dist on all pairs of rows; pairs limit (item 8)',
-    'table/community_r.py::silhouettes::silhouette':
-        'guarded in memory batch 3: R cluster::silhouette on all pairs; skipped with a sentence above the pairs limit '
-        '(item 2)',
-    'table/community_r.py::silhouettes::stats::dist':
-        'guarded in memory batch 3: R stats::dist for the silhouette; skipped above the pairs limit (item 2)',
-    'table/community_r.py::simper::simper':
-        'guarded in memory batch 3: R vegan::simper over the pairs of rows of each pair of groups; pairs limit (item '
-        '8)',
     'table/distribution_words.py::DistributionTableWords._distances_between_groups::wasserstein_distance_nd':
         'guarded in memory batch 2: the n-dimensional Wasserstein distance builds an n x m cost matrix; plain limit '
         '(item 12)',
@@ -125,17 +100,8 @@ ALLOWLIST = {
     'table/patterns.py::_distances::pdist':
         'guarded in memory batch 2: the condensed distances of all pairs; its callers get the pairs limit (items 2, '
         '4)',
-    'table/patterns.py::_r_nmds::metaMDS':
-        'guarded in memory batch 3: R vegan::metaMDS on all pairs of rows; pairs limit (item 8)',
-    'table/patterns.py::_r_permanova::adonis2':
-        'guarded in memory batch 3: R vegan::adonis2 on all pairs of rows; pairs limit (item 8)',
-    'table/patterns.py::_r_permanova::betadisper':
-        'guarded in memory batch 3: R vegan::betadisper on all pairs of rows; pairs limit (item 8)',
     'table/patterns.py::_square::squareform':
         'guarded in memory batch 2: the square distance table; a cell limit with a sentence (item 4)',
-    'table/places_r.py::moran_code::dnearneigh':
-        "guarded in memory batch 3: R spdep all-pairs neighbours for Moran's I; a sentence that suggests nearest=8 "
-        '(item 8)',
     'table/summaries.py::SummaryWords._link_measure::multiscale_graphcorr':
         'guarded in memory batch 2: multiscale graph correlation keeps n x n distance tables; plain limit (item 12)',
     'table/time_series.py::TimeSeriesWords.find_trend_of::theilslopes':
@@ -160,8 +126,8 @@ ALLOWLIST = {
         'guarded in memory batch 2: the fixed batch=BATCH (1000) keeps the answers (SciPy draws each sample per '
         'batch, so batch_for would change them); a need_memory check of 1000 x n x samples',
     'table/patterns.py::<module>::vegdist':
-        'R code pieces (MEASURE_R) that are also printed; each R word that runs them gets the pairs limit in memory '
-        'batch 3 (item 8)',
+        'R code pieces (MEASURE_R) only shown in printed sentences; the R code that runs vegdist comes from '
+        'community_r.distance_code, which checks the memory first (memory batch 3)',
     'table/patterns.py::PatternWords.add_clusters::stats::dist':
         'guarded in memory batch 2: the how sentence names R hclust(dist(x)); add_clusters gets need_memory (item 2)',
 }

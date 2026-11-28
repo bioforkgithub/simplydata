@@ -58,7 +58,8 @@ import numpy as np
 
 from .._errors import SimplydataError, friendly
 from . import _compositions as comp
-from .community_r import R_ONLY_MEASURES, distance_code, packages_for
+from .._memory_guard import need_memory, pair_bytes
+from .community_r import R_BYTES_PER_PAIR, R_ONLY_MEASURES, distance_code, keep_fewer, packages_for, pairs_words
 from .stat_tests import _list_words, _num, _p_sentence, _p_shown, _skipped_note
 
 CLUSTER_METHODS = ("k-means", "hierarchical")
@@ -221,7 +222,11 @@ def _r_nmds(x, measure, dimensions, tries, seed):
     from .._r import need_r
 
     need_r(packages_for(measure), "NMDS (R vegan::metaMDS())")
-    out = r_call(f"set.seed({int(seed)}); " + distance_code(measure, x) +
+    rows = len(x)
+    need_memory("add_nmds", pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["nmds"]),
+                pairs_words("the NMDS map", rows, "R vegan::metaMDS"),
+                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['nmds'])}.")
+    out = r_call(f"set.seed({int(seed)}); " + distance_code(measure, x, step="add_nmds") +
                  f"fit <- vegan::metaMDS(d, k = {int(dimensions)}, try = {_nmds_tries(tries)[0]}, "
                  f"trymax = {_nmds_tries(tries)[1]}, "
                  "autotransform = FALSE, trace = 0); "
@@ -242,7 +247,11 @@ def _r_permanova(x, measure, groups, permutations, seed):
     from .._r import need_r
 
     need_r(packages_for(measure), "PERMANOVA (R vegan::adonis2())")
-    out = r_call(f"set.seed({int(seed)}); " + distance_code(measure, x) + "g <- factor(g); "
+    rows = len(x)
+    need_memory("compare_profiles_of", pair_bytes(rows, bytes_per_pair=R_BYTES_PER_PAIR["permanova"]),
+                pairs_words("PERMANOVA and its spread check", rows, "R vegan::adonis2 and betadisper"),
+                f"To go on, {keep_fewer(R_BYTES_PER_PAIR['permanova'])}.")
+    out = r_call(f"set.seed({int(seed)}); " + distance_code(measure, x, step="compare_profiles_of") + "g <- factor(g); "
                  f"a <- vegan::adonis2(d ~ g, permutations = {int(permutations)}); "
                  f"b <- vegan::betadisper(d, g); t <- vegan::permutest(b, permutations = {int(permutations)}); "
                  "list(f = a$F[1], r2 = a$R2[1], p = a[['Pr(>F)']][1], spread_f = t$tab$F[1], "
@@ -568,6 +577,14 @@ class PatternWords:
             z = x
         if test_method == "k-means":
             self._check_whole(step, "with_seed=", with_seed, 0, R_SEED_MAX, example)
+        from .community_r import need_silhouette_room, silhouette_left_out, silhouettes
+
+        if automatic:  # the silhouette widths choose the number: refuse before any R call when they do not fit
+            need_silhouette_room(step, len(x), "Give how_many= a number: the clusters are then made, and the "
+                                 "silhouette width is left out when it does not fit.")
+        elif show == "silhouette":
+            need_silhouette_room(step, len(x), 'Leave out show="silhouette": the clusters are then made, and the '
+                                 "silhouette width is left out when it does not fit.")
         tree = None
         inverted = False
         if test_method == "hierarchical":
@@ -593,8 +610,6 @@ class PatternWords:
             from scipy.cluster.hierarchy import fcluster
 
             return fcluster(tree, k, criterion="maxclust"), None
-
-        from .community_r import silhouettes
 
         sil_measure = None if plain else measure
         if automatic:
@@ -652,17 +667,21 @@ class PatternWords:
         if found < how_many:
             why = "it has an inversion (see above)" if inverted else "of tied heights"
             print(f"Note: the tree could only be cut into {found} clusters, not {how_many}, because {why}.")
+        left_out = None
         if sil is None:
             from .._r import r_ready
 
             ready = r_ready(("cluster",) + (packages_for(measure) if not plain else ()))
-            if ready and found >= 2:
+            left_out = silhouette_left_out(step, len(z)) if ready and found >= 2 and show is None else None
+            if ready and found >= 2 and left_out is None:
                 sil = silhouettes(labels, z, sil_measure)
             elif show == "silhouette":
                 from .._r import need_r
 
                 need_r(("cluster",), "The silhouette widths (R cluster::silhouette())")
-        if sil is not None:
+        if left_out is not None:  # too big for the memory one word may use: an extra figure, so left out
+            print(left_out)
+        elif sil is not None:
             print(f"Average silhouette width {sil['average']:.2f}: {self._silhouette_reading(sil['average'])} "
                   "(Kaufman & Rousseeuw's guide: above 0.70 strong, 0.51 to 0.70 reasonable, 0.26 to 0.50 weak and "
                   "could be made by the method, 0.25 or less no real structure; R cluster::silhouette). Clusters "

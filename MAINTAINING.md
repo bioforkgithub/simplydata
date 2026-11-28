@@ -167,6 +167,24 @@ happening; the parent package still does all the maths.
    names (any string that is not a sentence for people). Places not guarded yet are in its
    `ALLOWLIST` with a one-line reason; the list only shrinks.
 
+4. **R words (memory batch 3):** R runs inside the Python process through rpy2, with no memory
+   cap of its own, so an R word that works on all pairs of rows calls `need_memory` with R's own
+   working memory before R is asked anything (before `r_call`). The bytes per pair of rows for
+   each R calculation are in `R_BYTES_PER_PAIR` in `src/simplydata/table/community_r.py`
+   (Moran's I: `MORAN_BYTES_PER_PAIR` in `places_r.py`). They were measured as the peak of R's
+   own memory (`gc()` "max used") at two sizes, after a small first run had loaded the packages,
+   and each number is above both the growth per pair and the whole peak per pair at the larger
+   size. When a new R package version or a new R calculation comes in, measure again the same way
+   (`gc(reset = TRUE)`, run, `gc()[, 6]`) and keep the numbers above what R takes;
+   `tests/test_memory_guard_r.py` checks in a fresh process that a word stays below its estimate.
+   `community_r.distance_code()` checks vegdist's own share, so every R word that builds vegan
+   distances is covered. The sentence names the size and the way out: `keep_fewer()` gives a
+   `table.keep_random_rows(...)` call with a number of rows that fits. Never switch to a lighter
+   method by yourself when it changes the answer: Moran's I suggests `nearest=8` in the sentence
+   but does not use it. The silhouette width of `add_clusters` is an extra figure, so it is left
+   out with a note (`silhouette_left_out`); when it is the answer (`how_many="automatic"`,
+   `show="silhouette"`) the word refuses before any R call (`need_silhouette_room`).
+
 Users raise the limit for a session with `sdata.use_memory_up_to(gigabytes=8)` (and put back
 2 GB with `sdata.use_memory_up_to()`); the answers never change.
 
