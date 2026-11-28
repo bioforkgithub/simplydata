@@ -226,6 +226,35 @@ grid = sdata.number_grid([[1, "a"], ["a", 1]], exactly=True)
 grid.find_determinant()                  # 1 - a**2
 \end{lstlisting}
 
+\textbf{Row steps and the facts of a matrix.} The steps of Gaussian elimination have words, on a grid of numbers
+and on an exact grid. \code{grid.find\_staircase\_form()} is the row echelon form (SymPy's \code{echelon\_form};
+\code{reduced=True} is \code{rref}, with the pivot columns printed, and \code{together\_with=} carries a right side
+along, as \code{rref\_rhs}). \code{grid.do\_row\_step} does one elementary row operation at a time, as on paper:
+\code{"swap"} (\code{rows=[1, 2]}), \code{"multiply"} (\code{row=2, by="1/3"}), \code{"add"} (\code{row=3,
+times=-2, of\_row=1}) or \code{"reorder"} (\code{order=[3, 1, 2]}); \code{grid.do\_column\_step} does the same
+to columns. \code{grid.find\_fact} gives the facts with no word of their own: \code{"adjugate"},
+\code{"cofactors"}, \code{"cofactor"} and \code{"minor"} (with \code{row=} and \code{column=}), \code{"minor
+grid"}, \code{"characteristic polynomial"}, \code{"row space"}, \code{"left eigenvectors"}, \code{"jacobian"} (a
+column of formulas, by \code{letters=}) and \code{"unit length"}. \code{grid.check\_if\_grid\_is} knows SymPy's
+kinds of matrix (\code{"positive definite"}, \code{"nilpotent"}, \code{"diagonalizable"}, \code{"row echelon
+form"}, \code{"with letters"} and more); \code{break\_down} adds \code{"diagonal form"} (\code{diagonalize}),
+\code{"rank"} and \code{"bidiagonal"}; \code{take\_inverse(modulo=26)} is \code{inv\_mod}, as in the Hill
+cipher; and \code{add\_rows} and \code{add\_columns} are \code{row\_insert} and \code{col\_insert}. On an exact
+grid the grid words for rows, columns, parts, turns, sums and products work too, with SymPy underneath.
+
+\begin{lstlisting}[style=py]
+grid = sdata.number_grid([[2, 4], [1, 3]], exactly=True)
+grid.do_row_step("add", row=2, times="-1/2", of_row=1)   # [[2, 4], [0, 1]]
+grid.do_row_step("multiply", row=1, by="1/2")            # [[1, 2], [0, 1]]
+grid.find_staircase_form(reduced=True)                    # [[1, 0], [0, 1]]
+grid = sdata.number_grid([[1, 2], [3, 4]], exactly=True)
+grid.find_fact("characteristic polynomial")               # x**2 - 5*x - 2
+grid.find_fact("adjugate")                                # [[4, -2], [-3, 1]]
+grid.check_if_grid_is("positive definite")                # No
+key = sdata.number_grid([[3, 3], [2, 5]], exactly=True)
+key.take_inverse(modulo=26)                               # [[15, 17], [20, 9]]
+\end{lstlisting}
+
 \unsection{The jobs left to SymPy}{from-sympy:left-out}
 
 simplydata does the exact maths most people need in research and teaching, with one word each. Many jobs
@@ -240,7 +269,7 @@ Manipulation} and \href{https://docs.sympy.org/latest/tutorials/intro-tutorial/n
 Next} pages lead to most of them.
 \begin{itemize}
   \item \textbf{Rewriting the tree of an expression by hand} (\code{args}, \code{func}, \code{replace}).
-  \item \textbf{Matrix forms} (\code{rref}) and matrix expressions (symbols for whole matrices).
+  \item \textbf{Matrix expressions} (symbols for whole matrices).
   \item \textbf{Sets, logic, geometry and tensors} (\code{sympy.sets}, \code{sympy.logic},
     \code{sympy.geometry}, \code{sympy.tensor}), and number transforms such as \code{ntt}: simplydata writes its
     answers in plain words and leaves these areas to SymPy.
@@ -263,9 +292,12 @@ back.find_value_at(x=0.5)
 
 \paragraph{How complete is simplydata?}
 We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
-SymPy's top level, the methods of a \code{Matrix} and \code{sympy.stats}, 1,265 names: 783 lead to a
-simplydata word or option, 82 hand over to SymPy for now (the matrix steps that get words next, such as
-\code{rref}, row operations, cofactors and the checks of a grid), 131 are coming later (random processes, random
+SymPy's top level, the methods of a \code{Matrix} and \code{sympy.stats}, 1,265 names: 864 lead to a
+simplydata word or option (since batch 29 also \code{rref}, the row operations, cofactors, the checks of a grid,
+and SymPy's \code{Wald}, \code{BoundedPareto}, \code{MultivariateBeta}, \code{MatrixNormal}, \code{MatrixStudentT},
+\code{Coin} and \code{Die}, which are \code{sdata.distribution} under their usual names), 1 hands over to SymPy for
+now (\code{ChiNoncentral}, the noncentral chi distribution, whose square is the noncentral chi-square), 131 are
+coming later (random processes, random
 matrices, matrices written as letters and other rare tools), 5 come with the networks phase, and 244 are left to
 SymPy on purpose, each with its reason: sets, logic, geometry, tensors and number transforms, SymPy's polynomial
 machinery and the tools for programming SymPy itself. The other 20 are SymPy's own errors and settings. Not

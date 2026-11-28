@@ -215,7 +215,9 @@ you reshape an array?'' and ``Transposing and reshaping a matrix''.
 \code{block.change\_shape\_to(...)} changes a block's own shape. \code{grid.swap\_rows\_and\_columns()}
 is \code{.T}. \code{block.add\_numbers\_from(other, over=)} joins, \code{block.split\_into\_pieces}
 splits, and \code{add\_direction} and \code{remove\_directions\_of\_size\_one} are \code{expand\_dims}
-and \code{squeeze}.
+and \code{squeeze}. \code{grid.add\_rows([[...]], before\_row=2)} and \code{grid.add\_columns([[...]],
+before\_column=2)} are \code{np.insert}: without \code{before\_row=} the rows go at the end, and each inner list
+of \code{add\_columns} is one column, from the top down.
 
 \begin{lstlisting}[style=py]
 numbers = sdata.number_list([1, 2, 3, 4, 5, 6])
@@ -225,6 +227,9 @@ grid.find_shape()                        # (3, 2)
 block = sdata.number_block(of_shape=(2, 6), filled_with=0, directions_named=["row", "column"])
 block.change_shape_to(2, 3, 2)
 block.find_shape()
+grid = sdata.number_grid([[1, 2], [5, 6]])
+grid.add_rows([[3, 4]], before_row=2)    # the new row goes in as row 2
+grid.add_columns([[9, 9, 9]])            # a column of 9s at the right
 \end{lstlisting}
 
 \unsection{Sorting, unique numbers and counts}{from-numpy:sorting}

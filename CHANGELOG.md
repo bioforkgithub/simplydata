@@ -5,6 +5,49 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: batch 29: SymPy's matrix steps on grids (hand-over classes M1-M9)
+
+Approved by Manish 2026-11-28 (hand-over classes, "BUILD proposals" M1-M9). 81 of the 82 SymPy names that handed
+over for now point to a word; every new word works on a grid of numbers and on an exact grid
+(`sdata.number_grid(..., exactly=True)`).
+
+- `grid.find_staircase_form()`: the row echelon form (SymPy `echelon_form`); `reduced=True` the reduced one (`rref`,
+  pivot columns printed); `together_with=` carries a right side through the same steps (`rref_rhs`). On a grid of
+  numbers SymPy works on the numbers as exact fractions (NumPy and SciPy have no row echelon form).
+- `grid.do_row_step(...)` and `grid.do_column_step(...)`: one elementary operation at a time: `"swap"`
+  (`rows=[1, 2]`), `"multiply"` (`row=`, `by=`), `"add"` (`row=`, `times=`, `of_row=`), `"reorder"` (`order=`); the
+  column word takes `columns=`, `column=` and `of_column=`. SymPy `elementary_row_op`, `elementary_col_op`,
+  `permute_rows`, `permute_cols` on an exact grid; NumPy `take`, `multiply` and `add` on a grid of numbers.
+- `grid.find_fact(...)`: `"adjugate"`, `"cofactors"`, `"cofactor"`, `"minor"` and `"minor grid"` (`row=`,
+  `column=`), `"characteristic polynomial"` (in the letter x), `"row space"`, `"left eigenvectors"`, `"jacobian"`
+  (`letters=`, on a column of formulas) and `"unit length"` (SymPy `adjugate`, `cofactor_matrix`, `cofactor`,
+  `minor`, `minor_submatrix`, `charpoly`, `rowspace`, `left_eigenvects`, `jacobian`, `normalized`).
+- `grid.check_if_grid_is(...)`: 17 new kinds: `"positive definite"`, `"positive semidefinite"`, `"negative
+  definite"`, `"negative semidefinite"`, `"indefinite"`, `"diagonalizable"`, `"nilpotent"`, `"anti-symmetric"`,
+  `"square"`, `"all zeros"`, `"identity"`, `"upper hessenberg"`, `"lower hessenberg"`, `"strongly diagonally
+  dominant"`, `"weakly diagonally dominant"`, `"row echelon form"`, `"with letters"` (SymPy `is_positive_definite`
+  ... `is_symbolic`; on a grid of numbers the eigenvalue kinds are SymPy's answers on the exact fractions, the
+  others are read from the cells with NumPy and SciPy `bandwidth`).
+- `grid.break_down(test_method=...)`: `"diagonal form"` (SciPy `eig`; SymPy `diagonalize` on an exact grid),
+  `"rank"` (SymPy `rank_decomposition`) and `"bidiagonal"` (SymPy `bidiagonal_decomposition`); an exact grid also
+  takes `"jordan"`.
+- `grid.take_inverse(modulo=26)`: the inverse modulo a whole number, as in the Hill cipher (SymPy `inv_mod`).
+- `grid.add_rows([[...]], before_row=2)` and `grid.add_columns([[...]], before_column=2)`: rows and columns put in
+  (NumPy `insert`; SymPy `row_insert`, `col_insert`); whole numbers become decimals when a decimal comes in.
+- An exact grid now also takes `remove_rows_by_position`, `remove_columns_by_position`, `keep_rows_by_position`,
+  `keep_columns_by_position`, `replace_part`, `rotate(by_degrees=90)`, `add`, `multiply_as_matrix_by`,
+  `check_if_same_as` and `take_matrix_function` (SymPy `row_del`, `col_del`, `extract`, `rot90`, `add`,
+  `multiply`, `rmultiply`, `equals`, `pow`, `analytic_func`), and `sdata.number_grid(kind="blocks", of=...)` with an
+  exact grid among the blocks gives an exact grid (SymPy `hstack`, `vstack`).
+- Help pointers: SymPy's `Wald`, `BoundedPareto`, `MultivariateBeta`, `MatrixNormal`, `MatrixStudentT`, `Coin` and
+  `Die` point to `sdata.distribution("inverse gaussian")`, `"truncated pareto"`, `"dirichlet"`, `"matrix normal"`,
+  `"matrix t"`, `"bernoulli"` and `"whole number uniform"`, each with the parameters checked to give the same
+  density (MatrixStudentT's Omega is the column spread and Sigma the row spread). `ChiNoncentral` keeps its
+  hand-over: it is the noncentral chi distribution, not the noncentral chi-square (its square is).
+- 46 underneath entries, 46 reliability cases (45 on the iris correlations and AirPassengers, against NumPy, SciPy,
+  SymPy and R; the Jacobian against the slopes worked out by hand), 10 method-basis entries, help examples and the
+  "From SymPy" and "From NumPy and SciPy" chapters.
+
 ### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
 
 Approved by Manish 2026-11-28 ("Yes go ahead"). The final audit counted 1,016 names whose help hands over to the

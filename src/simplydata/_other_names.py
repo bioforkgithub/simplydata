@@ -3505,25 +3505,122 @@ _MATRIX = [
      'upper_triangular lower_triangular'),
     ('numbers.take_function("hyperbolic sine") takes a function of every number',
      'applyfunc'),
+    # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps have words
+    ('grid.find_staircase_form() (reduced=True for the reduced row echelon form, with the pivot columns printed)',
+     'echelon_form rref'),
+    ('grid.find_staircase_form(reduced=True, together_with=[5, 10]) carries a right side through the same row steps',
+     'rref_rhs'),
+    ('grid.do_row_step("swap", rows=[1, 2]) (and "multiply" with row= and by=, "add" with row=, times= and of_row=, '
+     '"reorder" with order=)',
+     'elementary_row_op row_op row_swap zip_row_op'),
+    ('grid.do_row_step("multiply", row=2, by=3)',
+     'row_mult'),
+    ('grid.do_row_step("add", row=2, times=-2, of_row=1)',
+     'row_add'),
+    ('grid.do_row_step("reorder", order=[2, 1]) puts the rows in a new order',
+     'permute permuteBkwd permuteFwd permute_rows'),
+    ('grid.do_column_step("swap", columns=[1, 2]) (and "multiply", "add" with of_column=, "reorder")',
+     'col_op col_swap elementary_col_op'),
+    ('grid.do_column_step("reorder", order=[2, 1]) puts the columns in a new order',
+     'permute_cols'),
+    ('grid.find_fact("adjugate")',
+     'adjugate'),
+    ('grid.find_fact("cofactors")',
+     'cofactor_matrix cofactorMatrix'),
+    ('grid.find_fact("cofactor", row=1, column=2)',
+     'cofactor'),
+    ('grid.find_fact("minor", row=1, column=2)',
+     'minor minorEntry'),
+    ('grid.find_fact("minor grid", row=1, column=2)',
+     'minor_submatrix minorMatrix'),
+    ('grid.find_fact("characteristic polynomial") (SymPy works it out by the Berkowitz method)',
+     'charpoly berkowitz berkowitz_charpoly berkowitz_minors'),
+    ('grid.find_fact("row space")',
+     'rowspace'),
+    ('grid.find_fact("left eigenvectors")',
+     'left_eigenvects'),
+    ('sdata.number_grid([[3], [4]]).find_fact("unit length") scales a grid of one row or one column to length 1',
+     'normalized'),
+    ('sdata.number_grid([["x*y"], ["x + y"]], exactly=True).find_fact("jacobian", letters=["x", "y"])',
+     'jacobian'),
+    ('grid.check_if_grid_is("positive definite")',
+     'is_positive_definite'),
+    ('grid.check_if_grid_is("positive semidefinite")',
+     'is_positive_semidefinite'),
+    ('grid.check_if_grid_is("negative definite")',
+     'is_negative_definite'),
+    ('grid.check_if_grid_is("negative semidefinite")',
+     'is_negative_semidefinite'),
+    ('grid.check_if_grid_is("indefinite")',
+     'is_indefinite'),
+    ('grid.check_if_grid_is("diagonalizable")',
+     'is_diagonalizable'),
+    ('grid.check_if_grid_is("nilpotent")',
+     'is_nilpotent'),
+    ('grid.check_if_grid_is("anti-symmetric")',
+     'is_anti_symmetric'),
+    ('grid.check_if_grid_is("square")',
+     'is_square'),
+    ('grid.check_if_grid_is("all zeros")',
+     'is_zero is_zero_matrix'),
+    ('grid.check_if_grid_is("identity")',
+     'is_Identity'),
+    ('grid.check_if_grid_is("upper hessenberg")',
+     'is_upper_hessenberg'),
+    ('grid.check_if_grid_is("lower hessenberg")',
+     'is_lower_hessenberg'),
+    ('grid.check_if_grid_is("strongly diagonally dominant")',
+     'is_strongly_diagonally_dominant'),
+    ('grid.check_if_grid_is("weakly diagonally dominant")',
+     'is_weakly_diagonally_dominant'),
+    ('grid.check_if_grid_is("row echelon form")',
+     'is_echelon'),
+    ('grid.check_if_grid_is("with letters") (an exact grid may hold letters)',
+     'is_symbolic'),
+    ('grid.break_down(test_method="diagonal form")',
+     'diagonalize'),
+    ('grid.break_down(test_method="rank")',
+     'rank_decomposition'),
+    ('grid.break_down(test_method="bidiagonal")',
+     'bidiagonal_decomposition bidiagonalize'),
+    ('grid.take_inverse(modulo=26) on a grid of whole numbers',
+     'inv_mod'),
+    ('grid.add_rows([[3, 4]], before_row=2)',
+     'row_insert'),
+    ('grid.add_columns([[9, 9]], before_column=2)',
+     'col_insert'),
+    ('grid.remove_rows_by_position(1) (also on an exact grid)',
+     'row_del'),
+    ('grid.remove_columns_by_position(1) (also on an exact grid)',
+     'col_del'),
+    ('grid.keep_rows_by_position(1, to=2), then keep_columns_by_position (also on an exact grid)',
+     'extract'),
+    ('grid.replace_part("diagonal", with_value=0) (also on an exact grid)',
+     'copyin_list copyin_matrix'),
+    ('grid.rotate(by_degrees=90) (on an exact grid: whole quarter turns, anticlockwise)',
+     'rot90'),
+    ('grid.add(1) (on an exact grid: a number, formula text or another grid)',
+     'add'),
+    ('grid.multiply_as_matrix_by(grid, from_the_left=True)',
+     'rmultiply'),
+    ('grid.check_if_same_as(grid) (on an exact grid: SymPy equals)',
+     'equals'),
+    ('grid.take_matrix_function("power", power=3) (also on an exact grid)',
+     'pow'),
+    ('grid.take_matrix_function("exp") (on an exact grid any analytic function, or a formula of x)',
+     'analytic_func'),
+    ('sdata.number_grid(kind="blocks", of=[[grid, grid]]) puts grids side by side and one under another (exact '
+     'grids too)',
+     'hstack vstack row_join col_join irregular'),
     (_GRID_HAND_OVER
-     + ' Matrix methods work (row operations, forms such as rref, left eigenvectors, the non-zero '
-     'values, stacking into a vector and the other matrix tools)',
-     'C D H add adjugate analytic_func as_immutable as_mutable as_real_imag atoms berkowitz '
-     'berkowitz_charpoly berkowitz_minors bidiagonal_decomposition bidiagonalize charpoly cofactor '
-     'cofactorMatrix cofactor_matrix col_del col_insert col_join col_op col_swap companion '
-     'connected_components connected_components_decomposition copy copyin_list copyin_matrix diagonalize '
-     'doit dual echelon_form elementary_col_op elementary_row_op equals extract fill free_symbols from_dok '
-     'get_diag_blocks has hat hstack inv_mod irregular is_Identity is_Matrix is_MatrixExpr '
-     'is_anti_symmetric is_diagonalizable is_echelon is_indefinite is_lower_hessenberg '
-     'is_negative_definite is_negative_semidefinite is_nilpotent is_positive_definite '
-     'is_positive_semidefinite is_square is_strongly_diagonally_dominant is_symbolic is_upper_hessenberg '
-     'is_weakly_diagonally_dominant is_zero is_zero_matrix iter_items iter_values jacobian jordan_block '
-     'key2bounds key2ij kind left_eigenvects lll lll_transform minor minorEntry minorMatrix '
-     'minor_submatrix n normalized one permute permuteBkwd permuteFwd permute_cols permute_rows pow '
-     'print_nonzero project rank_decomposition replace rmultiply rot90 row_add row_del row_insert row_join '
-     'row_mult row_op row_swap rowspace rref rref_rhs strongly_connected_components '
-     'strongly_connected_components_decomposition table to_DM todod todok values vec vech vee vstack '
-     'wilkinson xreplace zero zip_row_op'),
+     + ' Matrix methods work (the non-zero values, stacking into a vector and the other matrix '
+     'tools)',
+     'C D H as_immutable as_mutable as_real_imag atoms companion connected_components '
+     'connected_components_decomposition copy doit dual fill free_symbols from_dok get_diag_blocks has '
+     'hat is_Matrix is_MatrixExpr iter_items iter_values jordan_block key2bounds key2ij kind lll '
+     'lll_transform n one print_nonzero project replace strongly_connected_components '
+     'strongly_connected_components_decomposition table to_DM todod todok values vec vech vee wilkinson '
+     'xreplace zero'),
 ]
 _SYMPYSTATS = [
     ('sdata.distribution("arcsine", ...) (worked out by SciPy; SymPy\'s exact one: ' 'formula.as_sympy())',
@@ -3680,25 +3777,45 @@ _SYMPYSTATS = [
     ('sdata.distribution("normal", average=50, standard_deviation=10).show_summary() (with the '
      'skewness, excess kurtosis and entropy)',
      'skewness kurtosis entropy'),
+    # batch 29 (approved by Manish 2026-11-28, M9): SymPy distributions simplydata has under another name, with the
+    # parameters checked to mean the same (tests/test_matrix_steps.py)
+    ('sdata.distribution("inverse gaussian", average=2, shape=3) (SymPy Wald(mean, shape) is the inverse Gaussian)',
+     'Wald'),
+    ('sdata.distribution("truncated pareto", shape=2.5, scale=1.5, upper_end=6) (SymPy BoundedPareto(alpha, left, '
+     'right): shape=alpha, scale=left, upper_end=right)',
+     'BoundedPareto'),
+    ('sdata.distribution("dirichlet", concentrations=[2, 3, 5]) (SymPy MultivariateBeta is the Dirichlet '
+     'distribution)',
+     'MultivariateBeta'),
+    ('sdata.distribution("matrix normal", averages=[[0, 0]], row_covariance=[[1]], column_covariance=[[1, 0], '
+     '[0, 1]]) (SymPy MatrixNormal(M, U, V): averages=M, row_covariance=U, column_covariance=V)',
+     'MatrixNormal'),
+    ('sdata.distribution("matrix t", averages=[[0, 0]], row_spread=[[1]], column_spread=[[1, 0], [0, 1]], '
+     'degrees_of_freedom=5) (SymPy MatrixStudentT(nu, M, Omega, Sigma): degrees_of_freedom=nu, column_spread=Omega, '
+     'row_spread=Sigma)',
+     'MatrixStudentT'),
+    ('sdata.distribution("bernoulli", chance=0.5) (SymPy Coin(p): heads is 1, with chance p)',
+     'Coin'),
+    ('sdata.distribution("whole number uniform", lowest=1, highest=6) (SymPy Die(6))',
+     'Die'),
     (_HAND_OVER
      + ' its other probability tools work (moments, covariance and correlation of random letters, '
      'conditions, processes, random matrices and the distributions simplydata does not have); every '
      'distribution simplydata has: sdata.distribution("normal", average=50, standard_deviation=10)',
-     'Benini BernoulliProcess BetaNoncentral BoundedPareto CentralMoment ChiNoncentral CircularEnsemble '
-     'CircularOrthogonalEnsemble CircularSymplecticEnsemble CircularUnitaryEnsemble Coin '
+     'Benini BernoulliProcess BetaNoncentral CentralMoment ChiNoncentral CircularEnsemble '
+     'CircularOrthogonalEnsemble CircularSymplecticEnsemble CircularUnitaryEnsemble '
      'ContinuousDistributionHandmade ContinuousMarkovChain ContinuousRV Covariance CrossCovarianceMatrix '
-     'Davis Die DiscreteDistributionHandmade DiscreteMarkovChain DiscreteRV DiscreteTimeStochasticProcess '
+     'Davis DiscreteDistributionHandmade DiscreteMarkovChain DiscreteRV DiscreteTimeStochasticProcess '
      'ExpectationMatrix FiniteDistributionHandmade FiniteRV FisherZ FlorySchulz GammaProcess '
      'GaussianEnsemble GaussianOrthogonalEnsemble GaussianSymplecticEnsemble GaussianUnitaryEnsemble '
      'GeneralizedMultivariateLogGamma GeneralizedMultivariateLogGammaOmega GeneratorMatrixOf H Hermite '
-     'IdealSoliton JointEigenDistribution JointRV Kumaraswamy LogCauchy LogitNormal MatrixGamma '
-     'MatrixNormal MatrixStudentT Moment MultivariateBeta MultivariateEwens MultivariateLaplace '
-     'NegativeMultinomial NormalGamma PoissonProcess QuadraticU Rademacher RobustSoliton ShiftedGompertz '
-     'StochasticProcess StochasticStateSpaceOf TransitionMatrixOf VarianceMatrix Wald WienerProcess '
-     'characteristic_function cmoment correlation coskewness covariance dependent factorial_moment given '
-     'independent joint_eigen_distribution level_spacing_distribution marginal_distribution moment '
-     'moment_generating_function pspace random_symbols sample_stochastic_process sampling_density smoment '
-     'where'),
+     'IdealSoliton JointEigenDistribution JointRV Kumaraswamy LogCauchy LogitNormal MatrixGamma Moment '
+     'MultivariateEwens MultivariateLaplace NegativeMultinomial NormalGamma PoissonProcess QuadraticU '
+     'Rademacher RobustSoliton ShiftedGompertz StochasticProcess StochasticStateSpaceOf '
+     'TransitionMatrixOf VarianceMatrix WienerProcess characteristic_function cmoment correlation '
+     'coskewness covariance dependent factorial_moment given independent joint_eigen_distribution '
+     'level_spacing_distribution marginal_distribution moment moment_generating_function pspace '
+     'random_symbols sample_stochastic_process sampling_density smoment where'),
 ]
 _ROLLING = [
     ('table.add_rolling_column("smooth", from_column="temperature", show="average")',

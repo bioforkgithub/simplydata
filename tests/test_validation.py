@@ -42,7 +42,9 @@ NO_DATA_BY_NATURE = ("sdata.system", "system.", "sdata.frequency_filter", "sdata
                      "sdata.check_solution", "sdata.find_product_of_series", "sdata.list_ways_to_",
                      "nums.check_if_prime", "nums.find_prime_factors", "nums.find_number_fact")
 # a word whose option alone has no data by nature: an exact grid of a few cells with letters (number_grid(exactly=True))
-NO_DATA_OPTIONS = {("sdata.number_grid", "exactly=")}
+NO_DATA_OPTIONS = {("sdata.number_grid", "exactly="),
+                   # batch 29: the Jacobian takes formulas with letters, checked against the slopes worked out by hand
+                   ("grid.find_fact", 'name="jacobian"')}
 
 
 def _no_data_by_nature(case) -> bool:

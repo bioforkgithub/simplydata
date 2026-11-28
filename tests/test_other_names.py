@@ -1009,7 +1009,7 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
     ("sympy.Matrix.ones", "filled_with=1", "show_all_words"),
     ("sympy.stats.median", "find_median()", "find_median_of"),
     ("sympy.stats.Weibull", 'distribution("weibull"', "show_all_words"),
-    ("sympy.stats.Wald", "as_sympy()", 'distribution("wald"'),
+    ("sympy.stats.Wald", 'distribution("inverse gaussian"', 'distribution("wald"'),  # batch 29 pointer
     ("sympy.stats.covariance", "as_sympy()", "find_correlation_between"),
     ("scipy.cluster.hierarchy.complete", 'linkage="complete"', "show_all_words"),
     ("scipy.cluster.hierarchy.median", "as_numpy()", "find_median"),
@@ -1023,7 +1023,7 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
     ("np.strings.ljust", "as_pandas()", "add_zeros_in_front_of"),
     ("np.strings.rfind", "as_pandas()", "position_of"),
     ("scipy.spatial.distance.sqeuclidean", "as_numpy()", "find_distances_between_rows"),
-    ("sympy.Matrix.left_eigenvects", "as_sympy", "find_eigenvalues"),
+    ("sympy.Matrix.left_eigenvects", 'find_fact("left eigenvectors")', "find_eigenvalues"),  # batch 29
     ("scipy.sparse.csgraph.connected_components", "as_numpy()", "find_each_patch_that"),
     ("scipy.constants.c", "as_numpy()", "show_all_words"),
 ])
