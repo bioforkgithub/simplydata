@@ -455,7 +455,7 @@ ENTRIES = [
             """,
         },
         compare="table",
-        choices=("Monday to Friday; no public holidays are left out.",),
+        choices=("Monday to Friday; no public holidays are left out (skipping_dates= names them).",),
         also="how_many= gives that many working days instead of to=.",
     ),
     Entry(

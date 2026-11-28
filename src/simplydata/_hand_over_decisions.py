@@ -7,7 +7,9 @@ library. Each of them is one of:
 - NETWORKS: sparse grids, sparse solvers and graph routines, which come with the networks phase;
 - LATER: a rare tool, an honest hand-over until a word comes later;
 - POINTERS: an existing word already does the job, so help points to it;
-- the rest are gaps that get words (batches 29-32, names awaiting the owner): their help is unchanged.
+- the rest are gaps that get words (batches 29-32): their help is unchanged until their batch is built. Batch 32
+  (SciPy's spread-out points, distances, linkages and MATLAB files; NumPy's holidays and text from the end) is
+  built: those names now point to their words in _other_names.py and are no longer hand-overs.
 decide() adds the reason to each help text; the tests check that every name below is still in its list.
 """
 

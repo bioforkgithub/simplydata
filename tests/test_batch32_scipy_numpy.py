@@ -258,6 +258,10 @@ def test_mat_file_lists_its_variables_and_refuses_what_is_not_numbers(tmp_path, 
     sdata.show_whats_inside(str(path))
     out = capsys.readouterr().out
     assert "signals: 4 x 6 (double)" in out and "io.whosmat" in out
+    newer = tmp_path / "newer.mat"  # the 128-byte header of a MATLAB 7.3 (HDF5) file: version 2 at bytes 124-125
+    newer.write_bytes(b"MATLAB 7.3 MAT-file".ljust(116) + b"\0" * 8 + b"\0\x02IM" + b"\0" * 64)
+    with pytest.raises(SimplydataError, match="MATLAB 7.3"):
+        sdata.number_block(str(newer), values="signals")
 
 
 def test_block_saves_a_mat_file_that_scipy_reads_back(tmp_path, capsys):

@@ -1,6 +1,6 @@
-"""The same work in the packages underneath: tested entries for 683 of simplydata's 683 words.
+"""The same work in the packages underneath: tested entries for 684 of simplydata's 684 words.
 
-Every word has an entry. There are 1135 entries: one for each of 683 words, plus one for each option of those
+Every word has an entry. There are 1164 entries: one for each of 684 words, plus one for each option of those
 words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
 (tests/) and, for many statistics words, by the cases of the reliability study (validation/). The counts are kept
@@ -65,6 +65,8 @@ formula_algebra.py (batches 22-23: polynomial algebra on a formula, the family f
 make_simpler, turn_into_sum and turn_into_product).
 formula_calculus.py (batches 24-26: calculus checks, series, transforms and code on a formula, check_solution,
 products, ways, the new kinds of solve, number theory, exact grids, the permanent and orthogonal columns).
+points_distances_files.py (batch 32: spread-out points, more distances and the Hausdorff distance, three more
+linkages, the tree fit and the best leaf order, MATLAB files, working days without given dates and text from the end).
 signals.py (U3, batch 7): time series, cycles, waves and systems (spectra, filters, forecasts and sdata.system).
 From phase U1 on, the words that were still without an entry join the file of their area (tables.py, numbers.py,
 statistics.py, charts.py ...); starting.py holds the starting words (a table, a chart, numbers, a grid, a distribution,
@@ -184,7 +186,7 @@ def _join() -> dict[str, Entry]:
                    full_numpy, full_optimize, full_options, full_pictures, full_polynomial, full_signals, full_stats,
                    full_tables, maths_functions, hidden_factors, lines, models, more_words, numbers, numbers_2,
                    numbers_3, numbers_4, numbers_5, numbers_batch1, places, planning, planning_surveys, signals,
-                   small_additions, starting, statistics, survival, tables)
+                   points_distances_files, small_additions, starting, statistics, survival, tables)
 
     found: dict[str, Entry] = {}
     for module in (charts, charts_more, tables, numbers, statistics, models, lines, checking, survival, combining, planning,
@@ -192,7 +194,8 @@ def _join() -> dict[str, Entry]:
                    more_words, signals, starting, charts_batch1, charts_batch3, numbers_batch1, numbers_2, numbers_3,
                    numbers_4, numbers_5, charts_seaborn, full_tables, full_options, full_stats,
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
-                   full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus):
+                   full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus,
+                   points_distances_files):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")
