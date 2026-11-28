@@ -426,7 +426,7 @@ micromamba create -n simplydata -c conda-forge simplydata   # the same with micr
 Extras, in the same environment (replace `conda` with `mamba` or `micromamba` if you use those):
 
 ```
-conda install -c conda-forge python-docx pyreadstat jinja2 lxml   # Word, SPSS and Stata files, .tex tables, web pages
+conda install -c conda-forge python-docx pyreadstat jinja2 lxml pytables fastexcel   # Word, SPSS, Stata, HDF5, .ods files, .tex tables, web pages
 conda install -c conda-forge control                  # rise time, settling time and margins of systems
 conda install -c conda-forge python-duckdb            # SQL on a table or on files (run_sql)
 conda install -c conda-forge xarray                   # blocks of numbers line up by the names of their directions

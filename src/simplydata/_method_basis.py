@@ -3704,9 +3704,9 @@ BASIS["system.chart"] = _b(
 BASIS['nums.keep_each_frequency_that test_method="fir"'] = _b(
     "SciPy firwin: 101 weights and a Hamming window, run both ways.",
     "how_many_weights=, window_shape=; test_method=\"fir least squares\", \"fir equiripple\", \"fir frequency "
-    "sampling\"; find_order_for= picks the length by the Kaiser rule.",
+    "sampling\"; find_steepness_for= picks the length by the Kaiser rule.",
     "The window method is SciPy's and MATLAB's first FIR design; the Hamming window is firwin's default. 101 weights "
-    "is a starting length, not a published rule; find_order_for= works it out from the losses asked.",
+    "is a starting length, not a published rule; find_steepness_for= works it out from the losses asked.",
     (), "P3", "An even number of weights is refused (an odd one works for every kind of band).", "starting value")
 BASIS['nums.keep_each_frequency_that test_method="fir least squares"'] = _b(
     "SciPy firls with the cutoff in the middle of transition_width=, equal weight in each band.",
@@ -3731,7 +3731,7 @@ BASIS['nums.keep_each_frequency_that test_method="gammatone"'] = _b(
     "is_equal_to= with the other designs: a peak filter of width=.",
     "SciPy's only gammatone design; width= does not apply.", (), "P3",
     "Only with keep_each_frequency_that(is_equal_to=).", "convention")
-BASIS["nums.keep_each_frequency_that find_order_for="] = _b(
+BASIS["nums.keep_each_frequency_that find_steepness_for="] = _b(
     "The smallest steepness that loses at most ripple= dB (0.5) where it keeps and removes at least removed_by= dB "
     "(40) from \"loss_at\" on: SciPy buttord, cheb1ord, cheb2ord, ellipord (kaiserord for \"fir\").",
     "steepness= instead; ripple= and removed_by= for other losses.",
@@ -3749,16 +3749,16 @@ BASIS["nums.keep_each_frequency_that with_least_delay="] = _b(
     "both_ways=True for no delay at all.",
     "half=False keeps the gain at every frequency (SciPy's default half=True takes its square root).", (), "P5",
     "Only for FIR designs run forwards (both_ways=False).", "convention")
-BASIS["sdata.frequency_filter analog="] = _b(
+BASIS["sdata.frequency_filter continuous_time="] = _b(
     "SciPy's design with analog=True at 2 pi x the cutoff: the prototype (buttap ...) moved to the cutoff by lp2lp, "
     "lp2hp, lp2bp or lp2bs.",
-    "test_method=, steepness=, find_order_for=.",
+    "test_method=, steepness=, find_steepness_for=.",
     "SciPy's analog design, as R gsignal::butter(..., \"s\"); cutoffs stay in cycles per unit of time like the "
-    "filter words.", (), "P3", "time_step= and remove_at= are refused with analog=True.", "convention")
-BASIS["sdata.frequency_filter find_order_for="] = _b(
-    "As numbers.keep_each_frequency_that(find_order_for=).", "steepness=.",
-    "As numbers.keep_each_frequency_that(find_order_for=).", (), "P5",
-    "As numbers.keep_each_frequency_that(find_order_for=).", "starting value")
+    "filter words.", (), "P3", "time_step= and remove_at= are refused with continuous_time=True.", "convention")
+BASIS["sdata.frequency_filter find_steepness_for="] = _b(
+    "As numbers.keep_each_frequency_that(find_steepness_for=).", "steepness=.",
+    "As numbers.keep_each_frequency_that(find_steepness_for=).", (), "P5",
+    "As numbers.keep_each_frequency_that(find_steepness_for=).", "starting value")
 BASIS['system.table form="sections"'] = _b(
     "The filter's own sections for sdata.frequency_filter; SciPy tf2sos for any other system.",
     "form=\"transfer function\", \"state space\", \"poles and zeros\", \"partial fractions\".",
@@ -6278,10 +6278,10 @@ BASIS["curve.turn_into_area_curve"] = _b(
 BASIS["curve.show_pieces"] = _b(
     _CURVE_CHOICE + "shown as polynomial pieces (SciPy PPoly.from_spline), one row per piece; pieces of no width "
     "(the repeated knots at the ends) are left out.",
-    "basis=\"bernstein\" gives the pieces in the Bernstein basis (SciPy BPoly), the control values of a Bezier "
+    "written_as=\"bernstein\" gives the pieces in the Bernstein basis (SciPy BPoly), the control values of a Bezier "
     "curve.",
     "A piece of no width holds no part of the curve, so leaving it out gives one row for each stretch between "
-    "knots.", (), "P5", "A curve of y over x only; basis= \"powers\" or \"bernstein\".", "convention")
+    "knots.", (), "P5", "A curve of y over x only; written_as= \"powers\" or \"bernstein\".", "convention")
 BASIS["curve.show_knots"] = _b(
     _CURVE_CHOICE + "shown in one table of knots and coefficients (SciPy BSpline t and c, as splrep's tck): the "
     "coefficients run out before the knots (there are degree + 1 fewer), so the last cells are empty.",
@@ -6641,3 +6641,110 @@ BASIS['table.fill_empty_cells_in with_the="value above"'] = _b(
     "with_the=\"value below\"; with_the=\"line between neighbours\" for numbers between two readings.",
     "As pandas groupby().ffill() and Polars forward_fill().over(): a value is never carried from one group into the "
     "next.", (), "P3", "Column names that exist; the column to fill is not a group or order column.", "convention")
+
+# ---------------------------------------------------------------- families for 100 %, batch 31 (approved by Manish
+# 2026-11-28, T1-T15): pandas and Polars text, dates, files and JSON
+BASIS["table.fill_text_to_length_in"] = _b(
+    "The text filled at the end (at=\"end\") with a space up to to_length= characters: the text stays at the left, "
+    "as in a printed list (pandas str.pad(side=\"right\"), Polars str.pad_end); a longer text is never cut; "
+    "\"both ends\" is pandas str.pad(side=\"both\") on both engines, the extra character where Python str.center "
+    "places it.",
+    "at=\"start\" (the text at the right, as numbers line up) or \"both ends\"; with_character= any one character; "
+    "add_zeros_in_front_of for zeros in front of numbers written as text (a minus sign kept in front).",
+    "Data handling: the end is where pandas ljust and Polars pad_end put the filling, and a space is the filling of "
+    "both; never cutting keeps every character a value had.", (), "P3", "A text column; one character in "
+    "with_character=.", "convention")
+BASIS["table.turn_into_sentence_case"] = _b(
+    "Only the very first character of each text can become a capital, the rest small (pandas str.capitalize(), "
+    "Python's own rule, on both engines).",
+    "turn_into_title_case() gives every word a capital; turn_into_lowercase() and turn_into_uppercase().",
+    "Data handling: Polars has no capitalize, so one parent library on both engines gives one answer.", (), "P3",
+    "A column of text.", "convention")
+BASIS["table.turn_into_standard_characters"] = _b(
+    "Unicode normal form NFC (letters and accents joined where Unicode has one character), pandas str.normalize "
+    "(Python unicodedata) on both engines.",
+    "form=\"NFD\", \"NFKC\" or \"NFKD\".",
+    "NFC is the form the Unicode standard recommends for storing and comparing text and the one most systems write "
+    "(Unicode Standard Annex 15); one parent library on both engines gives one answer.",
+    ("unicode_uax15",), "P3", "A column of text.", "published")
+BASIS["table.change_part_of_date_in"] = _b(
+    "The one part given is set and every other part kept (Polars dt.replace() on both engines); a date that would "
+    "not exist (31 April) stops before anything changes; a zoned column keeps its zone.",
+    "None: one part at a time, to= a whole number.",
+    "Data handling: refusing an impossible date, rather than moving it to the next month, keeps every date one "
+    "that was asked for; Polars' dt.replace does the same.", (), "P3", "A date column; a time part needs times.",
+    "convention")
+BASIS['table.split_column written_as="json"'] = _b(
+    "One column for each field, named after it, the types read from every row (Polars str.json_decode with "
+    "infer_schema_length=None, then unnest, on both engines); a record inside a record becomes \"site.name\" "
+    "columns and a list its values joined with \";\".",
+    "into= is refused here (rename after with rename_columns); a record (struct) column splits without written_as=.",
+    "Data handling: dotted names are how pandas json_normalize and sdata.table name nested fields, so a JSON column "
+    "and a JSON file give the same columns; reading every row keeps a field that only late rows have.", (), "P3",
+    "Each filled cell a JSON record in { }; no field name taken by another column.", "convention")
+BASIS["table.add_column_with_part_of_text from_json_path="] = _b(
+    "The first value at the path, as text, empty where there is none (Polars str.json_path_match, on both "
+    "engines); a path without \"$.\" is read from the top of each record.",
+    "turn_into_numbers() after it for numbers; split_column(written_as=\"json\") for every field.",
+    "Data handling: JSON values can be numbers, text or records, so text keeps every one as written.", (), "P5",
+    "A text column of JSON.", "convention")
+BASIS['table.add_column_with_part_of_date part="millisecond"'] = _b(
+    "The part within its second (0 to 999), Polars dt.millisecond() on both engines; \"microsecond\" and "
+    "\"nanosecond\" the same way.",
+    "part=\"second\" for whole seconds; counted_in=\"milliseconds\" on add_column for the time between two times.",
+    "Data handling: pandas dt.nanosecond counts only the nanoseconds left after the microseconds, so one parent "
+    "library gives one meaning on both engines.", (), "P3", "A column of times.", "convention")
+BASIS['table.add_column counted_in="milliseconds"'] = _b(
+    "Whole milliseconds from start to end, counted towards zero (Polars dt.total_milliseconds() on both engines); "
+    "\"microseconds\" and \"nanoseconds\" the same way.",
+    "counted_in=\"days\", \"hours\", \"minutes\" or \"weeks\".",
+    "Data handling: whole numbers worked out on the times themselves never pass through decimal seconds, which "
+    "would round nanoseconds.", (), "P3", "Two time columns, the later one first.", "convention")
+BASIS["table.add_column is_a_finite_number()"] = _b(
+    "True for a number that is not inf, -inf or empty, and False otherwise, never empty (narwhals is_finite: "
+    "NumPy isfinite, Polars is_finite).",
+    "keep_rows_where(\"marks\", is_between=[-1e300, 1e300]) keeps the rows instead.",
+    "Data handling: an answer for every row lets the column steer \"a if yes_no else b\"; NumPy's isfinite gives "
+    "False for an empty number too.", (), "P3", "A formula of numbers.", "convention")
+BASIS['table.add_column "a if yes_no else b"'] = _b(
+    "The first value where the yes or no part is True, the second where it is False, and an empty cell where it is "
+    "empty (pandas Series.where, Polars when/then/otherwise, as Series.zip_with).",
+    "add_group_column(rules=...) for more than two values, or for a written condition.",
+    "Data handling: an empty yes or no is not known, so neither value is chosen (three-valued logic, as in SQL).",
+    (), "P3", "After if: a True/False column or is_a_finite_number(...).", "convention")
+BASIS["table.save colour_scale_on="] = _b(
+    "Each named column coloured on its own scale, light for small and dark for big, with pandas' own colours "
+    "\"PuBu\" (Styler.background_gradient), the row numbers hidden and one fixed name inside the page.",
+    "None here; other formats of the cells are left to pandas (table.as_pandas(), then df.style).",
+    "Data handling: pandas' default keeps the page as pandas makes it; a fixed name inside makes the same table "
+    "give the same file.", (), "P5", "Number columns, a .html file.", "convention")
+BASIS['nums.work_on_bits how="count trailing zeros"'] = _b(
+    "Each number counted as a 64-bit whole number (Polars bitwise_trailing_zeros(), and its other bit counts).",
+    "how=\"count zeros\", \"count leading zeros\", \"count leading ones\", \"count trailing ones\"; \"count ones\" "
+    "(NumPy bitwise_count).",
+    "Data handling: simplydata keeps whole numbers as 64-bit, so the count of leading zeros is of 64 bits; NumPy "
+    "has no word for these counts.", (), "P3", "Whole numbers.", "convention")
+BASIS["table.turn_into_swapped_case"] = _b(
+    "Each capital becomes small and each small letter a capital (pandas str.swapcase(), Python's rule, on both "
+    "engines).", "turn_into_lowercase(), turn_into_uppercase(), turn_into_title_case(), turn_into_sentence_case().",
+    "Data handling: Polars has no swapcase, so one parent library on both engines gives one answer.", (), "P3",
+    "A column of text.", "convention")
+BASIS["table.turn_into_backwards_text"] = _b(
+    "Each text written backwards, character by character (Polars str.reverse() on both engines).",
+    "None.", "Data handling: one parent library on both engines gives one answer.", (), "P3", "A column of text.",
+    "convention")
+BASIS["table.repeat_text_in"] = _b(
+    "The text written how_many_times= times in a row, nothing between (pandas str.repeat() on both engines).",
+    "add_column(by_joining_text=[...], separator=...) to put a mark between the copies.",
+    "Data handling: Polars has no repeat for text, so one parent library on both engines gives one answer.", (),
+    "P3", "A whole number of 0 or more.", "convention")
+BASIS["table.break_text_into_lines_in"] = _b(
+    "Line breaks put in between words so no line is longer than line_length=; a longer word is cut and spaces at a "
+    "break are left out (pandas str.wrap(), Python textwrap's defaults, on both engines).",
+    "None here; other textwrap settings are left to pandas (table.as_pandas()).",
+    "Data handling: textwrap's defaults keep every line within the length asked, the promise of the word.", (),
+    "P3", "A whole number of 1 or more.", "convention")
+REFERENCES.update({
+    "unicode_uax15": _ref("Unicode Consortium, UAX 15", "Whistler K (ed.). Unicode Standard Annex #15: Unicode "
+                          "Normalization Forms. The Unicode Consortium.", url="https://unicode.org/reports/tr15/"),
+})

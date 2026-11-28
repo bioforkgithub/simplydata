@@ -686,6 +686,9 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
         column, counting from 1 (NumPy fromfunction)
     sdata.number_grid([[1, "1/3"], ["a", 2]], exactly=True)   an exact grid (SymPy Matrix): fractions stay
                                                  fractions and a cell may be a formula with letters, up to 12 x 12
+    sdata.number_grid(table)                     a table of numbers as a grid, one row for each row and one column
+                                                 for each column (pandas DataFrame.to_numpy); then
+                                                 grid.multiply_as_matrix_by does what pandas DataFrame.dot does
     """
     if not isinstance(exactly, bool):
         raise SimplydataError("exactly= should be True or False.")
@@ -750,6 +753,9 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
             )
         fill = np.nan if filled_with is None else filled_with
         return NumberGrid(np.full((int(rows), int(columns)), fill))
+    from_table = _grid_from_table(values, rows, columns)  # families for 100 %, batch 31 (T13)
+    if from_table is not None:
+        return NumberGrid(from_table)
     arr = to_array(values, "sdata.number_grid()", _GRID_EXAMPLE)
     if arr.ndim == 2:
         if rows is not None or columns is not None:
@@ -775,6 +781,49 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
             "For example, 6 numbers make 2 rows of 3:  sdata.number_grid([1, 2, 3, 4, 5, 6], columns=3)"
         )
     return NumberGrid(arr.reshape(int(rows), int(columns)))
+
+
+def _grid_from_table(values, rows, columns):
+    """sdata.number_grid(table): the numbers of a simplydata table (or a pandas or Polars table), or None for
+    anything else. Every column must hold numbers (or True and False, as 1 and 0); an empty cell is an empty number.
+    pandas DataFrame.to_numpy(dtype=float) on both engines."""
+    import pandas as pd
+
+    from ..table.table import Table
+
+    if isinstance(values, Table):
+        frame = values._frame
+    else:
+        try:
+            import narwhals as nw
+
+            if not isinstance(values, pd.DataFrame) and type(values).__module__.split(".")[0] != "polars":
+                return None
+            frame = nw.from_native(values, eager_only=True)
+        except TypeError:
+            return None
+    if rows is not None or columns is not None:
+        raise SimplydataError("A table already has rows and columns, so leave out rows= and columns=.\n"
+                              "For example:  grid = sdata.number_grid(table)")
+    import narwhals as nw
+
+    from ..table.text_date_words import yes_no_object_columns
+
+    # a pandas column of True, False and empty cells is held as objects (Polars: Boolean): 1, 0 and empty on both
+    yes_no = yes_no_object_columns(frame, [name for name, kind in frame.schema.items() if kind == nw.Object])
+    other = [name for name, kind in frame.schema.items()
+             if not (kind.is_numeric() or kind == nw.Boolean) and name not in yes_no]
+    if other:
+        raise SimplydataError(f"A grid holds numbers only, and the table has columns that do not: "
+                              f"{', '.join(map(str, other[:5]))}{' ...' if len(other) > 5 else ''}. Keep the number "
+                              f'columns first: table.keep_columns(of_kind="number"), then sdata.number_grid(table).')
+    if not frame.columns or not len(frame):
+        raise SimplydataError("The table is empty, so there is nothing to make a grid of.")
+    found = frame.to_pandas().to_numpy(dtype=float, na_value=np.nan)  # pandas DataFrame.to_numpy
+    names = ", ".join(map(str, frame.columns[:6])) + (" ..." if len(frame.columns) > 6 else "")
+    print(f"A grid of {amount(found.shape[0], 'row')} and {amount(found.shape[1], 'column')} from the table, one "
+          f"grid column for each table column ({names}; pandas DataFrame.to_numpy).")
+    return found
 
 
 @friendly(renamed={"seed": "with_seed"})

@@ -84,16 +84,18 @@ HINTS = {"simplify": "make_simpler()", "expand": "turn_into_sum() (multiplied ou
          "integrate": "find_area_formula() (sdata.find_area_under for a number)",
          "Integral": "find_area_formula()", "int": "find_area_formula()",
          "subs": 'put_in(x="y + 1") (find_value_at(x=2) for a number)', "substitute": 'put_in(x="y + 1")',
-         "evalf": "find_value_at(x=2) for a number, or show_as_decimal(digits=50) for many digits",
-         "N": "find_value_at(x=2) for a number, or show_as_decimal(digits=50) for many digits", "lambdify": "find_value_at(x=numbers)",
+         "evalf": "find_value_at(x=2) for a number, or show_as_decimal(how_many_digits=50) for many digits",
+         "N": "find_value_at(x=2) for a number, or show_as_decimal(how_many_digits=50) for many digits",
+         "lambdify": "find_value_at(x=numbers)",
          "matlabFunction": "find_value_at(x=numbers)", "latex": "show_as_latex()",
          "limit": 'find_limit_as("x", goes_to=0)', "series": "find_taylor_series(around=0, up_to_power=4)",
          "taylor": "find_taylor_series(around=0, up_to_power=4)",
          # numbers phase, batch 4
          "apart": "turn_into_partial_fractions()", "partial_fractions": "turn_into_partial_fractions()",
          "collect": 'group_by_powers_of("x")', "coeff": 'group_by_powers_of("x")',
-         "vpa": "show_as_decimal(digits=50)",
-         "digits": "show_as_decimal(digits=50)", "refine": 'sdata.formula("...", letters_are={"x": "positive"})',
+         "vpa": "show_as_decimal(how_many_digits=50)",
+         "digits": "show_as_decimal(how_many_digits=50)",
+         "refine": 'sdata.formula("...", letters_are={"x": "positive"})',
          "assumptions": 'sdata.formula("...", letters_are={"x": "positive"})',
          "expr": "as_sympy() (the SymPy expression)", "sympy": "as_sympy() (the SymPy expression)",
          "to_sympy": "as_sympy() (the SymPy expression)",
@@ -141,7 +143,7 @@ FROM_SIDE_SPELLINGS = {"right": "above", "+": "above", "from above": "above", "f
                        "left": "below", "-": "below", "from below": "below", "from the left": "below",
                        "two-sided": "both", "+-": "both", "both sides": "both"}
 MAX_SLOPE_TIMES = 20  # how_many_times= (a slope of a big product grows quickly)
-MAX_DECIMAL_DIGITS = 10_000  # show_as_decimal(digits=)
+MAX_DECIMAL_DIGITS = 10_000  # show_as_decimal(how_many_digits=)
 MAX_LETTER_POWER = 100  # a sum with letters raised to a higher whole power is not multiplied out
 NEAR_ZERO = 1e-100  # find_value_at: a decimal this close to 0 is checked exactly (cancellation noise of evalf)
 
@@ -1822,21 +1824,21 @@ class Formula(_AlgebraWords, _CalculusWords):
         print(f"{_show(self._expr)} with {_places(values)}: {_show(new)}   (SymPy subs)")
         return Formula(new)
 
-    @friendly
-    def show_as_latex(self, left_side=None, over_lines=False) -> str:
+    @friendly(others={"over_lines": "one_term_per_line"})
+    def show_as_latex(self, left_side=None, one_term_per_line=False) -> str:
         """Show the formula as LaTeX, to paste into a paper; also gives the text back. formula.show_as_latex()
 
         formula = sdata.formula("x**3 - 2*x"), then formula.show_as_latex() prints x^{3} - 2 x. Nothing is written to a
         file. As SymPy latex(). In Jupyter a formula is shown typeset by itself. left_side="y" writes y = x^{3} - 2 x.
-        over_lines=True writes one term on each line, in an align environment (SymPy multiline_latex), with
+        one_term_per_line=True writes one term on each line, in an align environment (SymPy multiline_latex), with
         left_side= in front (y by itself).
         """
         sp = need_sympy("formula.show_as_latex()")
         if left_side is not None and (not isinstance(left_side, str) or not left_side.strip()):
             raise SimplydataError('left_side= is what stands before the = sign, in quotes, such as left_side="y".')
-        if not isinstance(over_lines, bool):
-            raise SimplydataError("over_lines= is True or False.")
-        if over_lines:  # families for 100 %, batches 24-26 (plan section 2.10)
+        if not isinstance(one_term_per_line, bool):
+            raise SimplydataError("one_term_per_line= is True or False.")
+        if one_term_per_line:  # families for 100 %, batches 24-26 (plan section 2.10)
             text = _guarded(sp.multiline_latex, parse(left_side or "y", "left_side="), self._expr,
                             what="SymPy multiline_latex")
             print(text)
@@ -1847,18 +1849,20 @@ class Formula(_AlgebraWords, _CalculusWords):
         print(text)
         return text
 
-    @friendly
-    def show_as_decimal(self, digits=15) -> str:
+    @friendly(others={"digits": "how_many_digits"})
+    def show_as_decimal(self, how_many_digits=15) -> str:
         """Show a formula without letters as a decimal with as many digits as you ask; also gives the text back.
 
-        formula.show_as_decimal(digits=50)
-        formula = sdata.formula("sqrt(2)"), then formula.show_as_decimal(digits=50) prints
+        formula.show_as_decimal(how_many_digits=50)
+        formula = sdata.formula("sqrt(2)"), then formula.show_as_decimal(how_many_digits=50) prints
         1.4142135623730950488016887242096980785696718753769. A float keeps only about 16 digits, so the answer is
-        text. digits= from 1 to 10,000. Put numbers in place of letters first (formula.put_in(x=2)). Nothing changes.
+        text. how_many_digits= from 1 to 10,000. Put numbers in place of letters first (formula.put_in(x=2)).
+        Nothing changes.
         As SymPy N(expr, digits) (evalf); MATLAB vpa.
         """
         sp = need_sympy("formula.show_as_decimal()")
-        count = _whole(digits, "digits=", 1, MAX_DECIMAL_DIGITS, "formula.show_as_decimal(digits=50)")
+        count = _whole(how_many_digits, "how_many_digits=", 1, MAX_DECIMAL_DIGITS,
+                       "formula.show_as_decimal(how_many_digits=50)")
         letters = self._letters()
         if letters:
             raise SimplydataError(f"{_show(self._expr)} still has letters ({', '.join(letters)}), so it has no single "

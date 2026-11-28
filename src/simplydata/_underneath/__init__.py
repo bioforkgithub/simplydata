@@ -45,9 +45,11 @@ numbers_4.py (numbers phase, batch 4: the SymPy words, sums of series, exact vol
 of a grid in decimals and exactly).
 numbers_5.py (numbers finishing: grid.solve_for and grid.break_down, P41 and the designed matrix words).
 charts_seaborn.py (seaborn's colour tools: show_colours, change_colour, the sliders, from_colour_list= and
-colour_letters=).
+one_letter_colours=).
 full_tables.py (families for 100 %, batches 1-2: the table words and options for the pandas and Polars gaps, and the
 seaborn.objects marks and moves), and full_options.py (their new options and values of existing words).
+full_text_files.py (families for 100 %, batch 31: pandas and Polars text, dates, files and JSON, with their new
+options and values).
 full_stats.py (families for 100 %, batches 3-4: the scipy.stats tests, summaries, bins, best powers, distances,
 sensitivity and censored fits), full_distributions.py (batches 5-6: the SciPy distributions by plain names, the
 joint ones, mixtures, functions of a distribution and find_parameter_that_gives), full_numpy.py (batches 10-12: the
@@ -188,16 +190,16 @@ def _join() -> dict[str, Entry]:
     from . import (bayesian, causal, charts, charts_batch1, charts_batch3, charts_more, charts_seaborn, checking,
                    combining, communities, formula_algebra, formula_calculus, full_distributions, full_matrices,
                    full_numpy, full_optimize, full_options, full_pictures, full_polynomial, full_signals, full_stats,
-                   full_tables, maths_functions, hidden_factors, lines, matrix_steps, models, more_words, numbers,
-                   numbers_2,
-                   numbers_3, numbers_4, numbers_5, numbers_batch1, places, planning, planning_surveys, signals,
-                   small_additions, starting, statistics, survival, tables, windows_groups)
+                   full_tables, full_text_files, maths_functions, hidden_factors, lines, matrix_steps, models,
+                   more_words, numbers, numbers_2, numbers_3, numbers_4, numbers_5, numbers_batch1, places, planning,
+                   planning_surveys, signals, small_additions, starting, statistics, survival, tables,
+                   windows_groups)
 
     found: dict[str, Entry] = {}
     for module in (charts, charts_more, tables, numbers, statistics, models, lines, checking, survival, combining, planning,
                    communities, hidden_factors, places, small_additions, planning_surveys, causal, bayesian,
                    more_words, signals, starting, charts_batch1, charts_batch3, numbers_batch1, numbers_2, numbers_3,
-                   numbers_4, numbers_5, charts_seaborn, full_tables, full_options, full_stats,
+                   numbers_4, numbers_5, charts_seaborn, full_tables, full_text_files, full_options, full_stats,
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
                    windows_groups):

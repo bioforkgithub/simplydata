@@ -46,7 +46,7 @@ HINTS = {"splev": "find_value_at(...)", "ev": "find_value_at(...)", "predict": "
          "splint": "find_area_between(low, high)", "roots": "find_zeros()", "sproot": "find_zeros()",
          "solve": "find_zeros(where_value_is=...)", "spalde": 'find_slope_at(x, order="all")',
          "get_knots": "show_knots()", "get_coeffs": "show_knots()", "tck": "show_knots()", "t": "show_knots()",
-         "c": "show_knots()", "from_spline": "show_pieces()", "from_power_basis": 'show_pieces(basis="bernstein")'}
+         "c": "show_knots()", "from_spline": "show_pieces()", "from_power_basis": 'show_pieces(written_as="bernstein")'}
 ENDS = {"natural": "natural", "not-a-knot": "not-a-knot", "not a knot": "not-a-knot", "periodic": "periodic",
         "clamped": "clamped"}
 PIECE_BASES = ("powers", "bernstein")
@@ -389,25 +389,25 @@ class Curve:
         print(said)
         return Curve(made, "curve", said, self._low, self._high, extra)
 
-    @friendly
-    def show_pieces(self, basis="powers"):
+    @friendly(others={"basis": "written_as"})
+    def show_pieces(self, written_as="powers"):
         """The polynomial pieces of the curve, one row per piece. pieces = curve.show_pieces()
 
-        basis="powers": each piece as a + b*(x - from) + c*(x - from)**2 ... (SciPy PPoly.from_spline);
+        written_as="powers": each piece as a + b*(x - from) + c*(x - from)**2 ... (SciPy PPoly.from_spline);
         "bernstein": in the Bernstein basis on the piece (SciPy BPoly.from_power_basis), the control values of a
         Bezier curve. Gives back a table: from, to and the numbers of each piece.
         """
         self._need("show_pieces", "curve")
         from scipy import interpolate
 
-        if basis not in PIECE_BASES:
-            raise choice_error("show_pieces", "basis", basis, list(PIECE_BASES))
+        if written_as not in PIECE_BASES:
+            raise choice_error("show_pieces", "written_as", written_as, list(PIECE_BASES))
         pieces = (self._spline if isinstance(self._spline, interpolate.PPoly) else
                   interpolate.PPoly.from_spline(self._spline))
         edges = np.asarray(pieces.x, dtype=float)
         keep = np.diff(edges) > 0  # repeated knots at the ends make pieces of no width
         data = {"from": edges[:-1][keep], "to": edges[1:][keep]}
-        if basis == "powers":
+        if written_as == "powers":
             k = pieces.c.shape[0] - 1
             for row in range(pieces.c.shape[0]):
                 power = k - row

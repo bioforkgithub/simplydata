@@ -99,6 +99,74 @@ covered names now points to these words instead of the hand-over (the tests that
 changed only for that reason). The From pandas chapter teaches the new options, and its counts are now: pandas 673
 names lead to a word or option and 20 hand over for now; Polars 770 and 40.
 
+### Added: batch 31: pandas and Polars text, dates, files and JSON (families for 100 %, batch 31)
+
+Approved by Manish 2026-11-28 (T1-T15). Each works on pandas and Polars tables and gives one answer on both:
+
+- `table.fill_text_to_length_in("code", to_length=8, at="end", with_character="-")` fills text up to a length at the
+  end, the start or both ends (pandas `str.pad`, Polars `str.pad_start` / `str.pad_end`); `add_zeros_in_front_of`
+  stays for zeros in front of numbers written as text.
+- `table.turn_into_sentence_case("comment")`: a capital for the first letter of the whole text only (pandas
+  `str.capitalize`, on both engines).
+- `table.turn_into_standard_characters("species", form="NFC")`: one way of writing accented letters, so "é" typed
+  two ways matches (pandas `str.normalize`).
+- `table.split_column("raw", written_as="json")`: JSON text in a column becomes one column for each field (Polars
+  `str.json_decode` and `unnest`); a record (struct) column, as Parquet files keep them, splits without
+  `written_as=`.
+- `table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")`: one value out of JSON
+  text (Polars `str.json_path_match`).
+- `table.change_part_of_date_in("visit", part="year", to=2026)` sets one part of each date (Polars `dt.replace`); a
+  date that would not exist stops with a sentence.
+- `part="millisecond"`, `"microsecond"` and `"nanosecond"` on `add_column_with_part_of_date`, and
+  `counted_in="milliseconds"`, `"microseconds"` and `"nanoseconds"` on `add_column(by_subtracting=...)` (Polars
+  `dt.millisecond`, `dt.total_milliseconds` ...).
+- File types by the end of the name: `.avro` read and written (Polars `read_avro`, `write_avro`), `.orc` read and
+  written (pandas `read_orc`, `to_orc`), `.xml` written (pandas `to_xml`).
+- `sdata.table("run.log", one_row_per_line=True)` reads a text file as one column, one row per line (Polars
+  `read_lines`).
+- `is_a_finite_number(marks)` and Python's own `"resit if took_resit else marks"` in formula text.
+- `table.save("report.html", colour_scale_on=["marks", "hours"])` colours the cells by their value (pandas
+  `Styler.background_gradient`).
+- `numbers.work_on_bits("count zeros")`, `"count leading zeros"`, `"count trailing zeros"`, `"count leading ones"`
+  and `"count trailing ones"` (Polars bit counts).
+- `sdata.number_grid(table)` takes a table of numbers (then `grid.multiply_as_matrix_by`, as pandas `DataFrame.dot`).
+- Four more text words (owner's decision D2): `table.turn_into_swapped_case("name")` (pandas `str.swapcase`),
+  `table.turn_into_backwards_text("seq")` (Polars `str.reverse`), `table.repeat_text_in("code", how_many_times=3)`
+  (pandas `str.repeat`) and `table.break_text_into_lines_in("note", line_length=40)` (pandas `str.wrap`);
+  `DataFrame.clear` points to `table.keep_first_rows(0)`.
+- `table.save("by_site/", one_file_for_each="site")` writes one file for each group (Polars
+  `write_parquet(partition_by=)`; CSV files with a file name such as `"by_site/sales.csv"`).
+
+The pandas and Polars names these close (`str.pad`, `str.center`, `str.capitalize`, `str.normalize`, `unnest`,
+`str.json_decode`, `str.json_path_match`, `dt.replace`, `dt.millisecond`, `read_orc`, `read_avro`, `read_lines`,
+`to_orc`, `to_xml`, `write_avro`, `is_finite`, the bit counts, `zip_with`, `dot`, `PartitionBy` ...) now point to
+their words.
+
+- HDF5 files (owner's decision D3): `sdata.table("store.h5", in_table="samples")` and
+  `table.save("store.h5", in_table="samples")` (pandas `read_hdf` and `to_hdf`, with PyTables), and `.ods`
+  spreadsheets read by Polars `read_ods` (with fastexcel); both are new optional packages of `simplydata[files]`.
+- `sdata.table("by_site/")` reads back a folder that `one_file_for_each=` wrote.
+- Review fixes: `one_file_for_each=` writes only into a new or empty folder, refuses group folders that Windows or
+  macOS would count as one name (N1 and n1), writes a dot at the end, backslashes and Windows device names with %
+  codes, and removes what it wrote if it stops half way; a failed ORC, Avro or XML save leaves no file behind;
+  Avro saves times with a time zone as UTC times (with a note); XML refuses column names and control characters it
+  cannot hold; a coloured web page writes cells and column names as text (never as HTML) and empty cells as empty;
+  a pandas yes or no column with empty cells works in "a if yes_no else b" and `sdata.number_grid(table)`; a
+  pandas record column keeps every field; JSON with a field named twice, NaN, whole numbers beyond 64 bits or two
+  fields giving one column name stops with a plain sentence; `part="microsecond"` keeps the nanoseconds.
+
+### Changed: 11 option names (old names still work)
+
+Approved by Manish 2026-11-28 (retro name review). Each earlier name works for good as an other name, with a
+one-line note (sdata.help("from_the_left=") names the word):
+`analog=` is `continuous_time=` (`sdata.frequency_filter`), `basis=` is `written_as=` (`curve.show_pieces`),
+`brewer_type=` is `brewer_kind=` (`sdata.pick_colours_with_sliders`), `colour_letters=` is `one_letter_colours=`
+(`chart.use_style`), `digits=` is `how_many_digits=` (`formula.show_as_decimal`), `find_order_for=` is
+`find_steepness_for=` (`sdata.frequency_filter` and the filter words), `from_the_left=` is `other_first=`
+(`grid.multiply_as_matrix_by`), `over_lines=` is `one_term_per_line=` (`formula.show_as_latex`), and three
+distribution parameters: `skew` is `asymmetry` (`sdata.distribution("stable")`), `terms` is `how_many_terms`
+(`"irwin-hall"`) and `values` is `how_many_values` (`"boltzmann"`).
+
 ### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
 
 Approved by Manish 2026-11-28 ("Yes go ahead"). The final audit counted 1,016 names whose help hands over to the

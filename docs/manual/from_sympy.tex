@@ -89,7 +89,7 @@ Operations}.
 
 \textbf{In simplydata.} \code{formula.put\_in(x="y + 1")} is \code{subs} and gives a new formula;
 \code{formula.find\_value\_at(x=2)} gives a number, and with a list it gives the value at each one,
-as \code{lambdify} does; \code{formula.show\_as\_decimal(digits=50)} is \code{evalf(50)}.
+as \code{lambdify} does; \code{formula.show\_as\_decimal(how\_many\_digits=50)} is \code{evalf(50)}.
 
 \begin{lstlisting}[style=py]
 formula = sdata.formula("x**3 - 2*x")
@@ -97,7 +97,7 @@ formula.find_value_at(x=2)               # 4
 formula.find_value_at(x=[0, 1, 2, 3])
 moved = formula.put_in(x="y + 1")       # a new formula: formula itself stays as it was
 root = sdata.formula("sqrt(2)")
-root.show_as_decimal(digits=50)
+root.show_as_decimal(how_many_digits=50)
 \end{lstlisting}
 
 \unsection{Printing}{from-sympy:printing}

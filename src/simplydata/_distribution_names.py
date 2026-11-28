@@ -59,7 +59,7 @@ PLAIN = {
     "hypsecant": ("hyperbolic secant", (), {}),
     "invgamma": ("inverse gamma", (), {"a": "shape"}),
     "invweibull": ("inverse weibull", ("frechet", "fréchet"), {"c": "shape"}),
-    "irwinhall": ("irwin-hall", ("irwin hall", "uniform sum"), {"n": "terms"}),
+    "irwinhall": ("irwin-hall", ("irwin hall", "uniform sum"), {"n": "how_many_terms"}),
     "jf_skew_t": ("jones-faddy skew t", ("jones faddy skew t",), {"a": "shape1", "b": "shape2"}),
     "johnsonsb": ("johnson sb", (), {"a": "shape1", "b": "shape2"}),
     "johnsonsu": ("johnson su", (), {"a": "shape1", "b": "shape2"}),
@@ -72,7 +72,8 @@ PLAIN = {
     "laplace_asymmetric": ("asymmetric laplace", ("laplace asymmetric",), {"kappa": "asymmetry"}),
     "levy": ("levy", ("lévy",), {}),
     "levy_l": ("left levy", ("levy left", "left lévy"), {}),
-    "levy_stable": ("stable", ("levy stable", "alpha stable", "alpha-stable"), {"alpha": "stability", "beta": "skew"}),
+    "levy_stable": ("stable", ("levy stable", "alpha stable", "alpha-stable"),
+                    {"alpha": "stability", "beta": "asymmetry"}),
     "loggamma": ("log gamma", ("log-gamma",), {"c": "shape"}),
     "loglaplace": ("log-laplace", ("log laplace",), {"c": "shape"}),
     "loguniform": ("log-uniform", ("log uniform",), {"a": "lowest", "b": "highest"}),
@@ -115,7 +116,7 @@ PLAIN = {
     "betabinom": ("beta binomial", ("beta-binomial",), {"n": "tries", "a": "shape1", "b": "shape2"}),
     "betanbinom": ("beta negative binomial", ("beta-negative-binomial",), {"n": "size", "a": "shape1",
                                                                             "b": "shape2"}),
-    "boltzmann": ("boltzmann", ("truncated discrete exponential",), {"lambda_": "rate", "N": "values"}),
+    "boltzmann": ("boltzmann", ("truncated discrete exponential",), {"lambda_": "rate", "N": "how_many_values"}),
     "dlaplace": ("discrete laplace", (), {"a": "shape"}),
     "logser": ("logarithmic", ("log series", "log-series", "logarithmic series"), {"p": "chance"}),
     "nchypergeom_fisher": ("fisher noncentral hypergeometric", ("fisher's noncentral hypergeometric",),
@@ -137,6 +138,11 @@ PLAIN = {
 DATA_UNITS = {"truncnorm": ("a", "b"), "truncexpon": ("b",), "truncweibull_min": ("a", "b"), "truncpareto": ("c",),
               "trapezoid": ("c", "d")}
 LOC_SCALE = {"loc": "location", "scale": "scale"}  # smooth distributions
+# Earlier plain names of parameters (batch 31, approved by Manish 2026-11-28): they work for good as other names, with
+# a note once.
+# asymmetry is the family name of a skew parameter that is not the skewness; how_many_ says a count.
+OLD_NAMES = {"levy_stable": {"skew": "asymmetry"}, "irwinhall": {"terms": "how_many_terms"},
+             "boltzmann": {"values": "how_many_values"}}
 LOC_COUNTS = {"loc": "shift"}  # counts: SciPy's loc moves every count by a whole number
 
 
@@ -175,7 +181,13 @@ class Named(str):
         own error."""
         back = {plain: scipy for scipy, plain in self.names.items()}
         out, in_data_units = {}, []
+        old = OLD_NAMES.get(str(self), {})
         for key, value in given.items():
+            if key in old and key not in back:  # an earlier plain name (batch 31): an other name, with a note once
+                from ._errors import other_option_note
+
+                other_option_note(key, old[key])
+                key = old[key]
             name = back.get(key, key)
             if name in out:
                 from ._errors import SimplydataError

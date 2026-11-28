@@ -100,13 +100,19 @@ GROUPS = [
     ("Fix columns", ["table.turn_into_numbers", "table.turn_into_text", "table.turn_into_dates",
                      "table.turn_into_lowercase", "table.turn_into_uppercase", "table.remove_extra_spaces_in",
                      "table.replace_values_in", "table.round_numbers_in", "table.change_column",
-                     "table.turn_into_categories", "table.turn_into_title_case"]),
+                     "table.turn_into_categories", "table.turn_into_title_case",
+                     # families for 100 %, batch 31 (approved by Manish 2026-11-28)
+                     "table.turn_into_sentence_case", "table.turn_into_standard_characters",
+                     "table.turn_into_swapped_case", "table.turn_into_backwards_text"]),
     ("Sort and new columns", ["table.sort_by", "table.add_column", "table.add_group_column",
                               "table.add_rank_column", "table.add_z_score_column", "table.add_row_summary_column",
                               "table.add_row_number_column"]),
     ("Dates and text", ["table.add_column_with_part_of_date", "table.add_column_with_part_of_text", "table.split_column",
                         "table.replace_text_in", "table.split_into_rows",
-                        "table.round_dates_in", "table.change_time_zone_in", "table.add_zeros_in_front_of"]),
+                        "table.round_dates_in", "table.change_time_zone_in", "table.add_zeros_in_front_of",
+                        # families for 100 %, batch 31 (approved by Manish 2026-11-28)
+                        "table.fill_text_to_length_in", "table.change_part_of_date_in", "table.repeat_text_in",
+                        "table.break_text_into_lines_in"]),
     ("Row after row", ["table.add_rolling_column", "table.add_previous_value_column", "table.add_change_column",
                        "table.add_running_column", "table.add_run_number_column"]),
     ("Summaries", ["table.count_rows", "table.count_each", "table.find_average_of", "table.find_median_of",
@@ -984,7 +990,8 @@ HELP_EXAMPLES = {
     "curve.find_zeros": _curve_x("depths = curve.find_zeros(where_value_is=5)\nprint(depths)"),
     "curve.turn_into_slope_curve": _curve_x("slopes = curve.turn_into_slope_curve()\nslopes.find_zeros()"),
     "curve.turn_into_area_curve": _curve_x("areas = curve.turn_into_area_curve()\nareas.find_value_at(20)"),
-    "curve.show_pieces": _curve_x('pieces = curve.show_pieces()\npieces.show()\ncurve.show_pieces(basis="bernstein")'),
+    "curve.show_pieces": _curve_x('pieces = curve.show_pieces()\npieces.show()\n'
+                                  'curve.show_pieces(written_as="bernstein")'),
     "curve.show_knots": _curve_x("knots = curve.show_knots()\nknots.show()"),
     "curve.as_scipy": _curve_x("spline = curve.as_scipy()\nprint(spline.k)"),
     # values between points
@@ -1280,7 +1287,7 @@ HELP_EXAMPLES = {
                                          'test_method="fir")\n'
                                          "numbers.undo()\n"
                                          'numbers.keep_each_frequency_that(is_below=10, time_step=0.005, '
-                                         'find_order_for={"loss_at": 20})',
+                                         'find_steepness_for={"loss_at": 20})',
                                  values='sdata.get_example("sensor").get_column("signal")'),
     "nums.remove_each_frequency_that": _nx("numbers.remove_each_frequency_that(is_equal_to=50, time_step=0.005)",
                                    values='sdata.get_example("sensor").get_column("signal")'),
@@ -1315,8 +1322,8 @@ HELP_EXAMPLES = {
                                      'system = sdata.frequency_filter(keep_below=10, time_step=0.005)',
                                      'system.frequency_response(between=[1, 90])',
                                      'smallest = sdata.frequency_filter(keep_below=10, time_step=0.005, '
-                                     'find_order_for={"loss_at": 20})',
-                                     'analog = sdata.frequency_filter(keep_between=[1, 5], analog=True)',
+                                     'find_steepness_for={"loss_at": 20})',
+                                     'analog = sdata.frequency_filter(keep_between=[1, 5], continuous_time=True)',
                                      'analog.table(form="poles and zeros")']),
     "draw_sticks": _ex("weather", 'chart.draw_sticks(x="month_number", y="rain", colour="city")', "draw_sticks"),
     "draw_autocorrelation_bars": "\n".join(['import simplydata as sdata', 'table = sdata.table(sdata.get_example("visitors"))', 'table.keep_rows_where("museum", is_equal_to="Harbour Museum")', 'chart = table.start_chart()', 'chart.draw_autocorrelation_bars("visitors", sorted_by="month")', 'chart.save("autocorrelation_bars.png")']),
@@ -1870,7 +1877,7 @@ HELP_EXAMPLES.update({
 
 # numbers phase, batch 4 (approved by Manish 2026-11-26): the SymPy words
 HELP_EXAMPLES.update({
-    "f.show_as_decimal": _fx("formula.show_as_decimal(digits=50)", "sqrt(2)"),
+    "f.show_as_decimal": _fx("formula.show_as_decimal(how_many_digits=50)", "sqrt(2)"),
     "f.group_by_powers_of": _fx('formula.group_by_powers_of("x")\nformula.undo()', "a*x**2 + b*x**2 + a*x - x"),
     "f.turn_into_partial_fractions": _fx("formula.turn_into_partial_fractions()", "(3*x + 5) / ((x + 1)*(x + 2))"),
     "f.as_sympy": _fx("expr = formula.as_sympy()\nprint(type(expr))"),
@@ -2053,6 +2060,23 @@ HELP_EXAMPLES.update({
                                                 'table.count_rows(for_each_group_in=["station", "spell"])'),
     "table.turn_into_title_case": _tx("marks", 'table.turn_into_lowercase("name")\n'
                                                'table.turn_into_title_case("name")\ntable.show_first_rows()'),
+})
+
+# families for 100 %, batch 31 (approved by Manish 2026-11-28, T1-T15)
+HELP_EXAMPLES.update({
+    "table.fill_text_to_length_in": _tx("marks", 'table.fill_text_to_length_in("name", to_length=8, at="end", '
+                                                 'with_character="-")\ntable.show_first_rows()'),
+    "table.turn_into_sentence_case": _tx("marks", 'table.turn_into_uppercase("name")\n'
+                                                  'table.turn_into_sentence_case("name")\ntable.show_first_rows()'),
+    "table.turn_into_standard_characters": _tx("marks", 'table.turn_into_standard_characters("name")\n'
+                                                        'table.count_different_values_in("name")'),
+    "table.change_part_of_date_in": _tx("shop", 'table.change_part_of_date_in("date", part="year", to=2026)\n'
+                                                'table.show_first_rows()'),
+    "table.turn_into_swapped_case": _tx("marks", 'table.turn_into_swapped_case("name")\ntable.show_first_rows()'),
+    "table.turn_into_backwards_text": _tx("marks", 'table.turn_into_backwards_text("name")\ntable.show_first_rows()'),
+    "table.repeat_text_in": _tx("marks", 'table.repeat_text_in("name", how_many_times=2)\ntable.show_first_rows()'),
+    "table.break_text_into_lines_in": _tx("marks", 'table.break_text_into_lines_in("name", line_length=3)\n'
+                                                   'table.show_first_rows()'),
 })
 
 
@@ -2600,6 +2624,25 @@ def _print_shared_option(word) -> bool:
     return True
 
 
+def _print_other_option(word) -> bool:
+    """sdata.help("from_the_left="): an other name of an option (@friendly others=), which works for good; the words
+    that take it and the option's own name. True when printed."""
+    typed = str(word).strip()
+    if not typed.endswith("="):
+        return False
+    name = _normalise(typed).split("=", 1)[0].strip()
+    found = [(key, (getattr(func, "_other_options", None) or {})[name]) for key, func in _words_with_options()
+             if func is not None and name in (getattr(func, "_other_options", None) or {})]
+    if not found:
+        return False
+    own = found[0][1]
+    calls = list(dict.fromkeys(_call_form(k) for k, _ in found))
+    shown = ", ".join(calls[:4]) + (f" and {len(calls) - 4} more" if len(calls) > 4 else "")
+    print(f'"{name}=" is another name for "{own}=" in {shown}; both names work.')
+    print(f'To learn more, type sdata.help("{_call_form(found[0][0])[:-2]}").')
+    return True
+
+
 def _options_text(key: str) -> list[str]:
     func = _function(key)
     if func is None:
@@ -2799,6 +2842,8 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
     if not keys and _print_other_names(word):
         return None
     if not keys and _print_shared_option(word):
+        return None
+    if not keys and _print_other_option(word):  # families for 100 %, batch 31: other names of options
         return None
     if not keys and isinstance(word, str):  # pl.DataFrame.show, pl.Series.clear: the library's name is a word too
         from ._other_names import other_name_parts

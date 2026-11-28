@@ -7,11 +7,11 @@ Every number comes from SciPy; own code only turns plain options into SciPy's ar
   plus and minus half of transition_width= (the cutoff in the middle of the change from kept to removed, as
   SciPy kaiserord's documentation puts it). firls matches R gsignal::firls and remez R signal::remez (to 1e-12);
   firwin2 matches R gsignal::fir2 when both use the same frequency grid.
-* find_order_for={"loss_at": f}: the smallest steepness (filter order) that keeps the loss in the kept band
+* find_steepness_for={"loss_at": f}: the smallest steepness (filter order) that keeps the loss in the kept band
   within ripple= decibels and removes at least removed_by= decibels from frequency f on: SciPy buttord,
   cheb1ord, cheb2ord and ellipord (as R gsignal::buttord ...), and kaiserord for test_method="fir" (the Kaiser
   window method: kaiser_beta inside it; the window is ("kaiser", beta)).
-* analog=True (sdata.frequency_filter only): the continuous filter of SciPy butter, cheby1, cheby2, ellip and
+* continuous_time=True (sdata.frequency_filter only): the continuous filter of SciPy butter, cheby1, cheby2, ellip and
   bessel with analog=True; SciPy builds it from the prototypes buttap, cheb1ap, cheb2ap, ellipap, besselap moved
   to the cutoff by lp2lp, lp2hp, lp2bp or lp2bs (the _zpk forms), at 2 pi x the cutoff in radians per unit of time.
 * with_least_delay=True: SciPy minimum_phase(method="homomorphic", half=False): the same gain at each frequency,
@@ -120,15 +120,15 @@ def design_fir(kind, cut, step, method, how_many_weights, window_shape, transiti
     return dict(ba=(np.asarray(taps, dtype=float), np.array([1.0])), words=words, scipy=call)
 
 
-def read_order_request(find_order_for, kind, cut, nyquist, analog=False):
+def read_order_request(find_steepness_for, kind, cut, nyquist, analog=False):
     """The frequency (or two) where removed_by= must be reached, checked against the kind of band."""
-    if not isinstance(find_order_for, dict) or set(find_order_for) != {"loss_at"}:
-        raise SimplydataError('find_order_for= needs a dict with "loss_at": the frequency from which at least '
-                              'removed_by= decibels are removed, such as find_order_for={"loss_at": 20}.')
-    at = find_order_for["loss_at"]
+    if not isinstance(find_steepness_for, dict) or set(find_steepness_for) != {"loss_at"}:
+        raise SimplydataError('find_steepness_for= needs a dict with "loss_at": the frequency from which at least '
+                              'removed_by= decibels are removed, such as find_steepness_for={"loss_at": 20}.')
+    at = find_steepness_for["loss_at"]
     values = np.atleast_1d(np.asarray(at, dtype=float))
     if len(values) != len(cut):
-        raise SimplydataError(f'find_order_for={{"loss_at": ...}} needs {len(cut)} frequenc'
+        raise SimplydataError(f'find_steepness_for={{"loss_at": ...}} needs {len(cut)} frequenc'
                               f'{"y" if len(cut) == 1 else "ies"}, one for each cutoff.')
     top = np.inf if analog else nyquist
     if (values <= 0).any() or (values >= top).any():
@@ -150,7 +150,7 @@ def find_order(method, kind, cut, loss_at, step, ripple, removed_by, analog=Fals
     from scipy import signal
 
     if method not in ORDER_FINDERS or method == "fir":
-        raise SimplydataError(f'find_order_for= works with test_method="butterworth", "chebyshev", "chebyshev 2", '
+        raise SimplydataError(f'find_steepness_for= works with test_method="butterworth", "chebyshev", "chebyshev 2", '
                               f'"elliptic" and "fir" (Kaiser window); not with "{method}".')
     finder = getattr(signal, ORDER_FINDERS[method])
     wp = cut if len(cut) > 1 else cut[0]

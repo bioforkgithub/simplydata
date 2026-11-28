@@ -60,15 +60,15 @@ ENTRIES = [
         word="f.show_as_decimal",
         ours="""
             formula = sdata.formula("sqrt(2)")
-            formula.show_as_decimal(digits=50)
+            formula.show_as_decimal(how_many_digits=50)
         """,
         code={"SymPy": """
             import sympy as sp
-            # formula.show_as_decimal(digits=50)
+            # formula.show_as_decimal(how_many_digits=50)
             str(sp.N(sp.sqrt(2), 50))
         """},
         compare="value",
-        also="simplydata also refuses a formula that still has letters, and digits= above 10,000.",
+        also="simplydata also refuses a formula that still has letters, and how_many_digits= above 10,000.",
     ),
     Entry(
         word="f.group_by_powers_of",

@@ -181,7 +181,8 @@ AUDIT_POINTERS = [
     ("dt.minute", "add_column_with_part_of_date"), ("dt.month", "add_column_with_part_of_date"),
     ("dt.month_name", "add_column_with_part_of_date"), ("dt.month_start", "round_dates_in"),
     ("dt.ordinal_day", "add_column_with_part_of_date"), ("dt.quarter", "add_column_with_part_of_date"),
-    ("dt.replace", "as_polars"), ("dt.round", "round_dates_in"), ("dt.second", "add_column_with_part_of_date"),
+    ("dt.replace", "change_part_of_date_in"), ("dt.round", "round_dates_in"),
+    ("dt.second", "add_column_with_part_of_date"),
     ("dt.time", "add_column_with_part_of_date"), ("dt.total_days", "add_column"), ("dt.total_hours", "add_column"),
     ("dt.total_minutes", "add_column"), ("dt.total_seconds", "add_column"), ("dt.truncate", "round_dates_in"),
     ("dt.week", "add_column_with_part_of_date"), ("dt.weekday", "add_column_with_part_of_date"),
@@ -217,9 +218,10 @@ AUDIT_POINTERS = [
     ("rolling_var_by", "add_rolling_column"), ("sem", "find_summary_of"), ("skew", "find_summary_of"),
     ("str.count", "add_column"), ("str.extract", "add_column_with_part_of_text"),
     ("str.extract_groups", "add_column_with_part_of_text"), ("str.head", "add_column_with_part_of_text"),
-    ("str.join", "add_column"), ("str.len", "add_column"), ("str.ljust", "add_zeros_in_front_of"),
-    ("str.lstrip", "remove_extra_spaces_in"), ("str.pad", "add_zeros_in_front_of"),
-    ("str.replace", "replace_text_in"), ("str.replace_all", "replace_text_in"), ("str.reverse", "as_polars"),
+    ("str.join", "add_column"), ("str.len", "add_column"), ("str.ljust", "fill_text_to_length_in"),
+    ("str.lstrip", "remove_extra_spaces_in"), ("str.pad", "fill_text_to_length_in"),
+    ("str.replace", "replace_text_in"), ("str.replace_all", "replace_text_in"),
+    ("str.reverse", "turn_into_backwards_text"),
     ("str.rstrip", "remove_extra_spaces_in"), ("str.slice", "add_column_with_part_of_text"),
     ("str.split", "split_column"), ("str.strip_chars", "remove_extra_spaces_in"),
     ("str.strip_chars_end", "remove_extra_spaces_in"), ("str.strip_chars_start", "remove_extra_spaces_in"),
@@ -259,7 +261,7 @@ def test_every_name_the_audit_found_points_to_its_word(typed, word, capsys):
     ("dt.round", "dt.round", "round_dates_in", "round_numbers_in"),
     ("Series.dt.year", "dt.year", 'part="year"', None),
     ('pl.col("date").dt.truncate("1mo")', "dt.truncate", "round_dates_in", None),
-    ("dt.replace", "dt.replace", "as_polars", "replace_values_in"),
+    ("dt.replace", "dt.replace", "change_part_of_date_in", "replace_values_in"),
     ("groupby.filter", "groupby.filter", "keep_groups_where", "keep_rows_where"),
     ('df.groupby("class").filter', "groupby.filter", "keep_groups_where", "keep_rows_where"),
     ("DataFrameGroupBy.head", "groupby.head", "keep_first_rows", "show_first_rows"),
@@ -463,6 +465,9 @@ def _pointer_table():
         "school": ["X", "X", "Y", "Y"], "week": [1, 1, 2, 2], "people": [3, 1, 2, 5],
         # families for 100 %, batches 1-2: Unix seconds (from_epoch) and clock times (dt.combine)
         "seconds": [1764288000, 1764291600, 1764374400, 1764460800], "clock": ["08:30", "09:05", "23:10", "00:30"],
+        # families for 100 %, batch 31: JSON text, a yes or no column and its two values, and short codes
+        "raw": ['{"site": {"name": "N1"}}', '{"site": {"name": "N2"}}', '{"site": {"name": "S1"}}', '{"depth": 3}'],
+        "took_resit": [True, False, True, False], "resit": [70, 60, 85, 50], "code": ["A1", "B22", "C333", "D4"],
     })
 
 
@@ -940,11 +945,11 @@ def test_review_fixes_of_the_number_pointers(typed, word, not_word, capsys):
 @pytest.mark.parametrize("typed, word, not_word", [
     ("np.concat", "add_numbers_from", "join_numbers_with"),  # concat keeps the order and the repeats
     ("np.e", "exp(1)", "(E in a formula)"),  # E is a letter in formula text
-    ("pl.Expr.is_finite", "is_between=[-1e300, 1e300]", "is_below=1e300"),  # -inf is not finite
+    ("pl.Expr.is_finite", "is_a_finite_number(marks)", "is_below=1e300"),  # -inf is not finite
     ("pl.Expr.nan_max", "find_biggest_of", "count_empty_cells_in"),
     ("pl.Expr.nan_min", "find_smallest_of", "count_empty_cells_in"),
     ("pl.Expr.over", "for_each_group_in=", "keep_columns"),
-    ("pl.DataFrame.clear", "as_polars()", "make_copy(), as in"),
+    ("pl.DataFrame.clear", "keep_first_rows(0)", "as_polars()"),
     ("pl.Expr.bitwise_count_ones", 'work_on_bits("count ones")', '"and"'),
     ("pl.Expr.rolling_rank", 'show="rank"', "as_polars()"),  # batch 30 (W3) builds the rolling rank
     ("pl.Expr.rolling_skew", 'show="skewness"', "left to pandas"),
@@ -1003,7 +1008,7 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
 
 @pytest.mark.parametrize("typed, word, not_word", [
     ("np.strings.add", "by_joining_text", "numbers.add"),
-    ("np.strings.multiply", "as_pandas()", "numbers.times"),
+    ("np.strings.multiply", "repeat_text_in", "numbers.times"),
     ("np.strings.less", "as_pandas", "is_below"),
     ("np.less", "is_below=20", "is_above"),
     ("np.ndarray.choose", "choose works", "show_all_words"),
@@ -1023,7 +1028,7 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
     ("df.resample().bfill", '"value below"', '"value above"'),
     ("np.ma.masked_where", "with_value=None", "with_value=100"),
     ("np.ma.make_mask", "as_numpy()", "show_all_words"),
-    ("np.strings.ljust", "as_pandas()", "add_zeros_in_front_of"),
+    ("np.strings.ljust", "fill_text_to_length_in", "add_zeros_in_front_of"),
     ("np.strings.rfind", "as_pandas()", "position_of"),
     ("scipy.spatial.distance.sqeuclidean", "as_numpy()", "find_distances_between_rows"),
     ("sympy.Matrix.left_eigenvects", 'find_fact("left eigenvectors")', "find_eigenvalues"),  # batch 29
