@@ -318,7 +318,7 @@ def _mat_variables(path: Path, step: str) -> list:
         return whosmat(str(path))
     except NotImplementedError:
         raise SimplydataError(f'"{path.name}" is a MATLAB 7.3 file (an HDF5 file), which SciPy does not read. Save it '
-                              "in MATLAB with save(\"file.mat\", \"-v7\"), then read it here.") from None
+                              "again in MATLAB as version 7 (the -v7 choice when saving), then read it here.") from None
     except (ValueError, TypeError, OSError) as error:
         raise SimplydataError(f'"{path.name}" is not a MATLAB file SciPy can read ({str(error).splitlines()[0]}).') \
             from None

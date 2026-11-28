@@ -761,14 +761,17 @@ def colour_scale_html(table, path, columns):
 _DEVICE_NAMES = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(10)), *(f"lpt{i}" for i in range(10))}
 
 
-def _part_name(text: str) -> str:
-    """One part of a group folder name, written so that every computer keeps it as it is: urllib.parse.quote with
-    nothing kept (/ \\ : and the other signs as %2F ...), and a dot or space at the end, a name of only dots and a
-    Windows device name (CON, NUL ...) written with % codes too."""
-    from urllib.parse import quote
+_PLAIN_NAME_CHARACTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~")
 
-    part = quote(text, safe="")
-    if part.endswith("."):  # quote writes a space as %20 already
+
+def _part_name(text: str) -> str:
+    """One part of a group folder name, written so that every computer keeps it as it is: every character other than
+    A-Z, a-z, 0-9 and - _ . ~ as its UTF-8 bytes in % codes (/ \\ : as %2F ...; the same as percent-encoding with
+    nothing kept, without importing a web module), and a dot or space at the end, a name of only dots and a
+    Windows device name (CON, NUL ...) written with % codes too."""
+    part = "".join(ch if ch in _PLAIN_NAME_CHARACTERS else "".join(f"%{byte:02X}" for byte in ch.encode("utf-8"))
+                   for ch in text)
+    if part.endswith("."):  # a space is written as %20 already
         part = part[:-1] + "%2E"
     if part.strip(".") == "" and part:
         part = part.replace(".", "%2E")

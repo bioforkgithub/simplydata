@@ -222,7 +222,7 @@ ENTRIES = [
             import numpy as np
             from scipy.io import loadmat, savemat
             path = os.path.join(tempfile.mkdtemp(), "out.mat")
-            # save("out.mat")
+            # block.save("out.mat")
             savemat(path, {"values": np.arange(12.0).reshape(3, 4)}, do_compression=True)   # (1)
             loadmat(path)["values"]
         """},
