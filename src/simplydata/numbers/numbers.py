@@ -39,6 +39,7 @@ from .numpy_list_words import NumPyListWords, NumPySharedWords  # families for 1
 from .numpy_grid_words import NumPyGridWords  # families for 100 %, batches 11-12 (plan section 2.4)
 from .image_words import ImageWords  # families for 100 %, batches 20-21: a grid as a picture (ndimage)
 from .matrix_words import MatrixWords  # families for 100 %, batch 19: scipy.linalg on a grid
+from .matrix_step_words import GridWords29  # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps
 from .._exact_grid import GridWords26  # families for 100 %, batch 26: find_permanent, make_columns_orthogonal
 from .number_theory_words import NumberTheoryWords  # families for 100 %, batch 26: number theory (G13)
 
@@ -98,7 +99,8 @@ _GRID_KEEP_NUMBERS = (
 
 
 class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumberWords, ReplacingWords,
-                 GridSummaryWords, MathsWords, GridWords3, GridWords4, SolvingWords, GridWords26, SharedWords3,
+                 GridSummaryWords, MathsWords, GridWords3, GridWords4, SolvingWords, GridWords26, GridWords29,
+                 SharedWords3,
                  NumPyGridWords, NumPySharedWords, BaseNumbers):
     """A grid of numbers in rows and columns. Make one with sdata.number_grid([[1, 2], [3, 4]])."""
 
@@ -650,6 +652,14 @@ def _counting(start, to, step, how_many) -> np.ndarray:
     return start + step * np.arange(n, dtype=np.float64)
 
 
+def _has_exact(of) -> bool:
+    """Whether of= of kind="blocks" holds an exact grid (sdata.number_grid(..., exactly=True))."""
+    from .._exact_grid import ExactGrid
+
+    return isinstance(of, (list, tuple)) and any(
+        isinstance(g, ExactGrid) for row in of if isinstance(row, (list, tuple)) for g in row)
+
+
 _GRID_EXAMPLE = "sdata.number_grid([[1, 2], [3, 4]])   or   sdata.number_grid(rows=3, columns=4, filled_with=0)"
 EXAMPLE_KIND = 'sdata.number_grid(kind="toeplitz", first_column=[1, 2, 3])'
 
@@ -669,7 +679,8 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
         "companion", "fiedler companion", "fiedler", "convolution", "hadamard", "hilbert", "inverse hilbert",
         "pascal", "lower pascal", "upper pascal", "inverse pascal", "leslie" (first_row= births, survival=),
         "helmert" (size=; SciPy linalg) and "rotation" (axis="x", by_degrees=30: a counterclockwise turn round the
-        axis, SymPy rot_ccw_axis1-3).
+        axis, SymPy rot_ccw_axis1-3). "blocks" with an exact grid among of= gives an exact grid (SymPy hstack and
+        vstack).
         shifted_by=1 moves a diagonal one place up, -1 down.
     sdata.number_grid(from_formula="row * column", rows=3, columns=4)   each cell from a formula of its row and
         column, counting from 1 (NumPy fromfunction)
@@ -695,6 +706,14 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
         from .._exact_grid import exact_grid
 
         return exact_grid(values)
+    if kind == "blocks" and _has_exact(of):  # batch 29 (approved by Manish 2026-11-28, M7): exact blocks
+        from .._matrix_steps import blocks
+
+        given_too = [name + "=" for name, value in {"values": values, "rows": rows, "columns": columns, "size": size,
+                                                    "from_formula": from_formula}.items() if value is not None]
+        if given_too:
+            raise SimplydataError(f'kind="blocks" takes of= only; leave out {", ".join(given_too)}.')
+        return blocks(of)
     if kind is not None or from_formula is not None:
         from .special_grids import grid_from_formula, say_kind, special_grid
 

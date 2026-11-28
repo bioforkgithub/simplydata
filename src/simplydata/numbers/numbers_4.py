@@ -140,7 +140,7 @@ class GridWords4:
         return found
 
     @friendly
-    def take_inverse(self: _Same, exactly=False, closest_possible=False) -> _Same:
+    def take_inverse(self: _Same, exactly=False, closest_possible=False, modulo=None) -> _Same:
         """Turn a square grid into its inverse: the grid that multiplies it to give the identity. grid.take_inverse()
 
         sdata.number_grid([[2, 1], [1, 2]]).take_inverse() gives [[2/3, -1/3], [-1/3, 2/3]] as decimals. SciPy
@@ -149,10 +149,16 @@ class GridWords4:
         fractions and keeps their decimals. closest_possible=True gives the closest thing to an inverse for any grid,
         also one that is not square or has no inverse (the Moore-Penrose pseudo-inverse from the SVD: SciPy
         linalg.pinv, or pinvh for a symmetric grid; R MASS::ginv gives the same, with its own cut-off for tiny
-        singular values). Undo with grid.undo(). To solve equations,
-        sdata.solve is better than an inverse.
+        singular values). modulo=26 gives the inverse in arithmetic modulo a whole number, for a grid of whole
+        numbers (grid times it is the identity when each number is taken modulo 26, as in the Hill cipher; SymPy
+        inv_mod). Undo with grid.undo(). To solve equations, sdata.solve is better than an inverse.
         """
         from scipy import linalg
+
+        if modulo is not None:  # batch 29 (approved by Manish 2026-11-28, M6)
+            if exactly is not False or closest_possible is not False:
+                raise SimplydataError("modulo= works on its own; leave out exactly= and closest_possible=.")
+            return self._inverse_modulo(modulo)
 
         if not isinstance(exactly, bool):
             raise SimplydataError("exactly= should be True or False.")
@@ -192,6 +198,23 @@ class GridWords4:
             if issubclass(w.category, (linalg.LinAlgWarning, RuntimeWarning)):
                 print(f"Note from SciPy: {str(w.message).strip().splitlines()[0]}")
         return self._change("inverse", out)
+
+    def _inverse_modulo(self: _Same, modulo) -> _Same:
+        """take_inverse(modulo=): SymPy inv_mod on the grid's whole numbers."""
+        from .._formula import need_sympy
+        from .._matrix_steps import inverse_mod
+
+        sp = need_sympy("take_inverse(modulo=)")
+        values = np.asarray(self._values)
+        if values.dtype.kind == "f" and not (np.isfinite(values).all() and np.array_equal(values, np.round(values))):
+            raise SimplydataError("take_inverse(modulo=) needs whole numbers in every cell (as the numbers of letters "
+                                  "in the Hill cipher).")
+        matrix = sp.Matrix([[int(v) for v in row] for row in values.tolist()])
+        found = inverse_mod(matrix, modulo)
+        out = np.array([[int(v) for v in found.row(i)] for i in range(found.rows)], dtype=np.int64)
+        print(f"The inverse of the {found.rows} x {found.rows} grid modulo {int(modulo)}: grid times it is the "
+              f"identity when each number is taken modulo {int(modulo)} (SymPy inv_mod).")
+        return self._change(f"inverse modulo {int(modulo)}", out)
 
     @friendly
     def find_eigenvalues(self, exactly=False, structure=None):

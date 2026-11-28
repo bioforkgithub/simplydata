@@ -14,11 +14,18 @@ import math
 import numpy as np
 
 from ._errors import SimplydataError, friendly
+from ._matrix_steps import ExactGridSteps
 from ._time_limit import one_deadline
 
 EXACT_WORDS = ("count_rows", "count_columns", "find_shape", "swap_rows_and_columns", "find_determinant",
                "take_inverse", "find_eigenvalues", "find_null_space", "solve_for", "find_permanent",
-               "make_columns_orthogonal", "find_value_at", "show_as_latex", "as_sympy", "undo")
+               "make_columns_orthogonal", "find_value_at", "show_as_latex", "as_sympy", "undo",
+               # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps, and grid words that now work
+               # on an exact grid too
+               "find_staircase_form", "do_row_step", "do_column_step", "find_fact", "check_if_grid_is", "break_down",
+               "add_rows", "add_columns", "keep_rows_by_position", "remove_rows_by_position",
+               "keep_columns_by_position", "remove_columns_by_position", "replace_part", "rotate", "add",
+               "multiply_as_matrix_by", "check_if_same_as", "take_matrix_function")
 MAX_EXACT_CELLS = 12  # rows and columns of an exact grid (as MAX_EXACT_GRID for exactly=True on a grid)
 
 
@@ -99,13 +106,16 @@ def _checked(found, step: str):
     return found
 
 
-class ExactGrid:
+class ExactGrid(ExactGridSteps):
     """A grid whose cells are exact (fractions, square roots, pi) or formulas with letters, as a SymPy Matrix. Make
     one with sdata.number_grid([[1, "1/3"], ["a", 2]], exactly=True).
 
     Words: count_rows, count_columns, find_shape, swap_rows_and_columns, find_determinant, take_inverse,
     find_eigenvalues, find_null_space, solve_for, find_permanent, make_columns_orthogonal, find_value_at,
-    show_as_latex, as_sympy, undo. They work as on a grid of numbers, and every answer is exact.
+    show_as_latex, as_sympy, undo; and (batch 29) find_staircase_form, do_row_step, do_column_step, find_fact,
+    check_if_grid_is, break_down, add_rows, add_columns, keep_rows_by_position, remove_rows_by_position,
+    keep_columns_by_position, remove_columns_by_position, replace_part, rotate, add, multiply_as_matrix_by,
+    check_if_same_as and take_matrix_function. They work as on a grid of numbers, and every answer is exact.
     """
 
     def __init__(self, matrix):
@@ -202,10 +212,9 @@ class ExactGrid:
         print(f"Rows and columns swapped: a {new.rows} x {new.cols} grid   (SymPy transpose)")
         return self._change("swap rows and columns", new)
 
-    @friendly
     @one_deadline
-    def take_inverse(self):
-        """Turn a square exact grid into its inverse, exactly. grid.take_inverse()"""
+    def _plain_inverse(self):
+        """take_inverse() without modulo=: the inverse, exactly (SymPy inv)."""
         n = self._square("take_inverse")
         _check_size(self._matrix, "take_inverse")
         if _run(self._matrix.det, what="SymPy det") == 0:

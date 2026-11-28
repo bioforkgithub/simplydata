@@ -39,7 +39,17 @@ MATRIX_SPELLINGS = {"logm": "log", "logarithm": "log", "ln": "log", "sqrtm": "sq
                     "sinhm": "sinh", "tanhm": "tanh", "signm": "sign", "fractional_matrix_power": "power",
                     "matrix_power": "power", "fractional power": "power"}
 # check_if_grid_is(kind): SciPy linalg.issymmetric, ishermitian, and bandwidth for the shapes
-GRID_KINDS = ("symmetric", "hermitian", "diagonal", "upper triangle", "lower triangle", "banded")
+GRID_KINDS = ("symmetric", "hermitian", "diagonal", "upper triangle", "lower triangle", "banded",
+              # batch 29 (approved by Manish 2026-11-28, M4): SymPy's kinds of matrix
+              "positive definite", "positive semidefinite", "negative definite", "negative semidefinite", "indefinite",
+              "diagonalizable", "nilpotent", "anti-symmetric", "square", "all zeros", "identity", "upper hessenberg",
+              "lower hessenberg", "strongly diagonally dominant", "weakly diagonally dominant", "row echelon form",
+              "with letters")
+OLD_KINDS = GRID_KINDS[:6]
+# batch 29: kinds checked by SymPy on the numbers as exact fractions (they depend on the eigenvalues or on exact
+# elimination, which rounding could tip one way or the other); the other new kinds are read from the cells directly
+EXACT_FRACTION_KINDS = ("positive definite", "positive semidefinite", "negative definite", "negative semidefinite",
+                        "indefinite", "diagonalizable", "nilpotent")
 GRID_KIND_SPELLINGS = {"issymmetric": "symmetric", "ishermitian": "hermitian", "bandwidth": "banded",
                        "upper triangular": "upper triangle", "lower triangular": "lower triangle",
                        "triangular upper": "upper triangle", "triangular lower": "lower triangle", "band": "banded"}
@@ -191,7 +201,7 @@ class MatrixWords:
 
     @friendly(renamed={"tolerance": "within"})
     def check_if_grid_is(self, kind=None, within=None):
-        """Check whether a grid has a shape: symmetric, diagonal, a triangle or banded. grid.check_if_grid_is("symmetric")
+        """Check whether a grid is of a kind: symmetric, positive definite ... grid.check_if_grid_is("symmetric")
 
         Gives back True or False. kind= "symmetric" (the same after swap_rows_and_columns; SciPy
         linalg.issymmetric), "hermitian" (SciPy linalg.ishermitian; for real numbers the same as symmetric),
@@ -200,21 +210,32 @@ class MatrixWords:
         above the main one hold numbers. within= allows small differences from rounding for "symmetric" and
         "hermitian" (an absolute tolerance, such as within=1e-12); without it they must be exactly equal, as
         SciPy. R isSymmetric() and MATLAB issymmetric, bandwidth.
+
+        Batch 29 (SymPy's kinds of matrix): "positive definite", "positive semidefinite", "negative definite",
+        "negative semidefinite" and "indefinite" (the signs that x times grid times x can take, from the symmetric
+        part of the grid, as SymPy), "diagonalizable" (grid = P D P^-1) and "nilpotent" (a power of it is all
+        zeros) are checked by SymPy (is_positive_definite ... is_nilpotent) on the numbers as exact fractions, so
+        rounding cannot tip the answer, for grids up to 12 x 12. "anti-symmetric", "square", "all zeros",
+        "identity", "upper hessenberg" and "lower hessenberg" (zeros below, or above, the first diagonal next to the
+        main one; SciPy linalg.bandwidth), "strongly diagonally dominant" and "weakly diagonally dominant" (each
+        diagonal number bigger, or at least as big, in size than the sizes of the rest of its row added up; NumPy)
+        and "row echelon form" (a staircase; SymPy is_echelon) are read from the cells. "with letters" is always No
+        on a grid of numbers. A grid that is not square is none of the kinds that need a square grid, and the
+        sentence says so. On an exact grid (sdata.number_grid(..., exactly=True)) every kind is SymPy's own answer.
         """
         from scipy import linalg
 
         step = "check_if_grid_is"
-        if not isinstance(kind, str):
-            raise SimplydataError(f"{step}() needs a kind of grid, one of: " + ", ".join(f'"{k}"' for k in GRID_KINDS)
-                                  + "." + self._example('check_if_grid_is("symmetric")'))
-        chosen = GRID_KIND_SPELLINGS.get(kind.strip().lower(), kind.strip().lower())
-        if chosen not in GRID_KINDS:
-            raise choice_error(step, "kind", kind, list(GRID_KINDS))
+        from .._matrix_steps import read_kind
+
+        chosen = read_kind(kind, GRID_KINDS)
         if within is not None and (not is_number(within) or not within >= 0):
             raise SimplydataError("within= needs a number of 0 or more (the biggest difference allowed).")
         values = np.asarray(self._values, dtype=float)
         _no_empty(values, step)
         rows, columns = values.shape
+        if chosen not in OLD_KINDS:
+            return _new_kind(values, chosen, within)
         if chosen in ("symmetric", "hermitian"):
             if rows != columns:
                 print(f"No: a {chosen} grid is square, and this one has {amount(rows, 'row')} and "
@@ -308,3 +329,52 @@ def _kind_words(kind: str) -> str:
             "upper triangle": "an upper triangle (zeros below the diagonal)",
             "lower triangle": "a lower triangle (zeros above the diagonal)",
             "banded": "banded (zeros away from a band round the diagonal)"}[kind]
+
+
+def _new_kind(values, chosen: str, within):
+    """check_if_grid_is with a kind of batch 29 (approved by Manish 2026-11-28, M4), on a grid of numbers."""
+    from scipy import linalg
+
+    from .._matrix_steps import SQUARE_KINDS, exact_kind, say_kind, say_not_square
+
+    rows, columns = values.shape
+    if within is not None:
+        raise SimplydataError(f'within= goes with "symmetric" and "hermitian"; "{chosen}" is checked on the numbers '
+                              "exactly as they are.")
+    if chosen == "with letters":
+        print('No: a grid of numbers holds no letters (an exact grid may: sdata.number_grid([["a", 1], [0, 1]], '
+              "exactly=True)).")
+        return False
+    if chosen == "square":
+        return say_kind(chosen, rows == columns, f"{amount(rows, 'row')} and {amount(columns, 'column')}")
+    if chosen in SQUARE_KINDS and rows != columns:
+        return say_not_square(chosen, rows, columns)
+    if chosen in EXACT_FRACTION_KINDS:
+        from .._formula import MAX_EXACT_GRID, exact_matrix
+
+        found, how = exact_kind(exact_matrix(values, "check_if_grid_is", MAX_EXACT_GRID), chosen)
+        if found is None:  # pragma: no cover - SymPy settles a grid of exact fractions or runs out of time
+            raise SimplydataError(f"SymPy cannot tell whether the grid is {chosen}.")
+        return say_kind(chosen, found, how + ", on the numbers as exact fractions")
+    if chosen == "row echelon form":
+        from .._formula import need_sympy
+
+        sp = need_sympy('grid.check_if_grid_is("row echelon form")')
+        return say_kind(chosen, bool(sp.Matrix(values.tolist()).is_echelon), "SymPy is_echelon")
+    if chosen in ("upper hessenberg", "lower hessenberg"):
+        below, above = linalg.bandwidth(values)
+        found = (below if chosen == "upper hessenberg" else above) <= 1
+        return say_kind(chosen, found, f"SciPy linalg.bandwidth: numbers on {amount(int(below), 'diagonal')} below "
+                                       f"the main one and {amount(int(above), 'diagonal')} above it")
+    if chosen == "all zeros":
+        return say_kind(chosen, not np.any(values), "NumPy any")
+    if chosen == "identity":
+        return say_kind(chosen, bool(np.array_equal(values, np.eye(rows))), "NumPy array_equal with eye")
+    if chosen == "anti-symmetric":
+        return say_kind(chosen, bool(np.array_equal(values, np.negative(values.T))),
+                        "NumPy array_equal of the grid and minus its transpose")
+    sizes = np.abs(values)
+    diagonal = np.diagonal(sizes)
+    rest = np.subtract(sizes.sum(axis=1), diagonal)
+    found = bool(np.all(diagonal > rest) if chosen.startswith("strongly") else np.all(diagonal >= rest))
+    return say_kind(chosen, found, "NumPy abs, diagonal and sum of each row")
