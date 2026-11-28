@@ -15,12 +15,16 @@ import numpy as np
 
 from .. import distributions as _d
 from .._errors import SimplydataError, friendly
+from .._memory_guard import need_memory
 from .summaries import GROUPS_IN_SENTENCE, _key, _order, _say_label
 
 DEFAULT_COMPARED = ("normal", "lognormal", "gamma", "weibull")
 # compare_distributions_for(show=): families for 100 %, batches 3-4 (approved by Manish 2026-11-28); the distance
 # between the values of each pair of groups (SciPy wasserstein_distance, wasserstein_distance_nd, energy_distance)
 DISTANCE_SHOWS = ("wasserstein distance", "energy distance")
+# memory batch 2: wasserstein_distance_nd solves one linear programme over every pair of values of the two groups
+# (SciPy milp, HiGHS): about 1,800 bytes per pair measured (100 x 100 and 200 x 200 values)
+WASSERSTEIN_ND_BYTES_PER_PAIR = 2_500
 DISTANCE_SPELLINGS = {"wasserstein": "wasserstein distance", "earth mover's distance": "wasserstein distance",
                       "earth movers distance": "wasserstein distance", "wasserstein_distance": "wasserstein distance",
                       "wasserstein_distance_nd": "wasserstein distance", "energy": "energy distance",
@@ -189,6 +193,14 @@ class DistributionTableWords:
         if len(order) < 2:
             raise SimplydataError(f'{step}() needs at least 2 groups in {", ".join(groups)}.')
         parts = {k: values[[i for i, key in enumerate(keys) if key == k]] for k in order}
+        if shown == "wasserstein distance" and len(columns) > 1:  # memory batch 2: the largest pair of groups first
+            sizes = sorted((len(p) for p in parts.values()), reverse=True)
+            most = sizes[0] * sizes[1]
+            need_memory(step, WASSERSTEIN_ND_BYTES_PER_PAIR * most,
+                        f"the n-dimensional Wasserstein distance between the two largest groups ({sizes[0]:,} x "
+                        f"{sizes[1]:,} = {most:,} pairs of values, SciPy wasserstein_distance_nd)",
+                        "To go on, keep fewer rows in each group first (table.keep_random_rows(..., with_seed=1, "
+                        "for_each_group_in=...)), or compare one column at a time, which needs no pairs.")
         rows, lines = [], []
         for i, first in enumerate(order):
             for second in order[i + 1:]:

@@ -20,6 +20,7 @@ starting value, and the option to change it is named.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 # The five principles, in the order simplydata applies them
@@ -5539,7 +5540,7 @@ BASIS["table.join_with where="] = _b(
     "Data handling: Polars join_where gives no order of its own, so simplydata makes every pair (a cross join) and "
     "keeps the ones that meet the condition, which keeps the table's order and gives the same rows on both "
     "engines.", (), "P5",
-    "No using=, keep=, match=, within=, check_that= or with_match_column=; at most 20,000,000 pairs of rows.",
+    "No using=, keep=, match=, within=, check_that= or with_match_column=.",
     "convention")
 BASIS["draw_lines in_row_order="] = _b(
     "Every row, joined in the order of the rows: no average, no sorting by x (seaborn so.Path, lineplot(sort=False, "
@@ -6834,3 +6835,60 @@ BASIS["sdata.use_memory_up_to"] = _b(
     "limit is simplydata's own choice.",
     (), "P4", "gigabytes= takes a number of at least 0.001 (1 MB); the sentence names the size needed, what was to "
     "be made and the way out.", "starting value")
+
+# Memory batch 2: the Python words that work on all pairs of rows check their working memory before they start
+# (bytes measured for each word; the 2 GB of one word, sdata.use_memory_up_to), and two plain limits on time
+_PY_MEMORY = ("The working memory is checked before it starts ({what}): above about {size} (2 GB a word, the same "
+              "on every computer; simplydata's own limit, memory batch 2) it is refused with a sentence that names "
+              "the size and the way out{way}. Below that the answers are the same as before.")
+_PY_MEMORY_CHECKS = {
+    "table.find_distances_between_rows": dict(what="the square table, about 24 bytes a cell, 80 for Yule",
+                                              size="8,400 rows (4,800 for Yule)",
+                                              way=", such as find_nearest_rows_to or add_clusters (k-means)"),
+    "table.find_distances_to_rows_of": dict(what="the table of distances, about 24 bytes a cell",
+                                            size="83 million cells (9,100 x 9,100 rows)",
+                                            way=", such as find_nearest_rows_to"),
+    "table.add_clusters": dict(what="hierarchical clustering, 24 bytes a pair of rows; show=\"tree fit\", 96",
+                               size="12,000 rows (6,400 with the tree fit)", way=", such as test_method=\"k-means\""),
+    "draw_cluster_tree": dict(what="the distances, the tree, the best leaf order and the cophenetic correlation, 64 "
+                              "bytes a pair of rows", size="7,900 rows", way=""),
+    "draw_heatmap": dict(what="cluster=True, 24 bytes a pair of rows or columns; with_numbers=True, 12,000 bytes a "
+                         "square", size="12,000 rows, or 166,000 squares with numbers",
+                         way=", such as leaving out with_numbers=True"),
+    "table.fit_line test_method=\"theil-sen\"": dict(what="the slope of every pair of rows, 72 bytes a pair",
+                                                    size="7,400 rows", way=", such as the least-squares line"),
+    "table.find_trend_of": dict(what="Sen's slope keeps the slope of every pair of readings, 72 bytes a pair",
+                                size="7,400 readings", way=", such as averages for each month"),
+    "table.join_with": dict(what="keep=\"every combination\" makes every pair of rows, 24 bytes a cell",
+                            size="83 million cells", way=""),
+    "table.join_with where=": dict(what="every pair of rows with the columns of both tables, 24 bytes a cell; "
+                                   "before memory batch 2 a count of 20 million pairs", size="83 million cells",
+                                   way=", such as using= and then keep_rows_where"),
+    "table.add_missing_combinations_of": dict(what="the unique values of each column multiplied first, 48 bytes a "
+                                              "cell of the new rows", size="42 million cells", way=""),
+    "table.compare_distributions_for show=\"wasserstein distance\"": dict(
+        what="with several columns, SciPy wasserstein_distance_nd, about 2,500 bytes a pair of values of the two "
+        "largest groups", size="800,000 pairs of values", way=", such as one column at a time"),
+    "table.find_correlation_between test_method=\"multiscale graph\"": dict(
+        what="rows x rows tables, 160 bytes a cell", size="3,500 rows", way=", such as test_method=\"chatterjee xi\""),
+    "sdata.find_sensitivity_of": dict(what="the Sobol' sample, about 24 bytes a point and name",
+                                      size="how_many=2**21 with 4 names", way=""),
+    "table.compare_shape_to": dict(what="SciPy goodness_of_fit draws all its samples at once, 96 bytes a value",
+                                   size="20 million simulated values", way=", such as fewer samples="),
+}
+for _key, _words in _PY_MEMORY_CHECKS.items():
+    _entry = BASIS[_key]
+    BASIS[_key] = dataclasses.replace(_entry, checks=(_entry.checks.rstrip() + " "
+                                                      + _PY_MEMORY.format(**_words)).strip())
+_entry = BASIS["table.fit_line test_method=\"passing-bablok\""]
+BASIS["table.fit_line test_method=\"passing-bablok\""] = dataclasses.replace(_entry, checks=(
+    _entry.checks.rstrip() + " At most 10,000 rows: Passing-Bablok works on the slope between every two rows in R "
+    "(mcr), about 50 million slopes at 10,000 rows, and R has no memory limit of its own inside Python; above that a "
+    "sentence suggests keep_random_rows(10000, with_seed=1) or test_method=\"deming\" (simplydata's own limit, "
+    "memory batch 2).").strip())
+_entry = BASIS["table.find_values_at"]
+BASIS["table.find_values_at"] = dataclasses.replace(_entry, checks=(
+    _entry.checks.rstrip() + " joined_by=\"smooth surface\" takes at most 5,000 known points: it solves one dense "
+    "system of (points + 3) x (points + 3) numbers, whose time grows with the cube of the points (about 10 seconds at "
+    "4,000 on a laptop); above that a sentence suggests joined_by=\"straight lines\" (simplydata's own limit, memory "
+    "batch 2).").strip())

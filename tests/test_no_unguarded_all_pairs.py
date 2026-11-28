@@ -55,81 +55,18 @@ R_PATTERNS = {
     "dnearneigh": r"\bdnearneigh\s*\(", "silhouette": r"\bsilhouette\s*\(",
 }
 
-# Places not guarded yet: "file::function::what" -> why. It may only shrink (memory batches 2 and 3 take most off).
+# Places not guarded yet: "file::function::what" -> why. It may only shrink (memory batch 3 took 15 off and
+# memory batch 2 the 28 after it; memory batch 5 adds the size check of make_pair_table_with).
 ALLOWLIST = {
-    '_trend_season.py::lag1_after_sen_line::theilslopes':
-        'guarded in memory batch 2: Theil-Sen keeps every pair of times (~22 n^2 bytes), item 10',
-    '_trend_season.py::sen_slope::theilslopes':
-        'guarded in memory batch 2: Theil-Sen keeps every pair of times (~22 n^2 bytes), item 10',
     'numbers/more_number_words.py::MoreNumberWords.make_pair_table_with::kron':
         'the size is the product of the two lists the user gives on purpose; the general size check is memory batch 5 '
         '(item 18)',
     'numbers/more_number_words.py::MoreNumberWords.make_pair_table_with::outer':
         'the size is the product of the two lists the user gives on purpose; the general size check is memory batch 5 '
         '(item 18)',
-    'table/between.py::join_many_directions::RBFInterpolator':
-        'guarded in memory batch 2: the smooth surface solves a dense (n + 3)^2 system; limit ~5k points (item 11)',
-    'table/distribution_words.py::DistributionTableWords._distances_between_groups::wasserstein_distance_nd':
-        'guarded in memory batch 2: the n-dimensional Wasserstein distance builds an n x m cost matrix; plain limit '
-        '(item 12)',
-    'table/lines_more.py::LinesMoreWords._theil_sen::theilslopes':
-        'guarded in memory batch 2: fit_line theil-sen keeps every pair of rows (~22 n^2 bytes); limit ~10k rows '
-        '(item 10)',
-    'table/more_table_words_2.py::MoreTableWords2.add_missing_combinations_of::how="cross"':
-        'guarded in memory batch 2: multiply the unique counts first and refuse above a limit (item 6)',
-    'table/more_table_words_3.py::MoreTableWordsThree._join_every_combination::how="cross"':
-        'guarded in memory batch 2: the cross join gets a byte limit with a sentence (item 5)',
-    'table/more_table_words_3.py::MoreTableWordsThree._join_where::how="cross"':
-        'guarded in memory batch 2: where= counts pairs today; it becomes pairs x columns x 8 bytes (item 5)',
-    'table/nearest_words.py::NearestWords.find_distances_to_rows_of::cdist':
-        'guarded in memory batch 2: rows x rows distances; a cell limit with a sentence (item 4)',
-    'table/nearest_words.py::NearestWords.find_nearest_rows_to::cdist':
-        'guarded in memory batch 2: rows x rows distances; a cell limit with a sentence (item 4)',
-    'table/patterns.py::PatternWords.add_clusters::linkage':
-        'guarded in memory batch 2: hierarchical clusters keep all pairs (8 n^2 bytes); refuse above the pairs limit '
-        '(item 2)',
-    'table/patterns.py::PatternWords._more_distances::pdist':
-        'guarded in memory batch 2: the distances of batch 32 (Hausdorff and the other measures) keep all pairs of '
-        'rows',
-    'table/patterns.py::PatternWords._tree_fit::cophenet':
-        'guarded in memory batch 2: the tree fit of batch 32 compares the cophenetic distances of all pairs of rows',
-    'table/patterns.py::PatternWords._tree_fit::pdist':
-        'guarded in memory batch 2: the tree fit of batch 32 keeps the distances of all pairs of rows',
-    'table/patterns.py::PatternWords.find_distances_between_rows::cdist':
-        'guarded in memory batch 2: the full distance table; a frame straight from NumPy and a cell limit (item 4)',
-    'table/patterns.py::_distances::pdist':
-        'guarded in memory batch 2: the condensed distances of all pairs; its callers get the pairs limit (items 2, '
-        '4)',
-    'table/patterns.py::_square::squareform':
-        'guarded in memory batch 2: the square distance table; a cell limit with a sentence (item 4)',
-    'table/summaries.py::SummaryWords._link_measure::multiscale_graphcorr':
-        'guarded in memory batch 2: multiscale graph correlation keeps n x n distance tables; plain limit (item 12)',
-    'table/time_series.py::TimeSeriesWords.find_trend_of::theilslopes':
-        'guarded in memory batch 2: Theil-Sen keeps every pair of times (~22 n^2 bytes), item 10',
-    'words/charts.py::_cluster_order::linkage':
-        'guarded in memory batch 2: draw_heatmap(cluster=True) shares the pairs limit (item 13)',
-    'words/community_charts.py::CommunityChartWords.draw_cluster_tree::cophenet':
-        'guarded in memory batch 2: draw_cluster_tree shares the pairs limit (item 13)',
-    'words/community_charts.py::CommunityChartWords.draw_cluster_tree::linkage':
-        'guarded in memory batch 2: draw_cluster_tree shares the pairs limit (item 13)',
-    'words/community_charts.py::CommunityChartWords.draw_cluster_tree::pdist':
-        'guarded in memory batch 2: draw_cluster_tree shares the pairs limit (item 13)',
-    'words/community_charts.py::CommunityChartWords.draw_cluster_tree::optimal_leaf_ordering':
-        'guarded in memory batch 2: the best leaf order of batch 32 works on all pairs of rows; it shares the pairs '
-        'limit of draw_cluster_tree (item 13)',
-    # found when the scan also read R code without "<-" and SciPy's power, goodness_of_fit and sobol_indices
-    '_sensitivity.py::find_sensitivity_of::sobol_indices':
-        'guarded in memory batch 2: SciPy sobol_indices has no batch=; a need_memory check of n x (d + 2) samples',
-    'distributions.py::_ShapeRun.finish::goodness_of_fit':
-        'guarded in memory batch 2: SciPy goodness_of_fit has no batch=; a need_memory check of samples x values',
-    'power_more.py::_powers::power':
-        'guarded in memory batch 2: the fixed batch=BATCH (1000) keeps the answers (SciPy draws each sample per '
-        'batch, so batch_for would change them); a need_memory check of 1000 x n x samples',
     'table/patterns.py::<module>::vegdist':
         'R code pieces (MEASURE_R) only shown in printed sentences; the R code that runs vegdist comes from '
         'community_r.distance_code, which checks the memory first (memory batch 3)',
-    'table/patterns.py::PatternWords.add_clusters::stats::dist':
-        'guarded in memory batch 2: the how sentence names R hclust(dist(x)); add_clusters gets need_memory (item 2)',
 }
 
 

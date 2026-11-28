@@ -19,8 +19,14 @@ import numpy as np
 import pandas as pd
 
 from .._errors import SimplydataError, friendly
+from .._memory_guard import keep_fewer, need_memory, pair_bytes, pairs
 from ._helpers import check, colour_role, default_colour, palette_for
 from .charts import _remember
+
+# memory batch 2: draw_cluster_tree keeps the distances of every pair of rows (8 bytes a pair) while SciPy builds the
+# tree (its working copy, 8), orders the leaves (order_leaves_best=True, about 48 bytes a pair measured) and works out
+# the cophenetic correlation (48 measured): checked before the distances are made
+TREE_BYTES_PER_PAIR = 64
 
 STEPS_PER_ROW = 50  # at least about 50 points on the shortest richness curve (vegan rarecurve's step)
 MANY_ROWS = 50  # above this, thin lines and a note
@@ -226,12 +232,15 @@ class CommunityChartWords:
         from scipy.spatial.distance import pdist
 
         plain = measure in (None, "euclidean")
+        need_memory(word, pair_bytes(len(x), bytes_per_pair=TREE_BYTES_PER_PAIR),
+                    f"the cluster tree of {len(x):,} rows ({pairs(len(x)):,} pairs of rows, SciPy cluster.hierarchy)",
+                    f"To go on, {keep_fewer(TREE_BYTES_PER_PAIR)}.")
         if plain:
             z = patterns.PatternWords._scaled(x, columns, same_scale)
             d = pdist(z, "euclidean")
         else:
             patterns.PatternWords._check_measure(measure, x, columns, word)
-            d = patterns._distances(x, measure)
+            d = patterns._distances(x, measure, word)
         tree = make_tree(d, method=chosen)
         if order_leaves_best:
             from scipy.cluster.hierarchy import optimal_leaf_ordering

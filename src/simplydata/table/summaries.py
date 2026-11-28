@@ -49,6 +49,7 @@ import numpy as np
 
 from .. import _zone_clock
 from .._errors import SimplydataError, choice_error, friendly
+from .._memory_guard import keep_fewer, need_memory
 from .._stats import _plain_name
 from ._base import counted
 from .conditions import _empty_in
@@ -100,6 +101,7 @@ def _spearman_p_from_r(a, b, alternative, notes):
         notes.append(SPEARMAN_AS89)
     return float(np.asarray(found)[0])
 ORDINAL_METHODS = ("somers", "gamma") + LINK_METHODS  # two columns: the measure on its own, not a table
+MGC_BYTES_PER_CELL = 160  # memory batch 2: multiscale_graphcorr, 120 bytes a cell of rows x rows measured
 METHOD_NAMES = {"pearson": "Pearson", "spearman": "Spearman", "kendall": "Kendall's tau-b", "somers": "Somers' d",
                 "gamma": "Goodman and Kruskal's gamma", "chatterjee xi": "Chatterjee's xi",
                 "weighted kendall": "the weighted Kendall's tau",
@@ -3144,6 +3146,12 @@ class SummaryWords:
                        "from -1 to 1")
             how = "SciPy weightedtau (Vigna 2015, hyperbolic weights, ranked by both columns); it gives no p-value"
         else:
+            # memory batch 2: rows x rows tables of distances and local correlations (120 bytes a cell measured)
+            need_memory(step, MGC_BYTES_PER_CELL * len(x) ** 2,
+                        f"the multiscale graph correlation of {len(x):,} rows ({len(x) ** 2:,} pairs of rows, SciPy "
+                        "multiscale_graphcorr)",
+                        f'To go on, {keep_fewer(MGC_BYTES_PER_CELL, per="cell")}; or use test_method="chatterjee xi", '
+                        "which also finds a link of any shape, without pairs of rows.")
             result = stats.multiscale_graphcorr(x, y, reps=1000, random_state=np.random.default_rng(seed))
             value, p = float(result.statistic), float(result.pvalue)
             meaning = "any kind of link between the columns (straight or not), from about 0 (none) to 1"

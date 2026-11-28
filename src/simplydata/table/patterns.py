@@ -111,6 +111,16 @@ DEPTH_FOLD = 2  # row totals more than two-fold apart: the depth note
 KMEANS_STARTS = 25
 R_SEED_MAX = 2 ** 31 - 1  # the largest seed R set.seed() takes
 NMDS_TRIES_UP_TO = 100  # metaMDS trymax: more starts, until the best map repeats
+# memory batch 2: the working memory of the steps on all pairs of rows, checked before they start (need_memory).
+# Measured as the growth of the process's peak memory for the whole word (pandas and Polars tables, 1,500 to 4,000
+# rows; MAINTAINING.md, "The memory guard"); each number is above what was measured (in brackets)
+PAIR_BYTES = {
+    "distances": 8,  # SciPy pdist: one number per pair of rows (8.0)
+    "tree": 24,  # add_clusters(test_method="hierarchical"): SciPy linkage, the distances and its copy (16.9)
+    "tree fit": 96,  # show="tree fit": the tree, the distances, cophenet and the table of every pair (80.4)
+}
+SQUARE_BYTES_PER_CELL = 24  # find_distances_between_rows: the square table and the result (19.5; 62 before batch 2)
+YULE_BYTES_PER_CELL = 80  # measure="yule" also counts the four kinds of pairs on rows x rows tables (68.8)
 # columns these words add; columns=None leaves them out
 MADE_HERE = re.compile(r"^((PC|NMDS|PCo|CA|LD|ilr)\d+|(clr|alr)_.+)$")
 
@@ -124,15 +134,18 @@ def _quoted_list(names) -> str:
     return _list_words(f'"{n}"' for n in names)
 
 
-def _distances(x, measure):
+def _distances(x, measure, step="find_distances_between_rows"):
     """Condensed distances between the rows of x, as R vegan::vegdist() (the Aitchison, robust Aitchison and
-    Hellinger distances come from vegdist itself, through R)."""
+    Hellinger distances come from vegdist itself, through R, which checks its own memory first)."""
     from scipy.spatial.distance import pdist
 
     if measure in R_ONLY_MEASURES:
         from .community_r import r_distances
 
         return r_distances(x, measure)
+    need_memory(step, pair_bytes(len(x), bytes_per_pair=PAIR_BYTES["distances"]),
+                pairs_words("the distances", len(x), "SciPy spatial.distance.pdist"),
+                f"To go on, {keep_fewer(PAIR_BYTES['distances'])}.")
     if measure == "euclidean":
         return pdist(x, "euclidean")
     if measure == "manhattan":
@@ -142,10 +155,33 @@ def _distances(x, measure):
     return pdist(x > 0, "jaccard")  # vegan binary = TRUE: decostand(x, "pa")
 
 
-def _square(condensed):
+def _square(condensed, step="find_distances_between_rows"):
+    """The square table (rows x rows) of condensed distances (SciPy squareform)."""
     from scipy.spatial.distance import squareform
 
+    rows = int(round((1 + math.sqrt(1 + 8 * len(condensed))) / 2))
+    need_memory(step, 8 * rows * rows, _square_words(rows), _square_way_out(rows))
     return squareform(condensed, checks=False)
+
+
+def _square_words(rows: int) -> str:
+    """The what= of need_memory for a rows x rows table of distances."""
+    return f"a table of the distances between every two of the {rows:,} rows ({rows * rows:,} cells)"
+
+
+def _square_way_out(rows: int, per_cell: int = SQUARE_BYTES_PER_CELL) -> str:
+    """The way out when a square table of distances does not fit."""
+    per_cell += PAIR_BYTES["distances"] / 2  # the condensed distances too: half a pair for each cell
+    return (f"To go on, {keep_fewer(per_cell, per='cell')}. For the rows nearest to one place, "
+            "table.find_nearest_rows_to(...) needs no square table, nor does table.add_clusters(...) (k-means) for "
+            "groups of similar rows.")
+
+
+def _square_need(rows: int, per_cell: int = SQUARE_BYTES_PER_CELL) -> tuple:
+    """(bytes, what, instead) for need_memory before a square table of distances between rows (the condensed
+    distances, the square table and its copy in the result counted)."""
+    return (per_cell * rows * rows + pair_bytes(rows, bytes_per_pair=PAIR_BYTES["distances"]), _square_words(rows),
+            _square_way_out(rows, per_cell))
 
 
 def _first_appearance(labels):
@@ -590,8 +626,13 @@ class PatternWords:
         if test_method == "hierarchical":
             from scipy.cluster.hierarchy import linkage as make_tree
 
+            per_pair = PAIR_BYTES["tree fit" if show == "tree fit" else "tree"]
+            need_memory(step, pair_bytes(len(x), bytes_per_pair=per_pair),
+                        pairs_words("hierarchical clustering", len(x), "SciPy cluster.hierarchy.linkage"),
+                        f'To go on, {keep_fewer(per_pair)}; or use test_method="k-means", which needs no distances '
+                        "between pairs of rows.")
             tree = (make_tree(z, method=linkage, metric="euclidean") if plain
-                    else make_tree(_distances(x, measure), method=linkage))
+                    else make_tree(_distances(x, measure, step), method=linkage))
             if linkage in ("centroid", "median"):
                 from scipy.cluster.hierarchy import is_monotonic
 
@@ -711,7 +752,10 @@ class PatternWords:
         from scipy.cluster.hierarchy import cophenet
         from scipy.spatial.distance import pdist
 
-        d = pdist(values, "euclidean") if plain else _distances(values, measure)
+        need_memory("add_clusters", pair_bytes(len(values), bytes_per_pair=PAIR_BYTES["tree fit"]),
+                    pairs_words('the tree fit (show="tree fit")', len(values), "SciPy cluster.hierarchy.cophenet"),
+                    f"To go on, {keep_fewer(PAIR_BYTES['tree fit'])}.")
+        d = pdist(values, "euclidean") if plain else _distances(values, measure, "add_clusters")
         r, heights = cophenet(tree, d)
         rows = np.flatnonzero(keep) + 1
         first, second = np.triu_indices(len(rows), k=1)  # the order of SciPy's condensed distances
@@ -721,8 +765,10 @@ class PatternWords:
               "SciPy cluster.hierarchy.cophenet, as R cor(cophenetic(hclust(d)), d).")
         print('Gave back each pair of rows with its distance and its height in the tree (show="tree fit"); the table '
               "itself does not change.")
-        data = {"first row": [int(rows[i]) for i in first], "second row": [int(rows[j]) for j in second],
-                "distance": [float(v) for v in d], "height in the tree": [float(v) for v in heights]}
+        # straight from NumPy (memory batch 2): the same numbers as the Python ints and floats before, in less memory
+        data = {"first row": rows[first].astype(np.int64), "second row": rows[second].astype(np.int64),
+                "distance": np.asarray(d, dtype=np.float64),
+                "height in the tree": np.asarray(heights, dtype=np.float64)}
         schema = {"first row": nw.Int64, "second row": nw.Int64, "distance": nw.Float64,
                   "height in the tree": nw.Float64}
         return self._new_table(nw.from_dict(data, schema=schema, backend=self._frame.implementation))
@@ -792,15 +838,16 @@ class PatternWords:
         if measure != "minkowski":
             self._check_measure(measure, x, columns, step)
         first, labels = self._labels(step, names, keep, example)
+        need_memory(step, *_square_need(len(x)))
         if measure == "minkowski":  # families for 100 %, batch 21 (plan section 2.9); spatial.minkowski_distance
             from scipy.spatial.distance import cdist  # is deprecated (SciPy 1.20 drops it): cdist does the same
 
             square = cdist(x, x, "minkowski", p=float(power))
         else:
-            square = _square(_distances(x, measure))
+            square = _square(_distances(x, measure, step), step)
         data = {first: labels}
-        for j, lab in enumerate(labels):
-            data[lab] = [float(v) for v in square[:, j]]
+        for j, lab in enumerate(labels):  # each column straight from NumPy (memory batch 2): the same numbers
+            data[lab] = square[:, j]
         if measure == "minkowski":
             print(f"Minkowski distances (power {float(power):g}) between {len(x)} rows from {_columns_used(columns)} "
                   f"(SciPy spatial.distance.cdist, metric \"minkowski\", as R dist(x, \"minkowski\", p = "
@@ -847,6 +894,7 @@ class PatternWords:
                                   f"the columns; there are {len(x)} rows and {len(columns)} columns.\nUse fewer "
                                   'columns, or measure="standardized euclidean".')
         first, labels = self._labels(step, names, keep, example)
+        need_memory(step, *_square_need(len(x), YULE_BYTES_PER_CELL if measure == "yule" else SQUARE_BYTES_PER_CELL))
         try:
             with np.errstate(divide="ignore", invalid="ignore"):
                 condensed = pdist(x > 0 if present else x, metric)
@@ -862,10 +910,10 @@ class PatternWords:
             raise SimplydataError(f'measure="{measure}" gives no distance for some pairs of rows: {why}. Remove those '
                                   "rows first, for example with table.remove_rows_where(...), or choose another "
                                   "measure.")
-        square = _square(condensed)
+        square = _square(condensed, step)
         data = {first: labels}
-        for j, lab in enumerate(labels):
-            data[lab] = [float(v) for v in square[:, j]]
+        for j, lab in enumerate(labels):  # each column straight from NumPy (memory batch 2): the same numbers
+            data[lab] = square[:, j]
         if measure == "yule":  # Yule's 2bc / (ad + bc) has no value when ad + bc = 0; SciPy then gives 0
             p = (x > 0).astype(float)
             a, b, c, d = p @ p.T, p @ (1 - p).T, (1 - p) @ p.T, (1 - p) @ (1 - p).T
@@ -908,7 +956,7 @@ class PatternWords:
         columns = self._pattern_columns(step, columns, example)
         x, keep = self._pattern_matrix(step, columns, least_rows=dimensions + 3)
         self._check_measure(measure, x, columns, step)
-        delta = _distances(x, measure)
+        delta = _distances(x, measure, step)
         if not (delta > 0).any():
             raise SimplydataError("Every row is the same in these columns, so there is nothing to draw.")
         points, stress, repeated = _r_nmds(x, measure, dimensions, tries, with_seed)

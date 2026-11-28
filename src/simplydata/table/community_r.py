@@ -18,13 +18,12 @@ three such sets at once. The answers below the limit are exactly the same as bef
 
 from __future__ import annotations
 
-import math
 from collections import Counter
 
 import numpy as np
 
 from .._errors import SimplydataError
-from .._memory_guard import _gigabytes, need_memory, pair_bytes, pairs, word_limit
+from .._memory_guard import _gigabytes, keep_fewer, need_memory, pair_bytes, pairs, rows_that_fit  # noqa: F401
 
 # measure= -> the vegan::vegdist() arguments
 VEGDIST = {"bray-curtis": 'method = "bray"', "euclidean": 'method = "euclidean"',
@@ -50,32 +49,6 @@ R_BYTES_PER_PAIR = {
     "procrustes": 160,  # two sets of distances, cmdscale of each and protest (999 permutations) (108; 124 at 2,000)
     "nmds": 384,  # vegdist and metaMDS with 20 to 100 random starts (192; 264 at 1,100 rows)
 }
-KEEP_FEWER = "keep fewer rows first, such as table.keep_random_rows({rows}, with_seed=1)"
-
-
-def rows_that_fit(bytes_per_pair: float) -> int:
-    """The most rows whose pairs fit the memory one word may use now (the limit, and half of the free memory when
-    the computer can be asked), at bytes_per_pair bytes a pair, rounded down to two significant figures."""
-    from .. import _memory_guard
-
-    room = word_limit()
-    free = _memory_guard._ask_free_memory()
-    if free is not None:
-        room = min(room, free / 2)
-    rows = int((1 + math.sqrt(1 + 8 * room / float(bytes_per_pair))) / 2)
-    while rows > 2 and pair_bytes(rows, bytes_per_pair=1) * bytes_per_pair > room:
-        rows -= 1
-    if rows >= 100:
-        step = 10 ** (len(str(rows)) - 2)
-        rows = rows // step * step
-    return max(rows, 2)
-
-
-def keep_fewer(bytes_per_pair: float) -> str:
-    """The way out of a refusal: the table.keep_random_rows(...) call with a number of rows that fits."""
-    return KEEP_FEWER.format(rows=rows_that_fit(bytes_per_pair))
-
-
 def pairs_words(what: str, rows: int, in_r: str, unit: str = "rows") -> str:
     """The what= of need_memory: "PERMANOVA (R vegan::adonis2) on the 449,985,000 pairs of the 30,000 rows"."""
     return f"{what} ({in_r}) on the {pairs(rows):,} pairs of the {int(rows):,} {unit}"

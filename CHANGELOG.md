@@ -5,6 +5,38 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: the Python words on all pairs of rows check their memory first (same answers; plain limits on very large data) (memory batch 2, 2026-11-28)
+
+Each Python word that works on all pairs of rows, or makes a table of rows x rows, now works out its working memory
+first (measured for each word, in bytes per pair of rows, per cell or per row) and, above the 2 GB one word may use
+(or half of the free memory), stops with a plain sentence before it starts: the size, what it was to make, and the
+way out, such as `table.keep_random_rows(8400, with_seed=1)` or a lighter word. Below the limit the answers are the
+same as before (tests compare them with the old code). The limits at 2 GB:
+
+- `find_distances_between_rows` and `find_distances_to_rows_of`: the tables are now built straight from NumPy (the
+  same numbers, about a third of the memory: 16 bytes a cell instead of 57); about 8,400 rows (4,800 with
+  `measure="yule"`); the sentence points to `find_nearest_rows_to` and `add_clusters` (k-means).
+- `add_clusters(test_method="hierarchical")`: about 12,000 rows; `show="tree fit"` about 6,400 (its table is built
+  from NumPy too: 80 bytes a pair instead of 249).
+- `chart.draw_cluster_tree` (with or without `order_leaves_best=True`): about 7,900 rows;
+  `chart.draw_heatmap(cluster=True)`: about 12,000 rows or columns; `with_numbers=True`: about 166,000 squares.
+- `fit_line(test_method="theil-sen")` and `"siegel"`, and `find_trend_of`: about 7,400 rows or readings.
+- `join_with(keep="every combination")` and `join_with(where=)`: about 83 million cells of the joined table
+  (`where=` counted 20 million pairs before, whatever the columns).
+- `add_missing_combinations_of`: the unique values of each column are multiplied first; about 42 million cells.
+- `repeat_each_row_by`: the total of the counts, checked before the rows are made.
+- `compare_distributions_for(show="wasserstein distance")` with several columns: about 800,000 pairs of values of the
+  two largest groups; `find_correlation_between(test_method="multiscale graph")`: about 3,500 rows.
+- `find_sensitivity_of`, `compare_shape_to` (its simulated samples) and the power simulations of
+  `find_chance_of_finding` / `find_how_many_needed`: their samples, checked before SciPy draws them.
+- Two plain limits on time: `fit_line(test_method="passing-bablok")` takes at most 10,000 rows (R mcr works on
+  about 50 million slopes there) and `find_values_at(joined_by="smooth surface")` at most 5,000 points (its system
+  grows with the cube of the points); the sentences suggest `test_method="deming"` and `joined_by="straight lines"`.
+
+`sdata.use_memory_up_to(gigabytes=8)` raises the memory limit for the session. For builders: MAINTAINING.md, "The
+memory guard", point 5; 28 places came off the allowlist of `tests/test_no_unguarded_all_pairs.py` (3 left, for
+memory batch 5).
+
 ### Changed: the audit after batches 29-32 (the final numbers integration)
 
 Every public name of the namespaces below was typed into `sdata.help()` again with batches 29-32 joined (pandas 3.1.1,

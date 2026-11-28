@@ -28,12 +28,16 @@ import warnings
 import numpy as np
 
 from ._errors import SimplydataError, choice_error
+from ._memory_guard import keep_fewer, need_memory, pair_bytes, pairs
 
 TREND_METHODS = ("loess", "moving averages", "straight line")
 TREND_ALIASES = {"stl": "loess", "classical": "moving averages", "decompose": "moving averages",
                  "line": "straight line", "linear": "straight line"}
 SEASONS = ("added", "multiplied")
 SEASON_ALIASES = {"additive": "added", "multiplicative": "multiplied"}
+# memory batch 2: SciPy theilslopes and siegelslopes keep the slope of every pair of points (the differences, their
+# masks and the sorted slopes): 66 and 68 bytes per pair measured (tracemalloc, 1,000 and 2,000 points)
+THEIL_SEN_BYTES_PER_PAIR = 72
 CYCLE_WORDS = {("months", "year"): 12, ("quarters", "year"): 4, ("days", "week"): 7, ("days", "year"): 365}
 
 
@@ -170,15 +174,29 @@ def trend_and_season(values, period, method="loess", season="added", season_wind
 
 
 # ---------------------------------------------------------------------------- trend tests
-def sen_slope(values):
+def theil_sen_need(n: int, unit: str = "readings", lighter: str = "") -> tuple:
+    """(bytes, what, instead) for need_memory before SciPy theilslopes or siegelslopes on n points: the slope of
+    every pair of points is kept at once (THEIL_SEN_BYTES_PER_PAIR bytes a pair)."""
+    n = int(n)
+    what = f"the slope between every two of the {n:,} {unit} ({pairs(n):,} pairs)"
+    instead = f"To go on, {keep_fewer(THEIL_SEN_BYTES_PER_PAIR)}{lighter}."
+    return pair_bytes(n, bytes_per_pair=THEIL_SEN_BYTES_PER_PAIR), what, instead
+
+
+TREND_LIGHTER = (", or average the readings over a longer step first, such as each month with "
+                 'table.find_average_of(column, for_each_group_in="date", every="month")')
+
+
+def sen_slope(values, step="find_trend_of"):
     """Sen's slope with its 95 % interval, SciPy theilslopes (= R trend::sens.slope)."""
     from scipy import stats
 
+    need_memory(step, *theil_sen_need(len(values), "readings", TREND_LIGHTER))
     result = stats.theilslopes(np.asarray(values, dtype=float), alpha=0.95)
     return float(result.slope), float(result.low_slope), float(result.high_slope)
 
 
-def lag1_after_sen_line(values, times=None) -> dict:
+def lag1_after_sen_line(values, times=None, step="find_trend_of") -> dict:
     """The lag-1 autocorrelation of the readings left after Sen's line (statsmodels acf) and the Ljung-Box test
     at lag 1 (statsmodels acorr_ljungbox): the check of find_trend_of that its readings are independent. Taking
     out the trend first matters: a trend alone makes neighbouring readings alike (Yue et al. 2002)."""
@@ -188,6 +206,7 @@ def lag1_after_sen_line(values, times=None) -> dict:
 
     values = np.asarray(values, dtype=float)
     x = np.arange(len(values), dtype=float) if times is None else np.asarray(times, dtype=float)
+    need_memory(step, *theil_sen_need(len(values), "readings", TREND_LIGHTER))
     fit = stats.theilslopes(values, x)
     rest = values - (fit.intercept + fit.slope * x)  # [D] the readings left after SciPy's Sen line
     if np.ptp(rest) <= 1e-10 * max(1.0, float(np.max(np.abs(values)))):  # on the line but for rounding

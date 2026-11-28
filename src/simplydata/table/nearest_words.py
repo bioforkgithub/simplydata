@@ -18,6 +18,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._memory_guard import keep_fewer, need_memory
 from .stat_tests import _list_words, _skipped_note
 
 # test_method= of find_distances_to_rows_of -> SciPy's metric name
@@ -26,6 +27,9 @@ DISTANCE_METHODS = {"euclidean": "euclidean", "manhattan": "cityblock", "chebysh
 DISTANCE_WORDS = {"euclidean": "straight-line", "manhattan": "Manhattan (the sum of the differences)",
                   "chebyshev": "Chebyshev (the biggest difference)", "bray-curtis": "Bray-Curtis",
                   "canberra": "Canberra", "cosine": "cosine (1 minus the cosine of the angle)"}
+# memory batch 2: the working memory of find_distances_to_rows_of for each cell of its table (rows x rows of the
+# other table): SciPy cdist's numbers and the result (17.1 bytes measured, 67 before batch 2; MAINTAINING.md)
+CELL_BYTES = 24
 DISTANCE_SPELLINGS = {"cityblock": "manhattan", "braycurtis": "bray-curtis", "bray curtis": "bray-curtis",
                       "straight line": "euclidean", "straight-line": "euclidean"}
 
@@ -103,6 +107,9 @@ class NearestWords:
             if not _number(within) or within < 0:
                 raise SimplydataError("within= needs a distance: a number, 0 or more, such as within=2.0.")
             found = np.asarray(tree.query_ball_point(here, r=float(within), return_sorted=True), dtype=np.int64)
+            # one distance for each row found (a 1 x rows table): never all pairs, but checked like the others
+            need_memory(step, 8 * len(found), f"the distances of the {len(found):,} rows found",
+                        f"To go on, {keep_fewer(8, per='row')}.")
             gaps = distance.cdist(here[None, :], points[found])[0] if len(found) else np.array([])
             order = np.argsort(gaps, kind="stable")
             found, gaps = found[order], gaps[order]
@@ -174,10 +181,16 @@ class NearestWords:
         first = my_name if isinstance(my_name, str) else "row"
         if first in their_labels:
             first = f"{first} (this table)"
+        cells = len(mine) * len(theirs)
+        need_memory(step, CELL_BYTES * cells,
+                    f"a table of the distances from {len(mine):,} rows to {len(theirs):,} rows ({cells:,} cells)",
+                    f"To go on, {keep_fewer(CELL_BYTES * len(theirs), per='row')} (this table), or keep fewer rows of "
+                    "the other table. For the rows nearest to one place, table.find_nearest_rows_to(...) needs no "
+                    "such table.")
         gaps = distance.cdist(mine, theirs, metric=DISTANCE_METHODS[key])
         data = {first: mine_labels}
-        for j, label in enumerate(their_labels):
-            data[label] = [float(v) for v in gaps[:, j]]
+        for j, label in enumerate(their_labels):  # each column straight from NumPy (memory batch 2): the same numbers
+            data[label] = gaps[:, j]
         print(f"{DISTANCE_WORDS[key][0].upper()}{DISTANCE_WORDS[key][1:]} distances from {len(mine)} rows to the "
               f"{len(theirs)} rows of the other table, in {_list_words(using)} (SciPy spatial.distance.cdist, "
               f'metric="{DISTANCE_METHODS[key]}").')

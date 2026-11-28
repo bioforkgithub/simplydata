@@ -49,6 +49,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ._errors import MissingWordError, SimplydataError, friendly, old_word, suggest
+from ._memory_guard import keep_fewer, need_memory
 
 REQUIRED = object()
 SEED = 1
@@ -2363,6 +2364,7 @@ COMPARE_COLUMNS = ["distribution", "parameters", "log-likelihood", "AIC", "BIC",
 
 
 SHAPE_TEST_SAMPLES = 9999
+SHAPE_TEST_BYTES_PER_VALUE = 96  # memory batch 2: goodness_of_fit, above the 73 bytes a simulated value measured
 SAMPLES_RANGE = (99, 1_000_000)
 
 
@@ -2428,6 +2430,13 @@ class _ShapeRun:
         return fastest * self.samples
 
     def finish(self) -> tuple[float, float]:
+        # memory batch 2: SciPy goodness_of_fit (no batch=) draws all the simulated samples at once and works on them
+        # (73 bytes a simulated value measured, 999 samples of 1,000 and 2,000 values)
+        values = int(self.samples) * len(self.x)
+        need_memory("compare_shape_to", SHAPE_TEST_BYTES_PER_VALUE * values,
+                    f"{int(self.samples):,} simulated samples of {len(self.x):,} values ({values:,} values)",
+                    f"Give fewer samples= (such as samples=999), or "
+                    f"{keep_fewer(SHAPE_TEST_BYTES_PER_VALUE * int(self.samples), per='row')}.")
         with np.errstate(all="ignore"), warnings.catch_warnings():
             warnings.simplefilter("ignore")
             result = _st().goodness_of_fit(self.dist, self.x, known_params=self.known or None,
