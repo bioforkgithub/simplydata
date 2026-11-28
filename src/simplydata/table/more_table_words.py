@@ -29,7 +29,7 @@ from .._errors import SimplydataError, choice_error, friendly
 from .._typing import _Same
 from ._base import numbered_at
 from ._base import show as _show_native
-from .columns import ROLLING_SHOWS, SUMMARY_WORDS, _as_list, _ordinal, _plain, _roll_with_pandas
+from .columns import ROLLING_SHOWS, SUMMARY_WORDS, _as_list, _DefaultText, _ordinal, _plain, _roll_with_pandas
 from .conditions import _ConditionReader, _condition_error, _count_in, _kind, _rows, empty_cells_note
 
 # add_row_summary_column(show=): the house measure names
@@ -43,6 +43,8 @@ RUNNING_SHOWS = {"total": "cum_sum", "average": None, "smallest": "cum_min", "bi
 # expanding().median(), std(), var(), skew(), kurt(), quantile(), sem(), nunique(), rank(), first(), last(), corr(),
 # cov()): one list for running and rolling
 ALL_RUNNING_SHOWS = list(RUNNING_SHOWS) + [s for s in ROLLING_SHOWS if s not in RUNNING_SHOWS]
+# show="total" typed with by_running= is refused; the default is not
+RUNNING_SHOW_DEFAULT = _DefaultText("total")
 # add_running_column(across=, show=): along each row (pandas cumsum(axis=1) ..., Polars cum_sum_horizontal, cum_fold)
 ACROSS_RUNNING = ("total", "product", "smallest", "biggest")
 BY_RUNNING_SO_FAR_EXAMPLE = ('For example:\n  def my_range(values):\n      return max(values) - min(values)\n'
@@ -444,7 +446,8 @@ class MoreTableWords:
 
     # ================================================================== row after row
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def add_running_column(self: _Same, name=None, from_column=None, show="total", for_each_group_in=None,
+    def add_running_column(self: _Same, name=None, from_column=None, show=RUNNING_SHOW_DEFAULT,
+                           for_each_group_in=None,
                            sorted_by=None, percent=None, with_column=None, by_running=None, across=None) -> _Same:
         """Add a running summary: for each row, the total (or average, biggest ...) from the first row up to this one.
 
@@ -484,7 +487,7 @@ class MoreTableWords:
             return running_across(self, name, across, _show_choice(step, show, ACROSS_RUNNING), step)
         function = fname = None
         if by_running is not None:
-            if show != "total":
+            if show is not RUNNING_SHOW_DEFAULT:
                 raise SimplydataError(f'Give show= or by_running=, not both: by_running= is the summary of the rows so '
                                       f'far (show="{show}" was given too).')
             function, fname = window_function(by_running, step, BY_RUNNING_SO_FAR_EXAMPLE)

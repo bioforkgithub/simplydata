@@ -25,6 +25,8 @@ import contextlib
 import io
 import math
 import numbers
+import os
+import sys
 
 import narwhals as nw
 
@@ -149,12 +151,10 @@ def read_exponential(show, half_life, span, alpha, start_from_first_value, empty
                               'in the weights, as pandas and Polars do) or "leave out" (the weights skip it).')
     weight, words = _newest_weight(given, step)
     pandas_name = {"half_life": "halflife", "span": "span", "alpha": "alpha"}[next(iter(given))]
-    options = {pandas_name: next(iter(given.values())), "adjust": not start_from_first_value,
+    # the total is each value plus the weighted total before it: pandas ewm().sum() exists only with adjust=True
+    # and Polars ewm_sum has no adjust=, so start_from_first_value= does not change a total
+    options = {pandas_name: next(iter(given.values())), "adjust": show == "total" or not start_from_first_value,
                "ignore_na": EXPONENTIAL_EMPTY[empty_cells], "min_periods": needs_at_least or 0}
-    if show == "total" and start_from_first_value:
-        raise SimplydataError('show="total" with weights="exponential" adds every value so far, each times its weight '
-                              "(pandas ewm().sum(), Polars ewm_sum), which starts afresh, so give "
-                              "start_from_first_value=False.")
     return options, words, weight
 
 
@@ -173,13 +173,17 @@ def check_time_half_life(half_life, show, order, schema, start_from_first_value,
     if len(order) != 1 or not schema[order[0]].is_temporal():
         raise SimplydataError(f'half_life="{half_life}" needs sorted_by= one column of dates or times, such as '
                               'sorted_by="date".')
-    if start_from_first_value is not True:
-        raise SimplydataError(f'half_life="{half_life}" always starts from the first value (Polars ewm_sum_by), so '
-                              "leave out start_from_first_value=.")
+    if not isinstance(start_from_first_value, bool):
+        raise SimplydataError("start_from_first_value= should be True or False.")
     if needs_at_least is not None or empty_cells != "keep":
         raise SimplydataError(f'half_life="{half_life}" goes without needs_at_least= and empty_cells= (Polars '
                               "ewm_sum_by has neither).")
-    count, unit = _dates.read_every(half_life, "add_rolling_column")
+    try:
+        count, unit = _dates.read_every(half_life, "add_rolling_column")
+    except SimplydataError:
+        raise SimplydataError(f'half_life="{half_life}" is not a time simplydata can read. Give a number and a unit, '
+                              'such as half_life="2 days", "12 hours" or "1 week", or a number of rows, such as '
+                              "half_life=10.") from None
     if unit in ("month", "quarter", "year"):
         raise SimplydataError(f'half_life="{half_life}": months and years have different lengths, so give days '
                               'instead, such as half_life="30 days".')
@@ -204,9 +208,18 @@ def running_across(table, name, across, show, step):
     taken = [m for m in made if m in table._frame.columns]
     if taken:
         raise SimplydataError(f'"{taken[0]}" is already a column; give another name.')
-    native = table._frame.to_pandas()[list(across)].astype(float)
-    values = getattr(native, ACROSS_SHOWS[show])(axis=1)  # pandas cumsum(axis=1): the parent does the running sum
-    whole = all(table._frame.schema[c].is_integer() for c in across) and not values.isna().to_numpy().any()
+    import numpy as np
+
+    native = table._frame.to_pandas()[list(across)]
+    whole = all(table._frame.schema[c].is_integer() for c in across) and not native.isna().to_numpy().any()
+    method = ACROSS_SHOWS[show]
+    # pandas cumsum(axis=1) and the others along the row: the parent does the running sum; whole numbers stay
+    # whole numbers (int64, exact), so the sizes are checked first in decimals
+    rough = getattr(native.astype(float), method)(axis=1)
+    if np.isinf(rough.to_numpy()).any() or (whole and (rough.abs() >= 2.0 ** 63).to_numpy().any()):
+        raise SimplydataError(f'The running {show} across {", ".join(across)} gets too big for a number '
+                              "(beyond about 9.2e18 for whole numbers, 1.8e308 for decimals).")
+    values = getattr(native.astype("int64"), method)(axis=1) if whole else rough
     frame = table._frame
     for column, new in zip(across, made):
         got = values[column].to_numpy()
@@ -222,6 +235,26 @@ def running_across(table, name, across, show, step):
     return table._change(f'add running columns {shown} = {show} across {", ".join(across)}', frame)
 
 
+class _OnlyYourOwnPrints(io.TextIOBase):
+    """The output while run_on_each_group runs your function: what simplydata's words print is left out (one sentence
+    for each group would bury the answer), what your own code prints goes through."""
+
+    def __init__(self, real):
+        self._real = real
+
+    def write(self, text):
+        caller = sys._getframe(1).f_code.co_filename  # print() is C code: the frame above is the one that printed
+        if os.path.abspath(caller).startswith(_PACKAGE):
+            return len(text)
+        return self._real.write(text)
+
+    def flush(self):
+        self._real.flush()
+
+
+_PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
+
+
 class WindowGroupWords:
     @friendly
     def run_on_each_group(self: _Same, function=None, for_each_group_in=None):
@@ -233,12 +266,11 @@ class WindowGroupWords:
         The function gets each group's rows as a simplydata table (the group's columns too) and gives back a table,
         a dictionary (one row: {"best": ..., "spread": ...}) or one value (one row, in a column named after the
         function). The group columns come first in the new table, the groups in sorted order (an empty group last);
-        the table itself does not change. The sentences of the words inside the function are not printed, so the
-        output stays one sentence. For one summary per group, find_summary_of(show={"marks": my_measure}) takes a
-        function too. As pandas groupby().apply(f) and Polars group_by().map_groups(f).
+        the table itself does not change. The sentences of simplydata's words inside the function are not printed, so
+        the output stays one sentence (what your own code prints is shown). For one summary per group,
+        find_summary_of(show={"marks": my_measure}) takes a function too. As pandas groupby().apply(f) and Polars
+        group_by().map_groups(f).
         """
-        import pandas as pd
-
         step = "run_on_each_group"
         example = ('For example:\n  def best_two(rows):\n      return rows.keep_biggest_rows(2, by="marks")\n'
                    '  table.run_on_each_group(best_two, for_each_group_in="class")   (with sdata.get_example("marks"))')
@@ -249,8 +281,7 @@ class WindowGroupWords:
         fname = function_name(function)
         frame = nw.maybe_reset_index(self._frame)
         groups = frame.select(keys).unique().sort(keys, nulls_last=True)
-        polars = frame.implementation.is_polars()
-        parts = []
+        answers = []
         for key in groups.iter_rows(named=True):
             mask = None
             for k, v in key.items():
@@ -259,64 +290,81 @@ class WindowGroupWords:
             rows = self._new_table(frame.filter(mask))
             shown = ", ".join(f"{k} = {v}" for k, v in key.items())
             try:
-                with contextlib.redirect_stdout(io.StringIO()):
+                with contextlib.redirect_stdout(_OnlyYourOwnPrints(sys.stdout)):
                     result = function(rows)
             except SimplydataError as error:
                 raise SimplydataError(f"{fname} stopped on the group {shown}:\n{error}") from None
             except Exception as error:  # noqa: BLE001 - the user's own code, said in words
                 raise SimplydataError(f"{fname} stopped on the group {shown}:\n  {type(error).__name__}: {error}\n"
                                       "It gets the group's rows as a simplydata table.") from None
-            parts.append(self._group_answer(result, rows, keys, fname, shown, example))
-        if polars:
-            import polars as pl
-
-            joined = pl.concat(parts, how="diagonal_relaxed") if parts else frame.select(keys).head(0).to_native()
-        else:
-            joined = pd.concat(parts, ignore_index=True) if parts else frame.select(keys).head(0).to_native()
+            answers.append((rows, self._group_answer(result, fname, shown, example)))
+        joined = self._join_answers(answers, keys, frame, fname)
         result = self._new_table(nw.from_native(joined, eager_only=True))
-        print(f"Ran {fname} on each of the {len(parts)} groups of {', '.join(keys)} and joined the answers: "
+        print(f"Ran {fname} on each of the {len(answers)} groups of {', '.join(keys)} and joined the answers: "
               f"{len(joined)} row{'s' if len(joined) != 1 else ''} in a new table (the table itself did not change).")
         return result
 
-    def _group_answer(self, result, rows, keys, fname, shown, example):
-        """One group's answer of run_on_each_group as a frame of the table's engine, the group columns first (taken
-        from the group's own rows, so they keep their kind)."""
+    def _group_answer(self, result, fname, shown, example):
+        """One group's answer: a frame of the table's engine (from a table), or one row as a dict (from a dictionary
+        or one value)."""
         import datetime as _dt
 
-        import pandas as pd
+        import numpy as np
 
         from .columns import _plain_cell
 
-        polars = self._frame.implementation.is_polars()
         if getattr(result, "_is_simplydata_table", False):
             part = result._frame.to_native()
-            if polars and not result._frame.implementation.is_polars():
+            if self._frame.implementation.is_polars() and not result._frame.implementation.is_polars():
                 import polars as pl
 
                 part = pl.from_pandas(part)
-            elif not polars and result._frame.implementation.is_polars():
+            elif not self._frame.implementation.is_polars() and result._frame.implementation.is_polars():
                 part = part.to_pandas()
-        else:
-            if isinstance(result, dict):
-                if not all(isinstance(k, str) for k in result):
-                    raise SimplydataError(f"{fname} gave back a dictionary; its keys become column names, so they "
-                                          "should be text.")
-                part = pd.DataFrame({k: [_plain_cell(v)] for k, v in result.items()})
-            elif result is None or isinstance(result, (bool, numbers.Real, str, _dt.date)):
-                column = fname.replace("()", "") if fname != "your function" else "result"
-                part = pd.DataFrame({column: [_plain_cell(result)]})
-            else:
-                raise SimplydataError(f"{fname} should give back a simplydata table, a dictionary or one value, but "
-                                      f"for the group {shown} it gave back a {type(result).__name__}.\n{example}")
-            if polars:
-                import polars as pl
+            return part
+        if isinstance(result, np.generic):  # NumPy's own True, 2.5 ...: the plain Python value
+            result = result.item()
+        if isinstance(result, dict):
+            if not all(isinstance(k, str) for k in result):
+                raise SimplydataError(f"{fname} gave back a dictionary; its keys become column names, so they should "
+                                      "be text.")
+            return {k: _plain_cell(v) for k, v in result.items()}
+        if result is None or isinstance(result, (bool, numbers.Real, str, _dt.date)):
+            return {fname.replace("()", "") if fname != "your function" else "result": _plain_cell(result)}
+        raise SimplydataError(f"{fname} should give back a simplydata table, a dictionary or one value, but for the "
+                              f"group {shown} it gave back a {type(result).__name__}.\n{example}")
 
-                part = pl.from_pandas(part)
-        part = part.drop([k for k in keys if k in part.columns]) if polars else part.drop(
-            columns=[k for k in keys if k in part.columns])
-        key_row = rows._frame.select(keys).head(1).to_native()
+    def _join_answers(self, answers, keys, frame, fname):
+        """The answers of all groups as one frame of the table's engine, the group columns first (taken from each
+        group's own rows, so they keep their kind). Rows made of values get their column kinds once, from all the
+        groups together, so pandas and Polars tables give the same kinds."""
+        import pandas as pd
+
+        polars = frame.implementation.is_polars()
         if polars:
             import polars as pl
-
-            return pl.concat([key_row.select(pl.all().gather([0] * len(part))), part], how="horizontal")
-        return pd.concat([key_row.iloc[[0] * len(part)].reset_index(drop=True), part.reset_index(drop=True)], axis=1)
+        if not answers:
+            return frame.select(keys).head(0).to_native()
+        of_values = [isinstance(a, dict) for _, a in answers]
+        if any(of_values) and not all(of_values):
+            raise SimplydataError(f"{fname} gave back a table for some groups and a value or dictionary for others; "
+                                  "give back one kind for every group.")
+        if all(of_values):  # a dictionary or one value for each group: one row each, the kinds found once
+            values = pd.DataFrame.from_records([a for _, a in answers])
+            values = values.drop(columns=[k for k in keys if k in values.columns])
+            key_rows = [rows._frame.select(keys).head(1).to_native() for rows, _ in answers]
+            if polars:
+                return pl.concat([pl.concat(key_rows, how="vertical_relaxed"), pl.from_pandas(values)],
+                                 how="horizontal")
+            return pd.concat([pd.concat(key_rows, ignore_index=True), values.reset_index(drop=True)], axis=1)
+        parts = []
+        for rows, part in answers:
+            part = part.drop([k for k in keys if k in part.columns]) if polars else part.drop(
+                columns=[k for k in keys if k in part.columns])
+            key_row = rows._frame.select(keys).head(1).to_native()
+            if polars:
+                parts.append(pl.concat([key_row.select(pl.all().gather([0] * len(part))), part], how="horizontal"))
+            else:
+                parts.append(pd.concat([key_row.iloc[[0] * len(part)].reset_index(drop=True),
+                                        part.reset_index(drop=True)], axis=1))
+        return pl.concat(parts, how="diagonal_relaxed") if polars else pd.concat(parts, ignore_index=True)

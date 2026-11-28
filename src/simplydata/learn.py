@@ -867,10 +867,9 @@ HELP_EXAMPLES = {
                                                'table.add_rolling_column("spread", from_column="temperature", '
                                                'weights="exponential", half_life=3, show="standard deviation", '
                                                'for_each_group_in="city", sorted_by="month_number")\n'
-                                               'table.add_rolling_column("smooth", from_column="temperature", window=5, '
-                                               'window_shape="hann", needs_at_least=3, '
-                                               'for_each_group_in="city", '
-                                               'sorted_by="month_number")\n'
+                                               'table.add_rolling_column("smooth", from_column="temperature", '
+                                               'window=5, window_shape="hann", centre=True, needs_at_least=3, '
+                                               'for_each_group_in="city", sorted_by="month_number")\n'
                                                "table.show_first_rows()"),
     "table.add_running_column": _tx("shop", 'table.add_running_column("sales_so_far", from_column="sales", '
                                             'show="total", for_each_group_in="shop", sorted_by="date")\n'

@@ -117,16 +117,6 @@ class TimeStepWords:
         if groups and total:
             each = " (" + ", ".join(f"{n} for {label}" for label, n in counts) + ")"
         source = "" if every is not None else f" (every {unit_words}: the most common step)"
-        if total and with_the is not None:
-            print(f'Added {total} missing {plural} to "{column}"{each}{source}; the other cells of each new row are '
-                  "those of the nearest date" + (" of its group" if groups else "") + " (the later one when two are "
-                  "as near; pandas resample().nearest()).")
-        elif total:
-            print(f'Added {total} missing {plural} to "{column}"{each}{source}; the new rows have empty cells. '
-                  f'Fill them next: table.fill_empty_cells_in("<column>", with_the="line between neighbours", '
-                  f'sorted_by="{column}"' + (f', for_each_group_in="{groups[0]}"' if len(groups) == 1 else "") + ").")
-        else:
-            print(f'No dates were missing from "{column}"{source}.')
         added = pd.DataFrame(new_rows, columns=[column, *groups]) if new_rows else None
         if added is not None and with_the is not None:
             added = self._nearest_values(native, added, column, groups)
@@ -143,6 +133,16 @@ class TimeStepWords:
                 native_new = pd.concat([frame.to_native(), added], ignore_index=True)
                 native_new = native_new.sort_values([*groups, column], kind="stable").reset_index(drop=True)
             frame = nw.from_native(native_new, eager_only=True)
+        if total and with_the is not None:
+            print(f'Added {total} missing {plural} to "{column}"{each}{source}; the other cells of each new row are '
+                  "those of the nearest date" + (" of its group" if groups else "") + " (the later one when two are "
+                  "as near; pandas resample().nearest()).")
+        elif total:
+            print(f'Added {total} missing {plural} to "{column}"{each}{source}; the new rows have empty cells. '
+                  f'Fill them next: table.fill_empty_cells_in("<column>", with_the="line between neighbours", '
+                  f'sorted_by="{column}"' + (f', for_each_group_in="{groups[0]}"' if len(groups) == 1 else "") + ").")
+        else:
+            print(f'No dates were missing from "{column}"{source}.')
         return self._change(f'add {total} missing dates to "{column}"', frame)
 
     @staticmethod
@@ -156,9 +156,13 @@ class TimeStepWords:
             return added
         parts = []
         new_parts = added.groupby(groups, sort=False, dropna=False) if groups else [((), added)]
-        old = dict(iter(native.groupby(groups, sort=False, dropna=False))) if groups else {(): native}
+        def same(key):  # an empty group (NaN, None) matches itself: NaN != NaN would lose it
+            return tuple(None if pd.isna(v) else v for v in (key if isinstance(key, tuple) else (key,)))
+
+        old = {same(k): part for k, part in native.groupby(groups, sort=False, dropna=False)} if groups else \
+            {(): native}
         for key, new in new_parts:
-            part = old[key]
+            part = old[same(key)]
             source = part.set_index(column)[others].sort_index()
             filled = source.reindex(pd.DatetimeIndex(new[column]), method="nearest")
             parts.append(pd.concat([new.reset_index(drop=True), filled.reset_index(drop=True)], axis=1))

@@ -821,6 +821,20 @@ ROLLING_PANDAS = {"average": "mean", "total": "sum", "median": "median", "smalle
                   "first": "first", "last": "last"}
 ROLLING_LEAST = {"standard deviation": 2, "variance": 2, "skewness": 3, "kurtosis": 4, "correlation": 2,
                  "covariance": 2, "standard error": 2}
+
+
+class _DefaultText(str):
+    """A default value that a word can tell from the same value typed by the user (show="average" typed with
+    by_running= is refused; the default is not). It prints and compares as the plain text."""
+
+
+class _DefaultWhole(int):
+    """A default whole number that a word can tell from the same number typed by the user (window=3 typed with
+    weights="exponential" is refused; the default is not)."""
+
+
+ROLLING_SHOW_DEFAULT = _DefaultText("average")
+ROLLING_WINDOW_DEFAULT = _DefaultWhole(3)
 BY_RUNNING_WINDOW_EXAMPLE = ('For example:\n  def my_range(values):\n      return max(values) - min(values)\n'
                              '  table.add_rolling_column("range_3", from_column="sales", window=3, by_running=my_range)'
                              '   (with sdata.get_example("shop"))')
@@ -2142,7 +2156,8 @@ class ColumnWords:
         return int(rows_back)
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def add_rolling_column(self: _Same, name=None, from_column=None, window=3, show="average", for_each_group_in=None, sorted_by=None,
+    def add_rolling_column(self: _Same, name=None, from_column=None, window=ROLLING_WINDOW_DEFAULT,
+                           show=ROLLING_SHOW_DEFAULT, for_each_group_in=None, sorted_by=None,
                            centre=False, percent=None, center=None, with_column=None, by_running=None,
                            window_shape=None,
                            weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
@@ -2175,14 +2190,16 @@ class ColumnWords:
           table.add_rolling_column("range_3", from_column="sales", window=3, by_running=my_range)
         window_shape="hann" (or "triangle", "hamming", ("gaussian", 2) ...: the windows of sdata.make_window_shape)
         weighs the rows of each window, high in the middle (pandas rolling(win_type=) with SciPy's windows), with
-        show="average", "total", "variance" or "standard deviation".
+        show="average", "total", "variance" or "standard deviation". Give centre=True too, so the high middle sits
+        on the row itself (a trailing hann window of 3 rows weighs only the row before).
         weights="exponential" with half_life=, span= or alpha= (as on add_smoothed_column) gives the exponentially
         weighted "standard deviation", "variance", "total", "correlation" or "covariance" of all the rows so far
         (pandas ewm(), Polars ewm_std, ewm_var, ewm_sum); the weighted average itself is add_smoothed_column(
         test_method="exponential"). start_from_first_value=True (the default, as add_smoothed_column) starts the
         weights at the first value (pandas adjust=False); start_from_first_value=False gives the weights that start
-        afresh at each row (pandas and Polars adjust=True, their default). empty_cells="keep" (the default, as pandas
-        and Polars) counts an empty cell as a step in the weights, "leave out" skips it; the row of an empty cell stays
+        afresh at each row (pandas and Polars adjust=True, their default); show="total" always adds each value to
+        the weighted total before it (pandas ewm().sum() and Polars ewm_sum, adjust=True). empty_cells="keep" (the
+        default, as pandas and Polars) counts an empty cell as a step in the weights, "leave out" skips it; the row of an empty cell stays
         empty. half_life="2 days" with sorted_by= a date column weighs by time (show="total", Polars ewm_sum_by).
           table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10,
                                    show="standard deviation", sorted_by="date")
@@ -2215,7 +2232,7 @@ class ColumnWords:
                                       "gives an empty answer unless needs_at_least= is smaller than the window.")
         function, fname = None, None
         if by_running is not None:
-            if show != "average":
+            if show is not ROLLING_SHOW_DEFAULT:
                 raise SimplydataError(f'Give show= or by_running=, not both: by_running= is the summary of each window '
                                       f'(show="{show}" was given too).')
             if exponential or window_shape is not None:
@@ -2255,7 +2272,7 @@ class ColumnWords:
         least = check_needs_at_least(needs_at_least)
         shape, ewm, polars_time, weight_words = None, None, None, ""
         if exponential:
-            if window != 3:
+            if window is not ROLLING_WINDOW_DEFAULT:
                 raise SimplydataError('window= does not go with weights="exponential": every row so far counts, with '
                                       "a weight that halves every half_life= rows.")
             if centre:
@@ -2286,6 +2303,10 @@ class ColumnWords:
                     raise SimplydataError(f'window="{window}" needs sorted_by= one column of dates or times, such as '
                                           'sorted_by="date".')
                 kind = "time"
+                if not self._frame.filter(nw.col(order[0]).is_null()).is_empty():
+                    raise SimplydataError(f'window="{window}" needs a date in every row of "{order[0]}", but some are '
+                                          "empty. Remove those rows first: "
+                                          f'table.remove_rows_with_empty_cells_in("{order[0]}").')
                 offset = {"second": "s", "minute": "min", "hour": "h", "day": "D", "week": "W"}[unit]
                 offset = f"{count * 7}D" if unit == "week" else f"{count}{offset}"
                 size_words = _dates.every_words(count, unit) if count > 1 else f"1 {unit}"
@@ -2316,6 +2337,15 @@ class ColumnWords:
 
                 native = pl.from_pandas(frame.select(*columns, *order, *keys).to_pandas())
                 expr = pl.col(columns[0]).cast(pl.Float64).ewm_sum_by(order[0], half_life=polars_time[0])
+                values = native.select((expr.over(keys) if keys else expr).alias("v"))["v"].to_list()
+                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
+            if show == "rank" and centre and function is None:
+                # pandas rolling(center=True).rank() ranks the last value of each window, not the middle one: Polars
+                # rolling_rank(center=True) ranks this row's value, on both engines
+                import polars as pl
+
+                native = pl.from_pandas(frame.select(*columns, *keys).to_pandas())
+                expr = pl.col(columns[0]).cast(pl.Float64).rolling_rank(window, min_samples=least, center=True)
                 values = native.select((expr.over(keys) if keys else expr).alias("v"))["v"].to_list()
                 return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
             if not simple:
@@ -2362,7 +2392,9 @@ class ColumnWords:
                 f"place (rank) of {from_column}" if show == "rank" else f"{show} of {from_column}")
         if kind == "exponential":
             what = f"exponentially weighted {what}"
-            start = ("" if polars_time is not None else
+            start = (", each value plus the weighted total before it (the weights start afresh: pandas ewm().sum() "
+                     "and Polars ewm_sum, adjust=True; start_from_first_value= does not change a total)"
+                     if show == "total" else
                      ", starting from the first value (pandas adjust=False)" if start_from_first_value else
                      ", the weights starting afresh at each row (pandas adjust=True)")
             empties = ("" if polars_time is not None else

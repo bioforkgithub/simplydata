@@ -370,7 +370,8 @@ FULL_POINTERS = [
     ("swaplevel", "as_pandas"), ("droplevel", "as_pandas"), ("reindex_like", "as_pandas"),
     ("rename_axis", "as_pandas"), ("reorder_levels", "as_pandas"), ("first_valid_index", "as_pandas"),
     ("last_valid_index", "as_pandas"), ("align", "as_pandas"), ("DataFrame.index", "as_pandas"),
-    ("pipe", "as_pandas"), ("pl.Expr.pipe_with_dtype", "as_pandas"), ("pl.map_groups", "as_pandas"),
+    ("pipe", "as_pandas"), ("pl.Expr.pipe_with_dtype", "as_pandas"),
+    ("pl.map_groups", "run_on_each_group"),  # batch 30 (W7) builds the job, so the hand-over became a pointer
     ("lazy", "as_polars"), ("scan_csv", "table"), ("scan_parquet", "table"), ("collect_all", "table"),
     ("defer", "table"), ("pl.align_frames", "as_polars"), ("pl.list", "split_into_rows"),
     ("Series.arr", "split_into_rows"), ('pl.col("genes").list.sum', "split_into_rows"),

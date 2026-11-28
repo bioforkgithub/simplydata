@@ -254,8 +254,10 @@ def test_exponential_refuses_wrong_input():
         table.add_rolling_column("a", from_column="sales", weights="exponential", alpha=0.3)
     with pytest.raises(SimplydataError, match="one of half_life=, span= or alpha="):
         table.add_rolling_column("a", from_column="sales", weights="exponential", show="variance")
-    with pytest.raises(SimplydataError, match="start_from_first_value=False"):
-        table.add_rolling_column("a", from_column="sales", weights="exponential", alpha=0.3, show="total")
+    # review of batch 30: the total has one rule (adjust=True), so the default no longer fails; a wrong value does
+    with pytest.raises(SimplydataError, match="start_from_first_value= should be True or False"):
+        table.add_rolling_column("a", from_column="sales", weights="exponential", alpha=0.3, show="total",
+                                 start_from_first_value="yes")
     with pytest.raises(SimplydataError, match='goes with weights="exponential"'):
         table.add_rolling_column("a", from_column="sales", half_life=3)
     with pytest.raises(SimplydataError, match='empty_cells= with weights="exponential"'):
@@ -448,3 +450,107 @@ def test_add_missing_dates_refuses_a_table_without_rows():
     df = pd.DataFrame({"date": pd.to_datetime([]), "level": []})
     with pytest.raises(SimplydataError, match="has none"):
         sdata.table(df).add_missing_dates("date", every="day")
+
+
+# ---------------------------------------------------------------- review of batch 30: regression tests
+@pytest.mark.parametrize("fast", ENGINES)
+def test_rank_with_centre_ranks_this_rows_value_as_polars_rolling_rank_center(fast):
+    df = pd.DataFrame({"x": [5.0, 1.0, 9.0, 2.0, 8.0, 3.0, 7.0]})
+    table = sdata.table(df, fast=fast).add_rolling_column("r", from_column="x", window=3, show="rank", centre=True)
+    want = pl.Series([5.0, 1.0, 9.0, 2.0, 8.0, 3.0, 7.0]).rolling_rank(3, center=True)
+    _same(_values(table, "r"), want.to_numpy())
+    _same(_values(table, "r"), [np.nan, 1, 3, 1, 3, 1, np.nan])  # the middle value of each window, ranked
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_exponential_total_has_one_rule_and_the_default_works(fast, capsys):
+    df = pd.DataFrame({"x": [1.0, 2.0, 4.0, 3.0, 5.0]})
+    table = sdata.table(df, fast=fast)
+    table.add_rolling_column("a", from_column="x", weights="exponential", alpha=0.5, show="total")
+    table.add_rolling_column("b", from_column="x", weights="exponential", alpha=0.5, show="total",
+                             start_from_first_value=False)
+    want = df["x"].ewm(alpha=0.5, adjust=True).sum()
+    _same(_values(table, "a"), want)
+    _same(_values(table, "b"), want)
+    _same(_values(table, "a"), pl.Series(df["x"].tolist()).ewm_sum(alpha=0.5).to_numpy())
+    out = capsys.readouterr().out
+    assert out.count("the weights start afresh: pandas ewm().sum() and Polars ewm_sum, adjust=True") == 2
+    assert "starting from the first value" not in out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_run_on_each_group_finds_the_kinds_once_on_both_engines(fast):
+    df = pd.DataFrame({"g": ["a", "b", "c", "a", "b"], "x": [1.0, 2.0, 3.0, 4.0, 5.0]})
+
+    def two_or_nothing(rows):
+        return None if rows.count_rows() == 1 else 2.0
+
+    got = sdata.table(df, fast=fast).run_on_each_group(two_or_nothing, for_each_group_in="g")
+    assert got._frame.schema["two_or_nothing"].is_float()
+    assert [None if v != v else v for v in got.get_column("two_or_nothing").as_numpy().tolist()] == [2.0, 2.0, None]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_run_on_each_group_shows_your_own_prints_and_takes_numpy_values(fast, capsys):
+    df = pd.DataFrame({"g": ["a", "b", "a"], "x": [1.0, 2.0, 3.0]})
+
+    def noisy(rows):
+        print("MY OWN LINE", rows.count_rows())
+        return np.bool_(rows.count_rows() > 1)
+
+    got = sdata.table(df, fast=fast).run_on_each_group(noisy, for_each_group_in="g")
+    out = capsys.readouterr().out
+    assert "MY OWN LINE 2" in out and "MY OWN LINE 1" in out
+    assert "The table has" not in out  # count_rows' own sentence stays quiet
+    assert got.get_column("noisy") == [True, False]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_nearest_dates_with_an_empty_group(fast, capsys):
+    df = pd.DataFrame({"st": [1.0, 1.0, np.nan, np.nan],
+                       "date": pd.to_datetime(["2024-01-01", "2024-01-03", "2024-01-01", "2024-01-03"]),
+                       "v": [1.0, 3.0, 10.0, 30.0]})
+    table = sdata.table(df, fast=fast).add_missing_dates("date", every="day", for_each_group_in="st",
+                                                         with_the="nearest")
+    assert table.count_rows() == 6
+    assert sorted(_values(table, "v").tolist()) == [1.0, 3.0, 3.0, 10.0, 30.0, 30.0]  # ties take the later date
+    assert "Added 2 missing days" in capsys.readouterr().out
+
+
+def test_window_shape_basis_says_the_variance_is_pandas_on_both_engines():
+    from simplydata._method_basis import BASIS
+
+    why = BASIS["table.add_rolling_column window_shape="].why
+    assert "Polars weighs differently" in why and "pandas' weighted variance on both engines" in why
+    df = pd.DataFrame({"x": [2.0, 4.0, 3.0, 9.0, 1.0, 7.0, 5.0]})
+    for fast in ENGINES:
+        table = sdata.table(df, fast=fast).add_rolling_column("v", from_column="x", window=3,
+                                                             window_shape="triangle", show="variance")
+        _same(_values(table, "v"), df["x"].rolling(3, win_type="triang").var())
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_running_across_keeps_whole_numbers_exact_and_refuses_overflow(fast):
+    df = pd.DataFrame({"a": [9007199254740993], "b": [0], "c": [1]})
+    table = sdata.table(df, fast=fast).add_running_column("t", across=["a", "b", "c"], show="total")
+    assert table.get_column("t_c").as_numpy().tolist() == [9007199254740994]
+    big = sdata.table(pd.DataFrame({"a": [10 ** 10], "b": [10 ** 10]}), fast=fast)
+    with pytest.raises(SimplydataError, match="too big"):
+        big.add_running_column("p", across=["a", "b"], show="product")
+
+
+def test_review_plain_errors():
+    table = sdata.get_example("shop")
+    with pytest.raises(SimplydataError, match="half_life=.soon. is not a time"):
+        table.add_rolling_column("a", from_column="sales", weights="exponential", half_life="soon", show="total",
+                                 sorted_by="date")
+    with pytest.raises(SimplydataError, match="Give show= or by_running=, not both"):
+        table.add_running_column("a", from_column="sales", show="total", by_running=max)
+    with pytest.raises(SimplydataError, match="Give show= or by_running=, not both"):
+        table.add_rolling_column("a", from_column="sales", show="average", by_running=max)
+    with pytest.raises(SimplydataError, match="window= does not go with"):
+        table.add_rolling_column("a", from_column="sales", weights="exponential", alpha=0.3, show="variance", window=3)
+    gappy = sdata.table(pd.DataFrame({"date": pd.to_datetime(["2024-01-01", None, "2024-01-03"]),
+                                      "v": [1.0, 2.0, 3.0]}))
+    with pytest.raises(SimplydataError, match="needs a date in every row"):
+        gappy.add_rolling_column("w", from_column="v", window="2 days", sorted_by="date")

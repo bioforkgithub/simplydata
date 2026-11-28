@@ -6494,8 +6494,11 @@ BASIS["table.add_rolling_column window_shape="] = _b(
     "the average.",
     "\"hann\", \"triangle\", \"hamming\", \"blackman\", (\"gaussian\", 2) and the other windows of "
     "sdata.make_window_shape; show=\"total\", \"variance\", \"standard deviation\".",
-    "As pandas rolling(win_type=), which calls SciPy's window functions with sym=True (the same as "
-    "sdata.make_window_shape and Polars rolling_mean(weights=)).", (), "P3",
+    "As pandas rolling(win_type=), which calls SciPy's window functions with sym=True (the same windows as "
+    "sdata.make_window_shape), on both engines. For the average and the total Polars rolling_mean(weights=) and "
+    "rolling_sum(weights=) give the same; for the variance and standard deviation Polars weighs differently from "
+    "pandas, and simplydata gives pandas' weighted variance on both engines. With centre=True the high middle of the "
+    "window sits on the row.", (), "P3",
     "A window of rows; show=\"average\", \"total\", \"variance\" or \"standard deviation\".", "convention")
 BASIS['table.add_rolling_column weights="exponential"'] = _b(
     "start_from_first_value=True: the weights start at the first value (pandas and Polars adjust=False), the same "
@@ -6508,8 +6511,9 @@ BASIS['table.add_rolling_column weights="exponential"'] = _b(
     "and the two agree; pandas and Polars default to adjust=True, which the sentence names and one option gives. The "
     "empty row stays empty as Polars leaves it (pandas carries the value on); the other values are those of pandas "
     "and Polars, which agree.", (), "P5",
-    "One of half_life=, span= or alpha=; show= \"standard deviation\", \"variance\", \"total\" (with "
-    "start_from_first_value=False, as pandas ewm().sum()), \"correlation\" or \"covariance\".", "convention")
+    "One of half_life=, span= or alpha=; show= \"standard deviation\", \"variance\", \"total\" (each value plus "
+    "the weighted total before it, the weights starting afresh: pandas ewm().sum() and Polars ewm_sum, adjust=True, "
+    "whatever start_from_first_value= says), \"correlation\" or \"covariance\".", "convention")
 BASIS["table.add_rolling_column start_from_first_value="] = _b(
     "True (adjust=False), so the spread uses the weights of the exponential average of add_smoothed_column.",
     "False: the weights start afresh at each row (pandas and Polars adjust=True, their default).",
@@ -6517,7 +6521,8 @@ BASIS["table.add_rolling_column start_from_first_value="] = _b(
     "sentence and in the help.", (), "P5", "Goes with weights=\"exponential\".", "convention")
 BASIS["table.add_rolling_column half_life="] = _b(
     "A half-life in rows (half_life=10); a half-life in time (half_life=\"2 days\") weighs each value by the time "
-    "since it, with show=\"total\" (Polars ewm_sum_by on both engines).",
+    "since it, with show=\"total\" (Polars ewm_sum_by on both engines: each value plus the weighted total before "
+    "it, the same rule as the total by rows).",
     "span= or alpha= for the weights in rows.",
     "pandas ewm(times=) gives only the average, and Polars has a time-weighted version for the total only "
     "(ewm_sum_by), so simplydata offers time weights where a parent library has them.", (), "P3",
