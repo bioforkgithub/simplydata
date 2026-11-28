@@ -24,8 +24,9 @@ over for now point to a word; every new word works on a grid of numbers and on a
   `minor`, `minor_submatrix`, `charpoly`, `rowspace`, `left_eigenvects`, `jacobian`, `normalized`).
 - `grid.check_if_grid_is(...)`: 17 new kinds: `"positive definite"`, `"positive semidefinite"`, `"negative
   definite"`, `"negative semidefinite"`, `"mixed signs"`, `"diagonalizable"`, `"power becomes zero"`,
-  `"anti-symmetric"`, `"square"`, `"all zeros"`, `"identity"`, `"almost upper triangle"`, `"almost lower triangle"`, `"strongly diagonally
-  dominant"`, `"weakly diagonally dominant"`, `"staircase form"`, `"with letters"` (SymPy `is_positive_definite`
+  `"anti-symmetric"`, `"square"`, `"all zeros"`, `"identity"`, `"almost upper triangle"`, `"almost lower
+  triangle"`, `"strongly diagonally dominant"`, `"weakly diagonally dominant"`, `"staircase form"`, `"with
+  letters"` (SymPy `is_positive_definite`
   ... `is_symbolic`). Plain names, with the textbook names as other names: "mixed signs" (indefinite), "power
   becomes zero" (nilpotent), "almost upper triangle" and "almost lower triangle" (upper and lower Hessenberg),
   "staircase form" (row echelon form), "anti-symmetric" (skew-symmetric). On a grid of numbers the definite kinds
