@@ -1123,7 +1123,10 @@ _TEXT = [
     ('table.add_column_with_part_of_text("number", from_column="sample_id", matches_pattern="[0-9]+")',
      "extract extract_groups"),
     ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) for new columns, or '
-     'table.split_into_rows("genes", separator=";") for new rows', "split split_exact splitn rsplit"),
+     'table.split_into_rows("genes", separator=";") for new rows', "split split_exact splitn"),
+    # batch 32 (S6, approved by Manish 2026-11-28): splitting and finding from the end
+    ('table.split_column("name", separator=" ", into=["first_names", "last_name"], from_the_end=True) splits at '
+     "the last separators", "rsplit rpartition"),
     ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ") joins columns side by '
      'side; table.find_summary_of("name", show=["joined text"], for_each_group_in="class") joins the text of many '
      "rows into one cell", "join cat concat"),
@@ -1131,7 +1134,9 @@ _TEXT = [
      'every_match=True)',
      "extractall findall extract_all extract_many find_many"),
     ('table.add_column_with_part_of_text("where_an", from_column="name", position_of="an")',
-     "find index rfind rindex"),
+     "find index"),
+    ('table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)',
+     "rfind rindex"),
     ('table.turn_into_lowercase("name")', "lower to_lowercase casefold"),
     ('table.turn_into_uppercase("name")', "upper to_uppercase"),
     ('table.turn_into_title_case("name")', "title to_titlecase"),
@@ -1300,8 +1305,10 @@ _NUMPY = [
     ('table.add_column("due", "add_working_days(date, 10)"), on a table', "busday_offset"),
     ('table.add_column_with_part_of_date("working", from_column="date", part="is working day"), on a table',
      "is_busday"),
-    ('sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day"): Monday to Friday (holidays are '
-     "left to NumPy: numbers.as_numpy())", "busdaycalendar"),
+    # batch 32 (S5, approved by Manish 2026-11-28): holidays are skipping_dates=
+    ('sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", skipping_dates=["2026-12-25", '
+     '"2026-12-26"]): Monday to Friday without those dates (count_working_days and add_working_days take '
+     "skipping_dates= too)", "busdaycalendar"),
     ("numbers.find_average()", "mean average nanmean"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
@@ -1999,7 +2006,10 @@ _SCIPY = [
     # cspline2d, qspline2d, spline_filter, sepfir2d, order_filter, hilbert2, correlate2d and firwin_2d: grid words
     # since batches 20-21 (below)
     (_SIGNAL_HAND_OVER, "BadCoefficients check_COLA closest_STFT_dual_window gauss_spline symiirorder1 symiirorder2 "
-                        "correlation_lags unique_roots"),
+                        "unique_roots"),
+    # batch 32 (S7, approved by Manish 2026-11-28): the lags of a cross-correlation are its "shift" column
+    ('table.find_correlation_between("signal", "vibration", rows_back=12, sorted_by="time") gives the '
+     'cross-correlation at each shift from -12 to 12 rows (the lags, in the column "shift")', "correlation_lags"),
 ]
 
 # families for 100 %, batches 14-16 (approved by Manish 2026-11-28): the names of scipy.optimize, integrate and
@@ -2946,7 +2956,7 @@ _TEXT_FINAL = [
     ('table.keep_rows_where("name", matches_pattern="^[A-Z]+$") keeps text that matches a pattern (letters in '
      "capitals, small letters or spaces)", "isupper islower istitle isspace isascii"),
     ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) splits text at the separator',
-     "partition rpartition"),
+     "partition"),
     ('table.replace_text_in("name", "Mr ", with_value="") replaces part of a text', "slice_replace translate"),
     ('table.add_column("name_twice", by_joining_text=["name", "name"], separator="") joins text; repeating it is '
      "left to pandas: table.as_pandas()", "repeat"),
@@ -3278,6 +3288,13 @@ _NPSTRINGS = [
     ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) splits text at the'
      ' separator',
      'partition'),
+    # batch 32 (S6, approved by Manish 2026-11-28): from the end
+    ('table.split_column("name", separator=" ", into=["first_names", "last_name"], from_the_end=True) splits text '
+     'at the last separator',
+     'rpartition'),
+    ('table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True) '
+     '(the last match)',
+     'rfind rindex'),
     ('table.keep_rows_where("name", is_equal_to="Chen Li") compares text (is_not_equal_to= for the '
      'opposite)',
      'equal not_equal'),
@@ -3285,10 +3302,10 @@ _NPSTRINGS = [
      '(letters: "^[A-Za-z]+$")',
      'isalnum isalpha isdecimal isdigit isnumeric islower isupper isspace istitle'),
     (_PANDAS_HAND_OVER
-     + ' the other text steps on arrays work (padding at the end or both ends, the last match, '
+     + ' the other text steps on arrays work (padding at the end or both ends, '
      'repeating, formatting, comparing text by order, codes); text in simplydata lives in table ' 'columns',
-     'center decode encode expandtabs greater greater_equal less less_equal ljust mod multiply rfind '
-     'rindex rpartition swapcase translate'),
+     'center decode encode expandtabs greater greater_equal less less_equal ljust mod multiply '
+     'swapcase translate'),
 ]
 _SPARSE = [
     ('sdata.number_grid(kind="identity", size=3)',
@@ -3359,11 +3376,20 @@ _SCIPY_REVIEW = [
      'ClusterError'),
     ('sdata.number_block("file.nc") reads a netCDF file',
      'netcdf_file netcdf_variable'),
+    # batch 32 (S4, approved by Manish 2026-11-28): MATLAB files are read and written by number blocks
+    ('sdata.number_block("experiment.mat", values="signals") reads one variable of a MATLAB file (SciPy '
+     'io.loadmat)',
+     'loadmat'),
+    ('block.save("out.mat") writes a MATLAB file (SciPy io.savemat)',
+     'savemat'),
+    ('sdata.show_whats_inside("experiment.mat") lists the variables of a MATLAB file (SciPy io.whosmat); '
+     'sdata.number_block("experiment.mat") without values= lists them too',
+     'whosmat'),
     (_SCIPY_HAND_OVER
-     + ' MATLAB, IDL, Matrix Market, Harwell-Boeing and Fortran files work (then give the numbers to '
+     + ' IDL, Matrix Market, Harwell-Boeing and Fortran files work (then give the numbers to '
      'sdata.number_list or sdata.table)',
-     'FortranEOFError FortranFile FortranFormattingError hb_read hb_write loadmat mminfo mmread mmwrite '
-     'readsav savemat whosmat'),
+     'FortranEOFError FortranFile FortranFormattingError hb_read hb_write mminfo mmread mmwrite '
+     'readsav'),
     (_SCIPY_HAND_OVER
      + ' its physical constants and units work (simplydata has none of its own; a constant goes into a'
      ' formula with formula.put_in)',
@@ -3386,12 +3412,34 @@ _SCIPY_REVIEW = [
     ('table.find_distances_to_rows_of(other, using=["east", "north"]) (measure= "chebyshev", '
      '"canberra" or "cosine" too)',
      'chebyshev canberra cosine'),
+    # batch 32 (S2, approved by Manish 2026-11-28): the other distances are measures of find_distances_between_rows
+    ('table.find_distances_between_rows(measure="correlation") (1 minus the correlation of two rows)',
+     'correlation'),
+    ('table.find_distances_between_rows(measure="dice") (on present / absent)',
+     'dice'),
+    ('table.find_distances_between_rows(measure="jensen-shannon")',
+     'jensenshannon'),
+    ('table.find_distances_between_rows(measure="mahalanobis")',
+     'mahalanobis'),
+    ('table.find_distances_between_rows(measure="rogers-tanimoto") (on present / absent)',
+     'rogerstanimoto'),
+    ('table.find_distances_between_rows(measure="russell-rao") (on present / absent)',
+     'russellrao'),
+    ('table.find_distances_between_rows(measure="standardized euclidean")',
+     'seuclidean'),
+    ('table.find_distances_between_rows(measure="sokal-sneath") (on present / absent)',
+     'sokalsneath'),
+    ('table.find_distances_between_rows(measure="squared euclidean")',
+     'sqeuclidean'),
+    ('table.find_distances_between_rows(measure="yule") (on present / absent)',
+     'yule'),
+    ('table.find_distances_to_rows_of(other, using=["east", "north"], test_method="hausdorff") (the Hausdorff '
+     'distance between two sets of points, each way)',
+     'directed_hausdorff'),
     (_SCIPY_HAND_OVER
-     + ' the other distances work (squared Euclidean, correlation, Mahalanobis, Jensen-Shannon, Dice, '
-     'Yule ...)',
-     'CDistMetricWrapper Callable MetricInfo PDistMetricWrapper correlation dice directed_hausdorff '
-     'is_valid_dm is_valid_y jensenshannon mahalanobis num_obs_dm num_obs_y partial rel_entr '
-     'rogerstanimoto russellrao seuclidean sokalsneath sqeuclidean yule'),
+     + " the distance functions' own helpers work (wrappers, checks, relative entropy)",
+     'CDistMetricWrapper Callable MetricInfo PDistMetricWrapper '
+     'is_valid_dm is_valid_y num_obs_dm num_obs_y partial rel_entr'),
     ('sdata.number_grid(kind="rotation", axis="x", by_degrees=30) makes a rotation; '
      'grid.find_best_rotation_to(...) finds the best one between two sets of points',
      'Rotation'),
@@ -3410,20 +3458,50 @@ _HIERARCHY = [
      'complete'),
     ('chart.draw_cluster_tree(columns=["blaTEM", "sul1"])',
      'dendrogram set_link_color_palette'),
+    # batch 32 (S3, approved by Manish 2026-11-28): three more linkages, the tree fit and the best leaf order
+    ('table.add_clusters(how_many=3, test_method="hierarchical", linkage="centroid")',
+     'centroid'),
+    ('table.add_clusters(how_many=3, test_method="hierarchical", linkage="median")',
+     'median'),
+    ('table.add_clusters(how_many=3, test_method="hierarchical", linkage="weighted")',
+     'weighted'),
+    ('table.add_clusters(how_many=3, test_method="hierarchical", show="tree fit") gives the height at which the '
+     'tree joins each pair of rows and the cophenetic correlation',
+     'cophenet'),
+    ('chart.draw_cluster_tree(columns=["blaTEM", "sul1"], order_leaves_best=True)',
+     'optimal_leaf_ordering'),
     (_SCIPY_HAND_OVER
-     + " the cluster tree's other tools work (centroid, median and weighted linkage, cophenetic "
-     'distances, checks and conversions); the clusters are table.add_clusters(how_many=3, '
-     'test_method="hierarchical")',
-     'ClusterNode ClusterWarning DisjointSet centroid cophenet correspond from_mlab_linkage inconsistent '
+     + " the cluster tree's other tools work (checks and conversions); the clusters are "
+     'table.add_clusters(how_many=3, test_method="hierarchical")',
+     'ClusterNode ClusterWarning DisjointSet correspond from_mlab_linkage inconsistent '
      'is_isomorphic is_monotonic is_valid_im is_valid_linkage leaves_list maxRstat maxdists maxinconsts '
-     'median num_obs_linkage optimal_leaf_ordering to_mlab_linkage to_tree weighted'),
+     'num_obs_linkage to_mlab_linkage to_tree'),
 ]
 _STATS_REVIEW = [
+    # batch 32 (S1, approved by Manish 2026-11-28): spread-out (quasi-random) points
+    ('sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with_seed=1)',
+     'Sobol'),
+    ('sdata.make_spread_out_points("halton", how_many=50, dimensions=2, with_seed=1)',
+     'Halton'),
+    ('sdata.make_spread_out_points("latin hypercube", how_many=20, dimensions=3, with_seed=1)',
+     'LatinHypercube'),
+    ('sdata.make_spread_out_points("poisson disk", how_many=100, dimensions=2, with_seed=1)',
+     'PoissonDisk'),
+    ('sdata.make_spread_out_points("normal", how_many=64, averages=[0, 0], covariance=[[1, 0.5], [0.5, 2]], '
+     'with_seed=1)',
+     'MultivariateNormalQMC'),
+    ('sdata.make_spread_out_points("multinomial", how_many=8, tries=10, chances=[0.2, 0.3, 0.5], with_seed=1)',
+     'MultinomialQMC'),
+    ('sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with_seed=1) prints the discrepancy and the '
+     'smallest distance between two points',
+     'discrepancy geometric_discrepancy'),
+    ('sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, between=[[0, 10], [5, 6]], with_seed=1) '
+     'puts the points between those ends',
+     'scale'),
     (_SCIPY_HAND_OVER
-     + ' stats.qmc works (spread-out, quasi-random points and their discrepancy); random numbers are '
-     'sdata.make_random_numbers(how_many=100, between=[0, 1], with_seed=1)',
-     'Halton LatinHypercube MultinomialQMC MultivariateNormalQMC PoissonDisk QMCEngine Sobol discrepancy '
-     'geometric_discrepancy scale update_discrepancy'),
+     + ' the quasi-random engines\' base class and inner steps work; the points are '
+     'sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with_seed=1)',
+     'QMCEngine update_discrepancy'),
 ]
 _MATRIX = [
     ('grid.find_determinant(exactly=True)',

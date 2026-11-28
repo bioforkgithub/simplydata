@@ -244,7 +244,9 @@ GROUPS = [
     # Number words: "nums.name" is a step on numbers, "grid.name" a step on a grid of numbers.
     ("Numbers: make and look", ["sdata.number_list", "sdata.make_random_numbers", "nums.show",
                                 "nums.show_first_numbers", "nums.show_last_numbers", "nums.get_number_at", "nums.count",
-                                "nums.count_empty_numbers"]),
+                                "nums.count_empty_numbers",
+                                # batch 32 (approved by Manish 2026-11-28, S1): SciPy stats.qmc
+                                "sdata.make_spread_out_points"]),
     ("Numbers: maths in words", ["nums.add", "nums.subtract", "nums.times", "nums.divide_by", "nums.raise_to_power",
                                  "nums.take_square_root", "nums.take_absolute_value", "nums.round_to", "nums.take_log",
                                  "nums.take_exp", "nums.turn_into_running_total",
@@ -846,9 +848,13 @@ HELP_EXAMPLES = {
                                               'part="weekday name")\n'
                                               'table.find_average_of("sales", for_each_group_in="weekday")'),
     "table.add_column_with_part_of_text": _tx("marks", 'table.add_column_with_part_of_text("initial", from_column="name", '
-                                               'first_characters=1)\ntable.show_first_rows()'),
+                                               'first_characters=1)\ntable.show_first_rows()\n'
+                                               'table.add_column_with_part_of_text("last_a", from_column="name", '
+                                               'position_of="a", from_the_end=True)'),
     "table.split_column": _tx("fruit", 'table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])\n'
-                                       "table.show_first_rows()"),
+                                       "table.show_first_rows()\ntable.undo()\n"
+                                       'table.split_column("shop", separator=" ", into=["first_words", "last_word"], '
+                                       "from_the_end=True)"),
     "table.split_into_rows": _tx("fjord_samples", 'table.split_into_rows("crew", separator=";")\n'
                                                   'table.count_each("crew")'),
     "table.replace_text_in": _tx("fruit", 'table.replace_text_in("shop", " shop", with_value="")\ntable.count_each("shop")'),
@@ -1177,10 +1183,12 @@ HELP_EXAMPLES = {
         components.show()"""),
     "table.add_clusters": _tx("meadow", """\
         table.add_clusters(how_many=2)
-        table.count_rows(for_each_group_in="cluster", across="grazed")"""),
+        table.count_rows(for_each_group_in="cluster", across="grazed")
+        fit = table.add_clusters(how_many=2, test_method="hierarchical", linkage="weighted", show="tree fit")"""),
     "table.find_distances_between_rows": _tx("meadow", """\
         distances = table.find_distances_between_rows(measure="bray-curtis", names="plot")
-        distances.show_first_rows(3)"""),
+        distances.show_first_rows(3)
+        allowing = table.find_distances_between_rows(measure="mahalanobis", names="plot")"""),
     "table.add_nmds": _tx("meadow", """\
         table.add_nmds(measure="bray-curtis")
         chart = table.start_chart()
@@ -1231,7 +1239,10 @@ HELP_EXAMPLES = {
         table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
         table.show_first_rows(3)"""),
     "table.find_trend_of": _tx("visitors", 'table.find_trend_of("visitors", sorted_by="month", for_each_group_in="museum")'),
-    "sdata.make_run_of_dates": 'import simplydata as sdata\ntable = sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")',
+    "sdata.make_run_of_dates": "\n".join([
+        "import simplydata as sdata", 'table = sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")',
+        'working = sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", '
+        'skipping_dates=["2026-12-25", "2026-12-26"])']),
     "table.add_missing_dates": _tx("river", """\
         table.add_missing_dates("date", every="day", for_each_group_in="station")
         table.fill_empty_cells_in("nitrate", with_the="line between neighbours", sorted_by="date", for_each_group_in="station")"""),
@@ -1410,6 +1421,16 @@ HELP_EXAMPLES = {
         dice.show()
         heights = sdata.make_random_numbers(how_many=100, average=150, standard_deviation=8, with_seed=1)
         heights.find_average()"""),
+    # batch 32 (approved by Manish 2026-11-28, S1): spread-out points (SciPy stats.qmc)
+    "sdata.make_spread_out_points": textwrap.dedent("""\
+        import simplydata as sdata
+        points = sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, between=[0, 10], with_seed=1)
+        print(points.count_rows())
+        plan = sdata.make_spread_out_points("latin hypercube", how_many=20, dimensions=3, with_seed=1)
+        normal = sdata.make_spread_out_points("normal", how_many=16, averages=[0, 0], covariance=[[1, 0.5], [0.5, 2]],
+                                              with_seed=1)
+        counts = sdata.make_spread_out_points("multinomial", how_many=8, tries=10, chances=[0.2, 0.3, 0.5],
+                                              with_seed=1)"""),
     "nums.show": _nx("numbers.show()"),
     "nums.show_first_numbers": _nx("numbers.show_first_numbers(3)"),
     "nums.show_last_numbers": _nx("numbers.show_last_numbers(2)"),
@@ -1570,7 +1591,8 @@ HELP_EXAMPLES = {
     # NumPy + SciPy phase, batch 2: files
     "sdata.show_whats_inside": _seax('block.save("sst_monthly.nc")\nsdata.show_whats_inside("sst_monthly.nc")'),
     "block.save": _seax('block.save("sst.nc")\nsst = sdata.number_block("sst.nc", values="values")\n'
-                      'print(sst.find_shape())'),
+                      'print(sst.find_shape())\nblock.save("sst.mat")\nmatlab = sdata.number_block("sst.mat", '
+                      'values="values")'),
     # labels, dates and places
     "block.get_labels_of": _seax('times = block.get_labels_of("time")\ntimes.show()'),
     "block.add_labels_to": _seax('block.add_labels_to("latitude", [60, 61, 62, 63])\n'
@@ -1828,7 +1850,9 @@ HELP_EXAMPLES.update({
     "table.find_distances_to_rows_of": _tx("stations", 'other = sdata.table(sdata.get_example("stations"))\n'
                                                        "table.keep_first_rows(3)\nother.keep_last_rows(2)\n"
                                                        'table.find_distances_to_rows_of(other, using=["east", "north"], '
-                                                       'names="station")'),
+                                                       'names="station")\n'
+                                                       'table.find_distances_to_rows_of(other, using=["east", '
+                                                       '"north"], test_method="hausdorff", names="station")'),
     "table.find_fence_around": _tx("stations", 'corners = table.find_fence_around(x="east", y="north")\n'
                                                "print(corners)"),
 })

@@ -1012,7 +1012,7 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
     ("sympy.stats.Wald", "as_sympy()", 'distribution("wald"'),
     ("sympy.stats.covariance", "as_sympy()", "find_correlation_between"),
     ("scipy.cluster.hierarchy.complete", 'linkage="complete"', "show_all_words"),
-    ("scipy.cluster.hierarchy.median", "as_numpy()", "find_median"),
+    ("scipy.cluster.hierarchy.median", 'linkage="median"', "find_median"),  # batch 32 pointer
     ("scipy.sparse.kron", "kron works", "show_all_words"),
     ("scipy.sparse.linalg.onenormest", 'kind="biggest column total"', "show_all_words"),
     ("df.ewm(span=3).mean", "adjust=False", "show_all_words"),
@@ -1021,8 +1021,8 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
     ("np.ma.masked_where", "with_value=None", "with_value=100"),
     ("np.ma.make_mask", "as_numpy()", "show_all_words"),
     ("np.strings.ljust", "as_pandas()", "add_zeros_in_front_of"),
-    ("np.strings.rfind", "as_pandas()", "position_of"),
-    ("scipy.spatial.distance.sqeuclidean", "as_numpy()", "find_distances_between_rows"),
+    ("np.strings.rfind", "from_the_end=True", "as_pandas()"),  # batch 32 pointer
+    ("scipy.spatial.distance.sqeuclidean", 'measure="squared euclidean"', "as_numpy()"),  # batch 32
     ("sympy.Matrix.left_eigenvects", "as_sympy", "find_eigenvalues"),
     ("scipy.sparse.csgraph.connected_components", "as_numpy()", "find_each_patch_that"),
     ("scipy.constants.c", "as_numpy()", "show_all_words"),
