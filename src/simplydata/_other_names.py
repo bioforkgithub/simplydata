@@ -83,8 +83,8 @@ _SDATA = [
      "explain_all"),
     ("table.as_polars(), then pl.align_frames(...) in Polars: simplydata tables have no row index to line up",
      "align_frames"),
-    ('table.as_pandas(), then df.groupby("class").apply(my_function), and give the result to sdata.table to come '
-     "back", "map_groups"),
+    ('table.run_on_each_group(my_function, for_each_group_in="class") runs your own function on the rows of each '
+     "group and joins the answers (batch 30)", "map_groups"),
     # Tables finishing PR (API audit 2026-11-25): a table from data already in Python
     ('sdata.table({"name": ["Asha", "Ben"], "marks": [61, 73]}) for a dict of columns, a list of rows (dicts), '
      "or a pandas or Polars table", "from_dict from_dicts from_records from_arrow from_numpy from_pandas "
@@ -610,7 +610,8 @@ _TABLE = [
     # Numbers phase, batch 3 (approved by Manish 2026-11-25): nearest rows, distances to another table, the fence
     # Tables finishing PR (API audit of pandas 3.1.1 and Polars 2.1.0, 2026-11-25): names with a word but no pointer
     ('table.add_column("label", by_running=make_label) runs your own Python function on each row; a function for '
-     'each group is left to pandas: table.as_pandas()', "apply map_rows map_elements map_columns map_batches"),
+     'each group is table.run_on_each_group(my_function, for_each_group_in="class"), and one for each window '
+     'add_rolling_column(..., by_running=my_function)', "apply map_rows map_elements map_columns map_batches"),
     ('table.fill_empty_cells_in("price", with_the="value above")', "ffill forward_fill pad"),
     ('table.fill_empty_cells_in("price", with_the="value below")', "bfill backward_fill backfill"),
     ('table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date")', "interpolate_by"),
@@ -1220,9 +1221,10 @@ _GROUPS = [
     ('table.find_correlation_between("hours", "marks") on the rows of one group (table.keep_rows_where first)',
      "corrwith"),
     ('table.add_column("share", "marks / total(marks) * 100", for_each_group_in="class")', "transform"),
-    ('table.as_pandas(), then df.groupby("class").apply(my_function), and give the result to sdata.table to come '
-     'back (simplydata runs your own function on each row with table.add_column(by_running=))',
-     "apply map_groups pipe"),
+    ('table.run_on_each_group(my_function, for_each_group_in="class") runs your own function on the rows of each '
+     "group and joins the answers into one table", "apply map_groups"),
+    ("table.as_pandas() hands the table to pandas, where pipe works (simplydata words chain one after the other)",
+     "pipe"),
     ('table.keep_biggest_rows(1, by="marks", for_each_group_in="class")', "idxmax arg_max"),
     ('table.keep_smallest_rows(1, by="marks", for_each_group_in="class")', "idxmin arg_min"),
     ('table.add_row_number_column("number", for_each_group_in="class")', "cumcount"),
@@ -1234,12 +1236,10 @@ _GROUPS = [
      "cummax cum_max"),
     ('table.add_running_column("lowest_so_far", from_column="marks", show="smallest", for_each_group_in="class")',
      "cummin cum_min"),
-    ('table.as_pandas(), then df["price"] = df.groupby("shop")["price"].ffill() in pandas, and give the result to '
-     "sdata.table to come back (table.fill_empty_cells_in(\"price\", with_the=\"value above\") fills the whole "
-     "column)", "ffill forward_fill"),
-    ('table.as_pandas(), then df["price"] = df.groupby("shop")["price"].bfill() in pandas, and give the result to '
-     "sdata.table to come back (table.fill_empty_cells_in(\"price\", with_the=\"value below\") fills the whole "
-     "column)", "bfill backward_fill"),
+    ('table.fill_empty_cells_in("price", with_the="value above", sorted_by="date", for_each_group_in="shop") '
+     "fills each gap from the row above in its own group", "ffill forward_fill"),
+    ('table.fill_empty_cells_in("price", with_the="value below", sorted_by="date", for_each_group_in="shop") '
+     "fills each gap from the row below in its own group", "bfill backward_fill"),
     ('table.find_summary_of("marks", show=["variance", "standard error", "skewness", "kurtosis"], '
      'for_each_group_in="class")', "var sem skew kurt kurtosis"),
     ('table.find_summary_of("marks", show=["count", "average", "standard deviation", "smallest", "percentile 25", '
@@ -2861,8 +2861,9 @@ _TABLE_FINAL = [
     # positions and order
     ('table.add_rank_column("rank", from_column="marks") gives the place of each row in the order of a column',
      "arg_sort"),
-    (_POLARS_HAND_OVER + " rolling_rank works (the rank inside each moving window; table.add_rank_column ranks the "
-     "whole column)", "rolling_rank rolling_rank_by"),
+    ('table.add_rolling_column("rank_3", from_column="marks", window=3, show="rank") gives the rank inside each '
+     'moving window (window="7 days" with sorted_by= a date for a window of time); table.add_rank_column ranks the '
+     "whole column", "rolling_rank rolling_rank_by"),
     ('table.add_row_number_column("number", for_each_group_in="station"), then table.keep_rows_where(...) gives '
      "the row numbers where a condition holds", "arg_true index_of search_sorted lower_bound upper_bound"),
     ('table.sort_by("marks"): Polars set_sorted only marks a column as sorted, which simplydata does not need',
@@ -2872,17 +2873,21 @@ _TABLE_FINAL = [
      'values into bins (into_equal_groups=4 for bins of the same size)',
      "bin bin_intervals bin_quantiles bin_ranks"),
     # running, rolling and smoothed values
-    (_POLARS_HAND_OVER + " the spread and sum of an exponentially weighted window work; the weighted average itself "
-     'is table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", sorted_by="time")',
-     "ewm_std ewm_sum ewm_sum_by ewm_var"),
+    ('table.add_rolling_column("spread", from_column="signal", weights="exponential", half_life=10, '
+     'show="standard deviation", sorted_by="time") (show="variance", "total"; half_life="2 days" weighs by time); the '
+     'weighted average itself is table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", '
+     'sorted_by="time")', "ewm_std ewm_sum ewm_sum_by ewm_var"),
     ('table.add_rolling_column("skew", from_column="temperature", show="skewness") (show="kurtosis" for the '
      "kurtosis of each window)", "rolling_skew rolling_kurtosis"),
-    (_PANDAS_HAND_OVER + " a function of your own on each window works (df.rolling(3).apply(f)); the usual summaries "
-     'are table.add_rolling_column("spread", from_column="temperature", show="standard deviation")', "rolling_map"),
-    (_POLARS_HAND_OVER + " folds and running steps of your own work; the usual running totals are "
-     'table.add_running_column("sales_so_far", from_column="sales", show="total") (show="product", "biggest", '
-     '"smallest", "count"), and a total across columns is table.add_column("both", "marks + hours")',
-     "cumulative_eval cum_fold cum_reduce cum_sum_horizontal fold reduce"),
+    ('table.add_rolling_column("range_3", from_column="temperature", window=3, by_running=my_range) runs your own '
+     "function on each window", "rolling_map"),
+    ('table.add_running_column("range_so_far", from_column="sales", by_running=my_range) runs your own function '
+     "on the rows so far", "cumulative_eval"),
+    ('table.add_running_column("so_far", across=["hours", "marks"], show="total") goes from left to right along '
+     'each row, one new column for each (show="product", "smallest", "biggest")',
+     "cum_fold cum_reduce cum_sum_horizontal"),
+    (_POLARS_HAND_OVER + " folds of your own work; a total across columns is table.add_column(\"both\", \"marks + "
+     "hours\")", "fold reduce"),
     ('table.find_each_peak_that("temperature", is_at_least=10) finds the peaks of a column (find_each_dip_that the '
      "dips)", "peak_max peak_min"),
     # bits
@@ -3853,9 +3858,14 @@ _ROLLING = [
     ('table.add_rolling_column("smooth", from_column="temperature", window=3, show="average"): show='
      ' the summary, window= the size, sorted_by= the order',
      'agg aggregate window center closed min_periods on step'),
-    (_PANDAS_HAND_OVER
-     + ' the other rolling steps work (a function of your own, ranks, first and last values)',
-     'apply exclusions first last method ndim nunique obj pipe rank sem win_type'),
+    ('table.add_rolling_column("smooth", from_column="temperature", show="first")', 'first'),
+    ('table.add_rolling_column("smooth", from_column="temperature", show="last")', 'last'),
+    ('table.add_rolling_column("kinds", from_column="temperature", show="count of different values")', 'nunique'),
+    ('table.add_rolling_column("place", from_column="temperature", show="rank")', 'rank'),
+    ('table.add_rolling_column("error", from_column="temperature", show="standard error")', 'sem'),
+    ('table.add_rolling_column("range_3", from_column="temperature", window=3, by_running=my_range)', 'apply'),
+    ('table.add_rolling_column("smooth", from_column="temperature", window=5, window_shape="hann")', 'win_type'),
+    (_PANDAS_HAND_OVER + ' the settings of its window object work', 'exclusions method ndim obj pipe'),
 ]
 _EXPANDING = [
     ('table.add_running_column("so_far", from_column="sales", show="average")',
@@ -3871,27 +3881,46 @@ _EXPANDING = [
     ('table.add_running_column("so_far", from_column="sales", show="total"): show= the running '
      'summary, sorted_by= the order',
      'agg aggregate min_periods'),
-    (_PANDAS_HAND_OVER + ' the other growing-window steps work (spread, percentiles, a function of your own)',
-     'apply center closed corr cov exclusions first kurt last median method ndim nunique obj on pipe '
-     'quantile rank sem skew std step var win_type window'),
+    ('table.add_running_column("so_far", from_column="sales", show="median")', 'median'),
+    ('table.add_running_column("so_far", from_column="sales", show="standard deviation")', 'std'),
+    ('table.add_running_column("so_far", from_column="sales", show="variance")', 'var'),
+    ('table.add_running_column("so_far", from_column="sales", show="skewness")', 'skew'),
+    ('table.add_running_column("so_far", from_column="sales", show="kurtosis")', 'kurt'),
+    ('table.add_running_column("so_far", from_column="sales", show="percentile", percent=90)', 'quantile'),
+    ('table.add_running_column("so_far", from_column="sales", show="standard error")', 'sem'),
+    ('table.add_running_column("so_far", from_column="sales", show="count of different values")', 'nunique'),
+    ('table.add_running_column("so_far", from_column="sales", show="rank")', 'rank'),
+    ('table.add_running_column("so_far", from_column="sales", show="first")', 'first'),
+    ('table.add_running_column("so_far", from_column="sales", show="last")', 'last'),
+    ('table.add_running_column("so_far", from_column="sales", with_column="customers", show="correlation")',
+     'corr'),
+    ('table.add_running_column("so_far", from_column="sales", with_column="customers", show="covariance")',
+     'cov'),
+    ('table.add_running_column("range_so_far", from_column="sales", by_running=my_range)', 'apply'),
+    (_PANDAS_HAND_OVER + ' the settings of its growing window work',
+     'center closed exclusions method ndim obj on pipe step win_type window'),
 ]
 _EWM = [
     ('table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", '
      'sorted_by="time") (as ewm(span=3, adjust=False).mean(): each value is weighted from the start)',
      'mean agg aggregate'),
-    (_PANDAS_HAND_OVER
-     + " ewm(adjust=True) works (weights that start afresh, pandas' default); simplydata's smoothing "
-     'is adjust=False',
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="standard deviation", start_from_first_value=False) gives ewm(adjust=True), the weights that start afresh '
+     "(the pandas default); start_from_first_value=True, the default, is adjust=False, as simplydata's smoothing",
      'adjust'),
     ('table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", span=3, '
      'sorted_by="time") (alpha=, span=, half_life= or com= sets the weights)',
      'alpha span halflife com'),
-    (_PANDAS_HAND_OVER
-     + ' the spread and sum of an exponentially weighted window work; the weighted average is '
-     'table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", '
-     'sorted_by="time")',
-     'center closed corr cov exclusions ignore_na method min_periods ndim obj on online std step sum times '
-     'var win_type window'),
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="standard deviation") (show="variance", "total", "correlation", "covariance")', 'std var sum corr cov'),
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="variance", empty_cells="leave out") (ewm(ignore_na=True))', 'ignore_na'),
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="variance", needs_at_least=5)', 'min_periods'),
+    ('table.add_rolling_column("recent", from_column="sales", weights="exponential", half_life="2 days", '
+     'show="total", sorted_by="date") weighs by time (pandas ewm(times=) gives only the average)', 'times'),
+    (_PANDAS_HAND_OVER + ' the settings of its window object work',
+     'center closed exclusions method ndim obj on online step win_type window'),
 ]
 _RESAMPLE = [
     ('table.find_average_of("sales", for_each_group_in="date", every="month")',
@@ -3907,8 +3936,13 @@ _RESAMPLE = [
      'bfill'),
     ('table.fill_empty_cells_in("price", with_the="line between neighbours")',
      'interpolate'),
-    (_PANDAS_HAND_OVER + ' the other resampling steps work (the groups themselves, a function of your own)',
-     'a apply ax binner get_group groups indices ndim nearest ngroups pipe transform'),
+    ('table.add_missing_dates("date", every="day", with_the="nearest")', 'nearest'),
+    ('table.add_column("share", "sales / total(sales) * 100", for_each_group_in="date", every="month")',
+     'transform'),
+    ('table.find_summary_of("sales", show=[my_measure], for_each_group_in="date", every="month") runs your own '
+     'function on each month (table.run_on_each_group runs one on the rows of each group)', 'apply'),
+    (_PANDAS_HAND_OVER + ' the other resampling steps work (the groups themselves)',
+     'a ax binner get_group groups indices ndim ngroups pipe'),
 ]
 
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,

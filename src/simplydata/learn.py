@@ -237,7 +237,8 @@ GROUPS = [
                              "table.spread_into_columns", "table.swap_rows_and_columns", "table.keep_rows_found_in",
                              "table.remove_rows_found_in",
                              "table.add_missing_combinations_of", "table.spread_into_yes_no_columns",
-                             "table.make_one_table_for_each_group_in", "table.run_sql", "sdata.run_sql"]),
+                             "table.make_one_table_for_each_group_in", "table.run_on_each_group",
+                             "table.run_sql", "sdata.run_sql"]),
     ("Undo and finish", ["table.undo", "table.show_steps", "table.start_again", "table.save",
                          "table.make_copy", "table.start_chart", "table.as_pandas", "table.as_polars",
                          "table.as_list"]),
@@ -796,6 +797,10 @@ HELP_EXAMPLES = {
     "table.remove_rows_with_empty_cells_in": _tx("shop", 'table.remove_rows_with_empty_cells_in("sales")\nprint(table)'),
     "table.fill_empty_cells_in": _tx("shop", 'table.fill_empty_cells_in("customers", with_the="median")\n'
                                           'table.fill_empty_cells_in("sales", with_the="line between neighbours", '
+                                          'sorted_by="date", for_each_group_in="shop")\ntable.count_empty_cells_in()\n'
+                                          # batch 30: the value above inside each group
+                                          'table.undo()\ntable.undo()\n'
+                                          'table.fill_empty_cells_in("customers", with_the="value above", '
                                           'sorted_by="date", for_each_group_in="shop")\ntable.count_empty_cells_in()'),
     "table.remove_rows_that_are_all_empty": _tx("fjord_lab", "table.count_rows()\n"
                                                          "table.remove_rows_that_are_all_empty()\n"
@@ -858,9 +863,25 @@ HELP_EXAMPLES = {
     # row after row
     "table.add_rolling_column": _tx("weather", 'table.add_rolling_column("rain_3_months", from_column="rain", window=3, '
                                                'show="total", for_each_group_in="city", sorted_by="month_number")\n'
+                                               "table.show_first_rows()\n"
+                                               # batch 30: rank in each window, exponential weights, at least 2 values
+                                               'table.add_rolling_column("rank_3", from_column="rain", window=3, '
+                                               'show="rank", for_each_group_in="city", sorted_by="month_number")\n'
+                                               'table.add_rolling_column("spread", from_column="temperature", '
+                                               'weights="exponential", half_life=3, show="standard deviation", '
+                                               'for_each_group_in="city", sorted_by="month_number")\n'
+                                               'table.add_rolling_column("smooth", from_column="temperature", '
+                                               'window=5, window_shape="hann", centre=True, needs_at_least=3, '
+                                               'for_each_group_in="city", sorted_by="month_number")\n'
                                                "table.show_first_rows()"),
     "table.add_running_column": _tx("shop", 'table.add_running_column("sales_so_far", from_column="sales", '
                                             'show="total", for_each_group_in="shop", sorted_by="date")\n'
+                                            "table.show_first_rows()\n"
+                                            # batch 30: the spread of the rows so far, and across columns
+                                            'table.add_running_column("spread_so_far", from_column="sales", '
+                                            'show="standard deviation", for_each_group_in="shop", sorted_by="date")\n'
+                                            'table.add_running_column("so_far", across=["sales", "customers"], '
+                                            'show="total")\n'
                                             "table.show_first_rows()"),
     "table.add_previous_value_column": _tx("weather", 'table.add_previous_value_column("last_month", '
                                                       'from_column="temperature", for_each_group_in="city", '
@@ -1107,6 +1128,15 @@ HELP_EXAMPLES = {
     "table.make_one_table_for_each_group_in": _tx("river", 'tables = table.make_one_table_for_each_group_in("station")\n'
                                                            'tables["Station A"].find_average_of("nitrate")\n'
                                                            'tables["Station B"].find_average_of("nitrate")'),
+    # batch 30 (approved by Manish 2026-11-28): your own function on each group's rows
+    "table.run_on_each_group": _tx("marks", """\
+        def best_two(rows):
+            return rows.keep_biggest_rows(2, by="marks")
+        best = table.run_on_each_group(best_two, for_each_group_in="class")
+        best.show()
+        def spread(rows):
+            return rows.find_biggest_of("marks") - rows.find_smallest_of("marks")
+        table.run_on_each_group(spread, for_each_group_in="class").show()"""),
     "table.as_list": _tx("marks", "rows = table.as_list()\nprint(rows[0])\nprint(rows[0][\"marks\"])"),
     "table.keep_rows_found_in": _tx("marks", 'table.keep_rows_found_in({"name": ["Asha", "Ben"]}, using="name")\n'
                                              'table.count_each("name")'),
@@ -1237,7 +1267,9 @@ HELP_EXAMPLES = {
     "sdata.make_run_of_dates": 'import simplydata as sdata\ntable = sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")',
     "table.add_missing_dates": _tx("river", """\
         table.add_missing_dates("date", every="day", for_each_group_in="station")
-        table.fill_empty_cells_in("nitrate", with_the="line between neighbours", sorted_by="date", for_each_group_in="station")"""),
+        table.fill_empty_cells_in("nitrate", with_the="line between neighbours", sorted_by="date", for_each_group_in="station")
+        table.start_again()
+        table.add_missing_dates("date", every="day", for_each_group_in="station", with_the="nearest")"""),
     "table.add_smoothed_column": _tx("sensor", 'table.add_smoothed_column("signal_smoothed", from_column="signal", '
                                                'test_method="savitzky-golay", window=11, sorted_by="time")'),
     "nums.smooth": _nx('numbers.smooth(test_method="median", window=5)', values='sdata.get_example("sensor").get_column("signal")'),

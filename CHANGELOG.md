@@ -55,6 +55,50 @@ over for now point to a word; every new word works on a grid of numbers and on a
   SymPy and R; the Jacobian against the slopes worked out by hand), 10 method-basis entries, help examples and the
   "From SymPy" and "From NumPy and SciPy" chapters.
 
+### Added: batch 30, windows and groups (the pandas and Polars completion, W1-W9)
+
+Approved by Manish 2026-11-28 (handover_classes_2026-11-28.md, rows W1-W9; names chosen with
+word_choice_method.md and scored with score_words.py). The 65 hand-overs of these jobs (38 pandas, 27 Polars) now
+point to a word or option. pandas and Polars tables give one answer, and every new value is tested against pandas'
+and Polars' own answers (tests/test_windows_groups.py), has an entry in `simplydata._underneath`
+(windows_groups.py), a case on real data in the reliability study (AirPassengers, Seatbelts, warpbreaks:
+validation/cases_underneath_windows_groups.py) and a basis for its default (docs/how_simplydata_chooses.md).
+
+- `add_running_column(show=...)`: "median", "standard deviation", "variance", "skewness", "kurtosis",
+  "percentile" (percent=), "standard error", "count of different values", "rank", "first", "last", and
+  "correlation" or "covariance" (with_column=): one list of summaries for running and rolling (pandas
+  `expanding()`, Polars `cumulative_eval`).
+- `by_running=` on `add_running_column` and `add_rolling_column`: your own function on the rows so far or on each
+  window; it gets the filled values as a list of numbers (pandas `expanding().apply`, `rolling().apply`; Polars
+  `cumulative_eval`, `rolling_map`).
+- `add_rolling_column(show=...)`: "first", "last", "count of different values", "rank" and "standard error"
+  (pandas `rolling()`; Polars `rolling_rank`, and `rolling_rank_by` with `window="7 days"`).
+- `add_rolling_column(window_shape="hann")`: a weighted window, any window of `sdata.make_window_shape` (pandas
+  `rolling(win_type=)` with SciPy's windows).
+- `add_rolling_column(weights="exponential", half_life=, span= or alpha=)`: the exponentially weighted
+  "standard deviation", "variance", "total", "correlation" and "covariance" (pandas `ewm()`, Polars `ewm_std`,
+  `ewm_var`, `ewm_sum`); `half_life="2 days"` with `sorted_by=` a date weighs by time (Polars `ewm_sum_by`).
+  `start_from_first_value=True`, the default, is pandas `adjust=False`, the weights of
+  `add_smoothed_column(test_method="exponential")`; `start_from_first_value=False` gives the pandas and Polars
+  default (`adjust=True`); both are tested against pandas `ewm`. `empty_cells="keep"` (the default, pandas
+  `ignore_na=False`) or `"leave out"`; the row of an empty cell stays empty.
+- `needs_at_least=` on `add_rolling_column`: the fewest filled values before an answer (pandas `min_periods`,
+  Polars `min_samples`).
+- `add_running_column("so_far", across=["q1", "q2", "q3"], show="total")`: from left to right across columns, one
+  new column for each (pandas `cumsum(axis=1)`, Polars `cum_sum_horizontal`, `cum_fold`).
+- `add_column(..., for_each_group_in="date", every="month")`: a value for each row from its own month (pandas
+  `resample().transform`); `add_missing_dates(..., with_the="nearest")`: the new rows take the values of the
+  nearest date (pandas `resample().nearest`).
+- New word `table.run_on_each_group(my_function, for_each_group_in="class")`: your own function on the rows of each
+  group, the answers joined into a new table (pandas `groupby().apply`, Polars `group_by().map_groups`).
+- `fill_empty_cells_in(..., with_the="value above" or "value below", sorted_by=, for_each_group_in=)`: the value
+  above (below) inside each group (pandas `groupby().ffill()`, Polars `forward_fill().over()`).
+
+Help for `groupby.ffill`, `groupby.bfill`, `groupby.apply`, `pl.Expr.rolling_rank`, `df.ewm().adjust` and the other
+covered names now points to these words instead of the hand-over (the tests that asked for the hand-over were
+changed only for that reason). The From pandas chapter teaches the new options, and its counts are now: pandas 673
+names lead to a word or option and 20 hand over for now; Polars 770 and 40.
+
 ### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
 
 Approved by Manish 2026-11-28 ("Yes go ahead"). The final audit counted 1,016 names whose help hands over to the

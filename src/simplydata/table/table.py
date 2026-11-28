@@ -18,6 +18,7 @@ from .factor_words import HiddenFactorWords
 from .fitting import FittingWords
 from .forecasts import ForecastWords
 from .full_words import FullWords
+from .windows_groups import WindowGroupWords  # batch 30: run_on_each_group
 from .lines_more import LinesMoreWords
 from .meta_words import MetaWords
 from .model_tools import ModelToolWords
@@ -49,7 +50,7 @@ class Table(PositionWords, RowWords, ColumnWords, SummaryWords, StatTestWords, M
             TimeSeriesWords, TimeStepWords, ForecastWords, SignalTableWords, SignalMoreTableWords, BetweenWords,
             DistributionTableWords, CheckingMoreWords, MetaWords, CommunityWords, HiddenFactorWords, PlaceWords,
             CausalWords, SurveyWords, MoreTableWords, MoreTableWords2, MoreTableWordsThree, NearestWords, PointWords,
-            FullWords,
+            FullWords, WindowGroupWords,
             BaseTable):
     """A table. Make one with sdata.table(...), then add steps: table.keep_rows_where(...), table.sort_by(...)."""
 

@@ -190,9 +190,10 @@ AUDIT_POINTERS = [
     ("format", "add_column"), ("forward_fill", "fill_empty_cells_in"), ("from_arrow", "table"),
     ("from_dataframe", "table"), ("from_dict", "table"), ("from_dicts", "table"), ("from_numpy", "table"),
     ("from_pandas", "table"), ("from_records", "table"), ("group_by_dynamic", "find_average_of"),
-    ("groupby.apply", "as_pandas"), ("groupby.bfill", "as_pandas"),
+    # batch 30 builds these jobs (W7, W9): the names point to the word now, not to the hand-over
+    ("groupby.apply", "run_on_each_group"), ("groupby.bfill", "fill_empty_cells_in"),
     ("groupby.cummax", "add_running_column"), ("groupby.cummin", "add_running_column"),
-    ("groupby.ffill", "as_pandas"), ("groupby.filter", "keep_groups_where"),
+    ("groupby.ffill", "fill_empty_cells_in"), ("groupby.filter", "keep_groups_where"),
     ("groupby.get_group", "keep_rows_where"), ("groupby.idxmax", "keep_biggest_rows"),
     ("groupby.idxmin", "keep_smallest_rows"), ("groupby.kurt", "find_summary_of"),
     ("groupby.sem", "find_summary_of"), ("groupby.skew", "find_summary_of"), ("groupby.var", "find_summary_of"),
@@ -266,7 +267,9 @@ def test_every_name_the_audit_found_points_to_its_word(typed, word, capsys):
     ("pd.read_csv", "read_csv", 'sdata.table("my_file.csv")', None),
     ("pl.DataFrame.join", "join", "join_with", None),
     # review of the tables finishing PR
-    ("groupby.ffill", "groupby.ffill", '.groupby("shop")["price"].ffill()', "for_each_group_in"),
+    # batch 30 (W9): fill_empty_cells_in takes for_each_group_in= with the value above, so no hand-over any more
+    ("groupby.ffill", "groupby.ffill", 'with_the="value above", sorted_by="date", for_each_group_in="shop"',
+     "as_pandas"),
     ("groupby.ngroup", "groupby.ngroup", 'when_tied="no gaps"', "add_row_number_column"),
     ("groupby.cumcount", "groupby.cumcount", "add_row_number_column", "add_rank_column"),
     ("groupby.count", "groupby.count", 'show=["count"]', None),
@@ -943,7 +946,7 @@ def test_review_fixes_of_the_number_pointers(typed, word, not_word, capsys):
     ("pl.Expr.over", "for_each_group_in=", "keep_columns"),
     ("pl.DataFrame.clear", "as_polars()", "make_copy(), as in"),
     ("pl.Expr.bitwise_count_ones", 'work_on_bits("count ones")', '"and"'),
-    ("pl.Expr.rolling_rank", "as_polars()", "add_rank_column(\"rank\", from_column"),
+    ("pl.Expr.rolling_rank", 'show="rank"', "as_polars()"),  # batch 30 (W3) builds the rolling rank
     ("pl.Expr.rolling_skew", 'show="skewness"', "left to pandas"),
     ("np.log2", "take_log(base=2)", "base=10"),
     ("np.rint", "with_decimals=0", "with_decimals=2"),
@@ -1016,7 +1019,7 @@ def test_a_pandas_or_polars_name_never_gets_the_meaning_of_another_library():
     ("scipy.sparse.kron", "kron works", "show_all_words"),
     ("scipy.sparse.linalg.onenormest", 'kind="biggest column total"', "show_all_words"),
     ("df.ewm(span=3).mean", "adjust=False", "show_all_words"),
-    ("df.ewm().adjust", "as_pandas()", "show_all_words"),
+    ("df.ewm().adjust", "start_from_first_value=False", "as_pandas()"),  # batch 30 (W5)
     ("df.resample().bfill", '"value below"', '"value above"'),
     ("np.ma.masked_where", "with_value=None", "with_value=100"),
     ("np.ma.make_mask", "as_numpy()", "show_all_words"),
