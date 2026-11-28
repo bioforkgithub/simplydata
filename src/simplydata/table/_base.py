@@ -132,8 +132,8 @@ def numbered(part, first: int = 0):
 
     part is a narwhals frame of rows taken from a table; first is the position (from 0) of its
     first row in the whole table, so the last 3 rows of a 54-row table are shown as 52, 53, 54.
-    The stored table is never changed: pandas tables keep their own index (as_pandas() gives
-    0, 1, 2 ... as pandas users expect), and Polars tables, which have no row labels, are shown
+    The stored table is never changed: pandas tables keep the index 0, 1, 2 ... (as_pandas() gives
+    it, as pandas users expect), and Polars tables, which have no row labels, are shown
     through pandas with the same numbers.
     """
     import pandas as pd
@@ -228,7 +228,10 @@ class BaseTable:
                 native = pl.from_pandas(native)
             if native is data:  # the user's own pandas or Polars table: later changes to it must not reach this one
                 native = _independent_native(native)
-            _frame = nw.from_native(native, eager_only=True)
+            # simplydata tables keep no row index (G12, approved): a pandas index is dropped here, not kept as a
+            # column, as after every step (_change), so every word works on the rows in the order they stand
+            # (pandas df.reset_index(drop=True); the user's own table keeps its index)
+            _frame = nw.maybe_reset_index(nw.from_native(native, eager_only=True))
         object.__setattr__(self, "_frame", _frame)
         object.__setattr__(self, "_original", _frame)
         object.__setattr__(self, "_history", [])  # list of (what was done, table before)
@@ -253,8 +256,9 @@ class BaseTable:
         """Replace the table with a changed one and remember the old one for undo().
 
         pandas tables are numbered again 0, 1, 2 ... after every step, so a filtered table
-        never shows gaps such as 0, 3, 5. (Polars tables have no row numbers.) This is the
-        only place that does it, and undo() gives back a table that was numbered the same way.
+        never shows gaps such as 0, 3, 5. (Polars tables have no row numbers.) A new table is
+        numbered so as it is made (__init__ drops the pandas index the user gave), and undo()
+        gives back a table that was numbered the same way.
         """
         frame = nw.maybe_reset_index(frame)
         self._history.append((what, self._frame))

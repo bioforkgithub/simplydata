@@ -5,6 +5,20 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: a pandas table with its own row index
+
+- A pandas table with its own row index no longer mixes up the rows of some columns. simplydata tables keep no row
+  index, and `sdata.table(df)` now drops the index as the table is made (as every step already did), so every word
+  works on the rows in the order they stand; the index is not kept as a column, and your own `df` keeps it.
+  Until now the index stayed until the first step, so `table.as_pandas()` straight after `sdata.table(df)` gave it
+  back. A new test runs 51 words on a table with a shuffled index (unsorted numbers, text, repeated labels, two
+  levels, dates, a named index) and on the same table numbered 0, 1, 2 ..., on both engines: the answers are the
+  same row by row, with one column of each kind (True/False with empty cells, nullable yes/no, categories, text,
+  dates, numbers, mixed values).
+- Mind pandas itself: `pd.DataFrame({"flag": pd.Series([True, None, False]), "sales": [10, 20, 30]},
+  index=[2, 1, 0])` lines the Series up by its labels before simplydata sees the table, so flag is already
+  False, empty, True in `df`. Give the column as a list (or `.to_numpy()`) to keep the order you typed.
+
 ### Changed: the audit after batches 29-32 (the final numbers integration)
 
 Every public name of the namespaces below was typed into `sdata.help()` again with batches 29-32 joined (pandas 3.1.1,
