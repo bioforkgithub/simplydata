@@ -48,7 +48,7 @@ R_BYTES_PER_PAIR = {
     "simper column": 48,  # and per such pair and column (39; 45 at 1,200 rows and 40 columns)
     "mantel": 160,  # two sets of distances and mantel (999 permutations, each a shuffled copy) (92; 138 at 1,400)
     "procrustes": 160,  # two sets of distances, cmdscale of each and protest (999 permutations) (108; 124 at 2,000)
-    "nmds": 384,  # vegdist and metaMDS, 20 to 100 random starts (172 with one start; 434 at 600 rows with 20)
+    "nmds": 384,  # vegdist and metaMDS with 20 to 100 random starts (192; 264 at 1,100 rows)
 }
 KEEP_FEWER = "keep fewer rows first, such as table.keep_random_rows({rows}, with_seed=1)"
 
