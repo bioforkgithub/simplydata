@@ -12,6 +12,13 @@ simplydata does not resample by itself. Both helpers hand the data and the summa
 
 Both take with_seed= so the same seed gives the same answer; the sentences print the number of
 shuffles or resamples and the seed (the wording rule: say physically what was done).
+
+Memory: both hand SciPy the resamples in batches of about 256 MB (batch=, _memory_guard.batch_for), so the
+memory grows with the rows, not with rows x resamples (and the BCa jackknife no longer holds rows x rows at
+once). SciPy draws the same random values in the same order whatever the batch, so the answers are the same.
+A bootstrap of two or more separate samples is the exception: there SciPy draws each batch sample by sample, so
+smaller batches would change the draws; it gets one batch of all the resamples (the same answer as before, and
+the jackknife still in batches).
 """
 
 from __future__ import annotations
@@ -21,12 +28,14 @@ import math
 import numpy as np
 
 from .._errors import SimplydataError
+from .._memory_guard import batch_for
 
 SHUFFLES = 9999
 RESAMPLES = 9999
 FEW_FOR_BOOTSTRAP = 20  # below this many values, a note: bootstrap intervals are often too narrow
 KINDS = {"independent": "independent", "paired": "samples", "pairings": "pairings"}
 BOOTSTRAP_METHODS = {"bca": "BCa", "percentile": "percentile", "basic": "basic"}
+MANY_FOR_BCA = 50_000  # above this many values, a note: the BCa jackknife works the summary out once per value
 
 
 def check_seed_and_count(seed, count, option):
@@ -73,6 +82,7 @@ def resample_p(samples, statistic, kind="independent", alternative="two-sided", 
     result = stats.permutation_test(data, statistic,
                                     permutation_type=KINDS[kind], vectorized=vectorized,
                                     n_resamples=np.inf if exact else int(shuffles), alternative=alternative,
+                                    batch=batch_for(sum(len(s) for s in samples)),
                                     rng=np.random.default_rng(int(seed)))
     what = {"independent": "the group labels were shuffled", "paired": "the two values in each row were swapped "
             "at random", "pairings": "the values of one column were shuffled against the other"}[kind]
@@ -97,13 +107,17 @@ def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RES
 
     check_seed_and_count(seed, resamples, "resamples")
     samples = tuple(np.asarray(s, dtype=float) for s in samples)
+    values = sum(len(s) for s in samples)
+    # batches of about 256 MB; separate samples (not paired) get one batch of all the resamples, because SciPy
+    # draws each batch sample by sample and smaller batches would change the draws (the answer stays the same)
+    batch = batch_for(values) if paired or len(samples) == 1 else int(resamples)
     import warnings
 
     with warnings.catch_warnings():  # a BCa interval SciPy cannot work out comes back empty; the word says so
         warnings.simplefilter("ignore")
         result = stats.bootstrap(samples, statistic, n_resamples=int(resamples), confidence_level=level / 100,
                                  method=BOOTSTRAP_METHODS[method], paired=paired, vectorized=vectorized,
-                                 rng=np.random.default_rng(int(seed)))
+                                 batch=batch, rng=np.random.default_rng(int(seed)))
     low, high = (float(v) for v in (result.confidence_interval.low, result.confidence_interval.high))
     name = {"bca": "bias-corrected and accelerated (BCa)", "percentile": "percentile",
             "basic": "reverse percentile"}[method]
@@ -114,6 +128,11 @@ def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RES
     if min(len(s) for s in samples) < FEW_FOR_BOOTSTRAP:
         note = (f"Note: with fewer than {FEW_FOR_BOOTSTRAP} values the bootstrap interval is often too narrow; "
                 "treat it as a rough guide.")
+    if method == "bca" and values > MANY_FOR_BCA:
+        note = (note + " " if note else "") + (
+            f"Note: the BCa interval also works the summary out again with each of the {values:,} values left out "
+            "in turn (the jackknife), so its time grows with the square of the values; the percentile bootstrap "
+            "skips that step.")
     return low, high, words, note
 
 

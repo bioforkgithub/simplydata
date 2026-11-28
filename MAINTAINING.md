@@ -97,6 +97,35 @@ runs once a week instead of once per package:
    work to the parent package; if the package no longer gives the answer, say so to the user in
    plain words and open an issue, and do not compute it ourselves.
 
+## The memory guard (for words that can grow with all pairs of rows)
+
+Some calculations grow with the square of the rows (a distance for every pair of rows, a cross
+join, an outer product) or with rows x resamples (the bootstrap, shuffling). On a big table they
+can fill the memory and freeze the computer. `src/simplydata/_memory_guard.py` keeps that from
+happening; the parent package still does all the maths.
+
+1. **Resampling:** pass `batch=batch_for(n)` to every SciPy `stats.bootstrap`,
+   `permutation_test`, `monte_carlo_test`, `PermutationMethod`, `MonteCarloMethod` and
+   `BootstrapMethod` call (n = the values resampled). A batch holds about 256 MB. SciPy draws the
+   same random values in the same order whatever the batch, so the answer does not change; the
+   tests in `tests/test_memory_guard.py` pin that for every word. One exception: a bootstrap of
+   two or more separate (not paired) samples draws each batch sample by sample, so smaller
+   batches would change the draws; give it `batch=` the number of resamples.
+2. **All pairs:** call `need_memory(step, bytes_needed, what, instead)` before the big
+   allocation, with an estimate from `pairs(n, m)` or `pair_bytes(n, m, bytes_per_pair,
+   copies)`. It refuses with a plain sentence above the fixed limit of one word (2 GB of working
+   memory, the same on every computer, so an answer never depends on the machine) or above half
+   of the memory free now. `what` names what was to be made with the rows or pairs, and
+   `instead` gives the way out. R words pass the R-side estimate. An extra that is not the
+   answer (such as the silhouette width) may be skipped with a sentence instead.
+3. **The guard test:** `tests/test_no_unguarded_all_pairs.py` reads the source and fails for a
+   new call that can grow this way when its function does not call `need_memory(` and the call
+   has no `batch=`. Places not guarded yet are in its `ALLOWLIST` with a one-line reason; the list
+   only shrinks.
+
+The fixed limit can be raised for one session (`_memory_guard._set_word_limit(gigabytes=)`);
+its public name is still to be chosen with the naming method.
+
 ## How to widen a version range
 
 1. Change the upper bound in `pyproject.toml` (for example `numpy>=2.1,<3` to

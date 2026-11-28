@@ -1399,8 +1399,10 @@ class SummaryWords:
         time; SciPy stats.bootstrap, as R boot::boot.ci(). test_method="bootstrap" is the
         bias-corrected and accelerated (BCa) interval, the usual choice; "percentile bootstrap"
         and "reverse percentile bootstrap" (R's "basic") are the other two. With fewer than 20
-        values a note says the interval is often too narrow. Gives back one row per group: the
-        summary, the interval and the count.
+        values a note says the interval is often too narrow. The resamples go to SciPy in batches of
+        about 256 MB (the same draws, so the same interval), so a big table does not fill the memory;
+        above 50,000 values a note says BCa takes long (it works the summary out once more for each
+        value left out). Gives back one row per group: the summary, the interval and the count.
         test_method="bayesian" (families for 100 %) gives the Bayesian credible interval of the "average",
         "variance" or "standard deviation" with the usual uninformative prior (SciPy bayes_mvs, Oliphant 2006): no
         resampling, the interval comes from the t (average) or inverse gamma (variance) distribution of the values.

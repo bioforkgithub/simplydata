@@ -842,7 +842,9 @@ BASIS["table.find_interval_of"] = _b(
     ("efron1987", "diciccio1996", "hesterberg2015"), "P2",
     "Fewer than 2 values per group, a seed that is not a whole number and fewer than 99 resamples are refused; "
     "below 20 values a note says the interval is often too narrow (Hesterberg 2015); when BCa cannot be worked "
-    "out the note names the percentile bootstrap.")
+    "out the note names the percentile bootstrap; above 50,000 values a note says that BCa's jackknife works "
+    "the summary out once per value, so its time grows with the square of the values. The resamples go to SciPy "
+    "in batches of about 256 MB (the same draws, so the same interval), so the memory grows with the values only.")
 BASIS["table.find_correlation_between"] = _b(
     "Pearson's r with its 95 % interval (Fisher's z, SciPy) and a two-sided p-value; the strength in words "
     "(below 0.2 very weak ... 0.8 and above very strong).",

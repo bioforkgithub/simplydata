@@ -33,6 +33,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, friendly
+from .._memory_guard import batch_for
 from .models import YES_NO_PAIRS, _sort_key
 from .stat_tests import ALIKE, _label, _list_words, _num, _skipped_note, _whole
 from .summaries import _p_sentence, _say_label
@@ -380,7 +381,7 @@ class MoreTestWords:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             result = stats.anderson_ksamp(arrays, midrank=True, method=stats.PermutationMethod(
-                n_resamples=shuffles, rng=np.random.default_rng(seed)))
+                n_resamples=shuffles, batch=batch_for(sum(len(v) for v in arrays)), rng=np.random.default_rng(seed)))
         t, p = float(result.statistic), float(result.pvalue)
         row = {"test": "Anderson-Darling k-sample test", "what it compares":
                f'the shape of "{column}" in each "{for_each}" ({", ".join(names)})',

@@ -296,9 +296,11 @@ def lr_p_values(model, refit):
 # ---------------------------------------------------------------------------- bootstrap intervals
 def bootstrap_effects(model, refit, resamples, seed):
     """BCa 95 % intervals of every effect from SciPy stats.bootstrap: the rows are drawn again whole (with
-    replacement) resamples times, and refit(rows) fits the same statsmodels model to them."""
+    replacement) resamples times, and refit(rows) fits the same statsmodels model to them. The resamples go to
+    SciPy in batches of about 256 MB (batch=; the same draws, so the same intervals)."""
     from scipy import stats
 
+    from .._memory_guard import batch_for
     from .resampling import check_seed_and_count
 
     check_seed_and_count(seed, resamples, "resamples")
@@ -313,7 +315,7 @@ def bootstrap_effects(model, refit, resamples, seed):
             with np.errstate(all="ignore"):
                 result = stats.bootstrap((np.arange(n),), statistic, n_resamples=int(resamples),
                                          confidence_level=0.95, method="BCa", vectorized=False,
-                                         rng=np.random.default_rng(int(seed)))
+                                         batch=batch_for(n), rng=np.random.default_rng(int(seed)))
     except LostColumns as lost:
         X = model["X"]
         counts = _list_words(f'"{label}" ({int(np.count_nonzero(X[:, j]))} of {n} rows)'

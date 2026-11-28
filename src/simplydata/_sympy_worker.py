@@ -1,8 +1,9 @@
 """The worker process behind simplydata's time limit for SymPy (the parent side is _time_limit.py).
 
 This file is run on its own in one local helper process (multiprocessing, started with runpy.run_path), so the
-helper imports SymPy and nothing from simplydata. It reads a job from one one-way pipe, runs it and writes the answer
-to the other (two one-way pipes: on Windows named pipes, elsewhere os.pipe, never a socket):
+helper imports SymPy and nothing from simplydata (it reads the free memory with _memory_guard.py, loaded as a
+file on its own; that file imports nothing from simplydata). It reads a job from one one-way pipe, runs it and
+writes the answer to the other (two one-way pipes: on Windows named pipes, elsewhere os.pipe, never a socket):
 
 * a job is (SymPy function, values, named values), always a function of SymPy itself, never text to run;
 * the answer is ("done", what SymPy gave) or ("error", the error SymPy raised);
@@ -33,32 +34,21 @@ MOST_MEMORY = 4 * GIGABYTE  # the helper's memory limit is never above this
 LEAST_MEMORY = GIGABYTE  # nor below this (SymPy itself needs a few hundred MB)
 
 
-def _memory_free_now() -> int:
-    """The memory this computer has free now (Windows: available physical memory; Linux: MemAvailable; macOS has
-    neither, so the helper there takes the smallest limit, 1 GB)."""
-    try:
-        if sys.platform == "win32":
-            import ctypes
+def _load_memory_guard():
+    """simplydata's _memory_guard.py, loaded on its own from the file next to this one (a module that imports nothing
+    from simplydata at the top), so the helper and the words read the free memory the same way."""
+    import importlib.util
 
-            class Status(ctypes.Structure):
-                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
-                            ("available", ctypes.c_ulonglong), ("total_page", ctypes.c_ulonglong),
-                            ("available_page", ctypes.c_ulonglong), ("total_virtual", ctypes.c_ulonglong),
-                            ("available_virtual", ctypes.c_ulonglong), ("extended", ctypes.c_ulonglong)]
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_memory_guard.py")
+    spec = importlib.util.spec_from_file_location("_simplydata_memory_guard_for_helper", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
-            status = Status()
-            status.length = ctypes.sizeof(Status)
-            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
-                raise OSError("GlobalMemoryStatusEx")
-            return int(status.available)
-        if os.path.exists("/proc/meminfo"):
-            with open("/proc/meminfo", encoding="ascii") as info:
-                for line in info:
-                    if line.startswith("MemAvailable:"):
-                        return int(line.split()[1]) * 1024
-        return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_AVPHYS_PAGES"))
-    except (AttributeError, OSError, ValueError):  # pragma: no cover - no way to ask: the smallest limit
-        return 2 * LEAST_MEMORY
+
+# The memory this computer has free now (Windows: available physical memory; Linux: MemAvailable; macOS has
+# neither, so the helper there takes the smallest limit, 1 GB). Moved to _memory_guard.py.
+_memory_free_now = _load_memory_guard()._memory_free_now
 
 
 def memory_limit() -> int:
