@@ -11,7 +11,7 @@ Each Python word that works on all pairs of rows, or makes a table of rows x row
 first (measured for each word, in bytes per pair of rows, per cell or per row) and, above the 2 GB one word may use
 (or half of the free memory), stops with a plain sentence before it starts: the size, what it was to make, and the
 way out, such as `table.keep_random_rows(8400, with_seed=1)` or a lighter word. Below the limit the answers are the
-same as before (tests compare them with the old code). The limits at 2 GB:
+same as before (tests compare them with a rebuilt copy of the old table-building code). The limits at 2 GB:
 
 - `find_distances_between_rows` and `find_distances_to_rows_of`: the tables are now built straight from NumPy (the
   same numbers, about a third of the memory: 16 bytes a cell instead of 57); about 8,400 rows (4,800 with

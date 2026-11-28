@@ -6881,6 +6881,17 @@ for _key, _words in _PY_MEMORY_CHECKS.items():
     _entry = BASIS[_key]
     BASIS[_key] = dataclasses.replace(_entry, checks=(_entry.checks.rstrip() + " "
                                                       + _PY_MEMORY.format(**_words)).strip())
+# review of memory batch 2: two words whose time, not memory, grows fast get a note in the method sentence
+for _key, _words in {
+        "table.compare_distributions_for show=\"wasserstein distance\"": (
+            "With several columns, from 250,000 pairs of values in the largest pair of groups the method sentence says "
+            "that each pair of groups takes a minute or more (several minutes near the memory limit)."),
+        "table.find_correlation_between test_method=\"multiscale graph\"": (
+            "From 500 rows the method sentence says that the 1000 shuffles take minutes (about half an hour or more "
+            "near the memory limit)."),
+}.items():
+    _entry = BASIS[_key]
+    BASIS[_key] = dataclasses.replace(_entry, checks=_entry.checks.rstrip() + " " + _words)
 _entry = BASIS["table.fit_line test_method=\"passing-bablok\""]
 BASIS["table.fit_line test_method=\"passing-bablok\""] = dataclasses.replace(_entry, checks=(
     _entry.checks.rstrip() + " At most 10,000 rows: Passing-Bablok works on the slope between every two rows in R "

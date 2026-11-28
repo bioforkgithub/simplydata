@@ -130,8 +130,9 @@ def test_find_distances_to_rows_of_refuses_before_cdist(monkeypatch, tiny):
 
 def test_find_nearest_rows_to_checks_its_one_row_of_distances(monkeypatch, tiny):
     table = sdata.table(_numbers(300, 2))
-    tiny(1_000)  # 8 bytes for each row found: 300 rows found need 2,400 bytes
+    tiny(1_000)  # 8 bytes for each row that can be found: 300 rows need 2,400 bytes
     _never(monkeypatch, scipy.spatial.distance, "cdist")
+    _never(monkeypatch, scipy.spatial.KDTree, "query_ball_point")  # review of batch 2: checked before the query
     _refused("find_nearest_rows_to", lambda: table.find_nearest_rows_to({"c0": 10, "c1": 10}, within=1000))
 
 
@@ -168,6 +169,37 @@ def test_repeat_each_row_by_checks_the_total(tiny, fast):
     table = sdata.table(pd.DataFrame({"a": ["yes", "no"], "count": [10 ** 9, 5]}), fast=fast)
     text = _refused("repeat_each_row_by", lambda: table.repeat_each_row_by("count"))
     assert '1,000,000,005 rows (the total of "count")' in text
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("values", [np.arange(1000.0), [f"w{i}" for i in range(1000)]])
+def test_repeat_each_row_by_counts_the_count_column_of_a_narrow_table(monkeypatch, tiny, fast, values):
+    # review of memory batch 2: one column (and the count column) measured 71 to 92 bytes a new row; the estimate
+    # before (72 a row) let 100 bytes a row through
+    table = sdata.table(pd.DataFrame({"a": values, "count": np.full(1000, 10)}), fast=fast)
+    tiny(100 * 10_000)
+    _refused("repeat_each_row_by", lambda: table.repeat_each_row_by("count"))
+    tiny(144 * 10_000)  # 96 a row and 24 for each of its 2 cells
+    assert table.repeat_each_row_by("count").count_rows() == 10_000
+
+
+def test_slow_wasserstein_and_multiscale_graph_say_minutes(monkeypatch, capsys):
+    # review of memory batch 2: a plain note in the method sentence when the size means minutes (the thresholds
+    # are lowered here so the test stays fast)
+    from simplydata.table import distribution_words, summaries
+
+    rng = np.random.default_rng(9)
+    table = sdata.table(pd.DataFrame({"a": rng.normal(size=40), "b": rng.normal(size=40), "g": ["x", "y"] * 20}))
+    table.compare_distributions_for(["a", "b"], for_each_group_in="g", show="wasserstein distance")
+    table.find_correlation_between("a", "b", test_method="multiscale graph")
+    assert "takes a minute or more" not in capsys.readouterr().out
+    monkeypatch.setattr(distribution_words, "WASSERSTEIN_ND_SLOW_PAIRS", 400)
+    monkeypatch.setattr(summaries, "MGC_SLOW_ROWS", 40)
+    table.compare_distributions_for(["a", "b"], for_each_group_in="g", show="wasserstein distance")
+    out = capsys.readouterr().out
+    assert "With 400 pairs of values in the largest pair of groups, each pair of groups takes a minute or more" in out
+    table.find_correlation_between("a", "b", test_method="multiscale graph")
+    assert "with 40 rows its 1000 shuffles take minutes" in capsys.readouterr().out
 
 
 def test_theil_sen_lines_and_trend_refuse_before_theilslopes(monkeypatch, tiny):

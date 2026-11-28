@@ -106,10 +106,11 @@ class NearestWords:
         if within is not None:
             if not _number(within) or within < 0:
                 raise SimplydataError("within= needs a distance: a number, 0 or more, such as within=2.0.")
-            found = np.asarray(tree.query_ball_point(here, r=float(within), return_sorted=True), dtype=np.int64)
-            # one distance for each row found (a 1 x rows table): never all pairs, but checked like the others
-            need_memory(step, 8 * len(found), f"the distances of the {len(found):,} rows found",
+            # the rows found and one distance for each (at most every row: 8 bytes each, a 1 x rows table, never
+            # all pairs), checked before the query
+            need_memory(step, 8 * len(points), f"the distances of up to {len(points):,} rows found",
                         f"To go on, {keep_fewer(8, per='row')}.")
+            found = np.asarray(tree.query_ball_point(here, r=float(within), return_sorted=True), dtype=np.int64)
             gaps = distance.cdist(here[None, :], points[found])[0] if len(found) else np.array([])
             order = np.argsort(gaps, kind="stable")
             found, gaps = found[order], gaps[order]

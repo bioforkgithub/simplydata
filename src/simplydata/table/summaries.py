@@ -102,6 +102,9 @@ def _spearman_p_from_r(a, b, alternative, notes):
     return float(np.asarray(found)[0])
 ORDINAL_METHODS = ("somers", "gamma") + LINK_METHODS  # two columns: the measure on its own, not a table
 MGC_BYTES_PER_CELL = 160  # memory batch 2: multiscale_graphcorr, 120 bytes a cell of rows x rows measured
+# review of memory batch 2: its 1000 shuffles each work on rows x rows tables (4 seconds at 100 rows on a laptop,
+# growing with the square of the rows): from this many rows the method sentence says it takes minutes
+MGC_SLOW_ROWS = 500
 METHOD_NAMES = {"pearson": "Pearson", "spearman": "Spearman", "kendall": "Kendall's tau-b", "somers": "Somers' d",
                 "gamma": "Goodman and Kruskal's gamma", "chatterjee xi": "Chatterjee's xi",
                 "weighted kendall": "the weighted Kendall's tau",
@@ -3157,6 +3160,9 @@ class SummaryWords:
             meaning = "any kind of link between the columns (straight or not), from about 0 (none) to 1"
             how = ("SciPy multiscale_graphcorr (Vogelstein et al. 2019), its p-value from 1000 shuffles "
                    f"(seed {seed}), as R mgc::mgc.test()")
+            if len(x) >= MGC_SLOW_ROWS:
+                how += (f"; with {len(x):,} rows its 1000 shuffles take minutes (the time grows with the square of "
+                        "the rows)")
         p_text = f", {_p_shown(p)}" if not math.isnan(p) else ""
         print(f'{METHOD_NAMES[method][0].upper()}{METHOD_NAMES[method][1:]} between "{column_a}" and "{column_b}" = '
               f"{_num(value)} ({len(x)} rows{p_text}).")
