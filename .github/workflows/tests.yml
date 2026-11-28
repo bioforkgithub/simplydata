@@ -34,7 +34,8 @@ jobs:
         "circular", "spdep", "sf", "gstat", "extRemes", "ismev", "sp", "ape",
         "WeightIt", "MatchIt", "cobalt", "miceadds", "epitools",
         "agricolae", "blockrand", "survey", "BayesFactor",
-        "AER", "alr4", "HH", "mediation", "gsignal", "control", "pracma"
+        "AER", "alr4", "HH", "mediation", "gsignal", "control", "pracma",
+        "signal", "nleqslv", "cubature", "lpSolve"
       R_HEAVY_PACKAGES: >-
         "rstanarm", "rstan", "posterior"
     strategy:
@@ -127,7 +128,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[test,r,systems,sql,web,xarray,exact]"
+          python -m pip install -e ".[test,r,systems,files,sql,web,xarray,exact]"
         env:
           # rpy2 has no Windows wheel for every Python, and its C part does not build with MSVC;
           # ABI mode needs no compiler (rpy2's documented way on Windows)
@@ -172,7 +173,7 @@ jobs:
       - name: Install (no R, no rpy2)
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[test,systems,sql,web,xarray,exact]"
+          python -m pip install -e ".[test,systems,files,sql,web,xarray,exact]"
       # In parallel inside the job (pytest-xdist): one worker per processor of the runner. loadgroup keeps tests
       # marked @pytest.mark.xdist_group(name) on one worker; every other test goes to whichever worker is free.
       - name: Run tests
