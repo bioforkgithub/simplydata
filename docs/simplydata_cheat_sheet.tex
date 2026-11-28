@@ -63,7 +63,7 @@
 {\fontsize{24}{28}\selectfont\sffamily\bfseries\color{brand} simplydata cheat sheet\par}
 \vspace{0.2em}
 {\sffamily Every command on one set of cards: type the command, read what it does, and see which package does the
-work. 654 commands in 67 cards, version 0.2.0.\par}
+work. 685 commands in 67 cards, version 0.2.0.\par}
 \vspace{0.2em}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
@@ -818,11 +818,13 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{sdata.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest(\textquotedbl{}3*x + 2*y\textquotedbl{},\allowbreak{} rules=[\textquotedbl{}x + y \textless{}= 4\textquotedbl{},\allowbreak{} \textquotedbl{}x + 3*y \textless{}= 6\textquotedbl{},\allowbreak{} \textquotedbl{}x \textgreater{}= 0\textquotedbl{},\allowbreak{} \textquotedbl{}y \textgreater{}= 0\textquotedbl{}])}\opts{\code{formula=}, \code{between=}, \code{start=}, \code{rules=}, \code{whole\_\allowbreak{}numbers=}, \code{search=}, \code{test\_\allowbreak{}method=}, \code{known=}, \code{fast=}}}{Find where a formula is biggest, and its value there.}{SciPy \code{linprog()}}
 
-\cmd{\code{sdata.\allowbreak{}solve(\textquotedbl{}x**3 - 2*x = 5\textquotedbl{},\allowbreak{} between=[0,\allowbreak{} 3])}\opts{\code{equations=}, \code{between=}, \code{start=}, \code{test\_\allowbreak{}method=}, \code{known=}, \code{fast=}, \code{exactly=}, \code{for\_\allowbreak{}letter=}, \code{letters\_\allowbreak{}are=}}}{Find the values that make an equation true.}{SciPy \code{linspace()}, \code{gap()}, \code{brentq()}, \code{zip()}, \code{DataFrame()}}
+\cmd{\code{sdata.\allowbreak{}solve(\textquotedbl{}x**3 - 2*x = 5\textquotedbl{},\allowbreak{} between=[0,\allowbreak{} 3])}\opts{\code{equations=}, \code{between=}, \code{start=}, \code{test\_\allowbreak{}method=}, \code{known=}, \code{fast=}, \code{exactly=}, \code{for\_\allowbreak{}letter=}, \code{letters\_\allowbreak{}are=}, \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=} and 1 more}}{Find the values that make an equation true.}{SciPy \code{linspace()}, \code{gap()}, \code{brentq()}, \code{zip()}, \code{DataFrame()}}
 
 \cmd{\code{sdata.\allowbreak{}find\_\allowbreak{}sensitivity\_\allowbreak{}of(\textquotedbl{}a + b\textquotedbl{},\allowbreak{} ranges=\{\textquotedbl{}a\textquotedbl{}: [0,\allowbreak{} 1],\allowbreak{} \textquotedbl{}b\textquotedbl{}: [0,\allowbreak{} 5]\})}\opts{\code{formula=}, \code{ranges=}, \code{how\_\allowbreak{}many=}, \code{with\_\allowbreak{}seed=}}}{Which input matters most.}{SciPy \code{reshape()}, \code{uniform()}, \code{sobol\_\allowbreak{}indices()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}, \code{total\_\allowbreak{}order.\allowbreak{}ravel()}}
 
 \cmd{\code{sdata.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}pairing([[4,\allowbreak{} 1],\allowbreak{} [2,\allowbreak{} 3]])}\opts{\code{costs=}, \code{aim\_\allowbreak{}for=}, \code{with\_\allowbreak{}distances=}, \code{test\_\allowbreak{}method=}, \code{fast=}}}{Pair each row with one column for the smallest total.}{SciPy \code{linear\_\allowbreak{}sum\_\allowbreak{}assignment()}, \code{DataFrame()}, \code{str()}}
+
+\cmd{\code{sdata.\allowbreak{}check\_\allowbreak{}solution(\textquotedbl{}dy/dx = y\textquotedbl{},\allowbreak{} \textquotedbl{}y = 3*exp(x)\textquotedbl{})}\opts{\code{equation=}, \code{solution=}, \code{known=}}}{Whether a solution makes an equation true, checked by SymPy.}{SymPy \code{Symbol()}, \code{Function()}, \code{checkodesol()}, \code{Eq()}, \code{y().\allowbreak{}diff()}, \code{y()}, \code{exp()}}
 
 \end{cardtable}
 
@@ -832,13 +834,13 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{sdata.\allowbreak{}formula(\textquotedbl{}(x + 2)**2 - 4\textquotedbl{})}\opts{\code{text=}, \code{letters\_\allowbreak{}are=}}}{A formula to work with exactly (SymPy): simpler, multiplied out, slopes, areas, limits.}{SymPy \code{Symbol()}, \code{str()}, \code{parse\_\allowbreak{}expr()}}
 
-\cmd{\code{formula.\allowbreak{}make\_\allowbreak{}simpler()}}{Write the formula in a simpler way (SymPy simplify).}{SymPy \code{Symbol()}, \code{str()}, \code{simplify()}}
+\cmd{\code{formula.\allowbreak{}make\_\allowbreak{}simpler()}\opts{\code{by=}}}{Write the formula in a simpler way (SymPy simplify).}{SymPy \code{Symbol()}, \code{str()}, \code{simplify()}}
 
-\cmd{\code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}sum()}}{Multiply out the brackets, so the formula is a sum of terms (SymPy expand).}{SymPy \code{Symbol()}, \code{str()}, \code{expand()}}
+\cmd{\code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}sum()}\opts{\code{by=}}}{Multiply out the brackets, so the formula is a sum of terms (SymPy expand).}{SymPy \code{Symbol()}, \code{str()}, \code{expand()}}
 
-\cmd{\code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}product()}}{Write the formula as a product of factors (SymPy factor).}{SymPy \code{Symbol()}, \code{str()}, \code{factor()}}
+\cmd{\code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}product()}\opts{\code{by=}}}{Write the formula as a product of factors (SymPy factor).}{SymPy \code{Symbol()}, \code{str()}, \code{factor()}}
 
-\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}slope\_\allowbreak{}formula()}\opts{\code{for\_\allowbreak{}letter=}, \code{how\_\allowbreak{}many\_\allowbreak{}times=}}}{The formula of the slope (the derivative), as a new formula.}{SymPy \code{Symbol()}, \code{str()}, \code{diff()}}
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}slope\_\allowbreak{}formula()}\opts{\code{for\_\allowbreak{}letter=}, \code{how\_\allowbreak{}many\_\allowbreak{}times=}, \code{step=}}}{The formula of the slope (the derivative), as a new formula.}{SymPy \code{Symbol()}, \code{str()}, \code{diff()}}
 
 \cmd{\code{formula.\allowbreak{}find\_\allowbreak{}area\_\allowbreak{}formula()}\opts{\code{for\_\allowbreak{}letter=}}}{The formula of the area under the curve (the integral), as a new formula.}{SymPy \code{Symbol()}, \code{str()}, \code{integrate()}}
 
@@ -846,11 +848,11 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{formula.\allowbreak{}put\_\allowbreak{}in(x=\textquotedbl{}y + 1\textquotedbl{})}}{Put a number or another formula in place of a letter, as a new formula.}{SymPy \code{Symbol()}, \code{str()}, \code{subs()}}
 
-\cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}latex()}}{Show the formula as LaTeX, to paste into a paper; also gives the text back.}{SymPy \code{Symbol()}, \code{latex()}}
+\cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}latex()}\opts{\code{left\_\allowbreak{}side=}, \code{over\_\allowbreak{}lines=}}}{Show the formula as LaTeX, to paste into a paper; also gives the text back.}{SymPy \code{Symbol()}, \code{latex()}}
 
-\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}limit\_\allowbreak{}as(\textquotedbl{}x\textquotedbl{})}\opts{\code{letter=}, \code{goes\_\allowbreak{}to=}, \code{from\_\allowbreak{}side=}}}{The limit: the value the formula comes close to as a letter goes to a value.}{SymPy \code{Symbol()}, \code{limit()}, \code{sin()}}
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}limit\_\allowbreak{}as(\textquotedbl{}x\textquotedbl{})}\opts{\code{letter=}, \code{goes\_\allowbreak{}to=}, \code{from\_\allowbreak{}side=}, \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}}}{The limit: the value the formula comes close to as a letter goes to a value.}{SymPy \code{Symbol()}, \code{limit()}, \code{sin()}}
 
-\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}taylor\_\allowbreak{}series(around=0,\allowbreak{} up\_\allowbreak{}to\_\allowbreak{}power=4)}\opts{\code{around=}, \code{up\_\allowbreak{}to\_\allowbreak{}power=}, \code{for\_\allowbreak{}letter=}}}{The formula as a sum of powers near one value (the Taylor series), as a new formula.}{SymPy \code{Symbol()}, \code{str()}, \code{series().\allowbreak{}removeO()}, \code{exp()}}
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}taylor\_\allowbreak{}series(around=0,\allowbreak{} up\_\allowbreak{}to\_\allowbreak{}power=4)}\opts{\code{around=}, \code{up\_\allowbreak{}to\_\allowbreak{}power=}, \code{for\_\allowbreak{}letter=}, \code{all\_\allowbreak{}terms=}}}{The formula as a sum of powers near one value (the Taylor series), as a new formula.}{SymPy \code{Symbol()}, \code{str()}, \code{series().\allowbreak{}removeO()}, \code{exp()}}
 
 \cmd{\code{formula.\allowbreak{}undo()}}{Take the last change of the formula back.}{simplydata's own: a formula keeps its earlier forms. A SymPy expression never changes, so in SymPy you keep the old one in a variable yourself.}
 
@@ -863,6 +865,50 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 \cmd{\code{formula.\allowbreak{}as\_\allowbreak{}sympy()}}{The SymPy expression underneath, to carry on in SymPy itself.}{SymPy \code{str()}, \code{parse\_\allowbreak{}expr()}, \code{Symbol()}}
 
 \cmd{\code{sdata.\allowbreak{}polynomial(\textquotedbl{}legendre\textquotedbl{},\allowbreak{} degree=3)}\opts{\code{name=}, \code{degree=}, \code{letter=}, \code{alpha=}, \code{beta=}, \code{roots=}, \code{numbers=}, \code{x=}, \code{y=}, \code{letters=}}}{A named polynomial, as a formula.}{SciPy \code{eval\_\allowbreak{}legendre()} \textperiodcentered{} NumPy \code{polynomial.\allowbreak{}Legendre.\allowbreak{}basis()()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}roots()}\opts{\code{real\_\allowbreak{}only=}, \code{fractions\_\allowbreak{}only=}, \code{between=}, \code{exactly=}, \code{show=}, \code{within=}, \code{fast=}}}{The roots of a polynomial in one letter, with how many times each repeats.}{SymPy \code{Symbol()}, \code{all\_\allowbreak{}roots()}, \code{str()}, \code{fromkeys()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}degree()}\opts{\code{for\_\allowbreak{}letter=}}}{The degree of a polynomial: its highest power.}{SymPy \code{symbols()}, \code{total\_\allowbreak{}degree()}}
+
+\cmd{\code{formula.\allowbreak{}divide\_\allowbreak{}by(\textquotedbl{}x - 1\textquotedbl{})}\opts{\code{other=}, \code{show=}, \code{without\_\allowbreak{}fractions=}, \code{with\_\allowbreak{}no\_\allowbreak{}remainder=}, \code{for\_\allowbreak{}letter=}}}{Divide a polynomial by another: the quotient and the remainder.}{SymPy \code{Symbol()}, \code{div()}, \code{str()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}common\_\allowbreak{}factor\_\allowbreak{}with(\textquotedbl{}x**2 - 1\textquotedbl{})}\opts{\code{other=}, \code{show=}, \code{for\_\allowbreak{}letter=}}}{The greatest common factor with another polynomial.}{SymPy \code{Symbol()}, \code{str()}, \code{gcd()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}common\_\allowbreak{}multiple\_\allowbreak{}with(\textquotedbl{}x**2 - 1\textquotedbl{})}\opts{\code{other=}, \code{for\_\allowbreak{}letter=}}}{The least common multiple with another polynomial.}{SymPy \code{Symbol()}, \code{str()}, \code{lcm()}}
+
+\cmd{\code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}one\_\allowbreak{}fraction()}}{Write a sum of fractions as one fraction (SymPy together).}{SymPy \code{Symbol()}, \code{str()}, \code{together()}}
+
+\cmd{\code{formula.\allowbreak{}split\_\allowbreak{}into\_\allowbreak{}top\_\allowbreak{}and\_\allowbreak{}bottom()}}{The top and the bottom of a fraction, as two formulas. top,.}{SymPy \code{Symbol()}, \code{fraction()}, \code{str()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}repeated\_\allowbreak{}parts()}}{The parts a formula repeats, each with a short name. parts,.}{SymPy \code{Symbol()}, \code{cse()}, \code{sin()}, \code{str()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}fact(\textquotedbl{}discriminant\textquotedbl{})}\opts{\code{name=}, \code{other=}, \code{power=}, \code{for\_\allowbreak{}letter=}}}{A rarer fact of a polynomial, by name (SymPy's polynomial tools).}{SymPy \code{symbols()}, \code{str()}, \code{discriminant()}}
+
+\cmd{\code{formula.\allowbreak{}take\_\allowbreak{}transform(\textquotedbl{}laplace\textquotedbl{})}\opts{\code{name=}, \code{from\_\allowbreak{}letter=}, \code{to\_\allowbreak{}letter=}, \code{order=}, \code{between=}}}{The Laplace, Fourier, Mellin, sine, cosine or Hankel transform.}{SymPy \code{symbols()}, \code{str()}, \code{laplace\_\allowbreak{}transform()}, \code{exp()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}area\_\allowbreak{}along\_\allowbreak{}path(path=\textquotedbl{}x = cos(t),\allowbreak{} y = sin(t)\textquotedbl{},\allowbreak{} between=[0,\allowbreak{} \textquotedbl{}2*pi\textquotedbl{}])}\opts{\code{path=}, \code{between=}}}{The area under the formula along a path: the line integral.}{SymPy \code{symbols()}, \code{Curve()}, \code{cos()}, \code{sin()}, \code{line\_\allowbreak{}integrate()}}
+
+\cmd{\code{formula.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}always(\textquotedbl{}rising\textquotedbl{},\allowbreak{} between=[0,\allowbreak{} 5])}\opts{\code{kind=}, \code{between=}, \code{for\_\allowbreak{}letter=}}}{Whether the formula is always rising, falling or bending up.}{SymPy \code{Symbol()}, \code{is\_\allowbreak{}increasing()}, \code{Interval()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}turning\_\allowbreak{}points()}\opts{\code{between=}, \code{for\_\allowbreak{}letter=}, \code{fast=}}}{Where the slope of the formula is 0: its turning points.}{SymPy \code{Symbol()}, \code{sorted()}, \code{stationary\_\allowbreak{}points()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}undefined()}\opts{\code{between=}, \code{for\_\allowbreak{}letter=}, \code{fast=}}}{Where the formula has no value: its singularities.}{SymPy \code{Symbol()}, \code{sorted()}, \code{singularities()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}period()}\opts{\code{for\_\allowbreak{}letter=}}}{How often the formula repeats: its period.}{SymPy \code{Symbol()}, \code{periodicity()}, \code{sin()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}fourier\_\allowbreak{}series(between=[\textquotedbl{}-pi\textquotedbl{},\allowbreak{} \textquotedbl{}pi\textquotedbl{}])}\opts{\code{between=}, \code{how\_\allowbreak{}many\_\allowbreak{}terms=}, \code{for\_\allowbreak{}letter=}}}{The formula as a sum of sines and cosines (its Fourier series).}{SymPy \code{Symbol()}, \code{str()}, \code{fourier\_\allowbreak{}series().\allowbreak{}truncate()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}residue\_\allowbreak{}at(0)}\opts{\code{at=}, \code{for\_\allowbreak{}letter=}}}{The residue of the formula at a point (complex analysis).}{SymPy \code{Symbol()}, \code{residue()}, \code{exp()}}
+
+\cmd{\code{formula.\allowbreak{}list\_\allowbreak{}terms(between=[1,\allowbreak{} 10])}\opts{\code{between=}, \code{for\_\allowbreak{}letter=}, \code{fast=}}}{The terms of a sequence, one for each whole number in a range.}{SymPy \code{Symbol()}, \code{sequence()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}hessian()}\opts{\code{for\_\allowbreak{}letters=}}}{The grid of every second slope of the formula (its Hessian), exactly.}{SymPy \code{symbols()}, \code{str()}, \code{hessian()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}wronskian([\textquotedbl{}exp(2*x)\textquotedbl{}])}\opts{\code{others=}, \code{for\_\allowbreak{}letter=}, \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}}}{The Wronskian of the formula and other formulas: 0 everywhere when they depend on each other.}{SymPy \code{Symbol()}, \code{str()}, \code{wronskian()}, \code{exp()}}
+
+\cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}code(\textquotedbl{}r\textquotedbl{})}\opts{\code{language=}}}{The formula written as code of another language; also gives the text back.}{SymPy \code{Symbol()}, \code{rcode()}, \code{sin()}, \code{exp()}}
+
+\cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}tree()}\opts{\code{as\_\allowbreak{}graphviz=}}}{The parts of the formula as a tree, one part on each line; also gives the text back.}{SymPy \code{Symbol()}, \code{tree().\allowbreak{}rstrip()}}
 
 \end{cardtable}
 
@@ -881,6 +927,8 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 \cmd{\code{sdata.\allowbreak{}find\_\allowbreak{}sum\_\allowbreak{}of\_\allowbreak{}series(\textquotedbl{}1/k**2\textquotedbl{},\allowbreak{} between=[1,\allowbreak{} \textquotedbl{}infinity\textquotedbl{}])}\opts{\code{formula=}, \code{between=}, \code{for\_\allowbreak{}letter=}, \code{known=}}}{The sum of a formula for every whole number from one end to the other (a series).}{SymPy \code{Symbol()}, \code{str()}, \code{summation()}}
 
 \cmd{\code{sdata.\allowbreak{}find\_\allowbreak{}path\_\allowbreak{}between\_\allowbreak{}ends(\textquotedbl{}d2y/dx2 = -y\textquotedbl{},\allowbreak{} at\_\allowbreak{}ends=\{\textquotedbl{}y\textquotedbl{}: [0,\allowbreak{} 1]\},\allowbreak{} between=[0,\allowbreak{} 1])}\opts{\code{equations=}, \code{at\_\allowbreak{}ends=}, \code{between=}, \code{known=}, \code{step=}}}{Path between two ends.}{SciPy \code{linspace()}, \code{vstack()}, \code{full\_\allowbreak{}like()}, \code{solve\_\allowbreak{}bvp()}, \code{sol()}, \code{DataFrame()}}
+
+\cmd{\code{sdata.\allowbreak{}find\_\allowbreak{}product\_\allowbreak{}of\_\allowbreak{}series(\textquotedbl{}k/(k + 1)\textquotedbl{},\allowbreak{} between=[1,\allowbreak{} \textquotedbl{}n\textquotedbl{}])}\opts{\code{formula=}, \code{between=}, \code{for\_\allowbreak{}letter=}, \code{known=}}}{The product of a formula for every whole number from one end to the other.}{SymPy \code{symbols()}, \code{str()}, \code{product()}}
 
 \end{cardtable}
 
@@ -1328,6 +1376,12 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}size()}\opts{\code{kind=}}}{The size of the numbers as one number (a norm).}{NumPy \code{linalg.\allowbreak{}vector\_\allowbreak{}norm()}}
 
+\cmd{\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}prime()}}{Whether each number is prime, as yes or no values.}{SymPy \code{isprime()}}
+
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}prime\_\allowbreak{}factors()}\opts{\code{show=}, \code{fast=}}}{The prime factors of each number, with how many times each divides it.}{SymPy \code{sorted()}, \code{factorint().\allowbreak{}items()}}
+
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}number\_\allowbreak{}fact(\textquotedbl{}divisors\textquotedbl{})}\opts{\code{name=}, \code{other=}, \code{modulo=}, \code{power=}, \code{base=}, \code{fast=}}}{A fact of whole numbers from number theory, by name (SymPy's ntheory).}{SymPy \code{divisors()}}
+
 \end{cardtable}
 
 \card{Numbers: choose, sort and fill}{52}
@@ -1402,7 +1456,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \begin{cardtable}
 
-\cmd{\code{sdata.\allowbreak{}number\_\allowbreak{}grid([[1,\allowbreak{} 2,\allowbreak{} 3],\allowbreak{} [4,\allowbreak{} 5,\allowbreak{} 6]])}\opts{\code{values=}, \code{rows=}, \code{columns=}, \code{filled\_\allowbreak{}with=}, \code{kind=}, \code{size=}, \code{first\_\allowbreak{}column=}, \code{first\_\allowbreak{}row=}, \code{last\_\allowbreak{}row=}, \code{of=} and 5 more}}{Make a grid of numbers in rows and columns.}{NumPy \code{array().\allowbreak{}reshape()}}
+\cmd{\code{sdata.\allowbreak{}number\_\allowbreak{}grid([[1,\allowbreak{} 2,\allowbreak{} 3],\allowbreak{} [4,\allowbreak{} 5,\allowbreak{} 6]])}\opts{\code{values=}, \code{rows=}, \code{columns=}, \code{filled\_\allowbreak{}with=}, \code{kind=}, \code{size=}, \code{first\_\allowbreak{}column=}, \code{first\_\allowbreak{}row=}, \code{last\_\allowbreak{}row=}, \code{of=} and 6 more}}{Make a grid of numbers in rows and columns.}{NumPy \code{array().\allowbreak{}reshape()}}
 
 \cmd{\code{numbers.\allowbreak{}make\_\allowbreak{}number\_\allowbreak{}grid(columns=3)}\opts{\code{rows=}, \code{columns=}}}{Make a NEW grid from these numbers, filled row by row.}{NumPy \code{reshape()}}
 
@@ -1509,6 +1563,10 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \cmd{\code{grid.\allowbreak{}convolve\_\allowbreak{}with([[0,\allowbreak{} 1,\allowbreak{} 0],\allowbreak{} [1,\allowbreak{} 4,\allowbreak{} 1],\allowbreak{} [0,\allowbreak{} 1,\allowbreak{} 0]])}\opts{\code{other=}, \code{keep=}, \code{flip=}, \code{row\_\allowbreak{}weights=}, \code{column\_\allowbreak{}weights=}}}{Convolve a grid with a small grid of weights (a kernel), as filtering a picture.}{SciPy \code{convolve2d()}}
 
 \cmd{\code{grid.\allowbreak{}find\_\allowbreak{}envelope()}}{The envelope of a grid as a picture: the size of its 2-D analytic signal (Hilbert transform).}{SciPy \code{abs()}, \code{hilbert2()}}
+
+\cmd{\code{grid.\allowbreak{}find\_\allowbreak{}permanent()}\opts{\code{exactly=}}}{The permanent of a square grid: the determinant with every sign +.}{SymPy \code{Matrix().\allowbreak{}per()}}
+
+\cmd{\code{grid.\allowbreak{}make\_\allowbreak{}columns\_\allowbreak{}orthogonal()}\opts{\code{of\_\allowbreak{}length\_\allowbreak{}1=}}}{Make the columns of the grid at right angles to each other (Gram-Schmidt).}{SymPy \code{GramSchmidt()}, \code{Matrix()}, \code{Matrix.\allowbreak{}hstack().\allowbreak{}evalf().\allowbreak{}tolist()}}
 
 \end{cardtable}
 
@@ -1707,6 +1765,10 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \cmd{\code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose(3,\allowbreak{} out\_\allowbreak{}of=10)}\opts{\code{how\_\allowbreak{}many=}, \code{out\_\allowbreak{}of=}}}{How many ways there are to choose some things out of more, when the order does not matter.}{SciPy \code{comb()}}
 
 \cmd{\code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}order(3,\allowbreak{} out\_\allowbreak{}of=10)}\opts{\code{how\_\allowbreak{}many=}, \code{out\_\allowbreak{}of=}}}{How many ways there are to pick some things out of more in order (first, second ...).}{SciPy \code{perm()}}
+
+\cmd{\code{sdata.\allowbreak{}list\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose(2,\allowbreak{} out\_\allowbreak{}of=[\textquotedbl{}A\textquotedbl{},\allowbreak{} \textquotedbl{}B\textquotedbl{},\allowbreak{} \textquotedbl{}C\textquotedbl{},\allowbreak{} \textquotedbl{}D\textquotedbl{}])}\opts{\code{how\_\allowbreak{}many=}, \code{out\_\allowbreak{}of=}, \code{with\_\allowbreak{}repeats=}, \code{one\_\allowbreak{}from\_\allowbreak{}each=}, \code{fast=}}}{Every way to choose some things out of more, when the order does not matter.}{SymPy \code{subsets()}}
+
+\cmd{\code{sdata.\allowbreak{}list\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}order(2,\allowbreak{} out\_\allowbreak{}of=[\textquotedbl{}A\textquotedbl{},\allowbreak{} \textquotedbl{}B\textquotedbl{},\allowbreak{} \textquotedbl{}C\textquotedbl{}])}\opts{\code{how\_\allowbreak{}many=}, \code{out\_\allowbreak{}of=}, \code{with\_\allowbreak{}repeats=}, \code{fast=}}}{Every way to pick some things out of more in order (first, second ...).}{SymPy \code{variations()}}
 
 \end{cardtable}
 

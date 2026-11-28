@@ -20611,7 +20611,7 @@ R nleqslv::\code{nleqslv()}); straight-line equations are solved exactly (R \cod
 \codeline{x = ...) or \textquotedbl{}newton-krylov\textquotedbl{} (SciPy root). The sentence says whether the search settled and how many times}\\
 the equations were worked out. \code{known=} fixes some names (a dict, or a one-row result table from \code{table.\allowbreak{}fit\_\allowbreak{}formula}). Gives back a table with one row per solution: each name, \code{\textquotedbl{}left minus right\textquotedbl{}} at the solution (the check: close to 0) and the method. \code{fast=True} gives a Polars table. \code{exactly=True} gives the exact solutions from SymPy solve (simplydata[exact]): \code{sdata.\allowbreak{}solve(\textquotedbl{}x**2 = 2\textquotedbl{},\allowbreak{} exactly=True)} prints x = -\code{sqrt(2)} or x = \code{sqrt(2)}; the table has each decimal and its exact form. With \code{exactly=True}, \code{for\_\allowbreak{}letter=\textquotedbl{}T\textquotedbl{}} solves for that letter and leaves the others as letters (\code{sdata.\allowbreak{}solve(\textquotedbl{}p*V = n*R*T\textquotedbl{},\allowbreak{} for\_\allowbreak{}letter=\textquotedbl{}T\textquotedbl{},\allowbreak{} exactly=True)} gives T = V*p/(R*n)); rules (\textless{}, \textgreater{}, \textless{}=, \textgreater{}=) give the ranges where they hold (\code{sdata.\allowbreak{}solve(\textquotedbl{}x**2 - 4 \textgreater{} 0\textquotedbl{},\allowbreak{} exactly=True)}: x \textless{} -2 or x \textgreater{} 2, SymPy solveset over the real numbers); \code{letters\_\allowbreak{}are=}\{\code{\textquotedbl{}c\textquotedbl{}}: \code{\textquotedbl{}positive\textquotedbl{}}\} says what a letter is. A formula made with \code{sdata.\allowbreak{}formula()} means\\
 \codeline{formula = 0: sdata.solve(formula.find\_slope\_formula(), exactly=True) finds where the slope is flat. Equations}\\
-already written as a grid of numbers (grid times x = b) are solved by \code{grid.\allowbreak{}solve\_\allowbreak{}for(b)}.
+already written as a grid of numbers (grid times x = b) are solved by \code{grid.\allowbreak{}solve\_\allowbreak{}for(b)}. With \code{exactly=True} also: \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=True} gives the solutions in whole numbers (\code{sdata.\allowbreak{}solve(\textquotedbl{}x**2 + y**2 = 25\textquotedbl{},\allowbreak{} exactly=True,\allowbreak{} whole\_\allowbreak{}numbers\_\allowbreak{}only=True)}; SymPy diophantine); a sequence, \code{\textquotedbl{}a(n + 2) = a(n + 1) + a(n)\textquotedbl{}} with \code{at\_\allowbreak{}start=}\{0: 0, 1: 1\}, gives the formula of its terms (SymPy rsolve); an equation with slopes in two letters, \code{\textquotedbl{}du/dx + 2*du/dy = 0\textquotedbl{}}, gives the formula of u (SymPy pdsolve; F stands for any function).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -20624,6 +20624,8 @@ already written as a grid of numbers (grid times x = b) are solved by \code{grid
 \code{exactly=} & normally \code{False}\\
 \code{for\_\allowbreak{}letter=} & \\
 \code{letters\_\allowbreak{}are=} & \\
+\code{whole\_\allowbreak{}numbers\_\allowbreak{}only=} & normally \code{False}\\
+\code{at\_\allowbreak{}start=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:sdata.solve]{How simplydata chooses methods}, page \pageref{basis:sdata.solve}: the default, the evidence and the checks.}
@@ -20634,6 +20636,8 @@ import simplydata as sdata
 sdata.solve("x**3 - 2*x = 5", between=[0, 3])
 sdata.solve("x**2 - 2*x + 5 = 0")
 sdata.solve(["x + y = 3", "x * y = 2"], start={"x": 0, "y": 1})
+sdata.solve("x**2 + y**2 = 25", exactly=True, whole_numbers_only=True)
+sdata.solve("a(n + 2) = a(n + 1) + a(n)", exactly=True, at_start={0: 0, 1: 1})
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
 \underlib{SciPy}
@@ -20831,6 +20835,32 @@ found = optimize.root(gaps, [0, 0], method="excitingmixing",
 \undertext{simplydata also checks that every equation holds at the answer (left minus right in the table) and says how many steps and evaluations the search took.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x, y = sp.symbols("x y")
+# solve("x**2 + y**2 = 25", exactly=True, whole_numbers_only=True)
+len(sp.diophantine(x**2 + y**2 - 25, syms=(x, y), permute=True))   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each change of sign and order of SymPy's solutions (\code{permute=True}); SymPy's default gives one of each kind only.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{at\_\allowbreak{}start=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+n = sp.Symbol("n", integer=True)
+a = sp.Function("a")
+# solve("a(n + 2) = a(n + 1) + a(n)", exactly=True, at_start={0: 0, 1: 1})
+str(sp.rsolve(a(n + 2) - a(n + 1) - a(n), a(n), {a(0): 0, a(1): 1}))
+\end{lstlisting}
+\undertext{simplydata also solves an equation with slopes in two letters (\code{\textquotedbl{}du/dx + 2*du/dy = 0\textquotedbl{}}) with SymPy pdsolve.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{sdata.find\_sensitivity\_of()}{word:sdata.find-sensitivity-of}
 Which input matters most. answer = \code{sdata.\allowbreak{}find\_\allowbreak{}sensitivity\_\allowbreak{}of(\textquotedbl{}a + b\textquotedbl{},\allowbreak{} ranges=\{\textquotedbl{}a\textquotedbl{}: [0,\allowbreak{} 1],\allowbreak{} \textquotedbl{}b\textquotedbl{}: [0,\allowbreak{} 5]\})}
 
@@ -20934,6 +20964,41 @@ pd.DataFrame({"item": ["1", "2", "3"], "place": [str(p + 1) for p in found.col_i
 \undertext{simplydata also prints the total of flow times distance and says that the answer is a good one, not one proven to be the best.}
 \undertext{\textit{Checked:} a test runs both and compares the table.}
 \end{underneathbox}
+\wordentry{sdata.check\_solution()}{word:sdata.check-solution}
+Whether a solution makes an equation true, checked by SymPy.\\
+\codeline{answer = sdata.check\_solution(\textquotedbl{}dy/dx = y\textquotedbl{}, \textquotedbl{}y = 3*exp(x)\textquotedbl{})}
+
+\codeline{sdata.check\_solution(\textquotedbl{}dy/dx = y\textquotedbl{}, \textquotedbl{}y = 3*exp(x)\textquotedbl{}) gives True: put into the equation, the solution leaves 0 (SymPy}\\
+checkodesol). An equation with slopes in two letters (\code{\textquotedbl{}du/dx + du/dy = 0\textquotedbl{}}, \code{\textquotedbl{}u = (x - y)**2\textquotedbl{}}) is a partial differential equation (checkpdesol); any other equation is checked with checksol: \code{sdata.\allowbreak{}check\_\allowbreak{}solution(\textquotedbl{}x**2 = 4\textquotedbl{},\allowbreak{} \textquotedbl{}x = 2\textquotedbl{})} or with several letters \code{sdata.\allowbreak{}check\_\allowbreak{}solution(\textquotedbl{}x + y = 3\textquotedbl{},\allowbreak{} \{\textquotedbl{}x\textquotedbl{}: 1,\allowbreak{} \textquotedbl{}y\textquotedbl{}: 2\})}. Gives True or False, and None when SymPy cannot tell (which simplydata says); what is left over is printed when it is not 0. \code{known=} fixes letters that are numbers. As SymPy checksol, checkodesol, checkpdesol.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{equation=} & \\
+\code{solution=} & \\
+\code{known=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{Function()}, \code{checkodesol()}, \code{Eq()}, \code{y().\allowbreak{}diff()}, \code{y()}, \code{exp()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+sdata.check_solution("dy/dx = y", "y = 3*exp(x)")
+sdata.check_solution("x**2 = 4", "x = -2")
+sdata.check_solution("du/dx + du/dy = 0", "u = (x - y)**2")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# check_solution("dy/dx = y", "y = 3*exp(x)")
+y = sp.Function("y")
+works, rest = sp.checkodesol(sp.Eq(y(x).diff(x), y(x)), sp.Eq(y(x), 3*sp.exp(x)))
+works
+\end{lstlisting}
+\undertext{simplydata also reads the equation as text (dy/dx), and uses checksol for an equation without slopes and checkpdesol for slopes in two letters.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \unchapter{Number words}{family:numbers}
 Steps on numbers, \code{numbers = sdata.number\_list([12, 15, 9, 20, 14])}, on grids of numbers, \code{grid = sdata.number\_grid([[3, 5, 2], [8, 6, 4]])}, on systems, \code{system = sdata.system("1 / (s**2 + 2*s + 5)")}, and on formulas, \code{formula = sdata.formula("(x + 2)**2 - 4")}.
 \unsection{Formulas and exact answers}{group:Formulas-and-exact-answers}
@@ -20987,16 +21052,22 @@ str(sp.expand(sp.sqrt(k**2) + sp.log(k*t)))
 Write the formula in a simpler way (SymPy simplify). \code{formula.\allowbreak{}make\_\allowbreak{}simpler()}
 
 \codeline{formula = sdata.formula(\textquotedbl{}(x**2 - 1) / (x - 1)\textquotedbl{}), then formula.make\_simpler() gives x + 1. The formula changes;}\\
-the step can be taken back with \code{formula.\allowbreak{}undo()}. As SymPy \code{simplify()}; MATLAB simplify.
+the step can be taken back with \code{formula.\allowbreak{}undo()}. As SymPy \code{simplify()}; MATLAB simplify. \code{by=} uses one of SymPy's own simplifiers: \code{\textquotedbl{}trig functions\textquotedbl{}} (trigsimp), \code{\textquotedbl{}exponentials and trig\textquotedbl{}} (exptrigsimp), \code{\textquotedbl{}trig rules\textquotedbl{}} (fu), \code{\textquotedbl{}powers\textquotedbl{}} (powsimp), \code{\textquotedbl{}powers of powers\textquotedbl{}} (powdenest), \code{\textquotedbl{}logs\textquotedbl{}} (logcombine), \code{\textquotedbl{}fractions\textquotedbl{}} (ratsimp), \code{\textquotedbl{}common factors\textquotedbl{}} (cancel), \code{\textquotedbl{}roots in the bottom\textquotedbl{}} (radsimp), \code{\textquotedbl{}nested roots\textquotedbl{}} (sqrtdenest), \code{\textquotedbl{}gamma functions\textquotedbl{}} (gammasimp), \code{\textquotedbl{}factorials\textquotedbl{}} (combsimp), \code{\textquotedbl{}bessel functions\textquotedbl{}} (besselsimp), \code{\textquotedbl{}hypergeometric functions\textquotedbl{}} (hyperexpand), \code{\textquotedbl{}kronecker deltas\textquotedbl{}} (kroneckersimp), \code{\textquotedbl{}signs\textquotedbl{}} (signsimp), \code{\textquotedbl{}letters apart\textquotedbl{}} (separatevars), \code{\textquotedbl{}conditions\textquotedbl{}} (\code{piecewise\_\allowbreak{}fold}) or \code{\textquotedbl{}decimals as fractions\textquotedbl{}} (nsimplify); SymPy's names work too: \code{formula.\allowbreak{}make\_\allowbreak{}simpler(by=\textquotedbl{}powers\textquotedbl{})}.
 
-\wordfield{Options}{none: just write the empty brackets.}
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{by=} & \\
+\end{optiontable}
 
+\wordfield{Why this method}{\hyperref[basis:f.make-simpler-by-eq]{How simplydata chooses methods}, page \pageref{basis:f.make-simpler-by-eq}: the default, the evidence and the checks.}
 \wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{simplify()}}
 \wordfield{Example you can run}{}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 formula = sdata.formula("(x**2 - 1) / (x - 1)")
 formula.make_simpler()
+other = sdata.formula("sin(x)**2 + cos(x)**2")
+other.make_simpler(by="trig functions")
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
 \underlib{SymPy}
@@ -21009,20 +21080,39 @@ str(sp.simplify((x**2 - 1) / (x - 1)))
 \undertext{simplydata also prints the formula before and after, and \code{formula.\allowbreak{}undo()} takes the step back.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{by=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+a, b, x = sp.symbols("a b x")
+# formula.make_simpler(by="powers")
+str(sp.powsimp(x**a * x**b))
+\end{lstlisting}
+\undertext{simplydata also takes SymPy's names (\code{by=\textquotedbl{}powsimp\textquotedbl{}}), and \code{formula.\allowbreak{}undo()} takes the step back.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{formula.turn\_into\_sum()}{word:f.turn-into-sum}
 Multiply out the brackets, so the formula is a sum of terms (SymPy expand). \code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}sum()}
 
 \codeline{formula = sdata.formula(\textquotedbl{}(x + 2)**2 - 4\textquotedbl{}), then formula.turn\_into\_sum() gives x**2 + 4*x. The formula changes;}\\
-the step can be taken back with \code{formula.\allowbreak{}undo()}. \code{turn\_\allowbreak{}into\_\allowbreak{}product()} goes the other way. As SymPy \code{expand()}. A sum with letters raised to a whole power above 100 is refused (it would have far too many terms).
+the step can be taken back with \code{formula.\allowbreak{}undo()}. \code{turn\_\allowbreak{}into\_\allowbreak{}product()} goes the other way. As SymPy \code{expand()}. A sum with letters raised to a whole power above 100 is refused (it would have far too many terms). \code{by=} does one kind of step only: \code{\textquotedbl{}logs\textquotedbl{}} (\code{expand\_\allowbreak{}log}), \code{\textquotedbl{}trig functions\textquotedbl{}} (\code{expand\_\allowbreak{}trig}), \code{\textquotedbl{}powers\textquotedbl{}} (\code{expand\_\allowbreak{}power\_\allowbreak{}exp}), \code{\textquotedbl{}power of a product\textquotedbl{}} (\code{expand\_\allowbreak{}power\_\allowbreak{}base}), \code{\textquotedbl{}products\textquotedbl{}} (\code{expand\_\allowbreak{}mul}), \code{\textquotedbl{}powers of sums\textquotedbl{}} (\code{expand\_\allowbreak{}multinomial}), \code{\textquotedbl{}real and imaginary parts\textquotedbl{}} (\code{expand\_\allowbreak{}complex}) or \code{\textquotedbl{}special functions\textquotedbl{}} (\code{expand\_\allowbreak{}func}):\\
+\codeline{formula.turn\_into\_sum(by=\textquotedbl{}logs\textquotedbl{}).}
 
-\wordfield{Options}{none: just write the empty brackets.}
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{by=} & \\
+\end{optiontable}
 
+\wordfield{Why this method}{\hyperref[basis:f.turn-into-sum-by-eq]{How simplydata chooses methods}, page \pageref{basis:f.turn-into-sum-by-eq}: the default, the evidence and the checks.}
 \wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{expand()}}
 \wordfield{Example you can run}{}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 formula = sdata.formula("(x + 2)**2 - 4")
 formula.turn_into_sum()
+other = sdata.formula("sin(a + b)")
+other.turn_into_sum(by="trig functions")
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
 \underlib{SymPy}
@@ -21035,13 +21125,27 @@ str(sp.expand((x + 2)**2 - 4))
 \undertext{simplydata also prints the formula before and after, and \code{formula.\allowbreak{}undo()} takes the step back.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{by=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+a, b = sp.symbols("a b")
+# formula.turn_into_sum(by="trig functions")
+str(sp.expand_trig(sp.sin(a + b)))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{formula.turn\_into\_product()}{word:f.turn-into-product}
 Write the formula as a product of factors (SymPy factor). \code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}product()}
 
 \codeline{formula = sdata.formula(\textquotedbl{}x**2 + 4*x\textquotedbl{}), then formula.turn\_into\_product() gives x*(x + 4). The formula changes;}\\
-the step can be taken back with \code{formula.\allowbreak{}undo()}. \code{turn\_\allowbreak{}into\_\allowbreak{}sum()} goes the other way. As SymPy \code{factor()}.
+the step can be taken back with \code{formula.\allowbreak{}undo()}. \code{turn\_\allowbreak{}into\_\allowbreak{}sum()} goes the other way. As SymPy \code{factor()}. \code{by=} takes out one kind of factor only: \code{\textquotedbl{}common factors\textquotedbl{}} (\code{factor\_\allowbreak{}terms}), \code{\textquotedbl{}common factors over one fraction\textquotedbl{}} (\code{gcd\_\allowbreak{}terms}), \code{\textquotedbl{}common power of letters\textquotedbl{}} (\code{terms\_\allowbreak{}gcd}), \code{\textquotedbl{}repeated factors\textquotedbl{}} (sqf) or \code{\textquotedbl{}nested\textquotedbl{}}, Horner's form (horner): \code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}product(by=\textquotedbl{}nested\textquotedbl{})}. \code{formula.\allowbreak{}find\_\allowbreak{}fact(\textquotedbl{}factorial factors\textquotedbl{})} gives the falling factorials.
 
-\wordfield{Options}{none: just write the empty brackets.}
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{by=} & \\
+\end{optiontable}
 
 \wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{factor()}}
 \wordfield{Example you can run}{}\par\nopagebreak
@@ -21049,6 +21153,8 @@ the step can be taken back with \code{formula.\allowbreak{}undo()}. \code{turn\_
 import simplydata as sdata
 formula = sdata.formula("x**2 + 4*x")
 formula.turn_into_product()
+formula.undo()
+formula.turn_into_product(by="nested")
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
 \underlib{SymPy}
@@ -21061,18 +21167,31 @@ str(sp.factor(x**2 + 4*x))
 \undertext{simplydata also prints the formula before and after, and \code{formula.\allowbreak{}undo()} takes the step back.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{by=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.turn_into_product(by="nested")
+str(sp.horner(x**3 + 2*x + 1))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{formula.find\_slope\_formula()}{word:f.find-slope-formula}
 The formula of the slope (the derivative), as a new formula. \code{formula.\allowbreak{}find\_\allowbreak{}slope\_\allowbreak{}formula()}
 
 \codeline{formula = sdata.formula(\textquotedbl{}x**3 - 2*x\textquotedbl{}), then formula.find\_slope\_formula() gives 3*x**2 - 2. for\_letter= says}\\
-which letter when there are several. \code{how\_\allowbreak{}many\_\allowbreak{}times=2} takes the slope of the slope (the second derivative), up to 20 times. \code{for\_\allowbreak{}letter=[\textquotedbl{}x\textquotedbl{},\allowbreak{} \textquotedbl{}y\textquotedbl{}]} takes the slope for x, then for y (a mixed partial derivative). As SymPy \code{diff()}; MATLAB diff; R \code{D()}.
+which letter when there are several. \code{how\_\allowbreak{}many\_\allowbreak{}times=2} takes the slope of the slope (the second derivative), up to 20 times. \code{for\_\allowbreak{}letter=[\textquotedbl{}x\textquotedbl{},\allowbreak{} \textquotedbl{}y\textquotedbl{}]} takes the slope for x, then for y (a mixed partial derivative). \code{step=1} gives the slope over a step instead, (\code{f(x + step)} - \code{f(x)})/step (a forward difference: SymPy \code{differentiate\_\allowbreak{}finite} with the points x and x + step); \code{step=} takes a number or a letter (\code{\textquotedbl{}h\textquotedbl{}}), and with \code{step=1} it is the difference between neighbouring terms of a sequence (SymPy \code{difference\_\allowbreak{}delta}). As SymPy \code{diff()}; MATLAB diff; R \code{D()}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{for\_\allowbreak{}letter=} & \\
 \code{how\_\allowbreak{}many\_\allowbreak{}times=} & normally \code{1}\\
+\code{step=} & \\
 \end{optiontable}
 
+\wordfield{Why this method}{\hyperref[basis:f.find-slope-formula-step-eq]{How simplydata chooses methods}, page \pageref{basis:f.find-slope-formula-step-eq}: the default, the evidence and the checks.}
 \wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{diff()}}
 \wordfield{Example you can run}{}\par\nopagebreak
 \begin{lstlisting}[style=py]
@@ -21114,6 +21233,19 @@ x, y = sp.symbols("x y")
 str(sp.diff(x**2 * y**3, x, y))
 \end{lstlisting}
 \undertext{simplydata also checks that each letter is a letter of the formula.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{step=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x, h = sp.symbols("x h")
+# formula.find_slope_formula(step="h")
+str(sp.differentiate_finite(x**2, x, points=[x, x + h]))   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a forward difference, at the points x and x + step (SymPy's own default is the central one, at x - 1/2 and x + 1/2); with \code{step=1} it is SymPy \code{difference\_\allowbreak{}delta}, the step between neighbouring terms of a sequence.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{formula.find\_area\_formula()}{word:f.find-area-formula}
@@ -21206,9 +21338,13 @@ str((x**2).subs(x, y + 1))
 Show the formula as LaTeX, to paste into a paper; also gives the text back. \code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}latex()}
 
 \codeline{formula = sdata.formula(\textquotedbl{}x**3 - 2*x\textquotedbl{}), then formula.show\_as\_latex() prints x\textasciicircum{}\{3\} - 2 x. Nothing is written to a}\\
-file. As SymPy \code{latex()}. In Jupyter a formula is shown typeset by itself.
+file. As SymPy \code{latex()}. In Jupyter a formula is shown typeset by itself. \code{left\_\allowbreak{}side=\textquotedbl{}y\textquotedbl{}} writes y = x\textasciicircum{}\{3\} - 2 x. \code{over\_\allowbreak{}lines=True} writes one term on each line, in an align environment (SymPy \code{multiline\_\allowbreak{}latex}), with \code{left\_\allowbreak{}side=} in front (y by itself).
 
-\wordfield{Options}{none: just write the empty brackets.}
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{left\_\allowbreak{}side=} & \\
+\code{over\_\allowbreak{}lines=} & normally \code{False}\\
+\end{optiontable}
 
 \wordfield{Underneath}{SymPy \code{Symbol()}, \code{latex()}}
 \wordfield{Example you can run}{}\par\nopagebreak
@@ -21228,17 +21364,40 @@ sp.latex(x**3 - 2*x)
 \undertext{simplydata also prints the text; it writes no file.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{left\_\allowbreak{}side=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.show_as_latex(left_side="y")
+sp.latex(sp.Symbol("y")) + " = " + sp.latex(x**2 + 2*x + 1)
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{over\_\allowbreak{}lines=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.show_as_latex(over_lines=True)
+sp.multiline_latex(sp.Symbol("y"), x**2 + 2*x + 1)
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{formula.find\_limit\_as()}{word:f.find-limit-as}
 The limit: the value the formula comes close to as a letter goes to a value. \code{formula.\allowbreak{}find\_\allowbreak{}limit\_\allowbreak{}as(\textquotedbl{}x\textquotedbl{})}
 
 \codeline{formula = sdata.formula(\textquotedbl{}sin(x) / x\textquotedbl{}), then formula.find\_limit\_as(\textquotedbl{}x\textquotedbl{}, goes\_to=0) gives 1. goes\_to= takes a}\\
-number, \code{\textquotedbl{}infinity\textquotedbl{}} or \code{\textquotedbl{}-infinity\textquotedbl{}}. At a number the formula must come to the same value from both sides (as in school maths; SymPy's own \code{limit()} looks from above only); \code{from\_\allowbreak{}side=\textquotedbl{}above\textquotedbl{}} or \code{\textquotedbl{}below\textquotedbl{}} looks from one side only (\code{\textquotedbl{}right\textquotedbl{}} and \code{\textquotedbl{}left\textquotedbl{}} work too): for 1/x, \code{formula.\allowbreak{}find\_\allowbreak{}limit\_\allowbreak{}as(\textquotedbl{}x\textquotedbl{},\allowbreak{} goes\_\allowbreak{}to=0,\allowbreak{} from\_\allowbreak{}side=\textquotedbl{}above\textquotedbl{})} gives infinity. Gives a number, or a formula when other letters are left. As SymPy \code{limit()}.
+number, \code{\textquotedbl{}infinity\textquotedbl{}} or \code{\textquotedbl{}-infinity\textquotedbl{}}. At a number the formula must come to the same value from both sides (as in school maths; SymPy's own \code{limit()} looks from above only); \code{from\_\allowbreak{}side=\textquotedbl{}above\textquotedbl{}} or \code{\textquotedbl{}below\textquotedbl{}} looks from one side only (\code{\textquotedbl{}right\textquotedbl{}} and \code{\textquotedbl{}left\textquotedbl{}} work too): for 1/x, \code{formula.\allowbreak{}find\_\allowbreak{}limit\_\allowbreak{}as(\textquotedbl{}x\textquotedbl{},\allowbreak{} goes\_\allowbreak{}to=0,\allowbreak{} from\_\allowbreak{}side=\textquotedbl{}above\textquotedbl{})} gives infinity. Gives a number, or a formula when other letters are left. \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=True} takes the letter through the whole numbers only, the limit of a sequence (SymPy \code{limit\_\allowbreak{}seq}; \code{goes\_\allowbreak{}to=\textquotedbl{}infinity\textquotedbl{}}): for (-1)**n/n it is 0. As SymPy \code{limit()}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{letter=} & \\
 \code{goes\_\allowbreak{}to=} & normally \code{0}\\
 \code{from\_\allowbreak{}side=} & normally \code{\textquotedbl{}both\textquotedbl{}}\\
+\code{whole\_\allowbreak{}numbers\_\allowbreak{}only=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:f.find-limit-as]{How simplydata chooses methods}, page \pageref{basis:f.find-limit-as}: the default, the evidence and the checks.}
@@ -21274,18 +21433,30 @@ float(sp.limit(sp.Abs(x) / x, x, 0, dir="-"))
 \undertext{simplydata also takes \code{\textquotedbl{}left\textquotedbl{}} and \code{\textquotedbl{}right\textquotedbl{}} as other spellings, and refuses a side at infinity.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+n = sp.Symbol("n")
+# formula.find_limit_as("n", goes_to="infinity", whole_numbers_only=True)
+float(sp.limit_seq((-1)**n/n, n))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{formula.find\_taylor\_series()}{word:f.find-taylor-series}
 The formula as a sum of powers near one value (the Taylor series), as a new formula.
 
 \codeline{formula.find\_taylor\_series(around=0, up\_to\_power=4)}\\
 \codeline{formula = sdata.formula(\textquotedbl{}exp(x)\textquotedbl{}), then formula.find\_taylor\_series(around=0, up\_to\_power=4) gives}\\
-x**4/24 + x**3/6 + x**2/2 + x + 1: the powers of (x - around) up to \code{up\_\allowbreak{}to\_\allowbreak{}power=}, with the rest left out. As SymPy \code{series(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.removeO().
+x**4/24 + x**3/6 + x**2/2 + x + 1: the powers of (x - around) up to \code{up\_\allowbreak{}to\_\allowbreak{}power=}, with the rest left out. \code{all\_\allowbreak{}terms=True} gives every term at once, as a sum to infinity with the formula of its terms (SymPy fps, the formal power series); \code{up\_\allowbreak{}to\_\allowbreak{}power=} is then not used. As SymPy \code{series(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.removeO().
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{around=} & normally \code{0}\\
 \code{up\_\allowbreak{}to\_\allowbreak{}power=} & normally \code{4}\\
 \code{for\_\allowbreak{}letter=} & \\
+\code{all\_\allowbreak{}terms=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:f.find-taylor-series]{How simplydata chooses methods}, page \pageref{basis:f.find-taylor-series}: the default, the evidence and the checks.}
@@ -21307,6 +21478,17 @@ str(sp.series(sp.exp(x), x, 0, n=5).removeO())   # (1)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) \code{up\_\allowbreak{}to\_\allowbreak{}power=4} keeps the powers up to 4: SymPy's \code{n=} counts the order of the term left out, so it is \code{up\_\allowbreak{}to\_\allowbreak{}power} + 1.}
 \undertext{simplydata also gives back a formula, so its words work on the series.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{all\_\allowbreak{}terms=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_taylor_series(all_terms=True)
+str(sp.fps(sp.exp(x), x, 0).infinite)
+\end{lstlisting}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{formula.undo()}{word:f.undo}
@@ -21552,6 +21734,974 @@ from scipy import interpolate
 interpolate.BarycentricInterpolator([0, 1, 2, 4], [1, 3, 7, 2])(3)
 \end{lstlisting}
 \undertext{SymPy \code{interpolating\_\allowbreak{}poly} gives the polynomial with exact fractions. simplydata also gives the polynomial exactly, as a formula, so every formula word works on it (\code{find\_\allowbreak{}slope\_\allowbreak{}formula}, \code{find\_\allowbreak{}area\_\allowbreak{}formula}, \code{turn\_\allowbreak{}into\_\allowbreak{}product}, \code{show\_\allowbreak{}as\_\allowbreak{}latex} ...).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_roots()}{word:f.find-roots}
+The roots of a polynomial in one letter, with how many times each repeats. roots = \code{formula.\allowbreak{}find\_\allowbreak{}roots()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**3 - 2*x**2 - x + 2\textquotedbl{}), then formula.find\_roots() gives the table of the roots -1,}\\
+1 and 2, exactly and as decimals, with how many times each root repeats (SymPy \code{all\_\allowbreak{}roots}; a root SymPy cannot write with roots is SymPy's CRootOf, worked out to any number of digits). \code{real\_\allowbreak{}only=True} keeps the real roots (\code{real\_\allowbreak{}roots}); \code{fractions\_\allowbreak{}only=True} the whole-number and fraction roots (\code{ground\_\allowbreak{}roots}); \code{between=[0,\allowbreak{} 3]} the real roots between two values. \code{exactly=False} gives decimals (nroots, 15 digits). \code{show=\textquotedbl{}count\textquotedbl{}} counts the different real roots (\code{count\_\allowbreak{}roots}); \code{show=\textquotedbl{}intervals\textquotedbl{}} gives an interval around each real root (intervals), as narrow as \code{within=0.\allowbreak{}001}. The formula must be a polynomial in one letter with number coefficients; \code{sdata.\allowbreak{}solve(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} exactly=True)} solves other equations. As SymPy \code{all\_\allowbreak{}roots}; R polyroot.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{real\_\allowbreak{}only=} & normally \code{False}\\
+\code{fractions\_\allowbreak{}only=} & normally \code{False}\\
+\code{between=} & \\
+\code{exactly=} & normally \code{True}\\
+\code{show=} & normally \code{\textquotedbl{}roots\textquotedbl{}}\\
+\code{within=} & \\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:f.find-roots]{How simplydata chooses methods}, page \pageref{basis:f.find-roots}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{all\_\allowbreak{}roots()}, \code{str()}, \code{fromkeys()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**3 - 2*x**2 - x + 2")
+roots = formula.find_roots()
+roots.show()
+formula.find_roots(show="count")
+formula.find_roots(exactly=False)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_roots()
+found = sp.all_roots((x - 1)**2*(x**2 + 1))
+[str(r) for r in dict.fromkeys(found)]   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a root that repeats has one row, with the number of times in the column times (SymPy \code{all\_\allowbreak{}roots} lists it once for each time).}
+\undertext{simplydata also gives each root as a decimal (empty for a complex root), refuses a formula that is not a polynomial in one letter, and points to \code{sdata.\allowbreak{}solve} for other equations.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{real\_\allowbreak{}only=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_roots(real_only=True)
+[float(r) for r in sp.real_roots(x**5 - x + 1)]
+\end{lstlisting}
+\undertext{simplydata also keeps SymPy's exact root (CRootOf) in the column root exactly.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{fractions\_\allowbreak{}only=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_roots(fractions_only=True)
+found = sp.ground_roots(2*x**3 - 3*x**2 - 2*x + 3)
+[str(r) for r in sorted(found, key=float)]   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the roots come smallest first (SymPy \code{ground\_\allowbreak{}roots} gives a dict without an order).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{exactly=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_roots(exactly=False)
+[str(r) for r in sp.nroots(x**3 - 2, n=15)]   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) 15 significant digits, as many as a float keeps (SymPy nroots' own default).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{show=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_roots(show="count")
+sp.count_roots(x**3 - 2*x**2 - x + 2)
+\end{lstlisting}
+\undertext{simplydata also gives \code{show=\textquotedbl{}intervals\textquotedbl{}}, an interval around each real root (SymPy intervals).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{between=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_roots(between=[0, 3])
+found = sp.real_roots(x**3 - 2*x**2 - x + 2)
+[str(r) for r in found if 0 <= r <= 3]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{within=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_roots(show="intervals", within=0.001)
+found = sp.intervals(x**2 - 2, eps=sp.Rational(1, 1000))
+[float(b) for (a, b), times in found]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_degree()}{word:f.find-degree}
+The degree of a polynomial: its highest power. degree = \code{formula.\allowbreak{}find\_\allowbreak{}degree()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**3*y + x*y**2 + 1\textquotedbl{}), then formula.find\_degree(for\_letter=\textquotedbl{}x\textquotedbl{}) gives 3, the highest}\\
+power of x (SymPy degree). Without \code{for\_\allowbreak{}letter=}, a formula of one letter gives its highest power and one of several letters its total degree, the highest sum of powers in one term (4 here; SymPy \code{total\_\allowbreak{}degree}). \code{for\_\allowbreak{}letter=[\textquotedbl{}x\textquotedbl{},\allowbreak{} \textquotedbl{}y\textquotedbl{}]} gives the degree in each letter (SymPy \code{degree\_\allowbreak{}list}). 0 has no degree: SymPy gives minus infinity. As SymPy degree; MATLAB polynomialDegree.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:f.find-degree]{How simplydata chooses methods}, page \pageref{basis:f.find-degree}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{symbols()}, \code{total\_\allowbreak{}degree()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**3*y + x*y**2 + 1")
+formula.find_degree()
+formula.find_degree(for_letter="x")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x, y = sp.symbols("x y")
+# formula.find_degree()
+sp.total_degree(x**3*y + x*y**2 + 1)   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) with several letters and no \code{for\_\allowbreak{}letter=}, the total degree (the highest sum of powers in one term); SymPy degree alone would give the degree in the first letter.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{for\_\allowbreak{}letter=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x, y = sp.symbols("x y")
+# formula.find_degree(for_letter=["x", "y"])
+dict(zip(["x", "y"], sp.degree_list(x**3*y + x*y**2 + 1, x, y)))
+\end{lstlisting}
+\undertext{simplydata also gives the degree in one letter: \code{for\_\allowbreak{}letter=\textquotedbl{}x\textquotedbl{}} (SymPy degree).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.divide\_by()}{word:f.divide-by}
+Divide a polynomial by another: the quotient and the remainder. answer = \code{formula.\allowbreak{}divide\_\allowbreak{}by(\textquotedbl{}x - 1\textquotedbl{})}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**3 - 2*x + 5\textquotedbl{}), then quotient, remainder = formula.divide\_by(\textquotedbl{}x - 1\textquotedbl{}) gives}\\
+x**2 + x - 1 and 4: x**3 - 2*x + 5 = (x - 1)*(x**2 + x - 1) + 4 (SymPy div). \code{show=\textquotedbl{}quotient\textquotedbl{}} or \code{show=\textquotedbl{}remainder\textquotedbl{}} gives one of them (quo, rem). \code{without\_\allowbreak{}fractions=True} multiplies the formula by a power of the other's leading coefficient first, so no fractions appear (pseudo-division: pdiv, pquo, prem). \code{with\_\allowbreak{}no\_\allowbreak{}remainder=True} gives the quotient and stops when the division leaves a remainder (exquo, pexquo). \code{for\_\allowbreak{}letter=} says which letter when there are several. The formula itself does not change. As SymPy div; MATLAB deconv; R polynom's division.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{other=} & \\
+\code{show=} & normally \code{\textquotedbl{}quotient and remainder\textquotedbl{}}\\
+\code{without\_\allowbreak{}fractions=} & normally \code{False}\\
+\code{with\_\allowbreak{}no\_\allowbreak{}remainder=} & normally \code{False}\\
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{div()}, \code{str()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**3 - 2*x + 5")
+quotient, remainder = formula.divide_by("x - 1")
+print(quotient)
+print(remainder)
+formula.divide_by("x - 1", show="remainder")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.divide_by("x - 1")
+quotient, remainder = sp.div(x**3 - 2*x + 5, x - 1, x)
+[str(quotient), str(remainder)]
+\end{lstlisting}
+\undertext{simplydata also refuses a division by 0 and says when a formula is not a polynomial.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{show=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.divide_by("x - 1", show="remainder")
+str(sp.rem(x**3 - 2*x + 5, x - 1, x))
+\end{lstlisting}
+\undertext{simplydata also gives \code{show=\textquotedbl{}quotient\textquotedbl{}} (SymPy quo).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{without\_\allowbreak{}fractions=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.divide_by("2*x - 1", without_fractions=True)
+quotient, remainder = sp.pdiv(x**3 - 2*x + 5, 2*x - 1, x)
+[str(quotient), str(remainder)]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{with\_\allowbreak{}no\_\allowbreak{}remainder=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.divide_by("x - 1", with_no_remainder=True)
+str(sp.exquo(x**3 - 1, x - 1, x))
+\end{lstlisting}
+\undertext{simplydata also says in a sentence when a remainder is left (SymPy raises ExactQuotientFailed).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_common\_factor\_with()}{word:f.find-common-factor-with}
+The greatest common factor with another polynomial. answer = \code{formula.\allowbreak{}find\_\allowbreak{}common\_\allowbreak{}factor\_\allowbreak{}with(\textquotedbl{}x**2 - 1\textquotedbl{})}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**2 + 2*x + 1\textquotedbl{}), then formula.find\_common\_factor\_with(\textquotedbl{}x**2 - 1\textquotedbl{}) gives x + 1}\\
+(SymPy gcd; a list of formulas uses \code{gcd\_\allowbreak{}list}). \code{show=\textquotedbl{}common factor and the rest\textquotedbl{}} also gives what is left of each after dividing by it (cofactors); \code{show=\textquotedbl{}combination\textquotedbl{}} gives s, t and the factor h with s*formula + t*other = h (gcdex, one letter); \code{show=\textquotedbl{}half combination\textquotedbl{}} gives s and h (\code{half\_\allowbreak{}gcdex}). The formula itself does not change. As SymPy gcd; MATLAB gcd.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{other=} & \\
+\code{show=} & normally \code{\textquotedbl{}common factor\textquotedbl{}}\\
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{gcd()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**2 + 2*x + 1")
+factor = formula.find_common_factor_with("x**2 - 1")
+print(factor)
+formula.find_common_factor_with("x**2 - 1", show="common factor and the rest")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_common_factor_with("x**2 - 1")
+str(sp.gcd(x**2 + 2*x + 1, x**2 - 1, x))
+\end{lstlisting}
+\undertext{simplydata also takes a list of formulas (SymPy \code{gcd\_\allowbreak{}list}).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{show=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_common_factor_with("x**2 + 3*x + 2", show="combination")
+[str(part) for part in sp.gcdex(x**2 - 1, x**2 + 3*x + 2, x)]
+\end{lstlisting}
+\undertext{simplydata also gives \code{show=\textquotedbl{}common factor and the rest\textquotedbl{}} (cofactors) and \code{\textquotedbl{}half combination\textquotedbl{}} (\code{half\_\allowbreak{}gcdex}).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_common\_multiple\_with()}{word:f.find-common-multiple-with}
+The least common multiple with another polynomial. answer = \code{formula.\allowbreak{}find\_\allowbreak{}common\_\allowbreak{}multiple\_\allowbreak{}with(\textquotedbl{}x**2 - 1\textquotedbl{})}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**2 + 2*x + 1\textquotedbl{}), then formula.find\_common\_multiple\_with(\textquotedbl{}x**2 - 1\textquotedbl{}) gives}\\
+(x - 1)*(x + 1)**2 multiplied out (SymPy lcm; a list of formulas uses \code{lcm\_\allowbreak{}list}). The formula itself does not change. As SymPy lcm; MATLAB lcm.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{other=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{lcm()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**2 + 2*x + 1")
+multiple = formula.find_common_multiple_with("x**2 - 1")
+multiple.turn_into_product()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_common_multiple_with("x**2 - 1")
+str(sp.lcm(x**2 + 2*x + 1, x**2 - 1, x))
+\end{lstlisting}
+\undertext{simplydata also takes a list of formulas (SymPy \code{lcm\_\allowbreak{}list}).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.turn\_into\_one\_fraction()}{word:f.turn-into-one-fraction}
+Write a sum of fractions as one fraction (SymPy together). \code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}one\_\allowbreak{}fraction()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}1/x + 1/(x + 1)\textquotedbl{}), then formula.turn\_into\_one\_fraction() gives}\\
+(2*x + 1)/(x*(x + 1)). The formula changes; \code{formula.\allowbreak{}undo()} takes the step back. \code{turn\_\allowbreak{}into\_\allowbreak{}partial\_\allowbreak{}fractions()} goes the other way. As SymPy together.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{together()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("1/x + 1/(x + 1)")
+formula.turn_into_one_fraction()
+formula.undo()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.turn_into_one_fraction()
+str(sp.together(1/x + 1/(x + 1)))
+\end{lstlisting}
+\undertext{simplydata also keeps the step, so \code{formula.\allowbreak{}undo()} takes it back.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.split\_into\_top\_and\_bottom()}{word:f.split-into-top-and-bottom}
+The top and the bottom of a fraction, as two formulas. top, bottom = \code{formula.\allowbreak{}split\_\allowbreak{}into\_\allowbreak{}top\_\allowbreak{}and\_\allowbreak{}bottom()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}(x + 1)/(x - 2)\textquotedbl{}), then top, bottom = formula.split\_into\_top\_and\_bottom() gives}\\
+x + 1 and x - 2 (SymPy fraction). A formula that is not a fraction has 1 at the bottom. Put it over one fraction first with \code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}one\_\allowbreak{}fraction()}. The formula itself does not change. As SymPy fraction (numer, denom); MATLAB numden.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{fraction()}, \code{str()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("(x**2 - 1)/(x - 2)")
+top, bottom = formula.split_into_top_and_bottom()
+top.find_roots()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.split_into_top_and_bottom()
+top, bottom = sp.fraction((x + 1)/(x - 2))
+[str(top), str(bottom)]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_repeated\_parts()}{word:f.find-repeated-parts}
+The parts a formula repeats, each with a short name. parts, shorter = \code{formula.\allowbreak{}find\_\allowbreak{}repeated\_\allowbreak{}parts()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}(x + 1)**2 + sin(x + 1)\textquotedbl{}), then parts, shorter = formula.find\_repeated\_parts()}\\
+gives \{\code{\textquotedbl{}x0\textquotedbl{}}: x + 1\} and x0**2 + \code{sin(x0)} (SymPy cse, common subexpression elimination): work out each part once, then the shorter formula. The names x0, x1 ... are never letters of the formula. The formula itself does not change. As SymPy cse.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{cse()}, \code{sin()}, \code{str()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("(x + 1)**2 + sin(x + 1)")
+parts, shorter = formula.find_repeated_parts()
+print(parts)
+print(shorter)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_repeated_parts()
+parts, shorter = sp.cse((x + 1)**2 + sp.sin(x + 1))
+[[str(name), str(part)] for name, part in parts] + [str(shorter[0])]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_fact()}{word:f.find-fact}
+A rarer fact of a polynomial, by name (SymPy's polynomial tools). answer = \code{formula.\allowbreak{}find\_\allowbreak{}fact(\textquotedbl{}discriminant\textquotedbl{})}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**2 - 3*x + 1\textquotedbl{}), then formula.find\_fact(\textquotedbl{}discriminant\textquotedbl{}) gives 5 (SymPy}\\
+discriminant). Names: \code{\textquotedbl{}discriminant\textquotedbl{}}, \code{\textquotedbl{}resultant\textquotedbl{}} and \code{\textquotedbl{}subresultants\textquotedbl{}} (with \code{other=}), \code{\textquotedbl{}groebner basis\textquotedbl{}} and \code{\textquotedbl{}remainder by several\textquotedbl{}} (\code{other=} a list of formulas), \code{\textquotedbl{}minimal polynomial\textquotedbl{}} (of a number such as \code{sqrt(2)} + \code{sqrt(3)}, in the letter \code{for\_\allowbreak{}letter=}, x by itself), \code{\textquotedbl{}galois group\textquotedbl{}}, \code{\textquotedbl{}sturm sequence\textquotedbl{}}, \code{\textquotedbl{}viete formulas\textquotedbl{}}, \code{\textquotedbl{}leading coefficient\textquotedbl{}}, \code{\textquotedbl{}leading term\textquotedbl{}}, \code{\textquotedbl{}symmetric form\textquotedbl{}}, \code{\textquotedbl{}number factor\textquotedbl{}}, \code{\textquotedbl{}without number factor\textquotedbl{}}, \code{\textquotedbl{}factors\textquotedbl{}}, \code{\textquotedbl{}repeated factors\textquotedbl{}}, \code{\textquotedbl{}square-free part\textquotedbl{}}, \code{\textquotedbl{}factorial factors\textquotedbl{}}, \code{\textquotedbl{}divided by leading coefficient\textquotedbl{}}, \code{\textquotedbl{}parts it is made of\textquotedbl{}}, \code{\textquotedbl{}put into\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}inverse modulo\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}coefficients modulo\textquotedbl{}} (\code{other=} a whole number), \code{\textquotedbl{}powers of roots\textquotedbl{}} (\code{power=}), \code{\textquotedbl{}term ratio\textquotedbl{}} (\code{for\_\allowbreak{}letter=} the letter that counts) and \code{\textquotedbl{}coefficients\textquotedbl{}}. SymPy's names work too (\code{\textquotedbl{}LC\textquotedbl{}}, \code{\textquotedbl{}groebner\textquotedbl{}}, \code{\textquotedbl{}sqf\_\allowbreak{}list\textquotedbl{}}). The formula itself does not change. An exact answer can be very big (the resultant of two polynomials of degree 900); a number too big for a decimal comes back as a formula, and every step stops at the time limit.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{name=} & \\
+\code{other=} & \\
+\code{power=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{symbols()}, \code{str()}, \code{discriminant()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**2 - 3*x + 1")
+formula.find_fact("discriminant")
+formula.find_fact("resultant", other="x - 1")
+formula.find_fact("viete formulas")
+formula.find_fact("galois group")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+a, b, c, x = sp.symbols("a b c x")
+# formula.find_fact("discriminant", for_letter="x")
+str(sp.discriminant(a*x**2 + b*x + c, x))
+\end{lstlisting}
+\undertext{simplydata also takes SymPy's names (\code{\textquotedbl{}LC\textquotedbl{}}, \code{\textquotedbl{}groebner\textquotedbl{}}, \code{\textquotedbl{}sqf\_\allowbreak{}list\textquotedbl{}}), and asks for \code{for\_\allowbreak{}letter=} when a fact of one letter meets a formula of several.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{other=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_fact("resultant", other="x - 1")
+float(sp.resultant(x**2 - 3*x + 1, x - 1, x))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{power=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_fact("powers of roots", power=2)
+str(sp.nth_power_roots_poly(x**2 - 3*x + 1, 2, x))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.take\_transform()}{word:f.take-transform}
+The Laplace, Fourier, Mellin, sine, cosine or Hankel transform. \code{formula.\allowbreak{}take\_\allowbreak{}transform(\textquotedbl{}laplace\textquotedbl{})}
+
+\codeline{formula = sdata.formula(\textquotedbl{}exp(-2*t)\textquotedbl{}), then formula.take\_transform(\textquotedbl{}laplace\textquotedbl{}) gives 1/(s + 2) (SymPy}\\
+\code{laplace\_\allowbreak{}transform}). Names: \code{\textquotedbl{}laplace\textquotedbl{}}, \code{\textquotedbl{}fourier\textquotedbl{}}, \code{\textquotedbl{}mellin\textquotedbl{}}, \code{\textquotedbl{}sine\textquotedbl{}}, \code{\textquotedbl{}cosine\textquotedbl{}}, \code{\textquotedbl{}hankel\textquotedbl{}}, and each with \code{\textquotedbl{}inverse \textquotedbl{}} in front (\code{\textquotedbl{}inverse laplace\textquotedbl{}} gives \code{exp(-2*t)} back, with \code{Heaviside(t)}: 0 before t = 0). \code{from\_\allowbreak{}letter=} is the letter of the formula (t for Laplace, x for Fourier, s for an inverse Laplace, else the only letter); \code{to\_\allowbreak{}letter=} the letter of the answer (s for Laplace, k for Fourier). The Fourier transform has SymPy's convention, with 2*pi in the power: the integral of \code{f(x)}*\code{exp(-2*pi*I*x*k)}. \code{order=} is the order of the Bessel function of the Hankel transform (0 by itself); \code{between=} is the strip of s for \code{\textquotedbl{}inverse mellin\textquotedbl{}}, such as \code{between=[0,\allowbreak{} \textquotedbl{}infinity\textquotedbl{}]}. The Laplace transform is printed with where it holds (for \code{Re(s)} \textgreater{} 2) and the Mellin transform with its strip; the others are given without SymPy's conditions. SymPy's names work too (\code{\textquotedbl{}laplace\_\allowbreak{}transform\textquotedbl{}}). Gives a new formula; this one does not change. As SymPy \code{laplace\_\allowbreak{}transform}; MATLAB laplace.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{name=} & \\
+\code{from\_\allowbreak{}letter=} & \\
+\code{to\_\allowbreak{}letter=} & \\
+\code{order=} & normally \code{0}\\
+\code{between=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:f.take-transform]{How simplydata chooses methods}, page \pageref{basis:f.take-transform}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{symbols()}, \code{str()}, \code{laplace\_\allowbreak{}transform()}, \code{exp()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("exp(-2*t)")
+formula.take_transform("laplace")
+back = sdata.formula("1/(s + 2)")
+back.take_transform("inverse laplace")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+t, s = sp.symbols("t s")
+# formula.take_transform("laplace")
+str(sp.laplace_transform(sp.exp(-2*t), t, s)[0])   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the transform, printed with where it holds (\code{Re(s)} \textgreater{} -2, SymPy's second answer), from the letter t to the letter s (x to k for Fourier, sine, cosine; r to k for Hankel).}
+\undertext{simplydata also takes SymPy's names (\code{\textquotedbl{}laplace\_\allowbreak{}transform\textquotedbl{}}), refuses a \code{to\_\allowbreak{}letter=} already in the formula, and says so when SymPy gives the transform back unworked.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{from\_\allowbreak{}letter=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+a, u, p = sp.symbols("a u p")
+# formula.take_transform("laplace", from_letter="u", to_letter="p")
+str(sp.laplace_transform(sp.exp(-a*u), u, p)[0])
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{order=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+r, k = sp.symbols("r k")
+# formula.take_transform("hankel", order=1)
+str(sp.hankel_transform(sp.exp(-r), r, k, 1, noconds=True))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{between=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+s, x = sp.symbols("s x")
+# formula.take_transform("inverse mellin", between=[0, "infinity"])
+str(sp.inverse_mellin_transform(sp.gamma(s), s, x, (0, sp.oo)))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_area\_along\_path()}{word:f.find-area-along-path}
+The area under the formula along a path: the line integral.\\
+\codeline{area = formula.find\_area\_along\_path(path=\textquotedbl{}x = cos(t), y = sin(t)\textquotedbl{}, between=[0, \textquotedbl{}2*pi\textquotedbl{}])}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**2 + y**2\textquotedbl{}), then formula.find\_area\_along\_path(path=\textquotedbl{}x = cos(t), y = sin(t)\textquotedbl{},}\\
+\code{between=[0,\allowbreak{} \textquotedbl{}2*pi\textquotedbl{}]}) gives 2*pi: the formula added up along the circle, each bit of path times its length, like the area of a curtain hung from the path up to the formula (SymPy \code{line\_\allowbreak{}integrate}). \code{path=} gives each letter of the formula as a formula of one new letter (t), as text \code{\textquotedbl{}x = cos(t),\allowbreak{} y = sin(t)\textquotedbl{}} or a dict \{\code{\textquotedbl{}x\textquotedbl{}}: \code{\textquotedbl{}cos(t)\textquotedbl{}}, \code{\textquotedbl{}y\textquotedbl{}}: \code{\textquotedbl{}sin(t)\textquotedbl{}}\}; \code{between=} is where that letter starts and ends (numbers, or formulas of numbers such as \code{\textquotedbl{}2*pi\textquotedbl{}}). Gives a number, or a formula when letters are left. As SymPy \code{line\_\allowbreak{}integrate}.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{path=} & \\
+\code{between=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{symbols()}, \code{Curve()}, \code{cos()}, \code{sin()}, \code{line\_\allowbreak{}integrate()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**2 + y**2")
+formula.find_area_along_path(path="x = cos(t), y = sin(t)", between=[0, "2*pi"])
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x, y, t = sp.symbols("x y t")
+# formula.find_area_along_path(path="x = cos(t), y = sin(t)", between=[0, "2*pi"])
+circle = sp.Curve([sp.cos(t), sp.sin(t)], (t, 0, 2*sp.pi))
+float(sp.line_integrate(x**2 + y**2, circle, [x, y]))
+\end{lstlisting}
+\undertext{simplydata also reads the path as text or a dict, checks it gives every letter of the formula in one new letter, and keeps the exact answer in what it prints.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.check\_if\_always()}{word:f.check-if-always}
+Whether the formula is always rising, falling or bending up.\\
+\codeline{answer = formula.check\_if\_always(\textquotedbl{}rising\textquotedbl{}, between=[0, 5])}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**3\textquotedbl{}), then formula.check\_if\_always(\textquotedbl{}rising\textquotedbl{}, between=[-1, 1]) gives True (SymPy}\\
+\code{is\_\allowbreak{}increasing}). Kinds: \code{\textquotedbl{}rising\textquotedbl{}} (never goes down), \code{\textquotedbl{}falling\textquotedbl{}} (never goes up), \code{\textquotedbl{}strictly rising\textquotedbl{}} (always goes up), \code{\textquotedbl{}strictly falling\textquotedbl{}} (always goes down), \code{\textquotedbl{}one way only\textquotedbl{}} (always up or always down: strictly monotonic, \code{is\_\allowbreak{}monotonic}) and \code{\textquotedbl{}bending up\textquotedbl{}} (convex, \code{is\_\allowbreak{}convex}). \code{between=} is the range of the letter (every real number when left out). The check is made where the formula has a value in that range (SymPy \code{continuous\_\allowbreak{}domain}): \code{sqrt(x)} is always rising, from 0 on, and \code{log(x)} on [0, \code{\textquotedbl{}infinity\textquotedbl{}}] is rising where it is defined, above 0. When the formula has a gap inside the range (1/x at 0), the pieces cannot be compared, so the answer is None, said plainly; give \code{between=} one piece. Gives True or False; None when SymPy cannot tell. As SymPy \code{is\_\allowbreak{}increasing}.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{kind=} & \\
+\code{between=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:f.check-if-always-between-eq]{How simplydata chooses methods}, page \pageref{basis:f.check-if-always-between-eq}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{is\_\allowbreak{}increasing()}, \code{Interval()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**3")
+formula.check_if_always("rising", between=[-1, 1])
+formula.check_if_always("bending up")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.check_if_always("rising", between=[0, 5])
+sp.is_increasing(x**2, sp.Interval(0, 5), x)
+\end{lstlisting}
+\undertext{simplydata also says plainly when SymPy cannot tell (None).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{between=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.check_if_always("bending up", between=[-1, 1])
+sp.is_convex(x**2, x, domain=sp.Interval(-1, 1))   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) without \code{between=}, every real number (SymPy's own default domain, S.Reals).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_turning\_points()}{word:f.find-turning-points}
+Where the slope of the formula is 0: its turning points. points = \code{formula.\allowbreak{}find\_\allowbreak{}turning\_\allowbreak{}points()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**3 - 3*x\textquotedbl{}), then formula.find\_turning\_points() gives -1 and 1, with the value of the}\\
+formula at each (SymPy \code{stationary\_\allowbreak{}points}). The column kind says \code{\textquotedbl{}highest point\textquotedbl{}}, \code{\textquotedbl{}lowest point\textquotedbl{}} or \code{\textquotedbl{}flat step\textquotedbl{}} (the slope is 0 but the formula goes on the same way, as x**3 at 0), from the first higher slope that is not 0 there; \code{\textquotedbl{}cannot tell\textquotedbl{}} when SymPy cannot. \code{between=} keeps the points in a range of the letter; a repeating formula (\code{sin(x)}) needs a range of finite length. A formula with no such point gives an empty table. Gives a table: at, at exactly, value, value exactly, kind. As SymPy \code{stationary\_\allowbreak{}points}.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{between=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{sorted()}, \code{stationary\_\allowbreak{}points()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**3 - 3*x")
+points = formula.find_turning_points()
+points.show()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_turning_points()
+sorted(float(p) for p in sp.stationary_points(x**3 - 3*x, x, sp.S.Reals))
+\end{lstlisting}
+\undertext{simplydata also gives the value of the formula at each point, refuses an endless set (\code{sin(x)}) with a pointer to \code{between=}, and sorts the points smallest first.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{between=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_turning_points(between=[0, 7])
+[str(p) for p in sorted(sp.stationary_points(sp.sin(x), x, sp.Interval(0, 7)), key=float)]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_where\_undefined()}{word:f.find-where-undefined}
+Where the formula has no value: its singularities. points = \code{formula.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}undefined()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}1/(x**2 - 1)\textquotedbl{}), then formula.find\_where\_undefined() gives -1 and 1, where the formula}\\
+divides by 0 (SymPy singularities). \code{between=} keeps the points in a range of the letter; a repeating formula (\code{tan(x)}) needs a range of finite length. Gives a table: at, at exactly. As SymPy singularities.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{between=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{sorted()}, \code{singularities()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("1/(x**2 - 1)")
+points = formula.find_where_undefined()
+points.show()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_where_undefined()
+sorted(float(p) for p in sp.singularities(1/(x**2 - 1), x, sp.S.Reals))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_period()}{word:f.find-period}
+How often the formula repeats: its period. period = \code{formula.\allowbreak{}find\_\allowbreak{}period()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}sin(2*x)\textquotedbl{}), then formula.find\_period() gives pi (about 3.14159): the formula is the}\\
+same at x and at x + pi (SymPy periodicity). A formula that does not repeat gives None, which simplydata says. Gives a number, or a formula when other letters are in the period (\code{sin(a*x)}). As SymPy periodicity.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{periodicity()}, \code{sin()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("sin(2*x)")
+formula.find_period()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_period()
+float(sp.periodicity(sp.sin(2*x), x))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_fourier\_series()}{word:f.find-fourier-series}
+The formula as a sum of sines and cosines (its Fourier series).\\
+\codeline{series = formula.find\_fourier\_series(between=[\textquotedbl{}-pi\textquotedbl{}, \textquotedbl{}pi\textquotedbl{}])}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x\textquotedbl{}), then formula.find\_fourier\_series(between=[\textquotedbl{}-pi\textquotedbl{}, \textquotedbl{}pi\textquotedbl{}]) gives 2*sin(x) -}\\
+\code{sin(2*x)} + 2*\code{sin(3*x)}/3: the first \code{how\_\allowbreak{}many\_\allowbreak{}terms=} parts of the series that are not 0 (3 by itself, up to 100), where the constant is one part and each frequency, its cosine and its sine together, is one part (SymPy \code{fourier\_\allowbreak{}series}, then truncate). \code{between=} is the range that repeats, [\code{\textquotedbl{}-pi\textquotedbl{}}, \code{\textquotedbl{}pi\textquotedbl{}}] by itself. Gives a new formula. As SymPy \code{fourier\_\allowbreak{}series}.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{between=} & \\
+\code{how\_\allowbreak{}many\_\allowbreak{}terms=} & normally \code{3}\\
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:f.find-fourier-series]{How simplydata chooses methods}, page \pageref{basis:f.find-fourier-series}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{fourier\_\allowbreak{}series().\allowbreak{}truncate()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x")
+series = formula.find_fourier_series(between=["-pi", "pi"], how_many_terms=4)
+print(series)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_fourier_series(between=["-pi", "pi"])
+str(sp.fourier_series(x, (x, -sp.pi, sp.pi)).truncate(3))   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the first 3 parts that are not 0, each frequency with its cosine and sine one part (SymPy truncate's own default), over -pi to pi.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{how\_\allowbreak{}many\_\allowbreak{}terms=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_fourier_series(between=["-pi", "pi"], how_many_terms=4)
+str(sp.fourier_series(x**2, (x, -sp.pi, sp.pi)).truncate(4))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_residue\_at()}{word:f.find-residue-at}
+The residue of the formula at a point (complex analysis). residue = \code{formula.\allowbreak{}find\_\allowbreak{}residue\_\allowbreak{}at(0)}
+
+\codeline{formula = sdata.formula(\textquotedbl{}exp(x)/x**3\textquotedbl{}), then formula.find\_residue\_at(0) gives 1/2: the number in front of}\\
+1/x in the series of the formula around x = 0 (SymPy residue). \code{at=} is the point: a number, a complex number (1j, or \code{\textquotedbl{}I\textquotedbl{}} in text: 1/(x**2 + 1) has the residue -I/2 at \code{\textquotedbl{}I\textquotedbl{}}), or a formula of numbers such as \code{\textquotedbl{}pi\textquotedbl{}} or \code{\textquotedbl{}2*I\textquotedbl{}}. Gives a number, or a formula when letters are left. As SymPy residue.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{at=} & normally \code{0}\\
+\code{for\_\allowbreak{}letter=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{residue()}, \code{exp()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("exp(x)/x**3")
+formula.find_residue_at(0)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_residue_at(at=0)
+float(sp.residue(sp.exp(x)/x**3, x, 0))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.list\_terms()}{word:f.list-terms}
+The terms of a sequence, one for each whole number in a range. terms = \code{formula.\allowbreak{}list\_\allowbreak{}terms(between=[1,\allowbreak{} 10])}
+
+\codeline{formula = sdata.formula(\textquotedbl{}n**2\textquotedbl{}), then formula.list\_terms(between=[1, 5]) gives 1, 4, 9, 16 and 25 (SymPy}\\
+sequence). \code{between=} gives the first and the last whole number (up to 10,000 terms). Gives a table: the letter, term, term exactly. \code{sdata.\allowbreak{}find\_\allowbreak{}sum\_\allowbreak{}of\_\allowbreak{}series} adds the terms up. As SymPy sequence; R seq.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{between=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{sequence()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("n**2")
+terms = formula.list_terms(between=[1, 10])
+terms.show()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+n = sp.Symbol("n")
+# formula.list_terms(between=[1, 5])
+[float(term) for term in sp.sequence(n**2, (n, 1, 5))]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_hessian()}{word:f.find-hessian}
+The grid of every second slope of the formula (its Hessian), exactly. grid = \code{formula.\allowbreak{}find\_\allowbreak{}hessian()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**2*y + y**3\textquotedbl{}), then formula.find\_hessian() gives the exact grid [[2*y, 2*x], [2*x,}\\
+6*y]]: row i, column j is the slope for letter i of the slope for letter j (SymPy hessian). \code{for\_\allowbreak{}letters=} gives the letters and their order (every letter, in alphabetical order, by itself). Gives an exact grid (\code{sdata.\allowbreak{}number\_\allowbreak{}grid(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} exactly=True)}): \code{grid.\allowbreak{}find\_\allowbreak{}determinant()} and \code{grid.\allowbreak{}find\_\allowbreak{}value\_\allowbreak{}at(x=1,\allowbreak{} y=2)} work on it. As SymPy hessian.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{for\_\allowbreak{}letters=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{symbols()}, \code{str()}, \code{hessian()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**2*y + y**3")
+grid = formula.find_hessian()
+print(grid)
+grid.find_determinant()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x, y = sp.symbols("x y")
+# formula.find_hessian()
+str(sp.hessian(x**2*y + y**3, [x, y]))
+\end{lstlisting}
+\undertext{simplydata also gives the Hessian as an exact grid, on which \code{find\_\allowbreak{}determinant} and \code{find\_\allowbreak{}value\_\allowbreak{}at} work.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.find\_wronskian()}{word:f.find-wronskian}
+The Wronskian of the formula and other formulas: 0 everywhere when they depend on each other.\\
+\codeline{answer = formula.find\_wronskian([\textquotedbl{}exp(2*x)\textquotedbl{}])}
+
+\codeline{formula = sdata.formula(\textquotedbl{}exp(x)\textquotedbl{}), then formula.find\_wronskian([\textquotedbl{}exp(2*x)\textquotedbl{}]) gives exp(3*x): the determinant}\\
+of the grid of the formulas and their slopes (SymPy wronskian). Not 0 means the formulas are independent (the solutions of a differential equation form a basis). \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=True} treats the letter as whole numbers and gives the Casoratian, the same for sequences, with steps of 1 in place of slopes (SymPy casoratian). SymPy's answer is not made simpler: \code{formula.\allowbreak{}make\_\allowbreak{}simpler()} does that. As SymPy wronskian.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{others=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\code{whole\_\allowbreak{}numbers\_\allowbreak{}only=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:f.find-wronskian-whole-numbers-only-eq]{How simplydata chooses methods}, page \pageref{basis:f.find-wronskian-whole-numbers-only-eq}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{str()}, \code{wronskian()}, \code{exp()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("exp(x)")
+formula.find_wronskian(["exp(2*x)"])
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.find_wronskian(["exp(2*x)"])
+str(sp.wronskian([sp.exp(x), sp.exp(2*x)], x))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+n = sp.Symbol("n")
+# formula.find_wronskian(["3**n"], whole_numbers_only=True)
+str(sp.casoratian([2**n, 3**n], n, zero=False))   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the Casoratian as a formula in the letter (\code{zero=False}); SymPy's default puts n = 0 in.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{for\_\allowbreak{}letter=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+a, x = sp.symbols("a x")
+# formula.find_wronskian(["exp(2*x)"], for_letter="x")
+str(sp.wronskian([sp.exp(a*x), sp.exp(2*x)], x))
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.show\_as\_code()}{word:f.show-as-code}
+The formula written as code of another language; also gives the text back. \code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}code(\textquotedbl{}r\textquotedbl{})}
+
+\codeline{formula = sdata.formula(\textquotedbl{}sin(x)**2 + exp(-x)\textquotedbl{}), then formula.show\_as\_code(\textquotedbl{}r\textquotedbl{}) prints sin(x)\textasciicircum{}2 + exp(-x)}\\
+(SymPy rcode). Languages: \code{\textquotedbl{}c\textquotedbl{}}, \code{\textquotedbl{}c++\textquotedbl{}}, \code{\textquotedbl{}fortran\textquotedbl{}}, \code{\textquotedbl{}glsl\textquotedbl{}}, \code{\textquotedbl{}javascript\textquotedbl{}}, \code{\textquotedbl{}julia\textquotedbl{}}, \code{\textquotedbl{}maple\textquotedbl{}}, \code{\textquotedbl{}mathematica\textquotedbl{}}, \code{\textquotedbl{}mathml\textquotedbl{}}, \code{\textquotedbl{}octave\textquotedbl{}} (MATLAB too), \code{\textquotedbl{}python\textquotedbl{}}, \code{\textquotedbl{}r\textquotedbl{}}, \code{\textquotedbl{}rust\textquotedbl{}}, \code{\textquotedbl{}smt-lib\textquotedbl{}}, \code{\textquotedbl{}sympy\textquotedbl{}} (SymPy code that makes the formula again), \code{\textquotedbl{}text\textquotedbl{}} and \code{\textquotedbl{}sympy tree\textquotedbl{}} (SymPy's full form, srepr). SymPy's names work too (\code{\textquotedbl{}rcode\textquotedbl{}}, \code{\textquotedbl{}julia\_\allowbreak{}code\textquotedbl{}}). Nothing is written to a file. \code{show\_\allowbreak{}as\_\allowbreak{}latex()} writes LaTeX. As SymPy rcode, ccode ...
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{language=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{rcode()}, \code{sin()}, \code{exp()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("sin(x)**2 + exp(-x)")
+formula.show_as_code("r")
+formula.show_as_code("julia")
+formula.show_as_code("c")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.show_as_code("r")
+sp.rcode(sp.sin(x)**2 + sp.exp(-x))
+\end{lstlisting}
+\undertext{simplydata also prints the code, and takes SymPy's printer names (\code{\textquotedbl{}rcode\textquotedbl{}}, \code{\textquotedbl{}julia\_\allowbreak{}code\textquotedbl{}}).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{formula.show\_as\_tree()}{word:f.show-as-tree}
+The parts of the formula as a tree, one part on each line; also gives the text back. \code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}tree()}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**2 + 1\textquotedbl{}), then formula.show\_as\_tree() prints Add: x**2 + 1, then its parts One: 1 and}\\
+Pow: x**2, and their parts below them (SymPy's tree printer, \code{print\_\allowbreak{}tree}, without the assumptions). \code{as\_\allowbreak{}graphviz=True} writes the tree in the Graphviz dot language instead (SymPy dotprint), to draw with Graphviz. Nothing is written to a file. As SymPy \code{print\_\allowbreak{}tree}.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{as\_\allowbreak{}graphviz=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:f.show-as-tree]{How simplydata chooses methods}, page \pageref{basis:f.show-as-tree}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{Symbol()}, \code{tree().\allowbreak{}rstrip()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**2 + 1")
+formula.show_as_tree()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.show_as_tree()
+from sympy.printing.tree import tree
+tree(x**2 + 1, assumptions=False).rstrip()   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) without the assumptions of each part (\code{print\_\allowbreak{}tree} lists them by default), so the tree stays short.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{as\_\allowbreak{}graphviz=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x = sp.Symbol("x")
+# formula.show_as_tree(as_graphviz=True)
+sp.dotprint(x + 1)
+\end{lstlisting}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \unsection{Areas and paths over time}{group:Areas-and-paths-over-time}
@@ -21978,6 +23128,42 @@ pd.DataFrame({"x": x, "y": values[0], "dy/dx": values[1]})
 \undertext{(3) a tolerance of 1e-8 (SciPy's own default is 1e-3), as R bvpSolve's 1e-6 or tighter.}
 \undertext{simplydata also turns the second-order equation into two first-order ones and says whether the collocation settled, after how many steps and on how many points.}
 \undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\wordentry{sdata.find\_product\_of\_series()}{word:sdata.find-product-of-series}
+The product of a formula for every whole number from one end to the other.\\
+\codeline{product = sdata.find\_product\_of\_series(\textquotedbl{}k/(k + 1)\textquotedbl{}, between=[1, \textquotedbl{}n\textquotedbl{}])}
+
+\codeline{sdata.find\_product\_of\_series(\textquotedbl{}k/(k + 1)\textquotedbl{}, between=[1, \textquotedbl{}n\textquotedbl{}]) gives factorial(n)/RisingFactorial(2, n), which is}\\
+1/(n + 1): (1/2)(2/3)(3/4)... up to n (SymPy product; \code{product.\allowbreak{}make\_\allowbreak{}simpler(by=\textquotedbl{}gamma functions\textquotedbl{})} writes it as 1/(n + 1)). The ends are whole numbers, \code{\textquotedbl{}infinity\textquotedbl{}}, or a letter; a finite product has up to 1000 terms. \code{for\_\allowbreak{}letter=} says which letter counts when there are several; \code{known=} fixes others. \code{sdata.\allowbreak{}find\_\allowbreak{}sum\_\allowbreak{}of\_\allowbreak{}series} adds the terms instead. Gives a formula. As SymPy product (Product); MATLAB symprod.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{formula=} & \\
+\code{between=} & \\
+\code{for\_\allowbreak{}letter=} & \\
+\code{known=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:sdata.find-product-of-series]{How simplydata chooses methods}, page \pageref{basis:sdata.find-product-of-series}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{symbols()}, \code{str()}, \code{product()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+product = sdata.find_product_of_series("k/(k + 1)", between=[1, "n"])
+product.make_simpler(by="gamma functions")
+sdata.find_product_of_series("k", between=[1, 10])
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+k, n = sp.symbols("k n", integer=True)
+# find_product_of_series("k/(k + 1)", between=[1, "n"])
+str(sp.product(k/(k + 1), (k, 1, n)))   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the letter that counts is a whole number (\code{integer=True}), as in \code{find\_\allowbreak{}sum\_\allowbreak{}of\_\allowbreak{}series}.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \unchapter{Table words}{family:table}
 Steps on a table: \code{table = sdata.table(...)}, then \code{table.keep\_rows\_where(...)}. Table words work the same on pandas and Polars tables. Words that start with \code{sdata.} (finding and solving, planning a study) are called on simplydata itself, and words that start with \code{distribution.} are steps on a distribution: \code{distribution = sdata.distribution("normal")}.
@@ -31918,6 +33104,149 @@ np.linalg.vector_norm([3, 4, 12])
 \undertext{\code{kind=} names the other norms in plain words (\code{\textquotedbl{}total size\textquotedbl{}} is \code{ord=1}, \code{\textquotedbl{}biggest size\textquotedbl{}} \code{ord=inf}).}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\wordentry{numbers.check\_if\_prime()}{word:nums.check-if-prime}
+Whether each number is prime, as yes or no values. answer = \code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}prime()}
+
+\codeline{numbers = sdata.number\_list([2, 9, 11, 561]), then numbers.check\_if\_prime() gives yes, no, yes, no (SymPy}\\
+isprime: exact for every number up to 2**64, and a list of numbers holds whole numbers up to 2**53 exactly). 0, 1 and numbers below 0 are not prime; a number with a decimal part is refused. Gives yes or no values, one for each number. As SymPy isprime; R numbers::isPrime.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{SymPy \code{isprime()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+numbers = sdata.number_list([2, 9, 11, 561])
+answer = numbers.check_if_prime()
+print(answer)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: check_if_prime()
+[sp.isprime(n) for n in [2, 9, 11, 561]]
+\end{lstlisting}
+\undertext{simplydata also refuses empty numbers, numbers with a decimal part and numbers above 2**53.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{numbers.find\_prime\_factors()}{word:nums.find-prime-factors}
+The prime factors of each number, with how many times each divides it. factors = \code{numbers.\allowbreak{}find\_\allowbreak{}prime\_\allowbreak{}factors()}
+
+\codeline{numbers = sdata.number\_list([12, 35]), then numbers.find\_prime\_factors() gives the table 12: 2 (2 times) and}\\
+3 (once); 35: 5 and 7 (SymPy factorint). \code{show=\textquotedbl{}different primes\textquotedbl{}} lists each prime once, without times (SymPy primefactors). A number with a decimal part is taken as the fraction it stands for, and the primes of its bottom get a minus number of times (0.75 = 3/4: 2 -2 times, 3 once; SymPy factorrat). A number below 0 has the primes of its size (its minus sign is said, not listed as a prime); 0 is refused, as every prime divides it, and 1 has none. Gives a table: number, prime, times. As SymPy factorint; R gmp::factorize.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{show=} & normally \code{\textquotedbl{}factors\textquotedbl{}}\\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:nums.find-prime-factors]{How simplydata chooses methods}, page \pageref{basis:nums.find-prime-factors}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{sorted()}, \code{factorint().\allowbreak{}items()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+numbers = sdata.number_list([12, 35, 360])
+factors = numbers.find_prime_factors()
+factors.show()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: find_prime_factors()
+[times for prime, times in sorted(sp.factorint(360).items())]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{show=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: find_prime_factors(show="different primes")
+[float(p) for p in sp.primefactors(360)]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{numbers.find\_number\_fact()}{word:nums.find-number-fact}
+A fact of whole numbers from number theory, by name (SymPy's ntheory).\\
+\codeline{divisors = numbers.find\_number\_fact(\textquotedbl{}divisors\textquotedbl{})}
+
+\codeline{numbers = sdata.number\_list([12, 28]), then numbers.find\_number\_fact(\textquotedbl{}divisors\textquotedbl{}) gives the table of 1, 2, 3,}\\
+4, 6, 12 and 1, 2, 4, 7, 14, 28 (SymPy divisors). For each number: \code{\textquotedbl{}divisors\textquotedbl{}}, \code{\textquotedbl{}number of divisors\textquotedbl{}}, \code{\textquotedbl{}proper divisors\textquotedbl{}}, \code{\textquotedbl{}number of proper divisors\textquotedbl{}}, \code{\textquotedbl{}abundance\textquotedbl{}}, \code{\textquotedbl{}perfect\textquotedbl{}}, \code{\textquotedbl{}abundant\textquotedbl{}}, \code{\textquotedbl{}deficient\textquotedbl{}}, \code{\textquotedbl{}amicable with\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}carmichael\textquotedbl{}}, \code{\textquotedbl{}mersenne prime\textquotedbl{}}, \code{\textquotedbl{}perfect power\textquotedbl{}}, \code{\textquotedbl{}next prime\textquotedbl{}}, \code{\textquotedbl{}previous prime\textquotedbl{}}, \code{\textquotedbl{}nth prime\textquotedbl{}}, \code{\textquotedbl{}nth composite\textquotedbl{}}, \code{\textquotedbl{}primes up to\textquotedbl{}}, \code{\textquotedbl{}number of composites up to\textquotedbl{}}, \code{\textquotedbl{}primorial\textquotedbl{}}, \code{\textquotedbl{}partitions\textquotedbl{}}, \code{\textquotedbl{}nth mersenne exponent\textquotedbl{}}, \code{\textquotedbl{}binomial coefficients\textquotedbl{}}, \code{\textquotedbl{}multinomial coefficients\textquotedbl{}} (\code{other=} terms), \code{\textquotedbl{}times divisible by\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}primitive root\textquotedbl{}}, \code{\textquotedbl{}primitive root modulo\textquotedbl{}}, \code{\textquotedbl{}quadratic residue modulo\textquotedbl{}}, \code{\textquotedbl{}order modulo\textquotedbl{}}, \code{\textquotedbl{}inverse modulo\textquotedbl{}}, \code{\textquotedbl{}square roots modulo\textquotedbl{}} (\code{modulo=}), \code{\textquotedbl{}power residue modulo\textquotedbl{}}, \code{\textquotedbl{}nth roots modulo\textquotedbl{}} (\code{modulo=} and \code{power=}), \code{\textquotedbl{}discrete log\textquotedbl{}} (\code{modulo=} and \code{base=}), \code{\textquotedbl{}quadratic residues\textquotedbl{}}, \code{\textquotedbl{}whole nth root\textquotedbl{}} (\code{power=}), \code{\textquotedbl{}whole log\textquotedbl{}} (\code{base=}), \code{\textquotedbl{}number of digits\textquotedbl{}} (\code{base=}), \code{\textquotedbl{}trailing zero bits\textquotedbl{}}, \code{\textquotedbl{}continued fraction\textquotedbl{}}, \code{\textquotedbl{}continued fraction convergents\textquotedbl{}} and \code{\textquotedbl{}egyptian fraction\textquotedbl{}}. Of the whole list: \code{\textquotedbl{}greatest common divisor\textquotedbl{}}, \code{\textquotedbl{}least common multiple\textquotedbl{}}, \code{\textquotedbl{}number from continued fraction\textquotedbl{}}, \code{\textquotedbl{}periodic continued fraction\textquotedbl{}} ([p, q, d]) and \code{\textquotedbl{}quadratic congruence\textquotedbl{}} ([a, b, c], \code{modulo=}). SymPy's names work too (\code{\textquotedbl{}divisor\_\allowbreak{}count\textquotedbl{}}, \code{\textquotedbl{}totient\textquotedbl{}} is in formula text). A yes-or-no fact gives yes or no values; a one-number fact gives numbers (a table with exact digits when one is above 2**53); a fact with several answers gives a table: number, answer.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{name=} & \\
+\code{other=} & \\
+\code{modulo=} & \\
+\code{power=} & \\
+\code{base=} & \\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{divisors()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+numbers = sdata.number_list([12, 28])
+divisors = numbers.find_number_fact("divisors")
+divisors.show()
+numbers.find_number_fact("perfect")
+numbers.find_number_fact("next prime")
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: find_number_fact("divisors")
+[float(d) for d in sp.divisors(28)]
+\end{lstlisting}
+\undertext{simplydata also takes SymPy's names (\code{\textquotedbl{}divisor\_\allowbreak{}count\textquotedbl{}}), gives yes-or-no facts as yes or no values, and gives an answer above 2**53 exactly as text.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{other=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: find_number_fact("amicable with", other=284)
+[sp.is_amicable(220, 284)]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{modulo=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: find_number_fact("inverse modulo", modulo=7)
+[float(sp.mod_inverse(3, 7))]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{power=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: find_number_fact("whole nth root", power=2)
+[float(sp.integer_nthroot(17, 2)[0])]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{base=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# on the numbers: find_number_fact("discrete log", modulo=41, base=7)
+[float(sp.discrete_log(41, 12, 7))]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \unsection{Numbers: choose, sort and fill}{group:Numbers-choose-sort-and-fill}
 \wordentry{numbers.keep\_each\_number\_that()}{word:nums.keep-each-number-that}
 Keep only the numbers that match one condition. \code{numbers.\allowbreak{}keep\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that(is\_\allowbreak{}above=50)}
@@ -32890,7 +34219,9 @@ Make a grid of numbers in rows and columns.
 \codeline{sdata.number\_grid(kind=\textquotedbl{}toeplitz\textquotedbl{}, first\_column=[1, 2, 3])}\enspace a special grid: \code{kind=} \code{\textquotedbl{}identity\textquotedbl{}} (\code{size=}, NumPy eye),\\
 \code{\textquotedbl{}diagonal\textquotedbl{}} (from the numbers, NumPy diag), \code{\textquotedbl{}ones below diagonal\textquotedbl{}} (NumPy tri), \code{\textquotedbl{}vandermonde\textquotedbl{}}, \code{\textquotedbl{}blocks\textquotedbl{}} and \code{\textquotedbl{}block diagonal\textquotedbl{}} (\code{of=} grids), \code{\textquotedbl{}toeplitz\textquotedbl{}}, \code{\textquotedbl{}hankel\textquotedbl{}}, \code{\textquotedbl{}circulant\textquotedbl{}} (\code{first\_\allowbreak{}column=}, \code{first\_\allowbreak{}row=}, \code{last\_\allowbreak{}row=}), \code{\textquotedbl{}companion\textquotedbl{}}, \code{\textquotedbl{}fiedler companion\textquotedbl{}}, \code{\textquotedbl{}fiedler\textquotedbl{}}, \code{\textquotedbl{}convolution\textquotedbl{}}, \code{\textquotedbl{}hadamard\textquotedbl{}}, \code{\textquotedbl{}hilbert\textquotedbl{}}, \code{\textquotedbl{}inverse hilbert\textquotedbl{}}, \code{\textquotedbl{}pascal\textquotedbl{}}, \code{\textquotedbl{}lower pascal\textquotedbl{}}, \code{\textquotedbl{}upper pascal\textquotedbl{}}, \code{\textquotedbl{}inverse pascal\textquotedbl{}}, \code{\textquotedbl{}leslie\textquotedbl{}} (\code{first\_\allowbreak{}row=} births, \code{survival=}), \code{\textquotedbl{}helmert\textquotedbl{}} (\code{size=}; SciPy linalg) and \code{\textquotedbl{}rotation\textquotedbl{}} (\code{axis=\textquotedbl{}x\textquotedbl{}}, \code{by\_\allowbreak{}degrees=30}: a counterclockwise turn round the axis, SymPy \code{rot\_\allowbreak{}ccw\_\allowbreak{}axis1}-3). \code{shifted\_\allowbreak{}by=1} moves a diagonal one place up, -1 down.\\
 \codeline{sdata.number\_grid(from\_formula=\textquotedbl{}row * column\textquotedbl{}, rows=3, columns=4)}\enspace each cell from a formula of its row and\\
-column, counting from 1 (NumPy fromfunction)
+column, counting from 1 (NumPy fromfunction)\\
+\codeline{sdata.number\_grid([[1, \textquotedbl{}1/3\textquotedbl{}], [\textquotedbl{}a\textquotedbl{}, 2]], exactly=True)}\enspace an exact grid (SymPy Matrix): fractions stay\\
+fractions and a cell may be a formula with letters, up to 12 x 12
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -32909,6 +34240,7 @@ column, counting from 1 (NumPy fromfunction)
 \code{axis=} & \\
 \code{by\_\allowbreak{}degrees=} & \\
 \code{from\_\allowbreak{}formula=} & \\
+\code{exactly=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:sdata.number-grid]{How simplydata chooses methods}, page \pageref{basis:sdata.number-grid}: the default, the evidence and the checks.}
@@ -32919,6 +34251,8 @@ import simplydata as sdata
 grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]])
 print(grid)
 print(sdata.number_grid(rows=2, columns=3, filled_with=0))
+exact = sdata.number_grid([[1, "1/3"], ["a", 2]], exactly=True)
+exact.find_determinant()
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
 \underlib{NumPy}
@@ -32975,6 +34309,21 @@ import numpy as np
 np.fromfunction(lambda i, j: (i + 1) * (j + 1) + 1, (2, 3))
 \end{lstlisting}
 \undertext{row and column count from 1 (NumPy fromfunction gives positions from 0, hence the + 1).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{exactly=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+a = sp.Symbol("a")
+# number_grid([[1, "1/3"], ["a", 2]], exactly=True), then grid.find_determinant()
+grid = sp.Matrix([[1, sp.Rational(1, 3)], [a, 2]])   # (1)
+str(grid.det())
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a typed decimal is the exact fraction it stands for (0.2 is 1/5), as in the other exact words.}
+\undertext{simplydata also refuses grids above 12 x 12, and \code{grid.\allowbreak{}find\_\allowbreak{}value\_\allowbreak{}at(a=2)} gives a grid of decimals.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{numbers.make\_number\_grid()}{word:nums.make-number-grid}
@@ -35650,6 +36999,89 @@ np.abs(signal.hilbert2(g))
 \undertext{simplydata also keeps the grid's size; \code{undo()} gives the grid back.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\wordentry{grid.find\_permanent()}{word:grid.find-permanent}
+The permanent of a square grid: the determinant with every sign +. \code{grid.\allowbreak{}find\_\allowbreak{}permanent()}
+
+\codeline{sdata.number\_grid([[1, 2], [3, 4]]).find\_permanent() gives 10 (1*4 + 2*3; the determinant is 1*4 - 2*3). SymPy}\\
+per on the numbers as exact fractions (SciPy and NumPy have no permanent), for grids up to 12 x 12; it counts the ways to pair rows with columns, such as the perfect matchings of a network. \code{exactly=True} gives the exact answer as a formula. Nothing changes in the grid. As SymPy per; R permanent::permanent.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{exactly=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:grid.find-permanent]{How simplydata chooses methods}, page \pageref{basis:grid.find-permanent}: the default, the evidence and the checks.}
+\wordfield{Underneath}{SymPy \code{Matrix().\allowbreak{}per()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+grid = sdata.number_grid([[1, 2], [3, 4]])
+grid.find_permanent()
+grid.find_determinant()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# grid.find_permanent()
+float(sp.Matrix([[1, 2], [3, 4]]).per())   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the numbers as exact fractions (SciPy and NumPy have no permanent), so the answer has no rounding on the way.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{exactly=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# grid.find_permanent(exactly=True)
+str(sp.Matrix([[sp.Rational(1, 2), 1], [1, 2]]).per())
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{grid.make\_columns\_orthogonal()}{word:grid.make-columns-orthogonal}
+Make the columns of the grid at right angles to each other (Gram-Schmidt). \code{grid.\allowbreak{}make\_\allowbreak{}columns\_\allowbreak{}orthogonal()}
+
+\codeline{sdata.number\_grid([[1, 1], [1, 0]]).make\_columns\_orthogonal() turns the columns (1, 1) and (1, 0) into (1, 1)}\\
+and (1/2, -1/2): each column has the parts along the columns before it taken away (Gram-Schmidt, SymPy GramSchmidt on the numbers as exact fractions). \code{of\_\allowbreak{}length\_\allowbreak{}1=True} also makes each column of length 1 (orthonormal). The columns must not depend on each other. The exact columns are printed; the grid keeps their decimals. Undo with \code{grid.\allowbreak{}undo()}. As SymPy GramSchmidt; R pracma::gramSchmidt.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{of\_\allowbreak{}length\_\allowbreak{}1=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{GramSchmidt()}, \code{Matrix()}, \code{Matrix.\allowbreak{}hstack().\allowbreak{}evalf().\allowbreak{}tolist()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+grid = sdata.number_grid([[1, 1], [1, 0]])
+grid.make_columns_orthogonal()
+print(grid)
+grid.undo()
+grid.make_columns_orthogonal(of_length_1=True)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# grid.make_columns_orthogonal()
+columns = sp.GramSchmidt([sp.Matrix([1, 1]), sp.Matrix([1, 0])])
+sp.Matrix.hstack(*columns).evalf().tolist()
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{of\_\allowbreak{}length\_\allowbreak{}1=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# grid.make_columns_orthogonal(of_length_1=True)
+columns = sp.GramSchmidt([sp.Matrix([1, 1]), sp.Matrix([1, 0])], True)
+sp.Matrix.hstack(*columns).evalf().tolist()
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \unsection{Numbers: undo and finish}{group:Numbers-undo-and-finish}
 \wordentry{numbers.undo()}{word:nums.undo}
 Take the last step back. \code{numbers.\allowbreak{}undo()}
@@ -38217,6 +39649,91 @@ special.perm(10, 3, exact=True)
 \undertext{Exact whole numbers however big (Python integers).}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\wordentry{sdata.list\_ways\_to\_choose()}{word:sdata.list-ways-to-choose}
+Every way to choose some things out of more, when the order does not matter.\\
+\codeline{ways = sdata.list\_ways\_to\_choose(2, out\_of=[\textquotedbl{}A\textquotedbl{}, \textquotedbl{}B\textquotedbl{}, \textquotedbl{}C\textquotedbl{}, \textquotedbl{}D\textquotedbl{}])}
+
+\codeline{sdata.list\_ways\_to\_choose(2, out\_of=[\textquotedbl{}A\textquotedbl{}, \textquotedbl{}B\textquotedbl{}, \textquotedbl{}C\textquotedbl{}, \textquotedbl{}D\textquotedbl{}]) gives the 6 pairs AB, AC, AD, BC, BD, CD, one row}\\
+each (SymPy subsets). \code{with\_\allowbreak{}repeats=True} lets a thing be chosen again (AA ...). \code{one\_\allowbreak{}from\_\allowbreak{}each=[[\textquotedbl{}red\textquotedbl{},\allowbreak{} \textquotedbl{}blue\textquotedbl{}],\allowbreak{} [\textquotedbl{}S\textquotedbl{},\allowbreak{} \textquotedbl{}M\textquotedbl{},\allowbreak{} \textquotedbl{}L\textquotedbl{}]]} gives one from each list instead, every combination (SymPy cartes, the Cartesian product). \code{out\_\allowbreak{}of=} may be a whole number n for 1 to n. Up to 100,000 ways; \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose} counts them. Gives a table: 1st, 2nd ... As SymPy subsets; R combn; Python itertools.combinations.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{how\_\allowbreak{}many=} & \\
+\code{out\_\allowbreak{}of=} & \\
+\code{with\_\allowbreak{}repeats=} & normally \code{False}\\
+\code{one\_\allowbreak{}from\_\allowbreak{}each=} & \\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{subsets()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+ways = sdata.list_ways_to_choose(2, out_of=["A", "B", "C", "D"])
+ways.show()
+sdata.list_ways_to_choose(one_from_each=[["red", "blue"], ["S", "M"]])
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# list_ways_to_choose(2, out_of=["A", "B", "C", "D"])
+[list(way) for way in sp.subsets(["A", "B", "C", "D"], 2)]
+\end{lstlisting}
+\undertext{simplydata also counts the ways first (SymPy binomial) and refuses more than 100,000.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{one\_\allowbreak{}from\_\allowbreak{}each=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# list_ways_to_choose(one_from_each=[["red", "blue"], ["S", "M"]])
+[list(way) for way in sp.cartes(["red", "blue"], ["S", "M"])]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{with\_\allowbreak{}repeats=}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# list_ways_to_choose(2, out_of=["A", "B", "C"], with_repeats=True)
+[list(way) for way in sp.subsets(["A", "B", "C"], 2, repetition=True)]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{sdata.list\_ways\_to\_order()}{word:sdata.list-ways-to-order}
+Every way to pick some things out of more in order (first, second ...).\\
+\codeline{ways = sdata.list\_ways\_to\_order(2, out\_of=[\textquotedbl{}A\textquotedbl{}, \textquotedbl{}B\textquotedbl{}, \textquotedbl{}C\textquotedbl{}])}
+
+\codeline{sdata.list\_ways\_to\_order(2, out\_of=[\textquotedbl{}A\textquotedbl{}, \textquotedbl{}B\textquotedbl{}, \textquotedbl{}C\textquotedbl{}]) gives the 6 orders AB, AC, BA, BC, CA, CB, one row each}\\
+(SymPy variations). \code{with\_\allowbreak{}repeats=True} lets a thing come again (AA ...). \code{out\_\allowbreak{}of=} may be a whole number n for 1 to n. Up to 100,000 ways; \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}order} counts them. Gives a table: 1st, 2nd ... As SymPy variations; Python itertools.permutations.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{how\_\allowbreak{}many=} & \\
+\code{out\_\allowbreak{}of=} & \\
+\code{with\_\allowbreak{}repeats=} & normally \code{False}\\
+\code{fast=} & normally \code{False}\\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{variations()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+ways = sdata.list_ways_to_order(2, out_of=["A", "B", "C"])
+ways.show()
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# list_ways_to_order(2, out_of=["A", "B", "C"])
+[list(way) for way in sp.variations(["A", "B", "C"], 2)]
+\end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \unsection{Waves and systems}{group:Waves-and-systems}
 \wordentry{numbers.convolve\_with()}{word:nums.convolve-with}
 Convolve the numbers with other numbers: each result is a sum of products as one list slides along.
@@ -40729,7 +42246,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 783 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 166 defaults rest on published guidelines or method comparisons, 480 follow the convention of the package named so that results match it, and 137 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 800 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 166 defaults rest on published guidelines or method comparisons, 496 follow the convention of the package named so that results match it, and 138 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -42926,6 +44443,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{SciPy's own tolerance for these solvers stops at about 6e-6, far looser than solve's other methods (1e-12, as R uniroot), so a tight one is used and every equation is checked at the answer. With right minus left, an equation written as x = \code{g(x)} settles as a tuned fixed-point iteration. \textit{Basis: starting value.}}
 \wordfield{Checks}{A search that breaks down, or values that do not make every equation true (left minus right within 1e-8 of the size at the start), is refused; a value outside \code{between=} gets a note. When it fails, the sentence says to write each name alone on the left, one equation for each name in order.}
 \wordfield{In the dictionary}{\hyperref[word:sdata.solve]{page \pageref{word:sdata.solve}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.solve-whole-numbers-only-eq}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}solve()} \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}}\par\nopagebreak
+\wordfield{Default}{The whole-number solutions SymPy diophantine gives, with each change of sign and order (\code{permute=True}), and the kind of equation SymPy finds (\code{classify\_\allowbreak{}diop}); a family of solutions keeps SymPy's letters (\code{t\_\allowbreak{}0}, p, q), any whole numbers, and is said to be SymPy's family, which may leave out multiples and swaps of its members.}
+\wordfield{Alternatives}{Without \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}: the solutions among all numbers (SymPy solve).}
+\wordfield{Why (P4)}{SymPy's default (\code{permute=False}) gives one solution of each kind only, so x**2 + y**2 = 25 would miss most of its 12 solutions; for some equations (x**2 + y**2 = z**2) SymPy gives only its primitive family, so simplydata never calls a family every solution. \textit{Basis: convention.}}
+\wordfield{Checks}{One polynomial equation (=), with \code{exactly=True}.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:sdata.solve]{page \pageref{word:sdata.solve}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.find-sensitivity-of}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}find\_\allowbreak{}sensitivity\_\allowbreak{}of()}}\par\nopagebreak
 \wordfield{Default}{The names in the order they first turn up in the formula, each spread evenly over its range; a Sobol' sample of 1024 points for each base sample and seed 1 (SciPy \code{sobol\_\allowbreak{}indices}).}
 \wordfield{Alternatives}{\code{how\_\allowbreak{}many=} (a power of 2, at least 64) and \code{with\_\allowbreak{}seed=}.}
@@ -42955,6 +44479,27 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{The text is checked with Python's ast first: numbers, letters, + - * / ** \textasciicircum{}, brackets and the functions of \code{fit\_\allowbreak{}formula} only; an equation (=) is refused with a pointer to \code{sdata.\allowbreak{}solve(exactly=True)}.}
 \wordfield{References}{Meurer et al. 2017}
 \wordfield{In the dictionary}{\hyperref[word:sdata.formula]{page \pageref{word:sdata.formula}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.make-simpler-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}make\_\allowbreak{}simpler()} \code{by=}}\par\nopagebreak
+\wordfield{Default}{Each value is one of SymPy's own simplifiers with SymPy's own defaults: \code{\textquotedbl{}logs\textquotedbl{}} is logcombine, which joins logs only where the letters allow it (\code{force=False}), and \code{\textquotedbl{}trig rules\textquotedbl{}} is fu.}
+\wordfield{Alternatives}{Without \code{by=}: SymPy simplify, which tries many of them and keeps the shortest.}
+\wordfield{Why (P3)}{SymPy's defaults never change a formula into one that is wrong for some values (\code{log(x)} + \code{log(y)} is \code{log(x*y)} only for positive x and y); \code{letters\_\allowbreak{}are=} says what a letter is, so the step may go further. \textit{Basis: convention.}}
+\wordfield{Checks}{The plain name or SymPy's name of the simplifier.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.make-simpler]{page \pageref{word:f.make-simpler}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.turn-into-sum-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}sum()} \code{by=}}\par\nopagebreak
+\wordfield{Default}{Each value is one of SymPy's \code{expand\_\allowbreak{}}* functions with SymPy's own defaults: \code{\textquotedbl{}logs\textquotedbl{}} (\code{expand\_\allowbreak{}log}) splits a log only where the letters allow it (\code{force=False}).}
+\wordfield{Alternatives}{Without \code{by=}: SymPy expand, every kind of step at once.}
+\wordfield{Why (P3)}{As for \code{make\_\allowbreak{}simpler(by=)}: a step that is wrong for some values is left out unless \code{letters\_\allowbreak{}are=} allows it. \textit{Basis: convention.}}
+\wordfield{Checks}{The plain name or SymPy's name; powers of sums with letters above 100 are refused.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.turn-into-sum]{page \pageref{word:f.turn-into-sum}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-slope-formula-step-eq}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}slope\_\allowbreak{}formula()} \code{step=}}\par\nopagebreak
+\wordfield{Default}{The forward difference (\code{f(x + step)} - \code{f(x)})/step: SymPy \code{differentiate\_\allowbreak{}finite} at the points x and x + step; with \code{step=1} it is SymPy \code{difference\_\allowbreak{}delta}, the step between neighbouring terms of a sequence.}
+\wordfield{Alternatives}{Without \code{step=}: the slope itself (SymPy diff).}
+\wordfield{Why (P5)}{SymPy's own default for \code{differentiate\_\allowbreak{}finite} is the central difference at x - 1/2 and x + 1/2, which for a sequence uses half-steps that are not terms; the forward difference is the one of sequences and of difference equations. \textit{Basis: convention.}}
+\wordfield{Checks}{\code{step=} is a number other than 0 or a new letter; one letter, \code{how\_\allowbreak{}many\_\allowbreak{}times=1}.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.find-slope-formula]{page \pageref{word:f.find-slope-formula}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-value-at}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}value\_\allowbreak{}at()}}\par\nopagebreak
 \wordfield{Default}{One value: a decimal is put in as the fraction it stands for (SymPy nsimplify) and the answer is worked out exactly before it becomes a decimal (subs, then evalf). Many values: SymPy lambdify with NumPy and SciPy.}
 \wordfield{Alternatives}{None; for exact answers use \code{put\_\allowbreak{}in(x=.\allowbreak{}.\allowbreak{}.\allowbreak{})} and keep the formula.}
@@ -42982,6 +44527,68 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{The letter must be a letter of the formula; a sum with letters raised to a whole power above 100 is refused before it is multiplied out.}
 \wordfield{References}{Meurer et al. 2017}
 \wordfield{In the dictionary}{\hyperref[word:f.group-by-powers-of]{page \pageref{word:f.group-by-powers-of}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-roots}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}roots()}}\par\nopagebreak
+\wordfield{Default}{Every root of the polynomial, exactly (SymPy \code{all\_\allowbreak{}roots}: radicals where SymPy can write them, else its CRootOf, worked out to any number of digits), one row for each different root with how many times it repeats; real roots first, as SymPy orders them.}
+\wordfield{Alternatives}{\code{real\_\allowbreak{}only=True} (\code{real\_\allowbreak{}roots}), \code{fractions\_\allowbreak{}only=True} (\code{ground\_\allowbreak{}roots}), \code{between=} (the real roots in a range), \code{exactly=False} (nroots), \code{show=\textquotedbl{}count\textquotedbl{}} (\code{count\_\allowbreak{}roots}) or \code{show=\textquotedbl{}intervals\textquotedbl{}} (intervals).}
+\wordfield{Why (P5)}{A polynomial of degree n has n roots counted with their repeats (the fundamental theorem of algebra); SymPy lists a repeated root once for each time, and one row with the count reads as textbooks write it. \textit{Basis: convention.}}
+\wordfield{Checks}{One letter, number coefficients (whole numbers or fractions for the exact roots); anything else is refused with the word that does it (\code{sdata.\allowbreak{}solve}, \code{exactly=False}).}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.find-roots]{page \pageref{word:f.find-roots}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-roots-fractions-only-eq}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}roots()} \code{fractions\_\allowbreak{}only=}}\par\nopagebreak
+\wordfield{Default}{The whole-number and fraction roots that factoring over the rationals finds (SymPy \code{ground\_\allowbreak{}roots}), smallest first.}
+\wordfield{Alternatives}{Without \code{fractions\_\allowbreak{}only=}: every root (\code{all\_\allowbreak{}roots}).}
+\wordfield{Why (P5)}{SymPy \code{ground\_\allowbreak{}roots} gives a dict without an order; smallest first is the order of the other roots tables. \textit{Basis: convention.}}
+\wordfield{Checks}{As \code{find\_\allowbreak{}roots}.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.find-roots]{page \pageref{word:f.find-roots}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-roots-exactly-eq}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}roots()} \code{exactly=}}\par\nopagebreak
+\wordfield{Default}{\code{exactly=False}: every root in decimals from SymPy nroots with 15 significant digits, about as many as a float keeps.}
+\wordfield{Alternatives}{\code{exactly=True} (the default): exact roots.}
+\wordfield{Why (P3)}{15 digits is nroots' own default (\code{n=15}) and what a float can hold, so nothing printed is beyond a float's precision. \textit{Basis: convention.}}
+\wordfield{Checks}{As \code{find\_\allowbreak{}roots}; not with \code{real\_\allowbreak{}only=} or \code{fractions\_\allowbreak{}only=}.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.find-roots]{page \pageref{word:f.find-roots}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-degree}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}degree()}}\par\nopagebreak
+\wordfield{Default}{A formula of one letter: its highest power (SymPy degree). A formula of several letters without \code{for\_\allowbreak{}letter=}: the total degree, the highest sum of powers in one term (SymPy \code{total\_\allowbreak{}degree}).}
+\wordfield{Alternatives}{\code{for\_\allowbreak{}letter=\textquotedbl{}x\textquotedbl{}} gives the degree in one letter (degree); a list gives each (\code{degree\_\allowbreak{}list}).}
+\wordfield{Why (P5)}{SymPy degree alone takes the first letter in its own order (alphabetical), which depends on how the letters are named; the total degree is the degree of a polynomial of several letters in algebra texts. \textit{Basis: convention.}}
+\wordfield{Checks}{The formula must be a polynomial in the letters; 0 has degree minus infinity, as in SymPy.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.find-degree]{page \pageref{word:f.find-degree}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.take-transform}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}take\_\allowbreak{}transform()}}\par\nopagebreak
+\wordfield{Default}{The transform, from the letter t to s for Laplace, x to k for Fourier, sine and cosine, x to s for Mellin, r to k for Hankel (each the other way for the inverse); the Laplace transform is printed with where it holds (\code{Re(s)} \textgreater{} a, from SymPy) and the Mellin transform with its strip; the others are given without SymPy's conditions (\code{noconds=True}). The Fourier transform has SymPy's convention, 2*pi in the power (\code{exp(-2*pi*I*x*k)}).}
+\wordfield{Alternatives}{\code{from\_\allowbreak{}letter=} and \code{to\_\allowbreak{}letter=} other letters; \code{order=} the order of the Hankel transform's Bessel function; \code{between=} the strip of s of the inverse Mellin transform.}
+\wordfield{Why (P3)}{Where a Laplace or Mellin transform holds is part of its answer, as in the tables of Abramowitz and Stegun (1964, chapter 29); the letters are the ones tables use, and the Fourier convention with 2*pi in the power has the same form forwards and back. \textit{Basis: convention.}}
+\wordfield{Checks}{The name or SymPy's name of the transform; \code{to\_\allowbreak{}letter=} must be a new letter; an unworked answer is refused.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.take-transform]{page \pageref{word:f.take-transform}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.check-if-always-between-eq}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}always()} \code{between=}}\par\nopagebreak
+\wordfield{Default}{Without \code{between=}, every real number; with it, the range between the two ends. The check is made inside the part of that range where the formula has a value (SymPy \code{continuous\_\allowbreak{}domain}), so \code{sqrt(x)} is rising and \code{log(x)} on [0, infinity] is rising; a formula with a gap inside the range (1/x) gives None.}
+\wordfield{Alternatives}{\code{between=[low,\allowbreak{} high]} for a range.}
+\wordfield{Why (P3)}{A formula rises or falls where it has a value; SymPy's own check on a closed range with an end where the slope has no value (\code{log(x)} at 0, \code{sqrt(x)} at 0) answers False, which is wrong for these formulas. \textit{Basis: convention.}}
+\wordfield{Checks}{\code{between=} needs the low end first; SymPy's None (it cannot tell) is said plainly.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.check-if-always]{page \pageref{word:f.check-if-always}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-fourier-series}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}fourier\_\allowbreak{}series()}}\par\nopagebreak
+\wordfield{Default}{Over -pi to pi, the first 3 parts of the series that are not 0, the constant being one part and each frequency (its cosine and sine together) one part (SymPy \code{fourier\_\allowbreak{}series}, then truncate with its default of 3).}
+\wordfield{Alternatives}{\code{between=} another range of finite length; \code{how\_\allowbreak{}many\_\allowbreak{}terms=} from 1 to 100.}
+\wordfield{Why (P3)}{-pi to pi is the range of the Fourier series in textbooks, and SymPy truncate keeps 3 parts by default. \textit{Basis: convention.}}
+\wordfield{Checks}{\code{between=} must have finite ends.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.find-fourier-series]{page \pageref{word:f.find-fourier-series}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.find-wronskian-whole-numbers-only-eq}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}find\_\allowbreak{}wronskian()} \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}}\par\nopagebreak
+\wordfield{Default}{The Casoratian as a formula in the letter (SymPy casoratian with \code{zero=False}), not made simpler.}
+\wordfield{Alternatives}{Without \code{whole\_\allowbreak{}numbers\_\allowbreak{}only=}: the Wronskian (SymPy wronskian).}
+\wordfield{Why (P4)}{SymPy's own default (\code{zero=True}) puts 0 in for the letter, which gives a number where a reader of a difference-equation text expects the formula; the formula at 0 is then \code{find\_\allowbreak{}value\_\allowbreak{}at(n=0)}. \textit{Basis: convention.}}
+\wordfield{Checks}{The letter that counts is the formulas' one letter, or \code{for\_\allowbreak{}letter=}.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:f.find-wronskian]{page \pageref{word:f.find-wronskian}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:f.show-as-tree}\noindent{\sffamily\bfseries\color{brand}\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}tree()}}\par\nopagebreak
+\wordfield{Default}{Each part on its own line with its kind (Add, Pow, Symbol), without the assumptions SymPy's \code{print\_\allowbreak{}tree} lists for each part by default.}
+\wordfield{Alternatives}{\code{as\_\allowbreak{}graphviz=True} gives the tree in Graphviz's dot language (SymPy dotprint).}
+\wordfield{Why (P5)}{The assumptions (commutative, complex, finite ...) fill about ten lines for each part and hide the shape of the formula, which is what the word shows. \textit{Basis: starting value.}}
+\wordfield{Checks}{None.}
+\wordfield{In the dictionary}{\hyperref[word:f.show-as-tree]{page \pageref{word:f.show-as-tree}}}
 \unsection{Areas and paths over time}{basis-group:Areas-and-paths-over-time}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.find-area-under}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}find\_\allowbreak{}area\_\allowbreak{}under()}}\par\nopagebreak
 \wordfield{Default}{SciPy integrate.quad (QUADPACK's adaptive Gauss-Kronrod rules, as R \code{integrate()}), with SciPy's own tolerances (1.49e-8).}
@@ -43071,6 +44678,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{As many known values as values that change; ends that are numbers; \code{step=} must fit the range a whole number of times; a collocation that does not settle is refused.}
 \wordfield{References}{Kierzenka \& Shampine 2001}
 \wordfield{In the dictionary}{\hyperref[word:sdata.find-path-between-ends]{page \pageref{word:sdata.find-path-between-ends}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.find-product-of-series}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}find\_\allowbreak{}product\_\allowbreak{}of\_\allowbreak{}series()}}\par\nopagebreak
+\wordfield{Default}{The letter that counts is a whole number (SymPy \code{integer=True}), as in \code{find\_\allowbreak{}sum\_\allowbreak{}of\_\allowbreak{}series}; a finite product has at most 1000 terms; SymPy's answer is given as SymPy writes it.}
+\wordfield{Alternatives}{\code{between=} with a letter at the end gives the formula of the product up to it.}
+\wordfield{Why (P3)}{A product of a series runs over whole numbers by definition; 1000 terms keeps \code{factorial(1000)}, the biggest counting number formula text allows. \textit{Basis: convention.}}
+\wordfield{Checks}{The ends are whole numbers, \code{\textquotedbl{}infinity\textquotedbl{}} or a letter; an unworked product is refused.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:sdata.find-product-of-series]{page \pageref{word:sdata.find-product-of-series}}}
 \unsection{Values between points}{basis-group:Values-between-points}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-values-at}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}values\_\allowbreak{}at()}}\par\nopagebreak
 \wordfield{Default}{Straight lines between the points (as R \code{approx()}); repeated places averaged; places outside the data left empty.}
@@ -45028,6 +46642,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{The real part is the plain reading of a complex answer, and the sentence names it so nothing is lost unknowingly. \textit{Basis: starting value.}}
 \wordfield{Checks}{\code{part=} only for functions with complex answers; other values are refused.}
 \wordfield{In the dictionary}{\hyperref[word:nums.take-function]{page \pageref{word:nums.take-function}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.find-prime-factors}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}find\_\allowbreak{}prime\_\allowbreak{}factors()}}\par\nopagebreak
+\wordfield{Default}{Each prime factor with how many times it divides the number (SymPy factorint); a number with a decimal part is the fraction it stands for, its bottom's primes with minus times (factorrat); 1 has no prime factor, and a number below 0 has the primes of its size, its minus sign said and not listed as a prime; 0 is refused, as every prime divides it.}
+\wordfield{Alternatives}{\code{show=\textquotedbl{}different primes\textquotedbl{}} (primefactors) lists each prime once.}
+\wordfield{Why (P3)}{factorint is exact for every whole number a list of numbers holds (up to 2**53). \textit{Basis: convention.}}
+\wordfield{Checks}{No empty numbers, none above 2**53.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:nums.find-prime-factors]{page \pageref{word:nums.find-prime-factors}}}
 \unsection{Numbers: choose, sort and fill}{basis-group:Numbers-choose-sort-and-fill}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.keep-each-number-that}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}keep\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that()}}\par\nopagebreak
 \wordfield{Default}{\code{is\_\allowbreak{}above=} is strictly above; empty values match only \code{is\_\allowbreak{}empty=True}.}
@@ -45129,6 +46750,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Default}{A list is cut into rows, row after row.}
 \wordfield{Alternatives}{\code{rows=} or \code{columns=}; a list of rows for a grid as it is.}
 \wordfield{Why (P3)}{As NumPy's reshape (order \code{\textquotedbl{}C\textquotedbl{}}), which reads a list the way text is read; R's \code{matrix()} fills by column unless byrow = TRUE. \textit{Basis: convention.}}
+\wordfield{In the dictionary}{\hyperref[word:sdata.number-grid]{page \pageref{word:sdata.number-grid}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.number-grid-exactly-eq}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}number\_\allowbreak{}grid()} \code{exactly=}}\par\nopagebreak
+\wordfield{Default}{A grid of exact cells (SymPy Matrix): a typed decimal is the exact fraction it stands for (0.2 is 1/5), text is read as a formula (\code{\textquotedbl{}1/3\textquotedbl{}}, \code{\textquotedbl{}a\textquotedbl{}}, \code{\textquotedbl{}x**2\textquotedbl{}}); up to 12 x 12.}
+\wordfield{Alternatives}{Without \code{exactly=True}: a grid of decimals (NumPy).}
+\wordfield{Why (P3)}{As in the other exact words (\code{exact\_\allowbreak{}number}): the fraction a decimal stands for is what the researcher typed; 12 x 12 keeps exact determinants and inverses within the time limit. \textit{Basis: convention.}}
+\wordfield{Checks}{Every row the same length; numbers and formula text only.}
+\wordfield{References}{Meurer et al. 2017}
 \wordfield{In the dictionary}{\hyperref[word:sdata.number-grid]{page \pageref{word:sdata.number-grid}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.make-number-grid}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}make\_\allowbreak{}number\_\allowbreak{}grid()}}\par\nopagebreak
 \wordfield{Default}{Filled row after row (NumPy's order \code{\textquotedbl{}C\textquotedbl{}}).}
@@ -45443,6 +47071,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{SciPy's own default, so the numbers agree with SciPy (and with R and MATLAB, which call the same routines). \textit{Basis: convention.}}
 \wordfield{Checks}{Two lists of an odd number of weights.}
 \wordfield{In the dictionary}{\hyperref[word:grid.convolve-with]{page \pageref{word:grid.convolve-with}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:grid.find-permanent}\noindent{\sffamily\bfseries\color{brand}\code{grid.\allowbreak{}find\_\allowbreak{}permanent()}}\par\nopagebreak
+\wordfield{Default}{SymPy per on the grid's numbers as exact fractions, given as a decimal (\code{exactly=True} gives the exact answer), for grids up to 12 x 12.}
+\wordfield{Alternatives}{\code{exactly=True} for the exact answer as a formula.}
+\wordfield{Why (P3)}{SciPy and NumPy have no permanent; exact fractions add no rounding on the way, and the permanent takes about n! steps, so 12 x 12 is the limit (as for the exact determinant). \textit{Basis: convention.}}
+\wordfield{Checks}{A square grid with a number in every cell.}
+\wordfield{References}{Meurer et al. 2017}
+\wordfield{In the dictionary}{\hyperref[word:grid.find-permanent]{page \pageref{word:grid.find-permanent}}}
 \unsection{Numbers: undo and finish}{basis-group:Numbers-undo-and-finish}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.turn-into-table}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}table()}}\par\nopagebreak
 \wordfield{Default}{One column called \code{\textquotedbl{}value\textquotedbl{}}.}
@@ -46311,14 +47946,17 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.check-hidden-factors}{table.check\_hidden\_factors()}
 \indexline{word:nums.check-if-all-numbers}{numbers.check\_if\_all\_numbers()}
 \indexline{word:table.check-if-all-values-in}{table.check\_if\_all\_values\_in()}
+\indexline{word:f.check-if-always}{formula.check\_if\_always()}
 \indexline{word:nums.check-if-any-number}{numbers.check\_if\_any\_number()}
 \indexline{word:table.check-if-any-value-in}{table.check\_if\_any\_value\_in()}
 \indexline{word:grid.check-if-grid-is}{grid.check\_if\_grid\_is()}
+\indexline{word:nums.check-if-prime}{numbers.check\_if\_prime()}
 \indexline{word:table.check-if-random-order}{table.check\_if\_random\_order()}
 \indexline{word:nums.check-if-same-as}{numbers.check\_if\_same\_as()}
 \indexline{word:table.check-if-same-as}{table.check\_if\_same\_as()}
 \indexline{word:table.check-if-sorted-by}{table.check\_if\_sorted\_by()}
 \indexline{word:table.check-model-of}{table.check\_model\_of()}
+\indexline{word:sdata.check-solution}{sdata.check\_solution()}
 \indexline{word:table.check-steady-over-time}{table.check\_steady\_over\_time()}
 \indexline{word:table.clean-column-names}{table.clean\_column\_names()}
 \indexline{word:table.combine-studies}{table.combine\_studies()}
@@ -46370,6 +48008,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:nums.deconvolve-by}{numbers.deconvolve\_by()}
 \indexline{word:table.describe-columns}{table.describe\_columns()}
 \indexline{word:sdata.distribution}{sdata.distribution()}
+\indexline{word:f.divide-by}{formula.divide\_by()}
 \indexline{word:nums.divide-by}{numbers.divide\_by()}
 \indexline{word:draw-all-dots}{chart.draw\_all\_dots()}
 \indexline{word:sdata.draw-all-pairs}{sdata.draw\_all\_pairs()}
@@ -46442,6 +48081,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.fill-empty-cells-in}{table.fill\_empty\_cells\_in()}
 \indexline{word:nums.fill-empty-numbers}{numbers.fill\_empty\_numbers()}
 \indexline{word:grid.find-angles-to}{grid.find\_angles\_to()}
+\indexline{word:f.find-area-along-path}{formula.find\_area\_along\_path()}
 \indexline{word:curve.find-area-between}{curve.find\_area\_between()}
 \indexline{word:f.find-area-formula}{formula.find\_area\_formula()}
 \indexline{word:sdata.find-area-points}{sdata.find\_area\_points()}
@@ -46465,11 +48105,14 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:nums.find-coherence-with}{numbers.find\_coherence\_with()}
 \indexline{word:grid.find-column-space}{grid.find\_column\_space()}
 \indexline{word:table.find-columns-that-predict}{table.find\_columns\_that\_predict()}
+\indexline{word:f.find-common-factor-with}{formula.find\_common\_factor\_with()}
+\indexline{word:f.find-common-multiple-with}{formula.find\_common\_multiple\_with()}
 \indexline{word:grid.find-condition-number}{grid.find\_condition\_number()}
 \indexline{word:table.find-correlation-between}{table.find\_correlation\_between()}
 \indexline{word:table.find-correlation-between-profiles}{table.find\_correlation\_between\_profiles()}
 \indexline{word:nums.find-cross-product-with}{numbers.find\_cross\_product\_with()}
 \indexline{word:dist.find-cut-off}{distribution.find\_cut\_off()}
+\indexline{word:f.find-degree}{formula.find\_degree()}
 \indexline{word:dist.find-density-at}{distribution.find\_density\_at()}
 \indexline{word:grid.find-determinant}{grid.find\_determinant()}
 \indexline{word:block.find-direction-names}{block.find\_direction\_names()}
@@ -46486,8 +48129,11 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:grid.find-eigenvalues}{grid.find\_eigenvalues()}
 \indexline{word:grid.find-envelope}{grid.find\_envelope()}
 \indexline{word:nums.find-envelope}{numbers.find\_envelope()}
+\indexline{word:f.find-fact}{formula.find\_fact()}
 \indexline{word:table.find-fence-around}{table.find\_fence\_around()}
+\indexline{word:f.find-fourier-series}{formula.find\_fourier\_series()}
 \indexline{word:table.find-group-levels-of}{table.find\_group\_levels\_of()}
+\indexline{word:f.find-hessian}{formula.find\_hessian()}
 \indexline{word:table.find-hidden-factors-behind}{table.find\_hidden\_factors\_behind()}
 \indexline{word:sdata.find-how-many-needed}{sdata.find\_how\_many\_needed()}
 \indexline{word:table.find-interval-of}{table.find\_interval\_of()}
@@ -46501,6 +48147,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.find-most-common-of}{table.find\_most\_common\_of()}
 \indexline{word:table.find-nearest-rows-to}{table.find\_nearest\_rows\_to()}
 \indexline{word:grid.find-null-space}{grid.find\_null\_space()}
+\indexline{word:nums.find-number-fact}{numbers.find\_number\_fact()}
 \indexline{word:sdata.find-parameter-that-gives}{sdata.find\_parameter\_that\_gives()}
 \indexline{word:sdata.find-path-between-ends}{sdata.find\_path\_between\_ends()}
 \indexline{word:sdata.find-path-over-time}{sdata.find\_path\_over\_time()}
@@ -46508,15 +48155,22 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:dist.find-percentile}{distribution.find\_percentile()}
 \indexline{word:nums.find-percentile}{numbers.find\_percentile()}
 \indexline{word:table.find-percentile-of}{table.find\_percentile\_of()}
+\indexline{word:f.find-period}{formula.find\_period()}
+\indexline{word:grid.find-permanent}{grid.find\_permanent()}
 \indexline{word:nums.find-phase-locking-to}{numbers.find\_phase\_locking\_to()}
 \indexline{word:grid.find-positions-where}{grid.find\_positions\_where()}
 \indexline{word:nums.find-positions-where}{numbers.find\_positions\_where()}
+\indexline{word:nums.find-prime-factors}{numbers.find\_prime\_factors()}
 \indexline{word:table.find-principal-components-of}{table.find\_principal\_components\_of()}
 \indexline{word:nums.find-product}{numbers.find\_product()}
+\indexline{word:sdata.find-product-of-series}{sdata.find\_product\_of\_series()}
 \indexline{word:grid.find-rank}{grid.find\_rank()}
 \indexline{word:table.find-regions-around-points}{table.find\_regions\_around\_points()}
+\indexline{word:f.find-repeated-parts}{formula.find\_repeated\_parts()}
+\indexline{word:f.find-residue-at}{formula.find\_residue\_at()}
 \indexline{word:table.find-return-levels-of}{table.find\_return\_levels\_of()}
 \indexline{word:table.find-risk-over-time}{table.find\_risk\_over\_time()}
+\indexline{word:f.find-roots}{formula.find\_roots()}
 \indexline{word:sdata.find-sensitivity-of}{sdata.find\_sensitivity\_of()}
 \indexline{word:block.find-shape}{block.find\_shape()}
 \indexline{word:grid.find-shape}{grid.find\_shape()}
@@ -46539,6 +48193,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.find-total-of}{table.find\_total\_of()}
 \indexline{word:table.find-trend-of}{table.find\_trend\_of()}
 \indexline{word:table.find-triangles-between-points}{table.find\_triangles\_between\_points()}
+\indexline{word:f.find-turning-points}{formula.find\_turning\_points()}
 \indexline{word:curve.find-value-at}{curve.find\_value\_at()}
 \indexline{word:f.find-value-at}{formula.find\_value\_at()}
 \indexline{word:block.find-values-at}{block.find\_values\_at()}
@@ -46550,6 +48205,8 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:sdata.find-where-biggest}{sdata.find\_where\_biggest()}
 \indexline{word:nums.find-where-smallest}{numbers.find\_where\_smallest()}
 \indexline{word:sdata.find-where-smallest}{sdata.find\_where\_smallest()}
+\indexline{word:f.find-where-undefined}{formula.find\_where\_undefined()}
+\indexline{word:f.find-wronskian}{formula.find\_wronskian()}
 \indexline{word:curve.find-zeros}{curve.find\_zeros()}
 \indexline{word:sdata.find-zeros-of}{sdata.find\_zeros\_of()}
 \indexline{word:fit-curve}{chart.fit\_curve()}
@@ -46641,7 +48298,11 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:label-y}{chart.label\_y()}
 \indexline{word:label-z}{chart.label\_z()}
 \indexline{word:table.limits-of-agreement}{table.limits\_of\_agreement()}
+\indexline{word:f.list-terms}{formula.list\_terms()}
+\indexline{word:sdata.list-ways-to-choose}{sdata.list\_ways\_to\_choose()}
+\indexline{word:sdata.list-ways-to-order}{sdata.list\_ways\_to\_order()}
 \indexline{word:look-from}{chart.look\_from()}
+\indexline{word:grid.make-columns-orthogonal}{grid.make\_columns\_orthogonal()}
 \indexline{word:sdata.make-coordinate-grids}{sdata.make\_coordinate\_grids()}
 \indexline{word:table.make-copy}{table.make\_copy()}
 \indexline{word:sdata.make-design-table}{sdata.make\_design\_table()}
@@ -46770,9 +48431,11 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.show}{table.show()}
 \indexline{word:sdata.show-all-words}{sdata.show\_all\_words()}
 \indexline{word:sdata.show-answers}{sdata.show\_answers()}
+\indexline{word:f.show-as-code}{formula.show\_as\_code()}
 \indexline{word:f.show-as-decimal}{formula.show\_as\_decimal()}
 \indexline{word:nums.show-as-fraction}{numbers.show\_as\_fraction()}
 \indexline{word:f.show-as-latex}{formula.show\_as\_latex()}
+\indexline{word:f.show-as-tree}{formula.show\_as\_tree()}
 \indexline{word:sdata.show-colours}{sdata.show\_colours()}
 \indexline{word:sdata.show-day}{sdata.show\_day()}
 \indexline{word:table.show-differences-from}{table.show\_differences\_from()}
@@ -46816,6 +48479,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:block.split-into-one-block-per}{block.split\_into\_one\_block\_per()}
 \indexline{word:block.split-into-pieces}{block.split\_into\_pieces()}
 \indexline{word:table.split-into-rows}{table.split\_into\_rows()}
+\indexline{word:f.split-into-top-and-bottom}{formula.split\_into\_top\_and\_bottom()}
 \indexline{word:grid.split-touching-patches}{grid.split\_touching\_patches()}
 \indexline{word:table.spread-into-columns}{table.spread\_into\_columns()}
 \indexline{word:table.spread-into-yes-no-columns}{table.spread\_into\_yes\_no\_columns()}
@@ -46854,6 +48518,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:nums.take-sin}{numbers.take\_sin()}
 \indexline{word:nums.take-square-root}{numbers.take\_square\_root()}
 \indexline{word:nums.take-tan}{numbers.take\_tan()}
+\indexline{word:f.take-transform}{formula.take\_transform()}
 \indexline{word:nums.take-whole-part}{numbers.take\_whole\_part()}
 \indexline{word:system.then}{system.then()}
 \indexline{word:nums.times}{numbers.times()}
@@ -46865,6 +48530,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.turn-into-dates}{table.turn\_into\_dates()}
 \indexline{word:table.turn-into-lowercase}{table.turn\_into\_lowercase()}
 \indexline{word:table.turn-into-numbers}{table.turn\_into\_numbers()}
+\indexline{word:f.turn-into-one-fraction}{formula.turn\_into\_one\_fraction()}
 \indexline{word:f.turn-into-partial-fractions}{formula.turn\_into\_partial\_fractions()}
 \indexline{word:f.turn-into-product}{formula.turn\_into\_product()}
 \indexline{word:nums.turn-into-running-area}{numbers.turn\_into\_running\_area()}

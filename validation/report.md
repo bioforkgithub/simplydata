@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-11-28. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**47851 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**48262 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -2085,15 +2085,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527916808405 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.74873604736498 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774379902904 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192864478971 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877329041123 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521560556264 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208554824441 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549731139335 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246742097076 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528334540916 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735586579061 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774735042246 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192938133383 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877313911557 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215758663029 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208691421303 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549664635349 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246471135808 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -5270,6 +5270,900 @@ Note: The Figure is a copy: the note written on it in matplotlib is not on the s
 | bar 1 | seaborn barplot after set_color_codes | 5010096 | 5010096 | exact | pass |
 | bar 2 | seaborn barplot after set_color_codes | 5613672 | 5613672 | exact | pass |
 | bar 3 | seaborn barplot after set_color_codes | 12865106 | 12865106 | exact | pass |
+
+### `f.find_roots`
+
+**x^3 - 2x^2 - x + 2 = (x + 1)(x - 1)(x - 2) has the roots -1, 1 and 2** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| smallest | exact: worked out by hand from the formula | -1 | -1 | within 0 (exact formula) | pass |
+| middle | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| biggest | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| smallest | SymPy all_roots | -1 | -1 | relative 1e-12 | pass |
+| middle | SymPy all_roots | 1 | 1 | relative 1e-12 | pass |
+| biggest | SymPy all_roots | 2 | 2 | relative 1e-12 | pass |
+| smallest | R | -1 | -1 | relative 1e-09 | pass |
+| middle | R | 1 | 1 | relative 1e-09 | pass |
+| biggest | R | 2 | 2 | relative 1e-09 | pass |
+
+**(x - 1)^2 (x^2 + 1): the root 1 twice, and the complex roots -i and i** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| rows | exact: worked out by hand from the formula: 1, -i and i | 3 | 3 | within 0 (exact formula) | pass |
+| times of 1 | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| rows | SymPy all_roots | 3 | 3 | relative 1e-12 | pass |
+| times of 1 | SymPy all_roots | 2 | 2 | relative 1e-12 | pass |
+
+### `f.find_roots real_only=`
+
+**the one real root of x^5 - x + 1, which has no formula in roots (Abel-Ruffini)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| f(root) | exact: worked out by hand from the formula: the formula is 0 at its root | -6.66133814775094e-16 | 0 | within 1e-14 (exact formula) | pass |
+| real roots | exact: worked out by hand from the formula: x^5 - x + 1 rises everywhere but on (-0.67, 0.67), where it stays above 0 | 1 | 1 | within 0 (exact formula) | pass |
+| root | SymPy real_roots | -1.16730397826142 | -1.16730397826142 | relative 1e-12 | pass |
+| f(root) | SymPy real_roots | -6.66133814775094e-16 | -6.66133814775094e-16 | relative 1e-12 | pass |
+| real roots | SymPy real_roots | 1 | 1 | relative 1e-12 | pass |
+| root | R | -1.16730397826142 | -1.16730397826142 | relative 1e-09 | pass |
+
+### `f.find_roots fractions_only=`
+
+**2x^3 - 3x^2 - 2x + 3 = (2x - 3)(x^2 - 1): the fraction roots -1, 1 and 3/2** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| smallest | exact: worked out by hand from the formula | -1 | -1 | within 0 (exact formula) | pass |
+| biggest | exact: worked out by hand from the formula | 1.5 | 1.5 | within 0 (exact formula) | pass |
+| smallest | SymPy ground_roots | -1 | -1 | relative 1e-12 | pass |
+| biggest | SymPy ground_roots | 1.5 | 1.5 | relative 1e-12 | pass |
+
+### `f.find_roots exactly=`
+
+**exactly=False: the real root of x^3 - 2 is the cube root of 2 (OEIS A002580)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| real root | OEIS A002580: 1.25992104989487316476... | 1.25992104989487 | 1.25992104989487 | within 1e-14 (exact formula) | pass |
+| real root | SymPy nroots | 1.25992104989487 | 1.25992104989487 | relative 1e-12 | pass |
+| real root | R | 1.25992104989487 | 1.25992104989487 | relative 1e-09 | pass |
+
+### `f.find_roots show=`
+
+**show="count": x^3 - 2x^2 - x + 2 has 3 different real roots (Sturm)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| count | exact: worked out by hand from the formula: -1, 1 and 2 | 3 | 3 | within 0 (exact formula) | pass |
+| count | SymPy count_roots | 3 | 3 | relative 1e-12 | pass |
+
+### `f.find_roots between=`
+
+**between=[0, 3]: of the roots -1, 1, 2 of x^3 - 2x^2 - x + 2, two lie between 0 and 3** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| roots | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| first | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| last | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| roots | SymPy real_roots | 2 | 2 | relative 1e-12 | pass |
+| first | SymPy real_roots | 1 | 1 | relative 1e-12 | pass |
+| last | SymPy real_roots | 2 | 2 | relative 1e-12 | pass |
+| roots | R | 2 | 2 | relative 1e-09 | pass |
+| first | R | 1 | 1 | relative 1e-09 | pass |
+| last | R | 2 | 2 | relative 1e-09 | pass |
+
+### `f.find_roots within=`
+
+**show="intervals", within=0.001: an interval narrower than 0.001 around sqrt(2)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sqrt(2) inside | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| narrow | within=0.001 | 1 | 1 | within 0 (exact formula) | pass |
+| sqrt(2) inside | SymPy intervals | 1 | 1 | relative 1e-12 | pass |
+| narrow | SymPy intervals | 1 | 1 | relative 1e-12 | pass |
+
+### `f.find_degree`
+
+**x^3 y + x y^2 + 1 has the total degree 4 (the term x^3 y); x^7 - 1 the degree 7** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | exact: worked out by hand from the formula | 4 | 4 | within 0 (exact formula) | pass |
+| one letter | exact: worked out by hand from the formula | 7 | 7 | within 0 (exact formula) | pass |
+| total | SymPy total_degree and degree | 4 | 4 | relative 1e-12 | pass |
+| one letter | SymPy total_degree and degree | 7 | 7 | relative 1e-12 | pass |
+
+### `f.find_degree for_letter=`
+
+**for_letter=: x^3 y + x y^2 + 1 has the degree 3 in x and 2 in y** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| in x | exact: worked out by hand from the formula | 3 | 3 | within 0 (exact formula) | pass |
+| in y | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| in x | SymPy degree and degree_list | 3 | 3 | relative 1e-12 | pass |
+| in y | SymPy degree and degree_list | 2 | 2 | relative 1e-12 | pass |
+
+### `f.divide_by`
+
+**(x^3 - 2x + 5) / (x - 1): quotient x^2 + x - 1, remainder f(1) = 4** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| quotient at 2 | exact: worked out by hand from the formula: 4 + 2 - 1 | 5 | 5 | within 0 (exact formula) | pass |
+| remainder | the remainder theorem: f(1) = 1 - 2 + 5 | 4 | 4 | within 0 (exact formula) | pass |
+| quotient at 2 | SymPy div | 5 | 5 | relative 1e-12 | pass |
+| remainder | SymPy div | 4 | 4 | relative 1e-12 | pass |
+| quotient at 2 | R | 5 | 5 | relative 1e-09 | pass |
+| remainder | R | 4 | 4 | relative 1e-09 | pass |
+
+### `f.divide_by show=`
+
+**show="remainder": the remainder of (x^3 - 2x + 5) / (x + 2) is f(-2) = 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| remainder | the remainder theorem: f(-2) = -8 + 4 + 5 | 1 | 1 | within 0 (exact formula) | pass |
+| remainder | SymPy rem | 1 | 1 | relative 1e-12 | pass |
+| remainder | R | 1 | 1 | relative 1e-09 | pass |
+
+### `f.divide_by with_no_remainder=`
+
+**with_no_remainder=True: x^3 - 1 = (x - 1)(x^2 + x + 1)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| quotient at 2 | exact: worked out by hand from the formula: 4 + 2 + 1 | 7 | 7 | within 0 (exact formula) | pass |
+| quotient at 2 | SymPy exquo | 7 | 7 | relative 1e-12 | pass |
+| quotient at 2 | R | 7 | 7 | relative 1e-09 | pass |
+
+### `f.divide_by without_fractions=`
+
+**without_fractions=True: 8(x^3 - 2x + 5) = (2x - 1)(4x^2 + 2x - 7) + 33** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| quotient at 1 | exact: worked out by hand from the formula: 4 + 2 - 7 | -1 | -1 | within 0 (exact formula) | pass |
+| remainder | exact: worked out by hand from the formula: 2^3 f(1/2) = 8 * 33/8 | 33 | 33 | within 0 (exact formula) | pass |
+| quotient at 1 | SymPy pdiv | -1 | -1 | relative 1e-12 | pass |
+| remainder | SymPy pdiv | 33 | 33 | relative 1e-12 | pass |
+
+### `f.find_common_factor_with`
+
+**gcd((x + 1)^2, (x - 1)(x + 1)) = x + 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| factor at 2 | exact: worked out by hand from the formula: x + 1 | 3 | 3 | within 0 (exact formula) | pass |
+| factor at 0 | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| factor at 2 | SymPy gcd | 3 | 3 | relative 1e-12 | pass |
+| factor at 0 | SymPy gcd | 1 | 1 | relative 1e-12 | pass |
+
+### `f.find_common_multiple_with`
+
+**lcm((x + 1)^2, (x - 1)(x + 1)) = (x - 1)(x + 1)^2** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| multiple at 2 | exact: worked out by hand from the formula: 1 * 3^2 | 9 | 9 | within 0 (exact formula) | pass |
+| multiple at 0 | exact: worked out by hand from the formula: -1 * 1^2 | -1 | -1 | within 0 (exact formula) | pass |
+| multiple at 2 | SymPy lcm | 9 | 9 | relative 1e-12 | pass |
+| multiple at 0 | SymPy lcm | -1 | -1 | relative 1e-12 | pass |
+
+### `f.find_common_factor_with show=`
+
+**show="combination": s f + t g = gcd(f, g) (Bezout's identity)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| s f + t g - h | Bezout's identity | 0 | 0 | within 0 (exact formula) | pass |
+| h at 0 | exact: worked out by hand from the formula: x + 1 | 1 | 1 | within 0 (exact formula) | pass |
+| s f + t g - h | SymPy gcdex | 0 | 0 | relative 1e-12 | pass |
+| h at 0 | SymPy gcdex | 1 | 1 | relative 1e-12 | pass |
+
+### `f.turn_into_one_fraction`
+
+**1/x + 1/(x + 1) = (2x + 1) / (x (x + 1)); top and bottom** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| top at 2 | exact: worked out by hand from the formula: 2x + 1 | 5 | 5 | within 0 (exact formula) | pass |
+| bottom at 2 | exact: worked out by hand from the formula | 6 | 6 | within 0 (exact formula) | pass |
+| top at 2 | SymPy together and fraction | 5 | 5 | relative 1e-12 | pass |
+| bottom at 2 | SymPy together and fraction | 6 | 6 | relative 1e-12 | pass |
+
+### `f.split_into_top_and_bottom`
+
+**(x^2 - 1)/(x - 2): the top x^2 - 1 and the bottom x - 2** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| top at 3 | exact: worked out by hand from the formula | 8 | 8 | within 0 (exact formula) | pass |
+| bottom at 3 | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| top at 3 | SymPy fraction | 8 | 8 | relative 1e-12 | pass |
+| bottom at 3 | SymPy fraction | 1 | 1 | relative 1e-12 | pass |
+
+### `f.find_repeated_parts`
+
+**(x + 1)^2 + sin(x + 1): the repeated part x + 1, worked out once** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| parts | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| part at 2 | exact: worked out by hand from the formula | 3 | 3 | within 0 (exact formula) | pass |
+| shorter at x0 = 3 | exact: worked out by hand from the formula: 9 + sin(3) | 9.14112000805987 | 9.14112000805987 | within 1e-15 (exact formula) | pass |
+| parts | SymPy cse | 1 | 1 | relative 1e-12 | pass |
+| part at 2 | SymPy cse | 3 | 3 | relative 1e-12 | pass |
+| shorter at x0 = 3 | SymPy cse | 9.14112000805987 | 9.14112000805987 | relative 1e-12 | pass |
+
+### `f.find_fact`
+
+**discriminants: b^2 - 4ac = 5 for x^2 - 3x + 1, -4p^3 - 27q^2 = -23 for x^3 - x + 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| quadratic | exact: worked out by hand from the formula: 9 - 4 | 5 | 5 | within 0 (exact formula) | pass |
+| cubic | exact: worked out by hand from the formula: -4(-1)^3 - 27(1)^2 | -23 | -23 | within 0 (exact formula) | pass |
+| quadratic | SymPy discriminant | 5 | 5 | relative 1e-12 | pass |
+| cubic | SymPy discriminant | -23 | -23 | relative 1e-12 | pass |
+
+**the minimal polynomial of sqrt(2) + sqrt(3) is x^4 - 10x^2 + 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at 0 | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| at 1 | exact: worked out by hand from the formula: 1 - 10 + 1 | -8 | -8 | within 0 (exact formula) | pass |
+| at 0 | SymPy minimal_polynomial | 1 | 1 | relative 1e-12 | pass |
+| at 1 | SymPy minimal_polynomial | -8 | -8 | relative 1e-12 | pass |
+
+### `f.find_fact other=`
+
+**resultant(x^2 - 3x + 1, x - 1) = f(1) = -1 (other=)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| resultant | exact: worked out by hand from the formula: the resultant with x - a is f(a) for degree 2 | -1 | -1 | within 0 (exact formula) | pass |
+| resultant | SymPy resultant | -1 | -1 | relative 1e-12 | pass |
+
+### `f.find_fact power=`
+
+**power=2: the squares of the roots of x^2 - 3x + 1 are the roots of x^2 - 7x + 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at 0 | exact: worked out by hand from the formula: r1^2 r2^2 = 1 | 1 | 1 | within 0 (exact formula) | pass |
+| at 1 | exact: worked out by hand from the formula: r1^2 + r2^2 = 9 - 2 = 7 | -5 | -5 | within 0 (exact formula) | pass |
+| at 0 | SymPy nth_power_roots_poly | 1 | 1 | relative 1e-12 | pass |
+| at 1 | SymPy nth_power_roots_poly | -5 | -5 | relative 1e-12 | pass |
+
+### `f.make_simpler by=`
+
+**by="trig functions": sin^2 x + cos^2 x = 1; by="powers": x^a x^b = x^(a + b)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| trig | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| powers at x=2, a=1, b=2 | exact: worked out by hand from the formula | 8 | 8 | within 0 (exact formula) | pass |
+| one power | exact: worked out by hand from the formula: x**(a + b) has a base and a power | 2 | 2 | within 0 (exact formula) | pass |
+| trig | SymPy trigsimp and powsimp | 1 | 1 | relative 1e-12 | pass |
+| powers at x=2, a=1, b=2 | SymPy trigsimp and powsimp | 8 | 8 | relative 1e-12 | pass |
+| one power | SymPy trigsimp and powsimp | 2 | 2 | relative 1e-12 | pass |
+
+### `f.turn_into_sum by=`
+
+**by="trig functions": sin(a + b) = sin a cos b + cos a sin b** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| terms | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| at a=0.3, b=0.5 | exact: worked out by hand from the formula | 0.717356090899523 | 0.717356090899523 | within 1e-15 (exact formula) | pass |
+| terms | SymPy expand_trig | 2 | 2 | relative 1e-12 | pass |
+| at a=0.3, b=0.5 | SymPy expand_trig | 0.717356090899523 | 0.717356090899523 | relative 1e-12 | pass |
+
+### `f.turn_into_product by=`
+
+**by="nested": Horner's form of x^3 + 2x + 1 is x (x^2 + 2) + 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at 2 | exact: worked out by hand from the formula | 13 | 13 | within 0 (exact formula) | pass |
+| outer terms | exact: worked out by hand from the formula: x*(...) and 1 | 2 | 2 | within 0 (exact formula) | pass |
+| at 2 | SymPy horner | 13 | 13 | relative 1e-12 | pass |
+| outer terms | SymPy horner | 2 | 2 | relative 1e-12 | pass |
+
+### `sdata.formula`
+
+**SymPy counting names in formula text: fibonacci(30), catalan(10), bell(10), partition(50), factorial(10) (OEIS)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| fibonacci | OEIS (the On-Line Encyclopedia of Integer Sequences) A000045 | 832040 | 832040 | within 0 (exact formula) | pass |
+| catalan | OEIS (the On-Line Encyclopedia of Integer Sequences) A000108 | 16796 | 16796 | within 0 (exact formula) | pass |
+| bell | OEIS (the On-Line Encyclopedia of Integer Sequences) A000110 | 115975 | 115975 | within 0 (exact formula) | pass |
+| partition | OEIS (the On-Line Encyclopedia of Integer Sequences) A000041 | 204226 | 204226 | within 0 (exact formula) | pass |
+| factorial | OEIS (the On-Line Encyclopedia of Integer Sequences) A000142 | 3628800 | 3628800 | within 0 (exact formula) | pass |
+| subfactorial | OEIS (the On-Line Encyclopedia of Integer Sequences) A000166 | 1334961 | 1334961 | within 0 (exact formula) | pass |
+| lucas | OEIS (the On-Line Encyclopedia of Integer Sequences) A000032 | 15127 | 15127 | within 0 (exact formula) | pass |
+| totient | OEIS (the On-Line Encyclopedia of Integer Sequences) A000010 | 12 | 12 | within 0 (exact formula) | pass |
+| primepi | OEIS (the On-Line Encyclopedia of Integer Sequences) A000720 | 25 | 25 | within 0 (exact formula) | pass |
+| fibonacci | SymPy's functions | 832040 | 832040 | relative 1e-12 | pass |
+| catalan | SymPy's functions | 16796 | 16796 | relative 1e-12 | pass |
+| bell | SymPy's functions | 115975 | 115975 | relative 1e-12 | pass |
+| partition | SymPy's functions | 204226 | 204226 | relative 1e-12 | pass |
+| factorial | SymPy's functions | 3628800 | 3628800 | relative 1e-12 | pass |
+| subfactorial | SymPy's functions | 1334961 | 1334961 | relative 1e-12 | pass |
+| lucas | SymPy's functions | 15127 | 15127 | relative 1e-12 | pass |
+| totient | SymPy's functions | 12 | 12 | relative 1e-12 | pass |
+| primepi | SymPy's functions | 25 | 25 | relative 1e-12 | pass |
+| factorial | R | 3628800 | 3628800 | relative 1e-09 | pass |
+| catalan | R | 16796 | 16796 | relative 1e-09 | pass |
+
+**SymPy constants in formula text: Catalan, EulerGamma and GoldenRatio** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Catalan | OEIS (the On-Line Encyclopedia of Integer Sequences) A006752 | 0.915965594177219 | 0.915965594177219 | within 1e-15 (exact formula) | pass |
+| EulerGamma | OEIS (the On-Line Encyclopedia of Integer Sequences) A001620 | 0.577215664901533 | 0.577215664901533 | within 1e-15 (exact formula) | pass |
+| GoldenRatio | exact: worked out by hand from the formula: (1 + sqrt(5))/2 | 1.61803398874989 | 1.61803398874989 | within 1e-15 (exact formula) | pass |
+| Catalan | SymPy's constants | 0.915965594177219 | 0.915965594177219 | relative 1e-12 | pass |
+| EulerGamma | SymPy's constants | 0.577215664901533 | 0.577215664901533 | relative 1e-12 | pass |
+| GoldenRatio | SymPy's constants | 1.61803398874989 | 1.61803398874989 | relative 1e-12 | pass |
+| GoldenRatio | R | 1.61803398874989 | 1.61803398874989 | relative 1e-09 | pass |
+| EulerGamma | R | 0.577215664901533 | 0.577215664901532 | relative 1e-09 | pass |
+
+**SymPy functions in formula text: cot, sec, csc, Max, floor, harmonic, Piecewise** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| cot(pi/4) | exact: worked out by hand from the formula | 1 | 1 | within 1e-15 (exact formula) | pass |
+| sec(pi/3) | exact: worked out by hand from the formula | 2 | 2 | within 1e-15 (exact formula) | pass |
+| csc(pi/6) | exact: worked out by hand from the formula | 2 | 2 | within 1e-15 (exact formula) | pass |
+| Max(2, 7, 3) | exact: worked out by hand from the formula | 7 | 7 | within 0 (exact formula) | pass |
+| floor(-7/2) | exact: worked out by hand from the formula | -4 | -4 | within 0 (exact formula) | pass |
+| harmonic(10) | OEIS (the On-Line Encyclopedia of Integer Sequences) A001008 / A002805: 7381/2520 | 2.92896825396825 | 2.92896825396825 | within 1e-15 (exact formula) | pass |
+| Piecewise at -2 | exact: worked out by hand from the formula | 0 | 0 | within 0 (exact formula) | pass |
+| cot(pi/4) | SymPy's functions | 1 | 1 | relative 1e-12 | pass |
+| sec(pi/3) | SymPy's functions | 2 | 2 | relative 1e-12 | pass |
+| csc(pi/6) | SymPy's functions | 2 | 2 | relative 1e-12 | pass |
+| Max(2, 7, 3) | SymPy's functions | 7 | 7 | relative 1e-12 | pass |
+| floor(-7/2) | SymPy's functions | -4 | -4 | relative 1e-12 | pass |
+| harmonic(10) | SymPy's functions | 2.92896825396825 | 2.92896825396825 | relative 1e-12 | pass |
+| Piecewise at -2 | SymPy's functions | 0 | 0 | relative 1e-12 | pass |
+| cot(pi/4) | R | 1 | 1 | relative 1e-09 | pass |
+| sec(pi/3) | R | 2 | 2 | relative 1e-09 | pass |
+| csc(pi/6) | R | 2 | 2 | relative 1e-09 | pass |
+| Max(2, 7, 3) | R | 7 | 7 | relative 1e-09 | pass |
+| floor(-7/2) | R | -4 | -4 | relative 1e-09 | pass |
+| harmonic(10) | R | 2.92896825396825 | 2.92896825396825 | relative 1e-09 | pass |
+
+**(x + 2)^2 - 4 read as a formula, at x = 1.5** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at 1.5 | exact: worked out by hand from the formula: 3.5^2 - 4 | 8.25 | 8.25 | within 1e-15 (exact formula) | pass |
+| at 1.5 | SymPy parse_expr | 8.25 | 8.25 | relative 1e-12 | pass |
+| at 1.5 | R | 8.25 | 8.25 | relative 1e-09 | pass |
+
+### `f.take_transform`
+
+**Laplace transform of exp(-2t) is 1/(s + 2); at s = 1 it is 1/3** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at s = 1 | Abramowitz and Stegun (1964), Handbook of Mathematical Functions, table 29.3 (Laplace transforms): 1/(s + a) | 0.333333333333333 | 0.333333333333333 | within 1e-15 (exact formula) | pass |
+| at s = 3 | Abramowitz and Stegun (1964), Handbook of Mathematical Functions, table 29.3 (Laplace transforms) | 0.2 | 0.2 | within 1e-15 (exact formula) | pass |
+| at s = 1 | SymPy laplace_transform | 0.333333333333333 | 0.333333333333333 | relative 1e-12 | pass |
+| at s = 3 | SymPy laplace_transform | 0.2 | 0.2 | relative 1e-12 | pass |
+
+**Laplace transform of t^3 is 3!/s^4 = 6/s^4** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at s = 2 | Abramowitz and Stegun (1964), Handbook of Mathematical Functions, table 29.3 (Laplace transforms): n!/s^(n+1) | 0.375 | 0.375 | within 1e-15 (exact formula) | pass |
+| at s = 2 | SymPy laplace_transform | 0.375 | 0.375 | relative 1e-12 | pass |
+
+**Fourier transform of exp(-pi x^2) is exp(-pi k^2) (the Gaussian is its own transform with 2*pi in the power)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at k = 1 | exact: worked out by hand from the formula | 0.0432139182637723 | 0.0432139182637723 | within 1e-15 (exact formula) | pass |
+| at k = 1 | SymPy fourier_transform | 0.0432139182637723 | 0.0432139182637723 | relative 1e-12 | pass |
+
+### `f.take_transform from_letter=`
+
+**from_letter= and to_letter=: Laplace transform of sin(3u) is 3/(p^2 + 9)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at p = 1 | Abramowitz and Stegun (1964), Handbook of Mathematical Functions, table 29.3 (Laplace transforms): w/(s^2 + w^2) | 0.3 | 0.3 | within 1e-15 (exact formula) | pass |
+| at p = 1 | SymPy laplace_transform | 0.3 | 0.3 | relative 1e-12 | pass |
+
+### `f.take_transform order=`
+
+**order=: Hankel transform of order 0 of exp(-r) is (k^2 + 1)^(-3/2)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at k = 1 | exact: worked out by hand from the formula | 0.353553390593274 | 0.353553390593274 | within 1e-15 (exact formula) | pass |
+| at k = 1 | SymPy hankel_transform | 0.353553390593274 | 0.353553390593274 | relative 1e-12 | pass |
+
+### `f.take_transform between=`
+
+**between=: the inverse Mellin transform of gamma(s) on (0, infinity) is exp(-x)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at x = 1 | Euler's integral: gamma(s) is the Mellin transform of exp(-x) | 0.367879441171442 | 0.367879441171442 | within 1e-15 (exact formula) | pass |
+| at x = 1 | SymPy inverse_mellin_transform | 0.367879441171442 | 0.367879441171442 | relative 1e-12 | pass |
+
+### `f.find_area_along_path`
+
+**x^2 + y^2 along the unit circle is 1 times its length, 2*pi** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| area | exact: worked out by hand from the formula | 6.28318530717959 | 6.28318530717959 | within 1e-15 (exact formula) | pass |
+| area | SymPy line_integrate | 6.28318530717959 | 6.28318530717959 | relative 1e-12 | pass |
+
+### `f.check_if_always`
+
+**x^2 rises on [0, 5] and not on [-1, 5]; x^3 rises on [-1, 1]** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| x^2 on [0, 5] | exact: worked out by hand from the formula: the slope 2x is at least 0 | 1 | 1 | within 0 (exact formula) | pass |
+| x^2 on [-1, 5] | exact: worked out by hand from the formula: the slope is below 0 for x < 0 | 0 | 0 | within 0 (exact formula) | pass |
+| x^3 on [-1, 1] | exact: worked out by hand from the formula: the slope 3x^2 is at least 0 | 1 | 1 | within 0 (exact formula) | pass |
+| x^2 on [0, 5] | SymPy is_increasing | 1 | 1 | relative 1e-12 | pass |
+| x^2 on [-1, 5] | SymPy is_increasing | 0 | 0 | relative 1e-12 | pass |
+| x^3 on [-1, 1] | SymPy is_increasing | 1 | 1 | relative 1e-12 | pass |
+
+### `f.check_if_always between=`
+
+**between=: x^2 bends up on [-1, 1]; sin(x) does not on [0, pi]** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| x^2 | exact: worked out by hand from the formula: the second slope is 2 | 1 | 1 | within 0 (exact formula) | pass |
+| sin | exact: worked out by hand from the formula: the second slope -sin(x) is below 0 inside | 0 | 0 | within 0 (exact formula) | pass |
+| x^2 | SymPy is_convex | 1 | 1 | relative 1e-12 | pass |
+| sin | SymPy is_convex | 0 | 0 | relative 1e-12 | pass |
+
+### `f.find_turning_points`
+
+**x^3 - 3x turns at -1 (value 2) and 1 (value -2)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | exact: worked out by hand from the formula: 3x^2 - 3 = 0 | -1 | -1 | within 0 (exact formula) | pass |
+| second | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| value at first | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| first | SymPy stationary_points | -1 | -1 | relative 1e-12 | pass |
+| second | SymPy stationary_points | 1 | 1 | relative 1e-12 | pass |
+| value at first | SymPy stationary_points | 2 | 2 | relative 1e-12 | pass |
+
+### `f.find_turning_points between=`
+
+**between=: sin(x) turns at pi/2 and 3*pi/2 between 0 and 7** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | exact: worked out by hand from the formula: cos(x) = 0 | 1.5707963267949 | 1.5707963267949 | within 1e-15 (exact formula) | pass |
+| second | exact: worked out by hand from the formula | 4.71238898038469 | 4.71238898038469 | within 1e-15 (exact formula) | pass |
+| first | SymPy stationary_points | 1.5707963267949 | 1.5707963267949 | relative 1e-12 | pass |
+| second | SymPy stationary_points | 4.71238898038469 | 4.71238898038469 | relative 1e-12 | pass |
+
+### `f.find_where_undefined`
+
+**1/(x^2 - 1) is undefined at -1 and 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | exact: worked out by hand from the formula: x^2 - 1 = 0 | -1 | -1 | within 0 (exact formula) | pass |
+| second | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| first | SymPy singularities | -1 | -1 | relative 1e-12 | pass |
+| second | SymPy singularities | 1 | 1 | relative 1e-12 | pass |
+
+### `f.find_period`
+
+**sin(2x) repeats every pi; cos(x/3) every 6*pi** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sin(2x) | exact: worked out by hand from the formula: 2*pi/2 | 3.14159265358979 | 3.14159265358979 | within 1e-15 (exact formula) | pass |
+| cos(x/3) | exact: worked out by hand from the formula: 2*pi*3 | 18.8495559215388 | 18.8495559215388 | within 1e-15 (exact formula) | pass |
+| sin(2x) | SymPy periodicity | 3.14159265358979 | 3.14159265358979 | relative 1e-12 | pass |
+| cos(x/3) | SymPy periodicity | 18.8495559215388 | 18.8495559215388 | relative 1e-12 | pass |
+
+### `f.find_fourier_series`
+
+**x on (-pi, pi) is 2 sin x - sin 2x + (2/3) sin 3x - ...** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at 1 | exact: worked out by hand from the formula: b_n = 2(-1)^(n+1)/n | 0.867724548163356 | 0.867724548163356 | within 1e-15 (exact formula) | pass |
+| at 1 | SymPy fourier_series | 0.867724548163356 | 0.867724548163356 | relative 1e-12 | pass |
+
+### `f.find_fourier_series how_many_terms=`
+
+**how_many_terms=: x^2 on (-pi, pi) is pi^2/3 - 4 cos x + cos 2x - (4/9) cos 3x** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at 0 | exact: worked out by hand from the formula: a_n = 4(-1)^n/n^2 | -0.154576310747992 | -0.154576310747992 | within 1e-14 (exact formula) | pass |
+| at 0 | SymPy fourier_series | -0.154576310747992 | -0.154576310747992 | relative 1e-12 | pass |
+
+### `f.find_residue_at`
+
+**the residue of exp(x)/x^3 at 0 is 1/2!; of 1/(x^2 + 1) at pi it is 0** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| exp(x)/x^3 | exact: worked out by hand from the formula: the x^2 term of exp(x) is x^2/2 | 0.5 | 0.5 | within 0 (exact formula) | pass |
+| 1/(x^2 + 1) | exact: worked out by hand from the formula: no pole at pi | 0 | 0 | within 0 (exact formula) | pass |
+| exp(x)/x^3 | SymPy residue | 0.5 | 0.5 | relative 1e-12 | pass |
+| 1/(x^2 + 1) | SymPy residue | 0 | 0 | relative 1e-12 | pass |
+
+### `f.list_terms`
+
+**the squares 1, 4, 9, 16, 25 (OEIS A000290)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 5th | OEIS (the On-Line Encyclopedia of Integer Sequences) A000290 | 25 | 25 | within 0 (exact formula) | pass |
+| total | exact: worked out by hand from the formula: n(n+1)(2n+1)/6 | 55 | 55 | within 0 (exact formula) | pass |
+| 5th | SymPy sequence | 25 | 25 | relative 1e-12 | pass |
+| total | SymPy sequence | 55 | 55 | relative 1e-12 | pass |
+
+### `f.find_taylor_series all_terms=`
+
+**all_terms=: every term of exp(x) is x^k/k!; the sum to 10 terms at 1 is e** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| terms | exact: worked out by hand from the formula: the k-th term is x^k/k! | 1 | 1 | within 0 (exact formula) | pass |
+| terms | SymPy fps | 1 | 1 | relative 1e-12 | pass |
+
+### `f.find_limit_as whole_numbers_only=`
+
+**whole_numbers_only=: (-1)^n/n goes to 0; n/(n + 1) to 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| (-1)^n/n | exact: worked out by hand from the formula | 0 | 0 | within 0 (exact formula) | pass |
+| n/(n + 1) | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| (-1)^n/n | SymPy limit_seq | 0 | 0 | relative 1e-12 | pass |
+| n/(n + 1) | SymPy limit_seq | 1 | 1 | relative 1e-12 | pass |
+
+### `f.find_slope_formula step=`
+
+**step=: the forward difference of x^2 over h is 2x + h** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at x = 3, h = 0.5 | exact: worked out by hand from the formula: ((x + h)^2 - x^2)/h = 2x + h | 6.5 | 6.5 | within 1e-15 (exact formula) | pass |
+| at x = 3, h = 0.5 | SymPy differentiate_finite | 6.5 | 6.5 | relative 1e-12 | pass |
+
+### `f.find_hessian`
+
+**the Hessian of x^2 y + y^3 is [[2y, 2x], [2x, 6y]]; its determinant at (1, 1) is 8** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| determinant at (1, 1) | exact: worked out by hand from the formula: 12y^2 - 4x^2 | 8 | 8 | within 0 (exact formula) | pass |
+| determinant at (1, 1) | SymPy hessian | 8 | 8 | relative 1e-12 | pass |
+
+### `f.find_wronskian`
+
+**the Wronskian of exp(x) and exp(2x) is exp(3x)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at 0 | exact: worked out by hand from the formula: e^x 2e^(2x) - e^(2x) e^x | 1 | 1 | within 0 (exact formula) | pass |
+| at 0 | SymPy wronskian | 1 | 1 | relative 1e-12 | pass |
+
+### `f.find_wronskian whole_numbers_only=`
+
+**whole_numbers_only=: the Casoratian of 2^n and 3^n is 6^n** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at n = 2 | exact: worked out by hand from the formula: 2^n 3^(n+1) - 3^n 2^(n+1) = 6^n | 36 | 36 | within 0 (exact formula) | pass |
+| at n = 2 | SymPy casoratian | 36 | 36 | relative 1e-12 | pass |
+
+### `f.find_wronskian for_letter=`
+
+**for_letter=: the Wronskian of exp(a x) and exp(2x) in x is (2 - a) exp((a + 2) x)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at a = 1, x = 0 | exact: worked out by hand from the formula: 2 e^(ax) e^(2x) - a e^(ax) e^(2x) | 1 | 1 | within 1e-15 (exact formula) | pass |
+| at a = 1, x = 0 | SymPy wronskian | 1 | 1 | relative 1e-12 | pass |
+
+### `f.show_as_code`
+
+**sin(x)^2 + exp(-x) in R, as R itself writes it** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| same | R's own syntax: ^ for powers | 1 | 1 | within 0 (exact formula) | pass |
+| same | SymPy rcode | 1 | 1 | relative 1e-12 | pass |
+| same | R | 1 | 1 | relative 1e-09 | pass |
+
+### `f.show_as_tree`
+
+**x^2 + 1: an Add with the parts 1 and x^2, 5 lines** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| lines | exact: worked out by hand from the formula: Add, One, Pow, Symbol, Integer | 5 | 5 | within 0 (exact formula) | pass |
+| lines | SymPy print_tree | 5 | 5 | relative 1e-12 | pass |
+
+### `f.show_as_tree as_graphviz=`
+
+**as_graphviz=: the dot text of x + 1 starts a digraph** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| digraph | the Graphviz dot language | 1 | 1 | within 0 (exact formula) | pass |
+| digraph | SymPy dotprint | 1 | 1 | relative 1e-12 | pass |
+
+### `f.show_as_latex left_side=`
+
+**left_side=: y = x^{2}** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| same | LaTeX | 1 | 1 | within 0 (exact formula) | pass |
+| same | SymPy latex | 1 | 1 | relative 1e-12 | pass |
+
+### `f.show_as_latex over_lines=`
+
+**over_lines=: one line for each of the 3 terms of x^2 + 2x + 1** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| lines | exact: worked out by hand from the formula: three terms | 3 | 3 | within 0 (exact formula) | pass |
+| lines | SymPy multiline_latex | 3 | 3 | relative 1e-12 | pass |
+
+### `sdata.check_solution`
+
+**y = 3 exp(x) solves dy/dx = y; y = sin(x) solves y'' = -y; x = -2 solves x^2 = 4** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ode | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| second | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| wrong | exact: worked out by hand from the formula: 2e^(2x) is not e^(2x) | 0 | 0 | within 0 (exact formula) | pass |
+| algebra | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| ode | SymPy checkodesol and checksol | 1 | 1 | relative 1e-12 | pass |
+| second | SymPy checkodesol and checksol | 1 | 1 | relative 1e-12 | pass |
+| wrong | SymPy checkodesol and checksol | 0 | 0 | relative 1e-12 | pass |
+| algebra | SymPy checkodesol and checksol | 1 | 1 | relative 1e-12 | pass |
+
+### `sdata.find_product_of_series`
+
+**(1/2)(2/3)...(n/(n + 1)) = 1/(n + 1); 1 x 2 x ... x 10 = 10!** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at n = 9 | exact: worked out by hand from the formula: the product telescopes | 0.1 | 0.1 | within 1e-15 (exact formula) | pass |
+| 10! | OEIS (the On-Line Encyclopedia of Integer Sequences) A000142 | 3628800 | 3628800 | within 0 (exact formula) | pass |
+| at n = 9 | SymPy product | 0.1 | 0.1 | relative 1e-12 | pass |
+| 10! | SymPy product | 3628800 | 3628800 | relative 1e-12 | pass |
+| 10! | R | 3628800 | 3628800 | relative 1e-09 | pass |
+
+### `sdata.solve whole_numbers_only=`
+
+**whole_numbers_only=: x^2 + y^2 = 25 has 12 whole-number solutions (r2(25), OEIS A004018)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| solutions | OEIS (the On-Line Encyclopedia of Integer Sequences) A004018: r2(25) = 12 | 12 | 12 | within 0 (exact formula) | pass |
+| solutions | SymPy diophantine | 12 | 12 | relative 1e-12 | pass |
+
+### `sdata.solve at_start=`
+
+**at_start=: a(n + 2) = a(n + 1) + a(n), a(0) = 0, a(1) = 1 gives the Fibonacci numbers (F(20) = 6765, OEIS A000045)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F(20) | OEIS (the On-Line Encyclopedia of Integer Sequences) A000045 | 6765 | 6765 | within 1e-12 (exact formula) | pass |
+| F(20) | SymPy rsolve | 6765 | 6765 | relative 1e-12 | pass |
+
+### `sdata.list_ways_to_choose`
+
+**2 out of 4 can be chosen in 4 choose 2 = 6 ways** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ways | exact: worked out by hand from the formula: 4!/(2! 2!) | 6 | 6 | within 0 (exact formula) | pass |
+| ways | SymPy subsets | 6 | 6 | relative 1e-12 | pass |
+| ways | R | 6 | 6 | relative 1e-09 | pass |
+
+### `sdata.list_ways_to_choose one_from_each=`
+
+**one_from_each=: 2 colours and 3 sizes make 6 combinations** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ways | exact: worked out by hand from the formula: 2 x 3 | 6 | 6 | within 0 (exact formula) | pass |
+| ways | SymPy cartes | 6 | 6 | relative 1e-12 | pass |
+| ways | R | 6 | 6 | relative 1e-09 | pass |
+
+### `sdata.list_ways_to_choose with_repeats=`
+
+**with_repeats=: 2 out of 3 with repeats: (3 + 2 - 1) choose 2 = 6** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ways | exact: worked out by hand from the formula: (n + k - 1) choose k | 6 | 6 | within 0 (exact formula) | pass |
+| ways | SymPy subsets | 6 | 6 | relative 1e-12 | pass |
+| ways | R | 6 | 6 | relative 1e-09 | pass |
+
+### `sdata.list_ways_to_order`
+
+**2 out of 5 in order: 5 x 4 = 20 ways** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ways | exact: worked out by hand from the formula: 5!/3! | 20 | 20 | within 0 (exact formula) | pass |
+| ways | SymPy variations | 20 | 20 | relative 1e-12 | pass |
+| ways | R | 20 | 20 | relative 1e-09 | pass |
+
+### `nums.check_if_prime`
+
+**of 1 to 100, 25 are prime (pi(100) = 25, OEIS A000720); 561 is not** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| primes | OEIS (the On-Line Encyclopedia of Integer Sequences) A000720: pi(100) = 25 | 25 | 25 | within 0 (exact formula) | pass |
+| 561 | exact: worked out by hand from the formula: 3 x 11 x 17 | 0 | 0 | within 0 (exact formula) | pass |
+| primes | SymPy isprime | 25 | 25 | relative 1e-12 | pass |
+| 561 | SymPy isprime | 0 | 0 | relative 1e-12 | pass |
+| primes | R | 25 | 25 | relative 1e-09 | pass |
+| 561 | R | 0 | 0 | relative 1e-09 | pass |
+
+### `nums.find_prime_factors`
+
+**360 = 2^3 x 3^2 x 5** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 2 | exact: worked out by hand from the formula | 3 | 3 | within 0 (exact formula) | pass |
+| 3 | exact: worked out by hand from the formula | 2 | 2 | within 0 (exact formula) | pass |
+| 5 | exact: worked out by hand from the formula | 1 | 1 | within 0 (exact formula) | pass |
+| 2 | SymPy factorint | 3 | 3 | relative 1e-12 | pass |
+| 3 | SymPy factorint | 2 | 2 | relative 1e-12 | pass |
+| 5 | SymPy factorint | 1 | 1 | relative 1e-12 | pass |
+| 2 | R | 3 | 3 | relative 1e-09 | pass |
+| 3 | R | 2 | 2 | relative 1e-09 | pass |
+| 5 | R | 1 | 1 | relative 1e-09 | pass |
+
+### `nums.find_prime_factors show=`
+
+**show="different primes": the primes of 2310 are 2, 3, 5, 7, 11 (the primorial 11#)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| how many | OEIS (the On-Line Encyclopedia of Integer Sequences) A002110: 2310 = 2 x 3 x 5 x 7 x 11 | 5 | 5 | within 0 (exact formula) | pass |
+| biggest | OEIS (the On-Line Encyclopedia of Integer Sequences) A002110 | 11 | 11 | within 0 (exact formula) | pass |
+| how many | SymPy primefactors | 5 | 5 | relative 1e-12 | pass |
+| biggest | SymPy primefactors | 11 | 11 | relative 1e-12 | pass |
+| how many | R | 5 | 5 | relative 1e-09 | pass |
+| biggest | R | 11 | 11 | relative 1e-09 | pass |
+
+### `nums.find_number_fact`
+
+**the divisors of 28 add to 56 (a perfect number, OEIS A000396); 100 has 9 divisors (OEIS A000005)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sum | OEIS (the On-Line Encyclopedia of Integer Sequences) A000396: 28 is perfect | 56 | 56 | within 0 (exact formula) | pass |
+| count of 100 | OEIS (the On-Line Encyclopedia of Integer Sequences) A000005 | 9 | 9 | within 0 (exact formula) | pass |
+| partitions of 100 | OEIS (the On-Line Encyclopedia of Integer Sequences) A000041: p(100) = 190569292 (Hardy and Ramanujan 1918) | 190569292 | 190569292 | within 0 (exact formula) | pass |
+| sum | SymPy divisors, divisor_count, npartitions | 56 | 56 | relative 1e-12 | pass |
+| count of 100 | SymPy divisors, divisor_count, npartitions | 9 | 9 | relative 1e-12 | pass |
+| partitions of 100 | SymPy divisors, divisor_count, npartitions | 190569292 | 190569292 | relative 1e-12 | pass |
+| sum | R | 56 | 56 | relative 1e-09 | pass |
+| count of 100 | R | 9 | 9 | relative 1e-09 | pass |
+
+### `nums.find_number_fact other=`
+
+**other=: 220 and 284 are amicable (OEIS A063990)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| amicable | OEIS (the On-Line Encyclopedia of Integer Sequences) A063990: the smallest amicable pair | 1 | 1 | within 0 (exact formula) | pass |
+| amicable | SymPy is_amicable | 1 | 1 | relative 1e-12 | pass |
+
+### `nums.find_number_fact modulo=`
+
+**modulo=: 3 x 5 = 15 = 1 modulo 7, so the inverse of 3 is 5** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| inverse | exact: worked out by hand from the formula | 5 | 5 | within 0 (exact formula) | pass |
+| inverse | SymPy mod_inverse | 5 | 5 | relative 1e-12 | pass |
+| inverse | R | 5 | 5 | relative 1e-09 | pass |
+
+### `nums.find_number_fact power=`
+
+**power=: the whole square root of 17 is 4, not exact** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| root | exact: worked out by hand from the formula: 16 <= 17 < 25 | 4 | 4 | within 0 (exact formula) | pass |
+| root | SymPy integer_nthroot | 4 | 4 | relative 1e-12 | pass |
+| root | R | 4 | 4 | relative 1e-09 | pass |
+
+### `nums.find_number_fact base=`
+
+**base=: 7^k = 12 modulo 41 for k = 13 (the discrete log)** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| check | exact: worked out by hand from the formula: 7^k modulo 41 is 12 | 12 | 12 | within 0 (exact formula) | pass |
+| k | SymPy discrete_log | 13 | 13 | relative 1e-12 | pass |
+| check | SymPy discrete_log | 12 | 12 | relative 1e-12 | pass |
+
+### `sdata.number_grid exactly=`
+
+**exactly=: the determinant of [[1, 1/3], [a, 2]] is 2 - a/3; at a = 6 it is 0** (closed form; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| at a = 6 | exact: worked out by hand from the formula: 1 x 2 - a/3 | 0 | 0 | within 0 (exact formula) | pass |
+| at a = 6 | SymPy Matrix.det | 0 | 0 | relative 1e-12 | pass |
+
+### `grid.find_permanent`
+
+**the permanent of the correlations of Fisher's iris measurements** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| permanent | the definition: the sum over every pairing of rows with columns (itertools) | 6.13376802450046 | 6.13376802450046 | relative 1e-12 | pass |
+| permanent | R | 6.13376802450046 | 6.13376802450047 | relative 1e-12 | pass |
+
+### `grid.find_permanent exactly=`
+
+**exactly=True: the permanent of AirPassengers' first 4 years x 4 months, a whole number** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| permanent | SymPy Matrix.per | 10883527886 | 10883527886 | exact | pass |
+| whole number | SymPy Matrix.per | 1 | 1 | exact | pass |
+| permanent | R | 10883527886 | 10883527886 | exact | pass |
+
+### `grid.make_columns_orthogonal`
+
+**Gram-Schmidt on the columns of the iris correlations: each new column is at right angles to those before it, and spans the same space as QR's** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first two at right angles | NumPy linalg.qr (Householder; the same columns up to their signs) | 0 | 0 | relative 1e-12 | pass |
+| last column, cell 1 | NumPy linalg.qr (Householder; the same columns up to their signs) | 0.141278525493065 | 0.141278525493064 | relative 1e-12 | pass |
+| last column, cell 4 | NumPy linalg.qr (Householder; the same columns up to their signs) | 0.627441615309381 | 0.627441615309381 | relative 1e-12 | pass |
+| first two at right angles | R | 0 | 0 | relative 1e-12 | pass |
+| last column, cell 1 | R | 0.141278525493065 | 0.141278525493061 | relative 1e-12 | pass |
+| last column, cell 4 | R | 0.627441615309381 | 0.627441615309383 | relative 1e-12 | pass |
+
+### `grid.make_columns_orthogonal of_length_1=`
+
+**of_length_1=True on the iris correlations: the orthonormal columns are QR's Q, up to the sign of each column** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| cell 1, 1 | NumPy linalg.qr | 0.639816743620234 | 0.639816743620234 | relative 1e-12 | pass |
+| cell 2, 3 | NumPy linalg.qr | 0.260366845876182 | 0.260366845876182 | relative 1e-12 | pass |
+| cell 4, 4 | NumPy linalg.qr | 0.627441615309381 | 0.627441615309381 | relative 1e-12 | pass |
+| cell 1, 1 | R | 0.639816743620234 | 0.639816743620234 | relative 1e-12 | pass |
+| cell 2, 3 | R | 0.260366845876182 | 0.260366845876182 | relative 1e-12 | pass |
+| cell 4, 4 | R | 0.627441615309381 | 0.627441615309383 | relative 1e-12 | pass |
 
 ### `table.get_different_values_in`
 
@@ -49671,16 +50565,6 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | 598 | NumPy random.default_rng(7).normal | 6.20552559359573 | 6.20552559359573 | relative 1e-12 | pass |
 | 599 | NumPy random.default_rng(7).normal | 4.84073813694923 | 4.84073813694923 | relative 1e-12 | pass |
 
-### `sdata.formula`
-
-**(x + 2)^2 - 4 read as a formula, at x = 1.5** (closed form; data: closed form (no data))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| at 1.5 | exact: worked out by hand from the formula: 3.5^2 - 4 | 8.25 | 8.25 | within 1e-15 (exact formula) | pass |
-| at 1.5 | SymPy parse_expr | 8.25 | 8.25 | relative 1e-12 | pass |
-| at 1.5 | R | 8.25 | 8.25 | relative 1e-09 | pass |
-
 ### `f.make_simpler`
 
 **(x^2 - 1) / (x - 1) is x + 1: the simpler formula at x = 3 and x = 1** (closed form; data: closed form (no data))
@@ -49759,9 +50643,9 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | at 2 | exact: worked out by hand from the formula | 9 | 9 | within 1e-15 (exact formula) | pass |
-| at -1 | exact: worked out by hand from the formula | 2.88831100138373e-275 | 0 | within 1e-15 (exact formula) | pass |
+| at -1 | exact: worked out by hand from the formula | 0 | 0 | within 1e-15 (exact formula) | pass |
 | at 2 | SymPy subs | 9 | 9 | relative 1e-12 | pass |
-| at -1 | SymPy subs | 2.88831100138373e-275 | 0 | relative 1e-12 | pass |
+| at -1 | SymPy subs | 0 | 0 | relative 1e-12 | pass |
 
 ### `f.show_as_latex`
 
@@ -56901,6 +57785,79 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `grid.convolve_with flip=` | SciPy | pandas | value | relative 1e-12 | pass |
 | `grid.convolve_with row_weights=` | SciPy | pandas | value | relative 1e-12 | pass |
 | `grid.find_envelope` | SciPy | pandas | value | relative 1e-12 | pass |
+| `f.find_roots` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_roots real_only=` | SymPy | pandas | value | relative 1e-14 | pass |
+| `f.find_roots fractions_only=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_roots exactly=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_roots show=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_roots between=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_roots within=` | SymPy | pandas | value | relative 0 | pass |
+| `f.find_degree` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_degree for_letter=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.divide_by` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.divide_by show=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.divide_by without_fractions=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.divide_by with_no_remainder=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_common_factor_with` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_common_factor_with show=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_common_multiple_with` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.turn_into_one_fraction` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.split_into_top_and_bottom` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_repeated_parts` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_fact` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_fact other=` | SymPy | pandas | value | relative 0 | pass |
+| `f.find_fact power=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.make_simpler by=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.turn_into_sum by=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.turn_into_product by=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.take_transform` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.take_transform from_letter=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.take_transform order=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.take_transform between=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_area_along_path` | SymPy | pandas | value | relative 1e-15 | pass |
+| `f.check_if_always` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.check_if_always between=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_turning_points` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_turning_points between=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_where_undefined` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_period` | SymPy | pandas | value | relative 1e-15 | pass |
+| `f.find_fourier_series` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_fourier_series how_many_terms=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_residue_at` | SymPy | pandas | value | relative 0 | pass |
+| `f.list_terms` | SymPy | pandas | value | relative 0 | pass |
+| `f.find_taylor_series all_terms=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_limit_as whole_numbers_only=` | SymPy | pandas | value | relative 0 | pass |
+| `f.find_slope_formula step=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_hessian` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_wronskian` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_wronskian whole_numbers_only=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.find_wronskian for_letter=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.show_as_code` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.show_as_tree` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.show_as_tree as_graphviz=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.show_as_latex left_side=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `f.show_as_latex over_lines=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.check_solution` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.find_product_of_series` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.solve whole_numbers_only=` | SymPy | pandas | value | relative 0 | pass |
+| `sdata.solve at_start=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.list_ways_to_choose` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.list_ways_to_choose one_from_each=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.list_ways_to_choose with_repeats=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.list_ways_to_order` | SymPy | pandas | value | relative 1e-09 | pass |
+| `nums.check_if_prime` | SymPy | pandas | value | relative 1e-09 | pass |
+| `nums.find_prime_factors` | SymPy | pandas | value | relative 0 | pass |
+| `nums.find_prime_factors show=` | SymPy | pandas | value | relative 0 | pass |
+| `nums.find_number_fact` | SymPy | pandas | value | relative 0 | pass |
+| `nums.find_number_fact other=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `nums.find_number_fact modulo=` | SymPy | pandas | value | relative 0 | pass |
+| `nums.find_number_fact power=` | SymPy | pandas | value | relative 0 | pass |
+| `nums.find_number_fact base=` | SymPy | pandas | value | relative 0 | pass |
+| `sdata.number_grid exactly=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `grid.find_permanent` | SymPy | pandas | value | relative 0 | pass |
+| `grid.find_permanent exactly=` | SymPy | pandas | value | relative 1e-09 | pass |
+| `grid.make_columns_orthogonal` | SymPy | pandas | value | relative 1e-15 | pass |
+| `grid.make_columns_orthogonal of_length_1=` | SymPy | pandas | value | relative 1e-15 | pass |
 
 How each kind is compared:
 
@@ -57954,6 +58911,20 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `grid.smooth ends="zeros"` (1): rank= counts from 1 (SciPy's rank from 0); the cells outside the grid count as 0.
 - `grid.convolve_with` (1): cells outside the grid count as 0 (SciPy's boundary "fill"), as numbers.convolve_with.
 - `grid.convolve_with row_weights=` (1): at the edges the edge numbers are repeated (as SciPy mode "reflect") and the grid keeps its size, as SciPy sepfir2d.
+- `f.find_roots` (1): a root that repeats has one row, with the number of times in the column times (SymPy all_roots lists it once for each time).
+- `f.find_roots fractions_only=` (1): the roots come smallest first (SymPy ground_roots gives a dict without an order).
+- `f.find_roots exactly=` (1): 15 significant digits, as many as a float keeps (SymPy nroots' own default).
+- `f.find_degree` (1): with several letters and no for_letter=, the total degree (the highest sum of powers in one term); SymPy degree alone would give the degree in the first letter.
+- `f.take_transform` (1): the transform, printed with where it holds (Re(s) > -2, SymPy's second answer), from the letter t to the letter s (x to k for Fourier, sine, cosine; r to k for Hankel).
+- `f.check_if_always between=` (1): without between=, every real number (SymPy's own default domain, S.Reals).
+- `f.find_fourier_series` (1): the first 3 parts that are not 0, each frequency with its cosine and sine one part (SymPy truncate's own default), over -pi to pi.
+- `f.find_slope_formula step=` (1): a forward difference, at the points x and x + step (SymPy's own default is the central one, at x - 1/2 and x + 1/2); with step=1 it is SymPy difference_delta, the step between neighbouring terms of a sequence.
+- `f.find_wronskian whole_numbers_only=` (1): the Casoratian as a formula in the letter (zero=False); SymPy's default puts n = 0 in.
+- `f.show_as_tree` (1): without the assumptions of each part (print_tree lists them by default), so the tree stays short.
+- `sdata.find_product_of_series` (1): the letter that counts is a whole number (integer=True), as in find_sum_of_series.
+- `sdata.solve whole_numbers_only=` (1): each change of sign and order of SymPy's solutions (permute=True); SymPy's default gives one of each kind only.
+- `sdata.number_grid exactly=` (1): a typed decimal is the exact fraction it stands for (0.2 is 1/5), as in the other exact words.
+- `grid.find_permanent` (1): the numbers as exact fractions (SciPy and NumPy have no permanent), so the answer has no rounding on the way.
 
 ## Datasets
 
