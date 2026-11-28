@@ -18,7 +18,7 @@ memory grows with the rows, not with rows x resamples (and the BCa jackknife no 
 once). SciPy draws the same random values in the same order whatever the batch, so the answers are the same.
 A bootstrap of two or more separate samples is the exception: there SciPy draws each batch sample by sample, so
 smaller batches would change the draws; it gets one batch of all the resamples (the same answer as before, and
-the jackknife still in batches).
+the jackknife still in batches), and need_memory() refuses with a sentence when that batch would not fit.
 """
 
 from __future__ import annotations
@@ -28,14 +28,14 @@ import math
 import numpy as np
 
 from .._errors import SimplydataError
-from .._memory_guard import batch_for
+from .._memory_guard import BYTES_PER_RESAMPLED_VALUE, batch_for, need_memory
 
 SHUFFLES = 9999
 RESAMPLES = 9999
 FEW_FOR_BOOTSTRAP = 20  # below this many values, a note: bootstrap intervals are often too narrow
 KINDS = {"independent": "independent", "paired": "samples", "pairings": "pairings"}
 BOOTSTRAP_METHODS = {"bca": "BCa", "percentile": "percentile", "basic": "basic"}
-MANY_FOR_BCA = 50_000  # above this many values, a note: the BCa jackknife works the summary out once per value
+MANY_FOR_BCA = 50_000  # above this many values (rows when paired), a note: BCa's jackknife works it out once each
 
 
 def check_seed_and_count(seed, count, option):
@@ -100,9 +100,9 @@ def resample_p(samples, statistic, kind="independent", alternative="two-sided", 
 
 
 def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RESAMPLES, seed=1, paired=False,
-                       vectorized=True):
+                       vectorized=True, step="find_interval_of"):
     """(low, high, words) from SciPy stats.bootstrap. test_method="bca" (default), "percentile" or "basic" (the
-    reverse percentile interval; SciPy and R call it "basic")."""
+    reverse percentile interval; SciPy and R call it "basic"). step names the word in a memory refusal."""
     from scipy import stats
 
     check_seed_and_count(seed, resamples, "resamples")
@@ -111,6 +111,9 @@ def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RES
     # batches of about 256 MB; separate samples (not paired) get one batch of all the resamples, because SciPy
     # draws each batch sample by sample and smaller batches would change the draws (the answer stays the same)
     batch = batch_for(values) if paired or len(samples) == 1 else int(resamples)
+    at_once = min(batch, max(int(resamples), values))  # SciPy holds at most this many resamples (or jackknife rows)
+    need_memory(step, at_once * values * BYTES_PER_RESAMPLED_VALUE, f"{min(batch, int(resamples)):,} resamples of "
+                f"the {values:,} values at a time", "Give fewer rows or fewer resamples= (999 is often enough).")
     import warnings
 
     with warnings.catch_warnings():  # a BCa interval SciPy cannot work out comes back empty; the word says so
@@ -128,11 +131,12 @@ def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RES
     if min(len(s) for s in samples) < FEW_FOR_BOOTSTRAP:
         note = (f"Note: with fewer than {FEW_FOR_BOOTSTRAP} values the bootstrap interval is often too narrow; "
                 "treat it as a rough guide.")
-    if method == "bca" and values > MANY_FOR_BCA:
+    left_out = len(samples[0]) if paired else values  # paired: each row (pair) is left out in turn
+    if method == "bca" and left_out > MANY_FOR_BCA:
         note = (note + " " if note else "") + (
-            f"Note: the BCa interval also works the summary out again with each of the {values:,} values left out "
-            "in turn (the jackknife), so its time grows with the square of the values; the percentile bootstrap "
-            "skips that step.")
+            f"Note: the BCa interval also works the summary out again with each of the {left_out:,} "
+            f"{'rows' if paired else 'values'} left out in turn (the jackknife), so its time grows with the square "
+            f"of the {'rows' if paired else 'values'}; the percentile bootstrap skips that step.")
     return low, high, words, note
 
 

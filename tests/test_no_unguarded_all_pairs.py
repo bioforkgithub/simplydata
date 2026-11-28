@@ -7,14 +7,17 @@ word with a plain sentence before it starts (need_memory), or hands SciPy the re
 This test reads the source (ast, nothing is run) and finds every call that can grow that way:
 
 * Python: pdist, cdist, squareform, linkage, cophenet, optimal_leaf_ordering, np.outer / <ufunc>.outer, np.kron,
-  x[:, None] - x[None, :], how="cross", stats.bootstrap, permutation_test, monte_carlo_test, PermutationMethod,
-  MonteCarloMethod, BootstrapMethod, theilslopes, RBFInterpolator, wasserstein_distance_nd, multiscale_graphcorr,
-  geometric_discrepancy;
-* R code run through rpy2 (a string with an R assignment "<-"): stats::dist, vegdist, cmdscale, metaMDS, adonis2,
-  betadisper, anosim, simper, mantel, protest, dnearneigh, silhouette.
+  x[:, None] - x[None, :] (also np.newaxis and x[..., None]), how="cross", stats.bootstrap, stats.power,
+  permutation_test, monte_carlo_test, PermutationMethod, MonteCarloMethod, BootstrapMethod, theilslopes,
+  RBFInterpolator, wasserstein_distance_nd, multiscale_graphcorr, geometric_discrepancy, goodness_of_fit,
+  sobol_indices (also when imported by name, with or without `as`);
+* R code (any string that is not a sentence for people: docstrings and what is given to print(), an error, need_r()
+  or a what=/python_note= option are left out): stats::dist, vegdist, cmdscale, metaMDS, adonis2, betadisper,
+  anosim, simper, mantel, protest, dnearneigh, silhouette.
 
-Each one is guarded when its own call has batch= (the resampling calls) or its function calls need_memory( (the
-enclosing top-level function or method). Every place not guarded yet is in ALLOWLIST with a one-line reason.
+Each one is guarded when its own resampling call has batch=batch_for(...) (or a name set from batch_for(...)), or
+when need_memory( is called on an earlier line of the same top-level function or method. Every place not guarded
+yet is in ALLOWLIST with a one-line reason.
 The list may only shrink: a new unguarded place fails the test, and a listed place that is now guarded (or gone)
 fails it too until it is taken off the list.
 """
@@ -34,11 +37,17 @@ SKIPPED_FOLDERS = ("_underneath",)  # example programs of the parent libraries, 
 PYTHON_NAMES = {
     "pdist", "cdist", "squareform", "linkage", "cophenet", "optimal_leaf_ordering", "kron", "permutation_test",
     "monte_carlo_test", "PermutationMethod", "MonteCarloMethod", "BootstrapMethod", "theilslopes", "RBFInterpolator",
-    "wasserstein_distance_nd", "multiscale_graphcorr", "geometric_discrepancy",
+    "wasserstein_distance_nd", "multiscale_graphcorr", "geometric_discrepancy", "goodness_of_fit", "sobol_indices",
 }
-# The calls that take batch= themselves (SciPy's resampling): batch= on the call guards them
+# Names too common to find alone: only as stats.<name>(...) or imported from SciPy by name
+ATTRIBUTE_ONLY = {"bootstrap", "power"}
+# The calls that take batch= themselves (SciPy's resampling): batch=batch_for(...) on the call guards them
 BATCH_NAMES = {"bootstrap", "permutation_test", "monte_carlo_test", "PermutationMethod", "MonteCarloMethod",
-               "BootstrapMethod"}
+               "BootstrapMethod", "power"}
+# Words for people (sentences, help), not R code: strings given to these calls and options are not scanned
+SENTENCE_CALLS = {"print", "SimplydataError", "warn", "choice_error", "need_r", "_b", "_ref"}
+R_RUNNERS = {"r_call", "_call"}  # their first value is R code; the values after it are sentences (what=)
+SENTENCE_KEYWORDS = {"what", "python_note", "source", "note_words", "example", "hint"}
 R_PATTERNS = {
     "stats::dist": r"(?<![\w.:])(?:stats::)?dist\s*\(", "vegdist": r"\bvegdist\s*\(", "cmdscale": r"\bw?cmdscale\s*\(",
     "metaMDS": r"\bmetaMDS\s*\(", "adonis2": r"\badonis2\s*\(", "betadisper": r"\bbetadisper\s*\(",
@@ -132,6 +141,19 @@ ALLOWLIST = {
         'guarded in memory batch 2: draw_cluster_tree shares the pairs limit (item 13)',
     'words/community_charts.py::CommunityChartWords.draw_cluster_tree::pdist':
         'guarded in memory batch 2: draw_cluster_tree shares the pairs limit (item 13)',
+    # found when the scan also read R code without "<-" and SciPy's power, goodness_of_fit and sobol_indices
+    '_sensitivity.py::find_sensitivity_of::sobol_indices':
+        'guarded in memory batch 2: SciPy sobol_indices has no batch=; a need_memory check of n x (d + 2) samples',
+    'distributions.py::_ShapeRun.finish::goodness_of_fit':
+        'guarded in memory batch 2: SciPy goodness_of_fit has no batch=; a need_memory check of samples x values',
+    'power_more.py::_powers::power':
+        'guarded in memory batch 2: the fixed batch=BATCH (1000) keeps the answers (SciPy draws each sample per '
+        'batch, so batch_for would change them); a need_memory check of 1000 x n x samples',
+    'table/patterns.py::<module>::vegdist':
+        'R code pieces (MEASURE_R) that are also printed; each R word that runs them gets the pairs limit in memory '
+        'batch 3 (item 8)',
+    'table/patterns.py::PatternWords.add_clusters::stats::dist':
+        'guarded in memory batch 2: the how sentence names R hclust(dist(x)); add_clusters gets need_memory (item 2)',
 }
 
 
@@ -150,13 +172,19 @@ def _call_name(func) -> str:
     return ""
 
 
+def _adds_axis(item) -> bool:
+    """None or np.newaxis inside an index."""
+    return (isinstance(item, ast.Constant) and item.value is None) or (
+        isinstance(item, ast.Attribute) and item.attr == "newaxis")
+
+
 def _has_none_index(node) -> bool:
-    """x[:, None] or x[None, :]: a subscript that adds an axis."""
+    """x[:, None], x[None, :], x[:, np.newaxis] or x[..., None]: a subscript that adds an axis."""
     if not isinstance(node, ast.Subscript):
         return False
     index = node.slice
     items = index.elts if isinstance(index, ast.Tuple) else [index]
-    return any(isinstance(item, ast.Constant) and item.value is None for item in items)
+    return any(_adds_axis(item) for item in items)
 
 
 def _string_text(node) -> str:
@@ -168,28 +196,36 @@ def _string_text(node) -> str:
     return ""
 
 
-def _aliases(tree) -> dict:
-    """{local name: name} for `from scipy... import linkage as make_tree` (a listed name brought in under another)."""
+def _imported(tree) -> dict:
+    """{local name: name} for every listed name imported from SciPy or NumPy by name, with or without `as`
+    (from scipy.stats import bootstrap; from scipy.cluster.hierarchy import linkage as make_tree)."""
     out = {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom):
+        if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] in ("scipy", "numpy"):
             for alias in node.names:
-                if alias.name in PYTHON_NAMES | {"bootstrap"} and alias.asname:
-                    out[alias.asname] = alias.name
+                if alias.name in PYTHON_NAMES | ATTRIBUTE_ONLY:
+                    out[alias.asname or alias.name] = alias.name
     return out
 
 
-def _what_python(node, aliases) -> str | None:
+def _what_python(node, imported) -> str | None:
     """What all-pairs (or rows x resamples) call this node is, or None."""
     if isinstance(node, ast.Call):
-        name = _call_name(node.func)
-        name = aliases.get(name, name) if isinstance(node.func, ast.Name) else name
-        if name in PYTHON_NAMES:
-            return name
-        if name == "bootstrap" and (isinstance(node.func, ast.Attribute) or _call_name(node.func) in aliases):
-            return "bootstrap"  # stats.bootstrap(...), or bootstrap imported under another name
-        if name == "outer":  # np.outer, np.subtract.outer, or a NumPy ufunc held in a name (func.outer)
-            return "outer"
+        func = node.func
+        name = _call_name(func)
+        if isinstance(func, ast.Name):
+            if name in imported:
+                return imported[name]
+            if name in PYTHON_NAMES:
+                return name
+        elif isinstance(func, ast.Attribute):
+            if name in PYTHON_NAMES:
+                return name
+            owner = func.value.attr if isinstance(func.value, ast.Attribute) else getattr(func.value, "id", "")
+            if name in ATTRIBUTE_ONLY and owner == "stats":
+                return name  # stats.bootstrap(...), stats.power(...)
+            if name == "outer":  # np.outer, np.subtract.outer, or a NumPy ufunc held in a name (func.outer)
+                return "outer"
         if any(k.arg == "how" and isinstance(k.value, ast.Constant) and k.value.value == "cross"
                for k in node.keywords):
             return 'how="cross"'
@@ -198,22 +234,67 @@ def _what_python(node, aliases) -> str | None:
     return None
 
 
-def _what_r(node) -> list:
-    text = _string_text(node)
-    if "<-" not in text:  # R code that simplydata runs has an assignment; sentences and help text do not
+def _sentences(tree) -> set:
+    """ids of the string nodes that are words for people, not code: docstrings, and everything given to print(),
+    an error or a warning, or to a what=/python_note=/source=/note_words=/example= option."""
+    out = set()
+
+    def mark(node):
+        out.update(id(n) for n in ast.walk(node))
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
+                mark(first)
+        if isinstance(node, ast.Call):
+            if _call_name(node.func) in SENTENCE_CALLS:
+                mark(node)
+            if _call_name(node.func) in R_RUNNERS:
+                for value in node.args[1:]:
+                    mark(value)
+            for keyword in node.keywords:
+                if keyword.arg in SENTENCE_KEYWORDS:
+                    mark(keyword.value)
+    return out
+
+
+def _what_r(node, sentences) -> list:
+    """The R functions called in a string that is not a sentence (any R code, "<-" or not)."""
+    if id(node) in sentences:
         return []
-    return [name for name, pattern in R_PATTERNS.items() if re.search(pattern, text)]
+    text = _string_text(node)
+    return [name for name, pattern in R_PATTERNS.items() if re.search(pattern, text)] if text else []
 
 
-def _guarded_by_batch(node, aliases) -> bool:
+def _batch_names(function) -> set:
+    """Names assigned in the function from an expression that calls batch_for... (batch = batch_for(n))."""
+    out = set()
+    for node in ast.walk(function):
+        if isinstance(node, ast.Assign) and any(isinstance(n, ast.Call) and _call_name(n.func).startswith(
+                "batch_for") for n in ast.walk(node.value)):
+            out.update(t.id for t in node.targets if isinstance(t, ast.Name))
+    return out
+
+
+def _guarded_by_batch(node, imported, batch_names) -> bool:
+    """batch=batch_for(...) on the resampling call itself (or batch=<a name set from batch_for(...)>)."""
     if not isinstance(node, ast.Call):
         return False
     name = _call_name(node.func)
-    return aliases.get(name, name) in BATCH_NAMES and any(k.arg == "batch" for k in node.keywords)
+    if imported.get(name, name) not in BATCH_NAMES:
+        return False
+    for keyword in node.keywords:
+        value = keyword.value
+        if keyword.arg == "batch" and ((isinstance(value, ast.Call) and _call_name(value.func).startswith(
+                "batch_for")) or (isinstance(value, ast.Name) and value.id in batch_names)):
+            return True
+    return False
 
 
-def _calls_need_memory(function) -> bool:
-    return any(isinstance(n, ast.Call) and _call_name(n.func) == "need_memory" for n in ast.walk(function))
+def _need_memory_lines(function) -> list:
+    return sorted(n.lineno for n in ast.walk(function) if isinstance(n, ast.Call) and
+                  _call_name(n.func) == "need_memory")
 
 
 def _top_level_functions(tree):
@@ -228,22 +309,24 @@ def _top_level_functions(tree):
 
 
 def sites_in(relative: str, text: str) -> dict:
-    """{"file::function::what": guarded?} for every place in one source file."""
+    """{"file::function::what": guarded?} for every place in one source file. A place is guarded by
+    batch=batch_for(...) on its own call, or by a need_memory( call on an earlier line of the same function."""
     tree = ast.parse(text, filename=relative)
-    aliases = _aliases(tree)
+    imported, sentences = _imported(tree), _sentences(tree)
     sites, seen = {}, set()
     for qualname, function in _top_level_functions(tree):
-        guarded_function = _calls_need_memory(function)
+        checks, batch_names = _need_memory_lines(function), _batch_names(function)
         for node in ast.walk(function):
             seen.add(id(node))
-            python = _what_python(node, aliases)
-            for what in ([python] if python else []) + _what_r(node):
+            python = _what_python(node, imported)
+            for what in ([python] if python else []) + _what_r(node, sentences):
                 key = f"{relative}::{qualname}::{what}"
-                sites[key] = sites.get(key, True) and (guarded_function or _guarded_by_batch(node, aliases))
+                ok = any(line < node.lineno for line in checks) or _guarded_by_batch(node, imported, batch_names)
+                sites[key] = sites.get(key, True) and ok
     for node in ast.walk(tree):  # code at module level (outside any function) is never guarded
         if id(node) not in seen:
-            python = _what_python(node, aliases)
-            for what in ([python] if python else []) + _what_r(node):
+            python = _what_python(node, imported)
+            for what in ([python] if python else []) + _what_r(node, sentences):
                 sites[f"{relative}::<module>::{what}"] = False
     return sites
 
@@ -264,6 +347,7 @@ import numpy as np
 from scipy import stats
 from scipy.cluster.hierarchy import linkage as make_tree
 from scipy.spatial.distance import pdist
+from scipy.stats import bootstrap
 
 
 def plain(x):
@@ -271,26 +355,48 @@ def plain(x):
     return pdist(x), make_tree(x), np.subtract.outer(x, x), stats.bootstrap((x,), np.mean), d
 
 
+def by_name(x):
+    return bootstrap((x,), np.mean), x[:, np.newaxis] - x[np.newaxis, :]
+
+
+def ellipsis(x):
+    return x[..., None] - x[None, ...]
+
+
 def joined(a, b):
     code = "d <- stats::dist(x); s <- cluster::silhouette(k, d)"
-    return a.join(b, how="cross"), code, "as R vegan::adonis2() (a sentence, not R code)"
+    print("as R vegan::adonis2(d ~ g) (a sentence, not R code)")
+    return a.join(b, how="cross"), code, r_call("vegan::vegdist(x)", what="Distances (R vegan::mantel())")
 
 
 def batched(x):
-    return stats.bootstrap((x,), np.mean, batch=100), stats.PermutationMethod(n_resamples=99, batch=10)
+    return stats.bootstrap((x,), np.mean, batch=batch_for(len(x))), stats.PermutationMethod(batch=batch_for(9))
+
+
+def fixed_batch(x):
+    return stats.bootstrap((x,), np.mean, batch=100), stats.power(test, rvs, n, batch=1000)
 
 
 def guarded(x):
     need_memory("step", 8 * len(x) ** 2, "a distance for every pair", "Give fewer rows.")
     return pdist(x)
+
+
+def checked_too_late(x):
+    d = pdist(x)
+    need_memory("step", 8 * len(x) ** 2, "a distance for every pair", "Give fewer rows.")
+    return d, stats.goodness_of_fit(stats.norm, x)
 '''
 
 
 def test_the_scan_finds_each_kind_of_place():
     found = sites_in("example.py", EXAMPLE)
     unguarded = {"plain::x[:, None] - x[None, :]", "plain::pdist", "plain::linkage", "plain::outer", "plain::bootstrap",
-                 'joined::how="cross"', "joined::stats::dist", "joined::silhouette"}
-    guarded = {"batched::bootstrap", "batched::PermutationMethod", "guarded::pdist"}
+                 "by_name::bootstrap", "by_name::x[:, None] - x[None, :]", "ellipsis::x[:, None] - x[None, :]",
+                 'joined::how="cross"', "joined::stats::dist", "joined::silhouette", "joined::vegdist",
+                 "fixed_batch::bootstrap", "fixed_batch::power", "checked_too_late::pdist"}
+    guarded = {"batched::bootstrap", "batched::PermutationMethod", "guarded::pdist",
+               "checked_too_late::goodness_of_fit"}
     assert found == {**{f"example.py::{k}": False for k in unguarded}, **{f"example.py::{k}": True for k in guarded}}
 
 

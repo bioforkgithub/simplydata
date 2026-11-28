@@ -106,25 +106,35 @@ happening; the parent package still does all the maths.
 
 1. **Resampling:** pass `batch=batch_for(n)` to every SciPy `stats.bootstrap`,
    `permutation_test`, `monte_carlo_test`, `PermutationMethod`, `MonteCarloMethod` and
-   `BootstrapMethod` call (n = the values resampled). A batch holds about 256 MB. SciPy draws the
-   same random values in the same order whatever the batch, so the answer does not change; the
-   tests in `tests/test_memory_guard.py` pin that for every word. One exception: a bootstrap of
-   two or more separate (not paired) samples draws each batch sample by sample, so smaller
-   batches would change the draws; give it `batch=` the number of resamples.
+   `BootstrapMethod` call (n = the values resampled). A batch holds a few hundred MB at most. SciPy
+   draws the same random values in the same order whatever the batch, so the answer does not
+   change; the tests in `tests/test_memory_guard.py` pin that for every word. The exceptions:
+   - a bootstrap of two or more separate (not paired) samples draws each batch sample by sample,
+     so smaller batches would change the draws: give it `batch=` the number of resamples, and
+     call `need_memory` for that one batch;
+   - Fisher's random tables (`fisher_exact` with `MonteCarloMethod`): SciPy tells one table from
+     a batch of tables by size, so every batch must hold more cells than the total count: use
+     `batch_for_tables(n_resamples, cells, total)`;
+   - a statistic that is a vector worked out one resample at a time (`explain(interval_by=
+     "bootstrap")`): a split BCa jackknife can move an end in the last bit, so pass `batch=None`
+     when `batch_for(n)` covers both the rows and the resamples (bit for bit), and say that big
+     tables are the same to about 1e-15.
 2. **All pairs:** call `need_memory(step, bytes_needed, what, instead)` before the big
    allocation, with an estimate from `pairs(n, m)` or `pair_bytes(n, m, bytes_per_pair,
-   copies)`. It refuses with a plain sentence above the fixed limit of one word (2 GB of working
-   memory, the same on every computer, so an answer never depends on the machine) or above half
-   of the memory free now. `what` names what was to be made with the rows or pairs, and
-   `instead` gives the way out. R words pass the R-side estimate. An extra that is not the
-   answer (such as the silhouette width) may be skipped with a sentence instead.
+   copies)`. It refuses with a plain sentence above the limit of one word (2 GB of working
+   memory, 1 GB = 1,000,000,000 bytes, the same on every computer, so whether a word runs never
+   depends on the machine) or above half of the memory free now (on Linux, of what a container
+   allows). `what` names what was to be made with the rows or pairs, and `instead` gives the way
+   out. R words pass the R-side estimate. An extra that is not the answer (such as the
+   silhouette width) may be skipped with a sentence instead.
 3. **The guard test:** `tests/test_no_unguarded_all_pairs.py` reads the source and fails for a
-   new call that can grow this way when its function does not call `need_memory(` and the call
-   has no `batch=`. Places not guarded yet are in its `ALLOWLIST` with a one-line reason; the list
-   only shrinks.
+   new call that can grow this way unless the call has `batch=batch_for(...)` or `need_memory(`
+   is called on an earlier line of the same function. It also reads R code by the R function
+   names (any string that is not a sentence for people). Places not guarded yet are in its
+   `ALLOWLIST` with a one-line reason; the list only shrinks.
 
-The fixed limit can be raised for one session (`_memory_guard._set_word_limit(gigabytes=)`);
-its public name is still to be chosen with the naming method.
+Users raise the limit for a session with `sdata.use_memory_up_to(gigabytes=8)` (and put back
+2 GB with `sdata.use_memory_up_to()`); the answers never change.
 
 ## How to widen a version range
 

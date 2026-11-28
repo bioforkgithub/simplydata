@@ -1552,7 +1552,9 @@ BASIS["table.explain interval_by=\"bootstrap\""] = _b(
     "Case resampling keeps each row's columns together (Davison & Hinkley 1997); BCa intervals correct for bias "
     "and skew (Efron 1987).",
     ("davison1997", "efron1987"), "P2",
-    "A resample that loses a rare group is refused (merge it, or use profile intervals); below 20 rows a note.")
+    "A resample that loses a rare group is refused (merge it, or use profile intervals); below 20 rows a note. "
+    "Small and medium tables go to SciPy in one batch (bit for bit as SciPy alone); big ones in batches of about "
+    "256 MB, with the same draws, which splits the BCa jackknife, so the ends are then the same to about 1e-15.")
 BASIS["table.explain interval_by=\"profile\""] = _b(
     "Profile-likelihood intervals, R's confint() of a glm.",
     "interval_by=\"wald\" (the default) or \"bootstrap\".",
@@ -6434,3 +6436,14 @@ BASIS["f.find_wronskian whole_numbers_only="] = _b(
     "SymPy's own default (zero=True) puts 0 in for the letter, which gives a number where a reader of a "
     "difference-equation text expects the formula; the formula at 0 is then find_value_at(n=0).",
     ("meurer2017",), "P4", "The letter that counts is the formulas' one letter, or for_letter=.", "convention")
+# Memory batch 1 (approved by Manish 2026-11-28): the memory guard's limit for one word
+BASIS["sdata.use_memory_up_to"] = _b(
+    "Each word may use up to 2 GB (2,000,000,000 bytes) of working memory, and never more than half of the memory "
+    "free at the time; a word that would need more stops with a plain sentence before it starts.",
+    "sdata.use_memory_up_to(gigabytes=8) on a computer with more memory; sdata.use_memory_up_to() puts back 2 GB.",
+    "The limit is fixed rather than a share of the computer's memory, so whether a word runs never depends on the "
+    "machine, and the answers never change: SciPy's resampling runs in batches of about 256 MB with the same draws. "
+    "2 GB lets the usual table sizes run on an ordinary laptop with room left for the rest of the computer. The "
+    "limit is simplydata's own choice.",
+    (), "P4", "gigabytes= takes a number of at least 0.001 (1 MB); the sentence names the size needed, what was to "
+    "be made and the way out.", "starting value")

@@ -88,7 +88,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
-from .._memory_guard import batch_for
+from .._memory_guard import BYTES_PER_RESAMPLED_VALUE, batch_for, batch_for_tables, need_memory
 from .._stats import _plain_name
 from .columns import (CONSTANTS, FORMULA_HELP, FUNCTION_SPELLINGS, FUNCTIONS, SPECIAL_FUNCTIONS, TABLE_FUNCTIONS,
                       _formula_error, _FormulaReader, _is_number, special_function)
@@ -2627,8 +2627,15 @@ class StatTestWords:
                                             x=observed.astype(float)))[0])
                 how = "every table with the same totals counted, in R (fisher.test())"
             else:
+                # every batch (the last too) holds more cells than the total count, as SciPy needs to tell one table
+                # from a batch of tables; the same random tables, so the same p-value
+                batch = batch_for_tables(FISHER_TABLES, observed.size, int(observed.sum()))
+                need_memory("compare_counts_of" if samples_in_columns else "compare_counts",
+                            batch * observed.size * BYTES_PER_RESAMPLED_VALUE,
+                            f"{batch:,} random {size} tables at a time", "Merge rare groups so the table has fewer "
+                            'cells, or give p_value_by="exact" to count every table in R.')
                 result = stats.fisher_exact(observed, method=stats.MonteCarloMethod(
-                    n_resamples=FISHER_TABLES, batch=batch_for(observed.size), rng=np.random.default_rng(seed)))
+                    n_resamples=FISHER_TABLES, batch=batch, rng=np.random.default_rng(seed)))
                 p = float(result.pvalue)
                 how = (f"from {FISHER_TABLES:,} random tables with the same totals (SciPy, with_seed={seed}); "
                        'p_value_by="exact" counts every table, in R')

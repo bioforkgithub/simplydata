@@ -9,23 +9,37 @@ working for one release and prints a one-line note with its new name.
 
 Owner decision 2026-11-28: the memory batches come before the 0.3.0 launch, and every answer stays the same.
 
-- The words that resample hand SciPy the resamples in batches of about 256 MB (SciPy's `batch=`):
+- The words that resample hand SciPy the resamples in batches of a few hundred MB at most (SciPy's `batch=`):
   `find_interval_of` (bootstrap), `explain(interval_by="bootstrap")`,
   `find_correlation_between(p_value_by="shuffling", interval_by="bootstrap")`, `compare_averages_of(p_value_by=
   "shuffling")` and `test_method="baumgartner-weiss-schindler"`, `compare_before_and_after(p_value_by="shuffling")`,
   `compare_shapes_of(shuffles=)` and the random tables of `compare_counts_of` (Fisher's test on bigger tables,
   `p_value_by="shuffling"`). SciPy draws the same random values in the same order, so every p-value and interval is
-  exactly the same as before (a test checks each word). Before, 9999 resamples of 20,000 rows needed about 6 GB,
-  and the BCa interval also held every row x every row at once; now one batch holds about 256 MB whatever the
-  rows, and the memory grows with the rows only (9999 shuffles of 20,000 values: about 4.8 GB before, about 0.4 GB
-  now).
-- Above 50,000 values the BCa interval prints a note: it works the summary out once more for each value left out
-  (the jackknife), so its time grows with the square of the values; the percentile bootstrap skips that step.
-- New for builders: `_memory_guard.py` with `need_memory()`, which stops a word with a plain sentence before a big
-  allocation (above 2 GB of working memory, the same on every computer, or above half of the free memory), and
-  `tests/test_no_unguarded_all_pairs.py`, which fails for any new all-pairs calculation without the guard
-  (MAINTAINING.md, "The memory guard"). The words that compute all pairs of rows get the guard in memory batches
-  2 and 3.
+  exactly the same as before (a test checks each word). One exception: `explain(interval_by="bootstrap")` on a big
+  table, where the BCa jackknife of the effects is then worked out in parts and the interval ends are the same to
+  about 1e-15 (small and medium tables still go in one batch, bit for bit). Before, 9999 resamples of 20,000 rows
+  needed about 6 GB, and the BCa interval also held every row x every row at once; now the memory grows with the
+  rows only (9999 shuffles of 20,000 values: about 4.8 GB before, about 0.3 GB now).
+- Fisher's test on bigger tables makes its random tables in batches that SciPy can always tell apart from one table
+  (every batch holds more cells than the table's total count), so an 8 x 21 table of 23,000 rows works and gives the
+  same p-value as before.
+- Above 50,000 values (rows, for a correlation) the BCa interval of `find_interval_of` and
+  `find_correlation_between(interval_by="bootstrap")` prints a note: it works the summary out once more for each
+  value left out (the jackknife), so its time grows with the square of the values; the percentile bootstrap skips
+  that step.
+
+### Added: sdata.use_memory_up_to(gigabytes=) (memory batch 1, 2026-11-28)
+
+Name approved by Manish 2026-11-28. A word that would need more than 2 GB of working memory (1 GB = 1,000,000,000
+bytes), or more than half of the memory free at the time (on Linux, of what a container allows), stops with a plain
+sentence before it starts: the size it would need, what it was making and the way out. The limit is the same on
+every computer, so whether a word runs never depends on the machine. `sdata.use_memory_up_to(gigabytes=8)` lets
+bigger jobs run on a big computer for the session (any number from 0.001); the answers never change.
+`sdata.use_memory_up_to()` puts back 2 GB.
+
+For builders: `_memory_guard.py` with `need_memory()`, and `tests/test_no_unguarded_all_pairs.py`, which fails for
+any new all-pairs calculation without the guard (MAINTAINING.md, "The memory guard"). The words that compute all
+pairs of rows get the guard in memory batches 2 and 3.
 
 ### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
 

@@ -3038,7 +3038,8 @@ class SummaryWords:
                 extra.append(f"The p-value comes from shuffling: {found['words']} (SciPy permutation_test).")
             if interval_by == "bootstrap":
                 low, high, words, note = bootstrap_interval((x, y), statistic, 95, "bca", resamples, seed,
-                                                            paired=True, vectorized=vectorized)
+                                                            paired=True, vectorized=vectorized,
+                                                            step="find_correlation_between")
                 interval = f"; values from {_num(low)} to {_num(high)} fit the data (95 % bootstrap CI)"
                 extra.append(f"The interval is a {words}.")
                 if note:

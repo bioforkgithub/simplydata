@@ -46,9 +46,18 @@ def _load_memory_guard():
     return module
 
 
+def _two_gigabytes() -> int:
+    """The memory assumed free when the computer cannot be asked: the helper then takes its smallest limit."""
+    return 2 * LEAST_MEMORY
+
+
 # The memory this computer has free now (Windows: available physical memory; Linux: MemAvailable; macOS has
-# neither, so the helper there takes the smallest limit, 1 GB). Moved to _memory_guard.py.
-_memory_free_now = _load_memory_guard()._memory_free_now
+# neither, so the helper there takes the smallest limit, 1 GB). Read by _memory_guard.py; if that file cannot be
+# loaded, the helper assumes 2 GB free (its smallest limit), as before.
+try:
+    _memory_free_now = _load_memory_guard()._memory_free_now
+except Exception:  # pragma: no cover - a broken or missing file must not stop the helper
+    _memory_free_now = _two_gigabytes
 
 
 def memory_limit() -> int:
