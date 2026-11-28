@@ -1326,7 +1326,8 @@ def _doc_text(doc: str) -> str:
                 prose.append(stripped)
         if prose:
             pieces.append(rich(" ".join(prose)))
-        paragraphs.append("\\\\\n".join(pieces))
+        # {} after the line break: a piece that starts with "[" (a list in an example) is not read as \\[length]
+        paragraphs.append("\\\\{}\n".join(pieces))
     return "\n\n".join(p for p in paragraphs if p)
 
 
