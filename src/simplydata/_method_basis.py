@@ -6432,3 +6432,83 @@ BASIS["f.find_wronskian whole_numbers_only="] = _b(
     "SymPy's own default (zero=True) puts 0 in for the letter, which gives a number where a reader of a "
     "difference-equation text expects the formula; the formula at 0 is then find_value_at(n=0).",
     ("meurer2017",), "P4", "The letter that counts is the formulas' one letter, or for_letter=.", "convention")
+
+# ---- Batch 29 (approved by Manish 2026-11-28, hand-over classes M1-M8): SymPy's matrix steps on grids. Where NumPy
+# and SciPy have no call, a grid of numbers goes to SymPy as exact fractions (as find_permanent), so no rounding tips
+# a cell to 0; these are conventions of the packages named, not published rules.
+BASIS["grid.find_staircase_form"] = _b(
+    "The plain row echelon form (SymPy echelon_form), worked out on the grid's numbers as exact fractions, given "
+    "back as a new grid of decimals with the fractions and pivot columns printed; up to 12 x 12.",
+    "reduced=True for the reduced row echelon form (SymPy rref); together_with= carries a right side (rref_rhs); "
+    "an exact grid (sdata.number_grid(..., exactly=True)) keeps every cell exact.",
+    "NumPy and SciPy have no row echelon form. Exact fractions give the staircase of the numbers exactly as typed; "
+    "for measured or rounded decimals a step that starts with a number about the size of rounding (below 1e-12 "
+    "times the biggest number) may really be 0, so simplydata says so in a note instead of hiding it. The plain form "
+    "is what Gaussian elimination gives first; the reduced one is asked for by name, as MATLAB rref and R "
+    "pracma::rref give.", ("meurer2017",),
+    "P4", "A number in every cell; up to 12 x 12; a note for a step that starts with a number of rounding size.",
+    "convention")
+BASIS["grid.find_fact"] = _b(
+    "Each fact from SymPy's Matrix method of the same meaning (adjugate, cofactor_matrix, cofactor, minor, "
+    "minor_submatrix, charpoly, rowspace, left_eigenvects, normalized), on the grid's numbers as exact fractions; "
+    "grids and numbers come back in decimals, the exact answer is printed.",
+    "An exact grid keeps every answer exact and allows letters (and \"jacobian\").",
+    "NumPy and SciPy have none of these facts; exact fractions give the textbook answer without rounding.",
+    ("meurer2017",), "P3", "A square grid where the fact needs one; row= and column= for a cofactor or minor; up to "
+    "12 x 12 (6 x 6 for left eigenvectors).", "convention")
+BASIS["grid.find_fact name=\"characteristic polynomial\""] = _b(
+    "det(x times the identity - grid), monic, in the letter x (SymPy charpoly with the Berkowitz method); when the "
+    "grid has an x of its own, the first of t, s, u, z it does not have.",
+    "formula.find_value_at(x=...) or formula.find_roots() go on from the formula.",
+    "SymPy's own letter is lambda, which is a Python keyword and cannot be typed as find_value_at(lambda=2); x is the "
+    "letter of every other formula word.", ("meurer2017",), "P5", "A square grid.", "starting value")
+BASIS["grid.find_fact name=\"jacobian\""] = _b(
+    "Without letters=, the slopes by every letter of the grid, in the order of the letters' names (SymPy jacobian).",
+    "letters=[\"y\", \"x\"] chooses the letters and their order.",
+    "A fixed order (alphabetical) makes the columns the same every time; SymPy needs the letters listed.",
+    ("meurer2017",), "P5", "A grid of one column (or one row) of formulas with letters.", "starting value")
+BASIS["grid.check_if_grid_is kind=\"positive definite\""] = _b(
+    "On a grid of numbers the definite kinds (and \"mixed signs\") come from the eigenvalues of the symmetric part "
+    "(grid + its transpose) / 2, as SymPy defines them (SciPy linalg.eigvalsh, through find_eigenvalues); an "
+    "eigenvalue within n x machine epsilon x the biggest eigenvalue size of 0 counts as 0, NumPy matrix_rank's "
+    "tolerance, and the sentence prints it. \"diagonalizable\" and \"power becomes zero\" are SymPy's answers on "
+    "the numbers exactly as typed, with a note that a tiny change can flip them for measured decimals. The other new "
+    "kinds are read from the cells exactly (NumPy, SciPy bandwidth, SymPy is_echelon).",
+    "within= sets the tolerance of the definite kinds (an absolute size); an exact grid gives SymPy's own answer for "
+    "every kind.",
+    "Whether an eigenvalue is 0 decides semidefinite against definite; in decimals an eigenvalue that is 0 in theory "
+    "comes out as about 1e-16, so a tolerance of the size of rounding is needed. NumPy matrix_rank uses this one for "
+    "the same question (is a singular value 0); no study fixes it, so within= changes it.", (), "P4",
+    "A square grid for the kinds that need one (otherwise the answer is No, with the reason); up to 12 x 12 for "
+    "\"diagonalizable\" and \"power becomes zero\".", "starting value")
+BASIS["grid.break_down test_method=\"diagonal form\""] = _b(
+    "On a grid of numbers SciPy linalg.eig: P holds the eigenvectors (each of length 1) and D the eigenvalues, in "
+    "SciPy's order; on an exact grid SymPy diagonalize.",
+    "test_method=\"jordan\" for a grid that is not diagonalizable; \"real eigen blocks\" for complex eigenvalues.",
+    _SCIPY_OWN, (), "P4", "A square grid with real eigenvalues and enough eigenvectors (the condition number of P "
+                          "below 1e8, as \"real eigen blocks\").", "convention")
+BASIS["grid.break_down test_method=\"rank\""] = _b(
+    "SymPy rank_decomposition on the numbers as exact fractions: C holds the grid's pivot columns and F the non-zero "
+    "rows of the reduced row echelon form, given back as decimals.",
+    "break_down(test_method=\"svd\") for a rank factorisation in decimals.",
+    "The pivots, and so the rank, are exact from fractions; NumPy and SciPy have no rank decomposition.",
+    ("meurer2017",), "P3", "A number in every cell; up to 12 x 12.", "convention")
+BASIS["grid.break_down test_method=\"two diagonals\""] = _b(
+    "SymPy bidiagonal_decomposition (Householder steps) on the decimals, with rounding outside the two diagonals "
+    "(about 1e-16) set to 0; on an exact grid, exactly and simplified.",
+    "test_method=\"svd\" for the singular values the bidiagonal form leads to.",
+    "NumPy and SciPy have no bidiagonal form (LAPACK gebrd is not in scipy.linalg); exact square roots of fractions "
+    "nest too fast (a 3 x 3 grid already runs past the time limit), so decimals are used, as LAPACK does.",
+    ("meurer2017",), "P3", "A number in every cell.", "convention")
+BASIS["grid.add_rows"] = _b(
+    "Without before_row=, the new rows go at the end (NumPy insert at the last position; SymPy row_insert on an "
+    "exact grid); whole numbers become decimals when a decimal comes in.",
+    "before_row=2 puts them just before row 2.",
+    "Adding at the end is what R rbind() does; NumPy insert would cut a decimal put into whole numbers, so the grid "
+    "takes a type that holds both.", (), "P5", "Each new row has one cell for each column.", "starting value")
+BASIS["grid.add_columns"] = _b(
+    "Without before_column=, the new columns go at the right; each inner list is one column, from the top down "
+    "(another grid gives its columns).",
+    "before_column=2 puts them just before column 2.",
+    "Adding at the right is what R cbind() does; a list per column matches how a column is read.", (), "P5",
+    "Each new column has one cell for each row.", "starting value")

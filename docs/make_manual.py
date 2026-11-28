@@ -705,6 +705,14 @@ UNDERNEATH = {
     "nums.find_number_fact": "SymPy (sympy.ntheory: divisors, nextprime, primorial, mod_inverse ...)",
     "grid.find_permanent": "SymPy (Matrix.per)",
     "grid.make_columns_orthogonal": "SymPy (GramSchmidt)",
+    # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps
+    "grid.find_staircase_form": "SymPy (Matrix.echelon_form, rref, rref_rhs)",
+    "grid.do_row_step": "NumPy (take, multiply, add); SymPy (elementary_row_op, permute_rows) on an exact grid",
+    "grid.do_column_step": "NumPy (take, multiply, add); SymPy (elementary_col_op, permute_cols) on an exact grid",
+    "grid.find_fact": "SymPy (Matrix.adjugate, cofactor, minor, charpoly, rowspace, left_eigenvects, jacobian, "
+                      "normalized)",
+    "grid.add_rows": "NumPy (insert); SymPy (row_insert) on an exact grid",
+    "grid.add_columns": "NumPy (insert); SymPy (col_insert) on an exact grid",
     "sdata.find_sum_of_series": "SymPy (summation; Sum.is_convergent and evalf when there is no closed form)",
     "grid.find_determinant": "SciPy (linalg.det); SymPy Matrix.det for exactly=True",
     "grid.take_inverse": "SciPy (linalg.inv); SymPy Matrix.inv for exactly=True",
