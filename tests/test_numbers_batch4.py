@@ -98,15 +98,15 @@ def test_limit_from_side_is_checked():
 # ---------------------------------------------------------------- P3, P4, P5: decimal, grouping, partial fractions
 def test_show_as_decimal_is_sympy_n(capsys):
     sp, _ = _sp()
-    text = sdata.formula("sqrt(2)").show_as_decimal(digits=50)
+    text = sdata.formula("sqrt(2)").show_as_decimal(how_many_digits=50)
     assert text == str(sp.N(sp.sqrt(2), 50)) == "1.4142135623730950488016887242096980785696718753769"
     assert text in capsys.readouterr().out
     assert sdata.formula("pi").show_as_decimal() == str(sp.N(sp.pi, 15))
-    assert sdata.formula("x**2").put_in(x=3).show_as_decimal(digits=3) == "9.00"
+    assert sdata.formula("x**2").put_in(x=3).show_as_decimal(how_many_digits=3) == "9.00"
     with pytest.raises(sdata.SimplydataError, match="still has letters"):
         sdata.formula("x + 1").show_as_decimal()
     with pytest.raises(sdata.SimplydataError, match="from 1 to 10,000"):
-        sdata.formula("sqrt(2)").show_as_decimal(digits=10_001)
+        sdata.formula("sqrt(2)").show_as_decimal(how_many_digits=10_001)
     with pytest.raises(sdata.SimplydataError, match="no value among the ordinary numbers"):
         sdata.formula("1/(1 - 1)").show_as_decimal()
 

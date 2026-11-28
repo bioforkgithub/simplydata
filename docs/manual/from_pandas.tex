@@ -139,7 +139,19 @@ file type (\href{https://pandas.pydata.org/docs/user_guide/io.html}{IO tools}); 
 \textbf{In simplydata.} One word each way. \code{sdata.table("file")} reads .csv, .tsv, .xlsx,
 .parquet, .json, .jsonl, .feather, SPSS (.sav), Stata (.dta), database files and more: the end of the
 name says the type. \code{table.save("file")} writes them. \code{sdata.run\_sql} and
-\code{table.run\_sql} run SQL with DuckDB.
+\code{table.run\_sql} run SQL with DuckDB. Avro files (.avro, Polars \code{read\_avro} and
+\code{write\_avro}) and ORC files (.orc, pandas \code{read\_orc} and \code{to\_orc}) are read and written the
+same way, and .xml is written by pandas \code{to\_xml}. \code{sdata.table("run.log", one\_row\_per\_line=True)}
+reads any text file as one column, one row for each line (Polars \code{read\_lines}), and
+\code{table.save("by\_site/", one\_file\_for\_each="site")} writes one file for each group, each in a folder
+named after its group (Polars \code{write\_parquet(partition\_by=)}).
+
+\begin{lstlisting}[style=py]
+marks = sdata.table(sdata.get_example("marks"))
+marks.save("marks.avro")
+sdata.table("marks.avro").count_rows()
+marks.save("by_class/", one_file_for_each="class")
+\end{lstlisting}
 
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
@@ -194,7 +206,6 @@ here instead of a word:
   \item \textbf{Skip broken lines} (pandas \code{on\_bad\_lines="skip"}). simplydata stops and names the
     broken line instead, because skipping loses data without a word. If you must skip, read with pandas
     and give the result to \code{sdata.table}.
-  \item \textbf{Nested JSON} (pandas \code{json\_normalize}, Polars \code{unnest}).
   \item \textbf{The tables of a web page} (pandas \code{read\_html}). simplydata reads files at a web
     address, but not the tables inside a page.
   \item \textbf{The clipboard} (pandas \code{read\_clipboard}).
@@ -203,13 +214,17 @@ here instead of a word:
     simplydata works on tables that fit in memory; \code{fast=True} makes it use Polars underneath.
 \end{itemize}
 
-\begin{lstlisting}[style=py]
-import pandas as pd
+\textbf{Nested JSON in a column} (pandas \code{json\_normalize}, Polars \code{str.json\_decode} and
+\code{unnest}). \code{split\_column("raw", written\_as="json")} gives one column for each field, a record
+inside a record as columns such as \code{depth.top}; a record (struct) column read from a Parquet file splits
+the same way without \code{written\_as=}. One value out of each cell is
+\code{add\_column\_with\_part\_of\_text(..., from\_json\_path="depth.top")} (Polars \code{str.json\_path\_match}).
 
-records = [{"station": "St.1", "depth": {"top": 1, "bottom": 10}},
-           {"station": "St.2", "depth": {"top": 2, "bottom": 25}}]
-flat = pd.json_normalize(records)        # columns station, depth.top, depth.bottom
-table = sdata.table(flat)
+\begin{lstlisting}[style=py]
+table = sdata.table({"raw": ['{"station": "St.1", "depth": {"top": 1, "bottom": 10}}',
+                             '{"station": "St.2", "depth": {"top": 2, "bottom": 25}}']})
+table.add_column_with_part_of_text("top_as_text", from_column="raw", from_json_path="depth.top")
+table.split_column("raw", written_as="json")      # columns station, depth.top, depth.bottom
 table.rename_columns({"depth.top": "top", "depth.bottom": "bottom"})
 table.show()
 \end{lstlisting}
@@ -364,7 +379,10 @@ fruit.show()
 \code{replace\_text\_in} (\code{str.replace}), \code{remove\_extra\_spaces\_in} (\code{str.strip}),
 \code{turn\_into\_lowercase} (\code{str.lower}), \code{add\_column\_with\_part\_of\_text}
 (\code{str.slice}, \code{str.extract}), \code{split\_column} (\code{str.split}),
-\code{add\_zeros\_in\_front\_of} (\code{str.zfill}), and the conditions \code{contains=},
+\code{add\_zeros\_in\_front\_of} (\code{str.zfill}), \code{fill\_text\_to\_length\_in} (\code{str.pad},
+\code{str.ljust}, \code{str.center}; Polars \code{str.pad\_end}), \code{turn\_into\_title\_case}
+(\code{str.title}), \code{turn\_into\_sentence\_case} (\code{str.capitalize}),
+\code{turn\_into\_standard\_characters} (\code{str.normalize}), and the conditions \code{contains=},
 \code{starts\_with=} and \code{matches\_pattern=} of \code{keep\_rows\_where} (\code{str.contains},
 \code{str.match}). In a formula, \code{length(name)} is \code{str.len} and
 \code{count\_text(name, ";")} is \code{str.count}.
@@ -389,19 +407,18 @@ table.add_group_column("has_an", rules={"an_count > 0": "yes"}, otherwise="no")
 table.count_each("has_an")
 \end{lstlisting}
 
-\textbf{Left to pandas and Polars.} Title Case (\code{str.title}), Unicode forms (\code{str.normalize}),
-every match of a pattern (\code{str.findall}) and the position of a piece of text (\code{str.find}). The
-Unicode form matters when the same letter was typed in two ways, such as an ``{\aa}'' typed on a Mac and
-on Windows: the two look the same but are different text, so a join on them fails. The
-\code{fjord\_samples} practice table has this on purpose.
+\textbf{Unicode forms.} The Unicode form matters when the same letter was typed in two ways, such as an
+``{\aa}'' typed on a Mac and on Windows: the two look the same but are different text, so a join on them
+fails. The \code{fjord\_samples} practice table has this on purpose; \code{turn\_into\_standard\_characters}
+writes every letter one way (\code{form="NFC"}, pandas \code{str.normalize("NFC")}).
 
 \begin{lstlisting}[style=py]
 table = sdata.table({"name": ["asha ali", "ben  BERG"], "code": ["S12-x", "S7-y"]})
-df = table.as_pandas()
-df["name"] = df["name"].str.title().str.normalize("NFC")
-df["numbers"] = df["code"].str.findall(r"\d+").str.join(",")
-df["dash_at"] = df["code"].str.find("-") + 1          # count from 1, as simplydata does
-table = sdata.table(df)
+table.turn_into_title_case("name")
+table.turn_into_standard_characters("name")
+table.fill_text_to_length_in("code", to_length=6, at="end", with_character=".")
+table.add_column_with_part_of_text("numbers", from_column="code", matches_pattern=r"\d+", every_match=True)
+table.add_column_with_part_of_text("dash_at", from_column="code", position_of="-")
 table.show()
 \end{lstlisting}
 
@@ -636,8 +653,19 @@ up by week or month. pandas keeps the date steps under \code{.dt}
 \code{add\_column\_with\_part\_of\_date} (\code{dt.year}, \code{dt.month}, \code{dt.day\_name}),
 \code{round\_dates\_in} (\code{dt.floor}, \code{dt.truncate}), \code{add\_column(..., plus="1 month")}
 (\code{DateOffset}, \code{dt.offset\_by}), \code{change\_time\_zone\_in} (\code{tz\_localize} and
-\code{tz\_convert}), \code{add\_missing\_dates} (\code{asfreq}) and \code{every=} on every summary word
-(\code{resample}, \code{group\_by\_dynamic}).
+\code{tz\_convert}), \code{add\_missing\_dates} (\code{asfreq}), \code{change\_part\_of\_date\_in}
+(Polars \code{dt.replace}, pandas \code{Timestamp.replace}) and \code{every=} on every summary word
+(\code{resample}, \code{group\_by\_dynamic}). The parts of a second are \code{part="millisecond"},
+\code{"microsecond"} and \code{"nanosecond"} (Polars \code{dt.millisecond} ...), and
+\code{add\_column(..., by\_subtracting=["end", "start"], counted\_in="milliseconds")} counts the time between
+two times in them (Polars \code{dt.total\_milliseconds}).
+
+\begin{lstlisting}[style=py]
+shop = sdata.get_example("shop")
+shop.turn_into_dates("date")
+shop.change_part_of_date_in("date", part="year", to=2026)
+shop.show_first_rows(3)
+\end{lstlisting}
 
 \begin{lstlisting}[style=py]
 shop = sdata.get_example("shop")
@@ -730,7 +758,14 @@ simplydata, \code{table.start\_chart()} gives a chart and its \code{draw\_} word
 this manual has them all. Styled tables (pandas
 \href{https://pandas.pydata.org/docs/user_guide/style.html}{Table Visualization}: colours, highlights,
 number formats) are left to pandas; it needs the package jinja2. \code{table.save("table.html")} saves a
-plain web page table.
+plain web page table, and \code{table.save("report.html", colour\_scale\_on=["marks"])} colours the cells of
+those columns by their value (pandas \code{Styler.background\_gradient}).
+
+% needs: jinja2
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.save("report.html", colour_scale_on=["marks", "hours"])
+\end{lstlisting}
 
 \unsection{Speed, memory and copies}{from-pandas:speed}
 

@@ -385,13 +385,13 @@ ENTRIES = [
         compare="value",
     ),
     Entry(
-        word="f.show_as_latex", option="over_lines=",
+        word="f.show_as_latex", option="one_term_per_line=",
         ours="""
             formula = sdata.formula("x**2 + 2*x + 1")
-            formula.show_as_latex(over_lines=True)
+            formula.show_as_latex(one_term_per_line=True)
         """,
         code={"SymPy": SYMPY + """
-            # formula.show_as_latex(over_lines=True)
+            # formula.show_as_latex(one_term_per_line=True)
             sp.multiline_latex(sp.Symbol("y"), x**2 + 2*x + 1)
         """},
         compare="value",

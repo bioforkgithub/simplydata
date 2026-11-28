@@ -210,13 +210,13 @@ def _label_colour_bar(ctx, text):
 
 
 class LookWords:
-    @friendly
-    def use_style(self: _Same, name, colour_letters=None) -> _Same:
+    @friendly(renamed={"colour_letters": "one_letter_colours"})
+    def use_style(self: _Same, name, one_letter_colours=None) -> _Same:
         """The overall look. chart.use_style("school")
 
         "paper" (default), "school", "presentation", "dark" or "black and white": greys instead of colours,
         for print, and each group also gets its own pattern (bars, areas, pies), dashes (lines) or shape
-        (dots). "greyscale" and "grayscale" mean "black and white" too. colour_letters="seaborn" makes the
+        (dots). "greyscale" and "grayscale" mean "black and white" too. one_letter_colours="seaborn" makes the
         one-letter colours "b", "g", "r", "m", "y", "c" and "k" seaborn's softer colours on this chart (seaborn
         set_color_codes; "deep" is the same, and "muted", "pastel", "dark", "bright" and "colorblind" take
         another seaborn set); other charts keep matplotlib's letters.
@@ -225,10 +225,10 @@ class LookWords:
 
         name = style_name(name)
         self._check_choice("use_style", "name", name, list(STYLES))
-        if colour_letters is not None:
-            self._check_choice("use_style", "colour_letters", colour_letters, list(LETTER_SETS))
-            colour_letters = "deep" if colour_letters == "seaborn" else colour_letters
-        return self._set(style=name, colour_letters=colour_letters)
+        if one_letter_colours is not None:
+            self._check_choice("use_style", "one_letter_colours", one_letter_colours, list(LETTER_SETS))
+            one_letter_colours = "deep" if one_letter_colours == "seaborn" else one_letter_colours
+        return self._set(style=name, one_letter_colours=one_letter_colours)
 
     @friendly
     def set_size(self: _Same, width=8, height=6, unit="inches") -> _Same:

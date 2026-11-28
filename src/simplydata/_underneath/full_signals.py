@@ -66,8 +66,8 @@ ENTRIES = [
             signal.filtfilt(b, a, x)''',
             choices=("SciPy's IIR gammatone filter (Slaney's design), whose width is fixed by the frequency, as in "
                      "models of hearing; width= is not used.",)),
-    _filter("find_order_for=",
-            'keep_each_frequency_that(is_below=10, time_step=0.005, find_order_for={"loss_at": 20})',
+    _filter("find_steepness_for=",
+            'keep_each_frequency_that(is_below=10, time_step=0.005, find_steepness_for={"loss_at": 20})',
             '''n, wn = signal.buttord(10, 20, 0.5, 40, fs=200)          # (1)
             sos = signal.butter(n, wn, output="sos", fs=200)
             signal.sosfiltfilt(sos, x)''',
@@ -111,15 +111,15 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- sdata.frequency_filter
     Entry(
-        word="sdata.frequency_filter", option="analog=",
+        word="sdata.frequency_filter", option="continuous_time=",
         ours="""
-            system = sdata.frequency_filter(keep_between=[1, 5], analog=True)
+            system = sdata.frequency_filter(keep_between=[1, 5], continuous_time=True)
             system.table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
-            # frequency_filter(keep_between=[1, 5], analog=True)
+            # frequency_filter(keep_between=[1, 5], continuous_time=True)
             z, p, k = signal.buttap(4)                                        # (1)
             w0, bw = 2 * np.pi * np.sqrt(1 * 5), 2 * np.pi * (5 - 1)
             b, a = signal.zpk2tf(*signal.lp2bp_zpk(z, p, k, wo=w0, bw=bw))   # (2)
@@ -136,16 +136,16 @@ ENTRIES = [
              "test_method= picks cheb1ap, cheb2ap, ellipap or besselap. simplydata also prints the formula.",
     ),
     Entry(
-        word="sdata.frequency_filter", option="find_order_for=",
+        word="sdata.frequency_filter", option="find_steepness_for=",
         ours="""
             system = sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="elliptic",
-                                            find_order_for={"loss_at": 20})
+                                            find_steepness_for={"loss_at": 20})
             system.table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
-            # frequency_filter(..., test_method="elliptic", find_order_for={"loss_at": 20})
+            # frequency_filter(..., test_method="elliptic", find_steepness_for={"loss_at": 20})
             n, wn = signal.ellipord(10, 20, 0.5, 40, fs=200)                       # (1)
             b, a = signal.sos2tf(signal.ellip(n, 0.5, 40, wn, output="sos", fs=200))
             pd.DataFrame({"power of z": np.arange(n, -1, -1), "numerator": b, "denominator": a})

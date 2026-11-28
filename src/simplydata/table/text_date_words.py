@@ -437,7 +437,8 @@ def save_xml(frame, path):
 
 def colour_scale_html(table, path, columns):
     """table.save("report.html", colour_scale_on=["marks"]): pandas Styler.background_gradient(subset=[...]) and
-    Styler.to_html(), with the row numbers hidden (Styler.hide(axis="index"))."""
+    Styler.to_html(), with the row numbers hidden (Styler.hide(axis="index")) and one fixed name inside the page
+    (Styler.set_uuid("simplydata"))."""
     if isinstance(columns, str):
         columns = [columns]
     if not isinstance(columns, (list, tuple)) or not columns or not all(isinstance(c, str) for c in columns):
@@ -454,7 +455,8 @@ def colour_scale_html(table, path, columns):
         raise SimplydataError('A web-page table with coloured cells needs jinja2: pip install "simplydata[files]"'
                               ) from None
     styled = table._frame.to_pandas().style.background_gradient(subset=list(columns))  # pandas Styler, cmap "PuBu"
-    html = styled.hide(axis="index").to_html()
+    # one fixed name inside the page (pandas Styler.set_uuid), so the same table gives the same file
+    html = styled.set_uuid("simplydata").hide(axis="index").to_html()
     Path(path).write_text(html, encoding="utf-8")
     names = ", ".join(f'"{c}"' for c in columns)
     print(f"Saved {Path(path).name} as a web-page table; the cells of {names} are coloured by their value, light for "

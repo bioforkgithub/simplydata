@@ -1,7 +1,7 @@
 """seaborn's colour tools (owner's decision 2026-11-28: cover all of seaborn): sdata.show_colours (palplot),
 sdata.change_colour (set_hls_values, desaturate, saturate), sdata.pick_colours_with_sliders (the choose_*_palette
-widgets), from_colour_list= on use_colour and use_colours (xkcd_palette, crayon_palette) and use_style(colour_letters=)
-(set_color_codes).
+widgets), from_colour_list= on use_colour and use_colours (xkcd_palette, crayon_palette) and
+use_style(one_letter_colours=) (set_color_codes).
 """
 
 from . import Entry
@@ -120,13 +120,13 @@ ENTRIES = [
         check=("colours", "bars"),
     ),
     Entry(
-        word="use_style", option="colour_letters=",
+        word="use_style", option="one_letter_colours=",
         data="marks",
         ours="""
             chart = sdata.chart(sdata.get_example("marks"))
             chart.draw_bars(x="subject", y="marks", colour="class")
             chart.use_colours("b", "g", "r")
-            chart.use_style("paper", colour_letters="seaborn")
+            chart.use_style("paper", one_letter_colours="seaborn")
         """,
         code={"seaborn": """
             import pandas as pd
@@ -134,7 +134,7 @@ ENTRIES = [
             import seaborn as sns
             df = pd.read_csv("marks.csv")
             fig, ax = plt.subplots()
-            # use_style("paper", colour_letters="seaborn")
+            # use_style("paper", one_letter_colours="seaborn")
             sns.set_color_codes("deep")
             sns.barplot(df, x="subject", y="marks", hue="class", hue_order=["A", "B", "C"],
                         palette=["b", "g", "r"], errorbar=None, saturation=1, ax=ax)

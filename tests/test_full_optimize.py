@@ -395,7 +395,7 @@ def test_show_pieces_and_show_knots_are_ppoly_bpoly_and_the_bspline():
     keep = np.diff(pp.x) > 0
     assert list(pieces.columns) == ["from", "to", "constant", "(x - from)", "(x - from)**2", "(x - from)**3"]
     assert np.allclose(pieces["(x - from)**3"], pp.c[0][keep], rtol=1e-10)
-    bernstein = curve.show_pieces(basis="bernstein").as_pandas()
+    bernstein = curve.show_pieces(written_as="bernstein").as_pandas()
     assert np.allclose(bernstein["control value 0"], interpolate.BPoly.from_power_basis(pp).c[0][keep], rtol=1e-10)
     knots = curve.show_knots().as_pandas()
     assert np.allclose(knots["knot"], spline.t) and np.allclose(knots["coefficient"][:len(spline.c)], spline.c)

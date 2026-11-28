@@ -438,7 +438,7 @@ UNDERNEATH = {
     "sdata.make_window_shape": "SciPy (signal.get_window)",
     "table.add_envelope_column": "SciPy (signal.hilbert)",
     "sdata.frequency_filter": "SciPy (the designs of numbers.keep_each_frequency_that; sosfreqz, sos2zpk, sosfilt; "
-                              "butter(..., analog=True) and the others for analog=True)",
+                              "butter(..., analog=True) and the others for continuous_time=True)",
     # families for 100 %, batches 17-18 (approved by Manish 2026-11-28)
     "system.move_poles_to": "SciPy (signal.place_poles on the tf2ss form, then ss2tf)",
     "nums.find_phase_locking_to": "SciPy (signal.vectorstrength)",

@@ -364,9 +364,10 @@ class BaseChart:
             return self._cache
         with chart_notes():
             self._left_out_rows()
-            if not self._settings.get("colour_letters"):
+            if not self._settings.get("one_letter_colours"):
                 return self._render_now()
-            kept = self._settings  # use_style(colour_letters=): "b", "g" ... as seaborn's colours, on this chart only
+            # use_style(one_letter_colours=): "b", "g" ... as seaborn's colours, on this chart only
+            kept = self._settings
             self._settings = _style.letters_as_codes(kept)
             try:
                 return self._render_now()

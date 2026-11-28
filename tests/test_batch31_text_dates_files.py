@@ -345,3 +345,110 @@ def test_one_file_for_each_refuses_empty_groups(tmp_path):
     df = pd.DataFrame({"site": ["N1", None], "v": [1, 2]})
     with pytest.raises(sdata.SimplydataError, match="empty cell"):
         sdata.table(df).save(tmp_path / "out", one_file_for_each="site")
+
+
+# ---------------------------------------------------------------- part B: 11 option names renamed (old names work)
+def _note(old, new):
+    return f'Note: "{old}" is now called "{new}". The old name will stop working in a later version.'
+
+
+def test_renamed_options_give_the_same_answer_with_a_note(capsys):
+    from simplydata._errors import _NOTED
+
+    _NOTED.clear()
+    pytest.importorskip("sympy")
+    old = sdata.formula("sqrt(2)").show_as_decimal(digits=20)
+    assert old == sdata.formula("sqrt(2)").show_as_decimal(how_many_digits=20)
+    latex = sdata.formula("x**2 + 2*x + 1").show_as_latex(over_lines=True)
+    assert latex == sdata.formula("x**2 + 2*x + 1").show_as_latex(one_term_per_line=True)
+    grid = sdata.number_grid([[1, 2], [3, 4]])
+    np.testing.assert_array_equal(grid.multiply_as_matrix_by([[0, 1], [1, 0]], from_the_left=True).as_numpy(),
+                                  sdata.number_grid([[1, 2], [3, 4]]).multiply_as_matrix_by(
+                                      [[0, 1], [1, 0]], other_first=True).as_numpy())
+    old_filter = sdata.frequency_filter(keep_below=3, analog=True)
+    new_filter = sdata.frequency_filter(keep_below=3, continuous_time=True)
+    pd.testing.assert_frame_equal(old_filter.poles().as_pandas(), new_filter.poles().as_pandas())
+    found_old = sdata.frequency_filter(keep_below=10, time_step=0.005, find_order_for={"loss_at": 20})
+    found_new = sdata.frequency_filter(keep_below=10, time_step=0.005, find_steepness_for={"loss_at": 20})
+    pd.testing.assert_frame_equal(found_old.poles().as_pandas(), found_new.poles().as_pandas())
+    curve = sdata.curve_through_points(x=[0, 5, 10, 20], y=[8.1, 7.9, 6.2, 5.0])
+    assert curve.show_pieces(basis="bernstein").get_column_names() == \
+        curve.show_pieces(written_as="bernstein").get_column_names()
+    out = capsys.readouterr().out
+    for old_name, new_name in (("digits=", "how_many_digits="), ("over_lines=", "one_term_per_line="),
+                               ("from_the_left=", "other_first="), ("analog=", "continuous_time="),
+                               ("find_order_for=", "find_steepness_for="), ("basis=", "written_as=")):
+        assert out.count(_note(old_name, new_name)) == 1, (old_name, out)
+
+
+def test_renamed_chart_and_colour_options(capsys, marks):
+    import matplotlib.pyplot as plt
+    from simplydata._errors import _NOTED
+
+    _NOTED.clear()
+    chart = sdata.chart(marks).draw_dots(x="height", y="marks").use_style("paper", colour_letters="seaborn")
+    chart._render()
+    plt.close("all")
+    sdata.chart(marks).draw_dots(x="height", y="marks").use_style("paper", one_letter_colours="seaborn")._render()
+    plt.close("all")
+    with pytest.raises(sdata.SimplydataError, match="only once"):
+        sdata.pick_colours_with_sliders(brewer_type="diverging", brewer_kind="diverging")
+    assert _note("colour_letters=", "one_letter_colours=") in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name, old, new, other", [
+    ("stable", "skew", "asymmetry", {"stability": 1.5}),
+    ("irwin-hall", "terms", "how_many_terms", {}),
+    ("boltzmann", "values", "how_many_values", {"rate": 0.5}),
+])
+def test_renamed_distribution_parameters(name, old, new, other, capsys):
+    from simplydata._errors import _NOTED
+
+    _NOTED.clear()
+    value = 0.5 if old == "skew" else 4
+    before = sdata.distribution(name, **other, **{old: value})
+    after = sdata.distribution(name, **other, **{new: value})
+    assert before.find_chance_that_value(is_below=1) == pytest.approx(after.find_chance_that_value(is_below=1))
+    assert _note(f"{old}=", f"{new}=") in capsys.readouterr().out
+    assert new.replace("_", " ") in repr(after) or new in repr(after)
+
+
+def test_help_for_the_old_options_points_to_the_new_names(capsys):
+    for old, new in (("from_the_left=", "other_first="), ("over_lines=", "one_term_per_line="),
+                     ("brewer_type=", "brewer_kind="), ("colour_letters=", "one_letter_colours=")):
+        sdata.help(old)
+        assert f'"{old}" is now called "{new}"' in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- the names batch 31 closes point to their words
+BATCH_31_POINTERS = [
+    ("str.center", "fill_text_to_length_in"), ("str.ljust", "fill_text_to_length_in"),
+    ("str.rjust", "fill_text_to_length_in"), ("str.pad", "fill_text_to_length_in"),
+    ("str.pad_end", "fill_text_to_length_in"), ("str.pad_start", "fill_text_to_length_in"),
+    ("str.zfill", "add_zeros_in_front_of"), ("np.strings.center", "fill_text_to_length_in"),
+    ("np.strings.ljust", "fill_text_to_length_in"), ("str.capitalize", "turn_into_sentence_case"),
+    ("str.normalize", "turn_into_standard_characters"), ("unnest", "split_column"),
+    ("str.json_decode", "split_column"), ("str.json_path_match", "add_column_with_part_of_text"),
+    ("dt.replace", "change_part_of_date_in"), ("dt.millisecond", "add_column_with_part_of_date"),
+    ("dt.nanosecond", "add_column_with_part_of_date"), ("dt.total_milliseconds", "add_column"),
+    ("read_orc", "table"), ("read_avro", "table"), ("read_lines", "table"), ("to_orc", "save"), ("to_xml", "save"),
+    ("write_avro", "save"), ("is_finite", "add_column"), ("is_infinite", "add_column"),
+    ("bitwise_count_zeros", "work_on_bits"), ("bitwise_trailing_ones", "work_on_bits"), ("zip_with", "add_column"),
+    ("dot", "number_grid"), ("PartitionBy", "save"),
+]
+
+
+@pytest.mark.parametrize("typed, word", BATCH_31_POINTERS)
+def test_every_name_batch_31_closes_points_to_its_word(typed, word, capsys):
+    sdata.help(typed)
+    out = capsys.readouterr().out
+    assert f'sdata.help("{word}")' in out.splitlines()[-1], (typed, out)
+    assert "as_pandas()" not in out.splitlines()[-1] or word in out.splitlines()[-1]
+
+
+def test_a_table_style_names_colour_scale_on():
+    from simplydata._errors import MissingWordError
+
+    with pytest.raises(MissingWordError) as info:
+        sdata.table(sdata.get_example("marks")).style  # noqa: B018 - the pointer is the point
+    assert "colour_scale_on=" in str(info.value)

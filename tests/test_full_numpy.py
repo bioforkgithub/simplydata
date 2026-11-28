@@ -262,7 +262,7 @@ def test_multiply_as_matrix_by_matches_matmul_and_multi_dot():  # matvec/vecmat 
     grid = sdata.number_grid(a)
     assert np.allclose(values(grid.multiply_as_matrix_by(b)), a @ b)
     assert np.allclose(values(grid.multiply_as_matrix_by([1, 2])), np.matmul(a, [1, 2]))
-    assert np.allclose(values(grid.multiply_as_matrix_by([1, 2, 3], from_the_left=True)), np.matmul([1, 2, 3], a))
+    assert np.allclose(values(grid.multiply_as_matrix_by([1, 2, 3], other_first=True)), np.matmul([1, 2, 3], a))
     c = sdata.number_grid([[1.0], [2.0], [0.5]])
     chain = grid.multiply_as_matrix_by([sdata.number_grid(b), c])
     assert np.allclose(values(chain), np.linalg.multi_dot([a, b, values(c)]))
@@ -501,7 +501,7 @@ def test_multiply_as_matrix_by_a_list_uses_matmul_not_numpy_2_2_only_calls():
     assert "np.matvec" not in source and "np.vecmat" not in source  # NumPy 2.2; the floor is numpy>=2.1
     a = np.array([[1.0, 2], [3, 4]])
     assert np.allclose(values(sdata.number_grid(a).multiply_as_matrix_by([1, 2])), a @ [1, 2])
-    assert np.allclose(values(sdata.number_grid(a).multiply_as_matrix_by([1, 2], from_the_left=True)), [1, 2] @ a)
+    assert np.allclose(values(sdata.number_grid(a).multiply_as_matrix_by([1, 2], other_first=True)), [1, 2] @ a)
 
 
 def test_rotation_turns_a_point_counterclockwise(capsys):

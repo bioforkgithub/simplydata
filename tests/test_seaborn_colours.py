@@ -1,5 +1,5 @@
 """seaborn's colour tools (owner's decision 2026-11-28: cover all of seaborn): show_colours, change_colour,
-pick_colours_with_sliders, from_colour_list= and use_style(colour_letters=), against seaborn itself."""
+pick_colours_with_sliders, from_colour_list= and use_style(one_letter_colours=), against seaborn itself."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def test_each_kind_calls_its_seaborn_widget(kind, function, monkeypatch):
     called = {}
     monkeypatch.setattr(colours, "_jupyter_and_widgets", lambda: None)
     monkeypatch.setattr(widgets, function, lambda *args, **kwargs: called.setdefault("args", args) or ["#000000"])
-    sdata.pick_colours_with_sliders(kind=kind, brewer_type="diverging")
+    sdata.pick_colours_with_sliders(kind=kind, brewer_kind="diverging")
     assert called["args"] == (("diverging",) if kind == "brewer" else ())
 
 
@@ -101,7 +101,7 @@ def test_an_unknown_kind_gets_did_you_mean():
         sdata.pick_colours_with_sliders(kind="darkk")
 
 
-# ---------------------------------------------------------------- from_colour_list= and colour_letters=
+# ---------------------------------------------------------------- from_colour_list= and one_letter_colours=
 def test_use_colours_reads_xkcd_and_crayon_names():
     chart = sdata.chart(sdata.get_example("marks"))
     chart.draw_bars(x="class", y="marks", colour="class")
@@ -135,7 +135,7 @@ def test_colour_letters_are_seaborns_on_this_chart_only():
     chart = sdata.chart(sdata.get_example("marks"))
     chart.draw_bars(x="class", y="marks", colour="class")
     chart.use_colours("b", "g", "r")
-    chart.use_style("paper", colour_letters="seaborn")
+    chart.use_style("paper", one_letter_colours="seaborn")
     deep = sns.color_palette("deep6")
     assert _bar_colours(chart) == [mcolors.to_hex(deep[i]) for i in (0, 1, 2)]
     assert mcolors.to_hex("b") == "#0000ff"  # matplotlib's own letters come back for every other chart
@@ -143,8 +143,8 @@ def test_colour_letters_are_seaborns_on_this_chart_only():
     plain.draw_bars(x="class", y="marks", colour="class")
     plain.use_colours("b", "g", "r")
     assert _bar_colours(plain) == ["#0000ff", "#008000", "#ff0000"]
-    with pytest.raises(SimplydataError, match="colour_letters"):
-        chart.use_style("paper", colour_letters="neon")
+    with pytest.raises(SimplydataError, match="one_letter_colours"):
+        chart.use_style("paper", one_letter_colours="neon")
 
 
 # ---------------------------------------------------------------- pointers
@@ -152,7 +152,7 @@ def test_colour_letters_are_seaborns_on_this_chart_only():
     ("sns.palplot", "sdata.show_colours("), ("sns.choose_cubehelix_palette", 'kind="cubehelix"'),
     ("sns.xkcd_palette", 'from_colour_list="xkcd"'), ("sns.crayon_palette", 'from_colour_list="crayon"'),
     ("sns.desaturate", "colour_strength_times="), ("sns.saturate", "full_colour_strength=True"),
-    ("sns.set_hls_values", "lightness="), ("sns.set_color_codes", 'colour_letters="seaborn"'),
+    ("sns.set_hls_values", "lightness="), ("sns.set_color_codes", 'one_letter_colours="seaborn"'),
     ("sns.dogplot", "downloads nothing"), ("sns.reset_defaults", "nothing to reset"),
     ("sns.reset_orig", "nothing to reset"), ("sns.get_data_home", "nothing is downloaded"),
     ("sns.set", "use_style"),
@@ -182,14 +182,14 @@ def test_colour_letters_come_back_after_a_render_error(monkeypatch):
     from simplydata import _style
 
     with pytest.raises(ValueError):
-        with _style.colour_letters("deep"):
+        with _style.one_letter_colours("deep"):
             assert mcolors.to_hex("b") != "#0000ff"
             raise ValueError("drawing failed")
     assert mcolors.to_hex("b") == "#0000ff"
     chart = sdata.chart(sdata.get_example("marks"))
     chart.draw_bars(x="class", y="marks", colour="class")
     chart.use_colours("b", "g", "r")
-    chart.use_style("paper", colour_letters="seaborn")
+    chart.use_style("paper", one_letter_colours="seaborn")
 
     def boom(*args, **kwargs):
         raise RuntimeError("drawing failed")

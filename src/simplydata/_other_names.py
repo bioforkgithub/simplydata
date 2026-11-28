@@ -116,8 +116,8 @@ _SDATA = [
     ('sdata.formula("(3*x + 5) / ((x + 1)*(x + 2))"), then formula.turn_into_partial_fractions()',
      "apart partial_fractions partfrac"),
     ('sdata.formula("a*x**2 + b*x**2 + a*x - x"), then formula.group_by_powers_of("x")', "collect coeffs"),
-    ('sdata.formula("sqrt(2)"), then formula.find_value_at() for a number, or formula.show_as_decimal(digits=50) '
-     'for many digits', "N vpa"),
+    ('sdata.formula("sqrt(2)"), then formula.find_value_at() for a number, or '
+     'formula.show_as_decimal(how_many_digits=50) for many digits', "N vpa"),
     ('sdata.formula("sqrt(k**2)", letters_are={"k": "positive"})', "assumptions refine assume Q"),
     ('sdata.find_sum_of_series("1/k**2", between=[1, "infinity"])', "summation Sum nsum symsum is_convergent"),
     ('sdata.solve("x**2 - 4 > 0", exactly=True)',
@@ -719,11 +719,12 @@ _TABLE = [
      "convert_dtypes infer_objects"),
     ("table.count_rows() and table.count_columns(); the memory a table takes is left to pandas and Polars: "
      "table.as_pandas() or table.as_polars()", "memory_usage estimated_size shrink_to_fit shrink_dtype"),
-    ("table.save(\"table_1.html\") for a web page table; colours and formats of the cells are left to pandas: "
-     "table.as_pandas(), then df.style", "style"),
+    ("table.save(\"table_1.html\") for a web page table; table.save(\"report.html\", colour_scale_on=[\"marks\"]) "
+     "colours the cells by their value (other formats of the cells are left to pandas: table.as_pandas(), then "
+     "df.style)", "style"),
     ("table.get_column(\"marks\") gives numbers (sdata.number_list); a whole table goes to NumPy by table.as_pandas(), "
      "then df.to_numpy()", "to_numpy to_xarray to_jax to_torch"),
-    ("table.as_pandas(), then df.dot(other) in pandas, and give the result to sdata.table to come back", "dot"),
+    ("sdata.number_grid(table) makes a grid of the table's numbers, then grid.multiply_as_matrix_by(other)", "dot"),
     # G12 (approved): simplydata tables have no row index, keep one value in each cell, run no lazy plans and chain
     # words without pipe; these jobs are left to pandas and Polars
     ("table.as_pandas(), then pandas: simplydata tables have no row index (rows are counted from 1: "
@@ -1135,19 +1136,19 @@ _TEXT = [
     ('table.turn_into_lowercase("name")', "lower to_lowercase casefold"),
     ('table.turn_into_uppercase("name")', "upper to_uppercase"),
     ('table.turn_into_title_case("name")', "title to_titlecase"),
-    ('table.as_pandas(), then df["name"].str.capitalize() in pandas (a capital for the first letter of the whole text '
-     "only; table.turn_into_title_case(\"name\") gives every word one), and give the result to sdata.table to come "
-     "back", "capitalize"),
+    ('table.turn_into_sentence_case("name") (a capital for the first letter of the whole text only; '
+     'table.turn_into_title_case("name") gives every word one)', "capitalize"),
     ('table.as_pandas(), then df["name"].str.swapcase() in pandas, and give the result to sdata.table to come back: '
      "simplydata has no word that swaps capital and small letters", "swapcase"),
     ('table.remove_extra_spaces_in("name")', "strip lstrip rstrip strip_chars strip_chars_start strip_chars_end"),
-    ('table.add_zeros_in_front_of("sample_id", to_length=3), which pads at the start (padding at the end is left '
-     "to pandas: table.as_pandas())", "zfill pad rjust ljust center pad_start pad_end"),
+    ('table.add_zeros_in_front_of("sample_id", to_length=3) (zeros at the start, a minus sign kept in front)', "zfill"),
+    ('table.fill_text_to_length_in("code", to_length=8, at="end", with_character="-") (at="start" or "both ends" '
+     "too)", "pad rjust ljust center pad_start pad_end"),
     ('table.spread_into_yes_no_columns("fruit", separator="|")', "get_dummies"),
     ('table.turn_into_dates("when", written_like="03/15/2026")', "to_datetime strptime to_date to_time"),
     ('table.turn_into_numbers("price")', "to_integer to_decimal"),
-    ('table.as_pandas(), then df["name"].str.normalize("NFC"), and give the result to sdata.table to come back (the '
-     'manual chapter "From pandas (and Polars) to simplydata" says when you need it)', "normalize"),
+    ('table.turn_into_standard_characters("name") (form="NFC", or "NFD", "NFKC", "NFKD"; the manual chapter "From '
+     'pandas (and Polars) to simplydata" says when you need it)', "normalize"),
     ('table.as_polars(), then pl.col("name").str.reverse() in Polars, and give the result to sdata.table to come '
      "back: simplydata has no word for text written backwards", "reverse"),
 ]
@@ -1197,8 +1198,7 @@ _DATES = [
     ('table.add_column("check_on", from_column="date", plus="1 month")', "offset_by"),
     ('table.add_column("days", by_subtracting=["end", "start"], counted_in="days")',
      "days total_days total_hours total_minutes total_seconds"),
-    ('table.as_polars(), then pl.col("date").dt.replace(year=2026) in Polars, and give the result to sdata.table to '
-     "come back: simplydata has no word that sets one part of a date", "replace"),
+    ('table.change_part_of_date_in("date", part="year", to=2026) sets one part of each date', "replace"),
 ]
 
 # groupby.<name>: pandas DataFrame.groupby() and Polars group_by(); the names not here mean the same as on a table
@@ -1366,7 +1366,7 @@ _NUMPY = [
     ("numbers.find_product()", "prod nanprod"),
     ('numbers.turn_into_running_total(show="product")', "cumprod nancumprod cumulative_prod"),
     ("numbers.find_dot_product_with(other_numbers)", "dot vdot inner vecdot"),
-    ("grid.multiply_as_matrix_by(other_grid) (other numbers: NumPy matvec; from_the_left=True: vecmat; a list of "
+    ("grid.multiply_as_matrix_by(other_grid) (other numbers: NumPy matvec; other_first=True: vecmat; a list of "
      "grids: multi_dot)", "matmul matvec vecmat tensordot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
     (_NUMPY_HAND_OVER + ": np.einsum(\"ij,jk->ik\", grid.as_numpy(), other.as_numpy()) (its own notation, left to "
@@ -1917,15 +1917,15 @@ _SCIPY = [
     ("grid.find_null_space()", "null_space"),
     # families for 100 %, batches 17-18 (plan 2.7, approved by Manish 2026-11-28): scipy.signal's filter design,
     # system forms, spectra over time, FIR filters and the other signal tools
-    ('sdata.frequency_filter(keep_below=10, time_step=0.005, find_order_for={"loss_at": 20}): the smallest steepness '
-     "for the losses asked (SciPy buttord, cheb1ord, cheb2ord or ellipord, by test_method=; band_stop_obj is their "
+    ('sdata.frequency_filter(keep_below=10, time_step=0.005, find_steepness_for={"loss_at": 20}): the smallest '
+     "steepness for the losses asked (SciPy buttord, cheb1ord, cheb2ord or ellipord, by test_method=; band_stop_obj is their "
      "helper for a band removed)", "buttord cheb1ord cheb2ord ellipord band_stop_obj"),
-    ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", find_order_for={"loss_at": 20}): the '
-     "number of weights and the Kaiser window (SciPy kaiserord, which uses kaiser_beta)", "kaiserord kaiser_beta"),
+    ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", find_steepness_for={"loss_at": 20}): '
+     "the number of weights and the Kaiser window (SciPy kaiserord, which uses kaiser_beta)", "kaiserord kaiser_beta"),
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", how_many_weights=31), then '
      "system.frequency_response() shows how much the filter removes at each frequency", "kaiser_atten"),
-    ("sdata.frequency_filter(keep_between=[1, 5], analog=True): the analog (continuous) filter, which SciPy makes from "
-     "its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, lp2bp, lp2bs)",
+    ("sdata.frequency_filter(keep_between=[1, 5], continuous_time=True): the analog (continuous) filter, which SciPy "
+     "makes from its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, lp2bp, lp2bs)",
      "buttap cheb1ap cheb2ap ellipap besselap lp2lp lp2hp lp2bp lp2bs lp2lp_zpk lp2hp_zpk lp2bp_zpk lp2bs_zpk"),
     ('sdata.system("1 / (s + 1)"), then system.in_steps(time_step=0.1, test_method="bilinear") (SciPy cont2discrete '
      "with the bilinear transform)", "bilinear bilinear_zpk"),
@@ -2158,7 +2158,7 @@ _SCIPY += [
      'BSpline; curve.as_scipy() hands it over)',
      'BSpline InterpolatedUnivariateSpline'),
     ('sdata.curve_through_points(x=[0, 5, 10, 20], y=[8.1, 7.9, 6.2, 5.0]), then curve.show_pieces(): its '
-     'polynomial pieces (PPoly), or show_pieces(basis="bernstein") (BPoly)',
+     'polynomial pieces (PPoly), or show_pieces(written_as="bernstein") (BPoly)',
      'PPoly BPoly'),
     ('sdata.curve_through_points(x=[0, 5, 10, 20], y=[8.1, 7.9, 6.2, 5.0]), then curve.show_knots(): its knots and '
      'coefficients',
@@ -2647,7 +2647,7 @@ _SYMPY_CALCULUS = [
     ('sdata.formula("sin(x)**2"), then formula.show_as_code("text")', "sstr sstrrepr StrPrinter"),
     ('sdata.formula("x**2 + 1"), then formula.show_as_tree()', "print_tree"),
     ('sdata.formula("x**2 + 1"), then formula.show_as_tree(as_graphviz=True)', "dotprint"),
-    ('sdata.formula("x**2 + 2*x + 1"), then formula.show_as_latex(over_lines=True)', "multiline_latex"),
+    ('sdata.formula("x**2 + 2*x + 1"), then formula.show_as_latex(one_term_per_line=True)', "multiline_latex"),
     ('sdata.formula("x**2"), then formula.show_as_latex()', "print_latex"),
     ('sdata.formula("x**2 + 1"), then print(formula) shows it (in Jupyter a formula is typeset by itself)',
      "pretty_print pprint_use_unicode pprint_try_use_unicode pager_print"),
@@ -2819,7 +2819,7 @@ _SEABORN_MORE = [
     ('sdata.change_colour("red", colour_strength_times=0.5)', "desaturate"),
     ('sdata.change_colour("#7a8f99", full_colour_strength=True)', "saturate"),
     ('sdata.change_colour("navy", lightness=0.6)', "set_hls_values"),
-    ('chart.use_style("paper", colour_letters="seaborn")', "set_color_codes"),
+    ('chart.use_style("paper", one_letter_colours="seaborn")', "set_color_codes"),
     ('chart.use_style("paper"): each chart starts from simplydata\'s own look, so there is nothing to reset',
      "reset_defaults reset_orig"),
     ('sdata.get_example("marks"): the practice tables are inside simplydata, so nothing is downloaded and there is no '
@@ -2850,8 +2850,8 @@ _TABLE_FINAL = [
      "null are the same", "is_nan is_not_nan drop_nans"),
     ('table.find_biggest_of("marks") skips empty cells (as nan_max does)', "nan_max"),
     ('table.find_smallest_of("marks") skips empty cells (as nan_min does)', "nan_min"),
-    ('table.keep_rows_where("marks", is_between=[-1e300, 1e300]) keeps the rows with a finite number (not inf or '
-     "-inf); a yes or no column of it is left to pandas: table.as_pandas()", "is_finite is_infinite"),
+    ('table.add_column("usable", "is_a_finite_number(marks)") gives True for a number that is not inf, -inf or '
+     "empty (\"not is_infinite\" is the same column with True and False swapped)", "is_finite is_infinite"),
     # the same value again, first and last
     ('table.show_duplicate_rows(columns=["name", "subject"]) shows the rows whose values come again',
      "is_unique is_first_distinct is_last_distinct arg_unique"),
@@ -2888,16 +2888,19 @@ _TABLE_FINAL = [
     # bits
     ('table.get_column("marks"), then numbers.work_on_bits("count ones") counts the 1 bits of each whole number',
      "bitwise_count_ones"),
-    (_POLARS_HAND_OVER + " the other bit counts work (zeros, leading and trailing bits); numbers.work_on_bits("
-     '"count ones") counts the 1 bits', "bitwise_count_zeros bitwise_leading_ones bitwise_leading_zeros "
-     "bitwise_trailing_ones bitwise_trailing_zeros"),
+    ('numbers.work_on_bits("count trailing zeros") (or "count zeros", "count leading zeros", "count leading ones", '
+     '"count trailing ones"), with numbers = table.get_column("level")', "bitwise_count_zeros bitwise_leading_ones "
+     "bitwise_leading_zeros bitwise_trailing_ones bitwise_trailing_zeros"),
     # building and joining columns
     ('table.add_column("year_2", "year") adds a column, the same as pandas assign and Polars with_columns; the order '
      "of steps is the order you write them", "with_columns_seq select_seq replace_column isetitem hstack"),
-    (_POLARS_HAND_OVER + " struct columns work (several values in each cell); joining columns into one text is "
-     'table.add_column("kind", by_joining_text=["class", "name"], separator=" ")', "struct to_struct unnest"),
-    (_POLARS_HAND_OVER + " zip_with works (a value from one of two columns, row by row, by a yes or no column)",
-     "zip_with"),
+    ('table.split_column("raw", written_as="json") gives one column for each field of the JSON text in a column; a '
+     'record (struct) column splits the same way without written_as=, as Polars unnest', "struct unnest"),
+    (_POLARS_HAND_OVER + " packing columns into one record (struct) column works; simplydata keeps one value in each "
+     'cell, and joining columns into one text is table.add_column("kind", by_joining_text=["class", "name"], '
+     'separator=" ")', "to_struct"),
+    ('table.add_column("final", "resit if took_resit else marks") takes a value from one of two columns, row by row, '
+     "by a yes or no column", "zip_with"),
     ('table.keep_columns("name", "marks") keeps columns (table.remove_columns(...) leaves some out); Polars '
      "expressions such as col(\"marks\").alias(...) are written as words", "exclude alias name meta inspect"),
     ('table.add_column("share", "marks / total(marks) * 100", for_each_group_in="class") works out a formula within '
@@ -2927,11 +2930,12 @@ _TABLE_FINAL = [
      "field"),
     ('table.turn_into_dates("date") turns text or numbers into dates', "to_timestamp"),
     # saving and handing over
+    ('table.save("results.orc"): the end of the file name chooses the type (also .avro and .xml)',
+     "to_orc to_xml write_avro"),
     ('table.save("results.csv"): the end of the file name chooses the type (.csv, .xlsx, .parquet, .json, .feather, '
-     ".dta, .html); HDF5, ORC, XML, pickle, Avro, Delta and Iceberg files are left to pandas and Polars: "
+     ".dta, .html, .avro, .orc, .xml); HDF5, pickle, Delta and Iceberg files are left to pandas and Polars: "
      "table.as_pandas() or table.as_polars()",
-     "to_hdf to_orc to_xml to_pickle to_iceberg write_avro write_delta write_iceberg write_ipc_stream serialize "
-     "deserialize"),
+     "to_hdf to_pickle to_iceberg write_delta write_iceberg write_ipc_stream serialize deserialize"),
     ("table.as_pandas() gives the table as pandas, table.as_polars() as Polars (and Arrow from there)",
      "to_pandas to_arrow to_init_repr"),
     # plumbing: Polars' memory layout and pandas' flags and attributes
@@ -2954,13 +2958,16 @@ _TEXT_FINAL = [
      "pandas and Polars: table.as_pandas()", "len_bytes wrap encode decode"),
     ('table.keep_rows_where("name", contains="an") reads the text as it is; a pattern goes in matches_pattern=, where '
      "\\. matches a dot", "escape_regex"),
-    (_POLARS_HAND_OVER + " JSON text inside a column works (str.json_decode); a JSON file is read by "
-     'sdata.table("samples.json")', "json_decode json_path_match"),
+    ('table.split_column("raw", written_as="json") gives one column for each field of the JSON text in a column',
+     "json_decode"),
+    ('table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name") gives one value out '
+     "of the JSON text in each cell", "json_path_match"),
 ]
 _DATES_FINAL = [
-    ('table.add_column_with_part_of_date("second", from_column="time", part="second"): simplydata keeps time to the '
-     "second; parts below it are left to pandas: table.as_pandas()",
-     "microsecond millisecond nanosecond total_microseconds total_milliseconds total_nanoseconds"),
+    ('table.add_column_with_part_of_date("ms", from_column="time", part="millisecond") (or "microsecond", '
+     '"nanosecond") gives the part within each second', "microsecond millisecond nanosecond"),
+    ('table.add_column("gap", by_subtracting=["end", "start"], counted_in="milliseconds") (or "microseconds", '
+     '"nanoseconds") counts the time between two times', "total_microseconds total_milliseconds total_nanoseconds"),
     ('table.add_column_with_part_of_date("year", from_column="date", part="year") (the century and millennium follow '
      "from the year)", "century millennium"),
     ('table.change_time_zone_in("time", to="UTC", recorded_in="Europe/Oslo") changes and names time zones',
@@ -2984,11 +2991,14 @@ _GROUPS_FINAL = [
      "first come", "maintain_order"),
 ]
 _SDATA_FINAL = [
-    ('sdata.table("my_file.csv") reads CSV, Excel, Parquet, JSON, Stata, SPSS and more by the end of the name; HDF5, '
-     "ORC, pickle, Avro, Delta, Iceberg, ODS and Arrow streams are left to pandas and Polars (then give the table to "
-     "sdata.table)",
-     "read_hdf read_orc read_pickle read_avro read_delta read_iceberg read_ods read_ipc_stream read_ipc_schema "
-     "read_parquet_metadata read_parquet_schema read_database_uri read_lines from_torch from_repr"),
+    ('sdata.table("my_file.orc") reads ORC and Avro files by the end of the name (.orc, .avro)', "read_orc read_avro"),
+    ('sdata.table("run.log", one_row_per_line=True) reads a text file as one column, one row for each line',
+     "read_lines"),
+    ('sdata.table("my_file.csv") reads CSV, Excel, Parquet, JSON, Stata, SPSS, ORC, Avro and more by the end of the '
+     "name; HDF5, pickle, Delta, Iceberg, ODS and Arrow streams are left to pandas and Polars (then give the table "
+     "to sdata.table)",
+     "read_hdf read_pickle read_delta read_iceberg read_ods read_ipc_stream read_ipc_schema "
+     "read_parquet_metadata read_parquet_schema read_database_uri from_torch from_repr"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes a run of dates or times',
      "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime duration "
      "to_timedelta infer_freq"),
@@ -3091,7 +3101,7 @@ _SYMPY_FINAL = [
     ('sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2]) works it out at many values', "vectorize"),
     ('sdata.formula("x**2 + 1") is a function of x; a formula is the function (SymPy Lambda)', "Lambda"),
     ('sdata.formula("x + y"): the letters of the text are the symbols', "var"),
-    ('sdata.formula("1/3"), then formula.show_as_decimal(digits=10) writes it in decimals',
+    ('sdata.formula("1/3"), then formula.show_as_decimal(how_many_digits=10) writes it in decimals',
      "Float RealNumber nfloat"),
     ("numbers.show_as_fraction() writes numbers as fractions; whole numbers are numbers", "Integer PythonRational"),
     ("numbers.count_empty_numbers(): an empty number is None; SymPy's nan and zoo (no number, complex infinity) are "
@@ -3185,9 +3195,11 @@ _TABLE_REVIEW = [
      'chooses how Polars runs)',
      'BaseExtension Catalog CompatLevel Config CredentialProvider CredentialProviderAWS '
      'CredentialProviderAzure CredentialProviderGCP Engine Extension FileProviderArgs GPUEngine '
-     'InMemoryEngine Map ParquetDecryptionProperties ParquetEncryptionProperties PartitionBy QueryOptFlags '
+     'InMemoryEngine Map ParquetDecryptionProperties ParquetEncryptionProperties QueryOptFlags '
      'RemoteEngine ScanCastOptions StreamingEngine StringCache Struct'),
 ]
+_SDATA_FINAL.append(('table.save("by_site/", one_file_for_each="site") writes one file for each group',
+                     "PartitionBy"))
 _NDARRAY = [
     ('grid.swap_rows_and_columns()',
      'T mT'),
@@ -3255,15 +3267,19 @@ _NPSTRINGS = [
     ('table.turn_into_lowercase("name")',
      'lower'),
     ('table.turn_into_title_case("name")',
-     'title capitalize'),
+     'title'),
+    ('table.turn_into_sentence_case("name")',
+     'capitalize'),
     ('table.remove_extra_spaces_in("name")',
      'strip lstrip rstrip'),
     ('table.replace_text_in("name", "Mr ", with_value="")',
      'replace'),
     ('table.keep_rows_where("name", starts_with="Dr") (ends_with= for the end)',
      'startswith endswith'),
-    ('table.add_zeros_in_front_of("sample_id", to_length=3), which pads at the start',
-     'zfill rjust'),
+    ('table.add_zeros_in_front_of("sample_id", to_length=3), which pads with zeros at the start',
+     'zfill'),
+    ('table.fill_text_to_length_in("code", to_length=8, at="end") (at="start" or "both ends" too)',
+     'rjust ljust center'),
     ('table.add_column("name_length", "length(name)")',
      'str_len'),
     ('table.add_column_with_part_of_text("code", from_column="sample_id", characters=[2, 4])',
@@ -3285,9 +3301,9 @@ _NPSTRINGS = [
      '(letters: "^[A-Za-z]+$")',
      'isalnum isalpha isdecimal isdigit isnumeric islower isupper isspace istitle'),
     (_PANDAS_HAND_OVER
-     + ' the other text steps on arrays work (padding at the end or both ends, the last match, '
-     'repeating, formatting, comparing text by order, codes); text in simplydata lives in table ' 'columns',
-     'center decode encode expandtabs greater greater_equal less less_equal ljust mod multiply rfind '
+     + ' the other text steps on arrays work (the last match, repeating, formatting, comparing text '
+     'by order, codes); text in simplydata lives in table ' 'columns',
+     'decode encode expandtabs greater greater_equal less less_equal mod multiply rfind '
      'rindex rpartition swapcase translate'),
 ]
 _SPARSE = [

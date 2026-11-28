@@ -131,21 +131,22 @@ def test_table_add_filtered_column_takes_the_fir_options():
 ])
 def test_find_order_for_is_scipys_order_selection(method, finder, design, capsys):
     nums = sensor()
-    nums.keep_each_frequency_that(is_below=10, time_step=0.005, test_method=method, find_order_for={"loss_at": 20})
+    nums.keep_each_frequency_that(is_below=10, time_step=0.005, test_method=method, find_steepness_for={"loss_at": 20})
     n, wn = finder(10, 20, 0.5, 40, fs=200)
     assert f"steepness {n} found by SciPy {finder.__name__}" in capsys.readouterr().out
     assert values(nums) == pytest.approx(signal.sosfiltfilt(design(n, wn), raw()), rel=1e-10, abs=1e-12)
 
 
 def test_find_order_for_a_band_and_the_kaiser_window():
-    system = quiet(sdata.frequency_filter, keep_between=[20, 40], time_step=0.005, find_order_for={"loss_at": [10, 60]})
+    system = quiet(sdata.frequency_filter, keep_between=[20, 40], time_step=0.005,
+                   find_steepness_for={"loss_at": [10, 60]})
     n, wn = signal.buttord([20, 40], [10, 60], 0.5, 40, fs=200)
     b, a = signal.sos2tf(signal.butter(n, wn, btype="bandpass", output="sos", fs=200))
     got = system.table().as_pandas()
     assert got["denominator"].to_numpy() == pytest.approx(a, rel=1e-9, abs=1e-12)
     nums = sensor()
     quiet(nums.keep_each_frequency_that, is_below=10, time_step=0.005, test_method="fir",
-          find_order_for={"loss_at": 20})
+          find_steepness_for={"loss_at": 20})
     numtaps, beta = signal.kaiserord(40, 10 / 100)
     numtaps += 1 - numtaps % 2
     taps = signal.firwin(numtaps, 15, window=("kaiser", beta), fs=200)
@@ -154,15 +155,15 @@ def test_find_order_for_a_band_and_the_kaiser_window():
 
 def test_find_order_for_is_checked():
     with pytest.raises(SimplydataError, match="above the cutoff"):
-        quiet(sensor().keep_each_frequency_that, is_below=10, time_step=0.005, find_order_for={"loss_at": 5})
+        quiet(sensor().keep_each_frequency_that, is_below=10, time_step=0.005, find_steepness_for={"loss_at": 5})
     with pytest.raises(SimplydataError, match="loss_at"):
-        quiet(sensor().keep_each_frequency_that, is_below=10, time_step=0.005, find_order_for=20)
+        quiet(sensor().keep_each_frequency_that, is_below=10, time_step=0.005, find_steepness_for=20)
     with pytest.raises(SimplydataError, match="bessel"):
         quiet(sensor().keep_each_frequency_that, is_below=10, time_step=0.005, test_method="bessel",
-              find_order_for={"loss_at": 20})
+              find_steepness_for={"loss_at": 20})
     with pytest.raises(SimplydataError, match="leave"):
         quiet(sensor().keep_each_frequency_that, is_below=10, time_step=0.005, steepness=6,
-              find_order_for={"loss_at": 20})
+              find_steepness_for={"loss_at": 20})
 
 
 # ---------------------------------------------------------------------------------------- analog filters
@@ -173,7 +174,7 @@ def test_find_order_for_is_checked():
     ("elliptic", lambda: signal.ellipap(4, 0.5, 40)),
 ])
 def test_analog_band_filter_is_the_prototype_moved_by_lp2bp(method, prototype):
-    system = quiet(sdata.frequency_filter, keep_between=[1, 5], analog=True, test_method=method)
+    system = quiet(sdata.frequency_filter, keep_between=[1, 5], continuous_time=True, test_method=method)
     z, p, k = prototype()
     w0, bw = 2 * np.pi * np.sqrt(1 * 5), 2 * np.pi * (5 - 1)
     zz, pp, kk = signal.lp2bp_zpk(z, p, k, wo=w0, bw=bw)  # analog: the band edges as given, nothing pre-warped
@@ -189,20 +190,20 @@ def test_analog_band_filter_is_the_prototype_moved_by_lp2bp(method, prototype):
     ("keep_above", lambda z, p, k: signal.lp2hp_zpk(z, p, k, wo=2 * np.pi * 3)),
 ])
 def test_analog_low_and_high_are_lp2lp_and_lp2hp(option, move):
-    system = quiet(sdata.frequency_filter, analog=True, **{option: 3})
+    system = quiet(sdata.frequency_filter, continuous_time=True, **{option: 3})
     zz, pp, kk = move(*signal.buttap(4))
     poles = system._poles()
     assert np.sort_complex(poles) == pytest.approx(np.sort_complex(pp), rel=1e-10)
 
 
 def test_analog_band_stop_and_bessel_and_the_order_found():
-    system = quiet(sdata.frequency_filter, remove_between=[1, 5], analog=True)
+    system = quiet(sdata.frequency_filter, remove_between=[1, 5], continuous_time=True)
     pp = signal.lp2bs_zpk(*signal.buttap(4), wo=2 * np.pi * np.sqrt(5), bw=2 * np.pi * 4)[1]
     assert np.sort_complex(system._poles()) == pytest.approx(np.sort_complex(pp), rel=1e-8)
-    system = quiet(sdata.frequency_filter, keep_below=3, analog=True, test_method="bessel")
+    system = quiet(sdata.frequency_filter, keep_below=3, continuous_time=True, test_method="bessel")
     pp = signal.lp2lp_zpk(*signal.besselap(4, norm="phase"), wo=2 * np.pi * 3)[1]
     assert np.sort_complex(system._poles()) == pytest.approx(np.sort_complex(pp), rel=1e-10)
-    system = quiet(sdata.frequency_filter, keep_below=3, analog=True, find_order_for={"loss_at": 6})
+    system = quiet(sdata.frequency_filter, keep_below=3, continuous_time=True, find_steepness_for={"loss_at": 6})
     n, wn = signal.buttord(2 * np.pi * 3, 2 * np.pi * 6, 0.5, 40, analog=True)
     assert len(system._poles()) == n
     pp = signal.butter(n, wn, analog=True, output="zpk")[1]
@@ -210,16 +211,16 @@ def test_analog_band_stop_and_bessel_and_the_order_found():
 
 
 def test_analog_filter_is_continuous_and_refuses_steps():
-    system = quiet(sdata.frequency_filter, keep_below=3, analog=True)
+    system = quiet(sdata.frequency_filter, keep_below=3, continuous_time=True)
     assert system._time_step is None
     w = 2 * np.pi * np.array([1.0, 3.0, 9.0])
     got = quiet(system.frequency_response, between=[1, 9], how_many=3).as_pandas()["gain"].to_numpy()
     b, a = signal.butter(4, 2 * np.pi * 3, analog=True)
     assert got == pytest.approx(np.abs(signal.freqs(b, a, worN=w)[1]), rel=1e-10)
     with pytest.raises(SimplydataError, match="leave out time_step"):
-        quiet(sdata.frequency_filter, keep_below=3, analog=True, time_step=0.01)
+        quiet(sdata.frequency_filter, keep_below=3, continuous_time=True, time_step=0.01)
     with pytest.raises(SimplydataError, match="notch"):
-        quiet(sdata.frequency_filter, remove_at=3, analog=True)
+        quiet(sdata.frequency_filter, remove_at=3, continuous_time=True)
 
 
 # ---------------------------------------------------------------------------------------- starts, delay, gammatone
@@ -409,8 +410,9 @@ def test_find_phase_locking_to_is_vectorstrength():
 
 # ---------------------------------------------------------------------------------------- help pointers
 @pytest.mark.parametrize("typed, word", [
-    ("scipy.signal.buttord", "find_order_for"), ("signal.kaiserord", "find_order_for"),
-    ("signal.lp2bp", "analog=True"), ("scipy.signal.buttap", "analog=True"), ("signal.tf2sos", 'form="sections"'),
+    ("scipy.signal.buttord", "find_steepness_for"), ("signal.kaiserord", "find_steepness_for"),
+    ("signal.lp2bp", "continuous_time=True"), ("scipy.signal.buttap", "continuous_time=True"),
+    ("signal.tf2sos", 'form="sections"'),
     ("signal.residue", "partial fractions"), ("signal.invres", "residues="), ("signal.place_poles", "move_poles_to"),
     ("signal.group_delay", "with_delay=True"), ("signal.stft", "over_time=True"), ("signal.istft", "inverse"),
     ("signal.zoom_fft", "between="), ("signal.czt", "between="), ("signal.firwin", '"fir"'),
@@ -447,7 +449,7 @@ def test_two_dimensional_and_helper_names_point_to_the_hand_over(capsys):
 ])
 def test_analog_filters_keep_every_coefficient_scipy_designed(options, design):
     """The relative noise trim of System once zeroed the small real coefficients of an analog design."""
-    system = quiet(sdata.frequency_filter, analog=True, **options)
+    system = quiet(sdata.frequency_filter, continuous_time=True, **options)
     b, a = design()
     assert len(system._poles()) == len(a) - 1
     f = np.array([0.5, 1.0, 2.0]) * (options.get("keep_below") or options.get("keep_above") or 2.5)
@@ -486,7 +488,7 @@ def test_group_delay_of_a_narrow_band_is_added_up_over_its_sections(capsys):
 
 def test_find_order_for_run_both_ways_says_the_losses_double(capsys):
     quiet_out = sensor()
-    quiet_out.keep_each_frequency_that(is_below=10, time_step=0.005, find_order_for={"loss_at": 20})
+    quiet_out.keep_each_frequency_that(is_below=10, time_step=0.005, find_steepness_for={"loss_at": 20})
     out = capsys.readouterr().out
     assert "the losses double: at most 1 dB lost where it keeps and at least 80 dB removed" in out
     assert "steepness 16 in effect" in out

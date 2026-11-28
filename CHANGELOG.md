@@ -5,6 +5,57 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: batch 31: pandas and Polars text, dates, files and JSON (families for 100 %, batch 31)
+
+Approved by Manish 2026-11-28 (T1-T15). Each works on pandas and Polars tables and gives one answer on both:
+
+- `table.fill_text_to_length_in("code", to_length=8, at="end", with_character="-")` fills text up to a length at the
+  end, the start or both ends (pandas `str.pad`, Polars `str.pad_start` / `str.pad_end`); `add_zeros_in_front_of`
+  stays for zeros in front of numbers written as text.
+- `table.turn_into_sentence_case("comment")`: a capital for the first letter of the whole text only (pandas
+  `str.capitalize`, on both engines).
+- `table.turn_into_standard_characters("species", form="NFC")`: one way of writing accented letters, so "é" typed
+  two ways matches (pandas `str.normalize`).
+- `table.split_column("raw", written_as="json")`: JSON text in a column becomes one column for each field (Polars
+  `str.json_decode` and `unnest`); a record (struct) column, as Parquet files keep them, splits without
+  `written_as=`.
+- `table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")`: one value out of JSON
+  text (Polars `str.json_path_match`).
+- `table.change_part_of_date_in("visit", part="year", to=2026)` sets one part of each date (Polars `dt.replace`); a
+  date that would not exist stops with a sentence.
+- `part="millisecond"`, `"microsecond"` and `"nanosecond"` on `add_column_with_part_of_date`, and
+  `counted_in="milliseconds"`, `"microseconds"` and `"nanoseconds"` on `add_column(by_subtracting=...)` (Polars
+  `dt.millisecond`, `dt.total_milliseconds` ...).
+- File types by the end of the name: `.avro` read and written (Polars `read_avro`, `write_avro`), `.orc` read and
+  written (pandas `read_orc`, `to_orc`), `.xml` written (pandas `to_xml`).
+- `sdata.table("run.log", one_row_per_line=True)` reads a text file as one column, one row per line (Polars
+  `read_lines`).
+- `is_a_finite_number(marks)` and Python's own `"resit if took_resit else marks"` in formula text.
+- `table.save("report.html", colour_scale_on=["marks", "hours"])` colours the cells by their value (pandas
+  `Styler.background_gradient`).
+- `numbers.work_on_bits("count zeros")`, `"count leading zeros"`, `"count trailing zeros"`, `"count leading ones"`
+  and `"count trailing ones"` (Polars bit counts).
+- `sdata.number_grid(table)` takes a table of numbers (then `grid.multiply_as_matrix_by`, as pandas `DataFrame.dot`).
+- `table.save("by_site/", one_file_for_each="site")` writes one file for each group (Polars
+  `write_parquet(partition_by=)`; CSV files with a file name such as `"by_site/sales.csv"`).
+
+The pandas and Polars names these close (`str.pad`, `str.center`, `str.capitalize`, `str.normalize`, `unnest`,
+`str.json_decode`, `str.json_path_match`, `dt.replace`, `dt.millisecond`, `read_orc`, `read_avro`, `read_lines`,
+`to_orc`, `to_xml`, `write_avro`, `is_finite`, the bit counts, `zip_with`, `dot`, `PartitionBy` ...) now point to
+their words. HDF5 (`.h5`) and OpenDocument (`.ods`) files wait for the owner's decision on a new optional dependency
+(PyTables, fastexcel).
+
+### Changed: 11 option names (old names still work)
+
+Approved by Manish 2026-11-28 (retro name review). Each old name still works, with a one-line note:
+`analog=` is `continuous_time=` (`sdata.frequency_filter`), `basis=` is `written_as=` (`curve.show_pieces`),
+`brewer_type=` is `brewer_kind=` (`sdata.pick_colours_with_sliders`), `colour_letters=` is `one_letter_colours=`
+(`chart.use_style`), `digits=` is `how_many_digits=` (`formula.show_as_decimal`), `find_order_for=` is
+`find_steepness_for=` (`sdata.frequency_filter` and the filter words), `from_the_left=` is `other_first=`
+(`grid.multiply_as_matrix_by`), `over_lines=` is `one_term_per_line=` (`formula.show_as_latex`), and three
+distribution parameters: `skew` is `asymmetry` (`sdata.distribution("stable")`), `terms` is `how_many_terms`
+(`"irwin-hall"`) and `values` is `how_many_values` (`"boltzmann"`).
+
 ### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
 
 Approved by Manish 2026-11-28 ("Yes go ahead"). The final audit counted 1,016 names whose help hands over to the
