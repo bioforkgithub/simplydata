@@ -6080,7 +6080,7 @@ fig
 \wordentry{chart.draw\_bars()}{word:draw-bars}
 Bars. \code{chart.\allowbreak{}draw\_\allowbreak{}bars(x=\textquotedbl{}name\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
 
-\code{colour=\textquotedbl{}class\textquotedbl{}} gives each group its own colour, or \code{colour=\textquotedbl{}blue\textquotedbl{}} one colour. \code{show=} says what each bar stands for when a group has many rows: \code{\textquotedbl{}average\textquotedbl{}} (default), \code{\textquotedbl{}median\textquotedbl{}}, \code{\textquotedbl{}total\textquotedbl{}}, \code{\textquotedbl{}count\textquotedbl{}}, \code{\textquotedbl{}smallest\textquotedbl{}}, \code{\textquotedbl{}biggest\textquotedbl{}} or \code{\textquotedbl{}standard deviation\textquotedbl{}}. \code{error=\textquotedbl{}standard deviation\textquotedbl{}}, \code{\textquotedbl{}standard error\textquotedbl{}} or \code{\textquotedbl{}confidence interval\textquotedbl{}} adds error bars (with \code{show=\textquotedbl{}average\textquotedbl{}}); a line says which one was drawn. \code{stacked=True} puts groups on top of each other; \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each stack 100 \%, so the bars show shares of the total (\code{show=\textquotedbl{}total\textquotedbl{}} is then the normal); \code{sideways=True} lays bars down. \code{transparency=0.\allowbreak{}5} makes them half see-through (0 is solid). \code{hatched=True} fills each group's bars with its own pattern (lines, crosses, dots ...), so the groups differ without colour too: for print in black and white and for readers who do not see some colours.
+\code{colour=\textquotedbl{}class\textquotedbl{}} gives each group its own colour, or \code{colour=\textquotedbl{}blue\textquotedbl{}} one colour. \code{show=} says what each bar stands for when a group has many rows: \code{\textquotedbl{}average\textquotedbl{}} (default), \code{\textquotedbl{}median\textquotedbl{}}, \code{\textquotedbl{}total\textquotedbl{}}, \code{\textquotedbl{}count\textquotedbl{}}, \code{\textquotedbl{}smallest\textquotedbl{}}, \code{\textquotedbl{}biggest\textquotedbl{}} or \code{\textquotedbl{}standard deviation\textquotedbl{}}. \code{error=\textquotedbl{}standard deviation\textquotedbl{}}, \code{\textquotedbl{}standard error\textquotedbl{}} or \code{\textquotedbl{}confidence interval\textquotedbl{}} adds error bars (with \code{show=\textquotedbl{}average\textquotedbl{}}); a line says which one was drawn. \code{stacked=True} puts groups on top of each other; \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each stack 100 \%, so the bars show shares of the total (\code{show=\textquotedbl{}total\textquotedbl{}} is then the normal); \code{sideways=True} lays bars down. \code{transparency=0.\allowbreak{}5} makes them half see-through (0 is solid). \code{hatched=True} fills each group's bars with its own pattern (lines, crosses, dots ...), so the groups differ without colour too: for print in black and white and for readers who do not see some colours. \code{drawn\_\allowbreak{}as=\textquotedbl{}hats\textquotedbl{}} (with \code{colour=} a column of two groups) draws the first group as bars and the second as an open box from the top of the first bar to its own value, like a hat, so the change shows (a hat graph). The first group (the base) is the one \code{draw\_\allowbreak{}bars} lists first: numbers and dates from small to big (2020 before 2021), words in the order they first appear (\code{chart.\allowbreak{}order\_\allowbreak{}legend(.\allowbreak{}.\allowbreak{}.\allowbreak{})} changes it).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6093,6 +6093,7 @@ Bars. \code{chart.\allowbreak{}draw\_\allowbreak{}bars(x=\textquotedbl{}name\tex
 \code{sideways=} & normally \code{False}\\
 \code{transparency=} & \\
 \code{hatched=} & normally \code{False}\\
+\code{drawn\_\allowbreak{}as=} & normally \code{\textquotedbl{}bars\textquotedbl{}}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-bars]{How simplydata chooses methods}, page \pageref{basis:draw-bars}: the default, the evidence and the checks.}
@@ -6152,12 +6153,38 @@ ax.set_ylabel("percent of total marks")                                     # (2
 \undertext{The groups keep the order they appear in (\code{order\_\allowbreak{}legend} changes it). simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the bars and the axis labels (the chart's data, not its pixels).}
 \end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_bars_drawn_as.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same bars, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{drawn\_\allowbreak{}as=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("weather.csv")
+wide = df[df["city"] != "Frostby"].pivot_table(index="month", columns="city", values="rain", sort=False)
+fig, ax = plt.subplots()
+# draw_bars(x="month", y="rain", colour="city", drawn_as="hats")
+first, second = wide.iloc[:, 0], wide.iloc[:, 1]                        # (1)
+where = np.arange(len(wide))
+ax.bar(where, first, width=0.6, label=wide.columns[0])
+ax.bar(where, second - first, bottom=first, width=0.6, fill=False, linewidth=2,  # (2)
+       label=wide.columns[1])
+ax.set_xticks(where, wide.index); ax.set(xlabel="month", ylabel="rain")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the first group (in the order of the table) is the base bar and the second the hat; the bars are 0.6 of the room for each x wide.}
+\undertext{(2) the hat is an open box from the top of the base bar to the second group's value (\code{bottom=} the first values, \code{fill=False}), so it shows the change, up or down (a hat graph, Witt 2019).}
+\undertext{The legend shows a filled box for the base and an open one for the hat. The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the bars, the tick labels and the axis labels (the chart's data, not its pixels).}
+\end{underneathbox}
 \wordentry{chart.draw\_lines()}{word:draw-lines}
 Lines. \code{chart.\allowbreak{}draw\_\allowbreak{}lines(x=\textquotedbl{}month\textquotedbl{},\allowbreak{} y=\textquotedbl{}temperature\textquotedbl{},\allowbreak{} colour=\textquotedbl{}city\textquotedbl{})} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})})
 
 \code{colour=\textquotedbl{}city\textquotedbl{}} draws one line per group. \code{with\_\allowbreak{}dots=True} marks each point. \code{dashed=True} draws a dashed line; \code{dashed=\textquotedbl{}city\textquotedbl{}} gives each city its own dash pattern (with \code{colour=\textquotedbl{}city\textquotedbl{}} too, the lines differ in colour and dashes). \code{dotted=True} draws a dotted line. \code{show=} works as in bars (not \code{\textquotedbl{}count\textquotedbl{}}). \code{error=\textquotedbl{}standard deviation\textquotedbl{}}, \code{\textquotedbl{}standard error\textquotedbl{}} or \code{\textquotedbl{}confidence interval\textquotedbl{}} adds a shaded band; a line says which one was drawn. \code{thickness=3} draws thicker lines (normal is 2, in points); \code{transparency=0.\allowbreak{}5} makes them half see-through (0 is solid). \code{joined\_\allowbreak{}by=} says how the points are joined, as in \code{table.\allowbreak{}find\_\allowbreak{}values\_\allowbreak{}at()}: \code{\textquotedbl{}straight lines\textquotedbl{}} (normal), \code{\textquotedbl{}smooth curve\textquotedbl{}} (natural cubic spline), \code{\textquotedbl{}curve without overshoot\textquotedbl{}} (PCHIP), \code{\textquotedbl{}steps\textquotedbl{}} (each value stays until the next point), \code{\textquotedbl{}nearest\textquotedbl{}}; experts: \code{\textquotedbl{}akima\textquotedbl{}}, \code{\textquotedbl{}makima\textquotedbl{}}, \code{\textquotedbl{}not-a-knot\textquotedbl{}}, \code{\textquotedbl{}periodic\textquotedbl{}}. Curves need numbers on x and y. \code{in\_\allowbreak{}row\_\allowbreak{}order=True} joins the points in the order of the rows, not from the smallest x, and draws every row (no average): a path, such as a ship's track by longitude and latitude (seaborn so.Path, \code{lineplot( sort=False,\allowbreak{} estimator=None)}):\\{}
 \codeline{chart.draw\_lines(x=\textquotedbl{}longitude\textquotedbl{}, y=\textquotedbl{}latitude\textquotedbl{}, in\_row\_order=True)}\\{}
-\code{move\_\allowbreak{}layer\_\allowbreak{}by=0.\allowbreak{}2} moves the lines 0.2 along x (a group on a group axis is 1 wide), so two layers sit side by side (seaborn so.Shift).
+\code{move\_\allowbreak{}layer\_\allowbreak{}by=0.\allowbreak{}2} moves the lines 0.2 along x (a group on a group axis is 1 wide), so two layers sit side by side (seaborn so.Shift). \code{dashed=[6,\allowbreak{} 2]} draws your own dashes: a dash 6 long, then a gap 2 long (more pairs for longer patterns); as in matplotlib, the lengths are in line widths, so the dashes grow with \code{thickness=}. \code{with\_\allowbreak{}dots\_\allowbreak{}every=10} marks only every 10th point with a dot (\code{with\_\allowbreak{}dots=True} marks each one). \code{colour\_\allowbreak{}changes\_\allowbreak{}with=\textquotedbl{}speed\textquotedbl{}} colours one line along its length by a number column, with a colour bar (\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(.\allowbreak{}.\allowbreak{}.\allowbreak{})} chooses the colours; \code{steps=[.\allowbreak{}.\allowbreak{}.\allowbreak{}]} colours it by bands, such as below and above 0). \code{empty\_\allowbreak{}cells=\textquotedbl{}break the line\textquotedbl{}} leaves a gap where a value is empty; normally (\code{\textquotedbl{}leave out\textquotedbl{}}) the line joins the points on both sides of it.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6174,6 +6201,9 @@ Lines. \code{chart.\allowbreak{}draw\_\allowbreak{}lines(x=\textquotedbl{}month\
 \code{dotted=} & normally \code{False}\\
 \code{in\_\allowbreak{}row\_\allowbreak{}order=} & normally \code{False}\\
 \code{move\_\allowbreak{}layer\_\allowbreak{}by=} & \\
+\code{with\_\allowbreak{}dots\_\allowbreak{}every=} & \\
+\code{colour\_\allowbreak{}changes\_\allowbreak{}with=} & \\
+\code{empty\_\allowbreak{}cells=} & normally \code{\textquotedbl{}leave out\textquotedbl{}}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-lines]{How simplydata chooses methods}, page \pageref{basis:draw-lines}: the default, the evidence and the checks.}
@@ -6229,6 +6259,91 @@ fig
 \undertext{(1) every row, joined in the order of the rows (no average, no sorting by x).}
 \undertext{simplydata also sets its own look (colours, fonts, frame).}
 \undertext{\textit{Checked:} a test runs both and compares the lines (the chart's data, not its pixels).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{dashed=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+fig, ax = plt.subplots()
+# draw_lines(x="month_number", y="temperature", dashed=[6, 2])
+sns.lineplot(df, x="month_number", y="temperature", linestyle=(0, (6, 2)), ax=ax)  # (1)
+line = ax.lines[0]
+offset, (dash, gap) = line._unscaled_dash_pattern
+pd.DataFrame({"x": line.get_xdata(), "y": line.get_ydata(), "dash": dash, "gap": gap})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) your own dash pattern is matplotlib's \code{linestyle=}(0, (6, 2)): dashes 6 line widths long with gaps of 2 (matplotlib scales them by the width of the line).}
+\undertext{The points of the line (the average of each month) and its dash pattern are compared. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{with\_\allowbreak{}dots\_\allowbreak{}every=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("sensor.csv")
+fig, ax = plt.subplots()
+# draw_lines(x="time", y="signal", with_dots_every=50)
+sns.lineplot(df, x="time", y="signal", marker="o", markevery=50, ax=ax)  # (1)
+line = ax.lines[0]
+every = line.get_markevery()
+pd.DataFrame({"x of dot": line.get_xdata()[::every], "y of dot": line.get_ydata()[::every],
+              "marker": line.get_marker()})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a dot on every 50th point only: matplotlib \code{plot(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} marker=\textquotedbl{}o\textquotedbl{},\allowbreak{} markevery=50)}, which seaborn lineplot passes on.}
+\undertext{The points that carry a dot, and the dot's shape, are compared. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_lines_colour_changes_with.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same short lines drawn as one set, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{colour\_\allowbreak{}changes\_\allowbreak{}with=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+df = pd.read_csv("weather.csv")
+fig, ax = plt.subplots()
+# draw_lines(x="month_number", y="temperature", colour_changes_with="rain")
+mean = df.groupby("month_number")[["temperature", "rain"]].mean()        # (1)
+points = np.column_stack([mean.index, mean["temperature"]])
+pieces = LineCollection(np.stack([points[:-1], points[1:]], axis=1), cmap="viridis", linewidths=2)
+pieces.set_array((mean["rain"].to_numpy()[:-1] + mean["rain"].to_numpy()[1:]) / 2)  # (2)
+pieces.set_clim(mean["rain"].min(), mean["rain"].max())                  # (3)
+ax.add_collection(pieces); ax.autoscale_view()
+fig.colorbar(pieces, ax=ax, label="rain")
+ax.set(xlabel="month_number", ylabel="temperature")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) one point for each x, the average of its rows, for the line and for its colour.}
+\undertext{(2) each piece between two points takes the colour of the average of its two ends (a matplotlib LineCollection with \code{array=}), on the colour scale of \code{use\_\allowbreak{}colour\_\allowbreak{}scale}.}
+\undertext{(3) the colour scale runs from the lowest to the highest value at the points (not at the pieces), as for coloured dots.}
+\undertext{A colour bar names the colour column. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the short lines drawn as one set, the colour bar and the axis labels (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_lines_empty_cells.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{empty\_\allowbreak{}cells=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, matplotlib.pyplot as plt
+fig, ax = plt.subplots()
+# draw_lines(x="day", y="oxygen", empty_cells="break the line")
+ax.plot([1, 2, 3, 4, 5, 6, 7], [8.1, 7.9, np.nan, np.nan, 7.2, 7.5, 7.0], linewidth=2)  # (1)
+ax.set(xlabel="day", ylabel="oxygen")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the empty values stay in the line as NaN, so matplotlib leaves a gap there; the normal \code{empty\_\allowbreak{}cells=\textquotedbl{}leave out\textquotedbl{}} joins the points on both sides (seaborn drops the rows).}
+\undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the lines and the axis labels (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.draw\_dots()}{word:draw-dots}
 Dots (a scatter chart). \code{chart.\allowbreak{}draw\_\allowbreak{}dots(x=\textquotedbl{}hours\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
@@ -6327,7 +6442,7 @@ fig
 A line with the space under it coloured in.\\{}
 \codeline{chart.draw\_area(x=\textquotedbl{}year\textquotedbl{}, y=\textquotedbl{}population\textquotedbl{}, colour=\textquotedbl{}country\textquotedbl{}) (with sdata.get\_example(\textquotedbl{}growth\textquotedbl{}))}
 
-\code{colour=\textquotedbl{}country\textquotedbl{}} gives each group its own area; \code{stacked=True} piles the groups on top of each other, so the top edge shows the total; \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each x 100 \%, so the areas show shares. \code{transparency=0.\allowbreak{}3} sets how see-through the coloured space is (0 is solid); \code{thickness=3} makes its top line thicker. \code{hatched=True} fills each area with its own pattern.
+\code{colour=\textquotedbl{}country\textquotedbl{}} gives each group its own area; \code{stacked=True} piles the groups on top of each other, so the top edge shows the total; \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each x 100 \%, so the areas show shares. \code{stacked=\textquotedbl{}around the middle\textquotedbl{}} piles them on both sides of a middle line, and \code{stacked=\textquotedbl{}stream\textquotedbl{}} lets the piles flow around a wavy middle line (a streamgraph, matplotlib stackplot \code{baseline=\textquotedbl{}weighted\_\allowbreak{}wiggle\textquotedbl{}}). \code{joined\_\allowbreak{}by=\textquotedbl{}steps\textquotedbl{}} draws each value as a flat step until the next x (as \code{draw\_\allowbreak{}lines} does), and \code{down\_\allowbreak{}to=10} fills down to 10 instead of 0 (matplotlib \code{stairs(fill=True,\allowbreak{} baseline=)}). \code{transparency=0.\allowbreak{}3} sets how see-through the coloured space is (0 is solid); \code{thickness=3} makes its top line thicker. \code{hatched=True} fills each area with its own pattern.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6338,6 +6453,8 @@ A line with the space under it coloured in.\\{}
 \code{transparency=} & \\
 \code{thickness=} & \\
 \code{hatched=} & normally \code{False}\\
+\code{joined\_\allowbreak{}by=} & normally \code{\textquotedbl{}straight lines\textquotedbl{}}\\
+\code{down\_\allowbreak{}to=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-area]{How simplydata chooses methods}, page \pageref{basis:draw-area}: the default, the evidence and the checks.}
@@ -6373,6 +6490,70 @@ ax.set(xlabel="month_number", ylabel="temperature")
 \undertext{(2) the space under the line is filled down to 0 in the same colour, see-through (alpha 0.35), so areas of several groups show through each other.}
 \undertext{With \code{colour=} each group gets its own area; \code{stacked=True} piles them up (matplotlib stackplot, alpha 0.85) so the top edge is the total. The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the lines, the filled shapes, the colours of the filled shapes and the axis labels (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_area_joined_by.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{joined\_\allowbreak{}by=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("weather.csv")
+fig, ax = plt.subplots()
+# draw_area(x="month_number", y="rain", joined_by="steps")
+mean = df.groupby("month_number")["rain"].mean()
+ax.fill_between(mean.index, mean, 0, step="post", color="#0072B2", alpha=0.35, linewidth=0)  # (1)
+ax.plot(mean.index, mean, drawstyle="steps-post", color="#0072B2")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each value stays until the next x (\code{step=\textquotedbl{}post\textquotedbl{}}), as \code{draw\_\allowbreak{}lines} draws its steps, for the edge and the filled area alike.}
+\undertext{The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the lines and the filled shapes (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_area_down_to.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{down\_\allowbreak{}to=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("weather.csv")
+fig, ax = plt.subplots()
+# draw_area(x="month_number", y="temperature", down_to=5)
+mean = df.groupby("month_number")["temperature"].mean()
+ax.fill_between(mean.index, mean, 5, color="#0072B2", alpha=0.35, linewidth=0)  # (1)
+ax.plot(mean.index, mean, color="#0072B2")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the area is filled from the line down (or up) to 5 instead of 0 (\code{fill\_\allowbreak{}between(y,\allowbreak{} 5)}; matplotlib stairs calls it \code{baseline=}).}
+\undertext{The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the lines and the filled shapes (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_area_stacked.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same filled shapes, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{stacked=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("growth.csv")
+fig, ax = plt.subplots()
+# draw_area(x="year", y="population", colour="country", stacked="stream")
+wide = df.pivot_table(index="year", columns="country", values="population", sort=False)
+ax.stackplot(wide.index, *[wide[c].fillna(0) for c in wide.columns], labels=wide.columns,
+             alpha=0.85, baseline="weighted_wiggle")                     # (1)
+ax.legend(title="country")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{\textquotedbl{}stream\textquotedbl{}} piles the groups around a wavy middle line that moves as little as it can (a streamgraph, stackplot \code{baseline=\textquotedbl{}weighted\_\allowbreak{}wiggle\textquotedbl{}}); \code{\textquotedbl{}around the middle\textquotedbl{}} piles them evenly around 0 (\code{baseline=\textquotedbl{}sym\textquotedbl{}}).}
+\undertext{The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the filled shapes and the legend (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.draw\_histogram()}{word:draw-histogram}
 Bars that count how many values fall in each range. \code{chart.\allowbreak{}draw\_\allowbreak{}histogram(x=\textquotedbl{}marks\textquotedbl{},\allowbreak{} with\_\allowbreak{}bins=10)} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
@@ -6568,9 +6749,9 @@ sns.violinplot(df, x="class", y="marks", hue="breakfast", split=True,
 A grid of coloured squares, one colour for each number.\\{}
 \codeline{chart.draw\_heatmap(x=\textquotedbl{}month\textquotedbl{}, y=\textquotedbl{}city\textquotedbl{}, value=\textquotedbl{}rain\textquotedbl{}, with\_numbers=True) (with sdata.get\_example(\textquotedbl{}weather\textquotedbl{}))}
 
-With no columns named, every number column of the table is used (rows are the table's rows): \code{chart.\allowbreak{}draw\_\allowbreak{}heatmap(with\_\allowbreak{}numbers=True)}. \code{with\_\allowbreak{}numbers=True} writes the number in each square. \code{cluster=True} puts similar rows and columns next to each other and draws a tree of how alike they are.\\{}
-\codeline{chart.use\_colour\_scale(...) chooses the colours. transparency=0.3 lets grid lines show through.}\\{}
-\code{z=} means the same as \code{value=}, as on \code{draw\_\allowbreak{}contour} and \code{draw\_\allowbreak{}surface}.
+With no columns named, every number column of the table is used (rows are the table's rows): \code{chart.\allowbreak{}draw\_\allowbreak{}heatmap(with\_\allowbreak{}numbers=True)}. \code{x=} and \code{value=} without \code{y=} draw one strip of squares (a barcode): \code{chart.\allowbreak{}draw\_\allowbreak{}heatmap(x=\textquotedbl{}position\textquotedbl{},\allowbreak{} value=\textquotedbl{}signal\textquotedbl{})}. \code{with\_\allowbreak{}numbers=True} writes the number in each square. \code{cluster=True} puts similar rows and columns next to each other and draws a tree of how alike they are.\\{}
+\codeline{chart.use\_colour\_scale(...) chooses the colours. transparency=0.3 lets grid lines show through;}\\{}
+\code{transparency=\textquotedbl{}uncertainty\textquotedbl{}} takes how see-through each square is from that column (0 solid, 1 gone). \code{z=} means the same as \code{value=}, as on \code{draw\_\allowbreak{}contour} and \code{draw\_\allowbreak{}surface}. \code{smoothed=True} blends the squares into each other (matplotlib imshow \code{interpolation=\textquotedbl{}bilinear\textquotedbl{}}; experts can name another of matplotlib's smoothings, such as \code{smoothed=\textquotedbl{}bicubic\textquotedbl{}} or \code{\textquotedbl{}lanczos\textquotedbl{}}). \code{with\_\allowbreak{}true\_\allowbreak{}spacing=True} puts each square at its own x and y numbers, so unevenly spaced numbers keep their distances (pcolormesh; not the same as \code{use\_\allowbreak{}true\_\allowbreak{}shape()}, which keeps one unit of x as long as one of y). \code{only\_\allowbreak{}non\_\allowbreak{}zero=True} colours only the squares that are not zero (a map of a sparse grid, as matplotlib spy). \code{with\_\allowbreak{}height\_\allowbreak{}lines=True} draws lines of equal height (contour lines) over the squares, as \code{draw\_\allowbreak{}surface} does. \code{light\_\allowbreak{}from=\textquotedbl{}top left\textquotedbl{}} lights the map from that side, so slopes show as light and shadow (hill shading, matplotlib LightSource): \code{\textquotedbl{}top\textquotedbl{}}, \code{\textquotedbl{}top right\textquotedbl{}}, \code{\textquotedbl{}right\textquotedbl{}}, \code{\textquotedbl{}bottom right\textquotedbl{}}, \code{\textquotedbl{}bottom\textquotedbl{}}, \code{\textquotedbl{}bottom left\textquotedbl{}}, \code{\textquotedbl{}left\textquotedbl{}}, \code{\textquotedbl{}top left\textquotedbl{}}, or a compass angle in degrees.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6581,6 +6762,11 @@ With no columns named, every number column of the table is used (rows are the ta
 \code{cluster=} & normally \code{False}\\
 \code{transparency=} & \\
 \code{z=} & \\
+\code{smoothed=} & normally \code{False}\\
+\code{with\_\allowbreak{}true\_\allowbreak{}spacing=} & normally \code{False}\\
+\code{only\_\allowbreak{}non\_\allowbreak{}zero=} & normally \code{False}\\
+\code{with\_\allowbreak{}height\_\allowbreak{}lines=} & normally \code{False}\\
+\code{light\_\allowbreak{}from=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-heatmap]{How simplydata chooses methods}, page \pageref{basis:draw-heatmap}: the default, the evidence and the checks.}
@@ -6621,6 +6807,118 @@ ax.tick_params(axis="y", rotation=0)
 \undertext{(3) numbers on both sides of 0 get blue below and red above, with white at 0 (the scale goes equally far both ways); otherwise the viridis colours, safe for colour-blind readers. \code{use\_\allowbreak{}colour\_\allowbreak{}scale()} chooses others.}
 \undertext{A colour bar is added beside the cells (fig.colorbar). With no columns named every number column of the table is drawn; \code{cluster=True} puts similar rows and columns together (SciPy linkage, as seaborn clustermap). simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the coloured cells, the words written on the chart, the place and angle of each word, the tick labels and the angle of the tick labels (the chart's data, not its pixels).}
+\end{underneathbox}
+\undertext{\textbf{With \code{smoothed=}}: \textit{Nothing underneath:} The same cells drawn as a picture that matplotlib smooths between their centres: \code{Axes.\allowbreak{}imshow(values,\allowbreak{} interpolation=\textquotedbl{}bilinear\textquotedbl{},\allowbreak{} extent=(0,\allowbreak{} columns,\allowbreak{} rows,\allowbreak{} 0))} with the heat map's colour map and scale, over the hidden cells (kept for the colour bar). The smoothing is only in the pixels, which \code{chart\_\allowbreak{}facts} does not compare; tests/\code{test\_\allowbreak{}mpl\_\allowbreak{}gallery\_\allowbreak{}batches\_\allowbreak{}1\_\allowbreak{}2}.py checks the picture's numbers and its interpolation.}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{transparency=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from matplotlib.colors import to_hex
+df = pd.read_csv("island.csv")
+df["doubt"] = df["north"] / 20
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+doubt = df.pivot_table(index="north", columns="east", values="doubt", sort=False)
+fig, ax = plt.subplots()
+# draw_heatmap(x="east", y="north", value="height", transparency="doubt")
+sns.heatmap(wide, cmap="RdBu_r", center=0, cbar=False, ax=ax)
+mesh = ax.collections[0]
+mesh.set_alpha(1 - doubt.to_numpy())                                     # (1)
+values = np.ma.filled(mesh.get_array(), np.nan).ravel()
+colours = [to_hex(c, keep_alpha=c[3] < 1) for c in mesh.to_rgba(values, alpha=np.ravel(mesh.get_alpha()))]
+pd.DataFrame({"value": values, "colour": colours})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each cell is as see-through as its value in the column says: 0 is solid, 1 is gone (matplotlib alpha = 1 - the value), so uncertain cells fade.}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number and the colour of every cell, so the colours matplotlib gave the cells are compared, not only the numbers. A number (\code{transparency=0.\allowbreak{}3}) makes every cell see-through alike. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{with\_\allowbreak{}true\_\allowbreak{}spacing=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+fig, ax = plt.subplots()
+# draw_heatmap(x="depth", y="day", value="oxygen", with_true_spacing=True)
+mesh = ax.pcolormesh([1, 2, 5], [0, 3], [[1, 2, 3], [4, 5, 6]], shading="nearest")  # (1)
+corners = mesh.get_coordinates()
+centres = ((corners[:-1, :-1] + corners[1:, 1:]) / 2).reshape(-1, 2)
+pd.DataFrame({"x": centres[:, 0], "y": centres[:, 1], "value": mesh.get_array().ravel()})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each cell sits at its own x and y, with its edges halfway between neighbouring centres and as far again at the ends (matplotlib \code{pcolormesh(shading=\textquotedbl{}nearest\textquotedbl{})}), so uneven depths keep their distances.}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number of every cell and the middle of the cell, halfway between its edges (2.5 for the cell of depth 2, whose edges are 1.5 and 3.5). simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_heatmap_only_non_zero.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same coloured cells, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{only\_\allowbreak{}non\_\allowbreak{}zero=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import numpy as np, matplotlib.pyplot as plt, seaborn as sns
+from matplotlib.colors import ListedColormap
+grid = np.array([[0, 1, 0], [2, 0, 0], [0, 0, 3]])
+fig, ax = plt.subplots()
+# draw_heatmap(x="column", y="row", value="weight", only_non_zero=True)
+shown = (np.abs(grid) > 0).astype(float)                                 # (1)
+sns.heatmap(shown, cmap=ListedColormap(["white", "#0072B2"]), vmin=0, vmax=1, cbar=False, ax=ax)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a cell is shown when its number is not 0, the rule of matplotlib \code{spy(precision=0)}; empty cells count as 0. With only two kinds of cell there is no colour bar.}
+\undertext{simplydata draws the cells as a heat map (seaborn) with the names of the rows and columns, where spy draws a picture. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the coloured cells (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_heatmap_with_height_lines.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same coloured cells, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{with\_\allowbreak{}height\_\allowbreak{}lines=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, ax = plt.subplots()
+sns.heatmap(wide, cmap="RdBu_r", center=0, cbar=False, ax=ax)
+# draw_heatmap(x="east", y="north", value="height", with_height_lines=True)
+centres = np.arange(15) + 0.5                                            # (1)
+ax.contour(centres, centres, wide.to_numpy(), levels=8, colors="black", linewidths=0.8)  # (2)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the lines go through the cell centres (0.5, 1.5 ...), where seaborn puts each cell.}
+\undertext{(2) 8 heights chosen by matplotlib, or the steps of \code{use\_\allowbreak{}colour\_\allowbreak{}scale(steps=)} when it has them; in the colour of the text.}
+\undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the coloured cells and the filled shapes (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_heatmap_light_from.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same coloured cells, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{light\_\allowbreak{}from=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+from matplotlib.colors import LightSource
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, ax = plt.subplots()
+sns.heatmap(wide, cmap="RdBu_r", center=0, cbar=False, ax=ax)
+mesh = ax.collections[0]
+# draw_heatmap(x="east", y="north", value="height", light_from="top left")
+light = LightSource(azdeg=315, altdeg=45)                                # (1)
+lit = light.shade(wide.to_numpy(), cmap=mesh.cmap, norm=mesh.norm, blend_mode="overlay")
+ax.imshow(lit, cmap=mesh.cmap, extent=(0, 15, 15, 0), aspect="auto", interpolation="nearest")
+mesh.set_visible(False)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{\textquotedbl{}top left\textquotedbl{}} is a light from the compass angle 315 degrees, 45 degrees high (matplotlib LightSource), blended over the colours (\code{blend\_\allowbreak{}mode=\textquotedbl{}overlay\textquotedbl{}}): slopes facing the light are lighter.}
+\undertext{The colour bar still explains the colours of the cells under the light. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the coloured cells (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.draw\_pie()}{word:draw-pie}
 A circle cut into slices, one slice per group. \code{chart.\allowbreak{}draw\_\allowbreak{}pie(labels=\textquotedbl{}fruit\textquotedbl{},\allowbreak{} values=\textquotedbl{}count\textquotedbl{})} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}fruit\textquotedbl{})})
@@ -6753,9 +7051,9 @@ ax.legend(title="city", loc="upper left", bbox_to_anchor=(1.05, 1))  # (3)
 A map where each colour band joins places with the same height.\\{}
 \codeline{chart.draw\_contour(x=\textquotedbl{}east\textquotedbl{}, y=\textquotedbl{}north\textquotedbl{}, z=\textquotedbl{}height\textquotedbl{}) (with sdata.get\_example(\textquotedbl{}island\textquotedbl{}))}
 
-\code{z=} is the height (or depth, or temperature). The points can be a full grid or scattered; scattered points are joined up with straight lines in between. \code{filled=False} draws only the lines, with their numbers written on them.\\{}
+\code{z=} is the height (or depth, or temperature). The points can be a full grid or scattered; scattered points are joined up with straight lines in between. On a full grid, empty cells leave a hole. \code{filled=False} draws only the lines, with their numbers written on them. \code{with\_\allowbreak{}numbers=True} writes the numbers on the lines of a filled map too (\code{with\_\allowbreak{}numbers=False} leaves them off the lines); \code{with\_\allowbreak{}decimals=1} writes them with 1 decimal.\\{}
 \codeline{chart.use\_colour\_scale(...) chooses the colours (and steps= the bands).}\\{}
-\code{transparency=0.\allowbreak{}3} lets what is under it show through; \code{thickness=} sets the width of the lines. \code{value=} means the same as \code{z=}, as on \code{draw\_\allowbreak{}heatmap}.
+\code{hatched=True} fills each band with its own pattern as well. \code{only\_\allowbreak{}at=0} draws only the line at that height (or a list of heights); \code{mark\_\allowbreak{}side=\textquotedbl{}below\textquotedbl{}} (or \code{\textquotedbl{}above\textquotedbl{}}) draws short ticks on that side of the lines, for example the side where a limit is kept. \code{transparency=0.\allowbreak{}3} lets what is under it show through; \code{thickness=} sets the width of the lines. \code{value=} means the same as \code{z=}, as on \code{draw\_\allowbreak{}heatmap}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6766,6 +7064,11 @@ A map where each colour band joins places with the same height.\\{}
 \code{transparency=} & \\
 \code{thickness=} & \\
 \code{value=} & \\
+\code{with\_\allowbreak{}numbers=} & \\
+\code{with\_\allowbreak{}decimals=} & \\
+\code{hatched=} & normally \code{False}\\
+\code{only\_\allowbreak{}at=} & \\
+\code{mark\_\allowbreak{}side=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-contour]{How simplydata chooses methods}, page \pageref{basis:draw-contour}: the default, the evidence and the checks.}
@@ -6807,13 +7110,82 @@ ax.set(xlabel="east", ylabel="north")
 \undertext{The lines are thin (0.5 points), white and solid even below 0 (matplotlib dashes one-colour lines there); their colour, width and dashing are not compared. Several heights at one place are averaged. \code{filled=False} draws only the lines, with their heights written on them (clabel). simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the filled shapes, the colours of the filled shapes, the axis labels and the colour bar (the chart's data, not its pixels).}
 \end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_contour_with_numbers.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same words written on the chart, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{with\_\allowbreak{}numbers=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("island.csv")
+fig, ax = plt.subplots()
+wide = df.pivot(index="north", columns="east", values="height")
+gx, gy = np.meshgrid(wide.columns, wide.index)
+bands = ax.contourf(gx, gy, wide.to_numpy(dtype=float), levels=10, cmap="viridis")
+# draw_contour(x="east", y="north", z="height", with_numbers=True)
+edges = ax.contour(bands, colors="white", linewidths=0.5, alpha=0.6, linestyles="solid")
+ax.clabel(edges, colors="black", fontsize="small")                      # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the height of each line written on it (matplotlib clabel), in the colour of the text, also on filled maps; filled maps leave them out unless asked, line maps write them unless \code{with\_\allowbreak{}numbers=False}.}
+\undertext{The numbers written are compared; where they sit, and the gaps they cut in the lines, depend on the size of the letters. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the words written on the chart (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_contour_with_decimals.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same words written on the chart, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{with\_\allowbreak{}decimals=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("island.csv")
+fig, ax = plt.subplots()
+wide = df.pivot(index="north", columns="east", values="height")
+gx, gy = np.meshgrid(wide.columns, wide.index)
+# draw_contour(x="east", y="north", z="height", filled=False, with_decimals=1)
+lines = ax.contour(gx, gy, wide.to_numpy(dtype=float), levels=10, cmap="viridis")
+ax.clabel(lines, fmt=lambda v: f"{v:.1f}", fontsize="small")             # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each height written with 1 decimal (clabel \code{fmt=}); without \code{with\_\allowbreak{}decimals=} matplotlib chooses.}
+\undertext{The numbers written are compared; where they sit depends on the size of the letters. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the words written on the chart (the chart's data, not its pixels).}
+\end{underneathbox}
+\undertext{\textbf{With \code{hatched=}}: \textit{Nothing underneath:} The bands of matplotlib \code{contourf(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} hatches=[\textquotedbl{}//\textquotedbl{},\allowbreak{} \textquotedbl{}\textbackslash{}\textbackslash{}\textbackslash{}\textbackslash{}\textquotedbl{},\allowbreak{} \textquotedbl{}xx\textquotedbl{},\allowbreak{} .\allowbreak{}.\allowbreak{}.\allowbreak{}])} get a pattern each (simplydata's set of patterns, as \code{hatched=} on bars), so the map reads in black and white. The bands are the same as without it; the patterns are pixels, which \code{chart\_\allowbreak{}facts} does not compare, and tests/\code{test\_\allowbreak{}mpl\_\allowbreak{}gallery\_\allowbreak{}batches\_\allowbreak{}1\_\allowbreak{}2}.py checks the patterns.}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_contour_only_at.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same filled shapes, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{only\_\allowbreak{}at=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("island.csv")
+fig, ax = plt.subplots()
+wide = df.pivot(index="north", columns="east", values="height")
+gx, gy = np.meshgrid(wide.columns, wide.index)
+# draw_contour(x="east", y="north", z="height", filled=False, only_at=[25, 50], with_numbers=False)
+lines = ax.contour(gx, gy, wide.to_numpy(dtype=float), levels=[25, 50], cmap="viridis")  # (1)
+fig.colorbar(lines, ax=ax, label="height")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) only the heights asked for (matplotlib \code{levels=[25,\allowbreak{} 50]}); a single height (\code{only\_\allowbreak{}at=50}) gets no colour bar, since its number is written on it.}
+\undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the filled shapes, the words written on the chart and the colour bar (the chart's data, not its pixels).}
+\end{underneathbox}
+\undertext{\textbf{With \code{mark\_\allowbreak{}side=}}: \textit{Nothing underneath:} Short ticks along the line on its lower side: the line set gets matplotlib's path effect \code{patheffects.\allowbreak{}withTickedStroke(angle=-135,\allowbreak{} length=1)} (\code{\textquotedbl{}above\textquotedbl{}}: \code{angle=135}), since matplotlib walks a level line with the higher side on its left. The ticks are pixels drawn by the path effect, which \code{chart\_\allowbreak{}facts} does not compare; tests/\code{test\_\allowbreak{}mpl\_\allowbreak{}gallery\_\allowbreak{}batches\_\allowbreak{}1\_\allowbreak{}2}.py checks the side.}
 \wordentry{chart.draw\_surface()}{word:draw-surface}
 A 3D landscape: \code{z=} is how high the ground is.\\{}
 \codeline{chart.draw\_surface(x=\textquotedbl{}east\textquotedbl{}, y=\textquotedbl{}north\textquotedbl{}, z=\textquotedbl{}height\textquotedbl{}) (with sdata.get\_example(\textquotedbl{}island\textquotedbl{}))}
 
 The points can be a full grid or scattered; scattered points are joined up.\\{}
 \codeline{chart.use\_colour\_scale(...) chooses the colours. transparency=0.3 makes it a little see-through.}\\{}
-\code{as\_\allowbreak{}wires=True} draws the landscape as a net of lines (a wire frame) you can see through; \code{with\_\allowbreak{}height\_\allowbreak{}lines=True} adds lines of equal height (contour lines) on the floor of the box. \code{value=} means the same as \code{z=}.
+\code{as\_\allowbreak{}wires=True} draws the landscape as a net of lines (a wire frame) you can see through; \code{with\_\allowbreak{}height\_\allowbreak{}lines=True} adds lines of equal height (contour lines) on the floor of the box. \code{light\_\allowbreak{}from=\textquotedbl{}top left\textquotedbl{}} lights the landscape from that side (hill shading, matplotlib LightSource; \code{\textquotedbl{}top\textquotedbl{}} is the far end of y): \code{\textquotedbl{}top\textquotedbl{}}, \code{\textquotedbl{}top right\textquotedbl{}}, \code{\textquotedbl{}right\textquotedbl{}}, ... or a compass angle in degrees. \code{value=} means the same as \code{z=}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6824,6 +7196,7 @@ The points can be a full grid or scattered; scattered points are joined up.\\{}
 \code{as\_\allowbreak{}wires=} & normally \code{False}\\
 \code{with\_\allowbreak{}height\_\allowbreak{}lines=} & normally \code{False}\\
 \code{value=} & \\
+\code{light\_\allowbreak{}from=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-surface]{How simplydata chooses methods}, page \pageref{basis:draw-surface}: the default, the evidence and the checks.}
@@ -6909,6 +7282,7 @@ ax.set_xlabel("east"); ax.set_ylabel("north"); ax.set_zlabel("height")
 \undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the 3D dots, the surface and the z axis and the axis labels (the chart's data, not its pixels).}
 \end{underneathbox}
+\undertext{\textbf{With \code{light\_\allowbreak{}from=}}: \textit{Nothing underneath:} The surface is drawn with lit colours: \code{LightSource(azdeg=315,\allowbreak{} altdeg=45)}.shade(z, \code{cmap=}, \code{norm=}, \code{blend\_\allowbreak{}mode=\textquotedbl{}overlay\textquotedbl{}}) gives a colour for each piece, passed as \code{plot\_\allowbreak{}surface(x,\allowbreak{} y,\allowbreak{} z,\allowbreak{} facecolors=those colours,\allowbreak{} shade=False)}, and the colour bar is made from the colour map and scale. The light is only in the colours of the pieces, which \code{chart\_\allowbreak{}facts} does not compare.}
 \wordentry{chart.draw\_dots\_3d()}{word:draw-dots-3d}
 Dots floating in a 3D box. \code{chart.\allowbreak{}draw\_\allowbreak{}dots\_\allowbreak{}3d(x=\textquotedbl{}hours\textquotedbl{},\allowbreak{} y=\textquotedbl{}height\textquotedbl{},\allowbreak{} z=\textquotedbl{}marks\textquotedbl{},\allowbreak{} colour=\textquotedbl{}class\textquotedbl{})} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
 
@@ -6963,7 +7337,7 @@ ax
 A shaded band between a low and a high column, along x.\\{}
 \codeline{chart.draw\_band(x=\textquotedbl{}month\textquotedbl{}, between=[\textquotedbl{}lowest\textquotedbl{}, \textquotedbl{}highest\textquotedbl{}]) (with a table that has those columns)}
 
-\code{between=[\textquotedbl{}low column\textquotedbl{},\allowbreak{} \textquotedbl{}high column\textquotedbl{}]} gives the bottom and the top edge at each x: a range of temperatures, a confidence band you worked out, or a smallest-to-biggest band around a line. Draw .draw\_lines() as well to show the middle. \code{colour=\textquotedbl{}city\textquotedbl{}} draws one band per group (in the group's colour), or \code{colour=\textquotedbl{}blue\textquotedbl{}} one colour. \code{labelled=\textquotedbl{}Range\textquotedbl{}} names the band in the legend. Empty cells leave a gap. \code{transparency=} is how see-through the band is (normally 0.75; 0 is solid).
+\code{between=[\textquotedbl{}low column\textquotedbl{},\allowbreak{} \textquotedbl{}high column\textquotedbl{}]} gives the bottom and the top edge at each x: a range of temperatures, a confidence band you worked out, or a smallest-to-biggest band around a line. Draw .draw\_lines() as well to show the middle. \code{y=\textquotedbl{}depth\textquotedbl{}} instead of \code{x=} turns the band on its side: it runs up the chart along depth, between the left and the right edge (matplotlib \code{fill\_\allowbreak{}betweenx}): \code{chart.\allowbreak{}draw\_\allowbreak{}band(y=\textquotedbl{}depth\textquotedbl{},\allowbreak{} between=[\textquotedbl{}lowest\textquotedbl{},\allowbreak{} \textquotedbl{}highest\textquotedbl{}])}. \code{colour=\textquotedbl{}city\textquotedbl{}} draws one band per group (in the group's colour), or \code{colour=\textquotedbl{}blue\textquotedbl{}} one colour. \code{labelled=\textquotedbl{}Range\textquotedbl{}} names the band in the legend. Empty cells leave a gap. \code{transparency=} is how see-through the band is (normally 0.75; 0 is solid).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6972,6 +7346,7 @@ A shaded band between a low and a high column, along x.\\{}
 \code{colour=} & \\
 \code{labelled=} & \\
 \code{transparency=} & \\
+\code{y=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-band]{How simplydata chooses methods}, page \pageref{basis:draw-band}: the default, the evidence and the checks.}
@@ -7013,6 +7388,28 @@ ax.set_xlabel("month")
 \undertext{(2) light bands (alpha 0.25, \code{transparency=0.\allowbreak{}75}) with no edge line, so lines drawn on top stay clear.}
 \undertext{An empty cell leaves a gap in the band rather than a made-up edge, and a low edge above the high one stops with a message. \code{labelled=} names a single band in the legend. The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the filled shapes, the colours of the filled shapes, the legend and the axis labels (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_band_y.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same filled shapes, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{y=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("weather.csv")
+df = df[df["city"] == "Frostby"]
+fig, ax = plt.subplots()
+# draw_band(y="month_number", between=["lowest", "highest"])
+ax.fill_betweenx(df["month_number"], df["temperature"] - 4, df["temperature"] + 4,  # (1)
+                 alpha=0.25, linewidth=0)
+ax.set_ylabel("month_number")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{y=} lays the band on its side: along y, between a left and a right edge (matplotlib \code{fill\_\allowbreak{}betweenx}), for a depth profile.}
+\undertext{The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the filled shapes and the axis labels (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.draw\_map\_of\_empty\_cells()}{word:draw-map-of-empty-cells}
 A map of the empty cells: one row of the chart for each row of the table, one strip for each column, with empty cells coloured. \code{chart.\allowbreak{}draw\_\allowbreak{}map\_\allowbreak{}of\_\allowbreak{}empty\_\allowbreak{}cells()} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}shop\textquotedbl{})})
@@ -7248,13 +7645,17 @@ sns.barplot(df, x="class", y="marks", errorbar="sd",        # (1)
 \wordentry{chart.draw\_error\_bars()}{word:draw-error-bars}
 Error bars on dots or lines. \code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars(\textquotedbl{}standard error\textquotedbl{})}
 
-For every x value the bar shows the average of y and how sure or spread it is: \code{\textquotedbl{}standard deviation\textquotedbl{}} (n - 1): how spread out the values are around the average; \code{\textquotedbl{}standard error\textquotedbl{}}: how sure we are about the average itself; \code{\textquotedbl{}confidence interval\textquotedbl{}}: the 95 \% range the true average is very likely in (t distribution). A line says which one was drawn. Empty cells are skipped. \code{column=\textquotedbl{}error\textquotedbl{}} uses error sizes from your own column instead. With colour groups, bars at the same x move a little apart (with their lines and dots) so they do not hide each other; \code{dodge=False} keeps them on the true x.
+For every x value the bar shows the average of y and how sure or spread it is: \code{\textquotedbl{}standard deviation\textquotedbl{}} (n - 1): how spread out the values are around the average; \code{\textquotedbl{}standard error\textquotedbl{}}: how sure we are about the average itself; \code{\textquotedbl{}confidence interval\textquotedbl{}}: the 95 \% range the true average is very likely in (t distribution). A line says which one was drawn. Empty cells are skipped. \code{column=\textquotedbl{}error\textquotedbl{}} uses error sizes from your own column instead; \code{column=[\textquotedbl{}error below\textquotedbl{},\allowbreak{} \textquotedbl{}error above\textquotedbl{}]} takes the size below and the size above from two columns. \code{column\_\allowbreak{}x=\textquotedbl{}age error\textquotedbl{}} draws error bars along x too (or alone, without \code{column=}). \code{every=5} draws an error bar on every 5th point only. \code{with\_\allowbreak{}arrow=\textquotedbl{}down\textquotedbl{}} says each value is only a limit: the true value is at most this, so the bar goes down and ends in an arrow (\code{\textquotedbl{}up\textquotedbl{}}: at least this; or a column holding \code{\textquotedbl{}down\textquotedbl{}}, \code{\textquotedbl{}up\textquotedbl{}} or nothing for each row), for example values under a detection limit. \code{drawn\_\allowbreak{}as=\textquotedbl{}rectangles\textquotedbl{}} (with \code{column=} and \code{column\_\allowbreak{}x=}) draws each error as a see-through rectangle. With colour groups, bars at the same x move a little apart (with their lines and dots) so they do not hide each other; \code{dodge=False} keeps them on the true x. They work on \code{draw\_\allowbreak{}dots}, \code{draw\_\allowbreak{}lines} and \code{draw\_\allowbreak{}polar} (along the distance).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{of\_\allowbreak{}kind=} & normally \code{\textquotedbl{}standard deviation\textquotedbl{}}\\
 \code{column=} & \\
 \code{dodge=} & normally \code{True}\\
+\code{column\_\allowbreak{}x=} & \\
+\code{every=} & \\
+\code{with\_\allowbreak{}arrow=} & \\
+\code{drawn\_\allowbreak{}as=} & normally \code{\textquotedbl{}bars\textquotedbl{}}\\
 \end{optiontable}
 
 \wordfield{Good to know}{Standard deviation or standard error? The standard deviation describes the values (how spread out they are). The standard error describes the average (how sure we are of it). Say in your caption which one you drew.}
@@ -7294,6 +7695,125 @@ ax.errorbar(summary.index, summary["mean"], yerr=summary["std"], fmt="_",  # (2)
 \undertext{(2) on dots a short wide dash marks each average, and the bars end in caps.}
 \undertext{A line is printed saying which error was drawn. With colour groups the bars (with their lines and dots) move a little apart so they do not hide each other; \code{dodge=False} keeps them on the true x. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the short lines drawn as one set, the lines, the style and width of each line and the dots (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_error_bars_column_x.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same short lines drawn as one set, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{column\_\allowbreak{}x=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+df["spread"] = df["rain"] / 20
+fig, ax = plt.subplots()
+sns.scatterplot(df, x="month_number", y="temperature", ax=ax)
+bars = dict(fmt="none", capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
+# draw_error_bars(column="spread", column_x="spread")
+ax.errorbar(df["month_number"], df["temperature"], yerr=df["spread"],
+            xerr=df["spread"], **bars)                                  # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{column\_\allowbreak{}x=} gives error bars along x (matplotlib \code{xerr=}), with \code{column=} those along y.}
+\undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the short lines drawn as one set (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_error_bars_column.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same short lines drawn as one set, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{column=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+df["spread"] = df["rain"] / 20
+fig, ax = plt.subplots()
+sns.scatterplot(df, x="month_number", y="temperature", ax=ax)
+bars = dict(fmt="none", capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
+# draw_error_bars(column=["low spread", "spread"])
+ax.errorbar(df["month_number"], df["temperature"], yerr=[df["spread"] / 2, df["spread"]],  # (1)
+            **bars)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) two columns are the size below and the size above each point (matplotlib \code{yerr=[below,\allowbreak{} above]}).}
+\undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the short lines drawn as one set (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_error_bars_every.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same short lines drawn as one set, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{every=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+df["spread"] = df["rain"] / 20
+fig, ax = plt.subplots()
+sns.scatterplot(df, x="month_number", y="temperature", ax=ax)
+bars = dict(fmt="none", capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
+# draw_error_bars(column="spread", every=3)
+ax.errorbar(df["month_number"], df["temperature"], yerr=df["spread"], errorevery=3,  # (1)
+            **bars)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a bar on every 3rd point only, starting with the first (matplotlib \code{errorevery=3}).}
+\undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the short lines drawn as one set (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_error_bars_with_arrow.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same short lines drawn as one set, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{with\_\allowbreak{}arrow=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+df["spread"] = df["rain"] / 20
+fig, ax = plt.subplots()
+sns.scatterplot(df, x="month_number", y="temperature", ax=ax)
+bars = dict(fmt="none", capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
+# draw_error_bars(column="spread", with_arrow="down")
+ax.errorbar(df["month_number"], df["temperature"], yerr=df["spread"], uplims=True,  # (1)
+            **bars)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{\textquotedbl{}down\textquotedbl{}} says each value is only a limit, the true value at most this: matplotlib \code{uplims=True} draws the bar down from the point, ending in an arrow; \code{\textquotedbl{}up\textquotedbl{}} is \code{lolims=True}.}
+\undertext{A column of \code{\textquotedbl{}down\textquotedbl{}}, \code{\textquotedbl{}up\textquotedbl{}} or nothing gives each row its own arrow. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the short lines drawn as one set and the style and width of each line (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_error_bars_drawn_as.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same filled shapes, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\undertext{\textbf{With \code{drawn\_\allowbreak{}as=}}: the same job with this option.}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+df["spread"] = df["rain"] / 20
+fig, ax = plt.subplots()
+sns.scatterplot(df, x="month_number", y="temperature", ax=ax)
+bars = dict(fmt="none", capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
+# draw_error_bars(column="spread", column_x="spread", drawn_as="rectangles")
+from matplotlib.collections import PatchCollection
+from matplotlib.patches import Rectangle
+boxes = [Rectangle((x - e, y - e), 2 * e, 2 * e)                          # (1)
+         for x, y, e in zip(df["month_number"], df["temperature"], df["spread"])]
+ax.add_collection(PatchCollection(boxes, facecolor="#0072B2", alpha=0.3, edgecolor="none", zorder=2))
+ax.autoscale_view()
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each error is a see-through rectangle (alpha 0.3) from x - the x error to x + the x error and from y - the y error to y + the y error (a matplotlib PatchCollection of Rectangles), in its group's colour.}
+\undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the filled shapes (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.fit\_line()}{word:fit-line}
 A straight line that fits the dots best (linear regression). \code{chart.\allowbreak{}fit\_\allowbreak{}line()}
@@ -8654,6 +9174,58 @@ ax.axhspan(40, 60, color="grey", alpha=0.2, linewidth=0,
 \undertext{The band is a rectangle across the whole width: the test reads it, and its see-through grey, among the bars. The dots get simplydata's first colour, as \code{draw\_\allowbreak{}dots()} gives them. The rest of simplydata's paper look (fonts, no top and right lines) is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the bars, the colours, the dots and the axis ranges (the chart's data, not its pixels).}
 \end{underneathbox}
+\wordentry{chart.shade\_where()}{word:shade-where}
+Shade every stretch of x where a condition is true, from the bottom to the top of the chart.\\{}
+\codeline{chart.shade\_where(\textquotedbl{}rain \textgreater{} 5\textquotedbl{}) (with chart.draw\_lines(x=\textquotedbl{}month\_number\textquotedbl{}, y=\textquotedbl{}temperature\textquotedbl{}) on}\\{}
+\codeline{sdata.get\_example(\textquotedbl{}weather\textquotedbl{}))}
+
+The condition is written as in \code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where} (\code{\textquotedbl{}rain \textgreater{} 5 and month != 'Jan'\textquotedbl{}}); it is checked on each row, along the x of the chart type before it. Each x where it holds is shaded halfway to its neighbours; when several rows share an x, it is shaded when any of them holds. \code{colour=\textquotedbl{}blue\textquotedbl{}} shades in that colour.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{condition} & needed\\
+\code{colour=} & normally \code{\textquotedbl{}grey\textquotedbl{}}\\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:shade-where]{How simplydata chooses methods}, page \pageref{basis:shade-where}: the default, the evidence and the checks.}
+\wordfield{Underneath}{matplotlib \code{lineplot()}, \code{groupby().\allowbreak{}any()}, \code{index.\allowbreak{}to\_\allowbreak{}numpy()}, \code{to\_\allowbreak{}numpy()}, \code{column\_\allowbreak{}stack().\allowbreak{}ravel()}, \code{tile()}, \code{sum()}, \code{fill\_\allowbreak{}between()}, \code{get\_\allowbreak{}xaxis\_\allowbreak{}transform()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+weather = sdata.get_example("weather")
+chart = sdata.chart(weather)
+chart.draw_lines(x="month_number", y="temperature", colour="city")
+chart.shade_where("rain > 100")
+chart.save("shade_where.png")
+\end{lstlisting}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_shade_where.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+fig, ax = plt.subplots()
+sns.lineplot(df, x="month_number", y="temperature", errorbar=None, ax=ax)
+# shade_where("rain > 100")
+holds = (df["rain"] > 100).groupby(df["month_number"]).any()           # (1)
+x, on = holds.index.to_numpy(dtype=float), holds.to_numpy()
+middles = (x[:-1] + x[1:]) / 2
+left, right = np.r_[x[:1], middles], np.r_[middles, x[-1:]]              # (2)
+starts, ends = on & ~np.r_[False, on[:-1]], on & ~np.r_[on[1:], False]
+edges = np.column_stack([left[starts], right[ends], right[ends]]).ravel()
+tops = np.tile([1.0, 1.0, np.nan], starts.sum())                         # (3)
+ax.fill_between(edges, 0, tops, color="grey", alpha=0.2, transform=ax.get_xaxis_transform())
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the condition is checked on each row; an x where several rows meet is shaded when any of them holds (here a month where any city had more than 100 of rain).}
+\undertext{(2) each x where it holds is shaded halfway to its neighbours (to the x itself at the ends of the axis), so a single month shows too; neighbouring months join into one stretch.}
+\undertext{(3) from the bottom to the top of the chart, whatever the y range (the x axis's own transform); an empty value after each stretch ends it there.}
+\undertext{The condition is written as in \code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where}. The band is drawn behind the lines (\code{zorder=0}) with no edge line. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the lines and the filled shapes (the chart's data, not its pixels).}
+\end{underneathbox}
 \unsection{Words on the chart}{group:Words-on-the-chart}
 \wordentry{chart.write\_title\_on\_top()}{word:write-title-on-top}
 A title above the chart. \code{chart.\allowbreak{}write\_\allowbreak{}title\_\allowbreak{}on\_\allowbreak{}top(\textquotedbl{}My class marks\textquotedbl{})}
@@ -8919,7 +9491,7 @@ ax.autoscale_view()
 \wordentry{chart.write\_names\_on\_dots()}{word:write-names-on-dots}
 Write a name next to each dot. \code{chart.\allowbreak{}write\_\allowbreak{}names\_\allowbreak{}on\_\allowbreak{}dots(\textquotedbl{}name\textquotedbl{})} (with \code{chart.\allowbreak{}draw\_\allowbreak{}dots(x=\textquotedbl{}hours\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})} on \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
 
-column is the column whose words are written (or a list: one name for each dot). Each name goes where it covers no other name or dot: right of its dot, else left, above, below or in a corner. A name with no free place is left out, and a line says how many; a bigger chart (\code{chart.\allowbreak{}set\_\allowbreak{}size(.\allowbreak{}.\allowbreak{}.\allowbreak{})}) makes room. \code{colour=\textquotedbl{}grey\textquotedbl{}} writes the names in that colour.
+column is the column whose words are written (or a list: one name for each dot). Each name goes where it covers no other name or dot: right of its dot, else left, above, below or in a corner. A name with no free place is left out, and a line says how many; a bigger chart (\code{chart.\allowbreak{}set\_\allowbreak{}size(.\allowbreak{}.\allowbreak{}.\allowbreak{})}) makes room. \code{colour=\textquotedbl{}grey\textquotedbl{}} writes the names in that colour. After \code{chart.\allowbreak{}draw\_\allowbreak{}sticks(.\allowbreak{}.\allowbreak{}.\allowbreak{})} it names the dot on top of each stick (an event timeline).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -9122,6 +9694,53 @@ ax.set_title("B", loc="left", fontweight="bold")
 \end{lstlisting}
 \undertext{The letter is written a little bigger than the title, in bold, as \code{with\_\allowbreak{}letters=True} writes it on a page of charts; on a chart of several panels it goes on its own line above them. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the dots and the axis labels (the chart's data, not its pixels).}
+\end{underneathbox}
+\wordentry{chart.write\_names\_at\_end\_of\_lines()}{word:write-names-at-end-of-lines}
+Write the name of each line at its right end, in the line's colour, instead of a legend.\\{}
+\codeline{chart.write\_names\_at\_end\_of\_lines() (with chart.draw\_lines(x=\textquotedbl{}month\textquotedbl{}, y=\textquotedbl{}temperature\textquotedbl{}, colour=\textquotedbl{}city\textquotedbl{}) on}\\{}
+\codeline{sdata.get\_example(\textquotedbl{}weather\textquotedbl{}))}
+
+Each name goes just right of the last point of its line; names that would cover each other are moved apart up and down. The legend is taken away, since the names say the same. \code{colour=\textquotedbl{}black\textquotedbl{}} writes all the names in that colour.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{colour=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:write-names-at-end-of-lines]{How simplydata chooses methods}, page \pageref{basis:write-names-at-end-of-lines}: the default, the evidence and the checks.}
+\wordfield{Underneath}{seaborn \code{lineplot()}, \code{get\_\allowbreak{}legend().\allowbreak{}remove()}, \code{zip()}, \code{groupby()}, \code{groupby().\allowbreak{}mean()}, \code{annotate()}, \code{iloc[]}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+weather = sdata.get_example("weather")
+chart = sdata.chart(weather)
+chart.draw_lines(x="month_number", y="temperature", colour="city")
+chart.write_names_at_end_of_lines()
+chart.save("write_names_at_end_of_lines.png")
+\end{lstlisting}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_write_names_at_end_of_lines.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+fig, ax = plt.subplots()
+sns.lineplot(df, x="month_number", y="temperature", hue="city", errorbar=None, ax=ax)
+# write_names_at_end_of_lines()
+ax.get_legend().remove()
+colours = ["#0072B2", "#E69F00", "#009E73"]
+for (city, rows), colour in zip(df.groupby("city", sort=False), colours):
+    last = rows.groupby("month_number")["temperature"].mean()
+    ax.annotate(city, (last.index[-1], last.iloc[-1]), xytext=(6, 0),   # (1)
+                textcoords="offset points", ha="left", va="center", color=colour)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each name 6 points right of the last point of its line, in the line's colour; names closer than one line of text are moved apart up and down (here none are). The legend goes, since the names say the same.}
+\undertext{\code{colour=\textquotedbl{}black\textquotedbl{}} writes every name in that colour. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the lines, the words written on the chart, the place and angle of each word and the legend (the chart's data, not its pixels).}
 \end{underneathbox}
 \unsection{Axes}{group:Axes}
 \wordentry{chart.set\_range\_x()}{word:set-range-x}
@@ -9871,7 +10490,7 @@ sns.barplot(df, x="subject", y="marks", hue="class", hue_order=["A", "B", "C"],
 The colours for numbers on a heatmap, contour map, surface or dots coloured by a number column.\\{}
 \codeline{chart.use\_colour\_scale(\textquotedbl{}magma\textquotedbl{}) (with chart.draw\_heatmap(x=\textquotedbl{}month\textquotedbl{}, y=\textquotedbl{}city\textquotedbl{}, value=\textquotedbl{}rain\textquotedbl{}) on sdata.get\_example(\textquotedbl{}weather\textquotedbl{}))}
 
-A name: \code{\textquotedbl{}viridis\textquotedbl{}} (normal), \code{\textquotedbl{}cividis\textquotedbl{}}, \code{\textquotedbl{}magma\textquotedbl{}}, \code{\textquotedbl{}blues\textquotedbl{}}, \code{\textquotedbl{}greens\textquotedbl{}} ..., \code{\textquotedbl{}blue to red\textquotedbl{}} or \code{\textquotedbl{}purple to orange\textquotedbl{}} for numbers on both sides of a middle; these are all safe for colour-blind readers. Any matplotlib colour map name works too (\code{\textquotedbl{}Blues\textquotedbl{}}, \code{\textquotedbl{}plasma\textquotedbl{}}, \code{\textquotedbl{}rocket\textquotedbl{}}), and two or more colours make your own: \code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(\textquotedbl{}white\textquotedbl{},\allowbreak{} \textquotedbl{}navy\textquotedbl{})}. \code{middle=0} puts the middle colour of a two-sided scale at 0 (or \code{middle=1} for ratios); the scale goes equally far on both sides, so a step of 1 is the same change of colour. \code{log=True} spreads the colours on a log scale (1, 10, 100 ... evenly), for counts that span many sizes. \code{steps=5} cuts the scale into 5 colours, or \code{steps=[0,\allowbreak{} 5,\allowbreak{} 10,\allowbreak{} 20]} sets where each colour starts. \code{between=[0,\allowbreak{} 30]} fixes the ends of the scale, so several charts can share it; values beyond them get the end colour (the colour bar shows an arrow). \code{from\_\allowbreak{}colour\_\allowbreak{}list=\textquotedbl{}xkcd\textquotedbl{}} or \code{\textquotedbl{}crayon\textquotedbl{}} reads your own colours from xkcd's colour survey or Crayola's crayons: \code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(\textquotedbl{}pale yellow\textquotedbl{},\allowbreak{} \textquotedbl{}dark red\textquotedbl{},\allowbreak{} from\_\allowbreak{}colour\_\allowbreak{}list=\textquotedbl{}xkcd\textquotedbl{})}.
+A name: \code{\textquotedbl{}viridis\textquotedbl{}} (normal), \code{\textquotedbl{}cividis\textquotedbl{}}, \code{\textquotedbl{}magma\textquotedbl{}}, \code{\textquotedbl{}blues\textquotedbl{}}, \code{\textquotedbl{}greens\textquotedbl{}} ..., \code{\textquotedbl{}blue to red\textquotedbl{}} or \code{\textquotedbl{}purple to orange\textquotedbl{}} for numbers on both sides of a middle; these are all safe for colour-blind readers. Any matplotlib colour map name works too (\code{\textquotedbl{}Blues\textquotedbl{}}, \code{\textquotedbl{}plasma\textquotedbl{}}, \code{\textquotedbl{}rocket\textquotedbl{}}), and two or more colours make your own: \code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(\textquotedbl{}white\textquotedbl{},\allowbreak{} \textquotedbl{}navy\textquotedbl{})}. \code{middle=0} puts the middle colour of a two-sided scale at 0 (or \code{middle=1} for ratios); the scale goes equally far on both sides, so a step of 1 is the same change of colour. \code{log=True} spreads the colours on a log scale (1, 10, 100 ... evenly), for counts that span many sizes. \code{steps=5} cuts the scale into 5 colours, or \code{steps=[0,\allowbreak{} 5,\allowbreak{} 10,\allowbreak{} 20]} sets where each colour starts. \code{between=[0,\allowbreak{} 30]} fixes the ends of the scale, so several charts can share it; values beyond them get the end colour (the colour bar shows an arrow). \code{from\_\allowbreak{}colour\_\allowbreak{}list=\textquotedbl{}xkcd\textquotedbl{}} or \code{\textquotedbl{}crayon\textquotedbl{}} reads your own colours from xkcd's colour survey or Crayola's crayons: \code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(\textquotedbl{}pale yellow\textquotedbl{},\allowbreak{} \textquotedbl{}dark red\textquotedbl{},\allowbreak{} from\_\allowbreak{}colour\_\allowbreak{}list=\textquotedbl{}xkcd\textquotedbl{})}. \code{colour\_\allowbreak{}for\_\allowbreak{}empty\_\allowbreak{}cells=\textquotedbl{}grey\textquotedbl{}} colours the empty cells (normally left blank); \code{colour\_\allowbreak{}below=\textquotedbl{}white\textquotedbl{}} and \code{colour\_\allowbreak{}above=\textquotedbl{}black\textquotedbl{}} colour the values below and above the ends of \code{between=} (the colour bar shows them as arrows): \code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(\textquotedbl{}viridis\textquotedbl{},\allowbreak{} between=[0,\allowbreak{} 30],\allowbreak{} colour\_\allowbreak{}below=\textquotedbl{}white\textquotedbl{},\allowbreak{} colour\_\allowbreak{}above=\textquotedbl{}black\textquotedbl{})}. \code{stretch=\textquotedbl{}square root\textquotedbl{}} gives more colours to the small numbers (or a number, the power: \code{stretch=0.\allowbreak{}5} is the square root, matplotlib's PowerNorm). \code{log=\textquotedbl{}both signs\textquotedbl{}} is a log scale for numbers on both sides of 0 (matplotlib's SymLogNorm): straight between -\code{log\_\allowbreak{}from} and \code{log\_\allowbreak{}from}, log beyond; \code{log\_\allowbreak{}from=1} sets where the log part starts (without it, from the smallest size in the numbers, rounded down to a power of 10, but at most 6 powers of 10 below the biggest size).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -9881,6 +10500,11 @@ A name: \code{\textquotedbl{}viridis\textquotedbl{}} (normal), \code{\textquoted
 \code{steps=} & \\
 \code{between=} & \\
 \code{from\_\allowbreak{}colour\_\allowbreak{}list=} & \\
+\code{colour\_\allowbreak{}for\_\allowbreak{}empty\_\allowbreak{}cells=} & \\
+\code{colour\_\allowbreak{}below=} & \\
+\code{colour\_\allowbreak{}above=} & \\
+\code{stretch=} & \\
+\code{log\_\allowbreak{}from=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:use-colour-scale]{How simplydata chooses methods}, page \pageref{basis:use-colour-scale}: the default, the evidence and the checks.}
@@ -9916,6 +10540,138 @@ ax.tick_params(axis="y", rotation=0)
 \undertext{(1) the colours run from the smallest value to the biggest; \code{between=[low,\allowbreak{} high]} fixes the ends (values beyond get the end colours), \code{log=True} spreads them on a log scale and \code{steps=} cuts the scale into bands (LogNorm, BoundaryNorm). A two-sided scale such as \code{\textquotedbl{}blue to red\textquotedbl{}} with \code{middle=0} goes equally far on both sides.}
 \undertext{Plain names (\code{\textquotedbl{}blue to red\textquotedbl{}}, \code{\textquotedbl{}greens\textquotedbl{}}) and any matplotlib or seaborn colour map name work, and two or more colours make your own (LinearSegmentedColormap). A rainbow map gets a note that it misleads. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the coloured cells and the tick labels (the chart's data, not its pixels).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{colour\_\allowbreak{}below=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+from matplotlib.colors import to_hex
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, ax = plt.subplots()
+# use_colour_scale("viridis", between=[0, 100], colour_below="white")
+below = plt.get_cmap("viridis").with_extremes(under="white")           # (1)
+sns.heatmap(wide, cmap=below, vmin=0, vmax=100, cbar=False, ax=ax)
+fig.colorbar(ax.collections[0], ax=ax, extend="min", label="height")
+mesh = ax.collections[0]
+values = np.ma.filled(mesh.get_array(), np.nan).ravel()
+pd.DataFrame({"value": values, "colour": [to_hex(c, keep_alpha=c[3] < 1) for c in mesh.to_rgba(values)]})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) numbers below the low end get white instead of the end colour, and the colour bar ends in a white arrow at the bottom (\code{extend=\textquotedbl{}min\textquotedbl{}}).}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number and the colour of every cell, so the colours matplotlib gave the cells are compared, not only the numbers. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{colour\_\allowbreak{}above=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+from matplotlib.colors import to_hex
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, ax = plt.subplots()
+# use_colour_scale("viridis", between=[0, 100], colour_above="black")
+above = plt.get_cmap("viridis").with_extremes(over="black")            # (1)
+sns.heatmap(wide, cmap=above, vmin=0, vmax=100, cbar=False, ax=ax)
+fig.colorbar(ax.collections[0], ax=ax, extend="max", label="height")
+mesh = ax.collections[0]
+values = np.ma.filled(mesh.get_array(), np.nan).ravel()
+pd.DataFrame({"value": values, "colour": [to_hex(c, keep_alpha=c[3] < 1) for c in mesh.to_rgba(values)]})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) numbers above the high end get black, and the colour bar ends in a black arrow at the top (\code{extend=\textquotedbl{}max\textquotedbl{}}).}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number and the colour of every cell, so the colours matplotlib gave the cells are compared, not only the numbers. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{colour\_\allowbreak{}for\_\allowbreak{}empty\_\allowbreak{}cells=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from matplotlib.colors import to_hex
+wide = pd.DataFrame([[3.0, np.nan], [5.0, 2.0]], index=[1, 2], columns=[1, 2])
+fig, ax = plt.subplots()
+# use_colour_scale("viridis", colour_for_empty_cells="grey")
+empty = plt.get_cmap("viridis").with_extremes(bad="grey")              # (1)
+sns.heatmap(wide, cmap=empty, vmin=2, vmax=5, cbar=False, ax=ax)
+mesh = ax.collections[0]
+values = np.ma.filled(mesh.get_array(), np.nan).ravel()
+pd.DataFrame({"value": values, "colour": [to_hex(c, keep_alpha=c[3] < 1) for c in mesh.to_rgba(values)]})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) an empty cell is drawn in grey (the map's \code{\textquotedbl{}bad\textquotedbl{}} colour) instead of being left out, so it shows as missing rather than as the background.}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number and the colour of every cell, so the colours matplotlib gave the cells are compared, not only the numbers. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{stretch=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+from matplotlib.colors import to_hex, PowerNorm
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, ax = plt.subplots()
+# use_colour_scale("magma", stretch="square root")
+low, high = np.nanmin(wide), np.nanmax(wide)
+stretched = PowerNorm(gamma=0.5, vmin=low, vmax=high)                    # (1)
+sns.heatmap(wide, cmap="magma", norm=stretched, cbar=False, ax=ax)
+mesh = ax.collections[0]
+values = np.ma.filled(mesh.get_array(), np.nan).ravel()
+pd.DataFrame({"value": values, "colour": [to_hex(c, keep_alpha=c[3] < 1) for c in mesh.to_rgba(values)]})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{\textquotedbl{}square root\textquotedbl{}} is the power 0.5 (matplotlib \code{PowerNorm(gamma=0.\allowbreak{}5)}): more colours for the small numbers; a number is that power.}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number and the colour of every cell, so the colours matplotlib gave the cells are compared, not only the numbers. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{log=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+from matplotlib.colors import to_hex, SymLogNorm
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, ax = plt.subplots()
+# use_colour_scale(log="both signs")
+half = np.nanmax(np.abs(wide))                                           # (1)
+start = 10.0 ** np.floor(np.log10(np.nanmin(np.abs(wide)[wide != 0])))   # (2)
+both = SymLogNorm(linthresh=start, linscale=1.0, vmin=-half, vmax=half, base=10)
+sns.heatmap(wide, cmap="RdBu_r", norm=both, cbar=False, ax=ax)
+mesh = ax.collections[0]
+values = np.ma.filled(mesh.get_array(), np.nan).ravel()
+pd.DataFrame({"value": values, "colour": [to_hex(c, keep_alpha=c[3] < 1) for c in mesh.to_rgba(values)]})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a log scale on both sides of 0 (matplotlib SymLogNorm, base 10) on the two-sided map \code{\textquotedbl{}blue to red\textquotedbl{}}, going equally far below and above 0, so 0 gets the white middle.}
+\undertext{(2) the scale is straight between -\code{log\_\allowbreak{}from} and \code{log\_\allowbreak{}from}; without \code{log\_\allowbreak{}from=} it starts at the smallest size above 0, rounded down to a power of 10 (never more than 6 powers of 10 below the biggest).}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number and the colour of every cell, so the colours matplotlib gave the cells are compared, not only the numbers. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{log\_\allowbreak{}from=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+from matplotlib.colors import to_hex, SymLogNorm
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, ax = plt.subplots()
+# use_colour_scale(log="both signs", log_from=10)
+half = np.nanmax(np.abs(wide))
+both = SymLogNorm(linthresh=10, linscale=1.0, vmin=-half, vmax=half, base=10)  # (1)
+sns.heatmap(wide, cmap="RdBu_r", norm=both, cbar=False, ax=ax)
+mesh = ax.collections[0]
+values = np.ma.filled(mesh.get_array(), np.nan).ravel()
+pd.DataFrame({"value": values, "colour": [to_hex(c, keep_alpha=c[3] < 1) for c in mesh.to_rgba(values)]})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{log\_\allowbreak{}from=} is matplotlib's linthresh: the scale is straight from -10 to 10 and a log scale beyond, on both sides.}
+\undertext{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()} reads back the number and the colour of every cell, so the colours matplotlib gave the cells are compared, not only the numbers. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
 \end{underneathbox}
 \wordentry{chart.use\_style()}{word:use-style}
 The overall look. \code{chart.\allowbreak{}use\_\allowbreak{}style(\textquotedbl{}school\textquotedbl{})}
@@ -10788,7 +11544,7 @@ sns.barplot(df, x="class", y="marks", hue="subject", errorbar=None, saturation=1
 \wordentry{chart.draw\_one\_chart\_for\_each\_group\_in()}{word:draw-one-chart-for-each-group-in}
 One small chart for each group. \code{chart.\allowbreak{}draw\_\allowbreak{}one\_\allowbreak{}chart\_\allowbreak{}for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in(\textquotedbl{}class\textquotedbl{},\allowbreak{} per\_\allowbreak{}row=3)} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
 
-\code{per\_\allowbreak{}row=3} puts 3 small charts in each row. \code{down=\textquotedbl{}class\textquotedbl{}}, \code{across=\textquotedbl{}subject\textquotedbl{}} makes a table of charts: the classes go down (one row of charts each) and the subjects go across (one column of charts each). \code{same\_\allowbreak{}x=False} / \code{same\_\allowbreak{}y=False} lets each small chart choose its own axis range.
+\code{per\_\allowbreak{}row=3} puts 3 small charts in each row. \code{down=\textquotedbl{}class\textquotedbl{}}, \code{across=\textquotedbl{}subject\textquotedbl{}} makes a table of charts: the classes go down (one row of charts each) and the subjects go across (one column of charts each). \code{same\_\allowbreak{}x=False} / \code{same\_\allowbreak{}y=False} lets each small chart choose its own axis range. \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=True} gives the small heatmaps (or contour maps ...) one colour scale and one colour bar beside them all, so one colour is one number in every chart; \code{\textquotedbl{}each row\textquotedbl{}} gives each row of charts its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -10798,6 +11554,7 @@ One small chart for each group. \code{chart.\allowbreak{}draw\_\allowbreak{}one\
 \code{per\_\allowbreak{}row=} & \\
 \code{same\_\allowbreak{}x=} & normally \code{True}\\
 \code{same\_\allowbreak{}y=} & normally \code{True}\\
+\code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-one-chart-for-each-group-in]{How simplydata chooses methods}, page \pageref{basis:draw-one-chart-for-each-group-in}: the default, the evidence and the checks.}
@@ -10836,10 +11593,34 @@ for ax, (name, rows) in zip(axes, df.groupby("class", sort=False)):
 \undertext{\code{down=} and \code{across=} make a table of charts for two columns (\code{fig.\allowbreak{}subplots(rows,\allowbreak{} columns)}); seaborn's FacetGrid and \code{relplot(col=)} do the same job. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the labels, dots, bars, lines, shapes and axis ranges of every panel, the number of panels and the size of the chart (the chart's data, not its pixels).}
 \end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_one_chart_for_each_group_in_with_one_colour_bar.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same coloured cells, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("island.csv")
+wide = df.pivot_table(index="north", columns="east", values="height", sort=False)
+fig, axes = plt.subplots(1, 2)
+# draw_one_chart_for_each_group_in("half", with_one_colour_bar=True)
+half = np.nanmax(np.abs(wide.to_numpy()))                                # (1)
+for ax, rows in zip(axes, (wide.iloc[:8], wide.iloc[8:])):
+    sns.heatmap(rows, cmap="RdBu_r", vmin=-half, vmax=half, cbar=False, ax=ax)
+fig.colorbar(axes[0].collections[0], ax=axes, label="height")            # (2)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) every small chart gets the same ends on its colour scale, the widest of them all (here centred on 0, as each was), so one colour is one number in every chart.}
+\undertext{(2) one colour bar beside them all (matplotlib \code{Figure.\allowbreak{}colorbar(ax=every panel)}); \code{\textquotedbl{}each row\textquotedbl{}} and \code{\textquotedbl{}each column\textquotedbl{}} give each row or column its own.}
+\undertext{The cells of the first small chart are compared: their numbers, colour map and the shared ends. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the coloured cells (the chart's data, not its pixels).}
+\end{underneathbox}
 \wordentry{sdata.put\_side\_by\_side()}{word:sdata.put-side-by-side}
 Charts next to each other. \code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side(a,\allowbreak{} b)}.save(\code{\textquotedbl{}both.\allowbreak{}png\textquotedbl{}})
 
-\code{same\_\allowbreak{}y=True} gives them all the same y range, so heights can be compared. \code{with\_\allowbreak{}letters=True} writes A, B, C ... at the top left of each chart, as in papers. \code{with\_\allowbreak{}one\_\allowbreak{}legend=True} shows one legend for the whole page, when the charts have the same groups.
+\code{same\_\allowbreak{}y=True} gives them all the same y range, so heights can be compared. \code{with\_\allowbreak{}letters=True} writes A, B, C ... at the top left of each chart, as in papers. \code{with\_\allowbreak{}one\_\allowbreak{}legend=True} shows one legend for the whole page, when the charts have the same groups. \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=True} gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the whole page, so one colour is one number in every chart.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -10848,6 +11629,7 @@ Charts next to each other. \code{sdata.\allowbreak{}put\_\allowbreak{}side\_\all
 \code{same\_\allowbreak{}y=} & normally \code{False}\\
 \code{with\_\allowbreak{}letters=} & normally \code{False}\\
 \code{with\_\allowbreak{}one\_\allowbreak{}legend=} & normally \code{False}\\
+\code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:sdata.put-side-by-side]{How simplydata chooses methods}, page \pageref{basis:sdata.put-side-by-side}: the default, the evidence and the checks.}
@@ -10890,10 +11672,36 @@ for ax in (ax1, ax2):
 \undertext{\code{with\_\allowbreak{}letters=True} writes A, B, C ... at the top left of each chart, as in papers. The boxes get simplydata's first colour, as \code{draw\_\allowbreak{}boxes()} gives them; colours are not compared here. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the labels, dots, bars, lines, shapes and axis ranges of every panel, the size of the chart and the axis ranges (the chart's data, not its pixels).}
 \end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_sdata_put_side_by_side_with_one_colour_bar.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same coloured cells, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+# put_side_by_side(rain, wind, with_one_colour_bar=True)
+cells = [df.pivot_table(index="city", columns="month", values=v, aggfunc="mean", sort=False)
+         for v in ("rain", "wind_speed")]
+low, high = min(c.min().min() for c in cells), max(c.max().max() for c in cells)  # (1)
+fig = plt.figure(layout="constrained")
+for part, wide in zip(fig.subfigures(1, 2).flat, cells):
+    sns.heatmap(wide, cmap="viridis", vmin=low, vmax=high, cbar=False, ax=part.add_subplot())
+fig.colorbar(fig.axes[0].collections[0], ax=fig.axes[-1], label="rain")     # (2)
+fig
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) every chart gets the same ends on its colour scale, the lowest and the highest number of all of them, so one colour is one number on every chart.}
+\undertext{(2) their own colour bars go and one bar is drawn for all, named as the first chart's bar; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).}
+\undertext{The cells of the first chart are compared: their numbers, colour map and the two ends of the shared scale. The bar sits in a narrow column of its own on the right of the page. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the coloured cells (the chart's data, not its pixels).}
+\end{underneathbox}
 \wordentry{sdata.put\_one\_above\_other()}{word:sdata.put-one-above-other}
 Charts on top of each other. \code{sdata.\allowbreak{}put\_\allowbreak{}one\_\allowbreak{}above\_\allowbreak{}other(a,\allowbreak{} b)}.save(\code{\textquotedbl{}both.\allowbreak{}png\textquotedbl{}})
 
-\code{same\_\allowbreak{}x=True} gives them all the same x range, which suits time series. \code{with\_\allowbreak{}letters=True} writes A, B, C ... at the top left of each chart, as in papers. \code{with\_\allowbreak{}one\_\allowbreak{}legend=True} shows one legend for the whole page, when the charts have the same groups.
+\code{same\_\allowbreak{}x=True} gives them all the same x range, which suits time series. \code{with\_\allowbreak{}letters=True} writes A, B, C ... at the top left of each chart, as in papers. \code{with\_\allowbreak{}one\_\allowbreak{}legend=True} shows one legend for the whole page, when the charts have the same groups. \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=True} gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the whole page, so one colour is one number in every chart.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -10902,6 +11710,7 @@ Charts on top of each other. \code{sdata.\allowbreak{}put\_\allowbreak{}one\_\al
 \code{same\_\allowbreak{}y=} & normally \code{False}\\
 \code{with\_\allowbreak{}letters=} & normally \code{False}\\
 \code{with\_\allowbreak{}one\_\allowbreak{}legend=} & normally \code{False}\\
+\code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:sdata.put-one-above-other]{How simplydata chooses methods}, page \pageref{basis:sdata.put-one-above-other}: the default, the evidence and the checks.}
@@ -10938,10 +11747,36 @@ sns.barplot(df, x="month", y="rain", hue="city", errorbar=None, ax=bottom)
 \undertext{\code{same\_\allowbreak{}x=True} gives them the same x range, which suits time series. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the labels, dots, bars, lines, shapes and axis ranges of every panel and the size of the chart (the chart's data, not its pixels).}
 \end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_sdata_put_one_above_other_with_one_colour_bar.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same coloured cells, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+# put_one_above_other(rain, wind, with_one_colour_bar=True)
+cells = [df.pivot_table(index="city", columns="month", values=v, aggfunc="mean", sort=False)
+         for v in ("rain", "wind_speed")]
+low, high = min(c.min().min() for c in cells), max(c.max().max() for c in cells)  # (1)
+fig = plt.figure(layout="constrained")
+for part, wide in zip(fig.subfigures(2, 1).flat, cells):
+    sns.heatmap(wide, cmap="viridis", vmin=low, vmax=high, cbar=False, ax=part.add_subplot())
+fig.colorbar(fig.axes[0].collections[0], ax=fig.axes[-1], label="rain")     # (2)
+fig
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) every chart gets the same ends on its colour scale, the lowest and the highest number of all of them, so one colour is one number on every chart.}
+\undertext{(2) their own colour bars go and one bar is drawn for all, named as the first chart's bar; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).}
+\undertext{The cells of the first chart are compared: their numbers, colour map and the two ends of the shared scale. The bar sits in a narrow column of its own on the right of the page. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the coloured cells (the chart's data, not its pixels).}
+\end{underneathbox}
 \wordentry{sdata.put\_in\_rows\_and\_columns()}{word:sdata.put-in-rows-and-columns}
 Charts in rows and columns. \code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns(a,\allowbreak{} b,\allowbreak{} c,\allowbreak{} d,\allowbreak{} per\_\allowbreak{}row=2)}
 
-\code{per\_\allowbreak{}row=2} (normal) puts 2 charts in each row. Or give the rows as lists: \code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns([[a,\allowbreak{} a],\allowbreak{} [b,\allowbreak{} c]])} puts chart a across the whole first row and b and c under it; a chart named in several places spans them, and None leaves a place empty. \code{widths=[2,\allowbreak{} 1]} makes the first column twice as wide as the second; \code{heights=[2,\allowbreak{} 1]} does the same for rows. \code{with\_\allowbreak{}letters=True} writes A, B, C ... at the top left of each chart, as figures in papers do. \code{with\_\allowbreak{}one\_\allowbreak{}legend=True} shows one legend for the whole page, when the charts have the same groups.
+\code{per\_\allowbreak{}row=2} (normal) puts 2 charts in each row. Or give the rows as lists: \code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns([[a,\allowbreak{} a],\allowbreak{} [b,\allowbreak{} c]])} puts chart a across the whole first row and b and c under it; a chart named in several places spans them, and None leaves a place empty. \code{widths=[2,\allowbreak{} 1]} makes the first column twice as wide as the second; \code{heights=[2,\allowbreak{} 1]} does the same for rows. \code{with\_\allowbreak{}letters=True} writes A, B, C ... at the top left of each chart, as figures in papers do. \code{with\_\allowbreak{}one\_\allowbreak{}legend=True} shows one legend for the whole page, when the charts have the same groups. \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=True} gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the whole page, so one colour is one number in every chart; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -10953,6 +11788,7 @@ Charts in rows and columns. \code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allo
 \code{widths=} & \\
 \code{heights=} & \\
 \code{with\_\allowbreak{}one\_\allowbreak{}legend=} & normally \code{False}\\
+\code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:sdata.put-in-rows-and-columns]{How simplydata chooses methods}, page \pageref{basis:sdata.put-in-rows-and-columns}: the default, the evidence and the checks.}
@@ -10996,6 +11832,32 @@ fig.suptitle("Four ways to look at the marks", fontweight="bold")  # (3)
 \undertext{(3) the page's title goes over every chart, in bold and a little bigger than their own titles.}
 \undertext{Each chart sits in a SubFigure of its own, as in \code{put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side()}. Colours and the bold letters of the page's title are not compared. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the labels, dots, bars, lines, shapes and axis ranges of every panel, the size of the chart and the words written on the chart (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_sdata_put_in_rows_and_columns_with_one_colour_bar.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same coloured cells, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{seaborn}}
+\undertext{\textbf{With \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}: the same job with this option.}
+\underlib{seaborn}
+\begin{lstlisting}[style=under]
+import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+df = pd.read_csv("weather.csv")
+# put_in_rows_and_columns(rain, wind, with_one_colour_bar=True)
+cells = [df.pivot_table(index="city", columns="month", values=v, aggfunc="mean", sort=False)
+         for v in ("rain", "wind_speed")]
+low, high = min(c.min().min() for c in cells), max(c.max().max() for c in cells)  # (1)
+fig = plt.figure(layout="constrained")
+for part, wide in zip(fig.subfigures(1, 2).flat, cells):
+    sns.heatmap(wide, cmap="viridis", vmin=low, vmax=high, cbar=False, ax=part.add_subplot())
+fig.colorbar(fig.axes[0].collections[0], ax=fig.axes[-1], label="rain")     # (2)
+fig
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) every chart gets the same ends on its colour scale, the lowest and the highest number of all of them, so one colour is one number on every chart.}
+\undertext{(2) their own colour bars go and one bar is drawn for all, named as the first chart's bar; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).}
+\undertext{The cells of the first chart are compared: their numbers, colour map and the two ends of the shared scale. The bar sits in a narrow column of its own on the right of the page. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the coloured cells (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.add\_zoom\_box()}{word:add-zoom-box}
 A small box showing part of the chart close up.
@@ -11780,6 +12642,75 @@ bar.set_ticks([0, 10, 20, 30])
 \undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the colour bar and the coloured cells (the chart's data, not its pixels).}
 \end{underneathbox}
+\wordentry{chart.put\_colour\_bar\_inside()}{word:put-colour-bar-inside}
+\wordfield{Also written}{\code{chart.\allowbreak{}put\_\allowbreak{}color\_\allowbreak{}bar\_\allowbreak{}inside()}}
+The colour bar inside the chart, small, in a corner or at a side. \code{chart.\allowbreak{}put\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}inside(\textquotedbl{}top right\textquotedbl{})} (with \code{chart.\allowbreak{}draw\_\allowbreak{}heatmap(x=\textquotedbl{}month\textquotedbl{},\allowbreak{} y=\textquotedbl{}city\textquotedbl{},\allowbreak{} value=\textquotedbl{}rain\textquotedbl{})} on \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})})
+
+\code{where=} is \code{\textquotedbl{}top right\textquotedbl{}} (normal), \code{\textquotedbl{}top left\textquotedbl{}}, \code{\textquotedbl{}bottom right\textquotedbl{}}, \code{\textquotedbl{}bottom left\textquotedbl{}}, \code{\textquotedbl{}right\textquotedbl{}}, \code{\textquotedbl{}left\textquotedbl{}} (standing up), \code{\textquotedbl{}top\textquotedbl{}} or \code{\textquotedbl{}bottom\textquotedbl{}} (lying down), the places of \code{put\_\allowbreak{}legend\_\allowbreak{}inside}. The map gets the room the bar took beside it (matplotlib \code{inset\_\allowbreak{}axes} with \code{Figure.\allowbreak{}colorbar(cax=)}).
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{where=} & normally \code{\textquotedbl{}top right\textquotedbl{}}\\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:put-colour-bar-inside]{How simplydata chooses methods}, page \pageref{basis:put-colour-bar-inside}: the default, the evidence and the checks.}
+\wordfield{Underneath}{matplotlib \code{pivot()}, \code{meshgrid()}, \code{contourf()}, \code{to\_\allowbreak{}numpy()}, \code{contour()}, \code{inset\_\allowbreak{}axes()}, \code{colorbar()}, \code{yaxis.\allowbreak{}set\_\allowbreak{}ticks\_\allowbreak{}position()}, \code{yaxis.\allowbreak{}set\_\allowbreak{}label\_\allowbreak{}position()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+weather = sdata.get_example("weather")
+chart = sdata.chart(weather)
+chart.draw_heatmap(x="month", y="city", value="rain")
+chart.put_colour_bar_inside("top right")
+chart.save("put_colour_bar_inside.png")
+\end{lstlisting}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_put_colour_bar_inside.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same filled shapes, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib}}
+\underlib{matplotlib}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("island.csv")
+fig, ax = plt.subplots()
+wide = df.pivot(index="north", columns="east", values="height")
+gx, gy = np.meshgrid(wide.columns, wide.index)
+bands = ax.contourf(gx, gy, wide.to_numpy(dtype=float), levels=10, cmap="viridis")
+ax.contour(bands, colors="white", linewidths=0.5, alpha=0.6, linestyles="solid")
+# put_colour_bar_inside("bottom right")
+inside = ax.inset_axes([0.90, 0.05, 0.035, 0.40])                   # (1)
+fig.colorbar(bands, cax=inside, label="height")
+inside.yaxis.set_ticks_position("left")                             # (2)
+inside.yaxis.set_label_position("left")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a slim bar, 0.035 of the chart wide and 0.4 of it high, near the corner (matplotlib \code{inset\_\allowbreak{}axes}); \code{\textquotedbl{}top\textquotedbl{}} and \code{\textquotedbl{}bottom\textquotedbl{}} lay it down.}
+\undertext{(2) on the right side its numbers and name face inwards, into the chart, so they stay inside it.}
+\undertext{The map gets the room the bar took beside it. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the filled shapes and the small charts inside the chart (the chart's data, not its pixels).}
+\end{underneathbox}
+\wordentry{chart.show\_counts\_on\_colour\_bar()}{word:show-counts-on-colour-bar}
+\wordfield{Also written}{\code{chart.\allowbreak{}show\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}color\_\allowbreak{}bar()}}
+A small histogram along the colour bar: how many squares (or points) have each colour.\\{}
+\codeline{chart.show\_counts\_on\_colour\_bar() (with chart.draw\_heatmap(x=\textquotedbl{}month\textquotedbl{}, y=\textquotedbl{}city\textquotedbl{}, value=\textquotedbl{}rain\textquotedbl{}) on}\\{}
+\codeline{sdata.get\_example(\textquotedbl{}weather\textquotedbl{}))}
+
+Each bar is drawn in its own colour, one for each step of the colour scale (\code{steps=} of \code{use\_\allowbreak{}colour\_\allowbreak{}scale}, the bands of a filled contour map, or 20 equal steps on a smooth scale); values beyond the ends count in the end bars. The number of the longest bar is written beside it.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{simplydata's own drawing on the colour bar: the numbers behind the colours are counted between the steps of the scale (NumPy \code{histogram(np.\allowbreak{}clip(values,\allowbreak{} edges[0],\allowbreak{} edges[-1]),\allowbreak{} bins=edges)}; 20 equal steps on a smooth scale) and drawn as bars along the bar (Axes.barh on the colour bar's axes), each in its own colour, \code{cmap(norm(middle of the step))}. Nothing in \code{chart\_\allowbreak{}facts} reads inside a colour bar, so nothing is compared here; tests/\code{test\_\allowbreak{}mpl\_\allowbreak{}gallery\_\allowbreak{}batches\_\allowbreak{}1\_\allowbreak{}2}.py checks the counts against NumPy.}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+weather = sdata.get_example("weather")
+chart = sdata.chart(weather)
+chart.draw_heatmap(x="month", y="city", value="rain")
+chart.show_counts_on_colour_bar()
+chart.save("show_counts_on_colour_bar.png")
+\end{lstlisting}
+\undertext{\textit{Nothing underneath:} simplydata's own drawing on the colour bar: the numbers behind the colours are counted between the steps of the scale (NumPy \code{histogram(np.\allowbreak{}clip(values,\allowbreak{} edges[0],\allowbreak{} edges[-1]),\allowbreak{} bins=edges)}; 20 equal steps on a smooth scale) and drawn as bars along the bar (Axes.barh on the colour bar's axes), each in its own colour, \code{cmap(norm(middle of the step))}. Nothing in \code{chart\_\allowbreak{}facts} reads inside a colour bar, so nothing is compared here; tests/\code{test\_\allowbreak{}mpl\_\allowbreak{}gallery\_\allowbreak{}batches\_\allowbreak{}1\_\allowbreak{}2}.py checks the counts against NumPy.}
 \unsection{3D charts}{group:3D-charts}
 \wordentry{chart.draw\_lines\_3d()}{word:draw-lines-3d}
 Lines in a 3D box, through the points in the order of the table.\\{}
@@ -30615,7 +31546,7 @@ pd.DataFrame({"position": dips + 1, "value": x[dips], "stands out by": prom,
 Which repeating cycles (frequencies) a column holds over time, and how strong each is.
 
 \codeline{table.find\_spectrum\_of(\textquotedbl{}signal\textquotedbl{}, sorted\_by=\textquotedbl{}time\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}sensor\textquotedbl{}))}\\{}
-\code{sorted\_\allowbreak{}by=} is the time column (numbers or dates); it gives the order and the time between readings (dates: per day, or per month, quarter or year for calendar steps). Without it the rows are taken in table order and frequencies are in cycles per reading. The readings must be evenly spaced and filled in, except with \code{test\_\allowbreak{}method=\textquotedbl{}lomb-scargle\textquotedbl{}}, which is made for uneven times (empty cells are then left out). \code{test\_\allowbreak{}method=} and \code{show=} as \code{numbers.\allowbreak{}find\_\allowbreak{}spectrum}: \code{\textquotedbl{}periodogram\textquotedbl{}} (SciPy; 2 x R \code{spec.\allowbreak{}pgram(x,\allowbreak{} taper = 0,\allowbreak{} detrend = FALSE,\allowbreak{} fast = FALSE)}\$spec except at the top frequency), \code{\textquotedbl{}welch\textquotedbl{}} (\code{window=} readings per piece) or \code{\textquotedbl{}lomb-scargle\textquotedbl{}} (R lomb::\code{lsp()} itself, needs simplydata[r] and R). \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} gives one spectrum per group. Gives back a table: frequency, repeats every (1 / frequency), power. Prints the 3 strongest cycles.
+\code{sorted\_\allowbreak{}by=} is the time column (numbers or dates); it gives the order and the time between readings (dates: per day, or per month, quarter or year for calendar steps). Without it the rows are taken in table order and frequencies are in cycles per reading. The readings must be evenly spaced and filled in, except with \code{test\_\allowbreak{}method=\textquotedbl{}lomb-scargle\textquotedbl{}}, which is made for uneven times (empty cells are then left out). \code{test\_\allowbreak{}method=} and \code{show=} as \code{numbers.\allowbreak{}find\_\allowbreak{}spectrum}: \code{\textquotedbl{}periodogram\textquotedbl{}} (SciPy; 2 x R \code{spec.\allowbreak{}pgram(x,\allowbreak{} taper = 0,\allowbreak{} detrend = FALSE,\allowbreak{} fast = FALSE)}\$spec except at the top frequency), \code{\textquotedbl{}welch\textquotedbl{}} (\code{window=} readings per piece) or \code{\textquotedbl{}lomb-scargle\textquotedbl{}} (R lomb::\code{lsp()} itself, needs simplydata[r] and R). \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} gives one spectrum per group. Gives back a table: frequency, repeats every (1 / frequency), power. Prints the 3 strongest cycles. \code{show=\textquotedbl{}angle\textquotedbl{}} gives where in its cycle each frequency starts instead (-180 to 180 degrees; matplotlib \code{angle\_\allowbreak{}spectrum}), \code{show=\textquotedbl{}phase\textquotedbl{}} the same without the jumps at 180 (unwrapped; matplotlib \code{phase\_\allowbreak{}spectrum}), both with the periodogram.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -30655,6 +31586,24 @@ pd.DataFrame({"frequency": f, "repeats every": every, "power": p})
 \undertext{(1) \code{sorted\_\allowbreak{}by=\textquotedbl{}time\textquotedbl{}} gives the time between readings (0.005), so the frequencies are per second.}
 \undertext{(2) the periodogram as SciPy makes it: the average taken away, no taper, one-sided and scaled so that power x frequency step adds up to the variance; that is 2 x R \code{spec.\allowbreak{}pgram(x,\allowbreak{} taper = 0,\allowbreak{} detrend = FALSE,\allowbreak{} fast = FALSE)}\$spec at every frequency but the top one.}
 \undertext{\code{test\_\allowbreak{}method=\textquotedbl{}welch\textquotedbl{}} (SciPy welch, pieces with half overlap) and \code{\textquotedbl{}lomb-scargle\textquotedbl{}} (R lomb::lsp itself, for uneven times) are the other methods. simplydata also names the 3 strongest cycles.}
+\undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{show=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd
+y = pd.read_csv("sensor.csv").sort_values("time")["signal"].to_numpy()
+# find_spectrum_of("signal", sorted_by="time", show="angle")
+f = np.fft.rfftfreq(len(y), d=0.005)
+angle = np.degrees(np.angle(np.fft.rfft(y)))                             # (1)
+with np.errstate(divide="ignore"):
+    every = 1 / f
+pd.DataFrame({"frequency": f, "repeats every": every, "angle": angle})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the angle of each frequency of the one-sided Fourier transform of the readings as they are (no window, nothing taken away), in degrees from -180 to 180: matplotlib \code{angle\_\allowbreak{}spectrum(window=window\_\allowbreak{}none)} gives the same in radians; \code{show=\textquotedbl{}phase\textquotedbl{}} unwraps it (numpy unwrap).}
+\undertext{simplydata also prints a sentence saying what the angle is.}
 \undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \wordentry{numbers.find\_spectrum()}{word:nums.find-spectrum}
@@ -30726,10 +31675,12 @@ p.T.ravel()
 Power against frequency: which cycles a column holds, the 3 strongest peaks labelled with their period.
 
 \codeline{chart.draw\_spectrum(\textquotedbl{}signal\textquotedbl{}, sorted\_by=\textquotedbl{}time\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}sensor\textquotedbl{}))}\\{}
-The column first, \code{sorted\_\allowbreak{}by=} the time column, as \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of}: the numbers are its numbers (\code{test\_\allowbreak{}method=\textquotedbl{}periodogram\textquotedbl{}}, \code{\textquotedbl{}welch\textquotedbl{}} or \code{\textquotedbl{}lomb-scargle\textquotedbl{}}; \code{show=\textquotedbl{}power\textquotedbl{}}, \code{\textquotedbl{}decibels\textquotedbl{}} or \code{\textquotedbl{}amplitude\textquotedbl{}}). \code{log\_\allowbreak{}scale=True} puts the power on a log scale (not for decibels). \code{colour=} groups each get a line.
+The column first, \code{sorted\_\allowbreak{}by=} the time column, as \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of}: the numbers are its numbers (\code{test\_\allowbreak{}method=\textquotedbl{}periodogram\textquotedbl{}}, \code{\textquotedbl{}welch\textquotedbl{}} or \code{\textquotedbl{}lomb-scargle\textquotedbl{}}; \code{show=\textquotedbl{}power\textquotedbl{}}, \code{\textquotedbl{}decibels\textquotedbl{}} or \code{\textquotedbl{}amplitude\textquotedbl{}}). \code{show=\textquotedbl{}angle\textquotedbl{}} draws where in its cycle each frequency starts (-180 to 180 degrees) and \code{show=\textquotedbl{}phase\textquotedbl{}} the same without the jumps at 180 (unwrapped). \code{log\_\allowbreak{}scale=True} puts the power on a log scale (not for decibels). With one column, the \code{colour=} groups of the lines before it each get a line. Two columns, as \code{draw\_\allowbreak{}cross\_\allowbreak{}correlation\_\allowbreak{}bars} takes them, compare them at each frequency over the whole table (not for colour groups): \code{show=\textquotedbl{}cross power\textquotedbl{}} is how much power they share (SciPy signal.csd), \code{show=\textquotedbl{}coherence\textquotedbl{}} (or \code{\textquotedbl{}follow each other\textquotedbl{}}) how closely they follow each other, from 0 to 1 (SciPy signal.coherence, as \code{numbers.\allowbreak{}find\_\allowbreak{}coherence\_\allowbreak{}with}). matplotlib csd and cohere draw the same kind of curve with other defaults (no overlap, nothing taken away), so their numbers differ:\\{}
+\codeline{chart.draw\_spectrum(\textquotedbl{}signal\textquotedbl{}, \textquotedbl{}vibration\textquotedbl{}, sorted\_by=\textquotedbl{}time\textquotedbl{}, show=\textquotedbl{}coherence\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
+\code{columns.\allowbreak{}.\allowbreak{}.\allowbreak{}} & as many as you like, separated by commas\\
 \code{column=} & \\
 \code{sorted\_\allowbreak{}by=} & \\
 \code{test\_\allowbreak{}method=} & normally \code{\textquotedbl{}periodogram\textquotedbl{}}\\
@@ -30773,6 +31724,32 @@ ax.set_yscale("log"); ax.set_xlabel("frequency"); ax.set_ylabel("power")
 \undertext{(3) the 3 frequencies with the biggest powers (frequency 0 left out) are labelled with how often they repeat; they can be neighbours on one peak.}
 \undertext{\code{test\_\allowbreak{}method=\textquotedbl{}welch\textquotedbl{}} or \code{\textquotedbl{}lomb-scargle\textquotedbl{}} and \code{show=\textquotedbl{}decibels\textquotedbl{}} or \code{\textquotedbl{}amplitude\textquotedbl{}} work here too. simplydata also gives the chart its paper look; that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the lines, the axis scales, the axis labels and the words written on the chart (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_spectrum_show.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{show=}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from scipy import signal
+df = pd.read_csv("sensor.csv").sort_values("time")
+a, b = df["signal"].to_numpy(), df["vibration"].to_numpy()
+# draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")
+piece = 256 if len(a) >= 256 * 4.5 else int(len(a) // 4.5)                # (1)
+f, c = signal.coherence(a, b, fs=1 / 0.005, window="hann", nperseg=piece,  # (2)
+                        noverlap=piece // 2, detrend="constant")
+fig, ax = plt.subplots()
+ax.plot(f[f > 0], c[f > 0])
+ax.set_ylim(0, 1.02); ax.set(xlabel="frequency", ylabel="coherence")
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) pieces of 256 readings when there are at least 1152, otherwise the readings / 4.5 (here 222), as \code{numbers.\allowbreak{}find\_\allowbreak{}coherence\_\allowbreak{}with}.}
+\undertext{(2) Welch's method (SciPy signal.coherence, as \code{numbers.\allowbreak{}find\_\allowbreak{}coherence\_\allowbreak{}with}; matplotlib cohere draws the same kind of curve with other defaults: no overlap, nothing taken away): Hann window, pieces overlapping by half, the mean of each piece taken away; from 0 (unrelated) to 1 (moving together) at each frequency, frequency 0 left out.}
+\undertext{\code{show=\textquotedbl{}cross power\textquotedbl{}} draws the size of SciPy signal.csd on a log scale; \code{show=\textquotedbl{}angle\textquotedbl{}} and \code{\textquotedbl{}phase\textquotedbl{}} on one column draw the angles of \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of}. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
+\undertext{\textit{Checked:} a test runs both and compares the lines, the axis labels, the axis ranges and the axis scales (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.draw\_spectrum\_over\_time()}{word:draw-spectrum-over-time}
 How the cycles in a column change over time: a heat map of time, frequency and power (decibels).
@@ -44532,7 +45509,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 854 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 167 defaults rest on published guidelines or method comparisons, 543 follow the convention of the package named so that results match it, and 144 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 889 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 167 defaults rest on published guidelines or method comparisons, 564 follow the convention of the package named so that results match it, and 158 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -44573,6 +45550,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{Showing results: shares are compared better when every stack has the same height, and a share means a part of a total, so totals are the normal. \textit{Basis: convention.}}
 \wordfield{Checks}{Needs \code{colour=} a column to stack; values below 0 are refused; a stack whose total is 0 is drawn empty, with a note.}
 \wordfield{In the dictionary}{\hyperref[word:draw-bars]{page \pageref{word:draw-bars}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-bars-drawn-as-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}bars()} \code{drawn\_\allowbreak{}as=}}\par\nopagebreak
+\wordfield{Default}{\code{drawn\_\allowbreak{}as=\textquotedbl{}hats\textquotedbl{}}: the first group (in the order of the table) as bars 0.6 of the room wide and the second as an open box from the top of each bar to its own value (matplotlib bar twice, the second with \code{bottom=} the first values and \code{fill=False}), a hat graph as in the matplotlib gallery.}
+\wordfield{Alternatives}{\code{\textquotedbl{}bars\textquotedbl{}} (normal) for bars side by side.}
+\wordfield{Why (P5)}{Showing results: the change from the first to the second group is read as the height of the hat, without subtracting. \textit{Basis: starting value.}}
+\wordfield{Checks}{Exactly two groups in \code{colour=}; \code{y=} the values; not with \code{error=}, \code{stacked=} or \code{sideways=}.}
+\wordfield{In the dictionary}{\hyperref[word:draw-bars]{page \pageref{word:draw-bars}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-lines}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}lines()}}\par\nopagebreak
 \wordfield{Default}{Each point is the average of its rows, with no band unless \code{error=} asks for one; straight lines between the points.}
 \wordfield{Alternatives}{\code{show=} for another summary, \code{error=} for a band, \code{joined\_\allowbreak{}by=} for curves or steps, \code{with\_\allowbreak{}dots=True}.}
@@ -44584,6 +45567,17 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{Without \code{in\_\allowbreak{}row\_\allowbreak{}order=}: the average at each x, joined from the smallest x.}
 \wordfield{Why (P3)}{Showing results: a path such as a ship's track must follow the rows; an average or a sort would change it. \textit{Basis: convention.}}
 \wordfield{Checks}{Takes no \code{show=}, \code{error=} or \code{joined\_\allowbreak{}by=}.}
+\wordfield{In the dictionary}{\hyperref[word:draw-lines]{page \pageref{word:draw-lines}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-lines-colour-changes-with-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}lines()} \code{colour\_\allowbreak{}changes\_\allowbreak{}with=}}\par\nopagebreak
+\wordfield{Default}{One line whose pieces take the colour of the average of their two ends (matplotlib LineCollection with \code{array=}), on the colour scale of \code{use\_\allowbreak{}colour\_\allowbreak{}scale} running from the lowest to the highest value at the points, with a colour bar; one point for each x, the average of its rows.}
+\wordfield{Alternatives}{\code{use\_\allowbreak{}colour\_\allowbreak{}scale(steps=)} to colour by thresholds; \code{colour=} for groups instead.}
+\wordfield{Why (P5)}{Showing results: a third number is read along the line without a second chart. \textit{Basis: starting value.}}
+\wordfield{Checks}{Not with \code{colour=}; at least 2 points.}
+\wordfield{In the dictionary}{\hyperref[word:draw-lines]{page \pageref{word:draw-lines}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-lines-empty-cells-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}lines()} \code{empty\_\allowbreak{}cells=}}\par\nopagebreak
+\wordfield{Default}{\code{empty\_\allowbreak{}cells=\textquotedbl{}break the line\textquotedbl{}}: the empty values kept as NaN, so the line stops at them and starts again after; the normal \code{\textquotedbl{}leave out\textquotedbl{}} joins the points on both sides (seaborn drops the rows).}
+\wordfield{Alternatives}{\code{\textquotedbl{}leave out\textquotedbl{}} (normal).}
+\wordfield{Why (P5)}{Showing results: a gap shows that values are missing instead of a made-up straight line across them. \textit{Basis: convention.}}
 \wordfield{In the dictionary}{\hyperref[word:draw-lines]{page \pageref{word:draw-lines}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-dots-show-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}dots()} \code{show=}}\par\nopagebreak
 \wordfield{Default}{seaborn pointplot with no line between the dots; caps on error bars; colour groups side by side.}
@@ -44602,6 +45596,22 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{\code{colour=} for one area per group, \code{stacked=True} to pile them up, \code{transparency=}, \code{thickness=}.}
 \wordfield{Why (P5)}{Showing results: the average follows \code{draw\_\allowbreak{}lines()}, and see-through areas let groups show through each other. \textit{Basis: starting value.}}
 \wordfield{Checks}{\code{stacked=True} needs \code{colour=} groups; y must hold numbers.}
+\wordfield{In the dictionary}{\hyperref[word:draw-area]{page \pageref{word:draw-area}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-area-joined-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}area()} \code{joined\_\allowbreak{}by=}}\par\nopagebreak
+\wordfield{Default}{\code{joined\_\allowbreak{}by=\textquotedbl{}steps\textquotedbl{}}: each value stays until the next x (matplotlib \code{fill\_\allowbreak{}between(step=\textquotedbl{}post\textquotedbl{})} and \code{drawstyle=\textquotedbl{}steps-post\textquotedbl{}}), as \code{draw\_\allowbreak{}lines} draws its steps.}
+\wordfield{Alternatives}{\code{\textquotedbl{}straight lines\textquotedbl{}} (normal); \code{down\_\allowbreak{}to=} the level filled to.}
+\wordfield{Why (P5)}{Showing results: counts per bin or per period hold until the next one, which steps show. \textit{Basis: convention.}}
+\wordfield{In the dictionary}{\hyperref[word:draw-area]{page \pageref{word:draw-area}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-area-down-to-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}area()} \code{down\_\allowbreak{}to=}}\par\nopagebreak
+\wordfield{Default}{The area filled from the line to the level given instead of 0 (\code{fill\_\allowbreak{}between(y,\allowbreak{} level)}; matplotlib stairs \code{baseline=}).}
+\wordfield{Alternatives}{Leave it out: down to 0.}
+\wordfield{Why (P5)}{Showing results: an area against a reference level shows how far above or below it the line is. \textit{Basis: convention.}}
+\wordfield{Checks}{Not with \code{stacked=}.}
+\wordfield{In the dictionary}{\hyperref[word:draw-area]{page \pageref{word:draw-area}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-area-stacked-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}area()} \code{stacked=}}\par\nopagebreak
+\wordfield{Default}{\code{stacked=\textquotedbl{}around the middle\textquotedbl{}} piles the groups evenly around 0 (matplotlib stackplot \code{baseline=\textquotedbl{}sym\textquotedbl{}}); \code{\textquotedbl{}stream\textquotedbl{}} around a wavy middle line that moves as little as it can (\code{baseline=\textquotedbl{}weighted\_\allowbreak{}wiggle\textquotedbl{}}, a streamgraph).}
+\wordfield{Alternatives}{\code{stacked=True} from 0; \code{\textquotedbl{}percent\textquotedbl{}} for shares of 100 \%.}
+\wordfield{Why (P5)}{Showing results: a streamgraph keeps each group's band as flat as it can, so changes in its thickness are seen; the total is then not read from an axis. \textit{Basis: convention.}}
 \wordfield{In the dictionary}{\hyperref[word:draw-area]{page \pageref{word:draw-area}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-histogram}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}histogram()}}\par\nopagebreak
 \wordfield{Default}{10 bins of equal width, counts on the y axis.}
@@ -44641,6 +45651,35 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{\code{cluster=True} with empty cells, or with fewer than 2 rows or columns, is refused. The working memory is checked before it starts (\code{cluster=True}, 24 bytes a pair of rows or columns; \code{with\_\allowbreak{}numbers=True}, 12,000 bytes a square): above about 12,000 rows, or 166,000 squares with numbers (2 GB a word, the same on every computer; simplydata's own limit, memory batch 2) it is refused with a sentence that names the size and the way out, such as leaving out \code{with\_\allowbreak{}numbers=True}. Below that the answers are the same as before.}
 \wordfield{References}{Nu\~nez et al. 2018; Crameri et al. 2020; Harrower \& Brewer 2003}
 \wordfield{In the dictionary}{\hyperref[word:draw-heatmap]{page \pageref{word:draw-heatmap}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-heatmap-transparency-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}heatmap()} \code{transparency=}}\par\nopagebreak
+\wordfield{Default}{\code{transparency=} a column: each cell as see-through as its value says, 0 solid and 1 gone (matplotlib alpha = 1 - the value).}
+\wordfield{Alternatives}{\code{transparency=} a number for every cell alike.}
+\wordfield{Why (P5)}{Showing results: uncertain cells fade, so the colour and its certainty are read together. \textit{Basis: starting value.}}
+\wordfield{Checks}{The column's values from 0 to 1.}
+\wordfield{In the dictionary}{\hyperref[word:draw-heatmap]{page \pageref{word:draw-heatmap}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-heatmap-with-true-spacing-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}heatmap()} \code{with\_\allowbreak{}true\_\allowbreak{}spacing=}}\par\nopagebreak
+\wordfield{Default}{Each cell at its own x and y, its edges halfway between neighbouring centres and as far again at the ends (matplotlib \code{pcolormesh(shading=\textquotedbl{}nearest\textquotedbl{})}).}
+\wordfield{Alternatives}{Leave it out: the cells evenly spaced, one for each value (seaborn heatmap).}
+\wordfield{Why (P5)}{Showing results: unevenly spaced numbers (depths, days) keep their distances. \textit{Basis: convention.}}
+\wordfield{Checks}{Numbers on x and y, with at least 2 values each.}
+\wordfield{In the dictionary}{\hyperref[word:draw-heatmap]{page \pageref{word:draw-heatmap}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-heatmap-only-non-zero-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}heatmap()} \code{only\_\allowbreak{}non\_\allowbreak{}zero=}}\par\nopagebreak
+\wordfield{Default}{The cells that are not 0 in one colour, the others blank (the rule of matplotlib \code{spy(precision=0)}); empty cells count as 0; no colour bar.}
+\wordfield{Alternatives}{Leave it out for the numbers in colour.}
+\wordfield{Why (P5)}{Showing results: the pattern of a sparse grid (which cells are filled) is what is read, not the sizes. \textit{Basis: convention.}}
+\wordfield{In the dictionary}{\hyperref[word:draw-heatmap]{page \pageref{word:draw-heatmap}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-heatmap-with-height-lines-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}heatmap()} \code{with\_\allowbreak{}height\_\allowbreak{}lines=}}\par\nopagebreak
+\wordfield{Default}{Lines of equal height over the cells, through the cell centres, at 8 heights chosen by matplotlib (or the steps of \code{use\_\allowbreak{}colour\_\allowbreak{}scale(steps=)}), in the colour of the text (matplotlib contour).}
+\wordfield{Alternatives}{\code{draw\_\allowbreak{}contour()} for the lines alone.}
+\wordfield{Why (P5)}{Showing results: the lines show the shape where neighbouring colours are hard to tell apart. \textit{Basis: starting value.}}
+\wordfield{Checks}{At least 2 rows and 2 columns of numbers.}
+\wordfield{In the dictionary}{\hyperref[word:draw-heatmap]{page \pageref{word:draw-heatmap}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-heatmap-light-from-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}heatmap()} \code{light\_\allowbreak{}from=}}\par\nopagebreak
+\wordfield{Default}{\code{light\_\allowbreak{}from=\textquotedbl{}top left\textquotedbl{}} (True): a light from the compass angle 315 degrees, 45 degrees high (matplotlib \code{LightSource(azdeg=315,\allowbreak{} altdeg=45)}), blended over the colours (\code{blend\_\allowbreak{}mode=\textquotedbl{}overlay\textquotedbl{}}).}
+\wordfield{Alternatives}{\code{\textquotedbl{}top\textquotedbl{}}, \code{\textquotedbl{}left\textquotedbl{}} ... or a compass angle in degrees.}
+\wordfield{Why (P5)}{Showing results: maps are lit from the top left by custom, and a light from below makes hills look like valleys. \textit{Basis: convention.}}
+\wordfield{Checks}{Every cell filled: light and shadow come from the slope between neighbours.}
+\wordfield{In the dictionary}{\hyperref[word:draw-heatmap]{page \pageref{word:draw-heatmap}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-pie}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}pie()}}\par\nopagebreak
 \wordfield{Default}{One slice per label (the total of its values, or its number of rows), in the order the labels appear, from 12 o'clock going clockwise, each with its share in whole percents.}
 \wordfield{Alternatives}{\code{values=} for totals instead of counts; \code{order\_\allowbreak{}legend()} for another order; \code{transparency=}.}
@@ -44665,6 +45704,23 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{Showing results: viridis reads evenly and with colour blindness (as in \code{use\_\allowbreak{}colour\_\allowbreak{}scale}); straight-line interpolation invents no hills between the points. \textit{Basis: starting value.}}
 \wordfield{Checks}{At least 2 different x and y values; scattered points need 3 not on one line.}
 \wordfield{In the dictionary}{\hyperref[word:draw-contour]{page \pageref{word:draw-contour}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-contour-with-numbers-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}contour()} \code{with\_\allowbreak{}numbers=}}\par\nopagebreak
+\wordfield{Default}{The height of each line written on it (matplotlib clabel), in the colour of the text: on line maps unless \code{with\_\allowbreak{}numbers=False}, on filled maps only when asked.}
+\wordfield{Alternatives}{\code{with\_\allowbreak{}decimals=} the decimals written.}
+\wordfield{Why (P5)}{Showing results: on a filled map the colour bar gives the heights, and numbers on every edge would crowd it. \textit{Basis: convention.}}
+\wordfield{Checks}{\code{with\_\allowbreak{}decimals=} needs the numbers written.}
+\wordfield{In the dictionary}{\hyperref[word:draw-contour]{page \pageref{word:draw-contour}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-contour-with-decimals-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}contour()} \code{with\_\allowbreak{}decimals=}}\par\nopagebreak
+\wordfield{Default}{Each height written with that many decimals (clabel \code{fmt=}).}
+\wordfield{Alternatives}{Leave it out: matplotlib chooses.}
+\wordfield{Why (P5)}{Showing results: as many decimals as the heights need, no more. \textit{Basis: starting value.}}
+\wordfield{Checks}{A whole number from 0; not with \code{with\_\allowbreak{}numbers=False}.}
+\wordfield{In the dictionary}{\hyperref[word:draw-contour]{page \pageref{word:draw-contour}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-contour-only-at-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}contour()} \code{only\_\allowbreak{}at=}}\par\nopagebreak
+\wordfield{Default}{Only the heights given (matplotlib \code{levels=}); a single height gets no colour bar, since its number is on it.}
+\wordfield{Alternatives}{Leave it out for about 10 heights chosen by matplotlib.}
+\wordfield{Why (P5)}{Showing results: one line (a limit, a cost of 0) is what is read, without the other heights. \textit{Basis: convention.}}
+\wordfield{In the dictionary}{\hyperref[word:draw-contour]{page \pageref{word:draw-contour}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-surface}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}surface()}}\par\nopagebreak
 \wordfield{Default}{A full grid drawn as it is (scattered points joined onto a 100 x 100 grid by straight-line interpolation), coloured with viridis from the lowest to the highest point.}
 \wordfield{Alternatives}{\code{use\_\allowbreak{}colour\_\allowbreak{}scale()} for the colours; \code{transparency=}.}
@@ -44686,6 +45742,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{\code{colour=} one colour, \code{labelled=} the legend name, \code{transparency=}.}
 \wordfield{Why (P5)}{Showing results: a light band keeps lines drawn on it readable, and a gap is more honest than a made-up edge. \textit{Basis: starting value.}}
 \wordfield{Checks}{The low edge must not be above the high edge; one row per x in each group.}
+\wordfield{In the dictionary}{\hyperref[word:draw-band]{page \pageref{word:draw-band}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-band-y-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}band()} \code{y=}}\par\nopagebreak
+\wordfield{Default}{\code{y=} lays the band on its side: along y between a left and a right edge (matplotlib \code{fill\_\allowbreak{}betweenx}), named on the y axis.}
+\wordfield{Alternatives}{\code{x=} (normal) for a band along x.}
+\wordfield{Why (P5)}{Showing results: a profile with depth down the side reads as it is measured. \textit{Basis: convention.}}
+\wordfield{Checks}{The low edge never right of the high edge.}
 \wordfield{In the dictionary}{\hyperref[word:draw-band]{page \pageref{word:draw-band}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-map-of-empty-cells}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}map\_\allowbreak{}of\_\allowbreak{}empty\_\allowbreak{}cells()}}\par\nopagebreak
 \wordfield{Default}{Every column, one line per row from the top; an empty cell (missing or only spaces) in vermilion on light grey, with the number of empty cells under each column.}
@@ -44724,6 +45786,36 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{The standard deviation describes the spread of the values; the kind is always printed, so the caption can say it (Cumming et al. 2007). \code{error=} on \code{draw\_\allowbreak{}bars} has no default, while this word draws the standard deviation unless told otherwise. \textit{Basis: starting value.}}
 \wordfield{Checks}{Needs dots or lines first, at least 2 values per x (else \code{column=}), and no negative sizes.}
 \wordfield{References}{Cumming et al. 2007; Belia et al. 2005}
+\wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-error-bars-column-x-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars()} \code{column\_\allowbreak{}x=}}\par\nopagebreak
+\wordfield{Default}{Error bars along x from the column given (matplotlib \code{xerr=}), with \code{column=} those along y.}
+\wordfield{Alternatives}{Two columns for sizes below and above.}
+\wordfield{Why (P5)}{Showing results: when x is measured with error too, its bars show it. \textit{Basis: convention.}}
+\wordfield{Checks}{A column of the table.}
+\wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-error-bars-column-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars()} \code{column=}}\par\nopagebreak
+\wordfield{Default}{\code{column=} two columns: the size below and the size above each point (matplotlib \code{yerr=[below,\allowbreak{} above]}).}
+\wordfield{Alternatives}{One column for the same size both ways.}
+\wordfield{Why (P5)}{Showing results: an interval that is not symmetric (a ratio, a percent near 0) keeps its two sizes. \textit{Basis: convention.}}
+\wordfield{Checks}{Both columns in the table, with no negative sizes.}
+\wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-error-bars-every-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars()} \code{every=}}\par\nopagebreak
+\wordfield{Default}{A bar on every n-th point only, starting with the first (matplotlib \code{errorevery=}).}
+\wordfield{Alternatives}{Leave it out: a bar on every point.}
+\wordfield{Why (P5)}{Showing results: on a dense line the bars would cover each other. \textit{Basis: convention.}}
+\wordfield{Checks}{A whole number from 1.}
+\wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-error-bars-with-arrow-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars()} \code{with\_\allowbreak{}arrow=}}\par\nopagebreak
+\wordfield{Default}{\code{with\_\allowbreak{}arrow=\textquotedbl{}down\textquotedbl{}}: each value is only a limit, the true value at most this; the bar goes down from the point and ends in an arrow (matplotlib \code{uplims=True}); \code{\textquotedbl{}up\textquotedbl{}} is at least this (\code{lolims=True}); a column gives each row its own.}
+\wordfield{Alternatives}{Leave it out for ordinary error bars.}
+\wordfield{Why (P5)}{Showing results: a value below a detection limit is shown as a limit, not as a measurement. \textit{Basis: convention.}}
+\wordfield{Checks}{\code{\textquotedbl{}down\textquotedbl{}}, \code{\textquotedbl{}up\textquotedbl{}} or a column of them; a column needs \code{column=}.}
+\wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-error-bars-drawn-as-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars()} \code{drawn\_\allowbreak{}as=}}\par\nopagebreak
+\wordfield{Default}{\code{drawn\_\allowbreak{}as=\textquotedbl{}rectangles\textquotedbl{}}: each error as a see-through rectangle (alpha 0.3) from x - the x error to x + the x error and y - the y error to y + the y error (a matplotlib PatchCollection of Rectangles), in its group's colour.}
+\wordfield{Alternatives}{\code{\textquotedbl{}bars\textquotedbl{}} (normal).}
+\wordfield{Why (P5)}{Showing results: a box shows the region of both errors at once. \textit{Basis: starting value.}}
+\wordfield{Checks}{Needs \code{column=} and \code{column\_\allowbreak{}x=}; not with \code{with\_\allowbreak{}arrow=}.}
 \wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:fit-line}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}fit\_\allowbreak{}line()}}\par\nopagebreak
 \wordfield{Default}{A least-squares straight line over the range of the data; no band unless \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} (then the 95 \% band of the average y, as R \code{predict(lm,\allowbreak{} interval = \textquotedbl{}confidence\textquotedbl{})}).}
@@ -44904,6 +45996,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{\code{colour=}; \code{shade\_\allowbreak{}between\_\allowbreak{}x()} for a band across.}
 \wordfield{Why (P5)}{Showing results: a pale band behind the data marks a range without hiding any dot or line. \textit{Basis: starting value.}}
 \wordfield{In the dictionary}{\hyperref[word:shade-between-y]{page \pageref{word:shade-between-y}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:shade-where}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}shade\_\allowbreak{}where()}}\par\nopagebreak
+\wordfield{Default}{A light grey band (alpha 0.2) from the bottom to the top of the chart over every x where the condition holds, halfway to the neighbouring x on each side (to the x itself at the ends of the axis; matplotlib \code{fill\_\allowbreak{}between} with \code{transform=} the x axis's own); an x shared by several rows is shaded when any of them holds.}
+\wordfield{Alternatives}{\code{colour=}; \code{shade\_\allowbreak{}between\_\allowbreak{}x()} for one stretch given by its ends.}
+\wordfield{Why (P5)}{Showing results: a light band behind the data marks the stretches without hiding anything, as in \code{shade\_\allowbreak{}between\_\allowbreak{}x()}; shading halfway to the neighbours lets a single x show. \textit{Basis: starting value.}}
+\wordfield{Checks}{The condition is checked as in \code{keep\_\allowbreak{}rows\_\allowbreak{}where}; a wrong column stops on your line.}
+\wordfield{In the dictionary}{\hyperref[word:shade-where]{page \pageref{word:shade-where}}}
 \unsection{Words on the chart}{basis-group:Words-on-the-chart}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:write-title-on-top}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}write\_\allowbreak{}title\_\allowbreak{}on\_\allowbreak{}top()}}\par\nopagebreak
 \wordfield{Default}{One chart: the title of its axes. Several panels: one bold title over the whole figure.}
@@ -44959,6 +46057,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{Showing results: a setting used only while drawing keeps your other charts as they were. \textit{Basis: convention.}}
 \wordfield{Checks}{A font that is not installed is refused, with close names.}
 \wordfield{In the dictionary}{\hyperref[word:use-font]{page \pageref{word:use-font}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:write-names-at-end-of-lines}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}write\_\allowbreak{}names\_\allowbreak{}at\_\allowbreak{}end\_\allowbreak{}of\_\allowbreak{}lines()}}\par\nopagebreak
+\wordfield{Default}{Each group's name 6 points right of the last point of its line, in the line's colour; names closer than one line of text moved apart up and down; the legend taken away.}
+\wordfield{Alternatives}{\code{colour=} one colour for every name; leave the word out to keep the legend.}
+\wordfield{Why (P5)}{Showing results: a name next to its line is read without going back and forth to a legend. \textit{Basis: starting value.}}
+\wordfield{Checks}{Only after \code{draw\_\allowbreak{}lines(colour=a column)}.}
+\wordfield{In the dictionary}{\hyperref[word:write-names-at-end-of-lines]{page \pageref{word:write-names-at-end-of-lines}}}
 \unsection{Axes}{basis-group:Axes}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:set-range-x}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}set\_\allowbreak{}range\_\allowbreak{}x()}}\par\nopagebreak
 \wordfield{Default}{Both ends as given; None keeps that end where matplotlib put it; a flipped axis stays flipped.}
@@ -45031,6 +46135,42 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{\code{log=True} with values at or below 0 is refused; \code{middle=} with \code{log=} or \code{steps=} is refused; an unknown name is refused with a list of colour-blind-safe scales; a rainbow scale (jet, rainbow, hsv ...) gets a note (once).}
 \wordfield{References}{Liu \& Heer 2018; Nu\~nez et al. 2018; Crameri et al. 2020; Harrower \& Brewer 2003}
 \wordfield{In the dictionary}{\hyperref[word:use-colour-scale]{page \pageref{word:use-colour-scale}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:use-colour-scale-colour-below-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale()} \code{colour\_\allowbreak{}below=}}\par\nopagebreak
+\wordfield{Default}{Numbers below the low end get the colour given instead of the end colour (matplotlib \code{Colormap.\allowbreak{}with\_\allowbreak{}extremes(under=)}), and the colour bar ends in an arrow of that colour.}
+\wordfield{Alternatives}{\code{colour\_\allowbreak{}above=} for the high end; leave it out to give them the end colour.}
+\wordfield{Why (P5)}{Showing results: a colour of its own marks the numbers beyond the scale instead of hiding them in the end colour. \textit{Basis: convention.}}
+\wordfield{Checks}{A colour name matplotlib knows.}
+\wordfield{In the dictionary}{\hyperref[word:use-colour-scale]{page \pageref{word:use-colour-scale}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:use-colour-scale-colour-above-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale()} \code{colour\_\allowbreak{}above=}}\par\nopagebreak
+\wordfield{Default}{Numbers above the high end get the colour given (\code{Colormap.\allowbreak{}with\_\allowbreak{}extremes(over=)}), with an arrow of that colour at the top of the colour bar.}
+\wordfield{Alternatives}{\code{colour\_\allowbreak{}below=} for the low end.}
+\wordfield{Why (P5)}{Showing results: a colour of its own marks the numbers beyond the scale. \textit{Basis: convention.}}
+\wordfield{Checks}{A colour name matplotlib knows.}
+\wordfield{In the dictionary}{\hyperref[word:use-colour-scale]{page \pageref{word:use-colour-scale}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:use-colour-scale-colour-for-empty-cells-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale()} \code{colour\_\allowbreak{}for\_\allowbreak{}empty\_\allowbreak{}cells=}}\par\nopagebreak
+\wordfield{Default}{Empty cells drawn in the colour given (\code{Colormap.\allowbreak{}with\_\allowbreak{}extremes(bad=)}) instead of being left out.}
+\wordfield{Alternatives}{Leave it out: empty cells stay blank.}
+\wordfield{Why (P5)}{Showing results: a missing value then shows as missing rather than as the background. \textit{Basis: convention.}}
+\wordfield{Checks}{A colour name matplotlib knows.}
+\wordfield{In the dictionary}{\hyperref[word:use-colour-scale]{page \pageref{word:use-colour-scale}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:use-colour-scale-stretch-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale()} \code{stretch=}}\par\nopagebreak
+\wordfield{Default}{\code{stretch=\textquotedbl{}square root\textquotedbl{}} is the power 0.5 (matplotlib \code{PowerNorm(gamma=0.\allowbreak{}5)}); a number is that power.}
+\wordfield{Alternatives}{\code{log=True} for a log scale; \code{steps=} for bands.}
+\wordfield{Why (P5)}{Showing results: a power below 1 gives more colours to the small numbers when a few large ones would take most of the scale; it cannot be joined with \code{log=}, \code{middle=} or \code{steps=}, which bend the scale their own way. \textit{Basis: convention.}}
+\wordfield{Checks}{A power bigger than 0; not with \code{log=}, \code{middle=} or \code{steps=}.}
+\wordfield{In the dictionary}{\hyperref[word:use-colour-scale]{page \pageref{word:use-colour-scale}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:use-colour-scale-log-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale()} \code{log=}}\par\nopagebreak
+\wordfield{Default}{\code{log=\textquotedbl{}both signs\textquotedbl{}}: a log scale on both sides of 0 (matplotlib SymLogNorm, base 10), straight between -\code{log\_\allowbreak{}from} and \code{log\_\allowbreak{}from}, on the two-sided map \code{\textquotedbl{}blue to red\textquotedbl{}} going equally far below and above 0; without \code{log\_\allowbreak{}from=} it starts at the smallest size above 0, rounded down to a power of 10, but never more than 6 powers of 10 below the biggest.}
+\wordfield{Alternatives}{\code{log=True} for numbers all above 0; \code{log\_\allowbreak{}from=} the size where the log part starts.}
+\wordfield{Why (P5)}{Showing results: numbers spanning several powers of 10 on both sides of 0 keep their sign in the colour; a log part longer than 6 powers of 10 would spend most colours on sizes too small to matter. \textit{Basis: starting value.}}
+\wordfield{Checks}{Not with \code{middle=} or \code{steps=}.}
+\wordfield{In the dictionary}{\hyperref[word:use-colour-scale]{page \pageref{word:use-colour-scale}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:use-colour-scale-log-from-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale()} \code{log\_\allowbreak{}from=}}\par\nopagebreak
+\wordfield{Default}{The size where the log part starts (matplotlib SymLogNorm \code{linthresh=}); the scale is straight between -\code{log\_\allowbreak{}from} and \code{log\_\allowbreak{}from}.}
+\wordfield{Alternatives}{Leave it out: found from the numbers (\code{log=\textquotedbl{}both signs\textquotedbl{}}).}
+\wordfield{Why (P5)}{Showing results: the straight middle keeps the sizes near 0, where a log has no value, readable. \textit{Basis: convention.}}
+\wordfield{Checks}{Only with \code{log=\textquotedbl{}both signs\textquotedbl{}}; a number bigger than 0.}
+\wordfield{In the dictionary}{\hyperref[word:use-colour-scale]{page \pageref{word:use-colour-scale}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:use-style}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}use\_\allowbreak{}style()}}\par\nopagebreak
 \wordfield{Default}{\code{\textquotedbl{}paper\textquotedbl{}}: 12-point text, no top and right lines, light grid lines across, Okabe-Ito colours.}
 \wordfield{Alternatives}{\code{\textquotedbl{}school\textquotedbl{}}, \code{\textquotedbl{}presentation\textquotedbl{}} (bigger words, thicker lines) and \code{\textquotedbl{}dark\textquotedbl{}}.}
@@ -45100,20 +46240,44 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{\code{per\_\allowbreak{}row=}, \code{down=} and \code{across=}, \code{same\_\allowbreak{}x=False}, \code{same\_\allowbreak{}y=False}.}
 \wordfield{Why (P5)}{Showing results: small charts on the same scale can be compared at a glance; their own ranges would hide differences in size. \textit{Basis: starting value.}}
 \wordfield{In the dictionary}{\hyperref[word:draw-one-chart-for-each-group-in]{page \pageref{word:draw-one-chart-for-each-group-in}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-one-chart-for-each-group-in-with-one-colour-bar-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}one\_\allowbreak{}chart\_\allowbreak{}for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in()} \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}\par\nopagebreak
+\wordfield{Default}{Every chart gets the same ends on its colour scale (the lowest and highest number of them all; centred on 0 when each was), their own bars go and one bar is drawn for all, named as the first chart's bar; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).}
+\wordfield{Alternatives}{Leave it out: each chart keeps its own scale and bar.}
+\wordfield{Why (P5)}{Showing results: with one scale, one colour is one number on every chart, so the charts can be compared. \textit{Basis: starting value.}}
+\wordfield{Checks}{Every chart with the same colour scale (and the same steps).}
+\wordfield{In the dictionary}{\hyperref[word:draw-one-chart-for-each-group-in]{page \pageref{word:draw-one-chart-for-each-group-in}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.put-side-by-side}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side()}}\par\nopagebreak
 \wordfield{Default}{Each chart in a part of the figure of its own, at 3/4 of its size, with its own ranges.}
 \wordfield{Alternatives}{\code{same\_\allowbreak{}x=True}, \code{same\_\allowbreak{}y=True}, \code{with\_\allowbreak{}letters=True}.}
 \wordfield{Why (P5)}{Showing results: a part of its own keeps each chart's title, labels and legend with it. \textit{Basis: starting value.}}
+\wordfield{In the dictionary}{\hyperref[word:sdata.put-side-by-side]{page \pageref{word:sdata.put-side-by-side}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.put-side-by-side-with-one-colour-bar-eq}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side()} \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}\par\nopagebreak
+\wordfield{Default}{Every chart gets the same ends on its colour scale (the lowest and highest number of them all; centred on 0 when each was), their own bars go and one bar is drawn for all, named as the first chart's bar; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).}
+\wordfield{Alternatives}{Leave it out: each chart keeps its own scale and bar.}
+\wordfield{Why (P5)}{Showing results: with one scale, one colour is one number on every chart, so the charts can be compared. \textit{Basis: starting value.}}
+\wordfield{Checks}{Every chart with the same colour scale (and the same steps).}
 \wordfield{In the dictionary}{\hyperref[word:sdata.put-side-by-side]{page \pageref{word:sdata.put-side-by-side}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.put-one-above-other}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}put\_\allowbreak{}one\_\allowbreak{}above\_\allowbreak{}other()}}\par\nopagebreak
 \wordfield{Default}{Each chart in a part of the figure of its own, at 3/4 of its size, with its own ranges.}
 \wordfield{Alternatives}{\code{same\_\allowbreak{}x=True} (suits time series), \code{same\_\allowbreak{}y=True}, \code{with\_\allowbreak{}letters=True}.}
 \wordfield{Why (P5)}{Showing results: a part of its own keeps each chart's title, labels and legend with it. \textit{Basis: starting value.}}
 \wordfield{In the dictionary}{\hyperref[word:sdata.put-one-above-other]{page \pageref{word:sdata.put-one-above-other}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.put-one-above-other-with-one-colour-bar-eq}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}put\_\allowbreak{}one\_\allowbreak{}above\_\allowbreak{}other()} \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}\par\nopagebreak
+\wordfield{Default}{Every chart gets the same ends on its colour scale (the lowest and highest number of them all; centred on 0 when each was), their own bars go and one bar is drawn for all, named as the first chart's bar; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).}
+\wordfield{Alternatives}{Leave it out: each chart keeps its own scale and bar.}
+\wordfield{Why (P5)}{Showing results: with one scale, one colour is one number on every chart, so the charts can be compared. \textit{Basis: starting value.}}
+\wordfield{Checks}{Every chart with the same colour scale (and the same steps).}
+\wordfield{In the dictionary}{\hyperref[word:sdata.put-one-above-other]{page \pageref{word:sdata.put-one-above-other}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.put-in-rows-and-columns}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns()}}\par\nopagebreak
 \wordfield{Default}{2 charts in a row, each in a part of the figure of its own at 3/4 of its size; a page title adds half an inch.}
 \wordfield{Alternatives}{\code{per\_\allowbreak{}row=}, \code{same\_\allowbreak{}x=True}, \code{same\_\allowbreak{}y=True}, \code{with\_\allowbreak{}letters=True}.}
 \wordfield{Why (P5)}{Showing results: a part of its own keeps each chart's title, labels and legend with it. \textit{Basis: starting value.}}
+\wordfield{In the dictionary}{\hyperref[word:sdata.put-in-rows-and-columns]{page \pageref{word:sdata.put-in-rows-and-columns}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.put-in-rows-and-columns-with-one-colour-bar-eq}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns()} \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}}\par\nopagebreak
+\wordfield{Default}{Every chart gets the same ends on its colour scale (the lowest and highest number of them all; centred on 0 when each was), their own bars go and one bar is drawn for all, named as the first chart's bar; \code{\textquotedbl{}each row\textquotedbl{}} gives each row its own bar, \code{\textquotedbl{}each column\textquotedbl{}} each column (under it).}
+\wordfield{Alternatives}{Leave it out: each chart keeps its own scale and bar.}
+\wordfield{Why (P5)}{Showing results: with one scale, one colour is one number on every chart, so the charts can be compared. \textit{Basis: starting value.}}
+\wordfield{Checks}{Every chart with the same colour scale (and the same steps).}
 \wordfield{In the dictionary}{\hyperref[word:sdata.put-in-rows-and-columns]{page \pageref{word:sdata.put-in-rows-and-columns}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:add-zoom-box}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}add\_\allowbreak{}zoom\_\allowbreak{}box()}}\par\nopagebreak
 \wordfield{Default}{A box in the top right corner, 0.39 x 0.4 of the chart, showing the chart's own drawing again, with lines to the part it shows.}
@@ -45146,6 +46310,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{Showing results: a small overview or close-up in a corner keeps the main chart readable. \textit{Basis: starting value.}}
 \wordfield{Checks}{Only a flat chart with one panel goes inside; a chart cannot go inside itself.}
 \wordfield{In the dictionary}{\hyperref[word:put-chart-inside]{page \pageref{word:put-chart-inside}}}
+\unsection{Colour bar}{basis-group:Colour-bar}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:put-colour-bar-inside}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}put\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}inside()}}\par\nopagebreak
+\wordfield{Default}{A slim bar inside the chart, 0.035 of it wide and 0.4 of it high, at the place asked for (\code{\textquotedbl{}top right\textquotedbl{}} when none is given; matplotlib \code{inset\_\allowbreak{}axes} with \code{Figure.\allowbreak{}colorbar(cax=)}); on the right its numbers face inwards.}
+\wordfield{Alternatives}{\code{where=} \code{\textquotedbl{}top left\textquotedbl{}}, \code{\textquotedbl{}bottom right\textquotedbl{}}, \code{\textquotedbl{}bottom left\textquotedbl{}}, \code{\textquotedbl{}right\textquotedbl{}}, \code{\textquotedbl{}left\textquotedbl{}}, \code{\textquotedbl{}top\textquotedbl{}} or \code{\textquotedbl{}bottom\textquotedbl{}} (lying down); \code{put\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}at\_\allowbreak{}bottom()} and the others keep it outside.}
+\wordfield{Why (P5)}{Showing results: the map gets the room the bar took beside it, and a bar in an empty corner is read next to the colours it explains. \textit{Basis: starting value.}}
+\wordfield{Checks}{\code{where=} is one of the eight places of \code{put\_\allowbreak{}legend\_\allowbreak{}inside}.}
+\wordfield{In the dictionary}{\hyperref[word:put-colour-bar-inside]{page \pageref{word:put-colour-bar-inside}}}
 \unsection{Breaks and other scales}{basis-group:Breaks-and-other-scales}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:break-between-y}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}break\_\allowbreak{}between\_\allowbreak{}y()}}\par\nopagebreak
 \wordfield{Default}{The matplotlib gallery's broken axis: the chart drawn twice on two panels of equal height that share x, the lower one up to the first number and the upper one from the second, with short slanted lines at the break.}
@@ -48655,6 +49826,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{Fewer than 4 readings, empty cells and uneven spacing are refused (Lomb-Scargle takes uneven times).}
 \wordfield{References}{Welch 1967}
 \wordfield{In the dictionary}{\hyperref[word:table.find-spectrum-of]{page \pageref{word:table.find-spectrum-of}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-spectrum-of-show-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of()} \code{show=}}\par\nopagebreak
+\wordfield{Default}{\code{show=\textquotedbl{}angle\textquotedbl{}}: the angle of each frequency of the one-sided Fourier transform of the readings as they are (no window, nothing taken away), in degrees from -180 to 180 (as matplotlib \code{angle\_\allowbreak{}spectrum(window=window\_\allowbreak{}none)}, which gives radians); \code{\textquotedbl{}phase\textquotedbl{}} the same unwrapped (numpy unwrap).}
+\wordfield{Alternatives}{\code{\textquotedbl{}power\textquotedbl{}} (normal), \code{\textquotedbl{}decibels\textquotedbl{}} or \code{\textquotedbl{}amplitude\textquotedbl{}}.}
+\wordfield{Why (P5)}{Showing results: degrees are the unit people read; a window or a removed mean would change the angles. \textit{Basis: convention.}}
+\wordfield{Checks}{With \code{test\_\allowbreak{}method=\textquotedbl{}periodogram\textquotedbl{}} and no \code{window=}.}
+\wordfield{In the dictionary}{\hyperref[word:table.find-spectrum-of]{page \pageref{word:table.find-spectrum-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.find-spectrum}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}find\_\allowbreak{}spectrum()}}\par\nopagebreak
 \wordfield{Default}{As \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of}.}
 \wordfield{Alternatives}{As \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of}.}
@@ -48674,6 +49851,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{As \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of} (Welch 1967 for the averaged form). \textit{Basis: convention.}}
 \wordfield{Checks}{As \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of}.}
 \wordfield{References}{Welch 1967}
+\wordfield{In the dictionary}{\hyperref[word:draw-spectrum]{page \pageref{word:draw-spectrum}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-spectrum-show-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}spectrum()} \code{show=}}\par\nopagebreak
+\wordfield{Default}{With two columns: \code{show=\textquotedbl{}coherence\textquotedbl{}} (\code{\textquotedbl{}follow each other\textquotedbl{}}) by Welch's method (SciPy signal.coherence, as \code{numbers.\allowbreak{}find\_\allowbreak{}coherence\_\allowbreak{}with}): Hann window, pieces of 256 readings (or the readings / 4.5) overlapping by half, the mean of each piece taken away, from 0 to 1; \code{\textquotedbl{}cross power\textquotedbl{}} the size of SciPy signal.csd on a log scale. matplotlib cohere and csd draw the same kind of curve with their own defaults (pieces of 256 readings, no overlap, nothing taken away), so their numbers differ. With one column, \code{\textquotedbl{}angle\textquotedbl{}} and \code{\textquotedbl{}phase\textquotedbl{}} draw \code{table.\allowbreak{}find\_\allowbreak{}spectrum\_\allowbreak{}of}'s angles.}
+\wordfield{Alternatives}{\code{window=} the readings in each piece.}
+\wordfield{Why (P5)}{Showing results: the same pieces as \code{find\_\allowbreak{}coherence\_\allowbreak{}with}, so the chart and the numbers agree. \textit{Basis: convention.}}
+\wordfield{Checks}{Two different columns with at least 16 readings, evenly spaced.}
 \wordfield{In the dictionary}{\hyperref[word:draw-spectrum]{page \pageref{word:draw-spectrum}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-spectrum-over-time}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}spectrum\_\allowbreak{}over\_\allowbreak{}time()}}\par\nopagebreak
 \wordfield{Default}{Pieces of 256 readings with a Hann window and half overlap (SciPy spectrogram), in decibels.}
@@ -50970,9 +52153,11 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:put-colour-bar-at-bottom}{chart.put\_color\_bar\_at\_bottom()}
 \indexline{word:put-colour-bar-at-left}{chart.put\_color\_bar\_at\_left()}
 \indexline{word:put-colour-bar-at-top}{chart.put\_color\_bar\_at\_top()}
+\indexline{word:put-colour-bar-inside}{chart.put\_color\_bar\_inside()}
 \indexline{word:put-colour-bar-at-bottom}{chart.put\_colour\_bar\_at\_bottom()}
 \indexline{word:put-colour-bar-at-left}{chart.put\_colour\_bar\_at\_left()}
 \indexline{word:put-colour-bar-at-top}{chart.put\_colour\_bar\_at\_top()}
+\indexline{word:put-colour-bar-inside}{chart.put\_colour\_bar\_inside()}
 \indexline{word:f.put-in}{formula.put\_in()}
 \indexline{word:sdata.put-in-rows-and-columns}{sdata.put\_in\_rows\_and\_columns()}
 \indexline{word:put-legend-at-bottom}{chart.put\_legend\_at\_bottom()}
@@ -51059,6 +52244,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:set-size}{chart.set\_size()}
 \indexline{word:shade-between-x}{chart.shade\_between\_x()}
 \indexline{word:shade-between-y}{chart.shade\_between\_y()}
+\indexline{word:shade-where}{chart.shade\_where()}
 \indexline{word:show}{chart.show()}
 \indexline{word:nums.show}{numbers.show()}
 \indexline{word:show-eq}{show=}
@@ -51071,6 +52257,8 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:f.show-as-latex}{formula.show\_as\_latex()}
 \indexline{word:f.show-as-tree}{formula.show\_as\_tree()}
 \indexline{word:sdata.show-colours}{sdata.show\_colours()}
+\indexline{word:show-counts-on-colour-bar}{chart.show\_counts\_on\_color\_bar()}
+\indexline{word:show-counts-on-colour-bar}{chart.show\_counts\_on\_colour\_bar()}
 \indexline{word:sdata.show-day}{sdata.show\_day()}
 \indexline{word:table.show-differences-from}{table.show\_differences\_from()}
 \indexline{word:table.show-duplicate-rows}{table.show\_duplicate\_rows()}
@@ -51210,6 +52398,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:nums.work-on-bits}{numbers.work\_on\_bits()}
 \indexline{word:write-caption-at-bottom}{chart.write\_caption\_at\_bottom()}
 \indexline{word:write-letter}{chart.write\_letter()}
+\indexline{word:write-names-at-end-of-lines}{chart.write\_names\_at\_end\_of\_lines()}
 \indexline{word:write-names-on-dots}{chart.write\_names\_on\_dots()}
 \indexline{word:write-note}{chart.write\_note()}
 \indexline{word:write-numbers-on-bars}{chart.write\_numbers\_on\_bars()}
