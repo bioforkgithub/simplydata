@@ -473,6 +473,42 @@ def _lines_cases(Case):
         """), "matplotlib plot with NaN (a gap at each empty value)", tolerance=0.0, r="""
             list(points = length(Ozone), `empty points` = sum(is.na(Ozone)), `total ozone` = sum(Ozone, na.rm = TRUE))
         """, r_tolerance=0.0, option="empty_cells="),
+        _case(Case, "draw_lines", "Lake Huron: the level each year (1875-1972), dashes 6 long with gaps of 2",
+              "Lake Huron", _ours('chart = sdata.chart(data).draw_lines(x="year", y="level", dashed=[6, 2])', """
+            line = ax.lines[0]
+            offset, (dash, gap) = line._unscaled_dash_pattern
+            {"points": len(line.get_xdata()), "total level": float(sum(line.get_ydata())), "dash": dash, "gap": gap}
+        """, "a line's dash pattern"), _library("""
+            fig, ax = plt.subplots()
+            sns.lineplot(data, x="year", y="level", linestyle=(0, (6, 2)), errorbar=None, ax=ax)
+            line = ax.lines[0]
+            offset, (dash, gap) = line._unscaled_dash_pattern
+        """, """
+            {"points": len(line.get_xdata()), "total level": float(sum(line.get_ydata())), "dash": dash, "gap": gap}
+        """), "seaborn lineplot(linestyle=(0, (6, 2)))", tolerance=1e-12, r="""
+            list(points = length(level), `total level` = sum(level))
+        """, r_tolerance=1e-12, option="dashed="),
+        _case(Case, "draw_lines", "Lake Huron: the level each year (1875-1972), a dot on every 10th year",
+              "Lake Huron", _ours('chart = sdata.chart(data).draw_lines(x="year", y="level", with_dots_every=10)', """
+            line = ax.lines[0]
+            every = line.get_markevery()
+            xs, ys = list(line.get_xdata())[::every], list(line.get_ydata())[::every]
+            {"dots": len(xs), "first dot": float(xs[0]), "last dot": float(xs[-1]),
+             "total level at dots": float(sum(ys)), "round dots": int(line.get_marker() == "o")}
+        """, "which points of a line carry a dot"), _library("""
+            fig, ax = plt.subplots()
+            sns.lineplot(data, x="year", y="level", marker="o", markevery=10, errorbar=None, ax=ax)
+            line = ax.lines[0]
+            every = line.get_markevery()
+            xs, ys = list(line.get_xdata())[::every], list(line.get_ydata())[::every]
+        """, """
+            {"dots": len(xs), "first dot": float(xs[0]), "last dot": float(xs[-1]),
+             "total level at dots": float(sum(ys)), "round dots": int(line.get_marker() == "o")}
+        """), "seaborn lineplot(marker=\"o\", markevery=10)", tolerance=1e-12, r="""
+            at <- seq(1, length(year), by = 10)
+            list(dots = length(at), `first dot` = year[1], `last dot` = year[max(at)],
+                 `total level at dots` = sum(level[at]))
+        """, r_tolerance=1e-12, option="with_dots_every="),
         _case(Case, "draw_area", "Lake Huron: the level each year (1875-1972) as steps, filled down to 575 feet",
               "Lake Huron", _ours("""
             chart = sdata.chart(data)

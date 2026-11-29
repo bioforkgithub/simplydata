@@ -7022,6 +7022,18 @@ BASIS["draw_lines colour_changes_with="] = _b(
     "use_colour_scale(steps=) to colour by thresholds; colour= for groups instead.",
     "Showing results: a third number is read along the line without a second chart.", (), "P5",
     "Not with colour=; at least 2 points.", "starting value")
+BASIS["draw_lines dashed="] = _b(
+    "Your own dash pattern, given as dash and gap lengths (dashed=[6, 2]), is matplotlib's linestyle=(0, (6, 2)); "
+    "the lengths are in line widths, as matplotlib scales them by the width of the line.",
+    "Leave it out for a solid line; dashed=True for matplotlib's own dashes.",
+    "Showing results: a pattern of your own tells lines apart in black and white print.", (), "P5", "",
+    "convention")
+BASIS["draw_lines with_dots_every="] = _b(
+    "A dot on every n-th point only (matplotlib plot(marker=\"o\", markevery=n), which seaborn lineplot passes on), "
+    "starting with the first point.",
+    "Leave it out for no dots; with_dots=True for a dot on every point.",
+    "Showing results: on a long line, a dot at every point hides the line; a few dots still show where the "
+    "values are.", (), "P5", "A whole number from 1.", "convention")
 BASIS["draw_lines empty_cells="] = _b(
     "empty_cells=\"break the line\": the empty values kept as NaN, so the line stops at them and starts again "
     "after; the normal \"leave out\" joins the points on both sides (seaborn drops the rows).",

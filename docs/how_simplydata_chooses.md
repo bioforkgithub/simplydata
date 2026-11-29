@@ -5,7 +5,7 @@ averages, Holm's method when you adjust many p-values, REML and Hartung-Knapp in
 studies. This document answers the question a reviewer asks first: *how does simplydata know which method is
 right, and what logic does it use?*
 
-The answer is five principles, applied in order, and one entry for each of the 889 choices simplydata
+The answer is five principles, applied in order, and one entry for each of the 891 choices simplydata
 makes. Each entry gives the default, the alternatives (and the option that asks for them), why simplydata
 chose it, the published evidence, and what simplydata checks in your data before it uses the method.
 
@@ -26,8 +26,8 @@ chose it, the published evidence, and what simplydata checks in your data before
   checks in your data, and when it refuses or warns and says what to use instead.
 - **References**: short citations; the full list with links is at the end.
 
-The basis of each default is one of three kinds. *published*: published guideline or method comparison; *convention*: the package named does this, so that results agree with it; studies may prefer another method, and when they do the entry says so (and names the option, if there is one); *starting value*: simplydata's own starting value: no published rule fixes it; change it with the option named. Of the 889 defaults, 167 rest on
-published guidelines or method comparisons, 564 follow the convention of the package named so that
+The basis of each default is one of three kinds. *published*: published guideline or method comparison; *convention*: the package named does this, so that results agree with it; studies may prefer another method, and when they do the entry says so (and names the option, if there is one); *starting value*: simplydata's own starting value: no published rule fixes it; change it with the option named. Of the 891 defaults, 167 rest on
+published guidelines or method comparisons, 566 follow the convention of the package named so that
 results match it, and 158 are simplydata's own starting values, marked as such, each changed with the
 option named.
 
@@ -69,6 +69,8 @@ a word that chooses a method has no entry, or when this file is out of date.
 | `chart.draw_lines()` | Each point is the average of its rows, with no band unless error= asks for one; straight lines between the points. | show= for another summary, error= for a band, joined_by= for curves or steps, with_dots=True. | **P5.** As for bars: no interval is drawn that was not asked for (seaborn's own default is a bootstrap interval that changes from run to run), and a printed line names the band that is drawn. *Basis: starting value.* **Checks:** error= works only with show="average". |  |
 | `chart.draw_lines()` `in_row_order=` | Every row, joined in the order of the rows: no average, no sorting by x (seaborn so.Path, lineplot(sort=False, estimator=None)). | Without in_row_order=: the average at each x, joined from the smallest x. | **P3.** Showing results: a path such as a ship's track must follow the rows; an average or a sort would change it. *Basis: convention.* **Checks:** Takes no show=, error= or joined_by=. |  |
 | `chart.draw_lines()` `colour_changes_with=` | One line whose pieces take the colour of the average of their two ends (matplotlib LineCollection with array=), on the colour scale of use_colour_scale running from the lowest to the highest value at the points, with a colour bar; one point for each x, the average of its rows. | use_colour_scale(steps=) to colour by thresholds; colour= for groups instead. | **P5.** Showing results: a third number is read along the line without a second chart. *Basis: starting value.* **Checks:** Not with colour=; at least 2 points. |  |
+| `chart.draw_lines()` `dashed=` | Your own dash pattern, given as dash and gap lengths (dashed=[6, 2]), is matplotlib's linestyle=(0, (6, 2)); the lengths are in line widths, as matplotlib scales them by the width of the line. | Leave it out for a solid line; dashed=True for matplotlib's own dashes. | **P5.** Showing results: a pattern of your own tells lines apart in black and white print. *Basis: convention.* |  |
+| `chart.draw_lines()` `with_dots_every=` | A dot on every n-th point only (matplotlib plot(marker="o", markevery=n), which seaborn lineplot passes on), starting with the first point. | Leave it out for no dots; with_dots=True for a dot on every point. | **P5.** Showing results: on a long line, a dot at every point hides the line; a few dots still show where the values are. *Basis: convention.* **Checks:** A whole number from 1. |  |
 | `chart.draw_lines()` `empty_cells=` | empty_cells="break the line": the empty values kept as NaN, so the line stops at them and starts again after; the normal "leave out" joins the points on both sides (seaborn drops the rows). | "leave out" (normal). | **P5.** Showing results: a gap shows that values are missing instead of a made-up straight line across them. *Basis: convention.* |  |
 | `chart.draw_dots()` `show=` | seaborn pointplot with no line between the dots; caps on error bars; colour groups side by side. | show= as on bars; error="standard deviation", "standard error" or "confidence interval". | **P5.** Showing results: a line between groups would suggest a trend that groups do not have; side by side, error bars do not cover each other. *Basis: starting value.* **Checks:** show="count" is refused (use draw_count_bars). |  |
 | `chart.draw_dots()` `move_layer_by=` | The dots move the number given along x (seaborn so.Shift); on a group axis each group is 1 wide. | draw_lines, draw_all_dots and draw_dashes take move_layer_by= too. | **P3.** Showing results: x units, as seaborn so.Shift, so a second layer sits beside the first. *Basis: convention.* **Checks:** A number. |  |
