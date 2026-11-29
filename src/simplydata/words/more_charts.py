@@ -499,19 +499,22 @@ def _counts_on_colour_bar(ctx):
         if bar.solids is not None:
             bar.solids.set_visible(False)
         top = max(int(counts.max()), 1)
+        # a thin outline in the colour of the text, so a bar in a pale colour (the white middle of a two-sided
+        # scale) still shows
+        outline = dict(edgecolor=matplotlib.rcParams["text.color"], linewidth=0.4, align="center")
         if bar.orientation == "vertical":
-            ax.barh(middles, counts, height=np.diff(edges), color=colours, align="center")
+            ax.barh(middles, counts, height=np.diff(edges), color=colours, **outline)
             ax.set_xlim(0, top * 1.05)
-            ax.set_box_aspect(5)
+            ax.set_box_aspect(3)
             ax.xaxis.set_visible(True)
-            ax.set_xticks([0, top])
+            ax.set_xticks([top])
             ax.set_xlabel("count", fontsize="small")
         else:
-            ax.bar(middles, counts, width=np.diff(edges), color=colours, align="center")
+            ax.bar(middles, counts, width=np.diff(edges), color=colours, **outline)
             ax.set_ylim(0, top * 1.05)
-            ax.set_box_aspect(1 / 5)
+            ax.set_box_aspect(1 / 3)
             ax.yaxis.set_visible(True)
-            ax.set_yticks([0, top])
+            ax.set_yticks([top])
             ax.set_ylabel("count", fontsize="small")
         ctx.store["colour_bar_counts"] = (edges, counts)
 

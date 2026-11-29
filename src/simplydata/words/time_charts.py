@@ -470,7 +470,8 @@ class TimeChartWords:
             raise SimplydataError(f'show="{show}" compares two columns, so it needs both, for example {example}.')
         if show not in TWO_COLUMN_SHOWS:
             raise SimplydataError(f'.draw_spectrum() with two columns compares them: show="cross power" or '
-                                  f'show="coherence" (or "follow each other"), not show="{show}". For example {example}.')
+                                  f'show="coherence" (or "follow each other"), not show="{show}". For example '
+                                  f"{example}.")
         if test_method not in ("periodogram", "welch"):
             raise SimplydataError(f'show="{show}" is worked out by Welch\'s method; leave out test_method=.')
         first, second = columns

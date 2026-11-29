@@ -97,9 +97,10 @@ def share_one_scale(bars, step):
     norms = [b.mappable.norm for b in bars]
     kinds = list(dict.fromkeys(type(n).__name__ for n in norms))
     if len(maps) > 1 or len(kinds) > 1:
+        used = " and ".join(maps if len(maps) > 1 else kinds)
         raise SimplydataError(f"{step}(with_one_colour_bar=...) needs the same colour scale on every chart, but the "
-                              f"charts use {' and '.join(maps if len(maps) > 1 else kinds)}.\nGive every chart the same "
-                              "chart.use_colour_scale(...), or leave out with_one_colour_bar=.")
+                              f"charts use {used}.\nGive every chart the same chart.use_colour_scale(...), or leave "
+                              "out with_one_colour_bar=.")
     if isinstance(norms[0], mcolors.BoundaryNorm):
         if any(not np.array_equal(n.boundaries, norms[0].boundaries) for n in norms):
             raise SimplydataError(f"{step}(with_one_colour_bar=...) needs the same steps on every chart. Give each "
