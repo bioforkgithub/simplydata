@@ -251,6 +251,23 @@ def test_bootstrap_paired_identical_in_batches(monkeypatch, name):
                             rng=np.random.default_rng(1)).confidence_interval
     _batch(monkeypatch, 2 * len(X), 37)
     low, high, _, _ = bootstrap_interval((X, Y), statistic, 95, "bca", 999, 1, paired=True, vectorized=vectorized)
+    if vectorized:  # forced small batches: the same draws; macOS's Accelerate adds a vectorized batch of another size
+        assert (low, high) == pytest.approx((float(plain.low), float(plain.high)), rel=1e-14, abs=0)  # in another order
+    else:
+        assert (low, high) == (float(plain.low), float(plain.high))
+
+
+@pytest.mark.parametrize("name", ["pearson", "spearman", "kendall"])
+def test_bootstrap_paired_of_the_usual_size_is_scipys_own_call(monkeypatch, name):
+    # one batch holds everything, so no batch= is given: bit for bit SciPy's own answer on every computer
+    statistic, vectorized = correlation(name), name == "pearson"
+    plain = stats.bootstrap((X, Y), statistic, n_resamples=999, method="BCa", paired=True, vectorized=vectorized,
+                            rng=np.random.default_rng(1)).confidence_interval
+    calls = []
+    real = stats.bootstrap
+    monkeypatch.setattr(stats, "bootstrap", lambda *a, **k: calls.append(k) or real(*a, **k))
+    low, high, _, _ = bootstrap_interval((X, Y), statistic, 95, "bca", 999, 1, paired=True, vectorized=vectorized)
+    assert calls[-1]["batch"] is None
     assert (low, high) == (float(plain.low), float(plain.high))
 
 
@@ -270,7 +287,7 @@ def test_bootstrap_of_separate_samples_keeps_one_batch_of_resamples(monkeypatch)
     monkeypatch.setattr(stats, "bootstrap", lambda *a, **k: calls.append(k) or real(*a, **k))
     _batch(monkeypatch, len(A) + len(B), 7)
     low, high, _, _ = bootstrap_interval((A, B), difference_in_averages, 95, "bca", 999, 1)
-    assert calls[-1]["batch"] == 999
+    assert calls[-1]["batch"] in (999, None)  # one batch of all the resamples (None: SciPy's own single batch)
     plain = real((A, B), difference_in_averages, n_resamples=999, method="BCa",
                  rng=np.random.default_rng(1)).confidence_interval
     assert (low, high) == (float(plain.low), float(plain.high))
@@ -448,9 +465,10 @@ def test_every_resampling_word_passes_batch_to_scipy(monkeypatch):
         (lambda: groups.compare_averages_of("v", for_each_group_in="g", test_method="baumgartner-weiss-schindler"),
          "PermutationMethod", 42),
         (lambda: three.compare_shapes_of("v", for_each_group_in="g", shuffles=999), "PermutationMethod", 59),
-        (lambda: sdata.table(pd.DataFrame({"x": X})).find_interval_of("x", "median", resamples=999), "bootstrap", 31),
+        # bootstraps of the usual size: one batch holds everything, so SciPy's own call (batch=None); in batches below
+        (lambda: sdata.table(pd.DataFrame({"x": X})).find_interval_of("x", "median", resamples=999), "bootstrap", None),
         (lambda: sdata.table(pd.DataFrame({"x": X, "y": Y})).find_correlation_between(
-            "x", "y", p_value_by="shuffling", interval_by="bootstrap", resamples=999), "bootstrap", 62),
+            "x", "y", p_value_by="shuffling", interval_by="bootstrap", resamples=999), "bootstrap", None),
         # small data: one batch, given as batch=None (bit for bit SciPy without batch=)
         (lambda: model.explain("marks", using=["hours"], interval_by="bootstrap", resamples=999), "bootstrap", None),
         (lambda: counts.compare_counts_of("rating", for_each_group_in="ward", test_method="fisher"),
@@ -466,6 +484,13 @@ def test_every_resampling_word_passes_batch_to_scipy(monkeypatch):
             values, tuple) else guard.batch_for(values)
         assert batches and batches[-1] == expected, (name, seen)
         assert any(called == name for called, _ in seen), name
+    # big data (here: a small budget): the bootstraps go in batches of batch_for(values) (no batch= before batch 1)
+    for run, values in [(runs[3][0], 31), (runs[4][0], 62)]:
+        _batch(monkeypatch, values, 37)
+        seen.clear()
+        run()
+        batches = [batch for called, batch in seen if called == "bootstrap"]
+        assert batches and batches[-1] == 37, seen
 
 
 def test_bca_note_above_many_values(monkeypatch, capsys):

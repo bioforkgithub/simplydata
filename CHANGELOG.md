@@ -269,9 +269,11 @@ Owner decision 2026-11-28: the memory batches come before the 0.3.0 launch, and 
   "shuffling")` and `test_method="baumgartner-weiss-schindler"`, `compare_before_and_after(p_value_by="shuffling")`,
   `compare_shapes_of(shuffles=)` and the random tables of `compare_counts_of` (Fisher's test on bigger tables,
   `p_value_by="shuffling"`). SciPy draws the same random values in the same order, so every p-value and interval is
-  exactly the same as before (a test checks each word). One exception: `explain(interval_by="bootstrap")` on a big
-  table, where the BCa jackknife of the effects is then worked out in parts and the interval ends are the same to
-  about 1e-15 (small and medium tables still go in one batch, bit for bit). Before, 9999 resamples of 20,000 rows
+  exactly the same as before (a test checks each word). On a table of the usual size a bootstrap holds everything
+  in one batch, so it is SciPy's own call, bit for bit. On big data in batches the draws are the same, but an
+  interval whose statistic works on many resamples at once (a correlation, the effects of `explain`) can differ in
+  the last digit (about 1e-15) on some computers: the linear-algebra library (Accelerate on macOS) adds a batch of
+  another size in another order. Before, 9999 resamples of 20,000 rows
   needed about 6 GB, and the BCa interval also held every row x every row at once; now the memory grows with the
   rows only (9999 shuffles of 20,000 values: about 4.8 GB before, about 0.3 GB now).
 - Fisher's test on bigger tables makes its random tables in batches that SciPy can always tell apart from one table

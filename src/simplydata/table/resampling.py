@@ -15,7 +15,10 @@ shuffles or resamples and the seed (the wording rule: say physically what was do
 
 Memory: both hand SciPy the resamples in batches of about 256 MB (batch=, _memory_guard.batch_for), so the
 memory grows with the rows, not with rows x resamples (and the BCa jackknife no longer holds rows x rows at
-once). SciPy draws the same random values in the same order whatever the batch, so the answers are the same.
+once). SciPy draws the same random values in the same order whatever the batch. When one batch holds everything
+(the usual size) no batch= is given, so the answer is SciPy's own, bit for bit; on big data in batches the draws
+are the same, and an interval with a vectorized statistic can differ in the last digit (about 1e-15) on some
+computers, because the linear-algebra library adds a batch of another size in another order.
 A bootstrap of two or more separate samples is the exception: there SciPy draws each batch sample by sample, so
 smaller batches would change the draws; it gets one batch of all the resamples (the same answer as before, and
 the jackknife still in batches), and need_memory() refuses with a sentence when that batch would not fit.
@@ -112,8 +115,11 @@ def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RES
     # draws each batch sample by sample and smaller batches would change the draws (the answer stays the same)
     batch = batch_for(values) if paired or len(samples) == 1 else int(resamples)
     at_once = min(batch, max(int(resamples), values))  # SciPy holds at most this many resamples (or jackknife rows)
+    if batch >= max(int(resamples), values):  # one batch holds everything: SciPy's own call, bit for bit everywhere
+        batch = None
     need_memory(step, at_once * values * BYTES_PER_RESAMPLED_VALUE, f"{min(batch, int(resamples)):,} resamples of "
-                f"the {values:,} values at a time", "Give fewer rows or fewer resamples= (999 is often enough).")
+                f"the {values:,} values at a time" if batch is not None else f"{int(resamples):,} resamples of the "
+                f"{values:,} values at once", "Give fewer rows or fewer resamples= (999 is often enough).")
     import warnings
 
     with warnings.catch_warnings():  # a BCa interval SciPy cannot work out comes back empty; the word says so
