@@ -906,8 +906,8 @@ _CHART_4 = [
     ('chart.draw_lines(x="date", y="level"), then chart.write_ticks_x_as("short dates")', "ConciseDateFormatter"),
     ('chart.use_style("hand drawn")', "xkcd"),
     ('chart.save("report.pdf", with_more_pages=[chart_b, chart_c])', "PdfPages"),
-    ('charts = sdata.put_side_by_side(chart_a, chart_b), then charts.label_x("Month") and charts.label_y("Rain")',
-     "supxlabel supylabel"),
+    ('chart.label_x("Month") and chart.label_y("Rain") on a page of charts, '
+     'such as sdata.put_side_by_side(chart_a, chart_b).label_x("Month")', "supxlabel supylabel"),
     ('chart.use_font("fonts/MyFont.ttf") reads the font from its file', "addfont"),
     ('chart.use_font("LaTeX")', "usetex"),
     ('chart.use_colours(how_many=10, from_colour_list="petroff10")', "color_sequences"),

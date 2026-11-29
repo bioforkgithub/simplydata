@@ -227,7 +227,7 @@ def _histogram_cases(Case):
                 counts, _ = np.histogram(data.loc[data["wool"] == wool, "breaks"], bins=edges)
                 ax.bar(edges[:-1], sign * counts, width=np.diff(edges), align="edge", label=wool)
         """, """
-            heights = {wool: [p.get_height() for p in c.patches] for wool, c in zip(("A", "B"), ax.containers)}
+            heights = {wool: [p.get_height() for p in c.patches] for wool, c in zip(["A", "B"], ax.containers)}
         """, """
             {"wool A total": sum(heights["A"]), "wool B total": sum(heights["B"]), "wool A tallest": max(heights["A"]),
              "wool B deepest": min(heights["B"]), "bars": len(f["bars"])}
