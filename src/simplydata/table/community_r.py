@@ -40,7 +40,8 @@ R_ONLY_MEASURES = ("aitchison", "robust aitchison", "hellinger")
 R_BYTES_PER_PAIR = {
     "vegdist": 24,  # vegan::vegdist: the distances and their working copies (20 at 2,000 rows)
     "silhouette": 48,  # stats::dist or vegdist, then cluster::silhouette (24; 25 at 2,000 rows)
-    "principal coordinates": 128,  # vegdist, cmdscale once (n x n matrices, eigen), vegan::wcmdscale (85; 106 at 2,000)
+    "principal coordinates": 192,  # vegdist, cmdscale once, wcmdscale: R gc 85-106 a pair; the whole process grew
+    # 145 a pair on macOS (the eigen decomposition's LAPACK work memory is outside R's gc), so the process is counted
     "permanova": 256,  # vegdist, adonis2 (999 permutations), betadisper and permutest (155; 189 at 1,400 rows)
     "anosim": 256,  # vegdist, anosim (999 permutations, ranks), betadisper and permutest (175; 224 at 1,400 rows)
     "simper pair": 256,  # vegan::simper, per pair of rows from two groups (235 at 1,200 rows)

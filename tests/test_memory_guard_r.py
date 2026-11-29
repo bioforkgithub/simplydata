@@ -335,8 +335,20 @@ def peak():
         if not psapi.GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(c), c.cb):
             raise OSError("GetProcessMemoryInfo failed")
         return c.peak_commit
+    if sys.platform.startswith("linux"):  # the peak resident set since the last reset (VmHWM)
+        for line in open("/proc/self/status"):
+            if line.startswith("VmHWM:"):
+                return int(line.split()[1]) * 1024
+        raise OSError("no VmHWM in /proc/self/status")
     import resource
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # macOS: bytes
+
+def reset_peak():
+    # Linux keeps the peak from R's start-up, which is above a word's own work: write 5 to clear_refs to start the
+    # peak again from now (Windows and macOS have no reset; there the warm-up run is already above the start-up)
+    if sys.platform.startswith("linux"):
+        with open("/proc/self/clear_refs", "w") as handle:
+            handle.write("5")
 
 def table(rows):
     rng = np.random.default_rng(1)
@@ -349,6 +361,7 @@ def run(rows):
     {call}
 
 run(30)  # R and its packages loaded first
+reset_peak()
 before = peak()
 run({rows})
 print(json.dumps({{"before": before, "grew": peak() - before}}))

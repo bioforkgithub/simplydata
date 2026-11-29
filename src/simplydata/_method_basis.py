@@ -2467,7 +2467,7 @@ BASIS["table.add_principal_coordinates"] = _b(
     "eigenvalues are negative, and the printout says how many and how large. Turning the axes gives the same answer "
     "on every computer.",
     ("gower1966", "faith1987"), "P3", "Fewer than 3 rows are refused. " + _R_MEMORY.format(
-        rows="5,500", per_pair=128, what="vegdist, cmdscale run once and wcmdscale"), "convention")
+        rows="4,564", per_pair=192, what="vegdist, cmdscale run once and wcmdscale"), "convention")
 BASIS['table.add_principal_coordinates measure="aitchison"'] = _b(
     "Zeros replaced first (GBM, no column deleted), then the Aitchison distance: the straight-line distance between "
     "the rows' clr log ratios.",

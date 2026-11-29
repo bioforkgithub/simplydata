@@ -300,7 +300,8 @@ with a plain sentence before R starts: the size, what it was to make, and the wa
 `table.keep_random_rows(3900, with_seed=1)`. Below the limit the answers are exactly the same as before (the R code
 is unchanged; a test pins it). The limits at 2 GB:
 
-- `add_principal_coordinates`: about 5,500 rows. It is also faster: R `cmdscale` now runs once instead of
+- `add_principal_coordinates`: about 4,600 rows (192 bytes a pair: the whole process, with the eigen
+  decomposition's work memory, which R's own count leaves out). It is also faster: R `cmdscale` now runs once instead of
   `how_many= + 1` times, and the goodness of fit for 1, 2 ... axes is worked out from its eigenvalues with
   cmdscale's own formula (the same numbers, bit for bit: checked against the old R code in 800 cases and in a test).
 - `compare_profiles_of` (PERMANOVA and ANOSIM): about 3,900 rows; `show="contributions"` (SIMPER) counts the pairs
