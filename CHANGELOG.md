@@ -5,6 +5,38 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: the Python words on all pairs of rows check their memory first (same answers; plain limits on very large data) (memory batch 2, 2026-11-28)
+
+Each Python word that works on all pairs of rows, or makes a table of rows x rows, now works out its working memory
+first (measured for each word, in bytes per pair of rows, per cell or per row) and, above the 2 GB one word may use
+(or half of the free memory), stops with a plain sentence before it starts: the size, what it was to make, and the
+way out, such as `table.keep_random_rows(8400, with_seed=1)` or a lighter word. Below the limit the answers are the
+same as before (tests compare them with a rebuilt copy of the old table-building code). The limits at 2 GB:
+
+- `find_distances_between_rows` and `find_distances_to_rows_of`: the tables are now built straight from NumPy (the
+  same numbers, about a third of the memory: 16 bytes a cell instead of 57); about 8,400 rows (4,800 with
+  `measure="yule"`); the sentence points to `find_nearest_rows_to` and `add_clusters` (k-means).
+- `add_clusters(test_method="hierarchical")`: about 12,000 rows; `show="tree fit"` about 6,400 (its table is built
+  from NumPy too: 80 bytes a pair instead of 249).
+- `chart.draw_cluster_tree` (with or without `order_leaves_best=True`): about 7,900 rows;
+  `chart.draw_heatmap(cluster=True)`: about 12,000 rows or columns; `with_numbers=True`: about 166,000 squares.
+- `fit_line(test_method="theil-sen")` and `"siegel"`, and `find_trend_of`: about 7,400 rows or readings.
+- `join_with(keep="every combination")` and `join_with(where=)`: about 83 million cells of the joined table
+  (`where=` counted 20 million pairs before, whatever the columns).
+- `add_missing_combinations_of`: the unique values of each column are multiplied first; about 42 million cells.
+- `repeat_each_row_by`: the total of the counts, checked before the rows are made.
+- `compare_distributions_for(show="wasserstein distance")` with several columns: about 800,000 pairs of values of the
+  two largest groups; `find_correlation_between(test_method="multiscale graph")`: about 3,500 rows.
+- `find_sensitivity_of`, `compare_shape_to` (its simulated samples) and the power simulations of
+  `find_chance_of_finding` / `find_how_many_needed`: their samples, checked before SciPy draws them.
+- Two plain limits on time: `fit_line(test_method="passing-bablok")` takes at most 10,000 rows (R mcr works on
+  about 50 million slopes there) and `find_values_at(joined_by="smooth surface")` at most 5,000 points (its system
+  grows with the cube of the points); the sentences suggest `test_method="deming"` and `joined_by="straight lines"`.
+
+`sdata.use_memory_up_to(gigabytes=8)` raises the memory limit for the session. For builders: MAINTAINING.md, "The
+memory guard", point 5; 28 places came off the allowlist of `tests/test_no_unguarded_all_pairs.py` (3 left, for
+memory batch 5).
+
 ### Changed: a pandas table drops its row index when it is made
 
 - simplydata tables keep no row index, and `sdata.table(df)` now drops the index as the table is made (as every
@@ -258,6 +290,39 @@ of S1-S7 that handed over for now point to a word or option; the parent library 
 - 29 underneath entries, 29 reliability cases (iris, mtcars, the US state centres, AirPassengers and the dune
   meadows, against SciPy, NumPy, pandas and R), 9 method-basis entries, help examples, and the "From NumPy and
   SciPy" and "From pandas and Polars" chapters.
+
+### Changed: the R words on all pairs of rows check R's memory first (same answers; plain limits on very large data) (memory batch 3, 2026-11-28)
+
+R runs inside the Python process, with no memory cap of its own, so a big table could fill the computer's memory
+from R. Each R word that works on all pairs of rows now works out R's own working memory first (measured for each R
+calculation, in bytes per pair of rows) and, above the 2 GB one word may use (or half of the free memory), stops
+with a plain sentence before R starts: the size, what it was to make, and the way out, such as
+`table.keep_random_rows(3900, with_seed=1)`. Below the limit the answers are exactly the same as before (the R code
+is unchanged; a test pins it). The limits at 2 GB:
+
+- `add_principal_coordinates`: about 4,600 rows (192 bytes a pair: the whole process, with the eigen
+  decomposition's work memory, which R's own count leaves out). It is also faster: R `cmdscale` now runs once instead of
+  `how_many= + 1` times, and the goodness of fit for 1, 2 ... axes is worked out from its eigenvalues with
+  cmdscale's own formula (the same numbers, bit for bit: checked against the old R code in 800 cases and in a test).
+- `compare_profiles_of` (PERMANOVA and ANOSIM): about 3,900 rows; `show="contributions"` (SIMPER) counts the pairs
+  of rows from two different groups and the columns (256 bytes a pair plus 48 bytes a pair and column).
+- `find_correlation_between_profiles` (Mantel and Procrustes): about 5,000 rows.
+- `add_nmds`: about 3,200 rows.
+- `find_autocorrelation_of(x=, y=)` (Moran's I with every pair of places as neighbours): about 3,900 places. The
+  sentence suggests `nearest=8`, but the word never switches to it by itself, because other weights give another
+  Moran's I.
+- `add_clusters`: the silhouette width is an extra figure, so above about 9,100 rows it is left out with a note and
+  the clusters stay the same; `how_many="automatic"` (chosen by the silhouette width) and `show="silhouette"` are
+  refused before R starts above that size.
+- `explain_profiles_of` (db-RDA, R `vegan::dbrda` and its tests): about 3,500 rows (320 bytes a pair; corrected
+  in the review of memory batch 3, which found only vegdist's share checked). Every R word that builds vegan
+  distances also checks vegdist's own share (about 12,000 rows).
+- `add_nmds` checks its size before the distances are made, also for the distances only R gives (`"hellinger"`,
+  `"aitchison"`, `"robust aitchison"`), and `add_nmds` and `compare_profiles_of` check it before R is loaded.
+
+`sdata.use_memory_up_to(gigabytes=8)` raises the limit for the session on a big computer. For builders:
+`community_r.R_BYTES_PER_PAIR` and `places_r.MORAN_BYTES_PER_PAIR` (MAINTAINING.md, "The memory guard", point 4);
+15 places came off the allowlist of `tests/test_no_unguarded_all_pairs.py` (27 left; 31 with the four places of batch 32).
 
 ### Changed: resampling runs in batches (same answers, far less memory) (memory batch 1, 2026-11-28)
 

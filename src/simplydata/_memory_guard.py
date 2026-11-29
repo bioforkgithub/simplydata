@@ -134,6 +134,43 @@ def pair_bytes(n: int, m: int | None = None, bytes_per_pair: int = 8, copies: in
     return pairs(n, m) * int(bytes_per_pair) * int(copies)
 
 
+KEEP_FEWER = "keep fewer rows first, such as table.keep_random_rows({rows}, with_seed=1)"
+
+
+def _room() -> float:
+    """The memory one word may use now: the limit, and half of the free memory when the computer can be asked."""
+    room = word_limit()
+    free = _ask_free_memory()
+    return room if free is None else min(room, free / 2)
+
+
+def rows_that_fit(bytes_per_pair: float, per: str = "pair") -> int:
+    """The most rows that fit the memory one word may use now (the limit, and half of the free memory when the
+    computer can be asked), rounded down to two significant figures. per="pair": bytes_per_pair bytes for each pair
+    of rows (n (n - 1) / 2 pairs); per="cell": for each cell of a rows x rows table (n x n); per="row": for each row."""
+    room = _room()
+    per_unit = float(bytes_per_pair)
+    if per == "row":
+        rows = int(room // per_unit)
+    elif per == "cell":
+        rows = int(math.sqrt(room / per_unit))
+        while rows > 2 and rows * rows * per_unit > room:
+            rows -= 1
+    else:
+        rows = int((1 + math.sqrt(1 + 8 * room / per_unit)) / 2)
+        while rows > 2 and pair_bytes(rows, bytes_per_pair=1) * per_unit > room:
+            rows -= 1
+    if rows >= 100:
+        step = 10 ** (len(str(rows)) - 2)
+        rows = rows // step * step
+    return max(rows, 2)
+
+
+def keep_fewer(bytes_per_pair: float, per: str = "pair") -> str:
+    """The way out of a refusal: the table.keep_random_rows(...) call with a number of rows that fits."""
+    return KEEP_FEWER.format(rows=f"{rows_that_fit(bytes_per_pair, per)}")
+
+
 def batch_for(n: int, bytes_per_item: int = BYTES_PER_RESAMPLED_VALUE, budget: int | None = None) -> int:
     """How many resamples of n values to hand SciPy at a time (its batch=), so that one batch holds about budget
     bytes (256 MB): at least 1. SciPy draws the same values whatever the batch; only the memory changes."""

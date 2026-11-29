@@ -19,11 +19,13 @@ import math
 import numbers
 
 from ._errors import SimplydataError, choice_error
+from ._memory_guard import need_memory
 from .power import (_a, _cohen_words, _num, _number, _percent, _result, _whole_or_num)
 
 SIM_TESTS = ("compare_averages", "compare_before_after", "compare_spreads")
 SIM_LARGEST = 20000  # the most values per group a simulation search goes up to
 BATCH = 1000        # simulated studies drawn at a time (SciPy's default is all at once, which can fill the memory)
+BYTES_PER_DRAWN = 32  # memory batch 2: one batch holds about 24 bytes a drawn value (measured); checked before
 EXACT_LIMIT = 50     # as compare_averages_of: exact rank-test p-values below 50 values without ties
 SURVIVAL_METHODS = ("schoenfeld", "freedman")
 
@@ -247,7 +249,7 @@ def _sim_plan(step, test, effect_size, difference, spread, drawing_from, based_o
         name, function = "Levene's test centred on the medians", "scipy.stats.levene(center=\"median\")"
     unit = "pairs" if wanted == 1 else "values in each group"
     return {"run": run, "makers": makers, "wanted": wanted, "name": name, "function": function, "what": what,
-            "unit": unit, "significance": significance, "effect": effect, "kind": kind}
+            "unit": unit, "significance": significance, "effect": effect, "kind": kind, "step": step}
 
 
 def _check_tries(step, tries, with_seed):
@@ -271,6 +273,10 @@ def _powers(plan, sizes, tries, seed):
     rng = np.random.default_rng(seed)
     rvs = tuple(make(rng) for make in plan["makers"])
     sizes = np.asarray(sizes, dtype=int)
+    drawn = min(BATCH, int(tries)) * int(sizes.max()) * len(rvs)
+    need_memory(plan["step"], BYTES_PER_DRAWN * drawn,
+                f"{min(BATCH, int(tries)):,} simulated studies at a time with {int(sizes.max()):,} values in each "
+                f"of {len(rvs)} group{'s' if len(rvs) != 1 else ''}", "Give fewer values per group.")
     result = stats.power(plan["run"], rvs, tuple(sizes for _ in rvs), significance=plan["significance"],
                          n_resamples=tries, batch=BATCH)
     return np.atleast_1d(np.asarray(result.power, dtype=float))

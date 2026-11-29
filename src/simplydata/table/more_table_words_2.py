@@ -14,10 +14,13 @@ word works on pandas and Polars tables alike, keeps a step for undo(), and says 
 
 from __future__ import annotations
 
+import math
+
 import narwhals as nw
 
 from .. import _zone_clock
 from .._errors import SimplydataError, friendly, suggest
+from .._memory_guard import need_memory
 from .._typing import _Same
 from .conditions import _count_in, _kind, _rows
 from .more_table_words import _example, _words_list
@@ -75,6 +78,10 @@ def _check_zone(option: str, zone, example: str) -> str:
 def _holds_the_value(values, separator, value) -> bool:
     """value is one of values (or one of their pieces at separator)."""
     return any(value in (str(v).split(separator) if separator else [str(v)]) for v in values)
+
+
+# memory batch 2: add_missing_combinations_of, bytes per cell of the grid and of the new table (33.7 measured)
+COMBINATION_BYTES_PER_CELL = 48
 
 
 class MoreTableWords2:
@@ -167,6 +174,14 @@ class MoreTableWords2:
             raise SimplydataError(f".{step}() got a column twice; give each column once." + example)
         self._need_columns(*cols)
         frame = self._frame
+        # memory batch 2: the number of combinations first (the unique values of each column multiplied), and a plain
+        # sentence before the grid is made when its rows and the new table do not fit
+        counts = [len(frame.select(c).filter(~nw.col(c).is_null()).unique()) for c in cols]
+        combinations = math.prod(counts)
+        need_memory(step, combinations * (len(cols) + len(frame.columns)) * COMBINATION_BYTES_PER_CELL,
+                    f"every combination of {_words_list(cols)} ({' x '.join(f'{c:,}' for c in counts)} = "
+                    f"{combinations:,} rows)",
+                    "Use fewer columns, or keep the rows of fewer values first (table.keep_rows_where(...)).")
         grid = None
         for c in cols:  # Polars df.select(c).unique(), joined how="cross"
             values = frame.select(c).filter(~nw.col(c).is_null()).unique()
@@ -187,7 +202,7 @@ class MoreTableWords2:
         else:
             new = nw.concat([frame, missing], how="diagonal") if len(missing) else frame
         new = (new.with_row_index(index).sort([*cols, index], nulls_last=True).drop(index))
-        sizes = " x ".join(str(len(frame.select(c).filter(~nw.col(c).is_null()).unique())) for c in cols)
+        sizes = " x ".join(str(count) for count in counts)
         print(f"Added {_rows(len(missing))} for the missing combinations of {_words_list(cols)} ({sizes} = "
               f"{len(grid)} combinations); their other cells are empty. The rows are sorted by {', '.join(cols)}.")
         return self._change(f"add missing combinations of {', '.join(cols)} ({len(missing)})", new)

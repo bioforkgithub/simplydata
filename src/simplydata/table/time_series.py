@@ -27,6 +27,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._memory_guard import need_memory
 from .._time_axis import need_filled, need_regular, series_of
 from .stat_tests import _p_sentence, _p_shown
 from .. import _time_series
@@ -360,6 +361,8 @@ class TimeSeriesWords:
             need_filled(one, column, step_name, sorted_by)
             if len(one.values) < 4:
                 raise SimplydataError(f"{step_name}() needs at least 4 readings; there are {len(one.values)}.")
+            # memory batch 2: Sen's slope keeps the slope of every pair of readings; stop before it does not fit
+            need_memory(step_name, *ts.theil_sen_need(len(one.values), "readings", ts.TREND_LIGHTER))
             period = ts.read_repeats_every(repeats_every, one, step_name, needed=False)
             if period is not None and sorted_by is not None:
                 need_regular(one, step_name, sorted_by)  # the seasonal test compares readings a cycle apart

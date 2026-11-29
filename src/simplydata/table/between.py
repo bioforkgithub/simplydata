@@ -75,6 +75,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._memory_guard import need_memory
 from .stat_tests import _list_words, _num, _skipped_note
 
 # ------------------------------------------------------------------ vocabulary
@@ -84,6 +85,12 @@ JOINED_BY = ("straight lines", "smooth curve", "curve without overshoot", "steps
 JOINED_BY_MANY = ("straight lines", "smooth surface", "nearest", "cubic", "quintic", "pchip",
                   "smooth triangles")  # families for 100 %, batch 15
 OUTSIDE = ("empty", "nearest end", "extend")
+# memory batch 2: joined_by="smooth surface" solves one dense system of (points + 3) x (points + 3) numbers (SciPy
+# RBFInterpolator): 8 bytes a cell and the solver's copy (128 MB measured at 4,000 points), and its time grows with
+# the cube of the points (10 s at 4,000 points on a laptop). Above 5,000 points a plain sentence points to
+# "straight lines" (a choice; how_simplydata_chooses.md)
+SMOOTH_SURFACE_MOST_POINTS = 5_000
+SURFACE_BYTES_PER_CELL = 16
 # other names people bring (R, SciPy, MATLAB, everyday words) -> the simplydata words
 JOIN_ALIASES = {
     "straight line": "straight lines", "lines": "straight lines", "line": "straight lines",
@@ -382,7 +389,8 @@ def unique_points(points, values):
     return unique, means, int((counts > 1).sum())
 
 
-def join_many_directions(points, values, at, how="straight lines", smoothness=0.0, outside="empty"):
+def join_many_directions(points, values, at, how="straight lines", smoothness=0.0, outside="empty",
+                         step="find_values_at"):
     """Values at the rows of `at` from scattered or gridded points (distinct points, see unique_points).
 
     Gives back (values, kind) where kind is "grid" or "scattered".
@@ -417,6 +425,17 @@ def join_many_directions(points, values, at, how="straight lines", smoothness=0.
     if smoothness != 0 and how != "smooth surface":
         raise SimplydataError('smoothness= with two or more directions goes with joined_by="smooth surface".')
     if how in ("smooth surface",):
+        n = len(points)
+        if n > SMOOTH_SURFACE_MOST_POINTS:
+            raise SimplydataError(
+                f'joined_by="smooth surface" solves one system with a row for every known point, and there are '
+                f"{n:,} points: it takes at most {SMOOTH_SURFACE_MOST_POINTS:,} (beyond that it needs minutes and "
+                'gigabytes), so it stopped before starting. Use joined_by="straight lines" (triangles between the '
+                "points), or keep fewer rows first, such as "
+                f"table.keep_random_rows({SMOOTH_SURFACE_MOST_POINTS}, with_seed=1).")
+        need_memory(step, SURFACE_BYTES_PER_CELL * (n + 3) ** 2,
+                    f"the smooth surface through {n:,} points (a system of {n + 3:,} x {n + 3:,} numbers)",
+                    'Use joined_by="straight lines", which needs no such system.')
         surface = interpolate.RBFInterpolator(points, values, kernel="thin_plate_spline",
                                               smoothing=float(smoothness))
         out = surface(at)
@@ -671,7 +690,7 @@ class BetweenWords:
                     facts["too_few"].append(label)
                     results.append((label, np.full(len(at_places), np.nan)))
                     continue
-                estimates, kind = join_many_directions(pts, vals, at_places, how, smoothness, outside)
+                estimates, kind = join_many_directions(pts, vals, at_places, how, smoothness, outside, step)
                 facts["kind"] = kind
                 out = ~_inside(pts, at_places, full_grid(pts))
             facts["outside"] += int(out.sum())

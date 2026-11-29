@@ -16,10 +16,14 @@ import numbers
 import numpy as np
 
 from ._errors import SimplydataError, friendly
+from ._memory_guard import need_memory
 
 SEED = 1
 HOW_MANY = 1024  # points in each of the two base samples (a power of 2, as SciPy's Sobol' sample needs)
 SHOWN = 8  # inputs written out in the sentence; the table has them all
+
+
+SOBOL_BYTES_PER_VALUE = 24  # memory batch 2: bytes per point and name (+ 2), above the 16 measured
 
 
 @friendly(renamed={"seed": "with_seed", "n": "how_many"}, others={"bounds": "ranges", "dists": "ranges"})
@@ -82,6 +86,12 @@ def find_sensitivity_of(formula=None, ranges=None, how_many=HOW_MANY, with_seed=
         return found.reshape(1, -1)
 
     dists = [stats.uniform(loc=low, scale=high - low) for low, high in limits]
+    # memory batch 2: SciPy sobol_indices (no batch=) holds how_many x (names + 2) points of all the names at once,
+    # and the formula's values on them (16 x names bytes a point measured with 4 and 8 names)
+    points = int(how_many) * (len(names) + 2)
+    need_memory("find_sensitivity_of", SOBOL_BYTES_PER_VALUE * points * (len(names) + 2),
+                f"the Sobol' sample of how_many={int(how_many):,} for {len(names)} names ({points:,} points)",
+                "Give a smaller how_many= (a power of 2, such as how_many=1024).")
     with np.errstate(all="ignore"):
         result = stats.sobol_indices(func=values_of, n=int(how_many), dists=dists,
                                      rng=np.random.default_rng(with_seed))

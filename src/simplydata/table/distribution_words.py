@@ -15,12 +15,19 @@ import numpy as np
 
 from .. import distributions as _d
 from .._errors import SimplydataError, friendly
+from .._memory_guard import need_memory
 from .summaries import GROUPS_IN_SENTENCE, _key, _order, _say_label
 
 DEFAULT_COMPARED = ("normal", "lognormal", "gamma", "weibull")
 # compare_distributions_for(show=): families for 100 %, batches 3-4 (approved by Manish 2026-11-28); the distance
 # between the values of each pair of groups (SciPy wasserstein_distance, wasserstein_distance_nd, energy_distance)
 DISTANCE_SHOWS = ("wasserstein distance", "energy distance")
+# memory batch 2: wasserstein_distance_nd solves one linear programme over every pair of values of the two groups
+# (SciPy milp, HiGHS): about 1,800 bytes per pair measured (100 x 100 and 200 x 200 values)
+WASSERSTEIN_ND_BYTES_PER_PAIR = 2_500
+# review of memory batch 2: its time grows faster than the pairs (18 seconds at 500 x 500 values on a laptop, minutes
+# for each pair of groups near the memory limit): from this many pairs of values the method sentence says so
+WASSERSTEIN_ND_SLOW_PAIRS = 250_000
 DISTANCE_SPELLINGS = {"wasserstein": "wasserstein distance", "earth mover's distance": "wasserstein distance",
                       "earth movers distance": "wasserstein distance", "wasserstein_distance": "wasserstein distance",
                       "wasserstein_distance_nd": "wasserstein distance", "energy": "energy distance",
@@ -189,6 +196,15 @@ class DistributionTableWords:
         if len(order) < 2:
             raise SimplydataError(f'{step}() needs at least 2 groups in {", ".join(groups)}.')
         parts = {k: values[[i for i, key in enumerate(keys) if key == k]] for k in order}
+        most = 0
+        if shown == "wasserstein distance" and len(columns) > 1:  # memory batch 2: the largest pair of groups first
+            sizes = sorted((len(p) for p in parts.values()), reverse=True)
+            most = sizes[0] * sizes[1]
+            need_memory(step, WASSERSTEIN_ND_BYTES_PER_PAIR * most,
+                        f"the n-dimensional Wasserstein distance between the two largest groups ({sizes[0]:,} x "
+                        f"{sizes[1]:,} = {most:,} pairs of values, SciPy wasserstein_distance_nd)",
+                        "To go on, keep fewer rows in each group first (table.keep_random_rows(..., with_seed=1, "
+                        "for_each_group_in=...)), or compare one column at a time, which needs no pairs.")
         rows, lines = [], []
         for i, first in enumerate(order):
             for second in order[i + 1:]:
@@ -217,7 +233,11 @@ class DistributionTableWords:
                "SciPy wasserstein_distance_nd, the cheapest way to move one group's points onto the other's"}[shown]
         units = ("in the square root of the values' units" if shown == "energy distance" else
                  "in the units of the values")
-        print(f"Method: {how}. 0 means the same values; bigger means further apart, {units}.")
+        slow = ""
+        if shown == "wasserstein distance" and len(columns) > 1 and most >= WASSERSTEIN_ND_SLOW_PAIRS:
+            slow = (f" With {most:,} pairs of values in the largest pair of groups, each pair of groups takes a minute "
+                    "or more (one linear programme each).")
+        print(f"Method: {how}. 0 means the same values; bigger means further apart, {units}.{slow}")
         return self._distribution_rows_table(rows)
 
     # ------------------------------------------------------------------ compare_distributions_for

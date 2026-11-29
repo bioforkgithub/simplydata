@@ -32,6 +32,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._memory_guard import need_memory
 
 
 def _st():
@@ -57,6 +58,10 @@ def _p_clause(*args, **kwargs) -> str:
 
 
 # ---------------------------------------------------------------------------- fit_line(method=)
+# memory batch 2: Passing-Bablok works on the slope between every two rows, in R (mcr), which runs inside Python
+# with no memory limit of its own: 10,000 rows make about 50 million slopes (0.4 GB as numbers, several
+# times that while R sorts them); above that, a plain sentence (a choice; how_simplydata_chooses.md)
+PASSING_BABLOK_MOST_ROWS = 10_000
 LINE_METHODS = ("least squares", "standardised major axis", "major axis", "deming", "passing-bablok", "theil-sen",
                 "siegel")
 LINE_SPELLINGS = {"standardized major axis": "standardised major axis", "sma": "standardised major axis",
@@ -131,6 +136,13 @@ class LinesMoreWords:
             if np.any(xs < 0) or np.any(ys < 0):
                 raise SimplydataError(f'test_method="passing-bablok" works on values of 0 or more (R mcr), and "{x}" or '
                                       f'"{y}" has negative values.')
+            if n > PASSING_BABLOK_MOST_ROWS:
+                raise SimplydataError(
+                    f'test_method="passing-bablok" works on the slope between every two rows, in R (mcr), and {n:,} '
+                    f"rows make {n * (n - 1) // 2:,} slopes: it takes at most {PASSING_BABLOK_MOST_ROWS:,} rows (about "
+                    "50 million slopes), so it stopped before starting. To go on, keep fewer rows first, such as "
+                    f'table.keep_random_rows({PASSING_BABLOK_MOST_ROWS}, with_seed=1), or use test_method="deming", '
+                    "which needs no pairs.")
         elif n < 3:
             raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}".')
         from .lines_r import two_error_line
@@ -181,6 +193,11 @@ class LinesMoreWords:
         n = len(xs)
         if n < 3:
             raise SimplydataError(f'fit_line() needs at least 3 rows with a number in both "{x}" and "{y}".')
+        from .._trend_season import theil_sen_need
+
+        # memory batch 2: both lines keep the slope of every pair of rows; stop before that does not fit
+        need_memory("fit_line", *theil_sen_need(n, "rows", ', or the least-squares line (fit_line without '
+                                                'test_method=), which needs no pairs'))
         if method == "theil-sen":
             fit = stats.theilslopes(ys, xs, alpha=0.95, method="separate")
             low, high = float(fit.low_slope), float(fit.high_slope)

@@ -27,6 +27,7 @@ import numpy as np
 
 from .. import _zone_clock
 from .._errors import SimplydataError, choice_error, friendly, suggest
+from .._memory_guard import need_memory
 from ._base import numbered, numbered_at
 from ._base import show as _show_native
 from .conditions import (
@@ -52,6 +53,12 @@ FILL_CHOICES = ("average", "median", "value above", "value below", "line between
                 "curve between neighbours", "curve without overshoot")
 # with_the= choices that join the filled neighbours (they take sorted_by= and for_each_group_in=)
 BETWEEN_CHOICES = ("line between neighbours", "curve between neighbours", "curve without overshoot")
+# memory batch 2: repeat_each_row_by, bytes for each new row (its position, as NumPy and as a Python list) and for each
+# of its cells in the new table, the count column too (it is dropped afterwards), checked before the rows are made.
+# Measured (review of memory batch 2), bytes a row: one column of numbers 73 (pandas) and 71 (Polars), one of text 83
+# and 79, two of numbers 81 and 80; the review measured up to 92 for one column
+REPEAT_BYTES_PER_ROW = 96
+REPEAT_BYTES_PER_CELL = 24
 
 # Text-to-date formats, tried in this order. Day comes before month (03/04/2026 is 3 April);
 # month-first is only used when day-first cannot work (12/25/2026).
@@ -1436,6 +1443,11 @@ class RowWords:
             raise SimplydataError(f'"{column}" holds {_nice(float(counts.min()))}, below 0. A row cannot be repeated '
                                   "fewer than 0 times; check the counts.")
         before, total = len(self._frame), int(counts.sum())
+        # memory batch 2: the new rows (their positions, and the cells of the new table) checked before they are made
+        width = len(self._columns)  # the count column is in the new rows until it is dropped
+        need_memory("repeat_each_row_by", total * (REPEAT_BYTES_PER_ROW + REPEAT_BYTES_PER_CELL * width),
+                    f'{total:,} rows (the total of "{column}") of {width - 1} column{"s" if width != 2 else ""}',
+                    f'Check the counts in "{column}" (are they in the right unit?), or keep fewer rows first.')
         # NumPy repeat of the row positions, then the rows taken by position (narwhals, pandas or Polars)
         positions = np.repeat(np.arange(before), counts.astype(np.int64))
         new = self._frame[positions.tolist()].drop(column)

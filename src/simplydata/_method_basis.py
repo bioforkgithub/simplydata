@@ -20,6 +20,7 @@ starting value, and the option to change it is named.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 # The five principles, in the order simplydata applies them
@@ -558,6 +559,12 @@ def _b(default, alternatives, why, refs=(), principle="P2", checks="", evidence=
 
 
 BASIS: dict[str, Basis] = {}
+
+# Memory batch 3: the limit of the R words that work on all pairs of rows (the 2 GB of one word, at R's own working
+# memory per pair, measured; community_r.R_BYTES_PER_PAIR)
+_R_MEMORY = ("R's working memory is checked before R starts ({what}, {per_pair} bytes a pair of rows): above about "
+             "{rows} rows (2 GB a word, the same on every computer; simplydata's own limit, memory batch 3) it is "
+             "refused with a sentence that names the size and suggests table.keep_random_rows(...).")
 
 # ---- Charts
 BASIS["draw_bars"] = _b(
@@ -1782,7 +1789,10 @@ BASIS["table.add_clusters"] = _b(
     "number of clusters is the user's question: 3 is a starting value, and silhouettes (Rousseeuw 1987) help "
     "choose it.",
     ("hartigan1979", "ward1963", "rousseeuw1987"), "P5",
-    "Fewer different rows than clusters are refused; tied heights in hierarchical clustering get a note.",
+    "Fewer different rows than clusters are refused; tied heights in hierarchical clustering get a note. The "
+    "silhouette width (R cluster::silhouette, 48 bytes a pair of rows) is an extra figure: above about 9,100 rows it "
+    "is left out with a note and the clusters stay the same; show=\"silhouette\" is then refused before R starts. "
+    "The limit is simplydata's own choice (memory batch 3).",
     "starting value")
 BASIS["table.find_distances_between_rows"] = _b(
     "Bray-Curtis dissimilarity (vegan::vegdist's default), on the values as given.",
@@ -1802,7 +1812,8 @@ BASIS["table.add_nmds"] = _b(
     "stress (below 0.05 excellent, 0.1 good, 0.2 usable). No hidden transformation and up to 100 starts are "
     "simplydata's own choices.",
     ("kruskal1964", "clarke1993", "faith1987"), "P5",
-    "All rows the same are refused; a note when the best answer was not found twice.", "starting value")
+    "All rows the same are refused; a note when the best answer was not found twice. " + _R_MEMORY.format(
+        rows="3,200", per_pair=384, what="vegdist and metaMDS with its random starts"), "starting value")
 BASIS["table.compare_profiles_of"] = _b(
     "PERMANOVA (vegan::adonis2) on Bray-Curtis with 999 permutations (seed 1), followed by a test of the spread "
     "within groups (betadisper).",
@@ -1811,7 +1822,8 @@ BASIS["table.compare_profiles_of"] = _b(
     "difference in place (Warton, Wright & Wang 2012), so the spread is tested too (Anderson 2006).",
     ("anderson2001", "anderson2006", "warton2012"), "P4",
     "Fewer than 2 groups or a group with 1 row are refused; when the spreads differ (p below 0.05), a note "
-    "suggests looking at the NMDS.")
+    "suggests looking at the NMDS. " + _R_MEMORY.format(rows="3,900", per_pair=256,
+                                                        what="vegdist, adonis2, betadisper and permutest"))
 
 # ---- Survival
 BASIS["table.find_survival_over_time"] = _b(
@@ -2454,7 +2466,8 @@ BASIS["table.add_principal_coordinates"] = _b(
     "and held up well in simulated gradients (Faith et al. 1987); it is not a straight-line distance, so some "
     "eigenvalues are negative, and the printout says how many and how large. Turning the axes gives the same answer "
     "on every computer.",
-    ("gower1966", "faith1987"), "P3", "Fewer than 3 rows are refused.", "convention")
+    ("gower1966", "faith1987"), "P3", "Fewer than 3 rows are refused. " + _R_MEMORY.format(
+        rows="4,564", per_pair=192, what="vegdist, cmdscale run once and wcmdscale"), "convention")
 BASIS['table.add_principal_coordinates measure="aitchison"'] = _b(
     "Zeros replaced first (GBM, no column deleted), then the Aitchison distance: the straight-line distance between "
     "the rows' clr log ratios.",
@@ -2480,7 +2493,8 @@ BASIS["table.explain_profiles_of"] = _b(
     "whole model, and by = \"terms\" would test in order. Marginal tests lose power when columns overlap and skip "
     "main effects that also appear in an interaction. Bray-Curtis and marginal tests are simplydata's choices.",
     ("legendre1999", "mcardle2001", "peresneto2006"), "P3",
-    "More columns than rows - 2 are refused; collinear columns get a note.", "convention")
+    "More columns than rows - 2 are refused; collinear columns get a note. " + _R_MEMORY.format(
+        rows="3,500", per_pair=320, what="vegdist, dbrda and its permutation tests"), "convention")
 BASIS["table.explain_profiles_of measure=\"hellinger\""] = _b(
     "RDA on the Hellinger-transformed counts (square roots of the shares), never on raw counts; each column tested "
     "after all the others.",
@@ -2508,7 +2522,8 @@ BASIS["table.find_correlation_between_profiles"] = _b(
     "The Mantel test is the classic comparison of two distance matrices. It answers a question about distances, not "
     "about the columns themselves, which the printout says, and it has low power (Legendre, Fortin & Borcard 2015); "
     "Peres-Neto & Jackson 2001 found Procrustes more powerful, which test_method= gives.",
-    ("legendre2015", "peresneto2001"), "P3", "Different rows in the two sets and fewer than 5 rows are refused.",
+    ("legendre2015", "peresneto2001"), "P3", "Different rows in the two sets and fewer than 5 rows are refused. "
+    + _R_MEMORY.format(rows="5,000", per_pair=160, what="two sets of distances and mantel or protest"),
     "convention")
 BASIS["table.find_correlation_between_profiles test_method=\"procrustes\""] = _b(
     "PROTEST on the first two principal coordinates of each set: the Procrustes correlation and its permutation "
@@ -2523,14 +2538,19 @@ BASIS["table.compare_profiles_of test_method=\"anosim\""] = _b(
     "Leave test_method= out for PERMANOVA.",
     "ANOSIM is Clarke's rank-based test (Clarke 1993). Like PERMANOVA it mixes a difference in spread with a "
     "difference in place, and ANOSIM more so (Anderson & Walsh 2013), so the spread check is printed (Anderson 2006).",
-    ("clarke1993", "anderson2013", "anderson2006"), "P3", "As compare_profiles_of.", "convention")
+    ("clarke1993", "anderson2013", "anderson2006"), "P3", "As compare_profiles_of (" + _R_MEMORY.format(
+        rows="3,900", per_pair=256, what="vegdist, anosim, betadisper and permutest").rstrip(".") + ").",
+    "convention")
 BASIS['table.compare_profiles_of show="contributions"'] = _b(
     "SIMPER: each column's average contribution to the Bray-Curtis difference between each pair of groups, without "
     "permutation p-values.",
     "Leave show= out for the test.",
     "SIMPER ranks columns with large and variable counts high even when they do not differ, and its p-values "
     "mislead (Warton, Wright & Wang 2012); the table is a description, which the printout says.",
-    ("warton2012",), "P2", "")
+    ("warton2012",), "P2", "R's working memory is checked before R starts: vegan::simper keeps each column's "
+    "contribution for each pair of rows from two different groups, 256 bytes a pair plus 48 bytes a pair and column; "
+    "above 2 GB a word (simplydata's own limit, memory batch 3) it is refused with a sentence that suggests fewer "
+    "rows from each group or fewer columns.")
 BASIS['table.compare_profiles_of measure="aitchison"'] = _b(
     "Zeros replaced (GBM, no column deleted), then the Aitchison distance.",
     "measure=\"bray-curtis\" (the default).",
@@ -2544,7 +2564,9 @@ BASIS["table.add_clusters how_many=\"automatic\""] = _b(
     "1990), not the winner of a method comparison (Milligan & Cooper 1985 found other rules better); 2 to 10 and "
     "'fewer on a tie' are simplydata's starting values. Average linkage is chosen for Bray-Curtis distances, because "
     "Ward's method assumes straight-line distances (Ward 1963).",
-    ("rousseeuw1987", "kaufman1990", "milligan1985", "ward1963"), "P5", "Fewer than 4 rows are refused.",
+    ("rousseeuw1987", "kaufman1990", "milligan1985", "ward1963"), "P5", "Fewer than 4 rows are refused. Above about "
+    "9,100 rows (the silhouette widths, 48 bytes a pair of rows in R) it is refused before R starts, with a sentence "
+    "that suggests how_many= a number or fewer rows (memory batch 3, simplydata's own limit).",
     "starting value")
 BASIS["table.add_clusters measure="] = _b(
     "The counts as they are (no rescaling) for Bray-Curtis distances, with average linkage (Ward is refused with "
@@ -2702,7 +2724,11 @@ BASIS["table.find_autocorrelation_of x="] = _b(
     "starting value, printed every time.",
     ("moran1950", "bivand2018"), "P5",
     "Two rows at one place refused, with the line that averages them; fewer than 10 places noted; longitude and "
-    "latitude without on_globe=True noted; sorted_by= or rows_back= with x= refused.", "starting value")
+    "latitude without on_globe=True noted; sorted_by= or rows_back= with x= refused. With every pair as neighbours "
+    "R keeps a neighbour, a distance and a weight for each pair (256 bytes a pair of places): above about 3,900 "
+    "places (2 GB a word, simplydata's own limit, memory batch 3) it is refused before R starts, with a sentence "
+    "that suggests fewer places or nearest=8; it never switches to nearest= by itself, because other weights give "
+    "another Moran's I.", "starting value")
 BASIS["table.find_autocorrelation_of nearest="] = _b(
     "Each place's k nearest places as neighbours, alike, each row's weights summing to 1 (R spdep knearneigh).",
     "Leave nearest= out for 1 / distance weights between all pairs.",
@@ -5515,7 +5541,7 @@ BASIS["table.join_with where="] = _b(
     "Data handling: Polars join_where gives no order of its own, so simplydata makes every pair (a cross join) and "
     "keeps the ones that meet the condition, which keeps the table's order and gives the same rows on both "
     "engines.", (), "P5",
-    "No using=, keep=, match=, within=, check_that= or with_match_column=; at most 20,000,000 pairs of rows.",
+    "No using=, keep=, match=, within=, check_that= or with_match_column=.",
     "convention")
 BASIS["draw_lines in_row_order="] = _b(
     "Every row, joined in the order of the rows: no average, no sorting by x (seaborn so.Path, lineplot(sort=False, "
@@ -6810,3 +6836,71 @@ BASIS["sdata.use_memory_up_to"] = _b(
     "limit is simplydata's own choice.",
     (), "P4", "gigabytes= takes a number of at least 0.001 (1 MB); the sentence names the size needed, what was to "
     "be made and the way out.", "starting value")
+
+# Memory batch 2: the Python words that work on all pairs of rows check their working memory before they start
+# (bytes measured for each word; the 2 GB of one word, sdata.use_memory_up_to), and two plain limits on time
+_PY_MEMORY = ("The working memory is checked before it starts ({what}): above about {size} (2 GB a word, the same "
+              "on every computer; simplydata's own limit, memory batch 2) it is refused with a sentence that names "
+              "the size and the way out{way}. Below that the answers are the same as before.")
+_PY_MEMORY_CHECKS = {
+    "table.find_distances_between_rows": dict(what="the square table, about 24 bytes a cell, 80 for Yule",
+                                              size="8,400 rows (4,800 for Yule)",
+                                              way=", such as find_nearest_rows_to or add_clusters (k-means)"),
+    "table.find_distances_to_rows_of": dict(what="the table of distances, about 24 bytes a cell",
+                                            size="83 million cells (9,100 x 9,100 rows)",
+                                            way=", such as find_nearest_rows_to"),
+    "table.add_clusters": dict(what="hierarchical clustering, 24 bytes a pair of rows; show=\"tree fit\", 96",
+                               size="12,000 rows (6,400 with the tree fit)", way=", such as test_method=\"k-means\""),
+    "draw_cluster_tree": dict(what="the distances, the tree, the best leaf order and the cophenetic correlation, 64 "
+                              "bytes a pair of rows", size="7,900 rows", way=""),
+    "draw_heatmap": dict(what="cluster=True, 24 bytes a pair of rows or columns; with_numbers=True, 12,000 bytes a "
+                         "square", size="12,000 rows, or 166,000 squares with numbers",
+                         way=", such as leaving out with_numbers=True"),
+    "table.fit_line test_method=\"theil-sen\"": dict(what="the slope of every pair of rows, 72 bytes a pair",
+                                                    size="7,400 rows", way=", such as the least-squares line"),
+    "table.find_trend_of": dict(what="Sen's slope keeps the slope of every pair of readings, 72 bytes a pair",
+                                size="7,400 readings", way=", such as averages for each month"),
+    "table.join_with": dict(what="keep=\"every combination\" makes every pair of rows, 24 bytes a cell",
+                            size="83 million cells", way=""),
+    "table.join_with where=": dict(what="every pair of rows with the columns of both tables, 24 bytes a cell; "
+                                   "before memory batch 2 a count of 20 million pairs", size="83 million cells",
+                                   way=", such as using= and then keep_rows_where"),
+    "table.add_missing_combinations_of": dict(what="the unique values of each column multiplied first, 48 bytes a "
+                                              "cell of the new rows", size="42 million cells", way=""),
+    "table.compare_distributions_for show=\"wasserstein distance\"": dict(
+        what="with several columns, SciPy wasserstein_distance_nd, about 2,500 bytes a pair of values of the two "
+        "largest groups", size="800,000 pairs of values", way=", such as one column at a time"),
+    "table.find_correlation_between test_method=\"multiscale graph\"": dict(
+        what="rows x rows tables, 160 bytes a cell", size="3,500 rows", way=", such as test_method=\"chatterjee xi\""),
+    "sdata.find_sensitivity_of": dict(what="the Sobol' sample, about 24 bytes a point and name",
+                                      size="how_many=2**21 with 4 names", way=""),
+    "table.compare_shape_to": dict(what="SciPy goodness_of_fit draws all its samples at once, 96 bytes a value",
+                                   size="20 million simulated values", way=", such as fewer samples="),
+}
+for _key, _words in _PY_MEMORY_CHECKS.items():
+    _entry = BASIS[_key]
+    BASIS[_key] = dataclasses.replace(_entry, checks=(_entry.checks.rstrip() + " "
+                                                      + _PY_MEMORY.format(**_words)).strip())
+# review of memory batch 2: two words whose time, not memory, grows fast get a note in the method sentence
+for _key, _words in {
+        "table.compare_distributions_for show=\"wasserstein distance\"": (
+            "With several columns, from 250,000 pairs of values in the largest pair of groups the method sentence says "
+            "that each pair of groups takes a minute or more (several minutes near the memory limit)."),
+        "table.find_correlation_between test_method=\"multiscale graph\"": (
+            "From 500 rows the method sentence says that the 1000 shuffles take minutes (about half an hour or more "
+            "near the memory limit)."),
+}.items():
+    _entry = BASIS[_key]
+    BASIS[_key] = dataclasses.replace(_entry, checks=_entry.checks.rstrip() + " " + _words)
+_entry = BASIS["table.fit_line test_method=\"passing-bablok\""]
+BASIS["table.fit_line test_method=\"passing-bablok\""] = dataclasses.replace(_entry, checks=(
+    _entry.checks.rstrip() + " At most 10,000 rows: Passing-Bablok works on the slope between every two rows in R "
+    "(mcr), about 50 million slopes at 10,000 rows, and R has no memory limit of its own inside Python; above that a "
+    "sentence suggests keep_random_rows(10000, with_seed=1) or test_method=\"deming\" (simplydata's own limit, "
+    "memory batch 2).").strip())
+_entry = BASIS["table.find_values_at"]
+BASIS["table.find_values_at"] = dataclasses.replace(_entry, checks=(
+    _entry.checks.rstrip() + " joined_by=\"smooth surface\" takes at most 5,000 known points: it solves one dense "
+    "system of (points + 3) x (points + 3) numbers, whose time grows with the cube of the points (about 10 seconds at "
+    "4,000 on a laptop); above that a sentence suggests joined_by=\"straight lines\" (simplydata's own limit, memory "
+    "batch 2).").strip())

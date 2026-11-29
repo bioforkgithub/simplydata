@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 import narwhals as nw
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._memory_guard import need_memory
 from .._typing import _Same
 from ._base import SHOW_LIMIT, counted, numbered_at
 from ._base import show as _show_native
@@ -36,7 +37,9 @@ if TYPE_CHECKING:
 
 MOVE_TO = ("start", "end")
 # join_with(match=): pandas merge_asof(direction=) and Polars join_asof(strategy=)
-WHERE_PAIRS_LIMIT = 20_000_000  # join_with(where=) looks at every pair of rows: at most this many
+# memory batch 2: join_with(keep="every combination") and join_with(where=) make every pair of rows, with the columns
+# of both tables: bytes per cell of that table (12.0 and 19.0 measured, pandas and Polars), checked before it is made
+CROSS_BYTES_PER_CELL = 24
 MATCH_CHOICES = {"nearest before": "backward", "nearest after": "forward", "nearest": "nearest"}
 # join_with(within="2 days"): the units of a time limit, as Python's datetime.timedelta takes them
 _WITHIN_UNITS = ("second", "minute", "hour", "day", "week")
@@ -450,6 +453,10 @@ class MoreTableWordsThree:
             raise SimplydataError('keep="every combination" pairs every row with every row, so it takes no using=.'
                                   + _example('table.join_with(other, keep="every combination")'))
         right = self._other_frame(other, "join_with")
+        pairs, width = len(self._frame) * len(right), len(self._columns) + len(right.columns)
+        need_memory("join_with", CROSS_BYTES_PER_CELL * pairs * width,
+                    f"every row with every row ({len(self._frame):,} x {len(right):,} = {pairs:,} rows of {width} "
+                    "columns)", "Keep fewer rows of either table first, or join on a column with using=.")
         # pandas merge(how="cross", suffixes=("", "_other")), Polars join(how="cross", suffix="_other")
         frame = self._frame.join(right, how="cross", suffix=JOIN_SUFFIX)
         print(f"Every row with every row: {len(self._frame)} x {len(right)} = {_rows(len(frame))}.")
@@ -463,11 +470,12 @@ class MoreTableWordsThree:
             raise SimplydataError('where= is a written condition in quotes, such as where="time >= start and time '
                                   '< end".')
         right = self._other_frame(other, "join_with")
-        pairs = len(self._frame) * len(right)
-        if pairs > WHERE_PAIRS_LIMIT:
-            raise SimplydataError(f"where= looks at every pair of rows, and these tables make {pairs:,} pairs (more "
-                                  f"than {WHERE_PAIRS_LIMIT:,}). Keep fewer rows first, or join on a column with "
-                                  "using= and then keep_rows_where.")
+        pairs, width = len(self._frame) * len(right), len(self._columns) + len(right.columns)
+        # memory batch 2: the bytes of every pair with the columns of both tables (before: a count of pairs only)
+        need_memory("join_with", CROSS_BYTES_PER_CELL * pairs * width,
+                    f"where=, which looks at every pair of rows ({len(self._frame):,} x {len(right):,} = {pairs:,} "
+                    f"pairs of {width} columns)", "Keep fewer rows or columns first, or join on a column with using= "
+                    "and then keep_rows_where.")
         clash = [c for c in right.columns if c in self._columns and f"{c}{JOIN_SUFFIX}" in self._columns]
         if clash:
             name = clash[0]

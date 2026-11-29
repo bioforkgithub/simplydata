@@ -19,6 +19,7 @@ import seaborn as sns
 from .._core import PHASES
 from .._data import frame_for, is_listlike
 from .._errors import SimplydataError, column_error, friendly, suggest
+from .._memory_guard import keep_fewer, need_memory, pair_bytes, pairs
 from .._stats import SHOW, check_error, check_show, error_code, say_error
 from . import _colour_scale as scales
 from . import second_cues as cues  # patterns, hollow dots, dashes and shapes (charts phase, batch 1)
@@ -864,9 +865,20 @@ def _heatmap_table(ctx, x, y, value):
     return wide, None
 
 
-def _cluster_order(values):
+# memory batch 2: draw_heatmap(cluster=True) builds a tree of the rows and one of the columns (SciPy linkage: the
+# distances and their working copy, 16.1 bytes a pair measured), and with_numbers=True makes one text for each square
+# (about 9,000 to 11,000 bytes each when drawn, measured at 400 and 1,600 squares); both checked before they start
+HEATMAP_TREE_BYTES_PER_PAIR = 24
+HEATMAP_NUMBER_BYTES = 12_000
+
+
+def _cluster_order(values, what="rows"):
     from scipy.cluster import hierarchy
 
+    n = len(values)
+    need_memory("draw_heatmap", pair_bytes(n, bytes_per_pair=HEATMAP_TREE_BYTES_PER_PAIR),
+                f"the cluster tree of the {n:,} {what} (cluster=True; {pairs(n):,} pairs, SciPy linkage)",
+                f"Use cluster=False, or {keep_fewer(HEATMAP_TREE_BYTES_PER_PAIR)}.")
     # the same choices as seaborn's clustermap: average linkage, straight-line distance
     tree = hierarchy.linkage(values, method="average", metric="euclidean")
     return tree, hierarchy.leaves_list(tree)
@@ -899,8 +911,8 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None):
         if wide.shape[0] < 2 or wide.shape[1] < 2:
             raise SimplydataError("cluster=True needs at least 2 rows and 2 columns.")
         values = wide.to_numpy(dtype=float)
-        row_tree, row_order = _cluster_order(values)
-        col_tree, col_order = _cluster_order(values.T)
+        row_tree, row_order = _cluster_order(values, "rows")
+        col_tree, col_order = _cluster_order(values.T, "columns")
         wide = wide.iloc[row_order, col_order]
         trees = (row_tree, col_tree)
     lo, hi = np.nanmin(wide.to_numpy(dtype=float)), np.nanmax(wide.to_numpy(dtype=float))
@@ -917,6 +929,10 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None):
     if transparency is not None:
         kw["alpha"] = opacity(transparency)
     if numbers:
+        cells = int(wide.shape[0]) * int(wide.shape[1])
+        need_memory("draw_heatmap", HEATMAP_NUMBER_BYTES * cells,
+                    f"a number in each of the {cells:,} squares (with_numbers=True; one text each)",
+                    "Leave out with_numbers=True: the colours show the numbers, and the table itself has them.")
         kw.update(annot=wide.map(_nice_number).to_numpy(), fmt="")
     with _quiet():
         sns.heatmap(wide, **kw)
