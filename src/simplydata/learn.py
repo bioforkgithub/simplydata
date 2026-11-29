@@ -57,11 +57,15 @@ GROUPS = [
                             "write_names_at_end_of_lines"]),
     ("Axes", ["set_range_x", "set_range_y", "use_log_scale_x", "use_log_scale_y", "put_ticks_x", "put_ticks_y",
               "rotate_labels_x", "rotate_labels_y", "write_ticks_x_as", "write_ticks_y_as", "add_second_y",
-              "flip_x", "flip_y"]),
+              "flip_x", "flip_y",
+              # matplotlib gallery batch 4 (approved by Manish 2026-11-29)
+              "add_third_y"]),
     ("Colours and look", ["use_colour", "use_colours", "use_colour_scale", "use_style", "set_size", "show_grid", "hide_grid",
                           "put_legend_at_top", "put_legend_at_bottom", "put_legend_on_left", "put_legend_on_right",
                           "hide_legend", "show_legend", "label_legend", "label_colour_bar",
                           "put_legend_inside", "use_shapes",
+                          # matplotlib gallery batch 3 (approved by Manish 2026-11-29)
+                          "add_to_legend",
                           # seaborn's colour tools (owner's decision 2026-11-28: cover all of seaborn)
                           "sdata.show_colours", "sdata.change_colour", "sdata.pick_colours_with_sliders"]),
     ("Order of groups", ["order_x", "order_y", "order_legend"]),
@@ -70,7 +74,9 @@ GROUPS = [
     # charts phase, batch 2 (approved by Manish 2026-11-25)
     ("More chart types", ["draw_rug_lines", "draw_wind_rose", "draw_arrow", "put_chart_inside", "add_second_x"]),
     ("Frame, ticks and shape", ["hide_frame", "hide_ticks_x", "hide_ticks_y", "show_small_ticks_x",
-                                "show_small_ticks_y", "use_true_shape", "make_square"]),
+                                "show_small_ticks_y", "use_true_shape", "make_square",
+                                # matplotlib gallery batch 3 (approved by Manish 2026-11-29)
+                                "put_axes_through_zero", "use_frame_colour"]),
     ("Colour bar", ["put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left", "hide_colour_bar",
                     "put_ticks_colour_bar",
                     # matplotlib gallery batch 1 (approved by Manish 2026-11-29)
@@ -1780,6 +1786,19 @@ HELP_EXAMPLES.update({
     "add_second_x": _ex("weather", 'chart.draw_dots(x="temperature", y="rain")\n'
                         'chart.add_second_x(formula="x * 9 / 5 + 32", labelled="Temperature (°F)")', "add_second_x"),
     "hide_frame": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_frame()', "hide_frame"),
+    # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29)
+    "put_axes_through_zero": _ex("weather", 'chart = sdata.chart()\n'
+                                 'chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])\n'
+                                 "chart.put_axes_through_zero(with_arrows=True)", "put_axes_through_zero"),
+    "use_frame_colour": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
+                            'chart.use_background_colour("black")\nchart.use_frame_colour("white")',
+                            "use_frame_colour"),
+    "add_to_legend": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
+                         'chart.draw_line_at_y(10, colour="black")\n'
+                         'chart.add_to_legend("10 degrees", colour="black")', "add_to_legend"),
+    "add_third_y": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature")\n'
+                       'chart.add_second_y("rain")\n'
+                       'chart.add_third_y("wind_speed", labelled="Wind (m/s)")', "add_third_y"),
     "hide_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_x()', "hide_ticks_x"),
     "hide_ticks_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_y()', "hide_ticks_y"),
     "show_small_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.show_small_ticks_x()',

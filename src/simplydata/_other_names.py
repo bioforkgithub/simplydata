@@ -894,7 +894,38 @@ _CHART_4 = [
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
      'seaborn to simplydata\" shows how)', "quiver quiverkey barbs streamplot fill Polygon margins "
-                                             "boxenplot bxp supxlabel supylabel voxels triplot"),
+                                             "boxenplot voxels triplot"),
+    # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
+    ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
+     "SubplotZero axisartist"),
+    ('chart.hide_frame("top", "right") hides those lines of the frame; move_out=10 sets the others apart',
+     "spines Spine"),
+    ('chart.put_ticks_x(where="top") or chart.put_ticks_y(where="right")', "tick_top tick_right"),
+    ('chart.draw_lines(x="month_number", y="rain"), then chart.write_ticks_y_as("short numbers", ending_with="mm")',
+     "EngFormatter"),
+    ('chart.draw_lines(x="date", y="level"), then chart.write_ticks_x_as("short dates")', "ConciseDateFormatter"),
+    ('chart.use_style("hand drawn")', "xkcd"),
+    ('chart.save("report.pdf", with_more_pages=[chart_b, chart_c])', "PdfPages"),
+    ('charts = sdata.put_side_by_side(chart_a, chart_b), then charts.label_x("Month") and charts.label_y("Rain")',
+     "supxlabel supylabel"),
+    ('chart.use_font("fonts/MyFont.ttf") reads the font from its file', "addfont"),
+    ('chart.use_font("LaTeX")', "usetex"),
+    ('chart.use_colours(how_many=10, from_colour_list="petroff10")', "color_sequences"),
+    ("sdata.put_one_above_other(chart_a, chart_b, with_close_up_lines=True)", "BboxConnector BboxPatch"),
+    ("sdata.put_one_above_other(chart_a, chart_b, same_x=True, with_no_gaps=True)", "hspace wspace"),
+    ('chart.draw_lines(x="month_number", y="temperature"), then chart.add_second_y("rain") and '
+     'chart.add_third_y("wind_speed")', "parasite_axes host_subplot"),
+    ('chart.draw_boxes(x="class", y="marks", notched=True)', "notch shownotches"),
+    ('chart.draw_boxes(x="class", y="marks", with_average_mark=True)', "showmeans meanline"),
+    ('chart.draw_boxes(x="class", y="marks", whiskers_reach=[5, 95]) (or 1.5, or "all values")', "whis"),
+    ('chart.draw_boxes(x="site", median="med", middle_half=["q1", "q3"], whisker_ends=["low", "high"]) draws boxes '
+     "from numbers already worked out", "bxp boxplot_stats"),
+    ('chart.draw_histogram(x="marks", colour="breakfast", back_to_back=True)', "bihistogram"),
+    ('chart.draw_violins(x="class", y="marks", inside="quartile lines")', "inner quart showmedians"),
+    ('chart.draw_dots(x="hours", y="marks", colour="class", with_oval=True)', "confidence_ellipse"),
+    ('chart.draw_pie(labels="fruit", values="count", break_down="apple", by="shop")', "bar_of_pie"),
+    ('chart.draw_pie(labels="fruit", values="count", grouped_by="shop")', "nested_pie"),
+    ('chart.draw_bars(x="fruit", y="count", hatched=True, pattern_colour="white")', "hatchcolor"),
     # matplotlib gallery batches 1-2 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_band(y=..., between=[..., ...]): give y= instead of x=, and the band lies on its side',
      "fill_betweenx"),
@@ -956,7 +987,8 @@ _CHART_4 = [
      "chart.use_font_size(ticks=10) for their size", "tick_params"),
     ('chart.hide_frame() for axis("off"), chart.use_true_shape() for axis("equal"), or chart.set_range_x(0, 10) '
      "and chart.set_range_y(0, 100) for the ranges", "axis"),
-    ("chart.hide_frame() takes the whole frame away (the paper look already leaves out the top and right lines)",
+    ("chart.hide_frame() takes the whole frame away (the paper look already leaves out the top and right lines); "
+     'chart.hide_frame("top", "right", move_out=10) hides those sides and sets the others apart, as despine(offset=10)',
      "despine set_frame_on"),
     ('chart.label_colour_bar("Rain (mm)"): a colour scale gets its colour bar by itself, and chart.hide_colour_bar() '
      "takes it away", "colorbar"),
@@ -966,8 +998,8 @@ _CHART_4 = [
                                    "hls_palette"),
     ('chart.use_colour_scale("white", "navy")', "light_palette dark_palette blend_palette cubehelix_palette"),
     ('chart.use_colour_scale("blue to red", middle=0)', "diverging_palette TwoSlopeNorm CenteredNorm"),
-    ('chart.use_style("school"), or "paper", "presentation", "dark" or "black and white"',
-     "set_theme set_style axes_style use"),
+    ('chart.use_style("school"), or "paper", "presentation", "dark" or "black and white"; matplotlib\'s style sheets '
+     'by their names too, such as chart.use_style("ggplot")', "set_theme set_style axes_style use"),
     # sns.set is the old name of set_theme; matplotlib's ax.set(xlabel=..., title=...) sets several things at once
     ('chart.use_style("school") for seaborn\'s set (the old name of set_theme); matplotlib\'s ax.set(xlabel=..., '
      "title=...) is label_x, label_y, write_title_on_top and the other words, one for each", "set"),

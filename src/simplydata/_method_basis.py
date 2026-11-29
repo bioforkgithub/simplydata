@@ -7128,3 +7128,131 @@ for _word in ("sdata.put_in_rows_and_columns", "sdata.put_side_by_side", "sdata.
         _ONE_BAR, "Leave it out: each chart keeps its own scale and bar.",
         "Showing results: with one scale, one colour is one number on every chart, so the charts can be compared.",
         (), "P5", "Every chart with the same colour scale (and the same steps).", "starting value")
+
+# matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): the options of the chart types
+BASIS["draw_boxes notched="] = _b(
+    "notched=True: a notch round each median from the median minus to the median plus 1.57 times the box height "
+    "over the square root of the number of values (matplotlib boxplot(notch=True) through seaborn; McGill, Tukey and "
+    "Larsen 1978), about a 95 % interval for the median; boxes whose notches do not overlap have medians that differ.",
+    "notched=False (normal) for plain boxes.",
+    "Showing results: the notch shows how sure each median is, so two boxes can be compared by eye.", ("mcgill1978",),
+    "P3", "True or False; not with median=, middle_half=, whisker_ends= (no values to work it out from).",
+    "convention")
+BASIS["draw_boxes with_average_mark="] = _b(
+    "with_average_mark=True marks the average of each box with matplotlib's own mark for it (showmeans=True, a "
+    "triangle), beside the median line.",
+    "False (normal): the median line only.",
+    "Showing results: a gap between the average and the median shows a skewed group.", (), "P5",
+    "True or False; not with the summary-number boxes.", "convention")
+BASIS["draw_boxes whiskers_reach="] = _b(
+    "whiskers_reach= is matplotlib's whis=: a number of box heights (1.5, Tukey's rule, the normal), two percents "
+    "such as [5, 95] (NumPy's linear percentiles), or \"all values\" (0 to 100); each whisker ends at the furthest "
+    "value inside that reach, and values beyond it are drawn as lone dots.",
+    "1.5 (normal); [5, 95] or [10, 90] for percentile whiskers; \"all values\" for no lone dots.",
+    "Showing results: the reach of the whiskers says which values count as far away; the help names it.",
+    ("frigge1989",), "P3", "A number above 0, two percents from low to high between 0 and 100, or \"all values\".",
+    "convention")
+BASIS["draw_boxes median=, middle_half=, whisker_ends="] = _b(
+    "Boxes drawn from numbers already worked out, one row per box (matplotlib Axes.bxp): the median line, the box "
+    "from middle_half=[low, high], the whiskers to whisker_ends=[low, high]; at the places 0, 1, 2 ... of the groups "
+    "of x, 0.8 wide, as seaborn puts boxes (numbers in number order, words in the order they appear); no lone dots.",
+    "draw_boxes(x=, y=) to work the numbers out from the values.",
+    "Showing results: a published summary (five numbers per group) can be drawn without the raw values.", (), "P4",
+    "All three options together; five numbers in each row, in order (whisker end <= box edge <= median <= box "
+    "edge <= whisker end); one row per group; no y=, notched=, with_average_mark= or whiskers_reach=.",
+    "starting value")
+BASIS["draw_histogram back_to_back="] = _b(
+    "back_to_back=True: the two groups of colour= counted in the same 10 bins over the range of all the values "
+    "(NumPy histogram, as seaborn's common bins), the first group's bars upwards and the second's downwards from a "
+    "line at 0, the y axis written without minus signs (a back-to-back histogram, the matplotlib gallery's "
+    "bihistogram); the first group is the one listed first (numbers from small to big, words in the order they "
+    "appear). show=\"percent\" or \"density\" works each group out on its own.",
+    "back_to_back=False (normal): see-through histograms on top of each other; draw_violins(in_halves=True) for two "
+    "groups as halves of a violin.",
+    "Showing results: two distributions face each other on one scale without hiding each other.", (), "P5",
+    "Exactly two groups in colour=; not with stacked=, cumulative=, drawn_as= or y=.", "starting value")
+BASIS["draw_histogram weights="] = _b(
+    "weights= a column: each row counts as many times as its number (seaborn histplot weights=), for a table that "
+    "already holds counts.",
+    "Leave it out to count each row once.",
+    "Showing results: a table of counts gives the same histogram as the rows it stands for.", (), "P3",
+    "A column of numbers, none below 0; not with y=.", "convention")
+BASIS["draw_violins drawn_as="] = _b(
+    "drawn_as=\"bars\": for each group a histogram laid on its side (matplotlib barh) and centred on the group's "
+    "place, in 10 bins over the range of all the values; one scale for every group, the widest bar of all 0.8 of "
+    "the room for a group, so the counts of the groups compare (the matplotlib gallery's \"Multiple histograms side "
+    "by side\", which spaces the groups by their largest counts instead).",
+    "Leave it out (normal) for violins (seaborn's kernel density).",
+    "Showing results: the counts themselves are shown, with no smoothing to choose.", (), "P5",
+    "y= numbers; colour= a colour or the x column; not with in_halves= or inside=.", "starting value")
+BASIS["draw_violins inside="] = _b(
+    "inside= what is drawn inside each violin: \"box\" (the small box, seaborn's inner=\"box\", the normal), "
+    "\"quartile lines\" (inner=\"quart\": lines at the median and the two quartiles), \"dots\" (inner=\"point\": each "
+    "value) or None (nothing).",
+    "\"box\" (normal); \"quartile lines\" to read the quartiles; \"dots\" for small groups.",
+    "Showing results: the box or the quartile lines give the summary the shape alone does not.", (), "P3",
+    "One of the four values.", "convention")
+BASIS["draw_polar drawn_as="] = _b(
+    "drawn_as= on a round chart: \"dots\" (normal, scatter), \"lines\" (matplotlib plot(theta, r), joined in the "
+    "order of the rows, one line per group with a legend) or \"bars\" (matplotlib bar from the centre out, one per "
+    "row, each 0.8 of the smallest gap between two neighbouring angles wide, at most a quarter turn).",
+    "\"dots\" (normal).",
+    "Showing results: a cycle (hours, months, directions) drawn as a closed line or as bars reads as a shape.", (),
+    "P5", "\"bars\" refuses two rows at the same angle, since their bars would hide each other.", "starting value")
+BASIS["draw_pie break_down=, by="] = _b(
+    "break_down= one slice, by= a column: the slice turned to face a bar on its right (its middle at 0 degrees) and "
+    "standing out by 0.1 of the radius; the bar is the slice (2 high, the pie's diameter), one piece per group of "
+    "by= as shares of the slice, the first group at the top, in shades of the slice's colour, with its share written "
+    "on it; two lines join the slice's edges to the top and bottom of the bar (the matplotlib gallery's \"Bar of "
+    "pie\", drawn on the pie's own chart).",
+    "A second pie or bar chart of the rows of that slice.",
+    "Showing results: one part of a whole is broken down without a second chart to match up.", (), "P5",
+    "break_down= a label in labels=; by= another column; the two together; not with with_lines_to_names= or "
+    "grouped_by=.", "starting value")
+BASIS["draw_pie with_lines_to_names="] = _b(
+    "with_lines_to_names=True: each name outside the pie, 1.35 to the side and 1.4 times as high as its slice's "
+    "middle, with a leader line to the middle of the slice's edge (the matplotlib gallery's \"Labeling pie charts\", "
+    "annotate with arrowstyle \"-\" and connectionstyle \"angle\"); the shares stay on the slices.",
+    "False (normal): the names beside the slices.",
+    "Showing results: names of small slices stay readable instead of running into each other.", (), "P5",
+    "True or False; not with break_down= or grouped_by=.", "starting value")
+BASIS["draw_pie grouped_by="] = _b(
+    "grouped_by= a column of larger groups: two rings (the matplotlib gallery's \"Nested pie charts\"): inside, one "
+    "slice per group (radius 0.7, its name in the middle of the ring; with hole= a ring too), outside, a ring 0.3 "
+    "wide with each label beside its group, in lighter shades of the group's colour, with its share of the whole; "
+    "groups in seaborn's order (numbers from small to big, words in the order they appear).",
+    "A plain pie of the labels, or of the groups.",
+    "Showing results: a part and the whole it belongs to are seen at once.", (), "P5",
+    "Another column than labels=; hole= smaller than 0.7; not with break_down= or with_lines_to_names=.",
+    "starting value")
+
+# matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): the axis lines, the legend, the third y-axis and the
+# note across the chart
+BASIS["put_axes_through_zero"] = _b(
+    "The left axis line goes through 0 of the x-axis and the bottom line through 0 of the y-axis (matplotlib "
+    "Spine.set_position(\"zero\")); the top and right lines go. with_arrows=True puts a \">\" and a \"^\" marker at "
+    "the far ends, in the frame's colour, as the gallery's \"Centered spines with arrows\".",
+    "Leave it out for the frame round the chart; hide_frame(\"top\", \"right\") hides sides without moving the others.",
+    "Showing results: axes that cross at 0 are the picture of a function in school maths, so signs are read at a "
+    "glance.", (), "P5", "Numbers on both axes, with 0 on each after the ranges are set; otherwise it stops.",
+    "starting value")
+BASIS["add_to_legend"] = _b(
+    "One more legend entry after the groups: a short line (\"line\"), a round marker (\"dot\") or a filled square "
+    "(\"box\") in the colour given, or the colour of the text (matplotlib Line2D or Patch handed to "
+    "Axes.legend(handles=)); the legend keeps its name and place.",
+    "drawn_as= \"dot\" or \"box\"; colour= any colour name.",
+    "Showing results: a reference line or a source drawn without groups is named in the same legend as the groups.",
+    (), "P5", "A colour name matplotlib knows; one of the three marks.", "starting value")
+BASIS["add_third_y"] = _b(
+    "A third y-axis right of the second, its line 0.2 of the chart's width beyond the chart (matplotlib Axes.twinx "
+    "with Spine.set_position((\"axes\", 1.2)), as the gallery's \"Multiple y-axis with Spines\"); the column's "
+    "average at each x, in a colour neither other axis uses; one legend for all three.",
+    "drawn_as= \"bars\" or \"dots\"; colour= your own colour; labelled= the axis name.",
+    "Showing results: each axis in the colour of its line tells which numbers belong to which line.", (), "P5",
+    "Only after add_second_y; bars beside bars are refused.", "starting value")
+BASIS["write_note across_chart="] = _b(
+    "The note 4 times the font size, 0.3 of full colour, turned 30 degrees, in the middle of the plot area over the "
+    "marks (matplotlib Axes.text with transform=Axes.transAxes), as the gallery's \"Text watermark\".",
+    "Leave it out for a note at x, y or at where=; the angle and size of your own: chart.as_matplotlib().",
+    "Showing results: big, faint and slanted, the mark is seen on every part of the chart without hiding the data.",
+    (), "P5", "No place, arrow or frame with it.", "starting value")
