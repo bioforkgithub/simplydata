@@ -512,6 +512,8 @@ def _numbers_of_3d(ax, panel, name_of):
             continue
         dots = getattr(coll, "_offsets3d", None)  # Path3DCollection (ax.scatter on 3D axes)
         faces = getattr(coll, "_faces", None)  # Poly3DCollection (ax.plot_surface)
+        paths_3d = getattr(coll, "_3dverts_codes", None)  # a contour set on 3D axes (Axes3D.contour, contourf)
+        segments_3d = getattr(coll, "_segments3d", None)  # Line3DCollection (Axes3D.quiver, stem, plot_wireframe)
         if dots is not None:
             layer += 1
             xs, ys, zs = (np.ma.filled(np.ma.asarray(v, dtype=float), np.nan).ravel() for v in dots)
@@ -519,15 +521,35 @@ def _numbers_of_3d(ax, panel, name_of):
             for piece, (x, y, z, colour) in enumerate(zip(xs, ys, zs, colours)):
                 rows.add(panel, layer, "dot", name_of(coll), x=x, y=y, value=z, colour=colour, artist=coll,
                          piece=piece)
-        elif faces is not None and getattr(coll, "simplydata_bars_3d", None):
-            # draw_bars_3d: matplotlib bar3d keeps six faces for each bar, in the order of the bars; each bar is
-            # read as where it stands (the middle of its floor), its low and high ends, and its height (value)
+        elif paths_3d is not None:
+            # draw_contour_3d: each level's path in the data's own x, y and z (the height in the value column, as
+            # for every 3D line), with the path codes so the web page keeps the separate pieces of a level apart
             layer += 1
-            boxes = np.asarray(faces, dtype=float).reshape(int(coll.simplydata_bars_3d), -1, 3)
-            faces_colours = _each_colour(getattr(coll, "_facecolor3d", None), len(boxes) * (boxes.shape[1] // 4))
-            colours = faces_colours[::boxes.shape[1] // 4]
-            for piece, (box, colour) in enumerate(zip(boxes, colours)):
-                (x0, y0, z0), (x1, y1, z1) = box.min(axis=0), box.max(axis=0)
+            _mapped(coll)
+            filled = bool(getattr(coll, "filled", False))
+            colours = _each_colour(coll.get_facecolor() if filled else coll.get_edgecolor(), len(paths_3d))
+            for piece, ((points, codes), colour) in enumerate(zip(paths_3d, colours)):
+                points = np.asarray(points, dtype=float).reshape(-1, 3)
+                codes = [0] * len(points) if codes is None else [int(c) for c in codes]
+                for (x, y, z), code in zip(points, codes):
+                    rows.add(panel, layer, "line", name_of(coll), x=x, y=y, value=z, colour=colour, artist=coll,
+                             piece=piece, code=code)
+        elif segments_3d is not None:
+            # 3D arrows (draw_flow_arrows_3d: a shaft and two strokes of the head each), the sticks of
+            # draw_sticks_3d and the wires of draw_surface(as_wires=): each piece of line in x, y and z
+            layer += 1
+            colours = _each_colour(_mapped(coll).get_colors(), len(segments_3d))
+            for piece, (segment, colour) in enumerate(zip(segments_3d, colours)):
+                for x, y, z in np.asarray(segment, dtype=float).reshape(-1, 3):
+                    rows.add(panel, layer, "line", name_of(coll), x=x, y=y, value=z, colour=colour, artist=coll,
+                             piece=piece)
+        elif faces is not None and (getattr(coll, "simplydata_bars_3d", None)
+                                    or getattr(coll, "simplydata_cube_3d", None) is not None):
+            # draw_bars_3d and draw_cubes_3d: each bar (or cube) is read as where it stands (the middle of its
+            # floor), its low and high ends, and its height (value)
+            layer += 1
+            boxes, colours = boxes_3d(coll)
+            for piece, (((x0, y0, z0), (x1, y1, z1)), colour) in enumerate(zip(boxes, colours)):
                 rows.add(panel, layer, "bar", name_of(coll), x=(x0 + x1) / 2, y=(y0 + y1) / 2, low=z0, high=z1,
                          value=z1 - z0, colour=colour, artist=coll, piece=piece)
         elif faces is not None:
@@ -539,6 +561,23 @@ def _numbers_of_3d(ax, panel, name_of):
             for x, y, z in corners:
                 rows.add(panel, layer, "surface", name_of(coll), x=x, y=y, value=z, artist=coll)
     return rows.rows
+
+
+def boxes_3d(coll):
+    """The boxes of a 3D bar chart or of one cube, as [((x0, y0, z0), (x1, y1, z1))], and the colour of each.
+
+    draw_bars_3d: matplotlib bar3d keeps six faces for each bar, in the order of the bars. draw_cubes_3d: matplotlib
+    voxels keeps one collection for each cube with only the faces that can be seen (none between two cubes), so the
+    cube's own corners are kept on it when it is drawn (simplydata_cube_3d)."""
+    faces = np.asarray(coll._faces, dtype=float)
+    cube = getattr(coll, "simplydata_cube_3d", None)
+    if cube is not None:
+        low, high = np.asarray(cube, dtype=float).reshape(2, 3)
+        return [(tuple(low), tuple(high))], _each_colour(getattr(coll, "_facecolor3d", None), max(len(faces), 1))[:1]
+    boxes = faces.reshape(int(coll.simplydata_bars_3d), -1, 3)
+    faces_colours = _each_colour(getattr(coll, "_facecolor3d", None), len(boxes) * (boxes.shape[1] // 4))
+    colours = faces_colours[::boxes.shape[1] // 4]
+    return [(tuple(box.min(axis=0)), tuple(box.max(axis=0))) for box in boxes], colours
 
 
 def _colours_3d(coll, n) -> list:

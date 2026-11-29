@@ -643,8 +643,12 @@ def _draw_cubes_3d(ctx, x=None, y=None, z=None, colour=None, drawn_as="cubes", t
         alpha_of = (*at, np.full(len(xs), 3))  # the alpha of each cube drawn
         faces[alpha_of] = opacity(transparency)
         edge_colour[alpha_of] = opacity(transparency)
-    ax.voxels(corners[0], corners[1], corners[2], filled, facecolors=faces, edgecolors=edge_colour, linewidth=0.3)
+    cubes = ax.voxels(corners[0], corners[1], corners[2], filled, facecolors=faces, edgecolors=edge_colour,
+                      linewidth=0.3)
     del corners, edge_colour
+    for (i, j, k), drawn in cubes.items():  # each cube's corners, for get_numbers_drawn() and the web page
+        drawn.simplydata_cube_3d = (low[0] + i - 0.5, low[1] + j - 0.5, low[2] + k - 0.5,
+                                    low[0] + i + 0.5, low[1] + j + 0.5, low[2] + k + 0.5)
     if mappable is not None:
         _colour_bar(ctx, mappable, group, shrink=0.6, pad=0.1, **_bar_extend(extend))
     if legend:

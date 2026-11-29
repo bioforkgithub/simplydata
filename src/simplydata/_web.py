@@ -987,11 +987,48 @@ class Translator:
     # 3D ---------------------------------------------------------------------------------------------------
     def _line_3d(self, a, layer, rows):
         artist = rows[0]["_artist"]
+        if not hasattr(artist, "get_data_3d"):  # the lines of a collection: contours, arrows, sticks, wires
+            self._lines_3d(a, layer, rows)
+            return
         self._add(a, dict(type="scatter3d", mode="lines", x=[r["x"] for r in rows], y=[r["y"] for r in rows],
                           z=[r["value"] for r in rows],
                           line=dict(color=css(_hex(_first_rgba(artist.get_color()))),
                                     width=self.page.points(artist.get_linewidth())),
                           meta=self._meta(a, layer, rows)), rows[0]["series"])
+
+    def _lines_3d(self, a, layer, rows):
+        """The lines of one 3D collection (contour lines and filled contours, arrows, sticks, wires): each piece of
+        line a plotly line of its own, in its own colour (plotly draws one colour a line and no gaps in 3D). A
+        filled contour piece is filled flat, on the wall of the box it lies along."""
+        artist = rows[0]["_artist"]
+        filled = bool(getattr(artist, "filled", False))
+        widths = np.ravel(artist.get_linewidth()) if hasattr(artist, "get_linewidth") else np.array([1.0])
+        parts, part = [], []
+        for r in rows:
+            starts = part and (r["_piece"] != part[0]["_piece"] or r["_code"] == MOVE_TO)
+            if starts:
+                parts.append(part)
+                part = []
+            if r["_code"] == CLOSE and part and (r["x"], r["y"], r["value"]) != (
+                    part[0]["x"], part[0]["y"], part[0]["value"]):
+                parts += [part, [r]]  # a closing point elsewhere than the start: kept apart, not drawn as a line
+                part = []
+                continue
+            part.append(r)
+        if part:
+            parts.append(part)
+        for part in parts:
+            xs, ys, zs = ([r[k] for r in part] for k in ("x", "y", "value"))
+            colour = css(part[0]["colour"]) if part[0]["colour"] else "rgba(0,0,0,0)"
+            width = float(widths[part[0]["_piece"] % len(widths)]) if len(widths) else 1.0
+            trace = dict(type="scatter3d", mode="lines", x=xs, y=ys, z=zs,
+                         line=dict(color=colour, width=self.page.points(width) if width > 0 else 1),
+                         meta=self._meta(a, layer, part))
+            if filled:  # the flat side the piece lies on: the floor (all z the same) or a wall (x or y)
+                flat = [k for k, values in ((2, zs), (0, xs), (1, ys)) if len(set(values)) == 1]
+                if flat:
+                    trace.update(surfaceaxis=flat[0], surfacecolor=colour)
+            self._add(a, trace, part[0]["series"])
 
     def _dot_3d(self, a, layer, rows):
         self._add(a, dict(type="scatter3d", mode="markers", x=[r["x"] for r in rows], y=[r["y"] for r in rows],
@@ -1016,11 +1053,11 @@ class Translator:
                           meta=self._meta(a, layer, rows)), rows[0]["series"])
 
     def _bars_3d(self, a, layer, rows):
-        coll = rows[0]["_artist"]
-        faces = np.asarray(coll._faces, dtype=float).reshape(int(coll.simplydata_bars_3d), -1, 3)
+        from ._numbers_drawn import boxes_3d
+
+        boxes, _ = boxes_3d(rows[0]["_artist"])  # 3D bars, or a cube of draw_cubes_3d
         xs, ys, zs, i_list, j_list, k_list, colours = [], [], [], [], [], [], []
-        for box, r in zip(faces, rows):
-            (x0, y0, z0), (x1, y1, z1) = box.min(axis=0), box.max(axis=0)
+        for ((x0, y0, z0), (x1, y1, z1)), r in zip(boxes, rows):
             start = len(xs)
             for cx, cy, cz in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
                                (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)):
