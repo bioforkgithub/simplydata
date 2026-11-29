@@ -202,8 +202,9 @@ def cases(Case):
          """,
          pandas="""
              w = [json.loads(r)["sepal"]["width"] for r in data["raw"]]
-             {"total": float(sum(w)), "values": float(len(w))}
-         """, pandas_label="Python json.loads (pandas has no JSON path word)",
+             {"total": float(np.nansum(w)), "values": float(len(w))}
+         """, pandas_label="Python json.loads (pandas has no JSON path word; the values added up by NumPy nansum, as "
+                           "find_total does: Python's own sum adds differently before and after Python 3.12)",
          polars="""
              w = df["raw"].str.json_path_match("$.sepal.width").cast(pl.Float64)
              {"total": float(np.nansum(w.to_numpy())), "values": float(w.len())}
