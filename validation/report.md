@@ -4,13 +4,13 @@ Made by `python validation/make_report.py` on 2026-11-29. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**49453 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**49716 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1020-azure (x86_64) |
+| system | Linux 7.0.0-1018-aws (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.2.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.1 |
@@ -2085,15 +2085,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527864907449 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735881180432 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774165119203 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193272923161 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877183836648 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215607979168 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208251499945 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549802465352 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246735174441 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252830431364 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735314369556 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774504630513 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193004300998 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877589426103 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215851193308 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208685129828 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549436496401 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246209032866 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -10508,6 +10508,412 @@ Note: get_text_drawn() writes where each name points to 6 significant digits, he
 | small charts | R | 2 | 2 | relative 1e-12 | pass |
 | first low | R | 60 | 60 | relative 1e-12 | pass |
 | first high | R | 198 | 198 | relative 1e-12 | pass |
+
+### `put_axes_through_zero`
+
+**mtcars: fuel use against weight, both measured from their averages, with the axis lines through 0** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots | matplotlib Spine.set_position("zero") and the ">" and "^" markers of the gallery | 32 | 32 | relative 1e-09 | pass |
+| left line at x | matplotlib Spine.set_position("zero") and the ">" and "^" markers of the gallery | 0 | 4.44089209850063e-16 | relative 1e-09 | pass |
+| bottom line at y | matplotlib Spine.set_position("zero") and the ">" and "^" markers of the gallery | 0 | 1.77635683940025e-15 | relative 1e-09 | pass |
+| arrows | matplotlib Spine.set_position("zero") and the ">" and "^" markers of the gallery | 2 | 2 | relative 1e-09 | pass |
+| weight spread | matplotlib Spine.set_position("zero") and the ">" and "^" markers of the gallery | 29.678748 | 29.678748 | relative 1e-09 | pass |
+| dots | R | 32 | 32 | relative 1e-09 | pass |
+| left line at x | R | 0 | 0 | relative 1e-09 | pass |
+| bottom line at y | R | 0 | 0 | relative 1e-09 | pass |
+| weight spread | R | 29.678748 | 29.678748 | relative 1e-09 | pass |
+
+### `add_to_legend`
+
+**iris: petal against sepal length by species, with an entry of one's own for the source** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| entries | matplotlib Axes.legend(handles=) with a Line2D marker added | 4 | 4 | exact | pass |
+| own entry last | matplotlib Axes.legend(handles=) with a Line2D marker added | 1 | 1 | exact | pass |
+| species entries | matplotlib Axes.legend(handles=) with a Line2D marker added | 3 | 3 | exact | pass |
+| entries | R | 4 | 4 | exact | pass |
+| species entries | R | 3 | 3 | exact | pass |
+
+### `add_third_y`
+
+**mtcars: fuel use, horsepower and weight by number of cylinders on three y-axes** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| y-axes | matplotlib Axes.twinx twice, the third's right spine at ("axes", 1.2) | 3 | 3 | relative 1e-12 | pass |
+| third axis at | matplotlib Axes.twinx twice, the third's right spine at ("axes", 1.2) | 1.2 | 1.2 | relative 1e-12 | pass |
+| weight with 4 cylinders | matplotlib Axes.twinx twice, the third's right spine at ("axes", 1.2) | 2.28572727272727 | 2.28572727272727 | relative 1e-12 | pass |
+| weight with 8 cylinders | matplotlib Axes.twinx twice, the third's right spine at ("axes", 1.2) | 3.99921428571429 | 3.99921428571429 | relative 1e-12 | pass |
+| points | matplotlib Axes.twinx twice, the third's right spine at ("axes", 1.2) | 9 | 9 | relative 1e-12 | pass |
+| weight with 4 cylinders | R | 2.28572727272727 | 2.28572727272727 | relative 1e-12 | pass |
+| weight with 8 cylinders | R | 3.99921428571429 | 3.99921428571429 | relative 1e-12 | pass |
+
+### `write_ticks_y_as starting_with=`
+
+**Lake Huron: the level each year, the ticks written with a sign in front** (real data; data: Lake Huron)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ticks | matplotlib StrMethodFormatter("${x:,.2f}") (the gallery's "Dollar ticks") | 7 | 7 | relative 1e-12 | pass |
+| all with the sign | matplotlib StrMethodFormatter("${x:,.2f}") (the gallery's "Dollar ticks") | 1 | 1 | relative 1e-12 | pass |
+| tick total | matplotlib StrMethodFormatter("${x:,.2f}") (the gallery's "Dollar ticks") | 4053 | 4053 | relative 1e-12 | pass |
+
+### `write_ticks_y_as ending_with=`
+
+**mtcars: displacement in cubic millimetres, the ticks written with k and M and a unit** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ticks | matplotlib EngFormatter(unit="mm3") (the gallery's "Format ticks using engineering notation") | 8 | 8 | relative 1e-12 | pass |
+| all with the unit | matplotlib EngFormatter(unit="mm3") (the gallery's "Format ticks using engineering notation") | 1 | 1 | relative 1e-12 | pass |
+| tick total | matplotlib EngFormatter(unit="mm3") (the gallery's "Format ticks using engineering notation") | 36000000 | 36000000 | relative 1e-12 | pass |
+
+### `write_note across_chart=`
+
+**mtcars: fuel use against weight, marked DRAFT across the chart** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| notes | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 1 | 1 | relative 1e-09 | pass |
+| text is DRAFT | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 1 | 1 | relative 1e-09 | pass |
+| middle across | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 0.5 | 0.5 | relative 1e-09 | pass |
+| middle up | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 0.5 | 0.5 | relative 1e-09 | pass |
+| angle | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 30 | 30 | relative 1e-09 | pass |
+| bigger than the tick numbers | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 1 | 1 | relative 1e-09 | pass |
+| partly see-through | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 1 | 1 | relative 1e-09 | pass |
+| over the dots | matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha="center", va="center") (the gallery's "Text watermark") | 1 | 1 | relative 1e-09 | pass |
+
+Note: Both sides are read back the same way, from the drawn figure: the middle of the note's box in the plot area's own coordinates (0 to 1), its angle, and whether it is bigger than the tick numbers, partly see-through and over the dots. How big and how faint the note is are simplydata's documented choices (4 times the font size, 48 points in the paper look, and 0.3 of full colour; the gallery's example uses 40 points and 0.5), so they are compared as bigger and see-through, not as numbers.
+
+### `draw_boxes notched=`
+
+**iris: sepal length of each species, notched boxes** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| setosa notch low | seaborn boxplot(notch=True): matplotlib's notch, median +- 1.57 IQR / sqrt(n) | 4.91118738828297 | 4.91118738828297 | relative 1e-12 | pass |
+| setosa notch high | seaborn boxplot(notch=True): matplotlib's notch, median +- 1.57 IQR / sqrt(n) | 5.08881261171703 | 5.08881261171703 | relative 1e-12 | pass |
+| versicolor notch low | seaborn boxplot(notch=True): matplotlib's notch, median +- 1.57 IQR / sqrt(n) | 5.7445779294952 | 5.7445779294952 | relative 1e-12 | pass |
+| versicolor notch high | seaborn boxplot(notch=True): matplotlib's notch, median +- 1.57 IQR / sqrt(n) | 6.0554220705048 | 6.0554220705048 | relative 1e-12 | pass |
+| virginica notch low | seaborn boxplot(notch=True): matplotlib's notch, median +- 1.57 IQR / sqrt(n) | 6.35012871772751 | 6.35012871772751 | relative 1e-12 | pass |
+| virginica notch high | seaborn boxplot(notch=True): matplotlib's notch, median +- 1.57 IQR / sqrt(n) | 6.64987128227249 | 6.64987128227249 | relative 1e-12 | pass |
+| setosa notch low | R | 4.91118738828297 | 4.91118738828297 | relative 1e-12 | pass |
+| setosa notch high | R | 5.08881261171703 | 5.08881261171703 | relative 1e-12 | pass |
+| versicolor notch low | R | 5.7445779294952 | 5.7445779294952 | relative 1e-12 | pass |
+| versicolor notch high | R | 6.0554220705048 | 6.0554220705048 | relative 1e-12 | pass |
+| virginica notch low | R | 6.35012871772751 | 6.35012871772751 | relative 1e-12 | pass |
+| virginica notch high | R | 6.64987128227249 | 6.64987128227249 | relative 1e-12 | pass |
+
+### `draw_boxes with_average_mark=`
+
+**mtcars: miles per gallon by cylinders, with the average marked** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 4 cylinders average | seaborn boxplot(showmeans=True) | 26.6636363636364 | 26.6636363636364 | relative 1e-12 | pass |
+| 6 cylinders average | seaborn boxplot(showmeans=True) | 19.7428571428571 | 19.7428571428571 | relative 1e-12 | pass |
+| 8 cylinders average | seaborn boxplot(showmeans=True) | 15.1 | 15.1 | relative 1e-12 | pass |
+| 4 cylinders average | R | 26.6636363636364 | 26.6636363636364 | relative 1e-12 | pass |
+| 6 cylinders average | R | 19.7428571428571 | 19.7428571428571 | relative 1e-12 | pass |
+| 8 cylinders average | R | 15.1 | 15.1 | relative 1e-12 | pass |
+
+### `draw_boxes whiskers_reach=`
+
+**warpbreaks: breaks by tension, the whiskers at the 5th and 95th percentiles** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| L whisker low | seaborn boxplot(whis=(5, 95)) | 19 | 19 | relative 1e-12 | pass |
+| L whisker high | seaborn boxplot(whis=(5, 95)) | 67 | 67 | relative 1e-12 | pass |
+| M whisker low | seaborn boxplot(whis=(5, 95)) | 16 | 16 | relative 1e-12 | pass |
+| M whisker high | seaborn boxplot(whis=(5, 95)) | 39 | 39 | relative 1e-12 | pass |
+| H whisker low | seaborn boxplot(whis=(5, 95)) | 13 | 13 | relative 1e-12 | pass |
+| H whisker high | seaborn boxplot(whis=(5, 95)) | 36 | 36 | relative 1e-12 | pass |
+| L whisker low | R | 19 | 19 | relative 1e-12 | pass |
+| L whisker high | R | 67 | 67 | relative 1e-12 | pass |
+| M whisker low | R | 16 | 16 | relative 1e-12 | pass |
+| M whisker high | R | 39 | 39 | relative 1e-12 | pass |
+| H whisker low | R | 13 | 13 | relative 1e-12 | pass |
+| H whisker high | R | 36 | 36 | relative 1e-12 | pass |
+
+### `draw_boxes median=, middle_half=, whisker_ends=`
+
+**warpbreaks: boxes drawn from the summary of breaks by tension (no values)** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| L box low | pandas quantiles + matplotlib Axes.bxp | 26 | 26 | relative 1e-12 | pass |
+| L box high | pandas quantiles + matplotlib Axes.bxp | 49.25 | 49.25 | relative 1e-12 | pass |
+| L whisker low | pandas quantiles + matplotlib Axes.bxp | 14 | 14 | relative 1e-12 | pass |
+| L whisker high | pandas quantiles + matplotlib Axes.bxp | 70 | 70 | relative 1e-12 | pass |
+| M box low | pandas quantiles + matplotlib Axes.bxp | 18.25 | 18.25 | relative 1e-12 | pass |
+| M box high | pandas quantiles + matplotlib Axes.bxp | 33.75 | 33.75 | relative 1e-12 | pass |
+| M whisker low | pandas quantiles + matplotlib Axes.bxp | 12 | 12 | relative 1e-12 | pass |
+| M whisker high | pandas quantiles + matplotlib Axes.bxp | 42 | 42 | relative 1e-12 | pass |
+| H box low | pandas quantiles + matplotlib Axes.bxp | 15.25 | 15.25 | relative 1e-12 | pass |
+| H box high | pandas quantiles + matplotlib Axes.bxp | 25.5 | 25.5 | relative 1e-12 | pass |
+| H whisker low | pandas quantiles + matplotlib Axes.bxp | 10 | 10 | relative 1e-12 | pass |
+| H whisker high | pandas quantiles + matplotlib Axes.bxp | 43 | 43 | relative 1e-12 | pass |
+| L box low | R | 26 | 26 | relative 1e-12 | pass |
+| L box high | R | 49.25 | 49.25 | relative 1e-12 | pass |
+| L whisker low | R | 14 | 14 | relative 1e-12 | pass |
+| L whisker high | R | 70 | 70 | relative 1e-12 | pass |
+| M box low | R | 18.25 | 18.25 | relative 1e-12 | pass |
+| M box high | R | 33.75 | 33.75 | relative 1e-12 | pass |
+| M whisker low | R | 12 | 12 | relative 1e-12 | pass |
+| M whisker high | R | 42 | 42 | relative 1e-12 | pass |
+| H box low | R | 15.25 | 15.25 | relative 1e-12 | pass |
+| H box high | R | 25.5 | 25.5 | relative 1e-12 | pass |
+| H whisker low | R | 10 | 10 | relative 1e-12 | pass |
+| H whisker high | R | 43 | 43 | relative 1e-12 | pass |
+
+### `draw_histogram back_to_back=`
+
+**warpbreaks: breaks of wool A upwards and wool B downwards** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wool A total | NumPy histogram in common bins + matplotlib bar (the second group below 0) | 27 | 27 | relative 1e-12 | pass |
+| wool B total | NumPy histogram in common bins + matplotlib bar (the second group below 0) | -27 | -27 | relative 1e-12 | pass |
+| wool A tallest | NumPy histogram in common bins + matplotlib bar (the second group below 0) | 6 | 6 | relative 1e-12 | pass |
+| wool B deepest | NumPy histogram in common bins + matplotlib bar (the second group below 0) | -9 | -9 | relative 1e-12 | pass |
+| bars | NumPy histogram in common bins + matplotlib bar (the second group below 0) | 20 | 20 | relative 1e-12 | pass |
+| wool A total | R | 27 | 27 | relative 1e-12 | pass |
+| wool B total | R | -27 | -27 | relative 1e-12 | pass |
+| wool A tallest | R | 6 | 6 | relative 1e-12 | pass |
+| wool B deepest | R | -9 | -9 | relative 1e-12 | pass |
+| bars | R | 20 | 20 | relative 1e-12 | pass |
+
+### `draw_histogram weights=`
+
+**mtcars: miles per gallon, each car counted by its horsepower** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | seaborn histplot(weights=) | 4694 | 4694 | relative 1e-12 | pass |
+| tallest | seaborn histplot(weights=) | 1104 | 1104 | relative 1e-12 | pass |
+| first bar | seaborn histplot(weights=) | 420 | 420 | relative 1e-12 | pass |
+| total | R | 4694 | 4694 | relative 1e-12 | pass |
+| tallest | R | 1104 | 1104 | relative 1e-12 | pass |
+| first bar | R | 420 | 420 | relative 1e-12 | pass |
+
+### `draw_violins drawn_as=`
+
+**iris: petal length of each species as sideways histograms** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| setosa widths | NumPy histogram in common bins + matplotlib barh(left=place - width / 2) (the gallery's "Multiple histograms side by side") | 1.08108108108108 | 1.08108108108108 | relative 1e-12 | pass |
+| versicolor widths | NumPy histogram in common bins + matplotlib barh(left=place - width / 2) (the gallery's "Multiple histograms side by side") | 1.08108108108108 | 1.08108108108108 | relative 1e-12 | pass |
+| virginica widths | NumPy histogram in common bins + matplotlib barh(left=place - width / 2) (the gallery's "Multiple histograms side by side") | 1.08108108108108 | 1.08108108108108 | relative 1e-12 | pass |
+| widest bar | NumPy histogram in common bins + matplotlib barh(left=place - width / 2) (the gallery's "Multiple histograms side by side") | 0.8 | 0.8 | relative 1e-12 | pass |
+| off centre | NumPy histogram in common bins + matplotlib barh(left=place - width / 2) (the gallery's "Multiple histograms side by side") | 0 | 0 | relative 1e-12 | pass |
+| setosa widths | R | 1.08108108108108 | 1.08108108108108 | relative 1e-12 | pass |
+| versicolor widths | R | 1.08108108108108 | 1.08108108108108 | relative 1e-12 | pass |
+| virginica widths | R | 1.08108108108108 | 1.08108108108108 | relative 1e-12 | pass |
+| widest bar | R | 0.8 | 0.8 | relative 1e-12 | pass |
+| off centre | R | 0 | 0 | relative 1e-12 | pass |
+
+### `draw_violins inside=`
+
+**iris: sepal width of each species, quartile lines inside the violins** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| setosa lower quartile | seaborn violinplot(inner="quart") | 3.2 | 3.2 | relative 1e-12 | pass |
+| setosa median | seaborn violinplot(inner="quart") | 3.4 | 3.4 | relative 1e-12 | pass |
+| setosa upper quartile | seaborn violinplot(inner="quart") | 3.675 | 3.675 | relative 1e-12 | pass |
+| versicolor lower quartile | seaborn violinplot(inner="quart") | 2.525 | 2.525 | relative 1e-12 | pass |
+| versicolor median | seaborn violinplot(inner="quart") | 2.8 | 2.8 | relative 1e-12 | pass |
+| versicolor upper quartile | seaborn violinplot(inner="quart") | 3 | 3 | relative 1e-12 | pass |
+| virginica lower quartile | seaborn violinplot(inner="quart") | 2.8 | 2.8 | relative 1e-12 | pass |
+| virginica median | seaborn violinplot(inner="quart") | 3 | 3 | relative 1e-12 | pass |
+| virginica upper quartile | seaborn violinplot(inner="quart") | 3.175 | 3.175 | relative 1e-12 | pass |
+| setosa lower quartile | R | 3.2 | 3.2 | relative 1e-12 | pass |
+| setosa median | R | 3.4 | 3.4 | relative 1e-12 | pass |
+| setosa upper quartile | R | 3.675 | 3.675 | relative 1e-12 | pass |
+| versicolor lower quartile | R | 2.525 | 2.525 | relative 1e-12 | pass |
+| versicolor median | R | 2.8 | 2.8 | relative 1e-12 | pass |
+| versicolor upper quartile | R | 3 | 3 | relative 1e-12 | pass |
+| virginica lower quartile | R | 2.8 | 2.8 | relative 1e-12 | pass |
+| virginica median | R | 3 | 3 | relative 1e-12 | pass |
+| virginica upper quartile | R | 3.175 | 3.175 | relative 1e-12 | pass |
+
+### `draw_dots with_oval=`
+
+**iris: sepal length and width, an oval holding about 95 % of each species** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| setosa centre x | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 5.006 | 5.006 | relative 1e-10 | pass |
+| setosa centre y | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 3.428 | 3.428 | relative 1e-10 | pass |
+| setosa shape xx | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 0.744433356238833 | 0.744433356238833 | relative 1e-10 | pass |
+| setosa shape xy | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 0.594451102902453 | 0.594451102902453 | relative 1e-10 | pass |
+| setosa shape yy | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 0.860912318026079 | 0.860912318026079 | relative 1e-10 | pass |
+| versicolor centre x | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 5.936 | 5.936 | relative 1e-10 | pass |
+| versicolor centre y | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 2.77 | 2.77 | relative 1e-10 | pass |
+| versicolor shape xx | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 1.59632179500825 | 1.59632179500825 | relative 1e-10 | pass |
+| versicolor shape xy | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 0.510374959584259 | 0.510374959584259 | relative 1e-10 | pass |
+| versicolor shape yy | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 0.589975845710123 | 0.589975845710123 | relative 1e-10 | pass |
+| virginica centre x | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 6.588 | 6.588 | relative 1e-10 | pass |
+| virginica centre y | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 2.974 | 2.974 | relative 1e-10 | pass |
+| virginica shape xx | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 2.42260589344778 | 2.42260589344778 | relative 1e-10 | pass |
+| virginica shape xy | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 0.561779279902712 | 0.561779279902712 | relative 1e-10 | pass |
+| virginica shape yy | the matplotlib gallery's confidence_ellipse (Ellipse + Affine2D), n_std = sqrt(chi2.ppf(0.95, 2)) | 0.623136767856565 | 0.623136767856565 | relative 1e-10 | pass |
+| setosa centre x | R | 5.006 | 5.006 | relative 1e-10 | pass |
+| setosa centre y | R | 3.428 | 3.428 | relative 1e-10 | pass |
+| setosa shape xx | R | 0.744433356238833 | 0.744433356238833 | relative 1e-10 | pass |
+| setosa shape xy | R | 0.594451102902453 | 0.594451102902452 | relative 1e-10 | pass |
+| setosa shape yy | R | 0.860912318026079 | 0.860912318026079 | relative 1e-10 | pass |
+| versicolor centre x | R | 5.936 | 5.936 | relative 1e-10 | pass |
+| versicolor centre y | R | 2.77 | 2.77 | relative 1e-10 | pass |
+| versicolor shape xx | R | 1.59632179500825 | 1.59632179500825 | relative 1e-10 | pass |
+| versicolor shape xy | R | 0.510374959584259 | 0.510374959584259 | relative 1e-10 | pass |
+| versicolor shape yy | R | 0.589975845710123 | 0.589975845710123 | relative 1e-10 | pass |
+| virginica centre x | R | 6.588 | 6.588 | relative 1e-10 | pass |
+| virginica centre y | R | 2.974 | 2.974 | relative 1e-10 | pass |
+| virginica shape xx | R | 2.42260589344778 | 2.42260589344778 | relative 1e-10 | pass |
+| virginica shape xy | R | 0.561779279902712 | 0.561779279902712 | relative 1e-10 | pass |
+| virginica shape yy | R | 0.623136767856565 | 0.623136767856565 | relative 1e-10 | pass |
+
+Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matrix: the gallery's turned and stretched circle.
+
+### `draw_polar drawn_as=`
+
+**Seatbelts: drivers killed in each month of 1983 and 1984, one line for each year round the clock of months** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| points | matplotlib plot(theta, r) on polar axes, one line per group, with a legend | 24 | 24 | relative 1e-12 | pass |
+| total distance | matplotlib plot(theta, r) on polar axes, one line per group, with a legend | 2426 | 2426 | relative 1e-12 | pass |
+| legend words | matplotlib plot(theta, r) on polar axes, one line per group, with a legend | 3 | 3 | relative 1e-12 | pass |
+| points | R | 24 | 24 | relative 1e-12 | pass |
+| total distance | R | 2426 | 2426 | relative 1e-12 | pass |
+| legend words | R | 3 | 3 | relative 1e-12 | pass |
+
+**Seatbelts: drivers killed in each month of 1984 as bars round the clock of months** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| bars | matplotlib bar(theta, r, width=0.8 of the gap between two months) on polar axes | 12 | 12 | relative 1e-12 | pass |
+| total distance | matplotlib bar(theta, r, width=0.8 of the gap between two months) on polar axes | 1228 | 1228 | relative 1e-12 | pass |
+| bars | R | 12 | 12 | relative 1e-12 | pass |
+| total distance | R | 1228 | 1228 | relative 1e-12 | pass |
+
+### `draw_pie break_down=, by=`
+
+**mtcars: cars by cylinders, the 4-cylinder slice broken down by gears** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 3 gears share | matplotlib pie(startangle=, explode=) + bar, the gallery's "Bar of pie" | 0.0909090909090909 | 0.0909090909090909 | relative 1e-12 | pass |
+| 4 gears share | matplotlib pie(startangle=, explode=) + bar, the gallery's "Bar of pie" | 0.727272727272727 | 0.727272727272727 | relative 1e-12 | pass |
+| 5 gears share | matplotlib pie(startangle=, explode=) + bar, the gallery's "Bar of pie" | 0.181818181818182 | 0.181818181818182 | relative 1e-12 | pass |
+| 3 gears share | R | 0.0909090909090909 | 0.0909090909090909 | relative 1e-12 | pass |
+| 4 gears share | R | 0.727272727272727 | 0.727272727272727 | relative 1e-12 | pass |
+| 5 gears share | R | 0.181818181818182 | 0.181818181818182 | relative 1e-12 | pass |
+
+### `draw_pie with_lines_to_names=`
+
+**mtcars: cars by gears, the names outside with leader lines** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 3 gears name x | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | -1.35 | -1.35 | relative 1e-12 | pass |
+| 3 gears name y | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | -1.08221463470783 | -1.08221463470783 | relative 1e-12 | pass |
+| 3 gears line to y | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | -0.773010453362737 | -0.773010453362737 | relative 1e-12 | pass |
+| 4 gears name x | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | 1.35 | 1.35 | relative 1e-12 | pass |
+| 4 gears name y | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | 0.535756805311126 | 0.535756805311126 | relative 1e-12 | pass |
+| 4 gears line to y | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | 0.38268343236509 | 0.38268343236509 | relative 1e-12 | pass |
+| 5 gears name x | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | -1.35 | -1.35 | relative 1e-12 | pass |
+| 5 gears name y | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | 1.2346897700877 | 1.2346897700877 | relative 1e-12 | pass |
+| 5 gears line to y | matplotlib pie + annotate(xytext=(1.35 side, 1.4 y)), the gallery's "Labeling pie charts" | 0.881921264348355 | 0.881921264348355 | relative 1e-12 | pass |
+| 4 gears name x | R | 1.35 | 1.35 | relative 1e-12 | pass |
+| 4 gears name y | R | 0.535756805311126 | 0.535756805311126 | relative 1e-12 | pass |
+| 4 gears line to y | R | 0.38268343236509 | 0.38268343236509 | relative 1e-12 | pass |
+| 3 gears name x | R | -1.35 | -1.35 | relative 1e-12 | pass |
+| 3 gears name y | R | -1.08221463470783 | -1.08221463470783 | relative 1e-12 | pass |
+| 3 gears line to y | R | -0.773010453362737 | -0.773010453362737 | relative 1e-12 | pass |
+| 5 gears name x | R | -1.35 | -1.35 | relative 1e-12 | pass |
+| 5 gears name y | R | 1.2346897700877 | 1.2346897700877 | relative 1e-12 | pass |
+| 5 gears line to y | R | 0.881921264348355 | 0.881921264348355 | relative 1e-12 | pass |
+
+### `draw_pie grouped_by=`
+
+**mtcars: cars by gears inside rings of cylinders (a nested pie)** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| slices | two matplotlib pies (radius 0.7, and radius 1 with wedgeprops width=0.3), the gallery's "Nested pie charts" | 11 | 11 | relative 1e-12 | pass |
+| 4 cylinders | two matplotlib pies (radius 0.7, and radius 1 with wedgeprops width=0.3), the gallery's "Nested pie charts" | 0.34375 | 0.34375 | relative 1e-12 | pass |
+| 6 cylinders | two matplotlib pies (radius 0.7, and radius 1 with wedgeprops width=0.3), the gallery's "Nested pie charts" | 0.21875 | 0.21875 | relative 1e-12 | pass |
+| 8 cylinders | two matplotlib pies (radius 0.7, and radius 1 with wedgeprops width=0.3), the gallery's "Nested pie charts" | 0.4375 | 0.4375 | relative 1e-12 | pass |
+| first outer slice | two matplotlib pies (radius 0.7, and radius 1 with wedgeprops width=0.3), the gallery's "Nested pie charts" | 0.25 | 0.25 | relative 1e-12 | pass |
+| 4 cylinders | R | 0.34375 | 0.34375 | relative 1e-12 | pass |
+| 6 cylinders | R | 0.21875 | 0.21875 | relative 1e-12 | pass |
+| 8 cylinders | R | 0.4375 | 0.4375 | relative 1e-12 | pass |
+| first outer slice | R | 0.25 | 0.25 | relative 1e-12 | pass |
+
+### `draw_bars pattern_colour=`
+
+**warpbreaks: average breaks by tension for each wool, white patterns** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| patterned | matplotlib hatch= with hatchcolor="white" | 6 | 6 | exact | pass |
+| white | matplotlib hatch= with hatchcolor="white" | 6 | 6 | exact | pass |
+| other colours | matplotlib hatch= with hatchcolor="white" | 0 | 0 | exact | pass |
+| patterned | R | 6 | 6 | exact | pass |
+| white | R | 6 | 6 | exact | pass |
+
+### `draw_area pattern_colour=`
+
+**Seatbelts: front-seat casualties, averaged for each month of the year, white patterns** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| patterned | matplotlib hatch= with hatchcolor="white" | 1 | 1 | exact | pass |
+| white | matplotlib hatch= with hatchcolor="white" | 1 | 1 | exact | pass |
+| other colours | matplotlib hatch= with hatchcolor="white" | 0 | 0 | exact | pass |
+| patterned | R | 1 | 1 | exact | pass |
+| white | R | 1 | 1 | exact | pass |
+
+### `draw_histogram pattern_colour=`
+
+**Seatbelts: drivers killed each month, white patterns** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| patterned | matplotlib hatch= with hatchcolor="white" | 10 | 10 | exact | pass |
+| white | matplotlib hatch= with hatchcolor="white" | 10 | 10 | exact | pass |
+| other colours | matplotlib hatch= with hatchcolor="white" | 0 | 0 | exact | pass |
+| patterned | R | 10 | 10 | exact | pass |
+| white | R | 10 | 10 | exact | pass |
+
+### `draw_pie pattern_colour=`
+
+**mtcars: cars by cylinders, white patterns** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| patterned | matplotlib hatch= with hatchcolor="white" | 3 | 3 | exact | pass |
+| white | matplotlib hatch= with hatchcolor="white" | 3 | 3 | exact | pass |
+| other colours | matplotlib hatch= with hatchcolor="white" | 0 | 0 | exact | pass |
+| patterned | R | 3 | 3 | exact | pass |
+| white | R | 3 | 3 | exact | pass |
+
+### `draw_contour pattern_colour=`
+
+**mtcars: fuel use over weight and horsepower, white patterns** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| patterned | matplotlib hatch= with hatchcolor="white" | 1 | 1 | exact | pass |
+| white | matplotlib hatch= with hatchcolor="white" | 1 | 1 | exact | pass |
+| other colours | matplotlib hatch= with hatchcolor="white" | 0 | 0 | exact | pass |
 
 ### `nums.take_function part=`
 
@@ -60268,6 +60674,40 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `sdata.put_side_by_side with_one_colour_bar=` | seaborn | pandas | chart | relative 1e-09 | pass |
 | `sdata.put_one_above_other with_one_colour_bar=` | seaborn | pandas | chart | relative 1e-09 | pass |
 | `draw_one_chart_for_each_group_in with_one_colour_bar=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `put_axes_through_zero` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `use_frame_colour` | - | - | none | relative 0 | pass |
+| `add_to_legend` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `add_third_y` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `hide_frame move_out=` | - | - | none | relative 0 | pass |
+| `put_ticks_x labels_between=` | - | - | none | relative 0 | pass |
+| `put_ticks_x where=` | - | - | none | relative 0 | pass |
+| `put_ticks_x grouped_by=` | - | - | none | relative 0 | pass |
+| `write_ticks_y_as starting_with=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `write_ticks_y_as ending_with=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `write_title_on_top where=` | - | - | none | relative 0 | pass |
+| `label_x where=` | - | - | none | relative 0 | pass |
+| `write_note across_chart=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `sdata.put_one_above_other with_close_up_lines=` | - | - | none | relative 0 | pass |
+| `sdata.put_one_above_other with_no_gaps=` | - | - | none | relative 0 | pass |
+| `save with_more_pages=` | - | - | none | relative 0 | pass |
+| `draw_boxes notched=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `draw_boxes with_average_mark=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `draw_boxes whiskers_reach=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `draw_boxes median=, middle_half=, whisker_ends=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_histogram back_to_back=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_histogram weights=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `draw_violins drawn_as=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_violins inside=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `draw_dots with_oval=` | - | - | none | relative 0 | pass |
+| `draw_polar drawn_as=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_pie break_down=, by=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_pie with_lines_to_names=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_pie grouped_by=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_bars pattern_colour=` | - | - | none | relative 0 | pass |
+| `draw_area pattern_colour=` | - | - | none | relative 0 | pass |
+| `draw_histogram pattern_colour=` | - | - | none | relative 0 | pass |
+| `draw_pie pattern_colour=` | - | - | none | relative 0 | pass |
+| `draw_contour pattern_colour=` | - | - | none | relative 0 | pass |
 
 How each kind is compared:
 
@@ -60276,7 +60716,7 @@ How each kind is compared:
 - **result**: the numbers in simplydata's result table (statistic, degrees of freedom, p-value ...) against the library's result
 - **chart**: the chart's data (bars, dots, lines, labels, limits ...), not its pixels
 - **printed**: for words that show something and give nothing back: every line the library code prints appears, in the same order, in what the word prints (spaces at the ends of lines left out)
-- **none** (34 words: `say_what_it_shows`, `table.undo`, `table.show_steps`, `table.start_again`, `nums.undo`, `nums.show_steps`, `nums.start_again`, `dist.show_parameters`, `sdata.help`, `sdata.show_all_words`, `sdata.show_day`, `sdata.show_lesson`, `sdata.show_packages_used`, `sdata.use_memory_up_to`, `sdata.start_30_days`, `sdata.show_today`, `sdata.show_answers`, `sdata.go_to_next_day`, `undo`, `show_in_web_page`, `show_when_pointing`, `add_range_bar_x`, `block.find_direction_names`, `sdata.hide_stretching_notes`, `sdata.show_stretching_notes`, `sdata.show_whats_inside`, `f.undo`, `sdata.pick_colours_with_sliders`, `table.turn_into_numbers show_problems=`, `show_counts_on_colour_bar`, `draw_heatmap smoothed=`, `draw_contour hatched=`, `draw_contour mark_side=`, `draw_surface light_from=`): help, learning, undo and show-steps words. They print help, a lesson, the packages used or the steps taken, or put a table back as it was; they compute no number, so there is nothing to compare them with. Their box is run to show that it runs.
+- **none** (50 words: `say_what_it_shows`, `table.undo`, `table.show_steps`, `table.start_again`, `nums.undo`, `nums.show_steps`, `nums.start_again`, `dist.show_parameters`, `sdata.help`, `sdata.show_all_words`, `sdata.show_day`, `sdata.show_lesson`, `sdata.show_packages_used`, `sdata.use_memory_up_to`, `sdata.start_30_days`, `sdata.show_today`, `sdata.show_answers`, `sdata.go_to_next_day`, `undo`, `show_in_web_page`, `show_when_pointing`, `add_range_bar_x`, `block.find_direction_names`, `sdata.hide_stretching_notes`, `sdata.show_stretching_notes`, `sdata.show_whats_inside`, `f.undo`, `sdata.pick_colours_with_sliders`, `table.turn_into_numbers show_problems=`, `show_counts_on_colour_bar`, `draw_heatmap smoothed=`, `draw_contour hatched=`, `draw_contour mark_side=`, `draw_surface light_from=`, `use_frame_colour`, `hide_frame move_out=`, `put_ticks_x labels_between=`, `put_ticks_x where=`, `put_ticks_x grouped_by=`, `write_title_on_top where=`, `label_x where=`, `sdata.put_one_above_other with_close_up_lines=`, `sdata.put_one_above_other with_no_gaps=`, `save with_more_pages=`, `draw_dots with_oval=`, `draw_bars pattern_colour=`, `draw_area pattern_colour=`, `draw_histogram pattern_colour=`, `draw_pie pattern_colour=`, `draw_contour pattern_colour=`): help, learning, undo and show-steps words. They print help, a lesson, the packages used or the steps taken, or put a table back as it was; they compute no number, so there is nothing to compare them with. Their box is run to show that it runs.
 
 ## Choices simplydata makes
 
@@ -61447,6 +61887,31 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `sdata.put_one_above_other with_one_colour_bar=` (2): their own colour bars go and one bar is drawn for all, named as the first chart's bar; "each row" gives each row its own bar, "each column" each column (under it).
 - `draw_one_chart_for_each_group_in with_one_colour_bar=` (1): every small chart gets the same ends on its colour scale, the widest of them all (here centred on 0, as each was), so one colour is one number in every chart.
 - `draw_one_chart_for_each_group_in with_one_colour_bar=` (2): one colour bar beside them all (matplotlib Figure.colorbar(ax=every panel)); "each row" and "each column" give each row or column its own.
+- `put_axes_through_zero` (1): the left line goes through 0 of the x-axis and the bottom line through 0 of the y-axis; the top and right lines go. 0 must be on both axes, or it stops and says so.
+- `put_axes_through_zero` (2): with_arrows=True: a ">" at the right end of the x-axis line and a "^" at the top of the y-axis line, in the colour of the frame, as the gallery's "Centered spines with arrows".
+- `add_to_legend` (1): drawn_as="line" (normal) is a short line in the colour given (matplotlib Line2D); "dot" a round marker with no line, "box" a filled square (Patch); with no colour=, the colour of the text.
+- `add_to_legend` (2): the entry goes after the groups, and the legend keeps its name and place; a chart with no legend gets one.
+- `add_third_y` (1): the average of the column at each x, as add_second_y draws a line.
+- `add_third_y` (2): its axis line sits 0.2 of the chart's width right of the chart (matplotlib Spine.set_position(("axes", 1.2))), in a colour neither of the other two uses.
+- `write_note across_chart=` (1): 4 times the font size (48 points in the paper look), 0.3 of full colour, turned 30 degrees, in the middle of the plot area (matplotlib Axes.text with transform=Axes.transAxes), over the marks.
+- `draw_boxes notched=` (1): a notch round each median, as matplotlib's boxplot(notch=True): the median plus and minus 1.57 times the box height over the square root of the number of values (McGill, Tukey and Larsen 1978), about a 95 % interval.
+- `draw_boxes with_average_mark=` (1): the average of each box marked with matplotlib's own mark for it (showmeans=True: a triangle).
+- `draw_boxes whiskers_reach=` (1): a number is matplotlib's whis= in box heights (1.5, the normal); two numbers are percents (NumPy's percentile, linear); "all values" is whis=(0, 100). Each whisker ends at the furthest value inside that reach, as matplotlib's boxplot_stats does.
+- `draw_boxes median=, middle_half=, whisker_ends=` (1): one box per row, at the places 0, 1, 2 ... of the groups of x, 0.8 wide, as seaborn puts boxes (numbers in number order, words in the order they appear); no lone dots, since only the five numbers are known.
+- `draw_histogram back_to_back=` (1): both groups in the same 10 bins over the range of all the values (as seaborn's common bins).
+- `draw_histogram back_to_back=` (2): the first group upwards and the second downwards; the first is the one listed first (numbers from small to big, words in the order they appear); the y axis shows the counts without a minus sign.
+- `draw_histogram weights=` (1): each row counts as many times as its weight (seaborn histplot weights=), in simplydata's 10 bins.
+- `draw_violins drawn_as=` (1): 10 bins over the range of all the values, the same for every group.
+- `draw_violins drawn_as=` (2): one scale for every group: the widest bar of all is 0.8 of the room for a group, so the counts of the groups compare; the gallery spaces the groups by their counts instead.
+- `draw_violins inside=` (1): "quartile lines" is seaborn's inner="quart" (lines at the median and the two quartiles), "dots" inner="point" (each value), "box" inner="box" (the normal) and None nothing.
+- `draw_polar drawn_as=` (1): an angle column named like a direction makes the chart a compass: 0 at the top, going round clockwise.
+- `draw_polar drawn_as=` (2): one line per group, joined in the order of the rows (matplotlib's plot(theta, r)), with a legend; drawn_as="bars" draws one bar per row, 0.8 of the smallest gap between two angles wide.
+- `draw_pie break_down=, by=` (1): the slice turned so that its middle faces the bar (0 degrees), standing out by 0.1 of the radius; the other slices keep their order and colours.
+- `draw_pie break_down=, by=` (2): the bar is the slice: 2 high (the pie's diameter), one piece for each group of by=, as shares of the slice, the first group at the top, in shades of the slice's colour.
+- `draw_pie break_down=, by=` (3): two lines join the slice's edges to the top and the bottom of the bar (on the pie's own chart; the gallery draws the bar on a second chart and joins them with ConnectionPatch).
+- `draw_pie with_lines_to_names=` (1): each name 1.35 to the side and 1.4 times as high as its slice's middle, with a leader line to the middle of the slice's edge, as the gallery's "Labeling pie charts" (without its boxes).
+- `draw_pie grouped_by=` (1): the inside ring (radius 0.7) holds the totals of the larger groups, named in its middle; with hole= it becomes a ring too.
+- `draw_pie grouped_by=` (2): the outside ring, 0.3 wide, holds each label beside its group, in lighter shades of the group's colour, with its share of the whole.
 
 ## Datasets
 
