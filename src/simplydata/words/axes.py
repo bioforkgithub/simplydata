@@ -10,6 +10,7 @@ import numbers
 import matplotlib as mpl
 import numpy as np
 import pandas as pd
+from matplotlib import ticker as mticker
 from matplotlib.colors import is_color_like, to_hex
 
 from .._data import is_listlike
@@ -127,14 +128,147 @@ def _check_log(ctx, axis):
 
 
 # ---------------------------------------------------------------- ticks
-def _ticks(ctx, axis, values, labels):
+# where= of put_ticks_x / put_ticks_y (matplotlib gallery batch 3): the sides the ticks and their numbers go on
+TICK_SIDES = {"x": ("bottom", "top", "both"), "y": ("left", "right", "both")}
+
+
+def _second_scale_axes(ctx, axis):
+    """The top scale (add_second_x) or the right scale (add_second_y) of the chart, if it has one."""
+    for key in (f"second_{axis}_scale", f"second_{axis}"):
+        found = ctx.store.get(key)
+        if found is not None and hasattr(found, "set_xticks"):
+            return found
+    return None
+
+
+def _ticks(ctx, axis, values, labels, where=None):
     ax = ctx.ax
+    second = _second_scale_axes(ctx, axis) if where in ("top", "right") else None
+    if second is not None:  # after add_second_x, where="top" sets the top scale's own ticks (in its own units)
+        (second.set_xticks if axis == "x" else second.set_yticks)(values, labels=labels)
+        return
     names = [v if isinstance(v, str) else None for v in values]
-    where = [tick_position(ax, axis, v) for v in values]
+    places = [tick_position(ax, axis, v) for v in values]
     if labels is None and any(names):
         # keep the names under the bars, not the numbers 0, 1, 2 behind them
-        labels = [n if n is not None else f"{v:g}" for n, v in zip(names, where)]
-    (ax.set_xticks if axis == "x" else ax.set_yticks)(where, labels=labels)
+        labels = [n if n is not None else f"{v:g}" for n, v in zip(names, places)]
+    (ax.set_xticks if axis == "x" else ax.set_yticks)(places, labels=labels)
+    if where is not None:
+        _ticks_side(ctx, axis, where)
+
+
+def _ticks_side(ctx, axis, where):
+    """put_ticks_x(where="top"): the ticks and their numbers on the top side (matplotlib tick_params top=,
+    labeltop=), "both" on both sides; the frame line of that side shows, so the ticks sit on a line."""
+    ax = ctx.ax
+    if axis == "x":
+        top, bottom = where in ("top", "both"), where in ("bottom", "both")
+        ax.tick_params(axis="x", which="both", top=top, labeltop=top, bottom=bottom, labelbottom=bottom)
+        if top:
+            ax.spines["top"].set_visible(True)
+    else:
+        right, left = where in ("right", "both"), where in ("left", "both")
+        ax.tick_params(axis="y", which="both", right=right, labelright=right, left=left, labelleft=left)
+        if right:
+            ax.spines["right"].set_visible(True)
+
+
+def _ticks_on_side(ctx, axis, where):
+    """where= alone: on a chart with a top (right) scale, "top" ("right") is where that scale's ticks already are;
+    otherwise the chart's own ticks move there."""
+    if where in ("top", "right") and _second_scale_axes(ctx, axis) is not None:
+        return
+    _ticks_side(ctx, axis, where)
+
+
+def _labels_between(ctx, axis):
+    """put_ticks_x(labels_between=True): each tick's name is written in the middle of the stretch up to the next
+    tick (matplotlib gallery "Centered ticklabels": the main ticks keep their marks with no names, and small ticks
+    with no marks carry the names at the middles)."""
+    from matplotlib import ticker
+
+    ax = ctx.ax
+    axis_obj = ax.xaxis if axis == "x" else ax.yaxis
+    low, high = sorted(ax.get_xlim() if axis == "x" else ax.get_ylim())
+    places = np.asarray([p for p in axis_obj.get_majorticklocs() if low - 1e-9 <= p <= high + 1e-9], dtype=float)
+    if len(places) < 2:
+        raise SimplydataError(f".put_ticks_{axis}(labels_between=True) writes each name between two ticks, but the "
+                              f"{axis}-axis has fewer than two ticks. Give more, for example "
+                              f'chart.put_ticks_{axis}(every="month", labels_between=True).')
+    names = axis_obj.get_major_formatter().format_ticks(list(places))
+    steps = np.diff(places)
+    middles = places + np.append(steps, steps[-1]) / 2
+    keep = middles <= high + 1e-9
+    axis_obj.set_major_formatter(ticker.NullFormatter())
+    axis_obj.set_minor_locator(ticker.FixedLocator(middles[keep]))
+    axis_obj.set_minor_formatter(ticker.FixedFormatter([n for n, k in zip(names, keep) if k]))
+    ax.tick_params(axis=axis, which="minor", length=0)
+
+
+def _tick_groups(ctx, axis, column):
+    """put_ticks_x(grouped_by="year"): a second row of names under the axis for the larger groups, each in the
+    middle of its own places, with long tick lines between the groups (matplotlib gallery "Multilevel (nested)
+    ticks": two secondary_xaxis at the axis, one with the group names and no marks, one with the long lines). The
+    places come from the axis: the names on it, or the numbers and dates of the rows."""
+    ax, last = ctx.ax, ctx.last
+    word = f"put_ticks_{axis}"
+    if not last or last.get("table") is None:
+        raise SimplydataError(f".{word}(grouped_by=...) groups the places along the axis, so it needs a chart to sit "
+                              'on, for example chart.draw_bars(x="month", y="rain").')
+    table = last["table"]
+    on_axis = last.get(axis) if not last.get("sideways") else last.get("y" if axis == "x" else "x")
+    if on_axis is None or on_axis not in table.columns:
+        raise SimplydataError(f".{word}(grouped_by=...) needs a column on the {axis}-axis.")
+    if column not in table.columns:
+        raise column_error(column, table.columns)
+    axis_obj = ax.xaxis if axis == "x" else ax.yaxis
+    rows = table[[on_axis, column]].dropna()
+    keys = rows[on_axis].astype(str)
+    per_place = rows.groupby(keys, sort=False)[column].nunique()
+    shared = per_place[per_place > 1]
+    if len(shared):
+        raise SimplydataError(f'.{word}(grouped_by="{column}"): "{shared.index[0]}" on the {axis}-axis falls in '
+                              f'{int(shared.iloc[0])} groups of "{column}", so it cannot sit under one of them.\n'
+                              f"Each place on the axis must belong to one group; make the {axis} column tell them "
+                              'apart, for example "Jan 2025" and "Jan 2026".')
+    group_of = rows.groupby(keys, sort=False)[column].first()
+    if _has_group_names(axis_obj) and not _is_date_axis(axis_obj):
+        ticks = list((ax.get_xticks if axis == "x" else ax.get_yticks)())
+        names = [t.get_text() for t in (ax.get_xticklabels() if axis == "x" else ax.get_yticklabels())]
+        pairs = [(float(p), group_of[n]) for p, n in zip(ticks, names) if n in group_of.index]
+    else:
+        values = rows.drop_duplicates(on_axis)
+        places = np.asarray(axis_obj.convert_units(values[on_axis].to_numpy()), dtype=float)
+        pairs = list(zip(places, values[column]))
+    if not pairs:
+        raise SimplydataError(f'.{word}(grouped_by="{column}") found none of the {axis} places of the chart in the '
+                              "table.")
+    pairs.sort(key=lambda p: p[0])
+    places = np.array([p for p, _ in pairs])
+    groups = [g for _, g in pairs]
+    starts = [0] + [i for i in range(1, len(groups)) if groups[i] != groups[i - 1]]
+    seen = [str(groups[i]) for i in starts]
+    if len(set(seen)) != len(seen):
+        again = next(g for g in seen if seen.count(g) > 1)
+        raise SimplydataError(f'.{word}(grouped_by="{column}"): the places of "{again}" are not next to each other '
+                              f"along the {axis}-axis, so one name cannot stand under them. Put the axis in order "
+                              f"first (order_{axis}, or sort the table).")
+    ends = starts[1:] + [len(groups)]
+    middles = [(places[a] + places[b - 1]) / 2 for a, b in zip(starts, ends)]
+    edges = [(places[b - 1] + places[b]) / 2 for b in ends[:-1]]
+    size = mpl.font_manager.FontProperties(size=mpl.rcParams[f"{axis}tick.labelsize"]).get_size_in_points()
+    gap = 2.2 * size  # the group names sit one line of tick names further out
+    secondary = ax.secondary_xaxis if axis == "x" else ax.secondary_yaxis
+    side = "bottom" if axis == "x" else "left"
+    names = secondary(0)
+    (names.set_xticks if axis == "x" else names.set_yticks)(middles, labels=seen)
+    names.tick_params(axis=axis, length=0, pad=gap)
+    names.spines[side].set_visible(False)
+    lines = secondary(0)
+    (lines.set_xticks if axis == "x" else lines.set_yticks)(edges, labels=[])
+    lines.tick_params(axis=axis, length=gap + size, width=mpl.rcParams["axes.linewidth"])
+    lines.spines[side].set_visible(False)
+    ctx.store[f"ticks_{axis}_groups"] = (names, lines)
 
 
 # ---------------------------------------------------------------- ticks every / how many
@@ -254,7 +388,12 @@ def _tick_spacing(ctx, axis_name, every, how_many, whole_numbers):
 
 
 # ---------------------------------------------------------------- tick labels
-NUMBER_FORMATS = ("percent", "thousands", "scientific", "plain")
+NUMBER_FORMATS = ("percent", "thousands", "scientific", "plain",
+                  # matplotlib gallery batch 3 (approved by Manish 2026-11-29)
+                  "short numbers", "multiples of pi")
+# other names of a format: the field term "engineering" (matplotlib EngFormatter), and "pi"
+FORMAT_OTHER_NAMES = {"engineering": "short numbers", "pi": "multiples of pi"}
+SHORT_DATES = "short dates"  # write_ticks_x_as("short dates"): matplotlib ConciseDateFormatter
 _DATE_EXAMPLE = "31 January 2026 13:45:59 (a Saturday)"
 _DATE_TOKENS = [  # parts of an example date written for 31 January 2026, 13:45:59
     ("2026", "%Y"), ("January", "%B"), ("Saturday", "%A"), ("Jan", "%b"), ("Sat", "%a"),
@@ -284,7 +423,47 @@ def date_format(text):
     return out if re.search(r"%[A-Za-z]", out) else None
 
 
-def _tick_format(ctx, axis_name, style, decimals, out_of, date_code):
+class _TextAround(mticker.Formatter):
+    """starting_with= and ending_with= of write_ticks_x_as: the same text before and after every tick's number,
+    around the matplotlib formatter that writes the number (as StrMethodFormatter("${x:,.2f}") in the gallery's
+    "Dollar ticks")."""
+
+    def __init__(self, base, start, end):
+        self.base, self.start, self.end = base, start, end
+
+    def __call__(self, x, pos=None):
+        return self.start + self.base(x, pos) + self.end
+
+    def format_ticks(self, values):
+        return [self.start + t + self.end for t in self.base.format_ticks(values)]
+
+    def set_locs(self, locs):
+        self.base.set_locs(locs)
+        self.locs = locs
+
+    def set_axis(self, axis):
+        super().set_axis(axis)
+        self.base.set_axis(axis)
+
+    def get_offset(self):
+        return self.base.get_offset()
+
+
+def pi_text(value) -> str:
+    """A number written as a multiple of pi: 0, π/2, π, 3π/2, -π ... (the nearest fraction with at most 12 below)."""
+    from fractions import Fraction
+
+    share = Fraction(float(value) / np.pi).limit_denominator(12)
+    if share == 0:
+        return "0"
+    sign = "−" if share < 0 else ""
+    top, bottom = abs(share.numerator), share.denominator
+    front = "π" if top == 1 else f"{top}π"
+    return sign + (front if bottom == 1 else f"{front}/{bottom}")
+
+
+def _tick_format(ctx, axis_name, style, decimals, out_of, date_code, starting_with="", ending_with=""):
+    from matplotlib import dates as mdates
     from matplotlib import ticker
     from matplotlib.dates import DateFormatter
 
@@ -292,6 +471,16 @@ def _tick_format(ctx, axis_name, style, decimals, out_of, date_code):
     axis = ax.xaxis if axis_name == "x" else ax.yaxis
     step = f"tick_format_{axis_name}"
     dates = _is_date_axis(axis)
+    if style == SHORT_DATES:
+        if not dates:
+            raise SimplydataError(f'.{step}("short dates") writes dates, but the {axis_name}-axis shows numbers or '
+                                  "groups, not dates.")
+        locator = axis.get_major_locator()
+        if not isinstance(locator, mdates.DateLocator) and not isinstance(locator, ticker.FixedLocator):
+            locator = mdates.AutoDateLocator()
+            axis.set_major_locator(locator)
+        axis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+        return
     if date_code is not None:
         if not dates:
             raise SimplydataError(
@@ -309,6 +498,19 @@ def _tick_format(ctx, axis_name, style, decimals, out_of, date_code):
             "Use it on the axis with the numbers.")
     if style == "percent":
         formatter = ticker.PercentFormatter(xmax=out_of, decimals=decimals)
+    elif style == "short numbers":  # 12 k, 3.4 M, 5 µ; ending_with= is the unit after k, M ... (10 kHz)
+        formatter = ticker.EngFormatter(unit=ending_with.strip(), places=decimals)
+        ending_with = ""
+    elif style == "multiples of pi":  # π/2, π, 3π/2, at every half pi unless put_ticks_x placed the ticks
+        if not isinstance(axis.get_major_locator(), ticker.FixedLocator):
+            low, high = sorted(axis.get_view_interval())
+            if (high - low) / (np.pi / 2) > _TOO_MANY_TICKS:
+                raise SimplydataError(f'.{step}("multiples of pi") would put more than {_TOO_MANY_TICKS} ticks at '
+                                      "every half pi; give the places with put_ticks_x(...).")
+            axis.set_major_locator(ticker.MultipleLocator(np.pi / 2))
+        formatter = ticker.FuncFormatter(lambda v, pos: pi_text(v))
+    elif style is None and decimals is None:  # starting_with= / ending_with= alone: around matplotlib's numbers
+        formatter = axis.get_major_formatter()
     elif style == "scientific":
         formatter = ticker.ScalarFormatter(useMathText=True)
         formatter.set_scientific(True)
@@ -320,6 +522,8 @@ def _tick_format(ctx, axis_name, style, decimals, out_of, date_code):
         comma = "," if style == "thousands" else ""
         places = decimals if decimals is not None else 0
         formatter = ticker.StrMethodFormatter("{x:" + comma + "." + str(places) + "f}")
+    if starting_with or ending_with:
+        formatter = _TextAround(formatter, starting_with, ending_with)
     axis.set_major_formatter(formatter)
 
 
@@ -381,17 +585,28 @@ def _main_handle(ax, kind):
     return None
 
 
-def _draw_second_y(ctx, y, drawn_as, label, colour):
+THIRD_Y_APART = 1.2  # add_third_y: its axis line sits 0.2 of the chart's width right of the chart
+
+
+def _draw_second_y(ctx, y, drawn_as, label, colour, third=False):
     last = ctx.last
+    word = "add_third_y" if third else "add_second_y"
+    if third and not hasattr(ctx.store.get("second_y"), "twinx"):
+        raise SimplydataError(".add_third_y() adds a third y-axis beside the second one, so it needs "
+                              'chart.add_second_y("a column") first, for example:\n'
+                              '  chart.add_second_y("rain")\n  chart.add_third_y("wind_speed")')
+    if third and drawn_as == "bars" and last is not None and last.get("kind") == "bars":
+        raise SimplydataError('.add_third_y(drawn_as="bars") cannot share the places of the bars under it; draw the '
+                              'third column as "lines" or "dots".')
     if last is None or last.get("x") is None:
         raise SimplydataError(
-            ".add_second_y() adds a second y-axis to a chart, so it needs a chart to sit on.\n"
+            f".{word}() adds a y-axis to a chart, so it needs a chart to sit on.\n"
             'Draw one first, for example:\n  chart.draw_lines(x="month", y="temperature")\n'
             '  chart.add_second_y("rain", drawn_as="bars", labelled="Rain (mm)")'
         )
     if last.get("sideways"):
         raise SimplydataError(
-            ".add_second_y() cannot be used with sideways bars, because they have no y numbers to share.\n"
+            f".{word}() cannot be used with sideways bars, because they have no y numbers to share.\n"
             "Remove sideways=True, or draw the second column as its own chart."
         )
     ax = ctx.ax
@@ -401,7 +616,7 @@ def _draw_second_y(ctx, y, drawn_as, label, colour):
         values = list(y)
         if len(values) != len(table):
             raise SimplydataError(
-                f".add_second_y() got {len(values)} values, but the chart under it has {len(table)}.\n"
+                f".{word}() got {len(values)} values, but the chart under it has {len(table)}.\n"
                 "Give one value for each row."
             )
         order = last.get("row_order")
@@ -414,6 +629,10 @@ def _draw_second_y(ctx, y, drawn_as, label, colour):
             raise column_error(y, table.columns)
         ycol, yname = y, y
 
+    if third:  # the colours of the second axis are taken too
+        used = ctx.store["second_y"]
+        colour = colour or next((c for c in list(ctx.settings.get("colours") or []) + palette(ctx.settings)
+                                 if to_hex(c) not in _used_colours(ax) | _used_colours(used)), "black")
     colour = colour or _free_colour(ax, ctx.settings)
     xs = table[x]
     main_is_bars = last.get("kind") == "bars"
@@ -428,7 +647,7 @@ def _draw_second_y(ctx, y, drawn_as, label, colour):
             missing = [g for g in grouped.index if g not in names]
             if missing:
                 raise SimplydataError(
-                    f'.add_second_y() could not find "{missing[0]}" on the x-axis of the chart under it.')
+                    f'.{word}() could not find "{missing[0]}" on the x-axis of the chart under it.')
             pos = np.array([ticks[names.index(g)] for g in grouped.index], dtype=float)
         else:
             pos = np.arange(len(grouped), dtype=float)
@@ -445,15 +664,17 @@ def _draw_second_y(ctx, y, drawn_as, label, colour):
         width = 0.8 * (gaps.min() if len(gaps) else 1)
 
     twin = ax.twinx()
-    ctx.store["second_y"] = twin
+    ctx.store["third_y" if third else "second_y"] = twin
     twin.grid(False)
     twin.spines["right"].set_visible(True)
+    if third:  # the gallery's "Multiple y-axis with Spines": spines.right.set_position(("axes", 1.2))
+        twin.spines["right"].set_position(("axes", THIRD_Y_APART))
     if drawn_as == "lines":
         handle = twin.plot(px, py, color=colour, marker="o" if categorical else None, label=yname)[0]
     elif drawn_as == "dots":
         handle = twin.scatter(px, py, color=colour, label=yname)
     else:
-        if main_is_bars:
+        if main_is_bars and not third:
             # make room: the main bars keep the left half of their place, the new bars take the right half
             for patch in ax.patches:
                 patch.set_width(patch.get_width() / 2)
@@ -470,7 +691,8 @@ def _draw_second_y(ctx, y, drawn_as, label, colour):
     twin.spines["right"].set_color(colour)
 
     # one legend for both axes, on whichever axes is drawn on top
-    old = ax.get_legend()
+    holders = [ax] + ([ctx.store["second_y"]] if third else [])
+    old = next((h.get_legend() for h in holders if h.get_legend() is not None), None)
     if old is not None:
         handles = list(old.legend_handles)
         labels = [t.get_text() for t in old.texts]
@@ -483,8 +705,8 @@ def _draw_second_y(ctx, y, drawn_as, label, colour):
         title = None
     handles.append(handle)
     labels.append(label or yname)
-    top = ax if ax.get_zorder() > twin.get_zorder() else twin
-    top.legend(handles, labels, title=title, loc=_emptiest_corner([ax, twin]))
+    top = max(holders + [twin], key=lambda a: a.get_zorder())
+    top.legend(handles, labels, title=title, loc=_emptiest_corner(holders + [twin]))
 
 
 def _points_in_axes(ax):
@@ -617,12 +839,33 @@ class AxesWords:
         return self._log_word("y", through_zero)
 
     # -------------------------------------------------------------- ticks
-    def _ticks_word(self, axis, values, labels, every=None, how_many=None, whole_numbers=False):
+    def _ticks_word(self, axis, values, labels, every=None, how_many=None, whole_numbers=False,
+                    labels_between=False, where=None, grouped_by=None):
         step = f"ticks_{axis}"
         if len(values) == 1 and is_listlike(values[0]):
             values = tuple(values[0])
         if not isinstance(whole_numbers, bool):
             raise SimplydataError(f"whole_numbers= in .{step}() should be True or False, not {whole_numbers!r}.")
+        if not isinstance(labels_between, bool):
+            raise SimplydataError(f"labels_between= in .{step}() should be True or False, not {labels_between!r}.")
+        if where is not None:
+            plain = " ".join(where.strip().lower().split()) if isinstance(where, str) else where
+            self._check_choice(f"put_ticks_{axis}", "where", plain, TICK_SIDES[axis])
+            where = plain
+        if grouped_by is not None:
+            if not isinstance(grouped_by, str):
+                raise SimplydataError(f'grouped_by= in .{step}() needs a column name, such as grouped_by="year", '
+                                      f"not {grouped_by!r}.")
+            check(self._data, grouped_by=grouped_by)
+        places_given = bool(values) or labels is not None or every is not None or how_many is not None \
+            or whole_numbers
+        if not places_given and (labels_between or where is not None or grouped_by is not None):
+            self._remember_for_undo(step)
+            return self._tick_extras(axis, labels_between, where, grouped_by)
+        if where is not None and not values:
+            raise SimplydataError(f".{step}(where=...) moves the ticks you give, or the chart's own ticks when you "
+                                  f'give none: chart.{step}(where="{where}"). It does not go with every= or '
+                                  "how_many=; write those in a call of their own.")
         if every is not None or how_many is not None or whole_numbers:
             if values or labels is not None:
                 raise SimplydataError(
@@ -642,8 +885,9 @@ class AxesWords:
             parsed = parse_every(step, every) if every is not None else None
             self._remember_for_undo(step)
             self._steps = [s for s in self._steps if s.name != step]  # replaces put_ticks_x(0, 10, 20)
-            return self._replace(f"{step}_spacing", "axes", _tick_spacing, axis_name=axis, every=parsed,
-                                 how_many=None if how_many is None else int(how_many), whole_numbers=whole_numbers)
+            self._replace(f"{step}_spacing", "axes", _tick_spacing, axis_name=axis, every=parsed,
+                          how_many=None if how_many is None else int(how_many), whole_numbers=whole_numbers)
+            return self._tick_extras(axis, labels_between, None, grouped_by)
         if not values:
             raise SimplydataError(
                 f".{step}() needs the places where ticks go.\nFor example: chart.{step}(0, 10, 20, 30), "
@@ -664,33 +908,75 @@ class AxesWords:
                     "Give one label for each tick.\n"
                     f'For example: chart.{step}(0, 50, 100, labels=["low", "mid", "high"])')
         self._remember_for_undo(step)
-        self._steps = [s for s in self._steps if s.name != f"{step}_spacing"]
-        return self._replace(step, "axes", _ticks, axis=axis, values=list(values), labels=labels)
+        gone = (f"{step}_spacing", f"{step}_side") if where is not None else (f"{step}_spacing",)
+        self._steps = [s for s in self._steps if s.name not in gone]
+        if where in ("top", "right"):
+            # "finish": after add_second_x (add_second_y) made its scale, whose ticks these then are
+            self._replace(step, "finish", _ticks, axis=axis, values=list(values), labels=labels, where=where)
+        else:
+            self._replace(step, "axes", _ticks, axis=axis, values=list(values), labels=labels, where=where)
+        return self._tick_extras(axis, labels_between, None, grouped_by)
+
+    def _tick_extras(self, axis, labels_between, where, grouped_by):
+        """labels_between=, where= alone and grouped_by= of put_ticks_x / put_ticks_y, each a step of its own, so
+        they join the places given in another call (matplotlib gallery batch 3)."""
+        step = f"ticks_{axis}"
+        if labels_between:  # "text": after the ticks are placed and written (write_ticks_x_as)
+            self._replace(f"{step}_between", "text", _labels_between, axis=axis)
+        if where is not None:
+            self._replace(f"{step}_side", "finish", _ticks_on_side, axis=axis, where=where)
+        if grouped_by is not None:
+            self._replace(f"{step}_groups", "text", _tick_groups, axis=axis, column=grouped_by)
+        return self
 
     @friendly
-    def put_ticks_x(self: _Same, *values, labels=None, every=None, how_many=None, whole_numbers=False) -> _Same:
+    def put_ticks_x(self: _Same, *values, labels=None, every=None, how_many=None, whole_numbers=False,
+                    labels_between=False, where=None, grouped_by=None) -> _Same:
         """Where the marks on the x-axis go. chart.put_ticks_x(1, 4, 7, 10)
 
         labels=["Jan", "Apr", "Jul", "Oct"] writes your own words at those places.
         every=5 puts a tick every 5 units; for dates every="month" (or "year", "week",
         "day", "hour", "3 months" ...). how_many=5 asks for about 5 ticks at round numbers;
         whole_numbers=True keeps them to whole numbers, for counts.
+        labels_between=True writes each name in the middle between its tick and the next, such as month
+        names centred in their month: chart.put_ticks_x(every="month", labels_between=True).
+        where="top" puts the ticks and their numbers on the top side instead, "both" on both sides
+        ("bottom" is normal); after add_second_x, where="top" sets the ticks of the top scale, in its units:
+        chart.put_ticks_x(0, 3.1416, 6.2832, labels=["0", "π", "2π"], where="top").
+        grouped_by="year" writes a second row of names under the axis for the larger groups, with long
+        lines between them (months under their years): chart.put_ticks_x(grouped_by="year").
         """
-        return self._ticks_word("x", values, labels, every, how_many, whole_numbers)
+        return self._ticks_word("x", values, labels, every, how_many, whole_numbers, labels_between, where,
+                                grouped_by)
 
     @friendly
-    def put_ticks_y(self: _Same, *values, labels=None, every=None, how_many=None, whole_numbers=False) -> _Same:
+    def put_ticks_y(self: _Same, *values, labels=None, every=None, how_many=None, whole_numbers=False,
+                    labels_between=False, where=None, grouped_by=None) -> _Same:
         """Where the marks on the y-axis go. chart.put_ticks_y(0, 50, 100)
 
         labels=["low", "mid", "high"] writes your own words at those places.
         every=10 puts a tick every 10 units (every="month" for dates); how_many=5 asks for
         about 5 ticks at round numbers; whole_numbers=True keeps them to whole numbers.
+        labels_between=True writes each name in the middle between its tick and the next.
+        where="right" puts the ticks and their numbers on the right side instead, "both" on both sides
+        ("left" is normal); after add_second_y, where="right" sets the ticks of the right scale.
+        grouped_by="region" writes a second row of names beside the axis for the larger groups.
         """
-        return self._ticks_word("y", values, labels, every, how_many, whole_numbers)
+        return self._ticks_word("y", values, labels, every, how_many, whole_numbers, labels_between, where,
+                                grouped_by)
 
     # -------------------------------------------------------------- tick labels
-    def _tick_format_word(self, axis, style, decimals, out_of):
+    def _tick_format_word(self, axis, style, decimals, out_of, starting_with=None, ending_with=None):
         step = f"tick_format_{axis}"
+        for name, value in (("starting_with", starting_with), ("ending_with", ending_with)):
+            if value is not None and not isinstance(value, str):
+                raise SimplydataError(f'{name}= in .{step}() is the text written with every number, such as '
+                                      f'{name}="$", not {value!r}.')
+        starting_with, ending_with = starting_with or "", ending_with or ""
+        if style is None and decimals is None and (starting_with or ending_with):
+            return self._replace(step, "axes", _tick_format, axis_name=axis, style=None, decimals=None,
+                                 out_of=out_of, date_code=None, starting_with=starting_with,
+                                 ending_with=ending_with)
         if style is None and decimals is None:
             raise SimplydataError(
                 f'.{step}() needs a format, for example chart.{step}("percent"), chart.{step}(with_decimals=1)\n'
@@ -709,8 +995,16 @@ class AxesWords:
         if style is not None:
             if not isinstance(style, str):
                 raise SimplydataError(f'.{step}() needs a format in words, such as "percent", not {style!r}.')
-            if style.lower() in NUMBER_FORMATS:
-                style = style.lower()
+            plain = " ".join(style.strip().lower().split())
+            plain = FORMAT_OTHER_NAMES.get(plain, plain)
+            if plain == SHORT_DATES:
+                if decimals is not None or starting_with or ending_with:
+                    raise SimplydataError(f'.{step}("short dates") writes dates as short as they can be; leave out '
+                                          "with_decimals=, starting_with= and ending_with=.")
+                return self._replace(step, "axes", _tick_format, axis_name=axis, style=SHORT_DATES, decimals=None,
+                                     out_of=out_of, date_code=None)
+            if plain in NUMBER_FORMATS:
+                style = plain
             else:
                 date_code = date_format(style)
                 if date_code is None:
@@ -727,33 +1021,52 @@ class AxesWords:
                     raise SimplydataError("\n".join(lines))
                 if decimals is not None:
                     raise SimplydataError(f".{step}() got a date format, so with_decimals= has nothing to do. Leave it out.")
+                if starting_with or ending_with:
+                    raise SimplydataError(f".{step}() got a date format; starting_with= and ending_with= go with "
+                                          "numbers. Write the text inside a date code instead, such as "
+                                          '"%b %Y (UTC)".')
             if style == "scientific" and decimals is not None:
                 raise SimplydataError(
                     f'.{step}("scientific") chooses its own decimals; leave out with_decimals=.')
+            if style == "multiples of pi" and decimals is not None:
+                raise SimplydataError(f'.{step}("multiples of pi") writes fractions of pi; leave out with_decimals=.')
         return self._replace(step, "axes", _tick_format, axis_name=axis, style=style, decimals=decimals,
-                             out_of=out_of, date_code=date_code)
+                             out_of=out_of, date_code=date_code, starting_with=starting_with,
+                             ending_with=ending_with)
 
     @friendly(renamed={"decimals": "with_decimals"})
-    def write_ticks_x_as(self: _Same, style=None, with_decimals=None, out_of=100) -> _Same:
+    def write_ticks_x_as(self: _Same, style=None, with_decimals=None, out_of=100, starting_with=None,
+                         ending_with=None) -> _Same:
         """How the numbers or dates under the x-axis are written. chart.write_ticks_x_as("thousands")
 
         "percent" adds a % sign (out_of=1 if your numbers are shares, so 0.25 shows as 25 %);
-        "thousands" writes 12,500; "scientific" writes 1.2 × 10⁴; "plain" never uses 1e4.
+        "thousands" writes 12,500; "scientific" writes 1.2 × 10⁴; "plain" never uses 1e4;
+        "short numbers" writes 12 k, 3.4 M, 5 µ (k, M, G for big numbers, m, µ for small ones; "engineering"
+        means the same); "multiples of pi" writes π/2, π, 3π/2 at every half pi ("pi" means the same).
         with_decimals=1 sets the number of decimals.
+        starting_with="$" writes a sign or unit before every number, ending_with=" km" after it:
+        chart.write_ticks_x_as("thousands", starting_with="$"). With "short numbers", ending_with="Hz" is the
+        unit after k, M ...: 10 kHz.
         For dates, write how 31 January 2026 should look: "Jan 2026", "31.01.2026",
-        "2026-01-31", "31 Jan" or "13:45" (or a code such as "%d %b").
+        "2026-01-31", "31 Jan" or "13:45" (or a code such as "%d %b"); "short dates" writes each date as short
+        as it can be, leaving out what the tick before already says (Jan, Feb ... with the year once).
         """
-        return self._tick_format_word("x", style, with_decimals, out_of)
+        return self._tick_format_word("x", style, with_decimals, out_of, starting_with, ending_with)
 
     @friendly(renamed={"decimals": "with_decimals"})
-    def write_ticks_y_as(self: _Same, style=None, with_decimals=None, out_of=100) -> _Same:
+    def write_ticks_y_as(self: _Same, style=None, with_decimals=None, out_of=100, starting_with=None,
+                         ending_with=None) -> _Same:
         """How the numbers beside the y-axis are written. chart.write_ticks_y_as("percent")
 
         "percent" adds a % sign (out_of=1 if your numbers are shares, so 0.25 shows as 25 %);
-        "thousands" writes 12,500; "scientific" writes 1.2 × 10⁴; "plain" never uses 1e4.
-        with_decimals=1 sets the number of decimals. Dates work as in write_ticks_x_as.
+        "thousands" writes 12,500; "scientific" writes 1.2 × 10⁴; "plain" never uses 1e4;
+        "short numbers" writes 12 k, 3.4 M, 5 µ ("engineering" means the same); "multiples of pi" writes
+        π/2, π, 3π/2. with_decimals=1 sets the number of decimals.
+        starting_with="$" and ending_with=" kr" write a sign or unit before or after every number:
+        chart.write_ticks_y_as("thousands", with_decimals=2, starting_with="$").
+        Dates work as in write_ticks_x_as.
         """
-        return self._tick_format_word("y", style, with_decimals, out_of)
+        return self._tick_format_word("y", style, with_decimals, out_of, starting_with, ending_with)
 
     # -------------------------------------------------------------- rotate
     def _rotate_word(self, axis, angle):
@@ -844,3 +1157,28 @@ class AxesWords:
                 f'.add_second_y() needs one colour name for colour=, such as "red" or "green", not {colour!r}.')
         return self._replace("second_y", "extra", _draw_second_y, y=y, drawn_as=drawn_as, label=labelled,
                              colour=colour)
+
+    @friendly
+    def add_third_y(self: _Same, y=None, drawn_as="lines", labelled=None, colour=None) -> _Same:
+        """A third y-axis, set a little apart on the right, for a third column in its own units.
+
+        chart.draw_lines(x="month_number", y="temperature")
+        chart.add_second_y("rain")
+        chart.add_third_y("wind_speed", labelled="Wind (m/s)")
+        (with sdata.get_example("weather"))
+
+        It comes after add_second_y and takes the same options: drawn_as= "lines", "bars" or "dots", labelled=
+        names its axis and colour= colours it (normal: a colour the other two do not use).
+        """
+        self._check_choice("add_third_y", "drawn_as", drawn_as, SECOND_KINDS)
+        if y is None or not (isinstance(y, str) or is_listlike(y)):
+            raise SimplydataError(
+                f'.add_third_y() needs a column name, for example chart.add_third_y("wind_speed"), not {y!r}.')
+        if isinstance(y, str):
+            check(self._data, y=y)
+        if colour is not None and not (isinstance(colour, str) and is_color_like(colour)):
+            raise SimplydataError(
+                f'.add_third_y() needs one colour name for colour=, such as "red" or "green", not {colour!r}.')
+        # "axes": after add_second_y (whatever order they are written in), whose axis it sits beside
+        return self._replace("third_y", "axes", _draw_second_y, y=y, drawn_as=drawn_as,
+                             label=None if labelled is None else str(labelled), colour=colour, third=True)

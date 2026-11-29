@@ -367,6 +367,64 @@ def _hide_frame(ctx):
     ctx.ax.set_axis_off()
 
 
+# hide_frame("top", "right") (matplotlib gallery batch 3): the sides of the frame by name
+FRAME_SIDES = ("top", "bottom", "left", "right")
+
+
+def _hide_frame_sides(ctx, sides, move_out=None):
+    """hide_frame("top", "right"): those lines of the frame go (matplotlib spines[...].set_visible(False)), with
+    their ticks and numbers; move_out=10 sets the lines that stay 10 points away from the data (the gallery's
+    "Dropped spines": spines[...].set_position(("outward", 10)), as seaborn despine(offset=10))."""
+    ax = ctx.ax
+    for side in sides:
+        ax.spines[side].set_visible(False)
+    ax.tick_params(**{k: False for side in sides for k in (side, "label" + side)})
+    if move_out:
+        for side in FRAME_SIDES:
+            if side not in sides and ax.spines[side].get_visible():
+                ax.spines[side].set_position(("outward", move_out))
+
+
+def _frame_colour(ctx, colour):
+    """use_frame_colour("white"): the frame lines, the ticks, their numbers and the axis names in one colour
+    (matplotlib spines[...].set_color, tick_params(colors=) and xaxis.label.set_color, as the gallery's
+    "Customizing figure and axes appearance")."""
+    ax = ctx.ax
+    for spine in ax.spines.values():
+        spine.set_color(colour)
+    ax.tick_params(axis="both", which="both", colors=colour)
+    ax.xaxis.label.set_color(colour)
+    ax.yaxis.label.set_color(colour)
+
+
+def _axes_through_zero(ctx, arrows):
+    """put_axes_through_zero(): the left and bottom axis lines go through 0 of the other axis, the top and right ones
+    go (matplotlib spines[["left", "bottom"]].set_position("zero")); with_arrows=True puts an arrow at the far end of
+    each (the gallery's "Centered spines with arrows": a ">" and a "^" marker drawn at the end of the axis line)."""
+    from .axes import _has_group_names, _is_date_axis
+
+    ax = ctx.ax
+    for name, axis, limits in (("x", ax.xaxis, ax.get_xlim()), ("y", ax.yaxis, ax.get_ylim())):
+        if _is_date_axis(axis) or _has_group_names(axis):
+            raise SimplydataError(f".put_axes_through_zero() needs numbers on both axes, but the {name}-axis shows "
+                                  "dates or groups (names).")
+        low, high = sorted(limits)
+        if not low <= 0 <= high:
+            raise SimplydataError(f".put_axes_through_zero(): 0 is not on the {name}-axis, which goes from {low:g} to "
+                                  f"{high:g}, so no axis line can go through it. Include 0 with "
+                                  f"chart.set_range_{name}(...), or leave the frame as it is.")
+    for side in ("left", "bottom"):
+        ax.spines[side].set_position("zero")
+        ax.spines[side].set_visible(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    if arrows:
+        colour = ax.spines["bottom"].get_edgecolor()
+        for place, mark, along in (((1, 0), ">", ax.get_yaxis_transform()), ((0, 1), "^", ax.get_xaxis_transform())):
+            arrow, = ax.plot(*place, mark, color=colour, transform=along, clip_on=False)
+            arrow.simplydata_decoration = True  # part of the frame, not data: get_numbers_drawn() leaves it out
+
+
 def _hide_ticks(ctx, axis):
     if axis == "x":
         ctx.ax.tick_params(axis="x", which="both", length=0, labelbottom=False, labeltop=False)
@@ -994,12 +1052,61 @@ class MoreChartWords:
 
     # -------------------------------------------------------------- frame and ticks
     @friendly
-    def hide_frame(self: _Same) -> _Same:
+    def hide_frame(self: _Same, *sides, move_out=None) -> _Same:
         """Only the marks: no axes, ticks, numbers or frame. chart.hide_frame()
 
         Good for a small picture or an icon; the axis names go too.
+        With the names of sides, only those lines of the frame go, with their ticks: chart.hide_frame("top",
+        "right") ("top", "bottom", "left", "right"). move_out=10 then sets the lines that stay 10 points away
+        from the data: chart.hide_frame("top", "right", move_out=10).
         """
-        return self._replace("hide_frame", "axes", _hide_frame)
+        if len(sides) == 1 and is_listlike(sides[0]):
+            sides = tuple(sides[0])
+        if move_out is not None:
+            if not sides:
+                raise SimplydataError(".hide_frame(move_out=...) moves the lines of the frame that stay, so it needs "
+                                      'the sides that go: chart.hide_frame("top", "right", move_out=10).')
+            if isinstance(move_out, bool) or not isinstance(move_out, numbers.Real) or not 0 <= move_out <= 100:
+                raise SimplydataError(f"move_out= in .hide_frame() is how many points the lines move away from the "
+                                      f"data, from 0 to 100, such as move_out=10, not {move_out!r}.")
+        if not sides:
+            return self._replace("hide_frame", "axes", _hide_frame)
+        plain = []
+        for side in sides:
+            name = " ".join(side.strip().lower().split()) if isinstance(side, str) else side
+            self._check_choice("hide_frame", "side", name, FRAME_SIDES)
+            if name not in plain:
+                plain.append(name)
+        return self._replace("hide_frame", "axes", _hide_frame_sides, sides=tuple(plain),
+                             move_out=None if move_out is None else float(move_out))
+
+    @friendly(others={"with_arrow": "with_arrows"})
+    def put_axes_through_zero(self: _Same, with_arrows=False) -> _Same:
+        """The axis lines cross at 0, in the middle of the chart, as in school maths.
+        chart.put_axes_through_zero(with_arrows=True) (with chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3]))
+
+        The left line goes through 0 of the x-axis and the bottom line through 0 of the y-axis; the top and right
+        lines go. with_arrows=True puts an arrow at the far end of each line (with_arrow=True means the same).
+        0 must be on both axes.
+        """
+        if not isinstance(with_arrows, bool):
+            raise SimplydataError(f".put_axes_through_zero() needs with_arrows=True or with_arrows=False, not "
+                                  f"{with_arrows!r}.")
+        # "finish": after set_range_x / set_range_y, so 0 is looked for on the final axes
+        return self._replace("put_axes_through_zero", "finish", _axes_through_zero, arrows=with_arrows)
+
+    @friendly
+    def use_frame_colour(self: _Same, colour) -> _Same:
+        """The colour of the lines, ticks and numbers round the chart, and of the axis names.
+        chart.use_frame_colour("white") (with chart.use_background_colour("black"))
+        """
+        if not (isinstance(colour, str) and matplotlib.colors.is_color_like(colour)):
+            raise SimplydataError(f'.use_frame_colour() needs a colour name, such as "grey" or "#555555", not '
+                                  f"{colour!r}.")
+        # "finish": after label_x and label_y, so the axis names take the colour too
+        return self._replace("frame_colour", "finish", _frame_colour, colour=colour)
+
+    use_frame_color = use_frame_colour  # American spelling, same word
 
     @friendly
     def hide_ticks_x(self: _Same) -> _Same:

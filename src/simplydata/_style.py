@@ -93,21 +93,94 @@ STYLES = {
 
 _FONT_KEYS = ("font.size", "axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")
 
+# use_style("hand drawn"): matplotlib's xkcd look (pyplot.xkcd); "xkcd" and "hand-drawn" mean the same (matplotlib
+# gallery batch 3, approved by Manish 2026-11-29)
+HAND_DRAWN = "hand drawn"
+HAND_DRAWN_NAMES = {"hand drawn", "hand-drawn", "handdrawn", "xkcd"}
+# what simplydata keeps under every style: fonts kept as real text in saved files, and a page trimmed to what is drawn
+_OUTPUT_KEYS = ("savefig.bbox", "pdf.fonttype", "ps.fonttype", "svg.fonttype")
+
+
+def matplotlib_style_names() -> list:
+    """matplotlib's own style sheets ("ggplot", "fivethirtyeight", "bmh", "Solarize_Light2", "petroff10" ...), which
+    use_style() also takes as they are (matplotlib.style.library)."""
+    import matplotlib.style
+
+    return sorted(matplotlib.style.library)
+
+
+_HAND_DRAWN_RC: dict = {}
+
+
+def _hand_drawn_rc() -> dict:
+    """The settings pyplot.xkcd() makes, read from matplotlib itself (on matplotlib's own defaults; once)."""
+    import matplotlib.pyplot as plt
+
+    if _HAND_DRAWN_RC:
+        return dict(_HAND_DRAWN_RC)
+    with matplotlib.rc_context():
+        matplotlib.rcdefaults()
+        before = dict(matplotlib.rcParams)
+        with plt.xkcd():
+            after = dict(matplotlib.rcParams)
+    _HAND_DRAWN_RC.update({k: v for k, v in after.items() if before.get(k) != v})
+    return dict(_HAND_DRAWN_RC)
+
+
+def _other_style_rc(name: str) -> dict:
+    """A matplotlib style sheet or the hand-drawn look as matplotlib gives it: matplotlib's own defaults for what
+    simplydata's look changes, then the style's settings (as pyplot.style.use(name) on a fresh session); only the
+    file settings stay simplydata's (real text in .pdf, .eps and .svg files)."""
+    import matplotlib.style
+
+    rc = {k: matplotlib.rcParamsDefault[k] for k in _BASE}
+    rc.update({k: _BASE[k] for k in _OUTPUT_KEYS})
+    rc.update(_hand_drawn_rc() if name == HAND_DRAWN else dict(matplotlib.style.library[name]))
+    return rc
+
+
+def _points(rc, key):
+    """A font size in points: matplotlib's "large", "x-small" ... are parts of font.size."""
+    from matplotlib.font_manager import font_scalings
+
+    value = rc[key]
+    if isinstance(value, str):
+        return font_scalings[value] * float(rc["font.size"])
+    return float(value)
+
+
+def font_file_name(path: str) -> str:
+    """use_font("fonts/MyFont.ttf"): the font in the file is added to matplotlib's fonts (font_manager.addfont, as
+    the gallery's "Using ttf font files"), and its own name is given back."""
+    from matplotlib import font_manager
+
+    if path not in {f.fname for f in font_manager.fontManager.ttflist}:
+        font_manager.fontManager.addfont(path)
+    return font_manager.FontProperties(fname=path).get_name()
+
 
 def rc_for(settings: dict) -> dict:
-    rc = dict(_BASE)
-    rc.update(STYLES[settings.get("style", "paper")])
+    style = settings.get("style", "paper")
+    if style in STYLES:
+        rc = dict(_BASE)
+        rc.update(STYLES[style])
+    else:  # a matplotlib style sheet, or the hand-drawn look
+        rc = _other_style_rc(style)
     size = settings.get("font_size")
     if size:
-        scale = size / rc["font.size"]
+        scale = size / float(rc["font.size"])
         for key in _FONT_KEYS:
-            rc[key] = rc[key] * scale
+            rc[key] = _points(rc, key) * scale
     if settings.get("title_size"):  # use_font_size(title=) (charts phase, batch 2)
         rc["axes.titlesize"] = settings["title_size"]
     if settings.get("ticks_size"):  # use_font_size(ticks=)
         rc["xtick.labelsize"] = rc["ytick.labelsize"] = settings["ticks_size"]
+    if settings.get("font_file"):  # use_font("x.ttf"): the font is added again in a new session
+        font_file_name(settings["font_file"])
     if settings.get("font_name"):
         rc["font.family"] = settings["font_name"]
+    if settings.get("latex"):  # use_font("LaTeX"): all the text set by LaTeX (rcParams["text.usetex"])
+        rc["text.usetex"] = True
     if settings.get("grid") is False:
         rc["axes.grid"] = False
     elif settings.get("grid") is True:
@@ -160,6 +233,9 @@ def letters_as_codes(settings: dict) -> dict:
 
 def palette(settings: dict | None = None) -> list:
     """The colour set for the chart's style ("dark" has its own brighter set)."""
-    style = STYLES.get((settings or {}).get("style", "paper"), {})
-    cycle = style.get("axes.prop_cycle", _BASE["axes.prop_cycle"])
+    name = (settings or {}).get("style", "paper")
+    if name in STYLES:
+        cycle = STYLES[name].get("axes.prop_cycle", _BASE["axes.prop_cycle"])
+    else:  # a matplotlib style sheet keeps its own colours
+        cycle = _other_style_rc(name)["axes.prop_cycle"]
     return list(cycle.by_key()["color"])
