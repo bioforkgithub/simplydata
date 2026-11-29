@@ -349,7 +349,7 @@ def smooth_points(table, x, y, z, smoothed):
     between (UniformTriRefiner.refine_field with CubicTriInterpolator, kind "min_E", or "geom")."""
     from matplotlib.tri import CubicTriInterpolator, TriAnalyzer, UniformTriRefiner
 
-    t = table[[x, y, z]].dropna().groupby([x, y], as_index=False)[z].mean()
+    t = table[[x, y, z]].dropna().groupby([x, y], as_index=False, sort=False)[z].mean()  # the table's order
     need_memory("draw_contour", SMOOTH_BYTES_PER_POINT * len(t),
                 f"the {len(t):,} points cut into finer triangles (smoothed=)",
                 "Leave out smoothed=, or keep fewer rows first, such as table.keep_random_rows(5000, with_seed=1).")
@@ -841,8 +841,9 @@ def flow_plan(table, links_from, links_to, strength):
         fed_by = [s for s in links.loc[links[links_to] == p, links_from] if s in hubs]
         if len(fed_by) > 1:
             raise SimplydataError(
-                f'.{word}() joins each place to the one place it gets its flow from (matplotlib\'s Sankey diagram), but '
-                f'"{p}" gets bands from {len(fed_by)} places that pass flows on ({", ".join(map(str, fed_by))}). A flow '
+                f'.{word}() joins each place to the one place it gets its flow from (matplotlib\'s Sankey '
+                f'diagram), but "{p}" gets bands from {len(fed_by)} places that pass flows on '
+                f'({", ".join(map(str, fed_by))}). A flow '
                 "that splits and joins again, or goes round in a loop, is left to matplotlib: fig = "
                 "chart.as_matplotlib(), then matplotlib.sankey.Sankey on fig.axes[0].")
         feeds[p] = fed_by[0] if fed_by else None
@@ -910,21 +911,13 @@ def _draw_flow_bands(ctx, links_from, links_to, strength=None):
     biggest = max(sum(f for f in d["flows"] if f > 0) for d in plan)
     colours = palette_for(pd.DataFrame({"d": range(len(plan))}), "d", ctx.settings)
     sankey = Sankey(ax=ax, scale=1.0 / biggest, unit="", format="%G", gap=0.25, offset=0.15)
-    import logging
-
-    quiet = logging.getLogger("matplotlib.sankey")
-    level = quiet.level
-    quiet.setLevel(logging.WARNING)  # a place whose bands in and out differ (a loss) is drawn as it is
-    try:
-        for d, c in zip(plan, colours):
-            kw = dict(flows=d["flows"], labels=d["labels"], orientations=d["orientations"], facecolor=c,
-                      edgecolor=c, alpha=0.8, label=d["name"])
-            if d["prior"] is not None:
-                kw.update(prior=d["prior"], connect=d["connect"])
-            sankey.add(**kw)
-        drawn = sankey.finish()
-    finally:
-        quiet.setLevel(level)
+    for d, c in zip(plan, colours):
+        kw = dict(flows=d["flows"], labels=d["labels"], orientations=d["orientations"], facecolor=c,
+                  edgecolor=c, alpha=0.8, label=d["name"])
+        if d["prior"] is not None:
+            kw.update(prior=d["prior"], connect=d["connect"])
+        sankey.add(**kw)
+    drawn = sankey.finish()
     for d, part in zip(plan, drawn):
         part.patch.simplydata_flows = d["flows"]
     ax.set_aspect("equal", adjustable="box")  # Sankey's own "datalim" fights the fixed limits of the layout
@@ -1114,12 +1107,17 @@ def _draw_rings(ctx, x, y, value, transparency=None):
 # ====================================================================== draw_dots(packed_together=True)
 PACK_MOST = 3000  # dots: each new circle is tried at 36 places round each circle already placed
 PACK_ANGLES = 36
+# memory: the last circle tries 36 places round each circle placed (two numbers each, with a working copy)
+PACK_BYTES_PER_CIRCLE = PACK_ANGLES * 2 * 8 * 3
 
 
 def pack_circles(radii):
     """Circles placed one by one, biggest first, each touching one placed already, at the free place nearest the
     middle (tried at 36 angles round every placed circle). Gives the centres in the order of radii."""
     radii = np.asarray(radii, dtype=float)
+    need_memory("draw_dots", PACK_BYTES_PER_CIRCLE * len(radii),
+                f"the places tried round {len(radii):,} circles (packed_together=True)",
+                "Keep fewer rows first, such as the biggest with table.keep_rows_where(...).")
     order = np.argsort(-radii, kind="stable")
     centres = np.zeros((len(radii), 2))
     placed = []
@@ -1206,8 +1204,8 @@ def _table_under_bars(ctx):
     names = [t.get_text() for t in ax.get_xticklabels()]
     places = list(ax.get_xticks())
     rows, labels = [], []
-    handles, legend_labels = ax.get_legend_handles_labels()
-    by_handle = {id(h): lab for h, lab in zip(handles, legend_labels)}
+    legend = ax.get_legend()
+    names_in_legend = [t.get_text() for t in legend.get_texts()] if legend is not None else []
     nice = _charts()._nice_number
     for k, c in enumerate(bars):
         at = {round(p.get_x() + p.get_width() / 2, 6): v for p, v in zip(c.patches, c.datavalues)}
@@ -1216,10 +1214,10 @@ def _table_under_bars(ctx):
             near = [v for p, v in at.items() if abs(p - place) < 0.5]
             row.append(nice(near[0]) if near else "")
         rows.append(row)
-        labels.append(by_handle.get(id(c), c.get_label() if not str(c.get_label()).startswith("_") else
-                                    (ctx.last or {}).get("y") or ""))
-    if len(bars) == 1 and not labels[0]:
-        labels = [(ctx.last or {}).get("y") or ""]
+    if len(names_in_legend) == len(bars):  # one bar set for each colour group, in the legend's order
+        labels = names_in_legend
+    else:
+        labels = [(ctx.last or {}).get("y") or ""] * len(bars)
     table = ax.table(cellText=rows, rowLabels=labels, colLabels=names, loc="bottom", cellLoc="center")
     table.simplydata_part = "table under"
     ax.set_xticks(places, labels=[""] * len(places))
@@ -1393,7 +1391,7 @@ class Gallery56Words:
         self._need_axes(word, THREE_D)
         return self._add(word, "draw", _draw_cubes_3d, x=x, y=y, z=z, colour=colour, drawn_as=drawn_as)
 
-    @friendly(others={"x_part": "part_x", "y_part": "part_y", "u": "part_x", "v": "part_y"})
+    @friendly(others={"x_part": "part_x", "y_part": "part_y"})
     def draw_flow_arrows(self: _Same, x=None, y=None, part_x=None, part_y=None, colour=None, direction=None,
                          speed=None, drawn_as="arrows", legend_arrow=None, unit=None, at_true_length=False,
                          slope_of=None, colour_changes_with=None) -> _Same:
@@ -1475,15 +1473,14 @@ class Gallery56Words:
                          colour_changes_with=colour_changes_with, drawn_as=drawn_as, legend_arrow=legend_arrow,
                          unit=unit, true_length=at_true_length)
 
-    @friendly(others={"x_part": "part_x", "y_part": "part_y", "z_part": "part_z", "u": "part_x", "v": "part_y",
-                      "w": "part_z"})
+    @friendly(others={"x_part": "part_x", "y_part": "part_y"})
     def draw_flow_arrows_3d(self: _Same, x=None, y=None, z=None, part_x=None, part_y=None, part_z=None) -> _Same:
         """An arrow at each point of a 3D box, from its parts along x, y and z.
         chart.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="u", part_y="v", part_z="w")
         (with sdata.get_example("island"))
 
         Each arrow is as long as its parts in the units of the axes (matplotlib Axes3D.quiver).
-        x_part=, y_part= and z_part= work too.
+        x_part= and y_part= work too.
         """
         word = "draw_flow_arrows_3d"
         example = ('chart.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="u", part_y="v", '

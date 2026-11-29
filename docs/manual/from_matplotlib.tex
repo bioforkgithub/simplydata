@@ -711,23 +711,26 @@ simplydata draws the charts most people need in research and teaching, with one 
 are left out on purpose. Each one is a hand-over: \code{fig = chart.as\_matplotlib()}, then
 matplotlib or seaborn code on \code{fig.axes}, then \code{fig.savefig(...)}.
 \begin{itemize}
-  \item \textbf{Arrows and vector fields} (\code{quiver}, \code{barbs}, \code{streamplot}).
   \item \textbf{Polygons, paths and other patches} (\code{fill}, \code{Polygon}), shown above.
-  \item \textbf{A table drawn inside a chart} (\code{ax.table}).
   \item \textbf{Text of your own shape}: arrow styles, text along a path, many box styles (shown above).
   \item \textbf{Tick formatters as your own function} and scales of your own (shown above).
   \item \textbf{Axes placed by hand} (\code{fig.add\_axes}) and margins (\code{ax.margins}).
   \item \textbf{Images} (\code{imread}, \code{imsave}, \code{figimage}); images get their own words in
     a later phase.
   \item \textbf{Interaction}: backends, mouse and key events, widgets (\code{Slider}, \code{Button}).
-  \item \textbf{More 3D}: voxels, arrows and contour sets in 3D.
+  \item \textbf{More 3D}: cubes on a curved grid, gaps between cubes and the direction of 3D text.
   \item \textbf{seaborn's letter-value boxes} (\code{boxenplot}, shown above), a function of your own on
     each panel of a grid (\code{FacetGrid.map}) and the objects interface (\code{seaborn.objects}).
   \item \textbf{Any \code{rcParams} setting} beyond the looks, fonts and sizes of \code{use\_style},
     \code{use\_font} and \code{use\_font\_size} (shown above).
 \end{itemize}
 
-One more example: a vector field over a contour map.
+Arrows and vector fields (\code{quiver}, \code{barbs}, \code{streamplot}) are words now:
+\code{chart.draw\_flow\_arrows(...)}. So are a table under the bars (\code{ax.table}:
+\code{draw\_bars(with\_table\_under=True)}), cubes in 3D (\code{voxels}: \code{draw\_cubes\_3d}), triangle meshes
+(\code{triplot}) and Sankey diagrams (\code{draw\_flow\_bands}).
+
+One more example: a region outlined by hand over a contour map.
 
 \begin{lstlisting}[style=py]
 island = sdata.get_example("island")
@@ -735,8 +738,8 @@ chart = sdata.chart(island)
 chart.draw_contour(x="east", y="north", z="height")
 fig = chart.as_matplotlib()
 ax = fig.axes[0]
-ax.quiver([4, 10], [4, 10], [1, -1], [1, 0.5], color="white")
-fig.savefig("vectors.png")
+ax.fill([3, 7, 5], [3, 3, 7], facecolor="none", edgecolor="white", linewidth=2)
+fig.savefig("region.png")
 \end{lstlisting}
 
 \paragraph{How complete is simplydata?}

@@ -529,7 +529,7 @@ def test_every_table_pointer_call_runs_on_a_practice_table(calls, tmp_path, monk
 # sdata.help says now. Names typed with plt., ax., fig. or sns. in front look among the chart pointers first.
 CHART_AUDIT_POINTERS = [
     ("plt.gcf", "as_matplotlib"), ("plt.gca", "as_matplotlib"), ("ax.get_figure", "as_matplotlib"),
-    ("plt.figure", "as_matplotlib"), ("matplotlib", "as_matplotlib"), ("ax.table", "as_matplotlib"),
+    ("plt.figure", "as_matplotlib"), ("matplotlib", "as_matplotlib"), ("ax.table", "draw_bars"),
     ("sns.lineplot", "draw_lines"), ("sns.relplot", "draw_dots"), ("sns.displot", "draw_histogram"),
     ("sns.catplot", "draw_bars"), ("sns.pairplot", "draw_all_pairs"), ("sns.PairGrid", "draw_all_pairs"),
     ("sns.JointGrid", "draw_dots"), ("sns.clustermap", "draw_heatmap"), ("ax.grouped_bar", "draw_bars"),
@@ -555,10 +555,10 @@ CHART_AUDIT_POINTERS = [
     ("fig.get_suptitle", "get_text_drawn"), ("ax.get_lines", "get_numbers_drawn"),
     ("ax.get_xbound", "get_scales_drawn"), ("ax.xaxis_inverted", "get_scales_drawn"),
     ("ax.get_zlim", "get_scales_drawn"), ("plt.cohere", "draw_spectrum"),
-    ("sns.get_dataset_names", "get_example"), ("ax.quiver", "as_matplotlib"), ("sns.boxenplot", "as_matplotlib"),
-    ("plt.streamplot", "as_matplotlib"), ("ax.margins", "as_matplotlib"),
+    ("sns.get_dataset_names", "get_example"), ("ax.quiver", "draw_flow_arrows"), ("sns.boxenplot", "as_matplotlib"),
+    ("plt.streamplot", "draw_flow_arrows"), ("ax.margins", "as_matplotlib"),
     # review of the charts finishing PR
-    ("ax.triplot", "as_matplotlib"), ("sns.set", "use_style"), ("plt.style.use", "use_style"),
+    ("ax.triplot", "draw_triangles_between_points"), ("sns.set", "use_style"), ("plt.style.use", "use_style"),
     ("plt.tight_layout", "set_size"), ("plt.subplots_adjust", "set_size"), ("fig.set_layout_engine", "set_size"),
     ("Axes3D.scatter", "draw_dots_3d"), ("Axes3D.plot", "draw_lines_3d"), ("Axes3D.bar", "draw_bars_3d"),
     ("Axes3D.plot_surface", "draw_surface"), ("Axes3D.plot_wireframe", "draw_surface"),
@@ -582,7 +582,7 @@ def test_every_chart_name_the_audit_found_points_to_its_word(typed, word, capsys
     ("matplotlib.pyplot.hist", "pyplot.hist", "draw_histogram", None),
     ("df.plot.bar", "plot.bar", "draw_bars", None),  # pandas' plotting namespace
     ("plt.subplots", "plt.subplots", "put_in_rows_and_columns", "population"),  # the chart meaning, not sdata's
-    ("ax.table", "ax.table", "as_matplotlib", "count_each"),  # not the table pointer
+    ("ax.table", "ax.table", "with_table_under", "count_each"),  # not the table pointer (a table under the bars)
     ("sns.load_dataset", "sns.load_dataset", "get_example", None),  # not a chart pointer: an sdata one
     ("Figure", "Figure", "as_matplotlib", None),
 ])
@@ -739,10 +739,13 @@ def test_axes3d_names_have_their_own_list():
     assert "draw_dots_3d" in OTHER_NAMES["chart3d"]["scatter"] and "draw_dots(" in OTHER_NAMES["chart"]["scatter"]
 
 
-def test_triplot_is_left_to_matplotlib_not_a_contour_map():
+def test_triplot_draws_the_triangles_not_a_contour_map():
+    """matplotlib gallery batches 5-6: triplot has its own word now (it was left to matplotlib before); it is still
+    never a contour map."""
     from simplydata._other_names import OTHER_NAMES
 
-    assert "as_matplotlib" in OTHER_NAMES["chart"]["triplot"] and "draw_contour" not in OTHER_NAMES["chart"]["triplot"]
+    assert "draw_triangles_between_points" in OTHER_NAMES["chart"]["triplot"]
+    assert "draw_contour" not in OTHER_NAMES["chart"]["triplot"]
 
 
 # ---------------------------------------------------------------- numbers finishing PR: NumPy, SciPy and SymPy names

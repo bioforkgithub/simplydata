@@ -202,6 +202,11 @@ def chart_facts(ax) -> dict:
     background        the colour behind the plot area (as #rrggbbaa)
     hexagons          each set of hexagons (matplotlib hexbin): their centres and the count in each
     faces_3d          the corners of the pieces of each one-colour 3D shape (3D bars), each corner once, sorted
+    arrows            each set of arrows or wind barbs of a vector field (matplotlib quiver, barbs): where they
+                      start, their parts along x and y, and each key arrow's length and words
+    lines_3d          the ends of the short lines of each 3D set of lines (wire frames, sticks, 3D arrows, 3D error
+                      bars), sorted
+    tables            each table drawn inside the chart (matplotlib Axes.table): the words of its cells, by row
     """
     from .._numbers_drawn import dots_of, rectangles_of  # the readers of chart.get_numbers_drawn()
 
@@ -276,7 +281,36 @@ def chart_facts(ax) -> dict:
         "faces_3d": [_sized(np.unique(np.asarray(c._faces, dtype=float).reshape(-1, 3), axis=0)) for c in ax.collections
                      if c.__class__.__name__ == "Poly3DCollection" and c.get_array() is None
                      and getattr(c, "_faces", None) is not None],
+        # matplotlib gallery batches 5-6
+        "arrows": _arrows(ax),
+        "lines_3d": [_sized(np.unique(np.round(np.asarray(c._segments3d, dtype=float).reshape(-1, 3), 9), axis=0))
+                     for c in ax.collections if c.__class__.__name__ == "Line3DCollection"
+                     and len(getattr(c, "_segments3d", [])) and np.ndim(c._segments3d) == 3],
+        "tables": [_table_words(t) for t in ax.tables],
     }
+
+
+def _arrows(ax) -> list:
+    """(where each arrow starts, its parts along x and y, the units of its length and of its angle) of each quiver
+    or barbs set, then each key arrow."""
+    found = []
+    for c in ax.collections:
+        if c.__class__.__name__ in ("Quiver", "Barbs"):
+            u, v = (np.ma.filled(np.ma.asarray(getattr(c, k), dtype=float), np.nan).ravel()
+                    for k in (("U", "V") if c.__class__.__name__ == "Quiver" else ("u", "v")))
+            found.append((c.__class__.__name__, _sized(np.asarray(c.get_offsets(), dtype=float)), u, v,
+                          str(getattr(c, "scale_units", "") or ""), str(getattr(c, "angles", "") or "")))
+    for child in ax.get_children():
+        if child.__class__.__name__ == "QuiverKey":
+            found.append(("key", float(child.U), str(child.label)))
+    return found
+
+
+def _table_words(table) -> list:
+    cells = table.get_celld()
+    rows = sorted({r for r, _ in cells})
+    cols = sorted({c for _, c in cells})
+    return [[cells[(r, c)].get_text().get_text() if (r, c) in cells else None for c in cols] for r in rows]
 
 
 def _is_hexagons(coll) -> bool:
