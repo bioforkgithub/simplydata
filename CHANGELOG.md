@@ -36,6 +36,7 @@ same as before (tests compare them with a rebuilt copy of the old table-building
 `sdata.use_memory_up_to(gigabytes=8)` raises the memory limit for the session. For builders: MAINTAINING.md, "The
 memory guard", point 5; 28 places came off the allowlist of `tests/test_no_unguarded_all_pairs.py` (3 left, for
 memory batch 5).
+
 ### Changed: a pandas table drops its row index when it is made
 
 - simplydata tables keep no row index, and `sdata.table(df)` now drops the index as the table is made (as every
