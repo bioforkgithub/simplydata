@@ -1638,7 +1638,7 @@ def _draw_dots_3d(ctx, x, y, z, colour, transparency=None):
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
     ax.set_zlabel(n["z"])
-    _remember(ctx, "dots_3d", table, n, z=n["z"])
+    _remember(ctx, "dots_3d", table, n, z=n["z"], fixed_colour=fixed)  # fixed_colour: draw_error_bars(column_z=)
 
 
 # ---------------------------------------------------------------- normal Q-Q dots
@@ -1848,7 +1848,8 @@ class ChartWords:
         if with_table_under:  # matplotlib gallery batches 5-6
             from .gallery_3d_flow import _table_under_bars
 
-            return self._replace("bars_table_under", "extra", _table_under_bars)
+            # the table reads only the bars of this call (the step just added), not bars drawn by other words
+            return self._replace("bars_table_under", "extra", _table_under_bars, bars_step=self._steps[-1])
         return self
 
     @friendly(renamed={"dots": "with_dots"})

@@ -219,6 +219,9 @@ def _layer(ctx, word, kinds):
     last = ctx.last
     if not last or last.get("kind") not in kinds:
         raise _wrong_layer(word, kinds, last.get("kind") if last else None)
+    if last.get("packed"):  # draw_dots(packed_together=True): circles packed with no axes, no x or y to work on
+        raise SimplydataError(f".{word}() works on dots placed by x and y, but draw_dots(packed_together=True) packs "
+                              "the circles together with no x or y. Draw the dots with x= and y= first.")
     return last
 
 

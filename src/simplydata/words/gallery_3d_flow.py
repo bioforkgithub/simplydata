@@ -538,9 +538,15 @@ def _draw_sticks_3d(ctx, x, y, z, colour=None):
 
 # ====================================================================== draw_cubes_3d
 CUBES_DRAWN_AS = ("cubes", "outside faces")
-# memory: one cell of the grid holds its yes/no and its colour (4 numbers), with matplotlib's working copies about
-# 80 bytes; each cube drawn is up to 6 faces in a Poly3DCollection (about 1,500 bytes each when drawn)
-CUBE_CELL_BYTES = 80
+# memory: one cell of the grid holds its yes/no (1 byte), its face colour and edge colour (4 numbers each, 64 bytes)
+# and the corners of the cells (3 numbers, 24 bytes), with NumPy's and matplotlib voxels' working copies.
+# Measured 2026-11-29 (matplotlib 3.11, NumPy 2.5) on a nearly empty grid, after building the corners and edge
+# colours in place: 124-127 bytes a cell by tracemalloc (152 before), and 127 bytes a cell at the peak of the whole
+# process (Windows peak private bytes, 100 x 100 x 100 grid: 1,206 MB in use before drawing, a peak of 1,333 MB).
+# 220 keeps a margin over both, for other versions of NumPy and matplotlib.
+# Each cube drawn is up to 6 faces in a Poly3DCollection (about 1,500 bytes each when drawn; measured on a full
+# 35 x 35 x 35 grid: about 3,100 bytes a cube by tracemalloc, 7,900 at the peak of the process, under 9,220)
+CUBE_CELL_BYTES = 220
 CUBE_FACE_BYTES = 6 * 1500
 
 
@@ -620,10 +626,13 @@ def _draw_cubes_3d(ctx, x=None, y=None, z=None, colour=None, drawn_as="cubes"):
     else:
         faces[at] = matplotlib.colors.to_rgba(default_colour(ctx.settings, fixed))
         mappable, legend = None, None
-    edges = np.indices(tuple(shape + 1)).astype(float)
-    corner_x, corner_y, corner_z = (edges[k] + low[k] - 0.5 for k in range(3))
-    edge_colour = np.clip(faces * [0.6, 0.6, 0.6, 1.0], 0, 1)
-    ax.voxels(corner_x, corner_y, corner_z, filled, facecolors=faces, edgecolors=edge_colour, linewidth=0.3)
+    corners = np.indices(tuple(shape + 1), dtype=float)  # the corners of the cells, made as numbers and moved in place
+    for k in range(3):
+        corners[k] += low[k] - 0.5
+    edge_colour = faces.copy()
+    edge_colour[..., :3] *= 0.6  # the edges a darker shade of each face
+    ax.voxels(corners[0], corners[1], corners[2], filled, facecolors=faces, edgecolors=edge_colour, linewidth=0.3)
+    del corners, edge_colour
     if mappable is not None:
         _colour_bar(ctx, mappable, group, shrink=0.6, pad=0.1, **_bar_extend(extend))
     if legend:
@@ -779,13 +788,16 @@ def _draw_flow_arrows(ctx, x, y, way, part_x=None, part_y=None, direction=None, 
             drawn = draw(xs, ys, us, vs, extra, cmap=cmap, norm=norm, **kw)
             _colour_bar(ctx, drawn, label, **_bar_extend(extend))
         elif groups is not None:
+            # one quiver (or barbs) for all the groups, each row in its group's colour: matplotlib then works out
+            # one length scale for every arrow, so arrows of different groups can be compared, and the key arrow
+            # (legend_arrow=) measures them all. One call per group would scale each group by itself.
+            from matplotlib.patches import Patch
+
             levels = ch._level_order(table, n["colour"])
-            colours = palette_for(table, n["colour"], ctx.settings)
-            drawn = None
-            for level, c in zip(levels, colours):
-                pick = (groups == level).to_numpy()
-                drawn = draw(xs[pick], ys[pick], us[pick], vs[pick], color=c, label=str(level), **kw)
-            ax.legend(title=n["colour"])
+            colours = dict(zip(levels, palette_for(table, n["colour"], ctx.settings)))
+            row_colours = [matplotlib.colors.to_rgba(colours[v]) for v in groups]
+            drawn = draw(xs, ys, us, vs, color=row_colours, **kw)
+            ax.legend(handles=[Patch(color=colours[lv], label=str(lv)) for lv in levels], title=n["colour"])
         else:
             drawn = draw(xs, ys, us, vs, color=default_colour(ctx.settings, fixed), **kw)
         if legend_arrow is not None and drawn is not None:
@@ -834,8 +846,17 @@ def flow_plan(table, links_from, links_to, strength):
     senders = set(links[links_from])
     receivers = set(links[links_to])
     outs = links.groupby(links_from, sort=False).size()
-    folded = {p for p in senders - receivers if outs[p] == 1}  # a start with one band out: a named band in
-    hubs = [p for p in dict.fromkeys(links[links_from]) if p not in folded]
+    target = dict(zip(links[links_from], links[links_to]))  # the one place a start with one band out sends to
+    single = {p for p in senders - receivers if outs[p] == 1}
+    # an end that gets bands from two or more places, one of them a start with one band out (A -> B and C -> B, or
+    # X -> E next to M -> E), is a diagram of its own: its bands in, and one band out named by it
+    bands_in = links.groupby(links_to, sort=False).size()
+    gathered = [p for p in dict.fromkeys(links[links_to]) if p not in senders and bands_in[p] > 1
+                and any(target[s] == p for s in single)]
+    # a start with one band out is a named band into its place, when that place is a diagram; otherwise (a band
+    # from it straight to an end) it is a diagram itself
+    folded = {p for p in single if target[p] in senders or target[p] in gathered}
+    hubs = [p for p in dict.fromkeys(links[links_from]) if p not in folded] + gathered
     feeds = {}
     for p in hubs:
         fed_by = [s for s in links.loc[links[links_to] == p, links_from] if s in hubs]
@@ -848,6 +869,11 @@ def flow_plan(table, links_from, links_to, strength):
                 "chart.as_matplotlib(), then matplotlib.sankey.Sankey on fig.axes[0].")
         feeds[p] = fed_by[0] if fed_by else None
     roots = [p for p in hubs if feeds[p] is None]
+    if not roots:
+        raise SimplydataError(
+            f".{word}() grows the diagram from a place that gets no flow, but in this flow table every place that "
+            "passes flows on gets its flow from another: the flow goes round in a loop. A loop is left to "
+            "matplotlib: fig = chart.as_matplotlib(), then matplotlib.sankey.Sankey on fig.axes[0].")
     if len(roots) != 1:
         raise SimplydataError(
             f".{word}() grows the diagram from one place, but this flow table has {len(roots)} places to start from "
@@ -883,6 +909,10 @@ def flow_plan(table, links_from, links_to, strength):
             flows.append(-row["amount"])
             labels.append(None if dst in hubs else str(dst))
             ways.append(0 if k == 0 else (1 if k % 2 else -1))
+        ends_here = not len(outgoing)
+        if ends_here:  # an end with several bands in: one band out, as wide as all of them, named by it
+            flows.append(-float(incoming["amount"].sum()))
+            labels.append(str(place)), ways.append(0)
         for k in range(ins):  # the bands in: the first straight, the others from above and below in turn
             ways[k] = 0 if k == 0 else (1 if k % 2 else -1)
         prior = connect = None
@@ -895,7 +925,19 @@ def flow_plan(table, links_from, links_to, strength):
                 ways[joined] = parent["orientations"][out_at]
         index[place] = len(diagrams)
         diagrams.append(dict(name=str(place), flows=flows, labels=labels, orientations=ways, prior=prior,
-                             connect=connect, to=[None] * ins + list(outgoing[links_to])))
+                             connect=connect, to=[None] * ins + list(outgoing[links_to]) + [None] * ends_here))
+    # every band of the table must be in the drawing: a band out of a diagram, or a named band into one
+    drawn = set()
+    for place in order:
+        drawn.update((place, dst) for dst in links.loc[links[links_from] == place, links_to])
+        drawn.update((src, place) for src in links.loc[links[links_to] == place, links_from]
+                     if src in folded or src == feeds[place])
+    lost = [(a, b) for a, b in zip(links[links_from], links[links_to]) if (a, b) not in drawn]
+    if lost:
+        raise SimplydataError(
+            f".{word}() grows one diagram from one place, but {len(lost)} band(s) of this flow table are not joined "
+            f"to it ({', '.join(f'{a} -> {b}' for a, b in lost[:5])}{' ...' if len(lost) > 5 else ''}) and would "
+            "be lost. Draw each part on its own chart, or join them through one place.")
     return diagrams
 
 
@@ -1106,39 +1148,112 @@ def _draw_rings(ctx, x, y, value, transparency=None):
 
 # ====================================================================== draw_dots(packed_together=True)
 PACK_MOST = 3000  # dots: each new circle is tried at 36 places round each circle already placed
+# (measured 2026-11-29 on the owner's laptop: 3,000 circles packed in 2 to 5 s, 4 to 10 s with drawing, by the
+# size spread; 1,000 in under 1 s. The first version took 5.7 s for 200 and did not finish 1,000 in 10 minutes)
 PACK_ANGLES = 36
-# memory: the last circle tries 36 places round each circle placed (two numbers each, with a working copy)
+# memory: 36 places round each circle (two numbers each, with working copies), and the places tried at one time
+# against every circle placed (PACK_BATCH x circles numbers, three working copies)
 PACK_BYTES_PER_CIRCLE = PACK_ANGLES * 2 * 8 * 3
+PACK_BATCH = 64
+SQUARES = 2 ** 32  # numbering the squares of pack_circles: column * SQUARES + row
+PACK_FIRST = 256  # the places nearest the middle sorted first; the rest only when none of them is free
 
 
 def pack_circles(radii):
     """Circles placed one by one, biggest first, each touching one placed already, at the free place nearest the
-    middle (tried at 36 angles round every placed circle). Gives the centres in the order of radii."""
+    middle (tried at 36 angles round every placed circle). Gives the centres in the order of radii.
+
+    A place round circle j that is covered by another circle even for a circle of size 0 stays covered for every
+    later circle (later circles are no bigger and more are placed: if |p - c_i| < r_i + gap, the place for a circle
+    of radius r lies r further out, so at most |p - c_i| + r from c_i), so it is dropped for good. Only the places
+    still open are sorted and tried, in the same order as trying all of them, so each circle ends where trying every
+    place puts it, without trying the covered places again (3,000 circles in seconds instead of hours)."""
     radii = np.asarray(radii, dtype=float)
-    need_memory("draw_dots", PACK_BYTES_PER_CIRCLE * len(radii),
-                f"the places tried round {len(radii):,} circles (packed_together=True)",
+    count = len(radii)
+    need_memory("draw_dots", PACK_BYTES_PER_CIRCLE * count + PACK_BATCH * count * 8 * 3,
+                f"the places tried round {count:,} circles (packed_together=True)",
                 "Keep fewer rows first, such as the biggest with table.keep_rows_where(...).")
     order = np.argsort(-radii, kind="stable")
-    centres = np.zeros((len(radii), 2))
-    placed = []
-    angles = np.linspace(0, 2 * np.pi, PACK_ANGLES, endpoint=False)
-    gap = 0.02 * (radii.max() if len(radii) else 1.0)
-    for k, i in enumerate(order):
-        r = radii[i]
-        if k == 0:
-            centres[i] = (0.0, 0.0)
-            placed.append(i)
-            continue
-        done = np.array(placed)
-        reach = radii[done] + r + gap
-        cand = (centres[done][:, None, :] + reach[:, None, None] *
-                np.stack([np.cos(angles), np.sin(angles)], axis=1)[None, :, :]).reshape(-1, 2)
-        middle = np.average(centres[done], axis=0, weights=radii[done] ** 2)
-        for c in cand[np.argsort(np.hypot(*(cand - middle).T), kind="stable")]:
-            if np.all(np.hypot(*(centres[done] - c).T) >= radii[done] + r + gap * 0.999):
-                centres[i] = c
-                break
-        placed.append(i)
+    centres = np.zeros((count, 2))
+    if not count:
+        return centres
+    ways = np.linspace(0, 2 * np.pi, PACK_ANGLES, endpoint=False)
+    ways = np.stack([np.cos(ways), np.sin(ways)], axis=1)
+    gap = 0.02 * radii.max()
+    # the circles in the order placed, and the places round them still open, by number (circle k * 36 + angle: the
+    # order in which every place would be tried when two are as near the middle)
+    done_c = np.zeros((count, 2))
+    done_r = radii[order]
+    margin = 1e-9 * (1.0 + radii.max())  # so that rounding never drops a place that is still open
+    is_open = np.zeros(count * PACK_ANGLES, dtype=bool)
+    at_zero = np.zeros((count * PACK_ANGLES, 2))  # each place for a circle of size 0
+
+    def cover(k):
+        """Drop the places round circles 0..k-1 that circle k covers, and the places round circle k that circles
+        0..k-1 cover. Only circles that nearly touch circle k (closer than their radii and two gaps) can do either."""
+        near = np.flatnonzero(np.hypot(*(done_c[:k] - done_c[k]).T) < done_r[:k] + done_r[k] + 2 * gap + margin)
+        live = (near[:, None] * PACK_ANGLES + np.arange(PACK_ANGLES)[None, :]).ravel()
+        live = live[is_open[live]]
+        if len(live):
+            hit = np.hypot(*(at_zero[live] - done_c[k]).T) < done_r[k] + gap * 0.999 - margin
+            is_open[live[hit]] = False
+        own = slice(k * PACK_ANGLES, (k + 1) * PACK_ANGLES)
+        at_zero[own] = done_c[k] + (done_r[k] + gap) * ways
+        d = np.hypot(at_zero[own, 0][:, None] - done_c[near, 0][None, :],
+                     at_zero[own, 1][:, None] - done_c[near, 1][None, :])
+        is_open[own] = ~(d < done_r[near][None, :] + gap * 0.999 - margin).any(axis=1)
+
+    # a place found covered for a circle of radius r, by a depth s (the most that a circle overlaps it), stays covered
+    # for every smaller circle down to r - s/2 (the place moves in by r - r', and the circle shrinks by as much), so
+    # it is not tried again until the circles get that small: still_covered_down_to holds r - s/2 (with the margin)
+    still_covered_down_to = np.full(count * PACK_ANGLES, np.inf)
+    # squares as wide as the reach of the biggest circle (its radius, the next circle's and the gap, twice over
+    # with room), each circle numbered by the square its middle is in
+    side = 2.5 * (done_r[0] + gap) + margin
+    steps = np.array([(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)], dtype=np.int64)
+    square = np.zeros(count, dtype=np.int64)
+    cover(0)
+    for k in range(1, count):
+        i, r = order[k], radii[order[k]]
+        live = np.flatnonzero(is_open[:k * PACK_ANGLES] & (r <= still_covered_down_to[:k * PACK_ANGLES]))
+        owner = live // PACK_ANGLES
+        reach = done_r[owner] + r + gap
+        cand = done_c[owner] + reach[:, None] * ways[live % PACK_ANGLES]
+        middle = np.average(done_c[:k], axis=0, weights=done_r[:k] ** 2)
+        nearness = np.hypot(*(cand - middle).T)
+        # the nearest places first (np.partition), sorted, then the rest only when none of them is free: the same
+        # order as sorting them all (stable: places as near as each other in the order of their numbers)
+        if len(live) > PACK_FIRST:
+            cut = np.partition(nearness, PACK_FIRST - 1)[PACK_FIRST - 1]
+            parts = (np.flatnonzero(nearness <= cut), np.flatnonzero(nearness > cut))
+        else:
+            parts = (np.arange(len(live)),)
+        least = done_r[:k] + r + gap * 0.999
+        for part in parts:
+            part = part[np.argsort(nearness[part], kind="stable")]
+            for start in range(0, len(part), PACK_BATCH):
+                rows = part[start:start + PACK_BATCH]
+                batch = cand[rows]
+                # only circles in the squares round these places can cover them (a square is wider than any
+                # circle's reach): the others are farther than their radius, r and the gap
+                around = (np.floor(batch / side).astype(np.int64)[:, None, :] + steps[None, :, :]).reshape(-1, 2)
+                near = np.flatnonzero(np.isin(square[:k], around[:, 0] * SQUARES + around[:, 1]))
+                d = np.hypot(done_c[near, 0][None, :] - batch[:, 0][:, None],
+                             done_c[near, 1][None, :] - batch[:, 1][:, None])
+                free = np.flatnonzero((d >= least[near][None, :]).all(axis=1))
+                upto = free[0] if len(free) else len(batch)
+                depth = (least[near][None, :] - d[:upto]).max(axis=1, initial=-np.inf)
+                still_covered_down_to[live[rows[:upto]]] = r - depth / 2 + margin
+                if len(free):
+                    centres[i] = batch[free[0]]
+                    break
+            else:
+                continue
+            break
+        done_c[k] = centres[i]
+        column, row = np.floor(done_c[k] / side).astype(np.int64)
+        square[k] = column * SQUARES + row
+        cover(k)
     return centres
 
 
@@ -1165,10 +1280,13 @@ def _draw_packed_dots(ctx, size, colour=None, transparency=None):
         faces = [colour_of[v] for v in table[g]]
     else:
         faces = [default_colour(ctx.settings, fixed)] * len(table)
+    # add_artist, not add_patch: the same Circle in ax.patches, without add_patch working out the data limits of
+    # each circle from its curves (seconds for 3,000 circles); the limits of all of them are set once below
     for (cx, cy), r, c in zip(centres, radii, faces):
-        ax.add_patch(Circle((cx, cy), r, facecolor=c, edgecolor="none", alpha=opacity(transparency, 0.85)))
+        ax.add_artist(Circle((cx, cy), r, facecolor=c, edgecolor="none", alpha=opacity(transparency, 0.85)))
     if len(table):
         reach = np.max(np.abs(centres) + radii[:, None]) * 1.05
+        ax.update_datalim([(-reach, -reach), (reach, reach)])
         ax.set_xlim(-reach, reach)
         ax.set_ylim(-reach, reach)
     ax.set_aspect("equal", adjustable="box")
@@ -1176,9 +1294,10 @@ def _draw_packed_dots(ctx, size, colour=None, transparency=None):
     if g:
         ax.legend(handles=[Patch(color=colour_of[lv], label=str(lv)) for lv in levels], title=g,
                   loc="upper left", bbox_to_anchor=(1.0, 1.0))
-    placed = table.assign(**{"packed x": centres[:, 0], "packed y": centres[:, 1]})
+    # the places of the circles stay inside (ctx.store), not as columns of the table the next words read: the
+    # circles have no x or y, and only the user's own columns are shown (write_names_on_dots reads the places)
     ctx.store["packed"] = (centres, radii)
-    ch._remember(ctx, "dots", placed, {"x": "packed x", "y": "packed y", "colour": g}, packed=True)
+    ch._remember(ctx, "dots", table, {"x": None, "y": None, "colour": g}, packed=True)
 
 
 def names_in_circles(ctx, names):
@@ -1192,13 +1311,16 @@ def names_in_circles(ctx, names):
 
 
 # ====================================================================== draw_bars(with_table_under=True)
-def _table_under_bars(ctx):
+def _table_under_bars(ctx, bars_step=None):
     """draw_bars(with_table_under=True): the numbers of the bars as a table under the chart (matplotlib Axes.table,
-    loc="bottom"): one row for each colour group, one column for each x; the names along x move into the table."""
+    loc="bottom"): one row for each colour group, one column for each x; the names along x move into the table.
+    Only the bars of the draw_bars that asked for the table (bars_step: each drawn bar remembers the step that drew
+    it), not bars another word or another draw_bars put on the same chart."""
     from matplotlib.container import BarContainer
 
     ax = ctx.ax
-    bars = [c for c in ax.containers if isinstance(c, BarContainer)]
+    bars = [c for c in ax.containers if isinstance(c, BarContainer) and len(c.patches)
+            and getattr(c.patches[0], "simplydata_step", None) is bars_step]
     if not bars:
         raise SimplydataError("with_table_under=True writes the numbers of the bars, but no bars were drawn.")
     names = [t.get_text() for t in ax.get_xticklabels()]
@@ -1214,7 +1336,10 @@ def _table_under_bars(ctx):
             near = [v for p, v in at.items() if abs(p - place) < 0.5]
             row.append(nice(near[0]) if near else "")
         rows.append(row)
-    if len(names_in_legend) == len(bars):  # one bar set for each colour group, in the legend's order
+    own = [str(c.get_label()) for c in bars]  # the colour group of each bar set, as matplotlib labelled it
+    if all(lab and not lab.startswith("_") for lab in own):
+        labels = own
+    elif len(names_in_legend) == len(bars):  # one bar set for each colour group, in the legend's order
         labels = names_in_legend
     else:
         labels = [(ctx.last or {}).get("y") or ""] * len(bars)
@@ -1247,10 +1372,22 @@ def draw_error_bars_3d(ctx, column):
     data = table.assign(_lo=below.to_numpy(), _hi=above.to_numpy())
     ax = ctx.ax
     ch = _charts()
-    groups = [(data, default_colour(ctx.settings))]
-    if group and not (ch._is_number_column(table[group]) and table[group].nunique() > 8):
-        groups = [(data[data[group] == lv], c)
-                  for lv, c in zip(ch._level_order(data, group), palette_for(data, group, ctx.settings))]
+    if group and ch._is_number_column(table[group]) and (table[group].nunique() > 8 or scales.wanted(ctx.settings)):
+        # the dots have a colour scale (draw_dots_3d's rule): each bar in the colour of its dot, from the same scale
+        values = pd.to_numeric(data[group], errors="coerce").to_numpy(float)
+        if scales.wanted(ctx.settings):
+            cmap, norm, _, _ = scales.scale_for(ctx, data[group], "draw_dots_3d")
+        else:
+            from matplotlib import colors as mcolors
+
+            cmap = matplotlib.colormaps[cues.colour_map(ctx)]
+            finite = values[np.isfinite(values)]
+            norm = mcolors.Normalize(*((finite.min(), finite.max()) if len(finite) else (0.0, 1.0)))
+        row_colours = [tuple(c) for c in cmap(norm(values))]
+        groups = [(data[[rc == c for rc in row_colours]], c) for c in dict.fromkeys(row_colours)]
+    else:  # one colour for each group, or the dots' one colour, as draw_dots_3d gave them
+        groups = [(rows, c) for (_, rows), c in zip(ch._groups(data, group),
+                                                     ch._group_colours(data, group, ctx, last.get("fixed_colour")))]
     for part, c in groups:
         part = part.dropna(subset=[x, y, z, "_lo", "_hi"])
         ax.errorbar(part[x].to_numpy(float), part[y].to_numpy(float), part[z].to_numpy(float),
@@ -1399,8 +1536,10 @@ class Gallery56Words:
         chart.draw_flow_arrows(x="east", y="north", slope_of="height") (with sdata.get_example("island"))
 
         Give the parts of each arrow along x and along y: part_x="u", part_y="v" (x_part= and y_part= work too);
-        or direction="current_direction" (compass degrees, the way it goes: 0 north, 90 east) with speed=; or
-        slope_of="height": arrows that point uphill, longer where it is steeper (for the way down, add a column of
+        or direction="current_direction" (compass degrees, the way it goes: 0 north, 90 east) with speed=. Wind
+        is often given as where it came from, as the "wind_direction" of sdata.get_example("weather") (draw_wind_rose
+        reads it that way): add 180 first, table.add_column("wind_to", "(wind_direction + 180) % 360"), then
+        direction="wind_to". Or slope_of="height": arrows that point uphill, longer where it is steeper (for the way down, add a column of
         minus the values first). colour="depth" colours the arrows by a column (a colour scale for numbers, one
         colour per group for words), colour="red" one colour; colour_changes_with="speed" colours them by their
         length (or by a column of that name).
@@ -1427,7 +1566,7 @@ class Gallery56Words:
             raise SimplydataError(f".{word}() needs both parts: part_x= and part_y=, for example {example}.")
         if way == "direction" and (direction is None or speed is None):
             raise SimplydataError(f'.{word}() needs both direction= and speed=, for example chart.{word}(x="lon", '
-                                  'y="lat", direction="wind_direction", speed="wind_speed").')
+                                  'y="lat", direction="current_direction", speed="current_speed").')
         self._check_choice(word, "drawn_as", drawn_as, FLOW_DRAWN_AS)
         cues.check_switch(word, "at_true_length", at_true_length)
         arrows = drawn_as == "arrows"

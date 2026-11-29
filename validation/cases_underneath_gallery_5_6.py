@@ -60,6 +60,9 @@ BANDS = '**{t.split(chr(10))[0]: float(t.split(chr(10))[1]) for t in f["texts"][
 PARTS = ('"sum of parts along x": float(np.nansum(f["arrows"][0][2])), '
          '"sum of parts along y": float(np.nansum(f["arrows"][0][3]))')
 COLOURS = '["#0072B2", "#E69F00", "#009E73"]'
+# the scale of z itself, read on both sides (1 when it is the one asked for)
+LOG_Z = '"z on a log scale": float(ax.get_zscale() == "log")'
+SYMLOG_Z = '"z on a log scale straight near 0": float(ax.get_zscale() == "symlog")'
 
 
 def _code(*parts: str) -> str:
@@ -152,22 +155,22 @@ def _three_d_cases(Case):
               "mtcars", _ours(_code("""
                 chart = sdata.chart(data).draw_dots_3d(x="wt", y="mpg", z="hp")
                 chart.use_log_scale_z()
-              """), "in_3d"),
+              """), "in_3d", extra=LOG_Z),
               _library(THREE_D, f"""
                 ax.set_zscale("log")
                 ax.scatter(data["wt"], data["mpg"], data["hp"], color={BLUE}, depthshade=False)
                 ax.set(xlabel="wt", ylabel="mpg", zlabel="hp")
-              """, "in_3d"), "matplotlib Axes3D.set_zscale(\"log\") + scatter"),
+              """, "in_3d", extra=LOG_Z), "matplotlib Axes3D.set_zscale(\"log\") + scatter"),
         _case(Case, "use_log_scale_z", "Seatbelts: rear-seat casualties on a log scale that is straight near 0",
               "Seatbelts", _ours(_code("""
                 chart = sdata.chart(data).draw_dots_3d(x="month_of_year", y="year", z="rear")
                 chart.use_log_scale_z(through_zero=True)
-              """), "in_3d"),
+              """), "in_3d", extra=SYMLOG_Z),
               _library(THREE_D, f"""
                 ax.set_zscale("symlog")
                 ax.scatter(data["month_of_year"], data["year"], data["rear"], color={BLUE}, depthshade=False)
                 ax.set(xlabel="month_of_year", ylabel="year", zlabel="rear")
-              """, "in_3d"), "matplotlib Axes3D.set_zscale(\"symlog\") + scatter", option="through_zero="),
+              """, "in_3d", extra=SYMLOG_Z), "matplotlib Axes3D.set_zscale(\"symlog\") + scatter", option="through_zero="),
         _case(Case, "draw_surface", "Seatbelts: drivers killed as a surface in one colour", "Seatbelts",
               _ours(f'chart = sdata.chart(data).draw_surface({SB_XYZ}, colour="steelblue")', "faces_3d", "in_3d"),
               _library(THREE_D, SB_GRID + f"""

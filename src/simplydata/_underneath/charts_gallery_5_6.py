@@ -19,7 +19,8 @@ _GRID = _IMPORT + '''            df = pd.read_csv("island.csv")
 _LABELS_3D = '            ax.set(xlabel="east", ylabel="north", zlabel="height")\n'
 _BAR_3D = '            ax.figure.colorbar({0}, ax=ax, shrink=0.6, pad=0.1, label="{1}")\n'
 _WEATHER_PARTS = _IMPORT + '''            df = pd.read_csv("weather.csv")
-            way = np.deg2rad(df["wind_direction"])
+            df["wind_to"] = (df["wind_direction"] + 180) % 360  # the wind is given as where it came from
+            way = np.deg2rad(df["wind_to"])
             u, v = df["wind_speed"] * np.sin(way), df["wind_speed"] * np.cos(way)
             fig, ax = plt.subplots()
 '''
@@ -175,13 +176,16 @@ ENTRIES = [
         option="direction=",
         data="weather",
         ours='''
-            chart = sdata.chart(sdata.get_example("weather"))
-            chart.draw_flow_arrows(x="month_number", y="temperature", direction="wind_direction", speed="wind_speed")
+            weather = sdata.get_example("weather")
+            weather.add_column("wind_to", "(wind_direction + 180) % 360")
+            chart = sdata.chart(weather)
+            chart.draw_flow_arrows(x="month_number", y="temperature", direction="wind_to", speed="wind_speed")
         ''',
         code={"matplotlib": _code(_IMPORT, f'''
             df = pd.read_csv("weather.csv")
-            # draw_flow_arrows(x="month_number", y="temperature", direction="wind_direction", speed="wind_speed")
-            way = np.deg2rad(df["wind_direction"])
+            df["wind_to"] = (df["wind_direction"] + 180) % 360  # the wind is given as where it came from
+            # draw_flow_arrows(x="month_number", y="temperature", direction="wind_to", speed="wind_speed")
+            way = np.deg2rad(df["wind_to"])
             u, v = df["wind_speed"] * np.sin(way), df["wind_speed"] * np.cos(way)  # (1)
             fig, ax = plt.subplots()
             ax.quiver(df["month_number"], df["temperature"], u, v, color="{_BLUE}")
@@ -189,8 +193,9 @@ ENTRIES = [
         compare="chart",
         check=("arrows",),
         choices=("direction= is compass degrees the way the flow goes (0 north, up; 90 east, right): the part "
-                 "along x is speed x sin(direction), along y speed x cos(direction). Wind given as where it comes "
-                 "from needs 180 added first.",),
+                 "along x is speed x sin(direction), along y speed x cos(direction). The weather example's "
+                 "wind_direction is where the wind came from (as draw_wind_rose reads it), so 180 is added first, "
+                 "in a column of your own (wind_to).",),
         also=LOOK,
     ),
     Entry(
@@ -198,8 +203,10 @@ ENTRIES = [
         option='drawn_as="wind barbs"',
         data="weather",
         ours='''
-            chart = sdata.chart(sdata.get_example("weather"))
-            chart.draw_flow_arrows(x="month_number", y="temperature", direction="wind_direction", speed="wind_speed",
+            weather = sdata.get_example("weather")
+            weather.add_column("wind_to", "(wind_direction + 180) % 360")
+            chart = sdata.chart(weather)
+            chart.draw_flow_arrows(x="month_number", y="temperature", direction="wind_to", speed="wind_speed",
                                    drawn_as="wind barbs")
         ''',
         code={"matplotlib": _code(_WEATHER_PARTS, f'''
@@ -237,14 +244,16 @@ ENTRIES = [
         option="legend_arrow=",
         data="weather",
         ours='''
-            chart = sdata.chart(sdata.get_example("weather"))
-            chart.draw_flow_arrows(x="month_number", y="temperature", direction="wind_direction", speed="wind_speed",
-                                   legend_arrow=10, unit="m/s")
+            weather = sdata.get_example("weather")
+            weather.add_column("wind_to", "(wind_direction + 180) % 360")
+            chart = sdata.chart(weather)
+            chart.draw_flow_arrows(x="month_number", y="temperature", direction="wind_to", speed="wind_speed",
+                                   legend_arrow=10, unit="km/h")
         ''',
         code={"matplotlib": _code(_WEATHER_PARTS, f'''
-            # draw_flow_arrows(..., legend_arrow=10, unit="m/s")
+            # draw_flow_arrows(..., legend_arrow=10, unit="km/h")
             arrows = ax.quiver(df["month_number"], df["temperature"], u, v, color="{_BLUE}")
-            ax.quiverkey(arrows, 0.80, 0.04, 10, "10 m/s", labelpos="E", coordinates="axes")   # (1)
+            ax.quiverkey(arrows, 0.80, 0.04, 10, "10 km/h", labelpos="E", coordinates="axes")   # (1)
             ax.set(xlabel="month_number", ylabel="temperature")''')},
         compare="chart",
         check=("arrows",),

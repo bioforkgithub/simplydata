@@ -582,3 +582,185 @@ def test_table_under_bars():
     assert labels == ["fire", "flood"] and names == ["2020", "2021"] and rows == [["3", "4"], ["1", "2"]]
     with pytest.raises(SimplydataError, match="upright"):
         sdata.chart(t).draw_bars(x="year", y="loss", sideways=True, with_table_under=True)
+
+
+# ====================================================================== review fixes (each fails on 60cedbd)
+def _drawn(ax):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    FigureCanvasAgg(ax.figure).draw()  # quiver works out its scale (and the key arrow its shape) when drawn
+    return ax
+
+
+def test_flow_arrows_of_all_groups_share_one_length_scale():
+    """colour= a column of groups: one quiver for every arrow, so an arrow of 10 is drawn 10 times as long as an
+    arrow of 1 in any group, and the key arrow (legend_arrow=1) is as long as the arrows of 1. One quiver per group
+    scaled each group by itself (both groups' arrows drawn the same length) and keyed only the last group."""
+    from matplotlib.quiver import Quiver, QuiverKey
+
+    t = pd.DataFrame({"x": [0.0, 1, 2, 3], "y": [0.0, 0, 0, 0], "u": [1.0, 1, 10, 10], "v": [0.0, 0, 0, 0],
+                      "g": ["a", "a", "b", "b"]})
+    ax = _drawn(draw(sdata.chart(t).draw_flow_arrows(x="x", y="y", part_x="u", part_y="v", colour="g",
+                                                     legend_arrow=1)).ax)
+    arrows = [c for c in ax.collections if isinstance(c, Quiver)]
+    lengths = {}
+    for q in arrows:
+        for u, path in zip(q.U, q.get_paths()):
+            lengths.setdefault(float(u), []).append(float(np.ptp(path.vertices[:, 0])))
+    assert np.allclose(lengths[10.0], 10 * np.array(lengths[1.0]), rtol=1e-6)
+    key = [a for a in ax.get_children() if isinstance(a, QuiverKey)][0]
+    assert key.Q.N == 4  # the key measures the quiver of every arrow
+    key_length = float(np.ptp(key.vector.get_paths()[0].vertices[:, 0]))
+    assert np.isclose(key_length, lengths[1.0][0], rtol=1e-6)
+    faces = arrows[0].get_facecolor()
+    assert len(arrows) == 1 and len({tuple(c) for c in faces[:2]}) == 1 and tuple(faces[0]) != tuple(faces[2])
+    assert [x.get_text() for x in ax.get_legend().get_texts()] == ["a", "b"]
+
+
+def test_flow_bands_one_band_and_two_starts_into_one_end():
+    """A single band A -> B is one diagram from A; A -> B and C -> B is one diagram at B with two named bands in
+    and one band out named B. Both were refused with "0 places to start from ()"."""
+    one = pd.DataFrame({"a": ["A"], "b": ["B"], "n": [5.0]})
+    plan = draw(sdata.chart(one).draw_flow_bands(links_from="a", links_to="b", strength="n")).store["flow_bands"]
+    assert [(d["name"], d["flows"], d["labels"]) for d in plan] == [("A", [5.0, -5.0], ["A", "B"])]
+    two = pd.DataFrame({"a": ["A", "C"], "b": ["B", "B"], "n": [5.0, 3]})
+    plan = draw(sdata.chart(two).draw_flow_bands(links_from="a", links_to="b", strength="n")).store["flow_bands"]
+    assert [(d["name"], d["flows"], d["labels"]) for d in plan] == [("B", [5.0, 3.0, -8.0], ["A", "C", "B"])]
+
+
+def test_flow_bands_draw_every_band_or_refuse():
+    """S -> M -> E with X -> E: X -> E was dropped without a word; now E is a diagram joined to M, with X as a named
+    band in. A separate pair next to a diagram (P -> Q) was dropped too; now the table is refused as two parts."""
+    from simplydata.words.gallery_3d_flow import flow_plan
+
+    t = pd.DataFrame({"a": ["S", "M", "X"], "b": ["M", "E", "E"], "n": [10.0, 10, 5]})
+    plan = flow_plan(t, "a", "b", "n")
+    assert [d["name"] for d in plan] == ["M", "E"]
+    assert plan[1]["flows"] == [10.0, 5.0, -15.0] and plan[1]["labels"] == [None, "X", "E"]
+    assert plan[1]["prior"] == 0 and plan[1]["connect"] == (1, 0)
+    draw(sdata.chart(t).draw_flow_bands(links_from="a", links_to="b", strength="n"))  # matplotlib joins them
+    apart = pd.DataFrame({"a": ["S", "M", "M", "P"], "b": ["M", "E", "F", "Q"], "n": [10.0, 6, 4, 2]})
+    with pytest.raises(SimplydataError, match="Draw each part on its own chart"):
+        flow_plan(apart, "a", "b", "n")
+
+
+def test_wind_examples_turn_where_it_came_from_into_the_way_it_goes():
+    """The weather example's wind_direction is where the wind came from; direction= is the way the flow goes. Every
+    example adds 180 first (a column wind_to), the help says so, and the key arrow is in km/h like wind_speed."""
+    from simplydata._underneath import charts_gallery_5_6 as entries
+
+    flows = [e for e in entries.ENTRIES if e.word == "draw_flow_arrows" and e.data == "weather"]
+    assert flows
+    for e in flows:
+        assert 'direction="wind_direction"' not in e.ours
+        assert '"(wind_direction + 180) % 360"' in e.ours and 'direction="wind_to"' in e.ours
+        assert all('df["wind_direction"] + 180' in c for c in e.code.values())
+    key = [e for e in flows if e.option == "legend_arrow="][0]
+    assert 'unit="km/h"' in key.ours and "m/s" not in key.ours
+    help_text = sdata.chart(pd.DataFrame({"a": [1]})).draw_flow_arrows.__doc__
+    assert "came from" in help_text and "(wind_direction + 180) % 360" in help_text
+
+
+def _pack_every_place(radii):
+    """The packing as first written (60cedbd): every place round every circle tried, in order of nearness to the
+    middle. The quick version must put every circle in exactly the same place."""
+    radii = np.asarray(radii, dtype=float)
+    order = np.argsort(-radii, kind="stable")
+    centres = np.zeros((len(radii), 2))
+    placed = []
+    angles = np.linspace(0, 2 * np.pi, 36, endpoint=False)
+    gap = 0.02 * radii.max()
+    for k, i in enumerate(order):
+        r = radii[i]
+        if k == 0:
+            placed.append(i)
+            continue
+        done = np.array(placed)
+        reach = radii[done] + r + gap
+        cand = (centres[done][:, None, :] + reach[:, None, None] *
+                np.stack([np.cos(angles), np.sin(angles)], axis=1)[None, :, :]).reshape(-1, 2)
+        middle = np.average(centres[done], axis=0, weights=radii[done] ** 2)
+        for c in cand[np.argsort(np.hypot(*(cand - middle).T), kind="stable")]:
+            if np.all(np.hypot(*(centres[done] - c).T) >= radii[done] + r + gap * 0.999):
+                centres[i] = c
+                break
+        placed.append(i)
+    return centres
+
+
+def test_packed_circles_quick_and_in_the_same_places():
+    """1,000 circles packed in well under the limit (the first version took more than 10 minutes), and on smaller
+    tables every circle exactly where trying every place puts it (same result, same order every run)."""
+    import time
+
+    from simplydata.words.gallery_3d_flow import pack_circles
+
+    rng = np.random.default_rng(7)
+    for radii in (np.sqrt(rng.lognormal(size=70)), rng.uniform(0, 3, 60), np.ones(50),
+                  np.sqrt(rng.integers(0, 4, 60).astype(float))):
+        assert np.array_equal(pack_circles(radii), _pack_every_place(radii))
+    radii = np.sqrt(np.random.default_rng(1).lognormal(size=1000) / np.pi)
+    start = time.perf_counter()
+    centres = pack_circles(radii)
+    assert time.perf_counter() - start < 30  # a few seconds here; generous for a slow computer
+    gaps = np.hypot(*(centres[:, None, :] - centres[None, :, :]).transpose(2, 0, 1)) - radii[:, None] - radii[None, :]
+    np.fill_diagonal(gaps, np.inf)
+    assert gaps.min() >= 0
+
+
+def test_memory_check_of_the_cubes_grid_is_honest(monkeypatch):
+    """The grid of draw_cubes_3d is checked at about 200 bytes or more for each place (measured: 152 bytes by
+    tracemalloc and more at the peak of the process on a 60 x 60 x 60 grid); 80 was too low."""
+    from simplydata.words import gallery_3d_flow as g
+
+    asked = []
+    monkeypatch.setattr(g, "need_memory", lambda word, size, what, instead: asked.append(size))
+    t = pd.DataFrame({"x": [1, 40], "y": [1, 40], "z": [1, 40]})
+    draw(sdata.chart(t).draw_cubes_3d(x="x", y="y", z="z"))
+    assert asked and asked[0] >= 200 * 40 ** 3
+
+
+def test_error_bars_in_3d_take_the_colours_of_their_dots():
+    """draw_error_bars(column_z=) after draw_dots_3d: with a colour scale (a number column of more than 8 values)
+    each bar in the colour of its dot, and with one colour name the bars in that colour. Both were drawn in the
+    usual blue."""
+    from matplotlib.colors import to_rgba
+    from mpl_toolkits.mplot3d.art3d import Path3DCollection
+
+    t = pd.DataFrame({"x": np.arange(10.0), "y": np.arange(10.0) % 3, "z": np.arange(10.0) ** 1.5,
+                      "depth": np.arange(10.0) * 7, "err": np.full(10, 0.5)})
+    ctx = draw(sdata.chart(t).draw_dots_3d(x="x", y="y", z="z", colour="depth").draw_error_bars(column_z="err"))
+    dots = [c for c in ctx.ax.collections if isinstance(c, Path3DCollection)][0]
+    want = {float(x): tuple(np.round(c, 6)) for x, c in zip(t.x, dots.to_rgba(t.depth.to_numpy()))}
+    got = {}
+    for bars in (c for c in ctx.ax.collections if isinstance(c, Line3DCollection)):
+        colour = tuple(np.round(bars.get_color()[0], 6))
+        for seg in bars._segments3d:
+            got[float(seg[0][0])] = colour
+    assert got == want
+    red = draw(sdata.chart(t).draw_dots_3d(x="x", y="y", z="z", colour="red").draw_error_bars(column_z="err"))
+    colours = {tuple(np.round(c.get_color()[0], 6)) for c in red.ax.collections if isinstance(c, Line3DCollection)}
+    assert colours == {tuple(np.round(to_rgba("red"), 6))}
+
+
+def test_table_under_bars_has_only_the_bars_that_asked_for_it():
+    """with_table_under=True on one draw_bars: bars that a later draw_bars (without the option) puts on the same
+    chart are not read into the table. They were added as another row."""
+    t = pd.DataFrame({"year": ["2020", "2021"], "loss": [3.0, 4], "cost": [1.0, 2]})
+    chart = sdata.chart(t).draw_bars(x="year", y="loss", with_table_under=True).draw_bars(x="year", y="cost")
+    labels, names, rows = draw(chart).store["table_under"]
+    assert rows == [["3", "4"]] and names == ["2020", "2021"]
+
+
+def test_packed_dots_keep_their_places_out_of_the_table():
+    """draw_dots(packed_together=True): the places of the circles are not columns the next words read or show
+    ("packed x" and "packed y" were); a word that needs x and y says plainly that packed circles have none."""
+    t = pd.DataFrame({"name": list("abc"), "size": [3.0, 2, 1]})
+    ctx = draw(sdata.chart(t).draw_dots(size="size", packed_together=True))
+    assert list(ctx.last["table"].columns) == ["name", "size"]
+    assert ctx.last["x"] is None and ctx.last["y"] is None
+    with pytest.raises(SimplydataError) as wrong:
+        draw(sdata.chart(t).draw_dots(size="size", packed_together=True).write_names_on_dots("nmae"))
+    assert "packed" not in str(wrong.value)
+    with pytest.raises(SimplydataError, match="no x or y"):
+        draw(sdata.chart(t).draw_dots(size="size", packed_together=True).fit_line())
