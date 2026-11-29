@@ -93,6 +93,11 @@ def share_one_scale(bars, step):
     if not bars:
         raise SimplydataError(f"{step}(with_one_colour_bar=...) found no colour bar to share: it is for charts with a "
                               "colour scale, such as draw_heatmap() or draw_contour().")
+    for bar in bars:
+        centred = getattr(bar.mappable, "simplydata_centred_map", None)
+        if centred is not None:  # a heat map centred on 0 by seaborn: its map was cut to its own range, so the
+            bar.mappable.set_cmap(matplotlib.colormaps[centred])  # whole map goes back, centred on 0 for all
+            bar.mappable.norm.simplydata_middle = 0.0
     maps = list(dict.fromkeys(b.mappable.cmap.name for b in bars))
     norms = [b.mappable.norm for b in bars]
     kinds = list(dict.fromkeys(type(n).__name__ for n in norms))

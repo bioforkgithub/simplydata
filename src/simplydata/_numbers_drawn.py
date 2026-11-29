@@ -292,7 +292,8 @@ def _segment_rows(rows, panel, layer, coll, kind, series):
     """Stems, error bars and other line segments: an upright segment gives its x, its end (y) and its
     low and high ends; a level one its y and its left and right ends (low, high)."""
     segments = coll.get_segments()
-    colours = _each_colour(coll.get_colors(), len(segments))
+    # pieces coloured by numbers (draw_lines(colour_changes_with=)) get their colours the way drawing gives them
+    colours = _each_colour(_mapped(coll).get_colors(), len(segments))
     for piece, (seg, colour) in enumerate(zip(segments, colours)):
         seg = np.asarray(seg, dtype=float)
         if len(seg) < 2:

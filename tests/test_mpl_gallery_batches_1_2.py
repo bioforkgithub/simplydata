@@ -137,6 +137,30 @@ def test_one_colour_bar_for_each_row_and_each_column(small):
         _page(hill, "every row")
 
 
+def test_one_colour_bar_for_heatmaps_on_both_sides_of_zero(small):
+    """Heat maps with numbers on both sides of 0 are centred on 0 by seaborn (center=0), which cuts a piece of the
+    two-sided map for each chart's own range. Sharing only the ends left each chart its own piece, so 0 was white on
+    one chart and blue on the other, and the bar matched only the first. Now one colour is one number on every chart
+    and on the bar, and 0 is the white middle of RdBu_r."""
+    import matplotlib
+
+    from simplydata.words.layout import colour_bars_in
+
+    a = sdata.chart(small.assign(height=small["height"] - 1))
+    b = sdata.chart(small.assign(height=small["height"] * 4 + 3))
+    a.draw_heatmap(x="east", y="north", value="height")
+    b.draw_heatmap(x="east", y="north", value="height")
+    fig = sdata.put_side_by_side(a, b, with_one_colour_bar=True).as_matplotlib()
+    bar, = colour_bars_in(fig)
+    meshes = [c for ax in fig.get_axes() if ax is not bar.ax for c in ax.collections if isinstance(c, QuadMesh)]
+    assert len(meshes) == 2
+    for value in (-4.0, 0.0, 2.0, 8.0):
+        seen = [m.cmap(m.norm(value)) for m in meshes] + [bar.mappable.cmap(bar.mappable.norm(value))]
+        assert all(np.allclose(s, seen[0]) for s in seen), value
+    assert np.allclose(meshes[0].cmap(meshes[0].norm(0.0)), matplotlib.colormaps["RdBu_r"](0.5))
+    assert meshes[0].norm.vmin == -meshes[0].norm.vmax
+
+
 def test_one_colour_bar_needs_the_same_colour_scale(small):
     hill = small
     a, b = sdata.chart(hill), sdata.chart(hill)
@@ -311,6 +335,17 @@ def test_colour_bar_inside(hill):
         sdata.chart(hill).put_colour_bar_inside("middle")
 
 
+def test_colour_bar_inside_is_not_read_as_cells_of_the_chart(hill):
+    """chart.get_numbers_drawn() reads the heat map's cells only: the colour bar inside the chart is a colour bar,
+    as one beside it (it was read as a second heat map of 256 cells before)."""
+    chart = sdata.chart(hill)
+    chart.draw_heatmap(x="east", y="north", value="height")
+    chart.put_colour_bar_inside("top right")
+    drawn = chart.get_numbers_drawn().as_pandas()
+    assert len(drawn) == len(hill) and set(drawn["kind"]) == {"cell"}
+    assert drawn["value"].sum() == pytest.approx(hill["height"].sum())
+
+
 # ====================================================================== F: contours
 def test_numbers_and_decimals_on_level_lines(hill):
     """Contour Demo / Contour Label Demo: clabel on filled maps too (with_numbers=True), fmt by with_decimals=."""
@@ -443,6 +478,19 @@ def test_line_that_changes_colour_along_it():
         sdata.chart(t.assign(g=["a", "b"] * 20)).draw_lines(x="x", y="y", colour="g", colour_changes_with="speed")
 
 
+def test_numbers_drawn_read_the_colour_of_each_piece():
+    """chart.get_numbers_drawn() reads the colour each piece of a colour_changes_with= line is drawn in (it read
+    the collection's plain colour before, the same for every piece)."""
+    x = np.linspace(0, 10, 40)
+    t = pd.DataFrame({"x": x, "y": np.sin(x), "speed": np.cos(x)})
+    chart = sdata.chart(t)
+    chart.draw_lines(x="x", y="y", colour_changes_with="speed")
+    drawn = chart.get_numbers_drawn().as_pandas()
+    lines = [c for c in draw(chart).ax.collections if isinstance(c, LineCollection)][0]
+    own = [mcolors.to_hex(c) for c in lines.cmap(lines.norm((np.cos(x)[:-1] + np.cos(x)[1:]) / 2))]
+    assert list(drawn["colour"][::2]) == own  # two rows for each piece, its two ends
+
+
 def test_line_coloured_by_threshold():
     """Color by y-value: colour_changes_with= the y column, with steps= at the thresholds (BoundaryNorm)."""
     x = np.linspace(0, 10, 40)
@@ -549,6 +597,29 @@ def test_names_at_the_end_of_lines(weather):
         plain = sdata.chart(weather)
         plain.draw_lines(x="month_number", y="temperature")
         plain.write_names_at_end_of_lines()
+
+
+def test_shade_where_shades_halfway_to_the_neighbours():
+    """Each x where the condition holds is shaded halfway to its neighbours, so a single day shows; before, the band
+    ran only from the first to the last x of each stretch, and a single day (5, and 9 at the end) had no width."""
+    t = pd.DataFrame({"day": range(10), "flow": range(10), "rain": [0, 6, 7, 0, 0, 9, 0, 0, 0, 8]})
+    chart = sdata.chart(t)
+    chart.draw_lines(x="day", y="flow")
+    chart.shade_where("rain > 5")
+    shape = draw(chart).store["shaded_where"][2]
+    stretches = sorted((p.vertices[:, 0].min(), p.vertices[:, 0].max()) for p in shape.get_paths())
+    assert stretches == [(0.5, 2.5), (4.5, 5.5), (8.5, 9.0)]
+    dates = t.assign(day=pd.date_range("2026-01-01", periods=10))
+    chart = sdata.chart(dates)
+    chart.draw_lines(x="day", y="flow")
+    chart.shade_where("rain > 5")
+    shape = draw(chart).store["shaded_where"][2]
+    widths = sorted(p.vertices[:, 0].max() - p.vertices[:, 0].min() for p in shape.get_paths())
+    assert widths == pytest.approx([0.5, 1.0, 2.0])  # in days
+    nothing = sdata.chart(t)
+    nothing.draw_lines(x="day", y="flow")
+    nothing.shade_where("rain > 50")
+    assert not any(len(p.vertices) for p in draw(nothing).store["shaded_where"][2].get_paths())
 
 
 # ====================================================================== K: the hat graph

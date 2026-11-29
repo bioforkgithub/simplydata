@@ -760,9 +760,9 @@ def condition_rows(frame, condition, word):
 
 def _draw_shade_where(ctx, condition, colour):
     """shade_where("rain > 5"): a light band from the bottom to the top of the chart over every stretch of x where
-    the condition holds (matplotlib fill_between(x, 0, 1, where=, transform=get_xaxis_transform())). Each x where it
-    holds is shaded halfway to its neighbours (step="mid"), so a single x shows too; when several rows share an x,
-    it is shaded when the condition holds in any of them."""
+    the condition holds (matplotlib fill_between(edges, 0, 1, transform=get_xaxis_transform())). Each x where it
+    holds is shaded halfway to its neighbours (to the x itself at the two ends of the axis), so a single x shows too;
+    when several rows share an x, it is shaded when the condition holds in any of them."""
     last = ctx.last
     if not last or not last.get("x") or last.get("kind") in ("pie", "heatmap", "polar", "dots_3d", "surface"):
         raise SimplydataError('.shade_where() shades stretches along x, so it needs a chart with an x axis first, '
@@ -779,8 +779,28 @@ def _draw_shade_where(ctx, condition, colour):
         xs = list(per_x.index)
     else:
         xs = list(np.asarray(ctx.ax.xaxis.convert_units(list(per_x.index)), dtype=float))
-    shape = ctx.ax.fill_between(xs, 0, 1, where=per_x.to_numpy(dtype=bool), step="mid", color=colour, alpha=0.2,
-                                linewidth=0, zorder=0, transform=ctx.ax.get_xaxis_transform())
+    places = np.asarray(ctx.ax.xaxis.convert_units(xs), dtype=float)  # dates as matplotlib's day numbers
+    holds_at = per_x.to_numpy(dtype=bool)
+    # each stretch of neighbouring x where it holds runs from halfway to the x before it to halfway to the x after it
+    # (fill_between(where=, step="mid") would start and end at the x themselves, leaving a single x unshaded); an
+    # empty value after each stretch ends it there
+    middles = (places[:-1] + places[1:]) / 2
+    left, right = np.r_[places[:1], middles], np.r_[middles, places[-1:]]
+    edges, tops, at = [], [], 0
+    while at < len(places):
+        if not holds_at[at]:
+            at += 1
+            continue
+        end = at
+        while end + 1 < len(places) and holds_at[end + 1]:
+            end += 1
+        edges += [left[at], right[end], right[end]]
+        tops += [1.0, 1.0, np.nan]
+        at = end + 1
+    if not edges:  # it holds nowhere: nothing is shaded
+        edges, tops = [places[0], places[0]], [np.nan, np.nan]
+    shape = ctx.ax.fill_between(edges, 0, tops, color=colour, alpha=0.2, linewidth=0, zorder=0,
+                                transform=ctx.ax.get_xaxis_transform())
     ctx.store["shaded_where"] = (list(per_x.index), per_x.to_numpy(dtype=bool), shape)
 
 

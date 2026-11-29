@@ -1208,6 +1208,10 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None, smoothe
     with _quiet():
         sns.heatmap(wide, **kw)
     mesh = [c for c in ax.collections if c not in before][0]
+    if kw.get("center") == 0:
+        # seaborn's center=0 cuts its own piece of the two-sided map for this chart's range; with_one_colour_bar=
+        # puts the whole map back, centred on 0, so one colour is one number on every chart (layout.share_one_scale)
+        mesh.simplydata_centred_map = kw["cmap"]
     ax.grid(False)
     ax.tick_params(axis="y", rotation=0)
     if y is None and value is not None:  # one strip: no names along y

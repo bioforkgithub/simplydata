@@ -6904,3 +6904,213 @@ BASIS["table.find_values_at"] = dataclasses.replace(_entry, checks=(
     "system of (points + 3) x (points + 3) numbers, whose time grows with the cube of the points (about 10 seconds at "
     "4,000 on a laptop); above that a sentence suggests joined_by=\"straight lines\" (simplydata's own limit, memory "
     "batch 2).").strip())
+
+# ---------------------------------------------------------------- matplotlib gallery, batches 1-2 (names approved by
+# Manish 2026-11-29): the colour scale and the colour bar, contours, hill shading, lines and bands, the hat graph,
+# error bars and spectra
+BASIS["put_colour_bar_inside"] = _b(
+    "A slim bar inside the chart, 0.035 of it wide and 0.4 of it high, at the place asked for (\"top right\" when "
+    "none is given; matplotlib inset_axes with Figure.colorbar(cax=)); on the right its numbers face inwards.",
+    "where= \"top left\", \"bottom right\", \"bottom left\", \"right\", \"left\", \"top\" or \"bottom\" (lying "
+    "down); put_colour_bar_at_bottom() and the others keep it outside.",
+    "Showing results: the map gets the room the bar took beside it, and a bar in an empty corner is read next to "
+    "the colours it explains.", (), "P5", "where= is one of the eight places of put_legend_inside.",
+    "starting value")
+BASIS["shade_where"] = _b(
+    "A light grey band (alpha 0.2) from the bottom to the top of the chart over every x where the condition holds, "
+    "halfway to the neighbouring x on each side (to the x itself at the ends of the axis; matplotlib fill_between "
+    "with transform= the x axis's own); an x shared by several rows is shaded when any of them holds.",
+    "colour=; shade_between_x() for one stretch given by its ends.",
+    "Showing results: a light band behind the data marks the stretches without hiding anything, as in "
+    "shade_between_x(); shading halfway to the neighbours lets a single x show.", (), "P5",
+    "The condition is checked as in keep_rows_where; a wrong column stops on your line.", "starting value")
+BASIS["write_names_at_end_of_lines"] = _b(
+    "Each group's name 6 points right of the last point of its line, in the line's colour; names closer than one "
+    "line of text moved apart up and down; the legend taken away.",
+    "colour= one colour for every name; leave the word out to keep the legend.",
+    "Showing results: a name next to its line is read without going back and forth to a legend.", (), "P5",
+    "Only after draw_lines(colour=a column).", "starting value")
+BASIS["use_colour_scale colour_below="] = _b(
+    "Numbers below the low end get the colour given instead of the end colour (matplotlib Colormap.with_extremes"
+    "(under=)), and the colour bar ends in an arrow of that colour.",
+    "colour_above= for the high end; leave it out to give them the end colour.",
+    "Showing results: a colour of its own marks the numbers beyond the scale instead of hiding them in the end "
+    "colour.", (), "P5", "A colour name matplotlib knows.", "convention")
+BASIS["use_colour_scale colour_above="] = _b(
+    "Numbers above the high end get the colour given (Colormap.with_extremes(over=)), with an arrow of that colour "
+    "at the top of the colour bar.",
+    "colour_below= for the low end.",
+    "Showing results: a colour of its own marks the numbers beyond the scale.", (), "P5",
+    "A colour name matplotlib knows.", "convention")
+BASIS["use_colour_scale colour_for_empty_cells="] = _b(
+    "Empty cells drawn in the colour given (Colormap.with_extremes(bad=)) instead of being left out.",
+    "Leave it out: empty cells stay blank.",
+    "Showing results: a missing value then shows as missing rather than as the background.", (), "P5",
+    "A colour name matplotlib knows.", "convention")
+BASIS["use_colour_scale stretch="] = _b(
+    "stretch=\"square root\" is the power 0.5 (matplotlib PowerNorm(gamma=0.5)); a number is that power.",
+    "log=True for a log scale; steps= for bands.",
+    "Showing results: a power below 1 gives more colours to the small numbers when a few large ones would take "
+    "most of the scale; it cannot be joined with log=, middle= or steps=, which bend the scale their own way.",
+    (), "P5", "A power bigger than 0; not with log=, middle= or steps=.", "convention")
+BASIS["use_colour_scale log="] = _b(
+    "log=\"both signs\": a log scale on both sides of 0 (matplotlib SymLogNorm, base 10), straight between "
+    "-log_from and log_from, on the two-sided map \"blue to red\" going equally far below and above 0; without "
+    "log_from= it starts at the smallest size above 0, rounded down to a power of 10, but never more than 6 powers "
+    "of 10 below the biggest.",
+    "log=True for numbers all above 0; log_from= the size where the log part starts.",
+    "Showing results: numbers spanning several powers of 10 on both sides of 0 keep their sign in the colour; a "
+    "log part longer than 6 powers of 10 would spend most colours on sizes too small to matter.", (), "P5",
+    "Not with middle= or steps=.", "starting value")
+BASIS["use_colour_scale log_from="] = _b(
+    "The size where the log part starts (matplotlib SymLogNorm linthresh=); the scale is straight between -log_from "
+    "and log_from.",
+    "Leave it out: found from the numbers (log=\"both signs\").",
+    "Showing results: the straight middle keeps the sizes near 0, where a log has no value, readable.", (), "P5",
+    "Only with log=\"both signs\"; a number bigger than 0.", "convention")
+BASIS["draw_heatmap transparency="] = _b(
+    "transparency= a column: each cell as see-through as its value says, 0 solid and 1 gone (matplotlib alpha = 1 - "
+    "the value).",
+    "transparency= a number for every cell alike.",
+    "Showing results: uncertain cells fade, so the colour and its certainty are read together.", (), "P5",
+    "The column's values from 0 to 1.", "starting value")
+BASIS["draw_heatmap with_true_spacing="] = _b(
+    "Each cell at its own x and y, its edges halfway between neighbouring centres and as far again at the ends "
+    "(matplotlib pcolormesh(shading=\"nearest\")).",
+    "Leave it out: the cells evenly spaced, one for each value (seaborn heatmap).",
+    "Showing results: unevenly spaced numbers (depths, days) keep their distances.", (), "P5",
+    "Numbers on x and y, with at least 2 values each.", "convention")
+BASIS["draw_heatmap only_non_zero="] = _b(
+    "The cells that are not 0 in one colour, the others blank (the rule of matplotlib spy(precision=0)); empty cells "
+    "count as 0; no colour bar.",
+    "Leave it out for the numbers in colour.",
+    "Showing results: the pattern of a sparse grid (which cells are filled) is what is read, not the sizes.", (),
+    "P5", "", "convention")
+BASIS["draw_heatmap with_height_lines="] = _b(
+    "Lines of equal height over the cells, through the cell centres, at 8 heights chosen by matplotlib (or the "
+    "steps of use_colour_scale(steps=)), in the colour of the text (matplotlib contour).",
+    "draw_contour() for the lines alone.",
+    "Showing results: the lines show the shape where neighbouring colours are hard to tell apart.", (), "P5",
+    "At least 2 rows and 2 columns of numbers.", "starting value")
+BASIS["draw_heatmap light_from="] = _b(
+    "light_from=\"top left\" (True): a light from the compass angle 315 degrees, 45 degrees high (matplotlib "
+    "LightSource(azdeg=315, altdeg=45)), blended over the colours (blend_mode=\"overlay\").",
+    "\"top\", \"left\" ... or a compass angle in degrees.",
+    "Showing results: maps are lit from the top left by custom, and a light from below makes hills look like "
+    "valleys.", (), "P5", "Every cell filled: light and shadow come from the slope between neighbours.",
+    "convention")
+BASIS["draw_contour with_numbers="] = _b(
+    "The height of each line written on it (matplotlib clabel), in the colour of the text: on line maps unless "
+    "with_numbers=False, on filled maps only when asked.",
+    "with_decimals= the decimals written.",
+    "Showing results: on a filled map the colour bar gives the heights, and numbers on every edge would crowd it.",
+    (), "P5", "with_decimals= needs the numbers written.", "convention")
+BASIS["draw_contour with_decimals="] = _b(
+    "Each height written with that many decimals (clabel fmt=).",
+    "Leave it out: matplotlib chooses.",
+    "Showing results: as many decimals as the heights need, no more.", (), "P5",
+    "A whole number from 0; not with with_numbers=False.", "starting value")
+BASIS["draw_contour only_at="] = _b(
+    "Only the heights given (matplotlib levels=); a single height gets no colour bar, since its number is on it.",
+    "Leave it out for about 10 heights chosen by matplotlib.",
+    "Showing results: one line (a limit, a cost of 0) is what is read, without the other heights.", (), "P5", "",
+    "convention")
+BASIS["draw_lines colour_changes_with="] = _b(
+    "One line whose pieces take the colour of the average of their two ends (matplotlib LineCollection with array=), "
+    "on the colour scale of use_colour_scale running from the lowest to the highest value at the points, with a "
+    "colour bar; one point for each x, the average of its rows.",
+    "use_colour_scale(steps=) to colour by thresholds; colour= for groups instead.",
+    "Showing results: a third number is read along the line without a second chart.", (), "P5",
+    "Not with colour=; at least 2 points.", "starting value")
+BASIS["draw_lines empty_cells="] = _b(
+    "empty_cells=\"break the line\": the empty values kept as NaN, so the line stops at them and starts again "
+    "after; the normal \"leave out\" joins the points on both sides (seaborn drops the rows).",
+    "\"leave out\" (normal).",
+    "Showing results: a gap shows that values are missing instead of a made-up straight line across them.", (),
+    "P5", "", "convention")
+BASIS["draw_area joined_by="] = _b(
+    "joined_by=\"steps\": each value stays until the next x (matplotlib fill_between(step=\"post\") and "
+    "drawstyle=\"steps-post\"), as draw_lines draws its steps.",
+    "\"straight lines\" (normal); down_to= the level filled to.",
+    "Showing results: counts per bin or per period hold until the next one, which steps show.", (), "P5", "",
+    "convention")
+BASIS["draw_area down_to="] = _b(
+    "The area filled from the line to the level given instead of 0 (fill_between(y, level); matplotlib stairs "
+    "baseline=).",
+    "Leave it out: down to 0.",
+    "Showing results: an area against a reference level shows how far above or below it the line is.", (), "P5",
+    "Not with stacked=.", "convention")
+BASIS["draw_area stacked="] = _b(
+    "stacked=\"around the middle\" piles the groups evenly around 0 (matplotlib stackplot baseline=\"sym\"); "
+    "\"stream\" around a wavy middle line that moves as little as it can (baseline=\"weighted_wiggle\", a "
+    "streamgraph).",
+    "stacked=True from 0; \"percent\" for shares of 100 %.",
+    "Showing results: a streamgraph keeps each group's band as flat as it can, so changes in its thickness are "
+    "seen; the total is then not read from an axis.", (), "P5", "", "convention")
+BASIS["draw_band y="] = _b(
+    "y= lays the band on its side: along y between a left and a right edge (matplotlib fill_betweenx), named on "
+    "the y axis.",
+    "x= (normal) for a band along x.",
+    "Showing results: a profile with depth down the side reads as it is measured.", (), "P5",
+    "The low edge never right of the high edge.", "convention")
+BASIS["draw_bars drawn_as="] = _b(
+    "drawn_as=\"hats\": the first group (in the order of the table) as bars 0.6 of the room wide and the second as "
+    "an open box from the top of each bar to its own value (matplotlib bar twice, the second with bottom= the first "
+    "values and fill=False), a hat graph as in the matplotlib gallery.",
+    "\"bars\" (normal) for bars side by side.",
+    "Showing results: the change from the first to the second group is read as the height of the hat, without "
+    "subtracting.", (), "P5", "Exactly two groups in colour=; y= the values; not with error=, stacked= or "
+    "sideways=.", "starting value")
+BASIS["draw_error_bars column_x="] = _b(
+    "Error bars along x from the column given (matplotlib xerr=), with column= those along y.",
+    "Two columns for sizes below and above.",
+    "Showing results: when x is measured with error too, its bars show it.", (), "P5",
+    "A column of the table.", "convention")
+BASIS["draw_error_bars column="] = _b(
+    "column= two columns: the size below and the size above each point (matplotlib yerr=[below, above]).",
+    "One column for the same size both ways.",
+    "Showing results: an interval that is not symmetric (a ratio, a percent near 0) keeps its two sizes.", (),
+    "P5", "Both columns in the table, with no negative sizes.", "convention")
+BASIS["draw_error_bars every="] = _b(
+    "A bar on every n-th point only, starting with the first (matplotlib errorevery=).",
+    "Leave it out: a bar on every point.",
+    "Showing results: on a dense line the bars would cover each other.", (), "P5", "A whole number from 1.",
+    "convention")
+BASIS["draw_error_bars with_arrow="] = _b(
+    "with_arrow=\"down\": each value is only a limit, the true value at most this; the bar goes down from the point "
+    "and ends in an arrow (matplotlib uplims=True); \"up\" is at least this (lolims=True); a column gives each row "
+    "its own.",
+    "Leave it out for ordinary error bars.",
+    "Showing results: a value below a detection limit is shown as a limit, not as a measurement.", (), "P5",
+    "\"down\", \"up\" or a column of them; a column needs column=.", "convention")
+BASIS["draw_error_bars drawn_as="] = _b(
+    "drawn_as=\"rectangles\": each error as a see-through rectangle (alpha 0.3) from x - the x error to x + the x "
+    "error and y - the y error to y + the y error (a matplotlib PatchCollection of Rectangles), in its group's "
+    "colour.",
+    "\"bars\" (normal).",
+    "Showing results: a box shows the region of both errors at once.", (), "P5",
+    "Needs column= and column_x=; not with with_arrow=.", "starting value")
+BASIS["table.find_spectrum_of show="] = _b(
+    "show=\"angle\": the angle of each frequency of the one-sided Fourier transform of the readings as they are (no "
+    "window, nothing taken away), in degrees from -180 to 180 (as matplotlib angle_spectrum(window=window_none), "
+    "which gives radians); \"phase\" the same unwrapped (numpy unwrap).",
+    "\"power\" (normal), \"decibels\" or \"amplitude\".",
+    "Showing results: degrees are the unit people read; a window or a removed mean would change the angles.", (),
+    "P5", "With test_method=\"periodogram\" and no window=.", "convention")
+BASIS["draw_spectrum show="] = _b(
+    "With two columns: show=\"coherence\" (\"follow each other\") by Welch's method (SciPy signal.coherence, as "
+    "matplotlib cohere): Hann window, pieces of 256 readings (or the readings / 4.5) overlapping by half, the mean "
+    "of each piece taken away, from 0 to 1, as numbers.find_coherence_with; \"cross power\" the size of SciPy "
+    "signal.csd on a log scale. With one column, \"angle\" and \"phase\" draw table.find_spectrum_of's angles.",
+    "window= the readings in each piece.",
+    "Showing results: the same pieces as find_coherence_with, so the chart and the numbers agree.", (), "P5",
+    "Two different columns with at least 16 readings, evenly spaced.", "convention")
+_ONE_BAR = ("Every chart gets the same ends on its colour scale (the lowest and highest number of them all; centred "
+            "on 0 when each was), their own bars go and one bar is drawn for all, named as the first chart's bar; "
+            "\"each row\" gives each row its own bar, \"each column\" each column (under it).")
+for _word in ("sdata.put_in_rows_and_columns", "sdata.put_side_by_side", "sdata.put_one_above_other",
+              "draw_one_chart_for_each_group_in"):
+    BASIS[f"{_word} with_one_colour_bar="] = _b(
+        _ONE_BAR, "Leave it out: each chart keeps its own scale and bar.",
+        "Showing results: with one scale, one colour is one number on every chart, so the charts can be compared.",
+        (), "P5", "Every chart with the same colour scale (and the same steps).", "starting value")

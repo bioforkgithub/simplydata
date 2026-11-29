@@ -435,6 +435,9 @@ def _colour_bar_inside(ctx, where):
         holder = getattr(bar, "simplydata_axes", None) or ctx.ax
         bar.remove()
         inside = holder.inset_axes(rect)
+        # named as matplotlib names the colour bars it makes, so the read-back words (get_numbers_drawn,
+        # get_text_drawn) leave it out of the chart's own numbers and words, as they do a bar beside the chart
+        inside.set_label("<colorbar>")
         new = ctx.fig.colorbar(mappable, cax=inside, orientation=lying, extend=extend)
         if label:
             new.set_label(label)
