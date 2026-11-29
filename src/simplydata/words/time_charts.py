@@ -170,8 +170,9 @@ def _draw_spectrum(ctx, frame, column, group, log_scale, peaks):
     _remember(ctx, "spectrum", frame, "frequency", column, group)
 
 
-# draw_spectrum with two columns (matplotlib gallery batch 2): show="cross power" (matplotlib csd, SciPy signal.csd)
-# or "coherence" (matplotlib cohere, SciPy signal.coherence), with the everyday other name "follow each other"
+# draw_spectrum with two columns (matplotlib gallery batch 2): show="cross power" (SciPy signal.csd; matplotlib csd
+# does the same job with other defaults) or "coherence" (SciPy signal.coherence; likewise matplotlib cohere), with
+# the everyday other name "follow each other"
 TWO_COLUMN_SHOWS = {"cross power": "cross power", "coherence": "coherence", "follow each other": "coherence"}
 
 
@@ -209,13 +210,14 @@ def two_column_spectrum(chart, first, second, sorted_by, show, window, step_name
         values = np.abs(cross)
         sentence = (f'The cross power of "{first}" and "{second}": how much power the two share at each frequency '
                     "(the size of their cross spectral density).")
-        call = "SciPy signal.csd (matplotlib csd draws 10 log10 of the same size)"
+        call = "SciPy signal.csd (matplotlib csd uses other defaults: no overlap, nothing taken away)"
     else:
         freq, values = signal.coherence(a, b, fs=fs, window="hann", nperseg=piece, noverlap=piece // 2,
                                         detrend="constant")
         sentence = (f'The coherence of "{first}" and "{second}": how closely they follow each other at each frequency, '
                     "from 0 (unrelated) to 1 (always moving together).")
-        call = "SciPy signal.coherence, as numbers.find_coherence_with (matplotlib cohere)"
+        call = ("SciPy signal.coherence, as numbers.find_coherence_with (matplotlib cohere uses other defaults: no "
+                "overlap, nothing taken away)")
     print(sentence)
     print(f"Method: Welch's method, {call}: Hann window, pieces of {piece} readings overlapping by half."
           + (f" Readings: {one.describe()}." if hasattr(one, "describe") else ""))
@@ -418,10 +420,13 @@ class TimeChartWords:
         (test_method="periodogram", "welch" or "lomb-scargle"; show="power", "decibels" or "amplitude").
         show="angle" draws where in its cycle each frequency starts (-180 to 180 degrees) and show="phase" the
         same without the jumps at 180 (unwrapped).
-        log_scale=True puts the power on a log scale (not for decibels). colour= groups each get a line.
-        Two columns, as draw_cross_correlation_bars takes them, compare them at each frequency:
-        show="cross power" is how much power they share (matplotlib csd), show="coherence" (or "follow each other")
-        how closely they follow each other, from 0 to 1 (matplotlib cohere, as numbers.find_coherence_with):
+        log_scale=True puts the power on a log scale (not for decibels). With one column, the colour= groups of the
+        lines before it each get a line.
+        Two columns, as draw_cross_correlation_bars takes them, compare them at each frequency over the whole table
+        (not for colour groups): show="cross power" is how much power they share (SciPy signal.csd),
+        show="coherence" (or "follow each other") how closely they follow each other, from 0 to 1 (SciPy
+        signal.coherence, as numbers.find_coherence_with). matplotlib csd and cohere draw the same kind of curve
+        with other defaults (no overlap, nothing taken away), so their numbers differ:
           chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")
         """
         columns = list(columns)
@@ -469,6 +474,12 @@ class TimeChartWords:
         if len(columns) != 2:
             raise SimplydataError(f'show="{show}" compares two columns, so it needs both, for example {example}.')
         if show not in TWO_COLUMN_SHOWS:
+            if sorted_by is None:  # draw_spectrum("signal", "time") in the old way, with the time column second
+                first, second = columns
+                raise SimplydataError(
+                    f'.draw_spectrum("{first}", "{second}") reads "{second}" as a second column to compare with '
+                    f'"{first}": the second place in the brackets is now for a second column. To sort the readings '
+                    f'by "{second}", give it as sorted_by=: chart.draw_spectrum("{first}", sorted_by="{second}").')
             raise SimplydataError(f'.draw_spectrum() with two columns compares them: show="cross power" or '
                                   f'show="coherence" (or "follow each other"), not show="{show}". For example '
                                   f"{example}.")
@@ -479,6 +490,13 @@ class TimeChartWords:
             raise SimplydataError(f'.draw_spectrum() needs two different columns to compare, not "{first}" twice.')
         check(self._data, x=sorted_by, y=first)
         check(self._data, y=second)
+        last = self._last_layer("draw_spectrum")
+        colour = last.get("colour") if last.get("y") in (first, second) else None
+        if isinstance(colour, str) and colour in self._data.columns:
+            raise SimplydataError(
+                f'.draw_spectrum() with two columns compares them over the whole table, so it cannot draw a line for '
+                f'each "{colour}" group of the lines before it. Draw it on a chart of its own, '
+                f'for example {example}; or keep the rows of one group first with table.keep_rows_where(...).')
         got, column = two_column_spectrum(self, first, second, sorted_by, show, window)
         if self._steps and any(s.name == "spectrum" for s in self._steps):
             raise SimplydataError(".draw_spectrum() is already on this chart.")

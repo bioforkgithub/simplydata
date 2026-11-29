@@ -758,10 +758,30 @@ def condition_rows(frame, condition, word):
     return np.asarray(mask.to_native(), dtype=bool)
 
 
+def _x_places(ax, last, values):
+    """Where each x value sits on the x axis, NaN when the chart does not show it. A group axis (bars, boxes ...: x
+    at 0, 1, 2 ... with the values written under them, even for numbers) is read from the axis itself: seaborn's
+    category units, else for bars the tick labels (the hat graph, stacked bars); nothing is added to it. Numbers and
+    dates keep their own places (dates as matplotlib's day numbers). Gives (places, True on a group axis)."""
+    names = pd.Index(values).astype(str)
+    mapping = getattr(ax.xaxis.get_units(), "_mapping", None)  # matplotlib category units (seaborn's group axis)
+    if mapping is not None:
+        return np.array([mapping.get(name, np.nan) for name in names], dtype=float), True
+    if last.get("kind") == "bars":  # bars drawn by matplotlib or pandas: the names under the ticks
+        labels = {t.get_text(): float(at) for t, at in zip(ax.get_xticklabels(), ax.get_xticks())}
+        return np.array([labels.get(name, labels.get(str(v), np.nan)) for name, v in zip(names, values)],
+                        dtype=float), True
+    kind = pd.Series(values)
+    if pd.api.types.is_numeric_dtype(kind) or pd.api.types.is_datetime64_any_dtype(kind):
+        return np.asarray(ax.xaxis.convert_units(list(values)), dtype=float), False
+    return np.full(len(values), np.nan), False
+
+
 def _draw_shade_where(ctx, condition, colour):
     """shade_where("rain > 5"): a light band from the bottom to the top of the chart over every stretch of x where
     the condition holds (matplotlib fill_between(edges, 0, 1, transform=get_xaxis_transform())). Each x where it
-    holds is shaded halfway to its neighbours (to the x itself at the two ends of the axis), so a single x shows too;
+    holds is shaded halfway to its neighbours (to the x itself at the two ends of the axis; on a group axis, such as
+    bars, half a group further, so the end bars are shaded whole), so a single x shows too;
     when several rows share an x, it is shaded when the condition holds in any of them."""
     last = ctx.last
     if not last or not last.get("x") or last.get("kind") in ("pie", "heatmap", "polar", "dots_3d", "surface"):
@@ -771,21 +791,26 @@ def _draw_shade_where(ctx, condition, colour):
     data = ctx.data
     if x not in data.columns:
         raise SimplydataError(f'.shade_where() shades along "{x}", but that is not a column of the table.')
+    if last.get("kind") == "bars" and last.get("sideways"):
+        raise SimplydataError(f'.shade_where() shades stretches along the x axis, but sideways bars put "{x}" on the y '
+                              "axis. Use it on bars standing up (leave out sideways=True).")
     rows = data[data[x].notna()]
     holds = pd.Series(condition_rows(rows, condition, "shade_where"), index=rows.index)
     per_x = holds.groupby(rows[x], sort=False).any()
-    if pd.api.types.is_numeric_dtype(rows[x]) or pd.api.types.is_datetime64_any_dtype(rows[x]):
-        per_x = per_x.sort_index()
-        xs = list(per_x.index)
-    else:
-        xs = list(np.asarray(ctx.ax.xaxis.convert_units(list(per_x.index)), dtype=float))
-    places = np.asarray(ctx.ax.xaxis.convert_units(xs), dtype=float)  # dates as matplotlib's day numbers
+    places, group_axis = _x_places(ctx.ax, last, per_x.index)
+    drawn = ~np.isnan(places)  # a value the chart does not show is not shaded (and never added to the axis)
+    if not drawn.any():
+        raise SimplydataError(f'.shade_where() could not find the values of "{x}" on the x axis of the chart.')
+    order = np.argsort(places[drawn], kind="stable")  # left to right as drawn (order_x, numbers sorted ...)
+    per_x = per_x[drawn].iloc[order]
+    places = places[drawn][order]
     holds_at = per_x.to_numpy(dtype=bool)
     # each stretch of neighbouring x where it holds runs from halfway to the x before it to halfway to the x after it
     # (fill_between(where=, step="mid") would start and end at the x themselves, leaving a single x unshaded); an
     # empty value after each stretch ends it there
     middles = (places[:-1] + places[1:]) / 2
-    left, right = np.r_[places[:1], middles], np.r_[middles, places[-1:]]
+    end = 0.5 if group_axis else 0.0  # on a group axis each group is 1 wide, so the end groups are shaded whole
+    left, right = np.r_[places[:1] - end, middles], np.r_[middles, places[-1:] + end]
     edges, tops, at = [], [], 0
     while at < len(places):
         if not holds_at[at]:
@@ -799,8 +824,11 @@ def _draw_shade_where(ctx, condition, colour):
         at = end + 1
     if not edges:  # it holds nowhere: nothing is shaded
         edges, tops = [places[0], places[0]], [np.nan, np.nan]
+    span = ctx.ax.get_xlim()
     shape = ctx.ax.fill_between(edges, 0, tops, color=colour, alpha=0.2, linewidth=0, zorder=0,
                                 transform=ctx.ax.get_xaxis_transform())
+    if group_axis:  # the shade of an end group reaches its edge; the axis keeps the range the chart gave it
+        ctx.ax.set_xlim(span)
     ctx.store["shaded_where"] = (list(per_x.index), per_x.to_numpy(dtype=bool), shape)
 
 

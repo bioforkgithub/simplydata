@@ -273,6 +273,14 @@ def _hue(table, n):
     return kw
 
 
+def _level_order(table, group):
+    """The groups in the order seaborn gives them their colours: hue_order (_hue) for words, else seaborn's own
+    order (numbers sorted). Lines drawn without seaborn use it too, so a group keeps its colour."""
+    from seaborn._base import categorical_order
+
+    return categorical_order(table[group], _hue(table, {"colour": group}).get("hue_order"))
+
+
 def _number_role(data, x, y):
     """Which of x and y holds the numbers of a boxes/violins/all_dots chart (for biggest_first=)."""
     for role, col in (("y", y), ("x", x)):
@@ -419,9 +427,11 @@ def _draw_hat_bars(ctx, x, y, colour, show, transparency=None, **_same_as_bars):
 
     group, _ = colour_role(ctx.data, colour)
     table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group)
-    levels = list(pd.unique(table[n["colour"]].dropna()))
+    # the groups and the x in the order (and colours) of draw_bars: numbers and dates sorted, words as they appear
+    levels = _level_order(table, n["colour"])
     wide = table.groupby([n["x"], n["colour"]], sort=False)[n["y"]].agg(SHOW[show]).unstack(n["colour"])
-    places = [v for v in pd.unique(table[n["x"]].dropna()) if v in wide.index]
+    xs = pd.unique(table[n["x"]].dropna())
+    places = [v for v in (sorted(xs) if _ordered(table[n["x"]]) else xs) if v in wide.index]
     wide = wide.reindex(index=places, columns=levels)
     base, top = wide[levels[0]].to_numpy(dtype=float), wide[levels[1]].to_numpy(dtype=float)
     colours = palette_for(table, n["colour"], ctx.settings)
@@ -641,7 +651,10 @@ def _draw_broken_lines(ctx, x, y, colour, show, dots, dashed, transparency, thic
     table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group)
     ax = ctx.ax
     style = "--" if dashed is True else (0, dashed) if isinstance(dashed, tuple) else ":" if dotted else "-"
-    for (name, rows), c in zip(_groups(table, n["colour"]), _group_colours(table, n["colour"], ctx, fixed)):
+    # the groups in the colours of draw_lines without empty_cells= (seaborn's order: numbers sorted)
+    parts = ([(None, table)] if n["colour"] is None
+             else [(g, table[table[n["colour"]] == g]) for g in _level_order(table, n["colour"])])
+    for (name, rows), c in zip(parts, _group_colours(table, n["colour"], ctx, fixed)):
         points = _line_points(rows, n["x"], n["y"], SHOW[show], keep_empty=True)
         kw = dict(color=c, linestyle=style, linewidth=2 if thickness is None else thickness,
                   label=None if name is None else str(name))
@@ -779,20 +792,21 @@ def _colour_bar(ctx, mappable, label=None, **kw):
     return bar
 
 
-def _to_grid(table, x, y, z, word):
+def _to_grid(table, x, y, z, word, keep_holes=False):
     """x, y, z columns -> 2-D grids X, Y, Z.
 
     A full grid (every x with every y) is used as it is. Scattered points are joined into
     a 100 x 100 grid with straight-line (linear) interpolation from SciPy.
     Several values at the same x and y are averaged.
     """
-    # a full grid whose places are all in the table, some with an empty height, keeps those cells empty: a contour
-    # map leaves a hole there and a surface a gap (matplotlib contourf on a masked grid, corner_mask=True), instead of
-    # a made-up height joined across them (matplotlib gallery batch 1, "Contour corner mask")
+    # keep_holes (draw_contour): a full grid whose places are all in the table, some with an empty height, keeps
+    # those cells empty, so the contour map leaves a hole there (matplotlib contourf on a masked grid,
+    # corner_mask=True) instead of a made-up height joined across them (matplotlib gallery batch 1, "Contour corner
+    # mask"). draw_surface keeps joining the points around an empty height, as before.
     places = table[[x, y, z]].dropna(subset=[x, y])
     every = places.groupby([x, y], as_index=False)[z].mean()
     xs_all, ys_all = np.sort(every[x].unique()), np.sort(every[y].unique())
-    if (len(xs_all) >= 2 and len(ys_all) >= 2 and len(xs_all) * len(ys_all) == len(every)
+    if (keep_holes and len(xs_all) >= 2 and len(ys_all) >= 2 and len(xs_all) * len(ys_all) == len(every)
             and every[z].notna().sum() >= 3):
         wide = every.pivot(index=y, columns=x, values=z).loc[ys_all, xs_all]
         gx, gy = np.meshgrid(xs_all, ys_all)
@@ -1165,6 +1179,11 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None, smoothe
     if see_through_column is not None:
         transparency = None
         see_through = _second_grid(ctx, x, y, see_through_column, wide)
+    if numbers:  # before every way of drawing: with_true_spacing= writes one text for each square too
+        cells = int(wide.shape[0]) * int(wide.shape[1])
+        need_memory("draw_heatmap", HEATMAP_NUMBER_BYTES * cells,
+                    f"a number in each of the {cells:,} squares (with_numbers=True; one text each)",
+                    "Leave out with_numbers=True: the colours show the numbers, and the table itself has them.")
     if non_zero:
         return _draw_non_zero(ctx, wide)
     if true_spacing:
@@ -1199,10 +1218,6 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None, smoothe
     if transparency is not None:
         kw["alpha"] = opacity(transparency)
     if numbers:
-        cells = int(wide.shape[0]) * int(wide.shape[1])
-        need_memory("draw_heatmap", HEATMAP_NUMBER_BYTES * cells,
-                    f"a number in each of the {cells:,} squares (with_numbers=True; one text each)",
-                    "Leave out with_numbers=True: the colours show the numbers, and the table itself has them.")
         kw.update(annot=wide.map(_nice_number).to_numpy(), fmt="")
     before = list(ax.collections)
     with _quiet():
@@ -1236,6 +1251,8 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None, smoothe
         elif transparency is not None:
             image.set_alpha(opacity(transparency))
         mesh.set_visible(False)
+        if light is not None:  # the picture's colours are fixed: a shared colour bar could not change them
+            mesh.simplydata_lit = True
         ax.set_xlim(0, n_cols)
         ax.set_ylim(n_rows, 0)
     if height_lines:  # lines of equal height over the cells (matplotlib contour on the cell centres)
@@ -1314,6 +1331,7 @@ def _draw_true_spacing(ctx, wide, label, x, y, numbers, transparency, see_throug
         mesh.set_facecolor(rgb.reshape(-1, rgb.shape[-1]))
         mesh.set_array(None)
         mappable = _scalar_mappable(norm=mesh.norm, cmap=mesh.cmap)
+        mappable.simplydata_lit = True  # the faces' colours are fixed: a shared colour bar could not change them
     else:
         mappable = mesh
     if numbers:
@@ -1490,7 +1508,7 @@ def _contour_format(decimals):
 def _draw_contour(ctx, x, y, z, filled, transparency=None, thickness=None, numbers=None, decimals=None,
                   hatched=False, only_at=None, mark_side=None):
     table, n = frame_for(ctx.data, x=x, y=y, z=z)
-    gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_contour")
+    gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_contour", keep_holes=True)
     gz = np.ma.masked_invalid(gz)  # empty cells leave a hole (corner_mask=True: only the empty corners go)
     ax = ctx.ax
     kw = dict(levels=10, cmap=cues.colour_map(ctx))
@@ -1554,6 +1572,7 @@ def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=
         ax.plot_surface(gx, gy, gz, facecolors=rgb, linewidth=0, antialiased=False, shade=False,
                         rstride=1, cstride=1, alpha=opacity(transparency))
         surf = _scalar_mappable(norm=norm, cmap=cmap)
+        surf.simplydata_lit = True  # the faces' colours are fixed: a shared colour bar could not change them
     else:
         surf = ax.plot_surface(gx, gy, np.ma.masked_invalid(gz), linewidth=0, antialiased=True,
                                alpha=opacity(transparency), **kw)
@@ -1751,6 +1770,8 @@ class ChartWords:
         differ without colour too: for print in black and white and for readers who do not see some colours.
         drawn_as="hats" (with colour= a column of two groups) draws the first group as bars and the second as an
         open box from the top of the first bar to its own value, like a hat, so the change shows (a hat graph).
+        The first group (the base) is the one draw_bars lists first: numbers and dates from small to big (2020
+        before 2021), words in the order they first appear (chart.order_legend(...) changes it).
         """
         from .more_charts import check_stacked
 
@@ -2295,10 +2316,15 @@ class ChartWords:
             if cluster or smoothed:
                 raise SimplydataError("with_true_spacing=True keeps each square at its own x and y, so it cannot also "
                                       "move them (cluster=True) or smooth them into a picture (smoothed=).")
-        if only_non_zero and (with_numbers or smoothed or light is not None or with_height_lines or see_through):
+        if only_non_zero and (with_numbers or smoothed or light is not None or with_height_lines or see_through
+                              or cluster or with_true_spacing or transparency is not None):
             raise SimplydataError("only_non_zero=True shows only where the squares are not zero, in one colour, so it "
-                                  "takes no with_numbers=, smoothed=, light_from=, with_height_lines= or "
-                                  "transparency= of a column.")
+                                  "takes no with_numbers=, smoothed=, light_from=, with_height_lines=, cluster=, "
+                                  "with_true_spacing= or transparency=.")
+        if see_through and light is not None:
+            raise SimplydataError(f'light_from= colours each square by its light and shadow, so it cannot also take '
+                                  f'how see-through each square is from a column (transparency="{transparency}"). '
+                                  "Leave out one of them, or give one number, such as transparency=0.3.")
         if cluster and (with_height_lines or light is not None):
             raise SimplydataError("cluster=True moves rows and columns, so neighbouring squares are no longer "
                                   "neighbours: it cannot go with with_height_lines= or light_from=.")

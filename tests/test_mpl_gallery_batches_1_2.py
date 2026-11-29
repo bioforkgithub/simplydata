@@ -581,6 +581,14 @@ def test_break_the_line_at_empty_values():
     assert not np.isnan(np.asarray(draw(plain).ax.lines[0].get_ydata(), dtype=float)).any()  # "leave out" joins
 
 
+def _colour_of_line_ending_at(ax, x, y):
+    """The colour of the drawn line whose last point is (x, y)."""
+    found = [line for line in ax.lines if len(line.get_xdata())
+             and np.isclose(float(line.get_xdata()[-1]), x) and np.isclose(float(line.get_ydata()[-1]), y)]
+    assert len(found) == 1
+    return mcolors.to_hex(found[0].get_color())
+
+
 def test_names_at_the_end_of_lines(weather):
     """Stock prices over 32 years: each name at the last point of its line, in its colour, and no legend."""
     chart = sdata.chart(weather)
@@ -593,6 +601,7 @@ def test_names_at_the_end_of_lines(weather):
     for city, text in texts.items():
         last = weather[weather.city == city].groupby("month_number")["temperature"].mean()
         assert text.xy == (last.index[-1], pytest.approx(last.iloc[-1]))
+        assert mcolors.to_hex(text.get_color()) == _colour_of_line_ending_at(ax, *text.xy)
     with pytest.raises(SimplydataError, match="colour="):
         plain = sdata.chart(weather)
         plain.draw_lines(x="month_number", y="temperature")
@@ -736,8 +745,8 @@ def test_angle_and_phase_spectrum(sensor):
 
 
 def test_cross_power_and_coherence_of_two_columns(sensor):
-    """Cross spectral density / Plotting the coherence of two signals: SciPy csd and coherence, as matplotlib's
-    csd and cohere (Welch); the coherence is the same as numbers.find_coherence_with."""
+    """Cross spectral density / Plotting the coherence of two signals: SciPy csd and coherence (the job of matplotlib's
+    csd and cohere, with SciPy's Welch settings); the coherence is the same as numbers.find_coherence_with."""
     from scipy import signal
 
     ordered = sensor.sort_values("time")
@@ -755,3 +764,203 @@ def test_cross_power_and_coherence_of_two_columns(sensor):
     assert np.allclose(line.get_ydata(), own["coherence"][own["frequency"] > 0])
     with pytest.raises(SimplydataError, match="two columns"):
         sdata.chart(sensor).draw_spectrum("signal", sorted_by="time", show="coherence")
+
+
+# ====================================================================== review of batches 1-2: regression tests
+# Each of these fails on the first version of the batches (c33f86d) and passes now.
+_YEARS = pd.DataFrame({"x": [1, 2, 3] * 3, "y": [1, 2, 3, 5, 6, 7, 9, 10, 11],
+                       "year": [2022] * 3 + [2020] * 3 + [2021] * 3})
+
+
+def test_names_at_the_end_take_their_lines_colour_when_the_groups_are_numbers():
+    """seaborn colours number groups in sorted order (2020, 2021, 2022), not in the order of the rows; each name
+    used to take the colour of another group's line."""
+    chart = sdata.chart(_YEARS)
+    chart.draw_lines(x="x", y="y", colour="year")
+    chart.write_names_at_end_of_lines()
+    ax = draw(chart).ax
+    assert len(ax.texts) == 3
+    for text in ax.texts:
+        assert mcolors.to_hex(text.get_color()) == _colour_of_line_ending_at(ax, *text.xy)
+
+
+def test_broken_lines_keep_the_colours_of_the_normal_lines():
+    """empty_cells="break the line" coloured the groups in the order of the rows, so switching it on changed which
+    year had which colour."""
+    holes = _YEARS.astype({"y": float})
+    holes.loc[1, "y"] = np.nan
+
+    def colour_of_each_year(empty_cells):
+        chart = sdata.chart(holes)
+        chart.draw_lines(x="x", y="y", colour="year", empty_cells=empty_cells)
+        ax = draw(chart).ax
+        return {float(line.get_ydata()[-1]): mcolors.to_hex(line.get_color()) for line in ax.lines
+                if len(line.get_ydata())}
+
+    assert colour_of_each_year("break the line") == colour_of_each_year("leave out")
+
+
+def _shaded_spans(ax):
+    path = ax.collections[-1].get_paths()
+    return sorted((round(float(p.vertices[:, 0].min()), 6), round(float(p.vertices[:, 0].max()), 6)) for p in path)
+
+
+def test_shade_where_on_bars_of_numbers_shades_the_bars_places():
+    """Bars put the years at 0, 1, 2, 3; shade_where shaded at x = 2002 and 2004, far off the chart, and blew up
+    the axis."""
+    chart = sdata.chart(pd.DataFrame({"year": [2001, 2002, 2003, 2004], "v": [1, 5, 2, 7]}))
+    chart.draw_bars(x="year", y="v").shade_where("v > 4")
+    ax = figure(chart).axes[0]
+    assert _shaded_spans(ax) == [(0.5, 1.5), (2.5, 3.5)]
+    assert ax.get_xlim() == pytest.approx((-0.5, 3.5))
+
+
+def test_shade_where_follows_the_order_of_the_bars():
+    """After order_x the halfway edges were worked out in the order of the rows, so "a" (first on the axis) got the
+    wrong edges."""
+    chart = sdata.chart(pd.DataFrame({"m": ["b", "a", "c", "d"], "v": [1, 9, 2, 8]}))
+    chart.draw_bars(x="m", y="v").order_x(["a", "b", "c", "d"]).shade_where("v > 5")
+    ax = figure(chart).axes[0]
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["a", "b", "c", "d"]
+    assert _shaded_spans(ax) == [(-0.5, 0.5), (2.5, 3.5)]
+
+
+def test_shade_where_on_bars_of_dates_shades_the_bars_places():
+    """Bars put the days at 0, 1, 2 with the dates written under them; shade_where read the dates as day numbers
+    instead of the bars' places, and nothing is added to the axis."""
+    t = pd.DataFrame({"day": pd.to_datetime(["2020-01-01", "2020-01-02", "2020-01-03"]), "v": [1, 9, 2]})
+    chart = sdata.chart(t)
+    chart.draw_bars(x="day", y="v").shade_where("v > 5")
+    ax = figure(chart).axes[0]
+    assert _shaded_spans(ax) == [(0.5, 1.5)]
+    assert list(ax.xaxis.get_units()._mapping) == ["2020-01-01", "2020-01-02", "2020-01-03"]
+
+
+def test_draw_spectrum_with_the_time_column_second_says_sorted_by():
+    """draw_spectrum("signal", "time") (the old place of sorted_by) now reads "time" as a second column; it says
+    plainly to write sorted_by="time"."""
+    t = pd.DataFrame({"time": np.arange(64), "signal": np.sin(np.arange(64) / 3)})
+    with pytest.raises(SimplydataError, match='sorted_by="time"') as error:
+        sdata.chart(t).draw_spectrum("signal", "time")
+    assert "second column" in str(error.value)
+
+
+def test_two_column_spectrum_refuses_colour_groups(sensor):
+    """Two columns are compared over the whole table: colour groups of the lines before it used to be dropped
+    silently."""
+    chart = sdata.chart(sensor.assign(half=np.where(sensor["time"] < sensor["time"].median(), "early", "late")))
+    chart.draw_lines(x="time", y="signal", colour="half")
+    with pytest.raises(SimplydataError, match="whole table"):
+        chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")
+
+
+def _two_heatmaps(first, second, **options):
+    return [sdata.chart(t).draw_heatmap(x="east", y="north", value="height").use_colour_scale(**options)
+            for t in (first, second)]
+
+
+def test_one_colour_bar_refuses_two_log_scales_that_start_apart(small):
+    """log="both signs" chose the start of the log part from each chart's numbers; with one shared bar the same
+    colour meant other numbers on each chart."""
+    big = small.assign(height=small["height"] * 1000)
+    tiny = small.assign(height=small["height"] * 0.01 + 0.0001)
+    with pytest.raises(SimplydataError, match="log_from="):
+        sdata.put_side_by_side(*_two_heatmaps(big, tiny, log="both signs"), with_one_colour_bar=True).as_matplotlib()
+    page = sdata.put_side_by_side(*_two_heatmaps(big, tiny, log="both signs", log_from=1), with_one_colour_bar=True)
+    fig = page.as_matplotlib()
+    norms = [c.norm for ax in fig.axes if getattr(ax, "_colorbar", None) is None
+             for c in ax.collections if isinstance(c, QuadMesh)]
+    assert len(norms) == 2 and {n.linthresh for n in norms} == {1.0}
+    assert norms[0].vmin == norms[1].vmin and norms[0].vmax == norms[1].vmax
+
+
+def test_one_colour_bar_refuses_two_stretches(small):
+    """stretch= with other powers on the charts: the same colour meant other numbers on each chart."""
+    first = sdata.chart(small).draw_heatmap(x="east", y="north", value="height").use_colour_scale(stretch=0.5)
+    second = sdata.chart(small).draw_heatmap(x="east", y="north", value="height").use_colour_scale(stretch=2)
+    with pytest.raises(SimplydataError, match="stretch="):
+        sdata.put_side_by_side(first, second, with_one_colour_bar=True).as_matplotlib()
+
+
+def test_one_colour_bar_refuses_lit_charts(small):
+    """A lit map's colours are fixed when it is drawn, so they did not follow the shared scale."""
+    lit = sdata.chart(small).draw_heatmap(x="east", y="north", value="height", light_from="top left")
+    plain = sdata.chart(small.assign(height=small["height"] * 3)).draw_heatmap(x="east", y="north", value="height")
+    with pytest.raises(SimplydataError, match="light_from="):
+        sdata.put_side_by_side(lit, plain, with_one_colour_bar=True).as_matplotlib()
+    spaced = sdata.chart(small).draw_heatmap(x="east", y="north", value="height", with_true_spacing=True,
+                                             light_from="top left")
+    with pytest.raises(SimplydataError, match="light_from="):
+        sdata.put_side_by_side(spaced, plain, with_one_colour_bar=True).as_matplotlib()
+
+
+def test_hat_graph_base_is_the_first_group_of_draw_bars():
+    """draw_bars puts the years in order (2020 before 2021); the hat graph took the first year in the rows (2021)
+    as the base, so the two charts disagreed on which year is which colour."""
+    t = pd.DataFrame({"q": ["a", "b", "a", "b"], "s": [3, 4, 5, 2], "year": [2021, 2021, 2020, 2020]})
+    chart = sdata.chart(t)
+    chart.draw_bars(x="q", y="s", colour="year", drawn_as="hats")
+    ax = draw(chart).ax
+    base = [p for p in ax.patches if p.get_fill()]
+    assert [p.get_height() for p in base] == [5, 2]  # 2020 in a and b
+    assert [text.get_text() for text in ax.get_legend().get_texts()] == ["2020", "2021"]
+    plain = sdata.chart(t)
+    plain.draw_bars(x="q", y="s", colour="year")
+    first = [p for p in draw(plain).ax.patches if p.get_height() == 5][0]  # 2020 in a
+    assert mcolors.to_hex(base[0].get_facecolor()) == mcolors.to_hex(first.get_facecolor())
+
+
+def test_heatmap_refuses_options_it_would_ignore(hill):
+    """transparency= a column with light_from=, and cluster=, a number transparency= or with_true_spacing= with
+    only_non_zero=True, were silently ignored."""
+    hill = hill.assign(see=0.5)
+    with pytest.raises(SimplydataError, match="light_from="):
+        sdata.chart(hill).draw_heatmap(x="east", y="north", value="height", transparency="see",
+                                       light_from="top left")
+    for option in ({"cluster": True}, {"transparency": 0.3}, {"with_true_spacing": True}):
+        with pytest.raises(SimplydataError, match="only_non_zero=True"):
+            sdata.chart(hill).draw_heatmap(x="east", y="north", value="height", only_non_zero=True, **option)
+
+
+def test_numbers_on_a_heatmap_with_true_spacing_are_guarded(hill, monkeypatch):
+    """with_true_spacing=True writes one text for each square too, but went round the memory guard."""
+    from simplydata.words import charts
+
+    asked = []
+
+    def guard(word, need, what, instead):
+        asked.append(what)
+        raise SimplydataError("guarded")
+
+    monkeypatch.setattr(charts, "need_memory", guard)
+    chart = sdata.chart(hill).draw_heatmap(x="east", y="north", value="height", with_true_spacing=True,
+                                           with_numbers=True)
+    with pytest.raises(SimplydataError, match="guarded"):
+        draw(chart)
+    assert asked and "with_numbers=True" in asked[0]
+
+
+def test_break_the_line_says_the_line_is_broken(capsys):
+    """The note said the rows with an empty value were left out, but the line is broken there."""
+    t = pd.DataFrame({"d": [1, 2, 3, 4, 5], "o": [1, 2, np.nan, 4, 5]})
+    sdata.chart(t).draw_lines(x="d", y="o", empty_cells="break the line").as_matplotlib()
+    out = capsys.readouterr().out
+    assert 'the line is broken where "o" is empty (1 row)' in out
+    assert "left out" not in out
+    sdata.chart(t).draw_lines(x="d", y="o").as_matplotlib()
+    assert 'with empty "o" was left out' in capsys.readouterr().out
+
+
+def test_surface_joins_across_one_empty_height(hill):
+    """draw_surface keeps joining the points around an empty height, as before these batches (only draw_contour
+    leaves a hole); with light_from= it used to stop with an error."""
+    one_empty = hill.copy()
+    one_empty.loc[30, "height"] = np.nan  # inside the grid
+    chart = sdata.chart(one_empty).draw_surface(x="east", y="north", z="height", light_from="top left")
+    assert np.isfinite(draw(chart).store["grid"][2]).all()
+    contour = sdata.chart(one_empty).draw_contour(x="east", y="north", z="height")
+    assert np.ma.getmaskarray(draw(contour).store["grid"][2]).sum() == 1
+    corner = hill.copy()
+    corner.loc[0, "height"] = np.nan  # a corner: nothing on both sides to join it, so the grid keeps empty cells
+    with pytest.raises(SimplydataError, match="every cell filled"):
+        draw(sdata.chart(corner).draw_surface(x="east", y="north", z="height", light_from="top left"))

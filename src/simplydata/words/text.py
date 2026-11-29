@@ -285,9 +285,13 @@ def _names_at_end_of_lines(ctx, colour):
                               'chart.draw_lines(..., colour="a column") before it.')
     ax, table, x, y, group = ctx.ax, last["table"], last["x"], last["y"], last["colour"]
     how = SHOW.get(last.get("show", "average"), "mean")
+    from .charts import _level_order
+
     colours = palette_for(table, group, ctx.settings)
     ends = []
-    for name, line_colour in zip(pd.unique(table[group].dropna()), colours):
+    # each group in the colour its line was drawn in: the lines take their colours in seaborn's order of the groups
+    # (numbers sorted), not the order of the rows
+    for name, line_colour in zip(_level_order(table, group), colours):
         rows = table[table[group] == name][[x, y]].dropna()
         if rows.empty:
             continue

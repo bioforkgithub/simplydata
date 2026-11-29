@@ -7099,9 +7099,11 @@ BASIS["table.find_spectrum_of show="] = _b(
     "P5", "With test_method=\"periodogram\" and no window=.", "convention")
 BASIS["draw_spectrum show="] = _b(
     "With two columns: show=\"coherence\" (\"follow each other\") by Welch's method (SciPy signal.coherence, as "
-    "matplotlib cohere): Hann window, pieces of 256 readings (or the readings / 4.5) overlapping by half, the mean "
-    "of each piece taken away, from 0 to 1, as numbers.find_coherence_with; \"cross power\" the size of SciPy "
-    "signal.csd on a log scale. With one column, \"angle\" and \"phase\" draw table.find_spectrum_of's angles.",
+    "numbers.find_coherence_with): Hann window, pieces of 256 readings (or the readings / 4.5) overlapping by half, "
+    "the mean of each piece taken away, from 0 to 1; \"cross power\" the size of SciPy signal.csd on a log scale. "
+    "matplotlib cohere and csd draw the same kind of curve with their own defaults (pieces of 256 readings, no "
+    "overlap, nothing taken away), so their numbers differ. With one column, \"angle\" and \"phase\" draw "
+    "table.find_spectrum_of's angles.",
     "window= the readings in each piece.",
     "Showing results: the same pieces as find_coherence_with, so the chart and the numbers agree.", (), "P5",
     "Two different columns with at least 16 readings, evenly spaced.", "convention")

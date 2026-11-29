@@ -3,7 +3,7 @@ contours, relief (hill shading), lines and bands, the hat graph, error bars and 
 seaborn, NumPy and SciPy. As in charts.py, the chart's data are compared, not its pixels. Where what an option changes
 is only seen in the colours, the entry reads the colour of every cell back with chart.get_numbers_drawn() and compares
 it with the colours matplotlib gives the same cells; where it is only seen in pixels (a smoothing, a hatch pattern,
-ticks along a line, a dash pattern, light on a 3D surface), the entry says so and compares nothing (compare="none")."""
+ticks along a line, light on a 3D surface), the entry says so and compares nothing (compare="none")."""
 
 from . import Entry
 from .charts import LOOK, LOOK_BUT_COLOURS
@@ -533,28 +533,61 @@ ENTRIES = [
     Entry(
         word="draw_lines",
         option="dashed=",
+        data="weather",
         ours='''
             chart = sdata.chart(sdata.get_example("weather"))
             chart.draw_lines(x="month_number", y="temperature", dashed=[6, 2])
+            import pandas as pd
+            # no simplydata word reads a dash pattern yet: matplotlib keeps it as given in the line's
+            # _unscaled_dash_pattern (its get_linestyle() writes every pattern as "--")
+            line = chart.as_matplotlib().axes[0].lines[0]
+            offset, (dash, gap) = line._unscaled_dash_pattern
+            pd.DataFrame({"x": line.get_xdata(), "y": line.get_ydata(), "dash": dash, "gap": gap})
         ''',
-        compare="none",
-        note="Your own dash pattern is matplotlib's linestyle=(0, (6, 2)): dashes 6 line widths long with gaps of 2 "
-             "(matplotlib scales them by the width). The line itself is the same as without it; matplotlib reports "
-             "every dash pattern as \"--\", so chart_facts cannot tell them apart, and "
-             "tests/test_mpl_gallery_batches_1_2.py checks the pattern.",
+        code={"seaborn": '''
+            import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+            df = pd.read_csv("weather.csv")
+            fig, ax = plt.subplots()
+            # draw_lines(x="month_number", y="temperature", dashed=[6, 2])
+            sns.lineplot(df, x="month_number", y="temperature", linestyle=(0, (6, 2)), ax=ax)  # (1)
+            line = ax.lines[0]
+            offset, (dash, gap) = line._unscaled_dash_pattern
+            pd.DataFrame({"x": line.get_xdata(), "y": line.get_ydata(), "dash": dash, "gap": gap})
+        '''},
+        compare="table",
+        choices=("your own dash pattern is matplotlib's linestyle=(0, (6, 2)): dashes 6 line widths long with gaps "
+                 "of 2 (matplotlib scales them by the width of the line).",),
+        also="The points of the line (the average of each month) and its dash pattern are compared. " + LOOK,
     ),
     Entry(
         word="draw_lines",
         option="with_dots_every=",
+        data="sensor",
         ours='''
             chart = sdata.chart(sdata.get_example("sensor"))
             chart.draw_lines(x="time", y="signal", with_dots_every=50)
+            import pandas as pd
+            # no simplydata word reads which points of a line carry a dot yet: matplotlib's markevery= and marker
+            line = chart.as_matplotlib().axes[0].lines[0]
+            every = line.get_markevery()
+            pd.DataFrame({"x of dot": line.get_xdata()[::every], "y of dot": line.get_ydata()[::every],
+                          "marker": line.get_marker()})
         ''',
-        compare="none",
-        note="A dot on every 50th point only: matplotlib plot(..., marker=\"o\", markevery=50) (seaborn lineplot "
-             "passes markevery= on to it). The line's points are the same; which markers are drawn is a setting of "
-             "the line, not data, so chart_facts does not compare it, and tests/test_mpl_gallery_batches_1_2.py "
-             "checks markevery.",
+        code={"seaborn": '''
+            import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+            df = pd.read_csv("sensor.csv")
+            fig, ax = plt.subplots()
+            # draw_lines(x="time", y="signal", with_dots_every=50)
+            sns.lineplot(df, x="time", y="signal", marker="o", markevery=50, ax=ax)  # (1)
+            line = ax.lines[0]
+            every = line.get_markevery()
+            pd.DataFrame({"x of dot": line.get_xdata()[::every], "y of dot": line.get_ydata()[::every],
+                          "marker": line.get_marker()})
+        '''},
+        compare="table",
+        choices=("a dot on every 50th point only: matplotlib plot(..., marker=\"o\", markevery=50), which seaborn "
+                 "lineplot passes on.",),
+        also="The points that carry a dot, and the dot's shape, are compared. " + LOOK,
     ),
     Entry(
         word="draw_lines",
@@ -818,9 +851,10 @@ ENTRIES = [
         check=("lines", "labels", "limits", "scales"),
         choices=("pieces of 256 readings when there are at least 1152, otherwise the readings / 4.5 (here 222), as "
                  "numbers.find_coherence_with.",
-                 "Welch's method (SciPy signal.coherence, as matplotlib cohere): Hann window, pieces overlapping by "
-                 "half, the mean of each piece taken away; from 0 (unrelated) to 1 (moving together) at each "
-                 "frequency, frequency 0 left out.",),
+                 "Welch's method (SciPy signal.coherence, as numbers.find_coherence_with; matplotlib cohere draws the "
+                 "same kind of curve with other defaults: no overlap, nothing taken away): Hann window, pieces "
+                 "overlapping by half, the mean of each piece taken away; from 0 (unrelated) to 1 (moving together) "
+                 "at each frequency, frequency 0 left out.",),
         also="show=\"cross power\" draws the size of SciPy signal.csd on a log scale; show=\"angle\" and \"phase\" on "
              "one column draw the angles of table.find_spectrum_of. " + LOOK,
     ),

@@ -159,14 +159,19 @@ def _colour_scale_cases(Case):
             data = data.assign(difference=data["DriversKilled"] - data["DriversKilled"].mean())
             fig, ax = plt.subplots()
             wide = data.pivot_table(index="year", columns="month_of_year", values="difference", sort=False)
-            sizes = np.abs(wide.to_numpy())
-            start = max(10.0 ** np.floor(np.log10(sizes[sizes > 0].min())),
-                        10.0 ** (np.floor(np.log10(sizes.max())) - 6))
+            sizes = np.abs(wide.to_numpy(dtype=float))
+            sizes = sizes[np.isfinite(sizes) & (sizes > 0)]
+            # the rule use_colour_scale's help states: without log_from=, the log part starts at the smallest size
+            # in the numbers, rounded down to a power of 10 (its limit, at most 6 powers of 10 below the biggest
+            # size, does not apply here: these sizes span fewer, which the line after it checks)
+            start = 10.0 ** np.floor(np.log10(sizes.min()))
+            assert sizes.max() / start < 10.0 ** 6
             both = SymLogNorm(linthresh=start, linscale=1.0, vmin=-sizes.max(), vmax=sizes.max(), base=10)
             sns.heatmap(wide, cmap="RdBu_r", norm=both, cbar=False, ax=ax)
         """, _code(LIBRARY_CODES, """
             {"log part from": both.linthresh, "scale high": both.vmax, **colour_totals(codes)}
-        """)), "seaborn heatmap with matplotlib SymLogNorm (base 10)", tolerance=1e-12, option="log="),
+        """)), "seaborn heatmap with matplotlib SymLogNorm (base 10), the log part from the smallest size rounded "
+            "down to a power of 10, as use_colour_scale's help says", tolerance=1e-12, option="log="),
     ]
 
 
@@ -305,13 +310,9 @@ def _heatmap_cases(Case):
                       if c.__class__.__name__ == "QuadMesh"]
             {"colour bars": len(bars), "first low": meshes[0].norm.vmin, "first high": meshes[0].norm.vmax,
              "second low": meshes[1].norm.vmin, "second high": meshes[1].norm.vmax}
-        """), _library("""
-            low = min(data["drivers"].min(), data["DriversKilled"].min())
-            high = max(data["drivers"].max(), data["DriversKilled"].max())
-            ax = plt.subplots()[1]
-        """, """
-            {"colour bars": 1, "first low": low, "first high": high, "second low": low, "second high": high}
-        """), "pandas min and max of both columns: the shared ends", tolerance=1e-12, r="""
+        """), one_bar_library((1, 2), [(["drivers", "DriversKilled"], [0, 1])]),
+            "seaborn heatmap on one matplotlib Normalize (autoscale over both charts) + Figure.colorbar(ax=[both])",
+            tolerance=1e-12, r="""
             list(`first low` = min(c(drivers, DriversKilled)), `first high` = max(c(drivers, DriversKilled)))
         """, r_tolerance=1e-12, option="with_one_colour_bar="),
     ]
@@ -687,6 +688,37 @@ def _spectrum_cases(Case):
     ]
 
 
+# matplotlib's side of with_one_colour_bar=: each chart a seaborn heat map on one shared Normalize, whose ends
+# matplotlib finds itself (Normalize.autoscale over the numbers of every chart that shares it), and one colour bar for
+# those charts (Figure.colorbar(ax=[their axes])); then read back as PAGE_ENDS reads the simplydata page
+def one_bar_library(layout, groups):
+    """Library code: plt.subplots(*layout); groups is a list of (columns, [index of the axes]) sharing one bar."""
+    return _library(f"""
+        from matplotlib.colors import Normalize
+        fig, axes = plt.subplots(*{layout!r}, squeeze=False)
+        axes = list(axes.ravel())
+        for columns, places in {groups!r}:
+            wides = [data.pivot_table(index="year", columns="month_of_year", values=c, aggfunc="mean", sort=False)
+                     for c in columns]
+            shared = Normalize()
+            numbers = np.concatenate([w.to_numpy(dtype=float).ravel() for w in wides])
+            shared.autoscale(np.ma.masked_invalid(numbers))  # empty cells are not numbers
+            for wide, place in zip(wides, places):
+                sns.heatmap(wide, cmap="viridis", norm=shared, cbar=False, ax=axes[place])
+            fig.colorbar(axes[places[0]].collections[0], ax=[axes[p] for p in places])
+        ax = axes[0]
+    """, """
+        bars = [a for a in fig.axes if getattr(a, "_colorbar", None) is not None]
+        meshes = [c for a in fig.axes if a not in bars for c in a.collections if c.__class__.__name__ == "QuadMesh"]
+    """, READ_ENDS)
+
+
+READ_ENDS = """
+    {"colour bars": len(bars), "first low": meshes[0].norm.vmin, "first high": meshes[0].norm.vmax,
+     "second low": meshes[1].norm.vmin, "second high": meshes[1].norm.vmax}
+"""
+
+
 PAGE_ENDS = """
     # no simplydata word reads the ends of a colour scale or counts the colour bars yet
     fig = page.as_matplotlib()
@@ -825,13 +857,9 @@ def _more_option_cases(Case):
         """, PAGE_ENDS, """
             {"colour bars": len(bars), "first low": meshes[0].norm.vmin, "first high": meshes[0].norm.vmax,
              "second low": meshes[1].norm.vmin, "second high": meshes[1].norm.vmax}
-        """)), _library("""
-            low = min(data["drivers"].min(), data["DriversKilled"].min())
-            high = max(data["drivers"].max(), data["DriversKilled"].max())
-            ax = plt.subplots()[1]
-        """, """
-            {"colour bars": 1, "first low": low, "first high": high, "second low": low, "second high": high}
-        """), "pandas min and max of both columns: the shared ends", tolerance=1e-12, r="""
+        """)), one_bar_library((2, 1), [(["drivers", "DriversKilled"], [0, 1])]),
+            "seaborn heatmap on one matplotlib Normalize (autoscale over both charts) + Figure.colorbar(ax=[both])",
+            tolerance=1e-12, r="""
             list(`first low` = min(c(drivers, DriversKilled)), `first high` = max(c(drivers, DriversKilled)))
         """, r_tolerance=1e-12, option="with_one_colour_bar="),
         _case(Case, "sdata.put_in_rows_and_columns", "Seatbelts: drivers, drivers killed, front and rear seats in two "
@@ -843,12 +871,27 @@ def _more_option_cases(Case):
             {"colour bars": len(bars), "first row low": meshes[0].norm.vmin, "first row high": meshes[1].norm.vmax,
              "second row low": meshes[2].norm.vmin, "second row high": meshes[3].norm.vmax}
         """)), _library("""
-            first, second = data[["drivers", "DriversKilled"]].to_numpy(), data[["front", "rear"]].to_numpy()
-            ax = plt.subplots()[1]
+            from matplotlib.colors import Normalize
+            fig, axes = plt.subplots(2, 2)
+            for row, columns in zip(axes, (["drivers", "DriversKilled"], ["front", "rear"])):
+                wides = [data.pivot_table(index="year", columns="month_of_year", values=c, aggfunc="mean",
+                                          sort=False) for c in columns]
+                shared = Normalize()  # one scale for each row: matplotlib finds its ends over the row's charts
+                numbers = np.concatenate([w.to_numpy(dtype=float).ravel() for w in wides])
+                shared.autoscale(np.ma.masked_invalid(numbers))  # empty cells are not numbers
+                for wide, place in zip(wides, row):
+                    sns.heatmap(wide, cmap="viridis", norm=shared, cbar=False, ax=place)
+                fig.colorbar(row[0].collections[0], ax=list(row))
+            ax = axes[0][0]
         """, """
-            {"colour bars": 2, "first row low": first.min(), "first row high": first.max(),
-             "second row low": second.min(), "second row high": second.max()}
-        """), "pandas min and max of the columns of each row: the ends each row shares", tolerance=1e-12, r="""
+            bars = [a for a in fig.axes if getattr(a, "_colorbar", None) is not None]
+            meshes = [c for a in fig.axes if a not in bars for c in a.collections
+                      if c.__class__.__name__ == "QuadMesh"]
+        """, """
+            {"colour bars": len(bars), "first row low": meshes[0].norm.vmin, "first row high": meshes[1].norm.vmax,
+             "second row low": meshes[2].norm.vmin, "second row high": meshes[3].norm.vmax}
+        """), "seaborn heatmaps, one matplotlib Normalize for each row + Figure.colorbar(ax=[the row])",
+            tolerance=1e-12, r="""
             list(`first row low` = min(c(drivers, DriversKilled)), `first row high` = max(c(drivers, DriversKilled)),
                  `second row low` = min(c(front, rear)), `second row high` = max(c(front, rear)))
         """, r_tolerance=1e-12, option="with_one_colour_bar="),
@@ -863,12 +906,28 @@ def _more_option_cases(Case):
             {"small charts": len(meshes), "colour bars": len(bars), "first low": meshes[0].norm.vmin,
              "first high": meshes[0].norm.vmax, "second low": meshes[1].norm.vmin, "second high": meshes[1].norm.vmax}
         """)), _library("""
-            low, high = data["DriversKilled"].min(), data["DriversKilled"].max()
-            ax = plt.subplots()[1]
+            from matplotlib.colors import Normalize
+            groups = sorted(data["law"].unique())
+            fig, axes = plt.subplots(1, len(groups))
+            wides = [data[data["law"] == g].pivot_table(index="year", columns="month_of_year",
+                                                       values="DriversKilled", aggfunc="mean", sort=False)
+                     for g in groups]
+            shared = Normalize()  # one scale for the small charts: matplotlib finds its ends over all of them
+            numbers = np.concatenate([w.to_numpy(dtype=float).ravel() for w in wides])
+            shared.autoscale(np.ma.masked_invalid(numbers))  # empty cells are not numbers
+            for wide, place in zip(wides, axes):
+                sns.heatmap(wide, cmap="viridis", norm=shared, cbar=False, ax=place)
+            fig.colorbar(axes[0].collections[0], ax=list(axes))
+            ax = axes[0]
         """, """
-            {"small charts": data["law"].nunique(), "colour bars": 1, "first low": low, "first high": high,
-             "second low": low, "second high": high}
-        """), "pandas min and max over both groups: the shared ends", tolerance=1e-12, r="""
+            bars = [a for a in fig.axes if getattr(a, "_colorbar", None) is not None]
+            meshes = [c for a in fig.axes if a not in bars for c in a.collections
+                      if c.__class__.__name__ == "QuadMesh"]
+        """, """
+            {"small charts": len(meshes), "colour bars": len(bars), "first low": meshes[0].norm.vmin,
+             "first high": meshes[0].norm.vmax, "second low": meshes[1].norm.vmin, "second high": meshes[1].norm.vmax}
+        """), "seaborn heatmaps on one matplotlib Normalize (autoscale over both groups) + Figure.colorbar(ax=[both])",
+            tolerance=1e-12, r="""
             list(`small charts` = length(unique(law)), `first low` = min(DriversKilled),
                  `first high` = max(DriversKilled))
         """, r_tolerance=1e-12, option="with_one_colour_bar="),

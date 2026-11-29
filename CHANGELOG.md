@@ -39,6 +39,14 @@ New options and values:
 - Pointers from matplotlib names: `fill_betweenx`, `stairs`, `spy`, `clabel`, `LightSource`, `hillshade`,
   `angle_spectrum`, `phase_spectrum`, `csd`, `cohere`, `LineCollection`, `SymLogNorm`, `PowerNorm`.
 
+After review: lines drawn with `empty_cells="break the line"` or a curve (`joined_by=`), and the names of
+`write_names_at_end_of_lines`, take the colours of the normal lines, also for groups of numbers (sorted, as seaborn
+colours them); the hat graph's base is the group `draw_bars` lists first; `shade_where` finds bars, boxes and other
+group axes by their places; `draw_surface` keeps joining across an empty height (only `draw_contour` leaves a hole).
+Plain messages now stop `with_one_colour_bar=` on charts with other `log_from=` or `stretch=` or with `light_from=`,
+options `draw_heatmap` would otherwise ignore, colour groups on a two-column `draw_spectrum`, and the old
+`draw_spectrum("signal", "time")`.
+
 ### Changed: the Python words on all pairs of rows check their memory first (same answers; plain limits on very large data) (memory batch 2, 2026-11-28)
 
 Each Python word that works on all pairs of rows, or makes a table of rows x rows, now works out its working memory

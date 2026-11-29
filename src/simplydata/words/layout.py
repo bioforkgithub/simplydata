@@ -85,8 +85,9 @@ def colour_bars_in(fig) -> list:
 
 def share_one_scale(bars, step):
     """Give every colour bar's map the same ends (the widest of them), so one colour means one number on every chart.
-    The norms are changed in place, so everything drawn with them (cells, pictures, bands) follows. Charts with other
-    colour scales or other steps cannot share one bar: it stops and says so."""
+    The norms are changed in place, so everything that takes its colours from them when the figure is drawn (cells,
+    pictures, bands) follows. Charts with other colour scales, other steps, another log_from= or stretch=, or colours
+    fixed when they were drawn (light_from=) cannot share one bar: it stops and says so."""
     import numpy as np
     from matplotlib import colors as mcolors
 
@@ -106,6 +107,26 @@ def share_one_scale(bars, step):
         raise SimplydataError(f"{step}(with_one_colour_bar=...) needs the same colour scale on every chart, but the "
                               f"charts use {used}.\nGive every chart the same chart.use_colour_scale(...), or leave "
                               "out with_one_colour_bar=.")
+    if any(getattr(b.mappable, "simplydata_lit", False) for b in bars):
+        raise SimplydataError(f"{step}(with_one_colour_bar=...) cannot share one colour bar with a chart lit by "
+                              "light_from=: its colours were mixed with light and shadow when it was drawn, so they "
+                              "cannot follow a shared scale.\nLeave out light_from=, or leave out with_one_colour_bar= "
+                              "and give each chart its own bar.")
+    if isinstance(norms[0], mcolors.SymLogNorm):  # log="both signs": the log must start at the same number
+        starts = list(dict.fromkeys(float(n.linthresh) for n in norms))
+        if len(starts) > 1:
+            shown = " and ".join(f"{s:g}" for s in starts[:3])
+            raise SimplydataError(f'{step}(with_one_colour_bar=...) needs the same log="both signs" scale on every '
+                                  f"chart, but the log starts at {shown} (chosen from each chart's own numbers when "
+                                  "log_from= is not given), so one colour would mean other numbers on each chart.\n"
+                                  'Give every chart the same chart.use_colour_scale(log="both signs", log_from=...).')
+    if isinstance(norms[0], mcolors.PowerNorm):  # stretch=: the same power on every chart
+        powers = list(dict.fromkeys(float(n.gamma) for n in norms))
+        if len(powers) > 1:
+            shown = " and ".join(f"{p:g}" for p in powers[:3])
+            raise SimplydataError(f"{step}(with_one_colour_bar=...) needs the same stretch= on every chart, but the "
+                                  f"charts use the powers {shown}, so one colour would mean other numbers on each "
+                                  "chart.\nGive every chart the same chart.use_colour_scale(stretch=...).")
     if isinstance(norms[0], mcolors.BoundaryNorm):
         if any(not np.array_equal(n.boundaries, norms[0].boundaries) for n in norms):
             raise SimplydataError(f"{step}(with_one_colour_bar=...) needs the same steps on every chart. Give each "

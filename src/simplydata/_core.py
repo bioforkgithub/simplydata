@@ -351,6 +351,19 @@ class BaseChart:
             if not used:
                 continue
             empty = data[used].isna()
+            broken = step.kwargs.get("empty_cells") == "break the line" and step.kwargs.get("y") in used
+            if broken:  # draw_lines(empty_cells="break the line"): an empty y breaks the line there, not left out
+                y = step.kwargs["y"]
+                others = [c for c in used if c != y]
+                at = int((empty[y] & ~empty[others].any(axis=1)).sum()) if others else int(empty[y].sum())
+                if at:
+                    rows = "1 row" if at == 1 else f"{at} rows"
+                    line = f"Note: the line is broken where {_quoted([y])} is empty ({rows})."
+                    chart_note(line, lambda _count, line=line: line)
+                used = others
+                if not used:
+                    continue
+                empty = data[used].isna()
             n = int(empty.any(axis=1).sum())
             if not n:
                 continue

@@ -324,7 +324,8 @@ class LookWords:
         stretch="square root" gives more colours to the small numbers (or a number, the power: stretch=0.5 is the
         square root, matplotlib's PowerNorm). log="both signs" is a log scale for numbers on both sides of 0
         (matplotlib's SymLogNorm): straight between -log_from and log_from, log beyond; log_from=1 sets where the
-        log part starts (without it, from the smallest size in the numbers).
+        log part starts (without it, from the smallest size in the numbers, rounded down to a power of 10, but at
+        most 6 powers of 10 below the biggest size).
         """
         if from_colour_list is not None:
             from ..colours import colours_from_list
