@@ -243,8 +243,9 @@ def _overlaps(box, boxes):
     return any(x0 < b[2] and b[0] < x1 and y0 < b[3] and b[1] < y1 for b in boxes)
 
 
-def _dots_drawn(ax):
-    """The dot collections on the chart: (centres in data units, radius in points)."""
+def _dots_drawn(ax, marker_lines=False):
+    """The dot collections on the chart: (centres in data units, radius in points). marker_lines: also the dots
+    drawn as the markers of a line without a line (the tops of draw_sticks)."""
     found = []
     for coll in ax.collections:
         offsets = np.asarray(coll.get_offsets(), float)
@@ -253,12 +254,79 @@ def _dots_drawn(ax):
         sizes = np.asarray(coll.get_sizes(), float)
         radius = float(np.sqrt(sizes.max()) / 2) if len(sizes) else 3.0
         found.append((offsets, radius))
+    if marker_lines:
+        for line in ax.lines:
+            if line.get_marker() in (None, "None", "", " ") or line.get_linestyle() not in ("None", "", " "):
+                continue
+            points = np.column_stack([np.asarray(ax.xaxis.convert_units(line.get_xdata()), dtype=float),
+                                      np.asarray(line.get_ydata(), dtype=float)])
+            if len(points):
+                found.append((points, float(line.get_markersize()) / 2))
     return found
+
+
+# the chart types whose dots write_names_on_dots names: dots, and the dots on top of draw_sticks (an event timeline,
+# matplotlib gallery batch 2)
+NAMED_DOT_KINDS = ("dots", "draw_sticks")
+END_NAME_GAP = 6  # write_names_at_end_of_lines: points between the end of a line and its name
+
+
+def _names_at_end_of_lines(ctx, colour):
+    """Each group's name just right of the last point of its line (matplotlib Axes.annotate), in the line's colour;
+    names closer than one line of text are moved apart up and down; the legend goes."""
+    import pandas as pd
+
+    from .._stats import SHOW
+    from ._helpers import palette_for
+
+    last = ctx.last
+    if not last or last.get("kind") != "lines" or not last.get("colour"):
+        raise SimplydataError(".write_names_at_end_of_lines() names the lines of the groups, so it needs "
+                              'chart.draw_lines(..., colour="a column") before it.')
+    ax, table, x, y, group = ctx.ax, last["table"], last["x"], last["y"], last["colour"]
+    how = SHOW.get(last.get("show", "average"), "mean")
+    from .charts import _level_order
+
+    colours = palette_for(table, group, ctx.settings)
+    ends = []
+    # each group in the colour its line was drawn in: the lines take their colours in seaborn's order of the groups
+    # (numbers sorted), not the order of the rows
+    for name, line_colour in zip(_level_order(table, group), colours):
+        rows = table[table[group] == name][[x, y]].dropna()
+        if rows.empty:
+            continue
+        points = rows.groupby(x, sort=False)[y].agg(how)
+        if pd.api.types.is_numeric_dtype(rows[x]) or pd.api.types.is_datetime64_any_dtype(rows[x]):
+            points = points.sort_index()
+        end_x = float(np.asarray(ax.xaxis.convert_units([points.index[-1]]), dtype=float)[0])
+        ends.append([str(name), end_x, float(points.iloc[-1]), line_colour])
+    ax.get_xlim(), ax.get_ylim()  # let matplotlib finish its automatic ranges first
+    size = 0.9 * mpl.rcParams["font.size"]
+    scale = 72.0 / ctx.fig.dpi
+    heights = [ax.transData.transform((ex, ey))[1] * scale for _, ex, ey, _ in ends]
+    order = np.argsort(heights)
+    placed, shifts = [], [0.0] * len(ends)
+    for i in order:  # from the lowest up: each name at least one line of text above the one below it
+        want = heights[i]
+        if placed and want < placed[-1] + size * 1.15:
+            want = placed[-1] + size * 1.15
+        shifts[i] = want - heights[i]
+        placed.append(want)
+    for (text, ex, ey, line_colour), shift in zip(ends, shifts):
+        name = ax.annotate(text, xy=(ex, ey), xytext=(END_NAME_GAP, shift), textcoords="offset points",
+                           ha="left", va="center", fontsize=size, color=colour or line_colour,
+                           annotation_clip=False, zorder=4)
+        name.simplydata_part = "name at end of line"
+    legend = ax.get_legend()
+    if legend is not None:
+        legend.remove()
+    ctx.store["legend_hidden"] = True
+    ctx.store["names_at_end_of_lines"] = [e[0] for e in ends]
 
 
 def _names_on_dots(ctx, column, colour):
     last = ctx.last
-    if not last or last.get("kind") != "dots":
+    if not last or last.get("kind") not in NAMED_DOT_KINDS:
         found = last.get("kind") if last else None
         raise SimplydataError(
             ".write_names_on_dots() writes a name next to each dot, but "
@@ -286,7 +354,7 @@ def _names_on_dots(ctx, column, colour):
     def to_points(xy):
         return ax.transData.transform(xy) * scale
 
-    dots = _dots_drawn(ax)
+    dots = _dots_drawn(ax, marker_lines=last.get("kind") == "draw_sticks")
     centres = np.column_stack([ax.xaxis.convert_units(table[last["x"]].to_numpy()),
                                ax.yaxis.convert_units(table[last["y"]].to_numpy())]).astype(float)
     radius = max([r for _, r in dots] + [mpl.rcParams["lines.markersize"] / 2])
@@ -421,6 +489,7 @@ class TextWords:
         above, below or in a corner. A name with no free place is left out, and a line says
         how many; a bigger chart (chart.set_size(...)) makes room.
         colour="grey" writes the names in that colour.
+        After chart.draw_sticks(...) it names the dot on top of each stick (an event timeline).
         """
         if column is None or isinstance(column, bool) or not (isinstance(column, str) or is_listlike(column)):
             raise SimplydataError(
@@ -431,12 +500,32 @@ class TextWords:
             raise SimplydataError(
                 f'.write_names_on_dots() does not know the colour {colour!r}. Use a name such as "grey" or "black".')
         draws = [s for s in self._steps if s.phase == PHASES["draw"] and s.name != "band"]
-        if draws and draws[-1].name != "dots":
+        if draws and draws[-1].name not in NAMED_DOT_KINDS:
             raise SimplydataError(
                 f".write_names_on_dots() writes a name next to each dot, but the last chart type is {draws[-1].name}.\n"
-                'Use it after chart.draw_dots(x="hours", y="marks").')
+                'Use it after chart.draw_dots(x="hours", y="marks") or chart.draw_sticks(x="date", y="height").')
         # "text" phase: after set_range_x/set_range_y, so free places are found on the final axes
         return self._replace("names_on_dots", "text", _names_on_dots, column=column, colour=colour)
+
+    @friendly
+    def write_names_at_end_of_lines(self: _Same, colour=None) -> _Same:
+        """Write the name of each line at its right end, in the line's colour, instead of a legend.
+        chart.write_names_at_end_of_lines() (with chart.draw_lines(x="month", y="temperature", colour="city") on
+        sdata.get_example("weather"))
+
+        Each name goes just right of the last point of its line; names that would cover each other are moved
+        apart up and down. The legend is taken away, since the names say the same. colour="black" writes all the
+        names in that colour.
+        """
+        if colour is not None and not (isinstance(colour, str) and mpl.colors.is_color_like(colour)):
+            raise SimplydataError(f'.write_names_at_end_of_lines() does not know the colour {colour!r}. Use a name '
+                                  'such as "grey" or "black".')
+        draws = [s for s in self._steps if s.phase == PHASES["draw"] and s.name != "band"]
+        if draws and (draws[-1].name != "lines" or not draws[-1].kwargs.get("colour")):
+            raise SimplydataError(".write_names_at_end_of_lines() names the lines of the groups, so it needs "
+                                  'chart.draw_lines(..., colour="a column") just before it, for example '
+                                  'chart.draw_lines(x="month", y="temperature", colour="city").')
+        return self._replace("names_at_end_of_lines", "text", _names_at_end_of_lines, colour=colour)
 
     @friendly
     def use_font_size(self: _Same, size=None, title=None, ticks=None) -> _Same:

@@ -46,10 +46,15 @@ GROUPS = [
                     "draw_answer_bars",
                     "draw_density", "draw_count_bars", "draw_all_dots", "draw_side_histograms", "draw_qq_dots",
                     "draw_cumulative_share", "sdata.draw_all_pairs"]),
-    ("Lines and shading", ["draw_line_at_x", "draw_line_at_y", "draw_line_with_slope", "shade_between_x", "shade_between_y"]),
+    ("Lines and shading", ["draw_line_at_x", "draw_line_at_y", "draw_line_with_slope", "shade_between_x",
+                           "shade_between_y",
+                           # matplotlib gallery batch 2 (approved by Manish 2026-11-29)
+                           "shade_where"]),
     ("Words on the chart", ["write_title_on_top", "write_caption_at_bottom", "label_x", "label_y", "write_note",
                             "write_numbers_on_bars", "write_names_on_dots", "use_font_size", "use_font",
-                            "write_letter"]),
+                            "write_letter",
+                            # matplotlib gallery batch 2 (approved by Manish 2026-11-29)
+                            "write_names_at_end_of_lines"]),
     ("Axes", ["set_range_x", "set_range_y", "use_log_scale_x", "use_log_scale_y", "put_ticks_x", "put_ticks_y",
               "rotate_labels_x", "rotate_labels_y", "write_ticks_x_as", "write_ticks_y_as", "add_second_y",
               "flip_x", "flip_y"]),
@@ -67,7 +72,9 @@ GROUPS = [
     ("Frame, ticks and shape", ["hide_frame", "hide_ticks_x", "hide_ticks_y", "show_small_ticks_x",
                                 "show_small_ticks_y", "use_true_shape", "make_square"]),
     ("Colour bar", ["put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left", "hide_colour_bar",
-                    "put_ticks_colour_bar"]),
+                    "put_ticks_colour_bar",
+                    # matplotlib gallery batch 1 (approved by Manish 2026-11-29)
+                    "put_colour_bar_inside", "show_counts_on_colour_bar"]),
     ("3D charts", ["draw_lines_3d", "label_z", "set_range_z", "put_ticks_z", "look_from"]),
     ("Describing a chart", ["say_what_it_shows"]),
     # charts phase, batch 3 (approved by Manish 2026-11-25)
@@ -638,6 +645,11 @@ HELP_EXAMPLES = {
     "draw_line_with_slope": _ex("marks", 'chart.draw_dots(x="hours", y="hours")\nchart.draw_line_with_slope(1, through=(0, 0))', "draw_line_with_slope"),
     "shade_between_x": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\nchart.shade_between_x(6, 8)', "shade_between_x"),
     "shade_between_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.shade_between_y(40, 60)', "shade_between_y"),
+    "shade_where": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
+                                  'chart.shade_where("rain > 100")', "shade_where"),
+    "write_names_at_end_of_lines": _ex("weather", 'chart.draw_lines(x="month_number", y="temperature", colour="city")\n'
+                                                  "chart.write_names_at_end_of_lines()",
+                                       "write_names_at_end_of_lines"),
     # words on the chart
     "write_title_on_top": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.write_title_on_top("Marks in each class")', "write_title_on_top"),
     "write_caption_at_bottom": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.write_caption_at_bottom("Made-up data from sdata.get_example")', "write_caption_at_bottom"),
@@ -1787,6 +1799,10 @@ HELP_EXAMPLES.update({
                            'chart.hide_colour_bar()', "hide_colour_bar"),
     "put_ticks_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
                                 'chart.put_ticks_colour_bar(0, 10, 20, 30)', "put_ticks_colour_bar"),
+    "put_colour_bar_inside": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
+                                 'chart.put_colour_bar_inside("top right")', "put_colour_bar_inside"),
+    "show_counts_on_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
+                                     "chart.show_counts_on_colour_bar()", "show_counts_on_colour_bar"),
     "draw_lines_3d": _ex("island", 'chart.draw_lines_3d(x="east", y="north", z="height")', "draw_lines_3d"),
     "label_z": _ex("island", 'chart.draw_surface(x="east", y="north", z="height")\nchart.label_z("Height (m)")',
                    "label_z"),

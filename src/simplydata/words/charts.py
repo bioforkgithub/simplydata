@@ -18,7 +18,7 @@ import seaborn as sns
 
 from .._core import PHASES
 from .._data import frame_for, is_listlike
-from .._errors import SimplydataError, column_error, friendly, suggest
+from .._errors import SimplydataError, choice_error, column_error, friendly, suggest
 from .._memory_guard import keep_fewer, need_memory, pair_bytes, pairs
 from .._stats import SHOW, check_error, check_show, error_code, say_error
 from . import _colour_scale as scales
@@ -273,6 +273,14 @@ def _hue(table, n):
     return kw
 
 
+def _level_order(table, group):
+    """The groups in the order seaborn gives them their colours: hue_order (_hue) for words, else seaborn's own
+    order (numbers sorted). Lines drawn without seaborn use it too, so a group keeps its colour."""
+    from seaborn._base import categorical_order
+
+    return categorical_order(table[group], _hue(table, {"colour": group}).get("hue_order"))
+
+
 def _number_role(data, x, y):
     """Which of x and y holds the numbers of a boxes/violins/all_dots chart (for biggest_first=)."""
     for role, col in (("y", y), ("x", x)):
@@ -407,6 +415,41 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
     _remember(ctx, "bars", table, n, sideways=sideways)
 
 
+BARS_DRAWN_AS = ("bars", "hats")  # draw_bars(drawn_as=) (matplotlib gallery batch 2: the hat graph)
+HAT_WIDTH = 0.6  # the width of a hat bar, as a share of the room for each x
+
+
+def _draw_hat_bars(ctx, x, y, colour, show, transparency=None, **_same_as_bars):
+    """A hat graph (Witt 2019): for each x the first group's bar, and on it an open box ("hat") from the top of
+    that bar to the second group's value, so the change between the two shows (matplotlib Axes.bar twice, the
+    second with bottom= the first values and fill=False)."""
+    from matplotlib.patches import Patch
+
+    group, _ = colour_role(ctx.data, colour)
+    table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group)
+    # the groups and the x in the order (and colours) of draw_bars: numbers and dates sorted, words as they appear
+    levels = _level_order(table, n["colour"])
+    wide = table.groupby([n["x"], n["colour"]], sort=False)[n["y"]].agg(SHOW[show]).unstack(n["colour"])
+    xs = pd.unique(table[n["x"]].dropna())
+    places = [v for v in (sorted(xs) if _ordered(table[n["x"]]) else xs) if v in wide.index]
+    wide = wide.reindex(index=places, columns=levels)
+    base, top = wide[levels[0]].to_numpy(dtype=float), wide[levels[1]].to_numpy(dtype=float)
+    colours = palette_for(table, n["colour"], ctx.settings)
+    ax = ctx.ax
+    where = np.arange(len(places), dtype=float)
+    alpha = opacity(transparency)
+    first = ax.bar(where, base, width=HAT_WIDTH, color=colours[0], alpha=alpha, label=str(levels[0]))
+    hats = ax.bar(where, top - base, bottom=base, width=HAT_WIDTH, fill=False, edgecolor=colours[1],
+                  linewidth=2, label=str(levels[1]))
+    ax.set_xticks(where, [str(v) for v in places])
+    ax.set_xlabel(n["x"])
+    ax.set_ylabel(n["y"])
+    ax.legend([Patch(color=colours[0], alpha=alpha), Patch(fill=False, edgecolor=colours[1], linewidth=2)],
+              [str(levels[0]), str(levels[1])], title=n["colour"])
+    ctx.store["hat_bars"] = (first, hats, wide)
+    _remember(ctx, "bars", table, n)
+
+
 # ---------------------------------------------------------------- lines
 def check_move(word, by):
     """move_layer_by= (seaborn so.Shift): a number of x units, or None."""
@@ -461,8 +504,32 @@ def _draw_dashes(ctx, x, y, colour, width=0.8, thickness=None, transparency=None
     _remember(ctx, "dashes", table, n)
 
 
+# draw_lines(empty_cells=) (matplotlib gallery batch 2): "leave out" joins the points on both sides of an empty value
+# (seaborn drops the row), "break the line" leaves a gap there (matplotlib draws no line to a NaN)
+LINE_EMPTY_CELLS = ("leave out", "break the line")
+
+
+def check_dash_pattern(dashed):
+    """dashed=[6, 2] (your own dashes: on, off ... in points) -> a tuple; other values are left as they are."""
+    if isinstance(dashed, (bool, str)) or dashed is None or not is_listlike(dashed):
+        return dashed
+    pattern = list(dashed)
+    if (len(pattern) < 2 or len(pattern) % 2 or any(isinstance(v, bool) or not isinstance(v, (int, float, np.integer,
+                                                    np.floating)) or not v > 0 for v in pattern)):
+        raise SimplydataError("dashed=[6, 2] is your own dash pattern: pairs of numbers bigger than 0, the length of "
+                              f"a dash and of the gap after it (in line widths), not {dashed!r}.")
+    return tuple(float(v) for v in pattern)
+
+
 def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None, thickness=None,
-                joined_by="straight lines", dotted=False, in_row_order=False):
+                joined_by="straight lines", dotted=False, in_row_order=False, dots_every=None, colour_along=None,
+                empty_cells="leave out"):
+    if colour_along is not None:
+        return _draw_line_coloured_along(ctx, x, y, show, colour_along, transparency, thickness, joined_by,
+                                         in_row_order, dots or dots_every is not None, dots_every)
+    if empty_cells == "break the line":
+        return _draw_broken_lines(ctx, x, y, colour, show, dots, dashed, transparency, thickness, joined_by,
+                                  dotted, dots_every)
     group, fixed = colour_role(ctx.data, colour)
     dash_column = dashed if isinstance(dashed, str) else None  # dashed="city": a dash pattern for each city
     table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group, dashed=dash_column)
@@ -481,12 +548,16 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         kw["palette"] = palette_for(table, n["colour"], ctx.settings)
     else:
         kw["color"] = default_colour(ctx.settings, fixed)
-    if dots:
+    if dots or dots_every is not None:
         kw["marker"] = "o"
+    if dots_every is not None:  # with_dots_every=10: a dot on every 10th point only (matplotlib markevery=)
+        kw["markevery"] = dots_every
     if n["dashed"]:
         kw["style"] = n["dashed"]  # seaborn's style= with dashes=True: one dash pattern for each group
         if n["dashed"] == n["colour"] and "hue_order" in kw:
             kw["style_order"] = kw["hue_order"]
+    elif isinstance(dashed, tuple):  # dashed=[6, 2]: your own dashes
+        kw["linestyle"] = (0, dashed)
     elif dashed is True:
         kw["linestyle"] = "--"
     elif dotted:
@@ -504,6 +575,102 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
     if in_row_order:  # seaborn so.Path: every row, joined in the order of the rows
         kw.update(sort=False, estimator=None, errorbar=None)
     sns.lineplot(**kw)
+    _remember(ctx, "lines", table, n, show=show)
+
+
+def _line_points(table, x, y, estimator, keep_empty=False):
+    """One point for each x (by show=, as seaborn lineplot does), sorted by x when x holds numbers or dates. With
+    keep_empty, an x whose values are all empty keeps an empty point, so the line breaks there."""
+    points = table.groupby(x, sort=False, dropna=True)[y].agg(estimator)
+    if keep_empty:
+        empty = table[y].isna().groupby(table[x], sort=False).all()
+        points = points.reindex(empty.index)
+        points[empty.reindex(points.index).fillna(False).to_numpy(dtype=bool)] = np.nan
+    if _ordered(table[x]):
+        points = points.sort_index()
+    return points
+
+
+def _draw_line_coloured_along(ctx, x, y, show, along, transparency, thickness, joined_by, in_row_order, dots,
+                              dots_every):
+    """colour_changes_with="speed": one line whose colour follows a number column (matplotlib LineCollection with
+    array= the colour of each piece, and the colour scale's map and norm), with a colour bar."""
+    from matplotlib.collections import LineCollection
+
+    table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, along=along)
+    keep = table[list(dict.fromkeys([n["x"], n["y"], n["along"]]))].dropna()  # the colour may be y itself
+    if in_row_order:
+        xs, ys, cs = keep[n["x"]], keep[n["y"]], keep[n["along"]]
+    else:
+        grouped = keep.groupby(n["x"], sort=False).agg({c: SHOW[show] for c in dict.fromkeys([n["y"], n["along"]])})
+        if _ordered(keep[n["x"]]):
+            grouped = grouped.sort_index()
+        xs, ys, cs = pd.Series(grouped.index), grouped[n["y"]], grouped[n["along"]]
+    ax = ctx.ax
+    column = keep[n["x"]]
+    if pd.api.types.is_numeric_dtype(column) and not pd.api.types.is_bool_dtype(column):
+        px = np.asarray(list(xs), dtype=float)
+    elif pd.api.types.is_datetime64_any_dtype(column):  # dates: matplotlib's day numbers, with a date axis
+        from matplotlib import dates as mdates
+
+        px = np.asarray(mdates.date2num(pd.to_datetime(list(xs))), dtype=float)
+        ax.xaxis_date()
+    else:  # groups: one place each, named on the axis
+        px = np.arange(len(xs), dtype=float)
+        ax.set_xticks(px, [str(v) for v in xs])
+    py, pc = np.asarray(ys, dtype=float), np.asarray(cs, dtype=float)
+    if len(px) < 2:
+        raise SimplydataError(".draw_lines(colour_changes_with=...) needs at least 2 points to draw a line.")
+    if joined_by == "steps":  # each value stays until the next point
+        px, py, pc = np.repeat(px, 2)[1:], np.repeat(py, 2)[:-1], np.repeat(pc, 2)[:-1]
+    points = np.column_stack([px, py])
+    pieces = np.stack([points[:-1], points[1:]], axis=1)
+    # each piece takes the colour of the average of its two ends
+    middle = (pc[:-1] + pc[1:]) / 2
+    cmap, norm, extend, _ = scales.scale_for(ctx, pc, "draw_lines")
+    lines = LineCollection(pieces, cmap=cmap, norm=norm, linewidths=2 if thickness is None else thickness,
+                           alpha=None if transparency is None else opacity(transparency))
+    lines.set_array(middle)
+    ax.add_collection(lines)
+    ax.autoscale_view()
+    if dots:
+        every = slice(None) if dots_every is None else slice(None, None, dots_every)
+        ax.scatter(px[every], py[every], c=pc[every], cmap=cmap, norm=norm, zorder=3, s=20)
+    ax.set_xlabel(n["x"])
+    ax.set_ylabel(n["y"])
+    _colour_bar(ctx, lines, n["along"], **({"extend": extend} if extend != "neither" else {}))
+    ctx.store["line_colours"] = middle
+    _remember(ctx, "lines", table, n, show=show)
+
+
+def _draw_broken_lines(ctx, x, y, colour, show, dots, dashed, transparency, thickness, joined_by, dotted,
+                       dots_every):
+    """empty_cells="break the line": each group's points (one for each x, by show=) drawn by matplotlib with the
+    empty ones kept as NaN, so the line stops at an empty value and starts again after it."""
+    group, fixed = colour_role(ctx.data, colour)
+    table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group)
+    ax = ctx.ax
+    style = "--" if dashed is True else (0, dashed) if isinstance(dashed, tuple) else ":" if dotted else "-"
+    # the groups in the colours of draw_lines without empty_cells= (seaborn's order: numbers sorted)
+    parts = ([(None, table)] if n["colour"] is None
+             else [(g, table[table[n["colour"]] == g]) for g in _level_order(table, n["colour"])])
+    for (name, rows), c in zip(parts, _group_colours(table, n["colour"], ctx, fixed)):
+        points = _line_points(rows, n["x"], n["y"], SHOW[show], keep_empty=True)
+        kw = dict(color=c, linestyle=style, linewidth=2 if thickness is None else thickness,
+                  label=None if name is None else str(name))
+        if transparency is not None:
+            kw["alpha"] = opacity(transparency)
+        if dots or dots_every is not None:
+            kw["marker"] = "o"
+            if dots_every is not None:
+                kw["markevery"] = dots_every
+        if joined_by == "steps":
+            kw["drawstyle"] = "steps-post"
+        ax.plot(list(points.index), points.to_numpy(dtype=float), **kw)
+    if n["colour"]:
+        ax.legend(title=n["colour"])
+    ax.set_xlabel(n["x"])
+    ax.set_ylabel(n["y"])
     _remember(ctx, "lines", table, n, show=show)
 
 
@@ -620,17 +787,30 @@ def _colour_bar(ctx, mappable, label=None, **kw):
     bar = ctx.fig.colorbar(mappable, ax=ctx.ax, **kw)
     if label:
         bar.set_label(str(label))
+    bar.simplydata_axes = ctx.ax  # the panel it belongs to (put_colour_bar_inside, with_one_colour_bar)
     ctx.store["colour_bar"] = bar
     return bar
 
 
-def _to_grid(table, x, y, z, word):
+def _to_grid(table, x, y, z, word, keep_holes=False):
     """x, y, z columns -> 2-D grids X, Y, Z.
 
     A full grid (every x with every y) is used as it is. Scattered points are joined into
     a 100 x 100 grid with straight-line (linear) interpolation from SciPy.
     Several values at the same x and y are averaged.
     """
+    # keep_holes (draw_contour): a full grid whose places are all in the table, some with an empty height, keeps
+    # those cells empty, so the contour map leaves a hole there (matplotlib contourf on a masked grid,
+    # corner_mask=True) instead of a made-up height joined across them (matplotlib gallery batch 1, "Contour corner
+    # mask"). draw_surface keeps joining the points around an empty height, as before.
+    places = table[[x, y, z]].dropna(subset=[x, y])
+    every = places.groupby([x, y], as_index=False)[z].mean()
+    xs_all, ys_all = np.sort(every[x].unique()), np.sort(every[y].unique())
+    if (keep_holes and len(xs_all) >= 2 and len(ys_all) >= 2 and len(xs_all) * len(ys_all) == len(every)
+            and every[z].notna().sum() >= 3):
+        wide = every.pivot(index=y, columns=x, values=z).loc[ys_all, xs_all]
+        gx, gy = np.meshgrid(xs_all, ys_all)
+        return gx, gy, wide.to_numpy(dtype=float)
     t = table[[x, y, z]].dropna()
     t = t.groupby([x, y], as_index=False)[z].mean()
     xs, ys = np.sort(t[x].unique()), np.sort(t[y].unique())
@@ -655,7 +835,14 @@ def _to_grid(table, x, y, z, word):
 
 
 # ---------------------------------------------------------------- area
-def _draw_area(ctx, x, y, colour, stacked, transparency=None, thickness=None, hatched=False):
+# draw_area (matplotlib gallery batch 2): stacked= piles around a middle line (matplotlib stackplot baseline="sym")
+# or flowing around a wavy one (baseline="weighted_wiggle", a streamgraph), and joined_by= straight lines or steps
+AREA_STACKS = {"around the middle": "sym", "stream": "weighted_wiggle"}
+AREA_JOINS = ("straight lines", "steps")
+
+
+def _draw_area(ctx, x, y, colour, stacked, transparency=None, thickness=None, hatched=False,
+               joined_by="straight lines", down_to=None):
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, measure="mean", size_role="y", x=x, y=y, colour=group)
     ax = ctx.ax
@@ -676,15 +863,22 @@ def _draw_area(ctx, x, y, colour, stacked, transparency=None, thickness=None, ha
 
         wide = as_percent_of_each_row(wide, "draw_area")
     xs = list(wide.index)
+    steps = joined_by == "steps"
     if stacked:
+        baseline = AREA_STACKS.get(stacked, "zero") if isinstance(stacked, str) else "zero"
         ax.stackplot(xs, *[wide[c].fillna(0).to_numpy(dtype=float) for c in wide.columns],
                      labels=[str(c) for c in wide.columns], colors=colours,
-                     alpha=opacity(transparency, 0.85), linewidth=thickness)
+                     alpha=opacity(transparency, 0.85), linewidth=thickness, baseline=baseline)
     else:
+        floor = 0.0 if down_to is None else down_to
         for c, col in zip(colours, wide.columns):
             ys = wide[col].to_numpy(dtype=float)
-            ax.fill_between(xs, ys, alpha=opacity(transparency, 0.35), color=c, linewidth=0)
-            ax.plot(xs, ys, color=c, label=str(col) if n["colour"] else None, linewidth=thickness)
+            # steps: each value stays until the next x (matplotlib fill_between(step="post"), as draw_lines draws
+            # its steps); down_to= is the level the area is filled down to (stairs(baseline=))
+            ax.fill_between(xs, ys, floor, alpha=opacity(transparency, 0.35), color=c, linewidth=0,
+                            step="post" if steps else None)
+            ax.plot(xs, ys, color=c, label=str(col) if n["colour"] else None, linewidth=thickness,
+                    drawstyle="steps-post" if steps else "default")
     if n["colour"]:
         ax.legend(title=n["colour"])
     if hatched or cues.in_black_and_white(ctx):  # a pattern for each area (charts phase, batch 1)
@@ -845,6 +1039,14 @@ def _draw_density(ctx, x, colour, transparency=None, thickness=None, y=None):
 # ---------------------------------------------------------------- heatmap
 def _heatmap_table(ctx, x, y, value):
     data = ctx.data
+    if value is not None and y is None:  # one strip (a barcode; matplotlib gallery batch 1): one row of cells
+        table, n = _frame(ctx, measure="mean", size_role="value", x=x, value=value)
+        strip = table.groupby(n["x"], sort=False)[n["value"]].mean()
+        if _ordered(table[n["x"]]):
+            strip = strip.sort_index()
+        wide = strip.to_frame("").T
+        wide.columns.name = n["x"]
+        return wide, n["value"]
     if value is not None:
         table, n = _frame(ctx, measure="mean", size_role="value", x=x, y=y, value=value)
         wide = table.pivot_table(index=n["y"], columns=n["x"], values=n["value"],
@@ -896,11 +1098,96 @@ def _draw_tree(ax, tree, orientation, n_leaves):
     ax.set_axis_off()
 
 
-def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None):
+def _second_grid(ctx, x, y, column, wide):
+    """Another column (transparency="certainty") as a grid with the same rows and columns as the heatmap."""
+    table, n = frame_for(ctx.data, x=x, y=y, other=column)
+    if y is None:
+        grid = table.groupby(n["x"], sort=False)[n["other"]].mean().to_frame("").T
+    else:
+        grid = table.pivot_table(index=n["y"], columns=n["x"], values=n["other"], aggfunc="mean", sort=False)
+    return grid.reindex(index=wide.index, columns=wide.columns).to_numpy(dtype=float)
+
+
+# light_from= (matplotlib gallery batch 1): where the light comes from, as a compass angle (matplotlib LightSource
+# azdeg: clockwise from the top of the picture), and how high it stands (altdeg)
+LIGHT_PLACES = {"top": 0.0, "top right": 45.0, "right": 90.0, "bottom right": 135.0, "bottom": 180.0,
+                "bottom left": 225.0, "left": 270.0, "top left": 315.0}
+LIGHT_HEIGHT = 45.0
+
+
+def _scalar_mappable(norm, cmap):
+    from matplotlib.cm import ScalarMappable
+
+    return ScalarMappable(norm=norm, cmap=cmap)
+
+
+def check_light(word, light_from):
+    """light_from= -> the compass angle of the light (None when not asked)."""
+    if light_from is None or light_from is False:
+        return None
+    if light_from is True:
+        return LIGHT_PLACES["top left"]
+    if isinstance(light_from, str):
+        key = " ".join(light_from.strip().lower().split())
+        if key in LIGHT_PLACES:
+            return LIGHT_PLACES[key]
+        raise choice_error(word, "light_from", light_from, list(LIGHT_PLACES))
+    if isinstance(light_from, (int, float, np.integer, np.floating)) and math.isfinite(light_from):
+        return float(light_from) % 360.0
+    raise SimplydataError(f'light_from= in .{word}() is where the light comes from: "top left" (normal for maps), '
+                          f'"top", "left" ..., or a compass angle in degrees, not {light_from!r}.')
+
+
+def lit_colours(values, cmap, norm, angle, word, flip_rows=False):
+    """Hill shading: the colours of the scale, made lighter on slopes facing the light and darker on the others
+    (matplotlib LightSource(azdeg=angle, altdeg=45).shade(..., blend_mode="overlay"))."""
+    from matplotlib.colors import LightSource
+
+    values = np.asarray(values, dtype=float)
+    if not np.isfinite(values).all():
+        raise SimplydataError(f".{word}(light_from=...) needs every cell filled: light and shadow come from the slope "
+                              "between neighbouring cells. Fill or remove the empty cells first.")
+    light = LightSource(azdeg=angle, altdeg=LIGHT_HEIGHT)
+    if flip_rows:  # LightSource takes the first row as the top of the picture
+        return light.shade(values[::-1], cmap=cmap, norm=norm, blend_mode="overlay")[::-1]
+    return light.shade(values, cmap=cmap, norm=norm, blend_mode="overlay")
+
+
+SMOOTHINGS = ("bilinear", "bicubic", "spline16", "spline36", "hanning", "hamming", "hermite", "kaiser", "quadric",
+              "catrom", "gaussian", "bessel", "mitchell", "sinc", "lanczos", "blackman")
+
+
+def check_smoothed(smoothed):
+    """smoothed=True (matplotlib's "bilinear") or the name of one of matplotlib's smoothings; None when not asked."""
+    if smoothed is False or smoothed is None:
+        return None
+    if smoothed is True:
+        return "bilinear"
+    if isinstance(smoothed, str) and smoothed.strip().lower() in SMOOTHINGS:
+        return smoothed.strip().lower()
+    raise choice_error("draw_heatmap", "smoothed", smoothed, [True, False, *SMOOTHINGS])
+
+
+def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None, smoothed=None, true_spacing=False,
+                  non_zero=False, height_lines=False, light=None):
     wide, label = _heatmap_table(ctx, x, y, value)
     if wide.empty:
         raise SimplydataError(".draw_heatmap() found no numbers to draw.")
     ax = ctx.ax
+    see_through = None  # transparency="a column": how see-through each cell is (worked out once the order is known)
+    see_through_column = transparency if isinstance(transparency, str) else None
+    if see_through_column is not None:
+        transparency = None
+        see_through = _second_grid(ctx, x, y, see_through_column, wide)
+    if numbers:  # before every way of drawing: with_true_spacing= writes one text for each square too
+        cells = int(wide.shape[0]) * int(wide.shape[1])
+        need_memory("draw_heatmap", HEATMAP_NUMBER_BYTES * cells,
+                    f"a number in each of the {cells:,} squares (with_numbers=True; one text each)",
+                    "Leave out with_numbers=True: the colours show the numbers, and the table itself has them.")
+    if non_zero:
+        return _draw_non_zero(ctx, wide)
+    if true_spacing:
+        return _draw_true_spacing(ctx, wide, label, x, y, numbers, transparency, see_through, height_lines, light)
     trees = None
     if cluster:
         if wide.isna().any().any():
@@ -915,6 +1202,8 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None):
         col_tree, col_order = _cluster_order(values.T, "columns")
         wide = wide.iloc[row_order, col_order]
         trees = (row_tree, col_tree)
+        if see_through is not None:
+            see_through = see_through[np.ix_(row_order, col_order)]
     lo, hi = np.nanmin(wide.to_numpy(dtype=float)), np.nanmax(wide.to_numpy(dtype=float))
     kw = dict(ax=ax, cbar=False, cmap=cues.colour_map(ctx))
     extend = "neither"
@@ -929,23 +1218,135 @@ def _draw_heatmap(ctx, x, y, value, numbers, cluster, transparency=None):
     if transparency is not None:
         kw["alpha"] = opacity(transparency)
     if numbers:
-        cells = int(wide.shape[0]) * int(wide.shape[1])
-        need_memory("draw_heatmap", HEATMAP_NUMBER_BYTES * cells,
-                    f"a number in each of the {cells:,} squares (with_numbers=True; one text each)",
-                    "Leave out with_numbers=True: the colours show the numbers, and the table itself has them.")
         kw.update(annot=wide.map(_nice_number).to_numpy(), fmt="")
+    before = list(ax.collections)
     with _quiet():
         sns.heatmap(wide, **kw)
+    mesh = [c for c in ax.collections if c not in before][0]
+    if kw.get("center") == 0:
+        # seaborn's center=0 cuts its own piece of the two-sided map for this chart's range; with_one_colour_bar=
+        # puts the whole map back, centred on 0, so one colour is one number on every chart (layout.share_one_scale)
+        mesh.simplydata_centred_map = kw["cmap"]
     ax.grid(False)
     ax.tick_params(axis="y", rotation=0)
+    if y is None and value is not None:  # one strip: no names along y
+        ax.set_yticks([])
+        ax.set_ylabel("")
+    values = wide.to_numpy(dtype=float)
+    n_rows, n_cols = wide.shape
+    if see_through is not None:  # transparency="a column": 0 is solid, 1 is gone (matplotlib alpha = 1 - it)
+        alpha = 1.0 - np.clip(np.nan_to_num(see_through, nan=0.0), 0.0, 1.0)
+        mesh.set_alpha(alpha)
+    if smoothed is not None or light is not None:
+        # the cells as a picture: smoothed (imshow interpolation=) and/or lit from one side (LightSource.shade);
+        # the cells of the mesh stay for the colour bar and the numbers, but are not shown
+        picture = values
+        if light is not None:
+            picture = lit_colours(values, mesh.cmap, mesh.norm, light, "draw_heatmap")
+        image = ax.imshow(picture, cmap=mesh.cmap, norm=mesh.norm if light is None else None,
+                          interpolation=smoothed or "nearest", extent=(0, n_cols, n_rows, 0), aspect="auto",
+                          zorder=mesh.get_zorder())
+        if see_through is not None and light is None:
+            image.set_alpha(alpha)
+        elif transparency is not None:
+            image.set_alpha(opacity(transparency))
+        mesh.set_visible(False)
+        if light is not None:  # the picture's colours are fixed: a shared colour bar could not change them
+            mesh.simplydata_lit = True
+        ax.set_xlim(0, n_cols)
+        ax.set_ylim(n_rows, 0)
+    if height_lines:  # lines of equal height over the cells (matplotlib contour on the cell centres)
+        draw_height_lines_flat(ctx, np.arange(n_cols) + 0.5, np.arange(n_rows) + 0.5, values, mesh)
     if trees:
-        n_rows, n_cols = wide.shape
         ax.yaxis.tick_right()  # the row tree takes the left side
         ax.yaxis.set_label_position("right")
         _draw_tree(ax.inset_axes([-0.22, 0, 0.2, 1]), trees[0], "left", n_rows)
         _draw_tree(ax.inset_axes([0, 1.02, 1, 0.2]), trees[1], "top", n_cols)
-    _colour_bar(ctx, ax.collections[0], label, **({"extend": extend} if extend != "neither" else {}))
+    _colour_bar(ctx, mesh, label, **({"extend": extend} if extend != "neither" else {}))
     ctx.store["heatmap_table"] = wide  # the numbers drawn, in the order drawn
+    ctx.last = dict(kind="heatmap", table=wide, x=None, y=None, colour=None)
+
+
+def draw_height_lines_flat(ctx, xs, ys, values, mappable):
+    """with_height_lines=True on draw_heatmap: lines of equal height over the cells, in the colour of the text,
+    at the colour scale's steps when it has them (matplotlib contour)."""
+    from matplotlib import rcParams
+
+    norm = mappable.norm
+    levels = getattr(norm, "boundaries", None)
+    kw = dict(levels=levels) if levels is not None else dict(levels=8)
+    grid = np.ma.masked_invalid(np.asarray(values, dtype=float))
+    if grid.count() < 4 or grid.shape[0] < 2 or grid.shape[1] < 2:
+        raise SimplydataError(".draw_heatmap(with_height_lines=True) needs at least 2 rows and 2 columns of numbers.")
+    lines = ctx.ax.contour(xs, ys, grid, colors=rcParams["text.color"], linewidths=0.8, **kw)
+    ctx.store["height_lines"] = lines
+    return lines
+
+
+def _draw_non_zero(ctx, wide):
+    """only_non_zero=True: the cells that are not zero in one colour, the rest left blank (matplotlib Axes.spy
+    with precision=0); empty cells count as zero. No colour bar: there are only two kinds of cell."""
+    from matplotlib.colors import ListedColormap
+
+    values = wide.to_numpy(dtype=float)
+    filled = np.where(np.isfinite(values) & (values != 0), 1.0, 0.0)
+    shown = pd.DataFrame(filled, index=wide.index, columns=wide.columns)
+    colour = default_colour(ctx.settings, None)
+    with _quiet():
+        sns.heatmap(shown, ax=ctx.ax, cbar=False, vmin=0, vmax=1,
+                    cmap=ListedColormap([matplotlib.rcParams["axes.facecolor"], colour]))
+    ctx.ax.grid(False)
+    ctx.ax.tick_params(axis="y", rotation=0)
+    ctx.store["heatmap_table"] = wide
+    ctx.store["non_zero_cells"] = int(filled.sum())
+    ctx.last = dict(kind="heatmap", table=wide, x=None, y=None, colour=None)
+
+
+def _draw_true_spacing(ctx, wide, label, x, y, numbers, transparency, see_through, height_lines, light):
+    """with_true_spacing=True: each cell at its own x and y, so unevenly spaced numbers keep their distances
+    (matplotlib pcolormesh(shading="nearest"): the cell edges lie halfway between neighbouring centres)."""
+    ax = ctx.ax
+    xs = np.asarray(wide.columns, dtype=float)
+    ys = np.asarray(wide.index, dtype=float)
+    values = wide.to_numpy(dtype=float)
+    if len(xs) < 2 or len(ys) < 2:
+        raise SimplydataError(".draw_heatmap(with_true_spacing=True) needs at least 2 different x values and 2 "
+                              "different y values.")
+    kw = dict(cmap=cues.colour_map(ctx))
+    extend = "neither"
+    lo, hi = np.nanmin(values), np.nanmax(values)
+    if scales.wanted(ctx.settings):
+        cmap, norm, extend, _ = scales.scale_for(ctx, values, "draw_heatmap", diverge_at_zero=True)
+        kw = dict(cmap=cmap, norm=norm)
+    elif lo < 0 < hi and not cues.in_black_and_white(ctx):
+        half = max(-lo, hi)
+        kw = dict(cmap="RdBu_r", vmin=-half, vmax=half)
+    mesh = ax.pcolormesh(xs, ys, np.ma.masked_invalid(values), shading="nearest", **kw)
+    if transparency is not None:
+        mesh.set_alpha(opacity(transparency))
+    if see_through is not None:
+        mesh.set_alpha(1.0 - np.clip(np.nan_to_num(see_through, nan=0.0), 0.0, 1.0))
+    if light is not None:
+        rgb = lit_colours(values, mesh.cmap, mesh.norm, light, "draw_heatmap", flip_rows=True)
+        mesh.set_facecolor(rgb.reshape(-1, rgb.shape[-1]))
+        mesh.set_array(None)
+        mappable = _scalar_mappable(norm=mesh.norm, cmap=mesh.cmap)
+        mappable.simplydata_lit = True  # the faces' colours are fixed: a shared colour bar could not change them
+    else:
+        mappable = mesh
+    if numbers:
+        for i, yv in enumerate(ys):
+            for j, xv in enumerate(xs):
+                if np.isfinite(values[i, j]):
+                    ax.text(xv, yv, _nice_number(values[i, j]), ha="center", va="center",
+                            fontsize=matplotlib.rcParams["font.size"] * 0.8)
+    if height_lines:
+        draw_height_lines_flat(ctx, xs, ys, values, mappable)
+    ax.grid(False)
+    ax.set_xlabel(str(x))
+    ax.set_ylabel(str(y))
+    _colour_bar(ctx, mappable, label, **({"extend": extend} if extend != "neither" else {}))
+    ctx.store["heatmap_table"] = wide
     ctx.last = dict(kind="heatmap", table=wide, x=None, y=None, colour=None)
 
 
@@ -1002,9 +1403,12 @@ def _band_swapped_error(count, low, high):
     )
 
 
-def _draw_band(ctx, x, low, high, colour, label, transparency=None):
+def _draw_band(ctx, x, low, high, colour, label, transparency=None, sideways=False):
     group, fixed = colour_role(ctx.data, colour)
-    table, n = _frame(ctx, on_y=None, x=x, low=low, high=high, colour=group)
+    if sideways:  # draw_band(y=...): along y, between a left and a right edge (matplotlib fill_betweenx)
+        table, n = _frame(ctx, on_x=None, on_y="x", x=x, low=low, high=high, colour=group)
+    else:
+        table, n = _frame(ctx, on_y=None, x=x, low=low, high=high, colour=group)
     swapped = _rows_low_above_high(table[n["low"]], table[n["high"]])
     if swapped:
         raise _band_swapped_error(swapped, low, high)
@@ -1023,19 +1427,25 @@ def _draw_band(ctx, x, low, high, colour, label, transparency=None):
         if _ordered(rows[n["x"]]):
             rows = rows.sort_values(n["x"], kind="stable")
         # empty cells leave a gap in the band rather than a made-up edge
-        shape = ax.fill_between(rows[n["x"]].to_numpy(),
-                                rows[n["low"]].to_numpy(dtype=float),
-                                rows[n["high"]].to_numpy(dtype=float),
-                                color=c, alpha=opacity(transparency, BAND_SHADE), linewidth=0)
+        fill = ax.fill_betweenx if sideways else ax.fill_between
+        shape = fill(rows[n["x"]].to_numpy(),
+                     rows[n["low"]].to_numpy(dtype=float),
+                     rows[n["high"]].to_numpy(dtype=float),
+                     color=c, alpha=opacity(transparency, BAND_SHADE), linewidth=0)
         text = label if name is None else str(name)
         if text:
             entries.append((shape, text))
-    if ax.get_xlabel() == "":
+    if sideways:
+        if ax.get_ylabel() == "":
+            ax.set_ylabel(n["x"])
+    elif ax.get_xlabel() == "":
         ax.set_xlabel(n["x"])
     store = ctx.store.setdefault("band_entries", [])
     store.extend((h, t, n["colour"]) for h, t in entries)
     if ctx.last is None:  # a band alone is the chart; on top of lines it leaves them in charge
-        _remember(ctx, "band", table, {"x": n["x"], "y": n["high"], "colour": n["colour"]})
+        roles = ({"x": n["high"], "y": n["x"], "colour": n["colour"]} if sideways
+                 else {"x": n["x"], "y": n["high"], "colour": n["colour"]})
+        _remember(ctx, "band", table, roles)
 
 
 def _band_legend(ctx):
@@ -1078,36 +1488,69 @@ def _draw_polar(ctx, angle, distance, colour, degrees, transparency=None, full_t
                    label=None if name is None else str(name), zorder=3, alpha=opacity(transparency))
     if n["colour"]:
         ax.legend(title=n["colour"], loc="upper left", bbox_to_anchor=(1.05, 1))
-    _remember(ctx, "polar", table, {"x": n["angle"], "y": n["distance"], "colour": n["colour"]})
+    # radians in one unit of the angle column, for error bars drawn on the same chart (matplotlib gallery batch 2)
+    to_radians = 2 * np.pi / full_turn if full_turn is not None else np.pi / 180 if degrees else 1.0
+    _remember(ctx, "polar", table, {"x": n["angle"], "y": n["distance"], "colour": n["colour"]},
+              to_radians=to_radians)
 
 
 # ---------------------------------------------------------------- contour and surface
-def _draw_contour(ctx, x, y, z, filled, transparency=None, thickness=None):
+# mark_side= of draw_contour (matplotlib gallery batch 1): the angle of the ticks along the line
+# (patheffects.withTickedStroke(angle=)): positive angles put them on the left of the line as it is walked, and
+# matplotlib's level lines are walked with the higher side on the left
+MARK_SIDES = {"above": 135.0, "below": -135.0}
+
+
+def _contour_format(decimals):
+    return None if decimals is None else (lambda v: f"{v:.{decimals}f}")
+
+
+def _draw_contour(ctx, x, y, z, filled, transparency=None, thickness=None, numbers=None, decimals=None,
+                  hatched=False, only_at=None, mark_side=None):
     table, n = frame_for(ctx.data, x=x, y=y, z=z)
-    gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_contour")
+    gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_contour", keep_holes=True)
+    gz = np.ma.masked_invalid(gz)  # empty cells leave a hole (corner_mask=True: only the empty corners go)
     ax = ctx.ax
     kw = dict(levels=10, cmap=cues.colour_map(ctx))
     if scales.wanted(ctx.settings):  # chart.use_colour_scale(...)
-        cmap, norm, extend, levels = scales.scale_for(ctx, gz, "draw_contour")
+        cmap, norm, extend, levels = scales.scale_for(ctx, gz.compressed(), "draw_contour")
         kw = dict(cmap=cmap, norm=norm, levels=10 if levels is None else levels)
         if levels is not None and filled:
             kw["extend"] = extend  # values beyond the steps get the end colours
+    if only_at is not None:  # only_at=0: only that height (or those heights)
+        kw["levels"] = only_at
+    if numbers is None:  # numbers on the lines: normal on lines only, not on filled bands
+        numbers = not filled
+    labels = dict(fontsize="small")
+    if decimals is not None:
+        labels["fmt"] = _contour_format(decimals)
     if filled:
+        if hatched:  # a pattern for each band (contourf hatches=)
+            kw["hatches"] = cues.HATCHES
         shapes = ax.contourf(gx, gy, gz, alpha=opacity(transparency), **kw)
-        ax.contour(shapes, colors="white", linewidths=0.5 if thickness is None else thickness,
-                   alpha=0.6, linestyles="solid")
+        edges = ax.contour(shapes, colors="white", linewidths=0.5 if thickness is None else thickness,
+                           alpha=0.6, linestyles="solid")
+        if numbers:
+            ax.clabel(edges, colors=matplotlib.rcParams["text.color"], **labels)
     else:
         shapes = ax.contour(gx, gy, gz, alpha=opacity(transparency), linewidths=thickness, **kw)
-        ax.clabel(shapes, fontsize="small")
+        if numbers:
+            ax.clabel(shapes, **labels)
+    if mark_side is not None:  # ticks on one side of the lines (patheffects.withTickedStroke)
+        from matplotlib import patheffects
+
+        marked = shapes if not filled else edges
+        marked.set(path_effects=[patheffects.withTickedStroke(angle=MARK_SIDES[mark_side], length=1.0)])
     ax.grid(False)
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
-    _colour_bar(ctx, shapes, n["z"])
+    if len(shapes.levels) > 1:  # one line alone (only_at=0) needs no colour bar: its number is on it
+        _colour_bar(ctx, shapes, n["z"])
     ctx.store["grid"] = (gx, gy, gz)
     _remember(ctx, "contour", table, n, z=n["z"])
 
 
-def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=False):
+def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=False, light=None):
     table, n = frame_for(ctx.data, x=x, y=y, z=z)
     gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_surface")
     ax = ctx.ax
@@ -1120,6 +1563,16 @@ def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=
 
     if as_wires:
         more_charts.draw_wires(ctx, gx, gy, gz, transparency)
+    elif light is not None:  # light_from=: hill shading (LightSource.shade), north at the far end of y
+        from matplotlib import colors as mcolors
+
+        cmap = matplotlib.colormaps[kw["cmap"]] if isinstance(kw["cmap"], str) else kw["cmap"]
+        norm = kw.get("norm") or mcolors.Normalize(kw["vmin"], kw["vmax"])
+        rgb = lit_colours(gz, cmap, norm, light, "draw_surface", flip_rows=True)
+        ax.plot_surface(gx, gy, gz, facecolors=rgb, linewidth=0, antialiased=False, shade=False,
+                        rstride=1, cstride=1, alpha=opacity(transparency))
+        surf = _scalar_mappable(norm=norm, cmap=cmap)
+        surf.simplydata_lit = True  # the faces' colours are fixed: a shared colour bar could not change them
     else:
         surf = ax.plot_surface(gx, gy, np.ma.masked_invalid(gz), linewidth=0, antialiased=True,
                                alpha=opacity(transparency), **kw)
@@ -1255,6 +1708,34 @@ def _value_or_z(word, value, z, first="value", second="z"):
 
 
 class ChartWords:
+    def _hat_bars(self, x, y, colour, show, error, stacked, sideways, transparency, hatched):
+        """draw_bars(drawn_as="hats"): checked here, drawn by _draw_hat_bars."""
+        show = "average" if show is AVERAGE_BY_DEFAULT or show is None else show
+        show = check_show("draw_bars", show)
+        transparency = check_transparency("draw_bars", transparency)
+        if error is not None or stacked is not False or sideways is not False or hatched is not False:
+            raise SimplydataError('drawn_as="hats" draws the first group as bars and the second as a hat on them, so '
+                                  "it takes no error=, stacked=, sideways= or hatched=.")
+        if SHOW[show] == "count":
+            raise SimplydataError('drawn_as="hats" needs y=, the values of each group (show="count" counts rows).')
+        x, y = single_list(x, y)
+        if x is None or y is None:
+            raise SimplydataError('.draw_bars(drawn_as="hats") needs x= and y=, for example chart.draw_bars('
+                                  'x="question", y="score", colour="year", drawn_as="hats").')
+        group, _ = colour_role(self._data, colour)
+        if group is None or not isinstance(group, str):
+            raise SimplydataError('drawn_as="hats" needs colour= a column with two groups: the first is the base, '
+                                  'the second the hat, for example colour="year".')
+        check(self._data, x=x, y=y, colour=group)
+        _check_numbers(self._data, "draw_bars", y=y)
+        found = list(pd.unique(self._data[group].dropna()))
+        if len(found) != 2:
+            raise SimplydataError(f'drawn_as="hats" needs exactly two groups in colour="{group}" (the base and the '
+                                  f"hat), but it has {len(found)}: {', '.join(map(str, found[:6]))}.")
+        self._need_axes("draw_bars")
+        return self._add("bars", "draw", _draw_hat_bars, x=x, y=y, colour=colour, show=show, error=None,
+                         stacked=False, sideways=False, transparency=transparency, hatched=False, drawn_as="hats")
+
     def _need_axes(self, word, kind=None):
         """Polar and 3D charts need their own kind of axes; flat chart types cannot share them."""
         current = self._settings.get("projection")
@@ -1274,7 +1755,7 @@ class ChartWords:
 
     @friendly
     def draw_bars(self: _Same, x=None, y=None, colour=None, show=AVERAGE_BY_DEFAULT, error=None,
-                  stacked=False, sideways=False, transparency=None, hatched=False) -> _Same:
+                  stacked=False, sideways=False, transparency=None, hatched=False, drawn_as="bars") -> _Same:
         """Bars. chart.draw_bars(x="name", y="marks") (with sdata.get_example("marks"))
 
         colour="class" gives each group its own colour, or colour="blue" one colour.
@@ -1287,9 +1768,16 @@ class ChartWords:
         transparency=0.5 makes them half see-through (0 is solid).
         hatched=True fills each group's bars with its own pattern (lines, crosses, dots ...), so the groups
         differ without colour too: for print in black and white and for readers who do not see some colours.
+        drawn_as="hats" (with colour= a column of two groups) draws the first group as bars and the second as an
+        open box from the top of the first bar to its own value, like a hat, so the change shows (a hat graph).
+        The first group (the base) is the one draw_bars lists first: numbers and dates from small to big (2020
+        before 2021), words in the order they first appear (chart.order_legend(...) changes it).
         """
         from .more_charts import check_stacked
 
+        self._check_choice("draw_bars", "drawn_as", drawn_as, BARS_DRAWN_AS)
+        if drawn_as == "hats":
+            return self._hat_bars(x, y, colour, show, error, stacked, sideways, transparency, hatched)
         stacked = check_stacked("draw_bars", stacked)
         said_show = None if show is AVERAGE_BY_DEFAULT or show is None else show
         if said_show is None:  # stacks of shares are shares of the total; other bars show averages
@@ -1329,7 +1817,8 @@ class ChartWords:
     @friendly(renamed={"dots": "with_dots"})
     def draw_lines(self: _Same, x=None, y=None, colour=None, show="average", error=None, with_dots=False, dashed=False,
                    thickness=None, transparency=None, joined_by="straight lines", dotted=False, in_row_order=False,
-                   move_layer_by=None) -> _Same:
+                   move_layer_by=None, with_dots_every=None, colour_changes_with=None,
+                   empty_cells="leave out") -> _Same:
         """Lines. chart.draw_lines(x="month", y="temperature", colour="city") (with sdata.get_example("weather"))
 
         colour="city" draws one line per group. with_dots=True marks each point.
@@ -1350,6 +1839,13 @@ class ChartWords:
           chart.draw_lines(x="longitude", y="latitude", in_row_order=True)
         move_layer_by=0.2 moves the lines 0.2 along x (a group on a group axis is 1 wide), so two layers sit
         side by side (seaborn so.Shift).
+        dashed=[6, 2] draws your own dashes: a dash 6 long, then a gap 2 long (more pairs for longer patterns);
+        as in matplotlib, the lengths are in line widths, so the dashes grow with thickness=.
+        with_dots_every=10 marks only every 10th point with a dot (with_dots=True marks each one).
+        colour_changes_with="speed" colours one line along its length by a number column, with a colour bar
+        (chart.use_colour_scale(...) chooses the colours; steps=[...] colours it by bands, such as below and above 0).
+        empty_cells="break the line" leaves a gap where a value is empty; normally ("leave out") the line joins
+        the points on both sides of it.
         """
         from ..table.between import join_choice
 
@@ -1366,7 +1862,32 @@ class ChartWords:
             raise SimplydataError('.draw_lines() needs x= and y=, for example chart.draw_lines(x="month", y="temperature").')
         group, _ = colour_role(self._data, colour)
         cues.check_switch("draw_lines", "dotted", dotted)
-        if not isinstance(dashed, (bool, str)):
+        dashed = check_dash_pattern(dashed)
+        self._check_choice("draw_lines", "empty_cells", empty_cells, LINE_EMPTY_CELLS)
+        straight = joined_by in ("straight lines", "steps")
+        if with_dots_every is not None:
+            if isinstance(with_dots_every, bool) or not isinstance(with_dots_every, (int, np.integer)) \
+                    or with_dots_every < 1:
+                raise SimplydataError("with_dots_every= in .draw_lines() is how often a point gets a dot, a whole "
+                                      f"number such as with_dots_every=10, not {with_dots_every!r}.")
+            if not straight:
+                raise SimplydataError(f'with_dots_every= marks every n-th point of straight lines or steps; with '
+                                      f'joined_by="{joined_by}" use with_dots=True.')
+            with_dots_every = int(with_dots_every)
+        if colour_changes_with is not None:
+            if not isinstance(colour_changes_with, str):
+                raise SimplydataError("colour_changes_with= is a column of numbers, such as "
+                                      f'colour_changes_with="speed", not {colour_changes_with!r}.')
+            check(self._data, colour_changes_with=colour_changes_with)
+            _check_numbers(self._data, "draw_lines", colour_changes_with=colour_changes_with)
+            if group is not None or error or not straight or dashed is not False or dotted:
+                raise SimplydataError("colour_changes_with= colours one line along its length, so it takes no "
+                                      "colour= groups, error=, dashed=, dotted= or curves (joined_by= straight lines "
+                                      "or steps).")
+        if empty_cells == "break the line" and (error or not straight or in_row_order):
+            raise SimplydataError('empty_cells="break the line" leaves gaps in straight lines or steps; it takes no '
+                                  "error=, curves (joined_by=) or in_row_order=.")
+        if not isinstance(dashed, (bool, str, tuple)):
             raise SimplydataError(
                 f'dashed= in .draw_lines() should be True, False or a column, such as dashed="city", not {dashed!r}.')
         if dotted and dashed is not False:
@@ -1389,6 +1910,12 @@ class ChartWords:
         extra = {"in_row_order": True} if in_row_order else {}
         if move_layer_by:
             extra["move_layer_by"] = move_layer_by
+        if with_dots_every is not None:
+            extra["dots_every"] = with_dots_every
+        if colour_changes_with is not None:
+            extra["colour_along"] = colour_changes_with
+        if empty_cells != "leave out":
+            extra["empty_cells"] = empty_cells
         return self._add("lines", "draw", _draw_lines, x=x, y=y, colour=colour, show=show,
                          error=error, dots=with_dots, dashed=dashed, transparency=transparency,
                          thickness=thickness, joined_by=joined_by, dotted=dotted, **extra)
@@ -1452,13 +1979,17 @@ class ChartWords:
 
     @friendly
     def draw_area(self: _Same, x=None, y=None, colour=None, stacked=False, transparency=None, thickness=None,
-                  hatched=False) -> _Same:
+                  hatched=False, joined_by="straight lines", down_to=None) -> _Same:
         """A line with the space under it coloured in.
         chart.draw_area(x="year", y="population", colour="country") (with sdata.get_example("growth"))
 
         colour="country" gives each group its own area; stacked=True piles the groups on top
         of each other, so the top edge shows the total; stacked="percent" makes each x 100 %, so the
-        areas show shares.
+        areas show shares. stacked="around the middle" piles them on both sides of a middle line, and
+        stacked="stream" lets the piles flow around a wavy middle line (a streamgraph, matplotlib stackplot
+        baseline="weighted_wiggle").
+        joined_by="steps" draws each value as a flat step until the next x (as draw_lines does), and down_to=10
+        fills down to 10 instead of 0 (matplotlib stairs(fill=True, baseline=)).
         transparency=0.3 sets how see-through the coloured space is (0 is solid);
         thickness=3 makes its top line thicker. hatched=True fills each area with its own pattern.
         """
@@ -1467,7 +1998,20 @@ class ChartWords:
         transparency = check_transparency("draw_area", transparency)
         thickness = check_thickness("draw_area", thickness)
         self._yes_no("draw_area", hatched=hatched)
-        stacked = check_stacked("draw_area", stacked)
+        stacked = check_stacked("draw_area", stacked, more=AREA_STACKS)
+        self._check_choice("draw_area", "joined_by", joined_by, AREA_JOINS)
+        if down_to is not None:
+            if isinstance(down_to, bool) or not isinstance(down_to, (int, float, np.integer, np.floating)) \
+                    or not math.isfinite(down_to):
+                raise SimplydataError(f"down_to= in .draw_area() is the level the area is filled down to, a number "
+                                      f"such as down_to=0, not {down_to!r}.")
+            if stacked:
+                raise SimplydataError("down_to= fills each area down to a level; stacked areas sit on each other, so "
+                                      "leave out down_to= or stacked=.")
+            down_to = float(down_to)
+        if joined_by == "steps" and stacked:
+            raise SimplydataError('joined_by="steps" draws each area as steps; stacked areas are joined by straight '
+                                  'lines. Leave out joined_by= or stacked=.')
         if stacked == "percent":
             from .more_charts import check_no_negatives
 
@@ -1481,8 +2025,13 @@ class ChartWords:
         check(self._data, x=x, y=y, colour=group)
         _check_numbers(self._data, "draw_area", y=y)
         self._need_axes("draw_area")
+        extra = {}
+        if joined_by != "straight lines":
+            extra["joined_by"] = joined_by
+        if down_to is not None:
+            extra["down_to"] = down_to
         return self._add("area", "draw", _draw_area, x=x, y=y, colour=colour, stacked=stacked,
-                         transparency=transparency, thickness=thickness, hatched=hatched)
+                         transparency=transparency, thickness=thickness, hatched=hatched, **extra)
 
     @friendly(renamed={"bins": "with_bins", "steps": ("drawn_as", {True: "outline", False: None})})
     def draw_histogram(self: _Same, x=None, with_bins=None, colour=None, show="count", stacked=False,
@@ -1702,26 +2251,44 @@ class ChartWords:
 
     @friendly(renamed={"numbers": "with_numbers"})
     def draw_heatmap(self: _Same, x=None, y=None, value=None, with_numbers=False, cluster=False, transparency=None,
-                     z=None) -> _Same:
+                     z=None, smoothed=False, with_true_spacing=False, only_non_zero=False, with_height_lines=False,
+                     light_from=None) -> _Same:
         """A grid of coloured squares, one colour for each number.
         chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True) (with sdata.get_example("weather"))
 
         With no columns named, every number column of the table is used (rows are the
-        table's rows): chart.draw_heatmap(with_numbers=True).
+        table's rows): chart.draw_heatmap(with_numbers=True). x= and value= without y= draw one strip of
+        squares (a barcode): chart.draw_heatmap(x="position", value="signal").
         with_numbers=True writes the number in each square. cluster=True puts similar rows
         and columns next to each other and draws a tree of how alike they are.
-        chart.use_colour_scale(...) chooses the colours. transparency=0.3 lets grid lines show through.
+        chart.use_colour_scale(...) chooses the colours. transparency=0.3 lets grid lines show through;
+        transparency="uncertainty" takes how see-through each square is from that column (0 solid, 1 gone).
         z= means the same as value=, as on draw_contour and draw_surface.
+        smoothed=True blends the squares into each other (matplotlib imshow interpolation="bilinear"; experts can
+        name another of matplotlib's smoothings, such as smoothed="bicubic" or "lanczos").
+        with_true_spacing=True puts each square at its own x and y numbers, so unevenly spaced numbers keep their
+        distances (pcolormesh; not the same as use_true_shape(), which keeps one unit of x as long as one of y).
+        only_non_zero=True colours only the squares that are not zero (a map of a sparse grid, as matplotlib spy).
+        with_height_lines=True draws lines of equal height (contour lines) over the squares, as draw_surface does.
+        light_from="top left" lights the map from that side, so slopes show as light and shadow (hill shading,
+        matplotlib LightSource): "top", "top right", "right", "bottom right", "bottom", "bottom left", "left",
+        "top left", or a compass angle in degrees.
         """
         value = _value_or_z("draw_heatmap", value, z)
-        transparency = check_transparency("draw_heatmap", transparency)
-        self._yes_no("draw_heatmap", with_numbers=with_numbers, cluster=cluster)
+        see_through = isinstance(transparency, str)
+        if not see_through:
+            transparency = check_transparency("draw_heatmap", transparency)
+        self._yes_no("draw_heatmap", with_numbers=with_numbers, cluster=cluster, with_true_spacing=with_true_spacing,
+                     only_non_zero=only_non_zero, with_height_lines=with_height_lines)
+        smoothed = check_smoothed(smoothed)
+        light = check_light("draw_heatmap", light_from)
         named = [r for r, v in (("x", x), ("y", y), ("value", value)) if v is not None]
-        if named and len(named) < 3:
+        strip = named == ["x", "value"]
+        if named and len(named) < 3 and not strip:
             raise SimplydataError(
                 '.draw_heatmap() needs all three of x=, y= and value=, for example\n'
                 '    chart.draw_heatmap(x="month", y="city", value="rain")\n'
-                "or none of them, to use every number column of the table."
+                'or x= and value= for one strip, or none of them, to use every number column of the table.'
             )
         if named:
             check(self._data, x=x, y=y, value=value)
@@ -1731,9 +2298,42 @@ class ChartWords:
                 ".draw_heatmap() found no number columns in your table.\n"
                 'Name the columns to use: chart.draw_heatmap(x="month", y="city", value="rain").'
             )
+        if see_through:
+            if not named:
+                raise SimplydataError('transparency="a column" needs the columns named, for example chart.draw_heatmap('
+                                      'x="east", y="north", value="height", transparency="uncertainty").')
+            check(self._data, transparency=transparency)
+            _check_numbers(self._data, "draw_heatmap", transparency=transparency)
+            shares = pd.to_numeric(self._data[transparency], errors="coerce")
+            if ((shares < 0) | (shares > 1)).any():
+                raise SimplydataError(f'transparency="{transparency}" takes how see-through each square is from that '
+                                      "column, so it needs numbers from 0 (solid) to 1 (gone).")
+        if with_true_spacing:
+            if len(named) < 3:
+                raise SimplydataError('with_true_spacing=True needs x=, y= and value=, for example chart.draw_heatmap('
+                                      'x="depth", y="day", value="oxygen", with_true_spacing=True).')
+            _check_numbers(self._data, "draw_heatmap", x=x, y=y)
+            if cluster or smoothed:
+                raise SimplydataError("with_true_spacing=True keeps each square at its own x and y, so it cannot also "
+                                      "move them (cluster=True) or smooth them into a picture (smoothed=).")
+        if only_non_zero and (with_numbers or smoothed or light is not None or with_height_lines or see_through
+                              or cluster or with_true_spacing or transparency is not None):
+            raise SimplydataError("only_non_zero=True shows only where the squares are not zero, in one colour, so it "
+                                  "takes no with_numbers=, smoothed=, light_from=, with_height_lines=, cluster=, "
+                                  "with_true_spacing= or transparency=.")
+        if see_through and light is not None:
+            raise SimplydataError(f'light_from= colours each square by its light and shadow, so it cannot also take '
+                                  f'how see-through each square is from a column (transparency="{transparency}"). '
+                                  "Leave out one of them, or give one number, such as transparency=0.3.")
+        if cluster and (with_height_lines or light is not None):
+            raise SimplydataError("cluster=True moves rows and columns, so neighbouring squares are no longer "
+                                  "neighbours: it cannot go with with_height_lines= or light_from=.")
         self._need_axes("draw_heatmap")
+        extra = {k: v for k, v in (("smoothed", smoothed), ("true_spacing", with_true_spacing),
+                                   ("non_zero", only_non_zero), ("height_lines", with_height_lines),
+                                   ("light", light)) if v not in (None, False)}
         return self._add("heatmap", "draw", _draw_heatmap, x=x, y=y, value=value,
-                         numbers=with_numbers, cluster=cluster, transparency=transparency)
+                         numbers=with_numbers, cluster=cluster, transparency=transparency, **extra)
 
     @friendly
     def draw_map_of_empty_cells(self: _Same, columns=None) -> _Same:
@@ -1834,29 +2434,65 @@ class ChartWords:
 
     @friendly
     def draw_contour(self: _Same, x=None, y=None, z=None, filled=True, transparency=None, thickness=None,
-                     value=None) -> _Same:
+                     value=None, with_numbers=None, with_decimals=None, hatched=False, only_at=None,
+                     mark_side=None) -> _Same:
         """A map where each colour band joins places with the same height.
         chart.draw_contour(x="east", y="north", z="height") (with sdata.get_example("island"))
 
         z= is the height (or depth, or temperature). The points can be a full grid or
-        scattered; scattered points are joined up with straight lines in between.
+        scattered; scattered points are joined up with straight lines in between. On a full grid, empty
+        cells leave a hole.
         filled=False draws only the lines, with their numbers written on them.
+        with_numbers=True writes the numbers on the lines of a filled map too (with_numbers=False leaves them
+        off the lines); with_decimals=1 writes them with 1 decimal.
         chart.use_colour_scale(...) chooses the colours (and steps= the bands).
+        hatched=True fills each band with its own pattern as well.
+        only_at=0 draws only the line at that height (or a list of heights); mark_side="below" (or "above")
+        draws short ticks on that side of the lines, for example the side where a limit is kept.
         transparency=0.3 lets what is under it show through; thickness= sets the width of the lines.
         value= means the same as z=, as on draw_heatmap.
         """
         z = _value_or_z("draw_contour", z, value, first="z", second="value")
         transparency = check_transparency("draw_contour", transparency)
         thickness = check_thickness("draw_contour", thickness)
-        self._yes_no("draw_contour", filled=filled)
+        self._yes_no("draw_contour", filled=filled, hatched=hatched)
+        if with_numbers is not None:
+            self._yes_no("draw_contour", with_numbers=with_numbers)
+        if with_decimals is not None:
+            if isinstance(with_decimals, bool) or not isinstance(with_decimals, (int, np.integer)) \
+                    or not 0 <= with_decimals <= 6:
+                raise SimplydataError("with_decimals= in .draw_contour() should be a whole number from 0 to 6, such "
+                                      f"as with_decimals=1, not {with_decimals!r}.")
+            if with_numbers is False:
+                raise SimplydataError("with_decimals= says how the numbers on the lines are written, but "
+                                      "with_numbers=False leaves them out.")
+            with_decimals = int(with_decimals)
+        if hatched and not filled:
+            raise SimplydataError("hatched=True fills the bands with patterns, so it needs filled=True (the normal).")
+        if only_at is not None:
+            heights = list(only_at) if is_listlike(only_at) else [only_at]
+            if not heights or any(isinstance(h, bool) or not isinstance(h, (int, float, np.integer, np.floating))
+                                  or not math.isfinite(h) for h in heights):
+                raise SimplydataError("only_at= in .draw_contour() is a height or a list of heights, such as "
+                                      f"only_at=0 or only_at=[0, 10], not {only_at!r}.")
+            only_at = sorted(float(h) for h in heights)
+            if filled and len(only_at) < 2:
+                raise SimplydataError("only_at= with one height draws one line, so it needs filled=False, for "
+                                      'example chart.draw_contour(x="x", y="y", z="cost", filled=False, only_at=0).')
+        if mark_side is not None:
+            self._check_choice("draw_contour", "mark_side", mark_side, list(MARK_SIDES))
         self._xyz("draw_contour", x, y, z)
         self._need_axes("draw_contour")
+        extra = {k: v for k, v in (("numbers", with_numbers), ("decimals", with_decimals), ("hatched", hatched),
+                                   ("only_at", only_at), ("mark_side", mark_side)) if v not in (None, False)}
+        if with_numbers is False:
+            extra["numbers"] = False
         return self._add("contour", "draw", _draw_contour, x=x, y=y, z=z, filled=filled,
-                         transparency=transparency, thickness=thickness)
+                         transparency=transparency, thickness=thickness, **extra)
 
     @friendly
     def draw_surface(self: _Same, x=None, y=None, z=None, transparency=None, as_wires=False,
-                     with_height_lines=False, value=None) -> _Same:
+                     with_height_lines=False, value=None, light_from=None) -> _Same:
         """A 3D landscape: z= is how high the ground is.
         chart.draw_surface(x="east", y="north", z="height") (with sdata.get_example("island"))
 
@@ -1864,15 +2500,22 @@ class ChartWords:
         chart.use_colour_scale(...) chooses the colours. transparency=0.3 makes it a little see-through.
         as_wires=True draws the landscape as a net of lines (a wire frame) you can see through;
         with_height_lines=True adds lines of equal height (contour lines) on the floor of the box.
+        light_from="top left" lights the landscape from that side (hill shading, matplotlib LightSource; "top" is
+        the far end of y): "top", "top right", "right", ... or a compass angle in degrees.
         value= means the same as z=.
         """
         z = _value_or_z("draw_surface", z, value, first="z", second="value")
         transparency = check_transparency("draw_surface", transparency)
         self._yes_no("draw_surface", as_wires=as_wires, with_height_lines=with_height_lines)
+        light = check_light("draw_surface", light_from)
+        if light is not None and as_wires:
+            raise SimplydataError("light_from= lights the faces of the landscape, and as_wires=True draws no faces. "
+                                  "Choose one.")
         self._xyz("draw_surface", x, y, z)
         self._need_axes("draw_surface", "3d")
+        extra = {"light": light} if light is not None else {}
         return self._add("surface", "draw", _draw_surface, x=x, y=y, z=z, transparency=transparency,
-                         as_wires=as_wires, height_lines=with_height_lines)
+                         as_wires=as_wires, height_lines=with_height_lines, **extra)
 
     @friendly
     def draw_dots_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None) -> _Same:
@@ -1891,19 +2534,28 @@ class ChartWords:
                          transparency=transparency)
 
     @friendly(renamed={"label": "labelled"})
-    def draw_band(self: _Same, x=None, between=None, colour=None, labelled=None, transparency=None) -> _Same:
+    def draw_band(self: _Same, x=None, between=None, colour=None, labelled=None, transparency=None,
+                  y=None) -> _Same:
         """A shaded band between a low and a high column, along x.
         chart.draw_band(x="month", between=["lowest", "highest"]) (with a table that has those columns)
 
         between=["low column", "high column"] gives the bottom and the top edge at each x:
         a range of temperatures, a confidence band you worked out, or a smallest-to-biggest
         band around a line. Draw .draw_lines() as well to show the middle.
+        y="depth" instead of x= turns the band on its side: it runs up the chart along depth, between the left
+        and the right edge (matplotlib fill_betweenx): chart.draw_band(y="depth", between=["lowest", "highest"]).
         colour="city" draws one band per group (in the group's colour), or colour="blue" one
         colour. labelled="Range" names the band in the legend. Empty cells leave a gap.
         transparency= is how see-through the band is (normally 0.75; 0 is solid).
         """
         transparency = check_transparency("draw_band", transparency)
         example = 'chart.draw_band(x="month", between=["lowest", "highest"])'
+        if x is not None and y is not None:
+            raise SimplydataError('.draw_band() runs along x= or, on its side, along y=, not both. For example '
+                                  f'{example} or chart.draw_band(y="depth", between=["lowest", "highest"]).')
+        sideways = y is not None
+        if sideways:
+            x = y
         if x is None or between is None:
             raise SimplydataError(f".draw_band() needs x= and between=, for example {example}.")
         if isinstance(between, str) or not is_listlike(between) or len(between) != 2:
@@ -1927,7 +2579,7 @@ class ChartWords:
                 raise _band_swapped_error(swapped, low, high)
         self._need_axes("draw_band")
         self._add("band", "draw", _draw_band, x=x, low=low, high=high, colour=colour, label=labelled,
-                  transparency=transparency)
+                  transparency=transparency, **({"sideways": True} if sideways else {}))
         return self._replace("band_legend", "extra", _band_legend)
 
     @friendly(renamed={"for_each": "for_each_group_in"})

@@ -55,14 +55,19 @@ def _is_number(value) -> bool:
     return not isinstance(value, bool) and isinstance(value, numbers.Real) and np.isfinite(value)
 
 
-def check_stacked(word, stacked):
-    """stacked= is True, False or "percent" (each stack makes 100 %)."""
+def check_stacked(word, stacked, more=()):
+    """stacked= is True, False or "percent" (each stack makes 100 %); more= are the other values a word takes
+    (draw_area: "around the middle" and "stream", matplotlib gallery batch 2)."""
     if isinstance(stacked, str):
-        if stacked.strip().lower() == "percent":
+        key = " ".join(stacked.strip().lower().split())
+        if key == "percent":
             return "percent"
+        if key in more:
+            return key
+        others = "".join(f', stacked="{m}"' for m in more)
         raise SimplydataError(f'.{word}() does not know stacked="{stacked}".\n'
                               'Use stacked=True (groups on top of each other) or stacked="percent" (each stack '
-                              "makes 100 %).")
+                              f"makes 100 %){others}.")
     if not isinstance(stacked, bool):
         raise SimplydataError(f'stacked= in .{word}() should be True, False or "percent", not {stacked!r}.')
     return stacked
@@ -405,6 +410,116 @@ def _hide_colour_bar(ctx):
 def _ticks_colour_bar(ctx, values, labels):
     for bar in _bars_of(ctx, "put_ticks_colour_bar"):
         bar.set_ticks(values, labels=labels)
+
+
+# put_colour_bar_inside (matplotlib gallery batch 1): where the bar goes inside the plot, as a share of it
+# [left, bottom, width, height] (matplotlib Axes.inset_axes), and which way it lies
+_INSIDE_BAR = {"top right": ([0.90, 0.55, 0.035, 0.40], "vertical"),
+               "top left": ([0.065, 0.55, 0.035, 0.40], "vertical"),
+               "bottom right": ([0.90, 0.05, 0.035, 0.40], "vertical"),
+               "bottom left": ([0.065, 0.05, 0.035, 0.40], "vertical"),
+               "right": ([0.90, 0.30, 0.035, 0.40], "vertical"),
+               "left": ([0.065, 0.30, 0.035, 0.40], "vertical"),
+               "top": ([0.30, 0.88, 0.40, 0.035], "horizontal"),
+               "bottom": ([0.30, 0.10, 0.40, 0.035], "horizontal")}
+INSIDE_BAR_PLACES = list(_INSIDE_BAR)
+
+
+def _colour_bar_inside(ctx, where):
+    rect, lying = _INSIDE_BAR[where]
+    bars = _bars_of(ctx, "put_colour_bar_inside")
+    moved = []
+    for bar in bars:
+        mappable, extend = bar.mappable, bar.extend
+        label = (bar.ax.get_ylabel() if bar.orientation == "vertical" else bar.ax.get_xlabel())
+        holder = getattr(bar, "simplydata_axes", None) or ctx.ax
+        bar.remove()
+        inside = holder.inset_axes(rect)
+        # named as matplotlib names the colour bars it makes, so the read-back words (get_numbers_drawn,
+        # get_text_drawn) leave it out of the chart's own numbers and words, as they do a bar beside the chart
+        inside.set_label("<colorbar>")
+        new = ctx.fig.colorbar(mappable, cax=inside, orientation=lying, extend=extend)
+        if label:
+            new.set_label(label)
+        if lying == "vertical" and where.endswith("right") or where == "right":
+            inside.yaxis.set_ticks_position("left")  # numbers on the inner side, inside the plot
+            inside.yaxis.set_label_position("left")
+        elif where == "top":
+            inside.xaxis.set_ticks_position("bottom")
+            inside.xaxis.set_label_position("bottom")
+        else:
+            (inside.yaxis if lying == "vertical" else inside.xaxis).set_ticks_position(
+                "right" if lying == "vertical" else "top")
+            (inside.yaxis if lying == "vertical" else inside.xaxis).set_label_position(
+                "right" if lying == "vertical" else "top")
+        new.simplydata_axes = holder
+        new.simplydata_inside = where
+        moved.append(new)
+    ctx.store["colour_bar"] = moved[0] if len(moved) == 1 else moved
+
+
+def _coloured_values(ctx):
+    """The numbers the colours stand for, for show_counts_on_colour_bar: the heatmap's squares, the grid of a
+    contour map or surface, or the number column of coloured dots."""
+    if ctx.store.get("heatmap_table") is not None:
+        return ctx.store["heatmap_table"].to_numpy(dtype=float).ravel()
+    if ctx.store.get("grid") is not None:
+        return np.ma.filled(np.ma.asarray(ctx.store["grid"][2], dtype=float), np.nan).ravel()
+    last = ctx.last or {}
+    table, column = last.get("table"), last.get("colour")
+    if table is not None and isinstance(column, str) and column in getattr(table, "columns", []):
+        return pd.to_numeric(table[column], errors="coerce").to_numpy(dtype=float)
+    raise SimplydataError(".show_counts_on_colour_bar() counts the numbers behind the colours, and found none: use it "
+                          "after draw_heatmap(), draw_contour(), draw_surface() or draw_dots(colour=a number column).")
+
+
+COUNT_BINS = 20  # show_counts_on_colour_bar on a smooth scale: 20 equal steps between its ends
+
+
+def _counts_on_colour_bar(ctx):
+    """A small histogram along the colour bar: how many values have each colour (each bar in its colour)."""
+    from matplotlib import colors as mcolors
+
+    bars = _bars_of(ctx, "show_counts_on_colour_bar")
+    values = _coloured_values(ctx)
+    values = values[np.isfinite(values)]
+    for bar in bars:
+        norm, cmap = bar.mappable.norm, bar.mappable.cmap
+        low, high = float(norm.vmin), float(norm.vmax)
+        if isinstance(norm, mcolors.BoundaryNorm):
+            edges = np.asarray(norm.boundaries, dtype=float)
+        elif getattr(bar.mappable, "filled", False) and len(getattr(bar.mappable, "levels", [])) > 1:
+            edges = np.asarray(bar.mappable.levels, dtype=float)  # the bands of a filled contour map
+        elif isinstance(norm, mcolors.LogNorm):
+            edges = np.geomspace(low, high, COUNT_BINS + 1)
+        else:
+            edges = np.linspace(low, high, COUNT_BINS + 1)
+        edges = edges[np.isfinite(edges)]
+        counts, _ = np.histogram(np.clip(values, edges[0], edges[-1]), bins=edges)
+        middles = (edges[:-1] + edges[1:]) / 2
+        colours = cmap(norm(middles))
+        ax = bar.ax
+        if bar.solids is not None:
+            bar.solids.set_visible(False)
+        top = max(int(counts.max()), 1)
+        # a thin outline in the colour of the text, so a bar in a pale colour (the white middle of a two-sided
+        # scale) still shows
+        outline = dict(edgecolor=matplotlib.rcParams["text.color"], linewidth=0.4, align="center")
+        if bar.orientation == "vertical":
+            ax.barh(middles, counts, height=np.diff(edges), color=colours, **outline)
+            ax.set_xlim(0, top * 1.05)
+            ax.set_box_aspect(3)
+            ax.xaxis.set_visible(True)
+            ax.set_xticks([top])
+            ax.set_xlabel("count", fontsize="small")
+        else:
+            ax.bar(middles, counts, width=np.diff(edges), color=colours, **outline)
+            ax.set_ylim(0, top * 1.05)
+            ax.set_box_aspect(1 / 3)
+            ax.yaxis.set_visible(True)
+            ax.set_yticks([top])
+            ax.set_ylabel("count", fontsize="small")
+        ctx.store["colour_bar_counts"] = (edges, counts)
 
 
 # ====================================================================== rug lines
@@ -984,6 +1099,34 @@ class MoreChartWords:
                              labels=labels)
 
     put_ticks_color_bar = put_ticks_colour_bar  # American spelling, same word
+
+    @friendly
+    def put_colour_bar_inside(self: _Same, where="top right") -> _Same:
+        """The colour bar inside the chart, small, in a corner or at a side. chart.put_colour_bar_inside("top right")
+        (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
+
+        where= is "top right" (normal), "top left", "bottom right", "bottom left", "right", "left" (standing up),
+        "top" or "bottom" (lying down), the places of put_legend_inside. The map gets the room the bar took beside
+        it (matplotlib inset_axes with Figure.colorbar(cax=)).
+        """
+        self._check_choice("put_colour_bar_inside", "where", where, INSIDE_BAR_PLACES)
+        return self._replace("put_colour_bar_inside", "axes", _colour_bar_inside, where=where)
+
+    put_color_bar_inside = put_colour_bar_inside  # American spelling, same word
+
+    @friendly
+    def show_counts_on_colour_bar(self: _Same) -> _Same:
+        """A small histogram along the colour bar: how many squares (or points) have each colour.
+        chart.show_counts_on_colour_bar() (with chart.draw_heatmap(x="month", y="city", value="rain") on
+        sdata.get_example("weather"))
+
+        Each bar is drawn in its own colour, one for each step of the colour scale (steps= of use_colour_scale,
+        the bands of a filled contour map, or 20 equal steps on a smooth scale); values beyond the ends count in
+        the end bars. The number of the longest bar is written beside it.
+        """
+        return self._replace("show_counts_on_colour_bar", "finish", _counts_on_colour_bar)
+
+    show_counts_on_color_bar = show_counts_on_colour_bar  # American spelling, same word
 
     # -------------------------------------------------------------- what it shows
     @friendly

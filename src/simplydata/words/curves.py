@@ -506,14 +506,19 @@ def draw_joined_lines(ctx, table, n, estimator, joined_by, dots, dashed, transpa
         if not pd.api.types.is_numeric_dtype(series) or pd.api.types.is_bool_dtype(series):
             raise SimplydataError(f'.draw_lines(joined_by="{joined_by}") needs numbers on {role}, but "{column}" does not '
                                   'hold numbers. Use joined_by="straight lines" there.')
-    parts = [(None, table)] if group is None else [(g, table[table[group] == g]) for g in pd.unique(table[group].dropna())]
+    from .charts import _level_order
+
+    # the groups in the colours of draw_lines with straight lines (seaborn's order: numbers sorted)
+    parts = [(None, table)] if group is None else [(g, table[table[group] == g]) for g in _level_order(table, group)]
     for (name, part), colour in zip(parts, colours):
         part = part[[x, y]].dropna()
         if part.empty:
             continue
         points = part.groupby(x, sort=True)[y].agg(estimator)
         px, py, _ = unique_mean(points.index.to_numpy(dtype=float), points.to_numpy(dtype=float))
-        style = dict(color=colour, linestyle="--" if dashed else "-", linewidth=thickness, zorder=2)
+        # dashed=[6, 2]: your own dash pattern (matplotlib linestyle (0, (6, 2)), matplotlib gallery batch 2)
+        line = (0, tuple(dashed)) if isinstance(dashed, tuple) else "--" if dashed else "-"
+        style = dict(color=colour, linestyle=line, linewidth=thickness, zorder=2)
         if transparency is not None:
             style["alpha"] = transparency
         label = None if name is None else str(name)

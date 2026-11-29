@@ -351,6 +351,19 @@ class BaseChart:
             if not used:
                 continue
             empty = data[used].isna()
+            broken = step.kwargs.get("empty_cells") == "break the line" and step.kwargs.get("y") in used
+            if broken:  # draw_lines(empty_cells="break the line"): an empty y breaks the line there, not left out
+                y = step.kwargs["y"]
+                others = [c for c in used if c != y]
+                at = int((empty[y] & ~empty[others].any(axis=1)).sum()) if others else int(empty[y].sum())
+                if at:
+                    rows = "1 row" if at == 1 else f"{at} rows"
+                    line = f"Note: the line is broken where {_quoted([y])} is empty ({rows})."
+                    chart_note(line, lambda _count, line=line: line)
+                used = others
+                if not used:
+                    continue
+                empty = data[used].isna()
             n = int(empty.any(axis=1).sum())
             if not n:
                 continue
@@ -405,6 +418,16 @@ class BaseChart:
         return group_values(self, column, words)
 
     def _render_split(self, fig, split):
+        axes, ctx = self._render_split_panels(fig, split)
+        if split.get("one_colour_bar"):  # with_one_colour_bar= (matplotlib gallery batch 1)
+            from .words.layout import one_colour_bar_for_panels
+
+            bars = one_colour_bar_for_panels(fig, axes, split["one_colour_bar"])
+            if ctx is not None:
+                ctx.store["colour_bar"] = bars[0] if len(bars) == 1 else bars
+        return axes, ctx
+
+    def _render_split_panels(self, fig, split):
         data = self._data
         row, column, by = split.get("row"), split.get("column"), split.get("by")
         share = dict(sharex=split.get("same_x", True), sharey=split.get("same_y", True))

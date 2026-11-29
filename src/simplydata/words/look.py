@@ -11,7 +11,7 @@ from .._data import is_listlike
 from .._errors import SimplydataError, friendly, suggest
 from .._style import STYLES
 from .._units import PER_INCH, SCREEN_RESOLUTION, check_number, check_unit
-from ._colour_scale import check_options, check_used, resolve_map
+from ._colour_scale import check_extremes, check_options, check_stretch, check_used, resolve_map
 from .charts import set_order
 from .second_cues import style_name
 
@@ -301,7 +301,8 @@ class LookWords:
 
     @friendly
     def use_colour_scale(self: _Same, *names, middle=None, log=False, steps=None, between=None,
-                         from_colour_list=None) -> _Same:
+                         from_colour_list=None, colour_for_empty_cells=None, colour_below=None, colour_above=None,
+                         stretch=None, log_from=None) -> _Same:
         """The colours for numbers on a heatmap, contour map, surface or dots coloured by a number column.
         chart.use_colour_scale("magma") (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
 
@@ -317,6 +318,14 @@ class LookWords:
         several charts can share it; values beyond them get the end colour (the colour bar
         shows an arrow). from_colour_list="xkcd" or "crayon" reads your own colours from xkcd's colour survey or
         Crayola's crayons: chart.use_colour_scale("pale yellow", "dark red", from_colour_list="xkcd").
+        colour_for_empty_cells="grey" colours the empty cells (normally left blank); colour_below="white" and
+        colour_above="black" colour the values below and above the ends of between= (the colour bar shows them as
+        arrows): chart.use_colour_scale("viridis", between=[0, 30], colour_below="white", colour_above="black").
+        stretch="square root" gives more colours to the small numbers (or a number, the power: stretch=0.5 is the
+        square root, matplotlib's PowerNorm). log="both signs" is a log scale for numbers on both sides of 0
+        (matplotlib's SymLogNorm): straight between -log_from and log_from, log beyond; log_from=1 sets where the
+        log part starts (without it, from the smallest size in the numbers, rounded down to a power of 10, but at
+        most 6 powers of 10 below the biggest size).
         """
         if from_colour_list is not None:
             from ..colours import colours_from_list
@@ -327,8 +336,12 @@ class LookWords:
                                       'from_colour_list="xkcd").')
             names = tuple(colours_from_list(names, from_colour_list, "use_colour_scale"))
         cmap, shown = resolve_map(names)
-        middle, log, steps, between = check_options(middle, log, steps, between)
-        self._set(colour_scale=dict(map=cmap, name=shown, middle=middle, log=log, steps=steps, between=between))
+        middle, log, steps, between = check_options(middle, log, steps, between, log_from=log_from)
+        power = check_stretch(stretch, log, middle, steps)
+        extremes = check_extremes(colour_for_empty_cells, colour_below, colour_above)
+        self._set(colour_scale=dict(map=cmap, name=shown, middle=middle, log=log, steps=steps, between=between,
+                                    stretch=power, log_from=None if log_from is None else float(log_from),
+                                    extremes=extremes))
         return self._replace("colour_scale_check", "finish", check_used)
 
     use_color_scale = use_colour_scale  # American spelling, same word

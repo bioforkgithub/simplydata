@@ -174,6 +174,11 @@ UNDERNEATH = {
     "put_colour_bar_at_left": "matplotlib (Figure.colorbar(location=\"left\"))",
     "hide_colour_bar": "matplotlib (the colour bar is not drawn: no Figure.colorbar)",
     "put_ticks_colour_bar": "matplotlib (Colorbar.set_ticks)",
+    # matplotlib gallery batches 1-2 (approved by Manish 2026-11-29)
+    "put_colour_bar_inside": "matplotlib (Axes.inset_axes, Figure.colorbar(cax=))",
+    "show_counts_on_colour_bar": "matplotlib (Axes.barh in the colour bar's axes, each bar coloured by the colour map)",
+    "shade_where": "matplotlib (Axes.fill_between(where=, transform=Axes.get_xaxis_transform()))",
+    "write_names_at_end_of_lines": "matplotlib (Axes.annotate at the last point of each line; the legend removed)",
     "draw_lines_3d": "matplotlib (Axes3D.plot)",
     "label_z": "matplotlib (Axes3D.set_zlabel)",
     "set_range_z": "matplotlib (Axes3D.set_zlim)",

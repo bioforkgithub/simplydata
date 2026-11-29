@@ -5,6 +5,48 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: matplotlib gallery, batches 1 and 2 (colour scale and colour bar, contours, hill shading, lines and bands, the hat graph, error bars, spectra) (2026-11-29)
+
+The jobs of the gallery examples of these families can now be drawn with simplydata words (names approved by Manish
+2026-11-29); 3D error bars come with the 3D batch, and a heat map on a curved grid is left to `chart.as_matplotlib()`.
+Four new words:
+
+- `chart.put_colour_bar_inside("top right")` (`put_color_bar_inside`): the colour bar small, inside the chart.
+- `chart.show_counts_on_colour_bar()` (`show_counts_on_color_bar`): a small histogram along the colour bar.
+- `chart.shade_where("rain > 5")`: shade every stretch of x where a written condition is true.
+- `chart.write_names_at_end_of_lines()`: each line's name at its end, instead of a legend.
+
+New options and values:
+
+- `use_colour_scale`: `colour_for_empty_cells=`, `colour_below=`, `colour_above=`; `stretch="square root"` (or a
+  power); `log="both signs"` with `log_from=` (a log scale on both sides of 0).
+- `with_one_colour_bar=True`, `"each row"` or `"each column"` on `sdata.put_side_by_side`, `put_one_above_other`,
+  `put_in_rows_and_columns` and `draw_one_chart_for_each_group_in`: one colour scale and one bar.
+- `draw_heatmap`: `smoothed=`, `transparency=` a column, `with_true_spacing=`, `only_non_zero=`,
+  `with_height_lines=`, `light_from=` (hill shading), and one strip of squares with `x=` and `value=` alone.
+- `draw_contour`: `with_numbers=`, `with_decimals=`, `hatched=`, `only_at=`, `mark_side=`; on a full grid, empty cells
+  now leave a hole instead of a made-up height. `draw_surface(light_from=)`.
+- `draw_lines`: `dashed=[6, 2]`, `with_dots_every=`, `colour_changes_with=`, `empty_cells="break the line"`.
+- `draw_area`: `joined_by="steps"`, `down_to=`, `stacked="around the middle"` and `stacked="stream"`.
+- `draw_band(y=...)` lies on its side; `write_names_on_dots` also names the tips of `draw_sticks`.
+- `draw_bars(drawn_as="hats")`: the hat graph.
+- `draw_error_bars`: `column_x=`, `column=["below", "above"]`, `every=`, `with_arrow="down"` / `"up"` / a column,
+  `drawn_as="rectangles"`, and error bars on `draw_polar`.
+- `draw_spectrum` and `table.find_spectrum_of`: `show="angle"` and `show="phase"`; `draw_spectrum` with two columns:
+  `show="cross power"` and `show="coherence"` (or `"follow each other"`). The time column is now given by name,
+  `sorted_by=` (the second place in the brackets now takes a second column).
+- Option names take the American spelling as any part of the name (`color_below=`, `with_one_color_bar=`).
+- Pointers from matplotlib names: `fill_betweenx`, `stairs`, `spy`, `clabel`, `LightSource`, `hillshade`,
+  `angle_spectrum`, `phase_spectrum`, `csd`, `cohere`, `LineCollection`, `SymLogNorm`, `PowerNorm`.
+
+After review: lines drawn with `empty_cells="break the line"` or a curve (`joined_by=`), and the names of
+`write_names_at_end_of_lines`, take the colours of the normal lines, also for groups of numbers (sorted, as seaborn
+colours them); the hat graph's base is the group `draw_bars` lists first; `shade_where` finds bars, boxes and other
+group axes by their places; `draw_surface` keeps joining across an empty height (only `draw_contour` leaves a hole).
+Plain messages now stop `with_one_colour_bar=` on charts with other `log_from=` or `stretch=` or with `light_from=`,
+options `draw_heatmap` would otherwise ignore, colour groups on a two-column `draw_spectrum`, and the old
+`draw_spectrum("signal", "time")`.
+
 ### Changed: the Python words on all pairs of rows check their memory first (same answers; plain limits on very large data) (memory batch 2, 2026-11-28)
 
 Each Python word that works on all pairs of rows, or makes a table of rows x rows, now works out its working memory

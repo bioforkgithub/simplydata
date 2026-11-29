@@ -893,8 +893,24 @@ _CHART_4 = [
     # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "quiver quiverkey barbs streamplot fill Polygon fill_betweenx margins "
+     'seaborn to simplydata\" shows how)', "quiver quiverkey barbs streamplot fill Polygon margins "
                                              "boxenplot bxp supxlabel supylabel voxels triplot"),
+    # matplotlib gallery batches 1-2 (approved by Manish 2026-11-29): jobs that now have a word or an option
+    ('chart.draw_band(y=..., between=[..., ...]): give y= instead of x=, and the band lies on its side',
+     "fill_betweenx"),
+    ('chart.draw_area(x="month_number", y="rain", joined_by="steps", down_to=0)', "stairs"),
+    ('chart.draw_heatmap(x="east", y="north", value="height", only_non_zero=True)', "spy"),
+    ('chart.draw_contour(x="east", y="north", z="height", with_numbers=True)', "clabel"),
+    ('chart.draw_heatmap(x="east", y="north", value="height", light_from="top left")', "LightSource hillshade"),
+    ('chart.draw_spectrum("signal", sorted_by="time", show="angle")', "angle_spectrum"),
+    ('chart.draw_spectrum("signal", sorted_by="time", show="phase")', "phase_spectrum"),
+    ('chart.draw_spectrum("signal", "vibration", sorted_by="time", show="cross power")', "csd"),
+    ('chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")', "cohere"),
+    ('chart.draw_lines(x="month_number", y="temperature", colour_changes_with="rain")', "LineCollection"),
+    ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(log="both signs", '
+     "log_from=1)", "SymLogNorm"),
+    ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(stretch="square root")',
+     "PowerNorm"),
     ('chart.draw_lines(x="month", y="temperature", colour="city")', "lineplot"),
     ('chart.draw_dots(x="hours", y="marks"), then chart.draw_one_chart_for_each_group_in("class") for one chart per '
      "group (draw_lines for lines)", "relplot"),
@@ -907,7 +923,7 @@ _CHART_4 = [
     ('chart.draw_heatmap(x="month", y="city", value="rain", cluster=True)', "clustermap"),
     ('chart.draw_bars(x="subject", y="marks", colour="class")', "grouped_bar"),
     ('chart.draw_area(x="month", y="rain", colour="city", stacked=True)', "stackplot"),
-    ('chart.draw_lines(x="month_number", y="temperature", joined_by="steps")', "step stairs"),
+    ('chart.draw_lines(x="month_number", y="temperature", joined_by="steps")', "step"),
     ('chart.draw_heatmap(x="month", y="city", value="rain")', "matshow pcolor pcolorfast"),
     ('chart.draw_contour(x="east", y="north", z="height"), which joins scattered points up as tricontour does',
      "tricontour tricontourf tripcolor"),

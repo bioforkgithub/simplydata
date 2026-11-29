@@ -533,7 +533,7 @@ CHART_AUDIT_POINTERS = [
     ("sns.lineplot", "draw_lines"), ("sns.relplot", "draw_dots"), ("sns.displot", "draw_histogram"),
     ("sns.catplot", "draw_bars"), ("sns.pairplot", "draw_all_pairs"), ("sns.PairGrid", "draw_all_pairs"),
     ("sns.JointGrid", "draw_dots"), ("sns.clustermap", "draw_heatmap"), ("ax.grouped_bar", "draw_bars"),
-    ("plt.stackplot", "draw_area"), ("ax.step", "draw_lines"), ("ax.stairs", "draw_lines"),
+    ("plt.stackplot", "draw_area"), ("ax.step", "draw_lines"), ("ax.stairs", "draw_area"),
     ("plt.matshow", "draw_heatmap"), ("ax.pcolor", "draw_heatmap"), ("ax.tricontourf", "draw_contour"),
     ("ax.plot_trisurf", "draw_surface"), ("ax.plot_wireframe", "draw_surface"), ("ax.scatter3D", "draw_dots_3d"),
     ("ax.set_top_view", "look_from"), ("ax.text3D", "write_note"), ("ax.bar_label", "draw_bars"),
@@ -554,7 +554,7 @@ CHART_AUDIT_POINTERS = [
     ("ax.get_yticklabels", "get_text_drawn"), ("ax.get_legend_handles_labels", "get_text_drawn"),
     ("fig.get_suptitle", "get_text_drawn"), ("ax.get_lines", "get_numbers_drawn"),
     ("ax.get_xbound", "get_scales_drawn"), ("ax.xaxis_inverted", "get_scales_drawn"),
-    ("ax.get_zlim", "get_scales_drawn"), ("plt.cohere", "find_coherence_with"),
+    ("ax.get_zlim", "get_scales_drawn"), ("plt.cohere", "draw_spectrum"),
     ("sns.get_dataset_names", "get_example"), ("ax.quiver", "as_matplotlib"), ("sns.boxenplot", "as_matplotlib"),
     ("plt.streamplot", "as_matplotlib"), ("ax.margins", "as_matplotlib"),
     # review of the charts finishing PR

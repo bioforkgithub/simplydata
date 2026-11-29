@@ -14,6 +14,7 @@ import numpy as np
 from matplotlib import rcParams
 
 from .._errors import SimplydataError, friendly, option_error, renamed_note
+from .._signals import ANGLE_SHOWS
 from ._helpers import check, check_thickness, check_transparency, colour_role, default_colour, palette_for, single_list
 
 
@@ -160,11 +161,69 @@ def _draw_spectrum(ctx, frame, column, group, log_scale, peaks):
                     fontsize=rcParams["legend.fontsize"], color=col)
     if log_scale:
         ax.set_yscale("log")
+    if column == "coherence":  # 0 to 1 at every frequency
+        ax.set_ylim(0, 1.02)
     ax.set_xlabel("frequency")
     ax.set_ylabel(column)
     if len(parts) > 1:
         ax.legend(title=group)
     _remember(ctx, "spectrum", frame, "frequency", column, group)
+
+
+# draw_spectrum with two columns (matplotlib gallery batch 2): show="cross power" (SciPy signal.csd; matplotlib csd
+# does the same job with other defaults) or "coherence" (SciPy signal.coherence; likewise matplotlib cohere), with
+# the everyday other name "follow each other"
+TWO_COLUMN_SHOWS = {"cross power": "cross power", "coherence": "coherence", "follow each other": "coherence"}
+
+
+def two_column_spectrum(chart, first, second, sorted_by, show, window, step_name="draw_spectrum"):
+    """The cross power (the size of the cross spectral density) or the coherence of two columns at each frequency,
+    by Welch's method (Hann window, pieces overlapping by half, the mean of each piece taken away), with the pieces
+    of numbers.find_coherence_with: 256 readings for 1152 readings or more, else n / 4.5 (window= sets them)."""
+    import pandas as pd
+    from scipy import signal
+
+    from .._time_axis import need_filled, need_regular, series_of
+    from ..numbers.numbers_3 import COHERENCE_PIECES, COHERENCE_SEGMENT
+
+    example = f'chart.{step_name}("signal", "vibration", sorted_by="time", show="{show}")'
+    table = _table_of(chart, [c for c in dict.fromkeys([sorted_by, first, second]) if c is not None])
+    one = series_of(table, first, sorted_by, None, step_name, example)[0]
+    two = series_of(table, second, sorted_by, None, step_name, example)[0]
+    for series, column in ((one, first), (two, second)):
+        need_filled(series, column, step_name, sorted_by)
+        need_regular(series, step_name, sorted_by)
+    a, b = one.values, two.values
+    if a.size < 16:
+        raise SimplydataError(f'.{step_name}(show="{show}") needs at least 16 readings in each column.')
+    if window is None:
+        piece = COHERENCE_SEGMENT if a.size >= COHERENCE_SEGMENT * COHERENCE_PIECES else int(a.size // COHERENCE_PIECES)
+    elif isinstance(window, bool) or not isinstance(window, (int, np.integer)) or not 4 <= window <= a.size:
+        raise SimplydataError(f"window= is the number of readings in each piece: a whole number from 4 to {a.size}.")
+    else:
+        piece = int(window)
+    fs = 1.0 / one.step
+    kind = TWO_COLUMN_SHOWS[show]
+    if kind == "cross power":
+        freq, cross = signal.csd(a, b, fs=fs, window="hann", nperseg=piece, noverlap=piece // 2, detrend="constant",
+                                 scaling="density")
+        values = np.abs(cross)
+        sentence = (f'The cross power of "{first}" and "{second}": how much power the two share at each frequency '
+                    "(the size of their cross spectral density).")
+        call = "SciPy signal.csd (matplotlib csd uses other defaults: no overlap, nothing taken away)"
+    else:
+        freq, values = signal.coherence(a, b, fs=fs, window="hann", nperseg=piece, noverlap=piece // 2,
+                                        detrend="constant")
+        sentence = (f'The coherence of "{first}" and "{second}": how closely they follow each other at each frequency, '
+                    "from 0 (unrelated) to 1 (always moving together).")
+        call = ("SciPy signal.coherence, as numbers.find_coherence_with (matplotlib cohere uses other defaults: no "
+                "overlap, nothing taken away)")
+    print(sentence)
+    print(f"Method: Welch's method, {call}: Hann window, pieces of {piece} readings overlapping by half."
+          + (f" Readings: {one.describe()}." if hasattr(one, "describe") else ""))
+    with np.errstate(divide="ignore"):
+        repeats = np.where(freq > 0, 1.0 / np.where(freq > 0, freq, 1.0), np.inf)
+    return pd.DataFrame({"frequency": freq, "repeats every": repeats, kind: values}), kind
 
 
 def _draw_spectrum_over_time(ctx, times, frequencies, decibels):
@@ -352,17 +411,38 @@ class TimeChartWords:
         return self._add("forecast", "extra", _draw_forecast, frame=got, x=x, group=group, interval=interval)
 
     @friendly(renamed={"method": "test_method", "y": "column", "x": "sorted_by"})
-    def draw_spectrum(self: _Same, column=None, sorted_by=None, test_method="periodogram", show="power", window=None, log_scale=True) -> _Same:
+    def draw_spectrum(self: _Same, *columns, column=None, sorted_by=None, test_method="periodogram", show="power",
+                      window=None, log_scale=True) -> _Same:
         """Power against frequency: which cycles a column holds, the 3 strongest peaks labelled with their period.
 
         chart.draw_spectrum("signal", sorted_by="time")   (with sdata.get_example("sensor"))
         The column first, sorted_by= the time column, as table.find_spectrum_of: the numbers are its numbers
         (test_method="periodogram", "welch" or "lomb-scargle"; show="power", "decibels" or "amplitude").
-        log_scale=True puts the power on a log scale (not for decibels). colour= groups each get a line.
+        show="angle" draws where in its cycle each frequency starts (-180 to 180 degrees) and show="phase" the
+        same without the jumps at 180 (unwrapped).
+        log_scale=True puts the power on a log scale (not for decibels). With one column, the colour= groups of the
+        lines before it each get a line.
+        Two columns, as draw_cross_correlation_bars takes them, compare them at each frequency over the whole table
+        (not for colour groups): show="cross power" is how much power they share (SciPy signal.csd),
+        show="coherence" (or "follow each other") how closely they follow each other, from 0 to 1 (SciPy
+        signal.coherence, as numbers.find_coherence_with). matplotlib csd and cohere draw the same kind of curve
+        with other defaults (no overlap, nothing taken away), so their numbers differ:
+          chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")
         """
+        columns = list(columns)
+        if column is not None:
+            if columns:
+                raise SimplydataError("Give the column once: first in the brackets, or as column=.")
+            columns = [column]
+        if len(columns) > 2:
+            raise SimplydataError(".draw_spectrum() takes one column, or two to compare, for example "
+                                  'chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence").')
+        column = columns[0] if columns else None
         if column is None:
             raise SimplydataError('.draw_spectrum() needs the column first, for example chart.draw_spectrum("signal", '
                                   'sorted_by="time").')
+        if len(columns) == 2 or show in TWO_COLUMN_SHOWS:
+            return self._two_column_spectrum(columns, sorted_by, test_method, show, window, log_scale)
         y, x = column, sorted_by
         check(self._data, x=x, y=y)
         last = self._last_layer("draw_spectrum")
@@ -374,8 +454,9 @@ class TimeChartWords:
                   and c != group][-1]
         from .._signals import strongest_cycles
 
+        angles = show in ANGLE_SHOWS  # an angle has no strongest cycle and no log scale
         peaks = []
-        for name, part in ([(None, got)] if group is None else list(got.groupby(group, sort=False))):
+        for name, part in ([] if angles else [(None, got)] if group is None else list(got.groupby(group, sort=False))):
             # the same cycles as the printed sentence: the strongest local peaks, not the 3 biggest values (which
             # can sit side by side on one broad peak)
             at = strongest_cycles(part["frequency"].to_numpy(dtype=float), part[column].to_numpy(dtype=float))
@@ -385,7 +466,43 @@ class TimeChartWords:
             raise SimplydataError(".draw_spectrum() is already on this chart.")
         self._need_axes("draw_spectrum")
         return self._add("spectrum", "draw", _draw_spectrum, frame=got, column=column, group=group,
-                         log_scale=bool(log_scale) and show != "decibels", peaks=peaks)
+                         log_scale=bool(log_scale) and show != "decibels" and not angles, peaks=peaks)
+
+    def _two_column_spectrum(self, columns, sorted_by, test_method, show, window, log_scale=True):
+        """draw_spectrum with two columns: the cross power or the coherence (checked, worked out, drawn)."""
+        example = 'chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")'
+        if len(columns) != 2:
+            raise SimplydataError(f'show="{show}" compares two columns, so it needs both, for example {example}.')
+        if show not in TWO_COLUMN_SHOWS:
+            if sorted_by is None:  # draw_spectrum("signal", "time") in the old way, with the time column second
+                first, second = columns
+                raise SimplydataError(
+                    f'.draw_spectrum("{first}", "{second}") reads "{second}" as a second column to compare with '
+                    f'"{first}": the second place in the brackets is now for a second column. To sort the readings '
+                    f'by "{second}", give it as sorted_by=: chart.draw_spectrum("{first}", sorted_by="{second}").')
+            raise SimplydataError(f'.draw_spectrum() with two columns compares them: show="cross power" or '
+                                  f'show="coherence" (or "follow each other"), not show="{show}". For example '
+                                  f"{example}.")
+        if test_method not in ("periodogram", "welch"):
+            raise SimplydataError(f'show="{show}" is worked out by Welch\'s method; leave out test_method=.')
+        first, second = columns
+        if first == second:
+            raise SimplydataError(f'.draw_spectrum() needs two different columns to compare, not "{first}" twice.')
+        check(self._data, x=sorted_by, y=first)
+        check(self._data, y=second)
+        last = self._last_layer("draw_spectrum")
+        colour = last.get("colour") if last.get("y") in (first, second) else None
+        if isinstance(colour, str) and colour in self._data.columns:
+            raise SimplydataError(
+                f'.draw_spectrum() with two columns compares them over the whole table, so it cannot draw a line for '
+                f'each "{colour}" group of the lines before it. Draw it on a chart of its own, '
+                f'for example {example}; or keep the rows of one group first with table.keep_rows_where(...).')
+        got, column = two_column_spectrum(self, first, second, sorted_by, show, window)
+        if self._steps and any(s.name == "spectrum" for s in self._steps):
+            raise SimplydataError(".draw_spectrum() is already on this chart.")
+        self._need_axes("draw_spectrum")
+        return self._add("spectrum", "draw", _draw_spectrum, frame=got, column=column, group=None,
+                         log_scale=bool(log_scale) and column == "cross power", peaks=[])
 
     @friendly(renamed={"y": "column", "x": "sorted_by"})
     def draw_spectrum_over_time(self: _Same, column=None, sorted_by=None, window=256, window_shape="hann") -> _Same:

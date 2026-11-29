@@ -1,6 +1,6 @@
-"""The same work in the packages underneath: tested entries for 700 of simplydata's 700 words.
+"""The same work in the packages underneath: tested entries for 704 of simplydata's 704 words.
 
-Every word has an entry. There are 1245 entries: one for each of 700 words, plus one for each option of those
+Every word has an entry. There are 1287 entries: one for each of 704 words, plus one for each option of those
 words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
 (tests/) and, for many statistics words, by the cases of the reliability study (validation/). The counts are kept
@@ -44,6 +44,8 @@ numbers, grids and tables).
 numbers_4.py (numbers phase, batch 4: the SymPy words, sums of series, exact volumes and paths, and the matrix words
 of a grid in decimals and exactly).
 numbers_5.py (numbers finishing: grid.solve_for and grid.break_down, P41 and the designed matrix words).
+charts_gallery_1_2.py (matplotlib gallery, batches 1-2: the colour scale and the colour bar, contours, hill
+shading, lines and bands, the hat graph, error bars and spectra).
 charts_seaborn.py (seaborn's colour tools: show_colours, change_colour, the sliders, from_colour_list= and
 one_letter_colours=).
 full_tables.py (families for 100 %, batches 1-2: the table words and options for the pandas and Polars gaps, and the
@@ -189,7 +191,8 @@ class Entry:
 
 
 def _join() -> dict[str, Entry]:
-    from . import (bayesian, causal, charts, charts_batch1, charts_batch3, charts_more, charts_seaborn, checking,
+    from . import (bayesian, causal, charts, charts_batch1, charts_batch3, charts_gallery_1_2, charts_more,
+                   charts_seaborn, checking,
                    combining, communities, formula_algebra, formula_calculus, full_distributions, full_matrices,
                    full_numpy, full_optimize, full_options, full_pictures, full_polynomial, full_signals, full_stats,
                    full_tables, full_text_files, maths_functions, hidden_factors, lines, matrix_steps, models,
@@ -204,7 +207,7 @@ def _join() -> dict[str, Entry]:
                    numbers_4, numbers_5, charts_seaborn, full_tables, full_text_files, full_options, full_stats,
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
-                   windows_groups, points_distances_files):
+                   windows_groups, points_distances_files, charts_gallery_1_2):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")

@@ -354,6 +354,10 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     if candidate in params:
                         key = candidate
                     break
+            if key not in params:  # color_below=, with_one_color_bar=: the American spelling as any part of a name
+                candidate = "_".join(SPELLINGS.get(part, part) for part in key.split("_"))
+                if candidate != key and candidate in params:
+                    key = candidate
             for us, uk in FIRST_WORD_SPELLINGS.items():
                 if key.startswith(us + "_") and uk + key[len(us):] in params:
                     key = uk + key[len(us):]

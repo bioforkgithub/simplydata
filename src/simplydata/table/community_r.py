@@ -42,8 +42,11 @@ R_BYTES_PER_PAIR = {
     "silhouette": 48,  # stats::dist or vegdist, then cluster::silhouette (24; 25 at 2,000 rows)
     "principal coordinates": 192,  # vegdist, cmdscale once, wcmdscale: R gc 85-106 a pair; the whole process grew
     # 145 a pair on macOS (the eigen decomposition's LAPACK work memory is outside R's gc), so the process is counted
-    "permanova": 256,  # vegdist, adonis2 (999 permutations), betadisper and permutest (155; 189 at 1,400 rows)
-    "anosim": 256,  # vegdist, anosim (999 permutations, ranks), betadisper and permutest (175; 224 at 1,400 rows)
+    "permanova": 384,  # vegdist, adonis2 (999 permutations), betadisper and permutest (155; 189 at 1,400 rows);
+    # the whole process on macOS (Python 3.13, GitHub runner) grew 995 MB at 2,500 rows, 318 a pair, above the
+    # earlier 256 (memory outside R's gc, as for principal coordinates), so 384
+    "anosim": 384,  # vegdist, anosim (999 permutations, ranks), betadisper and permutest (175; 224 at 1,400 rows);
+    # the same steps as PERMANOVA around the test, so the same 384 as its macOS measurement
     "simper pair": 256,  # vegan::simper, per pair of rows from two groups (235 at 1,200 rows)
     "simper column": 48,  # and per such pair and column (39; 45 at 1,200 rows and 40 columns)
     "mantel": 160,  # two sets of distances and mantel (999 permutations, each a shuffled copy) (92; 138 at 1,400)
