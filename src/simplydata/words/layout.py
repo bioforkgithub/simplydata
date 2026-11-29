@@ -60,6 +60,103 @@ def _check_bool(step, name, value):
         raise SimplydataError(f".{step}() needs {name}=True or {name}=False, not {value!r}.")
 
 
+# ---------------------------------------------------------------- one colour bar (matplotlib gallery batch 1)
+ONE_COLOUR_BAR_SPLITS = ("each row", "each column")
+
+
+def check_one_colour_bar(step, value):
+    """with_one_colour_bar=: True (one bar for every chart), "each row", "each column", or False."""
+    if value is False or value is None:
+        return False
+    if value is True:
+        return True
+    if isinstance(value, str) and " ".join(value.strip().lower().split()) in ONE_COLOUR_BAR_SPLITS:
+        return " ".join(value.strip().lower().split())
+    raise SimplydataError(f'with_one_colour_bar= in {step}() should be True, False, "each row" or "each column", '
+                          f"not {value!r}.")
+
+
+def colour_bars_in(fig) -> list:
+    """Every colour bar drawn on a figure or a page, in the order of the panels."""
+    from .._numbers_drawn import _all_axes
+
+    return [ax._colorbar for ax in _all_axes(fig) if getattr(ax, "_colorbar", None) is not None]
+
+
+def share_one_scale(bars, step):
+    """Give every colour bar's map the same ends (the widest of them), so one colour means one number on every chart.
+    The norms are changed in place, so everything drawn with them (cells, pictures, bands) follows. Charts with other
+    colour scales or other steps cannot share one bar: it stops and says so."""
+    import numpy as np
+    from matplotlib import colors as mcolors
+
+    if not bars:
+        raise SimplydataError(f"{step}(with_one_colour_bar=...) found no colour bar to share: it is for charts with a "
+                              "colour scale, such as draw_heatmap() or draw_contour().")
+    maps = list(dict.fromkeys(b.mappable.cmap.name for b in bars))
+    norms = [b.mappable.norm for b in bars]
+    kinds = list(dict.fromkeys(type(n).__name__ for n in norms))
+    if len(maps) > 1 or len(kinds) > 1:
+        raise SimplydataError(f"{step}(with_one_colour_bar=...) needs the same colour scale on every chart, but the "
+                              f"charts use {' and '.join(maps if len(maps) > 1 else kinds)}.\nGive every chart the same "
+                              "chart.use_colour_scale(...), or leave out with_one_colour_bar=.")
+    if isinstance(norms[0], mcolors.BoundaryNorm):
+        if any(not np.array_equal(n.boundaries, norms[0].boundaries) for n in norms):
+            raise SimplydataError(f"{step}(with_one_colour_bar=...) needs the same steps on every chart. Give each "
+                                  "chart the same use_colour_scale(steps=[...]).")
+        return
+    low, high = min(float(n.vmin) for n in norms), max(float(n.vmax) for n in norms)
+    middles = {getattr(n, "simplydata_middle", None) for n in norms}
+    middle = middles.pop() if len(middles) == 1 else None
+    if middle is None and all(np.isclose(float(n.vmin), -float(n.vmax)) for n in norms):
+        middle = 0.0  # every chart was centred on 0 (seaborn's center=0 for numbers on both sides): keep it so
+    if middle is not None and not isinstance(norms[0], mcolors.TwoSlopeNorm):
+        half = max(high - middle, middle - low)
+        low, high = middle - half, middle + half
+    for norm in norms:
+        norm.vmin, norm.vmax = low, high
+
+
+def _bar_label(bar):
+    return bar.ax.get_ylabel() if bar.orientation == "vertical" else bar.ax.get_xlabel()
+
+
+def _joined_extend(bars):
+    below = any(b.extend in ("min", "both") for b in bars)
+    above = any(b.extend in ("max", "both") for b in bars)
+    return "both" if below and above else "min" if below else "max" if above else "neither"
+
+
+def one_colour_bar_for_panels(fig, axes, how, step="draw_one_chart_for_each_group_in"):
+    """with_one_colour_bar= on a chart split into panels: one shared bar beside all of them, or one for each row
+    (beside it) or each column (under it) (matplotlib Figure.colorbar(ax=[the panels]))."""
+    bars = [b for b in colour_bars_in(fig) if getattr(b, "simplydata_axes", None) in axes]
+    if not bars:
+        share_one_scale(bars, step)  # says that there is no colour bar to share
+    groups = {"all": list(axes)} if how is True else {}
+    if how in ONE_COLOUR_BAR_SPLITS:
+        for ax in axes:
+            spec = ax.get_subplotspec()
+            where = spec.rowspan.start if how == "each row" else spec.colspan.start
+            groups.setdefault(where, []).append(ax)
+    made = []
+    for group in groups.values():
+        own = [b for b in bars if b.simplydata_axes in group]  # the charts of this row (or column, or all)
+        if not own:
+            continue
+        share_one_scale(own, step)
+        mappable, label, extend = own[0].mappable, _bar_label(own[0]), _joined_extend(own)
+        for bar in own:
+            bar.remove()
+        kw = {"location": "bottom"} if how == "each column" else {}
+        bar = fig.colorbar(mappable, ax=group, extend=extend, **kw)
+        if label:
+            bar.set_label(label)
+        bar.simplydata_axes = group[0]
+        made.append(bar)
+    return made
+
+
 # ---------------------------------------------------------------- zoom box
 def _zoom_box(ctx, chart, x_between, y_between, where):
     ax = ctx.ax
@@ -100,14 +197,19 @@ def _label_frame(fig, axes, over, value):
 class LayoutWords:
     # ------------------------------------------------------------ small multiples
     @friendly(renamed={"row": "down", "column": "across", "columns": "per_row"})
-    def draw_one_chart_for_each_group_in(self: _Same, by=None, down=None, across=None, per_row=None, same_x=True, same_y=True) -> _Same:
+    def draw_one_chart_for_each_group_in(self: _Same, by=None, down=None, across=None, per_row=None, same_x=True,
+                                         same_y=True, with_one_colour_bar=False) -> _Same:
         """One small chart for each group. chart.draw_one_chart_for_each_group_in("class", per_row=3) (with sdata.get_example("marks"))
 
         per_row=3 puts 3 small charts in each row.
         down="class", across="subject" makes a table of charts: the classes go down (one
         row of charts each) and the subjects go across (one column of charts each).
         same_x=False / same_y=False lets each small chart choose its own axis range.
+        with_one_colour_bar=True gives the small heatmaps (or contour maps ...) one colour scale and one colour bar
+        beside them all, so one colour is one number in every chart; "each row" gives each row of charts its own
+        bar, "each column" each column (under it).
         """
+        one_bar = check_one_colour_bar(".draw_one_chart_for_each_group_in", with_one_colour_bar)
         row, column, columns = down, across, per_row
         if by is None and row is None and column is None:
             raise SimplydataError(
@@ -142,7 +244,8 @@ class LayoutWords:
         else:
             nrows = data[row].nunique(dropna=True) if row else 1
             ncols = data[column].nunique(dropna=True) if column else 1
-        self._set(split=dict(by=by, row=row, column=column, columns=columns, same_x=same_x, same_y=same_y))
+        self._set(split=dict(by=by, row=row, column=column, columns=columns, same_x=same_x, same_y=same_y,
+                             **({"one_colour_bar": one_bar} if one_bar else {})))
         if not self._settings.get("size_set"):  # about 4 x 3.3 inches for each small chart
             self._set(width=max(6.0, 4.0 * ncols + 1.0), height=max(4.5, 3.3 * nrows + 1.2))
         return self
@@ -280,7 +383,8 @@ class Page(ReadBackWords, WebWords, BaseChart):
     """Several charts on one page. Make one with sdata.put_side_by_side, sdata.put_one_above_other or sdata.put_in_rows_and_columns."""
 
     def __init__(self, charts, rows, columns, same_x=False, same_y=False, how="grid", letters=False, cells=None,
-                 widths=None, heights=None, one_legend=False):
+                 widths=None, heights=None, one_legend=False, one_colour_bar=False):
+        self._one_colour_bar = one_colour_bar  # with_one_colour_bar= (matplotlib gallery batch 1)
         self._charts = list(charts)
         self._letters = letters
         self._rows, self._columns, self._how = rows, columns, how
@@ -364,11 +468,19 @@ class Page(ReadBackWords, WebWords, BaseChart):
             fig = Figure(figsize=self._page_size(), layout="constrained")
             # each chart gets its own sub-figure on a grid (Figure.subfigures does the same for equal cells); a
             # chart in several cells spans them (GridSpec slices), widths= and heights= are the grid's ratios
-            grid = GridSpec(self._rows, self._columns, figure=fig, width_ratios=self._widths,
-                            height_ratios=self._heights, left=0, right=1, bottom=0, top=1)
-            panels = []
+            rows, columns, widths, heights = self._rows, self._columns, self._widths, self._heights
+            if self._one_colour_bar in (True, "each row"):  # a narrow column on the right for the colour bars
+                widths = list(widths or [1.0] * columns) + [BAR_TRACK * sum(widths or [1.0] * columns) / columns]
+                columns += 1
+            elif self._one_colour_bar == "each column":  # a low row at the bottom for them
+                heights = list(heights or [1.0] * rows) + [BAR_TRACK * sum(heights or [1.0] * rows) / rows]
+                rows += 1
+            grid = GridSpec(rows, columns, figure=fig, width_ratios=widths,
+                            height_ratios=heights, left=0, right=1, bottom=0, top=1)
+            panels, drawn_cells = [], []
             for number, (chart, r0, r1, c0, c1) in enumerate(self._cells):
                 cell = fig.add_subfigure(grid[r0:r1, c0:c1])
+                drawn_cells.append((cell, r0, c0))
                 look = dict(chart._settings)
                 if s["style_set"]:
                     look["style"] = s["style"]
@@ -390,6 +502,9 @@ class Page(ReadBackWords, WebWords, BaseChart):
                 _share(panels, "y")
             if self._one_legend:
                 _one_legend(fig, [cell[0] for cell in self._cells])
+            if self._one_colour_bar:
+                _page_colour_bars(fig, grid, drawn_cells, self._one_colour_bar, self._rows, self._columns,
+                                  getattr(self, "_word", "sdata.put_in_rows_and_columns"))
             if s["title"]:
                 fig.suptitle(s["title"], fontweight="bold", fontsize=matplotlib.rcParams["axes.titlesize"] * 1.15)
         return fig  # not cached: the charts on the page may still change
@@ -428,6 +543,39 @@ def _handle_look(handle) -> tuple:
                 str(handle.get_hatch()))
     return ("box", hexed(handle.get_facecolor()), str(getattr(handle, "get_hatch", lambda: None)()),
             str(getattr(handle, "get_linestyle", lambda: None)()))
+
+
+BAR_TRACK = 0.18  # with_one_colour_bar= on a page: the colour bars' column (or row) is 0.18 of a chart's
+
+
+def _page_colour_bars(fig, grid, cells, how, rows, columns, word="sdata.put_in_rows_and_columns"):
+    """with_one_colour_bar= on a page: the charts that share a bar (all of them, or those of one row or one column)
+    get the same ends on their colour scale, their own bars go, and one bar is drawn in the narrow column on the
+    right (True: for all; "each row": one for each row) or in the low row at the bottom ("each column"). Each chart
+    is a sub-figure, so the bars get their own sub-figures there."""
+    groups = {}
+    for cell, r0, c0 in cells:
+        key = "all" if how is True else r0 if how == "each row" else c0
+        groups.setdefault(key, []).extend(colour_bars_in(cell))
+    if not any(groups.values()):
+        share_one_scale([], word)  # says that there is no colour bar to share
+    for key, bars in groups.items():
+        if not bars:
+            continue
+        share_one_scale(bars, word)
+        mappable, label, extend = bars[0].mappable, _bar_label(bars[0]), _joined_extend(bars)
+        for bar in bars:
+            bar.remove()
+        place = (grid[:rows, columns] if how is True else grid[key, columns] if how == "each row"
+                 else grid[rows, key])
+        holder = fig.add_subfigure(place)
+        holder.set_facecolor(matplotlib.rcParams["figure.facecolor"])
+        lying = "horizontal" if how == "each column" else "vertical"
+        # a slim bar in its track, with room for its numbers and name (left, bottom, width, height of the track)
+        place_in_track = [0.08, 0.62, 0.84, 0.2] if lying == "horizontal" else [0.08, 0.06, 0.2, 0.88]
+        bar = holder.colorbar(mappable, cax=holder.add_axes(place_in_track), orientation=lying, extend=extend)
+        if label:
+            bar.set_label(label)
 
 
 def _one_legend(fig, charts):
@@ -539,32 +687,45 @@ def _check_page_options(step, same_x, same_y, letters=False, one_legend=False):
     _check_bool(step, "with_one_legend", one_legend)
 
 
+def _named(page, word):
+    page._word = f"sdata.{word}"
+    return page
+
+
 @friendly(renamed={"letters": "with_letters"})
-def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False):
+def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False,
+                     with_one_colour_bar=False):
     """Charts next to each other. sdata.put_side_by_side(a, b).save("both.png")
 
     same_y=True gives them all the same y range, so heights can be compared.
     with_letters=True writes A, B, C ... at the top left of each chart, as in papers.
     with_one_legend=True shows one legend for the whole page, when the charts have the same groups.
+    with_one_colour_bar=True gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the
+    whole page, so one colour is one number in every chart.
     """
     charts = _page_charts("put_side_by_side", charts)
     _check_page_options("put_side_by_side", same_x, same_y, with_letters, with_one_legend)
-    return Page(charts, 1, len(charts), same_x, same_y, how="side by side", letters=with_letters,
-                one_legend=with_one_legend)
+    one_bar = check_one_colour_bar("sdata.put_side_by_side", with_one_colour_bar)
+    return _named(Page(charts, 1, len(charts), same_x, same_y, how="side by side", letters=with_letters,
+                       one_legend=with_one_legend, one_colour_bar=one_bar), "put_side_by_side")
 
 
 @friendly(renamed={"letters": "with_letters"})
-def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False):
+def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False,
+                        with_one_colour_bar=False):
     """Charts on top of each other. sdata.put_one_above_other(a, b).save("both.png")
 
     same_x=True gives them all the same x range, which suits time series.
     with_letters=True writes A, B, C ... at the top left of each chart, as in papers.
     with_one_legend=True shows one legend for the whole page, when the charts have the same groups.
+    with_one_colour_bar=True gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the
+    whole page, so one colour is one number in every chart.
     """
     charts = _page_charts("put_one_above_other", charts)
     _check_page_options("put_one_above_other", same_x, same_y, with_letters, with_one_legend)
-    return Page(charts, len(charts), 1, same_x, same_y, how="one above the other", letters=with_letters,
-                one_legend=with_one_legend)
+    one_bar = check_one_colour_bar("sdata.put_one_above_other", with_one_colour_bar)
+    return _named(Page(charts, len(charts), 1, same_x, same_y, how="one above the other", letters=with_letters,
+                       one_legend=with_one_legend, one_colour_bar=one_bar), "put_one_above_other")
 
 
 def _is_layout(charts) -> bool:
@@ -617,7 +778,7 @@ def _check_ratios(name, values, count, what):
 
 @friendly(renamed={"columns": "per_row", "letters": "with_letters"})
 def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, with_letters=False, widths=None,
-                            heights=None, with_one_legend=False):
+                            heights=None, with_one_legend=False, with_one_colour_bar=False):
     """Charts in rows and columns. sdata.put_in_rows_and_columns(a, b, c, d, per_row=2)
 
     per_row=2 (normal) puts 2 charts in each row.
@@ -627,8 +788,12 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
     widths=[2, 1] makes the first column twice as wide as the second; heights=[2, 1] does the same for rows.
     with_letters=True writes A, B, C ... at the top left of each chart, as figures in papers do.
     with_one_legend=True shows one legend for the whole page, when the charts have the same groups.
+    with_one_colour_bar=True gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the
+    whole page, so one colour is one number in every chart; "each row" gives each row its own bar, "each column"
+    each column (under it).
     """
     _check_page_options("put_in_rows_and_columns", same_x, same_y, with_letters, with_one_legend)
+    one_bar = check_one_colour_bar("sdata.put_in_rows_and_columns", with_one_colour_bar)
     if _is_layout(charts):
         if per_row is not None:
             raise SimplydataError("The rows you give already say how many charts go in each row; leave out "
@@ -636,17 +801,19 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
         rows = charts[0] if len(charts) == 1 and isinstance(charts[0], (list, tuple)) and \
             all(isinstance(r, (list, tuple)) for r in charts[0]) else charts
         cells, n_rows, n_columns = _cells_of(rows)
-        return Page([cell[0] for cell in cells], n_rows, n_columns, same_x, same_y,
-                    how=f"{n_rows} rows and {n_columns} columns", letters=with_letters, cells=cells,
-                    widths=_check_ratios("widths", widths, n_columns, "column"),
-                    heights=_check_ratios("heights", heights, n_rows, "row"), one_legend=with_one_legend)
+        return _named(Page([cell[0] for cell in cells], n_rows, n_columns, same_x, same_y,
+                           how=f"{n_rows} rows and {n_columns} columns", letters=with_letters, cells=cells,
+                           widths=_check_ratios("widths", widths, n_columns, "column"),
+                           heights=_check_ratios("heights", heights, n_rows, "row"), one_legend=with_one_legend,
+                           one_colour_bar=one_bar), "put_in_rows_and_columns")
     charts = _page_charts("grid", charts)
     per_row = 2 if per_row is None else per_row
     if isinstance(per_row, bool) or not isinstance(per_row, int) or per_row < 1:
         raise SimplydataError(f"per_row= should be a whole number such as 2 or 3, not {per_row!r}.")
     columns = min(per_row, len(charts))
     rows = math.ceil(len(charts) / columns)
-    return Page(charts, rows, columns, same_x, same_y,
-                how=f"grid of {columns} columns", letters=with_letters,
-                widths=_check_ratios("widths", widths, columns, "column"),
-                heights=_check_ratios("heights", heights, rows, "row"), one_legend=with_one_legend)
+    return _named(Page(charts, rows, columns, same_x, same_y,
+                       how=f"grid of {columns} columns", letters=with_letters,
+                       widths=_check_ratios("widths", widths, columns, "column"),
+                       heights=_check_ratios("heights", heights, rows, "row"), one_legend=with_one_legend,
+                       one_colour_bar=one_bar), "put_in_rows_and_columns")

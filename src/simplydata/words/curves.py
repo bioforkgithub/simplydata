@@ -513,7 +513,9 @@ def draw_joined_lines(ctx, table, n, estimator, joined_by, dots, dashed, transpa
             continue
         points = part.groupby(x, sort=True)[y].agg(estimator)
         px, py, _ = unique_mean(points.index.to_numpy(dtype=float), points.to_numpy(dtype=float))
-        style = dict(color=colour, linestyle="--" if dashed else "-", linewidth=thickness, zorder=2)
+        # dashed=[6, 2]: your own dash pattern (matplotlib linestyle (0, (6, 2)), matplotlib gallery batch 2)
+        line = (0, tuple(dashed)) if isinstance(dashed, tuple) else "--" if dashed else "-"
+        style = dict(color=colour, linestyle=line, linewidth=thickness, zorder=2)
         if transparency is not None:
             style["alpha"] = transparency
         label = None if name is None else str(name)

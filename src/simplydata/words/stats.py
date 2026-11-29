@@ -278,28 +278,62 @@ def _not_average_error(show):
     )
 
 
-def _draw_error_bars(ctx, kind, column, dodge=True):
-    last = _layer(ctx, "error_bars", {"dots", "lines"})
-    table, x, y, group = last["table"], last["x"], last["y"], last["colour"]
-    ax = ctx.ax
-    style = dict(capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
-    bars = []  # one entry per colour group: level, colour, x values, centres, half-widths
+def two_columns(column, data) -> bool:
+    """column=["error below", "error above"]: two column names (bars of different size below and above)."""
+    return (is_listlike(column) and len(column) == 2 and all(isinstance(c, str) for c in column)
+            and data is not None and all(c in data.columns for c in column))
 
-    if column is not None:
-        if is_listlike(column):
-            if len(column) != len(table):
-                raise SimplydataError(
-                    f"draw_error_bars(column=...) got {len(column)} error sizes, but the chart has {len(table)} points."
-                )
-            values, name = pd.Series(list(column), index=table.index), "your list"
-        else:
-            if column not in table.columns:
-                raise column_error(column, table.columns)
-            values, name = table[column], f'"{column}"'
+
+def _error_sizes(table, column, option="column"):
+    """The error sizes of column= (or column_x=) as two Series, below and above (the same for one column)."""
+    if two_columns(column, table):
+        parts = [table[c] for c in column]
+        names = [f'"{c}"' for c in column]
+    elif is_listlike(column):
+        if len(column) != len(table):
+            raise SimplydataError(
+                f"draw_error_bars({option}=...) got {len(column)} error sizes, but the chart has {len(table)} points."
+            )
+        parts, names = [pd.Series(list(column), index=table.index)] * 2, ["your list"] * 2
+    else:
+        if column not in table.columns:
+            raise column_error(column, table.columns)
+        parts, names = [table[column]] * 2, [f'"{column}"'] * 2
+    for values, name in zip(parts, names):
         if not _is_number_column(values):
             raise SimplydataError(f".draw_error_bars() needs numbers in {name} for the size of each error bar.")
         if (values < 0).any():
             raise SimplydataError(f".draw_error_bars(): error sizes cannot be below 0, but {name} has negative values.")
+    return parts[0], parts[1]
+
+
+# with_arrow= of draw_error_bars (matplotlib gallery batch 2): the value is only a limit. "down": the true value is at
+# most this (matplotlib uplims=True: the bar goes down from the point and ends in an arrow); "up": at least this
+# (lolims=True)
+ARROWS = ("down", "up")
+ERROR_DRAWN_AS = ("bars", "rectangles")
+
+
+def _arrows_of(table, with_arrow):
+    """(down, up) True/False for each row from with_arrow= ("down", "up", or a column of "down"/"up"/empty)."""
+    if with_arrow is None:
+        return None
+    if with_arrow in ARROWS:
+        return (np.full(len(table), with_arrow == "down"), np.full(len(table), with_arrow == "up"))
+    said = table[with_arrow].astype(object).map(lambda v: str(v).strip().lower() if isinstance(v, str) else "")
+    return said.eq("down").to_numpy(), said.eq("up").to_numpy()
+
+
+def _draw_error_bars(ctx, kind, column, dodge=True, column_x=None, every=None, with_arrow=None, drawn_as="bars"):
+    last = _layer(ctx, "error_bars", {"dots", "lines", "polar"})
+    table, x, y, group = last["table"], last["x"], last["y"], last["colour"]
+    ax = ctx.ax
+    style = dict(capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
+    if every is not None:  # every=5: an error bar on every 5th point only (matplotlib errorevery=)
+        style["errorevery"] = every
+    bars = []  # one entry per colour group: level, colour, x values, centres, sizes below and above, x sizes, arrows
+
+    if column is not None or column_x is not None:
         keys = [x] + ([group] if group else [])
         if last["kind"] == "lines" and table.duplicated(subset=keys).any():
             raise SimplydataError(
@@ -307,11 +341,30 @@ def _draw_error_bars(ctx, kind, column, dodge=True):
                 'Use chart.draw_error_bars("standard deviation") to work out the spread instead, or use one row '
                 "per x value."
             )
-        data = table.assign(_err=values.to_numpy())
+        data = table.copy()
+        need = [y]
+        if column is not None:
+            below, above = _error_sizes(table, column)
+            data["_err_lo"], data["_err_hi"] = below.to_numpy(), above.to_numpy()
+            need += ["_err_lo", "_err_hi"]
+        if column_x is not None:  # column_x=: error bars along x (matplotlib xerr=)
+            left, right = _error_sizes(table, column_x, "column_x")
+            data["_xerr_lo"], data["_xerr_hi"] = left.to_numpy(), right.to_numpy()
+            need += ["_xerr_lo", "_xerr_hi"]
+        arrows = _arrows_of(table, with_arrow)
+        if arrows is not None:
+            data["_down"], data["_up"] = arrows
         for level, part, colour in _groups(ctx, data, group):
-            part = part.dropna(subset=[y, "_err"])
-            bars.append(dict(level=level, colour=colour, x=part[x].to_list(),
-                             mid=part[y].to_numpy(dtype=float), half=part["_err"].to_numpy(dtype=float)))
+            part = part.dropna(subset=need)
+            one = dict(level=level, colour=colour, x=part[x].to_list(), mid=part[y].to_numpy(dtype=float))
+            if column is not None:
+                one["half"] = np.vstack([part["_err_lo"].to_numpy(dtype=float), part["_err_hi"].to_numpy(dtype=float)])
+            if column_x is not None:
+                one["xhalf"] = np.vstack([part["_xerr_lo"].to_numpy(dtype=float),
+                                          part["_xerr_hi"].to_numpy(dtype=float)])
+            if arrows is not None:
+                one["down"], one["up"] = part["_down"].to_numpy(dtype=bool), part["_up"].to_numpy(dtype=bool)
+            bars.append(one)
         fmt = "none"
     else:
         if last.get("show", "average") not in ("average", "mean"):
@@ -326,19 +379,52 @@ def _draw_error_bars(ctx, kind, column, dodge=True):
             )
         for level, part, colour in _groups(ctx, summary, group):
             part = part.dropna(subset=["half"])
-            bars.append(dict(level=level, colour=colour, x=part[x].to_list(),
-                             mid=part["mean"].to_numpy(dtype=float), half=part["half"].to_numpy(dtype=float)))
+            one = dict(level=level, colour=colour, x=part[x].to_list(),
+                       mid=part["mean"].to_numpy(dtype=float), half=part["half"].to_numpy(dtype=float))
+            if with_arrow is not None:  # computed bars take one direction for all ("down" or "up")
+                one["down"] = np.full(len(part), with_arrow == "down")
+                one["up"] = np.full(len(part), with_arrow == "up")
+            bars.append(one)
         fmt = "_" if last["kind"] == "dots" else "none"  # on dots, also mark the average
 
     positions = [list(b["x"]) for b in bars]
-    if dodge and group is not None:
+    if last["kind"] == "polar":  # draw_polar: the angles as matplotlib's radians, the bars along the distance
+        positions = [list(np.asarray(b["x"], dtype=float) * last.get("to_radians", 1.0)) for b in bars]
+        for b in bars:
+            if "xhalf" in b:
+                b["xhalf"] = b["xhalf"] * last.get("to_radians", 1.0)
+    elif dodge and group is not None:
         shifted = _dodge(ax, last, bars)
         if shifted is not None:
             positions = shifted
+    if drawn_as == "rectangles":
+        return _error_rectangles(ax, bars, positions, ctx)
     for b, xs in zip(bars, positions):
         if len(b["mid"]):
-            ax.errorbar(xs, b["mid"], yerr=b["half"], fmt=fmt, color=b["colour"], ecolor=b["colour"],
-                        markersize=16, markeredgewidth=2, **style)
+            limits = {}
+            if "down" in b:  # with_arrow=: a limit, drawn as matplotlib's limit arrows
+                limits = dict(uplims=b["down"], lolims=b["up"])
+            ax.errorbar(xs, b["mid"], yerr=b.get("half"), xerr=b.get("xhalf"), fmt=fmt, color=b["colour"],
+                        ecolor=b["colour"], markersize=16, markeredgewidth=2, **limits, **style)
+    ctx.store["error_bars"] = bars
+
+
+def _error_rectangles(ax, bars, positions, ctx):
+    """drawn_as="rectangles": each error as a see-through rectangle from x - left to x + right and y - below to
+    y + above (matplotlib PatchCollection of Rectangle), in its group's colour."""
+    from matplotlib.collections import PatchCollection
+    from matplotlib.patches import Rectangle
+
+    for b, xs in zip(bars, positions):
+        if not len(b["mid"]):
+            continue
+        centres = _to_numbers(ax, xs)
+        boxes = [Rectangle((cx - b["xhalf"][0, i], cy - b["half"][0, i]), b["xhalf"][0, i] + b["xhalf"][1, i],
+                           b["half"][0, i] + b["half"][1, i])
+                 for i, (cx, cy) in enumerate(zip(centres, b["mid"]))]
+        ax.add_collection(PatchCollection(boxes, facecolor=b["colour"], alpha=0.3, edgecolor="none", zorder=2))
+    ax.autoscale_view()
+    ctx.store["error_bars"] = bars
 
 
 # ---------------------------------------------------------------- dodging grouped error bars
@@ -656,6 +742,48 @@ def _draw_shade(ctx, axis, low, high, colour):
     span(low, high, color=colour, alpha=0.2, linewidth=0, zorder=0)
 
 
+def condition_rows(frame, condition, word):
+    """True for each row of a pandas table where a written condition (as in keep_rows_where) is surely true."""
+    import narwhals as nw
+
+    from ..table.conditions import _ConditionReader, _condition_error
+
+    table = nw.from_native(frame, eager_only=True)
+    true, _ = _ConditionReader(condition, table, where=f"{word}()").read()
+    try:
+        mask = table.select(true.fill_null(False).alias("_simplydata_where_"))["_simplydata_where_"]
+    except Exception as error:  # noqa: BLE001 - shown to the user in plain words
+        raise _condition_error(f'simplydata could not check the condition "{condition}" '
+                               f"({type(error).__name__}).") from None
+    return np.asarray(mask.to_native(), dtype=bool)
+
+
+def _draw_shade_where(ctx, condition, colour):
+    """shade_where("rain > 5"): a light band from the bottom to the top of the chart over every stretch of x where
+    the condition holds (matplotlib fill_between(x, 0, 1, where=, transform=get_xaxis_transform())). Each x where it
+    holds is shaded halfway to its neighbours (step="mid"), so a single x shows too; when several rows share an x,
+    it is shaded when the condition holds in any of them."""
+    last = ctx.last
+    if not last or not last.get("x") or last.get("kind") in ("pie", "heatmap", "polar", "dots_3d", "surface"):
+        raise SimplydataError('.shade_where() shades stretches along x, so it needs a chart with an x axis first, '
+                              'for example chart.draw_lines(x="day", y="flow").')
+    x = last["x"]
+    data = ctx.data
+    if x not in data.columns:
+        raise SimplydataError(f'.shade_where() shades along "{x}", but that is not a column of the table.')
+    rows = data[data[x].notna()]
+    holds = pd.Series(condition_rows(rows, condition, "shade_where"), index=rows.index)
+    per_x = holds.groupby(rows[x], sort=False).any()
+    if pd.api.types.is_numeric_dtype(rows[x]) or pd.api.types.is_datetime64_any_dtype(rows[x]):
+        per_x = per_x.sort_index()
+        xs = list(per_x.index)
+    else:
+        xs = list(np.asarray(ctx.ax.xaxis.convert_units(list(per_x.index)), dtype=float))
+    shape = ctx.ax.fill_between(xs, 0, 1, where=per_x.to_numpy(dtype=bool), step="mid", color=colour, alpha=0.2,
+                                linewidth=0, zorder=0, transform=ctx.ax.get_xaxis_transform())
+    ctx.store["shaded_where"] = (list(per_x.index), per_x.to_numpy(dtype=bool), shape)
+
+
 def _check_position(word, option, value, example):
     ok = not isinstance(value, bool) and isinstance(
         value, (int, float, np.integer, np.floating, _dt.date, np.datetime64))
@@ -688,7 +816,8 @@ class StatsWords:
         return step
 
     @friendly(renamed={"kind": "of_kind"})
-    def draw_error_bars(self: _Same, of_kind="standard deviation", column=None, dodge=True) -> _Same:
+    def draw_error_bars(self: _Same, of_kind="standard deviation", column=None, dodge=True, column_x=None,
+                        every=None, with_arrow=None, drawn_as="bars") -> _Same:
         """Error bars on dots or lines. chart.draw_error_bars("standard error")
 
         For every x value the bar shows the average of y and how sure or spread it is:
@@ -696,25 +825,60 @@ class StatsWords:
         "standard error": how sure we are about the average itself;
         "confidence interval": the 95 % range the true average is very likely in
         (t distribution). A line says which one was drawn. Empty cells are skipped.
-        column="error" uses error sizes from your own column instead.
+        column="error" uses error sizes from your own column instead; column=["error below", "error above"]
+        takes the size below and the size above from two columns. column_x="age error" draws error bars along
+        x too (or alone, without column=).
+        every=5 draws an error bar on every 5th point only.
+        with_arrow="down" says each value is only a limit: the true value is at most this, so the bar goes down
+        and ends in an arrow ("up": at least this; or a column holding "down", "up" or nothing for each row),
+        for example values under a detection limit.
+        drawn_as="rectangles" (with column= and column_x=) draws each error as a see-through rectangle.
         With colour groups, bars at the same x move a little apart (with their lines and
         dots) so they do not hide each other; dodge=False keeps them on the true x.
+        They work on draw_dots, draw_lines and draw_polar (along the distance).
         """
         of_kind = error_code("draw_error_bars", of_kind, option="kind")
-        if column is not None and not is_listlike(column):
-            if not isinstance(column, str):
-                raise SimplydataError('column= should be the name of a column, for example column="error".')
-            if len(self._data.columns) and column not in self._data.columns:
-                raise column_error(column, self._data.columns)
-        step = self._check_layer_now("draw_error_bars", {"dots", "lines"}, numeric=False)
-        if step is not None and step.name == "lines" and column is None:
+        for option, value in (("column", column), ("column_x", column_x)):
+            if value is None or two_columns(value, self._data):
+                continue
+            if is_listlike(value):
+                if len(value) == 2 and all(isinstance(c, str) for c in value):
+                    missing = [c for c in value if c not in self._data.columns]
+                    raise column_error(missing[0], self._data.columns)
+                continue
+            if not isinstance(value, str):
+                raise SimplydataError(f'{option}= should be the name of a column, for example {option}="error".')
+            if len(self._data.columns) and value not in self._data.columns:
+                raise column_error(value, self._data.columns)
+        if every is not None and (isinstance(every, bool) or not isinstance(every, (int, np.integer)) or every < 1):
+            raise SimplydataError(f"every= in .draw_error_bars() is how often a point gets its bar, a whole number "
+                                  f"such as every=5, not {every!r}.")
+        if with_arrow is not None and with_arrow not in ARROWS:
+            if not isinstance(with_arrow, str) or not len(self._data.columns) or with_arrow not in self._data.columns:
+                raise SimplydataError(f'with_arrow= in .draw_error_bars() is "down" (the true value is at most this), '
+                                      f'"up" (at least this), or a column holding "down", "up" or nothing for each '
+                                      f"row, not {with_arrow!r}.")
+            if column is None:
+                raise SimplydataError("with_arrow= a column gives each row its own direction, so it needs the error "
+                                      'sizes of each row too: column="your error column".')
+        self._check_choice("draw_error_bars", "drawn_as", drawn_as, ERROR_DRAWN_AS)
+        if drawn_as == "rectangles" and (column is None or column_x is None or with_arrow is not None):
+            raise SimplydataError('drawn_as="rectangles" draws each error as a rectangle, so it needs the sizes '
+                                  'along y and along x: column= and column_x= (and no with_arrow=).')
+        step = self._check_layer_now("draw_error_bars", {"dots", "lines", "polar"}, numeric=False)
+        own = column is not None or column_x is not None
+        if step is not None and step.name == "lines" and not own:
             show = step.kwargs.get("show", "average")
             if show not in ("average", "mean"):
                 raise _not_average_error(show)
-        if column is None:
+        if not own:
             say_error(of_kind)
+        extra = {k: v for k, v in (("column_x", column_x), ("every", None if every is None else int(every)),
+                                   ("with_arrow", with_arrow)) if v is not None}
+        if drawn_as != "bars":
+            extra["drawn_as"] = drawn_as
         return self._add("error_bars", "extra", _draw_error_bars, kind=of_kind, column=column,
-                         dodge=bool(dodge))
+                         dodge=bool(dodge), **extra)
 
     @friendly(renamed={"band": "with_confidence_band", "confidence_band": "with_confidence_band"})
     def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None) -> _Same:
@@ -962,6 +1126,25 @@ class StatsWords:
     def shade_between_y(self: _Same, low, high, colour="grey") -> _Same:
         """Shade the band between two y values, behind the data. chart.shade_between_y(40, 60)"""
         return self._shade("y", low, high, colour)
+
+    @friendly
+    def shade_where(self: _Same, condition, colour="grey") -> _Same:
+        """Shade every stretch of x where a condition is true, from the bottom to the top of the chart.
+        chart.shade_where("rain > 5") (with chart.draw_lines(x="month_number", y="temperature") on
+        sdata.get_example("weather"))
+
+        The condition is written as in table.keep_rows_where ("rain > 5 and month != 'Jan'"); it is checked on
+        each row, along the x of the chart type before it. Each x where it holds is shaded halfway to its
+        neighbours; when several rows share an x, it is shaded when any of them holds. colour="blue" shades in
+        that colour.
+        """
+        if not isinstance(condition, str) or not condition.strip():
+            raise SimplydataError('.shade_where() needs a written condition in quotes, for example '
+                                  'chart.shade_where("rain > 5").')
+        _fixed_colour("shade_where", colour)
+        if len(self._data.columns):
+            condition_rows(self._data, condition, "shade_where")  # a wrong condition stops here, on your line
+        return self._add("shade_where", "extra", _draw_shade_where, condition=condition, colour=colour)
 
 
 # ====================================================================== sdata.draw_all_pairs

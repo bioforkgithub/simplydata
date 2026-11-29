@@ -13,10 +13,15 @@ scale_for() turns it into a matplotlib colour map and norm when a chart type is 
 * middle=0: the middle colour of a diverging map sits at that value. Without between=,
   the scale goes as far on both sides of the middle (as matplotlib's CenteredNorm), so
   one unit is the same change of colour on both sides; with between=, TwoSlopeNorm.
+* log="both signs" (matplotlib gallery batch 1): SymLogNorm(linthresh=log_from, base=10), a log scale on
+  both sides of 0 that is straight between -log_from and log_from
+* stretch="square root" or a number: PowerNorm(gamma=) (gallery batch 1)
+* colour_for_empty_cells=, colour_below=, colour_above=: Colormap.with_extremes(bad=, under=, over=)
 """
 
 from __future__ import annotations
 
+import math
 import numbers
 
 import matplotlib
@@ -124,22 +129,60 @@ def _number(v):
     return not isinstance(v, bool) and isinstance(v, numbers.Real) and np.isfinite(v)
 
 
-def check_options(middle, log, steps, between, word="colour_scale"):
+LOG_BOTH_SIGNS = "both signs"  # log="both signs": SymLogNorm (matplotlib gallery batch 1)
+STRETCHES = {"square root": 0.5}  # stretch= in words: the power of PowerNorm(gamma=)
+
+
+def check_stretch(stretch, log, middle, steps, word="colour_scale"):
+    """stretch="square root" (or a number, the power): PowerNorm(gamma=). Gives back the power, or None."""
+    if stretch is None:
+        return None
+    if isinstance(stretch, str):
+        key = " ".join(stretch.strip().lower().split())
+        if key not in STRETCHES:
+            raise SimplydataError(f'.{word}() does not know stretch="{stretch}". Use stretch="square root" (more '
+                                  "colours for the small numbers) or a number, the power, such as stretch=0.5.")
+        power = STRETCHES[key]
+    elif _number(stretch) and stretch > 0:
+        power = float(stretch)
+    else:
+        raise SimplydataError(f'stretch= in .{word}() should be "square root" or a number bigger than 0 (the power), '
+                              f"not {stretch!r}.")
+    if log or middle is not None or steps is not None:
+        raise SimplydataError(f".{word}() cannot use stretch= with log=, middle= or steps=: each one bends the scale "
+                              "its own way. Choose one.")
+    return power
+
+
+def check_extremes(empty, below, above, word="colour_scale"):
+    """colour_for_empty_cells=, colour_below=, colour_above=: colour names. Gives back with_extremes() keywords."""
+    for name, value in (("colour_for_empty_cells", empty), ("colour_below", below), ("colour_above", above)):
+        if value is not None and not (isinstance(value, str) and mcolors.is_color_like(value)):
+            raise SimplydataError(f'{name}= in .{word}() should be a colour, such as {name}="grey", not {value!r}.')
+    return {k: v for k, v in (("bad", empty), ("under", below), ("over", above)) if v is not None}
+
+
+def check_options(middle, log, steps, between, word="colour_scale", log_from=None):
     """Check the options straight away. Returns (middle, log, steps, between) cleaned."""
     if middle is not None and not _number(middle):
         raise SimplydataError(f"middle= in .{word}() should be a number, such as middle=0, not {middle!r}.")
-    if not isinstance(log, bool):
-        raise SimplydataError(f"log= in .{word}() should be True or False, not {log!r}.")
-    if between is not None:
-        if isinstance(between, str) or not hasattr(between, "__len__") or len(between) != 2 \
-                or not all(_number(v) for v in between):
-            raise SimplydataError(
-                f".{word}() needs two numbers in between=, the low end and the high end.\n"
-                f"For example chart.{word}(between=[0, 30]).")
-        between = [float(between[0]), float(between[1])]
-        if not between[0] < between[1]:
-            raise SimplydataError(
-                f".{word}(between={between!r}): the low end must be smaller than the high end.")
+    if isinstance(log, str) and " ".join(log.strip().lower().split()) == LOG_BOTH_SIGNS:
+        log = LOG_BOTH_SIGNS
+    elif not isinstance(log, bool):
+        raise SimplydataError(f'log= in .{word}() should be True or False, or "both signs" (a log scale on both '
+                              f"sides of 0), not {log!r}.")
+    if log_from is not None:
+        if log != LOG_BOTH_SIGNS:
+            raise SimplydataError(f'log_from= in .{word}() goes with log="both signs": it is the size where the log '
+                                  "part starts.")
+        if not (_number(log_from) and log_from > 0):
+            raise SimplydataError(f"log_from= in .{word}() should be a number bigger than 0, such as log_from=1, not "
+                                  f"{log_from!r}.")
+    between = _check_between(between, word)
+    if log == LOG_BOTH_SIGNS:
+        if middle is not None or steps is not None:
+            raise SimplydataError(f'.{word}() cannot use log="both signs" with middle= or steps=. Choose one.')
+        return middle, log, steps, between
     if steps is not None:
         if isinstance(steps, bool):
             ok = False
@@ -173,6 +216,33 @@ def check_options(middle, log, steps, between, word="colour_scale"):
     return middle, log, steps, between
 
 
+def _check_between(between, word):
+    if between is not None:
+        if isinstance(between, str) or not hasattr(between, "__len__") or len(between) != 2 \
+                or not all(_number(v) for v in between):
+            raise SimplydataError(
+                f".{word}() needs two numbers in between=, the low end and the high end.\n"
+                f"For example chart.{word}(between=[0, 30]).")
+        between = [float(between[0]), float(between[1])]
+        if not between[0] < between[1]:
+            raise SimplydataError(
+                f".{word}(between={between!r}): the low end must be smaller than the high end.")
+    return between
+
+
+def log_from_data(values):
+    """log="both signs" without log_from=: where the log part starts, found from the numbers.
+
+    The smallest size above 0, rounded down to a power of 10, but never more than 6 powers of 10 below the biggest
+    size, so the log part shows at most 6 powers of 10."""
+    sizes = np.abs(np.asarray(values, dtype=float))
+    sizes = sizes[np.isfinite(sizes) & (sizes > 0)]
+    if not len(sizes):
+        return 1.0
+    start = 10.0 ** math.floor(math.log10(float(sizes.min())))
+    return max(start, 10.0 ** (math.floor(math.log10(float(sizes.max()))) - 6))
+
+
 def wanted(settings) -> bool:
     return bool(settings.get("colour_scale"))
 
@@ -193,7 +263,7 @@ def scale_for(ctx, values, word, diverge_at_zero=False):
         raise SimplydataError(f".{word}() found no numbers to colour.")
     lo_data, hi_data = float(values.min()), float(values.max())
     cmap, middle, log = spec.get("map"), spec.get("middle"), spec.get("log", False)
-    steps, between = spec.get("steps"), spec.get("between")
+    steps, between, power = spec.get("steps"), spec.get("between"), spec.get("stretch")
     if middle is None and cmap is None and diverge_at_zero and not log and steps is None:
         lo, hi = between or (lo_data, hi_data)
         if lo < 0 < hi:
@@ -209,7 +279,21 @@ def scale_for(ctx, values, word, diverge_at_zero=False):
             cmap = matplotlib.colormaps[DEFAULT_DIVERGING if middle is not None else DEFAULT_MAP]
     lo, hi = between or (lo_data, hi_data)
     levels = None
-    if log:
+    if log == LOG_BOTH_SIGNS:  # SymLogNorm: log on both sides of 0, straight between -log_from and log_from
+        start = spec.get("log_from") or log_from_data(values)
+        if between is None and spec.get("map") is None:  # the two-sided map: 0 gets its middle colour
+            half = max(abs(lo), abs(hi)) or 1.0
+            lo, hi = -half, half
+            cmap = matplotlib.colormaps[DEFAULT_DIVERGING] if not _grey(ctx) else cmap
+        if not lo < hi:
+            lo, hi = lo - 0.5, hi + 0.5
+        norm = mcolors.SymLogNorm(linthresh=start, linscale=1.0, vmin=lo, vmax=hi, base=10)
+        norm.simplydata_log_from = float(start)
+    elif power is not None:  # stretch=: PowerNorm(gamma=power)
+        if not lo < hi:
+            lo, hi = lo - 0.5, hi + 0.5
+        norm = mcolors.PowerNorm(gamma=power, vmin=lo, vmax=hi)
+    elif log:
         if lo_data <= 0:
             raise SimplydataError(
                 f".use_colour_scale(log=True) cannot colour zero or negative numbers, and .{word}() has some "
@@ -250,7 +334,20 @@ def scale_for(ctx, values, word, diverge_at_zero=False):
     extend = _extend(lo_data, hi_data, norm.vmin, norm.vmax)
     if middle is not None:
         norm.simplydata_middle = float(middle)  # the middle asked for, read back by get_scales_drawn()
+    extremes = spec.get("extremes") or {}
+    if extremes:  # colour_for_empty_cells=, colour_below=, colour_above=: Colormap.with_extremes
+        cmap = cmap.with_extremes(**extremes)
+        # a colour asked for below or above the scale shows on the colour bar as an arrow of that colour
+        below = "under" in extremes or extend in ("min", "both")
+        above = "over" in extremes or extend in ("max", "both")
+        extend = "both" if below and above else "min" if below else "max" if above else "neither"
     return cmap, norm, extend, levels
+
+
+def _grey(ctx):
+    from .second_cues import in_black_and_white
+
+    return in_black_and_white(ctx)
 
 
 def _extend(lo_data, hi_data, low, high):

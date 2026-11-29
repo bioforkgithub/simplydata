@@ -27,7 +27,12 @@ from ._errors import SimplydataError, choice_error
 METHODS = ("periodogram", "welch", "lomb-scargle")
 METHOD_ALIASES = {"lombscargle": "lomb-scargle", "lomb scargle": "lomb-scargle", "lomb": "lomb-scargle",
                   "pgram": "periodogram", "spec.pgram": "periodogram"}
-SHOWS = ("power", "decibels", "amplitude")
+SHOWS = ("power", "decibels", "amplitude", "angle", "phase")
+# show="angle" and "phase" (matplotlib gallery batch 2): where in its cycle each frequency starts, from the Fourier
+# transform of the readings as they are (no window, nothing taken away, as matplotlib angle_spectrum and
+# phase_spectrum with window=window_none): "angle" from -180 to 180 degrees, "phase" unwrapped (it keeps going past
+# 180, as find_envelope's show="phase"), in degrees
+ANGLE_SHOWS = ("angle", "phase")
 TOP = 3  # strongest cycles named in the sentence
 
 
@@ -68,6 +73,8 @@ def spectrum(values, time_step=1.0, method="periodogram", window=None, window_sh
     if show not in SHOWS:
         raise choice_error(step_name, "show", show, list(SHOWS))
     fs = 1.0 / time_step
+    if show in ANGLE_SHOWS:
+        return _angle_spectrum(x, fs, method, window, show, unit, what)
     shares = None
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -111,6 +118,32 @@ def spectrum(values, time_step=1.0, method="periodogram", window=None, window_sh
     sentence = _top_sentence(freq, density, what, per, periods)
     return {"frequency": freq, "repeats every": repeats, column: shown, "share": shares, "column": column,
             "sentence": sentence, "method": f"Method: {how}, as {r_call}."}
+
+
+def _angle_spectrum(x, fs, method, window, show, unit, what):
+    """show="angle" / "phase": the angle of each frequency of the one-sided Fourier transform (numpy rfft of the
+    readings as they are), in degrees; "phase" is unwrapped (numpy unwrap). As matplotlib angle_spectrum /
+    phase_spectrum(Fs=, window=window_none) give in radians."""
+    if method != "periodogram" or window is not None:
+        raise SimplydataError(f'show="{show}" is the angle of each frequency of the whole recording, so it goes with '
+                              'test_method="periodogram" (the normal) and no window=.')
+    n = len(x)
+    freq = np.fft.rfftfreq(n, d=1.0 / fs)
+    angles = np.angle(np.fft.rfft(x))
+    if show == "phase":
+        angles = np.unwrap(angles)
+    shown = np.degrees(angles)
+    per, periods = _unit_words(unit)
+    with np.errstate(divide="ignore"):
+        repeats = np.where(freq > 0, 1.0 / np.where(freq > 0, freq, 1.0), np.inf)
+    column = show  # in degrees, as the "phase" column of the Fourier words
+    sentence = (f"The {'angle' if show == 'angle' else 'phase'} of each of the {len(freq)} frequencies of {what}: "
+                f"where in its cycle each starts, in degrees{' (-180 to 180)' if show == 'angle' else ' (unwrapped)'}.")
+    how = ("angle of the one-sided Fourier transform of the readings as they are (numpy rfft, no window)"
+           + ("; unwrapped, so it does not jump at 180 degrees (numpy unwrap)" if show == "phase" else ""))
+    return {"frequency": freq, "repeats every": repeats, column: shown, "share": None, "column": column,
+            "sentence": sentence,
+            "method": f"Method: {how}, as matplotlib {show}_spectrum(window=window_none) gives in radians."}
 
 
 def _lomb_scargle(y, times):

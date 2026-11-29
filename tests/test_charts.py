@@ -232,8 +232,12 @@ def test_heatmap_cluster_order_matches_scipy():
 
 
 def test_heatmap_needs_all_three(rain):
+    # x= and value= alone draw one strip (matplotlib gallery batch 1, "Barcode"); y= without x=, or no value=,
+    # still stops
     with pytest.raises(SimplydataError, match="all three"):
-        sdata.chart(rain).draw_heatmap(x="month", value="rain")
+        sdata.chart(rain).draw_heatmap(y="city", value="rain")
+    with pytest.raises(SimplydataError, match="all three"):
+        sdata.chart(rain).draw_heatmap(x="month", y="city")
 
 
 # ---------------------------------------------------------------- pie
