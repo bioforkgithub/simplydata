@@ -270,7 +270,7 @@ ENTRIES = [
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # save("report.html", colour_scale_on=["marks"])
+                # save as report.html, with a colour scale on marks
                 styled = df.style.background_gradient(subset=["marks"])               # (1)
                 styled.set_uuid("simplydata").hide(axis="index").to_html()            # (2)
             """,

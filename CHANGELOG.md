@@ -36,6 +36,19 @@ same as before (tests compare them with a rebuilt copy of the old table-building
 `sdata.use_memory_up_to(gigabytes=8)` raises the memory limit for the session. For builders: MAINTAINING.md, "The
 memory guard", point 5; 28 places came off the allowlist of `tests/test_no_unguarded_all_pairs.py` (3 left, for
 memory batch 5).
+### Changed: a pandas table drops its row index when it is made
+
+- simplydata tables keep no row index, and `sdata.table(df)` now drops the index as the table is made (as every
+  step already did), so every word works on the rows in the order they stand; the index is not kept as a column,
+  and your own `df` keeps it. Row order and values were always right; no answer changes.
+  Until now the index stayed until the first step, so `table.as_pandas()` straight after `sdata.table(df)` gave it
+  back. A new test runs 51 words on a table with a shuffled index (unsorted numbers, text, repeated labels, two
+  levels, dates, a named index) and on the same table numbered 0, 1, 2 ..., on both engines: the answers are the
+  same row by row, with one column of each kind (True/False with empty cells, nullable yes/no, categories, text,
+  dates, numbers, mixed values).
+- Mind pandas itself: `pd.DataFrame({"flag": pd.Series([True, None, False]), "sales": [10, 20, 30]},
+  index=[2, 1, 0])` lines the Series up by its labels before simplydata sees the table, so flag is already
+  False, empty, True in `df`. Give the column as a list (or `.to_numpy()`) to keep the order you typed.
 
 ### Changed: the audit after batches 29-32 (the final numbers integration)
 
@@ -319,9 +332,11 @@ Owner decision 2026-11-28: the memory batches come before the 0.3.0 launch, and 
   "shuffling")` and `test_method="baumgartner-weiss-schindler"`, `compare_before_and_after(p_value_by="shuffling")`,
   `compare_shapes_of(shuffles=)` and the random tables of `compare_counts_of` (Fisher's test on bigger tables,
   `p_value_by="shuffling"`). SciPy draws the same random values in the same order, so every p-value and interval is
-  exactly the same as before (a test checks each word). One exception: `explain(interval_by="bootstrap")` on a big
-  table, where the BCa jackknife of the effects is then worked out in parts and the interval ends are the same to
-  about 1e-15 (small and medium tables still go in one batch, bit for bit). Before, 9999 resamples of 20,000 rows
+  exactly the same as before (a test checks each word). On a table of the usual size a bootstrap holds everything
+  in one batch, so it is SciPy's own call, bit for bit. On big data in batches the draws are the same, but an
+  interval whose statistic works on many resamples at once (a correlation, the effects of `explain`) can differ in
+  the last digit (about 1e-15) on some computers: the linear-algebra library (Accelerate on macOS) adds a batch of
+  another size in another order. Before, 9999 resamples of 20,000 rows
   needed about 6 GB, and the BCa interval also held every row x every row at once; now the memory grows with the
   rows only (9999 shuffles of 20,000 values: about 4.8 GB before, about 0.3 GB now).
 - Fisher's test on bigger tables makes its random tables in batches that SciPy can always tell apart from one table

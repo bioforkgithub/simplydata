@@ -272,7 +272,10 @@ def sort_key(word: str) -> tuple:
 # (None: the result is the library's own object, as_numpy() gives a NumPy array, so only the word itself counts)
 CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.number_list": "nums",
            "grid.get_part": "grid", "grid.keep_rows_by_position": "grid", "formula.find_slope_formula": "formula",
-           "numbers.as_numpy": None, "nums.as_numpy": None, "grid.as_numpy": None}
+           "numbers.as_numpy": None, "nums.as_numpy": None, "grid.as_numpy": None,
+           # the doors to the libraries underneath: what follows is the library's own call
+           "table.as_pandas": None, "table.as_polars": None, "formula.as_sympy": None, "grid.as_sympy": None,
+           "block.as_numpy": None, "chart.as_matplotlib": None}
 
 
 def _calls(written: str) -> list[str]:
