@@ -14,15 +14,15 @@
 
 | Document | What you find there |
 |---|---|
-| **[30 days of simplydata (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_30_days.pdf)** | a course: one short lesson a day, from your first table to sound statistics |
-| **[The manual (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_manual.pdf)** | every word with an example and the same job written in the package underneath, plus the chapters "From pandas", "From matplotlib and seaborn", "From NumPy and SciPy" and "From SymPy" |
-| **[The dictionary (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydataDictionary.pdf)** | every word A to Z, and names from other tools (`groupby`, `iloc`, `hist`, `curve_fit` ...) turned into simplydata words |
-| **[The cheat sheet (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/simplydata_cheat_sheet.pdf)** | every word on learning cards, one card for each topic |
+| **[30 days of simplydata (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_30_days.pdf)** | a course: one short lesson a day, from your first table to sound statistics |
+| **[The manual (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf)** | every word with an example and the same job written in the package underneath, plus the chapters "From pandas", "From matplotlib and seaborn", "From NumPy and SciPy" and "From SymPy" |
+| **[The dictionary (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydataDictionary.pdf)** | every word A to Z, and names from other tools (`groupby`, `iloc`, `hist`, `curve_fit` ...) turned into simplydata words |
+| **[The cheat sheet (PDF)](https://bioforkgithub.github.io/simplydata/simplydata_cheat_sheet.pdf)** | every word on learning cards, one card for each topic |
 | **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)** | the packages underneath, the tasks and the fields, in tables |
 | **[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md)** | every default, with the guideline or study behind it |
 | **[The reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md)** | every word checked against the package underneath and against R, on real data |
 
-All of them are made from the code, so they always match the newest version.
+All of them are made from the code, so they always match the newest version. The PDF links open on phones too.
 
 ## Install
 
@@ -143,8 +143,8 @@ simplydata also prints each answer as a sentence and names the method it used.
 
 ## Where to go next
 
-- **Learn it step by step:** [the 30-day guide (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_30_days.pdf), or in Python `sdata.start_30_days(track="beginner")`. Short lessons: `sdata.show_lesson(1)`.
-- **Look up a word:** [the manual (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_manual.pdf), [the cheat sheet (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/simplydata_cheat_sheet.pdf), [the dictionary (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydataDictionary.pdf), or `sdata.help("compare_averages_of")`.
+- **Learn it step by step:** [the 30-day guide (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_30_days.pdf), or in Python `sdata.start_30_days(track="beginner")`. Short lessons: `sdata.show_lesson(1)`.
+- **Look up a word:** [the manual (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf), [the cheat sheet (PDF)](https://bioforkgithub.github.io/simplydata/simplydata_cheat_sheet.pdf), [the dictionary (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydataDictionary.pdf), or `sdata.help("compare_averages_of")`.
 - **Can I trust it?** [How much is checked](#can-i-trust-it), the [reliability report](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) and the separate [test repository](https://github.com/bioforkgithub/simplydata_tests).
 - **Tell us:** a problem, a wrong answer or a word you missed, in a [GitHub issue form](https://github.com/bioforkgithub/simplydata/issues/new/choose); questions and ideas in [Discussions](https://github.com/bioforkgithub/simplydata/discussions).
 
@@ -246,7 +246,7 @@ Every number comes from an established package, named in
 [simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) makes 26,718
 comparisons on published reference data in 32 notebooks: 26,265 agree, 422 differ for a reason it explains, 29 are
 simplydata errors being fixed and 2 were skipped. The other 0 words are not compared in the reliability study yet. The
-[manual](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_manual.pdf) has every word, with its
+[manual](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf) has every word, with its
 "same underneath" code for the words that have it.
 
 ## Learn: lessons, the 30-day guide and the manual
@@ -264,7 +264,7 @@ an example you can run, says what every line does, explains the idea behind it (
 deviation or standard error, p-values) and ends with a small task to try yourself.
 
 - `sdata.show_lesson()` lists the lessons
-- `sdata.show_all_words()` lists every word, with an example (also on the first pages of the [dictionary](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydataDictionary.pdf))
+- `sdata.show_all_words()` lists every word, with an example (also on the first pages of the [dictionary](https://bioforkgithub.github.io/simplydata/manual/simplydataDictionary.pdf))
 - `sdata.help("draw_bars")` explains one word: what it does, its options and an example
   (table and number words too: `sdata.help("keep_rows_where")`, `sdata.help("find_average")`)
 - `sdata.get_example()` lists the tables to practise with, all made up (marks, weather, fruit, growth, sensor, visitors, river, shop, school, meadow, trial, clinic, island and more; shop has dates and empty cells); seven copy the columns of real studies (bcg, passive_smoking, ability_tests, sea_levels, sampled_schools, job_training, drug_levels), and simplydata was tested on the real data of those studies ([DATA_LICENSES.md](DATA_LICENSES.md)); `sdata.get_example("marks")` gives one back as a simplydata table, ready for every table word
@@ -294,22 +294,22 @@ diagnostic tests). Missed a day? `sdata.show_today()` carries on where you
 stopped. `sdata.show_answers()` gives the answers, `sdata.show_day()` the whole calendar, and `sdata.go_to_next_day()`
 goes on now. Your progress is kept only on your computer, in `~/.simplydata/progress.json`.
 
-**[30 days of simplydata (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_30_days.pdf)**
+**[30 days of simplydata (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_30_days.pdf)**
 is the same course on paper: a calendar to tick for each track, one page per day with the page of
 the manual for each lesson and word, and the answers at the back.
 
 ### Manual
 
-**[The simplydata manual (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_manual.pdf)** has everything in one book:
+**[The simplydata manual (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf)** has everything in one book:
 all thirty-seven lessons with the real charts and output they make, every word explained (its options,
 an example you can run and the library that does the work underneath), the data science ideas
 behind the numbers (average or median, standard deviation or standard error, confidence intervals,
 p-values, effect sizes, and which statistical test to use when), and a worked solution for every
 task.
 
-**[Cheat sheet (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/simplydata_cheat_sheet.pdf)**: every command on learning cards, one card for each topic, with a short example, what it does and the package it calls. It is made from the code, like the manual.
+**[Cheat sheet (PDF)](https://bioforkgithub.github.io/simplydata/simplydata_cheat_sheet.pdf)**: every command on learning cards, one card for each topic, with a short example, what it does and the package it calls. It is made from the code, like the manual.
 
-**[The simplydata dictionary (PDF)](https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydataDictionary.pdf)** opens with every word at a glance, group by group, then lists every word A to Z, with its meaning, an example and the page of the manual that explains it, and turns names from other tools (`groupby`, `iloc`, `hist`, `curve_fit` ...) into simplydata words.
+**[The simplydata dictionary (PDF)](https://bioforkgithub.github.io/simplydata/manual/simplydataDictionary.pdf)** opens with every word at a glance, group by group, then lists every word A to Z, with its meaning, an example and the page of the manual that explains it, and turns names from other tools (`groupby`, `iloc`, `hist`, `curve_fit` ...) into simplydata words.
 
 The manual is made from the code by `python docs/make_manual.py` (it needs a LaTeX system with
 `pdflatex`), so it never goes out of date: a test fails if
