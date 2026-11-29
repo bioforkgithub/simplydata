@@ -44,37 +44,113 @@ def installed_font(name):
     raise SimplydataError("\n".join(lines))
 
 
+FONT_FILE_ENDS = (".ttf", ".otf", ".ttc")
+
+
+def need_latex():
+    """use_font("LaTeX") needs the latex program, and dvipng or Ghostscript for pictures (as matplotlib's
+    text.usetex does): a plain message if they are not on the computer."""
+    import shutil
+
+    if shutil.which("latex") is None or (shutil.which("dvipng") is None and shutil.which("gs") is None
+                                         and shutil.which("gswin64c") is None and shutil.which("gswin32c") is None):
+        raise SimplydataError('.use_font("LaTeX") sets the text with LaTeX, but LaTeX is not installed on this '
+                              "computer (it needs the latex program, and dvipng or Ghostscript).\nInstall a LaTeX "
+                              "system such as TeX Live or MiKTeX, or use a font that looks like it: "
+                              'chart.use_font("serif").')
+
+
 ARROW_OFFSET = 40  # points between a note and the place its arrow points at
 
 
-def _title_top(ctx, text):
+# ---------------------------------------------------------------- long text wraps (matplotlib gallery batch 3)
+def _text_width(text, prop) -> float:
+    """The width of one line of text in points (matplotlib's text-to-path measure, as Text(wrap=True) measures)."""
+    from matplotlib.textpath import text_to_path
+
+    return text_to_path.get_text_width_height_descent(text, prop, ismath=False)[0]
+
+
+def wrapped(text, room, size, weight="normal"):
+    """The text with line breaks so that no line is wider than `room` points (a word longer than that keeps its own
+    line). Text that already fits, maths in $...$ and text set by LaTeX are kept as they are."""
+    from matplotlib.font_manager import FontProperties
+
+    text = str(text)
+    if "$" in text or mpl.rcParams["text.usetex"] or room <= 0:
+        return text
+    prop = FontProperties(size=size, weight=weight)
+    out = []
+    for line in text.split("\n"):
+        if _text_width(line, prop) <= room:
+            out.append(line)
+            continue
+        current = ""
+        for word in line.split(" "):
+            trial = word if not current else current + " " + word
+            if current and _text_width(trial, prop) > room:
+                out.append(current)
+                current = word
+            else:
+                current = trial
+        out.append(current)
+    return "\n".join(out)
+
+
+def _room(fig_or_ax, share=0.95) -> float:
+    """The width in points of a figure, a chart on a page (a sub-figure) or a plot area, times `share`."""
+    dpi = (fig_or_ax.get_figure(root=True) if hasattr(fig_or_ax, "get_figure") else fig_or_ax).dpi
+    return fig_or_ax.bbox.width * 72.0 / dpi * share
+
+
+def _title_size():
+    return mpl.rcParams["axes.titlesize"], mpl.rcParams["axes.titleweight"]
+
+
+# where= of write_title_on_top and of label_x / label_y: the plain place and matplotlib's loc=
+TITLE_PLACES = {"left": "left", "middle": "center", "right": "right"}
+LABEL_X_PLACES = {"left": "left", "middle": "center", "right": "right"}
+LABEL_Y_PLACES = {"bottom": "bottom", "middle": "center", "top": "top"}
+# a text over the whole figure (suptitle, supxlabel, supylabel) at its left, middle or right
+_FIGURE_PLACES = {"left": (0.02, "left"), "bottom": (0.02, "left"), "middle": (0.5, "center"),
+                  "right": (0.98, "right"), "top": (0.98, "right")}
+
+
+def _title_top(ctx, text, where="middle"):
+    size, weight = _title_size()
+    text = wrapped(text, _room(ctx.fig), size, weight)
     if len(ctx.axes) == 1:
-        ctx.ax.set_title(text)
+        ctx.ax.set_title(text, loc=TITLE_PLACES[where])
     else:
-        ctx.fig.suptitle(text, fontweight="bold")
+        x, ha = _FIGURE_PLACES[where]
+        ctx.fig.suptitle(text, fontweight="bold", x=x, ha=ha)
 
 
-def _label_x(ctx, text):
+def _label_x(ctx, text, where="middle"):
     if len(ctx.axes) == 1:
-        ctx.ax.set_xlabel(text)
+        ctx.ax.set_xlabel(text, loc=LABEL_X_PLACES[where])
     else:
         for ax in ctx.axes:
             ax.set_xlabel("")
-        ctx.fig.supxlabel(text, fontweight="bold")
+        x, ha = _FIGURE_PLACES[where]
+        ctx.fig.supxlabel(text, fontweight="bold", x=x, ha=ha)
 
 
-def _label_y(ctx, text):
+def _label_y(ctx, text, where="middle"):
     if len(ctx.axes) == 1:
-        ctx.ax.set_ylabel(text)
+        ctx.ax.set_ylabel(text, loc=LABEL_Y_PLACES[where])
     else:
         for ax in ctx.axes:
             ax.set_ylabel("")
-        ctx.fig.supylabel(text, fontweight="bold")
+        y, _ = _FIGURE_PLACES[where]
+        ctx.fig.supylabel(text, fontweight="bold", y=y, va={"bottom": "bottom", "middle": "center",
+                                                            "top": "top"}[where])
 
 
 # ---------------------------------------------------------------- caption
 def _caption_bottom(ctx, text):
     style = dict(fontsize=0.8 * mpl.rcParams["font.size"], fontweight="normal", alpha=0.8)
+    text = wrapped(text, _room(ctx.fig), style["fontsize"])
     if len(ctx.axes) == 1:
         # Hang the caption under the x-axis label. It belongs to the axes, so constrained
         # layout makes room for it, and it moves down when labels are turned or get bigger.
@@ -100,6 +176,9 @@ def _caption_bottom(ctx, text):
 
 # ---------------------------------------------------------------- note
 # Fixed places for write_note(where=): (x, y) as parts of the plot area, and how the text is aligned there
+# across_chart=True of write_note (matplotlib gallery "Text watermark"): 4 times the font size, 0.3 of full colour,
+# turned 30 degrees, in the middle of the plot area
+ACROSS_SIZE, ACROSS_ALPHA, ACROSS_ANGLE = 4.0, 0.3, 30
 NOTE_PLACES = {"top left": (0.02, 0.98, "left", "top"), "top right": (0.98, 0.98, "right", "top"),
                "bottom left": (0.02, 0.02, "left", "bottom"), "bottom right": (0.98, 0.02, "right", "bottom"),
                "top": (0.5, 0.98, "center", "top"), "bottom": (0.5, 0.02, "center", "bottom"),
@@ -107,8 +186,14 @@ NOTE_PLACES = {"top left": (0.02, 0.98, "left", "top"), "top right": (0.98, 0.98
                "middle": (0.5, 0.5, "center", "center")}
 
 
-def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False):
+def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False):
     ax = ctx.ax
+    if across:  # across_chart=True: big, faint, slanted text over the middle of the chart (a watermark)
+        note = ax.text(0.5, 0.5, text, transform=ax.transAxes, fontsize=ACROSS_SIZE * mpl.rcParams["font.size"],
+                       alpha=ACROSS_ALPHA, rotation=ACROSS_ANGLE, ha="center", va="center", zorder=6)
+        note.simplydata_part = "note"
+        return
+    text = wrapped(text, _room(ax, 0.9), mpl.rcParams["font.size"])
     # a soft background in the chart's own colour keeps the words readable over lines and bars
     back = dict(boxstyle="round,pad=0.2", fc=mpl.rcParams["axes.facecolor"], ec="none", alpha=0.85)
     if box:  # with_box=True: a frame round the note
@@ -120,6 +205,8 @@ def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False):
         note.simplydata_part, note.simplydata_where = "note", where
         return
     px, py = tick_position(ax, "x", x), tick_position(ax, "y", y)
+    if ax.name == "polar" and not isinstance(x, str):  # x is the angle, in the round chart's own turn
+        px = float(px) * (ctx.last or {}).get("to_radians", np.pi / 180)
     if not arrow:
         note = ax.annotate(text, xy=(px, py), xytext=(0, 4), textcoords="offset points",
                            ha="center", va="bottom", bbox=back)
@@ -401,6 +488,15 @@ def _names_left_out(n):
 
 
 # ---------------------------------------------------------------- the words
+def place_choice(step, where, places):
+    """where= of write_title_on_top, label_x and label_y: one of the plain places (any capitals)."""
+    if isinstance(where, str) and " ".join(where.strip().lower().split()) in places:
+        return " ".join(where.strip().lower().split())
+    from .._errors import choice_error
+
+    raise choice_error(step, "where", where, list(places))
+
+
 def _check_text(step, text, example):
     if text is None or (isinstance(text, str) and not text.strip()):
         raise SimplydataError(f".{step}() needs some words, for example {example}")
@@ -409,30 +505,47 @@ def _check_text(step, text, example):
 
 class TextWords:
     @friendly
-    def write_title_on_top(self: _Same, text) -> _Same:
-        """A title above the chart. chart.write_title_on_top("My class marks")"""
-        return self._replace("title_top", "text", _title_top, scope="figure", text=str(text))
+    def write_title_on_top(self: _Same, text, where="middle") -> _Same:
+        """A title above the chart. chart.write_title_on_top("My class marks")
+
+        where="left" puts it at the left end of the chart, where="right" at the right ("middle" is normal).
+        A title longer than the chart goes onto more lines by itself.
+        """
+        where = place_choice("write_title_on_top", where, TITLE_PLACES)
+        return self._replace("title_top", "text", _title_top, scope="figure", text=str(text), where=where)
 
     @friendly
-    def label_x(self: _Same, text) -> _Same:
-        """The name under the x-axis. chart.label_x("Student")"""
-        return self._replace("label_x", "text", _label_x, scope="figure", text=str(text))
+    def label_x(self: _Same, text, where="middle") -> _Same:
+        """The name under the x-axis. chart.label_x("Student")
+
+        where="right" puts it at the right end of the axis, where="left" at the left ("middle" is normal):
+        chart.label_x("Time (s)", where="right").
+        """
+        where = place_choice("label_x", where, LABEL_X_PLACES)
+        return self._replace("label_x", "text", _label_x, scope="figure", text=str(text), where=where)
 
     @friendly
-    def label_y(self: _Same, text) -> _Same:
-        """The name beside the y-axis. chart.label_y("Marks")"""
-        return self._replace("label_y", "text", _label_y, scope="figure", text=str(text))
+    def label_y(self: _Same, text, where="middle") -> _Same:
+        """The name beside the y-axis. chart.label_y("Marks")
+
+        where="top" puts it at the top end of the axis, where="bottom" at the bottom ("middle" is normal).
+        """
+        where = place_choice("label_y", where, LABEL_Y_PLACES)
+        return self._replace("label_y", "text", _label_y, scope="figure", text=str(text), where=where)
 
     @friendly
     def write_caption_at_bottom(self: _Same, text) -> _Same:
-        """A small line of text under the whole chart. chart.write_caption_at_bottom("Data from 2026")"""
+        """A small line of text under the whole chart. chart.write_caption_at_bottom("Data from 2026")
+
+        A caption longer than the chart goes onto more lines by itself.
+        """
         text = _check_text("write_caption_at_bottom", text, 'chart.write_caption_at_bottom("Data from 2026")')
         # "finish": runs after label_x, so it knows whether there is a shared x label to go under
         return self._replace("caption_bottom", "finish", _caption_bottom, scope="figure", text=text)
 
     @friendly(renamed={"arrow": "with_arrow"})
     def write_note(self: _Same, text, x=None, y=None, with_arrow=False, where=None, with_box=False,
-                   with_curved_arrow=False) -> _Same:
+                   with_curved_arrow=False, across_chart=False) -> _Same:
         """A note on the chart at a place x, y. chart.write_note("Biggest", x=2024, y=49)
 
         with_arrow=True puts the note a little away, with an arrow pointing at x, y;
@@ -442,11 +555,24 @@ class TextWords:
         "top right", "bottom left", "bottom right", "top", "bottom", "left", "right" or "middle",
         for example chart.write_note("n = 30", where="top left").
         with_box=True draws a frame round the note.
+        across_chart=True writes the note big, faint and slanted across the middle of the chart, as a
+        watermark: chart.write_note("DRAFT", across_chart=True).
+        On a round chart (draw_polar), x is the angle, in the chart's own turn (degrees, hours ...), and y the
+        distance from the middle. A note longer than the chart goes onto more lines by itself.
         """
         text = _check_text("write_note", text, 'chart.write_note("Highest!", x=5, y=98)')
-        for name, value in (("with_box", with_box), ("with_curved_arrow", with_curved_arrow)):
+        for name, value in (("with_box", with_box), ("with_curved_arrow", with_curved_arrow),
+                            ("across_chart", across_chart)):
             if not isinstance(value, bool):
                 raise SimplydataError(f".write_note() needs {name}=True or {name}=False, not {value!r}.")
+        if across_chart:
+            if x is not None or y is not None or where is not None:
+                raise SimplydataError(".write_note(across_chart=True) writes the note across the middle of the "
+                                      "chart, so it takes no place: leave out x=, y= and where=.")
+            if with_arrow or with_curved_arrow or with_box:
+                raise SimplydataError(".write_note(across_chart=True) writes big, faint text with no arrow and no "
+                                      "frame: leave out with_arrow=, with_curved_arrow= and with_box=.")
+            return self._add("note", "extra", _note, text=text, x=None, y=None, arrow=False, across=True)
         if where is not None:
             if x is not None or y is not None:
                 raise SimplydataError('.write_note() takes a place by x= and y=, or by where=, not both. For example '
@@ -562,9 +688,30 @@ class TextWords:
         Any font installed on your computer, such as "Arial" or "Times New Roman", or a
         kind of font: "serif", "sans-serif" (normal) or "monospace". If the font is not
         installed, the message lists the installed fonts with a similar name.
+        A font file works too, with no installing: chart.use_font("fonts/MyFont.ttf") (.ttf, .otf or .ttc).
+        "LaTeX" sets all the text with LaTeX, the program papers are written in, so the chart matches a paper
+        written in it; LaTeX must be installed on the computer.
         """
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(
                 f'.use_font() needs the name of a font, for example chart.use_font("Arial"), not {name!r}.')
-        return self._set(font_name=installed_font(name.strip()))
+        name = name.strip()
+        if name.lower() == "latex":
+            need_latex()
+            return self._set(latex=True, font_name=None, font_file=None)
+        if name.lower().endswith(FONT_FILE_ENDS):
+            from pathlib import Path
+
+            from .._style import font_file_name
+
+            path = Path(name)
+            if not path.is_file():
+                raise SimplydataError(f'.use_font() cannot find the font file "{name}". Check the folder and the '
+                                      "name, for example chart.use_font(\"fonts/MyFont.ttf\").")
+            try:
+                family = font_file_name(str(path.resolve()))
+            except (OSError, RuntimeError, ValueError) as exc:
+                raise SimplydataError(f'.use_font() could not read the font file "{name}": {exc}') from None
+            return self._set(font_name=family, font_file=str(path.resolve()), latex=False)
+        return self._set(font_name=installed_font(name), font_file=None, latex=False)
 

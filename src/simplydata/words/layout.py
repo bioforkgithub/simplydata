@@ -40,11 +40,14 @@ _ZOOM_PLACES = {
 _OLD_PLACES = {"upper right": "top right", "upper left": "top left",
                "lower right": "bottom right", "lower left": "bottom left"}
 # Steps that must not be drawn again inside a zoom box.
-_NOT_IN_ZOOM = {"zoom_box", "second_y"}
+_NOT_IN_ZOOM = {"zoom_box", "second_y", "third_y"}
 
 
 def _draw_chart(chart, fig):
-    """Draw every step of `chart` into `fig` (a Figure or a SubFigure). Returns the panels."""
+    """Draw every step of `chart` into `fig` (a Figure or a SubFigure). Returns the panels. A page inside a page
+    (matplotlib gallery batch 4: Figure.subfigures inside a sub-figure) draws all its charts there."""
+    if isinstance(chart, Page):
+        return chart._draw_into(fig)
     split = chart._settings["split"]
     if not split:
         ax = fig.add_subplot(projection=chart._settings["projection"])
@@ -410,8 +413,11 @@ class Page(ReadBackWords, WebWords, BaseChart):
     """Several charts on one page. Make one with sdata.put_side_by_side, sdata.put_one_above_other or sdata.put_in_rows_and_columns."""
 
     def __init__(self, charts, rows, columns, same_x=False, same_y=False, how="grid", letters=False, cells=None,
-                 widths=None, heights=None, one_legend=False, one_colour_bar=False):
+                 widths=None, heights=None, one_legend=False, one_colour_bar=False, no_gaps=False,
+                 close_up_lines=False):
         self._one_colour_bar = one_colour_bar  # with_one_colour_bar= (matplotlib gallery batch 1)
+        # with_no_gaps= and with_close_up_lines= (matplotlib gallery batch 4)
+        self._no_gaps, self._close_up_lines = no_gaps, close_up_lines
         self._charts = list(charts)
         self._letters = letters
         self._rows, self._columns, self._how = rows, columns, how
@@ -433,6 +439,9 @@ class Page(ReadBackWords, WebWords, BaseChart):
             "font_size": None,
             "grid": None,
             "title": None,
+            "title_where": "middle",
+            "label_x": None,
+            "label_y": None,
             "size_set": False,
             "width": None,
             "height": None,
@@ -441,6 +450,10 @@ class Page(ReadBackWords, WebWords, BaseChart):
 
     set_size = LookWords.set_size
 
+    def _left_out_rows(self):
+        for chart in self._charts:  # a page inside a page: its own charts
+            chart._left_out_rows()
+
     @friendly(others={"colour_letters": "one_letter_colours"})
     def use_style(self: _Same, name, one_letter_colours=None) -> _Same:
         """One look for every chart on the page: "paper", "school", "presentation" or "dark"."""
@@ -448,9 +461,35 @@ class Page(ReadBackWords, WebWords, BaseChart):
         return self._set(style_set=True)
 
     @friendly
-    def write_title_on_top(self: _Same, text) -> _Same:
-        """A title above the whole page. charts.write_title_on_top("Marks in both classes")"""
-        return self._set(title=str(text))
+    def write_title_on_top(self: _Same, text, where="middle") -> _Same:
+        """A title above the whole page. charts.write_title_on_top("Marks in both classes")
+
+        where="left" or "right" puts it at that end. A page put inside another page keeps its title above its
+        own charts. A title longer than the page goes onto more lines by itself.
+        """
+        from .text import TITLE_PLACES, place_choice
+
+        return self._set(title=str(text), title_where=place_choice("write_title_on_top", where, TITLE_PLACES))
+
+    @friendly
+    def label_x(self: _Same, text, where="middle") -> _Same:
+        """One name under the x-axes of the whole page. charts.label_x("Day")
+
+        The charts' own x names give way to it. where="left" or "right" puts it at that end.
+        """
+        from .text import LABEL_X_PLACES, place_choice
+
+        return self._set(label_x=(str(text), place_choice("label_x", where, LABEL_X_PLACES)))
+
+    @friendly
+    def label_y(self: _Same, text, where="middle") -> _Same:
+        """One name beside the y-axes of the whole page. charts.label_y("Rain (mm)")
+
+        The charts' own y names give way to it. where="bottom" or "top" puts it at that end.
+        """
+        from .text import LABEL_Y_PLACES, place_choice
+
+        return self._set(label_y=(str(text), place_choice("label_y", where, LABEL_Y_PLACES)))
 
     @friendly
     def say_what_it_shows(self) -> str:
@@ -459,6 +498,12 @@ class Page(ReadBackWords, WebWords, BaseChart):
         The page title, how the charts are placed, then each chart (by its letter with with_letters=True) as
         chart.say_what_it_shows() says it. Read from the steps and from the charts as drawn: nothing is worked out.
         """
+        text = self._description()
+        print(text)
+        return text
+
+    def _description(self) -> str:
+        """What say_what_it_shows() says, without printing it (a page inside a page is described in it)."""
         from .more_charts import describe_chart
 
         s = self._settings
@@ -473,68 +518,114 @@ class Page(ReadBackWords, WebWords, BaseChart):
                 columns = f"column {c0 + 1}" if c1 - c0 == 1 else f"columns {c0 + 1} to {c1}"
                 name = f"Chart {_letter(number)}" if self._letters else f"Chart {number + 1}"
                 lines.append(f"{name} ({rows}, {columns}):")
-                lines += ["  " + line for line in describe_chart(chart).splitlines()]
-        text = "\n".join(lines)
-        print(text)
-        return text
+                inner = chart._description() if isinstance(chart, Page) else describe_chart(chart)
+                lines += ["  " + line for line in inner.splitlines()]
+        return "\n".join(lines)
 
     def _page_size(self):
         s = self._settings
         if s["size_set"]:
             return s["width"], s["height"]
-        # each cell gets about 3/4 of its chart's own size (8 x 6 -> 6 x 4.5)
-        w = max(c._settings["width"] for c in self._charts) * 0.75
-        h = max(c._settings["height"] for c in self._charts) * 0.75
+        # each cell gets about 3/4 of its chart's own size (8 x 6 -> 6 x 4.5); a page inside it its own page size
+        sizes = [c._page_size() if isinstance(c, Page) else (c._settings["width"] * 0.75,
+                                                             c._settings["height"] * 0.75) for c in self._charts]
+        w, h = max(z[0] for z in sizes), max(z[1] for z in sizes)
         return min(w * self._columns, 20.0), min(h * self._rows + (0.5 if s["title"] else 0), 20.0)
 
     def _render(self):
         s = self._settings
         with chart_notes(), _style.context(s):
-            for chart in self._charts:
-                chart._left_out_rows()
+            self._left_out_rows()
             fig = Figure(figsize=self._page_size(), layout="constrained")
-            # each chart gets its own sub-figure on a grid (Figure.subfigures does the same for equal cells); a
-            # chart in several cells spans them (GridSpec slices), widths= and heights= are the grid's ratios
-            rows, columns, widths, heights = self._rows, self._columns, self._widths, self._heights
-            if self._one_colour_bar in (True, "each row"):  # a narrow column on the right for the colour bars
-                widths = list(widths or [1.0] * columns) + [BAR_TRACK * sum(widths or [1.0] * columns) / columns]
-                columns += 1
-            elif self._one_colour_bar == "each column":  # a low row at the bottom for them
-                heights = list(heights or [1.0] * rows) + [BAR_TRACK * sum(heights or [1.0] * rows) / rows]
-                rows += 1
-            grid = GridSpec(rows, columns, figure=fig, width_ratios=widths,
-                            height_ratios=heights, left=0, right=1, bottom=0, top=1)
-            panels, drawn_cells = [], []
-            for number, (chart, r0, r1, c0, c1) in enumerate(self._cells):
-                cell = fig.add_subfigure(grid[r0:r1, c0:c1])
-                drawn_cells.append((cell, r0, c0))
-                look = dict(chart._settings)
-                if s["style_set"]:
-                    look["style"] = s["style"]
-                own_style = chart._settings.get("style")
-                chart._settings["style"] = look["style"]  # the page's style is drawn as the chart's own (patterns)
-                try:
-                    with _style.context(look):
-                        cell.set_facecolor(matplotlib.rcParams["figure.facecolor"])
-                        drawn = _draw_chart(chart, cell)
-                finally:
-                    chart._settings["style"] = own_style
-                with _style.context(look):
-                    if self._letters and drawn:  # A, B, C ... at the top left, as in papers
-                        _put_letter(cell, drawn, _letter(number))
-                    panels.extend(ax for ax in drawn if ax.name == "rectilinear")
-            if self._same_x:
-                _share(panels, "x")
-            if self._same_y:
-                _share(panels, "y")
-            if self._one_legend:
-                _one_legend(fig, [cell[0] for cell in self._cells])
-            if self._one_colour_bar:
-                _page_colour_bars(fig, grid, drawn_cells, self._one_colour_bar, self._rows, self._columns,
-                                  getattr(self, "_word", "sdata.put_in_rows_and_columns"))
-            if s["title"]:
-                fig.suptitle(s["title"], fontweight="bold", fontsize=matplotlib.rcParams["axes.titlesize"] * 1.15)
+            if self._no_gaps:  # with_no_gaps=True: no room between the charts (constrained layout pads of 0)
+                fig.get_layout_engine().set(w_pad=0, h_pad=0, wspace=0, hspace=0)
+            self._draw_into(fig)
         return fig  # not cached: the charts on the page may still change
+
+    def _draw_into(self, fig):
+        """Draw the page into `fig`, a Figure or a sub-figure of a bigger page; returns its flat panels."""
+        s = self._settings
+        # each chart gets its own sub-figure on a grid (Figure.subfigures does the same for equal cells); a
+        # chart in several cells spans them (GridSpec slices), widths= and heights= are the grid's ratios
+        rows, columns, widths, heights = self._rows, self._columns, self._widths, self._heights
+        if self._one_colour_bar in (True, "each row"):  # a narrow column on the right for the colour bars
+            widths = list(widths or [1.0] * columns) + [BAR_TRACK * sum(widths or [1.0] * columns) / columns]
+            columns += 1
+        elif self._one_colour_bar == "each column":  # a low row at the bottom for them
+            heights = list(heights or [1.0] * rows) + [BAR_TRACK * sum(heights or [1.0] * rows) / rows]
+            rows += 1
+        spacing = {}
+        if self._no_gaps:
+            # with_no_gaps=True: no room between this page's cells (the grid's own wspace and hspace of 0, which
+            # constrained layout takes over the figure's), and no padding around the charts. The padding is one
+            # setting for the whole figure, so on a page inside another page the outer page loses it too; its cells
+            # keep their room from the figure's wspace and hspace.
+            from matplotlib.layout_engine import ConstrainedLayoutEngine
+
+            spacing = {"wspace": 0, "hspace": 0}
+            engine = fig.get_figure(root=True).get_layout_engine()
+            if isinstance(engine, ConstrainedLayoutEngine):
+                engine.set(w_pad=0, h_pad=0)
+        grid = GridSpec(rows, columns, figure=fig, width_ratios=widths,
+                        height_ratios=heights, left=0, right=1, bottom=0, top=1, **spacing)
+        panels, drawn_cells, cell_panels, all_panels = [], [], [], []
+        for number, (chart, r0, r1, c0, c1) in enumerate(self._cells):
+            cell = fig.add_subfigure(grid[r0:r1, c0:c1])
+            drawn_cells.append((cell, r0, c0))
+            look = dict(chart._settings)
+            if s["style_set"]:
+                look["style"] = s["style"]
+            own_style = chart._settings.get("style")
+            chart._settings["style"] = look["style"]  # the page's style is drawn as the chart's own (patterns)
+            try:
+                with _style.context(look):
+                    cell.set_facecolor(matplotlib.rcParams["figure.facecolor"])
+                    drawn = _draw_chart(chart, cell)
+            finally:
+                chart._settings["style"] = own_style
+            with _style.context(look):
+                if self._letters and drawn:  # A, B, C ... at the top left, as in papers
+                    _put_letter(cell, drawn, _letter(number))
+                panels.extend(ax for ax in drawn if ax.name == "rectilinear")
+                cell_panels.append(drawn)
+                all_panels.extend(drawn)
+        if self._same_x:
+            _share(panels, "x")
+        if self._same_y:
+            _share(panels, "y")
+        if self._one_legend:
+            _one_legend(fig, [cell[0] for cell in self._cells])
+        if self._one_colour_bar:
+            _page_colour_bars(fig, grid, drawn_cells, self._one_colour_bar, self._rows, self._columns,
+                              getattr(self, "_word", "sdata.put_in_rows_and_columns"))
+        if self._no_gaps:
+            _no_gaps(self._cells, cell_panels, self._rows, self._columns)
+        if self._close_up_lines:
+            _close_up_lines(cell_panels, self._how, getattr(self, "_word", "sdata.put_one_above_other"))
+        if s["label_x"]:
+            text, where = s["label_x"]
+            for ax in all_panels:
+                ax.set_xlabel("")
+            x, ha = {"left": (0.02, "left"), "middle": (0.5, "center"), "right": (0.98, "right")}[where]
+            fig.supxlabel(text, fontweight="bold", x=x, ha=ha)
+        if s["label_y"]:
+            text, where = s["label_y"]
+            for ax in all_panels:
+                ax.set_ylabel("")
+            y, va = {"bottom": (0.02, "bottom"), "middle": (0.5, "center"), "top": (0.98, "top")}[where]
+            fig.supylabel(text, fontweight="bold", y=y, va=va)
+        if s["title"]:
+            from .text import wrapped
+
+            size = matplotlib.rcParams["axes.titlesize"]
+            if isinstance(size, str):
+                size = matplotlib.font_manager.FontProperties(size=size).get_size_in_points()
+            size *= 1.15
+            x, ha = {"left": (0.02, "left"), "middle": (0.5, "center"),
+                     "right": (0.98, "right")}[s.get("title_where", "middle")]
+            room = fig.bbox.width * 72.0 / fig.get_figure(root=True).dpi * 0.95
+            fig.suptitle(wrapped(s["title"], room, size, "bold"), fontweight="bold", fontsize=size, x=x, ha=ha)
+        return all_panels
 
     def _save_animation(self, path, resolution=100):
         raise SimplydataError("A page of charts cannot be saved as .gif. Save it as .png or .pdf instead.")
@@ -648,6 +739,66 @@ def _one_legend(fig, charts):
     fig.legend(first[4], first[2], loc="outside center right", title=first[1] or None)
 
 
+def _no_gaps(cells, cell_panels, rows, columns):
+    """with_no_gaps=True: the charts touch (the gallery's "Adjacent subplots": hspace=0 with a shared x). Only the
+    charts of the bottom row keep the numbers and name of their x-axis, and only those of the left column the numbers
+    and name of their y-axis (the others' tick marks point inwards); the room between the charts is set to 0 when the
+    page is laid out."""
+    for (_, r0, r1, c0, c1), panels in zip(cells, cell_panels):
+        for ax in panels:
+            if r1 < rows:  # the tick marks point inwards, so they take no room between the charts
+                ax.tick_params(axis="x", which="both", labelbottom=False, direction="in")
+                ax.set_xlabel("")
+            if c0 > 0:
+                ax.tick_params(axis="y", which="both", labelleft=False, direction="in")
+                ax.set_ylabel("")
+
+
+CLOSE_UP_SHADE = 0.2  # with_close_up_lines=: how dark the stretch of the first chart is shaded (alpha)
+
+
+def _close_up_lines(cell_panels, how, word):
+    """with_close_up_lines=True: each chart after the first shows part of the chart before it close up; that part
+    is shaded on the chart before, and two lines join its ends to the corners of the close-up (the gallery's "Axes
+    zoom effect": mpl_toolkits.axes_grid1.inset_locator BboxPatch and BboxConnector on a TransformedBbox of the
+    x range, so they follow the page as it is laid out)."""
+    from matplotlib.transforms import Bbox, TransformedBbox
+    from mpl_toolkits.axes_grid1.inset_locator import BboxConnector, BboxPatch
+
+    from .axes import _has_group_names
+
+    flat = []
+    for number, panels in enumerate(cell_panels, start=1):
+        if len(panels) != 1 or panels[0].name != "rectilinear":
+            raise SimplydataError(f"{word}(with_close_up_lines=True) joins flat charts with one panel each, but "
+                                  f"chart {number} is round, 3D, split into panels or a page.")
+        if _has_group_names(panels[0].xaxis):
+            raise SimplydataError(f"{word}(with_close_up_lines=True) needs numbers or dates on the x-axes, but chart "
+                                  f"{number} shows groups (names).")
+        flat.append(panels[0])
+    # one above the other: from the bottom corners of the stretch to the top corners of the close-up;
+    # side by side: from its right corners to the left corners of the close-up (corner codes: 1 upper right,
+    # 2 upper left, 3 lower left, 4 lower right)
+    corners = ((3, 2), (4, 1)) if how == "one above the other" else ((1, 2), (4, 3))
+    for number, (whole, close) in enumerate(zip(flat, flat[1:]), start=1):
+        low, high = sorted(close.get_xlim())
+        all_low, all_high = sorted(whole.get_xlim())
+        if low < all_low - 1e-9 * abs(all_high - all_low) or high > all_high + 1e-9 * abs(all_high - all_low):
+            raise SimplydataError(f"{word}(with_close_up_lines=True): chart {number + 1} shows x from {low:g} to "
+                                  f"{high:g}, which is not inside chart {number} ({all_low:g} to {all_high:g}), so it "
+                                  "is not a close-up of it. Give the close-up a smaller x range "
+                                  "(chart.set_range_x(...)).")
+        stretch = TransformedBbox(Bbox.from_extents(low, 0, high, 1), whole.get_xaxis_transform())
+        colour = matplotlib.rcParams["text.color"]
+        shade = BboxPatch(stretch, fc=colour, ec="none", alpha=CLOSE_UP_SHADE)
+        shade.simplydata_part = "close-up stretch"
+        whole.add_patch(shade)
+        for (start, end) in corners:
+            line = BboxConnector(stretch, close.bbox, loc1=start, loc2=end, clip_on=False, color=colour, lw=0.8)
+            line.simplydata_part = "close-up line"
+            close.add_patch(line)
+
+
 def _share(axes, which):
     """Give all panels the same x or y range, wide enough for every panel's data."""
     if len(axes) < 2:
@@ -695,11 +846,8 @@ def _page_charts(step, charts):
     if not charts:
         raise SimplydataError(f"sdata.{step}() needs some charts, for example sdata.{step}(chart_a, chart_b).")
     for i, c in enumerate(charts, start=1):
-        if isinstance(c, Page):
-            raise SimplydataError(
-                f"Chart {i} given to sdata.{step}() is already a page of charts.\n"
-                "Give the single charts instead, for example sdata.put_in_rows_and_columns(a, b, c, d, per_row=2)."
-            )
+        # a page is welcome too: it is drawn as one part of this page, with its own title (matplotlib gallery
+        # batch 4, "Figure subfigures")
         if not isinstance(c, BaseChart):
             raise SimplydataError(
                 f"sdata.{step}() needs charts made with sdata.chart(...), but number {i} is {type(c).__name__}."
@@ -707,11 +855,28 @@ def _page_charts(step, charts):
     return charts
 
 
-def _check_page_options(step, same_x, same_y, letters=False, one_legend=False):
+def _check_page_options(step, same_x, same_y, letters=False, one_legend=False, no_gaps=False):
     _check_bool(step, "same_x", same_x)
     _check_bool(step, "same_y", same_y)
     _check_bool(step, "letters", letters)
     _check_bool(step, "with_one_legend", one_legend)
+    _check_bool(step, "with_no_gaps", no_gaps)
+    if no_gaps:  # the charts touch, so only the outer ones keep their numbers: they must be the same for all
+        needs = {"put_side_by_side": ("same_y", same_y), "put_one_above_other": ("same_x", same_x)}
+        wanted = [needs[step]] if step in needs else [("same_x", same_x), ("same_y", same_y)]
+        missing = [name for name, value in wanted if not value]
+        if missing:
+            given = ", ".join(f"{m}=True" for m in missing)
+            raise SimplydataError(f"sdata.{step}(with_no_gaps=True) lets the charts touch, so only the outer charts "
+                                  f"keep the numbers of their axes; those numbers must hold for every chart, so add "
+                                  f"{given}.")
+
+
+def _check_close_up(step, value, charts):
+    _check_bool(step, "with_close_up_lines", value)
+    if value and len(charts) < 2:
+        raise SimplydataError(f"sdata.{step}(with_close_up_lines=True) joins a chart to the close-up after it, so it "
+                              "needs at least two charts.")
 
 
 def _named(page, word):
@@ -721,7 +886,7 @@ def _named(page, word):
 
 @friendly(renamed={"letters": "with_letters"})
 def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False,
-                     with_one_colour_bar=False):
+                     with_one_colour_bar=False, with_no_gaps=False, with_close_up_lines=False):
     """Charts next to each other. sdata.put_side_by_side(a, b).save("both.png")
 
     same_y=True gives them all the same y range, so heights can be compared.
@@ -729,17 +894,25 @@ def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, wi
     with_one_legend=True shows one legend for the whole page, when the charts have the same groups.
     with_one_colour_bar=True gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the
     whole page, so one colour is one number in every chart.
+    with_no_gaps=True lets the charts touch, with no room between them (with same_y=True; only the left chart
+    keeps its y numbers).
+    with_close_up_lines=True: each chart shows part of the chart before it close up; that part is shaded and two
+    lines join it to the close-up (its x range must sit inside the chart before; add_zoom_box does the same inside
+    one chart).
+    A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
     charts = _page_charts("put_side_by_side", charts)
-    _check_page_options("put_side_by_side", same_x, same_y, with_letters, with_one_legend)
+    _check_page_options("put_side_by_side", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
+    _check_close_up("put_side_by_side", with_close_up_lines, charts)
     one_bar = check_one_colour_bar("sdata.put_side_by_side", with_one_colour_bar)
     return _named(Page(charts, 1, len(charts), same_x, same_y, how="side by side", letters=with_letters,
-                       one_legend=with_one_legend, one_colour_bar=one_bar), "put_side_by_side")
+                       one_legend=with_one_legend, one_colour_bar=one_bar, no_gaps=with_no_gaps,
+                       close_up_lines=with_close_up_lines), "put_side_by_side")
 
 
 @friendly(renamed={"letters": "with_letters"})
 def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False,
-                        with_one_colour_bar=False):
+                        with_one_colour_bar=False, with_no_gaps=False, with_close_up_lines=False):
     """Charts on top of each other. sdata.put_one_above_other(a, b).save("both.png")
 
     same_x=True gives them all the same x range, which suits time series.
@@ -747,12 +920,20 @@ def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False,
     with_one_legend=True shows one legend for the whole page, when the charts have the same groups.
     with_one_colour_bar=True gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the
     whole page, so one colour is one number in every chart.
+    with_no_gaps=True lets the charts touch, with no room between them (with same_x=True; only the bottom chart
+    keeps its x numbers): sdata.put_one_above_other(a, b, c, same_x=True, with_no_gaps=True).
+    with_close_up_lines=True: each chart shows part of the chart above it close up; that part is shaded and two
+    lines join it to the close-up: sdata.put_one_above_other(year, january, with_close_up_lines=True) (its x range
+    must sit inside the chart above; add_zoom_box does the same inside one chart).
+    A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
     charts = _page_charts("put_one_above_other", charts)
-    _check_page_options("put_one_above_other", same_x, same_y, with_letters, with_one_legend)
+    _check_page_options("put_one_above_other", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
+    _check_close_up("put_one_above_other", with_close_up_lines, charts)
     one_bar = check_one_colour_bar("sdata.put_one_above_other", with_one_colour_bar)
     return _named(Page(charts, len(charts), 1, same_x, same_y, how="one above the other", letters=with_letters,
-                       one_legend=with_one_legend, one_colour_bar=one_bar), "put_one_above_other")
+                       one_legend=with_one_legend, one_colour_bar=one_bar, no_gaps=with_no_gaps,
+                       close_up_lines=with_close_up_lines), "put_one_above_other")
 
 
 def _is_layout(charts) -> bool:
@@ -805,7 +986,7 @@ def _check_ratios(name, values, count, what):
 
 @friendly(renamed={"columns": "per_row", "letters": "with_letters"})
 def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, with_letters=False, widths=None,
-                            heights=None, with_one_legend=False, with_one_colour_bar=False):
+                            heights=None, with_one_legend=False, with_one_colour_bar=False, with_no_gaps=False):
     """Charts in rows and columns. sdata.put_in_rows_and_columns(a, b, c, d, per_row=2)
 
     per_row=2 (normal) puts 2 charts in each row.
@@ -818,8 +999,11 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
     with_one_colour_bar=True gives the heatmaps (or contour maps ...) one colour scale and one colour bar for the
     whole page, so one colour is one number in every chart; "each row" gives each row its own bar, "each column"
     each column (under it).
+    with_no_gaps=True lets the charts touch, with no room between them (with same_x=True and same_y=True; only the
+    charts at the bottom and on the left keep their numbers).
+    A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
-    _check_page_options("put_in_rows_and_columns", same_x, same_y, with_letters, with_one_legend)
+    _check_page_options("put_in_rows_and_columns", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
     one_bar = check_one_colour_bar("sdata.put_in_rows_and_columns", with_one_colour_bar)
     if _is_layout(charts):
         if per_row is not None:
@@ -832,7 +1016,7 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
                            how=f"{n_rows} rows and {n_columns} columns", letters=with_letters, cells=cells,
                            widths=_check_ratios("widths", widths, n_columns, "column"),
                            heights=_check_ratios("heights", heights, n_rows, "row"), one_legend=with_one_legend,
-                           one_colour_bar=one_bar), "put_in_rows_and_columns")
+                           one_colour_bar=one_bar, no_gaps=with_no_gaps), "put_in_rows_and_columns")
     charts = _page_charts("grid", charts)
     per_row = 2 if per_row is None else per_row
     if isinstance(per_row, bool) or not isinstance(per_row, int) or per_row < 1:
@@ -843,4 +1027,4 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
                        how=f"grid of {columns} columns", letters=with_letters,
                        widths=_check_ratios("widths", widths, columns, "column"),
                        heights=_check_ratios("heights", heights, rows, "row"), one_legend=with_one_legend,
-                       one_colour_bar=one_bar), "put_in_rows_and_columns")
+                       one_colour_bar=one_bar, no_gaps=with_no_gaps), "put_in_rows_and_columns")

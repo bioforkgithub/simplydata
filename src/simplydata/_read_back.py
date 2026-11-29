@@ -59,11 +59,14 @@ _SUPERSCRIPTS = str.maketrans("0123456789-+.", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻�
 
 def plain_text(words: str) -> str:
     """matplotlib's maths text as it is shown: "$\\mathdefault{10^{2}}$" is "10²", "$\\mathdefault{3\\times10^{1}}$"
-    is "3×10¹"; other text is kept."""
+    is "3×10¹"; other text is kept. Text is maths only as matplotlib reads it (an even number of $ that are not
+    written \\$, matplotlib.cbook.is_math_text): "$40.00" with one $ is shown as it is."""
     import re
 
-    if "$" not in words:
-        return words
+    from matplotlib import cbook
+
+    if not cbook.is_math_text(words):
+        return words.replace("\\$", "$")
     text = words.replace("$", "")
     while "\\mathdefault{" in text:
         text = re.sub(r"\\mathdefault\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}", r"\1", text)

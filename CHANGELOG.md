@@ -5,6 +5,71 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: matplotlib gallery, batches 3 and 4 (axis lines and ticks, text and legend, looks, output, distributions, polar charts, pies, page layout) (2026-11-29)
+
+The jobs of the gallery examples of these families can now be drawn with simplydata words (names approved by Manish
+2026-11-29). Four new words:
+
+- `chart.put_axes_through_zero(with_arrows=True)`: the axis lines cross at 0, with arrows at their ends
+  (`with_arrow=` is accepted too).
+- `chart.use_frame_colour("white")` (`use_frame_color`): the frame lines, ticks, their numbers and the axis names in
+  one colour.
+- `chart.add_to_legend("Flood level", colour="red", drawn_as="line")`: a legend entry of your own (`"line"`, `"dot"`
+  or `"box"`).
+- `chart.add_third_y("wind_speed")`: a third y-axis, set apart on the right, after `add_second_y`.
+
+New options and values:
+
+- `hide_frame("top", "right")` hides only those sides; `move_out=10` sets the other lines apart from the data.
+- `put_ticks_x` / `put_ticks_y`: `labels_between=True` (names in the middle between ticks), `where="top"` /
+  `"right"` / `"both"` (on a chart with a second scale, the ticks of that scale), `grouped_by="year"` (a second row
+  of names for the larger groups).
+- `write_ticks_x_as` / `write_ticks_y_as`: `starting_with="$"` and `ending_with=" km"`; the values `"short dates"`,
+  `"short numbers"` (12 k, 3.4 M; `"engineering"` means the same) and `"multiples of pi"` (`"pi"`).
+- `use_scale_x("leave out missing dates")`: dates with no rows leave no empty stretch.
+- `write_title_on_top(where="left")`, `label_x(where="right")`, `label_y(where="top")`.
+- `write_note(across_chart=True)`: big, faint, slanted text across the chart (a watermark).
+- `use_font("LaTeX")`: all the text set by LaTeX (LaTeX must be installed).
+- `use_style("hand drawn")` (`"xkcd"`), and matplotlib's own style sheets by their names (`"ggplot"`,
+  `"fivethirtyeight"`, `"bmh"`, `"Solarize_Light2"`, `"petroff10"` ...); `use_colours(from_colour_list="petroff10")`
+  and matplotlib's other colour lists.
+- `chart.save("report.pdf", with_more_pages=[b, c])`: one PDF, one chart on each page.
+- `with_no_gaps=True` on `sdata.put_side_by_side`, `put_one_above_other` and `put_in_rows_and_columns` (the charts
+  touch); `with_close_up_lines=True` on `put_one_above_other` and `put_side_by_side` (each chart a close-up of part of
+  the one before, joined by two lines).
+- `draw_boxes`: `notched=True`, `with_average_mark=True`, `whiskers_reach=` (1.5 box heights, two percents such as
+  `[5, 95]`, or `"all values"`); and boxes from numbers already worked out with `median=`, `middle_half=[low, high]`
+  and `whisker_ends=[low, high]` (matplotlib `bxp`).
+- `draw_histogram`: `back_to_back=True` (two groups of `colour=` in the same bins, one up and one down: a
+  back-to-back histogram or population pyramid) and `weights="column"`.
+- `draw_violins`: `drawn_as="bars"` (each group a histogram on its side, one scale for all) and `inside=` (`"box"`,
+  `"quartile lines"`, `"dots"` or None).
+- `draw_dots(with_oval=True)` (`with_ellipse=` means the same): for each colour group, the oval that holds about 95 %
+  of the dots if they are normal (or a share such as 0.68), the gallery's confidence ellipse.
+- `draw_polar(drawn_as="lines")` (with a legend for `colour=`) and `drawn_as="bars"`.
+- `draw_pie`: `break_down="Approve", by="age group"` (bar of pie), `with_lines_to_names=True` (names outside with
+  leader lines) and `grouped_by="continent"` (a nested pie); one of the three at a time.
+- `pattern_colour=` (`pattern_color=`) on every word with `hatched=`: `draw_bars`, `draw_area`, `draw_histogram`,
+  `draw_pie` and `draw_contour`.
+- Pointers from matplotlib names: `SubplotZero`, `axisartist`, `spines`, `tick_top`, `tick_right`, `EngFormatter`,
+  `ConciseDateFormatter`, `xkcd`, `PdfPages`, `supxlabel`, `supylabel`, `addfont`, `usetex`, `color_sequences`,
+  `BboxConnector`, `hspace`, `parasite_axes`, `notch`, `showmeans`, `whis`, `bxp`, `boxplot_stats`, `bihistogram`,
+  `inner`, `quart`, `showmedians`, `confidence_ellipse`, `bar_of_pie`, `nested_pie`, `hatchcolor`.
+
+Changed and fixed:
+
+- A title, caption or note longer than the chart now goes onto more lines by itself (it ran off the page).
+- `use_font` takes a font file (`"fonts/MyFont.ttf"`); it stopped with "cannot find the font".
+- `use_style("ggplot")` and the other matplotlib style names work; they were refused.
+- On a round chart, `write_note(x=90, y=2)` reads x as the angle in the chart's own turn (degrees, hours ...); it was
+  read as radians.
+- A page of charts takes `label_x` and `label_y` (one name for the whole page; they stopped with an error), and a page
+  can be one of the charts of a bigger page, keeping its own title (it was refused).
+- `chart.get_text_drawn()` kept a text with one `$` (a tick written `$40.00`) as it is drawn; it took the `$` for
+  maths and dropped it (found by this batch's reliability case).
+- The symmetric log, asinh, logit and square-root scales already worked (`use_log_scale_y(through_zero=True)`,
+  `use_scale_y(...)`); they now have a test.
+
 ### Added: matplotlib gallery, batches 1 and 2 (colour scale and colour bar, contours, hill shading, lines and bands, the hat graph, error bars, spectra) (2026-11-29)
 
 The jobs of the gallery examples of these families can now be drawn with simplydata words (names approved by Manish

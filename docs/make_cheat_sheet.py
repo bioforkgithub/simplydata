@@ -37,8 +37,8 @@ from simplydata import learn  # noqa: E402
 
 TEX = HERE / "simplydata_cheat_sheet.tex"
 PDF = HERE / "simplydata_cheat_sheet.pdf"
-MANUAL_URL = "https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_manual.pdf"
-DICTIONARY_URL = "https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydataDictionary.pdf"
+MANUAL_URL = "https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf"
+DICTIONARY_URL = "https://bioforkgithub.github.io/simplydata/manual/simplydataDictionary.pdf"
 
 PREAMBLE = r"""
 % ---------------------------------------------------------------------------------------------
