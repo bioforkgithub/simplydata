@@ -1057,7 +1057,7 @@ def _draw_flow_bands(ctx, links_from, links_to, strength=None, colour=None, tran
 
 
 # ====================================================================== draw_polar: names round the circle, area
-POLAR_DRAWN_AS = ("dots", "area")
+# the values of drawn_as= are charts.POLAR_DRAWN_AS (one tuple for every way draw_polar draws)
 
 
 def polar_spokes(table, angle):
@@ -1081,13 +1081,17 @@ def check_polar_names(data, angle, full_turn, degrees):
 def draw_polar_more(ctx, table, n, fixed, degrees, full_turn, compass, transparency, drawn_as, names):
     """draw_polar with names in angle= (a radar chart: one spoke for each name, evenly spaced, starting at the top
     and going round clockwise, matplotlib set_xticks with the names) and/or drawn_as="area" (each group's points
-    joined round in order of angle, closed and filled: matplotlib plot and fill on polar axes)."""
+    joined round in order of angle, closed and filled: matplotlib plot and fill on polar axes). With names,
+    drawn_as="lines" closes the loop the same way without the fill, and drawn_as="bars" draws one bar per spoke."""
     ch = _charts()
     ax = ctx.ax
     spokes = None
+    width = None
     if names:
         spokes, order = polar_spokes(table, n["angle"])
         compass = True
+        if drawn_as == "bars":  # one bar per spoke, as wide as charts' polar bars (0.8 of the gap between spokes)
+            width = ch._polar_bar_width(list(spokes.values()))
     if compass:
         ax.set_theta_zero_location("N")
         ax.set_theta_direction(-1)
@@ -1102,14 +1106,20 @@ def draw_polar_more(ctx, table, n, fixed, degrees, full_turn, compass, transpare
                 theta = np.deg2rad(theta)
         r = rows[n["distance"]].to_numpy(dtype=float)
         label = None if name is None else str(name)
-        if drawn_as == "area":
+        if drawn_as in ("area", "lines"):  # "lines" reaches here only with names: a closed loop, not filled
             keep = np.isfinite(theta) & np.isfinite(r)
             theta, r = theta[keep], r[keep]
             sort = np.argsort(np.mod(theta, 2 * np.pi), kind="stable")
             theta, r = theta[sort], r[sort]
             loop_t, loop_r = np.r_[theta, theta[:1]], np.r_[r, r[:1]]
-            ax.plot(loop_t, loop_r, color=c, linewidth=1.5, label=label)
-            ax.fill(loop_t, loop_r, color=c, alpha=opacity(transparency, 0.25))
+            if drawn_as == "area":
+                ax.plot(loop_t, loop_r, color=c, linewidth=1.5, label=label)
+                ax.fill(loop_t, loop_r, color=c, alpha=opacity(transparency, 0.25))
+            else:
+                ax.plot(loop_t, loop_r, color=c, label=label, zorder=3, alpha=opacity(transparency))
+        elif drawn_as == "bars":  # names: one bar per spoke (repeated names are refused by draw_polar)
+            keep = np.isfinite(theta) & np.isfinite(r)
+            ax.bar(theta[keep], r[keep], width=width, color=c, label=label, zorder=3, alpha=opacity(transparency))
         else:
             ax.scatter(theta, r, color=c, label=label, zorder=3, alpha=opacity(transparency))
     if spokes is not None:

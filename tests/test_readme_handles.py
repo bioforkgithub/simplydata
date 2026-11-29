@@ -272,5 +272,24 @@ def test_the_documents_are_one_click_from_the_top_of_the_readme():
     for path in ("docs/manual/simplydata_30_days.pdf", "docs/manual/simplydata_manual.pdf",
                  "docs/manual/simplydataDictionary.pdf", "docs/simplydata_cheat_sheet.pdf",
                  "docs/what_simplydata_handles.md", "docs/how_simplydata_chooses.md", "validation/report.md"):
-        assert f"https://github.com/bioforkgithub/simplydata/blob/main/{path})" in top, path
+        if path.endswith(".pdf"):  # the PDFs open from GitHub Pages (the docs folder), so they open on phones too
+            assert f"https://bioforkgithub.github.io/simplydata/{path[len('docs/'):]})" in top, path
+        else:
+            assert f"https://github.com/bioforkgithub/simplydata/blob/main/{path})" in top, path
         assert (ROOT / path).is_file(), path
+
+
+def test_pdf_links_open_on_github_pages():
+    """Every link to one of the PDFs (manual, dictionary, 30-day guide, cheat sheet) goes to GitHub Pages, not to the
+    file's page on github.com (which shows no PDF on a phone): in the README, pyproject.toml, the package and the
+    programs that write the documents."""
+    import re
+
+    old = re.compile(r"github\.com/bioforkgithub/simplydata/blob/[^\s)\"'}]*\.pdf")
+    files = [ROOT / "README.md", ROOT / "pyproject.toml", *sorted((ROOT / "src").rglob("*.py")),
+             *sorted((ROOT / "docs").glob("*.py"))]
+    found = [f"{f.relative_to(ROOT)}: {m.group(0)}" for f in files for m in old.finditer(f.read_text(encoding="utf-8"))]
+    assert not found, found
+    from simplydata.learn_days import GUIDE_URL
+
+    assert GUIDE_URL == "https://bioforkgithub.github.io/simplydata/manual/simplydata_30_days.pdf"

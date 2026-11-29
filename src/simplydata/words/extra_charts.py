@@ -29,6 +29,8 @@ from . import second_cues as cues
 from ._helpers import check, check_thickness, check_transparency, colour_role, default_colour, opacity, palette_for
 
 OTHER_SCALES = ("square root", "logit", "asinh")
+# use_scale_x("leave out missing dates") (matplotlib gallery batch 3, approved by Manish 2026-11-29)
+LEAVE_OUT_DATES = "leave out missing dates"
 SIDE_KINDS = ("bars", "density")
 HEXAGONS_ACROSS = 20  # draw_hexagon_bins(with_bins=20): about 20 hexagons across the x range
 TIME_BAR_HEIGHT = 0.8  # the height of a time bar, as a share of the space for its row
@@ -117,10 +119,64 @@ def _check_break(ax, low, high):
 
 
 # ====================================================================== other scales
+def _leave_out_missing_dates(ctx, axis):
+    """use_scale_x("leave out missing dates"): the dates of the rows are set one step apart, so dates with no rows
+    (weekends, closed days) leave no empty stretch (the gallery's "Custom tick formatter for time series" draws
+    against the row number and writes each row's date). Here the data stay dates: a matplotlib function scale
+    takes each date to its place among the dates of the rows (NumPy interp), and the ticks go on dates of rows."""
+    from matplotlib import dates as mdates
+    from matplotlib import ticker
+
+    from .axes import _is_date_axis
+
+    ax, last = ctx.ax, ctx.last
+    axis_obj = ax.xaxis if axis == "x" else ax.yaxis
+    word = f'use_scale_{axis}("{LEAVE_OUT_DATES}")'
+    column = None if not last else last.get(axis)
+    if not _is_date_axis(axis_obj) or column is None or last.get("table") is None:
+        raise SimplydataError(f".{word} needs dates on the {axis}-axis, for example "
+                              'chart.draw_lines(x="date", y="price").')
+    dates = np.unique(np.asarray(axis_obj.convert_units(last["table"][column].dropna().to_numpy()), dtype=float))
+    if len(dates) < 2:
+        raise SimplydataError(f".{word} needs at least two different dates.")
+    steps = np.arange(len(dates), dtype=float)
+
+    def forward(values):
+        return _stretch(values, dates, steps)
+
+    def inverse(values):
+        return _stretch(values, steps, dates)
+
+    kept = axis_obj.get_major_formatter()  # set_xscale gives the axis plain number labels; the dates come back below
+    (ax.set_xscale if axis == "x" else ax.set_yscale)("function", functions=(forward, inverse))
+    (ax.set_xlim if axis == "x" else ax.set_ylim)(dates[0] - 0.5 * (dates[1] - dates[0]),
+                                                  dates[-1] + 0.5 * (dates[-1] - dates[-2]))
+    picked = ticker.MaxNLocator(nbins=8, integer=True).tick_values(0, len(dates) - 1)
+    picked = [int(i) for i in picked if 0 <= i <= len(dates) - 1]
+    locator = ticker.FixedLocator(dates[picked])
+    axis_obj.set_major_locator(locator)
+    # the ticks are written as dates again: a date look given before (write_ticks_x_as("31 Jan"), a DateFormatter)
+    # stays; otherwise the short dates simplydata writes on every date axis (matplotlib ConciseDateFormatter)
+    axis_obj.set_major_formatter(kept if isinstance(kept, mdates.DateFormatter)
+                                 else mdates.ConciseDateFormatter(locator))
+    axis_obj.simplydata_scale = LEAVE_OUT_DATES
+
+
+def _stretch(values, known, to):
+    """Straight lines between known places (NumPy interp), going on in the same steps beyond both ends."""
+    values = np.asarray(values, dtype=float)
+    inside = np.interp(values, known, to)
+    low = to[0] + (values - known[0]) * (to[1] - to[0]) / (known[1] - known[0])
+    high = to[-1] + (values - known[-1]) * (to[-1] - to[-2]) / (known[-1] - known[-2])
+    return np.where(values < known[0], low, np.where(values > known[-1], high, inside))
+
+
 def _set_other_scale(ctx, axis, scale):
     """use_scale_y("square root" / "logit" / "asinh"): matplotlib's function, logit and asinh scales."""
     from .axes import _values_on
 
+    if scale == LEAVE_OUT_DATES:
+        return _leave_out_missing_dates(ctx, axis)
     ax = ctx.ax
     axis_obj = ax.xaxis if axis == "x" else ax.yaxis
     values, name = _values_on(ctx, axis)
@@ -383,12 +439,12 @@ class ExtraChartWords:
 
     def _scale_word(self, axis, scale):
         word = f"use_scale_{axis}"
-        if isinstance(scale, str) and scale.strip().lower() in OTHER_SCALES:
-            scale = scale.strip().lower()
+        if isinstance(scale, str) and " ".join(scale.strip().lower().split()) in OTHER_SCALES + (LEAVE_OUT_DATES,):
+            scale = " ".join(scale.strip().lower().split())
         elif isinstance(scale, str) and scale.strip().lower() in ("log", "logarithmic"):
             raise SimplydataError(f"For a log scale, use chart.use_log_scale_{axis}() (and through_zero=True for "
                                   "a log scale that also shows 0 and numbers below it).")
-        self._check_choice(word, "scale", scale, OTHER_SCALES)
+        self._check_choice(word, "scale", scale, OTHER_SCALES + (LEAVE_OUT_DATES,))
         self._remember_for_undo(word)
         # one scale for an axis: this one replaces a log scale
         self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check")]
@@ -401,6 +457,9 @@ class ExtraChartWords:
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
+        "leave out missing dates" sets the dates of the rows one step apart, so days with no rows (weekends,
+        closed days) leave no empty stretch: chart.use_scale_x("leave out missing dates") after
+        chart.draw_lines(x="date", y="price").
         """
         return self._scale_word("x", scale)
 
@@ -411,6 +470,7 @@ class ExtraChartWords:
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
+        "leave out missing dates" works on a y-axis of dates as on use_scale_x.
         """
         return self._scale_word("y", scale)
 

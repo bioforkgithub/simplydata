@@ -229,6 +229,15 @@ def test_note_at_a_fixed_place_on_a_3d_chart(hill):
     assert [t for t in ctx.ax.texts if t.get_text() == "n = 144"]
 
 
+def test_note_across_a_3d_chart(hill):
+    """write_note(across_chart=True) of batches 3-4 on a 3D chart of batches 5-6: a 2D text over the 3D box."""
+    ctx = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z").write_note("DRAFT", across_chart=True))
+    note = [t for t in ctx.ax.texts if t.get_text() == "DRAFT"][0]
+    assert note.get_rotation() == 30 and note.get_alpha() == 0.3
+    with pytest.raises(SimplydataError, match="across_chart"):
+        sdata.chart(hill).draw_surface(x="x", y="y", z="z").write_note("DRAFT", x=0, y=0, z=1, across_chart=True)
+
+
 def test_cubes_in_a_grid_as_matplotlib_voxels():
     """3D voxel plot: Axes3D.voxels(filled): one cube per row, one colour per group."""
     t = pd.DataFrame({"i": [1, 2, 2, 3], "j": [1, 1, 2, 3], "k": [1, 1, 1, 2], "kind": ["a", "b", "b", "a"]})
@@ -487,6 +496,48 @@ def test_radar_chart_from_names_in_angle():
     assert len(ax.patches) == 2  # the filled shapes (Axes.fill)
     with pytest.raises(SimplydataError, match="names"):
         sdata.chart(t).draw_polar(angle="skill", distance="score", full_turn=360)
+
+
+def test_radar_chart_drawn_as_lines_closes_the_loop_without_fill():
+    """Radar chart (spec S1): with names in angle=, drawn_as="lines" closes each group's loop, with no fill."""
+    t = pd.DataFrame({"skill": ["a", "b", "c", "d"] * 2, "score": [1, 2, 3, 4, 4, 3, 2, 1],
+                      "player": ["P"] * 4 + ["Q"] * 4})
+    ctx = draw(sdata.chart(t).draw_polar(angle="skill", distance="score", colour="player", drawn_as="lines"))
+    ax = ctx.ax
+    assert [s.get_text() for s in ax.get_xticklabels()] == ["a", "b", "c", "d"]
+    lines = ax.get_lines()
+    assert len(lines) == 2  # one closed line per group
+    assert np.allclose(lines[0].get_xdata(), [0, np.pi / 2, np.pi, 3 * np.pi / 2, 0])
+    assert np.allclose(lines[0].get_ydata(), [1, 2, 3, 4, 1])
+    assert np.allclose(lines[1].get_ydata(), [4, 3, 2, 1, 4])
+    assert len(ax.patches) == 0  # no filled shapes (that is drawn_as="area")
+    assert [t.get_text() for t in ax.get_legend().get_texts()] == ["P", "Q"]
+
+
+def test_radar_chart_drawn_as_bars_one_bar_per_spoke():
+    """With names in angle=, drawn_as="bars" draws one bar per spoke; a name in two rows is refused plainly."""
+    t = pd.DataFrame({"skill": ["a", "b", "c", "d"], "score": [1.0, 2, 3, 4]})
+    ctx = draw(sdata.chart(t).draw_polar(angle="skill", distance="score", drawn_as="bars"))
+    ax = ctx.ax
+    bars = ax.patches
+    assert len(bars) == 4
+    assert np.allclose([b.get_height() for b in bars], [1, 2, 3, 4])
+    assert np.allclose([b.get_width() for b in bars], 0.8 * np.pi / 2)  # 0.8 of the gap between spokes
+    assert [s.get_text() for s in ax.get_xticklabels()] == ["a", "b", "c", "d"]
+    two = pd.DataFrame({"skill": ["a", "b"] * 2, "score": [1, 2, 3, 4], "player": ["P", "P", "Q", "Q"]})
+    with pytest.raises(SimplydataError, match="more than one row"):
+        sdata.chart(two).draw_polar(angle="skill", distance="score", colour="player", drawn_as="bars")
+
+
+def test_polar_drawn_as_values_are_one_tuple():
+    """The values of draw_polar(drawn_as=) of batches 3-4 and 5-6 live in one place."""
+    from simplydata.words import charts, gallery_3d_flow
+
+    assert charts.POLAR_DRAWN_AS == ("dots", "lines", "bars", "area")
+    assert not hasattr(gallery_3d_flow, "POLAR_DRAWN_AS")
+    with pytest.raises(SimplydataError, match="drawn_as"):
+        sdata.chart(pd.DataFrame({"a": [0.0, 90], "r": [1.0, 2]})).draw_polar(angle="a", distance="r",
+                                                                                drawn_as="wedges")
 
 
 def test_sankey_bands_as_matplotlib():

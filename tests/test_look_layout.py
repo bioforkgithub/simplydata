@@ -264,8 +264,10 @@ def test_page_errors(marks):
         sdata.put_side_by_side()
     with pytest.raises(SimplydataError, match="sdata.chart"):
         sdata.put_in_rows_and_columns(a, "b")
-    with pytest.raises(SimplydataError, match="already a page"):
-        sdata.put_in_rows_and_columns(sdata.put_side_by_side(a, a), a)
+    # a page inside a page is drawn as one part since matplotlib gallery batch 4 (approved by Manish 2026-11-29;
+    # it was refused before): its two charts and the third make three panels in two parts
+    nested = sdata.put_in_rows_and_columns(sdata.put_side_by_side(a, a), a)._render()
+    assert len(_axes(nested)) == 3 and len(nested.subfigs) == 2 and len(nested.subfigs[0].subfigs) == 2
     with pytest.raises(SimplydataError, match="whole number"):
         sdata.put_in_rows_and_columns(a, a, per_row=0)
     with pytest.raises(SimplydataError, match="title_top"):

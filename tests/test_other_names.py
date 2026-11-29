@@ -650,6 +650,9 @@ CHART_NEEDS_PREP = {
     'x="month", y="visitors"': "one museum kept first (the visitors table has two)",
     'draw_risk_curves(time="time", event="event"': "a hospital stay table with competing events",
     "break_between_y(50, 500)": "values both below 50 and above 500",
+    'use_font("fonts/MyFont.ttf")': "a font file in a folder named fonts",
+    'use_font("LaTeX")': "LaTeX installed on the computer",
+    'median="med"': "a table of box numbers already worked out, one row per box",
 }
 
 

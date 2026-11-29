@@ -162,7 +162,14 @@ UNDERNEATH = {
     "draw_arrow": "matplotlib (Axes.annotate with an arrow)",
     "put_chart_inside": "matplotlib (Axes.inset_axes); the inner chart is drawn there with its own steps",
     "add_second_x": "matplotlib (Axes.secondary_xaxis with functions= for formula=; Axes.twiny for a column)",
-    "hide_frame": "matplotlib (Axes.set_axis_off)",
+    "hide_frame": "matplotlib (Axes.set_axis_off; with sides, Spine.set_visible(False) and "
+                  "Spine.set_position((\"outward\", move_out)))",
+    # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29)
+    "put_axes_through_zero": "matplotlib (Spine.set_position(\"zero\"); the arrows are \">\" and \"^\" markers at "
+                             "the ends of the axis lines)",
+    "use_frame_colour": "matplotlib (Spine.set_color, Axes.tick_params(colors=), the axis labels' set_color)",
+    "add_to_legend": "matplotlib (Axes.legend(handles=) with a Line2D or Patch of your own)",
+    "add_third_y": "matplotlib (Axes.twinx, its right spine at set_position((\"axes\", 1.2)))",
     "hide_ticks_x": "matplotlib (Axes.tick_params(axis=\"x\", length=0, labelbottom=False))",
     "hide_ticks_y": "matplotlib (Axes.tick_params(axis=\"y\", length=0, labelleft=False))",
     "show_small_ticks_x": "matplotlib (Axis.minorticks_on)",
@@ -830,7 +837,7 @@ can write it up in a report or a paper.
   \item[{\hyperref[part:solutions]{Part IX: Solutions}}] A worked solution for every
     ``Try it yourself'' task.
 \end{description}
-Keep the \href{https://github.com/bioforkgithub/simplydata/blob/main/docs/simplydata_cheat_sheet.pdf}{cheat sheet}
+Keep the \href{https://bioforkgithub.github.io/simplydata/simplydata_cheat_sheet.pdf}{cheat sheet}
 next to this manual: every command on learning cards, one card for each topic, with a short example, what it does and the package it calls.
 
 Everything in this manual is made from simplydata's own code by \code{docs/make\_manual.py}: the
@@ -991,6 +998,8 @@ _UNICODE = {
     "σ": r"$\sigma$", "İ": r"\.I",
     # the ligature and letter pair of the capitals_matter= note on table words (families for 100 %, batches 1-2)
     "ﬁ": "fi", "ǆ": r"d\v{z}",
+    # pi in the tick words of write_ticks_x_as("multiples of pi") (matplotlib gallery batch 3)
+    "π": r"$\pi$",
 }
 _SPECIAL = {
     "\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$", "&": r"\&", "#": r"\#",

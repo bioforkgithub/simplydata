@@ -1,6 +1,6 @@
-"""The same work in the packages underneath: tested entries for 712 of simplydata's 712 words.
+"""The same work in the packages underneath: tested entries for 716 of simplydata's 716 words.
 
-Every word has an entry. There are 1325 entries: one for each of 712 words, plus one for each option of those
+Every word has an entry. There are 1359 entries: one for each of 716 words, plus one for each option of those
 words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
 (tests/) and, for many statistics words, by the cases of the reliability study (validation/). The counts are kept
@@ -194,8 +194,8 @@ class Entry:
 
 
 def _join() -> dict[str, Entry]:
-    from . import (bayesian, causal, charts, charts_batch1, charts_batch3, charts_gallery_1_2, charts_gallery_5_6,
-                   charts_more,
+    from . import (bayesian, causal, charts, charts_batch1, charts_batch3, charts_gallery_1_2, charts_gallery_3_4,
+                   charts_gallery_3_4_types, charts_gallery_5_6, charts_more,
                    charts_seaborn, checking,
                    combining, communities, formula_algebra, formula_calculus, full_distributions, full_matrices,
                    full_numpy, full_optimize, full_options, full_pictures, full_polynomial, full_signals, full_stats,
@@ -211,7 +211,8 @@ def _join() -> dict[str, Entry]:
                    numbers_4, numbers_5, charts_seaborn, full_tables, full_text_files, full_options, full_stats,
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
-                   windows_groups, points_distances_files, charts_gallery_1_2, charts_gallery_5_6):
+                   windows_groups, points_distances_files, charts_gallery_1_2, charts_gallery_3_4,
+                   charts_gallery_3_4_types, charts_gallery_5_6):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")

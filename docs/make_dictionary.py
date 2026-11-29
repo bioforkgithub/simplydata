@@ -275,7 +275,9 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            "numbers.as_numpy": None, "nums.as_numpy": None, "grid.as_numpy": None,
            # the doors to the libraries underneath: what follows is the library's own call
            "table.as_pandas": None, "table.as_polars": None, "formula.as_sympy": None, "grid.as_sympy": None,
-           "block.as_numpy": None, "chart.as_matplotlib": None}
+           "block.as_numpy": None, "chart.as_matplotlib": None,
+           # a block of numbers with three directions starts a 3D chart (matplotlib gallery batches 5-6)
+           "block.start_chart": "chart"}
 
 
 def _calls(written: str) -> list[str]:

@@ -460,7 +460,8 @@ class BaseChart:
         return list(grid.flat), ctx
 
     # ------------------------------------------------------------------ output
-    def save(self, file_name, quality: str = "normal", resolution=None, dpi=None, see_through=False):
+    def save(self, file_name, quality: str = "normal", resolution=None, dpi=None, see_through=False,
+             with_more_pages=None):
         """Save the chart. chart.save("marks.png") or chart.save("marks.tif", resolution=600)
 
         The end of the file name decides the format: "marks.png", "marks.pdf", "marks.svg", "marks.eps", or
@@ -469,6 +470,8 @@ class BaseChart:
         resolution= is the sharpness in dots per inch (dpi); normally 300.
         see_through=True saves the page with no background (the marks keep their colours), for a logo or a slide
         of another colour. Text in a .pdf, .svg or .eps file stays real text that editors and journals can read.
+        with_more_pages=[b, c] saves one .pdf file with this chart on the first page and charts b and c on the
+        next pages, one chart (or page of charts) on each: a.save("report.pdf", with_more_pages=[b, c]).
         """
         self._check_choice("save", "quality", quality, ("normal", "high"))
         if not isinstance(see_through, bool):
@@ -483,6 +486,12 @@ class BaseChart:
             raise choice_error("save", "file type", fmt, SAVE_FORMATS + WEB_FORMATS)
         if path.parent and not path.parent.exists():
             raise SimplydataError(f'The folder "{path.parent}" does not exist. Create it first.')
+        if with_more_pages is not None:  # matplotlib gallery batch 3: one PDF with several pages
+            more = self._more_pages(with_more_pages, fmt)
+            if self.__dict__.get("_settings", {}).get("animate"):
+                raise SimplydataError("Page 1 is an animation, which a .pdf page cannot hold; save it as .gif.")
+            resolution = self._save_resolution(fmt, quality, resolution, dpi)
+            return self._save_pages(path, [self] + more, resolution, see_through)
         if fmt in WEB_FORMATS:  # a web page (charts phase, batch 3)
             from ._web import need_plotly, save_page
 
@@ -515,6 +524,67 @@ class BaseChart:
             if s.get("pixels"):
                 s["width"], s["height"] = before
                 self._cache = None
+
+    def _more_pages(self, more, fmt):
+        """with_more_pages=: a list of charts (or pages of charts) for the next pages of a .pdf file."""
+        example = 'a.save("report.pdf", with_more_pages=[b, c])'
+        if fmt != "pdf":
+            raise SimplydataError(f"with_more_pages= saves one .pdf file with several pages; a .{fmt} file holds one "
+                                  f"picture. Save as .pdf, for example {example}.")
+        if isinstance(more, BaseChart):
+            more = [more]
+        if isinstance(more, (str, bytes)) or not hasattr(more, "__iter__"):
+            raise SimplydataError(f"with_more_pages= needs a list of charts, for example {example}, not {more!r}.")
+        more = list(more)
+        if not more:
+            raise SimplydataError(f"with_more_pages= needs at least one chart, for example {example}.")
+        for number, chart in enumerate(more, start=2):
+            if not isinstance(chart, BaseChart):
+                raise SimplydataError(f"with_more_pages= needs charts made with sdata.chart(...) (or pages of charts), "
+                                      f"but page {number} would be {type(chart).__name__}.")
+            if chart.__dict__.get("_settings", {}).get("animate"):
+                raise SimplydataError(f"Page {number} is an animation, which a .pdf page cannot hold; save it as .gif.")
+        return more
+
+    def _save_pages(self, path, charts, resolution, see_through=False):
+        """One .pdf file, one chart on each page (matplotlib backend_pdf.PdfPages, savefig once for each figure, as
+        the gallery's "Multipage PDF"); each chart keeps its own look and size."""
+        from matplotlib.backends.backend_pdf import PdfPages
+
+        from ._web import picture_note
+
+        for chart in charts:
+            picture_note(chart)
+        for chart in charts:  # each page as big as chart.save() would make it, before anything is written
+            with chart._size_in_pixels(resolution):
+                chart._check_pixels(resolution)
+        with PdfPages(path) as pdf:
+            for chart in charts:
+                # chart.set_size(unit="pixels"): the page is that many pixels at this resolution, as chart.save() does
+                with chart._size_in_pixels(resolution):
+                    fig = chart._render()
+                    extra = {"transparent": True} if see_through else {}
+                    if chart._settings.get("size_set"):
+                        extra["bbox_inches"] = fig.bbox_inches
+                    with _style.context(chart._settings):
+                        fig.savefig(pdf, format="pdf", dpi=resolution, **extra)
+        return self
+
+    @contextmanager
+    def _size_in_pixels(self, resolution):
+        """While saving at this resolution: a size set in pixels (chart.set_size(unit="pixels")) as inches."""
+        s = self._settings
+        if not (s.get("size_set") and s.get("pixels")):
+            yield
+            return
+        before = (s["width"], s["height"])
+        s["width"], s["height"] = s["pixels"][0] / resolution, s["pixels"][1] / resolution
+        self._cache = None
+        try:
+            yield
+        finally:
+            s["width"], s["height"] = before
+            self._cache = None
 
     def _save_resolution(self, fmt, quality, resolution, dpi):
         if dpi is not None:
