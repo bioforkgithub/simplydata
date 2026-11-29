@@ -11,6 +11,7 @@ from .words.charts import ChartWords
 from .words.community_charts import CommunityChartWords
 from .words.curves import CurveWords
 from .words.extra_charts import ExtraChartWords
+from .words.gallery_3d_flow import Gallery56Words
 from .words.interaction_charts import InteractionChartWords
 from .words.layout import LayoutWords
 from .words.letters_and_legends import LetterLegendWords
@@ -29,7 +30,7 @@ from .words.web_words import WEB_POINTERS, WebWords
 class Chart(ChartWords, StatsWords, CurveWords, InteractionChartWords, SurvivalChartWords, AgreementChartWords,
             CommunityChartWords, PlaceChartWords, AnswerChartWords, TimeChartWords, TextWords,
             AxesWords, LookWords, LayoutWords, ReadBackWords, SecondCueWords, LetterLegendWords, MoreChartWords,
-            ExtraChartWords, WebWords, BaseChart):
+            ExtraChartWords, WebWords, Gallery56Words, BaseChart):
     """A chart. Make one with sdata.chart(...), then add steps: chart.draw_bars(...), chart.write_title_on_top(...)."""
 
 

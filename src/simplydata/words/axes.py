@@ -81,6 +81,10 @@ def _set_log(ctx, axis, through_zero=False):
     """use_log_scale_y(): matplotlib's log scale; through_zero=True its symmetric log scale ("symlog"), which is
     straight (linear) near 0, so 0 and numbers below it can be shown (charts phase, batch 3)."""
     (ctx.ax.set_xscale if axis == "x" else ctx.ax.set_yscale)("symlog" if through_zero else "log")
+    if ctx.ax.name == "3d":  # plain numbers on a 3D log axis, not "2 x 10^0" (matplotlib gallery batches 5-6)
+        from .gallery_3d_flow import plain_log_ticks
+
+        plain_log_ticks(ctx.ax.xaxis if axis == "x" else ctx.ax.yaxis)
 
 
 def _values_on(ctx, axis):

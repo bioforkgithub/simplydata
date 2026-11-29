@@ -310,7 +310,10 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def start_chart(self) -> Chart:
-        """Start a chart from a block with one or two directions (a grid gives a heatmap). block.start_chart()"""
+        """Start a chart from a block with one, two or three directions (a grid gives a heatmap). block.start_chart()
+
+        With three directions, chart.draw_cubes_3d() draws a cube for every cell that is not 0 (or not False).
+        """
         from ..chart import chart
         from .numbers import NumberGrid, Numbers
 
@@ -318,8 +321,16 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             return chart(Numbers(self._values.copy()))
         if self._values.ndim == 2:
             return chart(NumberGrid(self._values.copy()))
+        if self._values.ndim == 3:  # three directions: cubes in a 3D grid (matplotlib gallery batches 5-6)
+            import pandas as pd
+
+            index = pd.MultiIndex.from_product([range(1, n + 1) for n in self._values.shape], names=self._names)
+            frame = pd.DataFrame({"value": self._values.ravel()}, index=index).reset_index()
+            made = chart(frame)
+            made._settings["block_directions"] = tuple(self._names)
+            return made
         raise SimplydataError(
-            f"A chart is drawn from one or two directions, and this block has {self._values.ndim} "
+            f"A chart is drawn from one, two or three directions, and this block has {self._values.ndim} "
             f"({self._shape_words()}). Keep one page first:  "
             f'block.keep_by_position_in("{self._names[0]}", 1).remove_directions_of_size_one().start_chart()')
 

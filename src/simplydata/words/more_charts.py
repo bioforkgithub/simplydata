@@ -600,7 +600,8 @@ def _draw_wind_rose(ctx, angle, distance, every, transparency=None):
 
 
 # ====================================================================== 3D
-def _draw_lines_3d(ctx, x, y, z, colour, transparency=None, thickness=None):
+def _draw_lines_3d(ctx, x, y, z, colour, transparency=None, thickness=None, band=False, filled_down=False,
+                   down_to=None):
     """matplotlib Axes3D.plot: one line through the points in the order of the table, one per group."""
     from .charts import _frame, _group_colours, _groups, _remember
 
@@ -608,7 +609,13 @@ def _draw_lines_3d(ctx, x, y, z, colour, transparency=None, thickness=None):
     table, n = _frame(ctx, on_x=None, on_y=None, x=x, y=y, z=z, colour=group)
     ax = ctx.ax
     before = list(ax.get_lines())
-    for (name, rows), c in zip(_groups(table, n["colour"]), _group_colours(table, n["colour"], ctx, fixed)):
+    drawn = list(zip(_groups(table, n["colour"]), _group_colours(table, n["colour"], ctx, fixed)))
+    if band or filled_down:  # with_band_between= / filled_down= (matplotlib gallery batches 5-6)
+        from .gallery_3d_flow import fill_lines_3d
+
+        fill_lines_3d(ctx, [(name, rows, c) for (name, rows), c in drawn], n, band, filled_down, down_to,
+                      transparency)
+    for (name, rows), c in drawn:
         ax.plot(rows[n["x"]].to_numpy(dtype=float), rows[n["y"]].to_numpy(dtype=float),
                 rows[n["z"]].to_numpy(dtype=float), color=c, label=None if name is None else str(name),
                 alpha=opacity(transparency), linewidth=thickness)
@@ -643,9 +650,11 @@ def _ticks_z(ctx, values, labels):
     ctx.ax.set_zticks(values, labels=labels)
 
 
-def _look_from(ctx, height, around):
+def _look_from(ctx, height, around, far=False):
     _need_3d(ctx, "look_from")
     ctx.ax.view_init(elev=height, azim=around)
+    if far:  # look_from(from_far_away=True): no perspective (matplotlib gallery batches 5-6)
+        ctx.ax.set_proj_type("ortho")
 
 
 # ====================================================================== what it shows
@@ -1202,19 +1211,31 @@ class MoreChartWords:
 
     # -------------------------------------------------------------- 3D
     @friendly
-    def draw_lines_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, thickness=None) -> _Same:
+    def draw_lines_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, thickness=None,
+                      with_band_between=False, filled_down=False, down_to=None) -> _Same:
         """Lines in a 3D box, through the points in the order of the table.
         chart.draw_lines_3d(x="east", y="north", z="height") (with sdata.get_example("island"))
 
         colour="track" draws one line per group. transparency= and thickness= as on draw_lines.
+        A number instead of a column puts the line flat on that wall of the box: chart.draw_lines_3d(x="time",
+        y="signal", z=0) draws it on the floor where z is 0.
+        with_band_between=True (with colour= a column of two groups, the two edges) fills a band between the two
+        lines; filled_down=True fills each line down to the floor, a curtain under it (curves set one behind
+        another: a waterfall chart), down_to=10 down to that height instead of 0 (matplotlib Axes3D.fill_between).
         """
         transparency = check_transparency("draw_lines_3d", transparency)
         thickness = check_thickness("draw_lines_3d", thickness)
         group, _ = colour_role(self._data, colour)
+        from .gallery_3d_flow import check_lines_3d_fill, flat_places  # matplotlib gallery batches 5-6
+
+        x, y, z = flat_places("draw_lines_3d", self._data, x, y, z)
+        check_lines_3d_fill(self._data, colour, with_band_between, filled_down, down_to)
         self._xyz("draw_lines_3d", x, y, z, colour=group)
         self._need_axes("draw_lines_3d", "3d")
+        extra = {k: v for k, v in (("band", with_band_between), ("filled_down", filled_down), ("down_to", down_to))
+                 if v not in (None, False)}
         return self._add("draw_lines_3d", "draw", _draw_lines_3d, x=x, y=y, z=z, colour=colour,
-                         transparency=transparency, thickness=thickness)
+                         transparency=transparency, thickness=thickness, **extra)
 
     @friendly
     def label_z(self: _Same, text) -> _Same:
@@ -1265,12 +1286,14 @@ class MoreChartWords:
         return self._replace("put_ticks_z", "axes", _ticks_z, values=[float(v) for v in values], labels=labels)
 
     @friendly(others={"elev": "height", "elevation": "height", "azim": "around", "azimuth": "around"})
-    def look_from(self: _Same, height=30, around=-60) -> _Same:
+    def look_from(self: _Same, height=30, around=-60, from_far_away=False) -> _Same:
         """The angle a 3D chart is seen from. chart.look_from(height=20, around=45)
         (with chart.draw_surface(x="east", y="north", z="height") on sdata.get_example("island"))
 
         height= is how many degrees above the ground you look from (90 is straight down, 0 is
         from the side); around= is how many degrees you walk round it. Normal is height=30, around=-60.
+        from_far_away=True draws the chart as seen from very far away, so lines that are parallel stay parallel
+        (no perspective, orthographic: matplotlib set_proj_type("ortho")).
         """
         if not _is_number(height) or not -90 <= height <= 90:
             raise SimplydataError(f"height= in .look_from() is degrees above the ground, from -90 to 90, such as "
@@ -1278,7 +1301,11 @@ class MoreChartWords:
         if not _is_number(around):
             raise SimplydataError(f"around= in .look_from() is degrees round the chart, such as around=45, "
                                   f"not {around!r}.")
-        return self._replace("look_from", "axes", _look_from, height=float(height), around=float(around))
+        if not isinstance(from_far_away, bool):
+            raise SimplydataError(f".look_from() needs from_far_away=True or from_far_away=False, not "
+                                  f"{from_far_away!r}.")
+        extra = {"far": True} if from_far_away else {}  # matplotlib gallery batches 5-6
+        return self._replace("look_from", "axes", _look_from, height=float(height), around=float(around), **extra)
 
     view_from = look_from  # the name approved first (charts_design, 2026-11-15), same word
 
