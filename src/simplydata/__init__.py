@@ -58,6 +58,7 @@ from ._curves import curve_through_points  # families for 100 %, batch 16: SciPy
 from ._matrix_equations import solve_matrix_equation  # families for 100 %, batch 19: Lyapunov, Sylvester, Riccati
 from ._solve_more import (check_solution, find_product_of_series, list_ways_to_choose,  # families for 100 %,
                           list_ways_to_order)  # batches 24-26: SymPy checksol, product, subsets, variations
+from ._spread_points import make_spread_out_points  # batch 32 (S1): SciPy stats.qmc
 
 # Last, on purpose: the old names sdata.words and sdata.numbers (defined below) must win over the subpackages
 # simplydata.words and simplydata.numbers (sdata.table wins over its subpackage the same way, by being imported
@@ -65,6 +66,7 @@ from ._solve_more import (check_solution, find_product_of_series, list_ways_to_c
 from .learn import help, show_all_words, show_lesson  # noqa: E402
 from .learn_days import go_to_next_day, show_answers, show_day, show_today, start_30_days  # noqa: E402
 from ._cite import show_packages_used  # noqa: E402
+from ._memory_word import use_memory_up_to  # noqa: E402  memory batch 1: the memory guard's limit
 
 __version__ = "0.2.0"
 
@@ -131,14 +133,15 @@ __all__ = [
     "go_to_next_day",
     "help", "hide_stretching_notes", "list_ways_to_choose", "list_ways_to_order", "make_design_table",
     "make_random_assignments", "make_random_numbers",
-    "make_run_of_dates", "make_wave", "make_window_shape", "number_block", "number_grid", "number_list",
+    "make_run_of_dates", "make_spread_out_points", "make_wave", "make_window_shape", "number_block", "number_grid",
+    "number_list",
     "pick_colours_with_sliders",
     "put_in_rows_and_columns",
     "put_one_above_other", "put_side_by_side", "run_sql", "show_all_words", "show_answers", "show_day", "show_lesson",
     "show_colours", "show_packages_used", "show_stretching_notes", "show_whats_inside", "show_today", "solve",
     "solve_matrix_equation",  # families for 100 %, batch 19
     "stack_up", "start_30_days",
-    "stretch_to_same_shape", "system", "table", "__version__",
+    "stretch_to_same_shape", "system", "table", "use_memory_up_to", "__version__",
 ]
 
 # Remember the packages that do the work behind each word (sdata.show_packages_used()), and print the short list

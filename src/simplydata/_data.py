@@ -62,6 +62,14 @@ _READERS = {
     # computer, read by pandas read_html (lxml, in simplydata[files])
     ".html": "html",
     ".htm": "html",
+    # families for 100 %, batch 31 (T8): Apache Avro (Polars read_avro) and ORC (pandas read_orc, with pyarrow)
+    ".avro": "avro",
+    ".orc": "orc",
+    # owner's decision D3 (2026-11-28): HDF5 (pandas read_hdf, PyTables) and OpenDocument spreadsheets (Polars
+    # read_ods, fastexcel), both in simplydata[files]
+    ".h5": "hdf5",
+    ".hdf5": "hdf5",
+    ".ods": "ods",
 }
 CLIPBOARD = "clipboard"  # sdata.table("clipboard") and table.save("clipboard"): pandas read_clipboard / to_clipboard
 # file endings of two parts: the compressed text files
@@ -71,7 +79,8 @@ _KIND_NAMES = {
     "csv": "CSV and text", "tsv": "TSV", "excel": "Excel", "parquet": "Parquet", "json": "JSON",
     "word": "Word", "spss": "SPSS", "stata": "Stata",
     "feather": "Feather (Arrow)", "jsonl": "JSON lines", "xml": "XML", "sas": "SAS", "sqlite": "SQLite",
-    "duckdb": "DuckDB", "html": "web page (HTML)",
+    "duckdb": "DuckDB", "html": "web page (HTML)", "avro": "Avro", "orc": "ORC", "lines": "text read line by line",
+    "hdf5": "HDF5", "ods": "OpenDocument spreadsheet",
 }
 
 # Which reading options make sense for which kind of file.
@@ -90,6 +99,8 @@ _OPTIONS_FOR = {
     "skip_lines_starting_with": ("csv", "tsv"),
     "table_name": ("sqlite", "duckdb"),  # tables phase, batch 3 (P38)
     "fixed_widths": ("csv",),  # families for 100 %, batches 1-2: pandas read_fwf
+    "one_row_per_line": ("lines",),  # families for 100 %, batch 31 (T9): Polars read_lines, any text file
+    "in_table": ("hdf5",),  # owner's decision D3: one table of an HDF5 file (the mirror of table.save(in_table=))
 }
 
 READING_OPTIONS = tuple(_OPTIONS_FOR)
@@ -176,7 +187,7 @@ def _names_option(option, value, example) -> list:
 def reading_options(separator=None, decimal_mark=None, thousands_mark=None, empty_values=None,
                     skip_rows=None, encoding=None, table_number=None, read_as_text=None, columns=None,
                     column_names=None, skip_lines_starting_with=None, table_name=None,
-                    fixed_widths=None) -> dict:
+                    fixed_widths=None, one_row_per_line=None, in_table=None) -> dict:
     """Check the reading options at once and give back only the ones that were given.
 
     sdata.table(...) and sdata.chart(...) pass their options through here, so every
@@ -284,6 +295,19 @@ def reading_options(separator=None, decimal_mark=None, thousands_mark=None, empt
                 'For example:  sdata.table("lab.sqlite", table_name="samples")'
             )
         options["table_name"] = table_name
+    if in_table is not None:  # owner's decision D3: one table of an HDF5 file
+        if not isinstance(in_table, str) or not in_table.strip():
+            raise SimplydataError("in_table= is the name of one table in an HDF5 file, in quotes.\n"
+                                  'For example:  sdata.table("store.h5", in_table="samples")')
+        options["in_table"] = in_table
+    if one_row_per_line is not None and one_row_per_line is not False:  # families for 100 %, batch 31 (T9)
+        if one_row_per_line is not True:
+            raise SimplydataError("one_row_per_line= should be True or False (no quotes).\n"
+                                  'For example:  sdata.table("run.log", one_row_per_line=True)')
+        if options:
+            raise SimplydataError(f"one_row_per_line=True reads each line as it is, so it takes no other reading "
+                                  f"options: leave out {', '.join(o + '=' for o in options)}.")
+        options["one_row_per_line"] = True
     return options
 
 
@@ -429,6 +453,8 @@ def read_file(path, sheet=None, fast: bool = False, keep_fast: bool = False, opt
     if _is_web_address(text):
         return _read_web(text, sheet=sheet, fast=fast, keep_fast=keep_fast, options=options)
     path = Path(path)
+    if path.is_dir() and _group_folders(path):  # batch 31: a folder of table.save(one_file_for_each=)
+        return _read_group_folders(path, fast, keep_fast, options)
     if path.is_dir():
         return _read_many(_files_in_folder(path), sheet=sheet, fast=fast, keep_fast=keep_fast,
                           options=options, asked_for=text)
@@ -437,6 +463,8 @@ def read_file(path, sheet=None, fast: bool = False, keep_fast: bool = False, opt
                           options=options, asked_for=text)
     if not path.exists():
         raise _missing_file_error(path)
+    if options.get("one_row_per_line"):  # families for 100 %, batch 31 (T9): any text file, by lines
+        return _read_lines(path, path.name, fast, keep_fast)
     kind = _kind_of(_file_suffix(path.name), path.name)
     return _read_one(path, kind, path.stat().st_size, path.name, sheet=sheet, fast=fast,
                      keep_fast=keep_fast, options=options)
@@ -624,6 +652,20 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
     return pd.read_stata(_rewind(source))
 
 
+def _read_lines(source, label, fast, keep_fast):
+    """sdata.table("run.log", one_row_per_line=True): each line of a text file is one row of one text column,
+    "line", as written (Polars read_lines, on both engines; a pandas table gets it through to_pandas)."""
+    import polars as pl
+
+    try:
+        found = pl.read_lines(_rewind(source) if not isinstance(source, Path) else str(source))  # Polars read_lines
+    except Exception as error:  # noqa: BLE001 - the parent's refusal (a file that is not text), said in words
+        raise SimplydataError(f'"{label}" could not be read one line at a time: {str(error).splitlines()[0]}. '
+                              "one_row_per_line=True reads text files written as UTF-8.") from None
+    print(f'Read {label} one line at a time: {found.height:,} rows in the column "line" (Polars read_lines).')
+    return found if (fast and keep_fast) else found.to_pandas()
+
+
 def pl_from(found):
     import polars as pl
 
@@ -709,7 +751,7 @@ def _read_clipboard(options):
 
 
 # ---------------------------------------------------------------- more file types (tables phase, batch 3, P38)
-_MORE_KINDS = ("feather", "jsonl", "xml", "sas", "sqlite", "duckdb")
+_MORE_KINDS = ("feather", "jsonl", "xml", "sas", "sqlite", "duckdb", "avro", "orc", "hdf5", "ods")
 
 # A date and time written with its UTC offset, as table.save() writes a column with a time zone to CSV or TSV
 # (2024-07-01 23:45:00-04:00; ISO 8601 with "T" and "Z" too)
@@ -767,12 +809,57 @@ def _read_more(source, kind, label, options):
         return pd.read_xml(_rewind(source), parser="etree")  # pandas read_xml, with Python's own XML reader
     if kind == "sas":
         return pd.read_sas(_rewind(source), format="sas7bdat", encoding="infer")  # pandas read_sas
+    if kind == "avro":  # families for 100 %, batch 31 (T8)
+        import polars as pl
+
+        return pl.read_avro(_rewind(source)).to_pandas()  # Polars read_avro (pandas has no Avro reader)
+    if kind == "orc":
+        try:
+            import pyarrow.orc  # noqa: F401 - pandas read_orc needs it; a few pyarrow builds leave it out
+        except ImportError:
+            raise SimplydataError(f'"{label}" is an ORC file, which needs the ORC part of pyarrow; the pyarrow '
+                                  "installed here does not have it.") from None
+        return pd.read_orc(_rewind(source))  # pandas read_orc
+    if kind == "ods":  # owner's decision D3: Polars read_ods (fastexcel), on both engines
+        try:
+            import fastexcel  # noqa: F401 - Polars read_ods needs it
+        except ImportError:
+            raise SimplydataError(f'"{label}" is an OpenDocument spreadsheet, which needs fastexcel: '
+                                  'pip install "simplydata[files]"') from None
+        import polars as pl
+
+        return pl.read_ods(_rewind(source)).to_pandas()  # Polars read_ods (the first sheet)
+    if kind == "hdf5":
+        return _read_hdf5(source, label, options.get("in_table"))
     if isinstance(source, io.BytesIO):
         raise SimplydataError(f'"{label}" is a database file. simplydata reads databases from this computer only: '
                               "download it, then read it by its file name.")
     if kind == "sqlite":
         return _read_sqlite(Path(source), label, options.get("table_name"))
     return _read_duckdb(Path(source), label, options.get("table_name"))
+
+
+def _read_hdf5(source, label, wanted):
+    """One table of an HDF5 file (pandas read_hdf, with PyTables): the one in_table= names, or the only one."""
+    try:
+        import tables  # noqa: F401 - pandas read_hdf needs PyTables
+    except ImportError:
+        raise SimplydataError(f'"{label}" is an HDF5 file, which needs PyTables: pip install "simplydata[files]"'
+                              ) from None
+    if isinstance(source, io.BytesIO):
+        raise SimplydataError(f'"{label}" is an HDF5 file. simplydata reads HDF5 files from this computer only: '
+                              "download it, then read it by its file name.")
+    with pd.HDFStore(str(source), mode="r") as store:  # pandas HDFStore: the names of the tables inside
+        names = [key.lstrip("/") for key in store.keys()]
+    if not names:
+        raise SimplydataError(f'"{label}" holds no table pandas can read.')
+    if wanted is None and len(names) > 1:
+        raise SimplydataError(f'"{label}" holds {len(names)} tables: {_list_some(names)}. Say which with in_table=.\n'
+                              f'For example:  sdata.table("{label}", in_table="{names[0]}")')
+    name = names[0] if wanted is None else wanted
+    if name not in names:
+        raise SimplydataError(f'"{label}" has no table called "{name}". It holds: {_list_some(names)}.')
+    return pd.read_hdf(str(source), key=name)  # pandas read_hdf
 
 
 def _which_table(names, wanted, label) -> str:
@@ -985,6 +1072,39 @@ def _readable(path: Path) -> bool:
 def _list_some(names) -> str:
     names = sorted(names)
     return ", ".join(names[:15]) + (" ..." if len(names) > 15 else "")
+
+
+def _group_folders(folder: Path) -> list[Path]:
+    """The files of a folder written by table.save(..., one_file_for_each="site"): no readable file at the top, and
+    .parquet or .csv files inside folders named key=value (as Polars and Hive lay them out)."""
+    if any(_readable(p) and _file_suffix(p.name) in _READERS for p in folder.iterdir()):
+        return []
+    if not any(p.is_dir() and "=" in p.name for p in folder.iterdir()):
+        return []
+    found = [p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in (".parquet", ".csv")
+             and all("=" in part for part in p.relative_to(folder).parts[:-1]) and len(p.relative_to(folder).parts) > 1]
+    return sorted(found, key=lambda p: [_natural_key(Path(part)) for part in p.relative_to(folder).parts])
+
+
+def _read_group_folders(folder: Path, fast, keep_fast, options):
+    """sdata.table("by_site/") for a folder of group files: every file read by Polars (read_parquet / read_csv) and
+    stacked in one table (Polars concat(how="diagonal_relaxed")); each file keeps every column, so nothing is taken
+    from the folder names."""
+    import polars as pl
+
+    if options:
+        raise SimplydataError(f"{', '.join(o + '=' for o in options)} cannot be used for a folder of group files.")
+    files = _group_folders(folder)
+    kinds = {p.suffix.lower() for p in files}
+    if len(kinds) != 1:
+        raise SimplydataError(f'The folder "{folder}" holds both Parquet and CSV group files; read each kind on its '
+                              "own, such as sdata.table(\"by_site/site=N1/sales.csv\").")
+    reader = pl.read_parquet if kinds == {".parquet"} else pl.read_csv  # Polars read_parquet / read_csv
+    parts = [reader(p) for p in files]
+    found = pl.concat(parts, how="diagonal_relaxed")
+    print(f'Read {len(files)} group files of "{folder}" into one table ({found.height:,} rows), as '
+          "table.save(one_file_for_each=) wrote them.")
+    return found if (fast and keep_fast) else found.to_pandas()
 
 
 def _files_in_folder(folder: Path) -> list[Path]:

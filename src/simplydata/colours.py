@@ -3,7 +3,7 @@
 sdata.show_colours (seaborn palplot), sdata.pick_colours_with_sliders (seaborn's choose_*_palette widgets, in
 Jupyter with ipywidgets) and sdata.change_colour (seaborn desaturate, saturate and set_hls_values). The names of
 xkcd's and Crayola's colours (seaborn xkcd_palette and crayon_palette) work in the colour words through
-from_colour_list=, and use_style(colour_letters=) is seaborn set_color_codes. Own code is glue only. Nothing is
+from_colour_list=, and use_style(one_letter_colours=) is seaborn set_color_codes. Own code is glue only. Nothing is
 downloaded and nothing is installed: seaborn keeps both colour lists inside the package.
 """
 
@@ -103,11 +103,11 @@ def _jupyter_and_widgets() -> str | None:
     return None
 
 
-@friendly
-def pick_colours_with_sliders(kind="brewer", brewer_type="sequential"):
+@friendly(others={"brewer_type": "brewer_kind"})
+def pick_colours_with_sliders(kind="brewer", brewer_kind="sequential"):
     """Choose a set of colours with sliders in Jupyter. sdata.pick_colours_with_sliders(kind="dark")
 
-    kind= "brewer" (the ColorBrewer sets; brewer_type= "sequential", "diverging" or "qualitative"), "cubehelix",
+    kind= "brewer" (the ColorBrewer sets; brewer_kind= "sequential", "diverging" or "qualitative"), "cubehelix",
     "dark", "light" or "diverging": seaborn's choose_colorbrewer_palette, choose_cubehelix_palette,
     choose_dark_palette, choose_light_palette and choose_diverging_palette. Gives back the list of colours, which
     changes as you move the sliders; give it to chart.use_colours(...). Needs Jupyter and ipywidgets; anywhere else
@@ -117,15 +117,15 @@ def pick_colours_with_sliders(kind="brewer", brewer_type="sequential"):
 
     if kind not in SLIDER_KINDS:
         raise choice_error("pick_colours_with_sliders", "kind", kind, list(SLIDER_KINDS))
-    if brewer_type not in BREWER_TYPES:
-        raise choice_error("pick_colours_with_sliders", "brewer_type", brewer_type, list(BREWER_TYPES))
+    if brewer_kind not in BREWER_TYPES:
+        raise choice_error("pick_colours_with_sliders", "brewer_kind", brewer_kind, list(BREWER_TYPES))
     missing = _jupyter_and_widgets()
     if missing is not None:
         print(missing)
         return None
     choose = getattr(widgets, SLIDER_KINDS[kind])
     print(f"Move the sliders; the list this gives back follows them (seaborn {SLIDER_KINDS[kind]}).")
-    return choose(brewer_type) if kind == "brewer" else choose()
+    return choose(brewer_kind) if kind == "brewer" else choose()
 
 
 def _share(value, name: str):

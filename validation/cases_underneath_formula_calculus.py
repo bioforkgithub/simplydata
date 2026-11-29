@@ -350,16 +350,16 @@ def cases(Case):
                    x = sp.Symbol("x")
                    {"same": float(sp.latex(sp.Eq(sp.Symbol("y"), x**2)) == "y = x^{2}")}
                """, "SymPy latex", option="left_side="),
-        closed("f.show_as_latex", "over_lines=: one line for each of the 3 terms of x^2 + 2x + 1",
+        closed("f.show_as_latex", "one_term_per_line=: one line for each of the 3 terms of x^2 + 2x + 1",
                """
-                   text = sdata.formula("x**2 + 2*x + 1").show_as_latex(over_lines=True)
+                   text = sdata.formula("x**2 + 2*x + 1").show_as_latex(one_term_per_line=True)
                    {"lines": float(text.count("\\\\\\\\") + 1)}
                """, {"lines": (3.0, 0.0, CLOSED_FORM + ": three terms")},
                """
                    import sympy as sp
                    x = sp.Symbol("x")
                    {"lines": float(sp.multiline_latex(sp.Symbol("y"), x**2 + 2*x + 1).count("\\\\\\\\") + 1)}
-               """, "SymPy multiline_latex", option="over_lines="),
+               """, "SymPy multiline_latex", option="one_term_per_line="),
         # ---------------------------------------------------------------- solving
         closed("sdata.check_solution", "y = 3 exp(x) solves dy/dx = y; y = sin(x) solves y'' = -y; x = -2 solves "
                "x^2 = 4",

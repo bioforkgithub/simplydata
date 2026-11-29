@@ -119,12 +119,12 @@ def cases(Case):
                              color=sns.crayon_palette(["Mahogany"])[0], ax=ax)
              """, SEABORN_BARS), parent_label="seaborn barplot with crayon_palette", parent_tolerance=0.0),
         Case("use_style", "Fisher's iris species in the letters b, g and r as seaborn's colours", "iris",
-             "real data", option="colour_letters=",
+             "real data", option="one_letter_colours=",
              ours=_code("""
                  chart = sdata.chart(sdata.table(data))
                  chart.draw_bars(x="Species", y="Petal.Length", colour="Species")
                  chart.use_colours("b", "g", "r")
-                 chart.use_style("paper", colour_letters="seaborn")
+                 chart.use_style("paper", one_letter_colours="seaborn")
              """, BARS),
              parent=_code("""
                  import matplotlib.pyplot as plt

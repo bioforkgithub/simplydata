@@ -29,7 +29,7 @@ from .._errors import SimplydataError, choice_error, friendly
 from .._typing import _Same
 from ._base import numbered_at
 from ._base import show as _show_native
-from .columns import SUMMARY_WORDS, _as_list, _plain, _roll_with_pandas
+from .columns import ROLLING_SHOWS, SUMMARY_WORDS, _as_list, _DefaultText, _ordinal, _plain, _roll_with_pandas
 from .conditions import _ConditionReader, _condition_error, _count_in, _kind, _rows, empty_cells_note
 
 # add_row_summary_column(show=): the house measure names
@@ -39,6 +39,17 @@ ROW_SHOWS = ("average", "total", "median", "smallest", "biggest", "standard devi
 # the average comes from pandas expanding().mean()
 RUNNING_SHOWS = {"total": "cum_sum", "average": None, "smallest": "cum_min", "biggest": "cum_max",
                  "count": "cum_count", "product": "cum_prod"}
+# batch 30 (approved by Manish 2026-11-28): the summaries of add_rolling_column run on the rows so far too (pandas
+# expanding().median(), std(), var(), skew(), kurt(), quantile(), sem(), nunique(), rank(), first(), last(), corr(),
+# cov()): one list for running and rolling
+ALL_RUNNING_SHOWS = list(RUNNING_SHOWS) + [s for s in ROLLING_SHOWS if s not in RUNNING_SHOWS]
+# show="total" typed with by_running= is refused; the default is not
+RUNNING_SHOW_DEFAULT = _DefaultText("total")
+# add_running_column(across=, show=): along each row (pandas cumsum(axis=1) ..., Polars cum_sum_horizontal, cum_fold)
+ACROSS_RUNNING = ("total", "product", "smallest", "biggest")
+BY_RUNNING_SO_FAR_EXAMPLE = ('For example:\n  def my_range(values):\n      return max(values) - min(values)\n'
+                             '  table.add_running_column("range_so_far", from_column="sales", by_running=my_range)'
+                             '   (with sdata.get_example("shop"))')
 # names from other tools for show=, run with a note once
 _OTHER_SHOWS = {"mean": "average", "sum": "total", "min": "smallest", "max": "biggest", "std": "standard deviation",
                 "sd": "standard deviation", "prod": "product", "n": "count"}
@@ -435,8 +446,9 @@ class MoreTableWords:
 
     # ================================================================== row after row
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def add_running_column(self: _Same, name=None, from_column=None, show="total", for_each_group_in=None,
-                           sorted_by=None) -> _Same:
+    def add_running_column(self: _Same, name=None, from_column=None, show=RUNNING_SHOW_DEFAULT,
+                           for_each_group_in=None,
+                           sorted_by=None, percent=None, with_column=None, by_running=None, across=None) -> _Same:
         """Add a running summary: for each row, the total (or average, biggest ...) from the first row up to this one.
 
         table.add_running_column("sales_so_far", from_column="sales", show="total", for_each_group_in="shop", sorted_by="date")   (with sdata.get_example("shop"))
@@ -448,27 +460,85 @@ class MoreTableWords:
         to this one; rolling (add_rolling_column): a window of the last few rows that moves.
         As pandas groupby().cumsum() (cummax, cummin, cumprod, and expanding().mean() for the
         average) and Polars cum_sum().over() (cum_max, cum_min, cum_prod, cum_count).
+        show= also takes the summaries of add_rolling_column: "median", "standard deviation", "variance", "skewness",
+        "kurtosis", "percentile" (percent=90), "standard error", "count of different values", "rank" (the place of
+        this row's value among the rows so far, 1 for the smallest), "first", "last", and "correlation" or
+        "covariance" (with_column=), as pandas expanding() with median(), std(), var(), skew(), kurt(), quantile(),
+        sem(), nunique(), rank(), first(), last(), corr() and cov():
+          table.add_running_column("spread_so_far", from_column="sales", show="standard deviation", sorted_by="date")
+        by_running= runs a function you wrote on the rows so far: it gets their filled values as a list of numbers
+        and gives back one number (pandas expanding().apply(f), Polars cumulative_eval).
+        across=["q1", "q2", "q3"] goes from left to right along each row instead, one new column for each
+        ("so_far_q1", "so_far_q2", "so_far_q3"), with show="total", "product", "smallest" or "biggest" (pandas
+        cumsum(axis=1), Polars cum_sum_horizontal and cum_fold):
+          table.add_running_column("so_far", across=["q1", "q2", "q3"], show="total")
         """
+        from .windows_groups import running_across, window_function
+
         step = "add_running_column"
         example = (f'For example: table.{step}("sales_so_far", from_column="sales", show="total", '
                    'for_each_group_in="shop", sorted_by="date")   (with sdata.get_example("shop"))')
-        show = _show_choice(step, show, RUNNING_SHOWS)
-        keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example,
+        if across is not None:
+            given = (from_column, for_each_group_in, sorted_by, percent, with_column, by_running)
+            if any(v is not None for v in given):
+                raise SimplydataError("across= goes along each row, so leave out from_column=, for_each_group_in=, "
+                                      "sorted_by=, percent=, with_column= and by_running=.\nFor example: "
+                                      'table.add_running_column("so_far", across=["q1", "q2", "q3"], show="total")')
+            return running_across(self, name, across, _show_choice(step, show, ACROSS_RUNNING), step)
+        function = fname = None
+        if by_running is not None:
+            if show is not RUNNING_SHOW_DEFAULT:
+                raise SimplydataError(f'Give show= or by_running=, not both: by_running= is the summary of the rows so '
+                                      f'far (show="{show}" was given too).')
+            function, fname = window_function(by_running, step, BY_RUNNING_SO_FAR_EXAMPLE)
+            show = None
+        else:
+            show = _show_choice(step, show, ALL_RUNNING_SHOWS)
+        pair = show in ("correlation", "covariance")
+        if with_column is not None:
+            if not pair:
+                raise SimplydataError('with_column= goes with show="correlation" or show="covariance".')
+            if not isinstance(from_column, str) or not isinstance(with_column, str):
+                raise SimplydataError('from_column= and with_column= are one column name each, such as '
+                                      'from_column="sales", with_column="customers".')
+            from_column = [from_column, with_column]
+        if pair:
+            if not (isinstance(from_column, (list, tuple)) and len(from_column) == 2
+                    and all(isinstance(c, str) for c in from_column)):
+                raise SimplydataError(f'show="{show}" needs from_column= and with_column=, such as '
+                                      'from_column="sales", with_column="customers".')
+            self._need_columns(*from_column)
+            self._need_numbers(*from_column, step=step)
+            columns = list(from_column)
+        else:
+            columns = [from_column]
+        keys, order = self._sequence_checks(step, name, columns[0], for_each_group_in, sorted_by, example,
                                             numbers_only=show != "count")
-        method = RUNNING_SHOWS[show]
+        if show == "percentile":
+            if isinstance(percent, bool) or not isinstance(percent, (int, float)) or not 0 <= percent <= 100:
+                raise SimplydataError('show="percentile" needs percent= from 0 to 100, such as percent=90.')
+        elif percent is not None:
+            raise SimplydataError('percent= goes with show="percentile".')
+        method = RUNNING_SHOWS.get(show) if show in RUNNING_SHOWS else None
 
         def make(frame, over):
-            if method is None:  # the average so far: pandas expanding().mean(), group by group
-                values = _roll_with_pandas(frame.to_pandas(), keys, [from_column], "all", None, None, order,
-                                           "average", False, None)
+            if method is None:  # pandas expanding().mean() (and the other expanding summaries), group by group
+                values = _roll_with_pandas(frame.to_pandas(), keys, columns, "all", None, None, order,
+                                           show or "average", False, percent, function=function)
                 frame = frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
-                return frame.with_columns(nw.when(~nw.col(from_column).is_null()).then(nw.col(name)).alias(name))
-            return frame.with_columns(over(getattr(nw.col(from_column), method)()).alias(name))
+                filled = ~nw.col(columns[0]).is_null()
+                for other in columns[1:]:
+                    filled = filled & ~nw.col(other).is_null()
+                return frame.with_columns(nw.when(filled).then(nw.col(name)).alias(name))
+            return frame.with_columns(over(getattr(nw.col(columns[0]), method)()).alias(name))
 
         group, how = self._order_words(keys, order)
-        print(f'Each "{name}" is the {show} of {from_column} from the first row up to this one{group}, {how}.')
-        return self._row_after_row(name, keys, order, make, f'add running column "{name}" = {show} of {from_column}'
-                                   f"{group}")
+        what = (f"{fname.replace('()', '')}(values) of {columns[0]}" if function is not None else
+                f"{show} of {columns[0]} and {columns[1]}" if pair else
+                f"{_ordinal(percent)} percentile of {columns[0]}" if show == "percentile" else
+                f"place (rank) of {columns[0]}" if show == "rank" else f"{show} of {columns[0]}")
+        print(f'Each "{name}" is the {what} from the first row up to this one{group}, {how}.')
+        return self._row_after_row(name, keys, order, make, f'add running column "{name}" = {what}{group}')
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_row_number_column(self: _Same, name=None, for_each_group_in=None, sorted_by=None) -> _Same:

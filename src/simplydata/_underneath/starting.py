@@ -212,6 +212,13 @@ ENTRIES += [
                "metadata (Python's importlib.metadata; R's packageVersion() and citation() through rpy2 for R "
                "packages) and prints each reference with a sentence for your methods. No data are worked on; "
                "importlib.metadata.version(\"pandas\") gives one version yourself."),
+    Entry(word="sdata.use_memory_up_to", ours="""
+              sdata.use_memory_up_to(gigabytes=8)
+              sdata.use_memory_up_to()
+          """, compare="none",
+          note="simplydata's own: a setting of its memory guard (how much working memory one word may use before it "
+               "stops with a sentence). SciPy and NumPy have no such limit; the answers never change, only whether "
+               "a big job runs."),
     Entry(word="sdata.start_30_days", ours="""
               import os
               import tempfile

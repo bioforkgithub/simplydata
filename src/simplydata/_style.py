@@ -118,13 +118,13 @@ def rc_for(settings: dict) -> dict:
 
 @contextmanager
 def context(settings: dict):
-    with matplotlib.rc_context(rc_for(settings)), colour_letters(settings.get("colour_letters")):
+    with matplotlib.rc_context(rc_for(settings)), one_letter_colours(settings.get("one_letter_colours")):
         yield
 
 
 @contextmanager
-def colour_letters(palette):
-    """use_style(colour_letters=): seaborn set_color_codes while this chart is drawn; matplotlib's own letters come
+def one_letter_colours(palette):
+    """use_style(one_letter_colours=): seaborn set_color_codes while this chart is drawn; matplotlib's own letters come
     back afterwards, so other charts keep them (set_color_codes itself changes them for the whole session)."""
     if palette is None:
         yield
@@ -147,7 +147,7 @@ def letters_as_codes(settings: dict) -> dict:
     import matplotlib.colors as mcolors
 
     out = dict(settings)
-    with colour_letters(settings["colour_letters"]):
+    with one_letter_colours(settings["one_letter_colours"]):
         def code(c):
             return mcolors.to_hex(c) if isinstance(c, str) and len(c) == 1 and c in "bgrmyck" else c
 

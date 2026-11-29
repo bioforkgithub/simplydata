@@ -103,10 +103,10 @@ def cases(Case):
                f"""
                    import contextlib, io
                    with contextlib.redirect_stdout(io.StringIO()):
-                       text = sdata.formula("sqrt(2)").show_as_decimal(digits=50)
+                       text = sdata.formula("sqrt(2)").show_as_decimal(how_many_digits=50)
                    {{"the 50 digits": float(text == "{ROOT_2}"), "digits": len(text.replace(".", ""))}}
                """, {"the 50 digits": (1.0, 0.0, "OEIS A002193: " + ROOT_2),
-                     "digits": (50.0, 0.0, "digits=50")},
+                     "digits": (50.0, 0.0, "how_many_digits=50")},
                f"""
                    import sympy as sp
                    text = str(sp.N(sp.sqrt(2), 50))

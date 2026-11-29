@@ -62,7 +62,10 @@ from .community_r import R_ONLY_MEASURES, distance_code, packages_for
 from .stat_tests import _list_words, _num, _p_sentence, _p_shown, _skipped_note
 
 CLUSTER_METHODS = ("k-means", "hierarchical")
-LINKAGES = {"ward": "ward.D2", "average": "average", "complete": "complete", "single": "single"}
+LINKAGES = {"ward": "ward.D2", "average": "average", "complete": "complete", "single": "single",
+            # batch 32 (S3): SciPy centroid, median and weighted; R hclust calls weighted "mcquitty", and its centroid
+            # and median take squared distances (the heights are their square roots)
+            "centroid": "centroid", "median": "median", "weighted": "mcquitty"}
 MEASURES = {"bray-curtis": "Bray-Curtis", "euclidean": "Euclidean", "jaccard": "Jaccard",
             "manhattan": "Manhattan", "aitchison": "Aitchison", "robust aitchison": "robust Aitchison",
             "hellinger": "Hellinger"}
@@ -70,10 +73,35 @@ MEASURE_R = {"bray-curtis": 'vegdist(x, "bray")', "euclidean": 'vegdist(x, "eucl
              "jaccard": 'vegdist(x, "jaccard", binary = TRUE)', "manhattan": 'vegdist(x, "manhattan")',
              "aitchison": 'vegdist(x, "aitchison")', "robust aitchison": 'vegdist(x, "robust.aitchison")',
              "hellinger": 'vegdist(x, "hellinger")'}
+# batch 32 (S2, approved by Manish 2026-11-28): more measures of find_distances_between_rows, each SciPy
+# spatial.distance.pdist itself: measure -> (SciPy metric, the words of the sentence, on present / absent?)
+MORE_MEASURES = {
+    "correlation": ("correlation", "Correlation (1 minus the Pearson correlation of the two rows)", False),
+    "dice": ("dice", "Dice (Sorensen)", True),
+    "jensen-shannon": ("jensenshannon", "Jensen-Shannon (each row as shares of its total; natural logarithm)",
+                       False),
+    "mahalanobis": ("mahalanobis", "Mahalanobis (straight-line, allowing for the covariance of the columns)", False),
+    "rogers-tanimoto": ("rogerstanimoto", "Rogers-Tanimoto", True),
+    "russell-rao": ("russellrao", "Russell-Rao", True),
+    "standardized euclidean": ("seuclidean", "Standardized Euclidean (each column divided by its standard "
+                                             "deviation)", False),
+    "sokal-sneath": ("sokalsneath", "Sokal-Sneath", True),
+    "squared euclidean": ("sqeuclidean", "Squared Euclidean", False),
+    "yule": ("yule", "Yule", True),
+}
+MORE_SPELLINGS = {"jensenshannon": "jensen-shannon", "jensen shannon": "jensen-shannon",
+                  "rogerstanimoto": "rogers-tanimoto", "rogers tanimoto": "rogers-tanimoto",
+                  "russellrao": "russell-rao", "russell rao": "russell-rao", "seuclidean": "standardized euclidean",
+                  "standardised euclidean": "standardized euclidean", "sokalsneath": "sokal-sneath",
+                  "sokal sneath": "sokal-sneath", "sqeuclidean": "squared euclidean", "sorensen": "dice"}
 # measures that are straight-line (Euclidean) distances of some transform of the columns: Ward's linkage
 # assumes these
 STRAIGHT = ("euclidean", "aitchison", "hellinger")
-CLUSTER_SHOW = ("silhouette",)
+# batch 32 (S3): the linkages that are defined only for straight-line distances (SciPy cluster.hierarchy.linkage:
+# "centroid", "median" and "ward" are correct only with Euclidean distances)
+STRAIGHT_ONLY = ("ward", "centroid", "median")
+CLUSTER_SHOW = ("silhouette", "tree fit")
+SHOW_SPELLINGS = {"cophenetic correlation": "tree fit"}  # the field's name for the tree fit (approved other name)
 AUTOMATIC = "automatic"
 MOST_AUTOMATIC = 10  # how_many="automatic" tries 2 to 10 clusters
 PROFILE_METHODS = ("permanova", "anosim")
@@ -457,10 +485,10 @@ class PatternWords:
         straight = (measure or "euclidean") in STRAIGHT
         chosen = linkage if linkage is not None else ("ward" if straight else "average")
         self._check_choice(step, "linkage", chosen, list(LINKAGES))
-        if chosen == "ward" and not straight:
+        if chosen in STRAIGHT_ONLY and not straight:
             raise SimplydataError(
-                f'linkage="ward" assumes straight-line (Euclidean) distances, and {MEASURES[measure]} distances are '
-                'not. Use linkage="average" (simplydata\'s choice for them), "complete" or "single":\n'
+                f'linkage="{chosen}" assumes straight-line (Euclidean) distances, and {MEASURES[measure]} distances '
+                'are not. Use linkage="average" (simplydata\'s choice for them), "complete", "single" or "weighted":\n'
                 f'  table.add_clusters(how_many=3, test_method="hierarchical", measure="{measure}", linkage="average")')
         return chosen, linkage is None
 
@@ -498,12 +526,24 @@ class PatternWords:
         guide: clusters always appear, even in random data, and the width says whether they are
         real. show="silhouette" gives each row's width instead of the table. Rows with an empty
         cell get an empty cluster cell.
+        More linkages (SciPy cluster.hierarchy): "centroid" (the distance between the clusters' centres) and
+        "median" (the centre of a joined cluster halfway between its two parts), for straight-line distances only,
+        as R hclust() on squared distances; "weighted" (the average of the two parts' distances, R
+        hclust(method = "mcquitty")). show="tree fit" (hierarchical) gives each pair of rows with its distance and
+        the height at which the tree joins them (SciPy cophenet), and prints the cophenetic correlation between the
+        two: how well the tree keeps the distances (1 = exactly).
         """
         step = "add_clusters"
         example = 'with sdata.get_example("meadow"): table.add_clusters(how_many=3)'
         self._check_choice(step, "test_method", test_method, CLUSTER_METHODS)
         if show is not None:
+            if isinstance(show, str) and show.strip().lower() in SHOW_SPELLINGS:  # an approved other name
+                show = SHOW_SPELLINGS[show.strip().lower()]
             self._check_choice(step, "show", show, CLUSTER_SHOW)
+            if show == "tree fit" and test_method != "hierarchical":
+                raise SimplydataError('show="tree fit" says how well the tree of hierarchical clustering keeps the '
+                                      'distances, so it goes with test_method="hierarchical":\n'
+                                      '  table.add_clusters(how_many=3, test_method="hierarchical", show="tree fit")')
         linkage, chose_linkage = self._cluster_choices(step, test_method, measure, linkage, example)
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f"{step}() needs name= as the new column's name in quotes.\nFor example, {example}")
@@ -529,11 +569,20 @@ class PatternWords:
         if test_method == "k-means":
             self._check_whole(step, "with_seed=", with_seed, 0, R_SEED_MAX, example)
         tree = None
+        inverted = False
         if test_method == "hierarchical":
             from scipy.cluster.hierarchy import linkage as make_tree
 
             tree = (make_tree(z, method=linkage, metric="euclidean") if plain
                     else make_tree(_distances(x, measure), method=linkage))
+            if linkage in ("centroid", "median"):
+                from scipy.cluster.hierarchy import is_monotonic
+
+                inverted = not is_monotonic(tree)
+                if inverted:
+                    print(f"Note: with {linkage} linkage this tree has an inversion: a later join is lower than an "
+                          "earlier one (SciPy is_monotonic). The clusters are cut by SciPy fcluster(criterion="
+                          '"maxclust"); R cutree refuses a tree with inversions.')
 
         def cut(k):
             if test_method == "k-means":
@@ -568,9 +617,21 @@ class PatternWords:
         if test_method == "k-means":
             how = (f"k-means (Hartigan-Wong) with {KMEANS_STARTS} random starts, run in R: set.seed({with_seed}); "
                    f"kmeans(x, {how_many}, nstart = {KMEANS_STARTS})")
+        elif plain and linkage in ("centroid", "median"):
+            how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage (SciPy "
+                   f'cluster.hierarchy.linkage), the tree of R hclust(dist(x)^2, method = "{LINKAGES[linkage]}") (R '
+                   "takes squared distances, and its heights are the squares of SciPy's), "
+                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                      else f"and cutree(k = {how_many})"))
         elif plain:
             how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage, as R "
                    f'hclust(dist(x), method = "{LINKAGES[linkage]}") and cutree(k = {how_many})')
+        elif linkage in ("centroid", "median"):
+            how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage (SciPy "
+                   f"cluster.hierarchy.linkage), the tree of R hclust(vegan::{MEASURE_R[measure]}^2, method = "
+                   f'"{LINKAGES[linkage]}"), '
+                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                      else f"and cutree(k = {how_many})"))
         else:
             how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage, as R "
                    f'hclust(vegan::{MEASURE_R[measure]}, method = "{LINKAGES[linkage]}") and cutree(k = {how_many})')
@@ -589,14 +650,15 @@ class PatternWords:
                      "squares); the rest is within them.")
         print(line)
         if found < how_many:
-            print(f"Note: the tree could only be cut into {found} clusters, not {how_many}, because of tied heights.")
+            why = "it has an inversion (see above)" if inverted else "of tied heights"
+            print(f"Note: the tree could only be cut into {found} clusters, not {how_many}, because {why}.")
         if sil is None:
             from .._r import r_ready
 
             ready = r_ready(("cluster",) + (packages_for(measure) if not plain else ()))
             if ready and found >= 2:
                 sil = silhouettes(labels, z, sil_measure)
-            elif show is not None:
+            elif show == "silhouette":
                 from .._r import need_r
 
                 need_r(("cluster",), "The silhouette widths (R cluster::silhouette())")
@@ -610,7 +672,7 @@ class PatternWords:
         if chose_linkage:
             print(f'simplydata chooses linkage="{linkage}" for {MEASURES[measure or "euclidean"]} distances (the same '
                   "as chart.draw_cluster_tree).")
-        print(f'Method: {how}. Added the column "{name}".')
+        print(f"Method: {how}." + (f' Added the column "{name}".' if show is None else ""))
         if show == "silhouette":
             rows = np.flatnonzero(keep) + 1
             data = {"row": [int(r) for r in rows], name: [int(v) for v in labels],
@@ -619,8 +681,32 @@ class PatternWords:
             print("Gave back each row's silhouette width (near 1: well inside its cluster; near 0: between two; below "
                   "0: probably in the wrong one) and the cluster it is next closest to.")
             return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+        if show == "tree fit":
+            return self._tree_fit(tree, z if plain else x, plain, measure, keep, linkage)
         return self._with_new_columns(f'add clusters "{name}" ({test_method}, {found}) of {", ".join(map(str, columns))}',
                                       [(name, labels)], keep, dtype=nw.Int64)
+
+    def _tree_fit(self, tree, values, plain, measure, keep, linkage):
+        """show="tree fit" (batch 32, S3): each pair of rows, its distance and the height at which the tree joins the
+        two (SciPy cophenet), and the cophenetic correlation between them (as R cor(cophenetic(h), d))."""
+        from scipy.cluster.hierarchy import cophenet
+        from scipy.spatial.distance import pdist
+
+        d = pdist(values, "euclidean") if plain else _distances(values, measure)
+        r, heights = cophenet(tree, d)
+        rows = np.flatnonzero(keep) + 1
+        first, second = np.triu_indices(len(rows), k=1)  # the order of SciPy's condensed distances
+        name = MEASURES[measure or "euclidean"]
+        print(f"Cophenetic correlation {r:.3f} between the {name} distances and the heights at which the tree "
+              f"({linkage} linkage) joins each pair of rows: how well the tree keeps the distances (1 = exactly). "
+              "SciPy cluster.hierarchy.cophenet, as R cor(cophenetic(hclust(d)), d).")
+        print('Gave back each pair of rows with its distance and its height in the tree (show="tree fit"); the table '
+              "itself does not change.")
+        data = {"first row": [int(rows[i]) for i in first], "second row": [int(rows[j]) for j in second],
+                "distance": [float(v) for v in d], "height in the tree": [float(v) for v in heights]}
+        schema = {"first row": nw.Int64, "second row": nw.Int64, "distance": nw.Float64,
+                  "height in the tree": nw.Float64}
+        return self._new_table(nw.from_dict(data, schema=schema, backend=self._frame.implementation))
 
     # ------------------------------------------------------------------ distances
     def _labels(self, step, names, keep, example):
@@ -659,15 +745,24 @@ class PatternWords:
         rows' shares. "minkowski" with power= (such as power=3) is the p-th root of the total of the differences
         to the power p: power=1 is "manhattan", power=2 "euclidean" (SciPy spatial.distance.cdist, as R
         dist(method = "minkowski", p =)).
+        More measures, each SciPy spatial.distance.pdist itself: "squared euclidean", "standardized euclidean" (each
+        column divided by its standard deviation), "mahalanobis" (allowing for the covariance of the columns; it
+        needs more rows than columns), "correlation" (1 minus the correlation of the two rows), "jensen-shannon"
+        (each row as shares of its total, for counts or amounts), and, on present / absent (a value above 0 is
+        present, as "jaccard"), "dice", "rogers-tanimoto", "russell-rao", "sokal-sneath" and "yule".
         names= is a column whose values label the rows and columns.
         """
         step = "find_distances_between_rows"
         example = 'with sdata.get_example("meadow"): table.find_distances_between_rows(names="plot")'
+        if isinstance(measure, str):
+            measure = MORE_SPELLINGS.get(measure.strip().lower(), measure)
         if (power is not None) != (measure == "minkowski"):
             raise SimplydataError('power= goes with measure="minkowski", which needs it: a number of 1 or more, such '
                                   'as find_distances_between_rows(measure="minkowski", power=3).')
+        if measure in MORE_MEASURES:
+            return self._more_distances(step, columns, measure, names, example)
         if measure != "minkowski":
-            self._check_choice(step, "measure", measure, list(MEASURES) + ["minkowski"])
+            self._check_choice(step, "measure", measure, list(MEASURES) + ["minkowski"] + list(MORE_MEASURES))
         elif isinstance(power, bool) or not isinstance(power, (int, float, np.integer, np.floating)) \
                 or not power >= 1 or not np.isfinite(power):
             raise SimplydataError("power= needs a number of 1 or more (below 1 it is not a distance), such as "
@@ -696,6 +791,73 @@ class PatternWords:
         print(f"{MEASURES[measure]} distances between {len(x)} rows from {_columns_used(columns)}, as R vegan::"
               f"{MEASURE_R[measure]}. 0 means the same; the bigger, the more different.")
         _depth_note(measure, x)
+        return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+
+    def _more_distances(self, step, columns, measure, names, example):
+        """The measures of batch 32 (S2): SciPy spatial.distance.pdist with the metric of MORE_MEASURES; the present /
+        absent ones on x > 0, as "jaccard" (vegan binary = TRUE)."""
+        from scipy.spatial.distance import pdist
+
+        metric, words, present = MORE_MEASURES[measure]
+        columns = self._pattern_columns(step, columns, example,
+                                        leave_out=(names,) if isinstance(names, str) else ())
+        x, keep = self._pattern_matrix(step, columns, least_rows=2)
+        if present or measure == "jensen-shannon":
+            if (x < 0).any():
+                bad = [c for c, has in zip(columns, (x < 0).any(axis=0)) if has]
+                raise SimplydataError(
+                    f'measure="{measure}" is for counts or amounts (present above 0), which cannot be below 0, but '
+                    f"{_quoted_list(bad)} has values below 0.\nUse measure=\"euclidean\" for values that can be "
+                    "negative.")
+        if present:  # review of batch 32: a row with nothing present has no Dice, Sokal-Sneath or Yule distance,
+            # and SciPy gives some of them as 0; refused for all five, as measure="jaccard" refuses it
+            empty = int((~(x > 0).any(axis=1)).sum())
+            if empty:
+                raise SimplydataError(
+                    f'measure="{measure}" cannot compare a row with nothing present (every value 0), and '
+                    f"{empty} row{'s are' if empty > 1 else ' is'} like that. "
+                    "Remove them first, for example with table.remove_rows_where(...).")
+        if measure == "standardized euclidean":
+            flat = [c for c, s in zip(columns, x.std(axis=0, ddof=1)) if not s > 0]
+            if flat:
+                raise SimplydataError(f'measure="standardized euclidean" divides each column by its standard '
+                                      f"deviation, and {_quoted_list(flat)} has the same value in every row (standard "
+                                      "deviation 0).\nLeave it out with columns=[...].")
+        if measure == "mahalanobis" and len(x) <= len(columns):
+            raise SimplydataError(f'measure="mahalanobis" needs more rows than columns to work out the covariance of '
+                                  f"the columns; there are {len(x)} rows and {len(columns)} columns.\nUse fewer "
+                                  'columns, or measure="standardized euclidean".')
+        first, labels = self._labels(step, names, keep, example)
+        try:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                condensed = pdist(x > 0 if present else x, metric)
+        except np.linalg.LinAlgError:
+            raise SimplydataError('measure="mahalanobis" cannot be used here: the columns are tied to each other (one '
+                                  "is made from the others), so their covariance has no inverse.\nLeave out a "
+                                  'column, or use measure="standardized euclidean".') from None
+        if not np.isfinite(condensed).all():
+            why = {"correlation": "a row with the same value in every column has no correlation",
+                   "jensen-shannon": "a row with nothing in it (every value 0) has no shares",
+                   "mahalanobis": "the covariance of the columns cannot be inverted"}.get(
+                measure, "a row with nothing present (every value 0) cannot be compared")
+            raise SimplydataError(f'measure="{measure}" gives no distance for some pairs of rows: {why}. Remove those '
+                                  "rows first, for example with table.remove_rows_where(...), or choose another "
+                                  "measure.")
+        square = _square(condensed)
+        data = {first: labels}
+        for j, lab in enumerate(labels):
+            data[lab] = [float(v) for v in square[:, j]]
+        if measure == "yule":  # Yule's 2bc / (ad + bc) has no value when ad + bc = 0; SciPy then gives 0
+            p = (x > 0).astype(float)
+            a, b, c, d = p @ p.T, p @ (1 - p).T, (1 - p) @ p.T, (1 - p) @ (1 - p).T
+            undefined = int(np.triu((a * d + b * c == 0) & (b + c > 0), k=1).sum())
+            if undefined:
+                print(f"Note: {undefined} pair{'s' if undefined != 1 else ''} of different rows ha"
+                      f"{'ve' if undefined != 1 else 's'} no Yule distance (its formula divides by 0 for them): SciPy "
+                      'gives 0 there, which does not mean the same. measure="jaccard" or "dice" compare such rows.')
+        on = " on present / absent (a value above 0 is present)" if present else ""
+        print(f"{words} distances between {len(x)} rows from {_columns_used(columns)}{on} (SciPy "
+              f'spatial.distance.pdist, metric "{metric}"). 0 means the same; the bigger, the more different.')
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     # ------------------------------------------------------------------ NMDS

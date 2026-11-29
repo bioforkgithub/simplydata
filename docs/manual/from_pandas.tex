@@ -139,7 +139,21 @@ file type (\href{https://pandas.pydata.org/docs/user_guide/io.html}{IO tools}); 
 \textbf{In simplydata.} One word each way. \code{sdata.table("file")} reads .csv, .tsv, .xlsx,
 .parquet, .json, .jsonl, .feather, SPSS (.sav), Stata (.dta), database files and more: the end of the
 name says the type. \code{table.save("file")} writes them. \code{sdata.run\_sql} and
-\code{table.run\_sql} run SQL with DuckDB.
+\code{table.run\_sql} run SQL with DuckDB. Avro files (.avro, Polars \code{read\_avro} and
+\code{write\_avro}) and ORC files (.orc, pandas \code{read\_orc} and \code{to\_orc}) are read and written the
+same way, and .xml is written by pandas \code{to\_xml}. HDF5 files (.h5, pandas \code{read\_hdf} and
+\code{to\_hdf}) hold tables by name, \code{in\_table="samples"} both ways, and .ods spreadsheets are read by Polars
+\code{read\_ods}; both need \code{pip install "simplydata[files]"}. \code{sdata.table("run.log", one\_row\_per\_line=True)}
+reads any text file as one column, one row for each line (Polars \code{read\_lines}), and
+\code{table.save("by\_site/", one\_file\_for\_each="site")} writes one file for each group, each in a folder
+named after its group (Polars \code{write\_parquet(partition\_by=)}).
+
+\begin{lstlisting}[style=py]
+marks = sdata.table(sdata.get_example("marks"))
+marks.save("marks.avro")
+sdata.table("marks.avro").count_rows()
+marks.save("by_class/", one_file_for_each="class")
+\end{lstlisting}
 
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
@@ -194,7 +208,6 @@ here instead of a word:
   \item \textbf{Skip broken lines} (pandas \code{on\_bad\_lines="skip"}). simplydata stops and names the
     broken line instead, because skipping loses data without a word. If you must skip, read with pandas
     and give the result to \code{sdata.table}.
-  \item \textbf{Nested JSON} (pandas \code{json\_normalize}, Polars \code{unnest}).
   \item \textbf{The tables of a web page} (pandas \code{read\_html}). simplydata reads files at a web
     address, but not the tables inside a page.
   \item \textbf{The clipboard} (pandas \code{read\_clipboard}).
@@ -203,13 +216,17 @@ here instead of a word:
     simplydata works on tables that fit in memory; \code{fast=True} makes it use Polars underneath.
 \end{itemize}
 
-\begin{lstlisting}[style=py]
-import pandas as pd
+\textbf{Nested JSON in a column} (pandas \code{json\_normalize}, Polars \code{str.json\_decode} and
+\code{unnest}). \code{split\_column("raw", written\_as="json")} gives one column for each field, a record
+inside a record as columns such as \code{depth.top}; a record (struct) column read from a Parquet file splits
+the same way without \code{written\_as=}. One value out of each cell is
+\code{add\_column\_with\_part\_of\_text(..., from\_json\_path="depth.top")} (Polars \code{str.json\_path\_match}).
 
-records = [{"station": "St.1", "depth": {"top": 1, "bottom": 10}},
-           {"station": "St.2", "depth": {"top": 2, "bottom": 25}}]
-flat = pd.json_normalize(records)        # columns station, depth.top, depth.bottom
-table = sdata.table(flat)
+\begin{lstlisting}[style=py]
+table = sdata.table({"raw": ['{"station": "St.1", "depth": {"top": 1, "bottom": 10}}',
+                             '{"station": "St.2", "depth": {"top": 2, "bottom": 25}}']})
+table.add_column_with_part_of_text("top_as_text", from_column="raw", from_json_path="depth.top")
+table.split_column("raw", written_as="json")      # columns station, depth.top, depth.bottom
 table.rename_columns({"depth.top": "top", "depth.bottom": "bottom"})
 table.show()
 \end{lstlisting}
@@ -363,8 +380,14 @@ fruit.show()
 \textbf{In simplydata.} The text steps are table words that take the column name:
 \code{replace\_text\_in} (\code{str.replace}), \code{remove\_extra\_spaces\_in} (\code{str.strip}),
 \code{turn\_into\_lowercase} (\code{str.lower}), \code{add\_column\_with\_part\_of\_text}
-(\code{str.slice}, \code{str.extract}), \code{split\_column} (\code{str.split}),
-\code{add\_zeros\_in\_front\_of} (\code{str.zfill}), and the conditions \code{contains=},
+(\code{str.slice}, \code{str.extract}; \code{position\_of="an", from\_the\_end=True} is \code{str.rfind}),
+\code{split\_column} (\code{str.split}; \code{from\_the\_end=True} is \code{str.rsplit}),
+\code{add\_zeros\_in\_front\_of} (\code{str.zfill}), \code{fill\_text\_to\_length\_in} (\code{str.pad},
+\code{str.ljust}, \code{str.center}; Polars \code{str.pad\_end}), \code{turn\_into\_title\_case}
+(\code{str.title}), \code{turn\_into\_sentence\_case} (\code{str.capitalize}),
+\code{turn\_into\_standard\_characters} (\code{str.normalize}), \code{turn\_into\_swapped\_case}
+(\code{str.swapcase}), \code{turn\_into\_backwards\_text} (Polars \code{str.reverse}), \code{repeat\_text\_in}
+(\code{str.repeat}), \code{break\_text\_into\_lines\_in} (\code{str.wrap}), and the conditions \code{contains=},
 \code{starts\_with=} and \code{matches\_pattern=} of \code{keep\_rows\_where} (\code{str.contains},
 \code{str.match}). In a formula, \code{length(name)} is \code{str.len} and
 \code{count\_text(name, ";")} is \code{str.count}.
@@ -389,19 +412,20 @@ table.add_group_column("has_an", rules={"an_count > 0": "yes"}, otherwise="no")
 table.count_each("has_an")
 \end{lstlisting}
 
-\textbf{Left to pandas and Polars.} Title Case (\code{str.title}), Unicode forms (\code{str.normalize}),
-every match of a pattern (\code{str.findall}) and the position of a piece of text (\code{str.find}). The
-Unicode form matters when the same letter was typed in two ways, such as an ``{\aa}'' typed on a Mac and
-on Windows: the two look the same but are different text, so a join on them fails. The
-\code{fjord\_samples} practice table has this on purpose.
+\textbf{Unicode forms.} The Unicode form matters when the same letter was typed in two ways, such as an
+``{\aa}'' typed on a Mac and on Windows: the two look the same but are different text, so a join on them
+fails. The \code{fjord\_samples} practice table has this on purpose; \code{turn\_into\_standard\_characters}
+writes every letter one way (\code{form="NFC"}, pandas \code{str.normalize("NFC")}).
 
 \begin{lstlisting}[style=py]
 table = sdata.table({"name": ["asha ali", "ben  BERG"], "code": ["S12-x", "S7-y"]})
-df = table.as_pandas()
-df["name"] = df["name"].str.title().str.normalize("NFC")
-df["numbers"] = df["code"].str.findall(r"\d+").str.join(",")
-df["dash_at"] = df["code"].str.find("-") + 1          # count from 1, as simplydata does
-table = sdata.table(df)
+table.turn_into_title_case("name")
+table.turn_into_standard_characters("name")
+table.fill_text_to_length_in("code", to_length=6, at="end", with_character=".")
+table.add_column_with_part_of_text("numbers", from_column="code", matches_pattern=r"\d+", every_match=True)
+table.add_column_with_part_of_text("dash_at", from_column="code", position_of="-")
+table.turn_into_backwards_text("code")
+table.break_text_into_lines_in("name", line_length=5)
 table.show()
 \end{lstlisting}
 
@@ -415,7 +439,8 @@ simplydata calls both an empty cell and says so.
 
 \textbf{In simplydata.} \code{count\_empty\_cells\_in} (\code{isna().sum()}),
 \code{show\_rows\_with\_empty\_cells\_in}, \code{remove\_rows\_with\_empty\_cells\_in} (\code{dropna}),
-\code{fill\_empty\_cells\_in} (\code{fillna}, \code{ffill}, \code{interpolate}) and
+\code{fill\_empty\_cells\_in} (\code{fillna}, \code{ffill}, \code{interpolate}; with
+\code{for\_each\_group\_in=} the value above inside each group, \code{groupby().ffill()}) and
 \code{add\_is\_empty\_column} (\code{isna}).
 
 \begin{lstlisting}[style=py]
@@ -544,26 +569,23 @@ genes_table = sdata.table(genes)
 genes_table.show_first_rows(3)
 \end{lstlisting}
 
-\textbf{Left to pandas and Polars.}
-\begin{itemize}
-  \item \textbf{Your own function on each group} (pandas \code{groupby().apply(f)}, Polars
-    \code{map\_groups}). A function per row is \code{add\_column(..., by\_running=f)}; per group, hand
-    the table over, as in the example below.
-  \item \textbf{A number for each group} (pandas \code{ngroup}). Route:
-    \code{add\_rank\_column(..., from\_column="class", biggest\_first=False, when\_tied="no gaps")}.
-\end{itemize}
+\textbf{Your own function on each group} (pandas \code{groupby().apply(f)}, Polars
+\code{map\_groups}). \code{run\_on\_each\_group} gives your function the rows of each group as a
+simplydata table and joins the answers into a new table, the group columns first. The function gives back a
+table, a dictionary (one row) or one value (a function per row is \code{add\_column(..., by\_running=f)}):
 
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
-df = table.as_pandas()
 
-def best_subject(group):
-    return group.loc[group["marks"].idxmax(), "subject"]
+def best_subject(rows):
+    return rows.keep_biggest_rows(1, by="marks").get_cell_at(1, "subject")
 
-best = df.groupby("name").apply(best_subject, include_groups=False).reset_index(name="best_subject")
-best_table = sdata.table(best)
+best_table = table.run_on_each_group(best_subject, for_each_group_in="name")
 best_table.show_first_rows(3)
 \end{lstlisting}
+
+\textbf{Left to pandas and Polars.} A number for each group (pandas \code{ngroup}). Route:
+\code{add\_rank\_column(..., from\_column="class", biggest\_first=False, when\_tied="no gaps")}.
 
 \unsection{Windows: running, rolling and the rows before}{from-pandas:windows}
 
@@ -576,6 +598,20 @@ the value of the row before or after. In the guides:
 \code{expanding}), \code{add\_rolling\_column} (\code{rolling}), \code{add\_smoothed\_column}
 (\code{ewm} and more), \code{add\_previous\_value\_column} (\code{shift}) and \code{add\_change\_column}
 (\code{diff}, \code{pct\_change}). Each takes \code{for\_each\_group\_in=} and \code{sorted\_by=}.
+The running and rolling words share one list of summaries for \code{show=}: besides the total, average,
+smallest and biggest, the median, standard deviation, variance, skewness, kurtosis, percentile, standard error,
+count of different values, rank, first and last, and the correlation and covariance with \code{with\_column=}
+(pandas \code{expanding()} and \code{rolling()}, Polars \code{cumulative\_eval}, \code{rolling\_rank} and
+\code{rolling\_rank\_by}). \code{by\_running=} runs your own function on the rows so far or on each window
+(\code{expanding().apply}, \code{rolling().apply}, Polars \code{rolling\_map}); \code{window\_shape="hann"}
+weighs each window (\code{rolling(win\_type=)}); \code{weights="exponential"} with \code{half\_life=},
+\code{span=} or \code{alpha=} gives the exponentially weighted spread, variance, total, correlation and
+covariance (\code{ewm()}, Polars \code{ewm\_std}, \code{ewm\_var}, \code{ewm\_sum}, \code{ewm\_sum\_by});
+\code{needs\_at\_least=} is \code{min\_periods=} (Polars \code{min\_samples=}); and
+\code{add\_running\_column(..., across=[...])} runs from left to right across columns (\code{cumsum(axis=1)},
+Polars \code{cum\_sum\_horizontal}). The exponential weights start from the first value
+(\code{start\_from\_first\_value=True}, pandas \code{adjust=False}), as \code{add\_smoothed\_column} does;
+\code{start\_from\_first\_value=False} gives the pandas and Polars default, \code{adjust=True}.
 
 \begin{lstlisting}[style=py]
 shop = sdata.get_example("shop")
@@ -584,6 +620,23 @@ shop.add_rolling_column("sales_week", from_column="sales", window=7, show="avera
                         for_each_group_in="shop", sorted_by="date")
 shop.add_previous_value_column("sales_yesterday", from_column="sales", for_each_group_in="shop",
                                sorted_by="date")
+shop.show_first_rows(3)
+\end{lstlisting}
+
+\begin{lstlisting}[style=py]
+shop = sdata.get_example("shop")
+shop.add_running_column("spread_so_far", from_column="sales", show="standard deviation",
+                        for_each_group_in="shop", sorted_by="date")
+shop.add_rolling_column("rank_in_week", from_column="sales", window="7 days", show="rank",
+                        for_each_group_in="shop", sorted_by="date")
+shop.add_rolling_column("volatility", from_column="sales", weights="exponential", half_life=10,
+                        show="standard deviation", for_each_group_in="shop", sorted_by="date")
+
+def sales_range(values):
+    return max(values) - min(values)
+
+shop.add_rolling_column("range_week", from_column="sales", window=7, needs_at_least=3,
+                        by_running=sales_range, for_each_group_in="shop", sorted_by="date")
 shop.show_first_rows(3)
 \end{lstlisting}
 
@@ -609,9 +662,8 @@ growth = sdata.table(df)
 growth.show_first_rows(3)
 \end{lstlisting}
 
-\textbf{Left to pandas and Polars.} A rolling window that starts with fewer rows (pandas
-\code{min\_periods=}, Polars \code{min\_samples=}): simplydata leaves the first cells empty until the
-window is full. Runs of the same value (Polars \code{rle\_id}) are rare outside time series:
+\textbf{Left to pandas and Polars.} Runs of the same value (Polars \code{rle\_id}) are rare outside
+time series:
 
 \begin{lstlisting}[style=py]
 import polars as pl
@@ -636,8 +688,20 @@ up by week or month. pandas keeps the date steps under \code{.dt}
 \code{add\_column\_with\_part\_of\_date} (\code{dt.year}, \code{dt.month}, \code{dt.day\_name}),
 \code{round\_dates\_in} (\code{dt.floor}, \code{dt.truncate}), \code{add\_column(..., plus="1 month")}
 (\code{DateOffset}, \code{dt.offset\_by}), \code{change\_time\_zone\_in} (\code{tz\_localize} and
-\code{tz\_convert}), \code{add\_missing\_dates} (\code{asfreq}) and \code{every=} on every summary word
-(\code{resample}, \code{group\_by\_dynamic}).
+\code{tz\_convert}), \code{add\_missing\_dates} (\code{asfreq}; \code{with\_the="nearest"} is
+\code{resample().nearest()}), \code{change\_part\_of\_date\_in} (Polars \code{dt.replace}, pandas
+\code{Timestamp.replace}) and \code{every=} on every summary word (\code{resample}, \code{group\_by\_dynamic})
+and on \code{add\_column} (\code{resample().transform}: a value for each row from its own month). The parts of a
+second are \code{part="millisecond"}, \code{"microsecond"} and \code{"nanosecond"} (Polars \code{dt.millisecond}
+...), and \code{add\_column(..., by\_subtracting=["end", "start"], counted\_in="milliseconds")} counts the time
+between two times in them (Polars \code{dt.total\_milliseconds}).
+
+\begin{lstlisting}[style=py]
+shop = sdata.get_example("shop")
+shop.turn_into_dates("date")
+shop.change_part_of_date_in("date", part="year", to=2026)
+shop.show_first_rows(3)
+\end{lstlisting}
 
 \begin{lstlisting}[style=py]
 shop = sdata.get_example("shop")
@@ -664,6 +728,11 @@ table.add_column("date", by_joining_text=["year", "month", "day"], separator="-"
 table.turn_into_dates("date", written_like="2026-5-31")
 table.show()
 \end{lstlisting}
+
+Working days leave out public holidays when you name them: \code{skipping\_dates=["2026-12-25"]} in
+\code{sdata.make\_run\_of\_dates(..., every="working day")} is NumPy's \code{busdaycalendar(holidays=)}, and the
+formulas \code{count\_working\_days(start, end, skipping\_dates=[...])} and \code{add\_working\_days(date, 10,
+skipping\_dates=[...])} pass them to Polars' \code{holidays=}.
 
 \textbf{Left to pandas and Polars.}
 \begin{itemize}
@@ -730,7 +799,14 @@ simplydata, \code{table.start\_chart()} gives a chart and its \code{draw\_} word
 this manual has them all. Styled tables (pandas
 \href{https://pandas.pydata.org/docs/user_guide/style.html}{Table Visualization}: colours, highlights,
 number formats) are left to pandas; it needs the package jinja2. \code{table.save("table.html")} saves a
-plain web page table.
+plain web page table, and \code{table.save("report.html", colour\_scale\_on=["marks"])} colours the cells of
+those columns by their value (pandas \code{Styler.background\_gradient}).
+
+% needs: jinja2
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.save("report.html", colour_scale_on=["marks", "hours"])
+\end{lstlisting}
 
 \unsection{Speed, memory and copies}{from-pandas:speed}
 
@@ -799,9 +875,9 @@ simplydata leaves these jobs to pandas and Polars on purpose. Each is shown abov
   \item[The row index] set and reset an index, choose and slice rows by label, a MultiIndex, sort by the
     index, repeated labels, and lining up two tables by the index (\code{add(fill\_value=0)}).
     \hyperref[from-pandas:choosing]{Choosing rows and columns}, \hyperref[from-pandas:joining]{Joining}.
-  \item[Functions in a chain] choose rows with a function (\code{loc[lambda d: ...]}), your own function on
-    each group (\code{groupby().apply}), and \code{pipe}. \hyperref[from-pandas:groups]{Groups},
-    \hyperref[from-pandas:functions]{Your own functions}.
+  \item[Functions in a chain] choose rows with a function (\code{loc[lambda d: ...]}) and \code{pipe}
+    (your own function on each group, \code{groupby().apply}, is \code{run\_on\_each\_group}).
+    \hyperref[from-pandas:groups]{Groups}, \hyperref[from-pandas:functions]{Your own functions}.
   \item[Storage] memory use, smaller types, codes of categories, periods, lazy plans and streaming.
     \hyperref[from-pandas:kinds]{Kinds of columns}, \hyperref[from-pandas:categories]{Categories},
     \hyperref[from-pandas:dates]{Dates and times}, \hyperref[from-pandas:speed]{Speed}.
@@ -812,12 +888,19 @@ The Polars guide has a page for readers who move the other way, from pandas to P
 \href{https://docs.pola.rs/user-guide/migration/pandas/}{Coming from pandas}.
 
 \paragraph{How complete is simplydata?}
-We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026).
-pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the top level, and the
-rolling, expanding, ewm and resample objects, 800 names. 671 lead to a simplydata word or option, 92 hand over to
-pandas with a note, 36 are left to pandas on purpose because simplydata has no row index and no \code{pipe}, and
-one is a setting. Polars: DataFrame, Series, expressions, \code{.str}, \code{.dt}, \code{.list}, group\_by and the
-functions and classes at the top level, 958 names. 787 lead to a word or option, 96 hand over to Polars with a
-note (such as its exponentially weighted spread, folds, struct and JSON columns, engines and settings), 74 are
-left to Polars on purpose (list columns, because simplydata keeps one value in each cell, and lazy plans), and
-one is a setting. Every other name has an answer in \code{sdata.help()}.
+We typed every public name of these parts of the library into \code{sdata.help()} (the versions of November 2026,
+after batches 29-32). pandas: DataFrame, Series, groupby, \code{.str}, \code{.dt}, the functions and classes at the
+top level, and the rolling, expanding, ewm and resample objects, 800 names. 695 lead to a simplydata word or option
+(since batches 30 and 31 also the running and rolling summaries, group functions, padding and other text steps,
+JSON text, HDF5 and .ods files), one still hands over to pandas for now (\code{DataFrame.style}: simplydata
+colours cells by their value in a .html file, and the other cell formats are left to pandas), 103 are left to
+pandas on purpose, each with its reason in \code{sdata.help()} (no row index and no \code{pipe}; object settings,
+memory and storage types; pickle files, which can run code when read), and one is a setting. Polars: DataFrame,
+Series, expressions, \code{.str}, \code{.dt}, \code{.list}, group\_by and the functions and classes at the top
+level, 958 names. 812 lead to a word or option, one hands over to Polars for now (\code{DataFrame.style}, as in
+pandas), 144 are left to Polars on purpose (list columns, because simplydata keeps one value in each cell, lazy
+plans, engines, settings, cloud credentials, memory layout, and connections to servers, because simplydata makes
+none), and one is a setting. Not checked name by name: pandas' \code{.cat}, \code{.sparse} and \code{.plot}
+accessors, Index methods, \code{pd.api} and the date offsets; Polars' LazyFrame (lazy plans are left to Polars),
+the \code{.cat}, \code{.struct}, \code{.arr}, \code{.bin}, \code{.name} and \code{.meta} namespaces and the
+column selectors.

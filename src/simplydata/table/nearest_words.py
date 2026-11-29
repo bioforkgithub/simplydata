@@ -140,6 +140,9 @@ class NearestWords:
         "canberra" or "cosine". names= a column whose values label the rows and columns (in both tables, or
         [this table's, the other's]). SciPy spatial.distance.cdist. For the rows of one table against each
         other, use find_distances_between_rows.
+        test_method="hausdorff" compares the two sets of points as wholes: how far the row farthest from the other
+        table is from its nearest row there, each way (SciPy spatial.distance.directed_hausdorff), and the Hausdorff
+        distance, the larger of the two. Gives back one row for each way, with the rows that are that far apart.
         """
         from scipy.spatial import distance
 
@@ -148,8 +151,8 @@ class NearestWords:
         if not hasattr(other, "_frame"):
             raise SimplydataError(f"{step}() needs the other table first.\nFor example:  {example}")
         key = DISTANCE_SPELLINGS.get(str(test_method).strip().lower(), str(test_method).strip().lower())
-        if key not in DISTANCE_METHODS:
-            raise choice_error(step, "test_method", test_method, list(DISTANCE_METHODS))
+        if key not in DISTANCE_METHODS and key != "hausdorff":
+            raise choice_error(step, "test_method", test_method, list(DISTANCE_METHODS) + ["hausdorff"])
         if using is None:
             raise SimplydataError(f"{step}() needs using=, the columns of numbers both tables have.\nFor example:  "
                                   f"{example}")
@@ -163,6 +166,8 @@ class NearestWords:
             my_name = their_name = names
         mine_labels = _labels(self, my_name, my_rows, step)
         their_labels = _labels(other, their_name, their_rows, step)
+        if key == "hausdorff":
+            return self._hausdorff(mine, theirs, mine_labels, their_labels, using)
         if len(set(their_labels)) != len(their_labels):
             raise SimplydataError("names= needs a different value in each row of the other table, as they become "
                                   "column names.")
@@ -176,6 +181,23 @@ class NearestWords:
         print(f"{DISTANCE_WORDS[key][0].upper()}{DISTANCE_WORDS[key][1:]} distances from {len(mine)} rows to the "
               f"{len(theirs)} rows of the other table, in {_list_words(using)} (SciPy spatial.distance.cdist, "
               f'metric="{DISTANCE_METHODS[key]}").')
+        return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+
+    def _hausdorff(self, mine, theirs, mine_labels, their_labels, using):
+        """test_method="hausdorff" (batch 32, S2): SciPy directed_hausdorff each way; the Hausdorff distance is the
+        larger of the two (SciPy's own definition)."""
+        from scipy.spatial.distance import directed_hausdorff
+
+        there, here_row, there_row = directed_hausdorff(mine, theirs)
+        back, back_here, back_there = directed_hausdorff(theirs, mine)
+        data = {"way": ["this table to the other", "the other table to this one"],
+                "distance": [float(there), float(back)],
+                "row of this table": [mine_labels[int(here_row)], mine_labels[int(back_there)]],
+                "row of the other table": [their_labels[int(there_row)], their_labels[int(back_here)]]}
+        print(f"Hausdorff distance {max(there, back):.6g} between the {len(mine)} rows of this table and the "
+              f"{len(theirs)} rows of the other, in {_list_words(using)}: no row of either table is farther than that "
+              f"from its nearest row in the other. Each way: {there:.6g} (this table to the other) and {back:.6g} (the "
+              "other to this one). SciPy spatial.distance.directed_hausdorff, straight-line distances.")
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     @friendly

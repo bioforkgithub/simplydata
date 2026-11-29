@@ -65,8 +65,11 @@ FORMULA_HELP = (
     "                             SciPy name or SymPy name; sdata.help(\"take_function\") lists them\n"
     "  add_working_days(d, 10)    the date 10 working days (Monday to Friday) after a date column\n"
     "  count_working_days(a, b)   working days from date a up to (not counting) date b\n"
+    "                             (both take skipping_dates=['2026-12-25'] to leave out holidays too)\n"
     "  length(x)                  how many characters the text in a column has\n"
     "  count_text(x, \";\")         how many times a piece of text is in the text of a column\n"
+    "  is_a_finite_number(x)      True for a number that is not inf, -inf or empty, False otherwise\n"
+    "  a if yes_no else b         a where the yes or no column yes_no is True, b where it is False\n"
     "  average(x)  median(x)      summary words: one value for the whole column,\n"
     "  total(x)  count(x)         or for each group with for_each_group_in=\n"
     "  smallest(x)  biggest(x)    (count counts the cells that are not empty)\n"
@@ -111,10 +114,13 @@ OTHER_TOOL_NAMES = {"mean": "average", "avg": "average", "sum": "total", "min": 
                     "len_chars": "length", "str_len": "length", "str_count": "count_text",
                     "count_matches": "count_text", "busday_offset": "add_working_days",
                     "add_business_days": "add_working_days", "busday_count": "count_working_days",
-                    "business_day_count": "count_working_days",
+                    "business_day_count": "count_working_days", "is_finite": "is_a_finite_number",
+                    "isfinite": "is_a_finite_number",
                     "gammaln": "lgamma", "loggamma": "lgamma", "psi": "digamma", "jv": "bessel_j",
                     "power": "**", "pow": "**"}
 MAX_FORMULA_LENGTH = 500
+MAX_SKIPPED_LETTERS = 15_000  # the dates of skipping_dates=[...] in a formula (batch 32 review)
+_SKIPPING_LIST = re.compile(r"skipping_dates\s*=\s*\[[^\]]*\]")
 
 KEEP_CHOICES = {
     "matching rows": "inner",
@@ -235,6 +241,7 @@ class _FormulaReader:
         self.specials: list = []  # (temporary column, expressions inside, function name)
         self.steps: list = []  # summaries and special functions, inner ones first
         self.text_used: list = []  # the columns length() and count_text() need to hold text
+        self.yes_no_used: list = []  # the columns "a if took_resit else b" needs to hold True or False (batch 31)
         self._in_summary = False
 
     def _error(self, problem):
@@ -254,8 +261,15 @@ class _FormulaReader:
         what = self._what()
         if not isinstance(text, str) or not text.strip():
             raise self._error(f'The {what} should be some text, for example "marks / hours".')
-        if len(text) > MAX_FORMULA_LENGTH:
-            raise self._error(f"That {what} is very long. Keep it under {MAX_FORMULA_LENGTH} letters.")
+        # review of batch 32: the dates of skipping_dates=[...] do not count towards the length, so a year of public
+        # holidays fits (the lists themselves are at most MAX_SKIPPED_LETTERS letters)
+        lists = _SKIPPING_LIST.findall(text)
+        if len(_SKIPPING_LIST.sub("skipping_dates=[]", text)) > MAX_FORMULA_LENGTH:
+            raise self._error(f"That {what} is very long. Keep it under {MAX_FORMULA_LENGTH} letters (the dates in "
+                              "skipping_dates=[...] are not counted).")
+        if sum(map(len, lists)) > MAX_SKIPPED_LETTERS:
+            raise self._error(f"The skipping_dates= lists are very long. Keep them under {MAX_SKIPPED_LETTERS:,} "
+                              "letters (about 1,000 dates).")
 
         def backtick(match):
             name = match.group(1)
@@ -360,6 +374,8 @@ class _FormulaReader:
             return left.cast(nw.Float64) ** right.cast(nw.Float64)
         if isinstance(node, ast.Call):
             return self._call(node)
+        if isinstance(node, ast.IfExp):  # families for 100 %, batch 31 (T15): Python's own "a if yes_no else b"
+            return self._if_else(node)
         if isinstance(node, ast.Attribute):
             raise self._error(
                 f'"{self._snippet(node)}" is not allowed: a {self._what()} cannot use a dot after a name.'
@@ -372,7 +388,37 @@ class _FormulaReader:
             )
         raise self._error(f'"{self._snippet(node)}" is not allowed in a {self._what()}.')
 
+    def _if_else(self, node):
+        """ "resit if took_resit else marks": the first value where the yes or no column is True, the second where it
+        is False, and an empty cell where it is empty (narwhals when/then/otherwise: pandas Series.where, Polars
+        when/then/otherwise, as Polars Series.zip_with)."""
+        test = node.test
+        column = self._column_name(test)
+        if column is not None:
+            condition = self._column(column, needs_number=False)
+            if column not in self.yes_no_used:
+                self.yes_no_used.append(column)
+        elif isinstance(test, ast.Call) and isinstance(test.func, ast.Name) and test.func.id == "is_a_finite_number":
+            condition = self._call(test)
+        else:
+            raise self._error(f'After "if" comes a column of yes or no values (True or False), such as "resit if '
+                              f'took_resit else marks", or is_a_finite_number(marks); "{self._snippet(test)}" is '
+                              "neither. A written condition such as marks < 40 goes in rules=: "
+                              'table.add_group_column("result", rules={"marks >= 60": "pass"}, otherwise="fail").')
+        yes, no = self._node(node.body), self._node(node.orelse)
+        return nw.when(~condition.is_null()).then(nw.when(condition).then(yes).otherwise(no))
+
+    def _finite(self, node):
+        """is_a_finite_number(marks): True for a number that is not inf, -inf or empty (narwhals is_finite: pandas
+        and NumPy isfinite, Polars is_finite), False otherwise, never empty."""
+        if node.keywords or len(node.args) != 1 or isinstance(node.args[0], ast.Starred):
+            raise self._error("is_a_finite_number() takes one column, for example is_a_finite_number(marks).")
+        inner = self._node(node.args[0])
+        return inner.cast(nw.Float64).is_finite().fill_null(False)
+
     def _call(self, node):
+        if isinstance(node.func, ast.Name) and node.func.id == "is_a_finite_number":  # batch 31 (T10)
+            return self._finite(node)
         if isinstance(node.func, ast.Name) and node.func.id in SUMMARY_WORDS:
             return self._summary(node)
         if isinstance(node.func, ast.Name) and node.func.id in TEXT_FUNCTIONS:
@@ -463,9 +509,26 @@ class _FormulaReader:
         Friday), worked out by Polars on both engines (families for 100 %, batches 1-2)."""
         name = node.func.id
         example = "add_working_days(sent, 10)" if name == "add_working_days" else "count_working_days(start, end)"
-        if node.keywords or any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) != 2:
+        if any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) != 2 or any(
+                k.arg != "skipping_dates" for k in node.keywords):
             what = "a date column and a number of days" if name == "add_working_days" else "two date columns"
-            raise self._error(f"{name}() takes {what}, for example {example}.")
+            other = [k.arg for k in node.keywords if k.arg == "holidays"]
+            hint = " holidays= is skipping_dates= in simplydata." if other else ""
+            raise self._error(f"{name}() takes {what}, for example {example}; skipping_dates=[\"2026-12-25\"] leaves "
+                              f"out dates too.{hint}")
+        if len(node.keywords) > 1:  # review of batch 32: Python's own reader keeps both, so say it plainly
+            raise self._error(f"skipping_dates= is given {len(node.keywords)} times in {name}(); give it once, with "
+                              "all the dates in one list.")
+        skipped = None
+        if node.keywords:  # batch 32 (S5): skipping_dates=["2026-12-25", ...] inside the formula
+            given = node.keywords[0].value
+            if not (isinstance(given, (ast.List, ast.Tuple)) and given.elts and all(
+                    isinstance(e, ast.Constant) and isinstance(e.value, str) for e in given.elts)):
+                raise self._error(f'skipping_dates= in {name}() needs a list of dates in quotes, for example '
+                                  f"{example[:-1]}, skipping_dates=['2026-12-25', '2026-12-26']).")
+            from .._dates import read_skipping_dates
+
+            skipped = read_skipping_dates([e.value for e in given.elts], name)
         first = self._column_name(node.args[0])
         if first is None:
             raise self._error(f"The first thing in {name}() is a column of dates, for example {example}.")
@@ -487,6 +550,8 @@ class _FormulaReader:
         for item in inside:
             if isinstance(item, str):
                 self._column(item, needs_number=False)
+        if skipped is not None:
+            inside.append(skipped)  # the third item: the days to leave out (NumPy datetime64[D])
         key = f"_simplydata_special_{len(self.steps)}_"
         self.specials.append((key, [], name))
         self.steps.append(("working_days", key, inside, name))
@@ -568,11 +633,14 @@ def _working_days(frame, key, inside, word):
             if data.schema[c] not in (pl.Date,) and not isinstance(data.schema[c], pl.Datetime):
                 raise SimplydataError(f'{word}() needs dates in "{c}". If it holds dates written as text, first '
                                       f'write table.turn_into_dates("{c}").')
+    # batch 32 (S5): skipping_dates= gives Polars the days to leave out (holidays=, as NumPy busdaycalendar)
+    holidays = [d.item() for d in inside[2]] if len(inside) > 2 else []
     if word == "add_working_days":
         days = pl.col(inside[1]) if isinstance(inside[1], str) else inside[1]
-        expr = pl.col(inside[0]).dt.add_business_days(days, roll="forward")
+        expr = pl.col(inside[0]).dt.add_business_days(days, holidays=holidays, roll="forward")
     else:
-        expr = pl.business_day_count(pl.col(inside[0]).cast(pl.Date), pl.col(inside[1]).cast(pl.Date)).cast(pl.Int64)
+        expr = pl.business_day_count(pl.col(inside[0]).cast(pl.Date), pl.col(inside[1]).cast(pl.Date),
+                                     holidays=holidays).cast(pl.Int64)
     values = data.select(expr.alias(key))[key]
     if not polars:
         values = _zone_clock._back_to_pandas(values, native.index)
@@ -670,9 +738,14 @@ def _ordinal(p) -> str:
     return f"{n}{end}"
 
 
-def _roll_with_pandas(frame, keys, columns, kind, window, offset, order, show, centre, percent):
+def _roll_with_pandas(frame, keys, columns, kind, window, offset, order, show, centre, percent, least=None,
+                      function=None, shape=None, exponential=None):
     """Rolling values from pandas (rolling(n, center=), rolling("7D", on=), expanding()), the frame being in
-    calculation order: one value per row, group by group."""
+    calculation order: one value per row, group by group.
+
+    batch 30 (approved by Manish 2026-11-28): least= is min_periods (needs_at_least=); function= is rolling().apply(f,
+    raw=True) or expanding().apply(f, raw=True) (by_running=); shape=(win_type, its options) is rolling(win_type=)
+    (window_shape=); exponential= holds the options of ewm(...) (weights="exponential")."""
     import numpy as np
     import pandas as pd
 
@@ -683,17 +756,25 @@ def _roll_with_pandas(frame, keys, columns, kind, window, offset, order, show, c
         data = part[columns].astype(float)
         if kind == "time":
             data.index = pd.DatetimeIndex(part[order[0]])
-        if kind == "all":
-            rolled = data.expanding(min_periods=1)
+        if exponential is not None:
+            rolled = data.ewm(**exponential)
+        elif kind == "all":
+            rolled = data.expanding(min_periods=1 if least is None else least)
         elif kind == "time":
-            rolled = data.rolling(offset, min_periods=1)
+            rolled = data.rolling(offset, min_periods=1 if least is None else least)
+        elif shape is not None:
+            rolled = data.rolling(window, center=centre, win_type=shape[0], min_periods=least)
         else:
-            rolled = data.rolling(window, center=centre)
-        if show in ("correlation", "covariance"):
+            rolled = data.rolling(window, center=centre, min_periods=least)
+        if function is not None:
+            values = rolled[columns[0]].apply(function, raw=True)
+        elif show in ("correlation", "covariance"):
             first = rolled[columns[0]]
             values = (first.corr if show == "correlation" else first.cov)(data[columns[1]])
         elif show == "percentile":
             values = rolled[columns[0]].quantile(percent / 100.0, interpolation="linear")
+        elif shape is not None:
+            values = getattr(rolled[columns[0]], ROLLING_PANDAS[show])(**shape[1])
         else:
             values = getattr(rolled[columns[0]], ROLLING_PANDAS[show])()
         out[rows] = np.asarray(values, dtype=float)
@@ -761,7 +842,9 @@ DATE_PARTS = ("year", "quarter", "month", "month name", "week", "day", "weekday"
               "year and month",
               # families for 100 %, batches 1-2 (approved by Manish 2026-11-28)
               "is month start", "is quarter start", "is quarter end", "is year start", "is year end", "month end",
-              "is working day", "unix time")
+              "is working day", "unix time",
+              # families for 100 %, batch 31 (T7): the parts of a second (Polars dt.millisecond ...)
+              "millisecond", "microsecond", "nanosecond")
 # the parts worked out by Polars on both engines (one rule on pandas and Polars tables)
 _POLARS_PARTS = ("is month start", "is quarter start", "is quarter end", "is year start", "is year end", "month end",
                  "is working day", "unix time")
@@ -769,7 +852,7 @@ _NOT_WHOLE_NUMBER_PARTS = ("month name", "weekday name", "date", "time", "is wee
                            "year and month", "is month start", "is quarter start", "is quarter end", "is year start",
                            "is year end", "month end", "is working day")
 # the parts that need a time of day in the column
-_TIME_PARTS = ("hour", "minute", "time", "second")
+_TIME_PARTS = ("hour", "minute", "time", "second", "millisecond", "microsecond", "nanosecond")
 
 # ---------------------------------------------------------------- tables phase, batch 2 (approved 2026-11-25)
 # add_column(from_column=<a date>, plus="1 month"): the units, and the narwhals dt.offset_by code of one of each
@@ -777,6 +860,8 @@ _TIME_PARTS = ("hour", "minute", "time", "second")
 DURATION_UNITS = {"second": "s", "minute": "m", "hour": "h", "day": "d", "week": "d", "month": "mo", "year": "y"}
 # add_column(by_subtracting=[end, start], counted_in=): the seconds in one of each unit
 COUNTED_IN = {"days": 86400, "hours": 3600, "minutes": 60, "weeks": 604800}
+# families for 100 %, batch 31 (T7): units below a second, counted by Polars dt.total_milliseconds() ...
+COUNTED_IN_BELOW_A_SECOND = ("milliseconds", "microseconds", "nanoseconds")
 # add_rank_column(when_tied=): the house words and the narwhals rank(method=) of each (pandas rank(method=),
 # Polars rank(method=); narwhals "ordinal" is pandas "first")
 WHEN_TIED = {"share the best place": "min", "share the average place": "average", "no gaps": "dense",
@@ -798,12 +883,33 @@ MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "
                "September", "October", "November", "December")
 WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 ROLLING_SHOWS = ("average", "total", "median", "smallest", "biggest", "standard deviation", "variance", "skewness",
-                 "kurtosis", "percentile", "count", "correlation", "covariance")
+                 "kurtosis", "percentile", "count", "correlation", "covariance",
+                 # batch 30 (approved by Manish 2026-11-28): pandas rolling().sem(), nunique(), rank(), first(), last()
+                 # (Polars rolling_rank, rolling_rank_by); one list for running and rolling (add_running_column)
+                 "standard error", "count of different values", "rank", "first", "last")
 ROLLING_PANDAS = {"average": "mean", "total": "sum", "median": "median", "smallest": "min", "biggest": "max",
                   "standard deviation": "std", "variance": "var", "skewness": "skew", "kurtosis": "kurt",
-                  "count": "count"}
+                  "count": "count", "standard error": "sem", "count of different values": "nunique", "rank": "rank",
+                  "first": "first", "last": "last"}
 ROLLING_LEAST = {"standard deviation": 2, "variance": 2, "skewness": 3, "kurtosis": 4, "correlation": 2,
-                 "covariance": 2}
+                 "covariance": 2, "standard error": 2}
+
+
+class _DefaultText(str):
+    """A default value that a word can tell from the same value typed by the user (show="average" typed with
+    by_running= is refused; the default is not). It prints and compares as the plain text."""
+
+
+class _DefaultWhole(int):
+    """A default whole number that a word can tell from the same number typed by the user (window=3 typed with
+    weights="exponential" is refused; the default is not)."""
+
+
+ROLLING_SHOW_DEFAULT = _DefaultText("average")
+ROLLING_WINDOW_DEFAULT = _DefaultWhole(3)
+BY_RUNNING_WINDOW_EXAMPLE = ('For example:\n  def my_range(values):\n      return max(values) - min(values)\n'
+                             '  table.add_rolling_column("range_3", from_column="sales", window=3, by_running=my_range)'
+                             '   (with sdata.get_example("shop"))')
 TEXT_PART_WAYS = (
     '  first_characters=3      the first 3 characters     table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)\n'
     "  last_characters=3       the last 3 characters\n"
@@ -980,7 +1086,8 @@ class ColumnWords:
     # ------------------------------------------------------------------ new columns
     def _work_out(self, step, name, formula=None, by_adding=None, by_subtracting=None, by_multiplying=None,
                   by_dividing=None, by_joining_text=None, separator=None, by_running=None, for_each=None,
-                  from_column=None, plus=None, minus=None, times=None, divide_by=None, value=None, counted_in=None):
+                  from_column=None, plus=None, minus=None, times=None, divide_by=None, value=None, counted_in=None,
+                  every=None):
         """The new values for add_column() and change_column(): (frame with the column, words for show_steps())."""
         if counted_in is not None and (by_subtracting is None or not isinstance(by_subtracting, (list, tuple)) or not
                                        all(isinstance(n, str) and n in self._columns and self._kind(n) == "date"
@@ -1016,6 +1123,11 @@ class ColumnWords:
                 'table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")'
                 '   (with sdata.get_example("marks"))'
             )
+        if every is not None and way != "a formula":
+            raise SimplydataError(
+                "every= goes with a formula that has a summary word in it and a date column in for_each_group_in=, "
+                'for example\ntable.add_column("share", "sales / total(sales) * 100", for_each_group_in="date", '
+                'every="month")   (with sdata.get_example("shop"))')
         if for_each is not None and way != "a formula":
             raise SimplydataError(
                 "for_each_group_in= only works with a formula that has a summary word in it, for example\n"
@@ -1033,7 +1145,27 @@ class ColumnWords:
                     raise SimplydataError(f'length() and count_text() work on text, but "{column}" holds '
                                           f'{self._kind(column)} values. Make it text first: '
                                           f'table.turn_into_text("{column}").')
+            from .text_date_words import yes_no_object_columns
+
+            # a pandas column of True, False and empty cells is held as objects; Polars holds it as Boolean: both are
+            # yes or no columns, read as pandas "boolean" for the formula (one answer on both engines)
+            mixed = yes_no_object_columns(self._frame, reader.yes_no_used)
+            for column in reader.yes_no_used:  # "resit if took_resit else marks" (batch 31, T15)
+                if self._kind(column) != "true/false" and column not in mixed:
+                    raise SimplydataError(f'After "if" comes a column of yes or no values (True or False), but '
+                                          f'"{column}" holds {self._kind(column)} values. Make one first, such as '
+                                          'table.add_column("usable", "is_a_finite_number(marks)").')
             keys = self._group_keys(for_each, share_example)
+            periods = {}
+            if every is not None:  # batch 30: a value from each row's month (pandas resample().transform)
+                if not any(self._frame.schema[k].is_temporal() for k in keys):
+                    raise SimplydataError("every= groups dates by their month (or week, year ...), so it needs a "
+                                          'column of dates in for_each_group_in=, such as for_each_group_in="date".\n'
+                                          'For example: table.add_column("share", "sales / total(sales) * 100", '
+                                          'for_each_group_in="date", every="month")   (with sdata.get_example("shop"))')
+                copies = {k: f"_simplydata_period_{i}_" for i, k in enumerate(keys)}
+                frame = nw.maybe_reset_index(self._frame).with_columns(nw.col(k).alias(c) for k, c in copies.items())
+                frame, periods = self._periods("add_column", frame, list(copies.values()), every)
             if keys and not reader.summaries:
                 raise SimplydataError(
                     "for_each_group_in= only matters when the formula has a summary word in it, such as total(marks) or "
@@ -1041,11 +1173,24 @@ class ColumnWords:
                 )
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
-                frame, temporary = _apply_summaries(self._frame, reader, keys)
+                start = frame if periods else self._frame
+                if mixed:  # pandas "boolean" for the formula; the table keeps its own columns
+                    start = start.with_columns([nw.from_native(start[c].to_native().astype("boolean"),
+                                                               series_only=True).alias(c) for c in mixed])
+                if periods:
+                    frame, temporary = _apply_summaries(start, reader, list(copies.values()))
+                    temporary = temporary + list(copies.values())
+                else:
+                    frame, temporary = _apply_summaries(start, reader, keys)
                 frame = frame.with_columns(expr.alias(name))
+                if mixed:
+                    original = nw.maybe_reset_index(self._frame) if periods else self._frame
+                    frame = frame.with_columns([original[c] for c in mixed])
             if temporary:
                 frame = frame.drop(temporary)
-            words = formula + (f" (summaries for each {', '.join(map(str, keys))})" if keys else "")
+            each = ", ".join(f"{k} (by {periods[copies[k]]})" if periods and copies[k] in periods else str(k)
+                             for k in keys)
+            words = formula + (f" (summaries for each {each})" if keys else "")
             return frame, words
 
         if way == "value=":
@@ -1144,8 +1289,12 @@ class ColumnWords:
         elif types[1] == nw.Date and types[0] != nw.Date:
             b = b.cast(types[0])
         unit = "days" if counted_in is None else counted_in
+        if unit in COUNTED_IN_BELOW_A_SECOND:  # families for 100 %, batch 31 (T7)
+            from .text_date_words import sub_second_difference
+
+            return sub_second_difference(self, name, end, start, unit)
         if unit not in COUNTED_IN:
-            raise choice_error("add_column", "counted_in", counted_in, list(COUNTED_IN))
+            raise choice_error("add_column", "counted_in", counted_in, [*COUNTED_IN, *COUNTED_IN_BELOW_A_SECOND])
         size = COUNTED_IN[unit]
         seconds = (a - b).dt.total_seconds()
         # whole units, counted towards zero: 1 day 23 hours is 1 day, and -1 day 23 hours is -1 day (as Polars
@@ -1247,6 +1396,7 @@ class ColumnWords:
         divide_by=None,
         value=None,
         counted_in=None,
+        every=None,
     ) -> _Same:
         """Add a new column, worked out from other columns in plain words or with a formula.
 
@@ -1263,7 +1413,9 @@ class ColumnWords:
         Days between two dates: by_subtracting=["end", "start"] with two date columns gives
         the number of whole days from start to end (a part of a day is not counted).
         counted_in="hours" (or "minutes", "weeks") counts whole hours instead, as Polars
-        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1):
+        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1); "milliseconds",
+        "microseconds" and "nanoseconds" count the parts of a second (Polars dt.total_milliseconds() ..., on both
+        engines, in whole numbers):
           table.add_column("hours", by_subtracting=["end", "start"], counted_in="hours")
         A date some time later or earlier: from_column= a date column with plus= or minus= a number
         and a unit, "30 days", "2 weeks", "1 month", "1 year" or "12 hours" (pandas + pd.DateOffset(months=1),
@@ -1276,6 +1428,10 @@ class ColumnWords:
         give one value for the whole column, or for each group with for_each_group_in=:
           table.add_column("share", "marks / total(marks) * 100", for_each_group_in="class")
         gives each mark as a percent of its class total (with sdata.get_example("marks")).
+        every="month" (or "hour", "day", "week", "quarter", "year") groups a date column in for_each_group_in= by its
+        month, as find_summary_of(every=) does, and gives each row a value from its own month (pandas
+        resample("MS").transform, Polars over(dt.truncate("1mo"))):
+          table.add_column("share", "sales / total(sales) * 100", for_each_group_in="date", every="month")
 
         by_running= runs a function you wrote once for each row. This is ordinary Python:
         the function gets the row (row["marks"] is that row's mark; an empty cell is None)
@@ -1288,7 +1444,7 @@ class ColumnWords:
         frame, words = self._work_out(
             "add_column", name, formula, by_adding, by_subtracting, by_multiplying, by_dividing, by_joining_text,
             separator, by_running, for_each_group_in, from_column, plus, minus, times, divide_by, value,
-            counted_in=counted_in)
+            counted_in=counted_in, every=every)
         return self._finish(name, frame, f'add column "{name}" = {words}')
 
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"units": "counted_in"})
@@ -1637,6 +1793,8 @@ class ColumnWords:
         start", "is year end" (True or False, as pandas dt.is_month_start ...), "month end" (the date of the last
         day of the month, Polars dt.month_end()), "is working day" (Monday to Friday, as NumPy is_busday and
         Polars dt.is_business_day()) and "unix time" (seconds since 1 January 1970 UTC, Polars dt.epoch("s")).
+        "millisecond" (0 to 999), "microsecond" and "nanosecond" are the part of each time within its second, for
+        sensor and log data (Polars dt.millisecond(), dt.microsecond(), dt.nanosecond(), on both engines).
         As pandas dt.normalize(), dt.time, dt.second, dt.dayofweek >= 5,
         dt.days_in_month, dt.is_month_end, dt.is_leap_year and dt.strftime("%Y-%m"), and Polars
         dt.truncate("1d"), dt.time(), dt.second(), dt.weekday() >= 6, dt.days_in_month(),
@@ -1666,6 +1824,10 @@ class ColumnWords:
         dtype = self._frame.schema[from_column]
         if part in _TIME_PARTS and dtype == nw.Date:
             raise SimplydataError(f'"{from_column}" holds dates without a time of day, so it has no {part}s.')
+        if part in ("millisecond", "microsecond", "nanosecond"):  # families for 100 %, batch 31 (T7)
+            from .text_date_words import sub_second_part
+
+            return sub_second_part(self, name, from_column, part)
         col = nw.col(from_column)
         zoned = _zone_clock.on_pandas_with_zone(self._frame, [from_column])
         if part == "week" and not zoned:
@@ -1759,13 +1921,24 @@ class ColumnWords:
 
     # ------------------------------------------------------------------ text
     @friendly
-    def split_column(self: _Same, column=None, separator=" ", into=None) -> _Same:
+    def split_column(self: _Same, column=None, separator=None, into=None, written_as=None,
+                     from_the_end=False) -> _Same:
         """Split a text column into several columns at a separator, such as a comma or a space.
 
-        into= names the new columns; they take the place of the old column. The last new
+        separator= is a space unless you give another; into= names the new columns; they take the place of
+        the old column. The last new
         column keeps the rest of the text when there are more pieces. Spaces at the ends of
         each piece are removed, and missing pieces give empty cells.
           table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])   (with sdata.get_example("fruit"))
+        written_as="json" reads JSON text in each cell ({"site": "N1", "depth": 12}) into one column for each field,
+        named after it; a record inside a record gives "site.name" columns (as sdata.table names them for a .json
+        file), and a list its values joined with ";". A record (struct) column, as Parquet files and Polars keep
+        them, splits the same way without written_as=. As Polars str.json_decode() and unnest() on both engines
+        (pandas json_normalize gives the same columns):
+          table.split_column("raw", written_as="json")
+        from_the_end=True splits at the last separators instead, so the first new column keeps the rest of the
+        text (pandas str.rsplit, on both engines; with two columns it is str.rpartition without the separator):
+          table.split_column("file", separator=".", into=["name", "ending"], from_the_end=True)
         """
         step = "split_column"
         example = ('For example: table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])'
@@ -1773,6 +1946,14 @@ class ColumnWords:
         if not isinstance(column, str):
             raise SimplydataError(f".split_column() needs the column to split first.\n{example}")
         self._need_columns(column)
+        from .text_date_words import is_record_column, split_record_column
+
+        if written_as is not None or is_record_column(self._frame, column):  # families for 100 %, batch 31 (T4)
+            if from_the_end is not False:
+                raise SimplydataError("from_the_end=True splits text at a separator; a JSON or record column splits "
+                                      "into its fields, so leave from_the_end= out there.")
+            return split_record_column(self, column, written_as, into, separator)
+        separator = " " if separator is None else separator
         self._text_of(step, column, example)
         if not isinstance(separator, str) or separator == "":
             raise SimplydataError(f'separator= should be the text to split at, like separator="," or separator=" ".\n{example}')
@@ -1780,6 +1961,8 @@ class ColumnWords:
             raise SimplydataError(f"into= needs a list of two or more names for the new columns.\n{example}")
         if len(set(into)) != len(into):
             raise SimplydataError("into= needs different names for the new columns.")
+        if not isinstance(from_the_end, bool):
+            raise SimplydataError("from_the_end= needs True or False (no quotes).")
         taken = [n for n in into if n in self._columns and n != column]
         if taken:
             raise SimplydataError(
@@ -1788,7 +1971,15 @@ class ColumnWords:
             )
         k = len(into)
         native = self._frame[column].to_native()
-        if self._frame.implementation.is_polars():
+        if from_the_end:  # batch 32 (S6): pandas str.rsplit on both engines (Polars has no split from the end)
+            import pandas as pd
+
+            split = self._frame[column].to_pandas().astype(object).str.rsplit(separator, n=k - 1, expand=True)
+            cells = [[None if pd.isna(v) else str(v) for v in split[i]] if i in split.columns else [None] * len(split)
+                     for i in range(k)]
+            frame = self._frame.with_columns([nw.new_series(n, c, nw.String, backend=self._frame.implementation)
+                                              for n, c in zip(into, cells)])
+        elif self._frame.implementation.is_polars():
             parts = native.str.splitn(separator, k)
             pieces = [parts.struct.field(f"field_{i}").rename(into[i]) for i in range(k)]
         else:
@@ -1797,8 +1988,9 @@ class ColumnWords:
             split = native.str.split(separator, n=k - 1, expand=True, regex=False)
             pieces = [split[i].rename(into[i]) if i in split.columns
                       else pd.Series(None, index=native.index, dtype=native.dtype, name=into[i]) for i in range(k)]
-        frame = self._frame.with_columns([nw.from_native(p, series_only=True).cast(nw.String).alias(n)
-                                          for p, n in zip(pieces, into)])
+        if not from_the_end:
+            frame = self._frame.with_columns([nw.from_native(p, series_only=True).cast(nw.String).alias(n)
+                                              for p, n in zip(pieces, into)])
         frame = frame.with_columns([_blank_to_empty(nw.col(n).str.strip_chars()).alias(n) for n in into])
         position = self._columns.index(column)
         others = [c for c in self._columns if c != column]
@@ -1806,16 +1998,18 @@ class ColumnWords:
         source = "_simplydata_source_"
         filled_frame = (frame.with_columns(self._frame[column].alias(source))
                         .filter(~_blank_to_empty(nw.col(source).cast(nw.String)).is_null()))
+        rest = into[0] if from_the_end else into[-1]  # the column that keeps the rest of a longer text
         short = int(filled_frame.select(nw.col(into[-1]).is_null().cast(nw.Int64).sum()).item() or 0) if len(filled_frame) else 0
-        longer = int(filled_frame.select(nw.col(into[-1]).str.contains(separator, literal=True).fill_null(False)
+        longer = int(filled_frame.select(nw.col(rest).str.contains(separator, literal=True).fill_null(False)
                                          .cast(nw.Int64).sum()).item() or 0) if len(filled_frame) else 0
         gone = "" if column in into else f' The column "{column}" is replaced by them.'
-        print(f'Split "{column}" at {_plain(separator)} into {", ".join(into)}.{gone}')
+        where = " from the end (pandas str.rsplit)" if from_the_end else ""
+        print(f'Split "{column}" at {_plain(separator)}{where} into {", ".join(into)}.{gone}')
         if short:
             print(f"{_cells_word(short)} had fewer than {k} pieces, so {into[-1]} is empty there.")
         if longer:
-            print(f"{_cells_word(longer)} had more than {k} pieces; the rest stays in {into[-1]}.")
-        return self._change(f"split {column} at {_plain(separator)} into {', '.join(into)}", frame)
+            print(f"{_cells_word(longer)} had more than {k} pieces; the rest stays in {rest}.")
+        return self._change(f"split {column} at {_plain(separator)}{where} into {', '.join(into)}", frame)
 
     @friendly(renamed={"pattern": "matches_pattern"},
               pointers={"case": "capitals_matter= (case=False is capitals_matter=False)",
@@ -1931,7 +2125,8 @@ class ColumnWords:
     @friendly(renamed={"pattern": "matches_pattern"})
     def add_column_with_part_of_text(self: _Same, name=None, from_column=None, first_characters=None, last_characters=None,
                                      characters=None, before=None, after=None, matches_pattern=None,
-                                     every_match=False, separator=None, position_of=None) -> _Same:
+                                     every_match=False, separator=None, position_of=None,
+                                     from_json_path=None, from_the_end=False) -> _Same:
         """Add a column with one part of each text, such as its first letters or the text before a mark.
 
         Choose one way:
@@ -1952,6 +2147,12 @@ class ColumnWords:
         position_of="an" gives where a piece of text starts, counting from 1, and an empty cell where it is not
         found (pandas str.find, plus 1; capital letters matter):
           table.add_column_with_part_of_text("where_an", from_column="name", position_of="an")
+        from_json_path="site.name" gives one value out of JSON text in each cell (the field names joined with dots),
+        as text, and an empty cell where there is no such value (Polars str.json_path_match("$.site.name"), on both
+        engines):
+          table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")
+        from_the_end=True with position_of= gives where the last one starts (pandas str.rfind, plus 1):
+          table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)
         """
         step = "add_column_with_part_of_text"
         example = ('For example: table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)'
@@ -1967,15 +2168,24 @@ class ColumnWords:
             raise SimplydataError("separator= goes with every_match=True: it is what goes between the pieces.")
         options = {"first_characters": first_characters, "last_characters": last_characters,
                    "characters": characters, "before": before, "after": after, "pattern": matches_pattern,
-                   "position_of": position_of}
+                   "position_of": position_of, "from_json_path": from_json_path}
         given = [k for k, v in options.items() if v is not None]
         if len(given) != 1:
             start = "needs one way to say which part" if not given else f"was given {len(given)} ways at once"
             raise SimplydataError(f"add_column_with_part_of_text() {start}. Choose one:\n{TEXT_PART_WAYS}")
         option = given[0]
         value = options[option]
+        if not isinstance(from_the_end, bool):
+            raise SimplydataError("from_the_end= needs True or False (no quotes).")
+        if from_the_end and option != "position_of":
+            raise SimplydataError('from_the_end=True goes with position_of=: where the last one starts, such as '
+                                  'position_of="an", from_the_end=True.')
         if option == "position_of":  # families for 100 %, batches 1-2
-            return self._text_position(name, from_column, value)
+            return self._text_position(name, from_column, value, from_the_end)
+        if option == "from_json_path":  # families for 100 %, batch 31 (T5)
+            from .text_date_words import json_path_column
+
+            return json_path_column(self, name, from_column, value)
         if every_match is True:
             return self._every_match(name, from_column, matches_pattern, ";" if separator is None else separator)
         if option in ("first_characters", "last_characters"):
@@ -2026,13 +2236,15 @@ class ColumnWords:
             print(f'{_cells_word(n)} of {from_column} had {missing}, so "{name}" is empty there.')
         return self._finish(name, frame, f'add text part column "{name}" = {words}')
 
-    def _text_position(self, name, from_column, piece):
+    def _text_position(self, name, from_column, piece, from_the_end=False):
         """position_of="an": where the piece starts, counting from 1, or empty (pandas str.find + 1, on both engines:
-        it counts characters, where Polars str.find counts bytes)."""
+        it counts characters, where Polars str.find counts bytes). from_the_end=True (batch 32, S6): the last one
+        (pandas str.rfind + 1)."""
         if not isinstance(piece, str) or piece == "":
             raise SimplydataError('position_of= is a piece of text in quotes, such as position_of="an".')
         native = self._frame[from_column].to_pandas()
-        found = native.str.find(piece)  # pandas str.find: -1 where it is not there
+        # pandas str.find / str.rfind: -1 where it is not there
+        found = native.str.rfind(piece) if from_the_end else native.str.find(piece)
         values = (found + 1).where((found >= 0) & native.notna())
         cells = [None if v != v else float(v) for v in values.to_numpy(dtype=float)]  # empty, not NaN, on Polars
         column = nw.new_series(name, cells, nw.Float64, backend=self._frame.implementation)
@@ -2042,7 +2254,8 @@ class ColumnWords:
         n = int(((found < 0) & native.notna()).sum())
         if n:
             print(f'{_cells_word(n)} of {from_column} had no {_plain(piece)}, so "{name}" is empty there.')
-        return self._finish(name, frame, f'add text part column "{name}" = position of {_plain(piece)} in '
+        last = "the last " if from_the_end else ""
+        return self._finish(name, frame, f'add text part column "{name}" = position of {last}{_plain(piece)} in '
                                          f"{from_column}")
 
     def _every_match(self, name, from_column, pattern, separator):
@@ -2095,8 +2308,12 @@ class ColumnWords:
         return int(rows_back)
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def add_rolling_column(self: _Same, name=None, from_column=None, window=3, show="average", for_each_group_in=None, sorted_by=None,
-                           centre=False, percent=None, center=None, with_column=None) -> _Same:
+    def add_rolling_column(self: _Same, name=None, from_column=None, window=ROLLING_WINDOW_DEFAULT,
+                           show=ROLLING_SHOW_DEFAULT, for_each_group_in=None, sorted_by=None,
+                           centre=False, percent=None, center=None, with_column=None, by_running=None,
+                           window_shape=None,
+                           weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
+                           start_from_first_value=True, empty_cells="keep") -> _Same:
         """Add a rolling (moving) summary: for each row, the average of this row and the rows just before it.
 
         window= is how many rows go into each summary (this row and the window - 1 rows
@@ -2114,7 +2331,37 @@ class ColumnWords:
         day and the 6 days before, with whatever readings fall in it (sorted_by= a date column; empty
         cells are left out), as pandas rolling("7D"). centre=True puts the window's middle on the row (an odd window such as 7), as R
         stats::filter(x, rep(1/7, 7), sides = 2).
+        show="first", "last", "count of different values", "rank" (the place of this row's value in its window, 1 for
+        the smallest, ties sharing the average place) and "standard error" (pandas rolling().first(), last(),
+        nunique(), rank(), sem(); Polars rolling_rank and, with window="7 days", rolling_rank_by):
+          table.add_rolling_column("rank_in_week", from_column="sales", window="7 days", show="rank", sorted_by="date")
+        by_running= runs a function you wrote on each window: it gets the window's filled values as a list of numbers
+        and gives back one number (pandas rolling().apply(f), Polars rolling_map):
+          def my_range(values):
+              return max(values) - min(values)
+          table.add_rolling_column("range_3", from_column="sales", window=3, by_running=my_range)
+        window_shape="hann" (or "triangle", "hamming", ("gaussian", 2) ...: the windows of sdata.make_window_shape)
+        weighs the rows of each window, high in the middle (pandas rolling(win_type=) with SciPy's windows), with
+        show="average", "total", "variance" or "standard deviation". Give centre=True too, so the high middle sits
+        on the row itself (a trailing hann window of 3 rows weighs only the row before).
+        weights="exponential" with half_life=, span= or alpha= (as on add_smoothed_column) gives the exponentially
+        weighted "standard deviation", "variance", "total", "correlation" or "covariance" of all the rows so far
+        (pandas ewm(), Polars ewm_std, ewm_var, ewm_sum); the weighted average itself is add_smoothed_column(
+        test_method="exponential"). start_from_first_value=True (the default, as add_smoothed_column) starts the
+        weights at the first value (pandas adjust=False); start_from_first_value=False gives the weights that start
+        afresh at each row (pandas and Polars adjust=True, their default); show="total" always adds each value to
+        the weighted total before it (pandas ewm().sum() and Polars ewm_sum, adjust=True). empty_cells="keep" (the
+        default, as pandas and Polars) counts an empty cell as a step in the weights, "leave out" skips it; the row
+        of an empty cell stays empty. half_life="2 days" with sorted_by= a date column weighs by time (show="total",
+        Polars ewm_sum_by).
+          table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10,
+                                   show="standard deviation", sorted_by="date")
+        needs_at_least=3 gives an answer once a window holds 3 filled values (pandas min_periods, Polars min_samples);
+        without it a window of rows must be full, and a window of time or exponential weights needs one value.
         """
+        from .windows_groups import (check_needs_at_least, check_time_half_life, read_exponential, read_window_shape,
+                                     window_function)
+
         step = "add_rolling_column"
         example = ('For example: table.add_rolling_column("rain_3_months", from_column="rain", window=3, '
                    'for_each_group_in="city", sorted_by="month_number")   (with sdata.get_example("weather"))')
@@ -2122,7 +2369,31 @@ class ColumnWords:
             centre = center
         if not isinstance(centre, bool):
             raise SimplydataError("centre= should be True or False.")
-        self._check_choice(step, "show", show, ROLLING_SHOWS)
+        exponential = weights is not None
+        if weights is not None and (not isinstance(weights, str) or weights.strip().lower() != "exponential"):
+            raise SimplydataError('weights= on add_rolling_column is "exponential" (with half_life=, span= or alpha=); '
+                                  'a window weighted high in the middle is window_shape="hann".')
+        if not exponential:
+            for option, value in (("half_life", half_life), ("span", span), ("alpha", alpha)):
+                if value is not None:
+                    raise SimplydataError(f'{option}= goes with weights="exponential", such as weights="exponential", '
+                                          f"{option}=10.")
+            if start_from_first_value is not True:
+                raise SimplydataError('start_from_first_value= goes with weights="exponential".')
+            if empty_cells != "keep":
+                raise SimplydataError('empty_cells= goes with weights="exponential"; in a window of rows an empty cell '
+                                      "gives an empty answer unless needs_at_least= is smaller than the window.")
+        function, fname = None, None
+        if by_running is not None:
+            if show is not ROLLING_SHOW_DEFAULT:
+                raise SimplydataError(f'Give show= or by_running=, not both: by_running= is the summary of each window '
+                                      f'(show="{show}" was given too).')
+            if exponential or window_shape is not None:
+                raise SimplydataError("by_running= goes with a window of rows or of time, not with weights= or "
+                                      "window_shape=.")
+            function, fname = window_function(by_running, step, BY_RUNNING_WINDOW_EXAMPLE)
+        else:
+            self._check_choice(step, "show", show, ROLLING_SHOWS)
         pair = show in ("correlation", "covariance")
         if with_column is not None:  # families for 100 %, batches 1-2: from_column="temp", with_column="oxygen"
             if not pair:
@@ -2148,8 +2419,26 @@ class ColumnWords:
                 raise SimplydataError('show="percentile" needs percent= from 0 to 100, such as percent=90.')
         elif percent is not None:
             raise SimplydataError('percent= goes with show="percentile".')
+        if exponential and window_shape is not None:
+            raise SimplydataError('window_shape= and weights="exponential" are two ways to weigh the rows; give one.')
         kind, offset, size_words = "rows", None, None
-        if isinstance(window, str):
+        least = check_needs_at_least(needs_at_least)
+        shape, ewm, polars_time, weight_words = None, None, None, ""
+        if exponential:
+            if window is not ROLLING_WINDOW_DEFAULT:
+                raise SimplydataError('window= does not go with weights="exponential": every row so far counts, with '
+                                      "a weight that halves every half_life= rows.")
+            if centre:
+                raise SimplydataError('centre=True does not go with weights="exponential".')
+            if isinstance(half_life, str):
+                polars_time = check_time_half_life(half_life, show, order, self._frame.schema, start_from_first_value,
+                                                   needs_at_least, empty_cells, span, alpha)
+                weight_words = f"a weight that halves every {polars_time[1]} of {order[0]}"
+            else:
+                ewm, weight_words, _ = read_exponential(show, half_life, span, alpha, start_from_first_value,
+                                                        empty_cells, least, step)
+            kind = "exponential"
+        elif isinstance(window, str):
             text = window.strip().lower()
             if text == "all":
                 # accepted, not taught: running values have their own word, add_running_column
@@ -2167,11 +2456,17 @@ class ColumnWords:
                     raise SimplydataError(f'window="{window}" needs sorted_by= one column of dates or times, such as '
                                           'sorted_by="date".')
                 kind = "time"
+                if not self._frame.filter(nw.col(order[0]).is_null()).is_empty():
+                    raise SimplydataError(f'window="{window}" needs a date in every row of "{order[0]}", but some are '
+                                          "empty. Remove those rows first: "
+                                          f'table.remove_rows_with_empty_cells_in("{order[0]}").')
                 offset = {"second": "s", "minute": "min", "hour": "h", "day": "D", "week": "W"}[unit]
                 offset = f"{count * 7}D" if unit == "week" else f"{count}{offset}"
                 size_words = _dates.every_words(count, unit) if count > 1 else f"1 {unit}"
             if centre:
                 raise SimplydataError(f'centre=True goes with a window of rows, such as window=7, not window="{window}".')
+            if window_shape is not None:
+                read_window_shape(window_shape, show, window, step)
         else:
             if not _whole_number(window) or window < 1:
                 raise SimplydataError(f"window= should be a whole number of rows, like window=3.\n{example}")
@@ -2179,18 +2474,44 @@ class ColumnWords:
             if centre and window % 2 == 0:
                 raise SimplydataError("A centred window needs an odd number of rows, like 7; for a 12-month season use "
                                       "add_trend_and_season.")
-            least = ROLLING_LEAST.get(show, 1)
-            if window < least:
-                raise SimplydataError(f"A {show} needs at least {least} values, so use window={least} or more.")
+            least = check_needs_at_least(needs_at_least, window)
+            need = ROLLING_LEAST.get(show, 1) if function is None else 1
+            if window < need:
+                raise SimplydataError(f"A {show} needs at least {need} values, so use window={need} or more.")
+            if window_shape is not None:
+                shape = read_window_shape(window_shape, show, window, step)
 
-        simple = kind == "rows" and not centre and show in ("average", "total", "median", "smallest", "biggest",
-                                                             "standard deviation")
+        simple = (kind == "rows" and not centre and least is None and function is None and shape is None
+                  and show in ("average", "total", "median", "smallest", "biggest", "standard deviation"))
 
         def make(frame, over):
+            if polars_time is not None:  # Polars ewm_sum_by on both engines: weights by time
+                import polars as pl
+
+                native = pl.from_pandas(frame.select(*columns, *order, *keys).to_pandas())
+                expr = pl.col(columns[0]).cast(pl.Float64).ewm_sum_by(order[0], half_life=polars_time[0])
+                values = native.select((expr.over(keys) if keys else expr).alias("v"))["v"].to_list()
+                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
+            if show == "rank" and centre and function is None:
+                # pandas rolling(center=True).rank() ranks the last value of each window, not the middle one: Polars
+                # rolling_rank(center=True) ranks this row's value, on both engines
+                import polars as pl
+
+                native = pl.from_pandas(frame.select(*columns, *keys).to_pandas())
+                expr = pl.col(columns[0]).cast(pl.Float64).rolling_rank(window, min_samples=least, center=True)
+                values = native.select((expr.over(keys) if keys else expr).alias("v"))["v"].to_list()
+                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
             if not simple:
                 values = _roll_with_pandas(frame.to_pandas(), keys, columns, kind, window, offset, order, show,
-                                           centre, percent)
-                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
+                                           centre, percent, least=least, function=function,
+                                           shape=None if shape is None else shape[:2], exponential=ewm)
+                frame = frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
+                if kind == "exponential":  # the row of an empty cell stays empty (as Polars ewm_*; pandas carries on)
+                    filled = ~nw.col(columns[0]).is_null()
+                    for other in columns[1:]:
+                        filled = filled & ~nw.col(other).is_null()
+                    frame = frame.with_columns(nw.when(filled).then(nw.col(name)).alias(name))
+                return frame
             col = nw.col(from_column)
             if show in ("average", "total", "standard deviation"):
                 expr = {"average": col.rolling_mean, "total": col.rolling_sum,
@@ -2217,19 +2538,36 @@ class ColumnWords:
             return nw.from_native(native, eager_only=True)
 
         group, how = self._order_words(keys, order)
-        what = (f"{show} of {columns[0]} and {columns[1]}" if pair else
+        what = (f"{fname.replace('()', '')}(values) of {from_column}" if function is not None else
+                f"{show} of {columns[0]} and {columns[1]}" if pair else
                 f"{_ordinal(percent)} percentile of {from_column}" if show == "percentile" else
-                f"number of readings of {from_column}" if show == "count" else f"{show} of {from_column}")
-        if kind == "all":
-            span = "all the rows from the first up to and including this row (empty cells left out)"
+                f"number of readings of {from_column}" if show == "count" else
+                f"place (rank) of {from_column}" if show == "rank" else f"{show} of {from_column}")
+        if kind == "exponential":
+            what = f"exponentially weighted {what}"
+            start = (", each value plus the weighted total before it (the weights start afresh: pandas ewm().sum() "
+                     "and Polars ewm_sum, adjust=True; start_from_first_value= does not change a total)"
+                     if show == "total" else
+                     ", starting from the first value (pandas adjust=False)" if start_from_first_value else
+                     ", the weights starting afresh at each row (pandas adjust=True)")
+            empties = ("" if polars_time is not None else
+                       "; an empty cell counts as a step" if empty_cells == "keep" else "; empty cells are skipped")
+            span_words = f"all the rows up to and including this row, with {weight_words}{start}{empties}"
+        elif kind == "all":
+            span_words = "all the rows from the first up to and including this row (empty cells left out)"
         elif kind == "time":
-            span = f"the {size_words} up to and including this row's {order[0]} (empty cells left out)"
+            span_words = f"the {size_words} up to and including this row's {order[0]} (empty cells left out)"
         elif centre:
-            span = f"the {window} rows centred on this row"
+            span_words = f"the {window} rows centred on this row"
         else:
-            span = "this row only" if window == 1 else f"this row and the {_rows_word(window - 1)} before it"
-        print(f'Each "{name}" is the {what} in {span}{group}, {how}.')
-        size = {"all": "all rows so far", "time": size_words}.get(kind, _rows_word(window) if kind == "rows" else "")
+            span_words = "this row only" if window == 1 else f"this row and the {_rows_word(window - 1)} before it"
+        if shape is not None:
+            span_words += f", weighted by a {shape[2]} window (pandas rolling(win_type=))"
+        if least is not None:
+            span_words += f", once it holds at least {least} filled value{'s' if least != 1 else ''}"
+        print(f'Each "{name}" is the {what} in {span_words}{group}, {how}.')
+        size = {"all": "all rows so far", "time": size_words, "exponential": "all rows so far"}.get(
+            kind, _rows_word(window) if kind == "rows" else "")
         return self._row_after_row(name, keys, order, make,
                                    f'add rolling column "{name}" = {what} over {size}{group}')
 

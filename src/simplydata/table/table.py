@@ -18,6 +18,7 @@ from .factor_words import HiddenFactorWords
 from .fitting import FittingWords
 from .forecasts import ForecastWords
 from .full_words import FullWords
+from .windows_groups import WindowGroupWords  # batch 30: run_on_each_group
 from .lines_more import LinesMoreWords
 from .meta_words import MetaWords
 from .model_tools import ModelToolWords
@@ -39,6 +40,7 @@ from .stat_tests import StatTestWords
 from .summaries import SummaryWords
 from .survival import SurvivalWords
 from .survival_more import SurvivalMoreWords
+from .text_date_words import TextDateWords  # families for 100 %, batch 31 (T1-T15)
 from .survey_words import SurveyWords
 from .time_series import TimeSeriesWords
 from .time_steps import TimeStepWords
@@ -49,7 +51,7 @@ class Table(PositionWords, RowWords, ColumnWords, SummaryWords, StatTestWords, M
             TimeSeriesWords, TimeStepWords, ForecastWords, SignalTableWords, SignalMoreTableWords, BetweenWords,
             DistributionTableWords, CheckingMoreWords, MetaWords, CommunityWords, HiddenFactorWords, PlaceWords,
             CausalWords, SurveyWords, MoreTableWords, MoreTableWords2, MoreTableWordsThree, NearestWords, PointWords,
-            FullWords,
+            FullWords, WindowGroupWords, TextDateWords,
             BaseTable):
     """A table. Make one with sdata.table(...), then add steps: table.keep_rows_where(...), table.sort_by(...)."""
 
@@ -71,7 +73,8 @@ _READING_POINTERS = {"header": 'column_names=["time", "temperature"] for a file 
           pointers=_READING_POINTERS)
 def table(data=None, sheet=None, fast: bool = False, separator=None, decimal_mark=None, thousands_mark=None,
           empty_values=None, skip_rows=None, encoding=None, table_number=None, read_as_text=None, columns=None,
-          column_names=None, skip_lines_starting_with=None, table_name=None, fixed_widths=None) -> Table:
+          column_names=None, skip_lines_starting_with=None, table_name=None, fixed_widths=None,
+          one_row_per_line=False, in_table=None) -> Table:
     """Start a table.
 
     sdata.table(sdata.get_example("marks"))         a practice table
@@ -146,6 +149,13 @@ def table(data=None, sheet=None, fast: bool = False, separator=None, decimal_mar
     read_clipboard); table.save("clipboard") copies the table, to paste into Excel. Nothing leaves this
     computer. A .json file whose rows hold values inside values ({"site": {"name": "N1"}}) gets a column
     for each part (site.name), as pandas json_normalize.
+    .avro files are read by Polars read_avro and .orc files by pandas read_orc (with pyarrow).
+    one_row_per_line=True reads any text file (a log, a FASTA file, a word list) as one text column, "line", one
+    row for each line as written (Polars read_lines):
+    sdata.table("run.log", one_row_per_line=True)
+    .h5 and .hdf5 files are read by pandas read_hdf (in_table= picks one table, the mirror of table.save(in_table=))
+    and .ods spreadsheets by Polars read_ods (the first sheet); both need pip install "simplydata[files]".
+    sdata.table("store.h5", in_table="samples")
     """
     if not isinstance(fast, bool):
         raise SimplydataError("fast= should be True or False.")
@@ -155,5 +165,6 @@ def table(data=None, sheet=None, fast: bool = False, separator=None, decimal_mar
                               empty_values=empty_values, skip_rows=skip_rows, encoding=encoding,
                               table_number=table_number, read_as_text=read_as_text, columns=columns,
                               column_names=column_names, skip_lines_starting_with=skip_lines_starting_with,
-                              table_name=table_name, fixed_widths=fixed_widths)
+                              table_name=table_name, fixed_widths=fixed_widths,
+                              one_row_per_line=one_row_per_line, in_table=in_table)
     return Table(data, sheet=sheet, fast=fast, _reading=reading)

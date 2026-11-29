@@ -5,6 +5,328 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: a pandas table drops its row index when it is made
+
+- simplydata tables keep no row index, and `sdata.table(df)` now drops the index as the table is made (as every
+  step already did), so every word works on the rows in the order they stand; the index is not kept as a column,
+  and your own `df` keeps it. Row order and values were always right; no answer changes.
+  Until now the index stayed until the first step, so `table.as_pandas()` straight after `sdata.table(df)` gave it
+  back. A new test runs 51 words on a table with a shuffled index (unsorted numbers, text, repeated labels, two
+  levels, dates, a named index) and on the same table numbered 0, 1, 2 ..., on both engines: the answers are the
+  same row by row, with one column of each kind (True/False with empty cells, nullable yes/no, categories, text,
+  dates, numbers, mixed values).
+- Mind pandas itself: `pd.DataFrame({"flag": pd.Series([True, None, False]), "sales": [10, 20, 30]},
+  index=[2, 1, 0])` lines the Series up by its labels before simplydata sees the table, so flag is already
+  False, empty, True in `df`. Give the column as a list (or `.to_numpy()`) to keep the order you typed.
+
+### Changed: the audit after batches 29-32 (the final numbers integration)
+
+Every public name of the namespaces below was typed into `sdata.help()` again with batches 29-32 joined (pandas 3.1.1,
+Polars 2.1.0, NumPy 2.5.4, SciPy 1.18.1, SymPy 1.14.0, seaborn 0.13.2), and each answer was classed by the audit's
+second classifier (a name whose help says a job "is left to" the library counts as a hand-over, never as a pointer):
+
+| library | names | word or pointer to a word or option | hand-over (to build) | left on purpose | networks phase | coming later | types, classes, settings | not covered |
+|---|---|---|---|---|---|---|---|---|
+| pandas | 800 | 695 | 1 | 103 | 0 | 0 | 1 | 0 |
+| Polars | 958 | 812 | 1 | 144 | 0 | 0 | 1 | 0 |
+| NumPy | 986 | 748 | 0 | 128 | 0 | 2 | 108 | 0 |
+| SciPy | 1612 | 1251 | 0 | 198 | 100 | 22 | 41 | 0 |
+| SymPy | 1265 | 860 | 5 | 244 | 5 | 131 | 20 | 0 |
+| seaborn | 98 | 98 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The 7 hand-overs still to build: `pd.DataFrame.style` and `pl.DataFrame.style` (cell formats other than the colour
+scale of a .html file), SymPy `Matrix.copyin_list` and `Matrix.copyin_matrix` (a block copied into a place other than
+the diagonal or a triangle), `Matrix.row_op` and `Matrix.zip_row_op` (a row made by a function of your own) and
+`sympy.stats.ChiNoncentral`. Checked: pandas DataFrame, Series, groupby, `.str`, `.dt`, the top level and the
+rolling, expanding, ewm and resample objects; Polars DataFrame, Series, expressions, `.str`, `.dt`, `.list`,
+group_by and the top level; NumPy's top level, `linalg`, `fft`, a Generator, `np.random`, array methods,
+`np.polynomial`, `np.ma` and `np.strings`; SciPy `stats` (with `qmc`), `optimize`, `integrate`, `interpolate`,
+`signal`, `linalg`, `special`, `fft`, `ndimage`, `spatial` (with `distance` and `transform`), `sparse` (with
+`sparse.linalg` and `csgraph`), `cluster`, `io` and `constants`; SymPy's top level, `Matrix` methods and
+`sympy.stats`; seaborn and `seaborn.objects`. Not checked name by name: `np.char`, `np.rec`, `np.emath`, `np.lib`,
+`np.testing`; SciPy `odr`, `datasets`, `differentiate`, `misc`; SymPy's other submodules; pandas `.cat`, `.sparse`,
+`.plot`, Index methods, `pd.api` and date offsets; Polars LazyFrame, `.cat`, `.struct`, `.arr`, `.bin`, `.name`,
+`.meta` and the selectors. (`np.expm1x`, which appears on NumPy only after SciPy is imported and is NumPy's `expm1`,
+is not a NumPy name and is left out of the count.)
+
+- Help for `pd.read_hdf`, `DataFrame.to_hdf`, `Series.to_hdf`, `pd.HDFStore` and `pl.read_ods` now points to
+  `sdata.table("store.h5", in_table=...)`, `table.save("store.h5", in_table=...)` and `sdata.table("sheet.ods")`
+  (batch 31 built them; their help still said they were left to pandas and Polars).
+- The exact grid's `multiply_as_matrix_by` takes `other_first=`, as the grid of numbers does since the renames of
+  batch 31; `from_the_left=` works for good as its other name.
+- CI: the ubuntu Python 3.12 job installs odfpy, so the .ods test writes its file and runs (`[files]` already brings
+  PyTables and fastexcel to every job).
+
+### Added: batch 29: SymPy's matrix steps on grids (hand-over classes M1-M9)
+
+Approved by Manish 2026-11-28 (hand-over classes, "BUILD proposals" M1-M9). 81 of the 82 SymPy names that handed
+over for now point to a word; every new word works on a grid of numbers and on an exact grid
+(`sdata.number_grid(..., exactly=True)`).
+
+- `grid.find_staircase_form()`: the row echelon form (SymPy `echelon_form`); `reduced=True` the reduced one (`rref`,
+  pivot columns printed); `together_with=` carries a right side through the same steps (`rref_rhs`). On a grid of
+  numbers SymPy works on the numbers as exact fractions (NumPy and SciPy have no row echelon form).
+- `grid.do_row_step(...)` and `grid.do_column_step(...)`: one elementary operation at a time: `"swap"`
+  (`rows=[1, 2]`), `"multiply"` (`row=`, `by=`), `"add"` (`row=`, `times=`, `of_row=`), `"reorder"` (`order=`); the
+  column word takes `columns=`, `column=` and `of_column=`. SymPy `elementary_row_op`, `elementary_col_op`,
+  `permute_rows`, `permute_cols` on an exact grid; NumPy `take`, `multiply` and `add` on a grid of numbers.
+- `grid.find_fact(...)`: `"adjugate"`, `"cofactors"`, `"cofactor"`, `"minor"` and `"minor grid"` (`row=`,
+  `column=`), `"characteristic polynomial"` (in the letter x), `"row space"`, `"left eigenvectors"`, `"jacobian"`
+  (`letters=`, on a column of formulas) and `"unit length"` (SymPy `adjugate`, `cofactor_matrix`, `cofactor`,
+  `minor`, `minor_submatrix`, `charpoly`, `rowspace`, `left_eigenvects`, `jacobian`, `normalized`).
+- `grid.check_if_grid_is(...)`: 17 new kinds: `"positive definite"`, `"positive semidefinite"`, `"negative
+  definite"`, `"negative semidefinite"`, `"mixed signs"`, `"diagonalizable"`, `"power becomes zero"`,
+  `"anti-symmetric"`, `"square"`, `"all zeros"`, `"identity"`, `"almost upper triangle"`, `"almost lower
+  triangle"`, `"strongly diagonally dominant"`, `"weakly diagonally dominant"`, `"staircase form"`, `"with
+  letters"` (SymPy `is_positive_definite`
+  ... `is_symbolic`). Plain names, with the textbook names as other names: "mixed signs" (indefinite), "power
+  becomes zero" (nilpotent), "almost upper triangle" and "almost lower triangle" (upper and lower Hessenberg),
+  "staircase form" (row echelon form), "anti-symmetric" (skew-symmetric). On a grid of numbers the definite kinds
+  come from SciPy `eigvalsh` on the symmetric part, an eigenvalue within n x machine epsilon x the biggest of 0
+  counting as 0 (`within=` sets another tolerance); "diagonalizable" and "power becomes zero" are SymPy's answers on
+  the numbers as typed, with a note for decimals; the others are read from the cells with NumPy and SciPy
+  `bandwidth`.
+- `grid.break_down(test_method=...)`: `"diagonal form"` (SciPy `eig`; SymPy `diagonalize` on an exact grid),
+  `"rank"` (SymPy `rank_decomposition`) and `"two diagonals"` (the bidiagonal form, SymPy
+  `bidiagonal_decomposition`; "bidiagonal" works too); an exact grid also
+  takes `"jordan"`.
+- `grid.take_inverse(modulo=26)`: the inverse modulo a whole number, as in the Hill cipher (SymPy `inv_mod`).
+- `grid.add_rows([[...]], before_row=2)` and `grid.add_columns([[...]], before_column=2)`: rows and columns put in
+  (NumPy `insert`; SymPy `row_insert`, `col_insert`); whole numbers become decimals when a decimal comes in.
+- An exact grid now also takes `remove_rows_by_position`, `remove_columns_by_position`, `keep_rows_by_position`,
+  `keep_columns_by_position`, `replace_part`, `rotate(by_degrees=90)`, `add`, `multiply_as_matrix_by`,
+  `check_if_same_as` and `take_matrix_function` (SymPy `row_del`, `col_del`, `extract`, `rot90`, `add`,
+  `multiply`, `rmultiply`, `equals`, `pow`, `analytic_func`), and `sdata.number_grid(kind="blocks", of=...)` with an
+  exact grid among the blocks gives an exact grid (SymPy `hstack`, `vstack`).
+- Help pointers: SymPy's `Wald`, `BoundedPareto`, `MultivariateBeta`, `MatrixNormal`, `MatrixStudentT`, `Coin` and
+  `Die` point to `sdata.distribution("inverse gaussian")`, `"truncated pareto"`, `"dirichlet"`, `"matrix normal"`,
+  `"matrix t"`, `"bernoulli"` and `"whole number uniform"`, each with the parameters checked to give the same
+  density (MatrixStudentT's Omega is the column spread and Sigma the row spread). `ChiNoncentral` keeps its
+  hand-over: it is the noncentral chi distribution, not the noncentral chi-square (its square is).
+- 46 underneath entries, 46 reliability cases (45 on the iris correlations and AirPassengers, against NumPy, SciPy,
+  SymPy and R; the Jacobian against the slopes worked out by hand), 10 method-basis entries, help examples and the
+  "From SymPy" and "From NumPy and SciPy" chapters.
+
+### Added: batch 30, windows and groups (the pandas and Polars completion, W1-W9)
+
+Approved by Manish 2026-11-28 (handover_classes_2026-11-28.md, rows W1-W9; names chosen with
+word_choice_method.md and scored with score_words.py). The 65 hand-overs of these jobs (38 pandas, 27 Polars) now
+point to a word or option. pandas and Polars tables give one answer, and every new value is tested against pandas'
+and Polars' own answers (tests/test_windows_groups.py), has an entry in `simplydata._underneath`
+(windows_groups.py), a case on real data in the reliability study (AirPassengers, Seatbelts, warpbreaks:
+validation/cases_underneath_windows_groups.py) and a basis for its default (docs/how_simplydata_chooses.md).
+
+- `add_running_column(show=...)`: "median", "standard deviation", "variance", "skewness", "kurtosis",
+  "percentile" (percent=), "standard error", "count of different values", "rank", "first", "last", and
+  "correlation" or "covariance" (with_column=): one list of summaries for running and rolling (pandas
+  `expanding()`, Polars `cumulative_eval`).
+- `by_running=` on `add_running_column` and `add_rolling_column`: your own function on the rows so far or on each
+  window; it gets the filled values as a list of numbers (pandas `expanding().apply`, `rolling().apply`; Polars
+  `cumulative_eval`, `rolling_map`).
+- `add_rolling_column(show=...)`: "first", "last", "count of different values", "rank" and "standard error"
+  (pandas `rolling()`; Polars `rolling_rank`, and `rolling_rank_by` with `window="7 days"`).
+- `add_rolling_column(window_shape="hann")`: a weighted window, any window of `sdata.make_window_shape` (pandas
+  `rolling(win_type=)` with SciPy's windows).
+- `add_rolling_column(weights="exponential", half_life=, span= or alpha=)`: the exponentially weighted
+  "standard deviation", "variance", "total", "correlation" and "covariance" (pandas `ewm()`, Polars `ewm_std`,
+  `ewm_var`, `ewm_sum`); `half_life="2 days"` with `sorted_by=` a date weighs by time (Polars `ewm_sum_by`).
+  `start_from_first_value=True`, the default, is pandas `adjust=False`, the weights of
+  `add_smoothed_column(test_method="exponential")`; `start_from_first_value=False` gives the pandas and Polars
+  default (`adjust=True`); both are tested against pandas `ewm`. `empty_cells="keep"` (the default, pandas
+  `ignore_na=False`) or `"leave out"`; the row of an empty cell stays empty.
+- `needs_at_least=` on `add_rolling_column`: the fewest filled values before an answer (pandas `min_periods`,
+  Polars `min_samples`).
+- `add_running_column("so_far", across=["q1", "q2", "q3"], show="total")`: from left to right across columns, one
+  new column for each (pandas `cumsum(axis=1)`, Polars `cum_sum_horizontal`, `cum_fold`).
+- `add_column(..., for_each_group_in="date", every="month")`: a value for each row from its own month (pandas
+  `resample().transform`); `add_missing_dates(..., with_the="nearest")`: the new rows take the values of the
+  nearest date (pandas `resample().nearest`).
+- New word `table.run_on_each_group(my_function, for_each_group_in="class")`: your own function on the rows of each
+  group, the answers joined into a new table (pandas `groupby().apply`, Polars `group_by().map_groups`).
+- `fill_empty_cells_in(..., with_the="value above" or "value below", sorted_by=, for_each_group_in=)`: the value
+  above (below) inside each group (pandas `groupby().ffill()`, Polars `forward_fill().over()`).
+
+Help for `groupby.ffill`, `groupby.bfill`, `groupby.apply`, `pl.Expr.rolling_rank`, `df.ewm().adjust` and the other
+covered names now points to these words instead of the hand-over (the tests that asked for the hand-over were
+changed only for that reason). The From pandas chapter teaches the new options, and its counts are now: pandas 673
+names lead to a word or option and 20 hand over for now; Polars 770 and 40.
+
+### Added: batch 31: pandas and Polars text, dates, files and JSON (families for 100 %, batch 31)
+
+Approved by Manish 2026-11-28 (T1-T15). Each works on pandas and Polars tables and gives one answer on both:
+
+- `table.fill_text_to_length_in("code", to_length=8, at="end", with_character="-")` fills text up to a length at the
+  end, the start or both ends (pandas `str.pad`, Polars `str.pad_start` / `str.pad_end`); `add_zeros_in_front_of`
+  stays for zeros in front of numbers written as text.
+- `table.turn_into_sentence_case("comment")`: a capital for the first letter of the whole text only (pandas
+  `str.capitalize`, on both engines).
+- `table.turn_into_standard_characters("species", form="NFC")`: one way of writing accented letters, so "é" typed
+  two ways matches (pandas `str.normalize`).
+- `table.split_column("raw", written_as="json")`: JSON text in a column becomes one column for each field (Polars
+  `str.json_decode` and `unnest`); a record (struct) column, as Parquet files keep them, splits without
+  `written_as=`.
+- `table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")`: one value out of JSON
+  text (Polars `str.json_path_match`).
+- `table.change_part_of_date_in("visit", part="year", to=2026)` sets one part of each date (Polars `dt.replace`); a
+  date that would not exist stops with a sentence.
+- `part="millisecond"`, `"microsecond"` and `"nanosecond"` on `add_column_with_part_of_date`, and
+  `counted_in="milliseconds"`, `"microseconds"` and `"nanoseconds"` on `add_column(by_subtracting=...)` (Polars
+  `dt.millisecond`, `dt.total_milliseconds` ...).
+- File types by the end of the name: `.avro` read and written (Polars `read_avro`, `write_avro`), `.orc` read and
+  written (pandas `read_orc`, `to_orc`), `.xml` written (pandas `to_xml`).
+- `sdata.table("run.log", one_row_per_line=True)` reads a text file as one column, one row per line (Polars
+  `read_lines`).
+- `is_a_finite_number(marks)` and Python's own `"resit if took_resit else marks"` in formula text.
+- `table.save("report.html", colour_scale_on=["marks", "hours"])` colours the cells by their value (pandas
+  `Styler.background_gradient`).
+- `numbers.work_on_bits("count zeros")`, `"count leading zeros"`, `"count trailing zeros"`, `"count leading ones"`
+  and `"count trailing ones"` (Polars bit counts).
+- `sdata.number_grid(table)` takes a table of numbers (then `grid.multiply_as_matrix_by`, as pandas `DataFrame.dot`).
+- Four more text words (owner's decision D2): `table.turn_into_swapped_case("name")` (pandas `str.swapcase`),
+  `table.turn_into_backwards_text("seq")` (Polars `str.reverse`), `table.repeat_text_in("code", how_many_times=3)`
+  (pandas `str.repeat`) and `table.break_text_into_lines_in("note", line_length=40)` (pandas `str.wrap`);
+  `DataFrame.clear` points to `table.keep_first_rows(0)`.
+- `table.save("by_site/", one_file_for_each="site")` writes one file for each group (Polars
+  `write_parquet(partition_by=)`; CSV files with a file name such as `"by_site/sales.csv"`).
+
+The pandas and Polars names these close (`str.pad`, `str.center`, `str.capitalize`, `str.normalize`, `unnest`,
+`str.json_decode`, `str.json_path_match`, `dt.replace`, `dt.millisecond`, `read_orc`, `read_avro`, `read_lines`,
+`to_orc`, `to_xml`, `write_avro`, `is_finite`, the bit counts, `zip_with`, `dot`, `PartitionBy` ...) now point to
+their words.
+
+- HDF5 files (owner's decision D3): `sdata.table("store.h5", in_table="samples")` and
+  `table.save("store.h5", in_table="samples")` (pandas `read_hdf` and `to_hdf`, with PyTables), and `.ods`
+  spreadsheets read by Polars `read_ods` (with fastexcel); both are new optional packages of `simplydata[files]`.
+- `sdata.table("by_site/")` reads back a folder that `one_file_for_each=` wrote.
+- Review fixes: `one_file_for_each=` writes only into a new or empty folder, refuses group folders that Windows or
+  macOS would count as one name (N1 and n1), writes a dot at the end, backslashes and Windows device names with %
+  codes, and removes what it wrote if it stops half way; a failed ORC, Avro or XML save leaves no file behind;
+  Avro saves times with a time zone as UTC times (with a note); XML refuses column names and control characters it
+  cannot hold; a coloured web page writes cells and column names as text (never as HTML) and empty cells as empty;
+  a pandas yes or no column with empty cells works in "a if yes_no else b" and `sdata.number_grid(table)`; a
+  pandas record column keeps every field; JSON with a field named twice, NaN, whole numbers beyond 64 bits or two
+  fields giving one column name stops with a plain sentence; `part="microsecond"` keeps the nanoseconds.
+
+### Changed: 11 option names (old names still work)
+
+Approved by Manish 2026-11-28 (retro name review). Each earlier name works for good as an other name, with a
+one-line note (sdata.help("from_the_left=") names the word):
+`analog=` is `continuous_time=` (`sdata.frequency_filter`), `basis=` is `written_as=` (`curve.show_pieces`),
+`brewer_type=` is `brewer_kind=` (`sdata.pick_colours_with_sliders`), `colour_letters=` is `one_letter_colours=`
+(`chart.use_style`), `digits=` is `how_many_digits=` (`formula.show_as_decimal`), `find_order_for=` is
+`find_steepness_for=` (`sdata.frequency_filter` and the filter words), `from_the_left=` is `other_first=`
+(`grid.multiply_as_matrix_by`), `over_lines=` is `one_term_per_line=` (`formula.show_as_latex`), and three
+distribution parameters: `skew` is `asymmetry` (`sdata.distribution("stable")`), `terms` is `how_many_terms`
+(`"irwin-hall"`) and `values` is `how_many_values` (`"boltzmann"`).
+
+### Added: batch 32: SciPy and NumPy specialist words (hand-over classes S1-S7)
+
+Approved by Manish 2026-11-28 (hand-over classes, "BUILD proposals" S1-S7). The 29 SciPy names and the 4 NumPy names
+of S1-S7 that handed over for now point to a word or option; the parent library does every piece of maths.
+
+- `sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, between=[0, 1], with_seed=1)`: points that fill
+  the space evenly (quasi-random points): `"sobol"`, `"halton"`, `"latin hypercube"`, `"poisson disk"`, `"normal"`
+  (`averages=`, `covariance=`, as `sdata.distribution("multivariate normal")`) and `"multinomial"` (`tries=`,
+  `chances=`, as `sdata.distribution("multinomial")`). SciPy `stats.qmc.Sobol`, `Halton`, `LatinHypercube`,
+  `PoissonDisk`, `MultivariateNormalQMC`, `MultinomialQMC`; `between=` is `qmc.scale`, and the sentence gives the
+  discrepancy (`qmc.discrepancy`) and the smallest distance between two points (`qmc.geometric_discrepancy`). A
+  number of Sobol' points that is not a power of 2 gets SciPy's warning as a plain note.
+- `table.find_distances_between_rows(measure=...)`: `"correlation"`, `"jensen-shannon"`, `"mahalanobis"`,
+  `"standardized euclidean"`, `"squared euclidean"`, and on present / absent (a value above 0 is present, as
+  `"jaccard"`) `"dice"`, `"rogers-tanimoto"`, `"russell-rao"`, `"sokal-sneath"` and `"yule"` (SciPy
+  `spatial.distance.pdist`); what a measure cannot compare is refused in a sentence.
+  `table.find_distances_to_rows_of(other, test_method="hausdorff")`: the Hausdorff distance each way, with the rows
+  that are that far apart (SciPy `directed_hausdorff`).
+- `linkage="centroid"`, `"median"` (straight-line distances only, as `"ward"`) and `"weighted"` on
+  `table.add_clusters(test_method="hierarchical")` and `chart.draw_cluster_tree`; `show="tree fit"` gives each pair
+  of rows with its distance and its height in the tree and prints the cophenetic correlation (SciPy `cophenet`);
+  `chart.draw_cluster_tree(order_leaves_best=True)` turns the branches so that neighbouring leaves are as similar as
+  possible (SciPy `optimal_leaf_ordering`).
+- MATLAB files: `sdata.number_block("experiment.mat", values="signals")` (SciPy `io.loadmat`; without `values=` the
+  variables are listed, `io.whosmat`), `block.save("out.mat")` (`io.savemat`, compressed) and
+  `sdata.show_whats_inside("experiment.mat")`. MATLAB 7.3 files (HDF5), text, cells and structs are refused in a
+  sentence; web addresses are refused as for netCDF files.
+- `skipping_dates=["2026-12-25", "2026-12-26"]` on `sdata.make_run_of_dates(..., every="working day")` (NumPy
+  `busdaycalendar(holidays=)`, `is_busday`, `busday_offset`) and inside the formulas
+  `count_working_days(start, end, skipping_dates=[...])` and `add_working_days(date, 10, skipping_dates=[...])`
+  (Polars `holidays=` on both engines).
+- `from_the_end=True` on `table.split_column` (splits at the last separators, pandas `str.rsplit`) and on
+  `table.add_column_with_part_of_text(position_of=)` (where the last one starts, pandas `str.rfind`), on both
+  engines.
+- Help pointers: `scipy.signal.correlation_lags` points to `table.find_correlation_between(..., rows_back=)`, whose
+  column "shift" holds the lags; the SciPy and NumPy names above point to their words.
+- 29 underneath entries, 29 reliability cases (iris, mtcars, the US state centres, AirPassengers and the dune
+  meadows, against SciPy, NumPy, pandas and R), 9 method-basis entries, help examples, and the "From NumPy and
+  SciPy" and "From pandas and Polars" chapters.
+
+### Changed: resampling runs in batches (same answers, far less memory) (memory batch 1, 2026-11-28)
+
+Owner decision 2026-11-28: the memory batches come before the 0.3.0 launch, and every answer stays the same.
+
+- The words that resample hand SciPy the resamples in batches of a few hundred MB at most (SciPy's `batch=`):
+  `find_interval_of` (bootstrap), `explain(interval_by="bootstrap")`,
+  `find_correlation_between(p_value_by="shuffling", interval_by="bootstrap")`, `compare_averages_of(p_value_by=
+  "shuffling")` and `test_method="baumgartner-weiss-schindler"`, `compare_before_and_after(p_value_by="shuffling")`,
+  `compare_shapes_of(shuffles=)` and the random tables of `compare_counts_of` (Fisher's test on bigger tables,
+  `p_value_by="shuffling"`). SciPy draws the same random values in the same order, so every p-value and interval is
+  exactly the same as before (a test checks each word). On a table of the usual size a bootstrap holds everything
+  in one batch, so it is SciPy's own call, bit for bit. On big data in batches the draws are the same, but an
+  interval whose statistic works on many resamples at once (a correlation, the effects of `explain`) can differ in
+  the last digit (about 1e-15) on some computers: the linear-algebra library (Accelerate on macOS) adds a batch of
+  another size in another order. Before, 9999 resamples of 20,000 rows
+  needed about 6 GB, and the BCa interval also held every row x every row at once; now the memory grows with the
+  rows only (9999 shuffles of 20,000 values: about 4.8 GB before, about 0.3 GB now).
+- Fisher's test on bigger tables makes its random tables in batches that SciPy can always tell apart from one table
+  (every batch holds more cells than the table's total count), so an 8 x 21 table of 23,000 rows works and gives the
+  same p-value as before.
+- Above 50,000 values (rows, for a correlation) the BCa interval of `find_interval_of` and
+  `find_correlation_between(interval_by="bootstrap")` prints a note: it works the summary out once more for each
+  value left out (the jackknife), so its time grows with the square of the values; the percentile bootstrap skips
+  that step.
+
+### Added: sdata.use_memory_up_to(gigabytes=) (memory batch 1, 2026-11-28)
+
+Name approved by Manish 2026-11-28. A word that would need more than 2 GB of working memory (1 GB = 1,000,000,000
+bytes), or more than half of the memory free at the time (on Linux, of what a container allows), stops with a plain
+sentence before it starts: the size it would need, what it was making and the way out. The limit is the same on
+every computer, so whether a word runs never depends on the machine. `sdata.use_memory_up_to(gigabytes=8)` lets
+bigger jobs run on a big computer for the session (any number from 0.001); the answers never change.
+`sdata.use_memory_up_to()` puts back 2 GB.
+
+For builders: `_memory_guard.py` with `need_memory()`, and `tests/test_no_unguarded_all_pairs.py`, which fails for
+any new all-pairs calculation without the guard (MAINTAINING.md, "The memory guard"). The words that compute all
+pairs of rows get the guard in memory batches 2 and 3.
+
+### Changed: every hand-over says why it stays one (hand-over decisions, 2026-11-28)
+
+Approved by Manish 2026-11-28 ("Yes go ahead"). The final audit counted 1,016 names whose help hands over to the
+parent library; a check of the audit found 129 more whose help names a word but leaves part of the job to the
+library (its regex for "is left to ..." never matched). Each of the 1,145 now has a class, and `sdata.help()` says it:
+
+- 629 are left to the library on purpose, each with a one-line reason: SciPy's physical constants and units (161,
+  already plain names in `scipy.constants`), the masked arrays of `np.ma` (70; simplydata keeps an empty cell where
+  NumPy masks a value), Polars' engines, settings, catalogs and cloud credentials (22; how Polars runs, not a data
+  job, and simplydata makes no network connections), memory layout and storage types, SymPy's polynomial machinery
+  and its tools for programming SymPy, pickle files (they can run code when read), and calls that are one short line
+  in the library (`np.trim_zeros`, `table.as_polars().to_arrow()`). SymPy's tensors (G11) are counted as approved
+  leave now too.
+- 105 come with the networks phase: `scipy.sparse`, `sparse.linalg`, `csgraph`, Matrix Market files and a grid read
+  as a graph.
+- 155 are coming later: random processes and random matrices of `sympy.stats`, matrices written as letters, exact
+  distributions SciPy does not have, and rare filter-design and rotation tools.
+- 14 point to a word that already does the job: `np.polydiv` to `formula.divide_by`, `set_axis` to
+  `rename_columns`, `pl.fold` and `pl.reduce` to `add_column(by_running=)`, `to_pandas` to `table.as_pandas()`,
+  `Matrix.companion` to `sdata.number_grid(kind="companion")`, `Matrix.replace` to an exact grid's
+  `find_value_at` and others.
+- 242 are gaps that get words (batches 29-32: SymPy matrix steps such as `rref`, row operations, cofactors and the
+  checks of a grid; pandas and Polars windows, own functions on groups, padding text, JSON and record columns,
+  parts of a second, more file types; SciPy's spread-out points, distances and linkages). Their help is unchanged
+  until the words are built.
+
+The audit now reads: 4,221 names lead to a word or an option value, 242 hand over for now, 825 are approved leave,
+105 come with the networks phase, 155 are coming later, and 171 are data types, classes, warnings and settings, of
+5,719. The "How complete is simplydata?" paragraphs of the "From" chapters give the counts per library.
+
 ### Added: the proof of 100 %: the last help pointers, the final audit and the chapters (families for 100 %, batches 27-28)
 
 Approved by Manish 2026-11-28 (plan section 4, G21). 5,719 public names were typed into `sdata.help()`:

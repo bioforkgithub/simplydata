@@ -198,23 +198,23 @@ def log_determinant(values):
 class NumPyGridWords:
     """The NumPy and SciPy words of plan section 2.4 on a grid."""
 
-    @friendly
-    def multiply_as_matrix_by(self, other=None, from_the_left=False):
+    @friendly(others={"from_the_left": "other_first"})
+    def multiply_as_matrix_by(self, other=None, other_first=False):
         """Multiply the grid by another as matrices: rows times columns. answer = grid.multiply_as_matrix_by(other_grid)
 
         Each number of the answer is a row of this grid times a column of the other, added up (NumPy matmul, R %*%);
         the grid needs as many columns as the other has rows. other= numbers (one for each column) gives numbers
-        (NumPy matmul with a list). from_the_left=True puts the other one first: other times grid. A
+        (NumPy matmul with a list). other_first=True puts the other one first: other times grid. A
         list of grids multiplies them all in turn, in the fastest order (NumPy linalg.multi_dot). Gives a new grid;
         this one stays as it is.
         """
         example = "grid.multiply_as_matrix_by(other_grid)"
-        if not isinstance(from_the_left, bool):
-            raise SimplydataError("from_the_left= needs True or False (no quotes).")
+        if not isinstance(other_first, bool):
+            raise SimplydataError("other_first= needs True or False (no quotes).")
         mine = np.asarray(self._values)
         if isinstance(other, (list, tuple)) and other and all(hasattr(g, "_values") for g in other):
             grids = [np.asarray(g._values) for g in other]
-            chain = [*grids, mine] if from_the_left else [mine, *grids]
+            chain = [*grids, mine] if other_first else [mine, *grids]
             for a, b in zip(chain, chain[1:]):
                 if a.shape[-1] != b.shape[0]:
                     raise SimplydataError(f"The grids do not fit: one has {a.shape[-1]} columns and the next "
@@ -225,22 +225,22 @@ class NumPyGridWords:
         if other is None:
             raise SimplydataError(f"multiply_as_matrix_by() needs another grid or numbers.\nFor example:  {example}")
         theirs = to_array(other, "multiply_as_matrix_by()", example)
-        first, second = (theirs, mine) if from_the_left else (mine, theirs)
+        first, second = (theirs, mine) if other_first else (mine, theirs)
         inner_first = first.shape[-1]
         inner_second = second.shape[0]
         if inner_first != inner_second:
             raise SimplydataError(
                 f"The two do not fit as matrices: the first has {amount(inner_first, 'column')} and the second "
                 f"{amount(inner_second, 'row')}; they need to be the same. "
-                + ("Turn this grid round with grid.swap_rows_and_columns()." if not from_the_left else ""))
+                + ("Turn this grid round with grid.swap_rows_and_columns()." if not other_first else ""))
         if theirs.ndim == 1:
             found = np.matmul(first, second)  # a list as a vector (as NumPy 2.2's matvec and vecmat)
-            how = "NumPy matmul: numbers times grid" if from_the_left else "NumPy matmul: grid times numbers"
+            how = "NumPy matmul: numbers times grid" if other_first else "NumPy matmul: grid times numbers"
         else:
             found = np.matmul(first, second)
             how = "NumPy matmul, R %*%"
         shape = " x ".join(str(n) for n in found.shape)
-        print(f"Multiplied as matrices ({'other x grid' if from_the_left else 'grid x other'}): the answer has "
+        print(f"Multiplied as matrices ({'other x grid' if other_first else 'grid x other'}): the answer has "
               f"{'%s numbers' % shape if found.ndim == 1 else shape + ' rows x columns'} ({how}).")
         return self._wrap(found)
 

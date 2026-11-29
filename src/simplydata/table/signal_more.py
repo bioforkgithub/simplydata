@@ -12,20 +12,21 @@ from .._time_axis import need_filled, need_regular, series_of
 
 
 class SignalMoreTableWords:
-    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in", "numtaps": "how_many_weights"})
+    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in", "numtaps": "how_many_weights"},
+              others={"find_order_for": "find_steepness_for"})
     def add_filtered_column(self: _Same, name=None, from_column=None, keep_below=None, keep_above=None, keep_between=None,
                             remove_between=None, remove_at=None, sorted_by=None, for_each_group_in=None, test_method="butterworth",
                             steepness=4, both_ways=True, ripple=0.5, removed_by=40, width=1, show_filter=False,
-                            how_many_weights=None, window_shape="hamming", transition_width=None, find_order_for=None,
-                            with_least_delay=False, start_from="rest") -> _Same:
+                            how_many_weights=None, window_shape="hamming", transition_width=None,
+                            find_steepness_for=None, with_least_delay=False, start_from="rest") -> _Same:
         """Add a filtered copy of a column: some frequencies kept or removed (low-pass, high-pass, band, notch).
 
         table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")   (with sdata.get_example("sensor"))
         One condition: keep_below=, keep_above=, keep_between=[low, high], remove_between=[low, high] or
         remove_at= one frequency (a notch, width= how wide). Frequencies are cycles per unit of the
         sorted_by column (per second for seconds, per day for dates). The options are those of
-        numbers.keep_each_frequency_that (test_method= with the FIR filters, steepness=, find_order_for=, both_ways=,
-        start_from=, show_filter=True ...). The readings must be evenly
+        numbers.keep_each_frequency_that (test_method= with the FIR filters, steepness=, find_steepness_for=,
+        both_ways=, start_from=, show_filter=True ...). The readings must be evenly
         spaced and filled in. for_each_group_in= filters each group on its own. Undo with table.undo().
         """
         from ..numbers.filter_words import filter_call, filter_numbers, show_filter_chart
@@ -60,7 +61,7 @@ class SignalMoreTableWords:
                                                         steepness, both_ways, ripple, removed_by, how_many_weights,
                                                         window_shape, width, False, step_name,
                                                         transition_width=transition_width,
-                                                        find_order_for=find_order_for,
+                                                        find_steepness_for=find_steepness_for,
                                                         with_least_delay=with_least_delay, start_from=start_from)
             filled[one.rows] = out
         print(sentence.replace("in ", f'in "{from_column}": ', 1) if len(series) == 1 else sentence)
@@ -69,7 +70,7 @@ class SignalMoreTableWords:
             step = series[-1].step
             show_filter_chart(made, step, show_filter, filter_call(option, value, step, test_method, steepness, ripple,
                                                                    removed_by, width, False, how_many_weights,
-                                                                   window_shape, transition_width, find_order_for,
+                                                                   window_shape, transition_width, find_steepness_for,
                                                                    with_least_delay))
         base = nw.maybe_reset_index(self._frame)
         new = nw.new_series(name, [float(v) for v in filled], nw.Float64, backend=base.implementation)

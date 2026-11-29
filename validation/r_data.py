@@ -53,7 +53,8 @@ TABLES = {
     "seatbelts": ((), "s <- datasets::Seatbelts; t <- stats::time(s); "
                       "list(month = seq_len(nrow(s)), year = as.integer(floor(t + 1e-6)), "
                       "month_of_year = as.integer(stats::cycle(s)), drivers = as.integer(s[, 'drivers']), "
-                      "DriversKilled = as.integer(s[, 'DriversKilled']), law = as.integer(s[, 'law']))"),
+                      "DriversKilled = as.integer(s[, 'DriversKilled']), law = as.integer(s[, 'law']), "
+                      "front = as.integer(s[, 'front']), rear = as.integer(s[, 'rear']))"),
     "puromycin": ((), "d <- datasets::Puromycin; d <- d[d$state == 'treated', ]; "
                       "list(conc = d$conc, rate = as.integer(d$rate))"),
     # MASS (GPL-2 | GPL-3), which comes with R

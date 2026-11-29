@@ -106,10 +106,11 @@ def cases(Case):
              note="R gsignal::fir2 is given SciPy's frequency grid (64 steps, 65 points for 51 weights)."),
         Case("nums.keep_each_frequency_that", "the drivers killed or seriously injured: the smallest Butterworth "
              "filter that keeps the cycles slower than a year and removes 40 dB from two a year on", "Seatbelts",
-             "real data", option="find_order_for=",
+             "real data", option="find_steepness_for=",
              ours=f"""
-                 s = {DRIVERS}.keep_each_frequency_that(is_below=1, time_step=1 / 12, find_order_for={{"loss_at": 2}})
-                 f = sdata.frequency_filter(keep_below=1, time_step=1 / 12, find_order_for={{"loss_at": 2}})
+                 s = {DRIVERS}.keep_each_frequency_that(is_below=1, time_step=1 / 12,
+                                                        find_steepness_for={{"loss_at": 2}})
+                 f = sdata.frequency_filter(keep_below=1, time_step=1 / 12, find_steepness_for={{"loss_at": 2}})
                  {{"steepness": f.poles().count_rows(), "month 96": s.get_number_at(96)}}
              """,
              parent="""
@@ -172,9 +173,9 @@ def cases(Case):
              """, parent_label="SciPy signal.gammatone and filtfilt", parent_tolerance=1e-10),
         # ---------------------------------------------------------------- filters and systems without data
         Case("sdata.frequency_filter", "the analog Butterworth filter that keeps the frequencies below 3: half the "
-             "power at its cutoff", "closed form (no data)", "closed form", option="analog=",
+             "power at its cutoff", "closed form (no data)", "closed form", option="continuous_time=",
              ours="""
-                 f = sdata.frequency_filter(keep_below=3, analog=True)
+                 f = sdata.frequency_filter(keep_below=3, continuous_time=True)
                  g = f.frequency_response(between=[3, 6], how_many=2, unit="cycles per second")
                  t = f.table()
                  {"gain at 3": g.get_cell_at(row=1, column="gain"), "a1": t.get_cell_at(row=2, column="denominator"),
@@ -195,10 +196,10 @@ def cases(Case):
              """, r_packages=("gsignal",), r_tolerance=1e-9),
         Case("sdata.frequency_filter", "the drivers killed or seriously injured: the smallest elliptic filter that "
              "keeps the cycles slower than a year and removes 40 dB from two a year on, run on the series",
-             "Seatbelts", "real data", option="find_order_for=",
+             "Seatbelts", "real data", option="find_steepness_for=",
              ours=f"""
                  f = sdata.frequency_filter(keep_below=1, time_step=1 / 12, test_method="elliptic",
-                                            find_order_for={{"loss_at": 2}})
+                                            find_steepness_for={{"loss_at": 2}})
                  out = f.response_to({DRIVERS})
                  {{"steepness": f.poles().count_rows(), "month 96": out.get_cell_at(row=96, column="output")}}
              """,

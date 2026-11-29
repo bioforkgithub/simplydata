@@ -25,7 +25,7 @@ def _one_condition(below, above, between, equal_to, step_name):
 
 
 def filter_numbers(values, keep, condition, value, step, method, steepness, both_ways, ripple, removed_by, window,
-                   window_shape, width, and_multiples, step_name, transition_width=None, find_order_for=None,
+                   window_shape, width, and_multiples, step_name, transition_width=None, find_steepness_for=None,
                    with_least_delay=False, start_from="rest"):
     """(filtered values, sentence, method sentence, made). window: the number of FIR weights (None: 101)."""
     start_from = _filters.read_start(start_from, both_ways, step_name)
@@ -50,7 +50,7 @@ def filter_numbers(values, keep, condition, value, step, method, steepness, both
                 ("below", False): "high", ("above", False): "low", ("between", False): "stop"}[(condition, keep)]
         chosen = _filters.read_method(method, step_name)
         made = _filters.design(kind, value, step, chosen, steepness, ripple, removed_by, window, window_shape,
-                               step_name, transition_width=transition_width, find_order_for=find_order_for,
+                               step_name, transition_width=transition_width, find_steepness_for=find_steepness_for,
                                with_least_delay=with_least_delay)
     out = _filters.apply(values, made, both_ways, start_from)
     verb = "Kept" if keep else "Removed"
@@ -65,7 +65,7 @@ def filter_numbers(values, keep, condition, value, step, method, steepness, both
     if both_ways and made.get("losses"):  # run twice, the losses in decibels add up: say what the order gives
         ripple_found, removed_found = made["losses"]
         ways += (f"; run twice, the losses double: at most {2 * ripple_found:g} dB lost where it keeps and at least "
-                 f"{2 * removed_found:g} dB removed (find_order_for= is for one run; both_ways=False keeps them as "
+                 f"{2 * removed_found:g} dB removed (find_steepness_for= is for one run; both_ways=False keeps them as "
                  "asked)")
     sentence = f"{verb} the frequencies {what} in {len(out)} readings ({step:g} apart): {made['words']}, {ways}."
     if made.get("scipy_only"):  # a SciPy design with no R call to name: say what SciPy runs
@@ -88,8 +88,8 @@ def filter_numbers(values, keep, condition, value, step, method, steepness, both
 
 
 def filter_call(option, value, step, method="butterworth", steepness=4, ripple=0.5, removed_by=40, width=1,
-                and_multiples=False, window=None, window_shape="hamming", transition_width=None, find_order_for=None,
-                with_least_delay=False):
+                and_multiples=False, window=None, window_shape="hamming", transition_width=None,
+                find_steepness_for=None, with_least_delay=False):
     """The sdata.frequency_filter(...) call that makes the same filter, as text (None when it has none)."""
     if option is None:
         return None
@@ -107,7 +107,7 @@ def filter_call(option, value, step, method="butterworth", steepness=4, ripple=0
         parts += [f"how_many_weights={window}"] if window is not None else []
         parts += [f'window_shape="{window_shape}"'] if window_shape != "hamming" else []
         parts += [f"transition_width={transition_width:g}"] if transition_width is not None else []
-        parts += [f"find_order_for={find_order_for!r}"] if find_order_for is not None else []
+        parts += [f"find_steepness_for={find_steepness_for!r}"] if find_steepness_for is not None else []
         parts += ["with_least_delay=True"] if with_least_delay else []
     return "sdata.frequency_filter(" + ", ".join(parts) + ")"
 
@@ -139,14 +139,14 @@ def show_filter_chart(made, step, show_filter, call):
 class FilterNumberWords:
     def _filter_word(self, keep, below, above, between, equal_to, time_step, method, steepness, both_ways, ripple,
                      removed_by, window, window_shape, width, and_multiples, sampling_rate, fs, step_name,
-                     show_filter=False, transition_width=None, find_order_for=None, with_least_delay=False,
+                     show_filter=False, transition_width=None, find_steepness_for=None, with_least_delay=False,
                      start_from="rest"):
         condition, value = _one_condition(below, above, between, equal_to, step_name)
         step, words = read_time_step(time_step, sampling_rate, fs, getattr(self, "_time_step", None), step_name)
         out, sentence, method_line, made = filter_numbers(
             np.asarray(self._values, dtype=float).ravel(), keep, condition, value, step, method, steepness,
             both_ways, ripple, removed_by, window, window_shape, width, and_multiples, step_name,
-            transition_width=transition_width, find_order_for=find_order_for, with_least_delay=with_least_delay,
+            transition_width=transition_width, find_steepness_for=find_steepness_for, with_least_delay=with_least_delay,
             start_from=start_from)
         print(sentence)
         print(method_line)
@@ -156,17 +156,18 @@ class FilterNumberWords:
                       ("between", False): "remove_between", ("equal_to", False): "remove_at"}.get((condition, keep))
             show_filter_chart(made, step, show_filter, filter_call(option, value, step, method, steepness, ripple,
                                                                    removed_by, width, and_multiples, window,
-                                                                   window_shape, transition_width, find_order_for,
+                                                                   window_shape, transition_width, find_steepness_for,
                                                                    with_least_delay))
         return self._change(f"{'keep' if keep else 'remove'} frequencies {condition}", out)
 
     @friendly(renamed={"method": "test_method", "below": "is_below", "above": "is_above", "between": "is_between",
-                       "equal_to": "is_equal_to", "numtaps": "how_many_weights"})
+                       "equal_to": "is_equal_to", "numtaps": "how_many_weights"},
+              others={"find_order_for": "find_steepness_for"})
     def keep_each_frequency_that(self: _Same, is_below=None, is_above=None, is_between=None, is_equal_to=None,
                                  time_step=None, test_method="butterworth", steepness=4, both_ways=True, ripple=0.5,
                                  removed_by=40, width=1, show_filter=False, sampling_rate=None, fs=None,
                                  how_many_weights=None, window_shape="hamming", transition_width=None,
-                                 find_order_for=None, with_least_delay=False, start_from="rest") -> _Same:
+                                 find_steepness_for=None, with_least_delay=False, start_from="rest") -> _Same:
         """Keep only some frequencies of the numbers (a low-pass, high-pass, band-pass or peak filter).
 
         numbers.keep_each_frequency_that(is_below=5, time_step=0.01)
@@ -180,7 +181,7 @@ class FilterNumberWords:
         window_shape="hamming"), "fir least squares" (firls), "fir equiripple" (remez, Parks-McClellan) and "fir
         frequency sampling" (firwin2); how_many_weights= (odd, 101) is their length, and transition_width= how wide
         the change from kept to removed is (least squares, equiripple; the cutoff in its middle).
-        find_order_for={"loss_at": 8} finds the smallest steepness that loses at most ripple= dB where it keeps
+        find_steepness_for={"loss_at": 8} finds the smallest steepness that loses at most ripple= dB where it keeps
         and removes at least removed_by= dB from 8 on (SciPy buttord, cheb1ord, cheb2ord, ellipord; kaiserord
         for "fir"). both_ways=True
         runs the filter forwards and backwards so nothing moves in time (SciPy sosfiltfilt; the ends as
@@ -194,15 +195,16 @@ class FilterNumberWords:
         return self._filter_word(True, is_below, is_above, is_between, is_equal_to, time_step, test_method, steepness,
                                  both_ways, ripple, removed_by, how_many_weights, window_shape, width, False,
                                  sampling_rate, fs, "keep_each_frequency_that", show_filter, transition_width,
-                                 find_order_for, with_least_delay, start_from)
+                                 find_steepness_for, with_least_delay, start_from)
 
     @friendly(renamed={"method": "test_method", "below": "is_below", "above": "is_above", "between": "is_between",
-                       "equal_to": "is_equal_to", "numtaps": "how_many_weights"})
+                       "equal_to": "is_equal_to", "numtaps": "how_many_weights"},
+              others={"find_order_for": "find_steepness_for"})
     def remove_each_frequency_that(self: _Same, is_below=None, is_above=None, is_between=None, is_equal_to=None,
                                    time_step=None, test_method="butterworth", steepness=4, both_ways=True, ripple=0.5,
                                    removed_by=40, width=1, and_multiples=False, show_filter=False, sampling_rate=None,
                                    fs=None, how_many_weights=None, window_shape="hamming", transition_width=None,
-                                   find_order_for=None, with_least_delay=False, start_from="rest") -> _Same:
+                                   find_steepness_for=None, with_least_delay=False, start_from="rest") -> _Same:
         """Remove some frequencies from the numbers, such as a 50-per-second hum (band-stop or notch filter).
 
         numbers.remove_each_frequency_that(is_equal_to=50, time_step=0.005)
@@ -210,9 +212,9 @@ class FilterNumberWords:
         =True also removes 100, 150 ... below half the readings per unit of time, one SciPy iirnotch each; the
         average stays); is_below= and is_above= remove the slow or the fast cycles.
         The options are those of keep_each_frequency_that (the FIR test_method= values, how_many_weights=,
-        transition_width=, find_order_for=, start_from=, show_filter= too). Undo with numbers.undo().
+        transition_width=, find_steepness_for=, start_from=, show_filter= too). Undo with numbers.undo().
         """
         return self._filter_word(False, is_below, is_above, is_between, is_equal_to, time_step, test_method,
                                  steepness, both_ways, ripple, removed_by, how_many_weights, window_shape, width,
                                  and_multiples, sampling_rate, fs, "remove_each_frequency_that", show_filter,
-                                 transition_width, find_order_for, with_least_delay, start_from)
+                                 transition_width, find_steepness_for, with_least_delay, start_from)

@@ -12,6 +12,16 @@ simplydata does not resample by itself. Both helpers hand the data and the summa
 
 Both take with_seed= so the same seed gives the same answer; the sentences print the number of
 shuffles or resamples and the seed (the wording rule: say physically what was done).
+
+Memory: both hand SciPy the resamples in batches of about 256 MB (batch=, _memory_guard.batch_for), so the
+memory grows with the rows, not with rows x resamples (and the BCa jackknife no longer holds rows x rows at
+once). SciPy draws the same random values in the same order whatever the batch. When one batch holds everything
+(the usual size) no batch= is given, so the answer is SciPy's own, bit for bit; on big data in batches the draws
+are the same, and an interval with a vectorized statistic can differ in the last digit (about 1e-15) on some
+computers, because the linear-algebra library adds a batch of another size in another order.
+A bootstrap of two or more separate samples is the exception: there SciPy draws each batch sample by sample, so
+smaller batches would change the draws; it gets one batch of all the resamples (the same answer as before, and
+the jackknife still in batches), and need_memory() refuses with a sentence when that batch would not fit.
 """
 
 from __future__ import annotations
@@ -21,12 +31,14 @@ import math
 import numpy as np
 
 from .._errors import SimplydataError
+from .._memory_guard import BYTES_PER_RESAMPLED_VALUE, batch_for, need_memory
 
 SHUFFLES = 9999
 RESAMPLES = 9999
 FEW_FOR_BOOTSTRAP = 20  # below this many values, a note: bootstrap intervals are often too narrow
 KINDS = {"independent": "independent", "paired": "samples", "pairings": "pairings"}
 BOOTSTRAP_METHODS = {"bca": "BCa", "percentile": "percentile", "basic": "basic"}
+MANY_FOR_BCA = 50_000  # above this many values (rows when paired), a note: BCa's jackknife works it out once each
 
 
 def check_seed_and_count(seed, count, option):
@@ -73,6 +85,7 @@ def resample_p(samples, statistic, kind="independent", alternative="two-sided", 
     result = stats.permutation_test(data, statistic,
                                     permutation_type=KINDS[kind], vectorized=vectorized,
                                     n_resamples=np.inf if exact else int(shuffles), alternative=alternative,
+                                    batch=batch_for(sum(len(s) for s in samples)),
                                     rng=np.random.default_rng(int(seed)))
     what = {"independent": "the group labels were shuffled", "paired": "the two values in each row were swapped "
             "at random", "pairings": "the values of one column were shuffled against the other"}[kind]
@@ -90,20 +103,30 @@ def resample_p(samples, statistic, kind="independent", alternative="two-sided", 
 
 
 def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RESAMPLES, seed=1, paired=False,
-                       vectorized=True):
+                       vectorized=True, step="find_interval_of"):
     """(low, high, words) from SciPy stats.bootstrap. test_method="bca" (default), "percentile" or "basic" (the
-    reverse percentile interval; SciPy and R call it "basic")."""
+    reverse percentile interval; SciPy and R call it "basic"). step names the word in a memory refusal."""
     from scipy import stats
 
     check_seed_and_count(seed, resamples, "resamples")
     samples = tuple(np.asarray(s, dtype=float) for s in samples)
+    values = sum(len(s) for s in samples)
+    # batches of about 256 MB; separate samples (not paired) get one batch of all the resamples, because SciPy
+    # draws each batch sample by sample and smaller batches would change the draws (the answer stays the same)
+    batch = batch_for(values) if paired or len(samples) == 1 else int(resamples)
+    at_once = min(batch, max(int(resamples), values))  # SciPy holds at most this many resamples (or jackknife rows)
+    if batch >= max(int(resamples), values):  # one batch holds everything: SciPy's own call, bit for bit everywhere
+        batch = None
+    need_memory(step, at_once * values * BYTES_PER_RESAMPLED_VALUE, f"{min(batch, int(resamples)):,} resamples of "
+                f"the {values:,} values at a time" if batch is not None else f"{int(resamples):,} resamples of the "
+                f"{values:,} values at once", "Give fewer rows or fewer resamples= (999 is often enough).")
     import warnings
 
     with warnings.catch_warnings():  # a BCa interval SciPy cannot work out comes back empty; the word says so
         warnings.simplefilter("ignore")
         result = stats.bootstrap(samples, statistic, n_resamples=int(resamples), confidence_level=level / 100,
                                  method=BOOTSTRAP_METHODS[method], paired=paired, vectorized=vectorized,
-                                 rng=np.random.default_rng(int(seed)))
+                                 batch=batch, rng=np.random.default_rng(int(seed)))
     low, high = (float(v) for v in (result.confidence_interval.low, result.confidence_interval.high))
     name = {"bca": "bias-corrected and accelerated (BCa)", "percentile": "percentile",
             "basic": "reverse percentile"}[method]
@@ -114,6 +137,12 @@ def bootstrap_interval(samples, statistic, level=95, method="bca", resamples=RES
     if min(len(s) for s in samples) < FEW_FOR_BOOTSTRAP:
         note = (f"Note: with fewer than {FEW_FOR_BOOTSTRAP} values the bootstrap interval is often too narrow; "
                 "treat it as a rough guide.")
+    left_out = len(samples[0]) if paired else values  # paired: each row (pair) is left out in turn
+    if method == "bca" and left_out > MANY_FOR_BCA:
+        note = (note + " " if note else "") + (
+            f"Note: the BCa interval also works the summary out again with each of the {left_out:,} "
+            f"{'rows' if paired else 'values'} left out in turn (the jackknife), so its time grows with the square "
+            f"of the {'rows' if paired else 'values'}; the percentile bootstrap skips that step.")
     return low, high, words, note
 
 

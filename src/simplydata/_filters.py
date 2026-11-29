@@ -56,10 +56,10 @@ def _g(x) -> str:
 
 
 def design(kind, cutoffs, step, method="butterworth", steepness=4, ripple=0.5, removed_by=40, window=None,
-           window_shape="hamming", step_name="keep_each_frequency_that", transition_width=None, find_order_for=None,
+           window_shape="hamming", step_name="keep_each_frequency_that", transition_width=None, find_steepness_for=None,
            with_least_delay=False):
     """kind: "low", "high", "pass", "stop"; cutoffs in cycles per unit of time. Returns dict(sos or ba,
-    words, r_call). window: the number of FIR weights (101 when None); find_order_for={"loss_at": f}: the
+    words, r_call). window: the number of FIR weights (101 when None); find_steepness_for={"loss_at": f}: the
     steepness (or number of FIR weights) found by SciPy buttord ... kaiserord (simplydata._filter_design)."""
     from scipy import signal
 
@@ -82,17 +82,17 @@ def design(kind, cutoffs, step, method="butterworth", steepness=4, ripple=0.5, r
         raise SimplydataError('with_least_delay=True goes with an FIR test_method (such as "fir"): it gives an FIR '
                               "filter the least delay for the same gain.")
     loss_at = None
-    if find_order_for is not None:
+    if find_steepness_for is not None:
         if steepness != 4 or window is not None:
-            raise SimplydataError("find_order_for= finds the steepness (or the number of FIR weights) itself: leave "
-                                  "out steepness= and how_many_weights=.")
-        loss_at = fd.read_order_request(find_order_for, kind, cut, nyquist)
+            raise SimplydataError("find_steepness_for= finds the steepness (or the number of FIR weights) itself: "
+                                  "leave out steepness= and how_many_weights=.")
+        loss_at = fd.read_order_request(find_steepness_for, kind, cut, nyquist)
     if fir:
         found = ""
         beta = None
         if loss_at is not None:
             if method != "fir":
-                raise SimplydataError('find_order_for= with an FIR filter works with test_method="fir" (the Kaiser '
+                raise SimplydataError('find_steepness_for= with an FIR filter works with test_method="fir" (the Kaiser '
                                       "window method, SciPy kaiserord).")
             window, beta, cut, found = fd.kaiser_order(kind, cut, loss_at, step, removed_by)
         weights = fd.check_weights(window, method)

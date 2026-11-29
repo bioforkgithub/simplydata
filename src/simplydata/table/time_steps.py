@@ -42,7 +42,8 @@ def _common_every(days: np.ndarray):
 
 class TimeStepWords:
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def add_missing_dates(self: _Same, column=None, every=None, for_each_group_in=None, between=None) -> _Same:
+    def add_missing_dates(self: _Same, column=None, every=None, for_each_group_in=None, between=None,
+                          with_the=None) -> _Same:
         """Add a row for every date that is missing from a regular run of dates (other cells empty).
 
         table.add_missing_dates("date", every="day", for_each_group_in="station")   (with sdata.get_example("river"))
@@ -55,6 +56,9 @@ class TimeStepWords:
         R merge(data.frame(date = seq(...)), x, all.x = TRUE). A column with a time zone is stepped on
         its own clock as Polars reads it: local clock times before 1970 follow the main world time-zone
         data (IANA), the same on every computer. Undo with table.undo().
+        with_the="nearest" fills the other cells of each new row from the nearest date of its group, the later
+        date when two are as near (pandas resample().nearest(), reindex(method="nearest")):
+          table.add_missing_dates("date", every="day", for_each_group_in="station", with_the="nearest")
         """
         import pandas as pd
 
@@ -65,7 +69,12 @@ class TimeStepWords:
         if not self._frame.schema[column].is_temporal():
             raise SimplydataError(f'"{column}" does not hold dates. Make dates first: table.turn_into_dates("{column}").')
         groups = self._group_columns(step_name, for_each_group_in, [column]) if for_each_group_in is not None else []
+        if with_the is not None and (not isinstance(with_the, str) or with_the.strip().lower() != "nearest"):
+            raise SimplydataError('with_the= on add_missing_dates is "nearest": the new rows take the values of the '
+                                  'nearest date. Other ways to fill come next with table.fill_empty_cells_in(...).')
         native = self._frame.to_pandas()
+        if not len(native):
+            raise SimplydataError("add_missing_dates() needs a table with rows: this table has none.")
         if native[column].isna().any():
             raise SimplydataError(f'"{column}" has empty cells; remove those rows or fill them first.')
         given = None if every is None else _dates.read_every(every, step_name)
@@ -108,26 +117,56 @@ class TimeStepWords:
         if groups and total:
             each = " (" + ", ".join(f"{n} for {label}" for label, n in counts) + ")"
         source = "" if every is not None else f" (every {unit_words}: the most common step)"
-        if total:
-            print(f'Added {total} missing {plural} to "{column}"{each}{source}; the new rows have empty cells. '
-                  f'Fill them next: table.fill_empty_cells_in("<column>", with_the="line between neighbours", '
-                  f'sorted_by="{column}"' + (f', for_each_group_in="{groups[0]}"' if len(groups) == 1 else "") + ").")
-        else:
-            print(f'No dates were missing from "{column}"{source}.')
         added = pd.DataFrame(new_rows, columns=[column, *groups]) if new_rows else None
+        if added is not None and with_the is not None:
+            added = self._nearest_values(native, added, column, groups)
         frame = self._frame
         if added is not None:
             if frame.implementation.is_polars():
                 import polars as pl
 
-                extra = pl.from_pandas(added).with_columns(pl.col(column).cast(frame.to_native().schema[column]))
+                schema = frame.to_native().schema
+                extra = pl.from_pandas(added).with_columns(pl.col(c).cast(schema[c]) for c in added.columns)
                 native_new = pl.concat([frame.to_native(), extra], how="diagonal_relaxed")
                 native_new = native_new.sort([*groups, column], maintain_order=True)
             else:
                 native_new = pd.concat([frame.to_native(), added], ignore_index=True)
                 native_new = native_new.sort_values([*groups, column], kind="stable").reset_index(drop=True)
             frame = nw.from_native(native_new, eager_only=True)
+        if total and with_the is not None:
+            print(f'Added {total} missing {plural} to "{column}"{each}{source}; the other cells of each new row are '
+                  "those of the nearest date" + (" of its group" if groups else "") + " (the later one when two are "
+                  "as near; pandas resample().nearest()).")
+        elif total:
+            print(f'Added {total} missing {plural} to "{column}"{each}{source}; the new rows have empty cells. '
+                  f'Fill them next: table.fill_empty_cells_in("<column>", with_the="line between neighbours", '
+                  f'sorted_by="{column}"' + (f', for_each_group_in="{groups[0]}"' if len(groups) == 1 else "") + ").")
+        else:
+            print(f'No dates were missing from "{column}"{source}.')
         return self._change(f'add {total} missing dates to "{column}"', frame)
+
+    @staticmethod
+    def _nearest_values(native, added, column, groups):
+        """with_the="nearest": the other cells of each new row from the nearest date of its group (pandas
+        reindex(method="nearest"), what resample().nearest() does; pandas takes the later date of a tie)."""
+        import pandas as pd
+
+        others = [c for c in native.columns if c not in (column, *groups)]
+        if not others:
+            return added
+        parts = []
+        new_parts = added.groupby(groups, sort=False, dropna=False) if groups else [((), added)]
+        def same(key):  # an empty group (NaN, None) matches itself: NaN != NaN would lose it
+            return tuple(None if pd.isna(v) else v for v in (key if isinstance(key, tuple) else (key,)))
+
+        old = {same(k): part for k, part in native.groupby(groups, sort=False, dropna=False)} if groups else \
+            {(): native}
+        for key, new in new_parts:
+            part = old[same(key)]
+            source = part.set_index(column)[others].sort_index()
+            filled = source.reindex(pd.DatetimeIndex(new[column]), method="nearest")
+            parts.append(pd.concat([new.reset_index(drop=True), filled.reset_index(drop=True)], axis=1))
+        return pd.concat(parts, ignore_index=True)
 
     @staticmethod
     def _missing_dates(native, column, groups, given, between):

@@ -35,6 +35,17 @@ BITS = {
     "pack into bytes": ("packbits", "each run of 8 yes or no values (1 or 0) packed into one whole number from 0 "
                                     "to 255", ""),
     "unpack bytes": ("unpackbits", "each whole number from 0 to 255 unpacked into its 8 bits (1 or 0)", ""),
+    # families for 100 %, batch 31 (T12): the other bit counts, by Polars (NumPy has no word for them), each of
+    # the 64 bits of a whole number
+    "count zeros": ("bitwise_count_zeros", "how many 0 bits each number has, of its 64 bits", "polars"),
+    "count leading zeros": ("bitwise_leading_zeros", "how many 0 bits each number has before its first 1 bit, of "
+                                                     "its 64 bits", "polars"),
+    "count trailing zeros": ("bitwise_trailing_zeros", "how many 0 bits each number has after its last 1 bit, of "
+                                                       "its 64 bits", "polars"),
+    "count leading ones": ("bitwise_leading_ones", "how many 1 bits each number has before its first 0 bit, of its "
+                                                   "64 bits", "polars"),
+    "count trailing ones": ("bitwise_trailing_ones", "how many 1 bits each number has after its last 0 bit, of its "
+                                                     "64 bits", "polars"),
 }
 # NumPy's names and other spellings -> the plain name
 BITS_SPELLINGS = {"bitwise_and": "and", "&": "and", "bitwise_or": "or", "|": "or", "xor": "only one",
@@ -44,7 +55,10 @@ BITS_SPELLINGS = {"bitwise_and": "and", "&": "and", "bitwise_or": "or", "|": "or
                   "left_shift": "shift left", "bitwise_left_shift": "shift left", "<<": "shift left",
                   "right_shift": "shift right", "bitwise_right_shift": "shift right", ">>": "shift right",
                   "packbits": "pack into bytes", "pack": "pack into bytes", "unpackbits": "unpack bytes",
-                  "unpack": "unpack bytes"}
+                  "unpack": "unpack bytes", "bitwise_count_zeros": "count zeros",
+                  "bitwise_leading_zeros": "count leading zeros", "bitwise_trailing_zeros": "count trailing zeros",
+                  "bitwise_leading_ones": "count leading ones", "bitwise_trailing_ones": "count trailing ones",
+                  "clz": "count leading zeros", "ctz": "count trailing zeros"}
 
 
 def _shown(value) -> str:
@@ -232,6 +246,9 @@ class FunctionWords:
 
         how= "and", "or", "only one" (xor), "flip" (not), "count ones", "shift left" (by=2), "shift right" (by=2),
         "pack into bytes" or "unpack bytes"; NumPy's names work too ("bitwise_and", "left_shift", "packbits").
+        "count zeros", "count leading zeros", "count trailing zeros", "count leading ones" and "count trailing ones"
+        count the bits of each number as a 64-bit whole number (Polars bitwise_count_zeros(), bitwise_leading_zeros()
+        ...): 8 is 1000 in bits, so it has 3 trailing zeros.
         with_numbers= the other whole numbers for "and", "or" and "only one" (one number, or one for each). Whole
         numbers only: an empty number or a decimal stops with a plain sentence. "pack into bytes" packs each run of
         8 values of 1 or 0 (along the last direction of a grid or block) into one number from 0 to 255, padded with
@@ -272,6 +289,14 @@ class FunctionWords:
         else:
             if with_numbers is not None or by is not None:
                 raise SimplydataError(f'work_on_bits("{key}") takes no other numbers; leave out with_numbers= and by=.')
+            if needs == "polars":  # families for 100 %, batch 31 (T12): Polars Series.bitwise_count_zeros() ...
+                import polars as pl
+
+                counted = getattr(pl.Series(values.ravel(), dtype=pl.Int64), function_name)()
+                result = counted.cast(pl.Int64).to_numpy().reshape(values.shape)
+                call = f"pl.Series({self._name}).{function_name}()"
+                print(f'Bits ({key}): {about}. Polars: {call}')
+                return self._change(f"work on bits ({key})", np.asarray(result).astype(np.int64))
             if function_name in ("packbits", "unpackbits"):
                 result, call = self._pack(function_name, values, key)
             else:

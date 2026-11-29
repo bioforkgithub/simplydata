@@ -100,13 +100,19 @@ GROUPS = [
     ("Fix columns", ["table.turn_into_numbers", "table.turn_into_text", "table.turn_into_dates",
                      "table.turn_into_lowercase", "table.turn_into_uppercase", "table.remove_extra_spaces_in",
                      "table.replace_values_in", "table.round_numbers_in", "table.change_column",
-                     "table.turn_into_categories", "table.turn_into_title_case"]),
+                     "table.turn_into_categories", "table.turn_into_title_case",
+                     # families for 100 %, batch 31 (approved by Manish 2026-11-28)
+                     "table.turn_into_sentence_case", "table.turn_into_standard_characters",
+                     "table.turn_into_swapped_case", "table.turn_into_backwards_text"]),
     ("Sort and new columns", ["table.sort_by", "table.add_column", "table.add_group_column",
                               "table.add_rank_column", "table.add_z_score_column", "table.add_row_summary_column",
                               "table.add_row_number_column"]),
     ("Dates and text", ["table.add_column_with_part_of_date", "table.add_column_with_part_of_text", "table.split_column",
                         "table.replace_text_in", "table.split_into_rows",
-                        "table.round_dates_in", "table.change_time_zone_in", "table.add_zeros_in_front_of"]),
+                        "table.round_dates_in", "table.change_time_zone_in", "table.add_zeros_in_front_of",
+                        # families for 100 %, batch 31 (approved by Manish 2026-11-28)
+                        "table.fill_text_to_length_in", "table.change_part_of_date_in", "table.repeat_text_in",
+                        "table.break_text_into_lines_in"]),
     ("Row after row", ["table.add_rolling_column", "table.add_previous_value_column", "table.add_change_column",
                        "table.add_running_column", "table.add_run_number_column"]),
     ("Summaries", ["table.count_rows", "table.count_each", "table.find_average_of", "table.find_median_of",
@@ -237,14 +243,17 @@ GROUPS = [
                              "table.spread_into_columns", "table.swap_rows_and_columns", "table.keep_rows_found_in",
                              "table.remove_rows_found_in",
                              "table.add_missing_combinations_of", "table.spread_into_yes_no_columns",
-                             "table.make_one_table_for_each_group_in", "table.run_sql", "sdata.run_sql"]),
+                             "table.make_one_table_for_each_group_in", "table.run_on_each_group",
+                             "table.run_sql", "sdata.run_sql"]),
     ("Undo and finish", ["table.undo", "table.show_steps", "table.start_again", "table.save",
                          "table.make_copy", "table.start_chart", "table.as_pandas", "table.as_polars",
                          "table.as_list"]),
     # Number words: "nums.name" is a step on numbers, "grid.name" a step on a grid of numbers.
     ("Numbers: make and look", ["sdata.number_list", "sdata.make_random_numbers", "nums.show",
                                 "nums.show_first_numbers", "nums.show_last_numbers", "nums.get_number_at", "nums.count",
-                                "nums.count_empty_numbers"]),
+                                "nums.count_empty_numbers",
+                                # batch 32 (approved by Manish 2026-11-28, S1): SciPy stats.qmc
+                                "sdata.make_spread_out_points"]),
     ("Numbers: maths in words", ["nums.add", "nums.subtract", "nums.times", "nums.divide_by", "nums.raise_to_power",
                                  "nums.take_square_root", "nums.take_absolute_value", "nums.round_to", "nums.take_log",
                                  "nums.take_exp", "nums.turn_into_running_total",
@@ -305,7 +314,10 @@ GROUPS = [
                                             "grid.move_and_stretch_by", "grid.convolve_with", "grid.find_envelope",
                                             # families for 100 %, batch 26 (plan section 2.10): SymPy per and
                                             # GramSchmidt
-                                            "grid.find_permanent", "grid.make_columns_orthogonal"]),
+                                            "grid.find_permanent", "grid.make_columns_orthogonal",
+                                            # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps
+                                            "grid.find_staircase_form", "grid.do_row_step", "grid.do_column_step",
+                                            "grid.find_fact", "grid.add_rows", "grid.add_columns"]),
     ("Numbers: undo and finish", ["nums.undo", "nums.show_steps", "nums.start_again", "nums.turn_into_table", "nums.start_chart",
                                   "nums.save", "nums.as_numpy"]),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25): yes or no values, rounding, angles, positions,
@@ -350,7 +362,8 @@ GROUPS = [
                            "system.with_feedback", "system.table", "system.chart",
                            # families for 100 %, batches 17-18 (approved by Manish 2026-11-28)
                            "system.move_poles_to"]),
-    ("Help", ["sdata.show_all_words", "sdata.help", "sdata.show_lesson", "sdata.show_packages_used"]),
+    ("Help", ["sdata.show_all_words", "sdata.help", "sdata.show_lesson", "sdata.show_packages_used",
+              "sdata.use_memory_up_to"]),  # memory batch 1 (approved by Manish 2026-11-28)
     ("30 days of simplydata", ["sdata.start_30_days", "sdata.show_today", "sdata.show_day", "sdata.show_answers",
                                "sdata.go_to_next_day"]),
 ]
@@ -793,6 +806,10 @@ HELP_EXAMPLES = {
     "table.remove_rows_with_empty_cells_in": _tx("shop", 'table.remove_rows_with_empty_cells_in("sales")\nprint(table)'),
     "table.fill_empty_cells_in": _tx("shop", 'table.fill_empty_cells_in("customers", with_the="median")\n'
                                           'table.fill_empty_cells_in("sales", with_the="line between neighbours", '
+                                          'sorted_by="date", for_each_group_in="shop")\ntable.count_empty_cells_in()\n'
+                                          # batch 30: the value above inside each group
+                                          'table.undo()\ntable.undo()\n'
+                                          'table.fill_empty_cells_in("customers", with_the="value above", '
                                           'sorted_by="date", for_each_group_in="shop")\ntable.count_empty_cells_in()'),
     "table.remove_rows_that_are_all_empty": _tx("fjord_lab", "table.count_rows()\n"
                                                          "table.remove_rows_that_are_all_empty()\n"
@@ -846,18 +863,38 @@ HELP_EXAMPLES = {
                                               'part="weekday name")\n'
                                               'table.find_average_of("sales", for_each_group_in="weekday")'),
     "table.add_column_with_part_of_text": _tx("marks", 'table.add_column_with_part_of_text("initial", from_column="name", '
-                                               'first_characters=1)\ntable.show_first_rows()'),
+                                               'first_characters=1)\ntable.show_first_rows()\n'
+                                               'table.add_column_with_part_of_text("last_a", from_column="name", '
+                                               'position_of="a", from_the_end=True)'),
     "table.split_column": _tx("fruit", 'table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])\n'
-                                       "table.show_first_rows()"),
+                                       "table.show_first_rows()\ntable.undo()\n"
+                                       'table.split_column("shop", separator=" ", into=["first_words", "last_word"], '
+                                       "from_the_end=True)"),
     "table.split_into_rows": _tx("fjord_samples", 'table.split_into_rows("crew", separator=";")\n'
                                                   'table.count_each("crew")'),
     "table.replace_text_in": _tx("fruit", 'table.replace_text_in("shop", " shop", with_value="")\ntable.count_each("shop")'),
     # row after row
     "table.add_rolling_column": _tx("weather", 'table.add_rolling_column("rain_3_months", from_column="rain", window=3, '
                                                'show="total", for_each_group_in="city", sorted_by="month_number")\n'
+                                               "table.show_first_rows()\n"
+                                               # batch 30: rank in each window, exponential weights, at least 2 values
+                                               'table.add_rolling_column("rank_3", from_column="rain", window=3, '
+                                               'show="rank", for_each_group_in="city", sorted_by="month_number")\n'
+                                               'table.add_rolling_column("spread", from_column="temperature", '
+                                               'weights="exponential", half_life=3, show="standard deviation", '
+                                               'for_each_group_in="city", sorted_by="month_number")\n'
+                                               'table.add_rolling_column("smooth", from_column="temperature", '
+                                               'window=5, window_shape="hann", centre=True, needs_at_least=3, '
+                                               'for_each_group_in="city", sorted_by="month_number")\n'
                                                "table.show_first_rows()"),
     "table.add_running_column": _tx("shop", 'table.add_running_column("sales_so_far", from_column="sales", '
                                             'show="total", for_each_group_in="shop", sorted_by="date")\n'
+                                            "table.show_first_rows()\n"
+                                            # batch 30: the spread of the rows so far, and across columns
+                                            'table.add_running_column("spread_so_far", from_column="sales", '
+                                            'show="standard deviation", for_each_group_in="shop", sorted_by="date")\n'
+                                            'table.add_running_column("so_far", across=["sales", "customers"], '
+                                            'show="total")\n'
                                             "table.show_first_rows()"),
     "table.add_previous_value_column": _tx("weather", 'table.add_previous_value_column("last_month", '
                                                       'from_column="temperature", for_each_group_in="city", '
@@ -960,7 +997,8 @@ HELP_EXAMPLES = {
     "curve.find_zeros": _curve_x("depths = curve.find_zeros(where_value_is=5)\nprint(depths)"),
     "curve.turn_into_slope_curve": _curve_x("slopes = curve.turn_into_slope_curve()\nslopes.find_zeros()"),
     "curve.turn_into_area_curve": _curve_x("areas = curve.turn_into_area_curve()\nareas.find_value_at(20)"),
-    "curve.show_pieces": _curve_x('pieces = curve.show_pieces()\npieces.show()\ncurve.show_pieces(basis="bernstein")'),
+    "curve.show_pieces": _curve_x('pieces = curve.show_pieces()\npieces.show()\n'
+                                  'curve.show_pieces(written_as="bernstein")'),
     "curve.show_knots": _curve_x("knots = curve.show_knots()\nknots.show()"),
     "curve.as_scipy": _curve_x("spline = curve.as_scipy()\nprint(spline.k)"),
     # values between points
@@ -1104,6 +1142,15 @@ HELP_EXAMPLES = {
     "table.make_one_table_for_each_group_in": _tx("river", 'tables = table.make_one_table_for_each_group_in("station")\n'
                                                            'tables["Station A"].find_average_of("nitrate")\n'
                                                            'tables["Station B"].find_average_of("nitrate")'),
+    # batch 30 (approved by Manish 2026-11-28): your own function on each group's rows
+    "table.run_on_each_group": _tx("marks", """\
+        def best_two(rows):
+            return rows.keep_biggest_rows(2, by="marks")
+        best = table.run_on_each_group(best_two, for_each_group_in="class")
+        best.show()
+        def spread(rows):
+            return rows.find_biggest_of("marks") - rows.find_smallest_of("marks")
+        table.run_on_each_group(spread, for_each_group_in="class").show()"""),
     "table.as_list": _tx("marks", "rows = table.as_list()\nprint(rows[0])\nprint(rows[0][\"marks\"])"),
     "table.keep_rows_found_in": _tx("marks", 'table.keep_rows_found_in({"name": ["Asha", "Ben"]}, using="name")\n'
                                              'table.count_each("name")'),
@@ -1177,10 +1224,12 @@ HELP_EXAMPLES = {
         components.show()"""),
     "table.add_clusters": _tx("meadow", """\
         table.add_clusters(how_many=2)
-        table.count_rows(for_each_group_in="cluster", across="grazed")"""),
+        table.count_rows(for_each_group_in="cluster", across="grazed")
+        fit = table.add_clusters(how_many=2, test_method="hierarchical", linkage="weighted", show="tree fit")"""),
     "table.find_distances_between_rows": _tx("meadow", """\
         distances = table.find_distances_between_rows(measure="bray-curtis", names="plot")
-        distances.show_first_rows(3)"""),
+        distances.show_first_rows(3)
+        allowing = table.find_distances_between_rows(measure="mahalanobis", names="plot")"""),
     "table.add_nmds": _tx("meadow", """\
         table.add_nmds(measure="bray-curtis")
         chart = table.start_chart()
@@ -1231,10 +1280,15 @@ HELP_EXAMPLES = {
         table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
         table.show_first_rows(3)"""),
     "table.find_trend_of": _tx("visitors", 'table.find_trend_of("visitors", sorted_by="month", for_each_group_in="museum")'),
-    "sdata.make_run_of_dates": 'import simplydata as sdata\ntable = sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")',
+    "sdata.make_run_of_dates": "\n".join([
+        "import simplydata as sdata", 'table = sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")',
+        'working = sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", '
+        'skipping_dates=["2026-12-25", "2026-12-26"])']),
     "table.add_missing_dates": _tx("river", """\
         table.add_missing_dates("date", every="day", for_each_group_in="station")
-        table.fill_empty_cells_in("nitrate", with_the="line between neighbours", sorted_by="date", for_each_group_in="station")"""),
+        table.fill_empty_cells_in("nitrate", with_the="line between neighbours", sorted_by="date", for_each_group_in="station")
+        table.start_again()
+        table.add_missing_dates("date", every="day", for_each_group_in="station", with_the="nearest")"""),
     "table.add_smoothed_column": _tx("sensor", 'table.add_smoothed_column("signal_smoothed", from_column="signal", '
                                                'test_method="savitzky-golay", window=11, sorted_by="time")'),
     "nums.smooth": _nx('numbers.smooth(test_method="median", window=5)', values='sdata.get_example("sensor").get_column("signal")'),
@@ -1245,7 +1299,7 @@ HELP_EXAMPLES = {
                                          'test_method="fir")\n'
                                          "numbers.undo()\n"
                                          'numbers.keep_each_frequency_that(is_below=10, time_step=0.005, '
-                                         'find_order_for={"loss_at": 20})',
+                                         'find_steepness_for={"loss_at": 20})',
                                  values='sdata.get_example("sensor").get_column("signal")'),
     "nums.remove_each_frequency_that": _nx("numbers.remove_each_frequency_that(is_equal_to=50, time_step=0.005)",
                                    values='sdata.get_example("sensor").get_column("signal")'),
@@ -1280,8 +1334,8 @@ HELP_EXAMPLES = {
                                      'system = sdata.frequency_filter(keep_below=10, time_step=0.005)',
                                      'system.frequency_response(between=[1, 90])',
                                      'smallest = sdata.frequency_filter(keep_below=10, time_step=0.005, '
-                                     'find_order_for={"loss_at": 20})',
-                                     'analog = sdata.frequency_filter(keep_between=[1, 5], analog=True)',
+                                     'find_steepness_for={"loss_at": 20})',
+                                     'analog = sdata.frequency_filter(keep_between=[1, 5], continuous_time=True)',
                                      'analog.table(form="poles and zeros")']),
     "draw_sticks": _ex("weather", 'chart.draw_sticks(x="month_number", y="rain", colour="city")', "draw_sticks"),
     "draw_autocorrelation_bars": "\n".join(['import simplydata as sdata', 'table = sdata.table(sdata.get_example("visitors"))', 'table.keep_rows_where("museum", is_equal_to="Harbour Museum")', 'chart = table.start_chart()', 'chart.draw_autocorrelation_bars("visitors", sorted_by="month")', 'chart.save("autocorrelation_bars.png")']),
@@ -1410,6 +1464,16 @@ HELP_EXAMPLES = {
         dice.show()
         heights = sdata.make_random_numbers(how_many=100, average=150, standard_deviation=8, with_seed=1)
         heights.find_average()"""),
+    # batch 32 (approved by Manish 2026-11-28, S1): spread-out points (SciPy stats.qmc)
+    "sdata.make_spread_out_points": textwrap.dedent("""\
+        import simplydata as sdata
+        points = sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, between=[0, 10], with_seed=1)
+        print(points.count_rows())
+        plan = sdata.make_spread_out_points("latin hypercube", how_many=20, dimensions=3, with_seed=1)
+        normal = sdata.make_spread_out_points("normal", how_many=16, averages=[0, 0], covariance=[[1, 0.5], [0.5, 2]],
+                                              with_seed=1)
+        counts = sdata.make_spread_out_points("multinomial", how_many=8, tries=10, chances=[0.2, 0.3, 0.5],
+                                              with_seed=1)"""),
     "nums.show": _nx("numbers.show()"),
     "nums.show_first_numbers": _nx("numbers.show_first_numbers(3)"),
     "nums.show_last_numbers": _nx("numbers.show_last_numbers(2)"),
@@ -1570,7 +1634,8 @@ HELP_EXAMPLES = {
     # NumPy + SciPy phase, batch 2: files
     "sdata.show_whats_inside": _seax('block.save("sst_monthly.nc")\nsdata.show_whats_inside("sst_monthly.nc")'),
     "block.save": _seax('block.save("sst.nc")\nsst = sdata.number_block("sst.nc", values="values")\n'
-                      'print(sst.find_shape())'),
+                      'print(sst.find_shape())\nblock.save("sst.mat")\nmatlab = sdata.number_block("sst.mat", '
+                      'values="values")'),
     # labels, dates and places
     "block.get_labels_of": _seax('times = block.get_labels_of("time")\ntimes.show()'),
     "block.add_labels_to": _seax('block.add_labels_to("latitude", [60, 61, 62, 63])\n'
@@ -1638,6 +1703,8 @@ HELP_EXAMPLES = {
     "sdata.show_packages_used": _tx("marks", 'table.find_average_of("marks", for_each_group_in="class")\n'
                                              'sdata.show_packages_used()\n'
                                              'sdata.show_packages_used(save_as="references.bib")'),
+    "sdata.use_memory_up_to": ("import simplydata as sdata\nsdata.use_memory_up_to(gigabytes=8)\n"
+                               "sdata.use_memory_up_to()"),
     # 30 days of simplydata
     "sdata.start_30_days": 'import simplydata as sdata\nsdata.start_30_days(track="python")',
     "sdata.show_today": "import simplydata as sdata\nsdata.show_today()",
@@ -1828,14 +1895,16 @@ HELP_EXAMPLES.update({
     "table.find_distances_to_rows_of": _tx("stations", 'other = sdata.table(sdata.get_example("stations"))\n'
                                                        "table.keep_first_rows(3)\nother.keep_last_rows(2)\n"
                                                        'table.find_distances_to_rows_of(other, using=["east", "north"], '
-                                                       'names="station")'),
+                                                       'names="station")\n'
+                                                       'table.find_distances_to_rows_of(other, using=["east", '
+                                                       '"north"], test_method="hausdorff", names="station")'),
     "table.find_fence_around": _tx("stations", 'corners = table.find_fence_around(x="east", y="north")\n'
                                                "print(corners)"),
 })
 
 # numbers phase, batch 4 (approved by Manish 2026-11-26): the SymPy words
 HELP_EXAMPLES.update({
-    "f.show_as_decimal": _fx("formula.show_as_decimal(digits=50)", "sqrt(2)"),
+    "f.show_as_decimal": _fx("formula.show_as_decimal(how_many_digits=50)", "sqrt(2)"),
     "f.group_by_powers_of": _fx('formula.group_by_powers_of("x")\nformula.undo()', "a*x**2 + b*x**2 + a*x - x"),
     "f.turn_into_partial_fractions": _fx("formula.turn_into_partial_fractions()", "(3*x + 5) / ((x + 1)*(x + 2))"),
     "f.as_sympy": _fx("expr = formula.as_sympy()\nprint(type(expr))"),
@@ -1969,6 +2038,27 @@ HELP_EXAMPLES.update({
     "grid.make_columns_orthogonal": _lines("grid = sdata.number_grid([[1, 1], [1, 0]])",
                                            "grid.make_columns_orthogonal()", "print(grid)", "grid.undo()",
                                            "grid.make_columns_orthogonal(of_length_1=True)"),
+    # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps on a grid of numbers and an exact grid
+    "grid.find_staircase_form": _lines("grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]], exactly=True)",
+                                       "staircase = grid.find_staircase_form()", "print(staircase)",
+                                       "grid.find_staircase_form(reduced=True)",
+                                       "grid.find_staircase_form(reduced=True, together_with=[1, 2])"),
+    "grid.do_row_step": _lines("grid = sdata.number_grid([[2, 4], [1, 3]], exactly=True)",
+                               'grid.do_row_step("add", row=2, times="-1/2", of_row=1)',
+                               'grid.do_row_step("multiply", row=1, by="1/2")', 'grid.do_row_step("swap", rows=[1, 2])',
+                               "grid.undo()", 'grid.do_row_step("reorder", order=[2, 1])', "print(grid)"),
+    "grid.do_column_step": _lines("grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]])",
+                                  'grid.do_column_step("swap", columns=[1, 3])',
+                                  'grid.do_column_step("add", column=2, times=-2, of_column=1)', "print(grid)"),
+    "grid.find_fact": _lines("grid = sdata.number_grid([[1, 2], [3, 4]], exactly=True)",
+                             'grid.find_fact("characteristic polynomial")', 'adjugate = grid.find_fact("adjugate")',
+                             "print(adjugate)", 'grid.find_fact("minor", row=1, column=2)',
+                             'formulas = sdata.number_grid([["x*y"], ["x + y"]], exactly=True)',
+                             'formulas.find_fact("jacobian", letters=["x", "y"])'),
+    "grid.add_rows": _lines("grid = sdata.number_grid([[1, 2], [5, 6]])", "grid.add_rows([[3, 4]], before_row=2)",
+                            "print(grid)", "grid.add_rows([[7, 8]])"),
+    "grid.add_columns": _lines("grid = sdata.number_grid([[1, 2], [3, 4]])",
+                               "grid.add_columns([[9, 9]], before_column=2)", "print(grid)"),
     "sdata.list_ways_to_choose": _lines('ways = sdata.list_ways_to_choose(2, out_of=["A", "B", "C", "D"])',
                                         "ways.show()",
                                         'sdata.list_ways_to_choose(one_from_each=[["red", "blue"], ["S", "M"]])'),
@@ -1997,6 +2087,23 @@ HELP_EXAMPLES.update({
                                                 'table.count_rows(for_each_group_in=["station", "spell"])'),
     "table.turn_into_title_case": _tx("marks", 'table.turn_into_lowercase("name")\n'
                                                'table.turn_into_title_case("name")\ntable.show_first_rows()'),
+})
+
+# families for 100 %, batch 31 (approved by Manish 2026-11-28, T1-T15)
+HELP_EXAMPLES.update({
+    "table.fill_text_to_length_in": _tx("marks", 'table.fill_text_to_length_in("name", to_length=8, at="end", '
+                                                 'with_character="-")\ntable.show_first_rows()'),
+    "table.turn_into_sentence_case": _tx("marks", 'table.turn_into_uppercase("name")\n'
+                                                  'table.turn_into_sentence_case("name")\ntable.show_first_rows()'),
+    "table.turn_into_standard_characters": _tx("marks", 'table.turn_into_standard_characters("name")\n'
+                                                        'table.count_different_values_in("name")'),
+    "table.change_part_of_date_in": _tx("shop", 'table.change_part_of_date_in("date", part="year", to=2026)\n'
+                                                'table.show_first_rows()'),
+    "table.turn_into_swapped_case": _tx("marks", 'table.turn_into_swapped_case("name")\ntable.show_first_rows()'),
+    "table.turn_into_backwards_text": _tx("marks", 'table.turn_into_backwards_text("name")\ntable.show_first_rows()'),
+    "table.repeat_text_in": _tx("marks", 'table.repeat_text_in("name", how_many_times=2)\ntable.show_first_rows()'),
+    "table.break_text_into_lines_in": _tx("marks", 'table.break_text_into_lines_in("name", line_length=3)\n'
+                                                   'table.show_first_rows()'),
 })
 
 
@@ -2544,6 +2651,25 @@ def _print_shared_option(word) -> bool:
     return True
 
 
+def _print_other_option(word) -> bool:
+    """sdata.help("from_the_left="): an other name of an option (@friendly others=), which works for good; the words
+    that take it and the option's own name. True when printed."""
+    typed = str(word).strip()
+    if not typed.endswith("="):
+        return False
+    name = _normalise(typed).split("=", 1)[0].strip()
+    found = [(key, (getattr(func, "_other_options", None) or {})[name]) for key, func in _words_with_options()
+             if func is not None and name in (getattr(func, "_other_options", None) or {})]
+    if not found:
+        return False
+    own = found[0][1]
+    calls = list(dict.fromkeys(_call_form(k) for k, _ in found))
+    shown = ", ".join(calls[:4]) + (f" and {len(calls) - 4} more" if len(calls) > 4 else "")
+    print(f'"{name}=" is another name for "{own}=" in {shown}; both names work.')
+    print(f'To learn more, type sdata.help("{_call_form(found[0][0])[:-2]}").')
+    return True
+
+
 def _options_text(key: str) -> list[str]:
     func = _function(key)
     if func is None:
@@ -2743,6 +2869,8 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
     if not keys and _print_other_names(word):
         return None
     if not keys and _print_shared_option(word):
+        return None
+    if not keys and _print_other_option(word):  # families for 100 %, batch 31: other names of options
         return None
     if not keys and isinstance(word, str):  # pl.DataFrame.show, pl.Series.clear: the library's name is a word too
         from ._other_names import other_name_parts

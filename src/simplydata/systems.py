@@ -9,7 +9,7 @@
   signal.tf2sos (the filter's own sections for sdata.frequency_filter), form="partial fractions" signal.residue
   (residuez in steps); sdata.system(sections=) is sos2tf, sdata.system(residues=, poles=) invres (invresz);
   move_poles_to is signal.place_poles on the tf2ss matrices; frequency_response(with_delay=True) adds
-  signal.group_delay; sdata.frequency_filter(analog=True) is SciPy's analog design (butter(..., analog=True)
+  signal.group_delay; sdata.frequency_filter(continuous_time=True) is SciPy's analog design (butter(..., analog=True)
   and the others).
 
 Own code is glue only: reading the formula (ast, never run; polynomial arithmetic with numpy.polynomial),
@@ -1230,30 +1230,32 @@ def _from_partial_fractions(residues, poles, direct_terms, time_step):
     return made
 
 
-@friendly(renamed={"method": "test_method", "numtaps": "how_many_weights"})
+@friendly(renamed={"method": "test_method", "numtaps": "how_many_weights"},
+          others={"analog": "continuous_time", "find_order_for": "find_steepness_for"})
 def frequency_filter(keep_below=None, keep_above=None, keep_between=None, remove_between=None, remove_at=None,
                      time_step=None, test_method="butterworth", steepness=4, ripple=0.5, removed_by=40, width=1,
                      and_multiples=False, sampling_rate=None, fs=None, how_many_weights=None, window_shape="hamming",
-                     transition_width=None, find_order_for=None, with_least_delay=False, analog=False):
+                     transition_width=None, find_steepness_for=None, with_least_delay=False,
+                     continuous_time=False):
     """The filter of add_filtered_column as a system in steps, to look at before using it.
 
     sdata.frequency_filter(keep_below=10, time_step=0.005)
     One condition (keep_below=, keep_above=, keep_between=, remove_between=, remove_at=) and the options of
     numbers.keep_each_frequency_that (test_method= with the FIR filters, steepness=, how_many_weights=,
-    transition_width=, find_order_for={"loss_at": 20}, ...). Gives back a System:
+    transition_width=, find_steepness_for={"loss_at": 20}, ...). Gives back a System:
     .frequency_response() (in cycles per unit of time), .chart() (the Bode chart), .poles(), .table(),
-    .response_to(numbers) (forwards only, from rest, as both_ways=False). analog=True gives the continuous
-    (analog) filter instead, with no time_step=: SciPy's design with analog=True (the prototypes buttap,
+    .response_to(numbers) (forwards only, from rest, as both_ways=False). continuous_time=True gives the
+    continuous (analog) filter instead, with no time_step=: SciPy's design with analog=True (the prototypes buttap,
     cheb1ap, cheb2ap, ellipap, besselap moved to the cutoff by lp2lp, lp2hp, lp2bp or lp2bs).
     """
     from . import _filters
     from ._time_axis import read_time_step
 
-    if not isinstance(analog, bool):
-        raise SimplydataError("analog= needs True or False (no quotes).")
-    if analog:
+    if not isinstance(continuous_time, bool):
+        raise SimplydataError("continuous_time= needs True or False (no quotes).")
+    if continuous_time:
         return _analog_filter(keep_below, keep_above, keep_between, remove_between, remove_at, time_step,
-                              sampling_rate, fs, test_method, steepness, ripple, removed_by, find_order_for)
+                              sampling_rate, fs, test_method, steepness, ripple, removed_by, find_steepness_for)
 
     given = [(k, v) for k, v in (("keep_below", keep_below), ("keep_above", keep_above), ("keep_between", keep_between),
                                  ("remove_between", remove_between), ("remove_at", remove_at)) if v is not None]
@@ -1273,7 +1275,7 @@ def frequency_filter(keep_below=None, keep_above=None, keep_between=None, remove
         chosen = _filters.read_method(test_method, "frequency_filter")
         made = _filters.design(kind, value, step, chosen, steepness, ripple, removed_by, how_many_weights, window_shape,
                                step_name="frequency_filter", transition_width=transition_width,
-                               find_order_for=find_order_for, with_least_delay=with_least_delay)
+                               find_steepness_for=find_steepness_for, with_least_delay=with_least_delay)
     b, a = _filters.coefficients(made)
     what = (f"between {value[0]:g} and {value[1]:g}" if option.endswith("between") else
             f"at {value:g}" if option == "remove_at" else f"{option.split('_')[1]} {value:g}")
@@ -1287,22 +1289,23 @@ def frequency_filter(keep_below=None, keep_above=None, keep_between=None, remove
 
 
 def _analog_filter(keep_below, keep_above, keep_between, remove_between, remove_at, time_step, sampling_rate, fs,
-                   test_method, steepness, ripple, removed_by, find_order_for):
-    """sdata.frequency_filter(analog=True): the continuous filter of SciPy's design functions with analog=True,
+                   test_method, steepness, ripple, removed_by, find_steepness_for):
+    """sdata.frequency_filter(continuous_time=True): the continuous filter of SciPy's design functions with analog=True,
     cutoffs in cycles per unit of time (handed to SciPy as 2 pi x the cutoff, radians per unit of time)."""
     from . import _filter_design as fd
     from . import _filters
 
     if time_step is not None or sampling_rate is not None or fs is not None:
-        raise SimplydataError("analog=True makes a continuous filter: leave out time_step= (it has no steps).")
+        raise SimplydataError("continuous_time=True makes a continuous filter: leave out time_step= (it has no steps).")
     if remove_at is not None:
-        raise SimplydataError("remove_at= (a notch) is made in steps only: give time_step= instead of analog=True.")
+        raise SimplydataError("remove_at= (a notch) is made in steps only: give time_step= instead of "
+                              "continuous_time=True.")
     given = [(k, v) for k, v in (("keep_below", keep_below), ("keep_above", keep_above), ("keep_between", keep_between),
                                  ("remove_between", remove_between)) if v is not None]
     if len(given) != 1:
-        raise SimplydataError("frequency_filter(analog=True) needs exactly one of keep_below=, keep_above=, "
+        raise SimplydataError("frequency_filter(continuous_time=True) needs exactly one of keep_below=, keep_above=, "
                               "keep_between= or remove_between=, such as sdata.frequency_filter(keep_below=10, "
-                              "analog=True).")
+                              "continuous_time=True).")
     option, value = given[0]
     if option.endswith("between") and not (isinstance(value, (list, tuple)) and len(value) == 2
                                             and 0 < value[0] < value[1]):
@@ -1315,10 +1318,10 @@ def _analog_filter(keep_below, keep_above, keep_between, remove_between, remove_
     kind = {"keep_below": "low", "keep_above": "high", "keep_between": "pass", "remove_between": "stop"}[option]
     chosen = _filters.read_method(test_method, "frequency_filter")
     n, natural, found = int(steepness), None, ""
-    if find_order_for is not None:
+    if find_steepness_for is not None:
         if steepness != 4:
-            raise SimplydataError("find_order_for= finds the steepness itself: leave out steepness=.")
-        loss_at = fd.read_order_request(find_order_for, kind, cut, np.inf, analog=True)
+            raise SimplydataError("find_steepness_for= finds the steepness itself: leave out steepness=.")
+        loss_at = fd.read_order_request(find_steepness_for, kind, cut, np.inf, analog=True)
         n, natural, found = fd.find_order(chosen, kind, cut, loss_at, None, ripple, removed_by, analog=True)
         if n > 20:
             raise SimplydataError(f"That needs steepness {n}, more than 20: ask for less (a smaller removed_by=, a "

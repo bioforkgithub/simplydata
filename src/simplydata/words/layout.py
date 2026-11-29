@@ -310,10 +310,10 @@ class Page(ReadBackWords, WebWords, BaseChart):
 
     set_size = LookWords.set_size
 
-    @friendly
-    def use_style(self: _Same, name, colour_letters=None) -> _Same:
+    @friendly(others={"colour_letters": "one_letter_colours"})
+    def use_style(self: _Same, name, one_letter_colours=None) -> _Same:
         """One look for every chart on the page: "paper", "school", "presentation" or "dark"."""
-        LookWords.use_style(self, name, colour_letters)
+        LookWords.use_style(self, name, one_letter_colours)
         return self._set(style_set=True)
 
     @friendly

@@ -213,7 +213,7 @@ def test_show_as_code_r_by_hand_and_tree_and_latex_options():
     assert _quiet(_formula("x**2 + 1").show_as_tree) == tree(x ** 2 + 1, assumptions=False).rstrip("\n")
     assert _quiet(_formula("x + 1").show_as_tree, as_graphviz=True) == sp.dotprint(x + 1)
     assert _quiet(_formula("x**2").show_as_latex, left_side="y") == "y = x^{2}"
-    assert _quiet(_formula("x**2 + 1").show_as_latex, over_lines=True) == sp.multiline_latex(sp.Symbol("y"),
+    assert _quiet(_formula("x**2 + 1").show_as_latex, one_term_per_line=True) == sp.multiline_latex(sp.Symbol("y"),
                                                                                              x ** 2 + 1)
 
 

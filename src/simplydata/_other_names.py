@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import re
 
+from ._hand_over_decisions import decide as decide_hand_overs
+
 # sdata.<name>: top-level words, and words people expect on sdata that live on a table or a chart.
 _SDATA = [
     ('sdata.get_example("lung", from_r_package="survival")', "get_rdataset rdata load_dataset"),
@@ -81,8 +83,8 @@ _SDATA = [
      "explain_all"),
     ("table.as_polars(), then pl.align_frames(...) in Polars: simplydata tables have no row index to line up",
      "align_frames"),
-    ('table.as_pandas(), then df.groupby("class").apply(my_function), and give the result to sdata.table to come '
-     "back", "map_groups"),
+    ('table.run_on_each_group(my_function, for_each_group_in="class") runs your own function on the rows of each '
+     "group and joins the answers (batch 30)", "map_groups"),
     # Tables finishing PR (API audit 2026-11-25): a table from data already in Python
     ('sdata.table({"name": ["Asha", "Ben"], "marks": [61, 73]}) for a dict of columns, a list of rows (dicts), '
      "or a pandas or Polars table", "from_dict from_dicts from_records from_arrow from_numpy from_pandas "
@@ -114,8 +116,8 @@ _SDATA = [
     ('sdata.formula("(3*x + 5) / ((x + 1)*(x + 2))"), then formula.turn_into_partial_fractions()',
      "apart partial_fractions partfrac"),
     ('sdata.formula("a*x**2 + b*x**2 + a*x - x"), then formula.group_by_powers_of("x")', "collect coeffs"),
-    ('sdata.formula("sqrt(2)"), then formula.find_value_at() for a number, or formula.show_as_decimal(digits=50) '
-     'for many digits', "N vpa"),
+    ('sdata.formula("sqrt(2)"), then formula.find_value_at() for a number, or '
+     'formula.show_as_decimal(how_many_digits=50) for many digits', "N vpa"),
     ('sdata.formula("sqrt(k**2)", letters_are={"k": "positive"})', "assumptions refine assume Q"),
     ('sdata.find_sum_of_series("1/k**2", between=[1, "infinity"])', "summation Sum nsum symsum is_convergent"),
     ('sdata.solve("x**2 - 4 > 0", exactly=True)',
@@ -608,7 +610,8 @@ _TABLE = [
     # Numbers phase, batch 3 (approved by Manish 2026-11-25): nearest rows, distances to another table, the fence
     # Tables finishing PR (API audit of pandas 3.1.1 and Polars 2.1.0, 2026-11-25): names with a word but no pointer
     ('table.add_column("label", by_running=make_label) runs your own Python function on each row; a function for '
-     'each group is left to pandas: table.as_pandas()', "apply map_rows map_elements map_columns map_batches"),
+     'each group is table.run_on_each_group(my_function, for_each_group_in="class"), and one for each window '
+     'add_rolling_column(..., by_running=my_function)', "apply map_rows map_elements map_columns map_batches"),
     ('table.fill_empty_cells_in("price", with_the="value above")', "ffill forward_fill pad"),
     ('table.fill_empty_cells_in("price", with_the="value below")', "bfill backward_fill backfill"),
     ('table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date")', "interpolate_by"),
@@ -717,11 +720,12 @@ _TABLE = [
      "convert_dtypes infer_objects"),
     ("table.count_rows() and table.count_columns(); the memory a table takes is left to pandas and Polars: "
      "table.as_pandas() or table.as_polars()", "memory_usage estimated_size shrink_to_fit shrink_dtype"),
-    ("table.save(\"table_1.html\") for a web page table; colours and formats of the cells are left to pandas: "
-     "table.as_pandas(), then df.style", "style"),
+    ("table.save(\"table_1.html\") for a web page table; table.save(\"report.html\", colour_scale_on=[\"marks\"]) "
+     "colours the cells by their value (other formats of the cells are left to pandas: table.as_pandas(), then "
+     "df.style)", "style"),
     ("table.get_column(\"marks\") gives numbers (sdata.number_list); a whole table goes to NumPy by table.as_pandas(), "
      "then df.to_numpy()", "to_numpy to_xarray to_jax to_torch"),
-    ("table.as_pandas(), then df.dot(other) in pandas, and give the result to sdata.table to come back", "dot"),
+    ("sdata.number_grid(table) makes a grid of the table's numbers, then grid.multiply_as_matrix_by(other)", "dot"),
     # G12 (approved): simplydata tables have no row index, keep one value in each cell, run no lazy plans and chain
     # words without pipe; these jobs are left to pandas and Polars
     ("table.as_pandas(), then pandas: simplydata tables have no row index (rows are counted from 1: "
@@ -1121,7 +1125,10 @@ _TEXT = [
     ('table.add_column_with_part_of_text("number", from_column="sample_id", matches_pattern="[0-9]+")',
      "extract extract_groups"),
     ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) for new columns, or '
-     'table.split_into_rows("genes", separator=";") for new rows', "split split_exact splitn rsplit"),
+     'table.split_into_rows("genes", separator=";") for new rows', "split split_exact splitn"),
+    # batch 32 (S6, approved by Manish 2026-11-28): splitting and finding from the end
+    ('table.split_column("name", separator=" ", into=["first_names", "last_name"], from_the_end=True) splits at '
+     "the last separators", "rsplit rpartition"),
     ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ") joins columns side by '
      'side; table.find_summary_of("name", show=["joined text"], for_each_group_in="class") joins the text of many '
      "rows into one cell", "join cat concat"),
@@ -1129,25 +1136,25 @@ _TEXT = [
      'every_match=True)',
      "extractall findall extract_all extract_many find_many"),
     ('table.add_column_with_part_of_text("where_an", from_column="name", position_of="an")',
-     "find index rfind rindex"),
+     "find index"),
+    ('table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)',
+     "rfind rindex"),
     ('table.turn_into_lowercase("name")', "lower to_lowercase casefold"),
     ('table.turn_into_uppercase("name")', "upper to_uppercase"),
     ('table.turn_into_title_case("name")', "title to_titlecase"),
-    ('table.as_pandas(), then df["name"].str.capitalize() in pandas (a capital for the first letter of the whole text '
-     "only; table.turn_into_title_case(\"name\") gives every word one), and give the result to sdata.table to come "
-     "back", "capitalize"),
-    ('table.as_pandas(), then df["name"].str.swapcase() in pandas, and give the result to sdata.table to come back: '
-     "simplydata has no word that swaps capital and small letters", "swapcase"),
+    ('table.turn_into_sentence_case("name") (a capital for the first letter of the whole text only; '
+     'table.turn_into_title_case("name") gives every word one)', "capitalize"),
+    ('table.turn_into_swapped_case("name") swaps capital and small letters', "swapcase"),
     ('table.remove_extra_spaces_in("name")', "strip lstrip rstrip strip_chars strip_chars_start strip_chars_end"),
-    ('table.add_zeros_in_front_of("sample_id", to_length=3), which pads at the start (padding at the end is left '
-     "to pandas: table.as_pandas())", "zfill pad rjust ljust center pad_start pad_end"),
+    ('table.add_zeros_in_front_of("sample_id", to_length=3) (zeros at the start, a minus sign kept in front)', "zfill"),
+    ('table.fill_text_to_length_in("code", to_length=8, at="end", with_character="-") (at="start" or "both ends" '
+     "too)", "pad rjust ljust center pad_start pad_end"),
     ('table.spread_into_yes_no_columns("fruit", separator="|")', "get_dummies"),
     ('table.turn_into_dates("when", written_like="03/15/2026")', "to_datetime strptime to_date to_time"),
     ('table.turn_into_numbers("price")', "to_integer to_decimal"),
-    ('table.as_pandas(), then df["name"].str.normalize("NFC"), and give the result to sdata.table to come back (the '
-     'manual chapter "From pandas (and Polars) to simplydata" says when you need it)', "normalize"),
-    ('table.as_polars(), then pl.col("name").str.reverse() in Polars, and give the result to sdata.table to come '
-     "back: simplydata has no word for text written backwards", "reverse"),
+    ('table.turn_into_standard_characters("name") (form="NFC", or "NFD", "NFKC", "NFKD"; the manual chapter "From '
+     'pandas (and Polars) to simplydata" says when you need it)', "normalize"),
+    ('table.turn_into_backwards_text("name") writes each text backwards', "reverse"),
 ]
 
 # dt.<name>: pandas Series.dt and Polars Expr.dt (the date steps)
@@ -1195,8 +1202,7 @@ _DATES = [
     ('table.add_column("check_on", from_column="date", plus="1 month")', "offset_by"),
     ('table.add_column("days", by_subtracting=["end", "start"], counted_in="days")',
      "days total_days total_hours total_minutes total_seconds"),
-    ('table.as_polars(), then pl.col("date").dt.replace(year=2026) in Polars, and give the result to sdata.table to '
-     "come back: simplydata has no word that sets one part of a date", "replace"),
+    ('table.change_part_of_date_in("date", part="year", to=2026) sets one part of each date', "replace"),
 ]
 
 # groupby.<name>: pandas DataFrame.groupby() and Polars group_by(); the names not here mean the same as on a table
@@ -1218,9 +1224,10 @@ _GROUPS = [
     ('table.find_correlation_between("hours", "marks") on the rows of one group (table.keep_rows_where first)',
      "corrwith"),
     ('table.add_column("share", "marks / total(marks) * 100", for_each_group_in="class")', "transform"),
-    ('table.as_pandas(), then df.groupby("class").apply(my_function), and give the result to sdata.table to come '
-     'back (simplydata runs your own function on each row with table.add_column(by_running=))',
-     "apply map_groups pipe"),
+    ('table.run_on_each_group(my_function, for_each_group_in="class") runs your own function on the rows of each '
+     "group and joins the answers into one table", "apply map_groups"),
+    ("table.as_pandas() hands the table to pandas, where pipe works (simplydata words chain one after the other)",
+     "pipe"),
     ('table.keep_biggest_rows(1, by="marks", for_each_group_in="class")', "idxmax arg_max"),
     ('table.keep_smallest_rows(1, by="marks", for_each_group_in="class")', "idxmin arg_min"),
     ('table.add_row_number_column("number", for_each_group_in="class")', "cumcount"),
@@ -1232,12 +1239,10 @@ _GROUPS = [
      "cummax cum_max"),
     ('table.add_running_column("lowest_so_far", from_column="marks", show="smallest", for_each_group_in="class")',
      "cummin cum_min"),
-    ('table.as_pandas(), then df["price"] = df.groupby("shop")["price"].ffill() in pandas, and give the result to '
-     "sdata.table to come back (table.fill_empty_cells_in(\"price\", with_the=\"value above\") fills the whole "
-     "column)", "ffill forward_fill"),
-    ('table.as_pandas(), then df["price"] = df.groupby("shop")["price"].bfill() in pandas, and give the result to '
-     "sdata.table to come back (table.fill_empty_cells_in(\"price\", with_the=\"value below\") fills the whole "
-     "column)", "bfill backward_fill"),
+    ('table.fill_empty_cells_in("price", with_the="value above", sorted_by="date", for_each_group_in="shop") '
+     "fills each gap from the row above in its own group", "ffill forward_fill"),
+    ('table.fill_empty_cells_in("price", with_the="value below", sorted_by="date", for_each_group_in="shop") '
+     "fills each gap from the row below in its own group", "bfill backward_fill"),
     ('table.find_summary_of("marks", show=["variance", "standard error", "skewness", "kurtosis"], '
      'for_each_group_in="class")', "var sem skew kurt kurtosis"),
     ('table.find_summary_of("marks", show=["count", "average", "standard deviation", "smallest", "percentile 25", '
@@ -1298,8 +1303,10 @@ _NUMPY = [
     ('table.add_column("due", "add_working_days(date, 10)"), on a table', "busday_offset"),
     ('table.add_column_with_part_of_date("working", from_column="date", part="is working day"), on a table',
      "is_busday"),
-    ('sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day"): Monday to Friday (holidays are '
-     "left to NumPy: numbers.as_numpy())", "busdaycalendar"),
+    # batch 32 (S5, approved by Manish 2026-11-28): holidays are skipping_dates=
+    ('sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", skipping_dates=["2026-12-25", '
+     '"2026-12-26"]): Monday to Friday without those dates (count_working_days and add_working_days take '
+     "skipping_dates= too)", "busdaycalendar"),
     ("numbers.find_average()", "mean average nanmean"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
@@ -1364,7 +1371,7 @@ _NUMPY = [
     ("numbers.find_product()", "prod nanprod"),
     ('numbers.turn_into_running_total(show="product")', "cumprod nancumprod cumulative_prod"),
     ("numbers.find_dot_product_with(other_numbers)", "dot vdot inner vecdot"),
-    ("grid.multiply_as_matrix_by(other_grid) (other numbers: NumPy matvec; from_the_left=True: vecmat; a list of "
+    ("grid.multiply_as_matrix_by(other_grid) (other numbers: NumPy matvec; other_first=True: vecmat; a list of "
      "grids: multi_dot)", "matmul matvec vecmat tensordot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
     (_NUMPY_HAND_OVER + ": np.einsum(\"ij,jk->ik\", grid.as_numpy(), other.as_numpy()) (its own notation, left to "
@@ -1915,15 +1922,16 @@ _SCIPY = [
     ("grid.find_null_space()", "null_space"),
     # families for 100 %, batches 17-18 (plan 2.7, approved by Manish 2026-11-28): scipy.signal's filter design,
     # system forms, spectra over time, FIR filters and the other signal tools
-    ('sdata.frequency_filter(keep_below=10, time_step=0.005, find_order_for={"loss_at": 20}): the smallest steepness '
-     "for the losses asked (SciPy buttord, cheb1ord, cheb2ord or ellipord, by test_method=; band_stop_obj is their "
-     "helper for a band removed)", "buttord cheb1ord cheb2ord ellipord band_stop_obj"),
-    ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", find_order_for={"loss_at": 20}): the '
-     "number of weights and the Kaiser window (SciPy kaiserord, which uses kaiser_beta)", "kaiserord kaiser_beta"),
+    ('sdata.frequency_filter(keep_below=10, time_step=0.005, find_steepness_for={"loss_at": 20}): the smallest '
+     "steepness for the losses asked (SciPy buttord, cheb1ord, cheb2ord or ellipord, by test_method=; band_stop_obj "
+     "is their helper for a band removed)", "buttord cheb1ord cheb2ord ellipord band_stop_obj"),
+    ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", find_steepness_for={"loss_at": 20}): '
+     "the number of weights and the Kaiser window (SciPy kaiserord, which uses kaiser_beta)", "kaiserord kaiser_beta"),
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", how_many_weights=31), then '
      "system.frequency_response() shows how much the filter removes at each frequency", "kaiser_atten"),
-    ("sdata.frequency_filter(keep_between=[1, 5], analog=True): the analog (continuous) filter, which SciPy makes from "
-     "its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, lp2bp, lp2bs)",
+    ("sdata.frequency_filter(keep_between=[1, 5], continuous_time=True): the analog (continuous) filter, which SciPy "
+     "makes from its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, "
+     "lp2bp, lp2bs)",
      "buttap cheb1ap cheb2ap ellipap besselap lp2lp lp2hp lp2bp lp2bs lp2lp_zpk lp2hp_zpk lp2bp_zpk lp2bs_zpk"),
     ('sdata.system("1 / (s + 1)"), then system.in_steps(time_step=0.1, test_method="bilinear") (SciPy cont2discrete '
      "with the bilinear transform)", "bilinear bilinear_zpk"),
@@ -1997,7 +2005,10 @@ _SCIPY = [
     # cspline2d, qspline2d, spline_filter, sepfir2d, order_filter, hilbert2, correlate2d and firwin_2d: grid words
     # since batches 20-21 (below)
     (_SIGNAL_HAND_OVER, "BadCoefficients check_COLA closest_STFT_dual_window gauss_spline symiirorder1 symiirorder2 "
-                        "correlation_lags unique_roots"),
+                        "unique_roots"),
+    # batch 32 (S7, approved by Manish 2026-11-28): the lags of a cross-correlation are its "shift" column
+    ('table.find_correlation_between("signal", "vibration", rows_back=12, sorted_by="time") gives the '
+     'cross-correlation at each shift from -12 to 12 rows (the lags, in the column "shift")', "correlation_lags"),
 ]
 
 # families for 100 %, batches 14-16 (approved by Manish 2026-11-28): the names of scipy.optimize, integrate and
@@ -2156,7 +2167,7 @@ _SCIPY += [
      'BSpline; curve.as_scipy() hands it over)',
      'BSpline InterpolatedUnivariateSpline'),
     ('sdata.curve_through_points(x=[0, 5, 10, 20], y=[8.1, 7.9, 6.2, 5.0]), then curve.show_pieces(): its '
-     'polynomial pieces (PPoly), or show_pieces(basis="bernstein") (BPoly)',
+     'polynomial pieces (PPoly), or show_pieces(written_as="bernstein") (BPoly)',
      'PPoly BPoly'),
     ('sdata.curve_through_points(x=[0, 5, 10, 20], y=[8.1, 7.9, 6.2, 5.0]), then curve.show_knots(): its knots and '
      'coefficients',
@@ -2645,7 +2656,7 @@ _SYMPY_CALCULUS = [
     ('sdata.formula("sin(x)**2"), then formula.show_as_code("text")', "sstr sstrrepr StrPrinter"),
     ('sdata.formula("x**2 + 1"), then formula.show_as_tree()', "print_tree"),
     ('sdata.formula("x**2 + 1"), then formula.show_as_tree(as_graphviz=True)', "dotprint"),
-    ('sdata.formula("x**2 + 2*x + 1"), then formula.show_as_latex(over_lines=True)', "multiline_latex"),
+    ('sdata.formula("x**2 + 2*x + 1"), then formula.show_as_latex(one_term_per_line=True)', "multiline_latex"),
     ('sdata.formula("x**2"), then formula.show_as_latex()', "print_latex"),
     ('sdata.formula("x**2 + 1"), then print(formula) shows it (in Jupyter a formula is typeset by itself)',
      "pretty_print pprint_use_unicode pprint_try_use_unicode pager_print"),
@@ -2817,7 +2828,7 @@ _SEABORN_MORE = [
     ('sdata.change_colour("red", colour_strength_times=0.5)', "desaturate"),
     ('sdata.change_colour("#7a8f99", full_colour_strength=True)', "saturate"),
     ('sdata.change_colour("navy", lightness=0.6)', "set_hls_values"),
-    ('chart.use_style("paper", colour_letters="seaborn")', "set_color_codes"),
+    ('chart.use_style("paper", one_letter_colours="seaborn")', "set_color_codes"),
     ('chart.use_style("paper"): each chart starts from simplydata\'s own look, so there is nothing to reset',
      "reset_defaults reset_orig"),
     ('sdata.get_example("marks"): the practice tables are inside simplydata, so nothing is downloaded and there is no '
@@ -2848,8 +2859,8 @@ _TABLE_FINAL = [
      "null are the same", "is_nan is_not_nan drop_nans"),
     ('table.find_biggest_of("marks") skips empty cells (as nan_max does)', "nan_max"),
     ('table.find_smallest_of("marks") skips empty cells (as nan_min does)', "nan_min"),
-    ('table.keep_rows_where("marks", is_between=[-1e300, 1e300]) keeps the rows with a finite number (not inf or '
-     "-inf); a yes or no column of it is left to pandas: table.as_pandas()", "is_finite is_infinite"),
+    ('table.add_column("usable", "is_a_finite_number(marks)") gives True for a number that is not inf, -inf or '
+     "empty (\"not is_infinite\" is the same column with True and False swapped)", "is_finite is_infinite"),
     # the same value again, first and last
     ('table.show_duplicate_rows(columns=["name", "subject"]) shows the rows whose values come again',
      "is_unique is_first_distinct is_last_distinct arg_unique"),
@@ -2859,8 +2870,9 @@ _TABLE_FINAL = [
     # positions and order
     ('table.add_rank_column("rank", from_column="marks") gives the place of each row in the order of a column',
      "arg_sort"),
-    (_POLARS_HAND_OVER + " rolling_rank works (the rank inside each moving window; table.add_rank_column ranks the "
-     "whole column)", "rolling_rank rolling_rank_by"),
+    ('table.add_rolling_column("rank_3", from_column="marks", window=3, show="rank") gives the rank inside each '
+     'moving window (window="7 days" with sorted_by= a date for a window of time); table.add_rank_column ranks the '
+     "whole column", "rolling_rank rolling_rank_by"),
     ('table.add_row_number_column("number", for_each_group_in="station"), then table.keep_rows_where(...) gives '
      "the row numbers where a condition holds", "arg_true index_of search_sorted lower_bound upper_bound"),
     ('table.sort_by("marks"): Polars set_sorted only marks a column as sorted, which simplydata does not need',
@@ -2870,32 +2882,39 @@ _TABLE_FINAL = [
      'values into bins (into_equal_groups=4 for bins of the same size)',
      "bin bin_intervals bin_quantiles bin_ranks"),
     # running, rolling and smoothed values
-    (_POLARS_HAND_OVER + " the spread and sum of an exponentially weighted window work; the weighted average itself "
-     'is table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", sorted_by="time")',
-     "ewm_std ewm_sum ewm_sum_by ewm_var"),
+    ('table.add_rolling_column("spread", from_column="signal", weights="exponential", half_life=10, '
+     'show="standard deviation", sorted_by="time") (show="variance", "total"; half_life="2 days" weighs by time); the '
+     'weighted average itself is table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", '
+     'sorted_by="time")', "ewm_std ewm_sum ewm_sum_by ewm_var"),
     ('table.add_rolling_column("skew", from_column="temperature", show="skewness") (show="kurtosis" for the '
      "kurtosis of each window)", "rolling_skew rolling_kurtosis"),
-    (_PANDAS_HAND_OVER + " a function of your own on each window works (df.rolling(3).apply(f)); the usual summaries "
-     'are table.add_rolling_column("spread", from_column="temperature", show="standard deviation")', "rolling_map"),
-    (_POLARS_HAND_OVER + " folds and running steps of your own work; the usual running totals are "
-     'table.add_running_column("sales_so_far", from_column="sales", show="total") (show="product", "biggest", '
-     '"smallest", "count"), and a total across columns is table.add_column("both", "marks + hours")',
-     "cumulative_eval cum_fold cum_reduce cum_sum_horizontal fold reduce"),
+    ('table.add_rolling_column("range_3", from_column="temperature", window=3, by_running=my_range) runs your own '
+     "function on each window", "rolling_map"),
+    ('table.add_running_column("range_so_far", from_column="sales", by_running=my_range) runs your own function '
+     "on the rows so far", "cumulative_eval"),
+    ('table.add_running_column("so_far", across=["hours", "marks"], show="total") goes from left to right along '
+     'each row, one new column for each (show="product", "smallest", "biggest")',
+     "cum_fold cum_reduce cum_sum_horizontal"),
+    (_POLARS_HAND_OVER + " folds of your own work; a total across columns is table.add_column(\"both\", \"marks + "
+     "hours\")", "fold reduce"),
     ('table.find_each_peak_that("temperature", is_at_least=10) finds the peaks of a column (find_each_dip_that the '
      "dips)", "peak_max peak_min"),
     # bits
     ('table.get_column("marks"), then numbers.work_on_bits("count ones") counts the 1 bits of each whole number',
      "bitwise_count_ones"),
-    (_POLARS_HAND_OVER + " the other bit counts work (zeros, leading and trailing bits); numbers.work_on_bits("
-     '"count ones") counts the 1 bits', "bitwise_count_zeros bitwise_leading_ones bitwise_leading_zeros "
-     "bitwise_trailing_ones bitwise_trailing_zeros"),
+    ('numbers.work_on_bits("count trailing zeros") (or "count zeros", "count leading zeros", "count leading ones", '
+     '"count trailing ones"), with numbers = table.get_column("level")', "bitwise_count_zeros bitwise_leading_ones "
+     "bitwise_leading_zeros bitwise_trailing_ones bitwise_trailing_zeros"),
     # building and joining columns
     ('table.add_column("year_2", "year") adds a column, the same as pandas assign and Polars with_columns; the order '
      "of steps is the order you write them", "with_columns_seq select_seq replace_column isetitem hstack"),
-    (_POLARS_HAND_OVER + " struct columns work (several values in each cell); joining columns into one text is "
-     'table.add_column("kind", by_joining_text=["class", "name"], separator=" ")', "struct to_struct unnest"),
-    (_POLARS_HAND_OVER + " zip_with works (a value from one of two columns, row by row, by a yes or no column)",
-     "zip_with"),
+    ('table.split_column("raw", written_as="json") gives one column for each field of the JSON text in a column; a '
+     'record (struct) column splits the same way without written_as=, as Polars unnest', "struct unnest"),
+    (_POLARS_HAND_OVER + " packing columns into one record (struct) column works; simplydata keeps one value in each "
+     'cell, and joining columns into one text is table.add_column("kind", by_joining_text=["class", "name"], '
+     'separator=" ")', "to_struct"),
+    ('table.add_column("final", "resit if took_resit else marks") takes a value from one of two columns, row by row, '
+     "by a yes or no column", "zip_with"),
     ('table.keep_columns("name", "marks") keeps columns (table.remove_columns(...) leaves some out); Polars '
      "expressions such as col(\"marks\").alias(...) are written as words", "exclude alias name meta inspect"),
     ('table.add_column("share", "marks / total(marks) * 100", for_each_group_in="class") works out a formula within '
@@ -2912,8 +2931,8 @@ _TABLE_FINAL = [
     ('table.count_rows() for the rows, or table.count_columns() for the columns', "ndim is_empty"),
     ("table.count_rows() is how many values a column has (empty ones too); table.count_empty_cells_in() counts the "
      "empty ones", "size"),
-    (_POLARS_HAND_OVER + " clear works (an empty table with the same columns); table.make_copy() copies a table",
-     "clear"),
+    ("table.keep_first_rows(0) gives an empty table with the same columns (table.make_copy() first keeps the full "
+     "table too)", "clear"),
     ("table.swap_rows_and_columns() turns rows into columns; other shapes are left to pandas: table.as_pandas()",
      "reshape squeeze"),
     # second review of numbers-int-2: pandas and Polars classes whose names SymPy uses too
@@ -2925,11 +2944,14 @@ _TABLE_FINAL = [
      "field"),
     ('table.turn_into_dates("date") turns text or numbers into dates', "to_timestamp"),
     # saving and handing over
+    ('table.save("results.orc"): the end of the file name chooses the type (also .avro and .xml)',
+     "to_orc to_xml write_avro"),
     ('table.save("results.csv"): the end of the file name chooses the type (.csv, .xlsx, .parquet, .json, .feather, '
-     ".dta, .html); HDF5, ORC, XML, pickle, Avro, Delta and Iceberg files are left to pandas and Polars: "
+     ".dta, .html, .avro, .orc, .xml, .h5); pickle, Delta and Iceberg files are left to pandas and Polars: "
      "table.as_pandas() or table.as_polars()",
-     "to_hdf to_orc to_xml to_pickle to_iceberg write_avro write_delta write_iceberg write_ipc_stream serialize "
-     "deserialize"),
+     "to_pickle to_iceberg write_delta write_iceberg write_ipc_stream serialize deserialize"),
+    ('table.save("store.h5", in_table="samples") saves the table in an HDF5 file under a name and keeps the other '
+     'tables there (pandas to_hdf with PyTables; pip install "simplydata[files]")', "to_hdf"),
     ("table.as_pandas() gives the table as pandas, table.as_polars() as Polars (and Arrow from there)",
      "to_pandas to_arrow to_init_repr"),
     # plumbing: Polars' memory layout and pandas' flags and attributes
@@ -2944,21 +2966,24 @@ _TEXT_FINAL = [
     ('table.keep_rows_where("name", matches_pattern="^[A-Z]+$") keeps text that matches a pattern (letters in '
      "capitals, small letters or spaces)", "isupper islower istitle isspace isascii"),
     ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) splits text at the separator',
-     "partition rpartition"),
+     "partition"),
     ('table.replace_text_in("name", "Mr ", with_value="") replaces part of a text', "slice_replace translate"),
-    ('table.add_column("name_twice", by_joining_text=["name", "name"], separator="") joins text; repeating it is '
-     "left to pandas: table.as_pandas()", "repeat"),
-    ('table.add_column("name_length", "length(name)") counts the characters; bytes, wrapping and codes are left to '
-     "pandas and Polars: table.as_pandas()", "len_bytes wrap encode decode"),
+    ('table.repeat_text_in("code", how_many_times=3) writes the text in each cell several times', "repeat"),
+    ('table.break_text_into_lines_in("name", line_length=40) breaks long text into lines', "wrap"),
+    ('table.add_column("name_length", "length(name)") counts the characters; bytes and codes are left to '
+     "pandas and Polars: table.as_pandas()", "len_bytes encode decode"),
     ('table.keep_rows_where("name", contains="an") reads the text as it is; a pattern goes in matches_pattern=, where '
      "\\. matches a dot", "escape_regex"),
-    (_POLARS_HAND_OVER + " JSON text inside a column works (str.json_decode); a JSON file is read by "
-     'sdata.table("samples.json")', "json_decode json_path_match"),
+    ('table.split_column("raw", written_as="json") gives one column for each field of the JSON text in a column',
+     "json_decode"),
+    ('table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name") gives one value out '
+     "of the JSON text in each cell", "json_path_match"),
 ]
 _DATES_FINAL = [
-    ('table.add_column_with_part_of_date("second", from_column="time", part="second"): simplydata keeps time to the '
-     "second; parts below it are left to pandas: table.as_pandas()",
-     "microsecond millisecond nanosecond total_microseconds total_milliseconds total_nanoseconds"),
+    ('table.add_column_with_part_of_date("ms", from_column="time", part="millisecond") (or "microsecond", '
+     '"nanosecond") gives the part within each second', "microsecond millisecond nanosecond"),
+    ('table.add_column("gap", by_subtracting=["end", "start"], counted_in="milliseconds") (or "microseconds", '
+     '"nanoseconds") counts the time between two times', "total_microseconds total_milliseconds total_nanoseconds"),
     ('table.add_column_with_part_of_date("year", from_column="date", part="year") (the century and millennium follow '
      "from the year)", "century millennium"),
     ('table.change_time_zone_in("time", to="UTC", recorded_in="Europe/Oslo") changes and names time zones',
@@ -2982,11 +3007,18 @@ _GROUPS_FINAL = [
      "first come", "maintain_order"),
 ]
 _SDATA_FINAL = [
-    ('sdata.table("my_file.csv") reads CSV, Excel, Parquet, JSON, Stata, SPSS and more by the end of the name; HDF5, '
-     "ORC, pickle, Avro, Delta, Iceberg, ODS and Arrow streams are left to pandas and Polars (then give the table to "
-     "sdata.table)",
-     "read_hdf read_orc read_pickle read_avro read_delta read_iceberg read_ods read_ipc_stream read_ipc_schema "
-     "read_parquet_metadata read_parquet_schema read_database_uri read_lines from_torch from_repr"),
+    ('sdata.table("my_file.orc") reads ORC and Avro files by the end of the name (.orc, .avro)', "read_orc read_avro"),
+    ('sdata.table("run.log", one_row_per_line=True) reads a text file as one column, one row for each line',
+     "read_lines"),
+    ('sdata.table("my_file.csv") reads CSV, Excel, Parquet, JSON, Stata, SPSS, ORC, Avro and more by the end of the '
+     "name; pickle, Delta, Iceberg and Arrow streams are left to pandas and Polars (then give the table "
+     "to sdata.table)",
+     "read_pickle read_delta read_iceberg read_ipc_stream read_ipc_schema "
+     "read_parquet_metadata read_parquet_schema read_database_uri from_torch from_repr"),
+    ('sdata.table("store.h5", in_table="samples") reads one table of an HDF5 file by its name (pandas read_hdf with '
+     'PyTables; pip install "simplydata[files]")', "read_hdf"),
+    ('sdata.table("sheet.ods") reads an OpenDocument sheet by the end of the name (Polars read_ods with fastexcel; '
+     'pip install "simplydata[files]")', "read_ods"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes a run of dates or times',
      "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime duration "
      "to_timedelta infer_freq"),
@@ -3089,7 +3121,7 @@ _SYMPY_FINAL = [
     ('sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2]) works it out at many values', "vectorize"),
     ('sdata.formula("x**2 + 1") is a function of x; a formula is the function (SymPy Lambda)', "Lambda"),
     ('sdata.formula("x + y"): the letters of the text are the symbols', "var"),
-    ('sdata.formula("1/3"), then formula.show_as_decimal(digits=10) writes it in decimals',
+    ('sdata.formula("1/3"), then formula.show_as_decimal(how_many_digits=10) writes it in decimals',
      "Float RealNumber nfloat"),
     ("numbers.show_as_fraction() writes numbers as fractions; whole numbers are numbers", "Integer PythonRational"),
     ("numbers.count_empty_numbers(): an empty number is None; SymPy's nan and zoo (no number, complex infinity) are "
@@ -3161,8 +3193,10 @@ _TABLE_REVIEW = [
      'NamedAgg NamedFunc'),
     ('sdata.table("my_file.csv") reads Excel files too, by the end of the name',
      'ExcelFile'),
-    (_PANDAS_HAND_OVER + ' its HDF5 store and flags work',
-     'Flags HDFStore'),
+    (_PANDAS_HAND_OVER + ' its flags work',
+     'Flags'),
+    ('sdata.table("store.h5", in_table="samples") reads a table of an HDF5 store and table.save("store.h5", '
+     'in_table="samples") adds one (pandas HDFStore with PyTables; pip install "simplydata[files]")', 'HDFStore'),
     ('table.as_polars(), then Polars: every word already runs at once (fast=True runs Polars '
      'underneath), so simplydata has no lazy plans',
      'LazyFrame'),
@@ -3183,9 +3217,11 @@ _TABLE_REVIEW = [
      'chooses how Polars runs)',
      'BaseExtension Catalog CompatLevel Config CredentialProvider CredentialProviderAWS '
      'CredentialProviderAzure CredentialProviderGCP Engine Extension FileProviderArgs GPUEngine '
-     'InMemoryEngine Map ParquetDecryptionProperties ParquetEncryptionProperties PartitionBy QueryOptFlags '
+     'InMemoryEngine Map ParquetDecryptionProperties ParquetEncryptionProperties QueryOptFlags '
      'RemoteEngine ScanCastOptions StreamingEngine StringCache Struct'),
 ]
+_SDATA_FINAL.append(('table.save("by_site/", one_file_for_each="site") writes one file for each group',
+                     "PartitionBy"))
 _NDARRAY = [
     ('grid.swap_rows_and_columns()',
      'T mT'),
@@ -3253,15 +3289,19 @@ _NPSTRINGS = [
     ('table.turn_into_lowercase("name")',
      'lower'),
     ('table.turn_into_title_case("name")',
-     'title capitalize'),
+     'title'),
+    ('table.turn_into_sentence_case("name")',
+     'capitalize'),
     ('table.remove_extra_spaces_in("name")',
      'strip lstrip rstrip'),
     ('table.replace_text_in("name", "Mr ", with_value="")',
      'replace'),
     ('table.keep_rows_where("name", starts_with="Dr") (ends_with= for the end)',
      'startswith endswith'),
-    ('table.add_zeros_in_front_of("sample_id", to_length=3), which pads at the start',
-     'zfill rjust'),
+    ('table.add_zeros_in_front_of("sample_id", to_length=3), which pads with zeros at the start',
+     'zfill'),
+    ('table.fill_text_to_length_in("code", to_length=8, at="end") (at="start" or "both ends" too)',
+     'rjust ljust center'),
     ('table.add_column("name_length", "length(name)")',
      'str_len'),
     ('table.add_column_with_part_of_text("code", from_column="sample_id", characters=[2, 4])',
@@ -3276,6 +3316,13 @@ _NPSTRINGS = [
     ('table.split_column("name", separator=" ", into=["first_name", "last_name"]) splits text at the'
      ' separator',
      'partition'),
+    # batch 32 (S6, approved by Manish 2026-11-28): from the end
+    ('table.split_column("name", separator=" ", into=["first_names", "last_name"], from_the_end=True) splits text '
+     'at the last separator',
+     'rpartition'),
+    ('table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True) '
+     '(the last match)',
+     'rfind rindex'),
     ('table.keep_rows_where("name", is_equal_to="Chen Li") compares text (is_not_equal_to= for the '
      'opposite)',
      'equal not_equal'),
@@ -3283,10 +3330,13 @@ _NPSTRINGS = [
      '(letters: "^[A-Za-z]+$")',
      'isalnum isalpha isdecimal isdigit isnumeric islower isupper isspace istitle'),
     (_PANDAS_HAND_OVER
-     + ' the other text steps on arrays work (padding at the end or both ends, the last match, '
-     'repeating, formatting, comparing text by order, codes); text in simplydata lives in table ' 'columns',
-     'center decode encode expandtabs greater greater_equal less less_equal ljust mod multiply rfind '
-     'rindex rpartition swapcase translate'),
+     + ' the other text steps on arrays work (formatting, comparing text by order, codes); text in simplydata '
+     'lives in table ' 'columns',
+     'decode encode expandtabs greater greater_equal less less_equal mod translate'),
+    ('table.repeat_text_in("code", how_many_times=3) writes the text in each cell several times',
+     'multiply'),
+    ('table.turn_into_swapped_case("name") swaps capital and small letters',
+     'swapcase'),
 ]
 _SPARSE = [
     ('sdata.number_grid(kind="identity", size=3)',
@@ -3357,11 +3407,20 @@ _SCIPY_REVIEW = [
      'ClusterError'),
     ('sdata.number_block("file.nc") reads a netCDF file',
      'netcdf_file netcdf_variable'),
+    # batch 32 (S4, approved by Manish 2026-11-28): MATLAB files are read and written by number blocks
+    ('sdata.number_block("experiment.mat", values="signals") reads one variable of a MATLAB file (SciPy '
+     'io.loadmat)',
+     'loadmat'),
+    ('block.save("out.mat") writes a MATLAB file (SciPy io.savemat)',
+     'savemat'),
+    ('sdata.show_whats_inside("experiment.mat") lists the variables of a MATLAB file (SciPy io.whosmat); '
+     'sdata.number_block("experiment.mat") without values= lists them too',
+     'whosmat'),
     (_SCIPY_HAND_OVER
-     + ' MATLAB, IDL, Matrix Market, Harwell-Boeing and Fortran files work (then give the numbers to '
+     + ' IDL, Matrix Market, Harwell-Boeing and Fortran files work (then give the numbers to '
      'sdata.number_list or sdata.table)',
-     'FortranEOFError FortranFile FortranFormattingError hb_read hb_write loadmat mminfo mmread mmwrite '
-     'readsav savemat whosmat'),
+     'FortranEOFError FortranFile FortranFormattingError hb_read hb_write mminfo mmread mmwrite '
+     'readsav'),
     (_SCIPY_HAND_OVER
      + ' its physical constants and units work (simplydata has none of its own; a constant goes into a'
      ' formula with formula.put_in)',
@@ -3384,12 +3443,34 @@ _SCIPY_REVIEW = [
     ('table.find_distances_to_rows_of(other, using=["east", "north"]) (measure= "chebyshev", '
      '"canberra" or "cosine" too)',
      'chebyshev canberra cosine'),
+    # batch 32 (S2, approved by Manish 2026-11-28): the other distances are measures of find_distances_between_rows
+    ('table.find_distances_between_rows(measure="correlation") (1 minus the correlation of two rows)',
+     'correlation'),
+    ('table.find_distances_between_rows(measure="dice") (on present / absent)',
+     'dice'),
+    ('table.find_distances_between_rows(measure="jensen-shannon")',
+     'jensenshannon'),
+    ('table.find_distances_between_rows(measure="mahalanobis")',
+     'mahalanobis'),
+    ('table.find_distances_between_rows(measure="rogers-tanimoto") (on present / absent)',
+     'rogerstanimoto'),
+    ('table.find_distances_between_rows(measure="russell-rao") (on present / absent)',
+     'russellrao'),
+    ('table.find_distances_between_rows(measure="standardized euclidean")',
+     'seuclidean'),
+    ('table.find_distances_between_rows(measure="sokal-sneath") (on present / absent)',
+     'sokalsneath'),
+    ('table.find_distances_between_rows(measure="squared euclidean")',
+     'sqeuclidean'),
+    ('table.find_distances_between_rows(measure="yule") (on present / absent)',
+     'yule'),
+    ('table.find_distances_to_rows_of(other, using=["east", "north"], test_method="hausdorff") (the Hausdorff '
+     'distance between two sets of points, each way)',
+     'directed_hausdorff'),
     (_SCIPY_HAND_OVER
-     + ' the other distances work (squared Euclidean, correlation, Mahalanobis, Jensen-Shannon, Dice, '
-     'Yule ...)',
-     'CDistMetricWrapper Callable MetricInfo PDistMetricWrapper correlation dice directed_hausdorff '
-     'is_valid_dm is_valid_y jensenshannon mahalanobis num_obs_dm num_obs_y partial rel_entr '
-     'rogerstanimoto russellrao seuclidean sokalsneath sqeuclidean yule'),
+     + " the distance functions' own helpers work (wrappers, checks, relative entropy)",
+     'CDistMetricWrapper Callable MetricInfo PDistMetricWrapper '
+     'is_valid_dm is_valid_y num_obs_dm num_obs_y partial rel_entr'),
     ('sdata.number_grid(kind="rotation", axis="x", by_degrees=30) makes a rotation; '
      'grid.find_best_rotation_to(...) finds the best one between two sets of points',
      'Rotation'),
@@ -3408,20 +3489,50 @@ _HIERARCHY = [
      'complete'),
     ('chart.draw_cluster_tree(columns=["blaTEM", "sul1"])',
      'dendrogram set_link_color_palette'),
+    # batch 32 (S3, approved by Manish 2026-11-28): three more linkages, the tree fit and the best leaf order
+    ('table.add_clusters(how_many=3, test_method="hierarchical", linkage="centroid")',
+     'centroid'),
+    ('table.add_clusters(how_many=3, test_method="hierarchical", linkage="median")',
+     'median'),
+    ('table.add_clusters(how_many=3, test_method="hierarchical", linkage="weighted")',
+     'weighted'),
+    ('table.add_clusters(how_many=3, test_method="hierarchical", show="tree fit") gives the height at which the '
+     'tree joins each pair of rows and the cophenetic correlation',
+     'cophenet'),
+    ('chart.draw_cluster_tree(columns=["blaTEM", "sul1"], order_leaves_best=True)',
+     'optimal_leaf_ordering'),
     (_SCIPY_HAND_OVER
-     + " the cluster tree's other tools work (centroid, median and weighted linkage, cophenetic "
-     'distances, checks and conversions); the clusters are table.add_clusters(how_many=3, '
-     'test_method="hierarchical")',
-     'ClusterNode ClusterWarning DisjointSet centroid cophenet correspond from_mlab_linkage inconsistent '
+     + " the cluster tree's other tools work (checks and conversions); the clusters are "
+     'table.add_clusters(how_many=3, test_method="hierarchical")',
+     'ClusterNode ClusterWarning DisjointSet correspond from_mlab_linkage inconsistent '
      'is_isomorphic is_monotonic is_valid_im is_valid_linkage leaves_list maxRstat maxdists maxinconsts '
-     'median num_obs_linkage optimal_leaf_ordering to_mlab_linkage to_tree weighted'),
+     'num_obs_linkage to_mlab_linkage to_tree'),
 ]
 _STATS_REVIEW = [
+    # batch 32 (S1, approved by Manish 2026-11-28): spread-out (quasi-random) points
+    ('sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with_seed=1)',
+     'Sobol'),
+    ('sdata.make_spread_out_points("halton", how_many=50, dimensions=2, with_seed=1)',
+     'Halton'),
+    ('sdata.make_spread_out_points("latin hypercube", how_many=20, dimensions=3, with_seed=1)',
+     'LatinHypercube'),
+    ('sdata.make_spread_out_points("poisson disk", how_many=100, dimensions=2, with_seed=1)',
+     'PoissonDisk'),
+    ('sdata.make_spread_out_points("normal", how_many=64, averages=[0, 0], covariance=[[1, 0.5], [0.5, 2]], '
+     'with_seed=1)',
+     'MultivariateNormalQMC'),
+    ('sdata.make_spread_out_points("multinomial", how_many=8, tries=10, chances=[0.2, 0.3, 0.5], with_seed=1)',
+     'MultinomialQMC'),
+    ('sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with_seed=1) prints the discrepancy and the '
+     'smallest distance between two points',
+     'discrepancy geometric_discrepancy'),
+    ('sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, between=[[0, 10], [5, 6]], with_seed=1) '
+     'puts the points between those ends',
+     'scale'),
     (_SCIPY_HAND_OVER
-     + ' stats.qmc works (spread-out, quasi-random points and their discrepancy); random numbers are '
-     'sdata.make_random_numbers(how_many=100, between=[0, 1], with_seed=1)',
-     'Halton LatinHypercube MultinomialQMC MultivariateNormalQMC PoissonDisk QMCEngine Sobol discrepancy '
-     'geometric_discrepancy scale update_discrepancy'),
+     + ' the quasi-random engines\' base class and inner steps work; the points are '
+     'sdata.make_spread_out_points("sobol", how_many=64, dimensions=2, with_seed=1)',
+     'QMCEngine update_discrepancy'),
 ]
 _MATRIX = [
     ('grid.find_determinant(exactly=True)',
@@ -3503,25 +3614,126 @@ _MATRIX = [
      'upper_triangular lower_triangular'),
     ('numbers.take_function("hyperbolic sine") takes a function of every number',
      'applyfunc'),
+    # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps have words
+    ('grid.find_staircase_form() (reduced=True for the reduced row echelon form, with the pivot columns printed)',
+     'echelon_form rref'),
+    ('grid.find_staircase_form(reduced=True, together_with=[5, 10]) carries a right side through the same row steps',
+     'rref_rhs'),
+    ('grid.do_row_step("swap", rows=[1, 2]) (and "multiply" with row= and by=, "add" with row=, times= and of_row=, '
+     '"reorder" with order=)',
+     'elementary_row_op row_swap'),
+    ('grid.do_row_step("add", row=2, times=-2, of_row=1) does the elementary row steps; a row made by a function of '
+     'your own (of its cells, or of two rows) is left to SymPy: as_sympy() of an exact grid gives the Matrix',
+     'row_op zip_row_op'),
+    ('grid.do_row_step("multiply", row=2, by=3)',
+     'row_mult'),
+    ('grid.do_row_step("add", row=2, times=-2, of_row=1)',
+     'row_add'),
+    ('grid.do_row_step("reorder", order=[2, 1]) puts the rows in a new order',
+     'permute permuteBkwd permuteFwd permute_rows'),
+    ('grid.do_column_step("swap", columns=[1, 2]) (and "multiply", "add" with of_column=, "reorder")',
+     'col_op col_swap elementary_col_op'),
+    ('grid.do_column_step("reorder", order=[2, 1]) puts the columns in a new order',
+     'permute_cols'),
+    ('grid.find_fact("adjugate")',
+     'adjugate'),
+    ('grid.find_fact("cofactors")',
+     'cofactor_matrix cofactorMatrix'),
+    ('grid.find_fact("cofactor", row=1, column=2)',
+     'cofactor'),
+    ('grid.find_fact("minor", row=1, column=2)',
+     'minor minorEntry'),
+    ('grid.find_fact("minor grid", row=1, column=2)',
+     'minor_submatrix minorMatrix'),
+    ('grid.find_fact("characteristic polynomial") (SymPy works it out by the Berkowitz method)',
+     'charpoly berkowitz berkowitz_charpoly berkowitz_minors'),
+    ('grid.find_fact("row space")',
+     'rowspace'),
+    ('grid.find_fact("left eigenvectors")',
+     'left_eigenvects'),
+    ('sdata.number_grid([[3], [4]]).find_fact("unit length") scales a grid of one row or one column to length 1',
+     'normalized'),
+    ('sdata.number_grid([["x*y"], ["x + y"]], exactly=True).find_fact("jacobian", letters=["x", "y"])',
+     'jacobian'),
+    ('grid.check_if_grid_is("positive definite")',
+     'is_positive_definite'),
+    ('grid.check_if_grid_is("positive semidefinite")',
+     'is_positive_semidefinite'),
+    ('grid.check_if_grid_is("negative definite")',
+     'is_negative_definite'),
+    ('grid.check_if_grid_is("negative semidefinite")',
+     'is_negative_semidefinite'),
+    ('grid.check_if_grid_is("mixed signs")',
+     'is_indefinite'),
+    ('grid.check_if_grid_is("diagonalizable")',
+     'is_diagonalizable'),
+    ('grid.check_if_grid_is("power becomes zero")',
+     'is_nilpotent'),
+    ('grid.check_if_grid_is("anti-symmetric")',
+     'is_anti_symmetric'),
+    ('grid.check_if_grid_is("square")',
+     'is_square'),
+    ('grid.check_if_grid_is("all zeros")',
+     'is_zero is_zero_matrix'),
+    ('grid.check_if_grid_is("identity")',
+     'is_Identity'),
+    ('grid.check_if_grid_is("almost upper triangle")',
+     'is_upper_hessenberg'),
+    ('grid.check_if_grid_is("almost lower triangle")',
+     'is_lower_hessenberg'),
+    ('grid.check_if_grid_is("strongly diagonally dominant")',
+     'is_strongly_diagonally_dominant'),
+    ('grid.check_if_grid_is("weakly diagonally dominant")',
+     'is_weakly_diagonally_dominant'),
+    ('grid.check_if_grid_is("staircase form")',
+     'is_echelon'),
+    ('grid.check_if_grid_is("with letters") (an exact grid may hold letters)',
+     'is_symbolic'),
+    ('grid.break_down(test_method="diagonal form")',
+     'diagonalize'),
+    ('grid.break_down(test_method="rank")',
+     'rank_decomposition'),
+    ('grid.break_down(test_method="two diagonals")',
+     'bidiagonal_decomposition bidiagonalize'),
+    ('grid.take_inverse(modulo=26) on a grid of whole numbers',
+     'inv_mod'),
+    ('grid.add_rows([[3, 4]], before_row=2)',
+     'row_insert'),
+    ('grid.add_columns([[9, 9]], before_column=2)',
+     'col_insert'),
+    ('grid.remove_rows_by_position(1) (also on an exact grid)',
+     'row_del'),
+    ('grid.remove_columns_by_position(1) (also on an exact grid)',
+     'col_del'),
+    ('grid.keep_rows_by_position(1, to=2), then keep_columns_by_position (also on an exact grid)',
+     'extract'),
+    ('grid.replace_part("diagonal", with_value=0) replaces the diagonal or a triangle (also on an exact grid); a '
+     'block copied into any other place is left to SymPy: as_sympy() of an exact grid gives the Matrix',
+     'copyin_list copyin_matrix'),
+    ('grid.rotate(by_degrees=90) (on an exact grid: whole quarter turns, anticlockwise)',
+     'rot90'),
+    ('grid.add(1) (on an exact grid: a number, formula text or another grid)',
+     'add'),
+    ('grid.multiply_as_matrix_by(grid, other_first=True)',
+     'rmultiply'),
+    ('grid.check_if_same_as(grid) (on an exact grid: SymPy equals)',
+     'equals'),
+    ('grid.take_matrix_function("power", power=3) (also on an exact grid)',
+     'pow'),
+    ('grid.take_matrix_function("exp") (on an exact grid any analytic function, or a formula of x)',
+     'analytic_func'),
+    ('sdata.number_grid(kind="blocks", of=[[grid, grid]]) puts grids side by side and one under another (exact '
+     'grids too)',
+     'hstack vstack row_join col_join irregular'),
     (_GRID_HAND_OVER
-     + ' Matrix methods work (row operations, forms such as rref, left eigenvectors, the non-zero '
-     'values, stacking into a vector and the other matrix tools)',
-     'C D H add adjugate analytic_func as_immutable as_mutable as_real_imag atoms berkowitz '
-     'berkowitz_charpoly berkowitz_minors bidiagonal_decomposition bidiagonalize charpoly cofactor '
-     'cofactorMatrix cofactor_matrix col_del col_insert col_join col_op col_swap companion '
-     'connected_components connected_components_decomposition copy copyin_list copyin_matrix diagonalize '
-     'doit dual echelon_form elementary_col_op elementary_row_op equals extract fill free_symbols from_dok '
-     'get_diag_blocks has hat hstack inv_mod irregular is_Identity is_Matrix is_MatrixExpr '
-     'is_anti_symmetric is_diagonalizable is_echelon is_indefinite is_lower_hessenberg '
-     'is_negative_definite is_negative_semidefinite is_nilpotent is_positive_definite '
-     'is_positive_semidefinite is_square is_strongly_diagonally_dominant is_symbolic is_upper_hessenberg '
-     'is_weakly_diagonally_dominant is_zero is_zero_matrix iter_items iter_values jacobian jordan_block '
-     'key2bounds key2ij kind left_eigenvects lll lll_transform minor minorEntry minorMatrix '
-     'minor_submatrix n normalized one permute permuteBkwd permuteFwd permute_cols permute_rows pow '
-     'print_nonzero project rank_decomposition replace rmultiply rot90 row_add row_del row_insert row_join '
-     'row_mult row_op row_swap rowspace rref rref_rhs strongly_connected_components '
-     'strongly_connected_components_decomposition table to_DM todod todok values vec vech vee vstack '
-     'wilkinson xreplace zero zip_row_op'),
+     + ' Matrix methods work (the non-zero values, stacking into a vector and the other matrix '
+     'tools)',
+     'C D H as_immutable as_mutable as_real_imag atoms companion connected_components '
+     'connected_components_decomposition copy doit dual fill free_symbols from_dok get_diag_blocks has '
+     'hat is_Matrix is_MatrixExpr iter_items iter_values jordan_block key2bounds key2ij kind lll '
+     'lll_transform n one print_nonzero project replace strongly_connected_components '
+     'strongly_connected_components_decomposition table to_DM todod todok values vec vech vee wilkinson '
+     'xreplace zero'),
 ]
 _SYMPYSTATS = [
     ('sdata.distribution("arcsine", ...) (worked out by SciPy; SymPy\'s exact one: ' 'formula.as_sympy())',
@@ -3678,25 +3890,45 @@ _SYMPYSTATS = [
     ('sdata.distribution("normal", average=50, standard_deviation=10).show_summary() (with the '
      'skewness, excess kurtosis and entropy)',
      'skewness kurtosis entropy'),
+    # batch 29 (approved by Manish 2026-11-28, M9): SymPy distributions simplydata has under another name, with the
+    # parameters checked to mean the same (tests/test_matrix_steps.py)
+    ('sdata.distribution("inverse gaussian", average=2, shape=3) (SymPy Wald(mean, shape) is the inverse Gaussian)',
+     'Wald'),
+    ('sdata.distribution("truncated pareto", shape=2.5, scale=1.5, upper_end=6) (SymPy BoundedPareto(alpha, left, '
+     'right): shape=alpha, scale=left, upper_end=right)',
+     'BoundedPareto'),
+    ('sdata.distribution("dirichlet", concentrations=[2, 3, 5]) (SymPy MultivariateBeta is the Dirichlet '
+     'distribution)',
+     'MultivariateBeta'),
+    ('sdata.distribution("matrix normal", averages=[[0, 0]], row_covariance=[[1]], column_covariance=[[1, 0], '
+     '[0, 1]]) (SymPy MatrixNormal(M, U, V): averages=M, row_covariance=U, column_covariance=V)',
+     'MatrixNormal'),
+    ('sdata.distribution("matrix t", averages=[[0, 0]], row_spread=[[1]], column_spread=[[1, 0], [0, 1]], '
+     'degrees_of_freedom=5) (SymPy MatrixStudentT(nu, M, Omega, Sigma): degrees_of_freedom=nu, column_spread=Omega, '
+     'row_spread=Sigma)',
+     'MatrixStudentT'),
+    ('sdata.distribution("bernoulli", chance=0.5) (SymPy Coin(p): heads is 1, with chance p)',
+     'Coin'),
+    ('sdata.distribution("whole number uniform", lowest=1, highest=6) (SymPy Die(6))',
+     'Die'),
     (_HAND_OVER
      + ' its other probability tools work (moments, covariance and correlation of random letters, '
      'conditions, processes, random matrices and the distributions simplydata does not have); every '
      'distribution simplydata has: sdata.distribution("normal", average=50, standard_deviation=10)',
-     'Benini BernoulliProcess BetaNoncentral BoundedPareto CentralMoment ChiNoncentral CircularEnsemble '
-     'CircularOrthogonalEnsemble CircularSymplecticEnsemble CircularUnitaryEnsemble Coin '
+     'Benini BernoulliProcess BetaNoncentral CentralMoment ChiNoncentral CircularEnsemble '
+     'CircularOrthogonalEnsemble CircularSymplecticEnsemble CircularUnitaryEnsemble '
      'ContinuousDistributionHandmade ContinuousMarkovChain ContinuousRV Covariance CrossCovarianceMatrix '
-     'Davis Die DiscreteDistributionHandmade DiscreteMarkovChain DiscreteRV DiscreteTimeStochasticProcess '
+     'Davis DiscreteDistributionHandmade DiscreteMarkovChain DiscreteRV DiscreteTimeStochasticProcess '
      'ExpectationMatrix FiniteDistributionHandmade FiniteRV FisherZ FlorySchulz GammaProcess '
      'GaussianEnsemble GaussianOrthogonalEnsemble GaussianSymplecticEnsemble GaussianUnitaryEnsemble '
      'GeneralizedMultivariateLogGamma GeneralizedMultivariateLogGammaOmega GeneratorMatrixOf H Hermite '
-     'IdealSoliton JointEigenDistribution JointRV Kumaraswamy LogCauchy LogitNormal MatrixGamma '
-     'MatrixNormal MatrixStudentT Moment MultivariateBeta MultivariateEwens MultivariateLaplace '
-     'NegativeMultinomial NormalGamma PoissonProcess QuadraticU Rademacher RobustSoliton ShiftedGompertz '
-     'StochasticProcess StochasticStateSpaceOf TransitionMatrixOf VarianceMatrix Wald WienerProcess '
-     'characteristic_function cmoment correlation coskewness covariance dependent factorial_moment given '
-     'independent joint_eigen_distribution level_spacing_distribution marginal_distribution moment '
-     'moment_generating_function pspace random_symbols sample_stochastic_process sampling_density smoment '
-     'where'),
+     'IdealSoliton JointEigenDistribution JointRV Kumaraswamy LogCauchy LogitNormal MatrixGamma Moment '
+     'MultivariateEwens MultivariateLaplace NegativeMultinomial NormalGamma PoissonProcess QuadraticU '
+     'Rademacher RobustSoliton ShiftedGompertz StochasticProcess StochasticStateSpaceOf '
+     'TransitionMatrixOf VarianceMatrix WienerProcess characteristic_function cmoment correlation '
+     'coskewness covariance dependent factorial_moment given independent joint_eigen_distribution '
+     'level_spacing_distribution marginal_distribution moment moment_generating_function pspace '
+     'random_symbols sample_stochastic_process sampling_density smoment where'),
 ]
 _ROLLING = [
     ('table.add_rolling_column("smooth", from_column="temperature", show="average")',
@@ -3730,9 +3962,14 @@ _ROLLING = [
     ('table.add_rolling_column("smooth", from_column="temperature", window=3, show="average"): show='
      ' the summary, window= the size, sorted_by= the order',
      'agg aggregate window center closed min_periods on step'),
-    (_PANDAS_HAND_OVER
-     + ' the other rolling steps work (a function of your own, ranks, first and last values)',
-     'apply exclusions first last method ndim nunique obj pipe rank sem win_type'),
+    ('table.add_rolling_column("smooth", from_column="temperature", show="first")', 'first'),
+    ('table.add_rolling_column("smooth", from_column="temperature", show="last")', 'last'),
+    ('table.add_rolling_column("kinds", from_column="temperature", show="count of different values")', 'nunique'),
+    ('table.add_rolling_column("place", from_column="temperature", show="rank")', 'rank'),
+    ('table.add_rolling_column("error", from_column="temperature", show="standard error")', 'sem'),
+    ('table.add_rolling_column("range_3", from_column="temperature", window=3, by_running=my_range)', 'apply'),
+    ('table.add_rolling_column("smooth", from_column="temperature", window=5, window_shape="hann")', 'win_type'),
+    (_PANDAS_HAND_OVER + ' the settings of its window object work', 'exclusions method ndim obj pipe'),
 ]
 _EXPANDING = [
     ('table.add_running_column("so_far", from_column="sales", show="average")',
@@ -3748,27 +3985,46 @@ _EXPANDING = [
     ('table.add_running_column("so_far", from_column="sales", show="total"): show= the running '
      'summary, sorted_by= the order',
      'agg aggregate min_periods'),
-    (_PANDAS_HAND_OVER + ' the other growing-window steps work (spread, percentiles, a function of your own)',
-     'apply center closed corr cov exclusions first kurt last median method ndim nunique obj on pipe '
-     'quantile rank sem skew std step var win_type window'),
+    ('table.add_running_column("so_far", from_column="sales", show="median")', 'median'),
+    ('table.add_running_column("so_far", from_column="sales", show="standard deviation")', 'std'),
+    ('table.add_running_column("so_far", from_column="sales", show="variance")', 'var'),
+    ('table.add_running_column("so_far", from_column="sales", show="skewness")', 'skew'),
+    ('table.add_running_column("so_far", from_column="sales", show="kurtosis")', 'kurt'),
+    ('table.add_running_column("so_far", from_column="sales", show="percentile", percent=90)', 'quantile'),
+    ('table.add_running_column("so_far", from_column="sales", show="standard error")', 'sem'),
+    ('table.add_running_column("so_far", from_column="sales", show="count of different values")', 'nunique'),
+    ('table.add_running_column("so_far", from_column="sales", show="rank")', 'rank'),
+    ('table.add_running_column("so_far", from_column="sales", show="first")', 'first'),
+    ('table.add_running_column("so_far", from_column="sales", show="last")', 'last'),
+    ('table.add_running_column("so_far", from_column="sales", with_column="customers", show="correlation")',
+     'corr'),
+    ('table.add_running_column("so_far", from_column="sales", with_column="customers", show="covariance")',
+     'cov'),
+    ('table.add_running_column("range_so_far", from_column="sales", by_running=my_range)', 'apply'),
+    (_PANDAS_HAND_OVER + ' the settings of its growing window work',
+     'center closed exclusions method ndim obj on pipe step win_type window'),
 ]
 _EWM = [
     ('table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", '
      'sorted_by="time") (as ewm(span=3, adjust=False).mean(): each value is weighted from the start)',
      'mean agg aggregate'),
-    (_PANDAS_HAND_OVER
-     + " ewm(adjust=True) works (weights that start afresh, pandas' default); simplydata's smoothing "
-     'is adjust=False',
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="standard deviation", start_from_first_value=False) gives ewm(adjust=True), the weights that start afresh '
+     "(the pandas default); start_from_first_value=True, the default, is adjust=False, as simplydata's smoothing",
      'adjust'),
     ('table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", span=3, '
      'sorted_by="time") (alpha=, span=, half_life= or com= sets the weights)',
      'alpha span halflife com'),
-    (_PANDAS_HAND_OVER
-     + ' the spread and sum of an exponentially weighted window work; the weighted average is '
-     'table.add_smoothed_column("smooth", from_column="signal", test_method="exponential", '
-     'sorted_by="time")',
-     'center closed corr cov exclusions ignore_na method min_periods ndim obj on online std step sum times '
-     'var win_type window'),
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="standard deviation") (show="variance", "total", "correlation", "covariance")', 'std var sum corr cov'),
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="variance", empty_cells="leave out") (ewm(ignore_na=True))', 'ignore_na'),
+    ('table.add_rolling_column("spread", from_column="sales", weights="exponential", half_life=10, '
+     'show="variance", needs_at_least=5)', 'min_periods'),
+    ('table.add_rolling_column("recent", from_column="sales", weights="exponential", half_life="2 days", '
+     'show="total", sorted_by="date") weighs by time (pandas ewm(times=) gives only the average)', 'times'),
+    (_PANDAS_HAND_OVER + ' the settings of its window object work',
+     'center closed exclusions method ndim obj on online step win_type window'),
 ]
 _RESAMPLE = [
     ('table.find_average_of("sales", for_each_group_in="date", every="month")',
@@ -3784,8 +4040,13 @@ _RESAMPLE = [
      'bfill'),
     ('table.fill_empty_cells_in("price", with_the="line between neighbours")',
      'interpolate'),
-    (_PANDAS_HAND_OVER + ' the other resampling steps work (the groups themselves, a function of your own)',
-     'a apply ax binner get_group groups indices ndim nearest ngroups pipe transform'),
+    ('table.add_missing_dates("date", every="day", with_the="nearest")', 'nearest'),
+    ('table.add_column("share", "sales / total(sales) * 100", for_each_group_in="date", every="month")',
+     'transform'),
+    ('table.find_summary_of("sales", show=[my_measure], for_each_group_in="date", every="month") runs your own '
+     'function on each month (table.run_on_each_group runs one on the rows of each group)', 'apply'),
+    (_PANDAS_HAND_OVER + ' the other resampling steps work (the groups themselves)',
+     'a ax binner get_group groups indices ndim ngroups pipe'),
 ]
 
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,
@@ -3824,6 +4085,10 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL), "table": _build(_TABLE + 
                "ndarray": _build(_NDARRAY), "npma": _build(_NPMA), "npstrings": _build(_NPSTRINGS),
                "matrix": _build(_MATRIX), "sympystats": _build(_SYMPYSTATS), "hierarchy": _build(_HIERARCHY),
                "sparse": _build(_SPARSE)}
+# hand-over decisions (approved by Manish 2026-11-28, "Yes go ahead"): each hand-over that stays one says why
+# (left on purpose, coming with the networks phase, or coming later), and the names an existing word already
+# does point to it (_hand_over_decisions.py)
+OTHER_NAMES = decide_hand_overs(OTHER_NAMES)
 
 # The namespaces: how each is typed in pandas and Polars, and how simplydata writes it ("str.replace")
 NAMESPACES = {"str": "text", "dt": "dates", "groupby": "groups", "group_by": "groups", "GroupBy": "groups",

@@ -1486,6 +1486,10 @@ class RowWords:
         a phone number from the mobile number; filled cells never change (pandas
         df["phone"].fillna(df["mobile"]), Polars pl.coalesce("phone", "mobile")):
           table.fill_empty_cells_in("phone", from_column="mobile")
+        with_the="value above" (or "value below") with for_each_group_in= fills each gap from the row above (below)
+        in its own group, and sorted_by= in the order of a column such as a date (the rows keep their place; pandas
+        groupby().ffill() and bfill(), Polars forward_fill().over()):
+          table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
         """
         example = 'table.fill_empty_cells_in("marks", with_the="average")'
         self._need_one_column("fill_empty_cells_in", column, example)
@@ -1505,9 +1509,14 @@ class RowWords:
             choice = str(with_the).strip().lower().replace("_", " ").replace("neighbors", "neighbours")
             if choice in BETWEEN_CHOICES:
                 return self._fill_by_line(column, sorted_by, for_each_group_in, choice)
+            # batch 30 (approved by Manish 2026-11-28): the value above or below inside each group, in the order of a
+            # column (pandas groupby().ffill() / bfill(), Polars forward_fill().over())
+            if choice in ("value above", "value below") and (sorted_by is not None or for_each_group_in is not None):
+                return self._fill_down_in_groups(column, choice, sorted_by, for_each_group_in)
         if sorted_by is not None or for_each_group_in is not None:
             raise SimplydataError(
-                'sorted_by= and for_each_group_in= go with with_the="line between neighbours" (or "curve between neighbours").'
+                'sorted_by= and for_each_group_in= go with with_the="line between neighbours" (or "curve between '
+                'neighbours"), and with with_the="value above" or "value below".'
                 + _example('table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date")',
                            "shop")
             )
@@ -1540,6 +1549,44 @@ class RowWords:
         print(f"Filled {_cells(before - after)} in {column}."
               + (f" {_cells(after)} stayed empty (nothing to copy from)." if after else ""))
         return self._change(f"fill empty cells in {column} with {how}", new)
+
+    def _fill_down_in_groups(self, column, choice, sorted_by, for_each):
+        """fill_empty_cells_in(with_the="value above" or "value below", sorted_by=, for_each_group_in=): each gap takes
+        the value of the row above (below) in its own group, in the order of sorted_by (pandas groupby().ffill() and
+        bfill(), Polars forward_fill().over() and backward_fill().over()). The rows keep their place."""
+        step = "fill_empty_cells_in"
+        example = (f'For example: table.fill_empty_cells_in("customers", with_the="{choice}", sorted_by="date", '
+                   'for_each_group_in="shop")   (with sdata.get_example("shop"))')
+        keys, order = self._group_keys(for_each, example), self._order_columns(sorted_by, example)
+        if column in keys or column in order:
+            raise SimplydataError(f'"{column}" is the column to fill, so it cannot also make the groups or the order.')
+        empty = self._empty(column)
+        before = self._count(empty)
+        forward = choice == "value above"
+        work = "_simplydata_filled_"
+
+        def make(frame, over):
+            frame = frame.with_columns(nw.when(~self._empty(column)).then(nw.col(column)).alias(work))
+            native = frame.to_native()
+            if frame.implementation.is_polars():
+                import polars as pl
+
+                expr = pl.col(work).forward_fill() if forward else pl.col(work).backward_fill()
+                native = native.with_columns((expr.over(keys) if keys else expr).alias(column))
+            else:
+                values = native.groupby(keys, sort=False, dropna=False)[work] if keys else native[work]
+                native = native.assign(**{column: values.ffill() if forward else values.bfill()})
+            return nw.from_native(native, eager_only=True).drop(work)
+
+        group = f", for each {', '.join(keys)} on its own" if keys else ""
+        how = f" in order of {', '.join(order)}" if order else " in table order"
+        new = self._row_after_row(column, keys, order, make, f"fill empty cells in {column} with the {choice}{how}"
+                                                             f"{group}")
+        after = new._count(new._empty(column))
+        print(f"Filled {_cells(before - after)} in {column} with the {choice}{how}{group}."
+              + (f" {_cells(after)} stayed empty (nothing to copy from in {'its group' if keys else 'the table'})."
+                 if after else ""))
+        return new
 
     def _fill_from_column(self, column, from_column, with_value, with_the, sorted_by, for_each):
         """fill_empty_cells_in(column, from_column=): pandas fillna(df[other]), Polars pl.coalesce(column, other)."""

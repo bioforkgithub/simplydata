@@ -842,7 +842,9 @@ BASIS["table.find_interval_of"] = _b(
     ("efron1987", "diciccio1996", "hesterberg2015"), "P2",
     "Fewer than 2 values per group, a seed that is not a whole number and fewer than 99 resamples are refused; "
     "below 20 values a note says the interval is often too narrow (Hesterberg 2015); when BCa cannot be worked "
-    "out the note names the percentile bootstrap.")
+    "out the note names the percentile bootstrap; above 50,000 values a note says that BCa's jackknife works "
+    "the summary out once per value, so its time grows with the square of the values. The resamples go to SciPy "
+    "in batches of about 256 MB (the same draws, so the same interval), so the memory grows with the values only.")
 BASIS["table.find_correlation_between"] = _b(
     "Pearson's r with its 95 % interval (Fisher's z, SciPy) and a two-sided p-value; the strength in words "
     "(below 0.2 very weak ... 0.8 and above very strong).",
@@ -1550,7 +1552,9 @@ BASIS["table.explain interval_by=\"bootstrap\""] = _b(
     "Case resampling keeps each row's columns together (Davison & Hinkley 1997); BCa intervals correct for bias "
     "and skew (Efron 1987).",
     ("davison1997", "efron1987"), "P2",
-    "A resample that loses a rare group is refused (merge it, or use profile intervals); below 20 rows a note.")
+    "A resample that loses a rare group is refused (merge it, or use profile intervals); below 20 rows a note. "
+    "Small and medium tables go to SciPy in one batch (bit for bit as SciPy alone); big ones in batches of about "
+    "256 MB, with the same draws, which splits the BCa jackknife, so the ends are then the same to about 1e-15.")
 BASIS["table.explain interval_by=\"profile\""] = _b(
     "Profile-likelihood intervals, R's confint() of a glm.",
     "interval_by=\"wald\" (the default) or \"bootstrap\".",
@@ -3310,6 +3314,22 @@ BASIS["sdata.make_random_numbers"] = _b(
     "with_seed= for the same numbers every time.",
     "NumPy recommends its Generator over the old global seed; \"between 1 and 6\" includes 6, like a dice.", (),
     "P3", "", "convention")
+# batch 32 (S1, approved by Manish 2026-11-28): spread-out points
+BASIS["sdata.make_spread_out_points"] = _b(
+    "Sobol' points scrambled, as SciPy stats.qmc.Sobol gives them by default (a random linear matrix scramble with a "
+    "digital shift), with the seed given; the points lie in the unit square (or cube) unless between= gives ends.",
+    "\"halton\", \"latin hypercube\", \"poisson disk\", \"normal\" or \"multinomial\"; with_seed= for the same "
+    "points every time.",
+    "SciPy's own default: scrambling keeps the evenness of Sobol' points and lets the seed give independent "
+    "repetitions, which bare Sobol' points cannot; the points agree with SciPy's for the same seed.", (), "P3",
+    "how_many= that is not a power of 2 gets a note (SciPy's warning: the points are a little less even).",
+    "convention")
+BASIS['sdata.make_spread_out_points kind="poisson disk"'] = _b(
+    "No two points closer than 0.05 of the unit square or cube (SciPy PoissonDisk's own radius), before between= "
+    "moves them.",
+    "\"sobol\" or \"halton\" when every point asked for is needed.",
+    "SciPy's own default radius; no published rule fixes it. When the space is full SciPy gives fewer points, and "
+    "simplydata says so.", (), "P5", "A note when fewer points fit than how_many= asked for.", "convention")
 BASIS["sdata.make_run_of_dates"] = _b(
     "Month, quarter and year steps are counted from the first date, staying on its day or on the month's last "
     "day when the month is shorter.",
@@ -3704,9 +3724,9 @@ BASIS["system.chart"] = _b(
 BASIS['nums.keep_each_frequency_that test_method="fir"'] = _b(
     "SciPy firwin: 101 weights and a Hamming window, run both ways.",
     "how_many_weights=, window_shape=; test_method=\"fir least squares\", \"fir equiripple\", \"fir frequency "
-    "sampling\"; find_order_for= picks the length by the Kaiser rule.",
+    "sampling\"; find_steepness_for= picks the length by the Kaiser rule.",
     "The window method is SciPy's and MATLAB's first FIR design; the Hamming window is firwin's default. 101 weights "
-    "is a starting length, not a published rule; find_order_for= works it out from the losses asked.",
+    "is a starting length, not a published rule; find_steepness_for= works it out from the losses asked.",
     (), "P3", "An even number of weights is refused (an odd one works for every kind of band).", "starting value")
 BASIS['nums.keep_each_frequency_that test_method="fir least squares"'] = _b(
     "SciPy firls with the cutoff in the middle of transition_width=, equal weight in each band.",
@@ -3731,7 +3751,7 @@ BASIS['nums.keep_each_frequency_that test_method="gammatone"'] = _b(
     "is_equal_to= with the other designs: a peak filter of width=.",
     "SciPy's only gammatone design; width= does not apply.", (), "P3",
     "Only with keep_each_frequency_that(is_equal_to=).", "convention")
-BASIS["nums.keep_each_frequency_that find_order_for="] = _b(
+BASIS["nums.keep_each_frequency_that find_steepness_for="] = _b(
     "The smallest steepness that loses at most ripple= dB (0.5) where it keeps and removes at least removed_by= dB "
     "(40) from \"loss_at\" on: SciPy buttord, cheb1ord, cheb2ord, ellipord (kaiserord for \"fir\").",
     "steepness= instead; ripple= and removed_by= for other losses.",
@@ -3749,16 +3769,16 @@ BASIS["nums.keep_each_frequency_that with_least_delay="] = _b(
     "both_ways=True for no delay at all.",
     "half=False keeps the gain at every frequency (SciPy's default half=True takes its square root).", (), "P5",
     "Only for FIR designs run forwards (both_ways=False).", "convention")
-BASIS["sdata.frequency_filter analog="] = _b(
+BASIS["sdata.frequency_filter continuous_time="] = _b(
     "SciPy's design with analog=True at 2 pi x the cutoff: the prototype (buttap ...) moved to the cutoff by lp2lp, "
     "lp2hp, lp2bp or lp2bs.",
-    "test_method=, steepness=, find_order_for=.",
+    "test_method=, steepness=, find_steepness_for=.",
     "SciPy's analog design, as R gsignal::butter(..., \"s\"); cutoffs stay in cycles per unit of time like the "
-    "filter words.", (), "P3", "time_step= and remove_at= are refused with analog=True.", "convention")
-BASIS["sdata.frequency_filter find_order_for="] = _b(
-    "As numbers.keep_each_frequency_that(find_order_for=).", "steepness=.",
-    "As numbers.keep_each_frequency_that(find_order_for=).", (), "P5",
-    "As numbers.keep_each_frequency_that(find_order_for=).", "starting value")
+    "filter words.", (), "P3", "time_step= and remove_at= are refused with continuous_time=True.", "convention")
+BASIS["sdata.frequency_filter find_steepness_for="] = _b(
+    "As numbers.keep_each_frequency_that(find_steepness_for=).", "steepness=.",
+    "As numbers.keep_each_frequency_that(find_steepness_for=).", (), "P5",
+    "As numbers.keep_each_frequency_that(find_steepness_for=).", "starting value")
 BASIS['system.table form="sections"'] = _b(
     "The filter's own sections for sdata.frequency_filter; SciPy tf2sos for any other system.",
     "form=\"transfer function\", \"state space\", \"poles and zeros\", \"partial fractions\".",
@@ -4803,6 +4823,22 @@ BASIS["block.save"] = _b(
     "netCDF-4 is the usual file of ocean and climate grids and keeps names, labels and units with the numbers; "
     "compression loses nothing (the numbers come back exactly) and level 4 is the middle of zlib's range.", (), "P3",
     "Web addresses are refused: simplydata opens only the file you name; it never downloads or sends anything.", "convention")
+# batch 32 (S4, approved by Manish 2026-11-28): MATLAB files
+BASIS["sdata.number_block values= (a MATLAB file)"] = _b(
+    "A .mat file is read with SciPy io.loadmat, keeping MATLAB's own size: a MATLAB column of 5 numbers is a block "
+    "of 5 x 1; values= picks the variable, and the variables are listed when there are several.",
+    "values=[\"a\", \"b\"] stacks variables of the same size as a new direction \"variable\"; "
+    "block.remove_directions_of_size_one() drops the directions of size 1 afterwards.",
+    "Keeping the size means a block saved back gives the same MATLAB array, and a row and a column are never mixed "
+    "up. MATLAB 7.3 files are HDF5, which SciPy does not read: they are refused with the way to save them as "
+    "version 7.",
+    (), "P5", "Only arrays of numbers; text, cells and structs are refused. Web addresses are refused.", "convention")
+BASIS['block.save "out.mat"'] = _b(
+    "A .mat file is written by SciPy io.savemat with one compressed variable, named as in the file the block came "
+    "from (or \"values\").",
+    ".nc keeps the directions' names and labels too.",
+    "MATLAB arrays have no direction names or labels, so the numbers alone go in; compression loses nothing.", (),
+    "P5", "Web addresses are refused: simplydata writes only the file you name.", "convention")
 BASIS["sdata.number_block keep_on_disk="] = _b(
     "Off: the numbers of a file are read at once. keep_on_disk=True leaves them in the file; keep_where, "
     "keep_by_position_in and get_numbers_nearest_to cut it there (xarray isel), and any other word reads them once, "
@@ -5291,6 +5327,18 @@ BASIS["table.find_regions_around_points longitude="] = _b(
 BASIS["table.find_distances_between_rows measure=\"minkowski\""] = _b(
     "power= is the p of the Minkowski distance (SciPy distance.cdist): 1 is Manhattan, 2 straight-line.",
     "measure=\"euclidean\" or \"manhattan\".", _SCIPY_OWN, (), "P3", "power= of 1 or more.", "convention")
+# batch 32 (S2, approved by Manish 2026-11-28): the measures on present / absent read a value above 0 as present
+for _measure, _name in (("dice", "Dice"), ("rogers-tanimoto", "Rogers-Tanimoto"), ("russell-rao", "Russell-Rao"),
+                        ("sokal-sneath", "Sokal-Sneath"), ("yule", "Yule")):
+    BASIS[f'table.find_distances_between_rows measure="{_measure}"'] = _b(
+        f"{_name} distances on present / absent: a value above 0 is present (SciPy pdist on the yes or no values), "
+        "as measure=\"jaccard\" (R vegan::vegdist(binary = TRUE)).",
+        "measure=\"jaccard\", the other present / absent measures, or \"bray-curtis\" to use the amounts.",
+        "These measures are defined for present / absent data; a count above 0 is the usual reading of presence in "
+        "ecology, and the same rule as measure=\"jaccard\" keeps the measures comparable.", (), "P3",
+        "No values below 0; a pair that the measure cannot compare (rows with nothing present) is refused.",
+        "convention")
+del _measure, _name
 BASIS["grid.convolve_with"] = _b(
     "Cells outside the grid count as 0 (SciPy convolve2d's boundary \"fill\"), and keep=\"all\" keeps every overlap, "
     "as numbers.convolve_with.",
@@ -5443,13 +5491,15 @@ BASIS["table.add_column add_working_days() count_working_days()"] = _b(
     "add_working_days: a date on a weekend first moves to the Monday (roll=\"forward\"), then Monday to Friday are "
     "counted, no holidays (Polars dt.add_business_days, NumPy busday_offset); count_working_days counts them from "
     "the start up to the end, the end not counted (Polars business_day_count, NumPy busday_count).",
-    "There is no holiday calendar here.",
+    "skipping_dates=[\"2026-12-25\"] inside either function leaves out holidays too (NumPy busdaycalendar, Polars "
+    "holidays=).",
     "The forward roll and the end left out are what NumPy and Polars do, so the dates agree with them.", (), "P3",
     "Columns of dates; a whole number of days or a column of them.", "convention")
 BASIS['sdata.make_run_of_dates every="working day"'] = _b(
     "Monday to Friday (pandas bdate_range); a first date on a weekend starts on the Monday after; no public holidays "
-    "are left out.",
-    "how_many= gives that many working days instead of to=; every=\"day\" for every day.",
+    "are left out unless skipping_dates= names them.",
+    "how_many= gives that many working days instead of to=; every=\"day\" for every day; skipping_dates= leaves "
+    "out holidays too (NumPy busdaycalendar(holidays=)).",
     "Public holidays differ from country to country; pandas bdate_range without holidays is the package default.",
     (), "P3", "Either to= or how_many=; at least one working day between the dates.", "convention")
 BASIS["table.add_rolling_column with_column="] = _b(
@@ -6278,10 +6328,10 @@ BASIS["curve.turn_into_area_curve"] = _b(
 BASIS["curve.show_pieces"] = _b(
     _CURVE_CHOICE + "shown as polynomial pieces (SciPy PPoly.from_spline), one row per piece; pieces of no width "
     "(the repeated knots at the ends) are left out.",
-    "basis=\"bernstein\" gives the pieces in the Bernstein basis (SciPy BPoly), the control values of a Bezier "
+    "written_as=\"bernstein\" gives the pieces in the Bernstein basis (SciPy BPoly), the control values of a Bezier "
     "curve.",
     "A piece of no width holds no part of the curve, so leaving it out gives one row for each stretch between "
-    "knots.", (), "P5", "A curve of y over x only; basis= \"powers\" or \"bernstein\".", "convention")
+    "knots.", (), "P5", "A curve of y over x only; written_as= \"powers\" or \"bernstein\".", "convention")
 BASIS["curve.show_knots"] = _b(
     _CURVE_CHOICE + "shown in one table of knots and coefficients (SciPy BSpline t and c, as splrep's tck): the "
     "coefficients run out before the knots (there are degree + 1 fewer), so the last cells are empty.",
@@ -6432,3 +6482,331 @@ BASIS["f.find_wronskian whole_numbers_only="] = _b(
     "SymPy's own default (zero=True) puts 0 in for the letter, which gives a number where a reader of a "
     "difference-equation text expects the formula; the formula at 0 is then find_value_at(n=0).",
     ("meurer2017",), "P4", "The letter that counts is the formulas' one letter, or for_letter=.", "convention")
+
+# ---- Batch 29 (approved by Manish 2026-11-28, hand-over classes M1-M8): SymPy's matrix steps on grids. Where NumPy
+# and SciPy have no call, a grid of numbers goes to SymPy as exact fractions (as find_permanent), so no rounding tips
+# a cell to 0; these are conventions of the packages named, not published rules.
+BASIS["grid.find_staircase_form"] = _b(
+    "The plain row echelon form (SymPy echelon_form), worked out on the grid's numbers as exact fractions, given "
+    "back as a new grid of decimals with the fractions and pivot columns printed; up to 12 x 12.",
+    "reduced=True for the reduced row echelon form (SymPy rref); together_with= carries a right side (rref_rhs); "
+    "an exact grid (sdata.number_grid(..., exactly=True)) keeps every cell exact.",
+    "NumPy and SciPy have no row echelon form. Exact fractions give the staircase of the numbers exactly as typed; "
+    "for measured or rounded decimals a step that starts with a number about the size of rounding (below 1e-12 "
+    "times the biggest number) may really be 0, so simplydata says so in a note instead of hiding it. The plain form "
+    "is what Gaussian elimination gives first; the reduced one is asked for by name, as MATLAB rref and R "
+    "pracma::rref give.", ("meurer2017",),
+    "P4", "A number in every cell; up to 12 x 12; a note for a step that starts with a number of rounding size.",
+    "convention")
+BASIS["grid.find_fact"] = _b(
+    "Each fact from SymPy's Matrix method of the same meaning (adjugate, cofactor_matrix, cofactor, minor, "
+    "minor_submatrix, charpoly, rowspace, left_eigenvects, normalized), on the grid's numbers as exact fractions; "
+    "grids and numbers come back in decimals, the exact answer is printed.",
+    "An exact grid keeps every answer exact and allows letters (and \"jacobian\").",
+    "NumPy and SciPy have none of these facts; exact fractions give the textbook answer without rounding.",
+    ("meurer2017",), "P3", "A square grid where the fact needs one; row= and column= for a cofactor or minor; up to "
+    "12 x 12 (6 x 6 for left eigenvectors).", "convention")
+BASIS["grid.find_fact name=\"characteristic polynomial\""] = _b(
+    "det(x times the identity - grid), monic, in the letter x (SymPy charpoly with the Berkowitz method); when the "
+    "grid has an x of its own, the first of t, s, u, z it does not have.",
+    "formula.find_value_at(x=...) or formula.find_roots() go on from the formula.",
+    "SymPy's own letter is lambda, which is a Python keyword and cannot be typed as find_value_at(lambda=2); x is the "
+    "letter of every other formula word.", ("meurer2017",), "P5", "A square grid.", "starting value")
+BASIS["grid.find_fact name=\"jacobian\""] = _b(
+    "Without letters=, the slopes by every letter of the grid, in the order of the letters' names (SymPy jacobian).",
+    "letters=[\"y\", \"x\"] chooses the letters and their order.",
+    "A fixed order (alphabetical) makes the columns the same every time; SymPy needs the letters listed.",
+    ("meurer2017",), "P5", "A grid of one column (or one row) of formulas with letters.", "starting value")
+BASIS["grid.check_if_grid_is kind=\"positive definite\""] = _b(
+    "On a grid of numbers the definite kinds (and \"mixed signs\") come from the eigenvalues of the symmetric part "
+    "(grid + its transpose) / 2, as SymPy defines them (SciPy linalg.eigvalsh, through find_eigenvalues); an "
+    "eigenvalue within n x machine epsilon x the biggest eigenvalue size of 0 counts as 0, NumPy matrix_rank's "
+    "tolerance, and the sentence prints it. \"diagonalizable\" and \"power becomes zero\" are SymPy's answers on "
+    "the numbers exactly as typed, with a note that a tiny change can flip them for measured decimals. The other new "
+    "kinds are read from the cells exactly (NumPy, SciPy bandwidth, SymPy is_echelon).",
+    "within= sets the tolerance of the definite kinds (an absolute size); an exact grid gives SymPy's own answer for "
+    "every kind.",
+    "Whether an eigenvalue is 0 decides semidefinite against definite; in decimals an eigenvalue that is 0 in theory "
+    "comes out as about 1e-16, so a tolerance of the size of rounding is needed. NumPy matrix_rank uses this one for "
+    "the same question (is a singular value 0); no study fixes it, so within= changes it.", (), "P4",
+    "A square grid for the kinds that need one (otherwise the answer is No, with the reason); up to 12 x 12 for "
+    "\"diagonalizable\" and \"power becomes zero\".", "starting value")
+BASIS["grid.break_down test_method=\"diagonal form\""] = _b(
+    "On a grid of numbers SciPy linalg.eig: P holds the eigenvectors (each of length 1) and D the eigenvalues, in "
+    "SciPy's order; on an exact grid SymPy diagonalize.",
+    "test_method=\"jordan\" for a grid that is not diagonalizable; \"real eigen blocks\" for complex eigenvalues.",
+    _SCIPY_OWN, (), "P4", "A square grid with real eigenvalues and enough eigenvectors (the condition number of P "
+                          "below 1e8, as \"real eigen blocks\").", "convention")
+BASIS["grid.break_down test_method=\"rank\""] = _b(
+    "SymPy rank_decomposition on the numbers as exact fractions: C holds the grid's pivot columns and F the non-zero "
+    "rows of the reduced row echelon form, given back as decimals.",
+    "break_down(test_method=\"svd\") for a rank factorisation in decimals.",
+    "The pivots, and so the rank, are exact from fractions; NumPy and SciPy have no rank decomposition.",
+    ("meurer2017",), "P3", "A number in every cell; up to 12 x 12.", "convention")
+BASIS["grid.break_down test_method=\"two diagonals\""] = _b(
+    "SymPy bidiagonal_decomposition (Householder steps) on the decimals, with rounding outside the two diagonals "
+    "(about 1e-16) set to 0; on an exact grid, exactly and simplified.",
+    "test_method=\"svd\" for the singular values the bidiagonal form leads to.",
+    "NumPy and SciPy have no bidiagonal form (LAPACK gebrd is not in scipy.linalg); exact square roots of fractions "
+    "nest too fast (a 3 x 3 grid already runs past the time limit), so decimals are used, as LAPACK does.",
+    ("meurer2017",), "P3", "A number in every cell.", "convention")
+BASIS["grid.add_rows"] = _b(
+    "Without before_row=, the new rows go at the end (NumPy insert at the last position; SymPy row_insert on an "
+    "exact grid); whole numbers become decimals when a decimal comes in.",
+    "before_row=2 puts them just before row 2.",
+    "Adding at the end is what R rbind() does; NumPy insert would cut a decimal put into whole numbers, so the grid "
+    "takes a type that holds both.", (), "P5", "Each new row has one cell for each column.", "starting value")
+BASIS["grid.add_columns"] = _b(
+    "Without before_column=, the new columns go at the right; each inner list is one column, from the top down "
+    "(another grid gives its columns).",
+    "before_column=2 puts them just before column 2.",
+    "Adding at the right is what R cbind() does; a list per column matches how a column is read.", (), "P5",
+    "Each new column has one cell for each row.", "starting value")
+
+# ---- batch 30 (approved by Manish 2026-11-28): the pandas and Polars completion for windows and groups
+BASIS['table.add_running_column show="standard deviation"'] = _b(
+    "The summary of the filled values from the first row up to this one (pandas expanding(), n - 1 below the line "
+    "for the spread), in the order of sorted_by= within each group; the row of an empty cell stays empty.",
+    "show=\"median\", \"variance\", \"skewness\", \"kurtosis\", \"percentile\", \"standard error\", \"count of "
+    "different values\", \"rank\", \"first\", \"last\"; add_rolling_column for a window that moves.",
+    "As pandas expanding() and Polars cumulative_eval, so results agree with them; the empty row stays empty as for "
+    "every running value (pandas expanding() would carry the value on), so one rule holds for all show= values.",
+    (), "P3", "A column of numbers.", "convention")
+BASIS['table.add_running_column show="rank"'] = _b(
+    "The place of this row's value among the filled values so far, 1 for the smallest; ties share the average place.",
+    "add_rank_column ranks the whole column, with when_tied= for other tie rules.",
+    "As pandas expanding().rank() and Polars rolling_rank (method \"average\"), their default.", (), "P3",
+    "A column of numbers.", "convention")
+BASIS["table.add_running_column with_column="] = _b(
+    "The correlation (or covariance) of the rows so far in which both columns are filled; a row with an empty cell "
+    "in either column stays empty.",
+    "show=\"covariance\"; add_rolling_column(with_column=) for a moving window.",
+    "As pandas expanding().corr(), which leaves out the rows where either value is empty.", (), "P3",
+    "Goes with show=\"correlation\" or \"covariance\"; one column name each, both of numbers.", "convention")
+BASIS["table.add_running_column percent="] = _b(
+    "The percentile drawn between the two nearest values (linear, R quantile type 7).",
+    "Any percent= from 0 to 100.",
+    "The same rule as add_rolling_column and find_percentile_of: pandas quantile(interpolation=\"linear\") and R's "
+    "default type 7.", (), "P3", "Goes with show=\"percentile\"; from 0 to 100.", "convention")
+BASIS["table.add_running_column by_running="] = _b(
+    "Your function gets the filled values of the rows so far as a list of numbers (empty cells left out) and gives "
+    "back one number; the row of an empty cell stays empty.",
+    "show= for the usual summaries, which are faster.",
+    "pandas expanding().apply(raw=True) hands over empty values as NaN, which most functions turn into NaN; leaving "
+    "them out matches the other running values.", (), "P5",
+    "The function itself (not its name in quotes); one number back for each row.", "convention")
+BASIS["table.add_running_column across="] = _b(
+    "From left to right in the order the columns are given, one new column for each, named after it (so_far_q1); an "
+    "empty cell is left out of the cells after it and stays empty itself.",
+    "show=\"product\", \"smallest\" or \"biggest\"; add_row_summary_column for one value per row.",
+    "pandas cumsum(axis=1) skips an empty cell; Polars cum_sum_horizontal would empty the rest of the row. Skipping "
+    "is the rule of every running value in simplydata, so pandas' rule is used on both engines.", (), "P5",
+    "Two or more columns of numbers; no from_column=, for_each_group_in= or sorted_by=.", "convention")
+BASIS['table.add_rolling_column show="rank"'] = _b(
+    "The place of this row's value among the readings of its window, 1 for the smallest, ties sharing the average "
+    "place; a window of rows must be full.",
+    "needs_at_least= for an answer before the window is full; add_rank_column for the whole column.",
+    "As pandas rolling().rank() and Polars rolling_rank and rolling_rank_by (method \"average\"), their default.",
+    (), "P3", "A column of numbers.", "convention")
+BASIS['table.add_rolling_column show="count of different values"'] = _b(
+    "The number of different filled values in each full window.",
+    "show=\"first\", \"last\", \"standard error\" for the other new window summaries.",
+    "As pandas rolling().nunique(), with a window that must be full as for every rolling summary.", (), "P3",
+    "A column of numbers.", "convention")
+BASIS["table.add_rolling_column by_running="] = _b(
+    "Your function gets the filled values of each full window (or window of time) as a list of numbers and gives "
+    "back one number.",
+    "needs_at_least= for windows that are not full; show= for the usual summaries.",
+    "As pandas rolling().apply(raw=True) and Polars rolling_map, with empty cells left out as in the other words.",
+    (), "P5", "The function itself; not with weights= or window_shape=.", "convention")
+BASIS["table.add_rolling_column window_shape="] = _b(
+    "The symmetric SciPy window of that name over the rows of each full window, its weights scaled to add to 1 for "
+    "the average.",
+    "\"hann\", \"triangle\", \"hamming\", \"blackman\", (\"gaussian\", 2) and the other windows of "
+    "sdata.make_window_shape; show=\"total\", \"variance\", \"standard deviation\".",
+    "As pandas rolling(win_type=), which calls SciPy's window functions with sym=True (the same windows as "
+    "sdata.make_window_shape), on both engines. For the average and the total Polars rolling_mean(weights=) and "
+    "rolling_sum(weights=) give the same; for the variance and standard deviation Polars weighs differently from "
+    "pandas, and simplydata gives pandas' weighted variance on both engines. With centre=True the high middle of the "
+    "window sits on the row.", (), "P3",
+    "A window of rows; show=\"average\", \"total\", \"variance\" or \"standard deviation\".", "convention")
+BASIS['table.add_rolling_column weights="exponential"'] = _b(
+    "start_from_first_value=True: the weights start at the first value (pandas and Polars adjust=False), the same "
+    "weights as add_smoothed_column(test_method=\"exponential\"); empty_cells=\"keep\": an empty cell still counts as "
+    "a step (pandas ignore_na=False, Polars ignore_nulls=False); the row of an empty cell stays empty; one value is "
+    "enough for an answer.",
+    "start_from_first_value=False for the pandas and Polars default (adjust=True); empty_cells=\"leave out\"; "
+    "needs_at_least= for more values before an answer; half_life=, span= or alpha= for the weights.",
+    "The smoothed average of the same data (add_smoothed_column) is adjust=False, so its spread uses the same weights "
+    "and the two agree; pandas and Polars default to adjust=True, which the sentence names and one option gives. The "
+    "empty row stays empty as Polars leaves it (pandas carries the value on); the other values are those of pandas "
+    "and Polars, which agree.", (), "P5",
+    "One of half_life=, span= or alpha=; show= \"standard deviation\", \"variance\", \"total\" (each value plus "
+    "the weighted total before it, the weights starting afresh: pandas ewm().sum() and Polars ewm_sum, adjust=True, "
+    "whatever start_from_first_value= says), \"correlation\" or \"covariance\".", "convention")
+BASIS["table.add_rolling_column start_from_first_value="] = _b(
+    "True (adjust=False), so the spread uses the weights of the exponential average of add_smoothed_column.",
+    "False: the weights start afresh at each row (pandas and Polars adjust=True, their default).",
+    "One set of weights for the average and its spread in simplydata; the pandas and Polars default is named in the "
+    "sentence and in the help.", (), "P5", "Goes with weights=\"exponential\".", "convention")
+BASIS["table.add_rolling_column half_life="] = _b(
+    "A half-life in rows (half_life=10); a half-life in time (half_life=\"2 days\") weighs each value by the time "
+    "since it, with show=\"total\" (Polars ewm_sum_by on both engines: each value plus the weighted total before "
+    "it, the same rule as the total by rows).",
+    "span= or alpha= for the weights in rows.",
+    "pandas ewm(times=) gives only the average, and Polars has a time-weighted version for the total only "
+    "(ewm_sum_by), so simplydata offers time weights where a parent library has them.", (), "P3",
+    "A time needs sorted_by= one date column and show=\"total\".", "convention")
+BASIS["table.add_rolling_column needs_at_least="] = _b(
+    "Without it, a window of rows must be full and a window of time or exponential weights needs one value; with it, "
+    "an answer once the window holds that many filled values.",
+    "Any whole number from 1 up to the window's rows.",
+    "As pandas min_periods and Polars min_samples, whose defaults these are, so results agree with them.", (), "P3",
+    "A whole number from 1, at most the window of rows.", "convention")
+BASIS["table.add_column every="] = _b(
+    "The calendar period of each date (a week starts on Monday), as find_summary_of(every=) groups it; each row gets "
+    "the summary of its own period; empty cells are left out of the summary.",
+    "\"hour\", \"day\", \"week\", \"month\", \"quarter\", \"year\"; other group columns can come with the date.",
+    "As pandas resample(\"MS\").transform() and Polars over(dt.truncate(\"1mo\")), and the same periods as every "
+    "find_..._of word, so a share and its total match.", (), "P5",
+    "A date column in for_each_group_in= and a summary word in the formula.", "convention")
+BASIS['table.add_missing_dates with_the="nearest"'] = _b(
+    "The other cells of each new row come from the nearest date of its group; when two dates are as near, the later "
+    "one.",
+    "Without with_the=: empty cells, to fill next with fill_empty_cells_in (value above, line between neighbours ...).",
+    "As pandas resample().nearest(), which is reindex(method=\"nearest\") and takes the later date of a tie.", (),
+    "P3", "The same checks as add_missing_dates.", "convention")
+BASIS["table.run_on_each_group"] = _b(
+    "The groups in sorted order, an empty group last; the group columns first in the new table; the function gets "
+    "each group's rows as a simplydata table; the sentences of the words inside it are not printed; the table itself "
+    "does not change.",
+    "find_summary_of(show={\"marks\": my_measure}) for one summary per group; make_one_table_for_each_group_in for "
+    "the tables themselves.",
+    "As pandas groupby().apply() (which sorts the groups) and Polars group_by().map_groups(); one sentence instead "
+    "of one per group keeps the output readable.", (), "P5",
+    "The function itself and for_each_group_in=; it gives back a table, a dictionary or one value.", "convention")
+BASIS['table.fill_empty_cells_in with_the="value above"'] = _b(
+    "Each gap takes the last filled value before it in its own group (for_each_group_in=), in the order of "
+    "sorted_by=; the rows keep their place; a gap at the start of a group stays empty.",
+    "with_the=\"value below\"; with_the=\"line between neighbours\" for numbers between two readings.",
+    "As pandas groupby().ffill() and Polars forward_fill().over(): a value is never carried from one group into the "
+    "next.", (), "P3", "Column names that exist; the column to fill is not a group or order column.", "convention")
+
+# ---------------------------------------------------------------- families for 100 %, batch 31 (approved by Manish
+# 2026-11-28, T1-T15): pandas and Polars text, dates, files and JSON
+BASIS["table.fill_text_to_length_in"] = _b(
+    "The text filled at the end (at=\"end\") with a space up to to_length= characters: the text stays at the left, "
+    "as in a printed list (pandas str.pad(side=\"right\"), Polars str.pad_end); a longer text is never cut; "
+    "\"both ends\" is pandas str.pad(side=\"both\") on both engines, the extra character where Python str.center "
+    "places it.",
+    "at=\"start\" (the text at the right, as numbers line up) or \"both ends\"; with_character= any one character; "
+    "add_zeros_in_front_of for zeros in front of numbers written as text (a minus sign kept in front).",
+    "Data handling: the end is where pandas ljust and Polars pad_end put the filling, and a space is the filling of "
+    "both; never cutting keeps every character a value had.", (), "P3", "A text column; one character in "
+    "with_character=.", "convention")
+BASIS["table.turn_into_sentence_case"] = _b(
+    "Only the very first character of each text can become a capital, the rest small (pandas str.capitalize(), "
+    "Python's own rule, on both engines).",
+    "turn_into_title_case() gives every word a capital; turn_into_lowercase() and turn_into_uppercase().",
+    "Data handling: Polars has no capitalize, so one parent library on both engines gives one answer.", (), "P3",
+    "A column of text.", "convention")
+BASIS["table.turn_into_standard_characters"] = _b(
+    "Unicode normal form NFC (letters and accents joined where Unicode has one character), pandas str.normalize "
+    "(Python unicodedata) on both engines.",
+    "form=\"NFD\", \"NFKC\" or \"NFKD\".",
+    "NFC is the form the Unicode standard recommends for storing and comparing text and the one most systems write "
+    "(Unicode Standard Annex 15); one parent library on both engines gives one answer.",
+    ("unicode_uax15",), "P3", "A column of text.", "published")
+BASIS["table.change_part_of_date_in"] = _b(
+    "The one part given is set and every other part kept (Polars dt.replace() on both engines); a date that would "
+    "not exist (31 April) stops before anything changes; a zoned column keeps its zone.",
+    "None: one part at a time, to= a whole number.",
+    "Data handling: refusing an impossible date, rather than moving it to the next month, keeps every date one "
+    "that was asked for; Polars' dt.replace does the same.", (), "P3", "A date column; a time part needs times.",
+    "convention")
+BASIS['table.split_column written_as="json"'] = _b(
+    "One column for each field, named after it, the types read from every row (Polars str.json_decode with "
+    "infer_schema_length=None, then unnest, on both engines); a record inside a record becomes \"site.name\" "
+    "columns and a list its values joined with \";\".",
+    "into= is refused here (rename after with rename_columns); a record (struct) column splits without written_as=.",
+    "Data handling: dotted names are how pandas json_normalize and sdata.table name nested fields, so a JSON column "
+    "and a JSON file give the same columns; reading every row keeps a field that only late rows have.", (), "P3",
+    "Each filled cell a JSON record in { }; no field name taken by another column.", "convention")
+BASIS["table.add_column_with_part_of_text from_json_path="] = _b(
+    "The first value at the path, as text, empty where there is none (Polars str.json_path_match, on both "
+    "engines); a path without \"$.\" is read from the top of each record.",
+    "turn_into_numbers() after it for numbers; split_column(written_as=\"json\") for every field.",
+    "Data handling: JSON values can be numbers, text or records, so text keeps every one as written.", (), "P5",
+    "A text column of JSON.", "convention")
+BASIS['table.add_column_with_part_of_date part="millisecond"'] = _b(
+    "The part within its second (0 to 999), Polars dt.millisecond() on both engines; \"microsecond\" and "
+    "\"nanosecond\" the same way.",
+    "part=\"second\" for whole seconds; counted_in=\"milliseconds\" on add_column for the time between two times.",
+    "Data handling: pandas dt.nanosecond counts only the nanoseconds left after the microseconds, so one parent "
+    "library gives one meaning on both engines.", (), "P3", "A column of times.", "convention")
+BASIS['table.add_column counted_in="milliseconds"'] = _b(
+    "Whole milliseconds from start to end, counted towards zero (Polars dt.total_milliseconds() on both engines); "
+    "\"microseconds\" and \"nanoseconds\" the same way.",
+    "counted_in=\"days\", \"hours\", \"minutes\" or \"weeks\".",
+    "Data handling: whole numbers worked out on the times themselves never pass through decimal seconds, which "
+    "would round nanoseconds.", (), "P3", "Two time columns, the later one first.", "convention")
+BASIS["table.add_column is_a_finite_number()"] = _b(
+    "True for a number that is not inf, -inf or empty, and False otherwise, never empty (narwhals is_finite: "
+    "NumPy isfinite, Polars is_finite).",
+    "keep_rows_where(\"marks\", is_between=[-1e300, 1e300]) keeps the rows instead.",
+    "Data handling: an answer for every row lets the column steer \"a if yes_no else b\"; NumPy's isfinite gives "
+    "False for an empty number too.", (), "P3", "A formula of numbers.", "convention")
+BASIS['table.add_column "a if yes_no else b"'] = _b(
+    "The first value where the yes or no part is True, the second where it is False, and an empty cell where it is "
+    "empty (pandas Series.where, Polars when/then/otherwise, as Series.zip_with).",
+    "add_group_column(rules=...) for more than two values, or for a written condition.",
+    "Data handling: an empty yes or no is not known, so neither value is chosen (three-valued logic, as in SQL).",
+    (), "P3", "After if: a True/False column or is_a_finite_number(...).", "convention")
+BASIS["table.save colour_scale_on="] = _b(
+    "Each named column coloured on its own scale, light for small and dark for big, with pandas' own colours "
+    "\"PuBu\" (Styler.background_gradient), the row numbers hidden and one fixed name inside the page.",
+    "None here; other formats of the cells are left to pandas (table.as_pandas(), then df.style).",
+    "Data handling: pandas' default keeps the page as pandas makes it; a fixed name inside makes the same table "
+    "give the same file.", (), "P5", "Number columns, a .html file.", "convention")
+BASIS['nums.work_on_bits how="count trailing zeros"'] = _b(
+    "Each number counted as a 64-bit whole number (Polars bitwise_trailing_zeros(), and its other bit counts).",
+    "how=\"count zeros\", \"count leading zeros\", \"count leading ones\", \"count trailing ones\"; \"count ones\" "
+    "(NumPy bitwise_count).",
+    "Data handling: simplydata keeps whole numbers as 64-bit, so the count of leading zeros is of 64 bits; NumPy "
+    "has no word for these counts.", (), "P3", "Whole numbers.", "convention")
+BASIS["table.turn_into_swapped_case"] = _b(
+    "Each capital becomes small and each small letter a capital (pandas str.swapcase(), Python's rule, on both "
+    "engines).", "turn_into_lowercase(), turn_into_uppercase(), turn_into_title_case(), turn_into_sentence_case().",
+    "Data handling: Polars has no swapcase, so one parent library on both engines gives one answer.", (), "P3",
+    "A column of text.", "convention")
+BASIS["table.turn_into_backwards_text"] = _b(
+    "Each text written backwards, character by character (Polars str.reverse() on both engines).",
+    "None.", "Data handling: one parent library on both engines gives one answer.", (), "P3", "A column of text.",
+    "convention")
+BASIS["table.repeat_text_in"] = _b(
+    "The text written how_many_times= times in a row, nothing between (pandas str.repeat() on both engines).",
+    "add_column(by_joining_text=[...], separator=...) to put a mark between the copies.",
+    "Data handling: Polars has no repeat for text, so one parent library on both engines gives one answer.", (),
+    "P3", "A whole number of 0 or more.", "convention")
+BASIS["table.break_text_into_lines_in"] = _b(
+    "Line breaks put in between words so no line is longer than line_length=; a longer word is cut and spaces at a "
+    "break are left out (pandas str.wrap(), Python textwrap's defaults, on both engines).",
+    "None here; other textwrap settings are left to pandas (table.as_pandas()).",
+    "Data handling: textwrap's defaults keep every line within the length asked, the promise of the word.", (),
+    "P3", "A whole number of 1 or more.", "convention")
+REFERENCES.update({
+    "unicode_uax15": _ref("Unicode Consortium, UAX 15", "Whistler K (ed.). Unicode Standard Annex #15: Unicode "
+                          "Normalization Forms. The Unicode Consortium.", url="https://unicode.org/reports/tr15/"),
+})
+
+# Memory batch 1 (approved by Manish 2026-11-28): the memory guard's limit for one word
+BASIS["sdata.use_memory_up_to"] = _b(
+    "Each word may use up to 2 GB (2,000,000,000 bytes) of working memory, and never more than half of the memory "
+    "free at the time; a word that would need more stops with a plain sentence before it starts.",
+    "sdata.use_memory_up_to(gigabytes=8) on a computer with more memory; sdata.use_memory_up_to() puts back 2 GB.",
+    "The limit is fixed rather than a share of the computer's memory, so whether a word runs never depends on the "
+    "machine, and the answers never change: SciPy's resampling runs in batches of about 256 MB with the same draws. "
+    "2 GB lets the usual table sizes run on an ordinary laptop with room left for the rest of the computer. The "
+    "limit is simplydata's own choice.",
+    (), "P4", "gigabytes= takes a number of at least 0.001 (1 MB); the sentence names the size needed, what was to "
+    "be made and the way out.", "starting value")
