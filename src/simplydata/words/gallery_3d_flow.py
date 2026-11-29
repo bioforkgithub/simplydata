@@ -297,7 +297,7 @@ def finish_surface(ctx, table, n, surf, colour, zs):
 
 
 # ====================================================================== draw_triangles_between_points
-def _draw_triangles(ctx, x, y, triangles_from=None, colour=None, smoothed=False):
+def _draw_triangles(ctx, x, y, triangles_from=None, colour=None, smoothed=False, transparency=None, thickness=None):
     """matplotlib triplot (the edges of the triangles), or tripcolor (each triangle coloured by a column of numbers:
     shading="flat", or "gouraud" with smoothed=True)."""
     table, n = frame_for(ctx.data, x=x, y=y)
@@ -316,11 +316,14 @@ def _draw_triangles(ctx, x, y, triangles_from=None, colour=None, smoothed=False)
             raise SimplydataError(f'.draw_triangles_between_points(colour="{group}") needs a number in every row of '
                                   f'"{group}" whose point is a corner.')
         cmap, norm, extend = _scale(ctx, values, "draw_triangles_between_points")
-        mesh = ax.tripcolor(tri, values, shading="gouraud" if smoothed else "flat", cmap=cmap, norm=norm)
-        ax.triplot(tri, color=matplotlib.rcParams["axes.edgecolor"], linewidth=0.4, alpha=0.5)
+        mesh = ax.tripcolor(tri, values, shading="gouraud" if smoothed else "flat", cmap=cmap, norm=norm,
+                            alpha=opacity(transparency))
+        ax.triplot(tri, color=matplotlib.rcParams["axes.edgecolor"], linewidth=0.4 if thickness is None else thickness,
+                   alpha=opacity(transparency, 0.5) * (1 if transparency is None else 0.5))
         _colour_bar(ctx, mesh, group, **_bar_extend(extend))
     else:
-        ax.triplot(tri, color=default_colour(ctx.settings, fixed), linewidth=1.0, marker="o", markersize=3)
+        ax.triplot(tri, color=default_colour(ctx.settings, fixed), linewidth=1.0 if thickness is None else thickness,
+                   marker="o", markersize=3, alpha=opacity(transparency))
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
     _charts()._remember(ctx, "triangles", table, n)
@@ -512,7 +515,7 @@ def _draw_histogram_3d(ctx, x, y, bins, colour=None, transparency=None):
 
 
 # ====================================================================== draw_sticks_3d
-def _draw_sticks_3d(ctx, x, y, z, colour=None):
+def _draw_sticks_3d(ctx, x, y, z, colour=None, transparency=None, thickness=None):
     """matplotlib Axes3D.stem: a stick from the floor (0) up to each point, with a dot on top; one colour per group."""
     ch = _charts()
     group, fixed = colour_role(ctx.data, colour)
@@ -530,6 +533,11 @@ def _draw_sticks_3d(ctx, x, y, z, colour=None):
                         linefmt="-", markerfmt="o", basefmt=" ", label=None if level is None else str(level))
         stems.markerline.set_color(c)
         stems.stemlines.set_color(c)
+        if transparency is not None:  # matplotlib alpha = 1 - transparency, on the sticks and their dots
+            stems.markerline.set_alpha(opacity(transparency))
+            stems.stemlines.set_alpha(opacity(transparency))
+        if thickness is not None:  # the width of the sticks in points
+            stems.stemlines.set_linewidth(thickness)
     if g:
         ax.legend(title=g)
     _label_axes(ax, n)
@@ -582,14 +590,14 @@ def _cube_table(ctx, x, y, z, colour):
         colour
 
 
-def _draw_cubes_3d(ctx, x=None, y=None, z=None, colour=None, drawn_as="cubes"):
+def _draw_cubes_3d(ctx, x=None, y=None, z=None, colour=None, drawn_as="cubes", transparency=None):
     """matplotlib Axes3D.voxels(filled, facecolors=): a cube at each whole-number place. drawn_as="outside faces"
     colours the three faces of the box seen from the usual angle by the values, smoothly (Axes3D.contourf with
     zdir= and offset=, as the gallery's 3D box)."""
     word = "draw_cubes_3d"
     table, n, colour = _cube_table(ctx, x, y, z, colour)
     if drawn_as == "outside faces":
-        return _draw_outside_faces(ctx, table, n, colour)
+        return _draw_outside_faces(ctx, table, n, colour, transparency)
     if not len(table):
         raise SimplydataError(f".{word}() found no cubes to draw (no rows, or every value is 0).")
     xs, ys, zs = (_whole_places(table[c], word, r) for c, r in (("_x", "x"), ("_y", "y"), ("_z", "z")))
@@ -631,6 +639,10 @@ def _draw_cubes_3d(ctx, x=None, y=None, z=None, colour=None, drawn_as="cubes"):
         corners[k] += low[k] - 0.5
     edge_colour = faces.copy()
     edge_colour[..., :3] *= 0.6  # the edges a darker shade of each face
+    if transparency is not None:  # matplotlib alpha = 1 - transparency, on the faces and edges of the cubes
+        alpha_of = (*at, np.full(len(xs), 3))  # the alpha of each cube drawn
+        faces[alpha_of] = opacity(transparency)
+        edge_colour[alpha_of] = opacity(transparency)
     ax.voxels(corners[0], corners[1], corners[2], filled, facecolors=faces, edgecolors=edge_colour, linewidth=0.3)
     del corners, edge_colour
     if mappable is not None:
@@ -644,7 +656,7 @@ def _draw_cubes_3d(ctx, x=None, y=None, z=None, colour=None, drawn_as="cubes"):
     ch._remember(ctx, "cubes_3d", table, n, z=n["z"])
 
 
-def _draw_outside_faces(ctx, table, n, colour):
+def _draw_outside_faces(ctx, table, n, colour, transparency=None):
     word = "draw_cubes_3d"
     if colour is None or not isinstance(colour, str) or colour not in table.columns:
         raise SimplydataError('drawn_as="outside faces" colours the faces by the values, so it needs colour= a column '
@@ -660,7 +672,8 @@ def _draw_outside_faces(ctx, table, n, colour):
     box = t.set_index(["_x", "_y", "_z"])[colour].unstack("_z").reindex(
         pd.MultiIndex.from_product([xs, ys])).to_numpy(float).reshape(len(xs), len(ys), len(zs))
     cmap, norm, extend = _scale(ctx, box, word)
-    kw = dict(levels=np.linspace(norm.vmin, norm.vmax, 11) if norm.vmax > norm.vmin else 10, cmap=cmap, norm=norm)
+    kw = dict(levels=np.linspace(norm.vmin, norm.vmax, 11) if norm.vmax > norm.vmin else 10, cmap=cmap, norm=norm,
+              alpha=opacity(transparency))
     ax = ctx.ax
     gx, gy = np.meshgrid(xs, ys, indexing="ij")
     top = ax.contourf(gx, gy, box[:, :, -1], zdir="z", offset=zs.max(), **kw)
@@ -733,8 +746,9 @@ def _even_grid(xs, ys, us, vs, extra, word):
 
 def _draw_flow_arrows(ctx, x, y, way, part_x=None, part_y=None, direction=None, speed=None, slope_of=None,
                       colour=None, colour_changes_with=None, drawn_as="arrows", legend_arrow=None, unit=None,
-                      true_length=False):
-    """matplotlib quiver (arrows), barbs (wind barbs) or streamplot (flow lines)."""
+                      true_length=False, transparency=None):
+    """matplotlib quiver (arrows), barbs (wind barbs) or streamplot (flow lines); transparency= is alpha = 1 -
+    transparency."""
     ch = _charts()
     group, fixed = colour_role(ctx.data, colour)
     roles = dict(x=x, y=y)
@@ -776,11 +790,14 @@ def _draw_flow_arrows(ctx, x, y, way, part_x=None, part_y=None, direction=None, 
             lines = ax.streamplot(gx, gy, gu, gv, color=ge, cmap=cmap, norm=norm, **kw)
             _colour_bar(ctx, lines.lines, label, **_bar_extend(extend))
         else:
-            ax.streamplot(gx, gy, gu, gv, color=default_colour(ctx.settings, fixed), **kw)
+            lines = ax.streamplot(gx, gy, gu, gv, color=default_colour(ctx.settings, fixed), **kw)
+        if transparency is not None:  # the lines and their arrow heads
+            lines.lines.set_alpha(opacity(transparency))
+            lines.arrows.set_alpha(opacity(transparency))
     else:
         barbs = drawn_as in ("wind barbs", "barbs")
         draw = ax.barbs if barbs else ax.quiver
-        kw = {}
+        kw = {} if transparency is None else {"alpha": opacity(transparency)}
         if not barbs and true_length:  # arrows as long as the parts, in the units of the axes
             kw.update(angles="xy", scale_units="xy", scale=1)
         if by_speed:
@@ -812,14 +829,45 @@ def _draw_flow_arrows(ctx, x, y, way, part_x=None, part_y=None, direction=None, 
     ch._remember(ctx, "flow_arrows", table, n)
 
 
-def _draw_flow_arrows_3d(ctx, x, y, z, part_x, part_y, part_z):
-    """matplotlib Axes3D.quiver(x, y, z, u, v, w): arrows as long as their parts, in the units of the axes."""
+def _draw_flow_arrows_3d(ctx, x, y, z, part_x, part_y, part_z, colour=None, transparency=None):
+    """matplotlib Axes3D.quiver(x, y, z, u, v, w): arrows as long as their parts, in the units of the axes.
+    colour= a column: one quiver for each colour (the arrows are at their true length, so drawing them apart changes
+    no length), groups in their own colours with a legend, or a colour scale with a colour bar for a column of more
+    than 8 numbers (draw_dots_3d's rule); colour= a colour name: that colour."""
+    from matplotlib.lines import Line2D
+
     ch = _charts()
-    table, n = ch._frame(ctx, on_x=None, on_y=None, x=x, y=y, z=z, part_x=part_x, part_y=part_y, part_z=part_z)
-    table = table.dropna(subset=list(n.values()))
-    cols = [table[n[r]].to_numpy(float) for r in ("x", "y", "z", "part_x", "part_y", "part_z")]
+    group, fixed = colour_role(ctx.data, colour)
+    roles = dict(x=x, y=y, z=z, part_x=part_x, part_y=part_y, part_z=part_z)
+    table, n = ch._frame(ctx, on_x=None, on_y=None, colour=group, **roles)
+    table = table.dropna(subset=[n[r] for r in roles])
+    g = n.get("colour")
     ax = ctx.ax
-    ax.quiver(*cols, color=default_colour(ctx.settings), arrow_length_ratio=0.3)
+    kw = dict(arrow_length_ratio=0.3)
+    if transparency is not None:
+        kw["alpha"] = opacity(transparency)
+    legend = mappable = None
+    if g is not None and ch._is_number_column(table[g]) and (table[g].nunique() > 8 or scales.wanted(ctx.settings)):
+        values = table[g].to_numpy(float)
+        cmap, norm, extend = _scale(ctx, values, "draw_flow_arrows_3d")
+        row_colours = [tuple(c) for c in cmap(norm(values))]
+        parts = [(table[[rc == c for rc in row_colours]], c) for c in dict.fromkeys(row_colours)]
+        mappable = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
+        mappable.set_array(values)
+    elif g is not None:
+        levels = ch._level_order(table, g)
+        colours = palette_for(table, g, ctx.settings)
+        parts = [(table[table[g] == lv], c) for lv, c in zip(levels, colours)]
+        legend = list(zip(levels, colours))
+    else:
+        parts = [(table, default_colour(ctx.settings, fixed))]
+    for part, c in parts:
+        if len(part):
+            ax.quiver(*[part[n[r]].to_numpy(float) for r in roles], color=c, **kw)
+    if mappable is not None:
+        _colour_bar(ctx, mappable, g, shrink=0.6, pad=0.1, **_bar_extend(extend))
+    if legend:
+        ax.legend(handles=[Line2D([], [], color=c, label=str(lv)) for lv, c in legend], title=g)
     _label_axes(ax, n)
     ch._remember(ctx, "flow_arrows_3d", table, n, z=n["z"])
 
@@ -941,7 +989,36 @@ def flow_plan(table, links_from, links_to, strength):
     return diagrams
 
 
-def _draw_flow_bands(ctx, links_from, links_to, strength=None):
+def flow_band_colours(table, plan, links_from, links_to, colour, settings, word="draw_flow_bands"):
+    """colour= on draw_flow_bands: (one colour for each diagram of the plan, legend [(name, colour)] or None).
+    A colour name colours every piece; a column gives each piece the colour of its group, the value of that column
+    on the rows of its place (the rows it sends from, or for an end drawn as a piece, the rows into it), one value
+    for each place; with no colour= each piece its own colour, named by its place."""
+    group, fixed = colour_role(table, colour)
+    if group is None:
+        if colour is None:
+            return palette_for(pd.DataFrame({"d": range(len(plan))}), "d", settings), None
+        return [default_colour(settings, fixed)] * len(plan), None
+    rows = table.dropna(subset=[group])
+    of_place = {}
+    for d in plan:
+        own = rows[rows[links_from].astype(str) == d["name"]]
+        if not len(own):
+            own = rows[rows[links_to].astype(str) == d["name"]]
+        found = list(pd.unique(own[group]))
+        if len(found) != 1:
+            has = f"{len(found)} ({', '.join(map(str, found[:5]))})" if found else "none"
+            raise SimplydataError(
+                f'.{word}(colour="{group}") gives each piece of the diagram the colour of its group, so every place '
+                f'that is a piece needs one value of "{group}" in its rows; "{d["name"]}" has {has}.')
+        of_place[d["name"]] = found[0]
+    used = rows[rows[group].isin(list(of_place.values()))]
+    ch = _charts()
+    colours = dict(zip(ch._level_order(used, group), palette_for(used, group, settings)))
+    return [colours[of_place[d["name"]]] for d in plan], [(lv, c) for lv, c in colours.items()]
+
+
+def _draw_flow_bands(ctx, links_from, links_to, strength=None, colour=None, transparency=None):
     """matplotlib.sankey.Sankey: add(flows=, labels=, orientations=, prior=, connect=) for each diagram of
     flow_plan, then finish(); the bands are as wide as the amounts (scale= 1 / the largest total)."""
     from matplotlib.sankey import Sankey
@@ -951,11 +1028,11 @@ def _draw_flow_bands(ctx, links_from, links_to, strength=None):
     plan = flow_plan(table, n["links_from"], n["links_to"], n.get("strength"))
     ax = ctx.ax
     biggest = max(sum(f for f in d["flows"] if f > 0) for d in plan)
-    colours = palette_for(pd.DataFrame({"d": range(len(plan))}), "d", ctx.settings)
+    colours, legend = flow_band_colours(table, plan, n["links_from"], n["links_to"], colour, ctx.settings)
     sankey = Sankey(ax=ax, scale=1.0 / biggest, unit="", format="%G", gap=0.25, offset=0.15)
     for d, c in zip(plan, colours):
         kw = dict(flows=d["flows"], labels=d["labels"], orientations=d["orientations"], facecolor=c,
-                  edgecolor=c, alpha=0.8, label=d["name"])
+                  edgecolor=c, alpha=opacity(transparency, 0.8), label=d["name"] if colour is None else None)
         if d["prior"] is not None:
             kw.update(prior=d["prior"], connect=d["connect"])
         sankey.add(**kw)
@@ -967,8 +1044,14 @@ def _draw_flow_bands(ctx, links_from, links_to, strength=None):
     ax.set_yticks([])
     for side in ax.spines.values():
         side.set_visible(False)
-    if len(plan) > 1:  # each piece in its own colour, named by its place
+    group = colour_role(table, colour)[0]
+    if colour is None and len(plan) > 1:  # each piece in its own colour, named by its place
         ax.legend(loc="best")
+    elif group is not None:  # the groups of colour=
+        from matplotlib.patches import Patch
+
+        ax.legend(handles=[Patch(color=c, alpha=opacity(transparency, 0.8), label=str(lv)) for lv, c in legend],
+                  title=group, loc="best")
     ctx.store["flow_bands"] = plan
     _charts()._remember(ctx, "flow_bands", table, {"x": None, "y": None, "colour": None})
 
@@ -1485,22 +1568,26 @@ class Gallery56Words:
                          thickness=thickness, drawn_as=drawn_as)
 
     @friendly
-    def draw_sticks_3d(self: _Same, x=None, y=None, z=None, colour=None) -> _Same:
+    def draw_sticks_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, thickness=None) -> _Same:
         """A stick from the floor of a 3D box up to each point, with a dot on top (a 3D stem chart).
         chart.draw_sticks_3d(x="east", y="north", z="zinc") (with sdata.get_example("stations"))
 
         x= and y= are where each stick stands, z= how high it goes (sticks go down for numbers below 0).
         colour="area" gives each group its own colour, or colour="red" one colour (matplotlib Axes3D.stem).
+        transparency=0.3 lets what is behind show through; thickness= sets the width of the sticks.
         """
         word = "draw_sticks_3d"
+        transparency = check_transparency(word, transparency)
+        thickness = check_thickness(word, thickness)
         group, _ = colour_role(self._data, colour)
         _xyz_or_none(word, x, y, z, 'chart.draw_sticks_3d(x="east", y="north", z="zinc")')
         self._xyz(word, x, y, z, colour=group)
         self._need_axes(word, THREE_D)
-        return self._add(word, "draw", _draw_sticks_3d, x=x, y=y, z=z, colour=colour)
+        return self._add(word, "draw", _draw_sticks_3d, x=x, y=y, z=z, colour=colour, transparency=transparency,
+                         thickness=thickness)
 
     @friendly
-    def draw_cubes_3d(self: _Same, x=None, y=None, z=None, colour=None, drawn_as="cubes") -> _Same:
+    def draw_cubes_3d(self: _Same, x=None, y=None, z=None, colour=None, drawn_as="cubes", transparency=None) -> _Same:
         """Small cubes filled in a 3D grid (voxels): one cube for each row, at whole-number places.
         chart.draw_cubes_3d(x="east", y="north", z="level", colour="level") (with sdata.get_example("island"))
 
@@ -1510,8 +1597,10 @@ class Gallery56Words:
         cell that is not 0 (or not False), coloured by its value when the values are more than yes or no.
         drawn_as="outside faces" colours only the outside of a full box of values, smoothly (a box of data seen
         from outside), with colour= the column of values (matplotlib Axes3D.voxels; contourf on the faces).
+        transparency=0.5 lets the cubes behind show through.
         """
         word = "draw_cubes_3d"
+        transparency = check_transparency(word, transparency)
         self._check_choice(word, "drawn_as", drawn_as, CUBES_DRAWN_AS)
         directions = self._settings.get("block_directions")
         if x is None and y is None and z is None and directions:
@@ -1526,12 +1615,13 @@ class Gallery56Words:
                 if isinstance(col, str):
                     _whole_places(self._data[col].dropna(), word, role)
         self._need_axes(word, THREE_D)
-        return self._add(word, "draw", _draw_cubes_3d, x=x, y=y, z=z, colour=colour, drawn_as=drawn_as)
+        return self._add(word, "draw", _draw_cubes_3d, x=x, y=y, z=z, colour=colour, drawn_as=drawn_as,
+                         transparency=transparency)
 
     @friendly(others={"x_part": "part_x", "y_part": "part_y"})
     def draw_flow_arrows(self: _Same, x=None, y=None, part_x=None, part_y=None, colour=None, direction=None,
                          speed=None, drawn_as="arrows", legend_arrow=None, unit=None, at_true_length=False,
-                         slope_of=None, colour_changes_with=None) -> _Same:
+                         slope_of=None, colour_changes_with=None, transparency=None) -> _Same:
         """An arrow at each point that shows a direction and a strength (currents, wind, any field of directions).
         chart.draw_flow_arrows(x="east", y="north", slope_of="height") (with sdata.get_example("island"))
 
@@ -1542,7 +1632,9 @@ class Gallery56Words:
         direction="wind_to". Or slope_of="height": arrows that point uphill, longer where it is steeper (for the way down, add a column of
         minus the values first). colour="depth" colours the arrows by a column (a colour scale for numbers, one
         colour per group for words), colour="red" one colour; colour_changes_with="speed" colours them by their
-        length (or by a column of that name).
+        length, the speed of the flow (when the table has no column called "speed"; colour_changes_with= a column
+        name colours them by that column, a column called "speed" too). transparency=0.3 lets what is behind show
+        through.
         drawn_as="wind barbs" draws the weather-map marks instead ("barbs" works too: a long feather is 10, a
         short one 5, a flag 50); drawn_as="flow lines" draws lines that follow the flow (streamlines).
         legend_arrow=1 with unit="m/s" adds an arrow that shows how long 1 m/s is; at_true_length=True makes each
@@ -1550,6 +1642,7 @@ class Gallery56Words:
         """
         word = "draw_flow_arrows"
         ch = _charts()
+        transparency = check_transparency(word, transparency)
         ways = [w for w, on in (("parts", part_x is not None or part_y is not None),
                                 ("direction", direction is not None or speed is not None),
                                 ("slope", slope_of is not None)) if on]
@@ -1610,28 +1703,32 @@ class Gallery56Words:
         return self._add(word, "draw", _draw_flow_arrows, x=x, y=y, way=way, part_x=part_x, part_y=part_y,
                          direction=direction, speed=speed, slope_of=slope_of, colour=colour,
                          colour_changes_with=colour_changes_with, drawn_as=drawn_as, legend_arrow=legend_arrow,
-                         unit=unit, true_length=at_true_length)
+                         unit=unit, true_length=at_true_length, transparency=transparency)
 
     @friendly(others={"x_part": "part_x", "y_part": "part_y"})
-    def draw_flow_arrows_3d(self: _Same, x=None, y=None, z=None, part_x=None, part_y=None, part_z=None) -> _Same:
+    def draw_flow_arrows_3d(self: _Same, x=None, y=None, z=None, part_x=None, part_y=None, part_z=None, colour=None,
+                            transparency=None) -> _Same:
         """An arrow at each point of a 3D box, from its parts along x, y and z.
         chart.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="u", part_y="v", part_z="w")
         (with sdata.get_example("island"))
 
         Each arrow is as long as its parts in the units of the axes (matplotlib Axes3D.quiver).
-        x_part= and y_part= work too.
+        x_part= and y_part= work too. colour="kind" gives each group its own colour, a column of many numbers a
+        colour scale (with a colour bar), colour="red" one colour; transparency=0.3 lets what is behind show through.
         """
         word = "draw_flow_arrows_3d"
+        transparency = check_transparency(word, transparency)
         example = ('chart.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="u", part_y="v", '
                    'part_z="w")')
         if any(v is None for v in (x, y, z, part_x, part_y, part_z)):
             raise SimplydataError(f".{word}() needs x=, y= and z= (the places) and part_x=, part_y= and part_z= (the "
                                   f"parts of each arrow), for example {example}.")
         roles = dict(x=x, y=y, z=z, part_x=part_x, part_y=part_y, part_z=part_z)
-        check(self._data, **roles)
+        group, _ = colour_role(self._data, colour)
+        check(self._data, colour=group, **roles)
         _charts()._check_numbers(self._data, word, **roles)
         self._need_axes(word, THREE_D)
-        return self._add(word, "draw", _draw_flow_arrows_3d, **roles)
+        return self._add(word, "draw", _draw_flow_arrows_3d, colour=colour, transparency=transparency, **roles)
 
     @friendly
     def use_log_scale_z(self: _Same, through_zero=False) -> _Same:
@@ -1654,7 +1751,7 @@ class Gallery56Words:
 
     @friendly
     def draw_triangles_between_points(self: _Same, x=None, y=None, triangles_from=None, colour=None,
-                                      smoothed=False) -> _Same:
+                                      smoothed=False, transparency=None, thickness=None) -> _Same:
         """The triangles that join scattered points (a triangle mesh), or triangles of your own.
         chart.draw_triangles_between_points(x="east", y="north") (with sdata.get_example("stations"))
 
@@ -1664,9 +1761,12 @@ class Gallery56Words:
         (triangles_from=["u", "v"]: joined as the points lie in those columns).
         colour="zinc" colours each triangle by the column (a colour scale, with a colour bar), colour="red" draws
         the lines in one colour; smoothed=True blends the colours between the corners (matplotlib triplot,
-        tripcolor shading "flat", or "gouraud").
+        tripcolor shading "flat", or "gouraud"). transparency=0.3 lets what is behind show through; thickness= sets
+        the width of the lines.
         """
         word = "draw_triangles_between_points"
+        transparency = check_transparency(word, transparency)
+        thickness = check_thickness(word, thickness)
         if x is None or y is None:
             raise SimplydataError(f'.{word}() needs x= and y=, for example chart.{word}(x="east", y="north").')
         cues.check_switch(word, "smoothed", smoothed)
@@ -1687,10 +1787,11 @@ class Gallery56Words:
         triangles = check_triangles_from(word, self._data, triangles_from)
         self._need_axes(word)
         return self._add(word, "draw", _draw_triangles, x=x, y=y, triangles_from=triangles, colour=colour,
-                         smoothed=smoothed)
+                         smoothed=smoothed, transparency=transparency, thickness=thickness)
 
     @friendly(others={"source": "links_from", "target": "links_to", "size": "strength"})
-    def draw_flow_bands(self: _Same, links_from=None, links_to=None, strength=None) -> _Same:
+    def draw_flow_bands(self: _Same, links_from=None, links_to=None, strength=None, colour=None,
+                        transparency=None) -> _Same:
         """Bands from one place to the next, each as wide as its amount (a Sankey diagram).
         chart.draw_flow_bands(links_from="source", links_to="use", strength="kWh")
 
@@ -1698,22 +1799,28 @@ class Gallery56Words:
         (strength=; without it each row counts 1). A place that gets bands and sends them on is drawn as one
         piece, joined to the place it gets its flow from (matplotlib.sankey.Sankey). source=, target= and size=
         work too. A flow that splits and joins again, or goes round in a loop, is left to matplotlib
-        (chart.as_matplotlib()).
+        (chart.as_matplotlib()). Each piece has its own colour, named by its place; colour="red" colours every piece
+        red, and colour="kind" gives each piece the colour of its group (one value of the column for each place
+        that is a piece). transparency=0.5 makes the bands more see-through (0.2 normally).
         """
         word = "draw_flow_bands"
+        transparency = check_transparency(word, transparency)
         if links_from is None or links_to is None:
             raise SimplydataError(f'.{word}() needs links_from= and links_to=, for example chart.{word}('
                                   'links_from="source", links_to="use", strength="kWh").')
-        check(self._data, links_from=links_from, links_to=links_to,
+        group, _ = colour_role(self._data, colour)
+        check(self._data, links_from=links_from, links_to=links_to, colour=group,
               **({"strength": strength} if strength is not None else {}))
         _charts()._check_numbers(self._data, word, strength=strength)
         if len(self._data.columns) and isinstance(links_from, str) and isinstance(links_to, str):
             table, _ = frame_for(self._data, links_from=links_from, links_to=links_to,
                                  **({"strength": strength} if strength is not None else {}))
-            flow_plan(table, links_from, links_to, strength)  # a table that cannot be drawn says so on this line
+            plan = flow_plan(table, links_from, links_to, strength)  # a table that cannot be drawn says so here
+            if isinstance(group, str):
+                flow_band_colours(self._data, plan, links_from, links_to, colour, {})
         self._need_axes(word)
         return self._add(word, "draw", _draw_flow_bands, links_from=links_from, links_to=links_to,
-                         strength=strength)
+                         strength=strength, colour=colour, transparency=transparency)
 
 
 # say_what_it_shows(): what each new word draws

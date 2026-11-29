@@ -764,3 +764,95 @@ def test_packed_dots_keep_their_places_out_of_the_table():
     assert "packed" not in str(wrong.value)
     with pytest.raises(SimplydataError, match="no x or y"):
         draw(sdata.chart(t).draw_dots(size="size", packed_together=True).fit_line())
+
+
+# ====================================================================== batch 5-6 extras (approved 2026-11-29)
+def test_transparency_and_thickness_on_the_3d_and_flow_words(hill, field):
+    """transparency= (matplotlib alpha = 1 - transparency) and thickness= (line width in points), as on the other
+    chart words, on draw_cubes_3d, draw_sticks_3d, draw_triangles_between_points, draw_flow_arrows,
+    draw_flow_arrows_3d and draw_flow_bands. None of these options existed before."""
+    from matplotlib.quiver import Quiver
+
+    cubes = pd.DataFrame({"x": [1, 2], "y": [1, 2], "z": [1, 2]})
+    ctx = draw(sdata.chart(cubes).draw_cubes_3d(x="x", y="y", z="z", transparency=0.6))
+    faces = np.concatenate([c.get_facecolor() for c in ctx.ax.collections if isinstance(c, Poly3DCollection)])
+    assert len(faces) and np.allclose(faces[:, 3], 0.4)
+    sticks = pd.DataFrame({"x": [1.0, 2], "y": [1.0, 2], "z": [3.0, 4]})
+    ctx = draw(sdata.chart(sticks).draw_sticks_3d(x="x", y="y", z="z", transparency=0.25, thickness=3))
+    stems = [c for c in ctx.ax.collections if isinstance(c, Line3DCollection)][0]
+    assert stems.get_alpha() == 0.75 and np.allclose(stems.get_linewidth(), 3)
+    stations = sdata.get_example("stations").as_pandas()
+    ctx = draw(sdata.chart(stations).draw_triangles_between_points(x="east", y="north", transparency=0.5,
+                                                                   thickness=2.5))
+    edges = ctx.ax.get_lines()[0]
+    assert edges.get_alpha() == 0.5 and edges.get_linewidth() == 2.5
+    ctx = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v", transparency=0.3))
+    assert [c for c in ctx.ax.collections if isinstance(c, Quiver)][0].get_alpha() == pytest.approx(0.7)
+    ctx = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v",
+                                                   drawn_as="flow lines", transparency=0.3))
+    assert [c for c in ctx.ax.collections if isinstance(c, LineCollection)][0].get_alpha() == pytest.approx(0.7)
+    t3 = pd.DataFrame({"x": [0.0, 1], "y": [0.0, 1], "z": [0.0, 1], "u": [1.0, 0], "v": [0.0, 2], "w": [0.0, 0]})
+    ctx = draw(sdata.chart(t3).draw_flow_arrows_3d(x="x", y="y", z="z", part_x="u", part_y="v", part_z="w",
+                                                   transparency=0.4))
+    assert [c for c in ctx.ax.collections if isinstance(c, Line3DCollection)][0].get_alpha() == pytest.approx(0.6)
+    flows = pd.DataFrame({"a": ["coal", "gas", "power", "power"], "b": ["power", "power", "homes", "lost"],
+                          "n": [60.0, 40, 70, 30]})
+    ctx = draw(sdata.chart(flows).draw_flow_bands(links_from="a", links_to="b", strength="n", transparency=0.5))
+    assert ctx.ax.patches[0].get_alpha() == 0.5
+    with pytest.raises(SimplydataError, match="transparency="):
+        sdata.chart(cubes).draw_cubes_3d(x="x", y="y", z="z", transparency=2)
+    with pytest.raises(SimplydataError, match="thickness="):
+        sdata.chart(sticks).draw_sticks_3d(x="x", y="y", z="z", thickness=0)
+
+
+def test_colour_on_flow_arrows_3d():
+    """colour= a column of groups: each group's arrows in its colour, with a legend; colour="red" one colour."""
+    from matplotlib.colors import to_rgba
+
+    t = pd.DataFrame({"x": [0.0, 1, 2], "y": [0.0, 1, 2], "z": [0.0, 1, 2], "u": [1.0, 0, 1], "v": [0.0, 2, 1],
+                      "w": [0.0, 0, 1], "kind": ["a", "b", "a"]})
+    ctx = draw(sdata.chart(t).draw_flow_arrows_3d(x="x", y="y", z="z", part_x="u", part_y="v", part_z="w",
+                                                  colour="kind"))
+    arrows = [c for c in ctx.ax.collections if isinstance(c, Line3DCollection)]
+    assert len(arrows) == 2
+    assert tuple(np.round(arrows[0].get_color()[0], 6)) != tuple(np.round(arrows[1].get_color()[0], 6))
+    assert [x.get_text() for x in ctx.ax.get_legend().get_texts()] == ["a", "b"]
+    red = draw(sdata.chart(t).draw_flow_arrows_3d(x="x", y="y", z="z", part_x="u", part_y="v", part_z="w",
+                                                  colour="red"))
+    one = [c for c in red.ax.collections if isinstance(c, Line3DCollection)][0]
+    assert np.allclose(one.get_color()[0], to_rgba("red"))
+
+
+def test_colour_on_flow_bands():
+    """colour="red": every piece red; colour= a column: each piece in the colour of its place's group."""
+    from matplotlib.colors import to_rgba
+
+    chain = pd.DataFrame({"a": ["A", "A", "B", "B"], "b": ["B", "w", "C", "x"], "n": [10.0, 2, 7, 3],
+                          "side": ["left", "left", "right", "right"]})
+    ctx = draw(sdata.chart(chain).draw_flow_bands(links_from="a", links_to="b", strength="n", colour="red"))
+    assert all(np.allclose(p.get_facecolor()[:3], to_rgba("red")[:3]) for p in ctx.ax.patches)
+    ctx = draw(sdata.chart(chain).draw_flow_bands(links_from="a", links_to="b", strength="n", colour="side"))
+    a, b = ctx.ax.patches[:2]
+    assert tuple(a.get_facecolor()) != tuple(b.get_facecolor())
+    assert [x.get_text() for x in ctx.ax.get_legend().get_texts()] == ["left", "right"]
+    mixed = chain.assign(side=["left", "right", "right", "right"])
+    with pytest.raises(SimplydataError, match="one value"):
+        sdata.chart(mixed).draw_flow_bands(links_from="a", links_to="b", strength="n", colour="side")
+
+
+def test_colour_changes_with_speed_is_the_length_of_the_arrows(field):
+    """colour_changes_with="speed" colours by the length of the arrows when no column is called speed (the help
+    says so); a column called speed is used as the column."""
+    from matplotlib.quiver import Quiver
+
+    ctx = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v",
+                                                   colour_changes_with="speed"))
+    q = [c for c in ctx.ax.collections if isinstance(c, Quiver)][0]
+    assert np.allclose(q.get_array(), np.hypot(field.u, field.v))
+    own = field.assign(speed=np.arange(len(field), dtype=float))
+    ctx = draw(sdata.chart(own).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v",
+                                                 colour_changes_with="speed"))
+    q = [c for c in ctx.ax.collections if isinstance(c, Quiver)][0]
+    assert np.allclose(q.get_array(), own.speed)
+    help_text = sdata.chart(field).draw_flow_arrows.__doc__
+    assert 'no column called "speed"' in help_text

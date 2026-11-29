@@ -7146,13 +7146,13 @@ BASIS['draw_contour_3d drawn_as="ribbons"'] = _b(
 BASIS["draw_sticks_3d"] = _b(
     "A stick from 0 up to each point with a dot on top and no base line (matplotlib Axes3D.stem, basefmt=\" \"), "
     "in the chart's first colour.",
-    "colour= a column (one stem set per group) or one colour name.",
+    "colour= a column (one stem set per group) or one colour name; transparency=, thickness=.",
     "Showing results: the stick ties each point to its place on the floor, so its height reads clearly.", (), "P5",
     "", "starting value")
 BASIS["draw_cubes_3d"] = _b(
     "A cube centred on each whole-number place (corners half-way between; matplotlib Axes3D.voxels with corner "
     "arrays), so the axes show the table's own numbers; edges a darker shade of the cube's colour.",
-    "colour= a column of groups or numbers, or one colour name; drawn_as=\"outside faces\".",
+    "colour= a column of groups or numbers, or one colour name; drawn_as=\"outside faces\"; transparency=.",
     "Showing results: centring each cube on its number keeps a cube at 3 between 2.5 and 3.5, as a bar stands on "
     "its place.", (), "P5", "Whole numbers in x=, y= and z=; one row for each place; the memory of the grid is "
     "checked first.", "starting value")
@@ -7160,7 +7160,7 @@ BASIS["draw_flow_arrows"] = _b(
     "slope_of=: on a full grid the slope by NumPy gradient (central differences inside, one-sided at the edges), in "
     "the units of x and y; on scattered points the slope of matplotlib's CubicTriInterpolator (kind \"min_E\") at "
     "each point. The arrows are matplotlib quiver's, which scales their lengths to fit the chart.",
-    "part_x= and part_y= (your own parts), or direction= and speed=; at_true_length=True.",
+    "part_x= and part_y= (your own parts), or direction= and speed=; at_true_length=True; transparency=.",
     "Showing results: central differences are NumPy's standard slope of gridded values, and the cubic slope on "
     "triangles is the one of the matplotlib gallery's Trigradient example.", (), "P3",
     "One way to know the arrows: the parts, direction and speed, or slope_of=.", "convention")
@@ -7186,7 +7186,8 @@ BASIS["draw_flow_arrows legend_arrow="] = _b(
 BASIS["draw_flow_arrows_3d"] = _b(
     "Each arrow as long as its parts in the units of the axes (matplotlib Axes3D.quiver, length=1, "
     "normalize=False), its head 0.3 of its length.",
-    "Scale the parts in the table first (table.add_column) to make the arrows longer or shorter.",
+    "Scale the parts in the table first (table.add_column) to make the arrows longer or shorter; colour= a column "
+    "of groups or numbers (draw_dots_3d's rule), or one colour name; transparency=.",
     "Showing results: arrows at their true length can be measured against the axes.", (), "P5", "",
     "starting value")
 BASIS["use_log_scale_z"] = _b(
@@ -7198,7 +7199,7 @@ BASIS["use_log_scale_z"] = _b(
 BASIS["draw_triangles_between_points"] = _b(
     "The Delaunay triangles of the points (matplotlib Triangulation), drawn as thin lines with a small dot at each "
     "point (triplot).",
-    "triangles_from= your own triangles or two other columns; colour= to fill them.",
+    "triangles_from= your own triangles or two other columns; colour= to fill them; transparency=, thickness=.",
     "Showing results: Delaunay triangles avoid thin slivers, the same triangles as "
     "table.find_triangles_between_points.", (), "P3", "At least 3 points not on one line.", "convention")
 BASIS["draw_triangles_between_points colour="] = _b(
@@ -7209,12 +7210,15 @@ BASIS["draw_triangles_between_points colour="] = _b(
     "A column of numbers.", "starting value")
 BASIS["draw_flow_bands"] = _b(
     "matplotlib's Sankey class: one piece for each place that gets bands and sends them on, joined to the place it "
-    "gets its flow from (prior=, connect=); a start with one band out is a named band in, an end a named band out; "
-    "the widest piece is 1 wide; the first band in and out goes straight on, the others from above and below.",
-    "strength= the amounts (each row counts 1 without it).",
+    "gets its flow from (prior=, connect=); a start with one band out is a named band into a piece (else a piece "
+    "itself), an end a named band out (or a piece of its own when a start with one band out also flows into it); "
+    "the widest piece is 1 wide; the first band in and out goes straight on, the others from above and below; "
+    "each piece in its own colour, 0.2 see-through.",
+    "strength= the amounts (each row counts 1 without it); colour= one colour name, or a column with one value for "
+    "each piece's place; transparency=.",
     "Showing results: matplotlib's Sankey diagrams join pieces one after the other, so a flow that splits and "
     "joins again, or a loop, is refused with a pointer to chart.as_matplotlib().", (), "P3",
-    "Amounts of 0 or more; one place to start from.", "convention")
+    "Amounts of 0 or more; one place to start from; every band in the drawing, or a plain message.", "convention")
 BASIS["draw_surface with_height_bands="] = _b(
     "Filled bands of equal height thrown onto the floor (at the lowest height) and, with \"walls\", onto the two "
     "walls seen behind the surface from the usual angle (the smallest x and the largest y): matplotlib contourf "
