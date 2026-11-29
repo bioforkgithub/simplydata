@@ -769,9 +769,10 @@ def _draw_flow_arrows(ctx, x, y, way, part_x=None, part_y=None, direction=None, 
         else:
             ax.streamplot(gx, gy, gu, gv, color=default_colour(ctx.settings, fixed), **kw)
     else:
-        draw = ax.barbs if drawn_as in ("wind barbs", "barbs") else ax.quiver
+        barbs = drawn_as in ("wind barbs", "barbs")
+        draw = ax.barbs if barbs else ax.quiver
         kw = {}
-        if draw is ax.quiver and true_length:  # arrows as long as the parts, in the units of the axes
+        if not barbs and true_length:  # arrows as long as the parts, in the units of the axes
             kw.update(angles="xy", scale_units="xy", scale=1)
         if by_speed:
             cmap, norm, extend = _scale(ctx, extra, "draw_flow_arrows")
@@ -792,8 +793,7 @@ def _draw_flow_arrows(ctx, x, y, way, part_x=None, part_y=None, direction=None, 
             key = ax.quiverkey(drawn, *LEGEND_ARROW_PLACE, legend_arrow, text, labelpos="E", coordinates="axes",
                                fontproperties={"size": "small"})
             key.simplydata_part = "legend arrow"
-        if draw is ax.quiver or draw is ax.barbs:
-            ax.margins(0.08)  # room round the edge for the arrows that start there
+        ax.margins(0.08)  # room round the edge for the arrows that start there
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
     ctx.store["flow_arrows"] = (xs, ys, us, vs)

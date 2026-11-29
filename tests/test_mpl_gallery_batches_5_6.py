@@ -1,0 +1,584 @@
+"""matplotlib gallery, batches 5 and 6 (names approved by Manish 2026-11-29; design_evidence_private/
+mpl_batches_5_6_names_2026-11-29.md): 3D charts, triangle meshes, vector fields (flow arrows) and specialty charts.
+
+Each test draws one job of a gallery example with simplydata words and checks the drawn matplotlib objects (data,
+not pixels) against what matplotlib itself gives for the same job. Every test of a new word, option or behaviour
+fails on the code before these batches (68d935e: the word or option did not exist, the job stopped with an error,
+or drew something else). Two jobs already worked and are tested here only so they keep working: log scales on x and
+y of a 3D chart, and a surface through scattered points (said at their tests).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+from matplotlib.collections import LineCollection, PatchCollection, PolyCollection
+from matplotlib.figure import Figure
+from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
+
+import simplydata as sdata
+from simplydata import SimplydataError
+
+
+def draw(chart):
+    """Draw a chart's panel steps and return the drawing context (ax, store, last)."""
+    fig = Figure()
+    ax = fig.add_subplot(projection=chart._settings["projection"])
+    return chart._draw_panel(fig, ax)
+
+
+@pytest.fixture
+def hill():
+    g = np.linspace(-2, 2, 12)
+    x, y = np.meshgrid(g, g)
+    return pd.DataFrame({"x": x.ravel(), "y": y.ravel(), "z": (np.exp(-x ** 2 - y ** 2) * 3).ravel()})
+
+
+@pytest.fixture
+def scattered():
+    rng = np.random.default_rng(1)
+    t = pd.DataFrame({"x": rng.uniform(-2, 2, 40), "y": rng.uniform(-2, 2, 40)})
+    t["z"] = np.exp(-t.x ** 2 - t.y ** 2)
+    return t
+
+
+@pytest.fixture
+def field():
+    gx, gy = np.meshgrid(np.arange(0, 2.2, 0.4), np.arange(0, 2.2, 0.4))
+    t = pd.DataFrame({"east": gx.ravel(), "north": gy.ravel()})
+    t["u"] = np.cos(t.east) * t.north
+    t["v"] = np.sin(t.east) * t.north
+    return t
+
+
+def _levels(cs):
+    return np.asarray(cs.levels, dtype=float)
+
+
+# ====================================================================== R: 3D
+def test_contour_3d_lines_at_their_height_as_matplotlib(hill):
+    """Plot contour (level) curves in 3D: Axes3D.contour on the same grid gives the same levels and lines."""
+    ctx = draw(sdata.chart(hill).draw_contour_3d(x="x", y="y", z="z", filled=False))
+    ours = [c for c in ctx.ax.collections if hasattr(c, "levels")][0]
+    fig = Figure()
+    ax = fig.add_subplot(projection="3d")
+    wide = hill.pivot(index="y", columns="x", values="z")
+    gx, gy = np.meshgrid(wide.columns, wide.index)
+    theirs = ax.contour(gx, gy, wide.to_numpy(), levels=10, cmap="viridis")
+    assert np.allclose(_levels(ours), _levels(theirs))
+    assert sum(len(p) for p in ours.get_paths()) == sum(len(p) for p in theirs.get_paths())
+    assert ctx.ax.name == "3d" and ctx.store["colour_bar"] is not None
+
+
+def test_contour_3d_filled_is_the_normal_and_scattered_points_use_triangles(hill, scattered):
+    """Filled contours in 3D (R3) and Triangular 3D contour plot (D5): contourf on a grid, tricontour on points."""
+    filled = draw(sdata.chart(hill).draw_contour_3d(x="x", y="y", z="z"))
+    assert [c for c in filled.ax.collections if hasattr(c, "levels")][0].filled
+    ctx = draw(sdata.chart(scattered).draw_contour_3d(x="x", y="y", z="z", filled=False))
+    ours = [c for c in ctx.ax.collections if hasattr(c, "levels")][0]
+    fig = Figure()
+    theirs = fig.add_subplot(projection="3d").tricontour(scattered.x, scattered.y, scattered.z, levels=10)
+    assert np.allclose(_levels(ours), _levels(theirs))
+
+
+def test_contour_3d_ribbons_need_lines(hill):
+    """Contours with extend3d=True: the ribbons are drawn as 3D faces (Poly3DCollection), lines are not."""
+    ctx = draw(sdata.chart(hill).draw_contour_3d(x="x", y="y", z="z", filled=False, drawn_as="ribbons"))
+    assert any(isinstance(c, Poly3DCollection) for c in ctx.ax.collections)
+    with pytest.raises(SimplydataError, match="filled=False"):
+        sdata.chart(hill).draw_contour_3d(x="x", y="y", z="z", drawn_as="ribbons")
+
+
+def _wall_sets(ax):
+    return [c for c in ax.collections if hasattr(c, "levels")]
+
+
+def test_height_lines_on_the_floor_and_walls(hill):
+    """Project contour profiles onto a graph: contour with zdir z (floor), x (smallest x) and y (largest y)."""
+    ctx = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z", with_height_lines="floor and walls"))
+    sets = _wall_sets(ctx.ax)
+    assert len(sets) == 3 and not any(s.filled for s in sets)
+    walls = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z", with_height_lines="walls"))
+    assert len(_wall_sets(walls.ax)) == 2
+    same = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z", with_height_lines="floor"))
+    assert len(_wall_sets(same.ax)) == 1
+    with pytest.raises(SimplydataError, match="floor and walls"):
+        sdata.chart(hill).draw_surface(x="x", y="y", z="z", with_height_lines="ceiling")
+
+
+def test_height_bands_on_the_floor_and_walls(hill):
+    """Project filled contour onto a graph: contourf with the same places."""
+    ctx = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z", as_wires=True, with_height_bands="floor and walls"))
+    sets = _wall_sets(ctx.ax)
+    assert len(sets) == 3 and all(s.filled for s in sets)
+
+
+def test_a_number_puts_flat_data_on_a_wall():
+    """Plot 2D data on 3D plot: plot(x, y, zs=0, zdir="z") draws every point at z = 0."""
+    t = pd.DataFrame({"time": np.linspace(0, 10, 20), "signal": np.sin(np.linspace(0, 10, 20))})
+    ctx = draw(sdata.chart(t).draw_lines_3d(x="time", y="signal", z=0))
+    xs, ys, zs = ctx.ax.get_lines()[0].get_data_3d()
+    assert np.allclose(zs, 0) and np.allclose(xs, t.time) and np.allclose(ys, t.signal)
+    marks = sdata.get_example("marks").as_pandas()
+    ctx = draw(sdata.chart(marks).draw_dots_3d(x="hours", y=0, z="marks"))
+    assert np.allclose(np.asarray(ctx.ax.collections[0]._offsets3d[1], dtype=float), 0)
+    with pytest.raises(SimplydataError, match="one number"):
+        sdata.chart(t).draw_lines_3d(x="time", y=1, z=0)
+
+
+def test_flat_bars_one_behind_the_other():
+    """Create 2D bar graphs in different planes: ax.bar(xs, heights, zs=k, zdir="y") for each city."""
+    weather = sdata.get_example("weather").as_pandas()
+    ctx = draw(sdata.chart(weather).draw_bars_3d(x="month", y="city", z="rain", drawn_as="flat bars"))
+    faces = [p for p in ctx.ax.patches]
+    assert len(faces) == len(weather)
+    heights = sorted(round(float(np.max(np.asarray(p._segment3d)[:, 2])), 9) for p in faces)
+    assert heights == sorted(round(v, 9) for v in weather.rain)
+    assert len({tuple(p.get_facecolor()) for p in faces}) == weather.city.nunique()
+
+
+def test_histogram_of_two_columns_as_3d_bars():
+    """Create 3D histogram of 2D data: np.histogram2d gives the bar heights."""
+    marks = sdata.get_example("marks").as_pandas()
+    ctx = draw(sdata.chart(marks).draw_bars_3d(x="hours", y="marks", with_bins=5))
+    counts, _, _ = np.histogram2d(marks.hours, marks.marks, bins=5)
+    assert np.array_equal(ctx.store["histogram_3d"][0], counts)
+    assert ctx.ax.get_zlabel() == "count"
+    with pytest.raises(SimplydataError, match="no z="):
+        sdata.chart(marks).draw_bars_3d(x="hours", y="marks", z="height", with_bins=5)
+
+
+def test_look_from_far_away_has_no_perspective(hill):
+    """3D plot projection types: set_proj_type("ortho")."""
+    chart = sdata.chart(hill).draw_surface(x="x", y="y", z="z").look_from(height=20, around=30, from_far_away=True)
+    assert draw(chart).ax._focal_length == np.inf
+    assert draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z").look_from()).ax._focal_length == 1
+
+
+def test_log_scale_z_with_plain_numbers(hill):
+    """Scales on 3D: set_zscale("log"); the numbers are written plainly."""
+    pos = hill.assign(z=hill.z * 100 + 1)
+    chart = sdata.chart(pos).draw_dots_3d(x="x", y="y", z="z").use_log_scale_z()
+    fig = chart.as_matplotlib()
+    ax = fig.axes[0]
+    assert ax.get_zscale() == "log"
+    labels = [t.get_text() for t in ax.zaxis.get_ticklabels() if t.get_text()]
+    assert labels and all("10^" not in s and "times" not in s and "×" not in s for s in labels)
+    with pytest.raises(SimplydataError, match="zero or negative"):
+        sdata.chart(hill.assign(z=hill.z - 1)).draw_dots_3d(x="x", y="y", z="z").use_log_scale_z().as_matplotlib()
+    assert sdata.chart(hill).draw_dots_3d(x="x", y="y", z="z").use_log_scale_z(
+        through_zero=True).as_matplotlib().axes[0].get_zscale() == "symlog"
+
+
+def test_log_scale_x_on_3d_writes_plain_numbers(hill):
+    """Bug fix: a 3D log axis read "2 x 10^0, 3 x 10^0"; now 2, 3 (the log scale itself already worked)."""
+    pos = hill.assign(x=hill.x + 4, y=hill.y + 4, z=hill.z * 100 + 1)
+    fig = sdata.chart(pos).draw_dots_3d(x="x", y="y", z="z").use_log_scale_x().as_matplotlib()
+    fig.canvas.draw()
+    ax = fig.axes[0]
+    assert ax.get_xscale() == "log"
+    shown = [t.get_text() for t in ax.xaxis.get_ticklabels(which="both") if t.get_text()]
+    assert shown and all("times" not in s and "{" not in s and "^" not in s for s in shown), shown
+    assert "2" in shown and "3" in shown
+
+
+def test_log_scale_y_on_3d_still_works(hill):
+    """Already worked before these batches (tested so it keeps working)."""
+    pos = hill.assign(y=hill.y + 4)
+    assert sdata.chart(pos).draw_surface(x="x", y="y", z="z").use_log_scale_y().as_matplotlib().axes[0] \
+        .get_yscale() == "log"
+
+
+def test_sticks_3d_as_matplotlib_stem():
+    """3D stem: Axes3D.stem gives a stick from 0 to each value."""
+    stations = sdata.get_example("stations").as_pandas()
+    ctx = draw(sdata.chart(stations).draw_sticks_3d(x="east", y="north", z="zinc"))
+    sticks = [c for c in ctx.ax.collections if isinstance(c, Line3DCollection)][0]
+    tops = sorted(max(seg[0][2], seg[1][2]) for seg in sticks._segments3d)
+    assert np.allclose(tops, sorted(stations.zinc))
+    assert all(min(seg[0][2], seg[1][2]) == 0 for seg in sticks._segments3d)
+
+
+def test_surface_in_one_colour(hill):
+    """3D surface (solid color): plot_surface(color=) and no colour bar."""
+    ctx = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z", colour="steelblue"))
+    surf = [c for c in ctx.ax.collections if isinstance(c, Poly3DCollection)][0]
+    assert surf.get_array() is None
+    assert "colour_bar" not in ctx.store
+    with pytest.raises(SimplydataError, match="one colour name"):
+        sdata.chart(hill).draw_surface(x="x", y="y", z="z", colour="z")
+
+
+def test_note_in_3d_goes_to_x_y_z(hill):
+    """Text annotations in 3D: Axes3D.text(x, y, z). Bug fix: without z= the note was drawn at a wrong place."""
+    ctx = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z").write_note("top", x=0, y=0, z=3))
+    note = [t for t in ctx.ax.texts if t.get_text() == "top"][0]
+    assert (note._x, note._y, note._z) == (0.0, 0.0, 3.0)
+    with pytest.raises(SimplydataError, match="z="):
+        sdata.chart(hill).draw_surface(x="x", y="y", z="z").write_note("top", x=0, y=0)
+    with pytest.raises(SimplydataError, match="z="):
+        sdata.chart(hill).write_note("top", x=0, y=0).draw_surface(x="x", y="y", z="z").as_matplotlib()
+    with pytest.raises(SimplydataError, match="flat"):
+        sdata.chart(hill).draw_dots(x="x", y="y").write_note("top", x=0, y=0, z=1).as_matplotlib()
+
+
+def test_note_at_a_fixed_place_on_a_3d_chart(hill):
+    """Bug fix: write_note(where=) on a 3D chart stopped with a library error (Axes3D.text needs x, y, z)."""
+    ctx = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z").write_note("n = 144", where="top left"))
+    assert [t for t in ctx.ax.texts if t.get_text() == "n = 144"]
+
+
+def test_cubes_in_a_grid_as_matplotlib_voxels():
+    """3D voxel plot: Axes3D.voxels(filled): one cube per row, one colour per group."""
+    t = pd.DataFrame({"i": [1, 2, 2, 3], "j": [1, 1, 2, 3], "k": [1, 1, 1, 2], "kind": ["a", "b", "b", "a"]})
+    ctx = draw(sdata.chart(t).draw_cubes_3d(x="i", y="j", z="k", colour="kind"))
+    filled, low = ctx.store["cubes"]
+    assert filled.sum() == 4 and tuple(low) == (1, 1, 1)
+    fig = Figure()
+    shape = np.zeros((3, 3, 2), dtype=bool)
+    shape[t.i - 1, t.j - 1, t.k - 1] = True
+    theirs = fig.add_subplot(projection="3d").voxels(shape)
+    assert len([c for c in ctx.ax.collections if isinstance(c, Poly3DCollection)]) == len(theirs)
+    with pytest.raises(SimplydataError, match="whole numbers"):
+        sdata.chart(t.assign(i=t.i + 0.5)).draw_cubes_3d(x="i", y="j", z="k")
+
+
+def test_a_block_with_three_directions_draws_cubes():
+    """3D voxel plot from a block: a cube for every cell that is not 0 (block.start_chart() refused three
+    directions before)."""
+    values = np.zeros((4, 4, 4))
+    values[0, 0, 0] = values[1, 2, 3] = values[3, 3, 3] = 1
+    block = sdata.number_block(values.tolist())
+    ctx = draw(block.start_chart().draw_cubes_3d())
+    assert ctx.store["cubes"][0].sum() == 3
+
+
+def test_outside_faces_of_a_box():
+    """3D box surface plot: contourf on the three faces seen (zdir z at the top, y at the front, x at the right)."""
+    idx = np.indices((4, 4, 4)).reshape(3, -1)
+    t = pd.DataFrame({"i": idx[0], "j": idx[1], "k": idx[2]})
+    t["value"] = t.i + 2 * t.j + 3 * t.k
+    ctx = draw(sdata.chart(t).draw_cubes_3d(x="i", y="j", z="k", colour="value", drawn_as="outside faces"))
+    sets = [c for c in ctx.ax.collections if hasattr(c, "levels")]
+    assert len(sets) == 3 and all(s.filled for s in sets)
+    with pytest.raises(SimplydataError, match="colour="):
+        sdata.chart(t).draw_cubes_3d(x="i", y="j", z="k", drawn_as="outside faces").as_matplotlib()
+
+
+def test_band_between_two_3d_lines():
+    """Fill between 3D lines: Axes3D.fill_between(x1, y1, z1, x2, y2, z2)."""
+    a = np.linspace(0, 6, 20)
+    t = pd.DataFrame({"x": np.r_[np.cos(a), 2 * np.cos(a)], "y": np.r_[np.sin(a), 2 * np.sin(a)],
+                      "z": np.r_[a, a] / 6, "edge": ["in"] * 20 + ["out"] * 20})
+    ctx = draw(sdata.chart(t).draw_lines_3d(x="x", y="y", z="z", colour="edge", with_band_between=True))
+    band = [c for c in ctx.ax.collections if isinstance(c, Poly3DCollection)]
+    assert len(band) == 1 and len(ctx.ax.get_lines()) == 2
+    with pytest.raises(SimplydataError, match="two groups"):
+        sdata.chart(t).draw_lines_3d(x="x", y="y", z="z", with_band_between=True)
+
+
+def test_lines_filled_down_to_the_floor():
+    """Fill under 3D line graphs: fill_between(x, y, z, x, y, 0) for each group (down_to= changes the level)."""
+    t = pd.DataFrame({"w": np.tile(np.linspace(0, 1, 10), 3), "s": np.repeat([1, 2, 3], 10)})
+    t["i"] = np.sin(t.w * 3) + t.s
+    ctx = draw(sdata.chart(t).draw_lines_3d(x="w", y="s", z="i", colour="s", filled_down=True, down_to=0.5))
+    fills = [c for c in ctx.ax.collections if isinstance(c, Poly3DCollection)]
+    assert len(fills) == 3
+    lowest = min(float(np.nanmin(np.asarray(f._faces, dtype=float)[..., 2])) for f in fills)
+    assert np.isclose(lowest, 0.5)
+    with pytest.raises(SimplydataError, match="filled_down=True"):
+        sdata.chart(t).draw_lines_3d(x="w", y="s", z="i", down_to=0)
+
+
+def test_wires_one_way_only(hill):
+    """3D wireframe plots in one direction: plot_wireframe(ccount=0) draws only the lines along x."""
+    both = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z", as_wires=True))
+    one = draw(sdata.chart(hill).draw_surface(x="x", y="y", z="z", as_wires="along x"))
+    n_both = len([c for c in both.ax.collections if isinstance(c, Line3DCollection)][0]._segments3d)
+    lines = [c for c in one.ax.collections if isinstance(c, Line3DCollection)][0]._segments3d
+    assert len(lines) == 12 and n_both == 24
+    assert all(np.allclose(np.asarray(seg)[:, 1], np.asarray(seg)[0, 1]) for seg in lines)  # y stays: along x
+
+
+def test_error_bars_in_3d():
+    """3D errorbars: Axes3D.errorbar(zerr=) with the sizes from a column (approved in batch 1-2 as column_z=)."""
+    t = pd.DataFrame({"x": [1.0, 2, 3], "y": [1.0, 2, 1], "depth": [5.0, 6, 7], "err": [0.5, 1.0, 0.25]})
+    ctx = draw(sdata.chart(t).draw_dots_3d(x="x", y="y", z="depth").draw_error_bars(column_z="err"))
+    bars = [c for c in ctx.ax.collections if isinstance(c, Line3DCollection)]
+    spans = sorted(round(abs(s[1][2] - s[0][2]), 9) for b in bars for s in b._segments3d if s[0][2] != s[1][2])
+    assert spans == [0.5, 1.0, 2.0]
+    with pytest.raises(SimplydataError, match="column_z="):
+        sdata.chart(t).draw_dots_3d(x="x", y="y", z="depth").draw_error_bars(column="err")
+
+
+# ====================================================================== D: triangle meshes
+def test_triangles_between_points_are_matplotlibs_delaunay():
+    """Triplot Demo: Triangulation(x, y) and triplot; the same triangles as table.find_triangles_between_points."""
+    from matplotlib.tri import Triangulation
+
+    stations = sdata.get_example("stations").as_pandas()
+    ctx = draw(sdata.chart(stations).draw_triangles_between_points(x="east", y="north"))
+    edges = ctx.ax.get_lines()[0]
+    theirs = Triangulation(stations.east, stations.north)
+    fig = Figure()
+    expect = fig.add_subplot().triplot(theirs)[0]
+    assert np.allclose(np.nan_to_num(edges.get_xydata()), np.nan_to_num(expect.get_xydata()))
+
+
+def test_triangles_from_the_table_word_and_coloured():
+    """Tripcolor Demo: tripcolor(shading="flat") by a column, "gouraud" with smoothed=True."""
+    from matplotlib.collections import TriMesh
+
+    stations = sdata.get_example("stations")
+    tris = stations.find_triangles_between_points(x="east", y="north")
+    ctx = draw(sdata.chart(stations).draw_triangles_between_points(x="east", y="north", triangles_from=tris,
+                                                                   colour="zinc"))
+    mesh = [c for c in ctx.ax.collections if isinstance(c, PolyCollection)][0]
+    assert len(mesh.get_paths()) == len(tris.as_pandas())
+    smooth = draw(sdata.chart(stations).draw_triangles_between_points(x="east", y="north", colour="zinc",
+                                                                      smoothed=True))
+    assert any(isinstance(c, TriMesh) for c in smooth.ax.collections)
+    with pytest.raises(SimplydataError, match="colour="):
+        sdata.chart(stations).draw_triangles_between_points(x="east", y="north", smoothed=True)
+
+
+def test_smoothed_contour_on_few_scattered_points(scattered):
+    """Tricontour Smooth Delaunay: flat triangles masked, UniformTriRefiner(subdiv=3) with CubicTriInterpolator."""
+    from matplotlib.tri import CubicTriInterpolator, TriAnalyzer, Triangulation, UniformTriRefiner
+
+    ctx = draw(sdata.chart(scattered).draw_contour(x="x", y="y", z="z", smoothed=True, filled=False))
+    tri = Triangulation(scattered.x, scattered.y)
+    tri.set_mask(TriAnalyzer(tri).get_flat_tri_mask(min_circle_ratio=0.01))
+    z = np.array(scattered.z, dtype=float)
+    finer, values = UniformTriRefiner(tri).refine_field(z, subdiv=3, triinterpolator=CubicTriInterpolator(tri, z))
+    assert np.allclose(np.sort(ctx.store["grid"][2].compressed()), np.sort(values))
+    geom = draw(sdata.chart(scattered).draw_contour(x="x", y="y", z="z", smoothed="geom"))
+    assert len(geom.store["grid"][2]) == len(values)
+    with pytest.raises(SimplydataError, match="geom"):
+        sdata.chart(scattered).draw_contour(x="x", y="y", z="z", smoothed="cubic")
+
+
+def test_surface_through_scattered_points_still_works(scattered):
+    """Triangular 3D surfaces (first example): already worked before these batches (tested so it keeps working)."""
+    assert draw(sdata.chart(scattered).draw_surface(x="x", y="y", z="z")).ax.name == "3d"
+
+
+def test_surface_triangles_from_two_other_columns():
+    """More triangular 3D surfaces: Triangulation(u, v) then plot_trisurf(x, y, z, triangles=)."""
+    from matplotlib.tri import Triangulation
+
+    u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 20), np.linspace(-0.5, 0.5, 5))
+    t = pd.DataFrame({"angle": u.ravel(), "width": v.ravel()})
+    t["x"] = (1 + 0.5 * t.width * np.cos(t.angle / 2)) * np.cos(t.angle)
+    t["y"] = (1 + 0.5 * t.width * np.cos(t.angle / 2)) * np.sin(t.angle)
+    t["z"] = 0.5 * t.width * np.sin(t.angle / 2)
+    ctx = draw(sdata.chart(t).draw_surface(x="x", y="y", z="z", triangles_from=["angle", "width"]))
+    surf = [c for c in ctx.ax.collections if isinstance(c, Poly3DCollection)][0]
+    assert len(surf._faces) == len(Triangulation(t.angle, t.width).triangles)
+    with pytest.raises(SimplydataError, match="two column names"):
+        sdata.chart(t).draw_surface(x="x", y="y", z="z", triangles_from=["angle"])
+
+
+# ====================================================================== A: vector fields
+def _quiver(ax):
+    from matplotlib.quiver import Quiver
+
+    return [c for c in ax.collections if isinstance(c, Quiver)][0]
+
+
+def test_flow_arrows_as_matplotlib_quiver(field):
+    """Quiver Simple Demo: quiver(X, Y, U, V); x_part= and y_part= are other names."""
+    ctx = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v"))
+    q = _quiver(ctx.ax)
+    assert np.allclose(q.U, field.u) and np.allclose(q.V, field.v)
+    assert np.allclose(q.get_offsets(), field[["east", "north"]].to_numpy())
+    other = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", x_part="u", y_part="v"))
+    assert np.allclose(_quiver(other.ax).U, field.u)
+
+
+def test_flow_arrows_from_a_direction_and_speed():
+    """Compass degrees, the way the flow goes: 90 is east (+x), 0 north (+y)."""
+    t = pd.DataFrame({"x": [0.0, 1], "y": [0.0, 0], "dir": [90.0, 0], "speed": [2.0, 3]})
+    q = _quiver(draw(sdata.chart(t).draw_flow_arrows(x="x", y="y", direction="dir", speed="speed")).ax)
+    assert np.allclose(q.U, [2, 0], atol=1e-12) and np.allclose(q.V, [0, 3], atol=1e-12)
+
+
+def test_legend_arrow_and_true_length(field):
+    """Advanced quiver and quiverkey: quiverkey(Q, X, Y, U, label); quiver(angles="xy", scale_units="xy", scale=1)."""
+    from matplotlib.quiver import QuiverKey
+
+    ctx = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v", legend_arrow=1,
+                                                   unit="m/s", at_true_length=True))
+    key = [a for a in ctx.ax.get_children() if isinstance(a, QuiverKey)][0]
+    assert key.U == 1 and key.label == "1 m/s"
+    q = _quiver(ctx.ax)
+    assert q.scale == 1 and q.scale_units == "xy" and q.angles == "xy"
+    with pytest.raises(SimplydataError, match="legend_arrow="):
+        sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v", unit="m/s")
+    with pytest.raises(SimplydataError, match="no arrows"):
+        sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v", drawn_as="flow lines",
+                                            legend_arrow=1)
+
+
+def test_wind_barbs(field):
+    """Wind barbs: barbs(X, Y, U, V); "barbs" is accepted too."""
+    from matplotlib.quiver import Barbs
+
+    for name in ("wind barbs", "barbs"):
+        ctx = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v", drawn_as=name))
+        b = [c for c in ctx.ax.collections if isinstance(c, Barbs)][0]
+        assert np.allclose(b.u, field.u) and np.allclose(b.v, field.v)
+
+
+def test_flow_lines_coloured_by_speed(field):
+    """Streamplot: streamplot(X, Y, U, V, color=speed) with a colour bar."""
+    ctx = draw(sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v",
+                                                   drawn_as="flow lines", colour_changes_with="speed"))
+    lines = [c for c in ctx.ax.collections if isinstance(c, LineCollection)]
+    assert lines and lines[0].get_array() is not None
+    assert ctx.store["colour_bar"].ax.get_ylabel() == "speed"
+
+
+def test_arrows_up_the_slope_on_a_grid_and_on_scattered_points(scattered):
+    """Trigradient Demo: the slope of the value, np.gradient on a grid, CubicTriInterpolator.gradient on points."""
+    from matplotlib.tri import CubicTriInterpolator, Triangulation
+
+    island = sdata.get_example("island").as_pandas()
+    q = _quiver(draw(sdata.chart(island).draw_flow_arrows(x="east", y="north", slope_of="height")).ax)
+    wide = island.pivot(index="north", columns="east", values="height")
+    dy, dx = np.gradient(wide.to_numpy(float), wide.index.to_numpy(float), wide.columns.to_numpy(float))
+    assert np.allclose(q.U, dx.ravel()) and np.allclose(q.V, dy.ravel())
+    q2 = _quiver(draw(sdata.chart(scattered).draw_flow_arrows(x="x", y="y", slope_of="z")).ax)
+    t = scattered.groupby(["x", "y"], as_index=False)["z"].mean()
+    tri = Triangulation(t.x, t.y)
+    gx, gy = CubicTriInterpolator(tri, np.array(t.z, dtype=float)).gradient(tri.x, tri.y)
+    assert np.allclose(q2.U, gx) and np.allclose(q2.V, gy)
+
+
+def test_flow_arrows_3d_as_matplotlib():
+    """3D quiver plot: Axes3D.quiver(x, y, z, u, v, w) with arrows as long as their parts."""
+    t = pd.DataFrame({"x": [0.0, 1], "y": [0.0, 1], "z": [0.0, 1], "u": [1.0, 0], "v": [0.0, 2], "w": [0.0, 0]})
+    ctx = draw(sdata.chart(t).draw_flow_arrows_3d(x="x", y="y", z="z", part_x="u", part_y="v", part_z="w"))
+    shafts = [c for c in ctx.ax.collections if isinstance(c, Line3DCollection)][0]._segments3d[:2]
+    ends = [sorted(map(tuple, np.round(np.asarray(s, dtype=float), 9))) for s in shafts]
+    assert ends == [[(0, 0, 0), (1, 0, 0)], [(1, 1, 1), (1, 3, 1)]]
+
+
+def test_one_way_to_know_each_arrow(field):
+    with pytest.raises(SimplydataError, match="one way"):
+        sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u", part_y="v", slope_of="u")
+    with pytest.raises(SimplydataError, match="part_y="):
+        sdata.chart(field).draw_flow_arrows(x="east", y="north", part_x="u")
+
+
+# ====================================================================== S: specialty charts
+def test_radar_chart_from_names_in_angle():
+    """Radar chart: one spoke for each name, evenly spaced, a closed filled shape for each group."""
+    t = pd.DataFrame({"skill": ["a", "b", "c", "d"] * 2, "score": [1, 2, 3, 4, 4, 3, 2, 1],
+                      "player": ["P"] * 4 + ["Q"] * 4})
+    ctx = draw(sdata.chart(t).draw_polar(angle="skill", distance="score", colour="player", drawn_as="area"))
+    ax = ctx.ax
+    assert [s.get_text() for s in ax.get_xticklabels()] == ["a", "b", "c", "d"]
+    assert np.allclose(ax.get_xticks(), np.arange(4) * np.pi / 2)
+    line = ax.get_lines()[0]
+    assert np.allclose(line.get_xdata(), [0, np.pi / 2, np.pi, 3 * np.pi / 2, 0])
+    assert np.allclose(line.get_ydata(), [1, 2, 3, 4, 1])
+    assert len(ax.patches) == 2  # the filled shapes (Axes.fill)
+    with pytest.raises(SimplydataError, match="names"):
+        sdata.chart(t).draw_polar(angle="skill", distance="score", full_turn=360)
+
+
+def test_sankey_bands_as_matplotlib():
+    """The Sankey class: one diagram for the place in the middle, the starts as bands in and the ends as bands out."""
+    from matplotlib.sankey import Sankey
+
+    flows = pd.DataFrame({"source": ["coal", "gas", "power", "power"], "use": ["power", "power", "homes", "lost"],
+                          "kWh": [60.0, 40, 70, 30]})
+    ctx = draw(sdata.chart(flows).draw_flow_bands(links_from="source", links_to="use", strength="kWh"))
+    plan = ctx.store["flow_bands"]
+    assert len(plan) == 1 and plan[0]["flows"] == [60.0, 40.0, -70.0, -30.0]
+    fig = Figure()
+    theirs = Sankey(ax=fig.add_subplot(), scale=1 / 100, unit="", format="%G", gap=0.25, offset=0.15).add(
+        flows=[60, 40, -70, -30], labels=["coal", "gas", "homes", "lost"], orientations=[0, 1, 0, 1]).finish()
+    ours_patch = [p for p in ctx.ax.patches][0]
+    assert np.allclose(ours_patch.get_path().vertices, theirs[0].patch.get_path().vertices)
+    texts = sorted(t.get_text() for t in ctx.ax.texts if t.get_text())
+    assert "coal\n60" in texts and "lost\n30" in texts
+
+
+def test_sankey_chain_and_a_flow_it_cannot_draw():
+    """Long chain of connections: each place joined to the place it gets its flow from (prior=, connect=)."""
+    chain = pd.DataFrame({"a": ["A", "A", "B", "B"], "b": ["B", "w", "C", "x"], "n": [10.0, 2, 7, 3]})
+    ctx = draw(sdata.chart(chain).draw_flow_bands(links_from="a", links_to="b", strength="n"))
+    plan = ctx.store["flow_bands"]
+    assert [d["name"] for d in plan] == ["A", "B"] and plan[1]["prior"] == 0
+    assert plan[0]["flows"] == [12.0, -10.0, -2.0] and plan[1]["flows"] == [10.0, -7.0, -3.0]
+    alone = pd.DataFrame({"a": ["A", "B", "B"], "b": ["B", "C", "x"], "n": [10.0, 7, 3]})
+    plan = draw(sdata.chart(alone).draw_flow_bands(links_from="a", links_to="b", strength="n")).store["flow_bands"]
+    assert [d["name"] for d in plan] == ["B"] and plan[0]["labels"][0] == "A"  # a start with one band: a band in
+    loop = pd.DataFrame({"a": ["A", "A", "B", "C"], "b": ["B", "C", "D", "D"], "n": [1.0, 1, 1, 1]})
+    loop = pd.concat([loop, pd.DataFrame({"a": ["D", "D"], "b": ["E", "F"], "n": [1.0, 1]})])
+    with pytest.raises(SimplydataError, match="as_matplotlib"):
+        sdata.chart(loop).draw_flow_bands(links_from="a", links_to="b", strength="n")
+
+
+def test_hinton_squares_by_size():
+    """Hinton diagrams: a square for each value, side in proportion to sqrt(|w| / max |w|), colour by sign."""
+    values = np.array([[1.0, -4.0], [0.25, -1.0]])
+    grid = sdata.number_grid(values.tolist())
+    ctx = draw(grid.start_chart().draw_heatmap(drawn_as="squares by size"))
+    squares = [c for c in ctx.ax.collections if isinstance(c, PatchCollection)][0]
+    sides = sorted(round(p.get_extents().width, 6) for p in squares.get_paths())
+    assert np.allclose(sides, sorted(np.sqrt(np.abs(values.ravel()) / 4) * 0.95))
+    assert len({tuple(c) for c in squares.get_facecolor()}) == 2
+    with pytest.raises(SimplydataError, match="squares by size"):
+        grid.start_chart().draw_heatmap(drawn_as="squares by size", with_numbers=True)
+
+
+def test_bullseye_rings():
+    """Left ventricle bullseye: on polar axes, ring k cut into as many equal segments as it has values."""
+    t = pd.DataFrame({"seg": [1, 2, 3, 4, 1, 2, 1], "ring": ["in"] * 4 + ["mid"] * 2 + ["out"],
+                      "v": [1.0, 2, 3, 4, 5, 6, 7]})
+    ctx = draw(sdata.chart(t).draw_heatmap(x="seg", y="ring", value="v", in_rings=True))
+    ax = ctx.ax
+    assert ax.name == "polar"
+    widths = sorted(round(p.get_width(), 9) for p in ax.patches)
+    assert widths == sorted(round(w, 9) for w in [np.pi / 2] * 4 + [np.pi] * 2 + [2 * np.pi])
+    bottoms = sorted(p.get_y() for p in ax.patches)
+    assert bottoms == [0, 0, 0, 0, 1, 1, 2]
+    with pytest.raises(SimplydataError, match="x="):
+        sdata.chart(t).draw_heatmap(x="seg", value="v", in_rings=True)
+
+
+def test_packed_bubbles():
+    """Packed-bubble chart: circles as big as the values (area), not overlapping, names in the circles."""
+    from matplotlib.patches import Circle
+
+    t = pd.DataFrame({"name": list("abcdef"), "size": [10.0, 5, 3, 8, 1, 6]})
+    chart = sdata.chart(t).draw_dots(size="size", packed_together=True).write_names_on_dots("name")
+    ctx = draw(chart)
+    circles = [p for p in ctx.ax.patches if isinstance(p, Circle)]
+    radii = np.array([c.get_radius() for c in circles])
+    assert np.allclose(np.pi * radii ** 2, t["size"])
+    centres = np.array([c.center for c in circles])
+    for i in range(len(circles)):
+        for j in range(i + 1, len(circles)):
+            assert np.hypot(*(centres[i] - centres[j])) >= radii[i] + radii[j] - 1e-9
+    assert sorted(x.get_text() for x in ctx.ax.texts) == list("abcdef")
+    with pytest.raises(SimplydataError, match="size="):
+        sdata.chart(t).draw_dots(x="size", y="size", packed_together=True)
+
+
+def test_table_under_bars():
+    """Table Demo: ax.table(cellText=, rowLabels=, colLabels=, loc="bottom") with the numbers of the bars."""
+    from matplotlib.table import Table
+
+    t = pd.DataFrame({"year": ["2020", "2021"] * 2, "loss": [3.0, 4, 1, 2], "cause": ["fire"] * 2 + ["flood"] * 2})
+    ctx = draw(sdata.chart(t).draw_bars(x="year", y="loss", colour="cause", stacked=True, with_table_under=True))
+    tables = [a for a in ctx.ax.get_children() if isinstance(a, Table)]
+    assert len(tables) == 1
+    labels, names, rows = ctx.store["table_under"]
+    assert labels == ["fire", "flood"] and names == ["2020", "2021"] and rows == [["3", "4"], ["1", "2"]]
+    with pytest.raises(SimplydataError, match="upright"):
+        sdata.chart(t).draw_bars(x="year", y="loss", sideways=True, with_table_under=True)
