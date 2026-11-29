@@ -1822,7 +1822,7 @@ BASIS["table.compare_profiles_of"] = _b(
     "difference in place (Warton, Wright & Wang 2012), so the spread is tested too (Anderson 2006).",
     ("anderson2001", "anderson2006", "warton2012"), "P4",
     "Fewer than 2 groups or a group with 1 row are refused; when the spreads differ (p below 0.05), a note "
-    "suggests looking at the NMDS. " + _R_MEMORY.format(rows="3,900", per_pair=256,
+    "suggests looking at the NMDS. " + _R_MEMORY.format(rows="3,200", per_pair=384,
                                                         what="vegdist, adonis2, betadisper and permutest"))
 
 # ---- Survival
@@ -2539,7 +2539,7 @@ BASIS["table.compare_profiles_of test_method=\"anosim\""] = _b(
     "ANOSIM is Clarke's rank-based test (Clarke 1993). Like PERMANOVA it mixes a difference in spread with a "
     "difference in place, and ANOSIM more so (Anderson & Walsh 2013), so the spread check is printed (Anderson 2006).",
     ("clarke1993", "anderson2013", "anderson2006"), "P3", "As compare_profiles_of (" + _R_MEMORY.format(
-        rows="3,900", per_pair=256, what="vegdist, anosim, betadisper and permutest").rstrip(".") + ").",
+        rows="3,200", per_pair=384, what="vegdist, anosim, betadisper and permutest").rstrip(".") + ").",
     "convention")
 BASIS['table.compare_profiles_of show="contributions"'] = _b(
     "SIMPER: each column's average contribution to the Bray-Curtis difference between each pair of groups, without "
