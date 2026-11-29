@@ -65,7 +65,8 @@ def test_matplotlib_style_sheets_by_their_names(curve):
         chart = lines_of(curve).use_style(name)
         rc = _style.rc_for(chart._settings)
         for key, value in matplotlib.style.library[name].items():
-            assert rc[key] == value, (name, key)
+            # the file settings stay simplydata's under every style (test_style_sheets_keep_simplydatas_file_settings)
+            assert rc[key] == (_style._BASE[key] if key in _style._OUTPUT_KEYS else value), (name, key)
     fig = lines_of(curve).use_style("solarize_light2")._render()  # any capitals
     assert matplotlib.colors.to_hex(fig.axes[0].get_facecolor()) == \
         matplotlib.colors.to_hex(matplotlib.style.library["Solarize_Light2"]["axes.facecolor"])
@@ -89,13 +90,67 @@ def test_hand_drawn_look(curve):
         matplotlib.rcdefaults()
         with plt.xkcd():
             want = dict(matplotlib.rcParams)
-    for name in ("hand drawn", "xkcd", "Hand-drawn"):
+    for name in ("hand drawn", "xkcd", "Hand Drawn", "XKCD"):
         chart = lines_of(curve).use_style(name)
         assert chart._settings["style"] == "hand drawn"
         rc = _style.rc_for(chart._settings)
         for key in ("path.sketch", "axes.linewidth", "font.family", "axes.unicode_minus"):
             assert rc[key] == want[key], key
     assert lines_of(curve).use_style("xkcd")._render() is not None
+    # only the approved names ("hand drawn" and its other name "xkcd"): spellings nobody approved are not taken
+    for name in ("hand-drawn", "handdrawn"):
+        with pytest.raises(SimplydataError, match="hand drawn"):
+            lines_of(curve).use_style(name)
+
+
+def test_font_size_under_a_style_sheet_is_scaled_once(curve):
+    """Regression (review of batches 3-4): use_font_size() under a matplotlib style sheet scaled font.size first, then
+    read the sizes written as parts of it ("large", "medium") against the scaled size and scaled them again, so
+    use_style("ggplot").use_font_size(20) gave tick numbers of 40 and axis names of 48. Each size keeps its part of
+    font.size, as on simplydata's own looks."""
+    import matplotlib.style
+    from matplotlib.font_manager import font_scalings
+
+    from simplydata import _style
+
+    sheet = matplotlib.style.library["ggplot"]
+    base = float(sheet.get("font.size", matplotlib.rcParamsDefault["font.size"]))
+
+    def points(key):
+        value = sheet.get(key, matplotlib.rcParamsDefault[key])
+        return font_scalings[value] * base if isinstance(value, str) else float(value)
+
+    rc = _style.rc_for(lines_of(curve).use_style("ggplot").use_font_size(20)._settings)
+    for key in ("font.size", "axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize",
+                "legend.fontsize"):
+        assert rc[key] == pytest.approx(points(key) * 20 / base), key
+    assert rc["xtick.labelsize"] == pytest.approx(20) and rc["axes.labelsize"] == pytest.approx(24)
+    ax = laid_out(lines_of(curve).use_style("ggplot").use_font_size(20)._render()).axes[0]
+    assert ax.xaxis.get_ticklabels()[0].get_fontsize() == pytest.approx(20)
+    assert ax.xaxis.label.get_fontsize() == pytest.approx(24)
+    # the same rule as simplydata's own look: every size times 20 / font.size
+    paper = _style.rc_for(lines_of(curve).use_font_size(20)._settings)
+    plain = _style.rc_for(lines_of(curve)._settings)
+    for key in ("xtick.labelsize", "axes.labelsize"):
+        assert paper[key] == pytest.approx(_style._points(plain, key) * 20 / plain["font.size"]), key
+    hand = _style.rc_for(lines_of(curve).use_style("hand drawn").use_font_size(20)._settings)
+    assert hand["font.size"] == pytest.approx(20) and hand["xtick.labelsize"] <= 20
+
+
+def test_style_sheets_keep_simplydatas_file_settings(curve, tmp_path):
+    """Regression (review of batches 3-4): "classic" and "fivethirtyeight" set pdf.fonttype, ps.fonttype,
+    svg.fonttype and savefig.bbox themselves and won over simplydata's (real text in saved files, a page trimmed to
+    what is drawn): "classic" saved .pdf text as Type 3 shapes."""
+    from simplydata import _style
+
+    for name in ("classic", "fivethirtyeight", "ggplot", "hand drawn"):
+        rc = _style.rc_for(lines_of(curve).use_style(name)._settings)
+        for key in _style._OUTPUT_KEYS:
+            assert rc[key] == _style._BASE[key], (name, key)
+    path = tmp_path / "classic.pdf"
+    lines_of(curve).use_style("classic").save(path)
+    data = path.read_bytes()
+    assert b"/Font" in data and b"/Type3" not in data  # real fonts (pdf.fonttype 42), not Type 3 shapes
 
 
 def test_colours_from_matplotlibs_colour_lists(weather):
@@ -317,9 +372,34 @@ def test_leave_out_missing_dates():
     assert np.allclose(np.diff(forward), np.diff(forward)[0])  # Friday to Monday is one step, as Monday to Tuesday
     ticks = ax.xaxis.get_majorticklocs()
     assert set(np.round(ticks, 6)) <= set(np.round(places, 6))  # every tick is on a date of a row
+    # the ticks are written as dates, as on any date axis (ConciseDateFormatter), not as day numbers ("20458")
+    laid_out(ax.figure)
+    words = [t.get_text() for t in ax.get_xticklabels() if t.get_text()]
+    assert words == mdates.ConciseDateFormatter(ax.xaxis.get_major_locator()).format_ticks(ticks)
+    assert words and not any(w.isdigit() and len(w) > 4 for w in words), words
     with pytest.raises(SimplydataError, match="needs dates"):
         sdata.chart(data.assign(date=range(20))).draw_lines(x="date", y="price") \
             .use_scale_x("leave out missing dates")._render()
+
+
+def test_leave_out_missing_dates_writes_dates_on_the_ticks():
+    """Regression (review of batches 3-4): set_xscale("function") gave the axis plain number labels, so the ticks
+    read "20458", "20465" ... (day numbers). The dates come back after the scale is set: matplotlib's short dates,
+    or a date look given before (write_ticks_x_as("31 Jan"))."""
+    data = pd.DataFrame({"date": pd.bdate_range("2026-01-01", periods=30), "price": np.arange(30.0)})
+    ax = laid_out(sdata.chart(data).draw_lines(x="date", y="price").use_scale_x("leave out missing dates")
+                  ._render()).axes[0]
+    assert isinstance(ax.xaxis.get_major_formatter(), mdates.ConciseDateFormatter)
+    words = [t.get_text() for t in ax.get_xticklabels() if t.get_text()]
+    dates = mdates.num2date(ax.xaxis.get_majorticklocs())
+    assert len(words) == len(dates) >= 3
+    for word, date in zip(words, dates):  # each tick names its own day (or its month, with the year)
+        named = (word.isdigit() and int(word) == date.day) or date.strftime("%b") in word or str(date.year) in word
+        assert named, (word, date)
+    ax = laid_out(sdata.chart(data).draw_lines(x="date", y="price").write_ticks_x_as("31 Jan")
+                  .use_scale_x("leave out missing dates")._render()).axes[0]
+    want = [d.strftime("%d %b") for d in mdates.num2date(ax.xaxis.get_majorticklocs())]
+    assert [t.get_text() for t in ax.get_xticklabels() if t.get_text()] == want
 
 
 def test_sign_or_unit_with_every_tick_number(curve):
@@ -433,6 +513,29 @@ def test_several_charts_in_one_pdf(curve, tmp_path):
         a.save(tmp_path / "x.pdf", with_more_pages=["b"])
 
 
+def test_more_pages_keep_a_size_in_pixels_and_refuse_an_animation(curve, tmp_path):
+    """Regression (review of batches 3-4): save(with_more_pages=) left out what save() does for
+    set_size(unit="pixels") (the page is that many pixels at the resolution) and its check that a picture is not too
+    big, and it took an animation as the first page."""
+    import re
+
+    sized = lines_of(curve).set_size(600, 300, unit="pixels")
+    path = tmp_path / "pixels.pdf"
+    sized.save(path, resolution=150, with_more_pages=[lines_of(curve).set_size(900, 450, unit="pixels")])
+    boxes = [tuple(float(v) for v in m.groups()) for m in
+             re.finditer(rb"/MediaBox \[\s*0 0 ([\d.]+) ([\d.]+)\s*\]", path.read_bytes())]
+    # in points (72 to an inch): 600 x 300 pixels at 150 dpi is 4 x 2 inches, 900 x 450 is 6 x 3
+    assert sorted(boxes) == [pytest.approx((288.0, 144.0)), pytest.approx((432.0, 216.0))]
+    big = lines_of(curve).set_size(70000, 300, unit="pixels")  # 70,000 pixels wide at any resolution
+    with pytest.raises(SimplydataError, match="too big"):
+        lines_of(curve).save(tmp_path / "big.pdf", resolution=300, with_more_pages=[big])
+    assert not (tmp_path / "big.pdf").exists()  # stopped before anything is written
+    steps = curve.assign(step=np.arange(len(curve)) % 3)
+    animation = sdata.chart(steps).draw_dots(x="x", y="y").animate(over="step")
+    with pytest.raises(SimplydataError, match="Page 1 is an animation"):
+        animation.save(tmp_path / "anim.pdf", with_more_pages=[lines_of(curve)])
+
+
 # ====================================================================== N: page layout
 def test_third_y_axis(weather):
     """Multiple y-axis with Spines: a third twinx with its right spine at ("axes", 1.2)."""
@@ -467,6 +570,26 @@ def test_charts_with_no_gaps(curve):
         sdata.put_one_above_other(a, b, with_no_gaps=True)
     with pytest.raises(SimplydataError, match="same_y=True"):
         sdata.put_side_by_side(a, b, with_no_gaps=True)
+
+
+def test_no_gaps_on_a_page_inside_a_page(curve):
+    """Regression (review of batches 3-4): with_no_gaps=True on a page placed inside another page kept a gap of
+    about 17 pixels, because the room was set to 0 only for a page drawn on its own. Now its charts touch inside the
+    bigger page too, and the bigger page keeps room between its own parts."""
+    a, b, c = (lines_of(curve.assign(y=curve["y"] * k)) for k in (1, 2, 3))
+    inner = sdata.put_one_above_other(a, b, same_x=True, with_no_gaps=True)
+    fig = laid_out(sdata.put_side_by_side(inner, c)._render())
+    part = fig.subfigs[0]
+    upper, lower = sorted([ax for ax in fig.axes if ax.get_figure(root=False) in part.subfigs],
+                          key=lambda ax: -ax.get_window_extent().y0)
+    assert upper.get_window_extent().y0 == pytest.approx(lower.get_window_extent().y1, abs=1.5)
+    other = [ax for ax in fig.axes if ax not in (upper, lower)][0]
+    assert other.get_tightbbox().x0 - max(upper.get_tightbbox().x1, lower.get_tightbbox().x1) > 3
+    side = sdata.put_side_by_side(a, b, same_y=True, with_no_gaps=True)
+    fig = laid_out(sdata.put_one_above_other(side, c)._render())
+    left, right = sorted([ax for ax in fig.axes if ax.get_figure(root=False) in fig.subfigs[0].subfigs],
+                         key=lambda ax: ax.get_window_extent().x0)
+    assert left.get_window_extent().x1 == pytest.approx(right.get_window_extent().x0, abs=1.5)
 
 
 def test_close_up_lines(curve):

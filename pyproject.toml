@@ -131,7 +131,7 @@ test = ["pytest>=7,<10", "statsmodels>=0.15,<0.16", "jedi>=0.19,<1", "tzdata>=20
 Homepage = "https://github.com/bioforkgithub/simplydata"
 Issues = "https://github.com/bioforkgithub/simplydata/issues"
 Changelog = "https://github.com/bioforkgithub/simplydata/blob/main/CHANGELOG.md"
-Manual = "https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_manual.pdf"
+Manual = "https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf"
 
 [tool.hatch.version]
 path = "src/simplydata/__init__.py"

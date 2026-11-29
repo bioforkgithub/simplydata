@@ -488,6 +488,8 @@ class BaseChart:
             raise SimplydataError(f'The folder "{path.parent}" does not exist. Create it first.')
         if with_more_pages is not None:  # matplotlib gallery batch 3: one PDF with several pages
             more = self._more_pages(with_more_pages, fmt)
+            if self.__dict__.get("_settings", {}).get("animate"):
+                raise SimplydataError("Page 1 is an animation, which a .pdf page cannot hold; save it as .gif.")
             resolution = self._save_resolution(fmt, quality, resolution, dpi)
             return self._save_pages(path, [self] + more, resolution, see_through)
         if fmt in WEB_FORMATS:  # a web page (charts phase, batch 3)
@@ -553,15 +555,36 @@ class BaseChart:
 
         for chart in charts:
             picture_note(chart)
+        for chart in charts:  # each page as big as chart.save() would make it, before anything is written
+            with chart._size_in_pixels(resolution):
+                chart._check_pixels(resolution)
         with PdfPages(path) as pdf:
             for chart in charts:
-                fig = chart._render()
-                extra = {"transparent": True} if see_through else {}
-                if chart._settings.get("size_set"):
-                    extra["bbox_inches"] = fig.bbox_inches
-                with _style.context(chart._settings):
-                    fig.savefig(pdf, format="pdf", dpi=resolution, **extra)
+                # chart.set_size(unit="pixels"): the page is that many pixels at this resolution, as chart.save() does
+                with chart._size_in_pixels(resolution):
+                    fig = chart._render()
+                    extra = {"transparent": True} if see_through else {}
+                    if chart._settings.get("size_set"):
+                        extra["bbox_inches"] = fig.bbox_inches
+                    with _style.context(chart._settings):
+                        fig.savefig(pdf, format="pdf", dpi=resolution, **extra)
         return self
+
+    @contextmanager
+    def _size_in_pixels(self, resolution):
+        """While saving at this resolution: a size set in pixels (chart.set_size(unit="pixels")) as inches."""
+        s = self._settings
+        if not (s.get("size_set") and s.get("pixels")):
+            yield
+            return
+        before = (s["width"], s["height"])
+        s["width"], s["height"] = s["pixels"][0] / resolution, s["pixels"][1] / resolution
+        self._cache = None
+        try:
+            yield
+        finally:
+            s["width"], s["height"] = before
+            self._cache = None
 
     def _save_resolution(self, fmt, quality, resolution, dpi):
         if dpi is not None:

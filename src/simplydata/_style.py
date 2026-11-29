@@ -93,10 +93,10 @@ STYLES = {
 
 _FONT_KEYS = ("font.size", "axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")
 
-# use_style("hand drawn"): matplotlib's xkcd look (pyplot.xkcd); "xkcd" and "hand-drawn" mean the same (matplotlib
+# use_style("hand drawn"): matplotlib's xkcd look (pyplot.xkcd); its other name "xkcd" means the same (matplotlib
 # gallery batch 3, approved by Manish 2026-11-29)
 HAND_DRAWN = "hand drawn"
-HAND_DRAWN_NAMES = {"hand drawn", "hand-drawn", "handdrawn", "xkcd"}
+HAND_DRAWN_NAMES = {"hand drawn", "xkcd"}
 # what simplydata keeps under every style: fonts kept as real text in saved files, and a page trimmed to what is drawn
 _OUTPUT_KEYS = ("savefig.bbox", "pdf.fonttype", "ps.fonttype", "svg.fonttype")
 
@@ -134,8 +134,9 @@ def _other_style_rc(name: str) -> dict:
     import matplotlib.style
 
     rc = {k: matplotlib.rcParamsDefault[k] for k in _BASE}
-    rc.update({k: _BASE[k] for k in _OUTPUT_KEYS})
     rc.update(_hand_drawn_rc() if name == HAND_DRAWN else dict(matplotlib.style.library[name]))
+    # after the style: some sheets ("classic", "fivethirtyeight") set these too, and simplydata's must win
+    rc.update({k: _BASE[k] for k in _OUTPUT_KEYS})
     return rc
 
 
@@ -168,9 +169,12 @@ def rc_for(settings: dict) -> dict:
         rc = _other_style_rc(style)
     size = settings.get("font_size")
     if size:
-        scale = size / float(rc["font.size"])
+        # every size in points on the look's own font.size first ("large" is a part of it), then all scaled
+        # together, so a size given as a part of font.size is not scaled twice
+        points = {key: _points(rc, key) for key in _FONT_KEYS}
+        scale = size / points["font.size"]
         for key in _FONT_KEYS:
-            rc[key] = _points(rc, key) * scale
+            rc[key] = points[key] * scale
     if settings.get("title_size"):  # use_font_size(title=) (charts phase, batch 2)
         rc["axes.titlesize"] = settings["title_size"]
     if settings.get("ticks_size"):  # use_font_size(ticks=)

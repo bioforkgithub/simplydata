@@ -124,6 +124,7 @@ def _leave_out_missing_dates(ctx, axis):
     (weekends, closed days) leave no empty stretch (the gallery's "Custom tick formatter for time series" draws
     against the row number and writes each row's date). Here the data stay dates: a matplotlib function scale
     takes each date to its place among the dates of the rows (NumPy interp), and the ticks go on dates of rows."""
+    from matplotlib import dates as mdates
     from matplotlib import ticker
 
     from .axes import _is_date_axis
@@ -146,12 +147,18 @@ def _leave_out_missing_dates(ctx, axis):
     def inverse(values):
         return _stretch(values, steps, dates)
 
+    kept = axis_obj.get_major_formatter()  # set_xscale gives the axis plain number labels; the dates come back below
     (ax.set_xscale if axis == "x" else ax.set_yscale)("function", functions=(forward, inverse))
     (ax.set_xlim if axis == "x" else ax.set_ylim)(dates[0] - 0.5 * (dates[1] - dates[0]),
                                                   dates[-1] + 0.5 * (dates[-1] - dates[-2]))
     picked = ticker.MaxNLocator(nbins=8, integer=True).tick_values(0, len(dates) - 1)
     picked = [int(i) for i in picked if 0 <= i <= len(dates) - 1]
-    axis_obj.set_major_locator(ticker.FixedLocator(dates[picked]))
+    locator = ticker.FixedLocator(dates[picked])
+    axis_obj.set_major_locator(locator)
+    # the ticks are written as dates again: a date look given before (write_ticks_x_as("31 Jan"), a DateFormatter)
+    # stays; otherwise the short dates simplydata writes on every date axis (matplotlib ConciseDateFormatter)
+    axis_obj.set_major_formatter(kept if isinstance(kept, mdates.DateFormatter)
+                                 else mdates.ConciseDateFormatter(locator))
     axis_obj.simplydata_scale = LEAVE_OUT_DATES
 
 

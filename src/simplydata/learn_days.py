@@ -1845,7 +1845,7 @@ def all_code() -> list[tuple[str, str]]:
 # Only three things are kept: the track, the day you started and the date each day was first opened.
 # Nothing is ever sent anywhere. SIMPLYDATA_PROGRESS_FILE chooses another file (the tests use it).
 PROGRESS_ENV = "SIMPLYDATA_PROGRESS_FILE"
-GUIDE_URL = "https://github.com/bioforkgithub/simplydata/blob/main/docs/manual/simplydata_30_days.pdf"
+GUIDE_URL = "https://bioforkgithub.github.io/simplydata/manual/simplydata_30_days.pdf"
 MANUAL_NAME = "simplydata_manual.pdf"
 
 

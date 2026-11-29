@@ -1022,6 +1022,10 @@ def _draw_back_to_back(ctx, table, n, bins, bin_width, show, transparency, thick
         edges = np.histogram_bin_edges(values, bins=10 if bins is None else bins)
     widths = np.diff(edges)
     levels = _level_order(rows, n["colour"])
+    if len(levels) != 2:  # a panel of draw_one_chart_for_each_group_in(...) can hold fewer groups than the table
+        raise SimplydataError(f'back_to_back=True needs two groups in colour="{n["colour"]}" with values in '
+                              f'x="{n["x"]}" (one up, one down), but this chart has {len(levels)}'
+                              + (f": {', '.join(map(str, levels))}" if levels else "") + ".")
     colours = palette_for(rows, n["colour"], ctx.settings)
     before = list(ax.containers)
     drawn_before = set(ax.patches) | set(ax.collections)
@@ -2575,13 +2579,20 @@ class ChartWords:
                 raise SimplydataError("back_to_back=True draws one group upwards and the other downwards, so it needs "
                                       'colour= a column with two groups, for example chart.draw_histogram(x="marks", '
                                       'colour="sex", back_to_back=True).')
-            check(self._data, colour=group)
-            found = list(pd.unique(self._data[group].dropna()))
+            check(self._data, x=x, colour=group)
+            # the groups are counted on the rows that are drawn: a row with no x (or no weight) is left out
+            usable = self._data.dropna(subset=[x] + ([weights] if weights is not None else []))
+            usable = usable[pd.to_numeric(usable[x], errors="coerce").notna()]
+            found = list(pd.unique(usable[group].dropna()))
             if len(found) != 2:
-                raise SimplydataError(f'back_to_back=True needs exactly two groups in colour="{group}" (one up, one '
-                                      f"down), but it has {len(found)}: {', '.join(map(str, found[:6]))}.\n"
-                                      "Keep two of them first (table.keep_rows_where(...)), or leave out "
-                                      "back_to_back=True.")
+                empty = [g for g in pd.unique(self._data[group].dropna()) if g not in found]
+                raise SimplydataError(
+                    f'back_to_back=True needs exactly two groups in colour="{group}" (one up, one down), but the rows '
+                    f'with a value in x="{x}" have {len(found)}'
+                    + (f": {', '.join(map(str, found[:6]))}" if found else "") + "."
+                    + (f"\nNo value in x=\"{x}\" for: {', '.join(map(str, empty[:6]))}." if empty else "")
+                    + "\nKeep two groups that have values (table.keep_rows_where(...)), or leave out "
+                      "back_to_back=True.")
         check(self._data, x=x, y=y, colour=group)
         _check_numbers(self._data, "draw_histogram", x=x, y=y)
         if bin_width is not None and isinstance(x, str) and x in self._data.columns:
@@ -2953,7 +2964,8 @@ class ChartWords:
         self._need_axes("draw_heatmap")
         extra = {k: v for k, v in (("smoothed", smoothed), ("true_spacing", with_true_spacing),
                                    ("non_zero", only_non_zero), ("height_lines", with_height_lines),
-                                   ("light", light)) if v not in (None, False)}
+                                   ("light", light))
+                 if v is not None and v is not False}  # "is": light_from="top" is the angle 0 (0 == False)
         return self._add("heatmap", "draw", _draw_heatmap, x=x, y=y, value=value,
                          numbers=with_numbers, cluster=cluster, transparency=transparency, **extra)
 
@@ -3178,7 +3190,8 @@ class ChartWords:
         self._xyz("draw_contour", x, y, z)
         self._need_axes("draw_contour")
         extra = {k: v for k, v in (("numbers", with_numbers), ("decimals", with_decimals), ("hatched", hatched),
-                                   ("only_at", only_at), ("mark_side", mark_side)) if v not in (None, False)}
+                                   ("only_at", only_at), ("mark_side", mark_side))
+                 if v is not None and v is not False}  # "is": with_decimals=0 is kept (0 == False)
         if pattern_colour is not None:
             extra["pattern_colour"] = pattern_colour
         if with_numbers is False:

@@ -22,9 +22,10 @@ def _code(*parts: str) -> str:
     return "\n".join(textwrap.dedent(p).strip("\n") for p in parts if p)
 
 
-def _case(Case, word, title, dataset, ours, parent, label, tolerance=1e-12, r="", r_tolerance=1e-12, option=""):
+def _case(Case, word, title, dataset, ours, parent, label, tolerance=1e-12, r="", r_tolerance=1e-12, option="",
+          note=""):
     return Case(word, title, dataset, "real data", ours=ours, parent=parent, parent_label=label,
-                parent_tolerance=tolerance, r=r, r_tolerance=r_tolerance, option=option)
+                parent_tolerance=tolerance, r=r, r_tolerance=r_tolerance, option=option, note=note)
 
 
 # where an axis line is drawn, in the numbers of the other axis (read from the line's own transform)
@@ -34,6 +35,20 @@ WHERE_LINES = """
         corner = spine.get_spine_transform().transform([[0.0, 0.0]])
         x, y = ax.transData.inverted().transform(corner)[0]
         return float(x if side == "left" else y)
+"""
+# a note across the chart, read back from the drawn figure: the middle of its box in the plot area's own coordinates
+# (0 to 1), its angle, and how it stands against the rest of the chart
+NOTE_FACTS = """
+    def note_facts(ax, mark):
+        fig = ax.get_figure(root=True)
+        fig.draw_without_rendering()
+        box = mark.get_window_extent()
+        middle = ax.transAxes.inverted().transform([[(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2]])[0]
+        ticks = [t.get_fontsize() for t in ax.get_xticklabels() + ax.get_yticklabels()]
+        return {"middle across": float(middle[0]), "middle up": float(middle[1]), "angle": float(mark.get_rotation()),
+                "bigger than the tick numbers": float(mark.get_fontsize() > max(ticks)),
+                "partly see-through": float(0 < mark.get_alpha() < 1),
+                "over the dots": float(mark.get_zorder() > max(c.get_zorder() for c in ax.collections))}
 """
 # a tick's words back to its number: "$1,234.00" -> 1234.0, "40 km" -> 40000.0
 TICK_NUMBER = """
@@ -56,10 +71,9 @@ def _frame_cases(Case):
             table.add_column("fuel", f"mpg - {float(table.get_column('mpg').find_average())!r}")
             chart = table.start_chart().draw_dots(x="weight", y="fuel")
             chart.put_axes_through_zero(with_arrows=True)
-            # the arrow marks are read back as dots too, with no x (or no y) on the data's scale: they sit at the
-            # ends of the axis lines
-            drawn = chart.get_numbers_drawn().keep_rows_where("kind", is_equal_to="dot").as_list()
-            dots = [row for row in drawn if row["x"] == row["x"] and row["y"] == row["y"]]
+            # get_numbers_drawn() reads the data's dots only (the arrow marks at the ends of the axis lines are not
+            # read back), so every dot here is one of the 32 cars
+            dots = chart.get_numbers_drawn().keep_rows_where("kind", is_equal_to="dot").as_list()
             # no simplydata word reads where the axis lines are drawn, or the arrow marks, yet
             ax = chart._render().axes[0]
             arrows = [line.get_marker() for line in ax.lines if line.get_marker() in (">", "^")]
@@ -188,22 +202,30 @@ def _tick_and_note_cases(Case):
              "tick total": sum(tick_number(w, end="mm3") for w in words)}
         """), "matplotlib EngFormatter(unit=\"mm3\") (the gallery's \"Format ticks using engineering notation\")",
               tolerance=1e-12, option="ending_with="),
-        _case(Case, "write_note", "mtcars: fuel use against weight, marked DRAFT across the chart", "mtcars", """
+        _case(Case, "write_note", "mtcars: fuel use against weight, marked DRAFT across the chart", "mtcars", _code(
+            NOTE_FACTS, """
             chart = sdata.chart(data).draw_dots(x="wt", y="mpg").write_note("DRAFT", across_chart=True)
             notes = chart.get_text_drawn().keep_rows_where("part", is_equal_to="note").as_list()
-            # no simplydata word reads the size, faintness and angle of a note yet
-            mark = [t for t in chart._render().axes[0].texts if t.get_text() == "DRAFT"][0]
-            {"notes": len(notes), "size": mark.get_fontsize(), "faintness": mark.get_alpha(),
-             "angle": mark.get_rotation(), "across x": mark.get_position()[0], "across y": mark.get_position()[1]}
-        """, _code(LIBRARY, """
+            # no simplydata word reads where a note sits in the plot area, its angle or how big and faint it is, yet
+            ax = chart._render().axes[0]
+            mark = [t for t in ax.texts if t.get_text() == "DRAFT"][0]
+            {"notes": len(notes), "text is DRAFT": float(notes[0]["text"] == "DRAFT"), **note_facts(ax, mark)}
+        """), _code(LIBRARY, NOTE_FACTS, """
             fig, ax = plt.subplots()
             sns.scatterplot(data, x="wt", y="mpg", ax=ax)
-            mark = ax.text(0.5, 0.5, "DRAFT", transform=ax.transAxes, fontsize=4 * 12, alpha=0.3, rotation=30,
-                           ha="center", va="center")
-            {"notes": 1, "size": mark.get_fontsize(), "faintness": mark.get_alpha(), "angle": mark.get_rotation(),
-             "across x": mark.get_position()[0], "across y": mark.get_position()[1]}
-        """), "matplotlib Axes.text(transform=Axes.transAxes, alpha=0.3, rotation=30) (the gallery's \"Text "
-              "watermark\")", tolerance=1e-12, option="across_chart="),
+            # the gallery's "Text watermark", with its own size, colour and faintness
+            mark = ax.text(0.5, 0.5, "DRAFT", transform=ax.transAxes, fontsize=40, color="gray", alpha=0.5,
+                           ha="center", va="center", rotation=30)
+            notes = [t for t in ax.texts if t.get_text()]
+            {"notes": len(notes), "text is DRAFT": float(notes[0].get_text() == "DRAFT"), **note_facts(ax, mark)}
+        """), "matplotlib Axes.text(transform=Axes.transAxes, rotation=30, ha=\"center\", va=\"center\") (the "
+              "gallery's \"Text watermark\")", tolerance=1e-9, option="across_chart=",
+              note="Both sides are read back the same way, from the drawn figure: the middle of the note's box in the "
+                   "plot area's own coordinates (0 to 1), its angle, and whether it is bigger than the tick numbers, "
+                   "partly see-through and over the dots. How big and how faint the note is are simplydata's "
+                   "documented choices (4 times the font size, 48 points in the paper look, and 0.3 of full colour; "
+                   "the gallery's example uses 40 points and 0.5), so they are compared as bigger and see-through, "
+                   "not as numbers."),
     ]
 
 

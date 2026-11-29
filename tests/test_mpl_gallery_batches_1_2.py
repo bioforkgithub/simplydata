@@ -360,6 +360,19 @@ def test_numbers_and_decimals_on_level_lines(hill):
         sdata.chart(hill).draw_contour(x="east", y="north", z="height", with_numbers=False, with_decimals=1)
 
 
+def test_no_decimals_on_level_lines(hill):
+    """Regression (review of batches 3-4): with_decimals=0 was dropped with the options left at False (0 == False), so
+    the numbers on the lines kept matplotlib's own format ("-1.000", "2.500"). 0 decimals writes whole numbers, as
+    clabel(fmt="{:.0f}") does."""
+    chart = sdata.chart(hill)
+    chart.draw_contour(x="east", y="north", z="height", filled=False, with_decimals=0)
+    ax = draw(chart).ax
+    texts = [t.get_text() for t in ax.texts]
+    assert texts and all("." not in t for t in texts), texts
+    lines = [c for c in ax.collections if hasattr(c, "levels")][0]
+    assert set(texts) <= {f"{v:.0f}" for v in lines.levels}
+
+
 def test_height_lines_over_a_heatmap(hill):
     """Contour image: level lines over the heat map of the same grid, at the cell centres."""
     chart = sdata.chart(hill)
@@ -430,6 +443,22 @@ def test_light_from_top_left(hill):
     assert ctx.store["colour_bar"].mappable is mesh  # the colour bar still explains the colours
     with pytest.raises(SimplydataError, match="light_from"):
         sdata.chart(hill).draw_heatmap(x="east", y="north", value="height", light_from="up there")
+
+
+def test_light_from_the_top_is_kept(hill):
+    """Regression (found with the with_decimals=0 fix): light_from="top" is the compass angle 0, which was dropped
+    with the options left at False (0 == False), so the map was drawn with no light at all."""
+    from matplotlib.colors import LightSource
+
+    for light in ("top", 0):
+        chart = sdata.chart(hill)
+        chart.draw_heatmap(x="east", y="north", value="height", light_from=light)
+        ctx = draw(chart)
+        assert ctx.ax.images, light  # the lit picture
+        mesh = _mesh(ctx.ax)
+        own = LightSource(azdeg=0, altdeg=45).shade(ctx.store["heatmap_table"].to_numpy(), cmap=mesh.cmap,
+                                                    norm=mesh.norm, blend_mode="overlay")
+        assert np.allclose(np.asarray(ctx.ax.images[0].get_array()), own), light
 
 
 def test_light_on_a_surface(hill):

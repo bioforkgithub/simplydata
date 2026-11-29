@@ -828,7 +828,7 @@ can write it up in a report or a paper.
   \item[{\hyperref[part:solutions]{Part IX: Solutions}}] A worked solution for every
     ``Try it yourself'' task.
 \end{description}
-Keep the \href{https://github.com/bioforkgithub/simplydata/blob/main/docs/simplydata_cheat_sheet.pdf}{cheat sheet}
+Keep the \href{https://bioforkgithub.github.io/simplydata/simplydata_cheat_sheet.pdf}{cheat sheet}
 next to this manual: every command on learning cards, one card for each topic, with a short example, what it does and the package it calls.
 
 Everything in this manual is made from simplydata's own code by \code{docs/make\_manual.py}: the

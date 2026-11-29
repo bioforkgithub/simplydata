@@ -196,6 +196,27 @@ def test_back_to_back_refuses_what_cannot_work(numbered):
         chart.draw_histogram(x="x", colour="pair", back_to_back="yes")
 
 
+def test_back_to_back_counts_the_groups_that_have_values(numbered):
+    """Regression (review of batches 3-4): the groups were counted before the rows with no x were left out, so a
+    group with no x value at all passed the check and the drawing stopped with "list index out of range". Now the
+    groups are counted on the rows that are drawn, and fewer than two give a plain message."""
+    empty = pd.DataFrame({"m": [1.0, 2.0, np.nan, np.nan], "s": ["a", "a", "b", "b"]})
+    with pytest.raises(SimplydataError, match=r'(?s)exactly two groups in colour="s".*have 1: a\..*for: b'):
+        sdata.chart(empty).draw_histogram(x="m", colour="s", back_to_back=True)
+    no_weight = numbered.assign(weight=np.where(numbered["pair"] == 10, np.nan, numbered["weight"]))
+    with pytest.raises(SimplydataError, match="exactly two groups"):
+        sdata.chart(no_weight).draw_histogram(x="x", colour="pair", back_to_back=True, weights="weight")
+    # a panel of draw_one_chart_for_each_group_in(...) with one of the two groups: a plain message, not a crash
+    chart = sdata.chart(numbered).draw_histogram(x="x", colour="pair", back_to_back=True)
+    chart.draw_one_chart_for_each_group_in("pair")
+    with pytest.raises(SimplydataError, match="needs two groups"):
+        chart._render()
+    # rows with no x are left out, and two groups with values still draw
+    some = numbered.assign(x=np.where(np.arange(len(numbered)) < 5, np.nan, numbered["x"]))
+    ctx = draw(sdata.chart(some).draw_histogram(x="x", colour="pair", back_to_back=True))
+    assert len(ctx.ax.containers) == 2
+
+
 def test_weights_count_each_row_that_many_times(numbered):
     """Histogram bins, density and weight: seaborn histplot(weights=)."""
     ctx = draw(sdata.chart(numbered).draw_histogram(x="x", weights="weight"))

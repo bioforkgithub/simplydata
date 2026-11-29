@@ -554,8 +554,20 @@ class Page(ReadBackWords, WebWords, BaseChart):
         elif self._one_colour_bar == "each column":  # a low row at the bottom for them
             heights = list(heights or [1.0] * rows) + [BAR_TRACK * sum(heights or [1.0] * rows) / rows]
             rows += 1
+        spacing = {}
+        if self._no_gaps:
+            # with_no_gaps=True: no room between this page's cells (the grid's own wspace and hspace of 0, which
+            # constrained layout takes over the figure's), and no padding around the charts. The padding is one
+            # setting for the whole figure, so on a page inside another page the outer page loses it too; its cells
+            # keep their room from the figure's wspace and hspace.
+            from matplotlib.layout_engine import ConstrainedLayoutEngine
+
+            spacing = {"wspace": 0, "hspace": 0}
+            engine = fig.get_figure(root=True).get_layout_engine()
+            if isinstance(engine, ConstrainedLayoutEngine):
+                engine.set(w_pad=0, h_pad=0)
         grid = GridSpec(rows, columns, figure=fig, width_ratios=widths,
-                        height_ratios=heights, left=0, right=1, bottom=0, top=1)
+                        height_ratios=heights, left=0, right=1, bottom=0, top=1, **spacing)
         panels, drawn_cells, cell_panels, all_panels = [], [], [], []
         for number, (chart, r0, r1, c0, c1) in enumerate(self._cells):
             cell = fig.add_subfigure(grid[r0:r1, c0:c1])
