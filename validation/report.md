@@ -4,13 +4,13 @@ Made by `python validation/make_report.py` on 2026-11-29. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**49438 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**49453 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1018-aws (x86_64) |
+| system | Linux 7.0.0-1020-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.2.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.1 |
@@ -2085,15 +2085,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252741584614 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736130057361 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.5427745818176 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919290150472 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877310598351 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215910002019 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220822257428 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549615016541 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246965854204 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527864907449 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735881180432 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774165119203 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193272923161 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877183836648 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215607979168 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208251499945 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549802465352 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246735174441 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -10216,6 +10216,35 @@ Note: get_text_drawn() writes where each name points to 6 significant digits, he
 | points | R | 153 | 153 | exact | pass |
 | empty points | R | 37 | 37 | exact | pass |
 | total ozone | R | 4887 | 4887 | exact | pass |
+
+### `draw_lines dashed=`
+
+**Lake Huron: the level each year (1875-1972), dashes 6 long with gaps of 2** (real data; data: Lake Huron)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| points | seaborn lineplot(linestyle=(0, (6, 2))) | 98 | 98 | relative 1e-12 | pass |
+| total level | seaborn lineplot(linestyle=(0, (6, 2))) | 56742.4 | 56742.4 | relative 1e-12 | pass |
+| dash | seaborn lineplot(linestyle=(0, (6, 2))) | 6 | 6 | relative 1e-12 | pass |
+| gap | seaborn lineplot(linestyle=(0, (6, 2))) | 2 | 2 | relative 1e-12 | pass |
+| points | R | 98 | 98 | relative 1e-12 | pass |
+| total level | R | 56742.4 | 56742.4 | relative 1e-12 | pass |
+
+### `draw_lines with_dots_every=`
+
+**Lake Huron: the level each year (1875-1972), a dot on every 10th year** (real data; data: Lake Huron)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots | seaborn lineplot(marker="o", markevery=10) | 10 | 10 | relative 1e-12 | pass |
+| first dot | seaborn lineplot(marker="o", markevery=10) | 1875 | 1875 | relative 1e-12 | pass |
+| last dot | seaborn lineplot(marker="o", markevery=10) | 1965 | 1965 | relative 1e-12 | pass |
+| total level at dots | seaborn lineplot(marker="o", markevery=10) | 5787.44 | 5787.44 | relative 1e-12 | pass |
+| round dots | seaborn lineplot(marker="o", markevery=10) | 1 | 1 | relative 1e-12 | pass |
+| dots | R | 10 | 10 | relative 1e-12 | pass |
+| first dot | R | 1875 | 1875 | relative 1e-12 | pass |
+| last dot | R | 1965 | 1965 | relative 1e-12 | pass |
+| total level at dots | R | 5787.44 | 5787.44 | relative 1e-12 | pass |
 
 ### `draw_area joined_by=`
 
