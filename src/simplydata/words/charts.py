@@ -374,11 +374,13 @@ def _draw_empty_cells(ctx, columns):
 
 # ---------------------------------------------------------------- bars
 def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=None, hatched=False,
-               pattern_colour=None):
+               pattern_colour=None, say_average=False):
     group, fixed = colour_role(ctx.data, colour)
     how = SHOW[show]
     table, n = _frame(ctx, on_x="y" if sideways else "x", on_y="x" if sideways else "y",
                       measure=how, size_role="y", x=x, y=y, colour=group)
+    if say_average and how == "mean":
+        _say_rows_averaged(table, n)
     ax = ctx.ax
     before = list(ax.containers)
     drawn_before = set(ax.patches) | set(ax.collections)
@@ -438,6 +440,34 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
     elif cues.in_black_and_white(ctx):
         cues.patterns_by_colour(ax, drawn_before)
     _remember(ctx, "bars", table, n, sideways=sideways)
+
+
+def _say_rows_averaged(table, n):
+    """draw_bars without show=: each bar is the average of its rows (as seaborn's barplot). When some bar stands
+    for more than one row, a note says so and how many rows a bar holds (all small charts together)."""
+    from .._core import _NOTES, chart_note
+
+    keys = [k for k in (n["x"], n["colour"]) if k is not None]
+    rows = table.dropna(subset=[n["y"]]).groupby(keys, sort=False, dropna=True).size()
+    if not len(rows):
+        return
+    low, high = int(rows.min()), int(rows.max())
+    old = _NOTES["lines"].get(_AVERAGED) if _NOTES["depth"] else None
+    if old is not None:  # another small chart: the note covers them all
+        low, high = min(low, old[1].low), max(high, old[1].high)
+    if high < 2:
+        return
+
+    def line(_count):
+        many = f"{low} to {high} rows" if low != high else f"{high} rows"
+        return (f"Note: each bar is the average of its rows ({many} per bar), as in seaborn. show= says what a bar "
+                'stands for instead ("median", "total", "count" ...); error= adds error bars.')
+
+    line.low, line.high = low, high
+    chart_note(_AVERAGED, line)
+
+
+_AVERAGED = "bars averaged"
 
 
 BARS_DRAWN_AS = ("bars", "hats")  # draw_bars(drawn_as=) (matplotlib gallery batch 2: the hat graph)
@@ -552,6 +582,13 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
     if colour_along is not None:
         return _draw_line_coloured_along(ctx, x, y, show, colour_along, transparency, thickness, joined_by,
                                          in_row_order, dots or dots_every is not None, dots_every)
+    columns = wide_columns(ctx.data, y)
+    if columns is not None:  # y=["Jan", "Feb", "Mar"]: one line for each column (seaborn's wide table)
+        long, group, values = _long_from_wide(ctx, x, columns)
+        _draw_lines(long, x, values, group, show, error, dots, dashed, transparency, thickness, joined_by, dotted,
+                    in_row_order, dots_every, colour_along, empty_cells)
+        _wide_names(ctx, long, group, values)
+        return
     if empty_cells == "break the line":
         return _draw_broken_lines(ctx, x, y, colour, show, dots, dashed, transparency, thickness, joined_by,
                                   dotted, dots_every)
@@ -612,6 +649,56 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
 
         _colour_bar(ctx, ScalarMappable(norm=norm, cmap=cmap), n["colour"], extend=extend)
     _remember(ctx, "lines", table, n, show=show)
+
+
+# ---------------------------------------------------------------- wide tables: y= a list of columns
+def wide_columns(data, value):
+    """y=["Jan", "Feb", "Mar"] where every name is a column of the table: the list of columns (seaborn's wide
+    table: one line or box for each column), else None."""
+    if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple)) or not value:
+        return None
+    if not len(data.columns) or not all(isinstance(v, str) for v in value):
+        return None
+    if not all(v in data.columns for v in value):
+        return None
+    return list(value)
+
+
+def _long_from_wide(ctx, x, columns):
+    """The columns stacked into one column of values, with the column names beside them (pandas melt), as a new
+    drawing context with the same panel; seaborn does the same with a wide table."""
+    import dataclasses
+
+    data = ctx.data
+    taken = {x} if isinstance(x, str) else set()
+    group, values = "column", "value"
+    while group in taken:
+        group += " name"
+    while values in taken or values == group:
+        values += "s"
+    parts = []
+    for column in columns:
+        part = {x: data[x].to_numpy()} if isinstance(x, str) else {}
+        part.update({values: data[column].to_numpy(), group: column})
+        parts.append(pd.DataFrame(part))
+    long = pd.concat(parts, ignore_index=True)
+    whole = data.attrs.get("simplydata_whole_table")
+    if whole is not None:  # one small chart: the columns are the groups, in the same order everywhere
+        long.attrs["simplydata_whole_table"] = whole
+    return dataclasses.replace(ctx, data=long), group, values
+
+
+def _wide_names(ctx, long, group, values):
+    """After a wide table is drawn: the legend shows the column names with no name above it, and the value axis
+    has no name of its own (seaborn's wide-table look); the last layer is the one just drawn."""
+    ctx.last = long.last
+    ax = ctx.ax
+    legend = ax.get_legend()
+    if legend is not None and legend.get_title().get_text() == group:
+        legend.set_title(None)
+    for label, setter in ((ax.get_xlabel(), ax.set_xlabel), (ax.get_ylabel(), ax.set_ylabel)):
+        if label in (group, values):
+            setter("")
 
 
 def _line_points(table, x, y, estimator, keep_empty=False):
@@ -1171,6 +1258,15 @@ INSIDE_BY_DEFAULT = _Normal("box")  # inside= not given: seaborn's own inner="bo
 
 def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, split=False, box_options=None,
                 inside=INSIDE_BY_DEFAULT):
+    columns = wide_columns(ctx.data, y)
+    if columns is not None:  # y=["Jan", "Feb", "Mar"]: one box for each column (seaborn's wide table)
+        long, group, values = _long_from_wide(ctx, x, columns)
+        if x is None:  # the columns along x
+            _draw_boxes(long, group, values, colour, violins, transparency, thickness, split, box_options, inside)
+        else:  # the columns as colour groups beside each other
+            _draw_boxes(long, x, values, group, violins, transparency, thickness, split, box_options, inside)
+        _wide_names(ctx, long, group, values)
+        return
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, measure="median", size_role=_number_role(ctx.data, x, y), x=x, y=y, colour=group)
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax, saturation=1)
@@ -2228,6 +2324,33 @@ class ChartWords:
         return self._add("bars", "draw", _draw_hat_bars, x=x, y=y, colour=colour, show=show, error=None,
                          stacked=False, sideways=False, transparency=transparency, hatched=False, drawn_as="hats")
 
+    def _wide_y(self, word, y, group, **not_with):
+        """y= a list of column names (a wide table): checked here; each column becomes its own line or box. Where
+        the list could also be values (as many names as rows), the reading is said in a note."""
+        from ._helpers import _note_once
+
+        columns = wide_columns(self._data, y)
+        if columns is None:
+            return None
+        if group is not None:
+            raise SimplydataError(f".{word}(y=[...]) with several columns gives each column its own colour, so "
+                                  'colour= can only be one colour here, such as colour="navy". For groups as well, '
+                                  "make one column of the values first: table.gather_into_rows([...], "
+                                  'names_to="column", values_to="value").')
+        used = [f"{k}=" for k, v in not_with.items() if v is not None and v is not False]
+        if used:
+            raise SimplydataError(f".{word}(y=[...]) with several columns takes no {', '.join(used)}. Make one column "
+                                  'of the values first: table.gather_into_rows([...], names_to="column", '
+                                  'values_to="value").')
+        for column in columns:
+            _check_numbers(self._data, word, y=column)
+        if len(columns) == len(self._data):  # as many names as rows: they could have been values
+            mark = {"draw_lines": "line", "draw_violins": "violin"}.get(word, "box")
+            _note_once(("wide y", tuple(columns)),
+                       f"Note: y= lists {len(columns)} column names, so .{word}() draws each column as its own "
+                       f"{mark} (as seaborn does with a wide table), not {len(columns)} values.")
+        return columns
+
     def _need_axes(self, word, kind=None):
         """Polar and 3D charts need their own kind of axes; flat chart types cannot share them."""
         current = self._settings.get("projection")
@@ -2255,7 +2378,8 @@ class ChartWords:
         colour=(0.1, 0.2, 0.5): red, green and blue from 0 to 1, as in matplotlib). A list or a column of colour
         names, such as colour=["red", "green", "blue"], paints each bar in that colour.
         show= says what each bar stands for when a group has many rows: "average" (default),
-        "median", "total", "count", "smallest", "biggest" or "standard deviation"..
+        "median", "total", "count", "smallest", "biggest" or "standard deviation". Without show=, a note says when
+        bars are averages of several rows, and how many rows a bar holds (seaborn's barplot averages too).
         error="standard deviation", "standard error" or "confidence interval" adds error
         bars (with show="average"); a line says which one was drawn.
         stacked=True puts groups on top of each other; stacked="percent" makes each stack 100 %, so the
@@ -2316,6 +2440,8 @@ class ChartWords:
         if error:
             say_error(error)
         extra = {} if pattern_colour is None else {"pattern_colour": pattern_colour}
+        if said_show is None and SHOW[show] == "mean":  # rows averaged without a word: say so when drawn
+            extra["say_average"] = True
         self._add("bars", "draw", _draw_bars, x=x, y=y, colour=colour, show=show,
                   error=error, stacked=stacked, sideways=sideways, transparency=transparency, hatched=hatched,
                   **extra)
@@ -2335,7 +2461,9 @@ class ChartWords:
 
         colour="city" draws one line per group; colour= a number column with more different numbers than there
         are colours for groups gives a colour scale with a colour bar instead (as seaborn does), and
-        chart.use_colour_scale(...) chooses it. with_dots=True marks each point.
+        chart.use_colour_scale(...) chooses it. with_dots=True marks each point (True or False).
+        y=["Jan", "Feb", "Mar"], names of columns of a wide table, draws one line for each column, named in the
+        legend (as seaborn does with a wide table): chart.draw_lines(x="year", y=["Jan", "Feb", "Mar"]).
         dashed=True draws a dashed line; dashed="city" gives each city its own dash pattern (with
         colour="city" too, the lines differ in colour and dashes). dotted=True draws a dotted line.
         show= works as in bars (not "count").
@@ -2375,6 +2503,11 @@ class ChartWords:
         if x is None or y is None:
             raise SimplydataError('.draw_lines() needs x= and y=, for example chart.draw_lines(x="month", y="temperature").')
         group, _ = colour_role(self._data, colour)
+        if not isinstance(with_dots, bool):  # with_dots="event" was taken and did nothing different (silent)
+            hint = (f'\nwith_dots= puts the same dot on every point; to tell the groups of "{with_dots}" apart, use '
+                    f'dashed="{with_dots}" (a dash pattern for each group).'
+                    if isinstance(with_dots, str) and with_dots in self._data.columns else "")
+            raise SimplydataError(f".draw_lines() needs with_dots=True or with_dots=False, not {with_dots!r}.{hint}")
         cues.check_switch("draw_lines", "dotted", dotted)
         dashed = check_dash_pattern(dashed)
         self._check_choice("draw_lines", "empty_cells", empty_cells, LINE_EMPTY_CELLS)
@@ -2409,7 +2542,10 @@ class ChartWords:
         if isinstance(dashed, str) and joined_by not in ("straight lines", "steps"):
             raise SimplydataError(f'dashed="{dashed}" gives each group its own dashes on straight lines; with '
                                   f'joined_by="{joined_by}" use dashed=True instead.')
-        check(self._data, x=x, y=y, colour=group, dashed=dashed if isinstance(dashed, str) else None)
+        columns = self._wide_y("draw_lines", y, group, dashed=dashed if isinstance(dashed, str) else None,
+                               colour_changes_with=colour_changes_with)
+        check(self._data, x=x, y=None if columns else y, colour=group,
+              dashed=dashed if isinstance(dashed, str) else None)
         self._need_axes("draw_lines")
         if error and joined_by not in ("straight lines", "steps"):
             raise SimplydataError(f'error= draws a band around straight lines; with joined_by="{joined_by}" leave '
@@ -2752,7 +2888,8 @@ class ChartWords:
                 f'.{said}() needs y= (and usually x=), for example chart.{said}(x="class", y="marks").'
             )
         group, _ = colour_role(self._data, colour)
-        check(self._data, x=x, y=y, colour=group)
+        columns = self._wide_y(said, y, group, in_halves=in_halves)
+        check(self._data, x=x, y=None if columns else y, colour=group)
         self._need_axes(said)
         if in_halves:  # charts phase, batch 2
             self._yes_no(said, in_halves=in_halves)
@@ -2856,6 +2993,8 @@ class ChartWords:
 
         The line in the box is the median, the box holds the middle half of the values,
         the whiskers reach the rest, and lone dots are values far away from the others.
+        y=["Jan", "Feb", "Mar"], names of columns of a wide table, draws one box for each column (as seaborn does
+        with a wide table); with x= too, the columns are colour groups beside each other.
         transparency=0.5 makes the boxes half see-through; thickness= sets the width of their lines.
         notched=True cuts a notch round the median that shows how sure it is (about a 95 % interval; McGill,
         Tukey and Larsen 1978): when the notches of two boxes do not overlap, their medians differ.
@@ -2907,6 +3046,7 @@ class ChartWords:
 
         Each violin stops at the smallest and the largest value; the small box inside
         shows the middle half of the values.
+        y=["Jan", "Feb", "Mar"], names of columns of a wide table, draws one violin for each column.
         transparency=0.5 makes the violins half see-through; thickness= sets the width of their lines.
         in_halves=True with colour= a column of two groups draws one group as the left half of each
         violin and the other as the right half, so the two shapes meet in the middle.

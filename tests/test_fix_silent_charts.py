@@ -143,6 +143,55 @@ def test_a_number_column_with_few_values_keeps_one_colour_per_group():
     assert [t.get_text() for t in fig.axes[0].get_legend().get_texts()] == ["1", "2"]
 
 
+# ---------------------------------------------------------------- 5. y= a list of columns: one line or box each
+def test_lines_with_y_a_list_of_columns_draw_one_line_per_column():
+    wide = sdata.table({"a": [1, 2, 3], "b": [3, 2, 1], "c": [2, 2, 2]})
+    fig = sdata.chart(wide).draw_lines(x="a", y=["b", "c", "a"])._render()
+    ax = fig.axes[0]
+    drawn = [line for line in ax.lines if len(line.get_xdata()) == 3]
+    assert len(drawn) == 3
+    assert [list(line.get_ydata()) for line in drawn] == [[3, 2, 1], [2, 2, 2], [1, 2, 3]]
+    assert [t.get_text() for t in ax.get_legend().get_texts()] == ["b", "c", "a"]
+
+
+def test_boxes_with_y_a_list_of_columns_draw_one_box_per_column():
+    wide = sdata.table({"n": list(range(12)), "Jan": list(range(12)), "Feb": list(range(10, 22)),
+                        "Mar": list(range(20, 32))})
+    fig = sdata.chart(wide).draw_boxes(y=["Jan", "Feb", "Mar"])._render()
+    ax = fig.axes[0]
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["Jan", "Feb", "Mar"]
+    assert len([p for p in ax.patches]) == 3
+
+
+def test_y_a_list_of_columns_on_other_charts_stops_and_shows_both_readings():
+    wide = sdata.table({"a": [1, 2, 3], "b": [3, 2, 1], "c": [2, 2, 2]})
+    with pytest.raises(SimplydataError) as found:
+        sdata.chart(wide).draw_bars(x="a", y=["b", "c", "a"])
+    message = str(found.value)
+    assert "column names" in message and "gather_into_rows" in message
+
+
+# ---------------------------------------------------------------- 6. bars that average rows say so
+def test_bars_that_average_rows_say_so(capsys):
+    sdata.chart().draw_bars(x=[1, 2, 2, 3], y=[3, 1, 5, 2])._render()
+    out = capsys.readouterr().out
+    assert "average" in out and "1 to 2 rows" in out
+
+
+def test_bars_with_one_row_each_or_a_chosen_show_print_no_note(capsys):
+    sdata.chart().draw_bars(x=[1, 2, 3], y=[3, 1, 2])._render()
+    sdata.chart().draw_bars(x=[1, 2, 2, 3], y=[3, 1, 5, 2], show="average")._render()
+    assert "rows per bar" not in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- 7. unknown values are refused
+def test_with_dots_takes_only_true_or_false():
+    with pytest.raises(SimplydataError) as found:
+        sdata.chart(_small_table()).draw_lines(x="day", y="v", colour="smoker", with_dots="time")
+    message = str(found.value)
+    assert "with_dots=True" in message and "with_dots=False" in message
+
+
 # ---------------------------------------------------------------- more of the same cases
 def test_a_column_of_colour_names_keeps_its_legend_and_says_so(capsys):
     # a column may mean something else too ("orange", "lime"): its legend stays, and a note says how it is read
@@ -160,3 +209,26 @@ def test_small_charts_share_one_colour_scale_for_a_number_column():
     assert len(bars) == 2
     assert bars[0].get_ylim() == pytest.approx(bars[1].get_ylim())
     assert bars[0].get_ylim() == pytest.approx((0, 39))
+
+
+def test_violins_with_y_a_list_of_columns_draw_one_violin_per_column(capsys):
+    wide = sdata.table({"Jan": [1.0, 2, 3, 4], "Feb": [2.0, 3, 4, 6], "Mar": [5.0, 1, 2, 3]})
+    fig = sdata.chart(wide).draw_violins(y=["Jan", "Feb", "Mar"])._render()
+    assert [t.get_text() for t in fig.axes[0].get_xticklabels()] == ["Jan", "Feb", "Mar"]
+
+
+def test_lines_with_as_many_column_names_as_rows_say_how_they_are_read(capsys):
+    wide = sdata.table({"a": [1, 2, 3], "b": [3, 2, 1], "c": [2, 2, 2]})
+    sdata.chart(wide).draw_lines(x="a", y=["b", "c", "a"])
+    assert "draws each column as its own line" in capsys.readouterr().out
+    with pytest.raises(SimplydataError, match="one colour here"):
+        sdata.chart(wide).draw_lines(x="a", y=["b", "c"], colour="a")
+
+
+def test_bars_averaged_in_small_charts_give_one_note(capsys):
+    table = sdata.table({"k": ["a", "a", "b", "a", "b", "b"], "v": [1, 2, 3, 4, 5, 6],
+                         "half": ["L", "L", "L", "R", "R", "R"]})
+    sdata.chart(table).draw_bars(x="k", y="v").draw_one_chart_for_each_group_in("half")._render()
+    out = capsys.readouterr().out
+    assert out.count("Note: each bar is the average") == 1
+    assert "1 to 2 rows per bar" in out

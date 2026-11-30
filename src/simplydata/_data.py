@@ -1654,6 +1654,24 @@ def check_columns(data: pd.DataFrame, **roles) -> None:
             raise column_error(value, data.columns)
 
 
+def _no_list_of_column_names(data: pd.DataFrame, role, values):
+    """y=["Jan", "Feb", "Mar"] where every value is a column name: never read as text values without a word
+    (the silent wrong chart of the seaborn user guide map). draw_lines and draw_boxes take such a list as one line
+    or box for each column before they get here; other chart types stop and say how."""
+    if not isinstance(values, (list, tuple)) or not values or not len(data.columns):
+        return
+    if not all(isinstance(v, str) for v in values) or not all(v in data.columns for v in values):
+        return
+    shown = ", ".join(f'"{v}"' for v in values[:6]) + (" ..." if len(values) > 6 else "")
+    first = ", ".join(f'"{v}"' for v in values[:3]) + (", ..." if len(values) > 3 else "")
+    raise SimplydataError(
+        f"{role}= lists column names ({shown}), not values.\n"
+        "One line or box for each column: chart.draw_lines(x=..., y=[...]) or chart.draw_boxes(y=[...]).\n"
+        "For this chart, first make one column of the values and one of the column names:\n"
+        f'    long = table.gather_into_rows([{first}], names_to="column", values_to="value")\n'
+        f'then draw from long with {role}="value" and colour="column".')
+
+
 def frame_for(data: pd.DataFrame, **roles):
     """Build the table a drawing step will use.
 
@@ -1663,6 +1681,8 @@ def frame_for(data: pd.DataFrame, **roles):
     """
     lists = {k: v for k, v in roles.items() if v is not None and is_listlike(v)}
     names = {}
+    for role, values in lists.items():
+        _no_list_of_column_names(data, role, values)
     if lists:
         lengths = {k: len(v) for k, v in lists.items()}
         if len(set(lengths.values())) > 1:
