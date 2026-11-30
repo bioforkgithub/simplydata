@@ -15208,6 +15208,8 @@ Start a table.
 \codeline{sdata.table(\textquotedbl{}my\_file.xlsx\textquotedbl{}, sheet=\textquotedbl{}2026\textquotedbl{}) one sheet of an Excel file; sheet=\textquotedbl{}all\textquotedbl{} stacks every sheet}\\{}
 \codeline{sdata.table(\textquotedbl{}data/*.csv\textquotedbl{})}\enspace several files stacked, with a \code{\textquotedbl{}file\textquotedbl{}} column (or a folder: \code{\textquotedbl{}data/\textquotedbl{}})\\{}
 \codeline{sdata.table(\textquotedbl{}https://example.org/data.csv\textquotedbl{}) a file on the web}\\{}
+\codeline{sdata.table([\{\textquotedbl{}name\textquotedbl{}: \textquotedbl{}Asha\textquotedbl{}, \textquotedbl{}marks\textquotedbl{}: 61\}, ...])}\enspace rows: dicts, named tuples or dataclasses, one column each\\{}
+\codeline{sdata.table([(\textquotedbl{}Asha\textquotedbl{}, 61), (\textquotedbl{}Ben\textquotedbl{}, 73)], column\_names=[\textquotedbl{}name\textquotedbl{}, \textquotedbl{}marks\textquotedbl{}])}\enspace rows of values, with their names\\{}
 \codeline{fast=True}\enspace use the fast engine (Polars), for big data
 
 \code{sheet=\textquotedbl{}all\textquotedbl{}} reads every sheet of an Excel file into one table, with a \code{\textquotedbl{}sheet\textquotedbl{}} column naming the sheet each row came from. simplydata words then work sheet by sheet:\\{}
@@ -15300,6 +15302,8 @@ pd.read_csv(path, sep=None, engine="python")         # (1)
 \wordentry{table.show\_first\_rows()}{word:table.show-first-rows}
 Show the first rows, numbered from 1. \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}
 
+It only shows (as \code{print()} and Polars \code{show()} do) and gives back nothing; the table does not change.
+
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{rows=} & normally \code{5}\\
@@ -15366,7 +15370,7 @@ print(last)
 Show the table, every row and every column (or only the first \code{rows=}).
 
 \codeline{table.show()   table.show(rows=10)   table.show(rows=range(3, 6))   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
-A table with more than 1,000 rows shows its first 1,000; choose another number with \code{rows=}. \code{rows=range}(3, 6) shows rows 3, 4 and 5, and \code{rows=[3,\allowbreak{} 5,\allowbreak{} 9]} those rows in that order, counting from 1 (as df.iloc[2:5] in pandas). Each row can be listed once, as in \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()}. Rows are numbered from 1, the numbers \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()} takes. The table does not change.
+A table with more than 1,000 rows shows its first 1,000; choose another number with \code{rows=}. \code{rows=range}(3, 6) shows rows 3, 4 and 5, and \code{rows=[3,\allowbreak{} 5,\allowbreak{} 9]} those rows in that order, counting from 1 (as df.iloc[2:5] in pandas). Each row can be listed once, as in \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()}. Rows are numbered from 1, the numbers \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()} takes. The table does not change; \code{show()} only shows (as \code{print()} and Polars \code{show()} do) and gives back nothing.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -15374,7 +15378,7 @@ A table with more than 1,000 rows shows its first 1,000; choose another number w
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.show]{How simplydata chooses methods}, page \pageref{basis:table.show}: the default, the evidence and the checks.}
-\wordfield{Underneath}{pandas \code{copy()}, \code{range()}, \code{option\_\allowbreak{}context()}}
+\wordfield{Underneath}{pandas \code{copy()}, \code{range()}, \code{select\_\allowbreak{}dtypes()}, \code{dropna()}, \code{isna().\allowbreak{}any()}, \code{all()}, \code{round()}, \code{Series()}, \code{option\_\allowbreak{}context()}}
 \wordfield{Example you can run}{}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -15390,13 +15394,19 @@ df = pd.read_csv("shop.csv", parse_dates=["date"])
 # show()
 shown = df.copy()
 shown.index = range(1, len(df) + 1)                   # (1)
+for name in shown.select_dtypes("float").columns:      # (3)
+    filled = shown[name].dropna()
+    if shown[name].isna().any() and len(filled) and (filled == filled.round()).all():
+        shown[name] = pd.Series([v if v != v else int(v) for v in shown[name]],
+                                index=shown.index, dtype=object)
 with pd.option_context("display.max_rows", None, "display.max_columns", None,
                        "display.width", None):        # (2)
     print(shown)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) the rows are numbered from 1, the way people count; pandas numbers them from 0.}
-\undertext{(2) every row and every column is shown (up to 1,000 rows); pandas on its own shows the first and last 5 of these 180 rows with \code{\textquotedbl{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\textquotedbl{}} between.}
+\undertext{(2) a column of whole numbers that has empty cells is shown as whole numbers (398, not 398.0); pandas stores such a column as decimals because of the empty cells, and the stored values do not change.}
+\undertext{(3) every row and every column is shown (up to 1,000 rows); pandas on its own shows the first and last 5 of these 180 rows with \code{\textquotedbl{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\textquotedbl{}} between.}
 \undertext{\code{rows=} shows only the first rows. A table of more than 1,000 rows shows its first 1,000 and says how to see them all. In Jupyter or VS Code the table is shown as a table instead of text.}
 \undertext{\textit{Checked:} a test runs both and compares what both print (each line the code prints appears in what simplydata prints) (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -15510,7 +15520,7 @@ One row as a plain dict of column: value, counting from 1. \code{table.\allowbre
 
 \codeline{table.get\_row(3)   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{table.get\_row(\textquotedbl{}last\textquotedbl{}) is the last row. Empty cells become None. The table does not change.}\\{}
-As pandas df.iloc[2].to\_dict() and Polars \code{df.\allowbreak{}row(2,\allowbreak{} named=True)}.
+As pandas df.iloc[2].to\_dict() and Polars \code{df.\allowbreak{}row(2,\allowbreak{} named=True)}. A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps such a column as decimals (56.0); once its empty cells are filled, pandas may keep it as decimals.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -15552,7 +15562,7 @@ df.row(44, named=True)                                       # (1) (2)
 The value in one cell: a row counting from 1 and a column by name. \code{table.\allowbreak{}get\_\allowbreak{}cell\_\allowbreak{}at(row=3,\allowbreak{} column=\textquotedbl{}marks\textquotedbl{})}
 
 \codeline{table.get\_cell\_at(row=3, column=\textquotedbl{}marks\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
-\code{row=\textquotedbl{}last\textquotedbl{}} is the last row. An empty cell gives None, with a note. The table does not change. As pandas df.at[2, \code{\textquotedbl{}marks\textquotedbl{}}] and Polars \code{df.\allowbreak{}item(2,\allowbreak{} \textquotedbl{}marks\textquotedbl{})}. \code{row=range}(3, 6) gives the cells of rows 3, 4 and 5, and \code{row=[3,\allowbreak{} 5,\allowbreak{} 9]} those rows in that order (counting from 1): \code{sdata.\allowbreak{}number\_\allowbreak{}list} for a column of numbers, else a plain list (as pandas df[\code{\textquotedbl{}marks\textquotedbl{}}].iloc[2:5]).
+\code{row=\textquotedbl{}last\textquotedbl{}} is the last row. An empty cell gives None, with a note. The table does not change. As pandas df.at[2, \code{\textquotedbl{}marks\textquotedbl{}}] and Polars \code{df.\allowbreak{}item(2,\allowbreak{} \textquotedbl{}marks\textquotedbl{})}. A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps such a column as decimals (56.0); once its empty cells are filled, pandas may keep it as decimals. \code{row=range}(3, 6) gives the cells of rows 3, 4 and 5, and \code{row=[3,\allowbreak{} 5,\allowbreak{} 9]} those rows in that order (counting from 1): \code{sdata.\allowbreak{}number\_\allowbreak{}list} for a column of numbers, else a plain list (as pandas df[\code{\textquotedbl{}marks\textquotedbl{}}].iloc[2:5]).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -16210,7 +16220,7 @@ Keep only the rows that match a condition.
 
 \codeline{table.keep\_rows\_where(\textquotedbl{}marks\textquotedbl{}, is\_above=50)   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{table.keep\_rows\_where(\textquotedbl{}marks \textgreater{} 50 and class == 'A'\textquotedbl{})}\enspace a written condition\\{}
-Plain words: \code{is\_\allowbreak{}above}, \code{is\_\allowbreak{}below}, \code{is\_\allowbreak{}at\_\allowbreak{}least}, \code{is\_\allowbreak{}at\_\allowbreak{}most}, \code{is\_\allowbreak{}equal\_\allowbreak{}to}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to}, \code{is\_\allowbreak{}between=[low,\allowbreak{} high]} (both ends included), \code{is\_\allowbreak{}one\_\allowbreak{}of=[.\allowbreak{}.\allowbreak{}.\allowbreak{}]}, contains, \code{starts\_\allowbreak{}with}, \code{ends\_\allowbreak{}with} (capital letters matter), \code{is\_\allowbreak{}empty=True}, and \code{is\_\allowbreak{}after=} / \code{is\_\allowbreak{}before=} for dates. Written conditions use == != \textless{} \textless{}= \textgreater{} \textgreater{}=, and, or, not, brackets, in [...], is empty; text and dates go in quotes. Empty cells only match \code{is\_\allowbreak{}empty} / is empty. \code{capitals\_\allowbreak{}matter=False} makes \code{\textquotedbl{}maths\textquotedbl{}}, \code{\textquotedbl{}Maths\textquotedbl{}} and \code{\textquotedbl{}MATHS\textquotedbl{}} the same in the text words. One rule on both engines: pandas \code{str.\allowbreak{}casefold()}, the Unicode case folding (O$\Delta$O$\Sigma$ matches o$\delta$o$\varsigma$, Stra\ss{}e matches STRASSE; the Turkish \.I folds to i with a dot, so \.Istanbul does not match istanbul). \code{matches\_\allowbreak{}pattern=} takes a regular expression, a pattern language for text, read by Polars str.contains on every table (no look-ahead or look-behind; \code{\textquotedbl{}\$\textquotedbl{}} is the very end of the text):\\{}
+Plain words: \code{is\_\allowbreak{}above}, \code{is\_\allowbreak{}below}, \code{is\_\allowbreak{}at\_\allowbreak{}least}, \code{is\_\allowbreak{}at\_\allowbreak{}most}, \code{is\_\allowbreak{}equal\_\allowbreak{}to}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to}, \code{is\_\allowbreak{}between=[low,\allowbreak{} high]} (both ends included), \code{is\_\allowbreak{}one\_\allowbreak{}of=[.\allowbreak{}.\allowbreak{}.\allowbreak{}]}, contains, \code{starts\_\allowbreak{}with}, \code{ends\_\allowbreak{}with} (capital letters matter), \code{is\_\allowbreak{}empty=True}, and \code{is\_\allowbreak{}after=} / \code{is\_\allowbreak{}before=} for dates. Written conditions use == != \textless{} \textless{}= \textgreater{} \textgreater{}=, and, or, not, brackets, in [...], is empty; text and dates go in quotes. Empty cells only match \code{is\_\allowbreak{}empty} / is empty. The sentence repeats the condition as it was read, and when no row is kept it says why where the table shows it. A date column takes a year or a month for the whole period: \code{is\_\allowbreak{}equal\_\allowbreak{}to=\textquotedbl{}2024\textquotedbl{}}, \code{is\_\allowbreak{}between=[\textquotedbl{}2024-01\textquotedbl{},\allowbreak{} \textquotedbl{}2024-03\textquotedbl{}]}. \code{is\_\allowbreak{}equal\_\allowbreak{}to=} a list is read as \code{is\_\allowbreak{}one\_\allowbreak{}of=}, and \code{contains=} a list keeps the rows that contain any of them. \code{capitals\_\allowbreak{}matter=False} makes \code{\textquotedbl{}maths\textquotedbl{}}, \code{\textquotedbl{}Maths\textquotedbl{}} and \code{\textquotedbl{}MATHS\textquotedbl{}} the same in the text words. One rule on both engines: pandas \code{str.\allowbreak{}casefold()}, the Unicode case folding (O$\Delta$O$\Sigma$ matches o$\delta$o$\varsigma$, Stra\ss{}e matches STRASSE; the Turkish \.I folds to i with a dot, so \.Istanbul does not match istanbul). \code{matches\_\allowbreak{}pattern=} takes a regular expression, a pattern language for text, read by Polars str.contains on every table (no look-ahead or look-behind; \code{\textquotedbl{}\$\textquotedbl{}} is the very end of the text):\\{}
 \codeline{table.keep\_rows\_where(\textquotedbl{}subject\textquotedbl{}, is\_equal\_to=\textquotedbl{}maths\textquotedbl{}, capitals\_matter=False)}\\{}
 \codeline{table.keep\_rows\_where(\textquotedbl{}name\textquotedbl{}, matches\_pattern=r\textquotedbl{}\textasciicircum{}A\textquotedbl{})}\enspace names that start with A\\{}
 \code{time\_\allowbreak{}of\_\allowbreak{}day\_\allowbreak{}between=[\textquotedbl{}08:00\textquotedbl{},\allowbreak{} \textquotedbl{}17:00\textquotedbl{}]} keeps the rows whose time of day is between the two clock times, both included, on any day (pandas \code{between\_\allowbreak{}time}, Polars \code{dt.\allowbreak{}time()}.is\_between()); [\code{\textquotedbl{}22:00\textquotedbl{}}, \code{\textquotedbl{}06:00\textquotedbl{}}] goes past midnight. Seconds work too (\code{\textquotedbl{}08:00:30\textquotedbl{}}), and [\code{\textquotedbl{}08:00\textquotedbl{}}, \code{\textquotedbl{}08:00\textquotedbl{}}] keeps one clock time (pandas \code{at\_\allowbreak{}time}):\\{}
@@ -17065,7 +17075,7 @@ Show how many empty cells each column has, or only the columns you name.
 \codeline{table.count\_empty\_cells\_in()   (with sdata.get\_example(\textquotedbl{}shop\textquotedbl{}))}\\{}
 \codeline{table.count\_empty\_cells\_in(\textquotedbl{}sales\textquotedbl{}) counts only that column, and}\\{}
 \codeline{table.count\_empty\_cells\_in([\textquotedbl{}sales\textquotedbl{}, \textquotedbl{}customers\textquotedbl{}]) only those columns.}\\{}
-\code{show=\textquotedbl{}patterns\textquotedbl{}} gives one row for each pattern of empty cells (which columns are empty together), with how many rows have it and how many cells it leaves empty, as R mice::\code{md.\allowbreak{}pattern()}: \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in(show=\textquotedbl{}patterns\textquotedbl{})}
+\code{show=\textquotedbl{}patterns\textquotedbl{}} gives one row for each pattern of empty cells (which columns are empty together), with how many rows have it and how many cells it leaves empty, as R mice::\code{md.\allowbreak{}pattern()}: \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in(show=\textquotedbl{}patterns\textquotedbl{})} It gives back a small table with the same numbers, one row for each column (\code{\textquotedbl{}column\textquotedbl{}}, \code{\textquotedbl{}empty cells\textquotedbl{}}), so a program never needs the printed lines.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -17161,7 +17171,7 @@ df.filter(~(name.is_null() | (name.str.strip_chars() == "")))      # (1)
 Fill the empty cells of a column with a value, or with the average, median, value above or value below.
 
 \codeline{table.fill\_empty\_cells\_in(\textquotedbl{}customers\textquotedbl{}, with\_the=\textquotedbl{}median\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}shop\textquotedbl{}))}\\{}
-\code{with\_\allowbreak{}the=\textquotedbl{}line between neighbours\textquotedbl{}} fills each gap on the straight line between the filled cells just before and just after it (linear interpolation). It follows the rows in table order, or \code{sorted\_\allowbreak{}by=} a column of numbers or dates (then the line is spaced by those values, so a missing day counts as one day); \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} fills each group on its own. Empty cells at the start or end have only one neighbour, so they stay empty.\\{}
+A list of columns fills each of them: \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in([\textquotedbl{}sales\textquotedbl{},\allowbreak{} \textquotedbl{}customers\textquotedbl{}],\allowbreak{} with\_\allowbreak{}value=0)}. \code{with\_\allowbreak{}the=\textquotedbl{}line between neighbours\textquotedbl{}} fills each gap on the straight line between the filled cells just before and just after it (linear interpolation). It follows the rows in table order, or \code{sorted\_\allowbreak{}by=} a column of numbers or dates (then the line is spaced by those values, so a missing day counts as one day); \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} fills each group on its own. Empty cells at the start or end have only one neighbour, so they stay empty.\\{}
 \codeline{table.fill\_empty\_cells\_in(\textquotedbl{}sales\textquotedbl{}, with\_the=\textquotedbl{}line between neighbours\textquotedbl{}, sorted\_by=\textquotedbl{}date\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}shop\textquotedbl{})}\\{}
 \code{with\_\allowbreak{}the=\textquotedbl{}curve between neighbours\textquotedbl{}} fills them on a smooth curve through the filled cells instead (a natural cubic spline, as R zoo::\code{na.\allowbreak{}spline(method = \textquotedbl{}natural\textquotedbl{})}), and \code{with\_\allowbreak{}the=\textquotedbl{}curve without overshoot\textquotedbl{}} on a smooth curve that never goes above or below its neighbours (PCHIP); both take \code{sorted\_\allowbreak{}by=} and \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} the same way. \code{in\_\allowbreak{}rows\_\allowbreak{}where=} fills only the empty cells of the rows that meet a written condition (the average or median is still that of the whole column):\\{}
 \codeline{table.fill\_empty\_cells\_in(\textquotedbl{}customers\textquotedbl{}, with\_value=0, in\_rows\_where=\textquotedbl{}shop == 'Northgate'\textquotedbl{})}\\{}
@@ -17564,7 +17574,7 @@ df.with_columns(pl.col("date").dt.to_string("%d.%m.%Y"))             # (1)
 Turn a column into dates; cells that are not dates become empty.
 
 \codeline{table.turn\_into\_dates(\textquotedbl{}year\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}growth\textquotedbl{}))}\\{}
-Understands 2026-03-15, 15/03/2026, 15.03.2026, 15 March 2026, March 15, 2026, 2026-03 and 2026. 03/04/2026 is read day first, as 3 April (month first only when day first cannot work). \code{order=} says how the dates are written, so nothing is guessed: \code{\textquotedbl{}day month year\textquotedbl{}} (15/03/2026), \code{\textquotedbl{}month day year\textquotedbl{}} (03/15/2026) or \code{\textquotedbl{}year month day\textquotedbl{}} (2026/03/15).\\{}
+Understands 2026-03-15, 15/03/2026, 15.03.2026, 15 March 2026, March 15, 2026, 2026-03 and 2026. Times with their UTC offset (2024-03-01T10:00:00Z, 2024-03-01 12:00:00+02:00) become times on the UTC clock. On a Polars table a column with no time in any cell becomes days (Polars Date). A list of columns turns each of them into dates: \code{table.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}dates([\textquotedbl{}start\textquotedbl{},\allowbreak{} \textquotedbl{}end\textquotedbl{}])}. 03/04/2026 is read day first, as 3 April (month first only when day first cannot work). \code{order=} says how the dates are written, so nothing is guessed: \code{\textquotedbl{}day month year\textquotedbl{}} (15/03/2026), \code{\textquotedbl{}month day year\textquotedbl{}} (03/15/2026) or \code{\textquotedbl{}year month day\textquotedbl{}} (2026/03/15).\\{}
 \codeline{table.turn\_into\_dates(\textquotedbl{}when\textquotedbl{}, order=\textquotedbl{}month day year\textquotedbl{})}\\{}
 \code{written\_\allowbreak{}like=} gives an example date written the way the column writes them, so any layout can be read: \code{written\_\allowbreak{}like=\textquotedbl{}03/15/2026 14:30\textquotedbl{}} (the day must be above 12, so it is not taken for the month). Month names are read written out or short (\code{\textquotedbl{}September\textquotedbl{}} and \code{\textquotedbl{}Sep\textquotedbl{}}) whichever the example uses. Cells written another way become empty, and the sentence counts them. \% codes (\code{written\_\allowbreak{}like=\textquotedbl{}\%d.\allowbreak{}\%m.\allowbreak{}\%y\textquotedbl{}}) work too. As pandas \code{pd.\allowbreak{}to\_\allowbreak{}datetime(format=\textquotedbl{}\%m/\%d/\%Y \%H:\%M\textquotedbl{})} and Polars \code{str.\allowbreak{}strptime(pl.\allowbreak{}Datetime,\allowbreak{} \textquotedbl{}\%m/\%d/\%Y \%H:\%M\textquotedbl{})}:\\{}
 \codeline{table.turn\_into\_dates(\textquotedbl{}when\textquotedbl{}, written\_like=\textquotedbl{}03/15/2026\textquotedbl{})}\\{}
@@ -17893,7 +17903,7 @@ A row whose condition cannot be checked (an empty cell) keeps its value too, and
 \code{minus=} & \\
 \code{times=} & \\
 \code{divide\_\allowbreak{}by=} & \\
-\code{value=} & \\
+\code{value=} & normally \code{not given}\\
 \code{in\_\allowbreak{}rows\_\allowbreak{}where=} & \\
 \code{counted\_\allowbreak{}in=} & \\
 \end{optiontable}
@@ -18262,6 +18272,8 @@ Choose one way:\\{}
 \codeline{table.add\_column(\textquotedbl{}study\_and\_marks\textquotedbl{}, by\_adding=[\textquotedbl{}hours\textquotedbl{}, \textquotedbl{}marks\textquotedbl{}])}\\{}
 \codeline{table.add\_column(\textquotedbl{}half\textquotedbl{}, from\_column=\textquotedbl{}marks\textquotedbl{}, divide\_by=2)}\\{}
 \codeline{table.add\_column(\textquotedbl{}school\textquotedbl{}, value=\textquotedbl{}Hill School\textquotedbl{})}\enspace same value in every row\\{}
+\codeline{table.add\_column(\textquotedbl{}id\textquotedbl{}, value=[1, 2, 3])}\enspace one value for each row (a list, a range or numbers)\\{}
+\codeline{table.add\_column(\textquotedbl{}notes\textquotedbl{}, value=None)}\enspace an empty column\\{}
 \codeline{table.add\_column(\textquotedbl{}marks\_per\_hour\textquotedbl{}, \textquotedbl{}marks / hours\textquotedbl{})}\enspace calculator style\\{}
 \codeline{table.add\_column(\textquotedbl{}name\_and\_class\textquotedbl{}, by\_joining\_text=[\textquotedbl{}name\textquotedbl{}, \textquotedbl{}class\textquotedbl{}], separator=\textquotedbl{} \textquotedbl{})}\\{}
 (all with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})}). \code{by\_\allowbreak{}subtracting=[\textquotedbl{}a\textquotedbl{},\allowbreak{} \textquotedbl{}b\textquotedbl{}]} means a - b and \code{by\_\allowbreak{}dividing=[\textquotedbl{}a\textquotedbl{},\allowbreak{} \textquotedbl{}b\textquotedbl{}]} means a / b, in the order written. Dividing by zero gives an empty cell. In a formula, a column name with spaces goes in backticks: \code{\textquotedbl{}`max temp` - 2\textquotedbl{}}.
@@ -18297,7 +18309,7 @@ gives each mark as a percent of its class total (with \code{sdata.\allowbreak{}g
 \code{minus=} & \\
 \code{times=} & \\
 \code{divide\_\allowbreak{}by=} & \\
-\code{value=} & \\
+\code{value=} & normally \code{not given}\\
 \code{counted\_\allowbreak{}in=} & \\
 \code{every=} & \\
 \end{optiontable}
@@ -20318,7 +20330,7 @@ places = x.map({v: i for i, v in enumerate(levels)}).to_numpy()
 The average (mean) of a column; empty cells are skipped.
 
 \codeline{table.find\_average\_of(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}class\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
-\code{across=} gives a cross table, one column per subject:\\{}
+The options after the column are written with their names. \code{find\_\allowbreak{}average\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{})} still works for one release, with a note; with a number column second, \code{find\_\allowbreak{}average\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}hours\textquotedbl{})}, it stops and shows both readings (the average of each column, or of marks for each hours value). \code{across=} gives a cross table, one column per subject:\\{}
 \codeline{table.find\_average\_of(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}class\textquotedbl{}, across=\textquotedbl{}subject\textquotedbl{})}\\{}
 \code{every=} groups a date column in \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} into \code{\textquotedbl{}hour\textquotedbl{}}, \code{\textquotedbl{}day\textquotedbl{}}, \code{\textquotedbl{}week\textquotedbl{}}, \code{\textquotedbl{}month\textquotedbl{}}, \code{\textquotedbl{}quarter\textquotedbl{}} or \code{\textquotedbl{}year\textquotedbl{}} periods (a date with a time zone on its own clock, read by Polars on both engines: local clock times before 1970 follow the main world time-zone data (IANA), the same on every computer):\\{}
 \codeline{table.turn\_into\_dates(\textquotedbl{}year\textquotedbl{})}\\{}
@@ -20328,7 +20340,7 @@ The average (mean) of a column; empty cells are skipped.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
-\code{column} & needed\\
+\code{column=} & \\
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \code{every=} & \\
 \code{across=} & \\
@@ -20396,7 +20408,7 @@ The middle number of a column once it is sorted; empty cells are skipped.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
-\code{column} & needed\\
+\code{column=} & \\
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \code{every=} & \\
 \code{across=} & \\
@@ -20460,7 +20472,7 @@ All the numbers in a column added up; empty cells are skipped.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
-\code{column} & needed\\
+\code{column=} & \\
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \code{every=} & \\
 \code{across=} & \\
@@ -20504,7 +20516,7 @@ The smallest number in a column; empty cells are skipped.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
-\code{column} & needed\\
+\code{column=} & \\
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \code{every=} & \\
 \code{across=} & \\
@@ -20546,7 +20558,7 @@ The biggest number in a column; empty cells are skipped.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
-\code{column} & needed\\
+\code{column=} & \\
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \code{every=} & \\
 \code{across=} & \\
@@ -20586,7 +20598,7 @@ It is the same as pandas .std() and R \code{sd()}. Empty cells are skipped.\\{}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
-\code{column} & needed\\
+\code{column=} & \\
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \code{every=} & \\
 \code{across=} & \\
@@ -35058,7 +35070,9 @@ pairs.sort(["station", "date"]).select(df.columns + periods.columns)       # (1)
 \wordentry{table.add\_rows\_from()}{word:table.add-rows-from}
 Put the rows of another table under this one; columns are matched by their names.
 
-\codeline{table.add\_rows\_from(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}): the class twice)}
+\codeline{table.add\_rows\_from(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}): the class twice)}\\{}
+\codeline{table.add\_rows\_from([first, second]) adds the rows of several tables, in order (pandas}\\{}
+\code{concat([table,\allowbreak{} first,\allowbreak{} second])}, Polars concat). A column that only one of the tables has is kept, and the rows of the others get empty cells in it, with a note that names it (pandas concat and Polars \code{concat(how=\textquotedbl{}diagonal\textquotedbl{})} do the same). One \code{undo()} takes all the added rows back.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}

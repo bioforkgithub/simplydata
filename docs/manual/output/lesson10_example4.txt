@@ -2,8 +2,8 @@
 52  Rosa     C    Maths    3.4     55     162
 53  Rosa     C  Science    1.6     45     162
 54  Rosa     C  English    7.9     71     162
-Kept rows 10 to 20 (11 of 54 rows).
-Kept every 2nd row from row 1 to row 11: rows 1, 3, 5, 7, 9, 11 (6 of 11 rows).
+Kept rows 10 to 20 (11 of 54 rows). The table was changed (table.undo() takes it back).
+Kept every 2nd row from row 1 to row 11: rows 1, 3, 5, 7, 9, 11 (6 of 11 rows). The table was changed (table.undo() takes it back).
 Kept columns 1 to 3: name, class, subject.
      name class  subject
 1    Dina     A    Maths

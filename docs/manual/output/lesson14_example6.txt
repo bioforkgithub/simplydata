@@ -1,4 +1,4 @@
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 Do the values of "marks" look bell-shaped (normal) in each "class"? Shapiro-Wilk test (as R shapiro.test()); each p-value says how often a shape this far from normal or further would turn up if the values truly came from a bell shape:
   A: could well be bell-shaped (W = 0.868, p = 0.217, 6 values)
   B: could well be bell-shaped (W = 0.968, p = 0.882, 6 values)

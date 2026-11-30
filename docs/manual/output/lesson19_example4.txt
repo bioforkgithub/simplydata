@@ -1,4 +1,4 @@
-Kept 25 of 75 rows.
+Kept 25 of 75 rows where flask is "A". The table was changed (table.undo() takes it back).
 Fitted a logistic growth curve, density = Asym / (1 + exp((xmid - hour) / scal)), to 25 rows:
   Asym = 1.15 (95 % CI 1.14 to 1.17): the level the curve levels off at; xmid = 9.59 (95 % CI 9.46 to 9.71): the x where it is half way up; scal = 2.02 (95 % CI 1.92 to 2.13): the x it takes to go from half way to 73 % of the way (smaller is steeper).
 Residual standard error 0.0169 on 22 degrees of freedom; AIC -128; R squared = 1.00 (only a rough guide for a curve).

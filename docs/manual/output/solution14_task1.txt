@@ -1,4 +1,4 @@
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where subject is "Science". The table was changed (table.undo() takes it back).
 The average "marks" is 79.2 in A, 67.5 in B and 62.3 in C. Omega-squared = 0.128 (95 % CI 0 to 0.416): the groups explain about 13 % of the differences in "marks".
 If the groups were truly alike, differences this big or bigger between them would turn up in about 20 of 100 studies like this one (p = 0.200). This does not show that the groups are alike.
 Test: Welch's one-way ANOVA (F = 1.91, df = 2 and 9.61), the usual test for three or more averages; it does not assume the groups have the same spread. To see which groups differ: table.compare_each_pair_of("marks", for_each_group_in="class").
