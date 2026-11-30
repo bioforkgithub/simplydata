@@ -310,11 +310,12 @@ ENTRIES += [
         data="meadow",
         ours="""
             table = sdata.get_example("meadow")
-            table.add_nmds(measure="bray-curtis")
+            plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+            table.add_nmds(columns=plants, measure="bray-curtis")
         """,
         code={
             "R": """
-                # add_nmds(measure="bray-curtis")
+                # add_nmds(columns=plants, measure="bray-curtis")
                 # x: the plant counts of sdata.get_example("meadow"), one row per plot
                 set.seed(1)                                                     # (1)
                 d <- vegan::vegdist(x, method = "bray")

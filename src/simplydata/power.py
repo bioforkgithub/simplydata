@@ -551,7 +551,8 @@ def find_how_many_needed(for_test="compare_averages", effect_size=None, differen
     for_test="compare_counts", percents=[30, 15]: two percents (R power.prop.test()).
     same_within=5, spread=10: show the groups are the same within 5 (R TOSTER::power_t_TOST()).
     interval_width=4, spread=10: a 95 % interval of an average 4 wide (R presize::prec_mean());
-    interval_width=10, percents=[30]: a percent's interval 10 points wide (R presize::prec_prop()).
+    interval_width=10, percents=[30]: a percent's interval 10 points wide (R presize::prec_prop()); a width
+    under 1 stops and shows both readings, because presize's conf.width = 0.1 is a share (10 points).
     for_test="compare_survival", effect_size=0.7 (a hazard ratio), percents=[30, 40]: the events
     first (Schoenfeld, R gsDesign::nEvents()), then the people if 30 % of the first group and
     40 % of the second have the event; test_method="freedman" uses Freedman's formula (R powerSurvEpi).

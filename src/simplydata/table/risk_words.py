@@ -637,12 +637,25 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
 
 def pick_against(step, groups, against, example, order="sorted"):
     """The reference group: against=, or the first group. order="sorted": the groups of a column, sorted, as R
-    takes the first level of a factor; order="given": counts given as lists (sdata.compare_rates), in the order
-    given, as R poisson.test(), prop.test() and epitools take the counts in the order they are given."""
+    takes the first level of a factor; order="given": counts given as lists (sdata.compare_risks, compare_rates),
+    the first given. R's count functions (poisson.test(), prop.test(), fisher.test(), epiR::epi.2by2()) put the
+    first group given on top of the ratio instead, so the note says which group is on top and how to get R's way
+    round (fix batch "silent wrong answers 2": the note said "as R", which was not true)."""
     if against is None:
-        how = ("the first in sorted order, as R" if order == "sorted" else
-               "the first given, as R takes counts in the order they are given")
-        print(f'Note: compared against "{groups[0]}" ({how}); choose another with against=.')
+        if order == "sorted":
+            print(f'Note: compared against "{groups[0]}" (the first in sorted order, as R); choose another with '
+                  "against=.")
+            return groups[0]
+        first = f'"{groups[0]}"'
+        if len(groups) == 2:
+            other = f'"{groups[1]}"'
+            print(f"Note: compared against {first} (the first given), so each ratio is {other} over {first}. R's "
+                  "count functions (poisson.test(), prop.test(), epiR::epi.2by2()) put the first group given on "
+                  f"top instead ({first} over {other}); for that, give against={other}.")
+        else:
+            print(f"Note: compared against {first} (the first given), so each ratio is another group over {first}. "
+                  "R's count functions for two groups (poisson.test(), prop.test(), epiR::epi.2by2()) put the first "
+                  "group given on top instead; choose another reference with against=.")
         return groups[0]
     for g in groups:
         if g == against or str(g) == str(against):

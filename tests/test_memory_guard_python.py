@@ -74,6 +74,9 @@ def _numbers(rows, columns=4, seed=0, shift=1.0):
     return pd.DataFrame(data, columns=[f"c{i}" for i in range(columns)])
 
 
+FOUR = ["c0", "c1", "c2", "c3"]  # the number columns of _numbers(rows): columns= of find_distances_between_rows
+
+
 def _refused(match, call):
     with pytest.raises(SimplydataError, match=match) as caught:
         call()
@@ -103,11 +106,11 @@ def test_find_distances_between_rows_refuses_before_the_square_table(monkeypatch
     table = sdata.table(_numbers(300), fast=fast)
     for name in ("pdist", "cdist", "squareform"):
         _never(monkeypatch, scipy.spatial.distance, name)
-    text = _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(measure="euclidean"))
+    text = _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(columns=FOUR, measure="euclidean"))
     assert "300 rows (90,000 cells)" in text and "keep_random_rows(" in text and "find_nearest_rows_to" in text
-    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(measure="minkowski", power=3))
-    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(measure="correlation"))
-    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(measure="yule"))
+    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(columns=FOUR, measure="minkowski", power=3))
+    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(columns=FOUR, measure="correlation"))
+    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(columns=FOUR, measure="yule"))
 
 
 def test_add_clusters_hierarchical_and_tree_fit_refuse_before_the_tree(monkeypatch, tiny):
@@ -286,9 +289,9 @@ def test_sensitivity_shape_test_and_power_simulation_refuse_first(monkeypatch, t
 
 def test_a_raised_limit_lets_the_same_word_run(monkeypatch, tiny):
     table = sdata.table(_numbers(300))
-    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(measure="euclidean"))
+    _refused("find_distances_between_rows", lambda: table.find_distances_between_rows(columns=FOUR, measure="euclidean"))
     sdata.use_memory_up_to(gigabytes=1)
-    assert table.find_distances_between_rows(measure="euclidean").count_rows() == 300
+    assert table.find_distances_between_rows(columns=FOUR, measure="euclidean").count_rows() == 300
 
 
 # ---------------------------------------------------------------- (b) the same answers below the limit
@@ -399,7 +402,8 @@ BOUNDED = textwrap.dedent("""
             tracemalloc.stop()
         return top
 
-    out = {"square": peak(lambda t: t.find_distances_between_rows(measure="euclidean")) / n ** 2,
+    out = {"square": peak(lambda t: t.find_distances_between_rows(columns=["a", "b", "c", "d"],
+                                                                measure="euclidean")) / n ** 2,
            "to rows": peak(lambda t: t.find_distances_to_rows_of(other, using=["a", "b"])) / n ** 2,
            "tree fit": peak(lambda t: t.add_clusters(how_many=3, test_method="hierarchical", show="tree fit"))
            / (n * (n - 1) / 2)}

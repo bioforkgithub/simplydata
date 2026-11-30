@@ -61,17 +61,23 @@ def _clean_term(term):
 
 class CommunityWords:
     # ------------------------------------------------------------------ helpers
-    def _required_columns(self, step, columns, example, at_least=2):
+    def _required_columns(self, step, columns, example, at_least=2, leave_out=(), counts=True):
         """columns= must be given on the community words: every number column would count temperature or read
-        totals as a kind, and nothing would fail."""
+        totals as a kind (or a row-number column after a join, fix batch "silent wrong answers 2"), and nothing
+        would fail. counts=False (find_distances_between_rows, which also measures columns that are not counts)
+        says "the columns to compare the rows on"."""
         if columns is None:
-            numbers = [c for c, d in self._frame.schema.items() if d.is_numeric()]
+            numbers = [c for c, d in self._frame.schema.items() if d.is_numeric() and c not in leave_out]
             ready = "[" + ", ".join(f'"{c}"' for c in numbers) + "]"
+            what = ("the columns that hold the counts of each kind (species, genes ...)" if counts else
+                    "the columns to compare the rows on (for a community, the counts of each kind)")
+            counted = "counted as a kind" if counts else "counted in the distances"
             raise SimplydataError(
-                f"{step}() needs columns=: the columns that hold the counts of each kind (species, genes ...). "
-                "simplydata does not take every number column here, because a column such as temperature or the "
-                "read total would then be counted as a kind, and nothing would fail.\n"
-                f"The number columns of this table are {ready}; copy the ones that are counts:\n"
+                f"{step}() needs columns=: {what}. "
+                "simplydata does not take every number column here, because a column such as temperature, the "
+                f"read total or a row number would then be {counted}, and nothing would fail.\n"
+                f"The number columns of this table are {ready}; copy the ones that "
+                f"{'are counts' if counts else 'belong'}:\n"
                 f"  {example}")
         return self._pattern_columns(step, columns, example, at_least=at_least)
 

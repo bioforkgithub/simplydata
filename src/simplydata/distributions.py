@@ -544,8 +544,11 @@ FAMILIES = [
             Param("concentration", REQUIRED, ("kappa",), "kappa", "positive")],
            _vonmises, None, describe=lambda p: f"{_with(p, FAMILY['von mises'])} (angles in radians)",
            data="angle", fit="score",
-           r_fit="the closed form (average = circular mean; concentration solves A1(kappa) = mean resultant "
-                 "length, as R circular::mle.vonmises())"),
+           # fix batch "silent wrong answers 2": circular::mle.vonmises() uses Best and Fisher's approximation of
+           # A1's inverse (kappa 3.109 for the turtles, where the exact solution is 3.1225), so it is not "as R"
+           r_fit="the exact solution (average = circular mean; concentration solves A1(kappa) = mean resultant "
+                 "length exactly, SciPy vonmises.fit). R circular::mle.vonmises() solves it with Best and Fisher's "
+                 "approximation, so its concentration differs slightly"),
     # ---- counts
     Family("binomial", "binomial", ("binom",), True,
            [Param("tries", REQUIRED, ("size", "n", "trials"), "size", "whole"),
@@ -1532,13 +1535,20 @@ class Distribution:
         Without with_seed= every call draws new numbers, as SciPy's rvs() and R's rnorm() do (so a loop of draws is
         not the same sample again and again); with_seed= gives the same numbers every time.
         R's rnorm() and friends use another random number generator, so their numbers differ.
-        How many is given by name: make_random_numbers(5) stops and shows its two readings, because SciPy's
-        rvs(5) means a distribution moved to 5 (loc=5), not 5 numbers.
+        A plain whole number is how many: make_random_numbers(5) draws 5 numbers, with a note that SciPy's
+        rvs(5) would instead move the distribution to 5 (loc=5).
         """
         from .numbers._base import check_seed, check_whole
         from .numbers.numbers import NumberGrid, Numbers
 
         example = "distribution.make_random_numbers(how_many=100, with_seed=1)"
+        note = ""
+        if (len(given) == 1 and how_many is None and isinstance(given[0], (int, np.integer))
+                and not isinstance(given[0], bool)):
+            how_many, given = given[0], ()
+            note = (f"\n(Note: {how_many} is read as how many numbers. SciPy's rvs({how_many}) would instead move the "
+                    f"distribution to {how_many} (loc={how_many}); for that, give the centre when the distribution is "
+                    f"made, such as sdata.distribution(\"normal\", average={how_many}).)")
         if given:
             first = given[0]
             shown = repr(first) if not isinstance(first, (int, float)) else _say(first)
@@ -1566,7 +1576,7 @@ class Distribution:
         code = self._r("r", _r(count))
         seed_text = f"with_seed={with_seed}" if with_seed is not None else "no seed, so different every time"
         r_text = f"; R: {code}, whose numbers differ" if code else ""
-        print(f"Drew {count} random numbers from the {self.label} distribution ({seed_text}{r_text}).")
+        print(f"Drew {count} random numbers from the {self.label} distribution ({seed_text}{r_text}).{note}")
         return NumberGrid(values) if isinstance(size, tuple) else Numbers(values)
 
     # ------------------------------------------------------------------ functions of the values

@@ -120,12 +120,12 @@ def test_more_measures_refuse_what_they_cannot_compare():
     with pytest.raises(SimplydataError, match="cannot be below 0"):
         small.find_distances_between_rows(columns=["a", "b"], measure="dice")
     with pytest.raises(SimplydataError, match="standard deviation 0"):
-        small.find_distances_between_rows(measure="standardized euclidean")
+        small.find_distances_between_rows(columns=["a", "b", "c"], measure="standardized euclidean")
     with pytest.raises(SimplydataError, match="more rows than columns"):
-        small.find_distances_between_rows(measure="mahalanobis")
+        small.find_distances_between_rows(columns=["a", "b", "c"], measure="mahalanobis")
     flat = sdata.table(pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": [1.0, 5.0, 3.0]}))
     with pytest.raises(SimplydataError, match="no correlation"):
-        flat.find_distances_between_rows(measure="correlation")
+        flat.find_distances_between_rows(columns=["a", "b"], measure="correlation")
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -476,14 +476,14 @@ def test_show_does_not_say_a_column_was_added(capsys):
 def test_present_absent_measures_refuse_rows_with_nothing_present(measure):
     table = sdata.table(pd.DataFrame({"a": [0.0, 1, 2], "b": [0.0, 3, 0]}))
     with pytest.raises(SimplydataError, match="nothing present"):
-        table.find_distances_between_rows(measure=measure)
+        table.find_distances_between_rows(columns=["a", "b"], measure=measure)
 
 
 def test_yule_says_where_it_has_no_distance(capsys):
     from scipy.spatial.distance import pdist
 
     table = sdata.table(pd.DataFrame({"a": [1.0, 1, 0], "b": [1.0, 0, 1], "c": [1.0, 1, 1]}))
-    found = table.find_distances_between_rows(measure="yule").as_pandas()
+    found = table.find_distances_between_rows(columns=["a", "b", "c"], measure="yule").as_pandas()
     assert found["2"][0] == pdist(np.array([[1, 1, 1], [1, 0, 1]]) > 0, "yule")[0] == 0.0
     assert "no Yule distance" in capsys.readouterr().out
 

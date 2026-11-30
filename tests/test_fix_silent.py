@@ -238,11 +238,22 @@ def test_a_joint_distribution_draws_fresh_without_a_seed(capsys):
                               dist.make_random_numbers(how_many=3).as_numpy())
 
 
-def test_a_count_by_position_stops_and_shows_the_scipy_reading():
+def test_a_plain_whole_number_is_how_many_with_a_note_on_the_scipy_reading(capsys):
+    # Manish, 2026-11-30: a plain number means how many, with a note (not a stop).
+    drawn = sdata.distribution("normal").make_random_numbers(5, with_seed=1)
+    said = capsys.readouterr().out
+    assert len(drawn.as_numpy()) == 5
+    assert np.array_equal(drawn.as_numpy(),
+                          sdata.distribution("normal").make_random_numbers(how_many=5, with_seed=1).as_numpy())
+    assert "5 is read as how many" in said and "loc=5" in said
+
+
+def test_a_plain_number_that_is_not_whole_or_given_twice_still_stops():
     with pytest.raises(SimplydataError) as found:
-        sdata.distribution("normal").make_random_numbers(5)
-    text = str(found.value)
-    assert "make_random_numbers(how_many=5)" in text and "loc=5" in text
+        sdata.distribution("normal").make_random_numbers(2.5)
+    assert "loc=2.5" in str(found.value)
+    with pytest.raises(SimplydataError):
+        sdata.distribution("normal").make_random_numbers(5, how_many=3)
 
 
 # ---------------------------------------------------------------- SciPy: samples= never ignored

@@ -243,7 +243,12 @@ def test_anosim_and_simper(needs_r, capsys):
     assert row["test"] == "ANOSIM" and 0 <= row["statistic"] <= 1
     simper = _table().compare_profiles_of(GENES, for_each_group_in="site", show="contributions").as_pandas()
     out = capsys.readouterr().out
-    assert "Warton" in out and "p-value" not in simper.columns
+    # fix batch "silent wrong answers 2": permutations= is honoured, so each column has vegan::simper's p-value
+    # (vegan gives no p, NA, to a column that is 0 in both groups of a pair: an empty cell, as in R)
+    assert "Warton" in out and "p-value" in simper.columns
+    found = simper["p-value"]
+    assert found.notna().sum() > len(found) / 2 and found.dropna().between(0, 1).all()
+    assert found.isna().equals(simper["average contribution"].eq(0))
     assert set(simper["column"]) == set(GENES) and len(simper) == 6 * len(GENES)
 
 

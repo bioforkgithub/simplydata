@@ -339,12 +339,12 @@ def _cases(Case):
                  r = sdata.table(data).compare_profiles_of(species, for_each_group_in="Management",
                                                            show="contributions").as_pandas()
                  {"first average contribution": r["average contribution"][0], "first ratio": r["ratio"][0],
-                  "first cumulative share": r["cumulative share"][0]}
+                  "first cumulative share": r["cumulative share"][0], "first p": r["p-value"][0]}
              """,
              r=LOAD["dune"] + """
-                 s <- summary(vegan::simper(x, e$dune.env$Management, permutations = 0))[[1]]
+                 set.seed(1); s <- summary(vegan::simper(x, e$dune.env$Management, permutations = 999))[[1]]
                  list(`first average contribution` = s$average[1], `first ratio` = s$ratio[1],
-                      `first cumulative share` = s$cumsum[1])
+                      `first cumulative share` = s$cumsum[1], `first p` = s$p[1])
              """, r_packages=("vegan",), r_tolerance=1e-9),
         Case("table.compare_profiles_of", 'measure="aitchison": mite by microtopography (PERMANOVA)',
              "mite (vegan)", "real data",

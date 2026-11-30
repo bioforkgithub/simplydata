@@ -1,7 +1,9 @@
 """sdata.get_example(name, from_r_package="survival"): a dataset shipped with an installed R package, as a simplydata
 table. R itself loads it (utils::data(list = name, package =), the dataset as R users get it); simplydata only turns
-R's columns into a table: factors become text, R's NA becomes an empty cell, dates stay dates, and row names that
-carry information (such as mtcars's car names) become a first column "row name". Nothing is downloaded or installed:
+R's columns into a table: factors become categories in the order of R's levels (as turn_into_categories makes them:
+pandas Categorical, so explain() and the other words take R's first level as the baseline; fix batch "silent wrong
+answers 2", before they became text in A to Z order), R's NA becomes an empty cell, dates stay dates, and row names
+that carry information (such as mtcars's car names) become a first column "row name". Nothing is downloaded or installed:
 the R package must already be installed (needs simplydata[r])."""
 
 from __future__ import annotations
@@ -43,12 +45,12 @@ if (!(name %in% items)) {
     one <- function(v) {
       if (!is.null(dim(v))) v <- apply(as.matrix(v), 1, paste, collapse = " ")
       kind <- if (inherits(v, "Date")) "date" else if (inherits(v, "POSIXt")) "datetime" else
-        if (is.logical(v)) "logical" else if (is.numeric(v) && !is.factor(v)) "number" else "text"
+        if (is.logical(v)) "logical" else if (is.factor(v)) "factor" else if (is.numeric(v)) "number" else "text"
       gone <- which(is.na(v))
       shown <- if (kind == "number") as.numeric(v) else if (kind == "date") format(v, "%Y-%m-%d") else
         if (kind == "datetime") format(v, "%Y-%m-%d %H:%M:%S") else as.character(v)
       if (kind != "number") shown[is.na(shown)] <- ""
-      list(kind = kind, values = shown, gone = gone)
+      list(kind = kind, values = shown, gone = gone, levels = if (kind == "factor") levels(v) else character(0))
     }
     automatic <- is.integer(attr(x, "row.names")) ||
       identical(rownames(x), as.character(seq_len(nrow(x))))
@@ -57,6 +59,11 @@ if (!(name %in% items)) {
   }
 }
 """
+
+
+def _listed(names):
+    quoted = [f'"{n}"' for n in names]
+    return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " and " + quoted[-1]
 
 
 def from_r_package(name, package):
@@ -124,6 +131,12 @@ def from_r_package(name, package):
         elif kind in ("date", "datetime"):
             missing = set(int(i) for i in gone)
             series = pd.to_datetime(pd.Series([None if i in missing else v for i, v in enumerate(values.tolist())]))
+        elif kind == "factor":  # R's levels, in R's order, as turn_into_categories makes categories
+            levels = list(dict.fromkeys(str(v) for v in np.atleast_1d(
+                column["levels"] if column.get("levels") is not None else []).tolist()))
+            missing = set(int(i) for i in gone)
+            series = pd.Series(pd.Categorical([None if i in missing else str(v) for i, v in enumerate(values.tolist())],
+                                              categories=levels, ordered=True))
         else:
             series = pd.Series([str(v) for v in values.tolist()], dtype=object)
             series.iloc[list(gone)] = None
@@ -140,13 +153,15 @@ def from_r_package(name, package):
     from ..table.table import table
 
     made = table(frame)
-    texts = sum(k == "text" for k in kinds)
+    factors = [n for n, k in zip(names, kinds) if k == "factor"]
+    shuffled = [n for n in factors if list(frame[n].cat.categories) != sorted(frame[n].cat.categories)]
     empty = int(frame.isna().sum().sum())
     rows, columns = len(frame), frame.shape[1]
     print(f'Loaded "{name}" from the R package {package}: {rows:,} row{"" if rows == 1 else "s"}, '
           f'{columns} column{"" if columns == 1 else "s"} (R utils::data('
           f'{name}, package = "{package}")).'
-          + (" Groups (factors) became text." if texts else "")
+          + (" Groups (factors) became categories in the order of R's levels, so R's first level is the baseline"
+             + (f" ({_listed(shuffled)} not in A to Z order)" if shuffled else "") + "." if factors else "")
           + (f" {empty:,} empty cell{'s' if empty != 1 else ''} (R's NA)." if empty else "")
           + (' Its row names are the first column, "row name".' if has_names else ""))
     return made

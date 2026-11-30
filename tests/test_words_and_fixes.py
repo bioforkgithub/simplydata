@@ -415,7 +415,7 @@ def test_get_example_from_an_r_package(needs_r, capsys):
     lung = sdata.get_example("lung", from_r_package="survival")  # kept in the data file "cancer"
     assert len(lung) == 228
     moore = sdata.get_example("Moore", from_r_package="carData")
-    assert moore.get_cell_at(row=1, column="partner.status") == "low"  # a factor became text
+    assert moore.get_cell_at(row=1, column="partner.status") == "low"  # a factor's value reads as its text
     out = capsys.readouterr().out
     assert 'Loaded "lung" from the R package survival: 228 rows, 10 columns' in out
     with pytest.raises(SimplydataError, match='Did you mean sdata.get_example\\("lung", from_r_package="survival"\\)'):

@@ -107,8 +107,11 @@ def test_sdata_compare_rates_says_the_first_given_is_the_reference(capsys):
 
     result = sdata.compare_rates(events=[30, 15], time=[1100, 1200], names=["ward B", "ward A"])
     out = capsys.readouterr().out
-    assert ('Note: compared against "ward B" (the first given, as R takes counts in the order they are given); '
-            "choose another with against=.") in out
+    # fix batch "silent wrong answers 2": the note said "as R takes counts in the order they are given", which was
+    # not true (R poisson.test() puts the first group given on top); it now says which group is on top
+    assert ('Note: compared against "ward B" (the first given), so each ratio is "ward A" over "ward B". R\'s '
+            'count functions (poisson.test(), prop.test(), epiR::epi.2by2()) put the first group given on top '
+            'instead ("ward B" over "ward A"); for that, give against="ward A".') in out
     assert "sorted order" not in out
     ratio = sdata.table(result).keep_rows_where("measure", is_equal_to="rate ratio")
     # R poisson.test(c(15, 30), c(1200, 1100)): the group, then the reference (ward B), in the order given

@@ -973,7 +973,8 @@ BASIS["table.compare_average_to"] = _b(
     ("student1908",), "P3", "A value that is not a finite number and fewer than 2 values are refused.", "convention")
 BASIS["table.compare_counts_of"] = _b(
     "The chi-square test of independence, with Yates' continuity correction for 2 x 2 tables only (as R "
-    "chisq.test()); Cramér's V.",
+    "chisq.test()); Cramér's V, unadjusted (R effectsize::cramers_v(adjust = FALSE), said in the sentence; "
+    "effectsize's own default corrects it for bias).",
     "test_method=\"fisher\", \"g\", \"barnard\", \"boschloo\", \"trend\"; p_value_by=\"shuffling\" or "
     "\"exact\"; show=\"cells\".",
     "Barnard's and Boschloo's tests take the for_each_group_in= groups as the two samples (R Exact::exact.test() "
@@ -1113,8 +1114,9 @@ BASIS["table.compare_risks same_within="] = _b(
     "Two groups only; a margin between 0 and 1 gets a note asking whether percentage points were meant.",
     "convention")
 BASIS["sdata.compare_risks"] = _b(
-    "The same measures as table.compare_risks, from counts, against the first group given (the order of names=, "
-    "as R prop.test() takes the counts in the order they are given).",
+    "The same measures as table.compare_risks, from counts, against the first group given (the order of names=); "
+    "R's count functions (prop.test(), epiR::epi.2by2()) put the first group given on top of the ratio instead, "
+    "which the note says, with the against= that gives R's way round.",
     "As table.compare_risks.",
     "As table.compare_risks.",
     ("newcombe1998", "katz1978", "altman1998"), "P2", "As table.compare_risks.")
@@ -1135,7 +1137,8 @@ BASIS["table.compare_rates"] = _b(
     "note.", "convention")
 BASIS["sdata.compare_rates"] = _b(
     "The same test as table.compare_rates, from counts and times, against the first group given (the order of "
-    "names=, as R poisson.test() takes the counts in the order they are given).",
+    "names=); R poisson.test() puts the first group given on top of the ratio instead, which the note says, with "
+    "the against= that gives R's way round.",
     "As table.compare_rates.", "As table.compare_rates (Przyborowski & Wilenski 1940).", ("przyborowski1940",),
     "P3", "As table.compare_rates.", "convention")
 
@@ -1157,7 +1160,9 @@ BASIS["sdata.compare_to_truth"] = _b(
     "The same measures as table.compare_to_truth, from counts; from sensitivity, specificity and prevalence "
     "alone, the arithmetic only, without intervals.",
     "As table.compare_to_truth.", "As table.compare_to_truth.", ("bossuyt2015", "gigerenzer1995"), "P1",
-    "Prevalence must lie between 0 and 100.")
+    "Prevalence must lie between 0 and 100; the counts are given by name, and four numbers without names are "
+    "refused with both readings (R epiR::epi.tests() reads them as true positives, false positives, false "
+    "negatives, true negatives; simplydata's options are found, missed, false_alarms, correct_negatives).")
 BASIS["table.compare_accuracy"] = _b(
     "DeLong's test of two AUCs on the same people (pROC::roc.test(method = \"delong\", paired = TRUE)).",
     "There is no other test here.",
@@ -1733,7 +1738,8 @@ BASIS["table.compare_models using=[[...], [...]]"] = _b(
     "Quasi-Poisson models (no likelihood) and duplicate models are refused.")
 BASIS["table.compare_models check_on_left_out_rows=True"] = _b(
     "10-fold cross-validation (R boot::cv.glm(K = 10)), seed 1 so the parts repeat, the same parts for every "
-    "model.",
+    "model; when the rows cannot be split into 10 parts of about equal size, cv.glm takes the nearest number that "
+    "can (11 for 32 rows), and the sentence says that number.",
     "with_seed=.",
     "Ten parts balance bias and variance better than leaving out one row at a time, which is cv.glm's own default "
     "(Breiman & Spector 1992; Hastie, Tibshirani & Friedman 2009).",
@@ -1803,7 +1809,10 @@ BASIS["table.find_distances_between_rows"] = _b(
     "Bray-Curtis is dominated by the most abundant taxa, so a transformation first is often advised (Legendre & "
     "Gallagher 2001).",
     ("bray1957", "faith1987", "legendre2001"), "P2",
-    "Negative values and rows of zeros are refused for Bray-Curtis and Jaccard (Euclidean is suggested).")
+    "Negative values and rows of zeros are refused for Bray-Curtis and Jaccard (Euclidean is suggested); columns= "
+    "is required, so that a row number, a temperature or a read total is never counted in the distances; "
+    "measure=\"jaccard\" is presence / absence (vegan binary = TRUE), which a note says, because vegan's own "
+    "default Jaccard is quantitative.")
 BASIS["table.add_nmds"] = _b(
     "Non-metric multidimensional scaling (vegan::metaMDS) on Bray-Curtis, 2 dimensions, 20 to 100 random starts "
     "(seed 1), and no automatic square-root or Wisconsin transformation (metaMDS's own default is to transform); "
@@ -1813,7 +1822,9 @@ BASIS["table.add_nmds"] = _b(
     "stress (below 0.05 excellent, 0.1 good, 0.2 usable). No hidden transformation and up to 100 starts are "
     "simplydata's own choices.",
     ("kruskal1964", "clarke1993", "faith1987"), "P5",
-    "All rows the same are refused; a note when the best answer was not found twice. " + _R_MEMORY.format(
+    "All rows the same are refused; columns= is required (a row number or a temperature would be counted as a "
+    "kind); a note says what metaMDS's own default would transform when the largest value is above 9; a note when "
+    "the best answer was not found twice. " + _R_MEMORY.format(
         rows="3,200", per_pair=384, what="vegdist and metaMDS with its random starts"), "starting value")
 BASIS["table.compare_profiles_of"] = _b(
     "PERMANOVA (vegan::adonis2) on Bray-Curtis with 999 permutations (seed 1), followed by a test of the spread "
@@ -1822,7 +1833,8 @@ BASIS["table.compare_profiles_of"] = _b(
     "PERMANOVA compares groups on any distance (Anderson 2001), but a difference in spread can look like a "
     "difference in place (Warton, Wright & Wang 2012), so the spread is tested too (Anderson 2006).",
     ("anderson2001", "anderson2006", "warton2012"), "P4",
-    "Fewer than 2 groups or a group with 1 row are refused; when the spreads differ (p below 0.05), a note "
+    "Fewer than 2 groups or a group with 1 row are refused, and so is a missing columns= (a row number or a "
+    "temperature would be counted as a kind); when the spreads differ (p below 0.05), a note "
     "suggests looking at the NMDS. " + _R_MEMORY.format(rows="3,200", per_pair=384,
                                                         what="vegdist, adonis2, betadisper and permutest"))
 
@@ -2001,7 +2013,8 @@ BASIS["table.combine_studies"] = _b(
     "Risk ratios for counts (studies with no events in either group left out), Hedges' g for averages; random "
     "effects with REML; Hartung-Knapp intervals with the ad hoc rule (never narrower than the normal interval); "
     "the prediction interval from 3 studies; from 10 studies, a small-study test (Peters' test for counts, else "
-    "Egger's) and trim-and-fill as a what-if.",
+    "Egger's classic weighted regression, metafor::regtest(model = \"lm\"), named in the sentence because "
+    "metafor's own default is the mixed-effects version) and trim-and-fill as a what-if.",
     "show=, test_method= (DerSimonian-Laird, Paule-Mandel, common effect, Mantel-Haenszel, Peto), interval_by=, "
     "for_each_group_in=, using=.",
     "The method is chosen before the data, never by the heterogeneity test (Borenstein et al. 2010). REML and "
@@ -2116,7 +2129,8 @@ BASIS["sdata.find_how_many_needed interval_width="] = _b(
     "There is no other interval here.",
     "Wilson's interval keeps its coverage better than the Wald interval (Brown, Cai & DasGupta 2001); presize's "
     "own method= is a list of four and warns when none is chosen (Haynes et al. 2021).",
-    ("brown2001", "haynes2021"), "P2", "spread= is required for an average.")
+    ("brown2001", "haynes2021"), "P2", "spread= is required for an average; with percents=, a width under 1 is "
+    "refused with both readings (percentage points, or a share as presize's conf.width).")
 BASIS["sdata.find_how_many_needed for_test="] = _b(
     "For for_test=\"compare_survival\": the events needed by Schoenfeld's formula for the log-rank test (R "
     "gsDesign::nEvents()), then the people from the share expected to have the event.",
@@ -2543,11 +2557,12 @@ BASIS["table.compare_profiles_of test_method=\"anosim\""] = _b(
         rows="3,200", per_pair=384, what="vegdist, anosim, betadisper and permutest").rstrip(".") + ").",
     "convention")
 BASIS['table.compare_profiles_of show="contributions"'] = _b(
-    "SIMPER: each column's average contribution to the Bray-Curtis difference between each pair of groups, without "
-    "permutation p-values.",
+    "SIMPER: each column's average contribution to the Bray-Curtis difference between each pair of groups, with "
+    "its permutation p-value from permutations= shuffles (999, vegan::simper's own default; seed 1).",
     "Leave show= out for the test.",
     "SIMPER ranks columns with large and variable counts high even when they do not differ, and its p-values "
-    "mislead (Warton, Wright & Wang 2012); the table is a description, which the printout says.",
+    "mislead (Warton, Wright & Wang 2012); the table is a description, which the printout says. The p-values are "
+    "given because vegan gives them by default and permutations= must never be dropped without a word.",
     ("warton2012",), "P2", "R's working memory is checked before R starts: vegan::simper keeps each column's "
     "contribution for each pair of rows from two different groups, 256 bytes a pair plus 48 bytes a pair and column; "
     "above 2 GB a word (simplydata's own limit, memory batch 3) it is refused with a sentence that suggests fewer "
@@ -2896,7 +2911,8 @@ BASIS['table.compare_each_pair_of based_on="percents"'] = _b(
 BASIS["table.compare_balanced_groups_of"] = _b(
     "Weighting by the inverse of the propensity score (R WeightIt, method = \"glm\"), for everyone (ATE); the effect "
     "from WeightIt::lm_weightit() with M-estimation standard errors that allow for the estimated weights; a balance "
-    "table of standardised differences before and after (R cobalt, every column, the guide 0.1).",
+    "table of standardised differences before and after (R cobalt, every column, the guide 0.1; yes/no columns "
+    "standardised too, binary = \"std\", where cobalt's own default gives them raw, which the method line says).",
     "test_method=\"matching\"; effect_for=\"<a group>\" for the effect among that group (ATT); show=\"balance\" or "
     "\"propensity scores\".",
     "The propensity score balances the measured columns between the groups (Rosenbaum & Rubin 1983). Weighting keeps "
@@ -2911,8 +2927,8 @@ BASIS['table.compare_balanced_groups_of test_method="matching"'] = _b(
     "1:1 nearest-neighbour matching on the propensity score without replacement (R MatchIt's default), the effect "
     "among the rows of the effect_for= group (ATT) from lm() on the matched rows with standard errors clustered on "
     "the pairs (sandwich::vcovCL), as the MatchIt vignette does.",
-    "match_within=0.2 (a caliper of 0.2 standard deviations of the logit of the score); test_method=\"weighting\" for the "
-    "effect for everyone.",
+    "match_within=0.2 (a caliper of 0.2 standard deviations of the logit of the score; MatchIt's own caliper= is on "
+    "the score itself, which a note says); test_method=\"weighting\" for the effect for everyone.",
     "Nearest-neighbour matching is the most used and best studied matching method (Stuart 2010; Ho et al. 2011). A "
     "caliper of 0.2 standard deviations of the logit of the score removes most of the bias in simulations (Austin "
     "2011); it is offered, not the default, because it changes the group the effect is about (unmatched rows leave).",
@@ -4394,7 +4410,8 @@ BASIS["draw_trade_off_curve get_numbers_drawn()"] = _b(
     ("youden1950", "perkins2006"), "P3", "Needs R pROC; one marked dot per curve.", "convention")
 BASIS["sdata.get_example from_r_package="] = _b(
     "R itself loads the dataset of an installed R package (utils::data, from the data file that holds it); groups "
-    "(factors) become text, R's NA empty cells, and row names that carry information a first column \"row name\".",
+    "(factors) become categories in the order of R's levels (so R's first level is the baseline), R's NA empty "
+    "cells, and row names that carry information a first column \"row name\".",
     "Leave out from_r_package= for simplydata's own practice tables.",
     "A dataset is used as the R package ships it, so results can be compared with the package's help page; nothing "
     "is downloaded or installed, so data never leave the computer (simplydata's privacy promise).", (), "P5",
