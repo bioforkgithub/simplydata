@@ -203,6 +203,8 @@
 
 \newtcolorbox{learnedbox}{boxbase,colback=brandlight,colframe=brand,title={What you learned\par}}
 
+\newtcolorbox{keyidea}{boxbase,colback=trybg,colframe=tryframe,fontupper=\sffamily\bfseries\large,title={\color{tryframe}Remember\par}}
+
 \begin{document}
 
 \frontmatter
@@ -438,7 +440,17 @@ table.show_differences_from(other)
 \end{lstlisting}
 \printedoutput{output/pandas/02_taking_out_and_checking/step09.txt}
 
-\begin{learnedbox}You can take one column, one row or one cell out of a table. A column of numbers is ready for number words. You can check a condition on every value or on any value, check the order of the rows, and compare two tables.\end{learnedbox}
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Use the value a word gives back}\par\nopagebreak
+\code{count\_\allowbreak{}rows()} prints a sentence for you to read, and it also gives back the number 54, which is kept here in n. Your program can work with n, for example double it. Nothing is taken out of the sentence: the number comes back on its own.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding the number of rows (the number is given back to your program as well as printed).}\par\nopagebreak
+\begin{keyidea}The sentence is for you, the value is for your program.\end{keyidea}
+\begin{lstlisting}[style=py]
+n = table.count_rows()
+print(n * 2)
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step10.txt}
+
+\begin{learnedbox}You can take one column, one row or one cell out of a table. A column of numbers is ready for number words. You can check a condition on every value or on any value, check the order of the rows, and compare two tables. A word prints a sentence for you and gives back a value for your program.\end{learnedbox}
 
 \section{Choosing and naming columns}
 
@@ -1672,7 +1684,30 @@ print(table.as_list())
 \end{lstlisting}
 \printedoutput{output/pandas/15_groups_going_back_saving/step09.txt}
 
-\begin{learnedbox}You can make one table for each group, run your own function on each group, undo a step, see every step, start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list.\end{learnedbox}
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Do the same thing for every column}\par\nopagebreak
+A for loop does the same thing again and again. Here it counts the rows of each group for every column of the two rows left, and keeps each table it gives back in counts, under the column's name.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: counting the rows of each group, once for each column (the loop itself is plain Python).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+counts = {}
+for name in table.get_column_names():
+    counts[name] = table.count_rows(for_each_group_in=name)
+counts["subject"].show()
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Go through the rows one by one}\par\nopagebreak
+This takes the rows one at a time: i is the row number, and row is that row, kept in rows (rows[1] is row 1). simplydata counts rows from 1, the way people do, but Python's \code{range()} starts at 0. So the loop says \code{range(1,\allowbreak{} table.\allowbreak{}count\_\allowbreak{}rows() + 1)}: it starts at 1 and stops just before the number after the last row.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing one row by its position, for each row in turn (the loop itself is plain Python).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rows = {}
+for i in range(1, table.count_rows() + 1):
+    row = table.get_row(i)
+    rows[i] = row
+print(rows[1])
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step11.txt}
+
+\begin{learnedbox}You can make one table for each group, run your own function on each group, undo a step, see every step, start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list. With a for loop you can do the same thing for every column, or go through the rows one by one.\end{learnedbox}
 
 \section{From lists of numbers to tables}
 

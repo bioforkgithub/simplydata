@@ -79,7 +79,28 @@ sdata.table("class_a.csv", separator=",").count_rows()
 table.keep_first_rows(2)
 print(table.as_list())
 
+# ---- Step 10: Do the same thing for every column
+# A for loop does the same thing again and again. Here it counts the rows of each group for every column of
+# the two rows left, and keeps each table it gives back in counts, under the column's name.
+# pandas job: counting the rows of each group, once for each column (the loop itself is plain Python).
+counts = {}
+for name in table.get_column_names():
+    counts[name] = table.count_rows(for_each_group_in=name)
+counts["subject"].show()
+
+# ---- Step 11: Go through the rows one by one
+# This takes the rows one at a time: i is the row number, and row is that row, kept in rows (rows[1] is row
+# 1). simplydata counts rows from 1, the way people do, but Python's range() starts at 0. So the loop says
+# range(1, table.count_rows() + 1): it starts at 1 and stops just before the number after the last row.
+# pandas job: choosing one row by its position, for each row in turn (the loop itself is plain Python).
+rows = {}
+for i in range(1, table.count_rows() + 1):
+    row = table.get_row(i)
+    rows[i] = row
+print(rows[1])
+
 
 # ---- What you learned
 # You can make one table for each group, run your own function on each group, undo a step, see every step,
-# start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list.
+# start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list. With a for
+# loop you can do the same thing for every column, or go through the rows one by one.

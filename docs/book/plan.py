@@ -8,10 +8,6 @@ An item of a program is a word as learn.GROUPS names it ("table.keep_rows_where"
 UNDERNEATH registry ("table.explain crossed_with="), or "doc:<text>" for an R use that is listed in
 docs/what_simplydata_handles.md but has no UNDERNEATH entry of its own yet.
 
-Not yet in the plan: eight chart words that are not on main yet (draw_triangles_between_points, draw_flow_arrows,
-draw_flow_bands, draw_sticks_3d, draw_cubes_3d, draw_contour_3d, draw_flow_arrows_3d, use_log_scale_z). They go in
-the matplotlib programs "More kinds of chart, and shapes", "Maps of values and the colour bar" and "Charts in 3D"
-when they reach main; the test that every word is placed fails until then.
 """
 
 from __future__ import annotations
@@ -295,16 +291,17 @@ MATPLOTLIB = ("matplotlib", "simplydata and matplotlib",
       "draw_error_bars", "draw_answer_bars", "draw_smooth_line", "draw_side_histograms"]),
     ("More kinds of chart, and shapes", "fruit",
      ["draw_area", "draw_pie", "draw_polar", "draw_band", "draw_sticks", "draw_arrow", "draw_event_lines",
-      "draw_time_bars", "draw_rectangle", "draw_circle"]),
+      "draw_time_bars", "draw_rectangle", "draw_circle", "draw_triangles_between_points"]),
     ("Maps of values and the colour bar", "island",
      ["draw_contour", "draw_surface", "draw_hexagon_bins", "label_colour_bar", "put_colour_bar_inside",
-      "show_counts_on_colour_bar", "sdata.pick_colours_with_sliders"]),
+      "show_counts_on_colour_bar", "sdata.pick_colours_with_sliders", "draw_flow_arrows", "draw_flow_bands"]),
     ("Several charts, moving charts and web pages", "weather",
      ["draw_one_chart_for_each_group_in", "sdata.put_side_by_side", "sdata.put_one_above_other",
       "sdata.put_in_rows_and_columns", "add_zoom_box", "animate", "show_in_web_page", "show_when_pointing",
       "add_range_bar_x"]),
     ("Charts in 3D", "island",
-     ["draw_dots_3d", "draw_lines_3d", "draw_bars_3d", "label_z", "set_range_z", "put_ticks_z", "look_from"]),
+     ["draw_dots_3d", "draw_lines_3d", "draw_bars_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_contour_3d",
+      "draw_flow_arrows_3d", "label_z", "set_range_z", "put_ticks_z", "use_log_scale_z", "look_from"]),
     ("Charts for survival, studies, time and signals", "trial",
      ["draw_survival_curves", "draw_risk_curves", "draw_forest_plot", "dist.draw_chart", "draw_trend_and_season",
       "draw_autocorrelation_bars", "draw_cross_correlation_bars", "draw_lag_dots", "draw_peak_dots",

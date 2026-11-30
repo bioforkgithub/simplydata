@@ -1,0 +1,9 @@
+Rows for each "name": Asha 2.
+Rows for each "class": A 2.
+Rows for each "subject": Maths 1, Science 1.
+Rows for each "hours": 3.8 1, 6.3 1.
+Rows for each "marks": 61 1, 66 1.
+Rows for each "height": 144 2.
+   subject  count
+1    Maths      1
+2  Science      1

@@ -138,6 +138,7 @@ def test_steps_has_no_text_for_words_outside_the_built_chapters():
 def _texts():
     found = [(k, s) for k, s in steps.STEPS.items()]
     found += [(f"{k} (setup)", t.setup) for k, t in steps.PROGRAMS.items() if t.setup]
+    found += [(f"{k} (extra {n})", s) for k, t in steps.PROGRAMS.items() for n, s in enumerate(t.extra, start=1)]
     return found
 
 
@@ -181,13 +182,27 @@ def test_a_program_uses_only_simplydata_words(item):
             assert node.id not in {"pd", "np", "plt", "pandas", "numpy", "matplotlib", "pl", "xr", "sp"}, node.id
         if isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name):
-                assert node.func.id in own | {"print"}, f"{program.file}: {node.func.id}() is not a simplydata word"
+                # print() and range() are plain Python (range() counts the rows in a loop), not a package
+                assert node.func.id in own | {"print", "range"}, \
+                    f"{program.file}: {node.func.id}() is not a simplydata word"
             else:
                 assert isinstance(node.func, ast.Attribute)
                 assert node.func.attr in words, f"{program.file}: .{node.func.attr}() is not a simplydata word"
     code = "\n".join(line for line in text.splitlines() if not line.startswith("#"))
     for name in NETWORK:
         assert not re.search(rf"\b{name}\b", code), f"{program.file} names {name}"
+
+
+def test_a_box_is_in_the_program_and_in_the_book():
+    import make_book
+
+    tex = make_book.TEX.read_text(encoding="utf-8")
+    boxes = [(c, p, s) for c, p in _all_programs() for s in make_book.program_steps(c, p) if s.box]
+    assert boxes, "the owner's box (program 1.2) is missing"
+    for chapter, program, step in boxes:
+        text = _program_path(chapter, program).read_text(encoding="utf-8")
+        assert "\n".join(make_book._box_comment(step.box)) in text, program.file
+        assert r"\begin{keyidea}" + make_book.rich(step.box) + r"\end{keyidea}" in tex, program.file
 
 
 # ---------------------------------------------------------------- the files are what make_book.py writes now

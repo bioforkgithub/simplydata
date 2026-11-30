@@ -7,7 +7,9 @@ written without print. Only simplydata words are used: never pandas, NumPy or ma
 a result. tests/test_book.py fails when a word of a built chapter has no entry here.
 
 PROGRAMS holds, for each program, what it does (opening), the step that reads its practice table (setup; None when
-its first word reads the table), the "What you learned" text and, if needed, a "More ways to use these words" line.
+its first word reads the table), the "What you learned" text, if needed a "More ways to use these words" line, and
+extra steps that come after the steps of the words (extra): steps that teach a way of working, not a new word. A
+step can carry a box: one key sentence, shown as a highlighted box in the PDF and as a comment block in the program.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ class Step(NamedTuple):
     job: str
     code: str
     own: bool = False  # True: simplydata's own job (no package underneath does it)
+    box: str = ""      # a key sentence, shown in a box (PDF) or a comment block (program)
 
 
 class ProgramText(NamedTuple):
@@ -28,6 +31,7 @@ class ProgramText(NamedTuple):
     setup: Step | None
     learned: str
     more: str = ""
+    extra: tuple = ()  # steps after the steps of the words: ways of working with words already taught
 
 
 def _read(name: str, about: str, extra: str = "") -> Step:
@@ -897,7 +901,15 @@ PROGRAMS = {
         _read("marks", "the marks of 18 students in three subjects."),
         "You can take one column, one row or one cell out of a table. A column of numbers is ready for number "
         "words. You can check a condition on every value or on any value, check the order of the rows, and "
-        "compare two tables."),
+        "compare two tables. A word prints a sentence for you and gives back a value for your program.",
+        extra=(Step(
+            "Use the value a word gives back",
+            "count_rows() prints a sentence for you to read, and it also gives back the number 54, which is kept "
+            "here in n. Your program can work with n, for example double it. Nothing is taken out of the "
+            "sentence: the number comes back on its own.",
+            "finding the number of rows (the number is given back to your program as well as printed).",
+            "n = table.count_rows()\nn * 2",
+            box="The sentence is for you, the value is for your program."),)),
     "pandas/03_choosing_and_naming_columns": ProgramText(
         "It keeps and removes columns by their names and by their places, renames columns, makes messy names "
         "plain, and moves columns.",
@@ -1008,7 +1020,26 @@ PROGRAMS = {
         "to plain Python.",
         _read("marks", "the marks of 18 students in three subjects."),
         "You can make one table for each group, run your own function on each group, undo a step, see every step, "
-        "start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list."),
+        "start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list. With a for "
+        "loop you can do the same thing for every column, or go through the rows one by one.",
+        extra=(Step(
+            "Do the same thing for every column",
+            "A for loop does the same thing again and again. Here it counts the rows of each group for every "
+            "column of the two rows left, and keeps each table it gives back in counts, under the column's name.",
+            "counting the rows of each group, once for each column (the loop itself is plain Python).",
+            "counts = {}\nfor name in table.get_column_names():\n"
+            "    counts[name] = table.count_rows(for_each_group_in=name)\n"
+            'counts["subject"].show()'),
+            Step(
+            "Go through the rows one by one",
+            "This takes the rows one at a time: i is the row number, and row is that row, kept in rows "
+            "(rows[1] is row 1). simplydata counts rows from 1, the way people do, but Python's range() starts at 0. So the loop "
+            "says range(1, table.count_rows() + 1): it starts at 1 and stops just before the number after the "
+            "last row.",
+            "choosing one row by its position, for each row in turn (the loop itself is plain Python).",
+            "rows = {}\nfor i in range(1, table.count_rows() + 1):\n    row = table.get_row(i)\n    rows[i] = row\n"
+            "rows[1]"),
+        )),
     "pandas/16_number_lists_to_tables": ProgramText(
         "It goes between lists of numbers and tables: it fills and counts a list, turns a list into a table, saves "
         "a list, puts a fitted distribution in a table, and turns a table into a block of numbers.",

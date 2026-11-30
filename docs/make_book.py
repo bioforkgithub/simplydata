@@ -66,15 +66,23 @@ def title() -> str:
 
 
 def program_steps(chapter: plan.Chapter, program: plan.Program) -> list[steps.Step]:
-    """The steps of one program: reading its practice table (unless its first word does that), then one step for
-    each word."""
+    """The steps of one program: reading its practice table (unless its first word does that), one step for each
+    word, then its extra steps (ways of working with words already taught)."""
     text = steps.PROGRAMS[f"{chapter.folder}/{program.file}"]
     found = [text.setup] if text.setup else []
-    return found + [steps.STEPS[item] for item in program.items]
+    return found + [steps.STEPS[item] for item in program.items] + list(text.extra)
 
 
 def _comment(text: str) -> list[str]:
     return textwrap.wrap(text, WIDTH, initial_indent="# ", subsequent_indent="# ", break_on_hyphens=False)
+
+
+def _box_comment(text: str) -> list[str]:
+    """A key sentence as a comment block in a program: a frame of + - | around the wrapped text."""
+    lines = textwrap.wrap(text, WIDTH - 6)
+    inner = max(len(line) for line in lines)
+    edge = "# +" + "-" * (inner + 2) + "+"
+    return [edge] + [f"# | {line.ljust(inner)} |" for line in lines] + [edge]
 
 
 def _job_line(chapter: plan.Chapter, step: steps.Step) -> str:
@@ -113,6 +121,8 @@ def program_text(chapter: plan.Chapter, program: plan.Program, prints: list[set[
     for n, (step, wrap) in enumerate(zip(program_steps(chapter, program), prints), start=1):
         body += ["", f"# ---- Step {n}: {step.title}"]
         body += _comment(step.text) + _comment(_job_line(chapter, step))
+        if step.box:
+            body += _box_comment(step.box)
         body += _wrap_print(textwrap.dedent(step.code).strip("\n"), wrap).splitlines()
         if review:
             body.append("# proposed_command:")
@@ -327,6 +337,7 @@ def _step_tex(chapter: plan.Chapter, program: plan.Program, n: int, step: steps.
            + str(n) + ": " + esc(step.title) + r"}\par\nopagebreak",
            rich(step.text),
            r"\par\noindent{\sffamily\small\color{inkgrey}" + rich(_job_line(chapter, step)) + r"}\par\nopagebreak",
+           *([r"\begin{keyidea}" + rich(step.box) + r"\end{keyidea}"] if step.box else []),
            listing(source)]
     if (BOOK / _output_name(chapter, program, n)).exists():
         out.append(r"\printedoutput{" + _output_name(chapter, program, n) + "}")
@@ -376,6 +387,8 @@ def make() -> str:
     body = [HEADER, preamble,
             r"\hypersetup{pdftitle={" + esc(title()) + r"},pdfsubject={" + esc(SUBTITLE) + "}}",
             r"\newtcolorbox{learnedbox}{boxbase,colback=brandlight,colframe=brand,title={What you learned\par}}",
+            r"\newtcolorbox{keyidea}{boxbase,colback=trybg,colframe=tryframe,fontupper=\sffamily\bfseries\large,"
+            r"title={\color{tryframe}Remember\par}}",
             r"\begin{document}", r"\frontmatter", _title_page(), _front_matter(), r"\mainmatter",
             r"\otherchapters"]
     body += [_chapter_tex(c) for c in plan.CHAPTERS if c.built]

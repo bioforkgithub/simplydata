@@ -71,8 +71,19 @@ table.check_if_same_as(other)
 # pandas job: comparing two tables cell by cell.
 table.show_differences_from(other)
 
+# ---- Step 10: Use the value a word gives back
+# count_rows() prints a sentence for you to read, and it also gives back the number 54, which is kept here in
+# n. Your program can work with n, for example double it. Nothing is taken out of the sentence: the number
+# comes back on its own.
+# pandas job: finding the number of rows (the number is given back to your program as well as printed).
+# +---------------------------------------------------------+
+# | The sentence is for you, the value is for your program. |
+# +---------------------------------------------------------+
+n = table.count_rows()
+print(n * 2)
+
 
 # ---- What you learned
 # You can take one column, one row or one cell out of a table. A column of numbers is ready for number words.
 # You can check a condition on every value or on any value, check the order of the rows, and compare two
-# tables.
+# tables. A word prints a sentence for you and gives back a value for your program.
