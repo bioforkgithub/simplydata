@@ -220,6 +220,9 @@ files, since no screen is needed. The tests run every chart without a screen on 
 (the list of words that appears as you type) still works: with VS Code's Remote-SSH extension it is the same as
 on your own computer, and in Jupyter or IPython on the server you press Tab. See [On a server](#on-a-server).
 
+**A chain of words stopped, or gave a different answer from pandas. What do I do?**
+Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/simplydata/issues/new/choose): chains should work as freely as pandas chains, and each one reported is fixed and then kept in the tests.
+
 ## What simplydata handles
 
 **717 words (commands) in 67 groups, with 661 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
