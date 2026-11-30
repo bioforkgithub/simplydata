@@ -710,6 +710,20 @@ class BaseNumbers:
                 f"simplydata has no step called .{name}() for {self._noun}.\n"
                 f"Did you mean {self._name}.{target}()?\nEvery step for {self._noun}: " + ", ".join(known)
             )
+        from .._errors import other_name_target
+        from .._other_names import OTHER_NAMES
+
+        for kind in ("ndarray", "numpy"):  # pointer sweep: NumPy's own names (grid.dtype, numbers.tolist, grid.T)
+            written = OTHER_NAMES[kind].get(name)
+            if written is None:
+                continue
+            word = other_name_target(written)
+            if written.startswith(("numbers.", "grid.", "block.")) and word not in known:
+                continue  # a word of another kind of numbers (grid.swap_rows_and_columns for numbers.T)
+            if written.startswith("numbers."):
+                written = self._name + written[len("numbers"):]
+            raise MissingWordError(f"simplydata has no step called .{name}().\nIn simplydata this is {written}.\n"
+                                   f'Type sdata.help("{word}") to learn more.')
         lines = [f"simplydata has no step called .{name}() for {self._noun}."]
         guesses = suggest(name, known)
         if guesses:

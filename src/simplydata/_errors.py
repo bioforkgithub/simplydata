@@ -122,6 +122,31 @@ def missing_sdata_word(name: str, known) -> MissingWordError:
     error = other_name_error("sdata", name)
     if error is not None:
         return error
+    from ._other_names import NUMBER_SPACES
+
+    # pointer sweep: a name sdata.help() knows from another list (sdata.fft, sdata.glm, sdata.zeros, sdata.cohens_d)
+    # points to its word on sdata. too: the table's, chart's and numbers' lists first, then NumPy's, SciPy's ...
+    # (not the str., dt. or groupby lists, where a name means something else). A name with more than one meaning
+    # (vstack: Polars' tables and NumPy's grids) gives each.
+    found = {}
+    for kind in ("table", "chart", "numbers", "block", *NUMBER_SPACES):
+        pointer = other_name_pointer(kind, name)
+        if pointer is not None:
+            found.setdefault(pointer, NUMBER_SPACES.get(kind, kind))
+    if found:
+        said = (next(iter(found)) if len(found) == 1
+                else "\n".join(f"  {kind}.{name}: {pointer}" for pointer, kind in found.items()))
+        words = " or ".join(dict.fromkeys(f'sdata.help("{other_name_target(p)}")' for p in found))
+        return MissingWordError(f"simplydata has no word called sdata.{name}.\n{said}\nType {words} to learn more.")
+    # sdata.draw_histogram(penguins, ...), as seaborn's sns.histplot(data, ...): a word of a chart or of a table
+    from .chart import Chart
+    from .table import Table
+
+    for owner, start in ((Chart, 'chart = sdata.chart(table), then chart'), (Table, "table")):
+        if not name.startswith("_") and callable(getattr(owner, name, None)):
+            return MissingWordError(f"simplydata has no word called sdata.{name}.\n.{name}() is a word of a "
+                                    f"{owner.__name__.lower()}: {start}.{name}(...).\n"
+                                    f'Type sdata.help("{name}") to learn more.')
     lines = [f"simplydata has no word called sdata.{name}."]
     guesses = suggest(name, [k for k in known if not k[0].isupper() and not k.startswith("_")])
     if guesses:
@@ -674,6 +699,12 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another "
                                           f"tool).\nIn simplydata this is {pointers[key]}.")
                 if key not in params and not takes_any:
+                    from ._option_pointers import option_pointer  # pointer sweep: R's and other tools' option names
+
+                    found = option_pointer(func.__name__, key, params)
+                    if found is not None:
+                        raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another "
+                                              f"tool).\n{found}")
                     raise option_error(func.__name__, key, params)
                 fixed[key] = value
             try:  # the values in brackets fit the word: never a raw Python TypeError (rule 4)

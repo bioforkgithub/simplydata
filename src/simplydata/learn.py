@@ -2844,9 +2844,17 @@ def _print_other_names(word) -> bool:
     from ._other_names import (NAMESPACE_FALLBACK, NAMESPACE_SHOWN, NUMBER_SPACES, PROBED_SPACES, other_name_parts,
                                other_name_space)
 
+    from ._other_names import OTHER_NAMES
+
     w = _normalise(str(word))
     parts = other_name_parts(w)
-    if parts is not None and parts[0] is not None:  # str.replace, Series.dt.year, df.groupby("x").filter, ax.hist
+    # a name with a dot is looked up whole first (pointer sweep): t.test, kappam.fleiss and Box.test are R's names,
+    # and the part after the dot (test, fleiss) never answers for them
+    whole = [(kind, other_name_pointer(kind, w)) for kind in OTHER_NAMES] if "." in w else []
+    whole = [(kind, pointer) for kind, pointer in whole if pointer is not None]
+    if whole:
+        found, shown = whole[:1] if len({p for _, p in whole}) == 1 else whole, w
+    elif parts is not None and parts[0] is not None:  # str.replace, Series.dt.year, df.groupby("x").filter, ax.hist
         kind, w = parts
         space = NAMESPACE_SHOWN.get(kind) or other_name_space(_normalise(str(word)))
         kinds = (kind, *NAMESPACE_FALLBACK.get(kind, ()))
@@ -2896,6 +2904,12 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
         _print_help_overview()
         return None
     if isinstance(word, str):
+        from ._other_names import OTHER_NAMES
+
+        whole = _normalise(word)
+        if "." in whole and any(whole in names for names in OTHER_NAMES.values()):  # t.test, kappam.fleiss: R names
+            _print_other_names(word)
+            return None
         keys = _lookup_all(word)
         if not keys:  # weather.draw_bars, students.save: a name of your own in front of a simplydata word
             from ._other_names import NUMBER_SPACES, QUALIFIERS, WORD_SPACES, other_name_parts
@@ -2952,10 +2966,13 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
     if not keys and _print_other_option(word):  # families for 100 %, batch 31: other names of options
         return None
     if not keys and isinstance(word, str):  # pl.DataFrame.show, pl.Series.clear: the library's name is a word too
-        from ._other_names import other_name_parts
+        from ._other_names import QUALIFIERS, other_name_parts
 
         parts = other_name_parts(_normalise(word))
-        if parts is not None and parts[0] is None and _normalise(word) != parts[1]:
+        # only pd., pl., DataFrame. ... in front (a name of your own in front was looked up above): t.test,
+        # lillie.test and SIGN.test are R names, never the old option test= (pointer sweep)
+        if (parts is not None and parts[0] is None and _normalise(word) != parts[1]
+                and set(_normalise(word).split(".")[:-1]) <= QUALIFIERS):
             keys = _lookup_all(parts[1])
             if not keys and _old_names(parts[1]):  # pl.DataFrame.row: an old name of a word (row is get_row)
                 return help(parts[1])

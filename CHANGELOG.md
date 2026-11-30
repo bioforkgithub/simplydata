@@ -5,6 +5,46 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: pointer sweep, from the walk-throughs of the user guides (2026-11-30)
+
+The user guides of pandas, Polars, NumPy, SciPy, statsmodels, matplotlib, seaborn and 43 R packages, replicated in
+simplydata, found names and options that users of those packages type first and that got no pointer, a wrong "did you
+mean", or the wrong help page, although simplydata does the job. They now point to the simplydata word or option, with
+an example. No new word, option, value or result-column name.
+
+- **R names with a dot are looked up whole.** `sdata.help("t.test")` (and `lillie.test`, `grubbs.test`, `SIGN.test`,
+  `exact.test`, `davies.test`, `roc.test`, `power.t.test`, `mk.test`, `Box.test`, `cpt.mean`, `return.level`,
+  `kappam.fleiss`, `pairwise.t.test` ...) said '"test=" is now called "test_method="' and showed the planning page:
+  the part after the dot answered for the whole name. It now points to the word (`t.test` to `compare_averages_of`,
+  `compare_average_to` and `compare_before_and_after`), and an R name simplydata does not know never gets the
+  `test=` note.
+- **Option names from R, statsmodels, SciPy, NumPy, matplotlib and seaborn point to the simplydata option** instead
+  of the bare option list or a wrong "did you mean": `mu=` is `value=`, `var_equal=True` is `test_method="student"`,
+  `paired=True` is `matched_by=` or `compare_before_and_after`, `p_adjust=` and `method="bh"` on
+  `compare_each_pair_of` say that Holm's correction is used, `family=` is `outcome=`, `random=`, `groups=` and `id=`
+  are `grouped_by=`, `re_formula=` is `own_slope_for=`, `corstr=` is `within_groups=`, `cov_type="HC3"` is
+  `robust_errors=True`, `typ=2` is `table_of_tests="type 2"`, `q=` and `tau=` are `for_percentile=`, `d=` is
+  `effect_size=`, `sig_level=` and `alpha=` are `significance=`, `axis=0` is `in_each="column"`, `args=` is `known=`,
+  `linewidth=` is `thickness=`, `alpha=` on a chart is `transparency=`, `marker=` is `shape=`, `figsize=` is
+  `chart.set_size()`, and more (the list is in `_option_pointers.py`).
+- **R function names and statsmodels classes point to the word**: `cohens_d`, `hedges_g`, `eta_squared` (it offered
+  `make_square`), `DunnTest`, `games_howell_test`, `ScheffeTest`, `TukeyHSD`, `multcompLetters`, `lme`, `aov_car`,
+  `multinom`, `polr` and `pool` (they offered `poles`), `mice`, `OLS`, `GLM`, `WLS`, `GLS`, `Logit`, `MixedLM`,
+  `PHReg`, `SurvfuncRight`, `AnovaRM`, `TTestIndPower`, `PCA`, `Factor`, `Table2x2`, `TreatmentEffect`, `resid`,
+  `get_forecast`, `add_constant` and more; `table.cohens_d(...)` and `table.mixedlm(...)` point too.
+- **Wrong pointers corrected**: `deming` and `mcreg` point to `fit_line(test_method="deming")` (not the standardised
+  major axis); `icc` names both `agreement_between` and the ICC that `explain(grouped_by=)` prints.
+- **`sdata.<name>` finds every list**: `sdata.fft`, `sdata.glm`, `sdata.cohens_d` and the other names `sdata.help()`
+  already knew point to their word, and `sdata.draw_histogram(...)` or `sdata.keep_rows_where(...)` say that the word
+  belongs to a chart or a table; a name with two meanings (`sdata.vstack`: Polars' tables, NumPy's grids) gives
+  both. NumPy's array names on numbers and grids (`grid.T`, `grid.dtype`, `grid.flat`, `numbers.tolist()`) point
+  to the word too.
+- **pandas and Polars guesses**: `filter_rows`, `select_columns`, `delete_rows`, `sort_rows`, `find_mean_of`,
+  `find_max_of`, `count_missing`, `check_if_empty`, `add_columns_from` and others point to the table word, and chart
+  guesses (`draw_ecdf`, `draw_regression`, `draw_dose_response`, `hide_spines`, `set_range`) to the chart word.
+- simplydata imported again: a line break written inside an f-string (the `make_random_numbers(5)` note) was a
+  `SyntaxError`.
+
 ### Fixed: silent wrong answers 2, from the walk-throughs of the R field guides (2026-11-30)
 
 Behaviour rule 3, on the R side: where simplydata gave another answer than the R package its sentence names, without a
