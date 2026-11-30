@@ -112,7 +112,7 @@ ENTRIES = [
         r_packages=("survival",),
         ours_r=("survival",),
         choices=("R itself loads the dataset (utils::data, from the data file that holds it: lung is kept in "
-                 "\"cancer\"); groups (factors) become text and R's NA empty cells; row names that carry information "
+                 "\"cancer\"); groups (factors) become categories in the order of R's levels and R's NA empty cells; row names that carry information "
                  "become a first column \"row name\".",),
         also="simplydata also checks that the package is installed and has that dataset (suggesting the nearest "
              "name), never downloads or installs anything, and lists the R package for sdata.show_packages_used().",

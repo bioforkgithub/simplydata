@@ -239,7 +239,7 @@ def test_cluster_errors(meadow):
     ("jaccard", [[0.1, 0.1, 0.1], [0, 0, 0], [0, 0, 0]]),  # vegdist(sp, "jaccard", binary = TRUE)
 ])
 def test_distances_match_vegdist(meadow, measure, expected):
-    result = meadow.find_distances_between_rows(measure=measure, names="plot")._frame.to_pandas()
+    result = meadow.find_distances_between_rows(columns=SPECIES, measure=measure, names="plot")._frame.to_pandas()
     assert result.columns[0] == "plot" and result.shape == (30, 31)
     picked = result.set_index("plot").iloc[[0, 8, 16], [1, 19, 29]].to_numpy()
     assert np.allclose(picked, expected, rtol=1e-12, atol=1e-12)
@@ -249,7 +249,7 @@ def test_distances_match_vegdist(meadow, measure, expected):
 
 def test_distances_jaccard_is_presence_absence(engine):
     data = pd.DataFrame({"site": ["a", "b", "c"], "x": [5, 1, 0], "y": [0, 2, 3], "z": [1, 0, 4]})
-    result = make(data, engine).find_distances_between_rows(measure="jaccard", names="site")._frame.to_pandas()
+    result = make(data, engine).find_distances_between_rows(columns=["x", "y", "z"], measure="jaccard", names="site")._frame.to_pandas()
     # a = {x, z}, b = {x, y}, c = {y, z}: 2 of the 3 species found in either are in only one
     assert result.set_index("site").loc["a", "b"] == pytest.approx(2 / 3)
 
@@ -257,7 +257,7 @@ def test_distances_jaccard_is_presence_absence(engine):
 def test_distances_without_names_and_with_empty_cells(engine, capsys):
     data = example_frame("meadow")
     data.loc[2, "moss"] = None
-    result = make(data, engine).find_distances_between_rows()._frame.to_pandas()
+    result = make(data, engine).find_distances_between_rows(columns=SPECIES)._frame.to_pandas()
     assert "1 row with an empty cell" in capsys.readouterr().out
     assert result.columns[0] == "row" and result["row"].tolist()[:3] == ["1", "2", "4"]
     assert result.shape == (29, 30)
@@ -267,15 +267,15 @@ def test_distance_errors(engine):
     data = pd.DataFrame({"site": ["a", "a", "c"], "x": [5, -1, 0], "y": [0, 2, 3]})
     t = make(data, engine)
     with pytest.raises(SimplydataError, match="cannot be below 0"):
-        t.find_distances_between_rows()
+        t.find_distances_between_rows(columns=["x", "y"])
     t2 = make(pd.DataFrame({"x": [1, 0, 3], "y": [2, 0, 1]}), engine)
     with pytest.raises(SimplydataError, match="nothing in it"):
-        t2.find_distances_between_rows()
+        t2.find_distances_between_rows(columns=["x", "y"])
     t3 = make(pd.DataFrame({"site": ["a", "a", "c"], "x": [1, 2, 3]}), engine)
     with pytest.raises(SimplydataError, match="more than once"):
-        t3.find_distances_between_rows(names="site")
+        t3.find_distances_between_rows(columns=["x"], names="site")
     with pytest.raises(SimplydataError, match="bray-curtis"):
-        t3.find_distances_between_rows(measure="bray")
+        t3.find_distances_between_rows(columns=["x"], measure="bray")
 
 
 # ---------------------------------------------------------------------------- NMDS
@@ -291,7 +291,7 @@ R_NMDS_BRAY = [(-0.078615, -0.049263), (-0.302451, -0.395405), (-0.412042, -0.14
 
 
 def test_nmds_matches_metamds(meadow, capsys, needs_r):
-    meadow.add_nmds()
+    meadow.add_nmds(columns=SPECIES)
     text = capsys.readouterr().out
     assert "stress = 0.195, usable" in text  # m1$stress = 0.194902988398863
     assert "Clarke" in text and 'vegan::metaMDS(vegdist(x, method = "bray"), k = 2' in text
@@ -323,19 +323,19 @@ def test_nmds_empty_cells_and_errors(engine, capsys, needs_r):
     data = example_frame("meadow")
     data.loc[0, "clover"] = None
     t = make(data, engine)
-    t.add_nmds(tries=3)
+    t.add_nmds(columns=SPECIES, tries=3)
     assert "1 row with an empty cell" in capsys.readouterr().out
     frame = t._frame.to_pandas()
     assert frame.loc[0, ["NMDS1", "NMDS2"]].isna().all() and frame["NMDS1"][1:].notna().all()
     with pytest.raises(SimplydataError, match="dimensions="):
-        t.add_nmds(dimensions=0)
+        t.add_nmds(columns=SPECIES, dimensions=0)
     with pytest.raises(SimplydataError, match="tries="):
-        t.add_nmds(tries=-1)
+        t.add_nmds(columns=SPECIES, tries=-1)
 
 
 # ---------------------------------------------------------------------------- PERMANOVA
 def test_compare_profiles_matches_adonis2(meadow, capsys, needs_r):
-    result = row(meadow.compare_profiles_of(for_each_group_in="grazed"))
+    result = row(meadow.compare_profiles_of(columns=SPECIES, for_each_group_in="grazed"))
     text = capsys.readouterr().out
     # R: set.seed(1); adonis2(vegdist(sp) ~ grazed, data = meadow, permutations = 999)
     assert result["statistic"] == pytest.approx(9.1438238530611, rel=1e-9)
@@ -362,7 +362,7 @@ def test_compare_profiles_matches_adonis2(meadow, capsys, needs_r):
     ("grazed", "jaccard", 1.7290369552548, 0.0581598710330635, 0.206, None, 0.001),
 ])
 def test_compare_profiles_other_cases(meadow, capsys, for_each, measure, f, r2, r_p, disp_f, disp_p, needs_r):
-    result = row(meadow.compare_profiles_of(for_each_group_in=for_each, measure=measure))
+    result = row(meadow.compare_profiles_of(columns=SPECIES, for_each_group_in=for_each, measure=measure))
     assert result["statistic"] == pytest.approx(f, rel=1e-9)
     assert result["R squared"] == pytest.approx(r2, rel=1e-9)
     assert result["p-value"] == pytest.approx(r_p)  # R's own p for the same seed
@@ -378,9 +378,10 @@ def test_compare_profiles_skips_empty_cells(engine, capsys, needs_r):
     data = example_frame("meadow")
     data.loc[3, "moss"] = None
     data.loc[5, "grazed"] = None
-    full = row(make(data, engine).compare_profiles_of(for_each_group_in="grazed", permutations=99))
+    full = row(make(data, engine).compare_profiles_of(columns=SPECIES, for_each_group_in="grazed", permutations=99))
     assert "2 rows with an empty cell" in capsys.readouterr().out
-    fewer = row(make(data.drop(index=[3, 5]), engine).compare_profiles_of(for_each_group_in="grazed", permutations=99))
+    fewer = row(make(data.drop(index=[3, 5]), engine).compare_profiles_of(columns=SPECIES, for_each_group_in="grazed",
+                                                                    permutations=99))
     assert full["statistic"] == pytest.approx(fewer["statistic"], rel=1e-12)
     assert full["count in no"] + full["count in yes"] == 28
 
@@ -393,12 +394,12 @@ def test_compare_profiles_errors(meadow):
     with pytest.raises(SimplydataError, match="permutations="):
         meadow.compare_profiles_of(for_each_group_in="grazed", permutations=0)
     with pytest.raises(SimplydataError, match="at least 2 rows in each group"):
-        meadow.compare_profiles_of(for_each_group_in="plot")
+        meadow.compare_profiles_of(columns=SPECIES, for_each_group_in="plot")
 
 
 def test_r_warnings_become_plain_notes(meadow, capsys, needs_r):
     # vegan::betadisper warns for semimetric distances such as Jaccard; simplydata passes it on once
-    meadow.compare_profiles_of(for_each_group_in="grazed", measure="jaccard")
+    meadow.compare_profiles_of(columns=SPECIES, for_each_group_in="grazed", measure="jaccard")
     out = capsys.readouterr().out
     assert out.count("some squared distances are negative and changed to zero") == 1
     assert "Note from R (vegan): some squared distances are negative and changed to zero." in out

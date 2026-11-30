@@ -544,8 +544,11 @@ FAMILIES = [
             Param("concentration", REQUIRED, ("kappa",), "kappa", "positive")],
            _vonmises, None, describe=lambda p: f"{_with(p, FAMILY['von mises'])} (angles in radians)",
            data="angle", fit="score",
-           r_fit="the closed form (average = circular mean; concentration solves A1(kappa) = mean resultant "
-                 "length, as R circular::mle.vonmises())"),
+           # fix batch "silent wrong answers 2": circular::mle.vonmises() uses Best and Fisher's approximation of
+           # A1's inverse (kappa 3.109 for the turtles, where the exact solution is 3.1225), so it is not "as R"
+           r_fit="the exact solution (average = circular mean; concentration solves A1(kappa) = mean resultant "
+                 "length exactly, SciPy vonmises.fit). R circular::mle.vonmises() solves it with Best and Fisher's "
+                 "approximation, so its concentration differs slightly"),
     # ---- counts
     Family("binomial", "binomial", ("binom",), True,
            [Param("tries", REQUIRED, ("size", "n", "trials"), "size", "whole"),

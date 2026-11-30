@@ -808,7 +808,7 @@ UNITS = {
             ("Which word adds the principal components PC1 and PC2?", "table.add_principal_components(how_many=2)"),
             ("Which word puts rows that are alike into groups?", "table.add_clusters(how_many=2)"),
             ("Which word tests whether groups differ in their make-up across many columns (PERMANOVA)?",
-             'table.compare_profiles_of(for_each_group_in="grazed")'),
+             'table.compare_profiles_of(columns=[...], for_each_group_in="grazed")'),
         ],
         task=['Meadow table: add 3 clusters and count the rows of each cluster across "field".'],
         solutions=[(_code('''

@@ -142,6 +142,22 @@ def percent_interval_needed(step, width, percents, significance):
     significance = _significance(step, significance)
     from . import power_r
 
+    if width < 1:  # fix batch "silent wrong answers 2": presize's conf.width = 0.05 is a share, not 0.05 points
+        readings = []
+        for points in (width, width * 100):
+            try:
+                readings.append(f"{math.ceil(power_r.prec_prop(percents[0] / 100, points / 100, significance) - 1e-9):,}"
+                                " values")
+            except SimplydataError:  # no R here: the readings without the numbers
+                readings.append("R presize gives the number")
+        raise SimplydataError(
+            f"interval_width={_num(width)} with percents= could mean two things, so it stops:\n"
+            f"  {_num(width)} percentage points from end to end (simplydata's unit, as percents=): {readings[0]}\n"
+            f"  a share of 1, as R presize::prec_prop(conf.width = {_num(width)}) reads it, so {_num(width * 100)} "
+            f"percentage points: {readings[1]}\n"
+            f"    sdata.find_how_many_needed(interval_width={_num(width * 100)}, percents=[{_num(percents[0])}])\n"
+            "interval_width= is in percentage points; a width under 1 point is taken as this slip, because it would "
+            "need a very large study.")
     exact = power_r.prec_prop(percents[0] / 100, width / 100, significance)
     needed = math.ceil(exact - 1e-9)
     level = _num((1 - significance) * 100)

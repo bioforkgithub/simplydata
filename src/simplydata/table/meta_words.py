@@ -725,7 +725,11 @@ class MetaWords:
         info["small_ran"] = True
         info["trimfill_ran"] = out.get("trimfill") is not None
         test = "Peters' test, for risk and odds ratios from counts" if info["peters"] else "Egger's regression test"
-        print(f"Small-study effects ({test}): "
+        # fix batch "silent wrong answers 2": which Egger test; metafor's own regtest() default is another variant
+        said = test if info["peters"] else (
+            "Egger's regression test, the classic weighted regression, as R metafor::regtest(model = \"lm\"); "
+            "metafor's default regtest() is the mixed-effects version and gives another p-value")
+        print(f"Small-study effects ({said}): "
               + _p_meta(_value(e["p"]), if_none="small and large studies truly showed the same effect",
                         this="a link between study size and effect this strong or stronger",
                         not_shown="that there are no small-study effects",

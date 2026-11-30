@@ -273,10 +273,11 @@ def anosim(x, measure, groups, permutations, seed):
     return {k: (float(v[0]) if k != "distances" else np.asarray(v, dtype=float)) for k, v in found.items()}
 
 
-def simper(x, groups, columns):
-    """vegan::simper(permutations = 0) and its summary: one table per pair of groups. simper keeps the contribution
-    of each column for each pair of rows from two different groups, so its memory grows with those pairs x the
-    columns, checked first."""
+def simper(x, groups, columns, permutations=0, seed=None):
+    """vegan::simper(permutations = ...) and its summary: one table per pair of groups (with the permutation p-value
+    of each column, p, when permutations is above 0; set.seed(seed) first). simper keeps the contribution of each
+    column for each pair of rows from two different groups, so its memory grows with those pairs x the columns,
+    checked first."""
     sizes = [int(s) for s in Counter(str(g) for g in groups).values()]
     between = (sum(sizes) ** 2 - sum(s * s for s in sizes)) // 2  # pairs of rows from two different groups
     per_pair = R_BYTES_PER_PAIR["simper pair"] + len(columns) * R_BYTES_PER_PAIR["simper column"]
@@ -285,9 +286,13 @@ def simper(x, groups, columns):
                 f"{between:,} pairs of rows from two different groups",
                 "To go on, keep fewer rows first (table.keep_random_rows(..., for_each_group_in=..., with_seed=1) "
                 "keeps the same number from each group), or fewer columns with columns=[...].")
-    code = ("colnames(x) <- simplydata_columns; g <- factor(g); s <- summary(vegan::simper(x, g, permutations = 0)); "
+    permutations = int(permutations)
+    seeded = f"set.seed({int(seed)}); " if permutations and seed is not None else ""
+    p_part = ", p = t$p" if permutations else ""
+    code = (f"{seeded}colnames(x) <- simplydata_columns; g <- factor(g); "
+            f"s <- summary(vegan::simper(x, g, permutations = {permutations})); "
             "lapply(s, function(t) list(column = rownames(t), average = t$average, sd = t$sd, ratio = t$ratio, "
-            "ava = t$ava, avb = t$avb, cumsum = t$cumsum))")
+            f"ava = t$ava, avb = t$avb, cumsum = t$cumsum{p_part}))")
     found = _call(code, "SIMPER (R vegan::simper())", source="vegan::simper", x=x, g=groups,
                   simplydata_columns=np.array([str(c) for c in columns], dtype=object))
     return {pair: {k: (np.asarray(v, dtype=float) if k != "column" else [str(c) for c in v]) for k, v in t.items()}

@@ -2694,9 +2694,13 @@ class StatTestWords:
         row.update({"effect size name": "strength of the link, 0 (none) to 1 (complete) (Cramer's V)",
                     "effect size": v, "effect size 95 % CI low": v_ci["low"], "effect size 95 % CI high": v_ci["high"],
                     "rows": n, "smallest expected count": float(expected.min())})
-        first = (f"Comparing {what} ({size} table, {n} {unit}): Cramer's V = {_num(v)} ("
+        first = (f"Comparing {what} ({size} table, {n} {unit}): Cramer's V = {_num(v)} (unadjusted; "
                  + (interval_text(v_ci["low"], v_ci["high"])[2:-1] + "; " if not v_ci["note"] else "")
                  + "0 means no link, 1 a complete link).")
+        # fix batch "silent wrong answers 2": R effectsize 1.0's cramers_v() now corrects for bias by default
+        sided = ("", "") if v_ci["note"] else (" with a two-sided interval", ", with a one-sided interval")
+        first += (f" Unadjusted, as R effectsize::cramers_v(adjust = FALSE){sided[0]}; effectsize's "
+                  f"default (adjust = TRUE) corrects it for bias and gives a smaller V{sided[1]}.")
         print(first)
         print(_p_sentence(p, unrelated or f'"{column}" and "{for_each}" were truly unrelated',
                           "differences this big or bigger", "that they are unrelated"))

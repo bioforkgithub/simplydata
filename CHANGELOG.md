@@ -5,6 +5,47 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: silent wrong answers 2, from the walk-throughs of the R field guides (2026-11-30)
+
+Behaviour rule 3, on the R side: where simplydata gave another answer than the R package its sentence names, without a
+word, it now gives R's answer, stops and shows both readings, or says the difference in the sentence. No new word,
+option, value or result-column name.
+
+- **`sdata.compare_to_truth(670, 202, 74, 640)` stops and shows both readings.** R `epiR::epi.tests()` reads four
+  numbers as a 2 x 2 table row by row (true positives, false positives, false negatives, true negatives:
+  sensitivity 90.1 %); in the order of simplydata's options (found, missed, false alarms, correct negatives) the same
+  numbers gave sensitivity 76.8 % without a word. The message shows the sensitivity and specificity of each reading
+  and the call by name for each; the counts are now given by name only.
+- **`compare_profiles_of`, `add_nmds` and `find_distances_between_rows` need `columns=`**, as the four other
+  community words already did. Without it they took every number column, so after putting vegan's two tables side by
+  side the row-number column and A1 were counted as species (PERMANOVA R squared 0.413 instead of vegan's 0.342, NMDS
+  stress 0.091 instead of 0.118). The message lists the number columns to copy from.
+- **SIMPER honours `permutations=`.** `compare_profiles_of(..., show="contributions")` dropped `permutations=` (the
+  method line said `permutations = 0`); it now runs `vegan::simper(permutations = 999)` by default, as vegan does,
+  after `set.seed(with_seed)`, and gives each column's permutation p-value in a `p-value` column (equal to vegan's).
+- **Defaults that differ from the R package are said in the sentence:** Cramer's V is the unadjusted V (effectsize's
+  default `adjust = TRUE` corrects it for bias); `add_nmds` does not transform the counts, and when the largest value
+  is above 9 a note says that `metaMDS()`'s default would take square roots and Wisconsin-standardise first;
+  `measure="jaccard"` is called presence/absence Jaccard everywhere, with a note that vegan's default Jaccard is
+  quantitative; the von Mises fit no longer says "as R circular::mle.vonmises()" (that uses an approximation and
+  gives kappa 3.109 where the exact solution is 3.12); factor analysis says that `psych::fa()` would keep the rows
+  with an empty cell (pairwise correlations); the balance table says that yes/no columns are standardised
+  (`cobalt::bal.tab(binary = "std")`; cobalt's default shows them raw); `match_within=` says that MatchIt's own
+  `caliper=` is on the score, not its logit; Egger's test is named as `metafor::regtest(model = "lm")` (metafor's
+  default is the mixed-effects version); `check_on_left_out_rows=True` says the number of parts cv.glm really uses
+  (11 for 32 rows, not 10).
+- **`find_how_many_needed(interval_width=0.05, percents=[10])` stops and shows both readings**: 0.05 percentage
+  points (5,531,704 values) or a share of 1, as presize's `conf.width = 0.05` (5 points, 557 values).
+- **The note of `sdata.compare_risks` and `sdata.compare_rates` is true now.** It said "as R takes counts in the
+  order they are given", but R's count functions (`prop.test()`, `poisson.test()`, `epiR::epi.2by2()`) put the first
+  group given on top of the ratio, while simplydata compares against it. The note now says which group is on top
+  and which `against=` gives R's way round (risk ratio 4.01 as epi.2by2, instead of 0.250). The numbers are as
+  before.
+- **R datasets keep R's order of factor levels.** `sdata.get_example(name, from_r_package=)` turned factors into
+  text, so `explain()` and the other words took the first value in A to Z order as the baseline. Factors are now
+  categories in the order of R's levels (as `turn_into_categories` makes them), so `warpbreaks` gives tension "M"
+  and "H" against "L", as R `lm(breaks ~ tension)`.
+
 ### Fixed: silent wrong answers, from the walk-throughs of the NumPy, SciPy, pandas, statsmodels and SymPy guides (2026-11-30)
 
 Behaviour rule 3: where simplydata gave a wrong or misleading answer without a word, it now gives the right answer

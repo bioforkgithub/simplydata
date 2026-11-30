@@ -402,6 +402,19 @@ def compare_many(words, column, using, against, outcome, grouped_by, in_order, l
     return _new_rows_table(words, rows)
 
 
+def _cv_glm_parts(n, asked=LEFT_OUT_PARTS):
+    """The number of parts R boot::cv.glm(K = asked) really uses for n rows: when n rows cannot be split into asked
+    parts of about equal size, it takes the nearest of round(n / 1), round(n / 2), ... round(n / (n %/% 2)), the
+    first of two that are as near (cv.glm's own rule; 32 rows and K = 10 give 11). Fix batch "silent wrong answers
+    2": the sentence says the number R used, not the one asked for."""
+    sizes = list(dict.fromkeys(round(n / j) for j in range(1, n // 2 + 1)))  # Python's round, as R's, takes a
+    # half to the even number
+    if asked in sizes:
+        return asked
+    nearest = min(abs(s - asked) for s in sizes)
+    return next(s for s in sizes if abs(s - asked) == nearest)
+
+
 def _left_out_check(words, column, models, outcome, grouped_by, with_seed):
     from .checking_r import left_out_rows
 
@@ -421,15 +434,16 @@ def _left_out_check(words, column, models, outcome, grouped_by, with_seed):
                               f"{LEFT_OUT_PARTS} parts must hold enough rows to predict.")
     if any(m[0].get("out_of") or m[0].get("time") for m in fitted):
         raise SimplydataError("check_on_left_out_rows=True cannot be used with time= or out_of= yet.")
-    out = left_out_rows([m[0] for m in fitted], with_seed, LEFT_OUT_PARTS)
+    parts = _cv_glm_parts(n)
+    out = left_out_rows([m[0] for m in fitted], with_seed, parts)
     error = {"numbers": "mean squared error", "yes or no": "Brier score", "counts": "mean squared error"}[outcome]
     what = {"numbers": "the average squared distance between the value and the prediction",
             "yes or no": "the average squared distance between the predicted chance and what happened (0 or 1)",
             "counts": "the average squared distance between the count and the prediction"}[outcome]
     how_many = f"{len(fitted)} models" if len(fitted) > 1 else "the model"
     print(f'Checking {how_many} of "{column}" on rows {"they" if len(fitted) > 1 else "it"} did not see ({n} rows): the '
-          f"rows were split into {LEFT_OUT_PARTS} parts at random (with_seed={with_seed}); each part was left out once "
-          f"and predicted by a model fitted to the other {LEFT_OUT_PARTS - 1}.")
+          f"rows were split into {parts} parts at random (with_seed={with_seed}); each part was left out once "
+          f"and predicted by a model fitted to the other {parts - 1}.")
     rows = []
     for i, (model, pieces, _) in enumerate(fitted):
         formula = f"{_r_name(column)} ~ " + " + ".join(pieces)
@@ -446,10 +460,13 @@ def _left_out_check(words, column, models, outcome, grouped_by, with_seed):
         print(f"Lowest error on the left-out rows: {rows[best]['term']}. The split is random, so small differences can "
               "change with another with_seed=.")
     family = {"numbers": "gaussian", "yes or no": "binomial", "counts": "poisson"}[outcome]
-    print(f"Method: R boot::cv.glm(d, glm(..., family = {family}), K = {LEFT_OUT_PARTS}) after set.seed({with_seed}) "
+    print(f"Method: R boot::cv.glm(d, glm(..., family = {family}), K = {parts}) after set.seed({with_seed}) "
           "for each model (the same split for every model): delta[1] is the error on the left-out rows, delta[2] that "
-          f"error adjusted for fitting to {LEFT_OUT_PARTS - 1} parts of the rows instead of all (Davison & Hinkley "
-          f"1997). cv.glm's own default leaves out one row at a time; simplydata sets K = {LEFT_OUT_PARTS}.")
+          f"error adjusted for fitting to {parts - 1} parts of the rows instead of all (Davison & Hinkley "
+          f"1997). cv.glm's own default leaves out one row at a time; simplydata sets K = {LEFT_OUT_PARTS}"
+          + (f", and {n} rows cannot be split into {LEFT_OUT_PARTS} parts of about equal size, so cv.glm uses the "
+             f"nearest number of parts that can, K = {parts} (R cv.glm(K = {LEFT_OUT_PARTS}) does the same, with a "
+             "warning)." if parts != LEFT_OUT_PARTS else "."))
     return _new_rows_table(words, rows)
 
 

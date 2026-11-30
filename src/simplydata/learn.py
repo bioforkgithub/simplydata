@@ -1252,15 +1252,18 @@ HELP_EXAMPLES = {
         table.count_rows(for_each_group_in="cluster", across="grazed")
         fit = table.add_clusters(how_many=2, test_method="hierarchical", linkage="weighted", show="tree fit")"""),
     "table.find_distances_between_rows": _tx("meadow", """\
-        distances = table.find_distances_between_rows(measure="bray-curtis", names="plot")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+        distances = table.find_distances_between_rows(columns=plants, measure="bray-curtis", names="plot")
         distances.show_first_rows(3)
-        allowing = table.find_distances_between_rows(measure="mahalanobis", names="plot")"""),
+        allowing = table.find_distances_between_rows(columns=plants, measure="mahalanobis", names="plot")"""),
     "table.add_nmds": _tx("meadow", """\
-        table.add_nmds(measure="bray-curtis")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+        table.add_nmds(columns=plants, measure="bray-curtis")
         chart = table.start_chart()
         chart.draw_dots(x="NMDS1", y="NMDS2", colour="grazed")
         chart.save("meadow_nmds.png")"""),
-    "table.compare_profiles_of": _tx("meadow", 'table.compare_profiles_of(for_each_group_in="grazed")'),
+    "table.compare_profiles_of": _tx("meadow", """        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+        table.compare_profiles_of(columns=plants, for_each_group_in="grazed")"""),
     # S3c-1: communities and resistomes (sdata.get_example("resistome"), made up)
     "table.add_diversity_columns": _tx("resistome", f"""\
         table.add_diversity_columns(columns={_SIX_GENES})
@@ -5244,14 +5247,17 @@ LESSONS = [
              "distance for counts, and NMDS draws a map that keeps the order of the distances.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("meadow"))', "The meadow table."),
-                ('distances = table.find_distances_between_rows(measure="bray-curtis", names="plot")',
+                ('plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]',
+                 "The ten plant columns: the counts that make up each plot (the words that compare whole "
+                 "make-ups need them named, so a column such as a row number is never counted as a plant)."),
+                ('distances = table.find_distances_between_rows(columns=plants, measure="bray-curtis", names="plot")',
                  "A table of the Bray-Curtis distance between every pair of plots: 0 means the same "
                  "plants in the same numbers, 1 means nothing in common."),
                 ("distances.show_first_rows(3)", "Look at the first rows."),
-                ('table.add_nmds(measure="bray-curtis")',
+                ('table.add_nmds(columns=plants, measure="bray-curtis")',
                  "Non-metric multidimensional scaling (NMDS): adds NMDS1 and NMDS2. The stress (0.195) "
                  "says how well the map keeps the distances: usable."),
-                ('table.compare_profiles_of(for_each_group_in="grazed")',
+                ('table.compare_profiles_of(columns=plants, for_each_group_in="grazed")',
                  "Do grazed and ungrazed plots differ in make-up? PERMANOVA tests all ten plants at "
                  "once: grazing explains 25 % of the differences (p = 0.001)."),
                 ("chart = table.start_chart()", "Start a chart."),
@@ -5287,7 +5293,7 @@ LESSONS = [
             'Add principal components of "hours", "sleep", "marks" and "days_absent" in '
             'sdata.get_example("school"). Which columns weigh most in PC1?',
             "Make an NMDS map of the meadow in 3 dimensions. Is the stress lower than in 2?",
-            'Do the three fields differ in make-up? Use compare_profiles_of with for_each_group_in="field".',
+            'Do the three fields differ in make-up? Use compare_profiles_of with the plants and for_each_group_in="field".',
             'Cluster the meadow plots with test_method="hierarchical". Do the clusters match the grazing?',
         ],
         solutions=[
@@ -5300,13 +5306,15 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("meadow"))
-                table.add_nmds(measure="bray-curtis", dimensions=3)"""),
+                plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+                table.add_nmds(columns=plants, measure="bray-curtis", dimensions=3)"""),
              "Yes: the stress drops from 0.195 to 0.127. That is still in the usable band (good is below "
              "0.1), but the map keeps the distances clearly better."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("meadow"))
-                table.compare_profiles_of(for_each_group_in="field")"""),
+                plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+                table.compare_profiles_of(columns=plants, for_each_group_in="field")"""),
              "The fields explain 12 % of the differences, much less than grazing (25 %); a difference "
              "this big would turn up in about 5 of 100 studies even if the fields had the same make-up "
              "(p = 0.053). The spread check finds no sign of a difference in spread (p = 0.53)."),
