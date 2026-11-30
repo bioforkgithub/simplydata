@@ -337,6 +337,16 @@ class BaseTable:
         object.__setattr__(self, "_changed_at", (where_your_code_is(), self._history[-1]))
         return self
 
+    def _crash_stop(self, word: str, error) -> str | None:
+        """The friendly stop for a word that broke with a Python error on a table with no rows (left empty by an
+        earlier step, such as show_rows_with_outliers that found none), or None (_errors.friendly)."""
+        frame = self.__dict__.get("_frame")
+        if frame is None or len(frame):
+            return None
+        history = self.__dict__.get("_history") or []
+        after = f': the table is empty after the step "{history[-1][0]}"' if history else ""
+        return f"The table has no rows{after}, so .{word}() has nothing to work on."
+
     def _undo_reminder(self) -> str:
         """A line for an error: an earlier step of the same statement changed the table (table/_same_line.py)."""
         try:
@@ -889,7 +899,7 @@ class BaseTable:
         show(numbered(part, whole_from=self._frame))
         from .._shown_once import mark_shown
 
-        return mark_shown(self._new_table(_independent(part)))
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
     @friendly
     def show_last_rows(self, rows=5):
@@ -902,7 +912,7 @@ class BaseTable:
         show(numbered(part, len(self._frame) - len(part), whole_from=self._frame))
         from .._shown_once import mark_shown  # as pandas tail(): the rows, as a new table (decision D8)
 
-        return mark_shown(self._new_table(_independent(part)))
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
     @friendly
     def get_column_names(self):

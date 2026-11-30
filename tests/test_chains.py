@@ -381,6 +381,19 @@ def test_a_notebook_does_not_show_the_rows_a_second_time_in_the_same_cell(monkey
     capsys.readouterr()
 
 
+def test_rows_given_back_by_show_last_rows_are_numbered_afresh(capsys):
+    last = marks().show_last_rows(3)
+    assert last.as_pandas().index.tolist() == [0, 1, 2]  # as every table: no gaps or offsets underneath (D4)
+    capsys.readouterr()
+
+
+def test_a_word_on_a_table_left_without_rows_stops_with_words(capsys):
+    none = marks().show_rows_with_outliers("marks", for_each_group_in="subject")  # no outliers: 0 rows
+    with pytest.raises(SimplydataError, match="The table has no rows, so .compare_shape_to.. has nothing"):
+        none.compare_shape_to("marks", "normal", for_each_group_in="class")
+    capsys.readouterr()
+
+
 # ---------------------------------------------------------------- the sweep's own chains, run again
 # (id in chain_sweep_results.csv, kind, practice table, setup lines, steps, what must hold now)
 SWEEP_CHAINS = [('L1t2552',
