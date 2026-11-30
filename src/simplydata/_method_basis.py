@@ -1027,7 +1027,8 @@ BASIS["table.compare_shape_to"] = _b(
     "Against the normal distribution: the Shapiro-Wilk test (as R shapiro.test()). Against another named shape: "
     "the Anderson-Darling test with a parametric-bootstrap p-value (9999 samples, seed 1).",
     "test_method=\"lilliefors\", \"dagostino\", \"jarque-bera\"; a distribution object (Kolmogorov-Smirnov or "
-    "Cramér-von Mises).",
+    "Cramér-von Mises); samples= and with_seed= for the bootstrap p-value (refused by the other tests, whose "
+    "p-value is not simulated).",
     "Shapiro-Wilk is among the most powerful normality tests against most alternatives (Shapiro & Wilk 1965; Yap & "
     "Sim 2011). With estimated parameters the Anderson-Darling table p-values do not hold (Stephens 1974), so the "
     "p-value comes from a parametric bootstrap (Stute, González Manteiga & Presedo Quindimil 1993).",
@@ -3600,10 +3601,11 @@ BASIS["dist.show_summary"] = _b(
     "Excess kurtosis is the form SciPy and most software give, so 0 means as heavy-tailed as the normal "
     "distribution.", (), "P3", "An entropy SciPy cannot work out is left empty.", "convention")
 BASIS["dist.make_random_numbers"] = _b(
-    "NumPy's generator (PCG64) seeded with with_seed=1, so the same seed gives the same numbers.",
-    "with_seed= any whole number, or None for different numbers each time; rows= and columns= for a grid.",
-    "A fixed seed makes every example and analysis repeatable; the printout says R's generator differs, so R's "
-    "numbers will not match.", (), "P5", "", "starting value")
+    "NumPy's generator (PCG64) with no seed, so every call draws new numbers, as SciPy's rvs() and R's rnorm().",
+    "with_seed= any whole number for the same numbers every time; rows= and columns= for a grid.",
+    "A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch "
+    "\"silent wrong answers\", 2026-11-30); the printout says whether a seed was used, and that R's generator "
+    "differs, so R's numbers will not match.", (), "P3", "", "starting value")
 BASIS["dist.draw_chart"] = _b(
     "The density curve from the 0.1 % to the 99.9 % point at 200 evenly spaced places; bars of each chance for "
     "count distributions.",

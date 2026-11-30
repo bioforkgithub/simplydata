@@ -813,22 +813,39 @@ class RandomPickWords:
 
 
 # ====================================================================== sdata.count_ways_to_choose / to_order (P23)
-def _two_counts(step, how_many, out_of):
+def _two_counts(step, how_many, out_of, more=()):
+    """The two counts. Two numbers by position in SciPy's order (comb(10, 3): 10 things, choose 3) are read that way,
+    with a note, when the first is the bigger, so count_ways_to_choose(10, 3) is 120, not 0 (behaviour rule 3)."""
     example = f"sdata.{step}(3, out_of=10)"
+    if len(more) > 1 or (more and out_of is not None):
+        raise SimplydataError(f"sdata.{step}() takes how many to pick and out_of=, two numbers.\nFor example:  "
+                              f"{example}")
+    if more:
+        out_of = more[0]
     for option, value in (("the first number", how_many), ("out_of=", out_of)):
         if not isinstance(value, _nb.Integral) or isinstance(value, bool) or value < 0:
             raise SimplydataError(f"sdata.{step}() needs {option} as a whole number, 0 or more.\nFor example:  {example}")
-    return int(how_many), int(out_of)
+    k, n = int(how_many), int(out_of)
+    if more and k > n:
+        k, n = n, k
+        print(f"Read as picking {k} out of {n} (SciPy's order: special.{'comb' if 'choose' in step else 'perm'}({n}, "
+              f"{k})), since {n} cannot be picked out of {k}. Written by name:  sdata.{step}({k}, out_of={n})")
+    elif k > n:
+        print(f"Note: there are only {n} to pick from, so {k} cannot be picked: 0 ways. For {n} out of {k} write "
+              f"sdata.{step}({n}, out_of={k}).")
+    return k, n
 
 
 @friendly
-def count_ways_to_choose(how_many=None, out_of=None) -> int:
+def count_ways_to_choose(how_many=None, *more, out_of=None) -> int:
     """How many ways there are to choose some things out of more, when the order does not matter. sdata.count_ways_to_choose(3, out_of=10)
 
     "10 choose 3" = 120: the groups of 3 that can be made from 10. Exact whole numbers, however big. SciPy
-    special.comb(10, 3, exact=True); R choose(10, 3).
+    special.comb(10, 3, exact=True); R choose(10, 3). Two numbers by position in SciPy's order,
+    count_ways_to_choose(10, 3), are read as 3 out of 10, with a note saying so; with out_of= by name a number
+    bigger than out_of gives 0 ways, with a note.
     """
-    k, n = _two_counts("count_ways_to_choose", how_many, out_of)
+    k, n = _two_counts("count_ways_to_choose", how_many, out_of, more)
     from scipy import special
 
     ways = int(special.comb(n, k, exact=True))
@@ -838,13 +855,14 @@ def count_ways_to_choose(how_many=None, out_of=None) -> int:
 
 
 @friendly
-def count_ways_to_order(how_many=None, out_of=None) -> int:
+def count_ways_to_order(how_many=None, *more, out_of=None) -> int:
     """How many ways there are to pick some things out of more in order (first, second ...). sdata.count_ways_to_order(3, out_of=10)
 
     10 x 9 x 8 = 720: the orders of 3 that can be made from 10. Exact whole numbers. SciPy special.perm(10, 3,
-    exact=True); R factorial(10) / factorial(7).
+    exact=True); R factorial(10) / factorial(7). Two numbers by position in SciPy's order, count_ways_to_order(10, 3),
+    are read as 3 out of 10, with a note saying so.
     """
-    k, n = _two_counts("count_ways_to_order", how_many, out_of)
+    k, n = _two_counts("count_ways_to_order", how_many, out_of, more)
     from scipy import special
 
     ways = int(special.perm(n, k, exact=True))
