@@ -15,6 +15,7 @@ import glob
 import dataclasses
 import io
 import keyword
+import math
 import os
 import re
 import tempfile
@@ -543,6 +544,8 @@ def _read_one(source, kind, size, label, sheet=None, fast=False, keep_fast=False
         found = _names_without_spaces(found, label)
         if "column_names" in options:
             _names_as_first_row_note(found, label)
+        else:
+            _number_names_note(found, label)
     if "read_as_text" in options:
         _check_read_as_text(found, options["read_as_text"], label)
     if "columns" in options:  # in the order given (pandas usecols= and Polars columns= keep the file's order)
@@ -651,6 +654,28 @@ def _ends_with_separator(source, sep, label, options, width) -> bool:
 
 def _quoted_names(names) -> str:
     return ", ".join(f'"{name}"' for name in names)
+
+
+def _number_names_note(found, label):
+    """A file of numbers without a line of names (np.loadtxt's usual file): pandas, and so simplydata, takes the first
+    line as the column names, so that line is not in the table. When every name is a number, say so and show how to
+    keep it as a row (pandas read_csv(header=None, names=...))."""
+    names = [str(c).strip() for c in found.columns]
+    if not names:
+        return
+    for name in names:
+        try:
+            if not math.isfinite(float(name)):
+                return
+        except ValueError:
+            return
+    width = len(names)
+    letters = [f'"{chr(97 + i)}"' for i in range(min(width, 3))]
+    example = "[" + ", ".join(letters) + (", ..." if width > 3 else "") + "]"
+    shown = ", ".join(names[:6]) + (" ..." if width > 6 else "")
+    print(f'Note: every column name in "{label}" is a number ({shown}). If that first line is data, not names, it is '
+          f"not in the table: read the file with column_names={example} (one name for each of the {width} columns) "
+          "to keep it as the first row.")
 
 
 def _names_without_spaces(found, label):
