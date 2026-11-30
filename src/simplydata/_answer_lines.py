@@ -42,7 +42,9 @@ def hide_answer_lines() -> HiddenAnswerLines:
     Inside the block simplydata's words do not print their answer sentences, "Method:" lines or result tables.
     Every word still gives back the same value. Notes (the lines that start with "Note:"), errors, warnings, your
     own print(), the show_ words and sdata.help still show, and charts are still drawn. The sentences come back when
-    the block ends, also when an error stops it. It works only as a block: without with, nothing is hidden.
+    the block ends, also when an error stops it. It works only as a block: without with, nothing is hidden, and
+    the next word says so. Kept for later, h = sdata.hide_answer_lines(), a word called before with h: says so too.
+    Only the thread that opened the block is quiet: threads started inside it print as usual.
     As Python contextlib.redirect_stdout and R suppressMessages(), except that the notes still show.
     """
     _errors._QUIET.not_as_block = True  # cleared by with; otherwise the next word says it works as a block

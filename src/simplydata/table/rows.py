@@ -2190,8 +2190,8 @@ class RowWords:
         table.show()   table.show(rows=10)   table.show(rows=range(3, 6))   (with sdata.get_example("marks"))
         A table with more than 1,000 rows shows its first 1,000; choose another number with rows=.
         rows=range(3, 6) shows rows 3, 4 and 5, and rows=[3, 5, 9] those rows in that order, counting from 1 (as
-        df.iloc[2:5] and df.iloc[[2, 4, 8]] in pandas). Rows are numbered from 1, the numbers
-        keep_rows_by_position() takes. The table does not change.
+        df.iloc[2:5] in pandas). Each row can be listed once, as in keep_rows_by_position(). Rows are numbered from
+        1, the numbers keep_rows_by_position() takes. The table does not change.
         """
         import pandas as pd
 

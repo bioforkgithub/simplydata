@@ -342,7 +342,7 @@ def test_cell_at_empty_cell_and_dates(engine):
 def test_cell_at_says_when_a_cell_is_empty(engine, capsys):
     t = _engine_table(pd.DataFrame({"marks": [1.0, None, 3.0]}), engine)
     t.get_cell_at(row=2, column="marks")
-    assert 'Row 2, column "marks" is empty.' in capsys.readouterr().out
+    assert 'Note: row 2, column "marks" is empty.' in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("call, message", [

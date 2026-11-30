@@ -208,3 +208,155 @@ def test_help_and_the_other_names_point_to_it(capsys):
         assert "sdata.hide_answer_lines()" in capsys.readouterr().out, other
     with pytest.raises(AttributeError, match="hide_answer_lines"):
         sdata.quiet  # noqa: B018 - a name from another tool never runs, it points to the word
+
+
+# ---------------------------------------------------------------- review fixes (each fails on 6e1ea0a)
+def test_a_note_lets_by_only_the_lines_indented_deeper_than_itself(capsys):
+    """The repeated-measures ANOVA prints an indented note, then its answer lines at the same indent: 6e1ea0a let
+    those answer lines through after the note."""
+    capsys.readouterr()
+    with sdata.hide_answer_lines():
+        _package_print(
+            'print(\'Comparing the average "marks" with a repeated-measures ANOVA: 10 "name" each measured.\')\n'
+            'print(\'  Note: 2 "name" left out by afex; the averages below are of the rest.\')\n'
+            'print(\'  average "marks" for each "subject": Maths 61, Science 66\')\n'
+            'print(\'  "subject": F = 3.2, df = 1 and 9; p = 0.04.\')\n'
+            'print("  Note: White\'s test is left out: there are too few rows.")\n'
+            'print("  A large p-value does not show that the spread is the same everywhere.")\n'
+            'print("  Note: an indented note")\n'
+            'print("      with its own detail, indented deeper")\n'
+            'print("  back at the note\'s indent: an answer line")\n')
+    out = capsys.readouterr().out
+    assert out == ('  Note: 2 "name" left out by afex; the averages below are of the rest.\n'
+                   "  Note: White's test is left out: there are too few rows.\n"
+                   "  Note: an indented note\n      with its own detail, indented deeper\n")
+
+
+def _package_words():
+    """Two words of simplydata (made with friendly in a file inside the package): one ends with a note, the other
+    prints a table whose first line is indented."""
+    folder = os.path.dirname(os.path.abspath(_errors.__file__))
+    found = {"friendly": _errors.friendly}
+    exec(compile('@friendly\n'
+                 'def ends_with_a_note():\n'
+                 '    print("Answer A.")\n'
+                 '    print("Note: something.")\n'
+                 '@friendly\n'
+                 'def prints_a_table():\n'
+                 '    print("   name class")\n'
+                 '    print("1  Asha     A")\n',
+                 os.path.join(folder, "_printing_for_a_test.py"), "exec"), found)
+    return found["ends_with_a_note"], found["prints_a_table"]
+
+
+def test_a_note_never_lets_the_next_words_lines_through(capsys):
+    """6e1ea0a carried the note of one word over to the next word, so its indented table showed in the block."""
+    ends_with_a_note, prints_a_table = _package_words()
+    capsys.readouterr()
+    with sdata.hide_answer_lines():
+        ends_with_a_note()
+        prints_a_table()
+    assert capsys.readouterr().out == "Note: something.\n"
+
+    def each(rows):  # the same inside run_on_each_group, where the words are called by your function
+        ends_with_a_note()
+        prints_a_table()
+        return 1
+
+    sdata.get_example("marks").run_on_each_group(each, for_each_group_in="class")
+    out = capsys.readouterr().out
+    assert "Note: something." in out
+    assert "name class" not in out and "Asha" not in out
+
+
+def test_your_own_print_ends_a_note(capsys):
+    """Something printed from outside simplydata between a note and an indented line ends the note."""
+    capsys.readouterr()
+    with sdata.hide_answer_lines():
+        _package_print('print("Note: a note.")')
+        print("MY OWN LINE")
+        _package_print('print("   an indented answer line")')
+    assert capsys.readouterr().out == "Note: a note.\nMY OWN LINE\n"
+
+
+def test_an_empty_cell_note_of_one_row_still_shows_in_the_block(capsys):
+    """get_cell_at of one row printed its empty-cell line without "Note:" (6e1ea0a), so the block hid it."""
+    t = sdata.table(pd.DataFrame({"x": [1.0, None, 3.0]}))
+    capsys.readouterr()
+    with sdata.hide_answer_lines():
+        assert t.get_cell_at(row=2, column="x") is None
+    assert capsys.readouterr().out == 'Note: row 2, column "x" is empty.\n'
+
+
+class _RealOutput:
+    """A stand-in for the real sys.stdout, with what programs look at."""
+
+    encoding = "latin-1"
+    errors = "replace"
+    line_buffering = True
+
+    def __init__(self):
+        self.text = []
+        self.buffer = object()
+        self.flushed = 0
+
+    def write(self, text):
+        self.text.append(text)
+        return len(text)
+
+    def flush(self):
+        self.flushed += 1
+
+    def isatty(self):
+        return True
+
+    def fileno(self):
+        return 7
+
+
+def test_sys_stdout_inside_the_block_answers_as_the_real_output(monkeypatch):
+    """6e1ea0a: inside the block sys.stdout.encoding was None, isatty() False, .buffer and fileno() failed."""
+    real = _RealOutput()
+    monkeypatch.setattr(sys, "stdout", real)
+    with sdata.hide_answer_lines():
+        inside = sys.stdout
+        assert inside is not real
+        assert inside.encoding == "latin-1"
+        assert inside.errors == "replace"
+        assert inside.isatty() is True
+        assert inside.fileno() == 7
+        assert inside.buffer is real.buffer
+        assert inside.line_buffering is True  # anything else: the real output's
+        inside.flush()
+        assert real.flushed >= 1
+        print("MY OWN LINE")
+    assert sys.stdout is real
+    assert "MY OWN LINE" in "".join(real.text)
+
+
+def test_the_block_ends_cleanly_when_something_else_had_replaced_sys_stdout(monkeypatch):
+    """Another thread (redirect_stdout, for example) puts its own output in sys.stdout while the block is open and
+    puts the filter back after the block ended: 6e1ea0a left the filter in sys.stdout for good."""
+    import io
+
+    real = _RealOutput()
+    monkeypatch.setattr(sys, "stdout", real)
+    other = io.StringIO()
+    with sdata.hide_answer_lines():
+        hiding = sys.stdout
+        sys.stdout = other  # as another thread would
+    assert sys.stdout is other  # the block does not take away what is there now
+    sys.stdout = hiding  # the other thread puts back what it found
+    _package_print('print("The answer is 5.")')  # nothing is hidden any more
+    assert sys.stdout is real  # and the filter has left
+    assert "The answer is 5.\n" in "".join(real.text)
+    with sdata.hide_answer_lines():  # a new block works as usual
+        _package_print('print("The answer is 6.")')
+    assert "The answer is 6." not in "".join(real.text)
+    assert sys.stdout is real
+
+
+def test_the_help_says_threads_are_not_quiet_and_a_kept_object_is_noted():
+    doc = sdata.hide_answer_lines.__doc__
+    assert "threads started inside it print as usual" in doc
+    assert "h = sdata.hide_answer_lines(), a word called before with h: says so too" in doc

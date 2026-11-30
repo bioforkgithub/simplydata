@@ -16,10 +16,11 @@ with sdata.hide_answer_lines():
 ```
 
 Inside the block simplydata's words do not print their answer sentences, "Method:" lines or result tables. Every word
-gives back the same value as outside. Still shown: every line that starts with "Note:" (and the indented lines right
-after it), errors, warnings, your own `print()`, the `show_` words and `sdata.help`; charts are still drawn. The
-sentences come back when the block ends, also when an error stops it. Blocks inside blocks work, and a block in one
-thread never hides another thread's lines. Called without `with`, nothing is hidden, and the next word says once that
+gives back the same value as outside. Still shown: every line that starts with "Note:" (and the lines of the same word
+right after it that are indented deeper than the note), errors, warnings, your own `print()`, the `show_` words and
+`sdata.help`; charts are still drawn. The sentences come back when the block ends, also when an error stops it. Blocks
+inside blocks work, and a block in one thread never hides another thread's lines (threads started inside a block are
+not quiet). Inside the block `sys.stdout` answers as the real output (encoding, `isatty()`, `fileno()`, `buffer`). Called without `with`, nothing is hidden, and the next word says once that
 it works as a block. `sdata.help("quiet")` (and silent, verbose, suppressMessages, invisible, redirect_stdout,
 capture_output, mute, hush) points to it.
 

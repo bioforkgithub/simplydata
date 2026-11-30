@@ -118,3 +118,69 @@ def test_no_reminder_when_the_change_was_on_another_line_or_undone():
     with pytest.raises(SimplydataError) as stopped:
         table.keep_columns("nme")  # nothing changed on this line
     assert "already changed" not in str(stopped.value)
+
+
+# ---------------------------------------------------------------- review fixes (each fails on 6e1ea0a)
+def test_a_changed_table_can_still_be_pickled_and_copied(table):
+    """6e1ea0a kept the code object of your code in the table (for the reminder): pickle.dumps stopped with
+    TypeError: cannot pickle code objects."""
+    import copy
+    import pickle
+
+    table.keep_rows_by_position(1, to=5)
+    back = pickle.loads(pickle.dumps(table))
+    assert back.count_rows() == 5
+    assert back.as_pandas().equals(table.as_pandas())
+    back.undo()  # the history came along
+    assert back.count_rows() == 54
+    copied = copy.deepcopy(table)
+    assert copied.count_rows() == 5
+    copied.undo()
+    assert copied.count_rows() == 54
+    assert table.count_rows() == 5  # the copies are their own tables
+    with pytest.raises(SimplydataError) as stopped:  # the reminder still works after the change of plain values
+        table.keep_rows_by_position(1, to=3).keep_columns("nme")
+    assert "already changed the table (keep rows 1 to 3)" in str(stopped.value)
+    pickle.dumps(table)  # also right after an error
+
+
+def test_a_wrong_option_after_a_change_on_the_line_gets_the_reminder(table):
+    """An unknown option stops before the word runs; 6e1ea0a gave no reminder there."""
+    with pytest.raises(SimplydataError) as stopped:
+        table.keep_rows_by_position(1, to=3).get_row(rowz=1)
+    said = str(stopped.value)
+    assert "rowz" in said
+    assert "an earlier step on this line had already changed the table (keep rows 1 to 3); table.undo()" in said
+    table.undo()
+    with pytest.raises(SimplydataError) as stopped:  # nothing changed on this line: no reminder
+        table.get_row(rowz=1)
+    assert "already changed" not in str(stopped.value)
+
+
+def test_the_remembered_statements_stay_few():
+    """6e1ea0a remembered the statements of every file it ever read, for the whole session."""
+    import linecache
+
+    from simplydata.table import _same_line
+
+    names = [f"<a file for a test {i}>" for i in range(60)]
+    try:
+        for name in names:
+            linecache.cache[name] = (8, None, ["x = 1\n"], name)
+            assert _same_line._spans(name) == [(1, 0, 1, 5)]
+        assert len(_same_line._STATEMENTS) <= 16
+        assert names[-1] in _same_line._STATEMENTS  # the newest are kept
+    finally:
+        for name in names:
+            linecache.cache.pop(name, None)
+            _same_line._STATEMENTS.pop(name, None)
+
+
+def test_show_says_a_row_can_be_listed_once(table):
+    """The help of show(rows=) says what it does with a repeated row (6e1ea0a pointed to df.iloc[[...]], which
+    repeats it)."""
+    doc = type(table).show.__doc__
+    assert "Each row can be listed once, as in keep_rows_by_position()" in doc
+    assert "iloc[[" not in doc
+    with pytest.raises(SimplydataError, match="Row 1 is listed twice"):
+        table.show(rows=[4, 1, 1])

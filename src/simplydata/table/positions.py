@@ -259,7 +259,7 @@ class PositionWords:
         i = self._one_row("get_cell_at", row, example)
         value = _plain_cell(self._frame.item(i, column))
         if value is None:
-            print(f'Row {i + 1}, column "{column}" is empty.')
+            print(f'Note: row {i + 1}, column "{column}" is empty.')
         return value
 
     def _cells_at(self, rows, column):

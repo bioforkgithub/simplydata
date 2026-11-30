@@ -4,8 +4,9 @@
 
 keep_rows_by_position changes the table, then get_columns (not a word) stops. Without a reminder you would not know
 that the table now holds 3 rows. The signal is exact, never a guess: each change remembers where your code was when
-it happened (the frame of your code, its code object and the place of the call in it, f_lasti). The error adds the
-reminder only when
+it happened (the frame of your code, which code it runs and the place of the call in it, f_lasti). Only plain
+values are kept (numbers and names, never the frame or its code object), so a changed table can still be pickled and
+copied. The error adds the reminder only when
 
   * it happens in the same running frame of your code, at a later call,
   * both calls are in the same statement of your source (Python's ast; the statement is found from the positions
@@ -20,20 +21,32 @@ from __future__ import annotations
 import ast
 import linecache
 import sys
+from collections import OrderedDict
 
 from .._errors import _in_package
 
-_STATEMENTS: dict = {}  # file name -> (its source, the spans of its statements)
+_STATEMENTS: OrderedDict = OrderedDict()  # file name -> (its source, the spans of its statements), newest last
+_STATEMENTS_KEPT = 16  # the files remembered at most: a long session never keeps every file it ran
 
 
 def where_your_code_is():
-    """(id of the frame, its code object, the place of the call) of the first frame outside simplydata, or None."""
+    """(id of the frame, (file, name, first line) of its code, the place of the call) of the first frame outside
+    simplydata, or None. Plain values only, so that a table that keeps them can be pickled."""
     frame = sys._getframe(1)
     while frame is not None and _in_package(frame.f_code.co_filename):
         frame = frame.f_back
     if frame is None:
         return None
-    return id(frame), frame.f_code, frame.f_lasti
+    code = frame.f_code
+    return id(frame), (code.co_filename, code.co_qualname, code.co_firstlineno), frame.f_lasti
+
+
+def _running_code():
+    """The code object of the first frame outside simplydata (to read the positions of its calls), or None."""
+    frame = sys._getframe(1)
+    while frame is not None and _in_package(frame.f_code.co_filename):
+        frame = frame.f_back
+    return None if frame is None else frame.f_code
 
 
 def _spans(filename: str):
@@ -43,6 +56,7 @@ def _spans(filename: str):
     source = "".join(lines)
     known = _STATEMENTS.get(filename)
     if known is not None and known[0] == source:
+        _STATEMENTS.move_to_end(filename)
         return known[1]
     try:
         tree = ast.parse(source)
@@ -51,6 +65,9 @@ def _spans(filename: str):
     spans = [(n.lineno, n.col_offset, n.end_lineno, n.end_col_offset) for n in ast.walk(tree)
              if isinstance(n, ast.stmt) and n.end_lineno is not None]
     _STATEMENTS[filename] = (source, spans)
+    _STATEMENTS.move_to_end(filename)
+    while len(_STATEMENTS) > _STATEMENTS_KEPT:
+        _STATEMENTS.popitem(last=False)
     return spans
 
 
@@ -76,12 +93,15 @@ def changed_earlier_in_this_statement(table) -> str | None:
         return None
     then = changed[0]
     now = where_your_code_is()
-    if then is None or now is None or then[0] != now[0] or then[1] is not now[1] or now[2] <= then[2]:
+    if then is None or now is None or then[0] != now[0] or then[1] != now[1] or now[2] <= then[2]:
         return None
-    spans = _spans(now[1].co_filename)
+    code = _running_code()
+    if code is None:
+        return None
+    spans = _spans(code.co_filename)
     if not spans:
         return None
-    first, second = _statement(now[1], then[2], spans), _statement(now[1], now[2], spans)
+    first, second = _statement(code, then[2], spans), _statement(code, now[2], spans)
     if first is None or first != second:
         return None
     return changed[1][0]
