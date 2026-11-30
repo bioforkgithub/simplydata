@@ -534,7 +534,7 @@ island.find_fence_around(x="east", y="north")
 island = sdata.get_example("island")
 island.find_triangles_between_points(x="east", y="north")
 meadow = sdata.table(sdata.get_example("meadow"))
-meadow.find_distances_between_rows(measure="mahalanobis", names="plot")
+meadow.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="mahalanobis", names="plot")
 \end{lstlisting}
 
 \unsection{Special functions}{from-numpy:special}
