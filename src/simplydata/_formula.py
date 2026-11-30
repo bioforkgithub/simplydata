@@ -1446,6 +1446,31 @@ class Formula(_AlgebraWords, _CalculusWords):
                                   f"{', '.join(repr(n) for n in letters) or 'none'}.\nFor example:  formula.{example}")
         return self._symbol(for_letter)
 
+    def _unchanged_note(self, sp, call, name, said, step):
+        """make_simpler(), turn_into_sum() or turn_into_product() gave the same formula back: say so, and why when it
+        can be checked on the spot: with every letter positive (SymPy posify) the step does change it, so the letters
+        need letters_are= (sqrt(x**2) is x, and log(x*y) is log(x) + log(y), only for positive letters). Otherwise
+        the other words that rewrite a formula."""
+        shown = _show(self._expr)
+        letters = sorted(str(s) for s in self._expr.free_symbols)
+        hint = ""
+        if letters and not all(getattr(s, "is_positive", None) for s in self._expr.free_symbols):
+            try:
+                positive, back = sp.posify(self._expr)
+                changed = _guarded(call, positive, what=f"SymPy {name}").subs(back)
+                if changed != self._expr:
+                    which = ", ".join(f'"{n}": "positive"' for n in letters)
+                    hint = (f" With every letter positive it becomes {_show(changed)}: SymPy keeps the "
+                            "general form because that step holds only for positive letters. If yours are, say so: "
+                            f'sdata.formula("{shown}", letters_are={{{which}}}).{step}()')
+            except SimplydataError:
+                hint = ""
+        others = [w for w in ("make_simpler", "turn_into_sum", "turn_into_product") if w != step]
+        if not hint:
+            hint = (f" Other ways to rewrite it: formula.{others[0]}(), formula.{others[1]}(), or "
+                    f'formula.{step}(by=...) for one kind of step (sdata.help("{step}") lists them).')
+        print(f"{said}: SymPy {name} gives {shown} back unchanged.{hint}")
+
     def _change(self, what: str, new):
         self._history.append((what, self._expr))
         object.__setattr__(self, "_expr", new)
@@ -1476,7 +1501,10 @@ class Formula(_AlgebraWords, _CalculusWords):
             print(f"{_show(self._expr)} written more simply ({key}): {_show(new)}   (SymPy {name})")
             return self._change(f"make simpler by {key}", new)
         new = _guarded(sp.simplify, self._expr, what="SymPy simplify")
-        print(f"{_show(self._expr)} written more simply: {_show(new)}   (SymPy simplify)")
+        if new == self._expr:
+            self._unchanged_note(sp, sp.simplify, "simplify", "No simpler form found", "make_simpler")
+        else:
+            print(f"{_show(self._expr)} written more simply: {_show(new)}   (SymPy simplify)")
         return self._change("make simpler", new)
 
     @friendly
@@ -1502,7 +1530,10 @@ class Formula(_AlgebraWords, _CalculusWords):
             print(f"{_show(self._expr)} multiplied out ({key}): {_show(new)}   (SymPy {name})")
             return self._change(f"turn into sum by {key}", new)
         new = _guarded(sp.expand, self._expr, what="SymPy expand")
-        print(f"{_show(self._expr)} multiplied out: {_show(new)}   (SymPy expand)")
+        if new == self._expr:
+            self._unchanged_note(sp, sp.expand, "expand", "Nothing to multiply out", "turn_into_sum")
+        else:
+            print(f"{_show(self._expr)} multiplied out: {_show(new)}   (SymPy expand)")
         return self._change("turn into sum", new)
 
     @friendly
@@ -1529,7 +1560,10 @@ class Formula(_AlgebraWords, _CalculusWords):
             print(f"{_show(self._expr)} as a product ({key}): {_show(new)}   (SymPy {name})")
             return self._change(f"turn into product by {key}", new)
         new = _guarded(sp.factor, self._expr, what="SymPy factor", keep_form=True)  # 2*(x + 2*y) stays a product
-        print(f"{_show(self._expr)} as a product: {_show(new)}   (SymPy factor)")
+        if new == self._expr:
+            self._unchanged_note(sp, sp.factor, "factor", "No factors to take out", "turn_into_product")
+        else:
+            print(f"{_show(self._expr)} as a product: {_show(new)}   (SymPy factor)")
         return self._change("turn into product", new)
 
     @friendly
@@ -2060,7 +2094,19 @@ def formula(text=None, letters_are=None) -> Formula:
     letters = made._letters()
     print(f"The formula {_show(expr)}, with the letter{'s' if len(letters) != 1 else ''} "
           f"{_said_letters(expr.free_symbols) if letters else '(none)'}.")
+    _constant_letters_note(letters)
     return made
+
+
+def _constant_letters_note(letters):
+    """e and i alone are letters in sdata.formula (as in SymPy, where E and I are the constants), which a reader of
+    e**x or i**2 + 1 may not expect: one line says how they were read (behaviour rule 5)."""
+    names = {str(n) for n in letters}
+    if "e" in names:
+        print('Note: "e" is read as a letter (a number you give), not as Euler\'s number 2.71828...; for Euler\'s '
+              "number write exp(1), and exp(x) for e to the power x.")
+    if "i" in names:
+        print('Note: "i" is read as a letter (a number you give), not as the square root of -1.')
 
 
 # ---------------------------------------------------------------- solve(exactly=True)
