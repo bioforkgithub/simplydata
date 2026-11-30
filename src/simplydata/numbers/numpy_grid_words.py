@@ -63,6 +63,18 @@ def _value_or_values(with_value, size: int, step: str, example: str):
     return values, "the numbers given"
 
 
+def _row_or_column(name):
+    """("row", 2) for replace_part("row 2"), ("column", "last") for "column last", else None."""
+    if not isinstance(name, str):
+        return None
+    words = name.strip().lower().split()
+    if len(words) != 2 or words[0] not in ("row", "column"):
+        return None
+    if words[1] == "last":
+        return words[0], "last"
+    return (words[0], int(words[1])) if words[1].isdigit() else None
+
+
 def _room_for(values, new):
     """The NumPy type that holds both the grid's numbers and the new ones (whole numbers become decimals when an
     empty value or a decimal comes in)."""
@@ -320,10 +332,15 @@ class NumPyGridWords:
 
         name= "diagonal", "upper triangle" or "lower triangle" (shifted_by= as in get_part). with_value= a number,
         "empty", or one number for each place (row by row). NumPy fill_diagonal for the main diagonal, and assignment
-        at diag_indices, triu_indices or tril_indices otherwise. Undo with grid.undo().
+        at diag_indices, triu_indices or tril_indices otherwise. "row 2" or "column 3" replaces a whole row or column,
+        counting from 1 as get_row and get_column do ("row last" and "column last" too; NumPy grid[1] = 0 and
+        grid[:, 2] = 0). Undo with grid.undo().
         """
+        line = _row_or_column(name)
+        if line is not None:
+            return self._replace_line(*line, with_value)
         if name not in PARTS:
-            raise choice_error("replace_part", "name", name, list(PARTS))
+            raise choice_error("replace_part", "name", name, list(PARTS) + ["row 2", "column 3"])
         k = _shift(shifted_by)
         values = np.asarray(self._values)
         where = part_positions(values.shape, name, k)
@@ -339,6 +356,30 @@ class NumPyGridWords:
                    "lower triangle": "NumPy tril_indices"}[name]
         print(f"The {name} ({amount(where[0].size)}) replaced with {said} ({how}).")
         return self._change(f"replace {name}", new)
+
+    def _replace_line(self, kind, position, with_value):
+        """replace_part("row 2") and replace_part("column 3") (missing-pieces names, item 11, 2026-11-30)."""
+        values = np.asarray(self._values)
+        if values.ndim != 2:
+            raise SimplydataError(f'replace_part("{kind} ...") works on a grid of rows and columns.')
+        n = values.shape[0 if kind == "row" else 1]
+        if position == "last" or (isinstance(position, int) and 1 <= position <= n):
+            at = n - 1 if position == "last" else position - 1
+        else:
+            raise SimplydataError(f'replace_part("{kind} {position}"): this grid has {amount(n, kind)}, counting '
+                                  f'from 1.\nFor example:  grid.replace_part("{kind} 1", with_value=0)')
+        example = f'grid.replace_part("{kind} {position}", with_value=0)'
+        size = values.shape[1] if kind == "row" else values.shape[0]
+        value, said = _value_or_values(with_value, size, "replace_part", example)
+        new = _room_for(values, value)
+        if kind == "row":
+            new[at, :] = value
+            how = f"NumPy grid[{at}] = ..."
+        else:
+            new[:, at] = value
+            how = f"NumPy grid[:, {at}] = ..."
+        print(f"{kind.capitalize()} {at + 1} ({amount(size)}) replaced with {said} ({how}).")
+        return self._change(f"replace {kind} {at + 1}", new)
 
     # ------------------------------------------------------------------ transforms of a grid
     @friendly

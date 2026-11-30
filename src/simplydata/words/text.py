@@ -116,35 +116,86 @@ _FIGURE_PLACES = {"left": (0.02, "left"), "bottom": (0.02, "left"), "middle": (0
                   "right": (0.98, "right"), "top": (0.98, "right")}
 
 
-def _title_top(ctx, text, where="middle"):
-    size, weight = _title_size()
-    text = wrapped(text, _room(ctx.fig), size, weight)
+def _look(gap=None, colour=None, size=None, panel=True):
+    """gap=, colour= and size= of a title or an axis name (missing-pieces names, item 15): matplotlib's pad= (titles)
+    or labelpad= (axis names), color= and fontsize=. A name shared by small charts has no gap of its own."""
+    found = {}
+    if colour is not None:
+        found["color"] = colour
+    if size is not None:
+        found["fontsize"] = size
+    if gap is not None and panel:
+        found["gap"] = gap
+    return found
+
+
+def _check_look(step, gap, colour, size):
+    """The checked gap=, colour= and size= of write_title_on_top, label_x and label_y."""
+    from .look import check_colour
+
+    if gap is not None and (isinstance(gap, bool) or not isinstance(gap, numbers.Real) or not np.isfinite(gap)
+                            or gap < 0):
+        raise SimplydataError(f".{step}() needs gap= to be a number of points, 0 or more (such as gap=20), not "
+                              f"{gap!r}.")
+    if size is not None and (isinstance(size, bool) or not isinstance(size, numbers.Real) or not np.isfinite(size)
+                             or size <= 0):
+        raise SimplydataError(f".{step}() needs size= to be a font size in points above 0 (such as size=14), not "
+                              f"{size!r}.")
+    if colour is not None:
+        check_colour(colour, step)
+    return {k: (float(v) if k != "colour" else v) for k, v in (("gap", gap), ("colour", colour), ("size", size))
+            if v is not None}
+
+
+def _shared_gap_note(gap):
+    if gap is not None:
+        line = ("Note: gap= sets the space of the name of one chart; with small charts the shared name keeps its "
+                "place.")
+        chart_note(line, lambda _count, line=line: line)
+
+
+def _title_top(ctx, text, where="middle", gap=None, colour=None, size=None):
+    title_size, weight = _title_size()
+    text = wrapped(text, _room(ctx.fig), title_size if size is None else size, weight)
     if len(ctx.axes) == 1:
-        ctx.ax.set_title(text, loc=TITLE_PLACES[where])
+        look = _look(gap, colour, size)
+        if "gap" in look:
+            look["pad"] = look.pop("gap")
+        ctx.ax.set_title(text, loc=TITLE_PLACES[where], **look)
     else:
+        _shared_gap_note(gap)
         x, ha = _FIGURE_PLACES[where]
-        ctx.fig.suptitle(text, fontweight="bold", x=x, ha=ha)
+        ctx.fig.suptitle(text, fontweight="bold", x=x, ha=ha, **_look(colour=colour, size=size, panel=False))
 
 
-def _label_x(ctx, text, where="middle"):
+def _label_x(ctx, text, where="middle", gap=None, colour=None, size=None):
     if len(ctx.axes) == 1:
-        ctx.ax.set_xlabel(text, loc=LABEL_X_PLACES[where])
+        look = _look(gap, colour, size)
+        if "gap" in look:
+            look["labelpad"] = look.pop("gap")
+        ctx.ax.set_xlabel(text, loc=LABEL_X_PLACES[where], **look)
     else:
+        _shared_gap_note(gap)
         for ax in ctx.axes:
             ax.set_xlabel("")
         x, ha = _FIGURE_PLACES[where]
-        ctx.fig.supxlabel(text, fontweight="bold", x=x, ha=ha)
+        ctx.fig.supxlabel(text, fontweight="bold", x=x, ha=ha, **_look(colour=colour, size=size, panel=False))
 
 
-def _label_y(ctx, text, where="middle"):
+def _label_y(ctx, text, where="middle", gap=None, colour=None, size=None):
     if len(ctx.axes) == 1:
-        ctx.ax.set_ylabel(text, loc=LABEL_Y_PLACES[where])
+        look = _look(gap, colour, size)
+        if "gap" in look:
+            look["labelpad"] = look.pop("gap")
+        ctx.ax.set_ylabel(text, loc=LABEL_Y_PLACES[where], **look)
     else:
+        _shared_gap_note(gap)
         for ax in ctx.axes:
             ax.set_ylabel("")
         y, _ = _FIGURE_PLACES[where]
         ctx.fig.supylabel(text, fontweight="bold", y=y, va={"bottom": "bottom", "middle": "center",
-                                                            "top": "top"}[where])
+                                                            "top": "top"}[where],
+                          **_look(colour=colour, size=size, panel=False))
 
 
 # ---------------------------------------------------------------- caption
@@ -531,33 +582,42 @@ def _check_text(step, text, example):
 
 class TextWords:
     @friendly
-    def write_title_on_top(self: _Same, text, where="middle") -> _Same:
+    def write_title_on_top(self: _Same, text, where="middle", gap=None, colour=None, size=None) -> _Same:
         """A title above the chart. chart.write_title_on_top("My class marks")
 
         where="left" puts it at the left end of the chart, where="right" at the right ("middle" is normal).
         A title longer than the chart goes onto more lines by itself.
+        gap=20 leaves 20 points between the title and the chart (matplotlib set_title(pad=20)); colour="red" and
+        size=14 (in points) change the title alone: chart.write_title_on_top("Marks", gap=20, colour="red", size=14).
         """
         where = place_choice("write_title_on_top", where, TITLE_PLACES)
-        return self._replace("title_top", "text", _title_top, scope="figure", text=str(text), where=where)
+        look = _check_look("write_title_on_top", gap, colour, size)
+        return self._replace("title_top", "text", _title_top, scope="figure", text=str(text), where=where, **look)
 
     @friendly
-    def label_x(self: _Same, text, where="middle") -> _Same:
+    def label_x(self: _Same, text, where="middle", gap=None, colour=None, size=None) -> _Same:
         """The name under the x-axis. chart.label_x("Student")
 
         where="right" puts it at the right end of the axis, where="left" at the left ("middle" is normal):
         chart.label_x("Time (s)", where="right").
+        gap=20 leaves 20 points between the name and the axis (matplotlib set_xlabel(labelpad=20)); colour="red"
+        and size=14 (in points) change this name alone: chart.label_x("hours", gap=20, colour="red").
         """
         where = place_choice("label_x", where, LABEL_X_PLACES)
-        return self._replace("label_x", "text", _label_x, scope="figure", text=str(text), where=where)
+        look = _check_look("label_x", gap, colour, size)
+        return self._replace("label_x", "text", _label_x, scope="figure", text=str(text), where=where, **look)
 
     @friendly
-    def label_y(self: _Same, text, where="middle") -> _Same:
+    def label_y(self: _Same, text, where="middle", gap=None, colour=None, size=None) -> _Same:
         """The name beside the y-axis. chart.label_y("Marks")
 
         where="top" puts it at the top end of the axis, where="bottom" at the bottom ("middle" is normal).
+        gap=20 leaves 20 points between the name and the axis (matplotlib set_ylabel(labelpad=20)); colour= and
+        size= (in points) change this name alone: chart.label_y("Marks", gap=20, colour="red", size=14).
         """
         where = place_choice("label_y", where, LABEL_Y_PLACES)
-        return self._replace("label_y", "text", _label_y, scope="figure", text=str(text), where=where)
+        look = _check_look("label_y", gap, colour, size)
+        return self._replace("label_y", "text", _label_y, scope="figure", text=str(text), where=where, **look)
 
     @friendly
     def write_caption_at_bottom(self: _Same, text) -> _Same:

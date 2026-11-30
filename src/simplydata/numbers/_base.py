@@ -231,6 +231,14 @@ def calculate(op: str, a, b):
             return result, n, "dividing by 0 has no answer"
         if op == "power":
             return _power(a, b)
+        if op in ("remainder", "whole_divide"):  # numbers % 2 and numbers // 2 (missing-pieces D5, 2026-11-30)
+            func = np.remainder if op == "remainder" else np.floor_divide
+            result = func(a, b)
+            zero = np.broadcast_to(b == 0, np.shape(result))
+            if not zero.any():
+                return result, 0, ""
+            n = int((zero & _filled(a, b, np.shape(result))).sum())
+            return np.where(zero, np.nan, result), n, "dividing by 0 has no answer"
     raise ValueError(op)  # pragma: no cover
 
 
@@ -299,9 +307,10 @@ def _power(a, b):
     return result, n, " and ".join(whys)
 
 
-SYMBOLS = {"add": "+", "subtract": "-", "times": "*", "divide_by": "/", "power": "**"}
+SYMBOLS = {"add": "+", "subtract": "-", "times": "*", "divide_by": "/", "power": "**", "remainder": "%",
+           "whole_divide": "//"}
 UFUNCS = {np.add: "add", np.subtract: "subtract", np.multiply: "times", np.true_divide: "divide_by",
-          np.power: "power"}
+          np.power: "power", np.remainder: "remainder", np.floor_divide: "whole_divide"}
 
 
 class BaseNumbers:
@@ -479,6 +488,33 @@ class BaseNumbers:
             object.__setattr__(self, "_time_step", first_step)
         return self
 
+    @friendly
+    def make_copy(self: _Same) -> _Same:
+        """Give back an independent copy of the numbers. backup = numbers.make_copy()
+
+        Steps on one never change the other: after backup = numbers.make_copy(), numbers.add(5) leaves backup as it
+        was. The copy keeps the steps so far (backup.show_steps(), backup.undo()). A plain backup = numbers gives the
+        same numbers a second name, not a copy (NumPy a.copy(), copy.deepcopy(a)). The same word on grids and blocks
+        (grid.make_copy(), block.make_copy()), and on tables and charts.
+        """
+        return self.__copy__()
+
+    def __copy__(self):
+        """copy.copy(numbers) and copy.deepcopy(numbers) give the same independent copy as numbers.make_copy()."""
+        import copy
+
+        new = object.__new__(type(self))
+        for key, value in self.__dict__.items():
+            try:
+                value = copy.deepcopy(value)
+            except Exception:  # an open file behind a block read from a file is shared, as it is only read
+                pass
+            object.__setattr__(new, key, value)
+        return new
+
+    def __deepcopy__(self, memo):
+        return self.__copy__()
+
     # ------------------------------------------------------------------ looking words
     @friendly
     def show(self):
@@ -591,6 +627,37 @@ class BaseNumbers:
 
     def __rpow__(self, other):
         return self._sum_symbol("power", other, reverse=True)
+
+    # numbers % 2 and numbers // 2 (missing-pieces names, D5, approved by Manish 2026-11-30): new numbers, as NumPy
+    # a % 2 and a // 2 (np.remainder, np.floor_divide: the remainder has the sign of the number divided by, and //
+    # rounds down, also for minus numbers); dividing by 0 gives an empty value with a note, as / does
+    def __mod__(self, other):
+        return self._symbol_only("remainder", other)
+
+    def __rmod__(self, other):
+        return self._symbol_only("remainder", other, reverse=True)
+
+    def __floordiv__(self, other):
+        return self._symbol_only("whole_divide", other)
+
+    def __rfloordiv__(self, other):
+        return self._symbol_only("whole_divide", other, reverse=True)
+
+    def _symbol_only(self, op: str, other, reverse: bool = False):
+        """% and //, which have no word of their own: a stop names the symbol, not a word."""
+        symbol = SYMBOLS[op]
+        if isinstance(other, str):
+            raise SimplydataError(f"{self._name} {symbol} other needs a number without quotes, such as "
+                                  f"{self._name} {symbol} 2.")
+        try:
+            return self._sum_symbol(op, other, reverse)
+        except SimplydataError:
+            if getattr(self, "_is_simplydata_block", False):
+                raise  # a block says how the two would line up
+            raise SimplydataError(
+                f"{self._name} {symbol} other works with one number, or with numbers of the same shape (one for "
+                f"each), as NumPy {self._name} {symbol} 2; the other side here does not line up.\n"
+                f"For example:  even = {self._name}.keep_numbers_where({self._name} % 2 == 0)") from None
 
     def __neg__(self):
         return self._wrap(-self._values)

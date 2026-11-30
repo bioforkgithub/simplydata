@@ -160,6 +160,17 @@ def fresh_old_name_notes():
     yield
 
 
+@pytest.fixture(autouse=True)
+def fresh_script_look():
+    """Each test starts like a new script: sdata.use_style(...) and sdata.use_colours(...) in one test (or in a help
+    example it runs) never change the charts of the next."""
+    from simplydata import _style
+
+    _style.SCRIPT.clear()
+    yield
+    _style.SCRIPT.clear()
+
+
 def example_frame(name):
     """The practice table read straight from its file by pandas, for the reference side of a comparison.
 

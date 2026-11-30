@@ -528,9 +528,12 @@ def _dodge(ax, last, bars):
     return [xs + off for xs, off in zip(numbers, offsets)]
 
 
-def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thickness=None, smoothness="auto"):
+def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thickness=None, smoothness="auto",
+              all_rows=False):
     last = _layer(ctx, word, {"dots"})
     table, x, y, group = last["table"], last["x"], last["y"], last["colour"]
+    if all_rows:  # fit_line(one_line_for_all=True): one line through every dot, whatever its colour group
+        group = None
     _numeric_xy(word, table, x, y)
     ax = ctx.ax
     drawn = 0
@@ -569,8 +572,9 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
         )
 
 
-def _draw_fit_line(ctx, band, show_equation, colour, thickness=None):
-    _draw_fit(ctx, "fit_line", "line", colour, show_equation, band=band, thickness=thickness)
+def _draw_fit_line(ctx, band, show_equation, colour, thickness=None, one_line_for_all=False):
+    _draw_fit(ctx, "fit_line", "line", colour, show_equation, band=band, thickness=thickness,
+              all_rows=one_line_for_all)
 
 
 def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None):
@@ -956,7 +960,8 @@ class StatsWords:
                          dodge=bool(dodge), **extra)
 
     @friendly(renamed={"band": "with_confidence_band", "confidence_band": "with_confidence_band"})
-    def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None) -> _Same:
+    def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None,
+                 one_line_for_all=False) -> _Same:
         """A straight line that fits the dots best (linear regression). chart.fit_line()
 
         The line is found by least squares: it makes the squared distances from the dots
@@ -965,13 +970,19 @@ class StatsWords:
         likely is.
         show_equation=True writes the equation and R² on the chart.
         Each colour group gets its own line. colour="red" makes every line red.
+        one_line_for_all=True fits one line through all the dots, whatever their colour group (seaborn regplot on
+        all the rows over a coloured scatterplot):
+          chart.draw_dots(x="total_bill", y="tip", colour="time").fit_line(one_line_for_all=True)
         thickness=3 draws a thicker line (normal is 2).
         """
         _fixed_colour("fit_line", colour)
         thickness = check_thickness("fit_line", thickness)
+        if not isinstance(one_line_for_all, bool):
+            raise SimplydataError(f"one_line_for_all= in .fit_line() should be True or False, not {one_line_for_all!r}.")
         self._check_layer_now("fit_line", {"dots"})
+        extra = {"one_line_for_all": True} if one_line_for_all else {}
         return self._add("fit_line", "extra", _draw_fit_line, band=bool(with_confidence_band),
-                         show_equation=bool(show_equation), colour=colour, thickness=thickness)
+                         show_equation=bool(show_equation), colour=colour, thickness=thickness, **extra)
 
     @friendly(renamed={"degree": "of_degree"})
     def fit_curve(self: _Same, of_degree=2, show_equation=False, colour=None, thickness=None) -> _Same:

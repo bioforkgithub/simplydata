@@ -1678,7 +1678,7 @@ class ColumnWords:
 
     @friendly(others={"q": "into_equal_groups"})
     def add_group_column(self: _Same, name=None, from_column=None, cut_at=None, names=None, rules=None, otherwise=None,
-                         into_equal_groups=None) -> _Same:
+                         into_equal_groups=None, into_equal_steps=None) -> _Same:
         """Add a column that puts each row into a group, like turning marks into grades.
 
         Two ways. With numbers: cut_at= says where one group ends and the next begins; names=
@@ -1696,8 +1696,18 @@ class ColumnWords:
         1 (the smallest values) to 4, or the names in names=. As pandas pd.qcut(marks, 4) and Polars
         qcut(4); a value on a cut point goes into the lower group, as both do.
           table.add_group_column("quarter", from_column="marks", into_equal_groups=4)
+        into_equal_steps=4 cuts the range of the values into 4 steps of the same width instead (pandas
+        pd.cut(marks, 4), Polars cut with those edges): the edges are printed, and a value on an edge goes into the
+        lower group, as pandas does. The groups are 1 to 4, or the names in names=:
+          table.add_group_column("band", from_column="marks", into_equal_steps=4)
         """
         step = "add_group_column"
+        if into_equal_steps is not None:
+            if into_equal_groups is not None or rules is not None or cut_at is not None or otherwise is not None:
+                raise SimplydataError("into_equal_steps= makes its own cut points, so leave out into_equal_groups=, "
+                                      "cut_at=, rules= and otherwise=.\nFor example: table.add_group_column(\"band\", "
+                                      "from_column=\"marks\", into_equal_steps=4)   (with sdata.get_example(\"marks\"))")
+            return self._equal_groups(name, from_column, into_equal_steps, names, same_width=True)
         if into_equal_groups is not None:
             if rules is not None or cut_at is not None or otherwise is not None:
                 raise SimplydataError("into_equal_groups= makes its own cut points, so leave out cut_at=, rules= and "
@@ -1744,18 +1754,20 @@ class ColumnWords:
         expr = nw.when(~col.is_null()).then(expr)
         return self._put_column(name, expr, f'add group column "{name}" from {from_column} (cut at {list(cut_at)})')
 
-    def _equal_groups(self, name, from_column, n, names):
-        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 1..n or names=."""
+    def _equal_groups(self, name, from_column, n, names, same_width=False):
+        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 1..n or names=.
+        same_width=True: into_equal_steps=n, pandas pd.cut(x, n), steps of the same width."""
         step = "add_group_column"
-        example = ('For example: table.add_group_column("quarter", from_column="marks", into_equal_groups=4)'
-                   '   (with sdata.get_example("marks"))')
+        option = "into_equal_steps" if same_width else "into_equal_groups"
+        example = (f'For example: table.add_group_column("{"band" if same_width else "quarter"}", from_column="marks", '
+                   f'{option}=4)   (with sdata.get_example("marks"))')
         self._check_new_name(name, step)
         if not isinstance(from_column, str):
-            raise SimplydataError(f"into_equal_groups= needs from_column= with one column name.\n{example}")
+            raise SimplydataError(f"{option}= needs from_column= with one column name.\n{example}")
         self._need_columns(from_column)
         self._need_numbers(from_column, step=step)
         if isinstance(n, bool) or not isinstance(n, int) or n < 2:
-            raise SimplydataError(f"into_equal_groups= is how many groups to make: a whole number, 2 or more.\n{example}")
+            raise SimplydataError(f"{option}= is how many groups to make: a whole number, 2 or more.\n{example}")
         if names is not None and (not isinstance(names, (list, tuple)) or len(names) != n
                                   or not all(isinstance(v, str) for v in names)):
             raise SimplydataError(f"names= needs {n} group names in quotes, one for each group, smallest values "
@@ -1770,6 +1782,26 @@ class ColumnWords:
         import pandas as pd
 
         series = self._frame[from_column].to_pandas().astype("float64")
+        if same_width:  # pandas pd.cut(marks, 4): 4 steps of the same width over the range
+            if series.dropna().nunique() < 2:
+                raise SimplydataError(f'"{from_column}" has one value only, so it has no range to cut into steps.')
+            found, edges = pd.cut(series, n, labels=labels, retbins=True)
+            values = [None if pd.isna(v) else (int(v) if names is None else str(v)) for v in found.astype(object)]
+            if self._frame.implementation.is_polars():
+                import polars as pl
+
+                groups = pl.Series(name, values, dtype=pl.Int64 if names is None else pl.String)
+            else:
+                groups = pd.Series(values, name=name, dtype="Int64" if names is None else object)
+                if names is None and not groups.isna().any():
+                    groups = groups.astype("int64")
+            frame = self._frame.with_columns(nw.from_native(groups, series_only=True).alias(name))
+            low, high = float(series.min()), float(series.max())
+            shown = ", ".join(f"{float(c):g}" for c in edges[1:-1])
+            print(f'"{name}" puts each row into one of {n} steps of the same width ({(high - low) / n:g}) from '
+                  f'{low:g} to {high:g} of "{from_column}", cut at {shown} (a value on a cut point goes into the lower '
+                  "group; pandas pd.cut, which also widens the range by 0.1 % so the smallest value is inside).")
+            return self._finish(name, frame, f'add group column "{name}" from {from_column} ({n} equal steps)')
         try:
             found, edges = pd.qcut(series, n, labels=labels, retbins=True)  # pandas pd.qcut(marks, 4)
         except ValueError as error:  # duplicate edges: the parent's refusal, said in words below
@@ -3107,6 +3139,33 @@ class ColumnWords:
             added += len(bottom)
         which = "another table" if not several else f"{len(frames)} other tables"
         return self._change(f"add {added} rows from {which}", frame)
+
+    @friendly
+    def add_columns_from(self: _Same, other=None) -> _Same:
+        """Put the columns of another table beside this one, row by row. table.add_columns_from(other_table)
+
+        Row 1 goes with row 1, row 2 with row 2 ..., so both tables need the same number of rows (pandas
+        pd.concat([table, other], axis=1) with both tables numbered from 0, Polars table.hstack(other)). With a table
+        of names and one of marks: names.add_columns_from(marks). The other
+        table's columns come after this table's; a name in both stops, so rename one first. To match rows by a
+        column instead, table.join_with(other, using="name"). Undo with table.undo().
+        """
+        step = "add_columns_from"
+        if other is None:
+            raise SimplydataError("add_columns_from() needs the other table, for example names.add_columns_from(marks).")
+        right = self._other_frame(other, step)
+        if len(right) != len(self._frame):
+            raise SimplydataError(f"add_columns_from() puts row 1 beside row 1 and so on, so the tables need the same "
+                                  f"number of rows; this one has {len(self._frame)} and the other {len(right)}. To match "
+                                  'rows by a column, use table.join_with(other, using="name").')
+        both = [c for c in right.columns if c in self._columns]
+        if both:
+            raise SimplydataError(f"{_names_said(both)} {'is' if len(both) == 1 else 'are'} in both tables. Rename "
+                                  f'first, for example other.rename_column("{both[0]}", to="{both[0]}_2").')
+        new = nw.concat([nw.maybe_reset_index(self._frame), nw.maybe_reset_index(right)], how="horizontal")
+        print(f"Added {len(right.columns)} column{'s' if len(right.columns) != 1 else ''} beside the "
+              f"{len(self._columns)} here ({_names_said(list(right.columns))}), row by row.")
+        return self._change(f"add {len(right.columns)} columns from another table", new)
 
     def _stack(self, top, bottom):
         """The rows of bottom under top; columns matched by name, a column of only one of them kept."""

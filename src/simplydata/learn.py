@@ -28,7 +28,9 @@ GROUPS = [
                               # charts phase, batch 1: reading a chart back, and a step back
                               "get_text_drawn", "get_scales_drawn", "get_size", "undo",
                               # charts finishing (approved by Manish 2026-11-27): the door to matplotlib
-                              "as_matplotlib"]),
+                              "as_matplotlib",
+                              # missing-pieces names (approved by Manish 2026-11-30, D1): a copy of a chart or page
+                              "make_copy"]),
     ("Chart types", ["draw_bars", "draw_lines", "draw_dots", "draw_area", "draw_histogram", "draw_boxes", "draw_violins",
                      "draw_heatmap", "draw_pie", "draw_polar", "draw_contour", "draw_surface", "draw_dots_3d",
                      "draw_band", "draw_map_of_empty_cells", "draw_sticks",
@@ -59,7 +61,9 @@ GROUPS = [
               "rotate_labels_x", "rotate_labels_y", "write_ticks_x_as", "write_ticks_y_as", "add_second_y",
               "flip_x", "flip_y",
               # matplotlib gallery batch 4 (approved by Manish 2026-11-29)
-              "add_third_y"]),
+              "add_third_y",
+              # missing-pieces names (approved by Manish 2026-11-30): matplotlib ax.margins
+              "set_space_around_data"]),
     ("Colours and look", ["use_colour", "use_colours", "use_colour_scale", "use_style", "set_size", "show_grid", "hide_grid",
                           "put_legend_at_top", "put_legend_at_bottom", "put_legend_on_left", "put_legend_on_right",
                           "hide_legend", "show_legend", "label_legend", "label_colour_bar",
@@ -67,7 +71,9 @@ GROUPS = [
                           # matplotlib gallery batch 3 (approved by Manish 2026-11-29)
                           "add_to_legend",
                           # seaborn's colour tools (owner's decision 2026-11-28: cover all of seaborn)
-                          "sdata.show_colours", "sdata.change_colour", "sdata.pick_colours_with_sliders"]),
+                          "sdata.show_colours", "sdata.change_colour", "sdata.pick_colours_with_sliders",
+                          # missing-pieces names (approved by Manish 2026-11-30, D3): every chart from now on
+                          "sdata.use_style", "sdata.use_colours"]),
     ("Order of groups", ["order_x", "order_y", "order_legend"]),
     ("Several charts", ["draw_one_chart_for_each_group_in", "sdata.put_side_by_side", "sdata.put_one_above_other", "sdata.put_in_rows_and_columns",
                         "add_zoom_box", "animate"]),
@@ -117,6 +123,8 @@ GROUPS = [
                      "table.remove_columns_that_are_all_empty",
                      "table.fill_empty_cells_from", "table.show_rows_with_empty_cells_in"]),
     ("Fix columns", ["table.turn_into_numbers", "table.turn_into_text", "table.turn_into_dates",
+                     # missing-pieces names (approved by Manish 2026-11-30): yes/no values and lengths of time
+                     "table.turn_into_yes_or_no", "table.turn_into_lengths_of_time",
                      "table.turn_into_lowercase", "table.turn_into_uppercase", "table.remove_extra_spaces_in",
                      "table.replace_values_in", "table.round_numbers_in", "table.change_column",
                      "table.turn_into_categories", "table.turn_into_title_case",
@@ -263,7 +271,9 @@ GROUPS = [
                              "table.remove_rows_found_in",
                              "table.add_missing_combinations_of", "table.spread_into_yes_no_columns",
                              "table.make_one_table_for_each_group_in", "table.run_on_each_group",
-                             "table.run", "table.run_sql", "sdata.run_sql"]),
+                             "table.run", "table.run_sql", "sdata.run_sql",
+                             # missing-pieces names (approved by Manish 2026-11-30): pandas concat(axis=1), hstack
+                             "table.add_columns_from"]),
     ("Undo and finish", ["table.undo", "table.show_steps", "table.start_again", "table.save",
                          "table.make_copy", "table.start_chart", "table.as_pandas", "table.as_polars",
                          "table.as_list"]),
@@ -338,7 +348,9 @@ GROUPS = [
                                             "grid.find_staircase_form", "grid.do_row_step", "grid.do_column_step",
                                             "grid.find_fact", "grid.add_rows", "grid.add_columns"]),
     ("Numbers: undo and finish", ["nums.undo", "nums.show_steps", "nums.start_again", "nums.turn_into_table", "nums.start_chart",
-                                  "nums.save", "nums.as_numpy"]),
+                                  "nums.save", "nums.as_numpy",
+                                  # missing-pieces names (approved by Manish 2026-11-30, D1)
+                                  "nums.make_copy"]),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25): yes or no values, rounding, angles, positions,
     # and blocks of numbers with any number of directions. "block.name" is a step on a block of numbers.
     ("Numbers: yes or no", ["nums.turn_into_yes_or_no", "nums.keep_numbers_where", "nums.remove_numbers_where",
@@ -2287,6 +2299,32 @@ HELP_EXAMPLES.update({
                                   'chart.save("draw_flow_bands.png")']),
 })
 
+# missing-pieces names (approved by Manish 2026-11-30, design_evidence_private/missing_pieces_names_2026-11-30.md)
+HELP_EXAMPLES.update({
+    "nums.make_copy": _nx("backup = numbers.make_copy()\nnumbers.add(5)\nbackup.show()"),
+    "make_copy": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nbackup = chart.make_copy()\n'
+                     'backup.write_title_on_top("The copy has a title")\nbackup.save("make_copy_backup.png")',
+                     "make_copy"),
+    "set_space_around_data": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.set_space_around_data(0)',
+                                 "set_space_around_data"),
+    "sdata.use_style": "\n".join(["import simplydata as sdata", 'table = sdata.get_example("marks")',
+                                  'sdata.use_style("presentation")',
+                                  'chart = sdata.chart(table).draw_dots(x="hours", y="marks")',
+                                  'chart.save("use_style_every_chart.png")', "sdata.use_style(None)"]),
+    "sdata.use_colours": "\n".join(["import simplydata as sdata", 'table = sdata.get_example("marks")',
+                                    'sdata.use_colours("Set2")',
+                                    'chart = sdata.chart(table).draw_bars(x="subject", y="marks", colour="class")',
+                                    'chart.save("use_colours_every_chart.png")', "sdata.use_style(None)"]),
+    "table.turn_into_yes_or_no": _tx("school", 'table.turn_into_yes_or_no("passed", is_equal_to="yes")\n'
+                                               'table.count_each("passed")'),
+    "table.turn_into_lengths_of_time": "\n".join([
+        "import simplydata as sdata", 'table = sdata.table({"wait": ["2 hours", "30 minutes", "1 day 3 hours"]})',
+        'table.turn_into_lengths_of_time("wait")', "table.show()"]),
+    "table.add_columns_from": "\n".join([
+        "import simplydata as sdata", 'table = sdata.table({"name": ["Asha", "Ben", "Chen"]})',
+        'other_table = sdata.table({"marks": [71, 64, 80]})', "table.add_columns_from(other_table)", "table.show()"]),
+})
+
 
 def _grid_class():
     from .numbers.numbers import NumberGrid
@@ -2598,10 +2636,15 @@ def _lookup_all(word) -> list[str]:
             found = [_object_key(w, kind)]
             break
     else:
-        if typed.startswith(("chart.", "page.", "sdata.")):
+        # a word both on charts and on sdata (use_style, use_colours: the look of every chart from now on, D3):
+        # "sdata.use_style" names the sdata word, "chart.use_style" the chart word, and "use_style" both
+        both = f"sdata.{w}" if w in _all_keys() and f"sdata.{w}" in _all_keys() else None
+        if both and typed.startswith(("sdata.", "simplydata.", "sd.")):
+            found = [both]
+        elif typed.startswith(("chart.", "page.", "sdata.")):
             found = [_chart_or_ps_key(w)]
         else:
-            found = [_chart_or_ps_key(w)] + [_object_key(w, kind) for kind in _PREFIX]
+            found = [_chart_or_ps_key(w), both] + [_object_key(w, kind) for kind in _PREFIX]
     return [k for k in dict.fromkeys(found) if k is not None]
 
 

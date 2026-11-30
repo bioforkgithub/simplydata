@@ -288,8 +288,55 @@ class BaseChart:
             "split": None,  # set by draw_one_chart_for_each_group_in(): dict(by=, row=, column=, columns=)
             "projection": None,  # "polar" or "3d" for charts that need special axes
         }
+        # sdata.use_style(...) and sdata.use_colours(...): the look of every chart made after them in this script
+        self._settings.update(_style.script_settings())
         self._cache: Figure | None = None
         self._history: list = []  # chart.undo(): the steps and settings before each word
+
+    # ------------------------------------------------------------------ copies
+    @friendly
+    def make_copy(self: _Same) -> _Same:
+        """Give back an independent copy of the chart. backup = chart.make_copy()
+
+        Steps on one never change the other: after backup = chart.make_copy(), chart.write_title_on_top("A") leaves
+        backup as it was, so one chart can be the start of two (matplotlib copy.deepcopy(fig) and seaborn's habit of
+        starting again). The copy keeps the steps so far (backup.undo()). A plain backup = chart gives the same chart
+        a second name, not a copy. A page of charts (sdata.put_side_by_side(...)) copies its charts too.
+        """
+        return self.__copy__()
+
+    def __copy__(self):
+        """copy.copy(chart) and copy.deepcopy(chart) give the same independent copy as chart.make_copy()."""
+        import copy
+        import dataclasses
+
+        new = object.__new__(type(self))
+        for key, value in self.__dict__.items():
+            if key == "_cache":
+                value = None  # drawn again for the copy
+            elif key == "_steps":
+                value = [dataclasses.replace(s, kwargs=dict(s.kwargs)) for s in value]
+            elif key == "_history":
+                value = [(word, what, list(steps), dict(settings)) for word, what, steps, settings in value]
+            elif key == "_data":
+                value = value.copy()
+            elif key in ("_charts", "_cells"):
+                continue  # a page: its charts below
+            else:
+                try:
+                    value = copy.deepcopy(value)
+                except Exception:  # something that cannot be copied (an open file ...) is shared, as it is only read
+                    pass
+            object.__setattr__(new, key, value)
+        if "_charts" in self.__dict__:  # a page of charts: each chart copied, and put in the same cells
+            copies = {id(c): c.make_copy() for c in self._charts}
+            object.__setattr__(new, "_charts", [copies[id(c)] for c in self._charts])
+            object.__setattr__(new, "_cells", [(copies.get(id(cell[0]), cell[0]), *cell[1:])
+                                               for cell in self.__dict__.get("_cells", [])])
+        return new
+
+    def __deepcopy__(self, memo):
+        return self.__copy__()
 
     # ------------------------------------------------------------------ recording
     def _remember_for_undo(self, what: str):

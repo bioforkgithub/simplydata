@@ -258,6 +258,9 @@ class PositionWords:
         such a column as decimals (56.0); once its empty cells are filled, pandas may keep it as decimals.
         row=range(3, 6) gives the cells of rows 3, 4 and 5, and row=[3, 5, 9] those rows in that order (counting
         from 1): sdata.number_list for a column of numbers, else a plain list (as pandas df["marks"].iloc[2:5]).
+        row= a name picks the row whose first column holds that name, as the terms of a result table:
+        result.get_cell_at("R squared", "effect") on the result of table.explain(...) (pandas df.loc["R squared",
+        "effect"] with the first column as the index).
         """
         example = 'table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))'
         if row is None or column is None:
@@ -273,11 +276,30 @@ class PositionWords:
         self._need_columns(column)
         if isinstance(row, (list, tuple, range)):  # several rows, counting from 1 (as keep_rows_by_position)
             return self._cells_at(row, column)
-        i = self._one_row("get_cell_at", row, example)
+        if isinstance(row, str) and row.strip().lower() != "last" and not row.strip().isdigit():
+            i = self._row_named(row)
+        else:
+            i = self._one_row("get_cell_at", row, example)
         value = self._cell(i, column)
         if value is None:
             print(f'Note: row {i + 1}, column "{column}" is empty.')
         return value
+
+    def _row_named(self, name: str) -> int:
+        """get_cell_at("R squared", ...): the row whose first column holds the name (missing-pieces names, D2a)."""
+        first = self._columns[0]
+        values = [_plain_cell(v) for v in self._frame[first].to_list()]
+        found = [i for i, v in enumerate(values) if isinstance(v, str) and v == name]
+        if len(found) == 1:
+            return found[0]
+        if found:
+            raise SimplydataError(f'"{name}" is in {len(found)} rows of the first column "{first}" (rows '
+                                  f"{', '.join(str(i + 1) for i in found)}); give the row by its number instead.")
+        names = [v for v in values if isinstance(v, str)]
+        shown = ", ".join(f'"{v}"' for v in names[:12]) + (" ..." if len(names) > 12 else "")
+        raise SimplydataError(f'row="{name}" names a row by its first column, "{first}", but no row there is called '
+                              f'"{name}"' + (f". The names there: {shown}." if names else ", which holds no names.")
+                              + ' Rows by number count from 1: table.get_cell_at(row=3, column="marks").')
 
     def _cells_at(self, rows, column):
         """get_cell_at(row=range(3, 6) or [3, 5, 9], column=...): the cells of those rows, in that order."""

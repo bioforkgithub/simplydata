@@ -190,7 +190,8 @@ def test_robust_errors_by_a_column_are_statsmodels_cluster_robust_errors(capsys)
     fit = sm.OLS(df["marks"], sm.add_constant(df["hours"])).fit(
         cov_type="cluster", cov_kwds={"groups": pd.factorize(df["school"])[0]})
     got = result.as_pandas()["standard error"].tolist()
-    assert got == pytest.approx(fit.bse.tolist(), rel=1e-9)
+    # the two terms, then the fit measures as rows, which have no standard error (D2a, approved 2026-11-30)
+    assert got[:2] == pytest.approx(fit.bse.tolist(), rel=1e-9) and all(np.isnan(got[2:]))
 
 
 def test_robust_errors_take_the_statsmodels_kinds_and_refuse_an_unknown_column():
@@ -200,7 +201,8 @@ def test_robust_errors_take_the_statsmodels_kinds_and_refuse_an_unknown_column()
     result = quiet(table.explain, "marks", using=["hours"], robust_errors="HC1")
     df = table.as_pandas()
     fit = sm.OLS(df["marks"], sm.add_constant(df["hours"])).fit(cov_type="HC1")
-    assert result.as_pandas()["standard error"].tolist() == pytest.approx(fit.bse.tolist(), rel=1e-9)
+    got = result.as_pandas()["standard error"].tolist()  # the terms, then the fit measures (D2a)
+    assert got[:2] == pytest.approx(fit.bse.tolist(), rel=1e-9) and all(np.isnan(got[2:]))
     with pytest.raises(SimplydataError, match='"nope" is not a column of the table'):
         table.explain("marks", using=["hours"], robust_errors="nope")
 

@@ -282,7 +282,9 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            "table.start_chart": "chart",
            # real-chains names (2026-11-30): chart words give back the chart, table.run what the function gives back
            # (a table in the examples)
-           "chart.draw_count_bars": "chart", "chart.draw_heatmap": "chart", "table.run": "table"}
+           "chart.draw_count_bars": "chart", "chart.draw_heatmap": "chart", "table.run": "table",
+           # missing-pieces names (2026-11-30): the drawing word, then fit_line(one_line_for_all=True)
+           "chart.draw_dots": "chart"}
 
 
 def _calls(written: str) -> list[str]:

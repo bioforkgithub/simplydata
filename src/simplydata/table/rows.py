@@ -1408,6 +1408,39 @@ class RowWords:
         return self._filter(f"remove rows where {words}", ~cond, kept_word=False, note=note, said=said, why=why,
                             step="remove_rows_where")
 
+    @friendly(pointers=CAPITALS_POINTERS)
+    def turn_into_yes_or_no(self: _Same, column=None, *extra, is_above=_NOT_GIVEN, is_below=_NOT_GIVEN,
+                            is_at_least=_NOT_GIVEN, is_at_most=_NOT_GIVEN, is_equal_to=_NOT_GIVEN,
+                            is_not_equal_to=_NOT_GIVEN, is_between=_NOT_GIVEN, is_one_of=_NOT_GIVEN, contains=_NOT_GIVEN,
+                            starts_with=_NOT_GIVEN, ends_with=_NOT_GIVEN, is_empty=_NOT_GIVEN, is_after=_NOT_GIVEN,
+                            is_before=_NOT_GIVEN, matches_pattern=_NOT_GIVEN, capitals_matter=True) -> _Same:
+        """Turn a column into yes or no values (True and False): yes where the cell passes the test.
+
+        table.turn_into_yes_or_no("passed", is_equal_to="yes")   (with sdata.get_example("school"))
+        The same conditions as keep_rows_where (is_above=, is_equal_to=, is_one_of=, contains= ...); the rows stay, only
+        the column changes. An empty cell is no (False), as on numbers.turn_into_yes_or_no, unless is_empty=True
+        (pandas df["passed"] == "yes", Polars pl.col("passed") == "yes"). A new yes/no column next to the old one:
+        table.add_column("good", "marks > 60"). Undo with table.undo().
+        """
+        example = 'table.turn_into_yes_or_no("passed", is_equal_to="yes")'
+        self._need_one_column("turn_into_yes_or_no", column, example)
+        options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
+                       not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, contains=contains,
+                       starts_with=starts_with, ends_with=ends_with, is_empty=is_empty, after=is_after, before=is_before,
+                       matches_pattern=matches_pattern)
+        if extra or all(v is _NOT_GIVEN for v in options.values()):
+            raise SimplydataError(".turn_into_yes_or_no() needs the column and one condition, such as "
+                                  f"is_equal_to=\"yes\" or is_above=50.{_example(example)}")
+        cond, words, note, said, why = self._where("turn_into_yes_or_no", column, options, (), capitals_matter)
+        values = self._frame.select(nw.when(cond).then(nw.lit(True)).otherwise(nw.lit(False)).alias(column))[column]
+        yes = int(values.sum())
+        empty = self._count(self._empty(column)) if is_empty is _NOT_GIVEN else 0
+        print(f'"{column}" is now yes or no values: yes in {yes} of {_rows(len(values))}, where {said or words}'
+              + (f"; {empty} empty cell{'s are' if empty != 1 else ' is'} no" if empty else "") + ".")
+        if note:
+            print(note)
+        return self._change(f"turn {column} into yes or no ({words})", self._frame.with_columns(values))
+
     def _place_in_group(self, keys, from_end=False):
         """Each row's place inside its group, counting from 0 (from the last row with from_end=True): pandas
         groupby(keys, sort=False, dropna=False).cumcount(), Polars pl.int_range(pl.len()).over(keys). An empty
@@ -1720,7 +1753,7 @@ class RowWords:
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def fill_empty_cells_in(self: _Same, column=None, with_value=None, with_the=None, sorted_by=None, for_each_group_in=None,
-                            in_rows_where=None, from_column=None) -> _Same:
+                            in_rows_where=None, from_column=None, at_most_in_a_row=None) -> _Same:
         """Fill the empty cells of a column with a value, or with the average, median, value above or value below.
 
         table.fill_empty_cells_in("customers", with_the="median")   (with sdata.get_example("shop"))
@@ -1751,6 +1784,10 @@ class RowWords:
           table.fill_empty_cells_in("customers", with_the="average", for_each_group_in="shop")
         With no column named, every number column is filled (as pandas df.fillna(df.mean(numeric_only=True))), and
         the sentence names them: table.fill_empty_cells_in(with_the="median").
+        at_most_in_a_row=1 with with_the="value above" (or "value below") fills at most 1 empty cell of each run of
+        empty cells, counted from the filled cell it copies; the rest of a longer run stays empty (pandas
+        ffill(limit=1), Polars forward_fill(limit=1)):
+          table.fill_empty_cells_in("sales", with_the="value above", at_most_in_a_row=1)
         """
         if column is None and from_column is None:  # real-chains names (approved by Manish 2026-11-30, D9)
             column = self._every_number_column("fill_empty_cells_in", [for_each_group_in, sorted_by])
@@ -1759,10 +1796,21 @@ class RowWords:
             return self._each_column("fill_empty_cells_in", column, given)
         example = 'table.fill_empty_cells_in("marks", with_the="average")'
         self._need_one_column("fill_empty_cells_in", column, example)
+        if at_most_in_a_row is not None:
+            choice = str(with_the).strip().lower() if with_the is not None else None
+            if (isinstance(at_most_in_a_row, bool) or not isinstance(at_most_in_a_row, numbers.Integral)
+                    or at_most_in_a_row < 1):
+                raise SimplydataError("at_most_in_a_row= is how many empty cells of a run to fill, a whole number "
+                                      f"such as at_most_in_a_row=1, not {at_most_in_a_row!r}.")
+            if (choice not in ("value above", "value below") or sorted_by is not None
+                    or for_each_group_in is not None or from_column is not None):
+                raise SimplydataError('at_most_in_a_row= goes with with_the="value above" or "value below" (without '
+                                      "sorted_by= and for_each_group_in=), for example "
+                                      'table.fill_empty_cells_in("sales", with_the="value above", at_most_in_a_row=1).')
         if in_rows_where is not None:
             return self._only_in_rows("fill_empty_cells_in", column, in_rows_where, lambda: self.fill_empty_cells_in(
                 column, with_value=with_value, with_the=with_the, sorted_by=sorted_by,
-                for_each_group_in=for_each_group_in, from_column=from_column))
+                for_each_group_in=for_each_group_in, from_column=from_column, at_most_in_a_row=at_most_in_a_row))
         if from_column is not None:
             return self._fill_from_column(column, from_column, with_value, with_the, sorted_by, for_each_group_in)
         if (with_value is None) == (with_the is None):
@@ -1812,12 +1860,17 @@ class RowWords:
                 new_col, how = nw.when(empty).then(nw.lit(float(value))).otherwise(col), f"the {choice}"
             else:
                 strategy = "forward" if choice == "value above" else "backward"
-                new_col, how = nw.when(~empty).then(col).fill_null(strategy=strategy), f"the {choice}"
+                new_col, how = (nw.when(~empty).then(col).fill_null(strategy=strategy, limit=at_most_in_a_row),
+                                f"the {choice}")
+                if at_most_in_a_row is not None:
+                    how += f", at most {at_most_in_a_row} in a row"
         before = self._count(empty)
         new = self._frame.with_columns(new_col.alias(column))
         after = _count_in(new, _empty_in(new, column))
         print(f"Filled {_cells(before - after)} in {column}."
-              + (f" {_cells(after)} stayed empty (nothing to copy from)." if after else ""))
+              + (f" {_cells(after)} stayed empty (nothing to copy from"
+                 + (f", or more than {at_most_in_a_row} in a row" if at_most_in_a_row is not None else "") + ")."
+                 if after else ""))
         return self._change(f"fill empty cells in {column} with {how}", new)
 
     def _every_number_column(self, step, leave_out=()):
@@ -2049,6 +2102,56 @@ class RowWords:
         self._report_failed(column, "numbers", values)
         print(f"{column} is now numbers.")
         return self._change(f"turn {column} into numbers", self._frame.with_columns(values))
+
+    @friendly(others={"unit": "counted_in"})
+    def turn_into_lengths_of_time(self: _Same, column=None, counted_in=None) -> _Same:
+        """Turn a column into lengths of time, such as 2 hours or 30 minutes. table.turn_into_lengths_of_time("wait")
+
+        Text such as "2 hours", "30 minutes", "1 day 3 hours", "1.5 h" or "01:30:00" is read as pandas
+        pd.to_timedelta reads it (Polars keeps them as pl.Duration); cells that are not a length of time become
+        empty, and the sentence says how many. counted_in="seconds" turns numbers into lengths of time
+        ("minutes", "hours", "days", "weeks" and "milliseconds" too). Lengths of time add to dates
+        (table.add_column("end", "start + wait")) and can be added up. Undo with table.undo().
+        """
+        import pandas as pd
+
+        example = 'table.turn_into_lengths_of_time("wait")'
+        self._need_one_column("turn_into_lengths_of_time", column, example)
+        units = {"seconds": "s", "minutes": "min", "hours": "h", "days": "D", "weeks": "W", "milliseconds": "ms"}
+        kind = self._kind_of(column)
+        values = self._frame[column].to_pandas()
+        if kind == "number":
+            if counted_in is None:
+                raise SimplydataError(f'"{column}" holds numbers, so say what they count: counted_in="seconds" (or '
+                                      '"minutes", "hours", "days" ...), as pandas pd.to_timedelta(x, unit="s").'
+                                      + _example(f'table.turn_into_lengths_of_time("{column}", counted_in="seconds")'))
+            if counted_in not in units:
+                raise choice_error("turn_into_lengths_of_time", "counted_in", counted_in, list(units))
+            found = pd.to_timedelta(values.astype("float64"), unit=units[counted_in])
+            how = f"numbers of {counted_in}"
+        else:
+            if counted_in is not None:
+                raise SimplydataError(f'counted_in= says what numbers count; "{column}" holds {kind} values, which '
+                                      "say their own units (\"2 hours\").")
+            if kind == "date":
+                raise SimplydataError(f'"{column}" holds dates, which are points in time, not lengths of time. The '
+                                      'time between two dates: table.add_column("days", by_subtracting=["end", '
+                                      '"start"]).')
+            text = values.astype(object).where(values.notna(), None)
+            found = pd.to_timedelta(text.map(lambda v: v.strip() if isinstance(v, str) else v), errors="coerce")
+            how = "text"
+        failed = int((found.isna() & values.notna()).sum())
+        found = found.rename(column).reset_index(drop=True)
+        if self._frame.implementation.is_polars():
+            import polars as pl
+
+            new = nw.from_native(pl.from_pandas(found), series_only=True)
+        else:
+            new = nw.from_native(found, series_only=True)
+        print(f'{column} is now lengths of time, read from {how} (pandas pd.to_timedelta).'
+              + (f" {failed} cell{'s were' if failed != 1 else ' was'} not a length of time and "
+                 f"{'are' if failed != 1 else 'is'} now empty." if failed else ""))
+        return self._change(f"turn {column} into lengths of time", self._frame.with_columns(new.alias(column)))
 
     def _utc_times(self, column):
         """turn_into_dates on text whose every filled cell is a date and time with its UTC offset (ISO 8601, such as
@@ -2546,7 +2649,7 @@ class RowWords:
         return self._change(f"round {where} to {to}", new)
 
     @friendly
-    def show(self, rows=None):
+    def show(self, rows=None, with_decimals=None):
         """Show the table, every row and every column (or only the first rows=).
 
         table.show()   table.show(rows=10)   table.show(rows=range(3, 6))   (with sdata.get_example("marks"))
@@ -2555,16 +2658,20 @@ class RowWords:
         df.iloc[2:5] in pandas). Each row can be listed once, as in keep_rows_by_position(). Rows are numbered from
         1, the numbers keep_rows_by_position() takes. The table does not change; show() only shows (as print() and
         Polars show() do) and gives back nothing.
+        with_decimals=1 shows the decimal numbers rounded to 1 decimal place, for the eye only: the table keeps every
+        digit (pandas df.style.format(precision=1); table.round_numbers_in(...) rounds the table itself):
+          table.show(with_decimals=1)
         """
         import pandas as pd
 
         example = "table.show(rows=10) or table.show(rows=range(3, 6))"
         total = len(self._frame)
+        rounded = self._rounded_for_show(with_decimals)
         if isinstance(rows, (list, tuple, range)):  # which rows, counting from 1 (as keep_rows_by_position)
             picked = self._rows_picked("show", rows, None, None, f'{example}   (with sdata.get_example("marks"))')
             positions = [int(i) for i in picked.array()]
             with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-                _show_native(numbered_at(self._frame[positions], positions, whole_from=self._frame))
+                _show_native(numbered_at(rounded(self._frame[positions]), positions, whole_from=self._frame))
             print(f"({picked.words()} of {total}; the table did not change)")
             return None
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
@@ -2575,10 +2682,28 @@ class RowWords:
             rows = int(rows)
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-            _show_native(numbered(part, whole_from=self._frame))
+            _show_native(numbered(rounded(part), whole_from=self._frame))
         if len(part) < total:
             print(f"(the first {_rows(len(part))} of {total}; table.show(rows={total}) shows them all)")
+        if with_decimals is not None:
+            print(f"(decimal numbers shown with {with_decimals} decimal place{'s' if with_decimals != 1 else ''}; the "
+                  "table keeps every digit)")
         return None
+
+    def _rounded_for_show(self, with_decimals):
+        """show(with_decimals=1) (missing-pieces names, item 12): the decimal columns of the shown rows rounded, the
+        table itself untouched; nothing changes without it."""
+        if with_decimals is None:
+            return lambda frame: frame
+        if isinstance(with_decimals, bool) or not isinstance(with_decimals, numbers.Integral) or with_decimals < 0:
+            raise SimplydataError(f"with_decimals= is how many decimal places to show, a whole number such as "
+                                  f"with_decimals=1, not {with_decimals!r}." + _example("table.show(with_decimals=1)"))
+        decimals = [c for c in self._columns if self._frame.schema[c].is_float()]
+
+        def rounded(frame):
+            return frame.with_columns(*(nw.col(c).round(int(with_decimals)) for c in decimals)) if decimals else frame
+
+        return rounded
 
     # ================================================================== biggest and smallest
     def _for_each(self, step: str, for_each, column, example: str) -> list:

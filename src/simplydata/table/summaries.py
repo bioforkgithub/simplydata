@@ -2143,6 +2143,27 @@ class SummaryWords:
         return result
 
     @friendly
+    def _count_combinations(self, columns):
+        """count_each(["class", "passed"]) (missing-pieces names, item 8): pandas df.value_counts(columns,
+        dropna=False) with the percent of all rows; empty cells are a value of their own, as for one column."""
+        self._need_columns(*columns)
+        clash = [c for c in columns if c in ("count", "percent")]
+        if clash:
+            raise SimplydataError(f'count_each() makes columns called "count" and "percent", so it cannot count a '
+                                  f'column called "{clash[0]}". Rename it first.')
+        total = len(self._frame)
+        result = (
+            self._frame.group_by(columns, drop_null_keys=False)
+            .agg(nw.len().alias("count"))
+            .with_columns(nw.col("count").cast(nw.Int64))
+            .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
+            .sort(["count", *columns], descending=[True] + [False] * len(columns), nulls_last=True)
+        )
+        names = ", ".join(f'"{c}"' for c in columns)
+        print(f"How many rows have each combination of {names} ({len(result)} combination"
+              f"{'' if len(result) == 1 else 's'}): {_say_groups(result, columns, 'count')}.")
+        return self._new_table(nw.maybe_reset_index(result))
+
     def count_each(self: _Same, column=None, interval=None, columns=None, in_order=None) -> _Same:
         """Each different value in a column, how many times it appears, and its percent.
 
@@ -2152,6 +2173,9 @@ class SummaryWords:
         interval=95 adds a 95 % interval to each percent that holds for all of them at once
         (Sison and Glaz, statsmodels multinomial_proportions_confint, as R
         DescTools::MultinomCI()).
+        Several columns, count_each(["class", "passed"]), count each combination of their values, biggest count
+        first (pandas df.value_counts(["class", "passed"]), Polars group_by().len()); the cross table of two columns
+        is table.count_rows(for_each_group_in="class", across="passed").
         Answers on a scale (Likert items): columns= names the questions and in_order= the
         answers from the lowest to the highest; one row per question with the count and percent
         of each answer, the percent in the top two answers and the median answer:
@@ -2163,6 +2187,10 @@ class SummaryWords:
                 raise SimplydataError("interval= goes with one column without in_order=; for answers on a scale "
                                       "leave it out.")
             return self._count_answers(columns if columns is not None else column, in_order)
+        if isinstance(column, (list, tuple)) and len(column) >= 2 and all(isinstance(c, str) for c in column):
+            if interval is not None:
+                raise SimplydataError("interval= goes with one column; for combinations of columns leave it out.")
+            return self._count_combinations(list(column))
         if column is None:
             raise SimplydataError(
                 "count_each() needs one column name in quotes.\n"

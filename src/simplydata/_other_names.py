@@ -331,7 +331,8 @@ _TABLE = [
     ('table.add_change_column("growth", from_column="population")', "diff pct_change"),
     ('table.add_rolling_column("smooth", from_column="temperature")', "rolling rollmean"),
     ('table.add_rank_column("rank", from_column="marks")', "rank"),
-    ('table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])', "cut"),
+    ('table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"]); '
+     'pd.cut(marks, bins=4) is table.add_group_column("band", from_column="marks", into_equal_steps=4)', "cut"),
     ('table.add_is_empty_column("no_price", from_column="price")', "isna isnull is_na is_null"),
     ("table.keep_random_rows(5, with_seed=1)", "sample sample_n slice_sample"),
     ('table.keep_biggest_rows(3, by="marks")', "nlargest top_n slice_max"),
@@ -343,7 +344,8 @@ _TABLE = [
      '"breakfast"]) for several', "linregress lm ols"),
     ('table.explain("passed", using=["hours"], outcome="yes or no")', "glm logit lmer glmer"),
     ('table.explain("marks", using=["hours", "breakfast"]), which prints R squared (or a pseudo R squared), AIC '
-     'and BIC; table.compare_models(...) compares two models', "r2 r_squared rsquared pseudo_r2 r2_nakagawa aic bic"),
+     'and BIC and gives them as rows under the terms: result.get_cell_at("R squared", "effect"); '
+     "table.compare_models(...) compares two models", "r2 r_squared rsquared pseudo_r2 r2_nakagawa aic bic"),
     ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
      "gee geeglm"),
     ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours")',
@@ -384,7 +386,8 @@ _TABLE = [
     ('table.explain("thistle", using=["grazed"], outcome="counts with many zeros that vary a lot")',
      "zeroinfl zinb ZeroInflatedNegativeBinomialP"),
     ('table.explain("thistle", using=["grazed"], outcome="counts in two steps")', "hurdle HurdleCountModel"),
-    ('table.add_predicted_column("marks", using=["hours"], interval=95, for_new_rows=True)',
+    ('table.add_predicted_column("marks", using=["hours"], interval=95, for_new_rows=True); for new rows from an '
+     'explain() result: new.add_predicted_column("marks", using=result)',
      "predict get_prediction prediction_interval confidence_band"),
     ('table.fit_distribution_to("days", "gamma")', "fit fitdistr fitdist"),
     ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child)', "ttest ttest_ind t_test anova aov f_oneway"),
@@ -898,7 +901,7 @@ _CHART_4 = [
     # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "fill Polygon margins"),
+     'seaborn to simplydata\" shows how)', "fill Polygon"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
      "SubplotZero axisartist"),
@@ -3000,7 +3003,7 @@ _TABLE_FINAL = [
      "bitwise_leading_zeros bitwise_trailing_ones bitwise_trailing_zeros"),
     # building and joining columns
     ('table.add_column("year_2", "year") adds a column, the same as pandas assign and Polars with_columns; the order '
-     "of steps is the order you write them", "with_columns_seq select_seq replace_column isetitem hstack"),
+     "of steps is the order you write them", "with_columns_seq select_seq replace_column isetitem"),
     ('table.split_column("raw", written_as="json") gives one column for each field of the JSON text in a column; a '
      'record (struct) column splits the same way without written_as=, as Polars unnest', "struct unnest"),
     (_POLARS_HAND_OVER + " packing columns into one record (struct) column works; simplydata keeps one value in each "
@@ -3113,8 +3116,7 @@ _SDATA_FINAL = [
     ('sdata.table("sheet.ods") reads an OpenDocument sheet by the end of the name (Polars read_ods with fastexcel; '
      'pip install "simplydata[files]")', "read_ods"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes a run of dates or times',
-     "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime duration "
-     "to_timedelta infer_freq"),
+     "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime infer_freq"),
     ("sdata.number_list(0, to=1, how_many=11) makes a run of numbers", "linear_space linear_spaces int_range "
      "int_ranges"),
     ('sdata.table({"name": ["Asha", "Ben"], "marks": [61, 73]}) makes a table; Polars expressions (col, lit, '
@@ -4202,8 +4204,10 @@ _SWEEP_TABLE = [
      "GEE"),
     ('table.explain("price", using=["shop"], weights="count")', "WLS"),
     ('table.explain("marks", using=["hours"], spread_changes_with="school")', "GLS"),
-    ('table.add_predicted_column("marks", using=["hours"])',
-     "resid fittedvalues resid_pearson resid_deviance resid_response"),
+    ('table.add_predicted_column("marks", using=["hours"])', "fittedvalues"),
+    ('table.add_predicted_column("marks", using=["hours"], show="residuals"): what is left over after the '
+     "prediction (statsmodels res.resid); Pearson and deviance residuals: table.check_model_of(...)",
+     "resid resid_pearson resid_deviance resid_response"),
     ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])', "influence_plot"),
     ('table.compare_to_truth("rapid_test", truth="infected")', "pred_table"),
     ('table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"])', "fit_regularized"),
@@ -4290,7 +4294,6 @@ _SWEEP_TABLE = [
      "check_if_unique"),
     ('table.show_rows_with_empty_cells_in("price")', "keep_rows_with_empty_cells_in"),
     ('table.turn_into_numbers("marks")', "turn_into_whole_numbers"),
-    ('table.join_with(other_table, using="name")', "add_columns_from"),
     ('table.keep_biggest_rows(1, by="marks")', "find_row_with_biggest"),
     ('table.start_chart().draw_bars(x="class", y="marks")', "plot_bar"),
 ]
@@ -4345,6 +4348,38 @@ _REAL_CHAINS_CHART = [
      "qqplot_2samples"),
 ]
 
+# missing-pieces names (approved by Manish 2026-11-30, design_evidence_private/missing_pieces_names_2026-11-30.md):
+# the parent names of the 25 jobs, each pointing to the new or existing word and option that does it
+_MISSING_PIECES_SDATA = [
+    ('sdata.use_style("presentation"): one look for every chart from now on in this script (matplotlib '
+     "plt.style.use, seaborn set_theme); a dict of matplotlib settings or a .mplstyle file works too",
+     "set_theme set_style rcParams rc style use_style_everywhere use_style_for_every_chart"),
+    ('sdata.use_colours("Set2"): the colours of every chart from now on in this script (seaborn set_palette)',
+     "set_palette"),
+    ('table.turn_into_lengths_of_time("seconds", counted_in="seconds") turns a column of numbers, or of text such '
+     'as "2 hours", into lengths of time, on a table', "to_timedelta duration"),
+]
+_MISSING_PIECES_TABLE = [
+    ("table.add_columns_from(marks): the columns of another table beside these, row by row (pandas "
+     "pd.concat([names, marks], axis=1), Polars hstack)", "hstack add_columns_side_by_side put_columns_beside"),
+    ('table.turn_into_lengths_of_time("seconds", counted_in="seconds"): numbers, or text such as "2 hours", '
+     "become lengths of time", "to_timedelta duration turn_into_durations turn_into_time_spans"),
+    ('table.add_predicted_column("marks", using=["hours"], show="residuals")', "add_residual_column"),
+    ('table.get_different_values_in("class"): the different values of a column, to loop over the groups (for c in '
+     "...)", "find_unique_values_in split_into_groups"),
+]
+_MISSING_PIECES_CHART = [
+    ("chart.make_copy(), as in backup = chart.make_copy(): one chart as the start of two", "copy deepcopy clone"),
+    ("chart.set_space_around_data(0.2): a fifth of the data's range on each side; 0 lets the data touch the edges "
+     "(matplotlib ax.margins)", "margins set_xmargin set_ymargin set_margins add_space_around hide_margins"),
+]
+_MISSING_PIECES_NUMBERS = [
+    ("numbers.make_copy(), as in backup = numbers.make_copy() (grid.make_copy() and block.make_copy() the same)",
+     "copy deepcopy clone"),
+    ("numbers.keep_numbers_where(numbers % 2 == 0) keeps the even ones: numbers % 2 gives the remainders and "
+     "numbers // 2 the whole parts, rounded down, as new numbers (NumPy a % 2, a // 2)", "mod remainder"),
+]
+
 _HABITS_SDATA = [
     ("table.show(rows=50) shows 50 rows; table.show() shows them all (up to 1000)", "options"),
 ]
@@ -4384,13 +4419,13 @@ def _maths_family() -> dict:
 
 _MATHS = _maths_family()
 
-OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA),
+OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA),
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
-                               + _REAL_CHAINS_TABLE),
+                               + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
-                               + _REAL_CHAINS_CHART),
+                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
-               "numbers": _build(_NUMBERS), "block": _build(_BLOCKS),
+               "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),
                "groups": _build(_GROUPS + _GROUPS_FINAL),
                # numbers finishing PR: NumPy's, SciPy's and SymPy's names

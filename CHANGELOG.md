@@ -5,6 +5,47 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: the missing pieces from the user-guide walk-throughs (2026-11-30)
+
+The 25 jobs and decisions D1-D6 Manish approved on 2026-11-30 (design_evidence_private/
+missing_pieces_names_2026-11-30.md), each checked against its parent package. Tests: tests/test_names_25.py.
+
+- **New words.** `table.add_columns_from(other)` puts another table's columns beside these, row by row (pandas
+  `pd.concat([a, b], axis=1)`, Polars `hstack`). `table.turn_into_lengths_of_time("wait")` reads "2 hours",
+  "30 minutes" or "01:30:00" as lengths of time, and numbers with `counted_in="seconds"` (pandas `pd.to_timedelta`,
+  Polars `Duration`). `chart.set_space_around_data(0.2)` is matplotlib `ax.margins(0.2)`; 0 lets the data touch the
+  edges.
+- **Existing words on more objects.** `make_copy()` on numbers, grids, blocks, charts and pages (D1; NumPy
+  `a.copy()`, `copy.deepcopy`); `table.turn_into_yes_or_no("passed", is_equal_to="yes")` with the table conditions
+  (an empty cell is no); `sdata.use_style(...)` and `sdata.use_colours(...)` give every chart from now on in the
+  script one look (D3; matplotlib `plt.style.use`, seaborn `set_theme` / `set_palette`); `use_style` also takes a dict
+  of matplotlib settings or a `.mplstyle` file, and `sdata.use_style(None)` goes back to simplydata's look.
+- **New options and values.** `draw_bars` / `draw_lines(error="middle range", interval=50)` (seaborn
+  `errorbar=("pi", 50)`; `interval=99` on `error="confidence interval"`); `smoothness=` on `draw_density` and
+  `draw_violins` (seaborn `bw_adjust`); `gap=`, `colour=` and `size=` on `label_x`, `label_y` and
+  `write_title_on_top` (matplotlib `labelpad` / `pad`, `color`, `fontsize`); `draw_lines(one_line_for_each=
+  "subject")` (seaborn `units=`, `estimator=None`); `add_predicted_column(..., show="residuals")`, "left over" the
+  same, a column "residual of marks" (D4; statsmodels `res.resid`); `add_group_column(into_equal_steps=4)` (pandas
+  `pd.cut(x, 4)`); `fill_empty_cells_in(..., with_the="value above", at_most_in_a_row=1)` (pandas `ffill(limit=1)`);
+  `draw_histogram(side_by_side=True)` (seaborn `multiple="dodge"`); `draw_dots(sizes_between=[15, 200])` (seaborn
+  `sizes=`); `out_of="all rows"` on `draw_histogram` and `draw_density` (seaborn `common_norm=True`);
+  `fit_line(one_line_for_all=True)`; `table.show(with_decimals=1)` rounds what is shown only;
+  `x=` on `numbers.turn_into_running_area` and on `sdata.find_area_under(readings, x=x)` for readings at uneven
+  places (SciPy `cumulative_trapezoid` / `trapezoid` / `simpson` with `x=`); `grid.replace_part("row 2", ...)` and
+  `"column 3"` (NumPy `grid[1] = ...`, `grid[:, 2] = ...`).
+- **explain() results carry their fit measures** as rows under the terms (D2a): R squared, adjusted R squared, the
+  model as a whole (its F or chi-square test), AIC, BIC, the deviance, a pseudo R squared, the variances of a mixed
+  model and the rows used, so `result.get_cell_at("R squared", "effect")` reads them (statsmodels `res.rsquared`,
+  `res.aic` ...); `get_cell_at` takes a row's name from the first column. An explain() result predicts for new rows:
+  `new.add_predicted_column("marks", using=result)`, with `interval=` (statsmodels `res.predict(new)`,
+  `get_prediction(new)`).
+- **Symbols and counts.** `numbers % 2` and `numbers // 2` make new numbers as NumPy does (D5); dividing by 0 gives
+  an empty value with a note. `table.count_each(["class", "passed"])` counts the combinations (pandas
+  `value_counts` on two columns).
+- The parents' names point to these words and options (`margins`, `hstack`, `to_timedelta`, `resid`, `mod`,
+  `set_theme`, `set_palette`, `labelpad=`, `bw_adjust=`, `units=`, `sizes=`, `common_norm=`, `limit=`,
+  `precision=`, `multiple="dodge"` ...).
+
 ### Added and fixed: the real-chains batch (replay of 951 real-world programs, 2026-11-30)
 
 The 10 names and 9 decisions Manish approved on 2026-11-30 (design_evidence_private/real_chains_names_2026-11-30.md),
