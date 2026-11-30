@@ -45,7 +45,7 @@ name.
   legend placed outside the chart keeps it there (the saved picture was thousands of inches wide); `sorted_by=` on a
   result table that lacks the column says `Column "time" not found`; `swap_rows_and_columns()` writes a column that
   mixes text and numbers as text on both engines (with a note), so `as_polars()` works; `table + table` says which
-  words join or add tables.
+  words join or add tables; a word given a table with no rows left stops in words.
 - **An add_ word run again replaces its column**, as `add_column` and pandas `df["x"] = ...` do, and says so
   (`Replaced the column "slow".`): `add_envelope_column`, `add_filtered_column`, `add_smoothed_column`,
   `add_predicted_column`, `add_time_and_event_columns`, `add_trend_and_season` and `spread_into_yes_no_columns`.
