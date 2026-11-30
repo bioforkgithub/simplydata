@@ -141,9 +141,17 @@ def option_error(step: str, option: str, known) -> SimplydataError:
     return SimplydataError("\n".join(lines))
 
 
+# Values from pandas, NumPy or R that mean one of simplydata's values: the suggestion goes by meaning, not by
+# spelling ("mean" is "average", not the similar-looking "median"). Used only when the meant value is a choice.
+SAME_MEANING_VALUES = {"mean": "average", "avg": "average", "ffill": "value above", "pad": "value above",
+                       "bfill": "value below", "backfill": "value below", "linear": "line between neighbours",
+                       "interpolate": "line between neighbours"}
+
+
 def choice_error(step: str, option: str, value, choices) -> SimplydataError:
     lines = [f'.{step}() does not know {option}="{value}".']
-    guesses = suggest(value, choices, n=1)
+    meant = SAME_MEANING_VALUES.get(str(value).strip().lower())
+    guesses = [meant] if meant in [str(c) for c in choices] else suggest(value, choices, n=1)
     if guesses:
         lines.append(f'Did you mean {option}="{guesses[0]}"?')
     lines.append("You can use: " + ", ".join(f'"{c}"' for c in choices))
