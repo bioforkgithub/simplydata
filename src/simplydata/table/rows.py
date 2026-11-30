@@ -778,7 +778,10 @@ class RowWords:
                    "smallest": "", "biggest": "", "average": "", "different values": ""}
             col = nw.col(name)
             if len(filled) and kind == "number":
-                low, high, mean = filled.select(col.min(), col.max().alias("b"), col.mean().alias("c")).row(0)
+                # each value read from its own column: one pandas row would turn the smallest and biggest whole
+                # numbers into decimals next to the average
+                found = filled.select(col.min(), col.max().alias("b"), col.mean().alias("c"))
+                low, high, mean = (found.item(0, k) for k in range(3))
                 row.update(smallest=_nice(low), biggest=_nice(high), average=_nice(float(mean)))
             elif len(filled) and kind == "date" and _zone_clock.zone_of(filled, name):
                 # a column with a time zone: written by Polars on the column's own clock, on both engines

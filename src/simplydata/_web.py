@@ -1670,8 +1670,9 @@ class _Pointing:
                                    g))
             if positions:
                 i = positions.pop(0) if len(positions) > 1 else positions[0]
-                row = self.data.iloc[i]
-                extra = "<br>".join(f"{c}: {html_text.escape(_written(row[c]))}" for c in self.columns)
+                # each cell from its own column: one pandas row (iloc[i]) turns whole numbers into decimals when
+                # every column holds numbers
+                extra = "<br>".join(f"{c}: {html_text.escape(_written(self.data[c].iloc[i]))}" for c in self.columns)
                 text = f"{text}<br>{extra}" if text else extra
             out.append(text)
         return out

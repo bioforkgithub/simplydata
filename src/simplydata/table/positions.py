@@ -228,8 +228,9 @@ class PositionWords:
             raise SimplydataError('.get_row() needs which row, counting from 1, like table.get_row(3) or table.get_row("last").'
                                   f"\nFor example:  {example}")
         i = self._one_row("row", position, example)
-        values = self._frame.row(i)
-        return {name: _plain_cell(value) for name, value in zip(self._columns, values)}
+        # each cell read from its own column, so a whole-number column stays whole numbers (pandas df.iloc[2] puts
+        # a row of numbers into one kind, decimals, when one of them is a decimal)
+        return {name: _plain_cell(self._frame.item(i, name)) for name in self._columns}
 
     @friendly
     def get_cell_at(self, row=None, column=None):
