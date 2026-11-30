@@ -98,6 +98,40 @@ _GRID_KEEP_NUMBERS = (
 )
 
 
+_ROWS_COMPARED = (
+    "max(), min() and sorted() on a grid compare whole rows (Python looks at the first number of each row), so they "
+    "would give a row, not a number. NumPy stops here too.\n"
+    "The biggest number:          grid.find_biggest()\n"
+    "The smallest number:         grid.find_smallest()\n"
+    "The biggest in each column:  grid.find_biggest(in_each=\"column\")")
+_ROWS_ADDED = (
+    "sum() on a grid would join the rows end to end (Python adds lists that way), not add the numbers.\n"
+    "The total of every number:   grid.find_total()\n"
+    "The total of each column:    grid.find_total(in_each=\"column\")")
+
+
+class _GridRow(list):
+    """A row of a grid when looping (a plain list, as before), except that max(grid), min(grid), sorted(grid) and
+    sum(grid) stop with a plain message instead of quietly giving a row or joined rows."""
+
+    def _stop(self, other):
+        if isinstance(other, list):
+            raise SimplydataError(_ROWS_COMPARED)
+        return NotImplemented
+
+    __lt__ = __gt__ = __le__ = __ge__ = _stop
+
+    def __add__(self, other):
+        if isinstance(other, list):
+            raise SimplydataError(_ROWS_ADDED)
+        return NotImplemented
+
+    def __radd__(self, other):
+        if is_number(other):
+            raise SimplydataError(_ROWS_ADDED)
+        return NotImplemented
+
+
 class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumberWords, ReplacingWords,
                  GridSummaryWords, MathsWords, GridWords3, GridWords4, SolvingWords, GridWords26, GridWords29,
                  SharedWords3,
@@ -178,7 +212,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         return f"simplydata number grid: {amount(rows, 'row')}, {amount(columns, 'column')}\n{body}"
 
     def __iter__(self):
-        return iter(self._values.tolist())  # one list per row
+        return iter(_GridRow(row) for row in self._values.tolist())  # one list per row
 
     # ------------------------------------------------------------------ looking
     @friendly

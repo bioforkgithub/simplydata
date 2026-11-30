@@ -219,12 +219,10 @@ def calculate(op: str, a, b):
     a = np.asarray(a)
     b = np.asarray(b)
     with np.errstate(all="ignore"):
-        if op == "add":
-            return a + b, 0, ""
-        if op == "subtract":
-            return a - b, 0, ""
-        if op == "times":
-            return a * b, 0, ""
+        if op in ("add", "subtract", "times"):
+            return _whole_or_decimal(op, a, b), 0, ""
+        if op in COMPARISONS:
+            return _compare_values(op, a, b), 0, ""
         if op == "divide_by":
             result = np.true_divide(a, b)
             zero = np.broadcast_to(b == 0, result.shape)
@@ -234,6 +232,51 @@ def calculate(op: str, a, b):
         if op == "power":
             return _power(a, b)
     raise ValueError(op)  # pragma: no cover
+
+
+WHOLE_LIMIT = "9,223,372,036,854,775,807"  # the biggest NumPy int64
+
+
+def _whole_or_decimal(op, a, b):
+    """a + b, a - b or a * b. Whole numbers that would go past what NumPy whole numbers hold (int64) do not wrap round
+    to wrong ones (9223372036854775807 + 1 is not -9223372036854775808): the answer becomes decimal numbers, with a
+    note, as raise_to_power does."""
+    func = {"add": np.add, "subtract": np.subtract, "times": np.multiply}[op]
+    result = func(a, b)
+    if not (a.dtype.kind in "iu" and b.dtype.kind in "iu" and result.dtype.kind in "iu"):
+        return result
+    a_b, b_b = np.broadcast_to(a, result.shape), np.broadcast_to(b, result.shape)
+    if op == "add":
+        wrapped = ((b_b > 0) & (result < a_b)) | ((b_b < 0) & (result > a_b))
+    elif op == "subtract":
+        wrapped = ((b_b < 0) & (result < a_b)) | ((b_b > 0) & (result > a_b))
+    else:
+        safe_a = np.where(a_b == 0, 1, a_b)
+        wrapped = (a_b != 0) & ((result // safe_a != b_b) | (result % safe_a != 0))
+        smallest = np.iinfo(result.dtype).min
+        wrapped |= ((a_b == -1) & (b_b == smallest)) | ((b_b == -1) & (a_b == smallest))
+    if not wrapped.any():
+        return result
+    print(f"Note: {amount(int(np.count_nonzero(wrapped)))} would be too big for whole numbers (NumPy int64 holds up "
+          f"to {WHOLE_LIMIT}), so the answer is in decimal numbers instead of wrapping round to wrong ones "
+          "(decimal numbers this big keep about 16 digits).")
+    return func(a.astype(float), b.astype(float))
+
+
+# The comparison symbols: ==, !=, <, >, <= and >= give yes or no values, one for each number, as NumPy does and as
+# turn_into_yes_or_no(is_equal_to=...) does. Empty numbers are no (as in turn_into_yes_or_no).
+COMPARISONS = {"is_equal_to": ("==", np.equal), "is_not_equal_to": ("!=", np.not_equal),
+               "is_below": ("<", np.less), "is_above": (">", np.greater), "is_at_most": ("<=", np.less_equal),
+               "is_at_least": (">=", np.greater_equal)}
+
+
+def _compare_values(op, a, b):
+    result = COMPARISONS[op][1](a, b)
+    if op == "is_not_equal_to":
+        shape = np.shape(result)
+        filled = ~np.isnan(np.broadcast_to(a.astype(float), shape)) & ~np.isnan(np.broadcast_to(b.astype(float), shape))
+        result = result & filled
+    return np.asarray(result, dtype=bool)
 
 
 def _power(a, b):
@@ -536,6 +579,64 @@ class BaseNumbers:
 
     __rmatmul__ = __matmul__
 
+    # ------------------------------------------------------------------ comparison symbols (yes or no values)
+    def _compare(self, op: str, other):
+        """numbers == 3, numbers < other ...: new yes or no values, one for each number (NumPy numbers == 3). Things
+        that are not numbers (text, None) are left to Python, so they are simply not equal."""
+        symbol = COMPARISONS[op][0]
+        if isinstance(other, (bool, np.bool_)) and self._values.dtype.kind == "b":
+            return self._wrap(_compare_values(op, self._values, np.asarray(other)))
+        if not (is_number(other) or isinstance(other, (BaseNumbers, list, tuple, np.ndarray, range))
+                or _is_pandas(other) or _is_polars(other)):
+            return NotImplemented
+        if getattr(other, "_is_simplydata_block", False):
+            return NotImplemented  # the block lines the two up
+        try:
+            b = self._operand(other, op)
+        except SimplydataError:
+            raise SimplydataError(
+                f"{self._name} {symbol} other compares each number with one number, or with numbers of the same "
+                f"shape (one for each), and gives yes or no values; the other side here does not line up.\n"
+                f"For example:  {self._name} {symbol} 3   or   {self._name}.turn_into_yes_or_no({op}=3)") from None
+        result, _, _ = calculate(op, self._values, b)
+        return self._wrap(result)
+
+    def __eq__(self, other):
+        return self._compare("is_equal_to", other)
+
+    def __ne__(self, other):
+        return self._compare("is_not_equal_to", other)
+
+    def __lt__(self, other):
+        return self._compare("is_below", other)
+
+    def __gt__(self, other):
+        return self._compare("is_above", other)
+
+    def __le__(self, other):
+        return self._compare("is_at_most", other)
+
+    def __ge__(self, other):
+        return self._compare("is_at_least", other)
+
+    __hash__ = object.__hash__  # still usable in sets and as dict keys (by identity), as before
+
+    def __bool__(self):
+        """Several yes or no values cannot be read as one (NumPy says the same), so `if numbers == other:` stops
+        instead of quietly being true or false."""
+        values = self._values
+        if values.dtype.kind != "b" or values.size == 0:
+            return bool(values.shape[0]) if values.ndim else True  # as before: true when there are numbers
+        if values.size == 1:
+            return bool(values.reshape(-1)[0])
+        raise SimplydataError(
+            f"These are {amount(values.size, 'yes or no value')}, one for each number, so they cannot be read as one "
+            "yes or no (in if, and, or, max() or sorted()).\n"
+            f"Are two sets of numbers the same?   {self._name}.check_if_same_as(other)\n"
+            f"Is every one yes?                   yes_no.check_if_all_numbers(is_equal_to=True)\n"
+            f"Is at least one yes?                yes_no.check_if_any_number(is_equal_to=True)\n"
+            f"The biggest number of a grid:       grid.find_biggest()")
+
     # ------------------------------------------------------------------ Python and NumPy details
     def __len__(self):
         return len(self._values)
@@ -562,7 +663,21 @@ class BaseNumbers:
         return result
 
     def __getitem__(self, position):
-        raise SimplydataError(self._picking_help())
+        mask = _yes_no_key(position)
+        if mask is None:
+            raise SimplydataError(self._picking_help())
+        if mask.shape != self._values.shape:
+            raise SimplydataError(
+                f"{self._name}[yes_no] needs one yes or no value for each number ({self._values.size}), but there are "
+                f"{mask.size}.\nFor example:  big = {self._name} > 5   then   {self._name}[big]")
+        from .numbers import Numbers
+
+        kept = self._values[mask]
+        flat = "" if self._values.ndim == 1 else (", as a list (NumPy gives a flat list here: the rows would end up "
+                                                   "with different lengths)")
+        print(f"Kept {int(kept.size)} of {amount(self._values.size)} where the yes or no values say yes{flat}; "
+              f"{self._name} itself is unchanged (NumPy {self._name}[yes_no]).")
+        return Numbers(kept)
 
     @classmethod
     def _word_names(cls) -> list[str]:
@@ -610,6 +725,18 @@ class BaseNumbers:
             f"Steps are written with brackets, not with =.\n"
             f"Instead of {self._name}.{name} = ..., write a step such as {self._name}.add(5)"
         )
+
+
+def _yes_no_key(key):
+    """numbers[yes_no]: the yes or no values as a NumPy bool array, or None for any other key."""
+    if isinstance(key, BaseNumbers):
+        values = key._values
+    elif isinstance(key, np.ndarray) or (isinstance(key, list) and key and all(isinstance(k, (bool, np.bool_))
+                                                                              for k in key)):
+        values = np.asarray(key)
+    else:
+        return None
+    return values if values.dtype.kind == "b" else None
 
 
 def _describe(values: np.ndarray) -> str:

@@ -919,6 +919,58 @@ class BaseTable:
     def __getitem__(self, key):
         raise PickingError(self._picking_help(key))
 
+    # ------------------------------------------------------------------ comparison symbols
+    # pandas compares every cell (table == 3 gives a table of True/False), but simplydata words ask about columns and
+    # rows, and `if table == other:` would then quietly be true. So the symbols stop with the words that answer the
+    # question. Other things (None, text) are left to Python: a table is simply not equal to them.
+    def _compare(self, symbol, other):
+        if getattr(other, "_is_simplydata_table", False) or isinstance(other, BaseTable):
+            if symbol in ("==", "!="):
+                raise SimplydataError(
+                    f"table {symbol} other does not say whether two tables are the same (pandas would compare every "
+                    "cell and give a table of True/False).\n"
+                    "Are the two tables the same?   table.check_if_same_as(other)   (gives True or False)")
+            raise SimplydataError(f"table {symbol} other has no meaning for two tables: compare columns instead, "
+                                  f'for example  table.get_column("marks") {symbol} other.get_column("marks")')
+        from ..numbers._base import is_number
+
+        if is_number(other) or (isinstance(other, str) and symbol in ("==", "!=")) or isinstance(other, (list, tuple)):
+            schema = self._frame.schema
+            wanted = [n for n in self._columns if schema[n].is_numeric() == (not isinstance(other, str))]
+            column = next(iter(wanted or self._columns), "marks")
+            word = {"==": "is_equal_to", "!=": "is_not_equal_to", "<": "is_below", ">": "is_above",
+                    "<=": "is_at_most", ">=": "is_at_least"}[symbol]
+            if isinstance(other, (list, tuple)) and symbol == "==":
+                word, other = "is_one_of", list(other)
+            value = repr(other) if not isinstance(other, str) else f'"{other}"'
+            raise SimplydataError(
+                f"table {symbol} {value} would compare every cell of every column (pandas gives a table of "
+                "True/False). simplydata asks about one column:\n"
+                f'The rows where it holds:        table.keep_rows_where("{column}", {word}={value})'
+                + (f'\nYes or no for each row:         table.get_column("{column}") {symbol} {value}'
+                   if is_number(other) and wanted else ""))
+        return NotImplemented
+
+    def __eq__(self, other):
+        return self._compare("==", other)
+
+    def __ne__(self, other):
+        return self._compare("!=", other)
+
+    def __lt__(self, other):
+        return self._compare("<", other)
+
+    def __gt__(self, other):
+        return self._compare(">", other)
+
+    def __le__(self, other):
+        return self._compare("<=", other)
+
+    def __ge__(self, other):
+        return self._compare(">=", other)
+
+    __hash__ = object.__hash__  # tables stay usable in sets and as dict keys (by identity), as before
+
     def __iter__(self):
         raise PickingError(
             "A table is not gone through row by row with a loop: simplydata words work on every row at once.\n"
