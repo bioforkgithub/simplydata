@@ -737,7 +737,7 @@ class MetaWords:
                  "estimate": _value(e["stat"]), "p-value": _value(e["p"])}]
         t = out.get("trimfill")
         if t is None:
-            print("Trim and fill needs an inverse-variance model (the default test_method=\"reml\"), so it is left out with "
+            print("Note: trim and fill needs an inverse-variance model (the default test_method=\"reml\"), so it is left out with "
                   f'test_method="{info["method_name"]}".')
             return rows
         k0 = int(_value(t["k0"]))

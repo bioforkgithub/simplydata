@@ -59,7 +59,7 @@ R_BASE = {"base", "stats", "utils", "methods", "graphics", "grDevices", "splines
 # Words that only teach or help: simplydata's own, nothing underneath
 OWN_WORDS = {"sdata.help", "sdata.show_all_words", "sdata.show_lesson", "sdata.start_30_days", "sdata.show_today",
              "sdata.show_day", "sdata.show_answers", "sdata.go_to_next_day", "sdata.show_packages_used",
-             "sdata.use_memory_up_to"}
+             "sdata.use_memory_up_to", "sdata.hide_answer_lines"}
 # What every word of a kind uses (tables: narwhals, and pandas or Polars, found when the word runs)
 KIND_PACKAGES = {"chart": ("matplotlib",), "table": ("narwhals",), "numbers": ("numpy",), "grid": ("numpy",),
                  "block": ("numpy",)}

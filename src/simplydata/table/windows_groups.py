@@ -21,16 +21,12 @@ The parent library does every sum: these helpers check the input, hand it to pan
 
 from __future__ import annotations
 
-import contextlib
-import io
 import math
 import numbers
-import os
-import sys
 
 import narwhals as nw
 
-from .._errors import SimplydataError, friendly
+from .._errors import SimplydataError, answer_lines_hidden, friendly
 from .._typing import _Same
 
 # add_rolling_column(weights="exponential", show=): the summaries pandas ewm() and Polars ewm_* give
@@ -235,26 +231,6 @@ def running_across(table, name, across, show, step):
     return table._change(f'add running columns {shown} = {show} across {", ".join(across)}', frame)
 
 
-class _OnlyYourOwnPrints(io.TextIOBase):
-    """The output while run_on_each_group runs your function: what simplydata's words print is left out (one sentence
-    for each group would bury the answer), what your own code prints goes through."""
-
-    def __init__(self, real):
-        self._real = real
-
-    def write(self, text):
-        caller = sys._getframe(1).f_code.co_filename  # print() is C code: the frame above is the one that printed
-        if os.path.abspath(caller).startswith(_PACKAGE):
-            return len(text)
-        return self._real.write(text)
-
-    def flush(self):
-        self._real.flush()
-
-
-_PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
-
-
 class WindowGroupWords:
     @friendly
     def run_on_each_group(self: _Same, function=None, for_each_group_in=None):
@@ -266,8 +242,9 @@ class WindowGroupWords:
         The function gets each group's rows as a simplydata table (the group's columns too) and gives back a table,
         a dictionary (one row: {"best": ..., "spread": ...}) or one value (one row, in a column named after the
         function). The group columns come first in the new table, the groups in sorted order (an empty group last);
-        the table itself does not change. The sentences of simplydata's words inside the function are not printed, so
-        the output stays one sentence (what your own code prints is shown). For one summary per group,
+        the table itself does not change. The answer sentences of simplydata's words inside the function are not
+        printed, so the output stays one sentence (as with sdata.hide_answer_lines(): notes, errors and what your own
+        code prints are shown). For one summary per group,
         find_summary_of(show={"marks": my_measure}) takes a function too. As pandas groupby().apply(f) and Polars
         group_by().map_groups(f).
         """
@@ -290,7 +267,7 @@ class WindowGroupWords:
             rows = self._new_table(frame.filter(mask))
             shown = ", ".join(f"{k} = {v}" for k, v in key.items())
             try:
-                with contextlib.redirect_stdout(_OnlyYourOwnPrints(sys.stdout)):
+                with answer_lines_hidden():  # the same rule as sdata.hide_answer_lines(): notes still show
                     result = function(rows)
             except SimplydataError as error:
                 raise SimplydataError(f"{fname} stopped on the group {shown}:\n{error}") from None

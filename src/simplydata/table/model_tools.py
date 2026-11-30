@@ -405,8 +405,8 @@ class ModelToolWords:
               + (f", in groups of {_list_words(_quoted(c) for c in between)}" if between else "") + ".")
         left_out = len(set(ids)) - subjects
         if left_out > 0:
-            print(f'  ({left_out} "{matched_by}" left out by afex: not measured in every group; the averages below '
-                  "are of the rest.)")
+            print(f'  Note: {left_out} "{matched_by}" left out by afex (not measured in every group); the averages '
+                  "below are of the rest.")
         long_y = np.atleast_1d(out["long_y"]).astype(float)
         for c in columns:  # the averages of the rows afex analysed (a$data$long), so people it left out are not in
             averages = {}
@@ -702,7 +702,7 @@ class ModelToolWords:
             try:
                 out = vif_r(model)
             except RMissing:
-                print("The variance inflation factors of this model come from R car::vif() (needs R: pip install "
+                print("Note: the variance inflation factors of this model come from R car::vif() (needs R: pip install "
                       '"simplydata[r]"); left out here.')
                 return {}
             values = {name: (float(v), float(df), float(adj) if df > 1 else None)
@@ -772,7 +772,7 @@ class ModelToolWords:
             print(f'  {number + 2}. the same for each "{inner}" group inside its "{grouped_by}" (R qqnorm(ranef(m)$'
                   f"`{_r_name(inner)}:{_r_name(grouped_by)}`[, 1])).")
         if glmm:
-            print("For yes/no and counts a Q-Q picture of the residuals says little, so it is left out; the first "
+            print("Note: for yes/no and counts a Q-Q picture of the residuals says little, so it is left out; the first "
                   "picture shows bands (one per outcome value): look at the smooth line, which should stay near 0.")
         how = ("R lme4::glmer() (residuals(m, type = \"pearson\"), fitted(), ranef())" if glmm else
                "statsmodels MixedLM (residuals, fitted values with each group's own level, and the levels "

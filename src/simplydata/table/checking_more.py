@@ -488,7 +488,7 @@ def spread_tests(model, numbers):
               f"{_p_clause(float(white_p), 'the spread were truly the same everywhere')}.")
         large = large or white_p >= 0.05
     except (ValueError, np.linalg.LinAlgError, AssertionError):
-        print("  White's test is left out: there are too few rows for the squares and products of the columns.")
+        print("  Note: White's test is left out: there are too few rows for the squares and products of the columns.")
     if large:
         print("  A large p-value does not show that the spread is the same everywhere, only that the test cannot tell.")
     return found
@@ -533,7 +533,7 @@ def calibration(model):
             print("A large Hosmer-Lemeshow p-value does not show that the model fits well, only that this test found "
                   "no misfit it can see.")
     except RMissing:
-        print('The Hosmer-Lemeshow test comes from R performance::performance_hosmer() (needs R: pip install '
+        print('Note: the Hosmer-Lemeshow test comes from R performance::performance_hosmer() (needs R: pip install '
               '"simplydata[r]"); left out here.')
     print("Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R "
           "performance::performance_hosmer() cuts them); Brier score as R DescTools::BrierScore().")

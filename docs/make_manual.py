@@ -124,6 +124,8 @@ GROUP_UNDERNEATH = {
 }
 UNDERNEATH = {
     # help
+    "sdata.hide_answer_lines": "plain Python: inside the block sys.stdout is replaced (as contextlib.redirect_stdout), "
+                               "and a line printed by simplydata is left out unless it starts with \"Note:\"",
     "sdata.show_packages_used": "Python's importlib.metadata (versions and home pages) and each package's own "
                                 "requested reference; for R, utils::citation() and packageVersion() through rpy2",
     # start, show and save

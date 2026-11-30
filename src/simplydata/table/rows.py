@@ -756,7 +756,7 @@ class RowWords:
         if n:
             samples = failed[column].cast(nw.String).unique(maintain_order=True).head(3).to_list()
             verb = "is" if n == 1 else "are"
-            print(f"{_cells(n)} could not become {kind_word} and {verb} now empty, for example: "
+            print(f"Note: {_cells(n)} could not become {kind_word} and {verb} now empty, for example: "
                   + ", ".join(f'"{s}"' for s in samples))
         return n
 
@@ -1457,7 +1457,7 @@ class RowWords:
         zero = int(np.sum(counts == 0))
         print(f'Repeated {before:,} row{"s" if before != 1 else ""} into {total:,} row{"s" if total != 1 else ""} by '
               f'"{column}".')
-        print(f'The column "{column}" is left out: each row now stands for one.'
+        print(f'Note: the column "{column}" is left out: each row now stands for one.'
               + (f" {zero} row{'s' if zero != 1 else ''} with a count of 0 {'are' if zero != 1 else 'is'} left out."
                  if zero else ""))
         return self._change(f'repeat each row by "{column}"', new)

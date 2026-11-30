@@ -382,7 +382,8 @@ GROUPS = [
                            # families for 100 %, batches 17-18 (approved by Manish 2026-11-28)
                            "system.move_poles_to"]),
     ("Help", ["sdata.show_all_words", "sdata.help", "sdata.show_lesson", "sdata.show_packages_used",
-              "sdata.use_memory_up_to"]),  # memory batch 1 (approved by Manish 2026-11-28)
+              "sdata.use_memory_up_to",  # memory batch 1 (approved by Manish 2026-11-28)
+              "sdata.hide_answer_lines"]),  # approved by Manish 2026-11-30
     ("30 days of simplydata", ["sdata.start_30_days", "sdata.show_today", "sdata.show_day", "sdata.show_answers",
                                "sdata.go_to_next_day"]),
 ]
@@ -1729,6 +1730,10 @@ HELP_EXAMPLES = {
                                              'sdata.show_packages_used(save_as="references.bib")'),
     "sdata.use_memory_up_to": ("import simplydata as sdata\nsdata.use_memory_up_to(gigabytes=8)\n"
                                "sdata.use_memory_up_to()"),
+    "sdata.hide_answer_lines": _tx("marks", "with sdata.hide_answer_lines():\n"
+                                            "    for name in table.get_column_names():\n"
+                                            "        counts = table.count_rows(for_each_group_in=name)\n"
+                                            "        print(name, counts.count_rows())"),
     # 30 days of simplydata
     "sdata.start_30_days": 'import simplydata as sdata\nsdata.start_30_days(track="python")',
     "sdata.show_today": "import simplydata as sdata\nsdata.show_today()",

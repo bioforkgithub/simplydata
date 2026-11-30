@@ -6,10 +6,14 @@ Every message says what went wrong, guesses what was meant, and shows what is av
 
 from __future__ import annotations
 
+import contextlib
 import difflib
 import functools
 import inspect
+import io
+import os
 import re
+import sys
 import threading
 from typing import Any, Callable, TypeVar, overload
 
@@ -300,6 +304,133 @@ def _group_colour(word: str, value, args, kwargs, note: bool = True) -> None:
               "own colour.")
 
 
+# ---------------------------------------------------------------- answer lines hidden, notes shown
+# with sdata.hide_answer_lines(): (and table.run_on_each_group while your function runs): the lines simplydata's
+# words print are left out, except notes. One rule everywhere:
+#   * a line printed by simplydata that starts with "Note:" goes through whole, and so do the indented lines printed
+#     straight after it (and the rest of the same print);
+#   * what is not printed by simplydata goes through: your own print(), other packages;
+#   * words whose job is to show something (show, show_..., sdata.help) go through, with all they print;
+#   * errors are raised and warnings.warn goes to the warnings, so neither passes here: both still show.
+# The filter sits in sys.stdout while a block is open in any thread; each thread has its own state, so a block in
+# one thread never hides another thread's lines. Blocks inside blocks work, and an error ends a block cleanly.
+_PACKAGE_FOLDER = os.path.dirname(os.path.abspath(__file__)) + os.sep
+_QUIET = threading.local()  # filters: the blocks open in this thread; line: where this thread's printing is
+_QUIET_LOCK = threading.Lock()
+_QUIET_OPEN: dict = {}  # id(filter) -> [filter, blocks open with it, in all threads]
+_IN_PACKAGE: dict = {}  # file name -> True when it is simplydata's own (remembered: the frames repeat)
+_SHOW_WORDS = ("help", "show")  # the words named show and show_..., and sdata.help, are never hidden
+
+
+def _in_package(filename: str) -> bool:
+    found = _IN_PACKAGE.get(filename)
+    if found is None:
+        found = _IN_PACKAGE[filename] = os.path.abspath(filename).startswith(_PACKAGE_FOLDER)
+    return found
+
+
+def _a_show_word_runs(frame) -> bool:
+    """A word whose job is to show something (table.show_first_rows, sdata.help ...) is printing."""
+    while frame is not None:
+        name = frame.f_code.co_name
+        if (name in _SHOW_WORDS or name.startswith("show_")) and _in_package(frame.f_code.co_filename):
+            return True
+        frame = frame.f_back
+    return False
+
+
+class _AnswerLinesHidden(io.TextIOBase):
+    """sys.stdout while answer lines are hidden: notes and what is not simplydata's go to the real output."""
+
+    def __init__(self, real):
+        self._real = real
+
+    def write(self, text):
+        if not getattr(_QUIET, "filters", None):
+            return self._real.write(text)
+        frame = sys._getframe(1)  # print() is C code: the frame above is the one that printed
+        if not _in_package(frame.f_code.co_filename) or _a_show_word_runs(frame):
+            return self._real.write(text)
+        kept = []
+        note_in_this_print = False
+        for piece in text.splitlines(keepends=True):
+            if _QUIET.line_start:
+                if piece.lstrip().startswith("Note:") or note_in_this_print:
+                    _QUIET.passing = _QUIET.after_note = note_in_this_print = True
+                elif piece[:1] in (" ", "\t") and piece.strip() and _QUIET.after_note:
+                    _QUIET.passing = True  # an indented line right after a note belongs to it
+                else:
+                    _QUIET.passing = _QUIET.after_note = False
+            if _QUIET.passing:
+                kept.append(piece)
+            _QUIET.line_start = piece.endswith("\n")
+        if kept:
+            self._real.write("".join(kept))
+        return len(text)
+
+    def flush(self):
+        self._real.flush()
+
+    def writable(self):
+        return True
+
+
+def _open_hiding():
+    """Start hiding answer lines in this thread; gives back what _close_hiding needs."""
+    with _QUIET_LOCK:
+        current = sys.stdout
+        hiding = current if isinstance(current, _AnswerLinesHidden) else _AnswerLinesHidden(current)
+        if hiding is not current:
+            sys.stdout = hiding
+        _QUIET_OPEN.setdefault(id(hiding), [hiding, 0])[1] += 1
+    filters = getattr(_QUIET, "filters", None)
+    if not filters:
+        _QUIET.filters = filters = []
+        _QUIET.line_start, _QUIET.passing, _QUIET.after_note = True, False, False
+    filters.append(hiding)
+    return hiding
+
+
+def _close_hiding(hiding) -> None:
+    """End one block: the lines come back when the last block of this thread ends (also after an error)."""
+    filters = getattr(_QUIET, "filters", None) or []
+    if hiding in filters:
+        filters.remove(hiding)
+    with _QUIET_LOCK:
+        entry = _QUIET_OPEN.get(id(hiding))
+        if entry is not None:
+            entry[1] -= 1
+            if entry[1] <= 0:
+                del _QUIET_OPEN[id(hiding)]
+                if sys.stdout is hiding:  # put back what was there (unless something else has replaced it since)
+                    sys.stdout = hiding._real
+
+
+@contextlib.contextmanager
+def answer_lines_hidden():
+    """The answer lines of simplydata's words are hidden inside; notes, errors and your own print() still show.
+    Used by sdata.hide_answer_lines() and by table.run_on_each_group while your function runs."""
+    hiding = _open_hiding()
+    try:
+        yield
+    finally:
+        _close_hiding(hiding)
+
+
+HIDE_NOT_AS_BLOCK = ("Note: sdata.hide_answer_lines() works only as a block, so nothing is hidden now. Write it as\n"
+                     "  with sdata.hide_answer_lines():\n"
+                     "      counts = table.count_rows(for_each_group_in=\"class\")")
+
+
+def _block_note() -> None:
+    """sdata.hide_answer_lines() was called without with: the next word says so, once (a flag, never a guess)."""
+    if getattr(_QUIET, "not_as_block", False):
+        _QUIET.not_as_block = False
+        if "hide_answer_lines not as a block" not in _NOTED:
+            _NOTED.add("hide_answer_lines not as a block")
+            print(HIDE_NOT_AS_BLOCK)
+
+
 _CALLS = threading.local()  # how deep inside words a call is: only the outermost word is checked by the survey guard
 
 
@@ -398,6 +529,8 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                 raise option_error(func.__name__, key, params)
             fixed[key] = value
         outer = not getattr(_CALLS, "depth", 0)
+        if outer:
+            _block_note()
         note = ""
         if outer and args and "." in func.__qualname__:  # a table's word under a survey design (S3d-1)
             guard = getattr(type(args[0]), "_survey_guard", None)

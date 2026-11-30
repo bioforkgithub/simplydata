@@ -67,6 +67,7 @@ from .learn import help, show_all_words, show_lesson  # noqa: E402
 from .learn_days import go_to_next_day, show_answers, show_day, show_today, start_30_days  # noqa: E402
 from ._cite import show_packages_used  # noqa: E402
 from ._memory_word import use_memory_up_to  # noqa: E402  memory batch 1: the memory guard's limit
+from ._answer_lines import hide_answer_lines  # noqa: E402  approved by Manish 2026-11-30: answer lines hidden
 
 __version__ = "0.2.0"
 
@@ -131,7 +132,7 @@ __all__ = [
     "curve_through_points",  # families for 100 %, batch 16
     "find_where_biggest", "find_where_smallest", "find_zeros_of", "formula", "frequency_filter", "get_example",
     "go_to_next_day",
-    "help", "hide_stretching_notes", "list_ways_to_choose", "list_ways_to_order", "make_design_table",
+    "help", "hide_answer_lines", "hide_stretching_notes", "list_ways_to_choose", "list_ways_to_order", "make_design_table",
     "make_random_assignments", "make_random_numbers",
     "make_run_of_dates", "make_spread_out_points", "make_wave", "make_window_shape", "number_block", "number_grid",
     "number_list",
