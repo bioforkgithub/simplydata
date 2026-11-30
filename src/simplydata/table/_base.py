@@ -23,6 +23,7 @@ import narwhals as nw
 
 from .. import _zone_clock
 from .._data import load_native
+from ._same_line import reminder, where_your_code_is
 from .._errors import (MissingWordError, SimplydataError, choice_error, column_error, friendly, missing_word_error,
                        old_word, other_name_error, suggest)
 
@@ -265,7 +266,16 @@ class BaseTable:
         if len(self._history) > HISTORY_LIMIT:
             self._history.pop(0)
         object.__setattr__(self, "_frame", frame)
+        # where your code was, so that an error later in the same statement can say the table was changed
+        object.__setattr__(self, "_changed_at", (where_your_code_is(), self._history[-1]))
         return self
+
+    def _undo_reminder(self) -> str:
+        """A line for an error: an earlier step of the same statement changed the table (table/_same_line.py)."""
+        try:
+            return reminder(self)
+        except Exception:  # noqa: BLE001 - a reminder never hides the error itself
+            return ""
 
     def _new_table(self, frame):
         """A new table (for summaries), using the same engine."""
@@ -918,7 +928,11 @@ class BaseTable:
                 f'{name} is a column. For {what} write table.get_column("{name}"); to choose rows write {rows}.\n'
                 "Columns are named in quotes inside a word, never after a dot."
             )
-        raise other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names())
+        error = other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names())
+        extra = self._undo_reminder()
+        if extra:
+            error.args = (error.args[0] + extra, *error.args[1:])
+        raise error
 
     def __setattr__(self, name, value):
         if name.startswith("_"):

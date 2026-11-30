@@ -5,6 +5,66 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: `with sdata.hide_answer_lines():` hides the answer lines inside a block; notes still show (2026-11-30)
+
+A new word, approved by Manish 2026-11-30, used as a with-block, in a loop for example:
+
+```python
+with sdata.hide_answer_lines():
+    for name in table.get_column_names():
+        counts = table.count_rows(for_each_group_in=name)
+```
+
+Inside the block simplydata's words do not print their answer sentences, "Method:" lines or result tables. Every word
+gives back the same value as outside. Still shown: every line that starts with "Note:" (and the lines of the same word
+right after it that are indented deeper than the note), errors, warnings, your own `print()`, the `show_` words and
+`sdata.help`; charts are still drawn. The sentences come back when the block ends, also when an error stops it. Blocks
+inside blocks work, and a block in one thread never hides another thread's lines (threads started inside a block are
+not quiet). Inside the block `sys.stdout` answers as the real output (encoding, `isatty()`, `fileno()`, `buffer`). Called without `with`, nothing is hidden, and the next word says once that
+it works as a block. `sdata.help("quiet")` (and silent, verbose, suppressMessages, invisible, redirect_stdout,
+capture_output, mute, hush) points to it.
+
+### Added: several rows in `table.show(rows=)` and `table.get_cell_at(row=)` (2026-11-30)
+
+Approved by Manish 2026-11-30, with no new names. `table.show(rows=range(3, 6))` shows rows 3, 4 and 5 (every
+column, each row with its own number, the table unchanged), and `rows=[9, 3]` those rows in that order;
+`table.show(rows=10)` still shows the first 10 rows. `table.get_cell_at(row=range(3, 6), column="marks")` gives
+`[77, 73, 98]` on the marks table: simplydata numbers for a column of numbers, else a plain list; `row=[3, 5, 9]`
+keeps that order and `range(3, 6, 2)` takes rows 3 and 5. Positions count from 1, as everywhere; a row that does not
+exist (60 in a table of 54 rows, or 0) stops with a sentence that names it.
+
+### Added: an error says when an earlier step of the same line changed the table (2026-11-30)
+
+`table.keep_rows_by_position(3, to=5).get_columns("marks")` keeps rows 3 to 5 and then stops (there is no
+get_columns). The error now ends with "Note: an earlier step on this line had already changed the table (keep rows 3
+to 5); table.undo() takes it back." The line is added only when the change was made by an earlier call of the same
+statement in the same run of your code and is still the table's last step; where your source cannot be read
+(`python -c`), nothing is added.
+
+### Changed: `table.run_on_each_group` shows the notes of the words inside your function (2026-11-30)
+
+It uses the same rule as `sdata.hide_answer_lines()`: the answer sentences of the words inside your function are
+still left out, but their notes (a cell that could not become a number, rows left out ...) are now shown, so a
+problem inside one group is no longer hidden. A `show_` word inside your function now shows what it was asked to.
+
+### Changed: notes that did not start with "Note:" now do (2026-11-30)
+
+Lines that warn about something left out or changed now start with "Note:", so they stay visible inside
+`hide_answer_lines()`: an empty sheet left out by `sdata.table(..., sheet="all")`, cells that could not become numbers
+or dates, the count column and the rows with a count of 0 left out by `repeat_each_row_by`, the rows without a match
+left out by `join_with` (nearest), White's test, the Hosmer-Lemeshow test and the variance inflation factors left out,
+trim and fill left out with another test method, the people afex left out of a repeated-measures ANOVA, and the Q-Q
+picture left out for yes/no and counts.
+
+### Fixed: `table.get_row()` keeps whole numbers whole (2026-11-30)
+
+On a pandas table whose kept columns all held numbers, one of them decimals, `table.get_row(3)` gave whole numbers as
+decimals (`{"hours": 7.6, "marks": 77.0, "height": 144.0}`): pandas `df.iloc[2]` puts a row into one kind. Each cell
+is now read from its own column, as Polars `df.row(2, named=True)` does, so `marks` is 77. The same upcast is fixed in
+`describe_columns` (the smallest and biggest values next to the average), the sentence of `find_total_of` and the
+other summaries of several columns, and the web page's pointing box (`show_when_pointing`). Big whole numbers (above
+2^53) stay exact.
+
 ### Added: matplotlib gallery, batches 3 and 4 (axis lines and ticks, text and legend, looks, output, distributions, polar charts, pies, page layout) (2026-11-29)
 
 The jobs of the gallery examples of these families can now be drawn with simplydata words (names approved by Manish

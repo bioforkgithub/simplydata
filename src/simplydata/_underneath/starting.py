@@ -219,6 +219,15 @@ ENTRIES += [
           note="simplydata's own: a setting of its memory guard (how much working memory one word may use before it "
                "stops with a sentence). SciPy and NumPy have no such limit; the answers never change, only whether "
                "a big job runs."),
+    Entry(word="sdata.hide_answer_lines", ours="""
+              table = sdata.get_example("marks")
+              with sdata.hide_answer_lines():
+                  counts = table.count_rows(for_each_group_in="class")
+          """, compare="none",
+          note="simplydata's own: inside the block sys.stdout is replaced, as Python's contextlib.redirect_stdout "
+               "does, and a line printed by simplydata is left out unless it starts with \"Note:\" (notes, errors, "
+               "warnings and your own print() still show). Nothing is computed, so there is nothing to compare: "
+               "every word gives back the same value inside the block as outside."),
     Entry(word="sdata.start_30_days", ours="""
               import os
               import tempfile

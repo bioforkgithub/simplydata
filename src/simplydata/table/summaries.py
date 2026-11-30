@@ -1228,7 +1228,8 @@ class SummaryWords:
             self._note_empty(frame, columns)
             counts = frame.select(nw.col(c).count().alias(c) for c in columns).row(0)
             sentence = "; ".join(f'the {said} of "{c}" is {_say_number(v)} ({n} values)'
-                                 for c, v, n in zip(columns, result.row(0), counts))
+                                 for c, v, n in zip(columns, (result.item(0, k) for k in range(len(columns))),
+                                                    counts))  # each from its own column: no pandas row upcast
             print(sentence[0].upper() + sentence[1:] + ".")
             if isinstance(column, str):
                 return _plain(result.item())

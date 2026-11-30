@@ -576,7 +576,7 @@ class MoreTableWordsThree:
         if keep == "matching rows":
             frame = frame.filter(found)
             if matched < len(self._frame):
-                print(f'{_rows(len(self._frame) - matched)} without one {"was" if len(self._frame) - matched == 1 else "were"}'
+                print(f'Note: {_rows(len(self._frame) - matched)} without one {"was" if len(self._frame) - matched == 1 else "were"}'
                       ' left out; keep="all rows from this table" keeps them, with empty cells.')
         frame = frame.drop([index, mark])
         what = f"join with another table using the {match} {said}{limit} (keep {keep})"

@@ -63,7 +63,7 @@
 {\fontsize{24}{28}\selectfont\sffamily\bfseries\color{brand} simplydata cheat sheet\par}
 \vspace{0.2em}
 {\sffamily Every command on one set of cards: type the command, read what it does, and see which package does the
-work. 718 commands in 67 cards, version 0.2.0.\par}
+work. 719 commands in 67 cards, version 0.2.0.\par}
 \vspace{0.2em}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
@@ -1897,6 +1897,8 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \cmd{\code{sdata.\allowbreak{}show\_\allowbreak{}packages\_\allowbreak{}used()}\opts{\code{save\_\allowbreak{}as=}, \code{at\_\allowbreak{}end=}}}{List the packages that did the work behind your simplydata words, and how to cite them.}{simplydata's own: it notes which packages its words called, reads their versions from the installed metadata (Python's importlib.metadata; R's \code{packageVersion()} and \code{citation()} through rpy2 for R packages) and prints each reference with a sentence for your methods. No data are worked on; \code{importlib.\allowbreak{}metadata.\allowbreak{}version(\textquotedbl{}pandas\textquotedbl{})} gives one version yourself.}
 
 \cmd{\code{sdata.\allowbreak{}use\_\allowbreak{}memory\_\allowbreak{}up\_\allowbreak{}to(gigabytes=8)}\opts{\code{gigabytes=}}}{Let each word use up to this much working memory, for this Python session.}{simplydata's own: a setting of its memory guard (how much working memory one word may use before it stops with a sentence). SciPy and NumPy have no such limit; the answers never change, only whether a big job runs.}
+
+\cmd{\code{sdata.\allowbreak{}hide\_\allowbreak{}answer\_\allowbreak{}lines()}}{Hide the answer lines inside a block, in a loop for example. with.}{simplydata's own: inside the block sys.stdout is replaced, as Python's contextlib.redirect\_stdout does, and a line printed by simplydata is left out unless it starts with \code{\textquotedbl{}Note:\textquotedbl{}} (notes, errors, warnings and your own \code{print()} still show). Nothing is computed, so there is nothing to compare: every word gives back the same value inside the block as outside.}
 
 \end{cardtable}
 

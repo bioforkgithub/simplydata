@@ -49,13 +49,13 @@ with Python 3.11 to 3.13 for every change.
    a limit of precision (for example the NIST Wampler polynomials, below) is listed as an *explained
    difference*, with its reason, and counted apart from the passes and the failures.
 
-2. **The same underneath** (`src/simplydata/_underneath/`). For 716 of simplydata's 716 words (1359
+2. **The same underneath** (`src/simplydata/_underneath/`). For 717 of simplydata's 717 words (1360
    entries, counting the options that change what a word calls), the manual shows the same job written in
    the package underneath. Each of those boxes is run next to the word and compared: numbers to a stated
    tolerance, tables by values and column order (on a pandas and on a Polars table), and charts by their
    data (bars, dots, lines, labels, limits), never by pixels. These checks show that a word makes the call
-   it says it makes; they are not checks against an independent answer, and 687 of the 1359 run on made-up
-   practice tables (all practice tables are made up; 672 need no table). The report counts them together with the cases of
+   it says it makes; they are not checks against an independent answer, and 687 of the 1360 run on made-up
+   practice tables (all practice tables are made up; 673 need no table). The report counts them together with the cases of
    part 1, so its total number of checks mixes both kinds.
 
 3. **Choices simplydata makes.** Where simplydata's default differs from the package underneath (for

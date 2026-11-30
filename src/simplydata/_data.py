@@ -985,7 +985,7 @@ def _read_excel(source, label, sheet, options):
         parts = []
         for name, frame in sheets.items():
             if len(frame.columns) == 0:
-                print(f'Sheet "{name}" is empty, so it is left out.')
+                print(f'Note: sheet "{name}" is empty, so it is left out.')
                 continue
             parts.append((str(name), frame))
         if not parts:

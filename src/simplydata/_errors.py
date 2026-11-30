@@ -6,10 +6,14 @@ Every message says what went wrong, guesses what was meant, and shows what is av
 
 from __future__ import annotations
 
+import contextlib
 import difflib
 import functools
 import inspect
+import io
+import os
 import re
+import sys
 import threading
 from typing import Any, Callable, TypeVar, overload
 
@@ -300,6 +304,212 @@ def _group_colour(word: str, value, args, kwargs, note: bool = True) -> None:
               "own colour.")
 
 
+# ---------------------------------------------------------------- answer lines hidden, notes shown
+# with sdata.hide_answer_lines(): (and table.run_on_each_group while your function runs): the lines simplydata's
+# words print are left out, except notes. One rule everywhere:
+#   * a line printed by simplydata that starts with "Note:" goes through whole, and so does the rest of the same
+#     print; the lines printed straight after it go through too while they are indented deeper than the note line
+#     (a note's own details). A line indented as much as the note, or less, ends the note. Each word starts afresh
+#     (a note at the end of one word never lets the next word's lines through), and so does anything printed from
+#     outside simplydata in between;
+#   * what is not printed by simplydata goes through: your own print(), other packages;
+#   * words whose job is to show something (show, show_..., sdata.help) go through, with all they print;
+#   * errors are raised and warnings.warn goes to the warnings, so neither passes here: both still show.
+# The filter sits in sys.stdout while a block is open in any thread; each thread has its own state, so a block in
+# one thread never hides another thread's lines (and threads started inside a block are not quiet). Blocks inside
+# blocks work, and an error ends a block cleanly.
+_PACKAGE_FOLDER = os.path.dirname(os.path.abspath(__file__)) + os.sep
+_QUIET = threading.local()  # filters: the blocks open in this thread; line: where this thread's printing is
+_QUIET_LOCK = threading.Lock()
+_IN_PACKAGE: dict = {}  # file name -> True when it is simplydata's own (remembered: the frames repeat)
+_SHOW_WORDS = ("help", "show")  # the words named show and show_..., and sdata.help, are never hidden
+
+
+def _in_package(filename: str) -> bool:
+    found = _IN_PACKAGE.get(filename)
+    if found is None:
+        found = _IN_PACKAGE[filename] = os.path.abspath(filename).startswith(_PACKAGE_FOLDER)
+    return found
+
+
+def _a_show_word_runs(frame) -> bool:
+    """A word whose job is to show something (table.show_first_rows, sdata.help ...) is printing."""
+    while frame is not None:
+        name = frame.f_code.co_name
+        if (name in _SHOW_WORDS or name.startswith("show_")) and _in_package(frame.f_code.co_filename):
+            return True
+        frame = frame.f_back
+    return False
+
+
+def _indent(piece: str) -> int:
+    """How far a line is indented (a tab counts as 8 spaces)."""
+    head = piece[: len(piece) - len(piece.lstrip(" \t"))]
+    return len(head.expandtabs(8))
+
+
+def _fresh_lines() -> None:
+    """The next line simplydata prints starts afresh: no note is open (a new word starts, or others printed)."""
+    _QUIET.line_start, _QUIET.passing, _QUIET.note_indent = True, False, None
+
+
+class _AnswerLinesHidden(io.TextIOBase):
+    """sys.stdout while answer lines are hidden: notes and what is not simplydata's go to the real output.
+
+    Everything else a program may ask of sys.stdout (encoding, isatty(), fileno(), buffer, reconfigure() ...) is
+    the real output's, so a package that looks at sys.stdout inside the block sees what it would see outside."""
+
+    def __init__(self, real):
+        self._real = real
+        self._blocks = 0  # the blocks open with this filter, in all threads; 0: it only passes everything on
+
+    def write(self, text):
+        if not self._blocks:  # its last block ended while something else sat in sys.stdout: it hides nothing more
+            _put_back(self)
+            return self._real.write(text)
+        if not getattr(_QUIET, "filters", None):
+            return self._real.write(text)
+        frame = sys._getframe(1)  # print() is C code: the frame above is the one that printed
+        if not _in_package(frame.f_code.co_filename) or _a_show_word_runs(frame):
+            _fresh_lines()  # your own print() (or a show_ word) in between: a note before it is over
+            return self._real.write(text)
+        kept = []
+        note_in_this_print = False
+        for piece in text.splitlines(keepends=True):
+            if _QUIET.line_start:
+                if piece.lstrip().startswith("Note:") or note_in_this_print:
+                    if not note_in_this_print:
+                        _QUIET.note_indent = _indent(piece)
+                    _QUIET.passing = note_in_this_print = True
+                elif (_QUIET.note_indent is not None and piece.strip() and piece[:1] in (" ", "\t")
+                      and _indent(piece) > _QUIET.note_indent):
+                    _QUIET.passing = True  # indented deeper than the note line, straight after it: its details
+                else:
+                    _QUIET.passing, _QUIET.note_indent = False, None
+            if _QUIET.passing:
+                kept.append(piece)
+            _QUIET.line_start = piece.endswith("\n")
+        if kept:
+            self._real.write("".join(kept))
+        return len(text)
+
+    def flush(self):
+        return self._real.flush()
+
+    def writable(self):
+        return True
+
+    def isatty(self):
+        return self._real.isatty()
+
+    def fileno(self):
+        return self._real.fileno()
+
+    @property
+    def encoding(self):
+        return self._real.encoding
+
+    @property
+    def errors(self):
+        return self._real.errors
+
+    @property
+    def newlines(self):
+        return getattr(self._real, "newlines", None)
+
+    @property
+    def buffer(self):
+        return self._real.buffer
+
+    def close(self):
+        """Closing the filter never closes the real output (a block never closes sys.stdout)."""
+
+    @property
+    def closed(self):
+        return getattr(self._real, "closed", False)
+
+    def __getattr__(self, name):  # line_buffering, reconfigure, mode, name ...: the real output's
+        if name.startswith("__") or name in ("_real", "_blocks"):
+            raise AttributeError(name)
+        return getattr(self._real, name)
+
+
+def _put_back(hiding) -> None:
+    """A filter whose blocks have all ended leaves sys.stdout if it is still there (put back by something that had
+    replaced it for a while, contextlib.redirect_stdout in another thread for example)."""
+    if sys.stdout is hiding:
+        with _QUIET_LOCK:
+            if sys.stdout is hiding and not hiding._blocks:
+                sys.stdout = hiding._real
+
+
+def _open_hiding():
+    """Start hiding answer lines in this thread; gives back what _close_hiding needs."""
+    with _QUIET_LOCK:
+        current = sys.stdout
+        hiding = current if isinstance(current, _AnswerLinesHidden) else _AnswerLinesHidden(current)
+        if hiding is not current:
+            sys.stdout = hiding
+        hiding._blocks += 1
+    filters = getattr(_QUIET, "filters", None)
+    if not filters:
+        _QUIET.filters = filters = []
+        _fresh_lines()
+    filters.append(hiding)
+    return hiding
+
+
+def _close_hiding(hiding) -> None:
+    """End one block: the lines come back when the last block of this thread ends (also after an error)."""
+    filters = getattr(_QUIET, "filters", None) or []
+    if hiding in filters:
+        filters.remove(hiding)
+    with _QUIET_LOCK:
+        if hiding._blocks > 0:
+            hiding._blocks -= 1
+        if not hiding._blocks and sys.stdout is hiding:
+            sys.stdout = hiding._real  # put back what was there
+    # when something else has replaced sys.stdout since (another thread, for example), the filter stays inside it
+    # but passes everything on, and it leaves sys.stdout by itself if it is ever put back there (_put_back)
+
+
+@contextlib.contextmanager
+def answer_lines_hidden():
+    """The answer lines of simplydata's words are hidden inside; notes, errors and your own print() still show.
+    Used by sdata.hide_answer_lines() and by table.run_on_each_group while your function runs."""
+    hiding = _open_hiding()
+    try:
+        yield
+    finally:
+        _close_hiding(hiding)
+
+
+HIDE_NOT_AS_BLOCK = ("Note: sdata.hide_answer_lines() works only as a block, so nothing is hidden now. Write it as\n"
+                     "  with sdata.hide_answer_lines():\n"
+                     "      counts = table.count_rows(for_each_group_in=\"class\")")
+
+
+def _block_note() -> None:
+    """sdata.hide_answer_lines() was called without with: the next word says so, once (a flag, never a guess)."""
+    if getattr(_QUIET, "not_as_block", False):
+        _QUIET.not_as_block = False
+        if "hide_answer_lines not as a block" not in _NOTED:
+            _NOTED.add("hide_answer_lines not as a block")
+            print(HIDE_NOT_AS_BLOCK)
+
+
+def _add_undo_reminder(exc, table) -> None:
+    """Add to a word's error that an earlier step of the same statement had changed the table (table/_same_line.py);
+    nothing for what is not a table, or when no earlier step of the statement changed it."""
+    said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else None
+    remind = getattr(type(table), "_undo_reminder", None)
+    if said is None or remind is None:
+        return
+    extra = remind(table)
+    if extra and extra not in said:
+        exc.args = (said + extra, *exc.args[1:])
+
+
 _CALLS = threading.local()  # how deep inside words a call is: only the outermost word is checked by the survey guard
 
 
@@ -346,58 +556,68 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        fixed = {}
-        for key, value in kwargs.items():
-            for us, uk in SPELLINGS.items():
-                if key == us or key.endswith("_" + us):
-                    candidate = key[: len(key) - len(us)] + uk
-                    if candidate in params:
-                        key = candidate
-                    break
-            if key not in params:  # color_below=, with_one_color_bar=: the American spelling as any part of a name
-                candidate = "_".join(SPELLINGS.get(part, part) for part in key.split("_"))
-                if candidate != key and candidate in params:
-                    key = candidate
-            for us, uk in FIRST_WORD_SPELLINGS.items():
-                if key.startswith(us + "_") and uk + key[len(us):] in params:
-                    key = uk + key[len(us):]
-            if key in ("for_each_group_in", "hue") and key not in params and func.__name__ in GROUP_COLOUR_WORDS:
-                _group_colour(func.__name__, value, args, kwargs, note=key == "for_each_group_in")
-                if key == "hue":
-                    other_option_note("hue", "colour")  # seaborn's hue=
-                key = "colour"
-            elif (key in COMMON_OTHERS and key not in params and key not in renamed and key not in others
-                  and COMMON_OTHERS[key] in params):
-                new = COMMON_OTHERS[key]
-                other_option_note(key, new)
-                if new in kwargs or new in fixed:
-                    raise SimplydataError(f"Give {new}= only once ({key}= is another name for it).")
-                key = new
-            if key in renamed and key not in params:
-                new = renamed[key]
-                if isinstance(new, tuple):  # the old option was a switch that is now one value of the new one
-                    new, value = _renamed_value(key, new, value)
-                    if value is _LEAVE_OUT:  # bayesian=False: the usual answer, the new option's default
-                        renamed_note(f"{key}=", f"{new}=")
-                        continue
-                else:
-                    renamed_note(f"{key}=", f"{new}=")
-                if new in kwargs or new in fixed:
-                    raise SimplydataError(f"Give {new}= only once ({key}= is its old name).")
-                key = new
-            elif key in others and key not in params:
-                new = others[key]
-                other_option_note(key, new)
-                if new in kwargs or new in fixed:
-                    raise SimplydataError(f"Give {new}= only once ({key}= is another name for it).")
-                key = new
-            if key in pointers and key not in params:
-                raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another tool).\n"
-                                      f"In simplydata this is {pointers[key]}.")
-            if key not in params and not takes_any:
-                raise option_error(func.__name__, key, params)
-            fixed[key] = value
         outer = not getattr(_CALLS, "depth", 0)
+        fixed = {}
+        try:
+            for key, value in kwargs.items():
+                for us, uk in SPELLINGS.items():
+                    if key == us or key.endswith("_" + us):
+                        candidate = key[: len(key) - len(us)] + uk
+                        if candidate in params:
+                            key = candidate
+                        break
+                if key not in params:  # color_below=, with_one_color_bar=: the American spelling as any part of a name
+                    candidate = "_".join(SPELLINGS.get(part, part) for part in key.split("_"))
+                    if candidate != key and candidate in params:
+                        key = candidate
+                for us, uk in FIRST_WORD_SPELLINGS.items():
+                    if key.startswith(us + "_") and uk + key[len(us):] in params:
+                        key = uk + key[len(us):]
+                if key in ("for_each_group_in", "hue") and key not in params and func.__name__ in GROUP_COLOUR_WORDS:
+                    _group_colour(func.__name__, value, args, kwargs, note=key == "for_each_group_in")
+                    if key == "hue":
+                        other_option_note("hue", "colour")  # seaborn's hue=
+                    key = "colour"
+                elif (key in COMMON_OTHERS and key not in params and key not in renamed and key not in others
+                      and COMMON_OTHERS[key] in params):
+                    new = COMMON_OTHERS[key]
+                    other_option_note(key, new)
+                    if new in kwargs or new in fixed:
+                        raise SimplydataError(f"Give {new}= only once ({key}= is another name for it).")
+                    key = new
+                if key in renamed and key not in params:
+                    new = renamed[key]
+                    if isinstance(new, tuple):  # the old option was a switch that is now one value of the new one
+                        new, value = _renamed_value(key, new, value)
+                        if value is _LEAVE_OUT:  # bayesian=False: the usual answer, the new option's default
+                            renamed_note(f"{key}=", f"{new}=")
+                            continue
+                    else:
+                        renamed_note(f"{key}=", f"{new}=")
+                    if new in kwargs or new in fixed:
+                        raise SimplydataError(f"Give {new}= only once ({key}= is its old name).")
+                    key = new
+                elif key in others and key not in params:
+                    new = others[key]
+                    other_option_note(key, new)
+                    if new in kwargs or new in fixed:
+                        raise SimplydataError(f"Give {new}= only once ({key}= is another name for it).")
+                    key = new
+                if key in pointers and key not in params:
+                    raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another "
+                                          f"tool).\nIn simplydata this is {pointers[key]}.")
+                if key not in params and not takes_any:
+                    raise option_error(func.__name__, key, params)
+                fixed[key] = value
+        except SimplydataError as exc:  # a wrong option, after an earlier step of the statement changed the table
+            if outer and args:
+                _add_undo_reminder(exc, args[0])
+            raise
+        if getattr(_QUIET, "filters", None) and (outer or not _in_package(sys._getframe(1).f_code.co_filename)):
+            _fresh_lines()  # each word you call starts afresh (also inside run_on_each_group): a note of the word
+            # before never lets this word's lines by
+        if outer:
+            _block_note()
         note = ""
         if outer and args and "." in func.__qualname__:  # a table's word under a survey design (S3d-1)
             guard = getattr(type(args[0]), "_survey_guard", None)
@@ -421,6 +641,9 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                 now = public_words(said)
                 if now != said:
                     exc.args = (now, *exc.args[1:])
+                    said = now
+            if said is not None and outer and args:  # an earlier step of the same statement changed the table
+                _add_undo_reminder(exc, args[0])
             raise
         finally:
             _CALLS.depth -= 1

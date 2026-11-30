@@ -163,6 +163,11 @@ _SDATA = [
     ('sdata.start_30_days(track="python") once, then sdata.show_today() each day', "course tutorial"),
     ('sdata.show_packages_used(), or sdata.show_packages_used(save_as="references.bib") for BibTeX',
      "cite citation citations references cite_packages sessionInfo session_info bibtex"),
+    # approved by Manish 2026-11-30: the answer lines hidden inside a block (notes still show)
+    ("sdata.hide_answer_lines(), as a block: with sdata.hide_answer_lines(): and the words inside it (notes, errors "
+     "and your own print() still show)",
+     "quiet quietly silent verbose suppressMessages suppress_messages invisible redirect_stdout capture_output mute "
+     "hush"),
 ]
 
 # table.<name>

@@ -228,8 +228,9 @@ class PositionWords:
             raise SimplydataError('.get_row() needs which row, counting from 1, like table.get_row(3) or table.get_row("last").'
                                   f"\nFor example:  {example}")
         i = self._one_row("row", position, example)
-        values = self._frame.row(i)
-        return {name: _plain_cell(value) for name, value in zip(self._columns, values)}
+        # each cell read from its own column, so a whole-number column stays whole numbers (pandas df.iloc[2] puts
+        # a row of numbers into one kind, decimals, when one of them is a decimal)
+        return {name: _plain_cell(self._frame.item(i, name)) for name in self._columns}
 
     @friendly
     def get_cell_at(self, row=None, column=None):
@@ -238,6 +239,8 @@ class PositionWords:
         table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))
         row="last" is the last row. An empty cell gives None, with a note. The table does not
         change. As pandas df.at[2, "marks"] and Polars df.item(2, "marks").
+        row=range(3, 6) gives the cells of rows 3, 4 and 5, and row=[3, 5, 9] those rows in that order (counting
+        from 1): sdata.number_list for a column of numbers, else a plain list (as pandas df["marks"].iloc[2:5]).
         """
         example = 'table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))'
         if row is None or column is None:
@@ -251,11 +254,31 @@ class PositionWords:
                 f"For example:  {example}"
             )
         self._need_columns(column)
+        if isinstance(row, (list, tuple, range)):  # several rows, counting from 1 (as keep_rows_by_position)
+            return self._cells_at(row, column)
         i = self._one_row("get_cell_at", row, example)
         value = _plain_cell(self._frame.item(i, column))
         if value is None:
-            print(f'Row {i + 1}, column "{column}" is empty.')
+            print(f'Note: row {i + 1}, column "{column}" is empty.')
         return value
+
+    def _cells_at(self, rows, column):
+        """get_cell_at(row=range(3, 6) or [3, 5, 9], column=...): the cells of those rows, in that order."""
+        example = 'table.get_cell_at(row=range(3, 6), column="marks")   (with sdata.get_example("marks"))'
+        picked = self._rows_picked("get_cell_at", rows, None, None, example)
+        positions = [int(i) for i in picked.array()]
+        cells = self._frame[positions][column]  # narwhals: the rows by position, then the column (its own kind)
+        empty = [p + 1 for p, v in zip(positions, cells.to_list()) if _plain_cell(v) is None]
+        if empty:
+            print(f'Note: column "{column}" is empty in row{"s" if len(empty) != 1 else ""} '
+                  f'{", ".join(str(p) for p in empty)}.')
+        dtype = self._frame.schema[column]
+        if dtype.is_numeric():
+            from ..numbers import number_list
+
+            whole = dtype.is_integer() and not cells.null_count()
+            return number_list(cells.cast(nw.Int64 if whole else nw.Float64).to_numpy())
+        return [_plain_cell(v) for v in cells.to_list()]
 
     # ================================================================== order
     @friendly

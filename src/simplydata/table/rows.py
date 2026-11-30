@@ -756,7 +756,7 @@ class RowWords:
         if n:
             samples = failed[column].cast(nw.String).unique(maintain_order=True).head(3).to_list()
             verb = "is" if n == 1 else "are"
-            print(f"{_cells(n)} could not become {kind_word} and {verb} now empty, for example: "
+            print(f"Note: {_cells(n)} could not become {kind_word} and {verb} now empty, for example: "
                   + ", ".join(f'"{s}"' for s in samples))
         return n
 
@@ -778,7 +778,10 @@ class RowWords:
                    "smallest": "", "biggest": "", "average": "", "different values": ""}
             col = nw.col(name)
             if len(filled) and kind == "number":
-                low, high, mean = filled.select(col.min(), col.max().alias("b"), col.mean().alias("c")).row(0)
+                # each value read from its own column: one pandas row would turn the smallest and biggest whole
+                # numbers into decimals next to the average
+                found = filled.select(col.min(), col.max().alias("b"), col.mean().alias("c"))
+                low, high, mean = (found.item(0, k) for k in range(3))
                 row.update(smallest=_nice(low), biggest=_nice(high), average=_nice(float(mean)))
             elif len(filled) and kind == "date" and _zone_clock.zone_of(filled, name):
                 # a column with a time zone: written by Polars on the column's own clock, on both engines
@@ -1454,7 +1457,7 @@ class RowWords:
         zero = int(np.sum(counts == 0))
         print(f'Repeated {before:,} row{"s" if before != 1 else ""} into {total:,} row{"s" if total != 1 else ""} by '
               f'"{column}".')
-        print(f'The column "{column}" is left out: each row now stands for one.'
+        print(f'Note: The column "{column}" is left out: each row now stands for one.'
               + (f" {zero} row{'s' if zero != 1 else ''} with a count of 0 {'are' if zero != 1 else 'is'} left out."
                  if zero else ""))
         return self._change(f'repeat each row by "{column}"', new)
@@ -2184,15 +2187,29 @@ class RowWords:
     def show(self, rows=None):
         """Show the table, every row and every column (or only the first rows=).
 
-        table.show()   table.show(rows=10)   (with sdata.get_example("marks"))
+        table.show()   table.show(rows=10)   table.show(rows=range(3, 6))   (with sdata.get_example("marks"))
         A table with more than 1,000 rows shows its first 1,000; choose another number with rows=.
-        Rows are numbered from 1, the numbers keep_rows_by_position() takes.
+        rows=range(3, 6) shows rows 3, 4 and 5, and rows=[3, 5, 9] those rows in that order, counting from 1 (as
+        df.iloc[2:5] in pandas). Each row can be listed once, as in keep_rows_by_position(). Rows are numbered from
+        1, the numbers keep_rows_by_position() takes. The table does not change.
         """
         import pandas as pd
 
-        if rows is not None:
-            rows = _check_count("show", rows, "table.show(rows=10)")
+        example = "table.show(rows=10) or table.show(rows=range(3, 6))"
         total = len(self._frame)
+        if isinstance(rows, (list, tuple, range)):  # which rows, counting from 1 (as keep_rows_by_position)
+            picked = self._rows_picked("show", rows, None, None, f'{example}   (with sdata.get_example("marks"))')
+            positions = [int(i) for i in picked.array()]
+            with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
+                _show_native(numbered_at(self._frame[positions], positions))
+            print(f"({picked.words()} of {total}; the table did not change)")
+            return None
+        if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
+            raise SimplydataError(
+                f"rows= needs a whole number of rows: how many rows to show from the top, like rows=10, or which rows, like rows=range(3, 6) "
+                f"or rows=[3, 5, 9] (counting from 1), not {rows!r}." + _example(example))
+        if rows is not None:
+            rows = int(rows)
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
             _show_native(numbered(part))
