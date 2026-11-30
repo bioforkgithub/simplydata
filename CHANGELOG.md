@@ -61,6 +61,28 @@ name.
 - **`e` and `i` alone in `sdata.formula` are said to be letters**: one line says that `e` is not Euler's number
   (write `exp(1)`, and `exp(x)` for e to the power x) and `i` not the square root of -1.
 
+### Fixed: silent wrong charts, from the seaborn and matplotlib user-guide maps (2026-11-30)
+
+No new word, option value or result-column name (draw_one_chart_for_each_group_in takes the page words' with_one_legend=).
+
+- **One colour per group in every small chart.** draw_one_chart_for_each_group_in gave each small chart its own group
+  order, so a group could be blue in one chart and orange in the next. Now every small chart takes the order and colours
+  of the whole table (as seaborn's small charts do), also when it lacks a group, and a number column has one colour scale
+  for all of them. `with_one_legend=True` shows one legend for all the small charts.
+- **Colour values are colours.** `colour=(0.1, 0.2, 0.5)` (or four numbers, with how solid it is) is one colour, as in
+  matplotlib; it made three groups. Numbers from 0 to 255 stop and show both readings. Colour names paint those colours
+  (decision D6): `colour="Sky Blue"`, `colour=["red", "green", "blue"]` (no legend, as matplotlib's color=[...]) or a
+  column of colour names (its legend stays), said in a note.
+- **A number column in colour= gives a colour scale.** draw_dots and draw_lines with colour= a column of more
+  different numbers than there are group colours draw a colour scale and a colour bar (as seaborn does), not a legend
+  entry for each number; use_colour_scale(...) now works on lines too. A few numbers (1, 2, 3) stay groups.
+- **y= a list of columns.** `chart.draw_lines(x="year", y=["Jan", "Feb", "Mar"])`, draw_boxes and draw_violins draw one
+  line, box or violin for each column (seaborn's wide table); the names were read as values and drew a meaningless line.
+  Other chart types stop and show table.gather_into_rows(...).
+- **Bars that average rows say so.** draw_bars without show= prints how many rows each bar averages
+  ("1 to 14 rows per bar"), as seaborn's barplot averages too.
+- **draw_lines(with_dots=) takes only True or False**; with_dots="event" was taken and did nothing.
+
 ### Changed: usability fix batch F1, from the walk-throughs of the pandas, Polars, matplotlib and seaborn guides (2026-11-30)
 
 Owner's decisions D1 to D3 (2026-11-30) and the safe fixes found by replaying the user guides with simplydata words.
