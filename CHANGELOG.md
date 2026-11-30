@@ -5,6 +5,37 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: habits, from the walk-throughs of the user guides (2026-11-30)
+
+What statsmodels, R, SciPy and pandas users type first now works or says exactly what to type instead. No new word,
+option, value or result-column name.
+
+- **A formula where a column name is expected is read, said back and run.** `table.explain("marks ~ hours +
+  C(class)")`, `table.explain("Reaction ~ Days + (Days | Subject)")`, `table.compare_averages_of("mpg ~ am")`,
+  `table.explain_survival("days ~ age + treatment", event="died")`, `table.fit_dose_response("rootl ~ conc")`,
+  `table.compare_to_truth("outcome ~ s100b")`, `table.find_survival_over_time("Surv(time, status) ~ sex")` and the
+  other model words print the simplydata call they mean, for example `In simplydata words: table.explain("Reaction",
+  using="Days", grouped_by="Subject", own_slope_for="Days")`, and run it, so the numbers are that call's numbers.
+  `(1 | g)` is `grouped_by=`, `(x | g)` is `own_slope_for=`, `(1 | a) + (1 | b)` is `crossed_with=`, `(1 | a/b)` is
+  `grouped_by=["a", "b"]`, `cbind(k, n - k)` is `out_of=`, `Error(id/w)` is `matched_by=`, `s(x)` is `curve_for=`,
+  `y ~ x | z` is `zero_part_using=`, `C(x)` and `factor(x)` are the group column, `.` is every other column, and
+  `x * z` and `x:z` stay as they are. `using="hours + breakfast"`, `allowing_for="age + educ"` and one-sided
+  `"~pw"` in `use_survey_design` are read the same way. A part simplydata cannot run (`- 1`, `np.log(x)`,
+  `I(x**2)`, `C(x, Treatment("red"))`, `| 1`, a whole table on the left) stops before anything runs, names the part,
+  and gives the closest simplydata steps (`table.add_column("log_hours", formula="log(hours)")` first, for example).
+- **Result habits point to the column of the result.** `res.params`, `.pvalues`, `.pvalue`, `.bse`, `.conf_int()`,
+  `.tvalues`, `fixef`, `confint`, SciPy's `res.x`, `res.fun`, `sol.t`, `sol.y` and `res.confidence_interval` say
+  which column of the table holds them (`result.get_column("p-value")`); `.summary()` says the table is the summary,
+  `.rsquared` and `VarCorr` that they are printed in the sentence, `.f_test()` points to `compare_models`. `a, b =
+  result` says that a word gives back one table and names its columns. `sol.t` no longer points to the transpose.
+- **Options a model fixes for you say so**: `REML=`/`reml=` (REML, and `compare_models` refits by maximum
+  likelihood), `ddf=` (`p_value_by="satterthwaite"`), `correction=` (Greenhouse-Geisser, Yates), `m=` and
+  `n_imputations=` (20 imputations), `ties=` (Efron), `it=` (3 LOWESS steps), `chains=` and `iter=` (4 chains of
+  2000), `adjust=` on `find_model_averages_of` (Tukey).
+- **pandas guesses** `applymap`, `resample`, `ewm`, `add_columns`, `find_count_of`, `find_range_of`, `set_value`,
+  `set_cell`, `set_cell_at`, `change_cell_at`, `change_value`, `sort_columns` and `sdata.options` point to the word;
+  `sdata.help("pairs")` and `table.pairs` offer both `draw_all_pairs` and `compare_each_pair_of`.
+
 ### Fixed: pointer sweep, from the walk-throughs of the user guides (2026-11-30)
 
 The user guides of pandas, Polars, NumPy, SciPy, statsmodels, matplotlib, seaborn and 43 R packages, replicated in

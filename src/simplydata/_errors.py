@@ -299,6 +299,15 @@ GROUP_COLOUR_WORDS = frozenset({
 })
 GROUP_COLOUR_WORDS = GROUP_COLOUR_WORDS | {"draw_rug_lines", "draw_lines_3d"}  # charts phase, batch 2
 
+# The table words that read a statsmodels or R formula ("marks ~ hours + C(class)"), habits batch 2026-11-30: the
+# same names as FORMULA_WORDS in _formula_reading.py (tests/test_habits.py checks that they agree).
+_FORMULA_WORDS = frozenset({
+    "explain", "compare_models", "add_predicted_column", "find_model_averages_of", "compare_averages_of",
+    "explain_survival", "find_survival_over_time", "fit_dose_response", "compare_to_truth",
+    "compare_balanced_groups_of", "combine_studies", "use_survey_design", "compare_profiles_of",
+    "explain_profiles_of", "add_axes_that_separate_groups", "find_variogram_of",
+})
+
 
 # Option names from pandas, seaborn, dplyr and scikit-learn that mean exactly one simplydata option, on every
 # word that has that option (2026-11-23, new-user study). Used only when the word has no option of that name.
@@ -707,6 +716,12 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                                               f"tool).\n{found}")
                     raise option_error(func.__name__, key, params)
                 fixed[key] = value
+            if func.__name__ in _FORMULA_WORDS and args:  # habits batch: "marks ~ hours + C(class)" is read
+                from ._formula_reading import read_formula_call
+
+                read = read_formula_call(func.__name__, sig, args, fixed)
+                if read is not None:
+                    args, fixed = read
             try:  # the values in brackets fit the word: never a raw Python TypeError (rule 4)
                 sig.bind(*args, **fixed)
             except TypeError:

@@ -4293,6 +4293,32 @@ _SWEEP_TABLE = [
     ('table.start_chart().draw_bars(x="class", y="marks")', "plot_bar"),
 ]
 
+# habits batch (2026-11-30): the pandas names a beginner guesses that the pointer sweep left without a pointer, each
+# target checked against the word's options; and R's pairs(), which means two jobs (emmeans pairs() and graphics
+# pairs())
+_HABITS_TABLE = [
+    ('table.change_column("marks", by_running=my_function): your own function, given each row (row["marks"] is its '
+     "value), one column at a time", "applymap"),
+    ('table.find_total_of("visitors", for_each_group_in="month", every="year") (or find_average_of ... the same way): '
+     "dates grouped into months, weeks or years", "resample"),
+    ('table.add_smoothed_column("smooth", from_column="visitors", test_method="exponential", half_life=3, '
+     'sorted_by="month", for_each_group_in="museum"), or table.add_rolling_column(..., weights="exponential", '
+     'show="standard deviation")', "ewm"),
+    ('table.add_column("total", "marks + hours"), one column at a time', "add_columns"),
+    ('table.count_rows(for_each_group_in="class"), or table.count_each("class")', "find_count_of"),
+    ('table.find_summary_of("marks", show=["range"])', "find_range_of"),
+    ('table.change_column("marks", value=75, in_rows_where="name == \'Asha\'"): a value in the rows that meet a '
+     "condition (pandas df.loc[...] = 75)", "set_cell set_cell_at set_value change_cell_at change_value"),
+    ('table.move_columns("marks", "hours", to="start") puts columns in the order you list them; in name order: '
+     "table.keep_columns(*sorted(table.get_column_names()))", "sort_columns"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class") compares each pair of groups (R emmeans '
+     "pairs()); sdata.draw_all_pairs(table) draws every pair of number columns (R pairs())", "pairs"),
+]
+
+_HABITS_SDATA = [
+    ("table.show(rows=50) shows 50 rows; table.show() shows them all (up to 1000)", "options"),
+]
+
 _SWEEP_SDATA = [
     ('sdata.find_how_many_needed(effect_size=0.5, power=0.8)',
      "pwr.t.test power.t.test pwr.anova.test pwr.r.test pwr.chisq.test pwr.2p.test cohen.ES ES.h TTestIndPower "
@@ -4328,8 +4354,8 @@ def _maths_family() -> dict:
 
 _MATHS = _maths_family()
 
-OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA),
-               "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE),
+OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA),
+               "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
                "numbers": _build(_NUMBERS), "block": _build(_BLOCKS),

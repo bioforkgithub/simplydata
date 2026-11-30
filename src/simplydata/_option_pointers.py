@@ -104,6 +104,43 @@ OPTION_POINTERS = {
     "standardize": [(("find_principal_components_of",), ("same_scale",), "same_scale=False (statsmodels "
                                                                          "standardize=False)")],
     "scale": [(("find_principal_components_of",), ("same_scale",), "same_scale=True (R prcomp scale. = TRUE)")],
+    # ---------------------------------------------------------------- habits batch (2026-11-30): options a model or
+    # test fixes for you; each pointer says what simplydata does instead (checked against the code)
+    "REML": [(("explain",), ("grouped_by",),
+              "nothing to set: explain() fits a mixed model by REML (R lmer's default, REML = TRUE), and "
+              "table.compare_models(...) refits mixed models by maximum likelihood to compare them, as R anova() "
+              "does")],
+    "reml": [(("explain",), ("grouped_by",),
+              "nothing to set: explain() fits a mixed model by REML (statsmodels reml=True), and "
+              "table.compare_models(...) refits mixed models by maximum likelihood to compare them")],
+    "ddf": [(("explain",), ("p_value_by",), 'p_value_by="satterthwaite" (R lmerTest ddf = "Satterthwaite"); '
+                                            "Kenward-Roger is not offered")],
+    "correction": [(("compare_averages_of",), ("matched_by",),
+                    "nothing to set: with matched_by= the repeated groups always get the Greenhouse-Geisser "
+                    'correction (afex correction = "GG"), named in the printout'),
+                   (("compare_counts_of",), ("test_method",),
+                    "nothing to set: a 2 x 2 table gets Yates' correction, as R chisq.test() does; "
+                    'test_method="g" (G-test) or test_method="fisher" gives another test'),
+                   (("add_principal_coordinates",), ("measure",),
+                    "nothing to set: no correction for negative eigenvalues is offered; the printout says how many "
+                    'there are, and measure="aitchison" gives none')],
+    "m": [(("explain",), ("empty_cells",), 'empty_cells="multiple imputation", which always fills the empty cells in '
+                                           "20 times (R mice m = 20)")],
+    "n_imputations": [(("explain",), ("empty_cells",), 'empty_cells="multiple imputation", which always fills the '
+                                                       "empty cells in 20 times")],
+    "ties": [(("explain_survival",), (), "nothing to set: Efron's method for tied times, always (R coxph's default, "
+                                         'ties = "efron")')],
+    "it": [(("add_smoothed_column",), (), "nothing to set: LOWESS always takes 3 robustness steps (R lowess iter = 3, "
+                                          "statsmodels it=3)")],
+    "iter": [(("explain",), ("test_method",),
+              "nothing to set: the Bayesian fit always runs 4 chains of 2000 iterations (rstanarm's default); "
+              "with_seed= fixes the draws")],
+    "chains": [(("explain",), ("test_method",),
+                "nothing to set: the Bayesian fit always runs 4 chains of 2000 iterations (rstanarm's default); "
+                "with_seed= fixes the draws")],
+    "adjust": [(("find_model_averages_of",), ("comparing",),
+                "nothing to set: each pair of groups gets Tukey's adjustment (emmeans' default for pairs), named in "
+                "the printout; table.add_adjusted_p_value_column(...) adjusts a column of p-values another way")],
     # ---------------------------------------------------------------- R: agreement, risks, power and plans
     "levels": [(("compare_to_truth",), ("positive",), 'positive="Poor", the value of truth= that counts as having it '
                                                       "(R pROC levels =)")],

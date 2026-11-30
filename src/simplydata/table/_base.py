@@ -972,9 +972,15 @@ class BaseTable:
     __hash__ = object.__hash__  # tables stay usable in sets and as dict keys (by identity), as before
 
     def __iter__(self):
+        frame = self.__dict__.get("_frame")
+        columns = [str(c) for c in frame.columns] if frame is not None else []
+        column = columns[0] if columns else "marks"
+        # habits batch: a, b = <a word's result> (SciPy's val, err = quad(...); la, v = eig(A)) ends here too
         raise PickingError(
             "A table is not gone through row by row with a loop: simplydata words work on every row at once.\n"
-            "To look at one row write table.get_row(3) (rows count from 1); for one column, table.get_column(\"marks\")."
+            f"To look at one row write table.get_row(3) (rows count from 1); for one column, table.get_column(\"{column}\")."
+            + ("\nA word gives back one table, so a, b = ... does not split it into values: take each column with "
+               f"table.get_column(...) (its columns: {', '.join(columns)})." if columns else "")
         )
 
     def _picking_help(self, key) -> str:
@@ -1054,7 +1060,10 @@ class BaseTable:
                 f'{name} is a column. For {what} write table.get_column("{name}"); to choose rows write {rows}.\n'
                 "Columns are named in quotes inside a word, never after a dot."
             )
-        error = other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names())
+        from .._result_pointers import result_attribute_error  # res.pvalue, res.params on a word's result (habits)
+
+        error = (result_attribute_error(frame.columns if frame is not None else [], name)
+                 or other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names()))
         extra = self._undo_reminder()
         if extra:
             error.args = (error.args[0] + extra, *error.args[1:])

@@ -2955,6 +2955,11 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
         lines, keys = _old_name_lines(old, typed if typed in _TYPED_KINDS and typed != "page" else None)
         if not keys:  # an old option of many words: say where to read more, not every word
             lines.append(f'To learn more, type sdata.help("{_call_form(old[0][2])[:-2]}").')
+        from ._errors import other_name_pointer
+
+        also = other_name_pointer("table", _normalise(str(word)))  # habits batch: "pairs" is R emmeans pairs() too
+        if also:
+            lines.append(f'"{_normalise(str(word))}" can also mean another job. {also}')
         print("\n".join(lines))
         if not keys:
             return None
