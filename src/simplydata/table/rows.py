@@ -2000,7 +2000,8 @@ class RowWords:
         table.turn_into_dates("year")   (with sdata.get_example("growth"))
         Understands 2026-03-15, 15/03/2026, 15.03.2026, 15 March 2026, March 15, 2026, 2026-03 and 2026.
         Times with their UTC offset (2024-03-01T10:00:00Z, 2024-03-01 12:00:00+02:00) become times on the UTC
-        clock. On a Polars table a column with no time in any cell becomes days (Polars Date).
+        clock. Dates without a time are kept as dates and times at midnight on both engines, so a pandas and a
+        Polars table give the same values.
         A list of columns turns each of them into dates: table.turn_into_dates(["start", "end"]).
         03/04/2026 is read day first, as 3 April (month first only when day first cannot work).
         order= says how the dates are written, so nothing is guessed: "day month year"
@@ -2060,10 +2061,6 @@ class RowWords:
         cleaned = self._frame.select(text.alias(column))[column]
         formats = reading_layouts(layout) if layout is not None else DATE_FORMATS if order is None else DATE_ORDERS[order]
         values = nw.from_native(_parse_dates(cleaned.to_native(), formats), series_only=True).alias(column)
-        if self._frame.implementation.is_polars() and not (cleaned.str.contains(":").fill_null(False)).any():
-            # no cell has a time: a Polars column of days (pl.Date, as Polars str.to_date), which joins with other
-            # columns of days; pandas has no kind for days alone and keeps its dates and times (pd.to_datetime)
-            values = values.cast(nw.Date)
         self._report_failed(column, "dates", values)
         read_as = "" if order is None else f" (read as {order})"
         if layout is not None:
