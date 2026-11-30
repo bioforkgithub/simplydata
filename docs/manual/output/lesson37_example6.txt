@@ -11,4 +11,4 @@ Note: 79 cells could not become numbers and are now empty, for example: "<LOD", 
 copies_per_ml is now numbers.
 Kept 3 of 4 groups of "gene": those where count(copies_per_ml) >= 40 (177 of 236 rows). The table was changed (table.undo() takes it back).
 Note: 29 empty cells in "copies_per_ml" were skipped.
-The median of "copies_per_ml" for each "gene": intI1 1020, sul1 1620, tetM 280.
+The median of "copies_per_ml" for each "gene": intI1 1020, sul1 1620, tetM 280. The column "copies_per_ml" now holds the medians.
