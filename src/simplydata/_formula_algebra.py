@@ -171,6 +171,8 @@ def _value(table: dict, spellings: dict, value, step: str, option: str):
     from ._errors import choice_error
 
     key = value.strip().lower() if isinstance(value, str) else value
+    if not isinstance(key, (str, int, float, bool, type(None))):  # a list or another value that is never a choice
+        raise choice_error(step, option, value, list(table))
     key = spellings.get(key, key)
     if key not in table:
         raise choice_error(step, option, value, list(table))

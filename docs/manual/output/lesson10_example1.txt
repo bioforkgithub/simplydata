@@ -1,5 +1,5 @@
-Kept 18 of 54 rows.
-Kept 11 of 18 rows.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Kept 11 of 18 rows where marks is above 60. The table was changed (table.undo() takes it back).
       name subject  marks
 1     Hana   Maths     91
 2     Chen   Maths     81

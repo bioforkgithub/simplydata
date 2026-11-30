@@ -165,14 +165,15 @@ def test_keep_and_remove_rows(marks, marks_df, column, option, mask, words, caps
     marks.keep_rows_where(column, **option)
     same(marks, expected)
     out = capsys.readouterr().out
-    assert f"Kept {len(expected)} of 54 rows." in out
+    said = words + (" (both included)" if any("between" in key for key in option) else "")  # D3: the condition as it was read
+    assert f"Kept {len(expected)} of 54 rows where {said}." in out
     marks.show_steps()
     assert f"keep rows where {words}" in capsys.readouterr().out
     marks.undo()
     same(marks, marks_df)
     marks.remove_rows_where(column, **option)
     same(marks, marks_df[~mask(marks_df)])
-    assert f"Removed {len(expected)} of 54 rows." in capsys.readouterr().out
+    assert f"Removed {len(expected)} of 54 rows where {said}. {54 - len(expected)} rows left." in capsys.readouterr().out
     marks.undo()
     same(marks, marks_df)
 
@@ -274,7 +275,7 @@ def test_remove_duplicate_rows(marks, marks_df, capsys):
 def test_remove_empty_rows(messy, messy_df, capsys):
     messy.remove_rows_with_empty_cells_in()
     same(messy, messy_df.iloc[[0, 2]])
-    assert "Removed 4 of 6 rows. 2 rows left." in capsys.readouterr().out
+    assert "Removed 4 of 6 rows where a cell is empty. 2 rows left." in capsys.readouterr().out
     messy.undo()
     messy.remove_rows_with_empty_cells_in("marks")
     same(messy, messy_df.drop(index=1))

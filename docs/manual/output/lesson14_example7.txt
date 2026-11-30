@@ -1,4 +1,4 @@
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 The standard deviation of "marks" is 12.3 in A, 20.4 in B and 14.1 in C.
 If the groups truly had the same spread, differences in spread this big or bigger would turn up in about 61 of 100 studies like this one (p = 0.609). This does not show that the groups have the same spread.
 Test: Levene's test centred on the medians, the Brown-Forsythe form (F = 0.513, df = 2 and 15), as R car::leveneTest() and SciPy levene(center="median"); it copes well with values that are not bell-shaped.

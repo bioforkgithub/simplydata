@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 import simplydata as sdata
+from simplydata.table._row_sentences import written_reading
 from simplydata import SimplydataError
 from simplydata.table import table as make_table
 from conftest import example_frame
@@ -103,7 +104,8 @@ def test_written_conditions_match_pandas(marks, marks_df, text, mask, capsys):
     marks.keep_rows_where(text)
     same(marks, expected)
     out = capsys.readouterr().out
-    assert f"Kept {len(expected)} of 54 rows." in out
+    # D3: the condition read back in plain words (each reading is checked word by word in test_usability_fix_f1.py)
+    assert f"Kept {len(expected)} of 54 rows where {written_reading(text, marks.get_column_names())}." in out
     marks.show_steps()
     assert f"keep rows where {text}" in capsys.readouterr().out
     marks.undo()

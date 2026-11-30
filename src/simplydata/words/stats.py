@@ -49,7 +49,8 @@ from .. import _style
 from .._core import PHASES, BaseChart
 from .._data import is_listlike
 from .._errors import SimplydataError, column_error, friendly
-from .._stats import ERROR_LONG, error_code, say_error, t_interval
+from .._errors import choice_error
+from .._stats import ERROR_LONG, ERROR_NAMES, error_code, say_error, t_interval
 from ..table.between import MIN_SMOOTHING_POINTS
 from ._helpers import check_thickness, colour_role, default_colour, palette_for
 from .look import LookWords
@@ -890,6 +891,8 @@ class StatsWords:
         column_z="depth error" draws error bars up and down a 3D chart, after draw_dots_3d (matplotlib
         Axes3D.errorbar zerr=; two columns for the size below and above).
         """
+        if of_kind is None:
+            raise choice_error("draw_error_bars", "of_kind", of_kind, list(ERROR_NAMES))
         of_kind = error_code("draw_error_bars", of_kind, option="kind")
         draws = [s for s in self._steps if s.phase == PHASES["draw"] and s.name in _CHART_KINDS]
         on_3d = bool(draws) and draws[-1].name == "dots_3d"

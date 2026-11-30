@@ -29,6 +29,14 @@ def envelope_values(x, show, step):
     return phase if show == "phase" else np.append(np.diff(phase) / 360.0 / step, np.nan)
 
 
+
+def _other_numbers(step: str, other, example: str):
+    """The other numbers of convolve_with / deconvolve_by as decimals, or a plain message."""
+    try:
+        return np.asarray(getattr(other, "_values", other), dtype=float).ravel()
+    except (TypeError, ValueError):
+        raise SimplydataError(f"{step}() needs a list of numbers, such as {example} (you gave {other!r}).") from None
+
 class FourierNumberWords:
     @friendly(renamed={"nperseg": "window", "fn": "between", "m": "how_many"})
     def take_fourier_transform(self, time_step=None, show="half", sampling_rate=None, fs=None,
@@ -134,7 +142,7 @@ class FourierNumberWords:
 
         if keep not in KEEPS:
             raise choice_error("convolve_with", "keep", keep, list(KEEPS))
-        y = np.asarray(getattr(other, "_values", other), dtype=float).ravel()
+        y = _other_numbers("convolve_with", other, "[1, 2, 1]")
         x = np.asarray(self._values, dtype=float).ravel()
         if not len(y):
             raise SimplydataError("convolve_with() needs some numbers to convolve with, such as [1, 2, 1].")
@@ -152,7 +160,7 @@ class FourierNumberWords:
         """
         from scipy import signal
 
-        y = np.asarray(getattr(other, "_values", other), dtype=float).ravel()
+        y = _other_numbers("deconvolve_by", other, "[1, 2, 3]")
         x = np.asarray(self._values, dtype=float).ravel()
         if not len(y) or y[0] == 0:
             raise SimplydataError("deconvolve_by() needs numbers whose first one is not 0.")

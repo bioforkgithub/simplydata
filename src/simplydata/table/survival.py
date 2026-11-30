@@ -631,6 +631,9 @@ class SurvivalWords:
                                       "at_time_points=, test_method=, allowing_for= and average_time_up_to=.")
         example = EXAMPLE.format(word=step, more=', for_each_group_in="treatment"')
         test_method = _choice(step, "test_method", test_method, METHODS, METHOD_SPELLINGS)
+        for option, given in (("time=", time), ("event=", event)):
+            if given is not None:
+                _need(step, option, given, example)
         if for_each_group_in is not None:
             self._check_for_each(step, for_each_group_in, time, event, example)
         points = time_points(step, at_time_points) if at_time_points is not None else None

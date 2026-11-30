@@ -66,7 +66,11 @@ def design(kind, cutoffs, step, method="butterworth", steepness=4, ripple=0.5, r
     from . import _filter_design as fd
 
     nyquist = 0.5 / step
-    cut = np.atleast_1d(np.asarray(cutoffs, dtype=float))
+    try:
+        cut = np.atleast_1d(np.asarray(cutoffs, dtype=float))
+    except (TypeError, ValueError):
+        raise SimplydataError(f"The frequency should be a number (or two numbers for a band), not "
+                              f"{cutoffs!r}.") from None
     if (cut <= 0).any() or (cut >= nyquist).any():
         raise SimplydataError(f"The frequencies must lie between 0 and {_g(nyquist)}: the highest frequency readings "
                               f"{_g(step)} apart can show is {_g(nyquist)} per unit of time (half the readings per "

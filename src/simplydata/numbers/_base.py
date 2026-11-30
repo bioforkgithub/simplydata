@@ -32,6 +32,7 @@ if TYPE_CHECKING:
 
 import numbers as _nb
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -451,6 +452,9 @@ class BaseNumbers:
         rounded, clipped to -32768 to 32767, so a 16-bit file read with sdata.number_list comes back the same;
         SciPy io.wavfile).
         """
+        if not isinstance(file_name, (str, Path)):
+            raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
+                                  f'{file_name!r}).\nFor example:  numbers.save("readings.csv")')
         if isinstance(file_name, str) and file_name.lower().endswith(".wav"):
             self._save_wav(file_name, time_step, bits)
             return self

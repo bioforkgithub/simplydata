@@ -1,4 +1,4 @@
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where class is "B". The table was changed (table.undo() takes it back).
    name class  subject  hours  marks  height
 1  Jade     B    Maths    9.4     81     146
 2  Kofi     B  Science    8.5     74     146

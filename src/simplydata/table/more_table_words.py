@@ -25,6 +25,7 @@ import unicodedata
 
 import narwhals as nw
 
+from ._row_sentences import changed_hint
 from .._errors import SimplydataError, choice_error, friendly
 from .._typing import _Same
 from ._base import numbered_at
@@ -128,10 +129,11 @@ class MoreTableWords:
                .sort(index).drop(index))
         before = len(self._frame)
         if keep:
-            print(f"Kept {len(new)} of {_rows(before)}: those whose {said} is found in the other table.")
+            print(f"Kept {len(new)} of {_rows(before)}: those whose {said} is found in the other table."
+                  + changed_hint(before, len(new)))
         else:
             print(f"Removed {before - len(new)} of {_rows(before)}: those whose {said} is found in the other table. "
-                  f"{_rows(len(new))} left.")
+                  f"{_rows(len(new))} left." + changed_hint(before, len(new)))
         empty = _count_in(self._frame, nw.any_horizontal(*[nw.col(k).is_null() for k in keys], ignore_nulls=True))
         if empty:
             print(f"Note: {_rows(empty)} {'has' if empty == 1 else 'have'} an empty {said}, which is never found "
@@ -208,7 +210,7 @@ class MoreTableWords:
         before, gone = len(self._frame), len(self._frame) - len(new)
         if gone:
             print(f"Removed {gone} of {_rows(before)}: every cell in {'it' if gone == 1 else 'them'} was empty. "
-                  f"{_rows(len(new))} left.")
+                  f"{_rows(len(new))} left." + changed_hint(before, len(new)))
         else:
             print(f"No row has every cell empty, so nothing was removed ({_rows(before)}).")
         return self._change(f"remove rows that are all empty ({gone})", new)
@@ -337,6 +339,9 @@ class MoreTableWords:
         which the values first appear. As pandas pd.Categorical(values, categories=[...],
         ordered=True) and Polars cast(pl.Enum([...])). Undo with table.undo().
         """
+        if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
+            given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
+            return self._each_column("turn_into_categories", column, given)
         step = "turn_into_categories"
         example = _example(f'table.{step}("nurse_rating", in_order=["mild", "moderate", "severe"])', "clinic")
         if not isinstance(column, str):
@@ -660,10 +665,11 @@ class MoreTableWords:
         rows_before = len(self._frame)
         if keep:
             print(f"Kept {groups_after} of {groups_before} groups of {label}: those where {condition} "
-                  f"({len(new)} of {_rows(rows_before)}).")
+                  f"({len(new)} of {_rows(rows_before)})." + changed_hint(rows_before, len(new)))
         else:
             print(f"Removed {groups_before - groups_after} of {groups_before} groups of {label}: those where "
-                  f"{condition} ({rows_before - len(new)} of {_rows(rows_before)}; {_rows(len(new))} left).")
+                  f"{condition} ({rows_before - len(new)} of {_rows(rows_before)}; {_rows(len(new))} left)."
+                  + changed_hint(rows_before, len(new)))
         unknown, _ = empty_cells_note(frame, true, false, list(said))
         if unknown:
             print(f"Note: in {_rows(unknown)} the summary is empty (a group with no filled cell), so the condition "

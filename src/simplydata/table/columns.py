@@ -221,6 +221,23 @@ def special_function(name: str, *values):
         return found(values[0])
 
 
+
+
+def _names_said(names) -> str:
+    """"marks" or the columns "marks", "hours": column names in a sentence."""
+    quoted = ", ".join(f'"{n}"' for n in names)
+    return f"the column {quoted}" if len(names) == 1 else f"the columns {quoted}"
+
+
+class _NoValue:
+    """value= not given (None is a value: an empty column)."""
+
+    def __repr__(self):
+        return "not given"
+
+
+_NO_VALUE = _NoValue()
+
 class _FormulaReader:
     """Turns formula text into a narwhals expression. The text is never run.
 
@@ -1084,9 +1101,41 @@ class ColumnWords:
         return self._change(f"sort by {words}", frame)
 
     # ------------------------------------------------------------------ new columns
+    def _value_column(self, step: str, name: str, value):
+        """value= of add_column / change_column: one value for every row, None for an empty column (pandas
+        df["E"] = None), or one value for each row: a list, a range, numbers from simplydata or NumPy, as many as
+        the table has rows (pandas df["id"] = [...], Polars with_columns(pl.Series(...)))."""
+        rows = len(self._frame)
+        example = (f'table.{step}("school", value="Hill School"), or one value for each row: value=[...] with '
+                   f"{rows} values")
+        if value is None:  # an empty column of numbers (pandas df["E"] = np.nan); turn_into_text() makes it text
+            return self._frame.with_columns(nw.lit(None, dtype=nw.Float64).alias(name)), "empty in every row"
+        if isinstance(value, (str, int, float, bool)) or hasattr(value, "isoformat"):
+            return self._frame.with_columns(nw.lit(value).alias(name)), f"{_plain(value)} in every row"
+        values = getattr(value, "_values", value)  # simplydata numbers
+        if hasattr(values, "to_list") and not isinstance(values, (list, tuple)):  # a pandas or Polars column
+            values = values.to_list()
+        elif hasattr(values, "tolist"):  # NumPy
+            values = values.tolist()
+        if isinstance(values, (range, tuple, set)) and not isinstance(values, set):
+            values = list(values)
+        if not isinstance(values, list):
+            raise SimplydataError(f"value= takes one value, or a list with one value for each row (not "
+                                  f"{type(value).__name__}).\nFor example:  {example}")
+        if values and isinstance(values[0], list):
+            raise SimplydataError(f"value= takes a flat list, one value for each row; this one holds lists.\n"
+                                  f"For example:  {example}")
+        if len(values) != rows:
+            raise SimplydataError(f"value= got {len(values)} value{'s' if len(values) != 1 else ''}, but the table "
+                                  f"has {rows} row{'s' if rows != 1 else ''}: give one value for each row, in order.\n"
+                                  f"For example:  {example}")
+        values = [None if isinstance(v, float) and v != v else v for v in values]  # NaN is an empty cell
+        column = nw.new_series(name, values, backend=self._frame.implementation)
+        return self._frame.with_columns(column), f"the {rows} values given"
+
     def _work_out(self, step, name, formula=None, by_adding=None, by_subtracting=None, by_multiplying=None,
                   by_dividing=None, by_joining_text=None, separator=None, by_running=None, for_each=None,
-                  from_column=None, plus=None, minus=None, times=None, divide_by=None, value=None, counted_in=None,
+                  from_column=None, plus=None, minus=None, times=None, divide_by=None, value=_NO_VALUE, counted_in=None,
                   every=None):
         """The new values for add_column() and change_column(): (frame with the column, words for show_steps())."""
         if counted_in is not None and (by_subtracting is None or not isinstance(by_subtracting, (list, tuple)) or not
@@ -1101,7 +1150,7 @@ class ColumnWords:
         numbers_given = {"plus": plus, "minus": minus, "times": times, "divide_by": divide_by}
         given_numbers = [k for k, v in numbers_given.items() if v is not None]
         ways = (["a formula"] if formula is not None else []) + [f"{k}=" for k, v in lists.items() if v is not None]
-        ways += (["from_column="] if from_column is not None else []) + (["value="] if value is not None else [])
+        ways += (["from_column="] if from_column is not None else []) + (["value="] if value is not _NO_VALUE else [])
         ways += (["by_joining_text="] if by_joining_text is not None else [])
         ways += (["by_running="] if by_running is not None else [])
         if not ways and given_numbers:
@@ -1194,12 +1243,7 @@ class ColumnWords:
             return frame, words
 
         if way == "value=":
-            if not isinstance(value, (str, int, float, bool)):
-                raise SimplydataError(
-                    f"value= should be one number or one piece of text, not {type(value).__name__}.\n"
-                    'For example: table.add_column("school", value="Hill School")'
-                )
-            return self._frame.with_columns(nw.lit(value).alias(name)), f"{_plain(value)} in every row"
+            return self._value_column(step, name, value)
 
         if way == "by_running=":
             return self._run_function(step, name, by_running)
@@ -1394,7 +1438,7 @@ class ColumnWords:
         minus=None,
         times=None,
         divide_by=None,
-        value=None,
+        value=_NO_VALUE,
         counted_in=None,
         every=None,
     ) -> _Same:
@@ -1404,6 +1448,8 @@ class ColumnWords:
           table.add_column("study_and_marks", by_adding=["hours", "marks"])
           table.add_column("half", from_column="marks", divide_by=2)
           table.add_column("school", value="Hill School")         same value in every row
+          table.add_column("id", value=[1, 2, 3])                 one value for each row (a list, a range or numbers)
+          table.add_column("notes", value=None)                   an empty column
           table.add_column("marks_per_hour", "marks / hours")     calculator style
           table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")
         (all with sdata.get_example("marks")). by_subtracting=["a", "b"] means a - b and
@@ -1465,7 +1511,7 @@ class ColumnWords:
         minus=None,
         times=None,
         divide_by=None,
-        value=None,
+        value=_NO_VALUE,
         in_rows_where=None,
         counted_in=None,
     ) -> _Same:
@@ -1481,6 +1527,17 @@ class ColumnWords:
           table.change_column("passed", value="yes", in_rows_where="marks >= 50")   (with sdata.get_example("school"))
         A row whose condition cannot be checked (an empty cell) keeps its value too, and a note says so.
         """
+        if isinstance(column, (list, tuple)):  # several columns: one meaning only, the same value in each
+            given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
+            ways = [k for k in ("formula", "by_adding", "by_subtracting", "by_multiplying", "by_dividing",
+                                "by_joining_text", "by_running", "from_column", "plus", "minus", "times", "divide_by",
+                                "for_each_group_in") if given[k] is not None]
+            if ways:
+                raise SimplydataError(
+                    f"change_column() with a list of columns sets each of them to one value= (you gave {ways[0]}=, "
+                    "which works out one column from others). Change the columns one at a time:  "
+                    'table.change_column("marks", "marks / 10")')
+            return self._each_column("change_column", column, given)
         example = 'For example: table.change_column("marks", "marks / 10")   (with sdata.get_example("marks"))'
         if not isinstance(column, str):
             raise SimplydataError(f".change_column() needs the name of the column to change first.\n{example}")
@@ -2027,6 +2084,9 @@ class ColumnWords:
         str.replace(case=False) and Polars str.replace_all("(?i)..."):
           table.replace_text_in("shop", " SHOP", with_value="", capitals_matter=False)
         """
+        if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
+            given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
+            return self._each_column("replace_text_in", column, given)
         step = "replace_text_in"
         example = 'For example: table.replace_text_in("shop", " shop", with_value="")   (with sdata.get_example("fruit"))'
         if not isinstance(column, str):
@@ -2881,35 +2941,59 @@ class ColumnWords:
         """Put the rows of another table under this one; columns are matched by their names.
 
         table.add_rows_from(sdata.get_example("marks"))   (with sdata.get_example("marks"): the class twice)
+        table.add_rows_from([first, second]) adds the rows of several tables, in order (pandas
+        concat([table, first, second]), Polars concat). A column that only one of the tables has is kept,
+        and the rows of the others get empty cells in it, with a note that names it (pandas concat and Polars
+        concat(how="diagonal") do the same). One undo() takes all the added rows back.
         """
-        bottom = self._other_frame(other, "add_rows_from")
-        only_here = [c for c in self._columns if c not in bottom.columns]
-        only_there = [c for c in bottom.columns if c not in self._columns]
-        if only_here or only_there:
-            lines = ["The two tables need the same column names to stack their rows."]
-            if only_here:
-                lines.append("Only in this table: " + ", ".join(map(str, only_here)))
-            if only_there:
-                lines.append("Only in the other table: " + ", ".join(map(str, only_there)))
-            lines.append("Give the columns the same names first.")
-            raise SimplydataError("\n".join(lines))
-        bottom = bottom.select(self._columns)
+        others = list(other) if isinstance(other, (list, tuple)) and other and all(
+            getattr(o, "_is_simplydata_table", False) or hasattr(o, "columns") for o in other) else [other]
+        frames = [self._other_frame(o, "add_rows_from") for o in others]
+        several = len(frames) > 1
+        missing = [c for c in self._columns if any(c not in f.columns for f in frames)]
+        new = []
+        for f in frames:
+            new += [c for c in f.columns if c not in self._columns and c not in new]
+        other_tables = "every other table" if several else "the other table"
+        if missing:
+            print(f"Note: {_names_said(missing)} {'is' if len(missing) == 1 else 'are'} not in {other_tables}, so "
+                  "the added rows have empty cells there.")
+        if new:
+            print(f"Note: {_names_said(new)} {'is' if len(new) == 1 else 'are'} not in this table, so "
+                  f"{'it was' if len(new) == 1 else 'they were'} added, with empty cells in the rows already here.")
+        frame, added = self._frame, 0
+        for bottom in frames:
+            frame = self._stack(frame, bottom)
+            added += len(bottom)
+        which = "another table" if not several else f"{len(frames)} other tables"
+        return self._change(f"add {added} rows from {which}", frame)
+
+    def _stack(self, top, bottom):
+        """The rows of bottom under top; columns matched by name, a column of only one of them kept."""
+        only_here = [c for c in top.columns if c not in bottom.columns]
+        only_there = [c for c in bottom.columns if c not in top.columns]
+        shared = [c for c in top.columns if c in bottom.columns]
         try:
-            if self._frame.implementation.is_polars():
+            if top.implementation.is_polars():
                 import polars as pl
 
-                native = pl.concat([self._frame.to_native(), bottom.to_native()], how="vertical_relaxed")
+                if only_here or only_there:
+                    native = pl.concat([top.to_native(), bottom.to_native()], how="diagonal_relaxed")
+                else:  # the same columns, in this table's order
+                    native = pl.concat([top.to_native(), bottom.select(top.columns).to_native()],
+                                       how="vertical_relaxed")
             else:
                 import pandas as pd
 
-                native = pd.concat([self._frame.to_native(), bottom.to_native()], ignore_index=True)
+                native = pd.concat([top.to_native(), bottom.select([*shared, *only_there]).to_native()],
+                                   ignore_index=True)
         except Exception:
-            different = [str(c) for c in self._columns if self._frame.schema[c] != bottom.schema[c]]
+            different = [str(c) for c in shared if top.schema[c] != bottom.schema[c]]
             raise SimplydataError(
                 "The rows could not be stacked because some columns hold different kinds of values "
                 "(for example numbers in one table and text in the other): " + ", ".join(different)
             ) from None
-        return self._change(f"add {len(bottom)} rows from another table", nw.from_native(native, eager_only=True))
+        return nw.from_native(native, eager_only=True)
 
     # ------------------------------------------------------------------ reshaping
     @friendly(renamed={"pattern": "matches_pattern"})

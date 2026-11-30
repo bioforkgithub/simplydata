@@ -4,4 +4,4 @@ Risk ratio 4.00 (95 % CI 1.39 to 11.5): the risk in ward B is 4.00 times the ris
 Number needed for one event more: 9 (1 / 0.120, rounded up; 95 % CI 4.82 to 27.0): for every 9 in ward B instead of ward A, one event more (the NNTH, if the event is harmful, such as death).
 If the risks were truly the same, a difference this big or bigger would turn up in about 1 of 100 studies like this one (p = 0.010).
 Method: the chi-square test with Yates' correction (SciPy, as R prop.test()) for the p-value; exact intervals for each risk, Newcombe's score interval for the difference (as R DescTools::BinomDiffCI(method = "score")), Wald intervals on the log scale for the ratios (statsmodels Table2x2, as R epitools::riskratio()).
-Kept 2 of 6 rows.
+Kept 2 of 6 rows where measure is one of "risk ratio", "odds ratio". The table was changed (table.undo() takes it back).

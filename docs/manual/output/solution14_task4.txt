@@ -5,7 +5,7 @@ For each class:
   A: below 54.04 or above 92.38 (Q1 = 68.42, Q3 = 78); 0 rows found
   B: below 51.33 or above 74.67 (Q1 = 60.08, Q3 = 65.92); 1 row found
   C: below 29.62 or above 84.62 (Q1 = 50.25, Q3 = 64); 0 rows found
-Removed 1 of 18 rows. 17 rows left.
+Removed 1 of 18 rows. 17 rows left. The table was changed (table.undo() takes it back).
 The average "average of marks" is 71.8 in A, 61.2 in B and 58.6 in C. Omega-squared = 0.291 (95 % CI 0 to 0.576): the groups explain about 29 % of the differences in "average of marks".
 If the groups were truly alike, differences this big or bigger between them would turn up in about 4 of 100 studies like this one (p = 0.042).
 Test: Welch's one-way ANOVA (F = 4.58, df = 2 and 9.14), the usual test for three or more averages; it does not assume the groups have the same spread. To see which groups differ: table.compare_each_pair_of("average of marks", for_each_group_in="class").
