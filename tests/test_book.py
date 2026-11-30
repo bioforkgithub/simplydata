@@ -211,9 +211,14 @@ def test_program_matches_what_make_book_writes(item):
     import make_book
 
     chapter, program = item
+    text, notebook = make_book.build_program(chapter, program, keep=False)
     written = _program_path(chapter, program).read_text(encoding="utf-8")
-    assert written == make_book.build_program(chapter, program, keep=False), \
-        f"programs/{chapter.folder}/{program.file}.py is out of date: run python docs/make_book.py"
+    assert written == text, f"programs/{chapter.folder}/{program.file}.py is out of date: run python docs/make_book.py"
+    # Manish, 2026-11-30: every program also comes as a notebook, with the same comments in its cells
+    beside = _program_path(chapter, program).with_suffix(".ipynb")
+    assert beside.exists(), f"programs/{chapter.folder}/{program.file}.ipynb is missing: run python docs/make_book.py"
+    assert beside.read_text(encoding="utf-8") == notebook, \
+        f"programs/{chapter.folder}/{program.file}.ipynb is out of date: run python docs/make_book.py"
 
 
 def test_book_tex_is_current():

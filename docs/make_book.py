@@ -132,6 +132,43 @@ def program_text(chapter: plan.Chapter, program: plan.Program, prints: list[set[
     return "\n".join(head + body) + "\n"
 
 
+def notebook_text(chapter: plan.Chapter, program: plan.Program, prints: list[set[int]], printed: list[str]) -> str:
+    """The same program as a notebook (programs/<package>/<file>.ipynb): the opening text as a heading cell, then one
+    code cell per step with the step's comments on top, as in the .py file, and what the step prints as its output."""
+    def cell(kind: str, text: str, out: str = "") -> dict:
+        found = {"cell_type": kind, "metadata": {}, "source": text.splitlines(keepends=True)}
+        if kind == "code":
+            found["execution_count"] = None
+            found["outputs"] = ([{"name": "stdout", "output_type": "stream", "text": out.splitlines(keepends=True)}]
+                                if out else [])
+        return found
+
+    number = chapter.programs.index(program) + 1
+    text = steps.PROGRAMS[f"{chapter.folder}/{program.file}"]
+    package = chapter.packages[0] if chapter.packages else "simplydata"
+    cells = [cell("markdown", f"# {title()}, chapter {chapter.number}: {chapter.title}\n\n"
+                              f"## Program {number} of {len(chapter.programs)}: {program.title}\n\n"
+                              f"**What {package} is for:** {chapter.what_for}\n\n"
+                              f"**What this program does:** {text.opening}\n\n"
+                              f"Run the cells from the first to the last (Shift+Enter). Each step says in plain words "
+                              f"what it does and which {package} job it is."),
+             cell("code", "import simplydata as sdata")]
+    for n, (step, wrap, out) in enumerate(zip(program_steps(chapter, program), prints, printed), start=1):
+        lines = [f"# ---- Step {n}: {step.title}"] + _comment(step.text) + _comment(_job_line(chapter, step))
+        if step.box:
+            lines += _box_comment(step.box)
+        lines += _wrap_print(textwrap.dedent(step.code).strip("\n"), wrap).splitlines()
+        cells.append(cell("code", "\n".join(lines), out))
+    learned = f"**What you learned:** {text.learned}"
+    if text.more:
+        learned += f"\n\nMore ways to use these words: {text.more}"
+    cells.append(cell("markdown", learned))
+    book = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
+                                                         "name": "python3"}, "language_info": {"name": "python"}},
+            "nbformat": 4, "nbformat_minor": 5}
+    return json.dumps(book, indent=1, ensure_ascii=False) + "\n"
+
+
 # ---------------------------------------------------------------- running a program, step by step
 _SAVE = re.compile(r'\.save\("([^"]+)"')
 IMAGE_TYPES = ("png", "pdf", "svg", "jpg", "jpeg")
@@ -205,16 +242,19 @@ def _figure_name(chapter: plan.Chapter, program: plan.Program, n: int, picture: 
 
 
 def build_program(chapter: plan.Chapter, program: plan.Program, review_folder: Path | None = None,
-                  keep: bool = True) -> str:
-    """Run one program, write it to programs/ (and its review copy), keep its outputs and pictures for the book.
-    Gives back the program's text. keep=False only gives back the text (the drift test)."""
+                  keep: bool = True) -> tuple[str, str]:
+    """Run one program, write it to programs/ as a .py file and a notebook (and its review copy), keep its outputs
+    and pictures for the book. Gives back the program's text and its notebook. keep=False only gives them back (the
+    drift test)."""
     prints, printed, pictures = run_program(chapter, program)
     text = program_text(chapter, program, prints)
+    notebook = notebook_text(chapter, program, prints, printed)
     if not keep:
-        return text
+        return text, notebook
     target = PROGRAMS / chapter.folder / f"{program.file}.py"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8", newline="\n")
+    target.with_suffix(".ipynb").write_text(notebook, encoding="utf-8", newline="\n")
     out_folder = OUTPUT / chapter.folder / program.file
     if out_folder.exists():
         shutil.rmtree(out_folder)
@@ -231,7 +271,7 @@ def build_program(chapter: plan.Chapter, program: plan.Program, review_folder: P
         copy = review_folder / chapter.folder / f"{program.file}_review.py"
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_text(program_text(chapter, program, prints, review=True), encoding="utf-8", newline="\n")
-    return text
+    return text, notebook
 
 
 def built_programs() -> list[tuple[plan.Chapter, plan.Program]]:
@@ -243,7 +283,7 @@ def run_programs(part: tuple[int, int] | None = None, review_folder: Path | None
     selected = jobs if part is None else jobs[part[0] - 1::part[1]]
     for chapter, program in selected:
         build_program(chapter, program, review_folder)
-        print(f"  wrote programs/{chapter.folder}/{program.file}.py")
+        print(f"  wrote programs/{chapter.folder}/{program.file}.py and .ipynb")
 
 
 # ---------------------------------------------------------------- the LaTeX book
