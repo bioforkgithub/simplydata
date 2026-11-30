@@ -1,0 +1,4 @@
+   month      city  temperature  rain
+36   Dec   Frostby        -10.4    68
+37   Jan  Mistvale          2.5    60
+Undone: add 1 rows from another table

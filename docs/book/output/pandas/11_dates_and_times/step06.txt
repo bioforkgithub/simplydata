@@ -1,0 +1,6 @@
+The times in "date" (written in Europe/Oslo) are now on the UTC clock. For example 2024-01-01 00:00:00 is now 2023-12-31 23:00:00+00:00.
+                       date    station  level  nitrate
+1 2023-12-31 23:00:00+00:00  Station A  2.480     3.15
+2 2024-01-01 23:00:00+00:00  Station A  2.385     3.24
+3 2024-01-02 23:00:00+00:00  Station A  2.580     3.23
+Undone: change time zone in "date" to UTC (recorded in Europe/Oslo)

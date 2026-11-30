@@ -1,0 +1,5 @@
+Filled 10 cells in sales.
+        date       shop  sales
+1 2026-01-01  Northgate  398.0
+2 2026-01-02  Northgate  387.0
+3 2026-01-03  Northgate  605.0

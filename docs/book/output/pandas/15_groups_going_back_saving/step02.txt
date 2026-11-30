@@ -1,0 +1,5 @@
+3 tables, one for each class: A (18 rows), B (18 rows), C (18 rows). Get one with tables["A"].
+  name class  subject  hours  marks  height
+1  Gus     B    Maths    6.8     67     151
+2  Gus     B  Science    4.9     69     151
+3  Gus     B  English    2.2     58     151

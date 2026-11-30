@@ -1,0 +1,7 @@
+Kept 4 of 54 rows.
+    name class  subject  hours  marks  height
+1  Quinn     C  English    6.4     65     153
+2   Rosa     C    Maths    3.4     55     162
+3   Rosa     C  Science    1.6     45     162
+4   Rosa     C  English    7.9     71     162
+Undone: keep the last 4 rows

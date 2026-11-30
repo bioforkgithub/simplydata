@@ -1,0 +1,1 @@
+['Station', 'Part of fjord', 'Latitude (°N)', 'Longitude (°E)', 'Distance to outfall (km)']

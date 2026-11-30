@@ -1,0 +1,6 @@
+"subject" is now categories, in this order: Maths < Science < English. Sorting, summaries for each group and charts follow it.
+   name class subject  hours  marks  height
+1  Asha     A   Maths    6.3     61     144
+2   Ben     A   Maths    6.4     73     152
+3  Chen     A   Maths    7.9     81     151
+4  Dina     A   Maths    6.5     74     155

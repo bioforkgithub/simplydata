@@ -1,0 +1,2 @@
+Removed 10 of 180 rows. 170 rows left.
+Undone: remove rows where sales is empty

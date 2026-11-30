@@ -1,0 +1,4 @@
+     school pupil  class  hours  sleep breakfast  marks passed  days_absent
+1  School A  P001    red    4.3    8.1        no     36     no            2
+2  School A  P002   blue    3.4    NaN       yes     44     no            3
+3  School A  P003  green    4.8    9.2       yes     56    yes            3

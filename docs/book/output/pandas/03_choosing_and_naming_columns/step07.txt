@@ -1,0 +1,2 @@
+Renamed 2 columns: Latitude (°N) -> Latitude, Longitude (°E) -> Longitude.
+['Station', 'Part of fjord', 'Latitude', 'Longitude', 'Distance to outfall (km)']

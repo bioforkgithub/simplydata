@@ -1,0 +1,7 @@
+Each "change" is the change in sales from the row before (separately for each shop), in order of date.
+        date       shop  sales  change
+1 2026-01-01  Northgate  398.0     NaN
+2 2026-01-02  Northgate  387.0   -11.0
+3 2026-01-03  Northgate  605.0   218.0
+4 2026-01-04  Northgate  592.0   -13.0
+Undone: add change column "change" = change in sales from the row before (separately for each shop)

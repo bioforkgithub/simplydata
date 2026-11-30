@@ -1,0 +1,3 @@
+The text in "fruit" is now written backwards: 33 values changed (Polars str.reverse).
+"fruit" has 6 different values, in the order they first turn up: "elppA", "ananaB", "eparG", "raeP", "yrrehC", "egnarO".
+Undone: turn fruit into backwards text

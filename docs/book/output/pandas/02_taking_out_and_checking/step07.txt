@@ -1,0 +1,2 @@
+Yes: the rows are in order of "name", smallest first (values that tie may follow each other).
+No: the rows are not in order of "marks", smallest first: row 4 (73) comes after 77.

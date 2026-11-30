@@ -1,0 +1,1 @@
+The standard deviation of "marks" for each "class": A 13.74, B 14.86, C 14.18.

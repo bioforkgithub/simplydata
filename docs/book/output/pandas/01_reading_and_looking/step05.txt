@@ -1,0 +1,8 @@
+   name class  subject  hours  marks  height
+1  Asha     A    Maths    6.3     61     144
+2  Asha     A  Science    3.8     66     144
+3  Asha     A  English    7.6     77     144
+4   Ben     A    Maths    6.4     73     152
+5   Ben     A  Science    9.2     98     152
+6   Ben     A  English    6.2     71     152
+(the first 6 rows of 54; table.show(rows=54) shows them all)

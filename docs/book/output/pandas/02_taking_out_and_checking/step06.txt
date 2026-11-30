@@ -1,0 +1,1 @@
+Yes: 1 of the 54 values in "marks" meet "is above 95" (the first in row 5).

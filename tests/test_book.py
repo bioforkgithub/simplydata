@@ -1,0 +1,209 @@
+"""The book "Understanding N Packages" (docs/make_book.py, docs/book/plan.py, docs/book/steps.py, programs/).
+
+Every word of simplydata has one home program in the plan. A chapter is built when its programs and step texts are
+written; the coverage tests of a pending chapter are skipped with the reason, so the test output says honestly which
+chapters are not built yet. The programs use only simplydata words, no network, and are exactly what make_book.py
+writes now (the drift test runs every built program).
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs"))
+sys.path.insert(0, str(ROOT / "docs" / "book"))
+
+import plan  # noqa: E402
+import steps  # noqa: E402
+from simplydata import learn  # noqa: E402
+from simplydata._underneath import UNDERNEATH  # noqa: E402
+
+LEARN_KEYS = {k for _, keys in learn.GROUPS for k in keys}
+PROGRAMS = ROOT / "programs"
+BUILT = [c for c in plan.CHAPTERS if c.built]
+NETWORK = ("socket", "urllib", "http", "requests", "ftplib", "smtplib", "telnetlib", "webbrowser", "clipboard",
+           "pyperclip", "asyncio")
+
+
+def _program_path(chapter, program) -> Path:
+    return PROGRAMS / chapter.folder / f"{program.file}.py"
+
+
+def _all_programs():
+    return [(c, p) for c in BUILT for p in c.programs]
+
+
+def _program_id(item) -> str:
+    chapter, program = item
+    return f"{chapter.folder}/{program.file}"
+
+
+# ---------------------------------------------------------------- the plan
+def test_every_word_is_in_exactly_one_program():
+    placed: dict[str, list[str]] = {}
+    for c in plan.CHAPTERS:
+        for p in c.programs:
+            for item in p.items:
+                if item in LEARN_KEYS:
+                    placed.setdefault(item, []).append(f"{c.folder}/{p.file}")
+    missing = sorted(LEARN_KEYS - set(placed))
+    twice = {k: v for k, v in placed.items() if len(v) > 1}
+    assert not missing, f"words with no program in docs/book/plan.py: {missing}"
+    assert not twice, f"words in more than one program: {twice}"
+
+
+def test_every_item_of_the_plan_is_a_word_an_option_entry_or_a_docs_use():
+    unknown = [item for c in plan.CHAPTERS for p in c.programs for item in p.items
+               if item not in LEARN_KEYS and item not in UNDERNEATH and not item.startswith("doc:")]
+    assert not unknown, f"items that are not words, option entries or doc: uses: {unknown}"
+
+
+def test_each_word_is_in_its_home_chapter():
+    wrong = []
+    for c in plan.CHAPTERS:
+        for p in c.programs:
+            for item in p.items:
+                if item in LEARN_KEYS:
+                    home = plan.home_of(item)
+                    if home != c.key:
+                        wrong.append(f"{item}: home {home}, placed in {c.folder}")
+    assert not wrong, "\n".join(wrong)
+
+
+def test_every_r_option_entry_is_taught_in_an_r_chapter():
+    in_r = {item for c in plan.CHAPTERS if c.key == "R" for p in c.programs for item in p.items}
+    missing = [e.key for e in UNDERNEATH.values()
+               if e.option and "R" in e.code and e.key not in in_r and e.word not in in_r]
+    assert not missing, f"R option entries in no R chapter: {missing}"
+
+
+def test_n_counts_the_packages_with_a_chapter():
+    python, r = plan.packages_taught()
+    assert plan.package_count() == len(python) + len(r)
+    assert python == ["pandas", "Polars", "DuckDB", "seaborn", "matplotlib", "NumPy", "xarray", "SciPy",
+                      "statsmodels", "patsy", "SymPy"]
+    # the R packages are those simplydata runs: the table in docs/what_simplydata_handles.md, row by row
+    text = (ROOT / "docs" / "what_simplydata_handles.md").read_text(encoding="utf-8")
+    table = text.split("R packages that simplydata runs", 1)[1].split("\n\n", 2)[1]
+    runs = set()
+    for line in table.splitlines()[2:]:
+        first = line.split("|")[1].replace("(comes with R)", "")
+        runs |= {name.strip() for name in first.split(",")}
+    assert set(r) == runs
+    assert len(r) == len(runs)
+
+
+def test_program_file_names_are_unique_and_plain():
+    for c in plan.CHAPTERS:
+        names = [p.file for p in c.programs]
+        assert len(names) == len(set(names)), c.folder
+        for n, name in enumerate(names, start=1):
+            assert re.fullmatch(rf"{n:02d}_[a-z0-9_]+", name), name
+
+
+# ---------------------------------------------------------------- the chapters that are built
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_every_word_of_a_built_chapter_has_its_step_and_program(chapter):
+    if not chapter.built:
+        pytest.skip(f"chapter {chapter.number} ({chapter.title}) is not built yet: plan only, no steps or programs")
+    for program in chapter.programs:
+        key = f"{chapter.folder}/{program.file}"
+        assert key in steps.PROGRAMS, f"no opening and 'What you learned' text for {key} in docs/book/steps.py"
+        path = _program_path(chapter, program)
+        assert path.exists(), f"{path} is missing: run python docs/make_book.py"
+        text = path.read_text(encoding="utf-8")
+        blocks = re.split(r"^# ---- Step \d+: .*$", text.split("# ---- What you learned")[0], flags=re.M)[1:]
+        offset = 1 if steps.PROGRAMS[key].setup else 0
+        for n, item in enumerate(program.items):
+            assert item in steps.STEPS, f"{item} ({key}) has no entry in docs/book/steps.py"
+            name = item.rpartition(".")[2]
+            assert re.search(rf"\.{re.escape(name)}\(", blocks[n + offset]), \
+                f"step {n + offset + 1} of {key} does not use {item}"
+
+
+def test_steps_has_no_text_for_words_outside_the_built_chapters():
+    built_items = {item for c in BUILT for p in c.programs for item in p.items}
+    built_programs = {f"{c.folder}/{p.file}" for c in BUILT for p in c.programs}
+    assert set(steps.STEPS) <= built_items, sorted(set(steps.STEPS) - built_items)
+    assert set(steps.PROGRAMS) == built_programs
+    assert set(steps.CHAPTERS) == {c.folder for c in BUILT}
+
+
+def _texts():
+    found = [(k, s) for k, s in steps.STEPS.items()]
+    found += [(f"{k} (setup)", t.setup) for k, t in steps.PROGRAMS.items() if t.setup]
+    return found
+
+
+@pytest.mark.parametrize("key, step", _texts(), ids=[k for k, _ in _texts()])
+def test_each_step_text_is_short_and_plain(key, step):
+    assert step.title and step.title[0].isupper() and not step.title.endswith(".")
+    sentences = re.findall(r"[.!?](?:\s|$)", step.text.replace("...", ""))
+    assert 1 <= len(sentences) <= 3, f"{key}: a step has one to three sentences ({len(sentences)})"
+    assert step.job and step.job.endswith("."), key
+    tree = ast.parse(step.code)  # the simplydata lines are Python on their own
+    names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+    assert not names & {"pd", "np", "plt", "pandas", "numpy", "matplotlib", "print"}, key
+
+
+@pytest.mark.parametrize("item", _all_programs(), ids=_program_id)
+def test_a_program_has_at_most_15_steps(item):
+    chapter, program = item
+    text = _program_path(chapter, program).read_text(encoding="utf-8")
+    count = len(re.findall(r"^# ---- Step \d+: ", text, flags=re.M))
+    assert count <= 15
+    if len(chapter.programs) > 1:
+        assert count >= 5
+
+
+def _word_names() -> set[str]:
+    return {key.rpartition(".")[2] for key in LEARN_KEYS}
+
+
+@pytest.mark.parametrize("item", _all_programs(), ids=_program_id)
+def test_a_program_uses_only_simplydata_words(item):
+    chapter, program = item
+    text = _program_path(chapter, program).read_text(encoding="utf-8")
+    tree = ast.parse(text)
+    imports = [n for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))]
+    assert len(imports) == 1 and isinstance(imports[0], ast.Import)
+    assert [(a.name, a.asname) for a in imports[0].names] == [("simplydata", "sdata")]
+    own = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    words = _word_names()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            assert node.id not in {"pd", "np", "plt", "pandas", "numpy", "matplotlib", "pl", "xr", "sp"}, node.id
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                assert node.func.id in own | {"print"}, f"{program.file}: {node.func.id}() is not a simplydata word"
+            else:
+                assert isinstance(node.func, ast.Attribute)
+                assert node.func.attr in words, f"{program.file}: .{node.func.attr}() is not a simplydata word"
+    code = "\n".join(line for line in text.splitlines() if not line.startswith("#"))
+    for name in NETWORK:
+        assert not re.search(rf"\b{name}\b", code), f"{program.file} names {name}"
+
+
+# ---------------------------------------------------------------- the files are what make_book.py writes now
+@pytest.mark.parametrize("item", _all_programs(), ids=_program_id)
+def test_program_matches_what_make_book_writes(item):
+    import make_book
+
+    chapter, program = item
+    written = _program_path(chapter, program).read_text(encoding="utf-8")
+    assert written == make_book.build_program(chapter, program, keep=False), \
+        f"programs/{chapter.folder}/{program.file}.py is out of date: run python docs/make_book.py"
+
+
+def test_book_tex_is_current():
+    import make_book
+
+    written = make_book.TEX.read_text(encoding="utf-8")
+    assert written == make_book.make(), "docs/book/understanding_packages.tex is out of date: run docs/make_book.py --tex"
+    assert make_book.title() in written and make_book.SUBTITLE in written

@@ -1,0 +1,10 @@
+Outliers in "hours" by Tukey's rule: values more than 1.5 x IQR below the first quartile (Q1) or above the third quartile (Q3).
+IQR, the interquartile range, is Q3 - Q1: the spread of the middle half of the values.
+Here that means below -1.91 or above 11.39 (Q1 = 3.08, Q3 = 6.4).
+Found 4 rows with an outlier, of 180 rows.
+       school pupil  class  hours  sleep breakfast  marks passed  days_absent
+5    School A  P005   blue   11.6   10.3       yes     67    yes            1
+8    School A  P008   blue   11.9    9.0       yes     69    yes            1
+69   School E  P069  green   12.3    8.1       yes     82    yes            0
+147  School J  P147  green   11.8    6.7       yes     59    yes            0
+The numbers on the left are the rows' places in the whole table, so table.remove_rows_by_position([5, 8, 69, 147]) would remove them.

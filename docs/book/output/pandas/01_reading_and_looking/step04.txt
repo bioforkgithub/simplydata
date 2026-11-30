@@ -1,0 +1,4 @@
+    name class  subject  hours  marks  height
+52  Rosa     C    Maths    3.4     55     162
+53  Rosa     C  Science    1.6     45     162
+54  Rosa     C  English    7.9     71     162

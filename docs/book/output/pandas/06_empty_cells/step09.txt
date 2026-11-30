@@ -1,0 +1,4 @@
+date is now dates.
+Filled 2 empty cells from the other table, matched on date, shop (sales 2). Filled cells kept their values.
+8 empty cells stayed empty: the other table has no value there either, or no row with that key.
+Undone: fill empty cells from another table, matched on date, shop (2)

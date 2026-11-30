@@ -1,0 +1,5 @@
+     name class  subject  hours  marks  height
+1     Ben     A  Science    9.2     98     152
+2  Fatima     A  Science    8.6     87     158
+3    Emil     A  Science    8.4     86     141
+4    Chen     A    Maths    7.9     81     151

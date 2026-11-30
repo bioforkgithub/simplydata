@@ -1,0 +1,5 @@
+2 cells differ, in 2 rows (rows counted from 1; empty cells shown as None):
+    column  this other
+row
+5    marks  98.0  90.0
+22   marks  91.0  90.0

@@ -1,0 +1,4 @@
+   sample_id station   crew notes
+1          1    St.1  KL;TO   NaN
+2          2    St.1     AH   NaN
+3          3    St.1  KL;TO   NaN

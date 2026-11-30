@@ -1,0 +1,3 @@
+Capital and small letters in "shop" are swapped: 33 values changed: "Corner Shop" became "cORNER sHOP".
+"shop" has 2 different values, in the order they first turn up: "cORNER sHOP", "mARKET sTALL".
+Undone: turn shop into swapped case

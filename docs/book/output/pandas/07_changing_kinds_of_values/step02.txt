@@ -1,0 +1,9 @@
+1 filled cell of "price" is not a number, and would become empty: row 4 "n/a".
+The different texts: 'n/a'. The table is unchanged: fix them with replace_values_in("price", ...), then turn_into_numbers("price").
+1 cell could not become numbers and is now empty, for example: "n/a"
+price is now numbers.
+    price
+1    12.5
+2  1200.0
+3     3.0
+4     NaN

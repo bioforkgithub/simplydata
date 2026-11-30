@@ -1,0 +1,9 @@
+Empty cells in each column:
+  date       0
+  shop       0
+  sales      10
+  customers  5
+Total: 15 cells empty.
+3 patterns of empty cells in 180 rows (one row each; "empty" marks the empty columns). 165 rows have no empty cell.
+Empty cells in each column: date 0, shop 0, sales 10, customers 5 (15 cells in all).
+Why it matters: if the rows with empty cells differ from the others, leaving them out changes the answer; table.explain(..., empty_cells="multiple imputation") keeps them.

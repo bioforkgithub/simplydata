@@ -1,0 +1,6 @@
+"marks_z" is how many standard deviations each "marks" lies above (or, below 0, under) the average within each "subject": SciPy zscore(ddof=1), as R scale().
+     name class  subject  hours  marks  height  place grade   marks_z
+1     Ben     A  Science    9.2     98     152    1.0     A  1.901609
+2  Fatima     A  Science    8.6     87     158    2.5     A  1.163337
+3    Emil     A  Science    8.4     86     141    4.0     A  1.096222
+4    Chen     A    Maths    7.9     81     151    2.5     A  1.120364

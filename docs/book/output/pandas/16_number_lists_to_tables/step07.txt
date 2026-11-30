@@ -1,0 +1,2 @@
+3 cities x 12 month_numbers from the column temperature. pandas reindex on every combination, then NumPy reshape.
+3 cities x 12 month_numbers (NumPy shape (3, 12)).

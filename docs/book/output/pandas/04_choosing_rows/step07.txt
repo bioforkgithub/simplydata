@@ -1,0 +1,2 @@
+Removed rows 1, 2 (2 of 54 rows). 52 rows left.
+Undone: remove rows 1, 2

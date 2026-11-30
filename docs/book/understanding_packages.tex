@@ -1,0 +1,1750 @@
+% ---------------------------------------------------------------------------------------------
+% The book "Understanding N Packages". This file is made by docs/make_book.py from simplydata's own code,
+% docs/book/plan.py, docs/book/steps.py and the programs in programs/. Do not edit it by hand.
+% ---------------------------------------------------------------------------------------------
+
+% The look of the simplydata manual: fonts, colours, code, boxes and headings.
+% Written by hand; docs/make_manual.py copies it to the top of simplydata_manual.tex.
+\documentclass[11pt,a4paper,openany]{book}
+
+% no dates or random IDs in the PDF, so it only changes when the manual changes
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage[lining,scale=0.88]{FiraSans}
+\usepackage[varqu,varl,scaled=0.92]{zi4}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,inner=2.6cm,outer=2.4cm,headheight=14pt]{geometry}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\usepackage[titles]{tocloft}
+\setlength{\cftchapnumwidth}{2em}
+
+\setcounter{tocdepth}{1}
+\makeatletter\renewcommand{\@pnumwidth}{2.2em}\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.2em}
+\setlength{\emergencystretch}{3em}
+\tolerance=2000
+\raggedbottom
+
+% ------------------------------------------------------------------ colours
+\definecolor{brand}{HTML}{1F5F99}
+\definecolor{brandlight}{HTML}{E8F0F8}
+\definecolor{codebg}{HTML}{F5F7FA}
+\definecolor{coderule}{HTML}{D5DCE4}
+\definecolor{codefg}{HTML}{24292F}
+\definecolor{codekw}{HTML}{1F5F99}
+\definecolor{codestr}{HTML}{A33B00}
+\definecolor{codecom}{HTML}{6A737D}
+\definecolor{outbg}{HTML}{FBFAF3}
+\definecolor{outrule}{HTML}{C9B458}
+\definecolor{goodbg}{HTML}{EEF7EE}
+\definecolor{goodframe}{HTML}{2E7D32}
+\definecolor{trybg}{HTML}{FFF4E5}
+\definecolor{tryframe}{HTML}{C25E00}
+\definecolor{inkgrey}{HTML}{5A6570}
+
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=brand,citecolor=brand,
+  pdftitle={simplydata: simple words for data science},pdfauthor={The simplydata project},
+  pdfsubject={The simplydata manual},bookmarksnumbered=true}
+
+% ------------------------------------------------------------------ code
+\newcommand{\code}[1]{\texttt{\color{codefg}#1}}
+\newcommand{\codeline}[1]{\hspace*{1.2em}\texttt{\small\color{codefg}#1}}
+
+\lstset{
+  basicstyle=\ttfamily\small\color{codefg},
+  columns=fullflexible, keepspaces=true, upquote=true, showstringspaces=false,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{codecom}{$\hookrightarrow$}\space},
+  extendedchars=true, inputencoding=utf8,
+  literate={°}{{\textdegree}}1 {²}{{\textsuperscript{2}}}1 {³}{{\textsuperscript{3}}}1
+           {·}{{\textperiodcentered}}1 {×}{{\texttimes}}1 {–}{{--}}1 {—}{{---}}1 {…}{{\dots}}1
+           {±}{{\textpm}}1 {µ}{{\textmu}}1 {é}{{\'e}}1
+           {å}{{\aa}}1 {Å}{{\AA}}1 {ø}{{\o}}1 {Ø}{{\O}}1 {æ}{{\ae}}1 {Æ}{{\AE}}1
+           {ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1,
+}
+\lstdefinestyle{py}{
+  language=Python,
+  keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr}, commentstyle=\color{codecom},
+  emph={sdata}, emphstyle=\color{codekw},
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{coderule}, framerule=0.4pt,
+  framesep=5pt, xleftmargin=2.2em, xrightmargin=5pt,
+  numbers=left, numberstyle=\tiny\sffamily\color{codecom}, numbersep=12pt, stepnumber=1,
+  aboveskip=0.7em, belowskip=0.5em,
+}
+\lstdefinestyle{plain}{
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{coderule}, framerule=0.4pt,
+  framesep=5pt, xleftmargin=5pt, xrightmargin=5pt, aboveskip=0.7em, belowskip=0.5em,
+}
+\lstdefinestyle{output}{
+  basicstyle=\ttfamily\footnotesize\color{codefg}, columns=fixed, basewidth=0.5em,
+  backgroundcolor=\color{outbg}, frame=leftline, rulecolor=\color{outrule}, framerule=2pt,
+  framesep=6pt, xleftmargin=8pt, xrightmargin=0pt, aboveskip=0.2em, belowskip=0.6em,
+}
+\lstdefinestyle{title}{
+  language=Python, basicstyle=\ttfamily\large\color{codefg},
+  keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr}, emph={sdata}, emphstyle=\color{codekw},
+  backgroundcolor=\color{brandlight}, frame=none, framesep=10pt, xleftmargin=10pt, xrightmargin=10pt,
+}
+
+\newcommand{\printedoutput}[1]{%
+  \IfFileExists{#1}{%
+    \par\needspace{4\baselineskip}\noindent{\sffamily\small\bfseries\color{outrule!70!black}What it prints}\par\nopagebreak
+    \vspace{-0.4em}\lstinputlisting[style=output]{#1}}{}}
+
+\newcommand{\whateachline}{\par\needspace{3\baselineskip}\noindent{\sffamily\small\bfseries\color{brand}What each line does}\par\nopagebreak}
+\newlist{lineexplain}{description}{1}
+\setlist[lineexplain]{leftmargin=2.2em,labelwidth=1.6em,labelsep=0.6em,align=right,
+  font=\normalfont\sffamily\footnotesize\color{codecom},itemsep=0.15em,parsep=0pt,topsep=0.2em}
+
+% ------------------------------------------------------------------ boxes
+\tcbset{boxbase/.style={enhanced,breakable,boxrule=0pt,leftrule=3pt,arc=1pt,outer arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=0.9em,after skip=0.9em,
+  fonttitle=\sffamily\bfseries,coltitle=black,attach title to upper,
+  title after break={},}}
+\newtcolorbox{learnbox}{boxbase,colback=brandlight,colframe=brand,
+  title={In this lesson you will learn\par}}
+\newtcolorbox{goodtoknow}{boxbase,colback=goodbg,colframe=goodframe,
+  title={\color{goodframe}Good to know\par}}
+\newtcolorbox{tryit}{boxbase,colback=trybg,colframe=tryframe,
+  title={\color{tryframe}Try it yourself\par}}
+\newtcolorbox{needsr}{boxbase,colback=white,colframe=tryframe,
+  title={\color{tryframe}Needs R\par}}
+% "The same underneath": the same job in the package underneath, set apart in grey (optional reading)
+\definecolor{underbg}{HTML}{F1F1F1}
+\definecolor{underframe}{HTML}{8C8C8C}
+\definecolor{undercode}{HTML}{FAFAFA}
+\newtcolorbox{underneathbox}[1]{boxbase,colback=underbg,colframe=underframe,
+  title={\color{inkgrey}The same underneath\hfill #1\par}}
+\newcommand{\libbadge}[1]{\hspace{0.3em}\fcolorbox{underframe}{white}{\sffamily\scriptsize\color{inkgrey}#1}}
+\newcommand{\underlib}[1]{\par\vspace{0.2em}\noindent{\sffamily\footnotesize\bfseries\color{inkgrey}#1}\par\nopagebreak}
+\newcommand{\undertext}[1]{\par\noindent{\small #1}\par}
+\lstdefinestyle{under}{
+  language=Python,
+  keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr}, commentstyle=\color{codecom},
+  backgroundcolor=\color{undercode}, frame=single, rulecolor=\color{coderule}, framerule=0.4pt,
+  framesep=4pt, xleftmargin=4pt, xrightmargin=4pt, aboveskip=0.3em, belowskip=0.3em,
+}
+\lstdefinestyle{underr}{style=under, language=R}
+\setlist[itemize]{itemsep=0.2em,parsep=0pt,topsep=0.3em}
+\setlist[enumerate]{itemsep=0.2em,parsep=0pt,topsep=0.3em}
+
+% ------------------------------------------------------------------ dictionary
+\newcommand{\wordentry}[2]{%
+  \par\needspace{8\baselineskip}\vspace{1.0em}\phantomsection\label{#2}%
+  \noindent{\sffamily\large\bfseries\color{brand}\texttt{#1}}\par\nopagebreak
+  \vspace{-0.35em}\noindent{\color{coderule}\rule{\linewidth}{0.6pt}}\par\nopagebreak\vspace{-0.2em}}
+\newcommand{\wordfield}[2]{\par\noindent{\sffamily\small\bfseries\color{inkgrey}#1}\enspace #2\par}
+\newenvironment{optiontable}{\par\small\tabularx{\linewidth}{@{\hspace{1.2em}}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
+
+% ------------------------------------------------------------------ solutions and index
+\newcommand{\solutiontask}[2]{\par\needspace{6\baselineskip}\vspace{0.6em}\noindent
+  {\sffamily\bfseries\color{tryframe}Task #1.}\enspace #2\par\nopagebreak}
+\newcommand{\solutionanswer}[1]{\par\noindent\begin{tcolorbox}[boxbase,colback=goodbg,colframe=goodframe,
+  before skip=0.3em,after skip=0.8em,title={\color{goodframe}Answer\enspace}]#1\end{tcolorbox}}
+\newcommand{\indexline}[2]{\noindent\hyperref[#1]{\texttt{#2}}\dotfill\pageref{#1}\par}
+
+% ------------------------------------------------------------------ figures
+\captionsetup{font={small,sf},labelfont={bf,color=brand},justification=centering,skip=4pt,hypcap=false}
+\setkeys{Gin}{keepaspectratio}
+
+% ------------------------------------------------------------------ headings
+\titleformat{\part}[display]{\centering\sffamily\bfseries\color{brand}}
+  {\Large\MakeUppercase{\partname}~\thepart}{0.8em}{\Huge}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{brand}}
+  {\large\MakeUppercase{\chaptertitlename}~\thechapter}{0.3em}{\huge}
+  [\vspace{0.2em}{\color{coderule}\titlerule[1pt]}]
+\titleformat{name=\chapter,numberless}[display]{\sffamily\bfseries\color{brand}}
+  {}{0pt}{\huge}[\vspace{0.2em}{\color{coderule}\titlerule[1pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{1.4em}
+\titleformat{\section}{\sffamily\Large\bfseries\color{brand}}{\thesection}{0.6em}{}
+\titleformat{name=\section,numberless}{\sffamily\large\bfseries\color{brand}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.4em}
+
+\newcommand{\unchapter}[2]{\chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}\label{#2}\markboth{#1}{#1}}
+\newcommand{\ideachapter}[2]{\par\vspace{2.5em}\begingroup\let\clearpage\relax\let\cleardoublepage\relax
+  \unchapter{#1}{#2}\endgroup}
+\newcommand{\unsection}[2]{\needspace{8\baselineskip}\section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}\label{#2}}
+\newcommand{\lessonchapters}{\renewcommand{\chaptername}{Lesson}\setcounter{chapter}{0}}
+\newcommand{\otherchapters}{\renewcommand{\chaptername}{Chapter}}
+\renewcommand{\theHchapter}{\thepart.\arabic{chapter}}
+
+% ------------------------------------------------------------------ page style
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\sffamily\small\thepage}
+\fancyhead[RE,LO]{\sffamily\small\color{inkgrey}\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername~\thechapter: #1}{}}
+\renewcommand{\sectionmark}[1]{}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\hypersetup{pdftitle={Understanding 99 Packages},pdfsubject={One program for every library underneath simplydata}}
+
+\newtcolorbox{learnedbox}{boxbase,colback=brandlight,colframe=brand,title={What you learned\par}}
+
+\begin{document}
+
+\frontmatter
+
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[brand] (current page.north west) rectangle ([yshift=-9.5cm]current page.north east);
+\end{tikzpicture}
+\vspace*{1.2cm}
+{\color{white}\sffamily
+{\fontsize{40}{46}\selectfont\bfseries Understanding 99 Packages\par}
+\vspace{0.6cm}
+{\LARGE One program for every library underneath simplydata\par}}
+\vspace{3.6cm}
+{\sffamily\Large\bfseries\color{brand} Small programs, one job each, in simple English. Each step says which job of
+which package simplydata does for you, so you learn the packages while you use plain words.\par}
+\vspace{0.8cm}
+\begin{lstlisting}[style=title]
+import simplydata as sdata
+
+table = sdata.get_example("marks")
+table.keep_rows_where("marks", is_above=50)
+table.find_average_of("marks", for_each_group_in="subject")
+\end{lstlisting}
+\vfill
+{\sffamily
+\textbf{simplydata version 0.2.0}\\[0.3em]
+Open source (MIT licence): \url{https://github.com/bioforkgithub/simplydata}\\[0.3em]
+Made from the code by \code{docs/make\_book.py}; every program in it was run to make what it prints.\par}
+\end{titlepage}
+
+
+\unchapter{How to read this book}{start:how}
+
+simplydata gives you plain words for data science. Underneath, it hands each job to a well-known package: pandas for tables, seaborn and matplotlib for charts, NumPy for numbers, SciPy and statsmodels for statistics, SymPy for exact maths, and R packages where Python has no method of its own. This book shows you those packages through simplydata. Each chapter is about one package. It says in simple words what the package is for, and then gives small programs, one for each kind of job. Each program reads one practice table that comes with simplydata, so it runs anywhere, without files of your own. Every program is in the folder programs/ of simplydata on GitHub. You can run it as it is, for example: python programs/pandas/01\_reading\_and\_looking.py
+
+\unsection{What a step looks like}{start:step}
+
+A program is a list of steps. Each step has a title, one to three short sentences that say what it does, and a line that names the job of the package underneath in everyday words. Then come the simplydata lines that do the job. You never see the code of the package itself: the job line tells you what it does for you.
+
+\begin{lstlisting}[style=py]
+# ---- Step 2: Keep the rows that match a condition
+# This keeps only the rows where the mark is above 50. simplydata says how many rows it kept.
+# pandas job: choosing the rows of a table that match a condition (filtering rows).
+table.keep_rows_where("marks", is_above=50)
+\end{lstlisting}
+
+Most simplydata words print their own answer in a sentence, such as \code{\textquotedbl{}Kept 43 of 54 rows.\allowbreak{}\textquotedbl{}} A word that only gives back a value, such as a list of column names, has \code{print(.\allowbreak{}.\allowbreak{}.\allowbreak{})} around it, so you see the value. Under each step, the book shows what the step printed when the book was made.
+
+\unsection{Why 99 packages}{start:n}
+
+This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy, statsmodels, patsy and SymPy) and 88 R packages. A package counts when it has a chapter, a program or a step of its own. The number is counted from the plan of the book each time the book is made, so it always matches what is inside. Small helper packages that only read or write a kind of file are not counted. The R packages are named in the chapters about R.
+
+\unsection{What is in this edition}{start:edition}
+
+The plan of the book has 22 chapters with 113 programs. This edition holds Chapter 1 (simplydata and pandas). The other chapters come next, in this order: 0 Before you start: simplydata's own words, 2 simplydata and Polars, 3 simplydata and DuckDB, 4 simplydata and seaborn, 5 simplydata and matplotlib, 6 simplydata and NumPy, 7 simplydata and xarray, 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
+
+\tableofcontents
+
+\mainmatter
+
+\otherchapters
+
+\setcounter{chapter}{0}
+
+\chapter{simplydata and pandas}\label{chapter:pandas}
+
+\begin{goodtoknow}What pandas is for: pandas works with tables. A table has rows and columns, like a sheet in Excel. With pandas you can read a table from a file, look at it, choose rows and columns, clean it, sum it up, join it with another table and save it again.\end{goodtoknow}
+
+pandas is the package most people use for tables in Python. simplydata runs its table words on pandas (and on Polars, when you ask for the fast engine). The 16 programs of this chapter go from reading a table to cleaning it, summing it up, joining it with another table and saving it. Each program can be read on its own. Most words that change a table say what they changed, and \code{table.\allowbreak{}undo()} takes the last change back, so you can try things without fear.
+
+\section{Reading a table and looking at it}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 16: \code{programs/pandas/01\_\allowbreak{}reading\_\allowbreak{}and\_\allowbreak{}looking.\allowbreak{}py}}\par\medskip
+
+It reads a table and looks at it: the first and last rows, the whole table, the names of the columns, a description of every column, and the number of rows and columns.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Get a practice table}\par\nopagebreak
+simplydata comes with small practice tables, so you can start without a file of your own. This gets the table of school marks. Each row is the mark of one student in one subject.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Read a table from your own file}\par\nopagebreak
+This saves the practice table as a CSV file in your folder, and then reads it back with \code{sdata.\allowbreak{}table()}. This is how you read your own files: give the file name, and its ending (\code{.\allowbreak{}csv}, \code{.\allowbreak{}xlsx} ...) tells simplydata what kind of file it is. \code{separator=} says which sign is between the columns.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a CSV or Excel file.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.save("my_marks.csv")
+table = sdata.table("my_marks.csv", separator=",")
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Look at the first rows}\par\nopagebreak
+This shows the first 3 rows. The rows are numbered from 1, the way people count.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: looking at the top of a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/01_reading_and_looking/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Look at the last rows}\par\nopagebreak
+This shows the last 3 rows, with their row numbers in the whole table.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: looking at the bottom of a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_last_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/01_reading_and_looking/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Look at the whole table}\par\nopagebreak
+This shows every row and every column. A long table takes many lines, so with \code{rows=} you can ask for only the first rows.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: showing a whole table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show(rows=6)
+\end{lstlisting}
+\printedoutput{output/pandas/01_reading_and_looking/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: See the names of the columns}\par\nopagebreak
+This gives the names of all columns, from left to right.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding the column names.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(table.get_column_names())
+\end{lstlisting}
+\printedoutput{output/pandas/01_reading_and_looking/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Describe every column}\par\nopagebreak
+For each column, this shows what kind of values it holds and how many cells are empty. For numbers it also shows the smallest, the biggest and the average.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: a quick summary of every column of a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.describe_columns()
+\end{lstlisting}
+\printedoutput{output/pandas/01_reading_and_looking/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Count the rows}\par\nopagebreak
+This says how many rows the table has. With \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} it counts the rows of each group, here of each class.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding the number of rows, in the whole table or in each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.count_rows()
+table.count_rows(for_each_group_in="class")
+\end{lstlisting}
+\printedoutput{output/pandas/01_reading_and_looking/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count the columns}\par\nopagebreak
+This says how many columns the table has.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding the number of columns.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.count_columns()
+\end{lstlisting}
+\printedoutput{output/pandas/01_reading_and_looking/step09.txt}
+
+\begin{learnedbox}You can get a practice table, read a table from your own file, look at its first rows, its last rows or the whole table, see its column names, describe every column, and count its rows and columns.\end{learnedbox}
+
+\section{Taking out one piece, and checking a table}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 16: \code{programs/pandas/02\_\allowbreak{}taking\_\allowbreak{}out\_\allowbreak{}and\_\allowbreak{}checking.\allowbreak{}py}}\par\medskip
+
+It takes one column, one row and one cell out of a table, and checks a table: whether every value or any value meets a condition, whether the rows are in order, and whether two tables are the same.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Take one column}\par\nopagebreak
+This takes the column \code{\textquotedbl{}marks\textquotedbl{}}. A column of numbers becomes a list of numbers, so you can use number words on it next, such as \code{find\_\allowbreak{}average()}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing one column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks = table.get_column("marks")
+marks.find_average()
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Take one row}\par\nopagebreak
+This takes row 3 and gives each column name with its value.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing one row by its position.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(table.get_row(3))
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Take one cell}\par\nopagebreak
+This takes the value in row 3 of the column \code{\textquotedbl{}marks\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing one value by its row and its column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(table.get_cell_at(row=3, column="marks"))
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Check that every value meets a condition}\par\nopagebreak
+This checks whether every mark is above 40. The answer is yes or no, and for no it says how many values fail and where the first one is.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: testing a condition on every value of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_if_all_values_in("marks", is_above=40)
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Check whether any value meets a condition}\par\nopagebreak
+This checks whether at least one mark is above 95.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: testing whether a condition is true for at least one value of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_if_any_value_in("marks", is_above=95)
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Check whether the rows are in order}\par\nopagebreak
+This checks whether the rows are in order of a column, smallest first (for text: A to Z). The names are in order, the marks are not.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: testing whether a column is sorted.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_if_sorted_by("name")
+table.check_if_sorted_by("marks")
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Check whether two tables are the same}\par\nopagebreak
+This makes a second copy of the marks and changes it a little: every mark above 90 becomes 90. Then it checks whether the two tables are the same. They are not, and simplydata names the first difference.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: testing whether two tables are equal.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+other = sdata.get_example("marks")
+other.replace_values_in("marks", is_above=90, with_value=90)
+table.check_if_same_as(other)
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Show every difference between two tables}\par\nopagebreak
+This shows each cell that is not the same in the two tables: its row, its column, the value here and the value in the other table.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: comparing two tables cell by cell.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_differences_from(other)
+\end{lstlisting}
+\printedoutput{output/pandas/02_taking_out_and_checking/step09.txt}
+
+\begin{learnedbox}You can take one column, one row or one cell out of a table. A column of numbers is ready for number words. You can check a condition on every value or on any value, check the order of the rows, and compare two tables.\end{learnedbox}
+
+\section{Choosing and naming columns}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 16: \code{programs/pandas/03\_\allowbreak{}choosing\_\allowbreak{}and\_\allowbreak{}naming\_\allowbreak{}columns.\allowbreak{}py}}\par\medskip
+
+It keeps and removes columns by their names and by their places, renames columns, makes messy names plain, and moves columns.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table \code{fjord\_\allowbreak{}stations}: eight places where samples were taken in a fjord. Its column names have spaces, capitals and signs, as real files often do.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fjord_stations")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Keep only some columns}\par\nopagebreak
+This keeps the columns you name, in the order you name them, and leaves out the others. Then \code{undo()} takes the step back, so the next step starts from the whole table again.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing columns by their names.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_columns("Station", "Distance to outfall (km)")
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Remove some columns}\par\nopagebreak
+This is the opposite: it removes the columns you name and keeps the others.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping columns by their names.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_columns("Fjord")
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Keep columns by their place}\par\nopagebreak
+This keeps columns 1 to 2, counting from 1 at the left. simplydata says which columns they were, so you can check.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing columns by their position.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_columns_by_position(1, to=2)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Remove columns by their place}\par\nopagebreak
+This removes columns 3 to 4, the latitude and the longitude.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping columns by their position.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_columns_by_position(3, to=4)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Give one column a new name}\par\nopagebreak
+This gives the column \code{\textquotedbl{}Fjord\textquotedbl{}} the new name \code{\textquotedbl{}Part of fjord\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: renaming a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.rename_column("Fjord", to="Part of fjord")
+print(table.get_column_names())
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Give several columns new names}\par\nopagebreak
+This renames two columns at once. You give each old name with its new name.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: renaming several columns at once.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.rename_columns({"Latitude (°N)": "Latitude", "Longitude (°E)": "Longitude"})
+print(table.get_column_names())
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Make all column names plain}\par\nopagebreak
+Names with spaces, capitals and signs are hard to type. This makes every name plain: small letters, no signs, and words joined by \code{\textquotedbl{}\_\allowbreak{}\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: cleaning column names.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.clean_column_names()
+print(table.get_column_names())
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Move columns}\par\nopagebreak
+This moves the column \code{\textquotedbl{}distance\_\allowbreak{}to\_\allowbreak{}outfall\_\allowbreak{}km\textquotedbl{}} to the start of the table, so it comes first.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: changing the order of the columns.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.move_columns("distance_to_outfall_km", to="start")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/03_choosing_and_naming_columns/step09.txt}
+
+\begin{learnedbox}You can keep or remove columns by name or by place, rename one or several columns, make every column name plain, and move columns. \code{undo()} takes back a step you do not want to keep.\end{learnedbox}
+
+\section{Choosing rows}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 16: \code{programs/pandas/04\_\allowbreak{}choosing\_\allowbreak{}rows.\allowbreak{}py}}\par\medskip
+
+It keeps and removes rows: by a condition, the first or last rows, rows by their places, rows at random, and the rows with the biggest or smallest values.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Keep the rows that match a condition}\par\nopagebreak
+This keeps only the rows where the mark is above 50. simplydata says how many rows it kept, and \code{undo()} takes the step back. With \code{capitals\_\allowbreak{}matter=False}, \code{\textquotedbl{}maths\textquotedbl{}} also matches \code{\textquotedbl{}Maths\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing the rows of a table that match a condition (filtering rows).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_where("marks", is_above=50)
+table.undo()
+table.keep_rows_where("subject", is_equal_to="maths", capitals_matter=False)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Remove the rows that match a condition}\par\nopagebreak
+This is the opposite: it removes the rows of class C and keeps the rest.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping the rows that match a condition.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_rows_where("class", is_equal_to="C")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Keep the first rows}\par\nopagebreak
+This keeps the first 4 rows. With \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} it keeps the first rows of each group instead, here the first row of each subject.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: keeping the top rows of a table, or of each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_first_rows(4)
+table.undo()
+table.keep_first_rows(1, for_each_group_in="subject")
+table.show()
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Keep the last rows}\par\nopagebreak
+This keeps the last 4 rows of the table.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: keeping the bottom rows of a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_last_rows(4)
+table.show()
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Keep rows by their place}\par\nopagebreak
+This keeps rows 10 to 12, counting from 1.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: choosing rows by their position.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_by_position(10, to=12)
+table.show()
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Remove rows by their place}\par\nopagebreak
+This removes rows 1 and 2. You give the places in a list.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping rows by their position.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_rows_by_position([1, 2])
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Turn the table upside down}\par\nopagebreak
+This puts the last row first and the first row last.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reversing the order of the rows.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.reverse_rows()
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Keep some rows picked at random}\par\nopagebreak
+This keeps 3 rows picked at random. \code{with\_\allowbreak{}seed=} makes the same rows come every time, so your result can be checked. With \code{percent=} you give a share of the rows instead of a number.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: taking a random sample of rows.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_random_rows(3, with_seed=1)
+table.show()
+table.undo()
+table.keep_random_rows(percent=10, with_seed=1)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Keep the rows with the biggest values}\par\nopagebreak
+This keeps the 3 rows with the highest marks.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: keeping the rows with the largest values in a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_biggest_rows(3, by="marks")
+table.show()
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Keep the rows with the smallest values, in each group}\par\nopagebreak
+This keeps the row with the lowest mark in each subject.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: keeping the rows with the smallest values in a column, for each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_smallest_rows(1, by="marks", for_each_group_in="subject")
+table.show()
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/04_choosing_rows/step11.txt}
+
+\begin{learnedbox}You can keep or remove the rows that match a condition, keep the first or last rows, choose rows by their places, turn the table upside down, pick rows at random, and keep the rows with the biggest or smallest values, also in each group.\par\smallskip More ways to use these words: \code{keep\_\allowbreak{}rows\_\allowbreak{}where()} has many conditions, such as \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{contains=} and \code{starts\_\allowbreak{}with=}. \code{keep\_\allowbreak{}last\_\allowbreak{}rows()} takes \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} as \code{keep\_\allowbreak{}first\_\allowbreak{}rows()} does.\end{learnedbox}
+
+\section{Repeated rows, unusual rows and whole groups}
+
+\noindent{\sffamily\small\color{inkgrey}Program 5 of 16: \code{programs/pandas/05\_\allowbreak{}repeated\_\allowbreak{}unusual\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}groups.\allowbreak{}py}}\par\medskip
+
+It finds and removes repeated rows, repeats rows by a count, finds and removes unusual values, and keeps or removes whole groups.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Remove repeated rows}\par\nopagebreak
+Two rows count as repeated when they are the same in the columns you name. Here only the school counts, so the first pupil of each school stays and the other pupils go.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping duplicate rows.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_duplicate_rows(columns=["school"])
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Show repeated rows}\par\nopagebreak
+This shows the rows that repeat another row, with their row numbers, and does not change the table. Here it looks at the school and the pupil. No pupil is written down twice, and simplydata says so.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding duplicate rows.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_duplicate_rows(columns=["school", "pupil"])
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Repeat each row by a count}\par\nopagebreak
+This repeats each row as many times as the number in a column. Here a pupil who was away 3 days gets 3 rows, one for each day away, so the table then has one row for each day of absence.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: repeating rows by the count in a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.repeat_each_row_by("days_absent")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Show unusual values}\par\nopagebreak
+This shows the rows whose hours of homework are unusually high or low, and says why. An outlier here is a value far outside the middle half of the values. The table does not change.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding outliers in a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_rows_with_outliers("hours")
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Remove unusual values, school by school}\par\nopagebreak
+This removes the rows whose hours of sleep are unusual for their own school, and says how many it removed.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping outliers, for each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_rows_with_outliers("sleep", for_each_group_in="school")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Keep whole groups}\par\nopagebreak
+This keeps every pupil of the schools whose average mark is 50 or more. The condition is about the whole group, not about one row.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: keeping the groups that meet a condition on a group summary.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_groups_where("average(marks) >= 50", for_each_group_in="school")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Remove whole groups}\par\nopagebreak
+This removes the schools where the pupils sleep less than 8 hours on average. Other summaries you can use are \code{median()}, \code{total()}, \code{smallest()}, \code{biggest()} and \code{count()}, the number of rows in a group.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping the groups that meet a condition on a group summary.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_groups_where("average(sleep) < 8", for_each_group_in="school")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/05_repeated_unusual_rows_and_groups/step08.txt}
+
+\begin{learnedbox}You can remove and show repeated rows, repeat each row by a count, show and remove outliers (also group by group), and keep or remove whole groups by a summary of the group.\end{learnedbox}
+
+\section{Empty cells}
+
+\noindent{\sffamily\small\color{inkgrey}Program 6 of 16: \code{programs/pandas/06\_\allowbreak{}empty\_\allowbreak{}cells.\allowbreak{}py}}\par\medskip
+
+It finds the empty cells of a table, draws a map of them, removes rows and columns with empty cells, and fills empty cells in different ways.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table shop: the sales and the customers of two shops on each day for 90 days. Some cells are empty.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("shop")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Count the empty cells}\par\nopagebreak
+This counts the empty cells in each column. With \code{show=\textquotedbl{}patterns\textquotedbl{}} it shows which columns are empty together in the same rows.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: counting missing values.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.count_empty_cells_in()
+table.count_empty_cells_in(show="patterns")
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Show the rows with an empty cell}\par\nopagebreak
+This shows each row that has an empty cell, with its row number. The table does not change.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding the rows with missing values.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_rows_with_empty_cells_in()
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Draw a map of the empty cells}\par\nopagebreak
+This draws one strip for each column, with the empty cells coloured, and saves the picture. You see at once where the gaps are.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: finding the missing values of each column (the chart is drawn by seaborn and matplotlib).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_map_of_empty_cells()
+chart.save("empty_cells.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/pandas_06_empty_cells_step04_empty_cells.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Remove the rows with an empty cell}\par\nopagebreak
+This removes the rows where \code{\textquotedbl{}sales\textquotedbl{}} is empty. Without a column name, a row goes when any of its cells is empty.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping the rows with missing values.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_rows_with_empty_cells_in("sales")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Remove rows that are all empty}\par\nopagebreak
+A spreadsheet often has empty rows between blocks of data. This removes the rows in which every cell is empty. This table has none, and simplydata says so.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping the rows in which every value is missing.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_rows_that_are_all_empty()
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Remove columns that are all empty}\par\nopagebreak
+This removes the columns that nobody filled in. Again this table has none.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping the columns in which every value is missing.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_columns_that_are_all_empty()
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Fill the empty cells}\par\nopagebreak
+This fills the empty cells of \code{\textquotedbl{}customers\textquotedbl{}} with the median of the column. With \code{with\_\allowbreak{}the=\textquotedbl{}value above\textquotedbl{}} each empty cell takes the value of the day before in the same shop instead.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: filling in missing values.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.fill_empty_cells_in("customers", with_the="median")
+table.undo()
+table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Fill the empty cells from another table}\par\nopagebreak
+Sometimes the missing values are in another table, for example in a late list from a shop. This fills the empty sales of Northgate on two days from such a list. Cells that are filled already never change.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: filling in missing values from the matching rows of another table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+late_list = sdata.table({"date": ["2026-01-18", "2026-02-14"], "shop": ["Northgate", "Northgate"],
+                         "sales": [410.0, 455.0]})
+late_list.turn_into_dates("date")
+table.fill_empty_cells_from(late_list, using=["date", "shop"])
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Mark the empty cells in a new column}\par\nopagebreak
+Before you fill empty cells, it is good to remember where they were. This adds a column that is True where \code{\textquotedbl{}sales\textquotedbl{}} is empty and False where it is filled.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making a yes/no column of missing values.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_is_empty_column("sales_was_empty", from_column="sales")
+table.keep_rows_where("sales_was_empty", is_equal_to=True)
+table.show()
+\end{lstlisting}
+\printedoutput{output/pandas/06_empty_cells/step10.txt}
+
+\begin{learnedbox}You can count the empty cells, show and draw them, remove rows and columns that are empty, fill empty cells with a summary, with the value before, or from another table, and mark where they were.\par\smallskip More ways to use these words: \code{fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in()} also takes \code{with\_\allowbreak{}value=} (a value of your own) and \code{with\_\allowbreak{}the=\textquotedbl{}average\textquotedbl{}}, \code{\textquotedbl{}value below\textquotedbl{}} and more.\end{learnedbox}
+
+\section{Changing the kind of values in a column}
+
+\noindent{\sffamily\small\color{inkgrey}Program 7 of 16: \code{programs/pandas/07\_\allowbreak{}changing\_\allowbreak{}kinds\_\allowbreak{}of\_\allowbreak{}values.\allowbreak{}py}}\par\medskip
+
+It changes the kind of values in a column: text into numbers, numbers into text, text into dates and text into categories. Then it replaces values, rounds numbers and changes a column with a formula.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Turn text into numbers}\par\nopagebreak
+The marks table is clean, so this step types a small messy table of prices. With \code{show\_\allowbreak{}problems=True}, simplydata first shows the cells that are not numbers and changes nothing. Then \code{turn\_\allowbreak{}into\_\allowbreak{}numbers()} reads \code{\textquotedbl{}1,\allowbreak{}200\textquotedbl{}} and \code{\textquotedbl{} 3 \textquotedbl{}} as numbers, and \code{\textquotedbl{}n/a\textquotedbl{}} becomes an empty cell.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: converting a column of text to numbers.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+prices = sdata.table({"price": ["12.5", "1,200", " 3 ", "n/a"]})
+prices.turn_into_numbers("price", show_problems=True)
+prices.turn_into_numbers("price")
+prices.show()
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Turn numbers into text}\par\nopagebreak
+This turns the heights into text. Text is not counted or averaged; \code{describe\_\allowbreak{}columns()} shows the new kind. Then \code{undo()} makes them numbers again.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: converting a column to text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_text("height")
+table.describe_columns()
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Turn text into dates}\par\nopagebreak
+Dates are often typed as text, in different ways. This small table has three dates and one word. \code{turn\_\allowbreak{}into\_\allowbreak{}dates()} reads the dates, and the cell that is not a date becomes empty.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: converting a column of text to dates.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+days = sdata.table({"when": ["15/03/2026", "16/03/2026", "2026-05-01", "soon"]})
+days.turn_into_dates("when")
+days.show()
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Turn text into categories in your order}\par\nopagebreak
+A category column holds a fixed list of values in an order you give. Here the subjects get the order Maths, Science, English, and sorting then follows that order instead of A to Z.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making an ordered category column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_categories("subject", in_order=["Maths", "Science", "English"])
+table.sort_by("subject")
+table.show_first_rows(4)
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Replace a value}\par\nopagebreak
+This replaces the value \code{\textquotedbl{}Maths\textquotedbl{}} with \code{\textquotedbl{}Mathematics\textquotedbl{}} in the column \code{\textquotedbl{}subject\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: replacing values in a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.replace_values_in("subject", "Maths", with_value="Mathematics")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Round numbers}\par\nopagebreak
+This rounds the hours to whole numbers (0 decimal places).
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: rounding the numbers of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.round_numbers_in("hours", 0)
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Change the values of a column}\par\nopagebreak
+This changes every mark with a small formula: the mark divided by 10, so 61 becomes 6.1. A formula can use the names of other columns too.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: changing a column with a calculation.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.change_column("marks", "marks / 10")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/07_changing_kinds_of_values/step08.txt}
+
+\begin{learnedbox}You can turn text into numbers, dates or categories in your order, turn numbers into text, replace values, round numbers, and change a column with a formula.\par\smallskip More ways to use these words: \code{turn\_\allowbreak{}into\_\allowbreak{}text()} takes \code{written\_\allowbreak{}like=} to write dates the way you want, and \code{round\_\allowbreak{}numbers\_\allowbreak{}in()} takes \code{significant\_\allowbreak{}figures=}.\end{learnedbox}
+
+\section{Tidying text}
+
+\noindent{\sffamily\small\color{inkgrey}Program 8 of 16: \code{programs/pandas/08\_\allowbreak{}tidying\_\allowbreak{}text.\allowbreak{}py}}\par\medskip
+
+It tidies text: extra spaces, small and capital letters, text backwards, and letters with accents.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table fruit: how many of each fruit two shops sold on five days, and the price.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fruit")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Remove extra spaces}\par\nopagebreak
+Extra spaces make \code{\textquotedbl{}pear\textquotedbl{}} and \code{\textquotedbl{}pear \textquotedbl{}} two different values. This removes spaces at the start and the end of each text, and double spaces inside it. This table is tidy already, so nothing changes.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: trimming spaces from text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_extra_spaces_in("fruit")
+table.get_different_values_in("fruit")
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Write text in small letters}\par\nopagebreak
+This writes every shop name in small letters.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making text lowercase.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_lowercase("shop")
+table.get_different_values_in("shop")
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Write text in capital letters}\par\nopagebreak
+This writes every fruit in capital letters.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making text uppercase.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_uppercase("fruit")
+table.get_different_values_in("fruit")
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Start each word with a capital}\par\nopagebreak
+This starts each word of the shop names with a capital letter: \code{\textquotedbl{}corner shop\textquotedbl{}} becomes \code{\textquotedbl{}Corner Shop\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making text title case.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_title_case("shop")
+table.get_different_values_in("shop")
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Start each text with a capital}\par\nopagebreak
+This writes the first letter of each text as a capital and the rest in small letters, like a sentence.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making text sentence case.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_sentence_case("fruit")
+table.get_different_values_in("fruit")
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Swap capital and small letters}\par\nopagebreak
+This makes every capital letter small and every small letter a capital.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: swapping the case of text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_swapped_case("shop")
+table.get_different_values_in("shop")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Write text backwards}\par\nopagebreak
+This writes each fruit backwards, from the last letter to the first.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reversing text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_backwards_text("fruit")
+table.get_different_values_in("fruit")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Write accented letters one way}\par\nopagebreak
+A letter with an accent, such as \code{\textquotedbl{}\'e\textquotedbl{}}, can be stored in two ways that look the same but do not match. This writes every such letter in one standard way, so the same word always matches.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making the characters of text standard (Unicode normal form).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_standard_characters("shop")
+\end{lstlisting}
+\printedoutput{output/pandas/08_tidying_text/step09.txt}
+
+\begin{learnedbox}You can remove extra spaces, write text in small letters, capitals, title case or sentence case, swap the case, write text backwards, and write accented letters in one standard way.\end{learnedbox}
+
+\section{Sorting, ranks and new columns}
+
+\noindent{\sffamily\small\color{inkgrey}Program 9 of 16: \code{programs/pandas/09\_\allowbreak{}sorting\_\allowbreak{}ranks\_\allowbreak{}new\_\allowbreak{}columns.\allowbreak{}py}}\par\medskip
+
+It sorts the rows, and adds new columns made from other columns: places, groups, z-scores, a summary across each row and row numbers. At the end it puts groups in your order on a chart.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/09_sorting_ranks_new_columns/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Sort the rows}\par\nopagebreak
+This sorts the rows by class, and in each class by mark, the highest first. \code{biggest\_\allowbreak{}first=} takes one True or False for each column.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: sorting the rows of a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.sort_by("class", "marks", biggest_first=[False, True])
+table.show_first_rows(4)
+\end{lstlisting}
+\printedoutput{output/pandas/09_sorting_ranks_new_columns/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Add each row's place}\par\nopagebreak
+This adds the column \code{\textquotedbl{}place\textquotedbl{}}: 1 for the highest mark in each subject, 2 for the next, and so on. \code{when\_\allowbreak{}tied=} says what happens when two marks are the same; here they share the average of their places.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: ranking the values of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_rank_column("place", from_column="marks", for_each_group_in="subject",
+                      when_tied="share the average place")
+table.show_first_rows(4)
+\end{lstlisting}
+\printedoutput{output/pandas/09_sorting_ranks_new_columns/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Put each row into a group}\par\nopagebreak
+This turns marks into grades. A mark below 41 is D, from 41 is C, from 61 is B and from 81 is A. With \code{into\_\allowbreak{}equal\_\allowbreak{}groups=4} it would make four groups of about the same size instead.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: cutting numbers into groups (bins).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_group_column("grade", from_column="marks", cut_at=[41, 61, 81], names=["D", "C", "B", "A"])
+table.count_each("grade")
+\end{lstlisting}
+\printedoutput{output/pandas/09_sorting_ranks_new_columns/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Add z-scores}\par\nopagebreak
+A z-score says how far a value is from the average, counted in standard deviations. This adds the z-score of each mark within its subject.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: standardising a column (z-scores).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")
+table.show_first_rows(4)
+\end{lstlisting}
+\printedoutput{output/pandas/09_sorting_ranks_new_columns/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Add a summary across each row}\par\nopagebreak
+This step needs several marks in one row. So it makes a second table with one row for each student and one column for each subject (\code{spread\_\allowbreak{}into\_\allowbreak{}columns()} is in program 14). Then it adds the average of the three subjects for each student.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: summing up across the columns of each row.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+students = sdata.get_example("marks")
+students.keep_columns("name", "subject", "marks")
+students.spread_into_columns(names_from="subject", values_from="marks")
+students.add_row_summary_column("average", columns=["Maths", "Science", "English"], show="average")
+students.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/09_sorting_ranks_new_columns/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Number the rows}\par\nopagebreak
+This numbers the rows 1, 2, 3 ... and starts again at 1 in each class. The rows are sorted by mark, so the number is the place of each row in its class.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: numbering rows, also within each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_row_number_column("number", for_each_group_in="class")
+table.show_first_rows(4)
+\end{lstlisting}
+\printedoutput{output/pandas/09_sorting_ranks_new_columns/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Put the groups along the x-axis in your order}\par\nopagebreak
+This draws a bar for each class and puts the classes in the order C, B, A along the x-axis.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: putting the groups of a column in a fixed order (an ordered category) before the chart is drawn.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="class", y="marks")
+chart.order_x("C", "B", "A")
+chart.save("order_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/pandas_09_sorting_ranks_new_columns_step08_order_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Put the groups along the y-axis in your order}\par\nopagebreak
+With sideways bars the classes are on the y-axis. This puts them in the order C, B, A, the first at the top.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: putting the groups of a column in a fixed order (an ordered category) before the chart is drawn.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="class", y="marks", sideways=True)
+chart.order_y("C", "B", "A")
+chart.save("order_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/pandas_09_sorting_ranks_new_columns_step09_order_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Put the colour groups in your order}\par\nopagebreak
+Here each subject has its own colour. This puts the subjects in the order Science, Maths, English: in the legend, in the colours and in the bars side by side.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: putting the groups of a column in a fixed order (an ordered category) before the chart is drawn.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="class", y="marks", colour="subject")
+chart.order_legend("Science", "Maths", "English")
+chart.save("order_legend.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/pandas_09_sorting_ranks_new_columns_step10_order_legend.pdf}\end{center}
+
+\begin{learnedbox}You can sort rows, add places (ranks), groups, z-scores, a summary across each row and row numbers, and put the groups on a chart in the order you want.\end{learnedbox}
+
+\section{Working inside text}
+
+\noindent{\sffamily\small\color{inkgrey}Program 10 of 16: \code{programs/pandas/10\_\allowbreak{}working\_\allowbreak{}inside\_\allowbreak{}text.\allowbreak{}py}}\par\medskip
+
+It works inside the text of a column: it takes parts of the text, splits it into columns or rows, replaces pieces, adds zeros or other characters, repeats text and breaks long text into lines.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table \code{fjord\_\allowbreak{}samples}: 60 water samples from a fjord, with the station, the time, the depth and the people on the boat. It keeps four columns, so the table fits on the page.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fjord_samples")
+table.keep_columns("sample_id", "station", "crew", "notes")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Take a part of each text}\par\nopagebreak
+The column \code{\textquotedbl{}crew\textquotedbl{}} holds the initials of the people on the boat, such as \code{\textquotedbl{}KL;TO\textquotedbl{}}. This takes the first 2 characters, the first person. With \code{matches\_\allowbreak{}pattern=} and \code{every\_\allowbreak{}match=True} it takes every pair of capital letters, one for each person.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: taking a part of each text (a substring).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_column_with_part_of_text("first_person", from_column="crew", first_characters=2)
+table.add_column_with_part_of_text("people", from_column="crew", matches_pattern="[A-Z]{2}",
+                                   every_match=True)
+table.show_first_rows(4)
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Split a column into two}\par\nopagebreak
+This splits the station names such as \code{\textquotedbl{}St.\allowbreak{}1\textquotedbl{}} at the dot, into \code{\textquotedbl{}St\textquotedbl{}} and \code{\textquotedbl{}1\textquotedbl{}}, in two new columns.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: splitting a text column into several columns.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.split_column("station", separator=".", into=["kind", "number"])
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Replace a piece of text}\par\nopagebreak
+This replaces \code{\textquotedbl{}St.\allowbreak{}\textquotedbl{}} with \code{\textquotedbl{}Station \textquotedbl{}} inside every station name, so \code{\textquotedbl{}St.\allowbreak{}1\textquotedbl{}} becomes \code{\textquotedbl{}Station 1\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: replacing a piece of text inside each cell.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.replace_text_in("station", "St.", with_value="Station ")
+table.get_different_values_in("station")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Split the cells into rows}\par\nopagebreak
+A cell with \code{\textquotedbl{}KL;TO\textquotedbl{}} holds two people. This gives each person a row of their own, so the table has one row for each person on each sample.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: splitting a column into rows (one value in each row).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.split_into_rows("crew", separator=";")
+table.show_first_rows(4)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Add zeros in front}\par\nopagebreak
+Sample numbers are often written with zeros in front, such as \code{\textquotedbl{}007\textquotedbl{}}. This turns the sample numbers into text, and adds zeros until each has 3 characters.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: padding text with zeros.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.turn_into_text("sample_id")
+table.add_zeros_in_front_of("sample_id", to_length=3)
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Fill text up to a length}\par\nopagebreak
+This fills each crew text with dots at the end, until it is 8 characters long.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: padding text with a character.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.fill_text_to_length_in("crew", to_length=8, at="end", with_character=".")
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Repeat each text}\par\nopagebreak
+This writes each station name twice in its cell.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: repeating text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.repeat_text_in("station", how_many_times=2)
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Break long text into lines}\par\nopagebreak
+This puts a line break into the notes, so that no line is longer than 12 characters. It helps long text fit in a narrow place, such as a chart label.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: wrapping long text into lines.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.break_text_into_lines_in("notes", line_length=12)
+table.keep_rows_where("notes", is_empty=False)
+print(table.get_cell_at(row=1, column="notes"))
+\end{lstlisting}
+\printedoutput{output/pandas/10_working_inside_text/step09.txt}
+
+\begin{learnedbox}You can take a part of each text, split a column into columns or into rows, replace a piece of text, add zeros or other characters, repeat text, and break long text into lines.\par\smallskip More ways to use these words: \code{add\_\allowbreak{}column\_\allowbreak{}with\_\allowbreak{}part\_\allowbreak{}of\_\allowbreak{}text()} also takes \code{first\_\allowbreak{}characters=}, \code{last\_\allowbreak{}characters=}, \code{after=} and \code{position\_\allowbreak{}of=}.\end{learnedbox}
+
+\section{Dates and times}
+
+\noindent{\sffamily\small\color{inkgrey}Program 11 of 16: \code{programs/pandas/11\_\allowbreak{}dates\_\allowbreak{}and\_\allowbreak{}times.\allowbreak{}py}}\par\medskip
+
+It works with dates: a run of dates, missing dates, rounding dates, changing a part of a date, time zones, and the time between dates.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table river: the water level and the nitrate of a river, measured every day for two years at two stations.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("river")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/11_dates_and_times/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make a run of dates}\par\nopagebreak
+This makes a new table with one column of dates: 4 dates, one week apart. \code{every=} can also be \code{\textquotedbl{}day\textquotedbl{}}, \code{\textquotedbl{}month\textquotedbl{}}, \code{\textquotedbl{}working day\textquotedbl{}} and more.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making a regular run of dates.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.make_run_of_dates("2024-01-01", how_many=4, every="week")
+\end{lstlisting}
+\printedoutput{output/pandas/11_dates_and_times/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Add the missing dates}\par\nopagebreak
+The river was measured every day, but some days are missing. This adds a row for each missing day at each station. The new rows have empty readings, so the gaps are easy to see.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: filling in the missing dates of a time series.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_missing_dates("date", every="day", for_each_group_in="station")
+table.count_empty_cells_in()
+\end{lstlisting}
+\printedoutput{output/pandas/11_dates_and_times/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Round the dates}\par\nopagebreak
+This rounds every date down to the first day of its month, so all readings of one month share one date.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: rounding dates down to the month.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.round_dates_in("date", down_to="month")
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/11_dates_and_times/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Change one part of each date}\par\nopagebreak
+This sets the day of every date to 15 and keeps the year and the month, so each reading moves to the middle of its month.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: replacing a part of a date.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.change_part_of_date_in("date", part="day", to=15)
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/11_dates_and_times/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Change the time zone}\par\nopagebreak
+The readings were taken at midnight, Oslo time. This changes the times to UTC: in winter, midnight in Oslo is 23:00 UTC on the day before.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: converting times to another time zone.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.change_time_zone_in("date", to="UTC", recorded_in="Europe/Oslo")
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/11_dates_and_times/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Add the time followed and whether an event happened}\par\nopagebreak
+This step types a small table of three patients: the day each came into hospital, the day each went home, and the day an infection was found. It adds the days each patient was followed, and 1 when the infection came before going home.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: working out the time between dates.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+stays = sdata.table({"admitted": ["2026-03-01", "2026-03-02", "2026-03-05"],
+                     "discharged": ["2026-03-09", "2026-03-06", "2026-03-20"],
+                     "infection": ["2026-03-04", None, None]})
+stays.turn_into_dates("admitted")
+stays.turn_into_dates("discharged")
+stays.turn_into_dates("infection")
+stays.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="infection")
+stays.show()
+\end{lstlisting}
+\printedoutput{output/pandas/11_dates_and_times/step07.txt}
+
+\begin{learnedbox}You can make a run of dates, add missing dates, round dates, change one part of each date, change the time zone, and work out the time followed from date columns.\par\smallskip More ways to use these words: \code{add\_\allowbreak{}missing\_\allowbreak{}dates()} takes \code{with\_\allowbreak{}the=\textquotedbl{}nearest\textquotedbl{}} to fill the new rows, and \code{round\_\allowbreak{}dates\_\allowbreak{}in()} takes \code{to\_\allowbreak{}the=\textquotedbl{}hour\textquotedbl{}} and \code{up\_\allowbreak{}to=}.\end{learnedbox}
+
+\section{Row after row}
+
+\noindent{\sffamily\small\color{inkgrey}Program 12 of 16: \code{programs/pandas/12\_\allowbreak{}row\_\allowbreak{}after\_\allowbreak{}row.\allowbreak{}py}}\par\medskip
+
+It adds columns that look at the rows before: the value before, the change, a running total, a rolling average, a smoothed copy, and numbers for runs of the same value.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table shop: the sales and the customers of two shops on each day for 90 days. It keeps the date, the shop and the sales. Some sales are empty, and the words of this program need a value on each day, so it fills each empty sale with the median of all the sales.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("shop")
+table.keep_columns("date", "shop", "sales")
+table.fill_empty_cells_in("sales", with_the="median")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/12_row_after_row/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Add the value from the row before}\par\nopagebreak
+This adds the sales of the day before, for each shop, with the days in date order. The first day of each shop has no day before, so its cell is empty. \code{undo()} then takes the new column away again.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: shifting a column by one row (a lag).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_previous_value_column("sales_day_before", from_column="sales", for_each_group_in="shop",
+                                sorted_by="date")
+table.show_first_rows(4)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/12_row_after_row/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Add the change from the row before}\par\nopagebreak
+This adds the change in sales from the day before: this day minus the day before. With \code{in\_\allowbreak{}percent=True} the change is in percent.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the difference from the row before.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_change_column("change", from_column="sales", for_each_group_in="shop", sorted_by="date")
+table.show_first_rows(4)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/12_row_after_row/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Add a running total}\par\nopagebreak
+This adds the sales so far: for each day, the total from the first day up to this day, for each shop.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: a cumulative sum.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_running_column("sales_so_far", from_column="sales", show="total", for_each_group_in="shop",
+                         sorted_by="date")
+table.show_first_rows(4)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/12_row_after_row/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Add a rolling average}\par\nopagebreak
+This adds the average of the last 7 days for each day. \code{needs\_\allowbreak{}at\_\allowbreak{}least=5} asks for at least 5 days in the window. The first 4 days have fewer, so their cells stay empty.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: a rolling (moving) window.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_rolling_column("week_average", from_column="sales", window=7, needs_at_least=5,
+                         for_each_group_in="shop", sorted_by="date")
+table.show_first_rows(6)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/12_row_after_row/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Add a smoothed copy of a column}\par\nopagebreak
+Sales go up and down from day to day. This adds a smoothed copy: each value becomes the average of 5 days, with this day in the middle. The first 2 days have no full window, so their cells stay empty.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: smoothing a column with a moving average (a centred rolling window).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_smoothed_column("smooth", from_column="sales", sorted_by="date", for_each_group_in="shop")
+table.show_first_rows(4)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/12_row_after_row/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Number each run of the same value}\par\nopagebreak
+First this puts each day into \code{\textquotedbl{}quiet\textquotedbl{}} or \code{\textquotedbl{}busy\textquotedbl{}} by its sales. Then it numbers the runs: days in a row with the same value share a number, and the number goes up when the value changes.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: numbering runs of equal values (a run-length id).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_group_column("busy", from_column="sales", cut_at=[500], names=["quiet", "busy"])
+table.add_run_number_column("run", from_column="busy", for_each_group_in="shop", sorted_by="date")
+table.show_first_rows(6)
+\end{lstlisting}
+\printedoutput{output/pandas/12_row_after_row/step07.txt}
+
+\begin{learnedbox}You can add the value of the row before, the change from it, a running total, a rolling average, a smoothed copy and run numbers, also for each group and in the order of a column.\par\smallskip More ways to use these words: \code{add\_\allowbreak{}running\_\allowbreak{}column()} and \code{add\_\allowbreak{}rolling\_\allowbreak{}column()} take \code{show=} with \code{\textquotedbl{}average\textquotedbl{}}, \code{\textquotedbl{}biggest\textquotedbl{}}, \code{\textquotedbl{}standard deviation\textquotedbl{}}, \code{\textquotedbl{}rank\textquotedbl{}} and more, and \code{add\_\allowbreak{}rolling\_\allowbreak{}column()} takes \code{window=\textquotedbl{}7 days\textquotedbl{}}.\end{learnedbox}
+
+\section{Summing up a table}
+
+\noindent{\sffamily\small\color{inkgrey}Program 13 of 16: \code{programs/pandas/13\_\allowbreak{}summing\_\allowbreak{}up.\allowbreak{}py}}\par\medskip
+
+It sums up a table: counts, averages, totals, the smallest and biggest values, the spread, percents, and the different values of a column.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects. Every step below only reads the table.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Count each value}\par\nopagebreak
+This counts how many rows each subject has, and gives the percent too.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: counting the values of a column (a frequency table).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.count_each("subject")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the average}\par\nopagebreak
+This finds the average mark, first of the whole table, then of each subject.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the mean of a column, also for each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_average_of("marks")
+table.find_average_of("marks", for_each_group_in="subject")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find the total}\par\nopagebreak
+This adds up the hours of homework of each class.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the sum of a column, for each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_total_of("hours", for_each_group_in="class")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Find the smallest value}\par\nopagebreak
+This finds the lowest mark in each subject.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the minimum of a column, for each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_smallest_of("marks", for_each_group_in="subject")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Find the biggest value}\par\nopagebreak
+This finds the highest mark in the table.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the maximum of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_biggest_of("marks")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Find how spread out the values are}\par\nopagebreak
+The standard deviation says how far the marks lie from their average, on the whole. This finds it for each class.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the standard deviation of a column, for each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_standard_deviation_of("marks", for_each_group_in="class")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find the percent of rows that meet a condition}\par\nopagebreak
+This finds what percent of the marks are 50 or more, in each class.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the share of rows that meet a condition, for each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_percent_of_rows_where("marks", is_at_least=50, for_each_group_in="class")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count the different values}\par\nopagebreak
+This counts how many different students there are in the table.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: counting the distinct values of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.count_different_values_in("name")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Get the different values}\par\nopagebreak
+This gives each subject once, in the order they first turn up.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: listing the distinct values of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.get_different_values_in("subject")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Find the most common value}\par\nopagebreak
+This finds the mark that turns up most often (the mode).
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: the mode of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_most_common_of("marks")
+\end{lstlisting}
+\printedoutput{output/pandas/13_summing_up/step11.txt}
+
+\begin{learnedbox}You can count each value, find the average, total, smallest, biggest and standard deviation, the percent of rows that meet a condition, the number of different values, the values themselves and the most common one, for the whole table or for each group.\end{learnedbox}
+
+\section{Joining and reshaping tables}
+
+\noindent{\sffamily\small\color{inkgrey}Program 14 of 16: \code{programs/pandas/14\_\allowbreak{}joining\_\allowbreak{}and\_\allowbreak{}reshaping.\allowbreak{}py}}\par\medskip
+
+It joins a table with other tables, and changes its shape: columns into rows, rows into columns, rows and columns swapped, missing combinations, and yes/no columns.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month. It keeps four columns, so the table fits on the page.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.keep_columns("month", "city", "temperature", "rain")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Join another table}\par\nopagebreak
+This types a small table with the height above the sea of each city (made up, like the practice table). \code{join\_\allowbreak{}with()} brings that column in, matching the rows on the city.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: joining two tables on a key column (a merge).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights = sdata.table({"city": ["Sunnyvale", "Rainbridge", "Frostby"], "height_m": [20, 150, 900]})
+table.join_with(heights, using="city")
+table.show_first_rows(3)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Add rows from another table}\par\nopagebreak
+This puts the rows of another table under this one. The columns are matched by their names.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: putting two tables one under the other (concatenating).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+new_city = sdata.table({"month": ["Jan"], "city": ["Mistvale"], "temperature": [2.5], "rain": [60]})
+table.add_rows_from(new_city)
+table.show_last_rows(2)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Keep the rows found in another table}\par\nopagebreak
+This keeps only the rows whose city is in another table, a list of cities to study. No columns are added.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: keeping the rows that have a match in another table (a semi join).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+to_study = sdata.table({"city": ["Frostby"]})
+table.keep_rows_found_in(to_study, using="city")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Remove the rows found in another table}\par\nopagebreak
+This is the opposite: it removes the rows of the cities in the list, and keeps the others.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: dropping the rows that have a match in another table (an anti join).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.remove_rows_found_in(to_study, using="city")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Turn columns into rows}\par\nopagebreak
+This turns the columns \code{\textquotedbl{}temperature\textquotedbl{}} and \code{\textquotedbl{}rain\textquotedbl{}} into rows. Each value gets its own row, with its old column name beside it. This long form is what many charts and models want.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: turning a wide table into a long one (melting).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.gather_into_rows(["temperature", "rain"])
+table.show_first_rows(4)
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Turn rows into columns}\par\nopagebreak
+This is the opposite. It keeps the month, the city and the temperature, then gives each city its own column of temperatures: one row for each month.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: turning a long table into a wide one (pivoting).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_columns("month", "city", "temperature")
+table.spread_into_columns(names_from="city", values_from="temperature")
+table.show_first_rows(4)
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Swap rows and columns}\par\nopagebreak
+This flips the wide table of the step before: each row becomes a column and each column a row, so each city is now a row.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: transposing a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.swap_rows_and_columns()
+table.show()
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add the missing combinations}\par\nopagebreak
+This starts again from the practice table and removes three rows, as if three readings were lost. Then it adds back a row for each month and city that is now missing, with an empty temperature.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: completing all combinations of some columns.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.keep_columns("month", "city", "temperature")
+table.remove_rows_by_position([2, 15, 30])
+table.add_missing_combinations_of("month", "city")
+table.show_rows_with_empty_cells_in()
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Add a yes/no column for each value}\par\nopagebreak
+This adds one True/False column for each city: True in the rows of that city. Some models need this form. Then it removes two columns, so the table fits on the page.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making indicator columns (one-hot or dummy columns).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.spread_into_yes_no_columns("city")
+table.remove_columns("month", "temperature")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/14_joining_and_reshaping/step10.txt}
+
+\begin{learnedbox}You can join another table, add its rows, keep or remove the rows found in it, turn columns into rows and rows into columns, swap rows and columns, add missing combinations, and make yes/no columns.\par\smallskip More ways to use these words: \code{join\_\allowbreak{}with()} takes \code{keep=\textquotedbl{}all rows from this table\textquotedbl{}}, \code{using=} with two different column names, and \code{match=\textquotedbl{}nearest before\textquotedbl{}} for dates.\end{learnedbox}
+
+\section{Group by group, going back, and saving}
+
+\noindent{\sffamily\small\color{inkgrey}Program 15 of 16: \code{programs/pandas/15\_\allowbreak{}groups\_\allowbreak{}going\_\allowbreak{}back\_\allowbreak{}saving.\allowbreak{}py}}\par\medskip
+
+It works group by group, goes back to earlier steps, makes a copy, saves the table to files, and hands it to plain Python.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make one table for each group}\par\nopagebreak
+This makes one table for each class and gives them back together. tables[\code{\textquotedbl{}B\textquotedbl{}}] is the table of class B.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: splitting a table into groups.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+tables = table.make_one_table_for_each_group_in("class")
+tables["B"].show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Run your own function on each group}\par\nopagebreak
+You can write a small function of your own. This one keeps the two best marks of the rows it gets. \code{run\_\allowbreak{}on\_\allowbreak{}each\_\allowbreak{}group()} runs it on each class and joins the answers into one new table.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: running a function on each group and joining the answers (split, apply, combine).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+def best_two(rows):
+    return rows.keep_biggest_rows(2, by="marks")
+best = table.run_on_each_group(best_two, for_each_group_in="class")
+best.show()
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Take the last step back}\par\nopagebreak
+Every word that changes the table is remembered. \code{undo()} takes the last change back.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: going back one change (simplydata keeps every step).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_where("class", is_equal_to="A")
+table.undo()
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: See every step you did}\par\nopagebreak
+This makes two changes and then lists every step done to this table, in order.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: listing the changes made to the table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.sort_by("marks", biggest_first=True)
+table.show_steps()
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Start again}\par\nopagebreak
+This takes the table back to how it was at the start, before every step.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: going back to the table as it was read.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.start_again()
+table.count_rows()
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Make a copy}\par\nopagebreak
+A copy is a second table that does not change when the first one changes. Here the table keeps only class A, and the copy still has every row.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: copying a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+backup = table.make_copy()
+table.keep_rows_where("class", is_equal_to="A")
+backup.count_rows()
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Save the table}\par\nopagebreak
+This saves the rows of class A as a CSV file, and as an Excel file with a sheet named \code{\textquotedbl{}class A\textquotedbl{}} (\code{in\_\allowbreak{}sheet=}). The ending of the file name decides the kind of file. The last line reads the CSV file back and counts its rows, to check.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: writing a table to a file.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.save("class_a.csv")
+table.save("class_a.xlsx", in_sheet="class A")
+sdata.table("class_a.csv", separator=",").count_rows()
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Give the table to plain Python}\par\nopagebreak
+This gives back the table as a list, with one dictionary for each row. Plain Python can work with it.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: turning a table into a list of records.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_first_rows(2)
+print(table.as_list())
+\end{lstlisting}
+\printedoutput{output/pandas/15_groups_going_back_saving/step09.txt}
+
+\begin{learnedbox}You can make one table for each group, run your own function on each group, undo a step, see every step, start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list.\end{learnedbox}
+
+\section{From lists of numbers to tables}
+
+\noindent{\sffamily\small\color{inkgrey}Program 16 of 16: \code{programs/pandas/16\_\allowbreak{}number\_\allowbreak{}lists\_\allowbreak{}to\_\allowbreak{}tables.\allowbreak{}py}}\par\medskip
+
+It goes between lists of numbers and tables: it fills and counts a list, turns a list into a table, saves a list, puts a fitted distribution in a table, and turns a table into a block of numbers.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/16_number_lists_to_tables/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Fill the empty numbers in a list}\par\nopagebreak
+The weather table has no empty cells, so this step types a short list of readings with two gaps. \code{fill\_\allowbreak{}empty\_\allowbreak{}numbers()} fills each gap with the average of the list.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: filling in missing values of a list.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+readings = sdata.number_list([12, None, 9, None, 18])
+readings.fill_empty_numbers(with_the="average")
+readings.show()
+\end{lstlisting}
+\printedoutput{output/pandas/16_number_lists_to_tables/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Count each number}\par\nopagebreak
+This takes the month numbers from the weather table and counts each one: each month is there 3 times, once for each city.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: counting the values of a list (a frequency table).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+month_numbers = table.get_column("month_number")
+month_numbers.count_each()
+\end{lstlisting}
+\printedoutput{output/pandas/16_number_lists_to_tables/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Turn a list of numbers into a table}\par\nopagebreak
+This takes the rain as a list of numbers, and turns the list back into a table with one column, \code{\textquotedbl{}rain\textquotedbl{}}. Then every table word works on it.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: making a table from a list of values.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain = table.get_column("rain")
+rain_table = rain.turn_into_table(name="rain")
+rain_table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/pandas/16_number_lists_to_tables/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Save a list of numbers}\par\nopagebreak
+This saves the list of rain values as a CSV file. The ending of the file name decides the kind of file.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: writing a list of values to a file.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.save("rain.csv")
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Put a fitted distribution in a table}\par\nopagebreak
+This fits a gamma distribution, a curve often used for rain, to the rain values. Then \code{turn\_\allowbreak{}into\_\allowbreak{}table()} puts the fit into a table of one row: the name, its parameters and how well it fits. Here the table keeps four of its columns, so it fits on the page.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: putting results into a table of one row.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+fit = rain.fit_distribution("gamma")
+fit_table = fit.turn_into_table()
+fit_table.keep_columns("distribution", "shape", "rate", "AIC")
+fit_table.show()
+\end{lstlisting}
+\printedoutput{output/pandas/16_number_lists_to_tables/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Turn a table into a block of numbers}\par\nopagebreak
+A block of numbers has directions instead of columns. This turns the temperatures into a block with two directions: the city and the month number.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading the values of a table into a block of numbers by their labels (unstacking).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block = sdata.number_block(table, directions_named=["city", "month_number"], values="temperature")
+block.find_shape()
+\end{lstlisting}
+\printedoutput{output/pandas/16_number_lists_to_tables/step07.txt}
+
+\begin{learnedbox}You can fill the gaps in a list of numbers, count each number, turn a list into a table, save a list, put a fitted distribution in a table, and turn a table into a block of numbers.\end{learnedbox}
+
+\end{document}

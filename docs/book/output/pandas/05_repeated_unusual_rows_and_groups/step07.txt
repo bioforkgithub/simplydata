@@ -1,0 +1,2 @@
+Kept 5 of 12 groups of "school": those where average(marks) >= 50 (75 of 180 rows).
+Undone: keep groups of school where average(marks) >= 50

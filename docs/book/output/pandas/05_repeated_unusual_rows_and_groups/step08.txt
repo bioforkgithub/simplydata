@@ -1,0 +1,2 @@
+Removed 8 of 12 groups of "school": those where average(sleep) < 8 (120 of 180 rows; 60 rows left).
+Undone: remove groups of school where average(sleep) < 8

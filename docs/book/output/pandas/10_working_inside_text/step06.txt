@@ -1,0 +1,6 @@
+sample_id is now text.
+Added zeros in front of "sample_id" so that each value has at least 3 characters: 60 values changed.
+  sample_id station   crew notes first_person people
+1       001    St.1  KL;TO   NaN           KL  KL;TO
+2       002    St.1     AH   NaN           AH     AH
+3       003    St.1  KL;TO   NaN           KL  KL;TO

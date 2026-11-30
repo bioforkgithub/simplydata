@@ -1,0 +1,2 @@
+Removed 168 of 180 rows. 12 rows left.
+Undone: remove rows that repeat school

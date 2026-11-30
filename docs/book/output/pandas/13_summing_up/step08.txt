@@ -1,0 +1,1 @@
+Percent of rows where "marks" is at least 50, for each "class": A 88.9 % (16 of 18), B 83.3 % (15 of 18), C 66.7 % (12 of 18). (The new table has exact 95 % confidence intervals.)

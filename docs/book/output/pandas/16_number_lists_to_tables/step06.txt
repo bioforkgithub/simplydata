@@ -1,0 +1,4 @@
+Fitted a gamma distribution to the numbers (36 values): shape = 1.97 (standard error 0.430), rate = 0.0333 (0.00830). Log-likelihood -178.8, AIC 361.6.
+Method: maximum likelihood, as R MASS::fitdistr(x, "gamma").
+  distribution     shape      rate         AIC
+1        gamma  1.968102  0.033342  361.602693

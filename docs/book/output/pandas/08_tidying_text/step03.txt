@@ -1,0 +1,1 @@
+"shop" has 2 different values, in the order they first turn up: "corner shop", "market stall".

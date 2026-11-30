@@ -1,0 +1,2 @@
+The table has 54 rows.
+Rows for each "class": A 18, B 18, C 18.

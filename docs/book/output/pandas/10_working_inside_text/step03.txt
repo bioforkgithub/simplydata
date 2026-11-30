@@ -1,0 +1,7 @@
+Split "station" at "." into kind, number. The column "station" is replaced by them.
+8 cells had fewer than 2 pieces, so number is empty there.
+   sample_id kind number   crew notes first_person people
+1          1   St      1  KL;TO   NaN           KL  KL;TO
+2          2   St      1     AH   NaN           AH     AH
+3          3   St      1  KL;TO   NaN           KL  KL;TO
+Undone: split station at "." into kind, number

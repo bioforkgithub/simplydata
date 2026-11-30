@@ -1,0 +1,5 @@
+Added 3 yes/no columns: "city: Frostby", "city: Rainbridge", "city: Sunnyvale".
+         city  city: Frostby  city: Rainbridge  city: Sunnyvale
+1     Frostby           True             False            False
+2  Rainbridge          False              True            False
+3   Sunnyvale          False             False             True
