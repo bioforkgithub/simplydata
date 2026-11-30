@@ -2621,7 +2621,7 @@ class ModelWords:
             what = (f'"{name[:name.index(" (")]}" = {name[name.index("(") + 1:-1]} instead of the first group'
                     if group else f'one more "{name}"')
             lines.append(f"  {what}: {'+' if change >= 0 else ''}{_num(change * 100)} percentage points "
-                         f"(95 % CI {_num(low * 100)} to {_num(high * 100)}; p {"< 0.001" if p < 0.001 else "= " + format(p, ".3f")})")
+                         f"(95 % CI {_num(low * 100)} to {_num(high * 100)}; p {'< 0.001' if p < 0.001 else '= ' + format(p, '.3f')})")
         print(f'How much the chance that "{model["column"]}" is yes changes, on average over the {model["n"]} rows '
               "(average marginal effects):")
         for line in lines:
