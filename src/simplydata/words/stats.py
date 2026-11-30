@@ -231,7 +231,12 @@ def _groups(ctx, table, group, fixed=None):
     if group is None:
         yield None, table, fixed or rcParams["text.color"]
         return
-    if _sns_order is not None:
+    from ._helpers import present_levels
+
+    found = present_levels(table, group)  # one small chart: the whole table's order and colours
+    if found is not None:
+        levels = found
+    elif _sns_order is not None:
         levels = _sns_order(table[group])
     else:  # pragma: no cover
         levels = list(pd.unique(table[group].dropna()))

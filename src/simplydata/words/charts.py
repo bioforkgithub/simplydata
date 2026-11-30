@@ -24,7 +24,7 @@ from .._stats import SHOW, check_error, check_show, error_code, say_error
 from . import _colour_scale as scales
 from . import second_cues as cues  # patterns, hollow dots, dashes and shapes (charts phase, batch 1)
 from ._helpers import (check, check_thickness, check_transparency, colour_role, default_colour,
-                       faces_see_through, opacity, palette_for, single_list)
+                       faces_see_through, opacity, palette_for, present_levels, single_list, whole_column)
 
 # draw_all_dots: up to this many points in one group, dots are packed side by side (a swarm);
 # above it they are spread at random (a strip), because a swarm would not fit.
@@ -38,6 +38,22 @@ def _remember(ctx, kind, table, names, **more):
     more.setdefault("row_order", ctx.store.get("row_order"))
     ctx.last = dict(kind=kind, table=table, x=names.get("x"), y=names.get("y"),
                     colour=names.get("colour"), **more)
+    _no_legend_for_listed_colours(ctx, table, names.get("colour"))
+
+
+def _no_legend_for_listed_colours(ctx, table, group):
+    """colour=["red", "green", "blue"] paints those colours (D6), as matplotlib's color=[...] does: a legend of the
+    colour names would say nothing, so it goes. A column of colour names keeps its legend (seaborn's hue= with a
+    palette): its values may mean something else too ("orange", "lime")."""
+    from ._helpers import holds_colour_names
+
+    if group != "colour" or "colour" in ctx.data.columns or group not in table.columns:
+        return  # not a list given in colour=
+    if not holds_colour_names(table[group]):
+        return
+    legend = ctx.ax.get_legend()
+    if legend is not None and legend.get_title().get_text() == "colour":
+        legend.remove()
 
 
 # ---------------------------------------------------------------- order of groups
@@ -268,16 +284,23 @@ def _hue(table, n):
     """hue= for seaborn, with the groups in the order they appear (seaborn may sort them)."""
     col = n.get("colour")
     kw = {"hue": col}
-    if col is not None and (_is_words(table[col]) or isinstance(table[col].dtype, pd.CategoricalDtype)):
+    found = present_levels(table, col)
+    if found is not None:  # one small chart: its groups in the whole table's order, with their colours there
+        kw["hue_order"] = found
+    elif col is not None and (_is_words(table[col]) or isinstance(table[col].dtype, pd.CategoricalDtype)):
         kw["hue_order"] = list(pd.unique(table[col].dropna()))
     return kw
 
 
 def _level_order(table, group):
     """The groups in the order seaborn gives them their colours: hue_order (_hue) for words, else seaborn's own
-    order (numbers sorted). Lines drawn without seaborn use it too, so a group keeps its colour."""
+    order (numbers sorted). Lines drawn without seaborn use it too, so a group keeps its colour. In one small chart:
+    the groups found there, in the whole table's order (their colours: _group_colours)."""
     from seaborn._base import categorical_order
 
+    found = present_levels(table, group)
+    if found is not None:
+        return found
     return categorical_order(table[group], _hue(table, {"colour": group}).get("hue_order"))
 
 
@@ -368,7 +391,7 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
             wide = table.groupby(cols, sort=False)[n["y"]].agg(how).unstack(n["colour"])
         # unstack sorts by name; keep the order the groups appear in (order_x, order_legend)
         wide = wide.reindex(index=[v for v in pd.unique(table[n["x"]].dropna()) if v in wide.index],
-                            columns=[v for v in pd.unique(table[n["colour"]].dropna()) if v in wide.columns])
+                            columns=[v for v, _ in _groups(table, n["colour"]) if v in wide.columns])
         if stacked == "percent":  # each stack makes 100 % (charts phase, batch 2)
             from .more_charts import as_percent_of_each_row
 
@@ -546,7 +569,14 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         return
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax,
               estimator=SHOW[show], errorbar=check_error("draw_lines", error, show))
-    if n["colour"]:
+    by_number = _colour_by_number(ctx, table, n["colour"], "draw_lines")
+    if by_number:  # many numbers (or chart.use_colour_scale): a colour scale with a colour bar (seaborn hue_norm=)
+        cmap, norm, extend, _ = scales.scale_for(ctx, whole_column(table, n["colour"]), "draw_lines")
+        kw.update(palette=cmap, hue_norm=norm)
+        kw.pop("hue_order", None)
+        if not n["dashed"]:
+            kw["legend"] = False
+    elif n["colour"]:
         kw["palette"] = palette_for(table, n["colour"], ctx.settings)
     else:
         kw["color"] = default_colour(ctx.settings, fixed)
@@ -564,7 +594,7 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         kw["linestyle"] = "--"
     elif dotted:
         kw["linestyle"] = ":"
-    elif n["colour"] and cues.in_black_and_white(ctx):  # black and white: each group its own dashes
+    elif n["colour"] and not by_number and cues.in_black_and_white(ctx):  # black and white: each group its dashes
         kw["style"] = n["colour"]
         if "hue_order" in kw:
             kw["style_order"] = kw["hue_order"]
@@ -577,6 +607,10 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
     if in_row_order:  # seaborn so.Path: every row, joined in the order of the rows
         kw.update(sort=False, estimator=None, errorbar=None)
     sns.lineplot(**kw)
+    if by_number:
+        from matplotlib.cm import ScalarMappable
+
+        _colour_bar(ctx, ScalarMappable(norm=norm, cmap=cmap), n["colour"], extend=extend)
     _remember(ctx, "lines", table, n, show=show)
 
 
@@ -735,11 +769,11 @@ def _draw_dots(ctx, x, y, colour, size, shape, transparency=None, hollow=False, 
     size_col = size if not isinstance(size, (int, float)) else None
     table, n = _frame(ctx, x=x, y=y, colour=group, size=size_col, shape=shape)
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), size=n["size"], style=n["shape"], ax=ctx.ax)
-    by_number = (n["colour"] is not None and scales.wanted(ctx.settings)
-                 and _is_number_column(table[n["colour"]]))
+    by_number = _colour_by_number(ctx, table, n["colour"], "draw_dots")
     if by_number:
-        # chart.use_colour_scale(...): a smooth colour scale with a colour bar, not one colour per value
-        cmap, norm, extend, _ = scales.scale_for(ctx, table[n["colour"]], "draw_dots")
+        # chart.use_colour_scale(...), or many numbers: a smooth colour scale with a colour bar, not one colour per
+        # value (the scale of the whole table, so it means the same in every small chart)
+        cmap, norm, extend, _ = scales.scale_for(ctx, whole_column(table, n["colour"]), "draw_dots")
         kw.update(palette=cmap, hue_norm=norm)
         kw.pop("hue_order", None)
         if n["size"] is None and n["shape"] is None:
@@ -789,10 +823,12 @@ def _groups(table, group):
     """[(name, rows)] in the order the groups first appear; [(None, table)] without groups."""
     if group is None:
         return [(None, table)]
-    return [(g, table[table[group] == g]) for g in pd.unique(table[group].dropna())]
+    found = present_levels(table, group)  # one small chart: the whole table's order
+    return [(g, table[table[group] == g]) for g in (found if found is not None else pd.unique(table[group].dropna()))]
 
 
 def _group_colours(table, group, ctx, fixed):
+    """The colours of _groups() (and of _level_order()), one for each group found in the table."""
     if group is None:
         return [default_colour(ctx.settings, fixed)]
     return palette_for(table, group, ctx.settings)
@@ -801,6 +837,35 @@ def _group_colours(table, group, ctx, fixed):
 def _ordered(values):
     """Numbers and dates are sorted; words keep the order they appear in."""
     return pd.api.types.is_numeric_dtype(values) or pd.api.types.is_datetime64_any_dtype(values)
+
+
+def _colour_by_number(ctx, table, group, word):
+    """colour= a number column: a colour scale with a colour bar when chart.use_colour_scale(...) asks for one, or
+    when the column holds more different numbers than there are colours for groups (seaborn gives hue= a number
+    column a colour scale); then one colour per number would repeat colours and fill the legend. A few numbers
+    (1, 2, 3) stay groups, one colour each."""
+    from ._helpers import _note_once
+
+    if group is None or not _is_number_column(table[group]):
+        return False
+    if scales.wanted(ctx.settings):
+        return True
+    base = list(ctx.settings.get("colours") or _style_palette(ctx.settings))
+    distinct = len(dict.fromkeys(base))
+    found = int(whole_column(table, group).nunique(dropna=True))
+    if found <= distinct:
+        return False
+    _note_once(("colour scale for numbers", group),
+               f'Note: colour="{group}" holds {found} different numbers, more than the {distinct} colours for groups, '
+               f"so .{word}() colours them along a colour scale, with a colour bar (as seaborn does). "
+               "chart.use_colour_scale(...) chooses the colours.")
+    return True
+
+
+def _style_palette(settings):
+    from .._style import palette
+
+    return palette(settings)
 
 
 def _is_number_column(col):
@@ -941,7 +1006,7 @@ def _draw_area(ctx, x, y, colour, stacked, transparency=None, thickness=None, ha
     colours = _group_colours(table, n["colour"], ctx, fixed)
     if n["colour"]:
         wide = mean.unstack(n["colour"])
-        wide = wide[[g for g in pd.unique(table[n["colour"]].dropna()) if g in wide.columns]]
+        wide = wide[[g for g, _ in _groups(table, n["colour"]) if g in wide.columns]]
     else:
         wide = mean.to_frame(n["y"])
     if _ordered(table[n["x"]]):
@@ -2186,9 +2251,11 @@ class ChartWords:
                   pattern_colour=None, with_table_under=False) -> _Same:
         """Bars. chart.draw_bars(x="name", y="marks") (with sdata.get_example("marks"))
 
-        colour="class" gives each group its own colour, or colour="blue" one colour.
+        colour="class" gives each group its own colour, or colour="blue" one colour (also "Sky Blue", or
+        colour=(0.1, 0.2, 0.5): red, green and blue from 0 to 1, as in matplotlib). A list or a column of colour
+        names, such as colour=["red", "green", "blue"], paints each bar in that colour.
         show= says what each bar stands for when a group has many rows: "average" (default),
-        "median", "total", "count", "smallest", "biggest" or "standard deviation".
+        "median", "total", "count", "smallest", "biggest" or "standard deviation"..
         error="standard deviation", "standard error" or "confidence interval" adds error
         bars (with show="average"); a line says which one was drawn.
         stacked=True puts groups on top of each other; stacked="percent" makes each stack 100 %, so the
@@ -2266,7 +2333,9 @@ class ChartWords:
                    empty_cells="leave out") -> _Same:
         """Lines. chart.draw_lines(x="month", y="temperature", colour="city") (with sdata.get_example("weather"))
 
-        colour="city" draws one line per group. with_dots=True marks each point.
+        colour="city" draws one line per group; colour= a number column with more different numbers than there
+        are colours for groups gives a colour scale with a colour bar instead (as seaborn does), and
+        chart.use_colour_scale(...) chooses it. with_dots=True marks each point.
         dashed=True draws a dashed line; dashed="city" gives each city its own dash pattern (with
         colour="city" too, the lines differ in colour and dashes). dotted=True draws a dotted line.
         show= works as in bars (not "count").
@@ -2376,8 +2445,9 @@ class ChartWords:
         transparency=0.5 makes dots half see-through, so dots on top of each other show.
         hollow=True draws only the outline of each dot, in its colour, so dots on top of each other show
         and groups differ in print. chart.use_shapes("circle", "square") chooses the shapes.
-        With colour= a number column and chart.use_colour_scale(...), dots get a smooth colour
-        scale and a colour bar.
+        With colour= a number column, dots get a smooth colour scale and a colour bar (as seaborn does) when the
+        column holds more different numbers than there are colours for groups, or with chart.use_colour_scale(...),
+        which also chooses the colours; a few numbers (1, 2, 3) stay groups, one colour each.
         show="average" draws one dot per group of x instead (or "median", "total" ..., as on bars), and
         error="standard error" (or "standard deviation", "confidence interval") adds error bars to it.
         move_layer_by=0.2 moves the dots (and their error bars) 0.2 along x, so a second layer of dots sits
