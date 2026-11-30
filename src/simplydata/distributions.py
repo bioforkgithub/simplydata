@@ -1546,8 +1546,7 @@ class Distribution:
         if (len(given) == 1 and how_many is None and isinstance(given[0], (int, np.integer))
                 and not isinstance(given[0], bool)):
             how_many, given = given[0], ()
-            note = (f"
-(Note: {how_many} is read as how many numbers. SciPy's rvs({how_many}) would instead move the "
+            note = (f"\n(Note: {how_many} is read as how many numbers. SciPy's rvs({how_many}) would instead move the "
                     f"distribution to {how_many} (loc={how_many}); for that, give the centre when the distribution is "
                     f"made, such as sdata.distribution(\"normal\", average={how_many}).)")
         if given:
