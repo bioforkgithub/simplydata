@@ -82,6 +82,8 @@ def table(data=None, sheet=None, fast: bool = False, separator=None, decimal_mar
     sdata.table("my_file.xlsx", sheet="2026") one sheet of an Excel file; sheet="all" stacks every sheet
     sdata.table("data/*.csv")                several files stacked, with a "file" column (or a folder: "data/")
     sdata.table("https://example.org/data.csv") a file on the web
+    sdata.table([{"name": "Asha", "marks": 61}, ...])   rows: dicts, named tuples or dataclasses, one column each
+    sdata.table([("Asha", 61), ("Ben", 73)], column_names=["name", "marks"])   rows of values, with their names
     fast=True                              use the fast engine (Polars), for big data
 
     sheet="all" reads every sheet of an Excel file into one table, with a "sheet" column naming the

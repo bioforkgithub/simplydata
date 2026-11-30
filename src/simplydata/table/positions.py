@@ -18,12 +18,14 @@ SettingWithCopy surprises; undo() takes each step back.
 
 from __future__ import annotations
 
+from ._row_sentences import changed_hint
 from .._typing import _Same
 
 import narwhals as nw
 
 from .._errors import SimplydataError, friendly, option_error
 from .._positions import read_positions
+from ._base import whole_with_gaps
 from .columns import _plain_cell
 from .conditions import _rows
 from .rows import COLUMN_OPTIONS, CONDITIONS
@@ -103,7 +105,7 @@ class PositionWords:
         groups = len(self._frame.select(keys).unique())
         label = ", ".join(f'"{k}"' for k in keys)
         print(f"Kept {picked.words()} of each group of {label} ({len(new)} of {_rows(len(self._frame))}; "
-              f"{groups} group{'s' if groups != 1 else ''}).")
+              f"{groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new)))
         return self._change(f"keep {picked.short_words()} of each group of {', '.join(keys)}", new)
 
     def _columns_picked(self, step: str, positions, to, step_size, example: str):
@@ -139,7 +141,8 @@ class PositionWords:
             new = self._frame[r.start:r.stop:r.step]
         else:
             new = self._frame[picked.array().tolist()]
-        print(f"Kept {picked.words()}{picked.in_order()} ({len(new)} of {_rows(total)}).")
+        print(f"Kept {picked.words()}{picked.in_order()} ({len(new)} of {_rows(total)})."
+              + changed_hint(total, len(new)))
         if picked.note:
             print(picked.note.format(verb="kept"))
         return self._change(f"keep {picked.short_words()}", new)
@@ -159,7 +162,8 @@ class PositionWords:
         if len(picked) == total:
             raise SimplydataError("That would remove every row. Keep at least one.\nFor example:  " + example)
         new = self._frame[picked.kept_positions(total).tolist()]
-        print(f"Removed {picked.words()} ({len(picked)} of {_rows(total)}). {_rows(len(new))} left.")
+        print(f"Removed {picked.words()} ({len(picked)} of {_rows(total)}). {_rows(len(new))} left."
+              + changed_hint(total, len(new)))
         if picked.note:
             print(picked.note.format(verb="removed"))
         return self._change(f"remove {picked.short_words()}", new)
@@ -229,8 +233,17 @@ class PositionWords:
                                   f"\nFor example:  {example}")
         i = self._one_row("row", position, example)
         # each cell read from its own column, so a whole-number column stays whole numbers (pandas df.iloc[2] puts
-        # a row of numbers into one kind, decimals, when one of them is a decimal)
-        return {name: _plain_cell(self._frame.item(i, name)) for name in self._columns}
+        # a row of numbers into one kind, decimals, when one of them is a decimal), also when it has empty cells
+        return {name: self._cell(i, name) for name in self._columns}
+
+    def _cell(self, i: int, name):
+        """One cell as a plain Python value; a whole number in a column of whole numbers with empty cells stays a
+        whole number (pandas keeps such a column as decimals)."""
+        value = _plain_cell(self._frame.item(i, name))
+        if isinstance(value, float) and self._frame.implementation.is_pandas() and whole_with_gaps(
+                self._frame.to_native()[name]):
+            return int(value)
+        return value
 
     @friendly
     def get_cell_at(self, row=None, column=None):
@@ -257,7 +270,7 @@ class PositionWords:
         if isinstance(row, (list, tuple, range)):  # several rows, counting from 1 (as keep_rows_by_position)
             return self._cells_at(row, column)
         i = self._one_row("get_cell_at", row, example)
-        value = _plain_cell(self._frame.item(i, column))
+        value = self._cell(i, column)
         if value is None:
             print(f'Note: row {i + 1}, column "{column}" is empty.')
         return value

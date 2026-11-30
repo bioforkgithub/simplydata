@@ -421,7 +421,7 @@ def test_tables_have_show(marks_table):
 
 
 def test_show_whole_table(marks_table, marks, capsys):
-    assert show(marks_table) is None
+    assert show(marks_table) is marks_table  # F1: show() gives back the table, so a chain can go on
     out = capsys.readouterr().out
     assert "24 rows, 5 columns." in out
     assert "…" not in out and "..." not in out  # nothing hidden

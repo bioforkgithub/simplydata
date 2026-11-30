@@ -407,12 +407,16 @@ def test_add_rows_whole_numbers_and_decimals(engine):
     same_values(plain(t)["a"], [1, 2, 2.5])
 
 
-def test_add_rows_from_errors(table):
-    with pytest.raises(SimplydataError) as err:
-        table.add_rows_from({"name": ["Asha"], "mark": [3]})
-    text = str(err.value)
-    assert "Only in this table: class, test, marks, height" in text
-    assert "Only in the other table: mark" in text
+def test_add_rows_from_errors(table, marks, capsys):
+    # F1 (owner-approved, 2026-11-30): tables with different columns are stacked as pandas concat does, with empty
+    # cells where a column is missing and a note naming the columns (until then this was refused)
+    table.add_rows_from({"name": ["Asha"], "mark": [3]})
+    out = capsys.readouterr().out
+    assert ('Note: the columns "class", "test", "marks", "height" are not in the other table, so the added rows have '
+            "empty cells there.") in out
+    assert 'Note: the column "mark" is not in this table, so it was added' in out
+    expected = pd.concat([marks, pd.DataFrame({"name": ["Asha"], "mark": [3]})], ignore_index=True)
+    pd.testing.assert_frame_equal(plain(table), expected, check_dtype=False)
     with pytest.raises(SimplydataError, match="needs another table"):
         table.add_rows_from()
 

@@ -42,7 +42,8 @@ def plates():
 
 
 def test_count_empty_cells_in_one_column(plates, capsys):
-    assert plates.count_empty_cells_in("OD600") is None
+    # F1 (rule 10): the counts come back as a small table too
+    assert plates.count_empty_cells_in("OD600").as_list() == [{"column": "OD600", "empty cells": 2}]
     out = capsys.readouterr().out
     assert out.startswith("Empty cells in 4 rows:\n  OD600  2\n")
     assert "notes" not in out and "well" not in out

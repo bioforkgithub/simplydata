@@ -48,7 +48,7 @@ import narwhals as nw
 import numpy as np
 
 from .. import _zone_clock
-from .._errors import SimplydataError, choice_error, friendly
+from .._errors import _NOTED, SimplydataError, choice_error, friendly
 from .._memory_guard import keep_fewer, need_memory
 from .._stats import _plain_name
 from ._base import counted
@@ -238,6 +238,29 @@ def _as_list(step: str, option: str, value) -> list[str]:
         f'For example, with sdata.get_example("marks"): table.{step}("marks", for_each_group_in="class")\n'
         f'or table.{step}(["marks", "hours"], for_each_group_in=["class", "subject"])'
     )
+
+
+# the result of each summary word in the message that shows two readings (D2)
+_WORD_OF = {
+    "find_average_of": "average",
+    "find_median_of": "median",
+    "find_total_of": "total",
+    "find_smallest_of": "smallest value",
+    "find_biggest_of": "biggest value",
+    "find_standard_deviation_of": "standard deviation",
+    "find_most_common_of": "most common value",
+    "count_different_values_in": "number of different values",
+}
+_ONE_COLUMN_WORDS = ("find_most_common_of", "count_different_values_in")  # words that take one column at a time
+
+
+def _quoted(value) -> str:
+    """A column name or a list of them as code, with double quotes: "marks", ["marks", "hours"]."""
+    if isinstance(value, str):
+        return '"' + value.replace('"', '\\"') + '"'
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_quoted(v) for v in value) + "]"
+    return repr(value)
 
 
 GROUPS_IN_SENTENCE = 8  # a sentence lists at most this many groups; the table has them all
@@ -1503,13 +1526,60 @@ class SummaryWords:
         del example
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
+    # ------------------------------------------------------------------ the second value in brackets (D2)
+    def _second_value(self, step: str, column, extra: tuple, for_each_group_in, extra_name="for_each_group_in"):
+        """for_each_group_in= of a summary word given by place, the old way: find_average_of("marks", "class").
+
+        Owner's decision D2 (2026-11-30): the options after the column are named, so a second value in brackets is
+        never read silently. For one release the old way still works with a note that names the option; when the
+        second value is a number column it may mean "two columns", so the word stops and shows both readings
+        (rule 3: no silent wrong answers)."""
+        if not extra:
+            return for_each_group_in
+        shown = ", ".join(repr(v) for v in extra)
+        example = f'table.{step}("marks", {extra_name}="class")   (with sdata.get_example("marks"))'
+        if len(extra) > 1 or for_each_group_in is not None:
+            raise SimplydataError(f".{step}() takes the column first; the other options go by name (you gave "
+                                  f"{shown} after the column).\nFor example:  {example}")
+        value = extra[0]
+        names = [value] if isinstance(value, str) else list(value) if isinstance(value, (list, tuple)) else None
+        if not names or not all(isinstance(n, str) for n in names):
+            raise SimplydataError(f".{step}() takes the column first; the other options go by name (you gave "
+                                  f"{shown} after the column).\nFor example:  {example}")
+        self._need_columns(*names)
+        number_columns = [n for n in names if self._kind_of(n) == "number"]
+        columns = [column] if isinstance(column, str) else list(column) if isinstance(column, (list, tuple)) else []
+        said, first = _quoted(value), _quoted(column)
+        result = _WORD_OF.get(step, "result")
+        if number_columns:
+            both = [*columns, *[n for n in names if n not in columns]]
+            if step in _ONE_COLUMN_WORDS:
+                each = "   then   ".join(f"table.{step}({_quoted(c)})" for c in both)
+            else:
+                each = f"table.{step}({_quoted(both)})"
+            raise SimplydataError(
+                f'.{step}({first}, {said}) can be read two ways, and "{number_columns[0]}" is a number column, so '
+                f"simplydata does not choose:\n"
+                f"  the {result} of each column:  {each}\n"
+                f"  the {result} of {first} for each value of {said}:  table.{step}({first}, {extra_name}={said})")
+        key = ("second value", step)
+        if key not in _NOTED:
+            _NOTED.add(key)
+            print(f"Note: the second value is read as {extra_name}={said}; write it by name: "
+                  f"table.{step}({first}, {extra_name}={said}). Without the name it will stop working in a later "
+                  "version.")
+        return value
+
     # ------------------------------------------------------------------ number words
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
-    def find_average_of(self, column, for_each_group_in=None, every=None, across=None, interval=None, weights=None,
-                        with_totals=False):
+    def find_average_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, interval=None,
+                        weights=None, with_totals=False):
         """The average (mean) of a column; empty cells are skipped.
 
         table.find_average_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"))
+        The options after the column are written with their names. find_average_of("marks", "class") still works
+        for one release, with a note; with a number column second, find_average_of("marks", "hours"), it stops and
+        shows both readings (the average of each column, or of marks for each hours value).
         across= gives a cross table, one column per subject:
         table.find_average_of("marks", for_each_group_in="class", across="subject")
         every= groups a date column in for_each_group_in= into "hour", "day", "week", "month",
@@ -1531,6 +1601,8 @@ class SummaryWords:
         """
         from .places import direction_note
 
+        for_each_group_in = self._second_value("find_average_of", column, extra, for_each_group_in)
+        del extra
         if self._survey_on():
             self._survey_only("find_average_of", locals(), ("column", "for_each_group_in"))
             return self._survey_summary("find_average_of", "mean", column, for_each_group_in, label="average")
@@ -1544,8 +1616,8 @@ class SummaryWords:
         return self._summary("find_average_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_median_of(self, column, for_each_group_in=None, every=None, across=None, interval=None, weights=None,
-                       weight_kind="frequency"):
+    def find_median_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, interval=None,
+                       weights=None, weight_kind="frequency"):
         """The middle number of a column once it is sorted; empty cells are skipped.
 
         table.find_median_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"))
@@ -1558,6 +1630,8 @@ class SummaryWords:
         "analytic".
         Under a survey design (use_survey_design) it gives the population median (R survey).
         """
+        for_each_group_in = self._second_value("find_median_of", column, extra, for_each_group_in)
+        del extra
         if self._survey_on():
             self._survey_only("find_median_of", locals(), ("column", "for_each_group_in"))
             return self._survey_summary("find_median_of", "quantile", column, for_each_group_in, percent=50,
@@ -1573,7 +1647,7 @@ class SummaryWords:
         return self._summary("find_median_of", column, for_each_group_in, every, across)
 
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
-    def find_total_of(self, column, for_each_group_in=None, every=None, across=None, with_totals=False):
+    def find_total_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
         """All the numbers in a column added up; empty cells are skipped.
 
         table.find_total_of("count", for_each_group_in="shop")   (with sdata.get_example("fruit"))
@@ -1585,32 +1659,38 @@ class SummaryWords:
         "(empty)", and count in the totals):
         table.find_total_of("count", for_each_group_in="shop", across="fruit", with_totals=True)
         """
+        for_each_group_in = self._second_value("find_total_of", column, extra, for_each_group_in)
+        del extra
         if self._survey_on():
             self._survey_only("find_total_of", locals(), ("column", "for_each_group_in"))
             return self._survey_summary("find_total_of", "total", column, for_each_group_in, label="total")
         return self._summary("find_total_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_smallest_of(self, column, for_each_group_in=None, every=None, across=None):
+    def find_smallest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
         """The smallest number in a column; empty cells are skipped.
 
         table.find_smallest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
         across= and every= work as in find_average_of.
         """
+        for_each_group_in = self._second_value("find_smallest_of", column, extra, for_each_group_in)
+        del extra
         return self._summary("find_smallest_of", column, for_each_group_in, every, across)
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_biggest_of(self, column, for_each_group_in=None, every=None, across=None):
+    def find_biggest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
         """The biggest number in a column; empty cells are skipped.
 
         table.find_biggest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
         across= and every= work as in find_average_of.
         """
+        for_each_group_in = self._second_value("find_biggest_of", column, extra, for_each_group_in)
+        del extra
         return self._summary("find_biggest_of", column, for_each_group_in, every, across)
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_standard_deviation_of(self, column, for_each_group_in=None, every=None, across=None, interval=None, weights=None,
-                                   weight_kind="frequency"):
+    def find_standard_deviation_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None,
+                                   interval=None, weights=None, weight_kind="frequency"):
         """How spread out the numbers are: the sample standard deviation (divide by n - 1).
 
         It is the same as pandas .std() and R sd(). Empty cells are skipped.
@@ -1625,6 +1705,8 @@ class SummaryWords:
         it as how precise the row is, such as the number of values behind an average (NumPy
         cov(aweights=), as R sqrt(Hmisc::wtd.var(x, w, normwt = TRUE))).
         """
+        for_each_group_in = self._second_value("find_standard_deviation_of", column, extra, for_each_group_in)
+        del extra
         if weights is not None:
             return self._weighted("find_standard_deviation_of", column, weights, for_each_group_in, every, across, interval,
                                   weight_kind)
@@ -1805,7 +1887,7 @@ class SummaryWords:
         return table
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_most_common_of(self, column=None, for_each_group_in=None, every=None):
+    def find_most_common_of(self, column=None, *extra, for_each_group_in=None, every=None):
         """The value that turns up most often (the mode), for numbers or text; empty cells are skipped.
 
         table.find_most_common_of("days_absent", for_each_group_in="school")   (with sdata.get_example("school"))
@@ -1814,6 +1896,8 @@ class SummaryWords:
         group, the most common value, how many rows have it, its percent of the group's
         filled cells, and how many values share the top count.
         """
+        for_each_group_in = self._second_value("find_most_common_of", column, extra, for_each_group_in)
+        del extra
         step = "find_most_common_of"
         example = 'table.find_most_common_of("days_absent", for_each_group_in="school")   (with sdata.get_example("school"))'
         if not isinstance(column, str):
@@ -2046,13 +2130,15 @@ class SummaryWords:
         return self._new_table(nw.from_native(found, eager_only=True))
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def count_different_values_in(self, column=None, for_each_group_in=None, every=None):
+    def count_different_values_in(self, column=None, *extra, for_each_group_in=None, every=None):
         """How many different values a column has, or how many in each group.
 
         table.count_different_values_in("name", for_each_group_in="class")   (with sdata.get_example("marks"))
         Empty cells are not counted (as pandas nunique()); a note says how many there were.
         Capital letters matter: "Apple" and "apple" are two values.
         """
+        for_each_group_in = self._second_value("count_different_values_in", column, extra, for_each_group_in)
+        del extra
         step = "count_different_values_in"
         if not isinstance(column, str):
             raise SimplydataError(

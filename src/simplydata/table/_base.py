@@ -128,7 +128,46 @@ def show(native):
     print(native)
 
 
-def numbered(part, first: int = 0):
+WHOLE_LIMIT = 2**53  # decimals above this are not all whole numbers that a decimal can hold exactly
+
+
+def whole_with_gaps(native_column) -> bool:
+    """A pandas column of decimals only because it has empty cells: every filled cell is a whole number and at least
+    one cell is empty (pandas keeps 1, None, 3 as 1.0, NaN, 3.0; Polars keeps whole numbers whole). Such a column is
+    shown and read as whole numbers, as pandas' own nullable whole numbers (Int64) show them."""
+    import numpy as np
+
+    kind = getattr(native_column, "dtype", None)
+    if kind is None or getattr(kind, "kind", None) != "f":
+        return False
+    values = native_column.to_numpy(dtype=float, na_value=np.nan) if hasattr(native_column, "to_numpy") else None
+    if values is None or not len(values):
+        return False
+    empty = np.isnan(values)
+    if not empty.any() or empty.all():
+        return False
+    filled = values[~empty]
+    return bool(np.isfinite(filled).all() and (np.abs(filled) < WHOLE_LIMIT).all()
+                and (filled == np.round(filled)).all())
+
+
+def _whole_shown(shown, whole_from=None):
+    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers.
+    whole_from= is the whole table the rows come from (a few rows may have no empty cell)."""
+    if whole_from is not None and whole_from.implementation.is_pandas():
+        native = whole_from.to_native()
+        names = [name for name in shown.columns if name in native.columns and whole_with_gaps(native[name])]
+    else:
+        names = [name for name in shown.columns if whole_with_gaps(shown[name])]
+    if not names:
+        return shown
+    shown = shown.copy()
+    for name in names:
+        shown[name] = shown[name].astype("Int64")
+    return shown
+
+
+def numbered(part, first: int = 0, whole_from=None):
     """Rows of a table ready to show, numbered from 1 the way people count (display only).
 
     part is a narwhals frame of rows taken from a table; first is the position (from 0) of its
@@ -145,14 +184,14 @@ def numbered(part, first: int = 0):
     else:
         shown = part.to_pandas()
     shown.index = pd.RangeIndex(first + 1, first + 1 + len(shown))
-    return shown
+    return _whole_shown(shown, whole_from)
 
 
-def numbered_at(part, positions):
+def numbered_at(part, positions, whole_from=None):
     """Rows of a table ready to show, each numbered with its own position (from 0) in the whole table."""
     import pandas as pd
 
-    shown = numbered(part)
+    shown = numbered(part, whole_from=whole_from)
     shown.index = pd.Index([int(p) + 1 for p in positions])
     return shown
 
@@ -163,6 +202,14 @@ def _show_whole(native):
 
     with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
         show(native)
+
+
+def _how_many_rows(word: str, rows) -> int:
+    """rows= of show_first_rows / show_last_rows: a whole number of rows, 0 or more."""
+    if isinstance(rows, bool) or not isinstance(rows, (int, float)) or rows != rows or rows < 0:
+        raise SimplydataError(f"{word}() takes how many rows to show, a whole number such as 5 (you gave {rows!r}).\n"
+                              f"For example:  table.{word}(5)")
+    return int(rows)
 
 
 class PickingError(SimplydataError, TypeError):
@@ -177,6 +224,7 @@ class BaseTable:
     """A table. Make one with sdata.table(...)."""
 
     _is_simplydata_table = True
+    _same_object_kind = "table"  # the note when a changed table is stored under a second name (_same_object_note)
 
     # Old names that still work for one release (with a note the first time): old -> new.
     _OLD_WORDS = {
@@ -455,6 +503,9 @@ class BaseTable:
 
             save_one_file_for_each(self, file_name, one_file_for_each)
             return self
+        if not isinstance(file_name, (str, Path)):
+            raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
+                                  f'{file_name!r}).\nFor example:  table.save("clean.xlsx")')
         path = Path(file_name)
         kind = _file_suffix(path.name).lstrip(".")
         if not kind:
@@ -790,18 +841,22 @@ class BaseTable:
                 print(f"This table has {total} rows; showing the first {SHOW_LIMIT}. "
                       f"table.show(rows={total}) shows them all.")
         rows = min(rows, total)
-        _show_whole(numbered(self._frame.head(rows)))
+        _show_whole(numbered(self._frame.head(rows), whole_from=self._frame))
         if rows < total:
             print(f"Showing {rows} of {counted(total, 'row')}, {counted(len(self._columns), 'column')}.")
         else:
             print(f"{counted(total, 'row')}, {counted(len(self._columns), 'column')}.")
-        return None
+        return self._shown()
 
     @friendly
     def show_first_rows(self, rows=5):
-        """Show the first rows, numbered from 1. table.show_first_rows(5)"""
-        show(numbered(self._frame.head(int(rows))))
-        return None
+        """Show the first rows, numbered from 1. table.show_first_rows(5)
+
+        It gives back the table, which it does not change, so a chain can go on (as pandas head()):
+        table.show_first_rows(3).show_last_rows(3)
+        """
+        show(numbered(self._frame.head(_how_many_rows("show_first_rows", rows)), whole_from=self._frame))
+        return self._shown()
 
     @friendly
     def show_last_rows(self, rows=5):
@@ -810,9 +865,9 @@ class BaseTable:
         The last 3 rows of a table of 54 rows are numbered 52, 53 and 54, the numbers that
         table.keep_rows_by_position(52, to=54) takes.
         """
-        part = self._frame.tail(int(rows))
-        show(numbered(part, len(self._frame) - len(part)))
-        return None
+        part = self._frame.tail(_how_many_rows("show_last_rows", rows))
+        show(numbered(part, len(self._frame) - len(part), whole_from=self._frame))
+        return self._shown()
 
     @friendly
     def get_column_names(self):
@@ -828,7 +883,35 @@ class BaseTable:
         survey = self.__dict__.get("_survey")
         mode = f" (a survey: {survey['said']})" if survey else ""
         return (f"simplydata table: {counted(rows, 'row')}, {counted(cols, 'column')}{mode}\n"
-                f"{numbered(self._frame.head(10))!r}")
+                f"{numbered(self._frame.head(10), whole_from=self._frame)!r}")
+
+    def _shown(self):
+        """The table, given back by a word that has just shown it (show, show_first_rows, show_last_rows), so a chain
+        can go on. In Jupyter the table a cell ends with is shown once more; a table that the same cell has just
+        shown is not shown twice (the cell's number is remembered; see _ipython_display_)."""
+        try:
+            from IPython import get_ipython
+
+            shell = get_ipython()
+        except ImportError:
+            shell = None
+        if shell is not None:
+            object.__setattr__(self, "_shown_in_cell", getattr(shell, "execution_count", None))
+        return self
+
+    def _ipython_display_(self):
+        """How Jupyter and IPython show a table: as _repr_html_ and __repr__, unless a show word of the same cell
+        has just shown it (then nothing more)."""
+        from IPython import get_ipython
+        from IPython.display import display
+
+        shell = get_ipython()
+        shown_in = self.__dict__.get("_shown_in_cell")
+        if shell is not None and shown_in is not None:
+            object.__setattr__(self, "_shown_in_cell", None)
+            if shown_in == getattr(shell, "execution_count", None):
+                return
+        display({"text/html": self._repr_html_(), "text/plain": repr(self)}, raw=True)
 
     def _repr_html_(self):
         """The table in Jupyter and VS Code, with rows numbered from 1 (as everywhere in simplydata)."""
@@ -839,7 +922,8 @@ class BaseTable:
             shown = numbered(self._frame)
         else:  # a big Polars table: only the rows a notebook shows are turned into pandas
             k = REPR_ENDS
-            shown = pd.concat([numbered(self._frame.head(k)), numbered(self._frame.tail(k), total - k)])
+            shown = pd.concat([numbered(self._frame.head(k), whole_from=self._frame),
+                               numbered(self._frame.tail(k), total - k, whole_from=self._frame)])
         return shown._repr_html_()
 
     def __getitem__(self, key):

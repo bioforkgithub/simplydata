@@ -690,11 +690,17 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     note = repeats(args[0], func.__name__, params, args[1:], fixed)
                 except Exception:  # noqa: BLE001 - a note never stops a word
                     note = ""
+        history = args[0].__dict__.get("_history") if outer and args and hasattr(args[0], "__dict__") else None
+        last_step = history[-1] if history else None
         _CALLS.depth = getattr(_CALLS, "depth", 0) + 1
         try:
             result = func(*args, **fixed)
             if note:
                 print(note)
+            if history is not None and result is args[0] and history and history[-1] is not last_step:
+                from ._same_object_note import same_object_note  # a changing word stored under a new name (D1)
+
+                same_object_note(result, func.__name__)
             return result
         except SimplydataError as exc:
             said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else None

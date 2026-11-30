@@ -332,6 +332,9 @@ class FullWords:
         both engines; Polars str.to_titlecase() gives the same answer except for ligatures and letter pairs, such as
         the fi ligature U+FB01 and the dz letter U+01C6).
         """
+        if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
+            given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
+            return self._each_column("turn_into_title_case", column, given)
         step = "turn_into_title_case"
         self._need_text(step, column, f'table.{step}("name")')
         # one rule on both engines: pandas str.title(); Polars to_titlecase()
