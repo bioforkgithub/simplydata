@@ -221,7 +221,7 @@ def test_lines_with_as_many_column_names_as_rows_say_how_they_are_read(capsys):
     wide = sdata.table({"a": [1, 2, 3], "b": [3, 2, 1], "c": [2, 2, 2]})
     sdata.chart(wide).draw_lines(x="a", y=["b", "c", "a"])
     assert "draws each column as its own line" in capsys.readouterr().out
-    with pytest.raises(SimplydataError, match="one colour here"):
+    with pytest.raises(SimplydataError, match="each column its own colour, so it takes no colour="):
         sdata.chart(wide).draw_lines(x="a", y=["b", "c"], colour="a")
 
 
@@ -232,3 +232,35 @@ def test_bars_averaged_in_small_charts_give_one_note(capsys):
     out = capsys.readouterr().out
     assert out.count("Note: each bar is the average") == 1
     assert "1 to 2 rows per bar" in out
+
+
+# ---------------------------------------------------------------- review of the batch (2026-11-30)
+@pytest.mark.parametrize("draw", [
+    lambda chart: chart.draw_lines(x="year", y=["Jan", "Feb"], colour="navy"),
+    lambda chart: chart.draw_boxes(x="year", y=["Jan", "Feb"], colour="navy"),
+    lambda chart: chart.draw_violins(x="year", y=["Jan", "Feb"], colour="navy"),
+])
+def test_one_colour_with_columns_that_get_their_own_colours_stops(draw):
+    # colour="navy" was quietly left out: each column kept its own colour
+    wide = sdata.table({"year": [2000, 2000, 2001, 2001], "Jan": [1.0, 2, 3, 4], "Feb": [2.0, 3, 4, 6]})
+    with pytest.raises(SimplydataError) as found:
+        draw(sdata.chart(wide))
+    message = str(found.value)
+    assert "gives each column its own colour, so it takes no colour=" in message
+    assert "To colour by something else" in message and "gather_into_rows" in message
+
+
+def test_one_colour_on_boxes_of_columns_without_x_still_paints_them():
+    wide = sdata.table({"Jan": [1.0, 2, 3, 4], "Feb": [2.0, 3, 4, 6]})
+    fig = sdata.chart(wide).draw_boxes(y=["Jan", "Feb"], colour="navy")._render()
+    assert {_hex(p.get_facecolor()) for p in fig.axes[0].patches} == {to_hex("navy")}
+
+
+def test_with_dots_takes_numpys_true_and_false():
+    import numpy as np
+
+    table = sdata.table({"x": [1, 2, 3], "y": [3, 1, 2]})
+    with_dots = sdata.chart(table).draw_lines(x="x", y="y", with_dots=np.True_)._render()
+    assert [line.get_marker() for line in with_dots.axes[0].lines if len(line.get_xdata()) == 3] != ["None"]
+    plain = sdata.chart(table).draw_lines(x="x", y="y", with_dots=np.False_)._render()
+    assert [line.get_marker() for line in plain.axes[0].lines if len(line.get_xdata()) == 3] == ["None"]

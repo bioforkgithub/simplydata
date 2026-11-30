@@ -659,10 +659,13 @@ def _quoted_names(names) -> str:
 def _number_names_note(found, label):
     """A file of numbers without a line of names (np.loadtxt's usual file): pandas, and so simplydata, takes the first
     line as the column names, so that line is not in the table. When every name is a number, say so and show how to
-    keep it as a row (pandas read_csv(header=None, names=...))."""
+    keep it as a row (pandas read_csv(header=None, names=...)). Names that are all years (2020, 2021) are taken as
+    names, with no note."""
     names = [str(c).strip() for c in found.columns]
     if not names:
         return
+    if all(len(name) == 4 and name.isascii() and name.isdigit() and name[0] in "12" for name in names):
+        return  # every name a year (2020, 2021): a wide table of years, names indeed
     for name in names:
         try:
             if not math.isfinite(float(name)):

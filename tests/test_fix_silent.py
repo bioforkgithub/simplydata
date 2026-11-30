@@ -307,3 +307,70 @@ def test_e_and_i_alone_are_said_to_be_letters(capsys):
     assert "not as the square root of -1" in capsys.readouterr().out
     sdata.formula("exp(x)")
     assert "Note" not in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- review of the batch (2026-11-30)
+def test_a_row_of_a_grid_still_joins_with_a_list_or_another_row():
+    rows = list(sdata.number_grid([[1, 2], [3, 4]]))
+    assert rows[0] + [5] == [1, 2, 5]
+    assert rows[0] + rows[1] == [1, 2, 3, 4]
+    assert [5] + rows[0] == [5, 1, 2]
+    with pytest.raises(SimplydataError, match=r"grid.find_total\(\)"):
+        sum(sdata.number_grid([[1, 2], [3, 4]]))
+
+
+def test_categories_not_in_a_to_z_order_give_the_r_line_with_those_levels(capsys):
+    table = sdata.table({"g": ["b", "b", "a", "a", "c", "c", "b", "a", "c"], "y": [5, 6, 1, 2, 9, 8, 7, 1.5, 9.5]})
+    table.turn_into_categories("g")  # first seen first: b < a < c
+    capsys.readouterr()
+    table.explain("y", using="g")
+    out = capsys.readouterr().out
+    assert 'as R lm(y ~ factor(g, levels = c("b", "a", "c")))' in out
+    assert "lm(y ~ g)" not in out
+
+
+def test_groups_in_a_to_z_order_keep_the_plain_r_line(capsys):
+    table = sdata.table({"g": ["b", "b", "a", "a", "c", "c", "b", "a", "c"], "y": [5, 6, 1, 2, 9, 8, 7, 1.5, 9.5]})
+    table.explain("y", using="g")
+    out = capsys.readouterr().out
+    assert "as R lm(y ~ g)." in out and "factor(" not in out
+
+
+def test_the_list_of_options_leaves_out_a_catch_all_for_more_values():
+    with pytest.raises(SimplydataError) as found:
+        sdata.count_ways_to_choose(3, out_off=10)
+    message = str(found.value)
+    assert "Options for .count_ways_to_choose(): how_many=, out_of=" in message
+    assert "more=" not in message
+
+
+def test_curve_ends_of_a_distribution_without_ppf_read_the_shares_as_shares():
+    from simplydata.words.curves import quantiles
+
+    normal = sdata.distribution("normal")
+
+    class Stand:  # a distribution-like object with neither a SciPy frozen distribution nor ppf
+        def find_percentile(self, percent):
+            return normal.find_percentile(percent)
+
+        def find_cut_off(self, **chance):
+            return normal.find_cut_off(**chance)
+
+    found = quantiles(Stand(), [0.001, 0.005])
+    assert found == pytest.approx([-3.0902, -2.5758], abs=1e-3)
+
+
+def test_column_names_that_are_all_years_give_no_note(tmp_path, capsys):
+    path = tmp_path / "yearly.csv"
+    path.write_text("2020,2021\n4,5\n")
+    table = sdata.table(str(path))
+    assert table.count_rows() == 1
+    assert "every column name" not in capsys.readouterr().out
+
+
+def test_make_simpler_of_a_plain_sum_says_no_simpler_form_is_needed(capsys):
+    for text in ["x + y", "2*x + 3", "x", "5"]:
+        sdata.formula(text).make_simpler()
+        assert "No simpler form found" not in capsys.readouterr().out, text
+    sdata.formula("x**2 + y").make_simpler()
+    assert "No simpler form found" in capsys.readouterr().out

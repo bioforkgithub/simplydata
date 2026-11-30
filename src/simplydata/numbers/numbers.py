@@ -121,11 +121,7 @@ class _GridRow(list):
 
     __lt__ = __gt__ = __le__ = __ge__ = _stop
 
-    def __add__(self, other):
-        if isinstance(other, list):
-            raise SimplydataError(_ROWS_ADDED)
-        return NotImplemented
-
+    # No __add__: row + [5] and row + row join lists as before. sum(grid) starts from 0, so __radd__ stops it.
     def __radd__(self, other):
         if is_number(other):
             raise SimplydataError(_ROWS_ADDED)

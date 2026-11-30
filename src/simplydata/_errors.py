@@ -616,7 +616,9 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
     others = others or {}
     pointers = pointers or {}
     sig = inspect.signature(func)
-    params = [p for p in sig.parameters if p != "self"]
+    # the options by name: not self, and not a *more or **extra catch-all (it is no option to list or give by name)
+    params = [name for name, p in sig.parameters.items() if name != "self"
+              and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
     takes_any = any(p.kind is p.VAR_KEYWORD for p in sig.parameters.values())
 
     @functools.wraps(func)

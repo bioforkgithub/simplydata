@@ -571,6 +571,17 @@ def _too_many(size: float) -> bool:
     return math.floor(size + 1e-9) + 1 > MAX_DIGITS
 
 
+def _plain_sum(sp, expr) -> bool:
+    """x + y, 2*x + 3, x or 5: a sum of letters and numbers (each letter at most times a number), with no powers,
+    functions, fractions of letters or letters times letters, so nothing could be simpler and make_simpler() says
+    nothing when it gives it back."""
+    def plain(term):
+        if term.is_Symbol or term.is_Number:
+            return True
+        return (term.is_Mul and len(term.args) == 2 and term.args[0].is_Number and term.args[1].is_Symbol)
+    return all(plain(t) for t in sp.Add.make_args(expr))
+
+
 class _Size(NamedTuple):
     """At most about how big (in digits, as log10) the exact numbers in a part of a formula get once SymPy has worked
     it out.
@@ -1501,7 +1512,7 @@ class Formula(_AlgebraWords, _CalculusWords):
             print(f"{_show(self._expr)} written more simply ({key}): {_show(new)}   (SymPy {name})")
             return self._change(f"make simpler by {key}", new)
         new = _guarded(sp.simplify, self._expr, what="SymPy simplify")
-        if new == self._expr:
+        if new == self._expr and not _plain_sum(sp, self._expr):
             self._unchanged_note(sp, sp.simplify, "simplify", "No simpler form found", "make_simpler")
         else:
             print(f"{_show(self._expr)} written more simply: {_show(new)}   (SymPy simplify)")

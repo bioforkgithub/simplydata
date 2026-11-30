@@ -2324,19 +2324,25 @@ class ChartWords:
         return self._add("bars", "draw", _draw_hat_bars, x=x, y=y, colour=colour, show=show, error=None,
                          stacked=False, sideways=False, transparency=transparency, hatched=False, drawn_as="hats")
 
-    def _wide_y(self, word, y, group, **not_with):
+    def _wide_y(self, word, y, group, colour=None, own_colours=True, **not_with):
         """y= a list of column names (a wide table): checked here; each column becomes its own line or box. Where
-        the list could also be values (as many names as rows), the reading is said in a note."""
+        the list could also be values (as many names as rows), the reading is said in a note. own_colours: the
+        columns get their own colours (lines; boxes beside each other with x=), so no colour= at all is taken,
+        not even one colour (it would be quietly left out)."""
         from ._helpers import _note_once
 
         columns = wide_columns(self._data, y)
         if columns is None:
             return None
+        gather = ('make one column of the values first: table.gather_into_rows([...], names_to="column", '
+                  'values_to="value").')
+        if own_colours and colour is not None:
+            raise SimplydataError(f".{word}(y=[...]) with several columns gives each column its own colour, so it "
+                                  "takes no colour=. To colour by something else, " + gather)
         if group is not None:
-            raise SimplydataError(f".{word}(y=[...]) with several columns gives each column its own colour, so "
-                                  'colour= can only be one colour here, such as colour="navy". For groups as well, '
-                                  "make one column of the values first: table.gather_into_rows([...], "
-                                  'names_to="column", values_to="value").')
+            raise SimplydataError(f".{word}(y=[...]) with several columns and no x= puts the columns along x, so "
+                                  'colour= can only be one colour here, such as colour="navy". To colour by '
+                                  "groups, " + gather)
         used = [f"{k}=" for k, v in not_with.items() if v is not None and v is not False]
         if used:
             raise SimplydataError(f".{word}(y=[...]) with several columns takes no {', '.join(used)}. Make one column "
@@ -2503,6 +2509,8 @@ class ChartWords:
         if x is None or y is None:
             raise SimplydataError('.draw_lines() needs x= and y=, for example chart.draw_lines(x="month", y="temperature").')
         group, _ = colour_role(self._data, colour)
+        if isinstance(with_dots, np.bool_):  # NumPy's True and False (np.True_) are True and False
+            with_dots = bool(with_dots)
         if not isinstance(with_dots, bool):  # with_dots="event" was taken and did nothing different (silent)
             hint = (f'\nwith_dots= puts the same dot on every point; to tell the groups of "{with_dots}" apart, use '
                     f'dashed="{with_dots}" (a dash pattern for each group).'
@@ -2542,7 +2550,7 @@ class ChartWords:
         if isinstance(dashed, str) and joined_by not in ("straight lines", "steps"):
             raise SimplydataError(f'dashed="{dashed}" gives each group its own dashes on straight lines; with '
                                   f'joined_by="{joined_by}" use dashed=True instead.')
-        columns = self._wide_y("draw_lines", y, group, dashed=dashed if isinstance(dashed, str) else None,
+        columns = self._wide_y("draw_lines", y, group, colour=colour, dashed=dashed if isinstance(dashed, str) else None,
                                colour_changes_with=colour_changes_with)
         check(self._data, x=x, y=None if columns else y, colour=group,
               dashed=dashed if isinstance(dashed, str) else None)
@@ -2888,7 +2896,7 @@ class ChartWords:
                 f'.{said}() needs y= (and usually x=), for example chart.{said}(x="class", y="marks").'
             )
         group, _ = colour_role(self._data, colour)
-        columns = self._wide_y(said, y, group, in_halves=in_halves)
+        columns = self._wide_y(said, y, group, colour=colour, own_colours=x is not None, in_halves=in_halves)
         check(self._data, x=x, y=None if columns else y, colour=group)
         self._need_axes(said)
         if in_halves:  # charts phase, batch 2
