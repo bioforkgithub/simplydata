@@ -1457,7 +1457,7 @@ class RowWords:
         zero = int(np.sum(counts == 0))
         print(f'Repeated {before:,} row{"s" if before != 1 else ""} into {total:,} row{"s" if total != 1 else ""} by '
               f'"{column}".')
-        print(f'Note: the column "{column}" is left out: each row now stands for one.'
+        print(f'Note: The column "{column}" is left out: each row now stands for one.'
               + (f" {zero} row{'s' if zero != 1 else ''} with a count of 0 {'are' if zero != 1 else 'is'} left out."
                  if zero else ""))
         return self._change(f'repeat each row by "{column}"', new)
@@ -2206,7 +2206,7 @@ class RowWords:
             return None
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
             raise SimplydataError(
-                f"rows= is how many rows to show from the top, like rows=10, or which rows, like rows=range(3, 6) "
+                f"rows= needs a whole number of rows: how many rows to show from the top, like rows=10, or which rows, like rows=range(3, 6) "
                 f"or rows=[3, 5, 9] (counting from 1), not {rows!r}." + _example(example))
         if rows is not None:
             rows = int(rows)
