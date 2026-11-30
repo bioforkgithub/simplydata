@@ -273,6 +273,19 @@ def _solve_banded(values, right):
                    f"and {above} above")
 
 
+
+# Names for unpacking the parts (a dict key with spaces cannot be a Python name).
+_SHORT_NAMES = {"singular values": "s", "row order": "order", "eigenvalue blocks": "blocks"}
+
+
+class _Parts(dict):
+    """The parts of break_down: a dict (parts["U"]), which also unpacks the parts themselves in SciPy's order, so
+    U, s, Vt = grid.break_down() gives the grids as SciPy's U, s, Vh = linalg.svd(a) does (a plain dict would give
+    the names). Going through it with for, or list(parts), gives the parts too; parts.keys() gives the names."""
+
+    def __iter__(self):
+        return iter(self.values())
+
 class SolvingWords:
     @friendly
     def solve_for(self, b=None, between=None, with_best_fit=False, exactly=False, structure=None):
@@ -520,6 +533,11 @@ class SolvingWords:
         print(f"The {rows} x {columns} grid broken down by {name} ({how}): {back}.")
         for part, what in PARTS[test_method].items():
             print(f"  {part}: {what}")
-        print("Each part is in the dict this gives back, for example parts[\"" + next(iter(parts)) + "\"].")
-        return {part: (Numbers(np.asarray(v)) if np.ndim(v) == 1 else NumberGrid(np.asarray(v)))
-                for part, v in parts.items()}
+        names = list(parts)
+        short = [_SHORT_NAMES.get(n, n) for n in names]
+        print("Each part is in the dict this gives back, for example parts[\"" + names[0] + "\"]"
+              + (f"; or unpack them in SciPy's order: {', '.join(short)} = {self._name}.break_down("
+                 + (f'test_method="{test_method}"' if test_method != "svd" else "") + ")" if len(names) > 1 else "")
+              + ".")
+        return _Parts({part: (Numbers(np.asarray(v)) if np.ndim(v) == 1 else NumberGrid(np.asarray(v)))
+                       for part, v in parts.items()})

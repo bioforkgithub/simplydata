@@ -120,7 +120,7 @@ def test_the_default_is_the_short_svd():
     a = np.array(TALL)
     parts = sdata.number_grid(TALL).break_down()
     u, s, vt = linalg.svd(a, full_matrices=False)
-    assert list(parts) == ["U", "singular values", "Vt"]
+    assert list(parts.keys()) == ["U", "singular values", "Vt"]
     assert type(parts["singular values"]).__name__ == "Numbers"
     assert np.allclose(parts["U"].as_numpy(), u) and np.allclose(parts["singular values"].as_numpy(), s)
     assert np.allclose(parts["Vt"].as_numpy(), vt)
