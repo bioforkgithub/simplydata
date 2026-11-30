@@ -1844,7 +1844,8 @@ def _band_legend(ctx):
 
 
 # ---------------------------------------------------------------- polar
-POLAR_DRAWN_AS = ("dots", "lines", "bars")  # draw_polar(drawn_as=) (matplotlib gallery batch 4)
+# draw_polar(drawn_as=): "lines" and "bars" (matplotlib gallery batch 4), "area" (radar, gallery batches 5-6)
+POLAR_DRAWN_AS = ("dots", "lines", "bars", "area")
 POLAR_BAR_SHARE = 0.8  # drawn_as="bars": a bar is this share of the smallest gap between two angles
 
 
@@ -1859,9 +1860,13 @@ def _polar_bar_width(thetas):
 
 
 def _draw_polar(ctx, angle, distance, colour, degrees, transparency=None, full_turn=None, compass=False,
-                drawn_as="dots"):
+                drawn_as="dots", names=False):
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, on_x=None, on_y=None, angle=angle, distance=distance, colour=group)
+    if names or drawn_as == "area":  # names round the circle, drawn_as="area" (matplotlib gallery batches 5-6)
+        from .gallery_3d_flow import draw_polar_more
+
+        return draw_polar_more(ctx, table, n, fixed, degrees, full_turn, compass, transparency, drawn_as, names)
     ax = ctx.ax
     if compass:  # a compass or a clock: 0 at the top, going round clockwise
         ax.set_theta_zero_location("N")
@@ -1906,11 +1911,17 @@ def _contour_format(decimals):
 
 
 def _draw_contour(ctx, x, y, z, filled, transparency=None, thickness=None, numbers=None, decimals=None,
-                  hatched=False, only_at=None, mark_side=None, pattern_colour=None):
+                  hatched=False, only_at=None, mark_side=None, pattern_colour=None, smoothed=False):
     table, n = frame_for(ctx.data, x=x, y=y, z=z)
-    gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_contour", keep_holes=True)
-    gz = np.ma.masked_invalid(gz)  # empty cells leave a hole (corner_mask=True: only the empty corners go)
     ax = ctx.ax
+    contourf, contour = ax.contourf, ax.contour
+    if smoothed:  # smoothed=: on matplotlib's finer triangles (matplotlib gallery batches 5-6)
+        from .gallery_3d_flow import smooth_contours
+
+        gx, gy, gz, contourf, contour = smooth_contours(ax, table, n, smoothed)
+    else:
+        gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_contour", keep_holes=True)
+    gz = np.ma.masked_invalid(gz)  # empty cells leave a hole (corner_mask=True: only the empty corners go)
     kw = dict(levels=10, cmap=cues.colour_map(ctx))
     if scales.wanted(ctx.settings):  # chart.use_colour_scale(...)
         cmap, norm, extend, levels = scales.scale_for(ctx, gz.compressed(), "draw_contour")
@@ -1927,15 +1938,15 @@ def _draw_contour(ctx, x, y, z, filled, transparency=None, thickness=None, numbe
     if filled:
         if hatched:  # a pattern for each band (contourf hatches=)
             kw["hatches"] = cues.HATCHES
-        shapes = ax.contourf(gx, gy, gz, alpha=opacity(transparency), **kw)
+        shapes = contourf(gx, gy, gz, alpha=opacity(transparency), **kw)
         if hatched and pattern_colour is not None:  # pattern_colour= (matplotlib gallery batch 3)
             shapes.set_hatchcolor(pattern_colour)
-        edges = ax.contour(shapes, colors="white", linewidths=0.5 if thickness is None else thickness,
+        edges = contour(shapes, colors="white", linewidths=0.5 if thickness is None else thickness,
                            alpha=0.6, linestyles="solid")
         if numbers:
             ax.clabel(edges, colors=matplotlib.rcParams["text.color"], **labels)
     else:
-        shapes = ax.contour(gx, gy, gz, alpha=opacity(transparency), linewidths=thickness, **kw)
+        shapes = contour(gx, gy, gz, alpha=opacity(transparency), linewidths=thickness, **kw)
         if numbers:
             ax.clabel(shapes, **labels)
     if mark_side is not None:  # ticks on one side of the lines (patheffects.withTickedStroke)
@@ -1952,8 +1963,15 @@ def _draw_contour(ctx, x, y, z, filled, transparency=None, thickness=None, numbe
     _remember(ctx, "contour", table, n, z=n["z"])
 
 
-def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=False, light=None):
+def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=False, light=None, colour=None,
+                  height_bands=False, triangles=None):
     table, n = frame_for(ctx.data, x=x, y=y, z=z)
+    from . import gallery_3d_flow as more_3d  # colour=, triangles_from=, walls and bands (gallery batches 5-6)
+
+    if triangles is not None:
+        surf, gz = more_3d.draw_surface_from_triangles(ctx, n, triangles, transparency, colour)
+        more_3d.finish_surface(ctx, table, n, surf, colour, gz)
+        return
     gx, gy, gz = _to_grid(table, n["x"], n["y"], n["z"], "draw_surface")
     ax = ctx.ax
     kw = dict(cmap=cues.colour_map(ctx), vmin=np.nanmin(gz), vmax=np.nanmax(gz))
@@ -1964,7 +1982,7 @@ def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=
     from . import more_charts  # as_wires= and with_height_lines= (charts phase, batch 2)
 
     if as_wires:
-        more_charts.draw_wires(ctx, gx, gy, gz, transparency)
+        more_3d.draw_wires(ctx, gx, gy, gz, transparency, way=as_wires, colour=colour)
     elif light is not None:  # light_from=: hill shading (LightSource.shade), north at the far end of y
         from matplotlib import colors as mcolors
 
@@ -1975,15 +1993,22 @@ def _draw_surface(ctx, x, y, z, transparency=None, as_wires=False, height_lines=
                         rstride=1, cstride=1, alpha=opacity(transparency))
         surf = _scalar_mappable(norm=norm, cmap=cmap)
         surf.simplydata_lit = True  # the faces' colours are fixed: a shared colour bar could not change them
+    elif colour is not None:  # colour="steelblue": one colour, no colour scale (matplotlib plot_surface(color=))
+        surf = ax.plot_surface(gx, gy, np.ma.masked_invalid(gz), linewidth=0, antialiased=True, color=colour,
+                               alpha=opacity(transparency))
     else:
         surf = ax.plot_surface(gx, gy, np.ma.masked_invalid(gz), linewidth=0, antialiased=True,
                                alpha=opacity(transparency), **kw)
-    if height_lines:
+    if height_lines in (True, "floor"):
         more_charts.draw_height_lines(ctx, gx, gy, gz, kw)
+    elif height_lines:
+        more_3d.draw_on_walls(ctx, gx, gy, gz, kw, height_lines, filled=False)
+    if height_bands:
+        more_3d.draw_on_walls(ctx, gx, gy, gz, kw, height_bands, filled=True)
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
     ax.set_zlabel(n["z"])
-    if not as_wires:
+    if not as_wires and colour is None:
         _colour_bar(ctx, surf, n["z"], shrink=0.6, pad=0.1, **({"extend": extend} if extend != "neither" else {}))
     ctx.store["grid"] = (gx, gy, gz)
     _remember(ctx, "surface", table, n, z=n["z"])
@@ -2015,7 +2040,7 @@ def _draw_dots_3d(ctx, x, y, z, colour, transparency=None):
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
     ax.set_zlabel(n["z"])
-    _remember(ctx, "dots_3d", table, n, z=n["z"])
+    _remember(ctx, "dots_3d", table, n, z=n["z"], fixed_colour=fixed)  # fixed_colour: draw_error_bars(column_z=)
 
 
 # ---------------------------------------------------------------- normal Q-Q dots
@@ -2158,7 +2183,7 @@ class ChartWords:
     @friendly
     def draw_bars(self: _Same, x=None, y=None, colour=None, show=AVERAGE_BY_DEFAULT, error=None,
                   stacked=False, sideways=False, transparency=None, hatched=False, drawn_as="bars",
-                  pattern_colour=None) -> _Same:
+                  pattern_colour=None, with_table_under=False) -> _Same:
         """Bars. chart.draw_bars(x="name", y="marks") (with sdata.get_example("marks"))
 
         colour="class" gives each group its own colour, or colour="blue" one colour.
@@ -2177,11 +2202,17 @@ class ChartWords:
         open box from the top of the first bar to its own value, like a hat, so the change shows (a hat graph).
         The first group (the base) is the one draw_bars lists first: numbers and dates from small to big (2020
         before 2021), words in the order they first appear (chart.order_legend(...) changes it).
+        with_table_under=True writes the numbers of the bars as a table under the chart: one row for each colour
+        group, one column for each x (matplotlib Axes.table).
         """
         from .more_charts import check_stacked
 
         self._check_choice("draw_bars", "drawn_as", drawn_as, BARS_DRAWN_AS)
         pattern_colour = check_pattern_colour("draw_bars", pattern_colour, hatched)
+        cues.check_switch("draw_bars", "with_table_under", with_table_under)
+        if with_table_under and (sideways is not False or drawn_as != "bars"):
+            raise SimplydataError("with_table_under=True puts a column of the table under each bar, so it needs "
+                                  'upright bars: no sideways=True or drawn_as="hats".')
         if drawn_as == "hats":
             return self._hat_bars(x, y, colour, show, error, stacked, sideways, transparency, hatched)
         stacked = check_stacked("draw_bars", stacked)
@@ -2218,9 +2249,15 @@ class ChartWords:
         if error:
             say_error(error)
         extra = {} if pattern_colour is None else {"pattern_colour": pattern_colour}
-        return self._add("bars", "draw", _draw_bars, x=x, y=y, colour=colour, show=show,
-                         error=error, stacked=stacked, sideways=sideways, transparency=transparency, hatched=hatched,
-                         **extra)
+        self._add("bars", "draw", _draw_bars, x=x, y=y, colour=colour, show=show,
+                  error=error, stacked=stacked, sideways=sideways, transparency=transparency, hatched=hatched,
+                  **extra)
+        if with_table_under:  # matplotlib gallery batches 5-6
+            from .gallery_3d_flow import _table_under_bars
+
+            # the table reads only the bars of this call (the step just added), not bars drawn by other words
+            return self._replace("bars_table_under", "extra", _table_under_bars, bars_step=self._steps[-1])
+        return self
 
     @friendly(renamed={"dots": "with_dots"})
     def draw_lines(self: _Same, x=None, y=None, colour=None, show="average", error=None, with_dots=False, dashed=False,
@@ -2330,7 +2367,8 @@ class ChartWords:
 
     @friendly(others={"with_ellipse": "with_oval"})
     def draw_dots(self: _Same, x=None, y=None, colour=None, size=None, shape=None, transparency=None,
-                  hollow=False, show=None, error=None, move_layer_by=None, with_oval=None) -> _Same:
+                  hollow=False, show=None, error=None, move_layer_by=None, with_oval=None,
+                  packed_together=False) -> _Same:
         """Dots (a scatter chart). chart.draw_dots(x="hours", y="marks") (with sdata.get_example("marks"))
 
         colour="class" colours dots by group. size="height" makes dots bigger for bigger
@@ -2350,12 +2388,37 @@ class ChartWords:
         It is the matplotlib gallery's confidence ellipse, from the averages, the spreads and the correlation of
         x and y, stretched to sqrt(chi2.ppf(0.95, 2)) = 2.45 standard deviations for 95 %:
           chart.draw_dots(x="flipper", y="mass", colour="species", with_oval=True)
+        packed_together=True (with size= a column, and no x= or y=) draws a circle for each row, as big as its
+        size, packed together without axes (packed bubbles); chart.write_names_on_dots("country") writes the names
+        in the circles.
         """
         oval = self._oval_share(with_oval)
         transparency = check_transparency("draw_dots", transparency)
         move = check_move("draw_dots", move_layer_by)
         extra = {"move_layer_by": move} if move else {}
         cues.check_switch("draw_dots", "hollow", hollow)
+        cues.check_switch("draw_dots", "packed_together", packed_together)
+        if packed_together:  # matplotlib gallery batches 5-6
+            from .gallery_3d_flow import PACK_MOST, _draw_packed_dots
+
+            if x is not None or y is not None or shape is not None or show is not None or error is not None \
+                    or hollow or move or oval is not None:
+                raise SimplydataError("packed_together=True packs the circles round the middle, with no axes, so it "
+                                      "takes size= and colour= only (no x=, y=, shape=, show=, error=, hollow=, "
+                                      "move_layer_by= or with_oval=).")
+            if not isinstance(size, str):
+                raise SimplydataError('packed_together=True makes each circle as big as its size, so it needs size= '
+                                      'a column, for example chart.draw_dots(size="emissions", colour="continent", '
+                                      "packed_together=True).")
+            group, _ = colour_role(self._data, colour)
+            check(self._data, size=size, colour=group)
+            _check_numbers(self._data, "draw_dots", size=size)
+            if len(self._data) > PACK_MOST:
+                raise SimplydataError(f"packed_together=True packs up to {PACK_MOST:,} circles, and this table has "
+                                      f"{len(self._data):,} rows. Keep the biggest first, for example with "
+                                      "table.keep_rows_where(...).")
+            self._need_axes("draw_dots")
+            return self._add("dots", "draw", _draw_packed_dots, size=size, colour=colour, transparency=transparency)
         x, y = single_list(x, y)
         if x is None or y is None:
             raise SimplydataError('.draw_dots() needs x= and y=, for example chart.draw_dots(x="hours", y="marks").')
@@ -2885,7 +2948,7 @@ class ChartWords:
     @friendly(renamed={"numbers": "with_numbers"})
     def draw_heatmap(self: _Same, x=None, y=None, value=None, with_numbers=False, cluster=False, transparency=None,
                      z=None, smoothed=False, with_true_spacing=False, only_non_zero=False, with_height_lines=False,
-                     light_from=None) -> _Same:
+                     light_from=None, drawn_as="cells", in_rings=False) -> _Same:
         """A grid of coloured squares, one colour for each number.
         chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True) (with sdata.get_example("weather"))
 
@@ -2906,8 +2969,34 @@ class ChartWords:
         light_from="top left" lights the map from that side, so slopes show as light and shadow (hill shading,
         matplotlib LightSource): "top", "top right", "right", "bottom right", "bottom", "bottom left", "left",
         "top left", or a compass angle in degrees.
+        drawn_as="squares by size" draws a square for each number instead, as big as the number, in the colour of
+        the end of the scale on its side of 0 (a Hinton diagram; normal "cells").
+        in_rings=True draws the squares as segments of rings (a bullseye): x= goes round, y= goes out from the
+        middle, each ring cut into as many segments as it has x values.
         """
         value = _value_or_z("draw_heatmap", value, z)
+        from .gallery_3d_flow import _draw_rings, _draw_squares_by_size, check_heatmap_shapes  # gallery 5-6
+
+        named_now = [r for r, v in (("x", x), ("y", y), ("value", value)) if v is not None]
+        check_heatmap_shapes(drawn_as, in_rings, named_now, {
+            "with_numbers": with_numbers, "cluster": cluster, "smoothed": smoothed not in (False, None),
+            "with_true_spacing": with_true_spacing, "only_non_zero": only_non_zero,
+            "with_height_lines": with_height_lines, "light_from": light_from is not None,
+            "transparency (a column)": isinstance(transparency, str)})
+        if drawn_as != "cells" or in_rings:
+            transparency = check_transparency("draw_heatmap", transparency)
+            if named_now and len(named_now) < 3 and named_now != ["x", "value"]:
+                raise SimplydataError('.draw_heatmap() needs all three of x=, y= and value=, for example\n'
+                                      '    chart.draw_heatmap(x="month", y="city", value="rain")')
+            if named_now:
+                check(self._data, x=x, y=y, value=value)
+                _check_numbers(self._data, "draw_heatmap", value=value)
+            if in_rings:
+                self._need_axes("draw_heatmap", "polar")
+                return self._add("heatmap", "draw", _draw_rings, x=x, y=y, value=value, transparency=transparency)
+            self._need_axes("draw_heatmap")
+            return self._add("heatmap", "draw", _draw_squares_by_size, x=x, y=y, value=value,
+                             transparency=transparency)
         see_through = isinstance(transparency, str)
         if not see_through:
             transparency = check_transparency("draw_heatmap", transparency)
@@ -3091,9 +3180,17 @@ class ChartWords:
         and a legend) or "bars" (one bar per row from the centre out, each 0.8 of the smallest gap between two
         angles wide, at most a quarter turn):
           chart.draw_polar(angle="wind_direction", distance="wind_speed", drawn_as="bars")
+        A column of names in angle= gives each name its own spoke, evenly spaced from the top, going round
+        clockwise: chart.draw_polar(angle="skill", distance="score", colour="player", drawn_as="area") is a radar
+        (spider, star) chart. drawn_as="area" joins each group's points round the circle into a closed shape and
+        fills it; with names, drawn_as="lines" closes the loop the same way without the fill, and drawn_as="bars"
+        draws one bar per spoke.
         """
         self._check_choice("draw_polar", "drawn_as", drawn_as, POLAR_DRAWN_AS)
         transparency = check_transparency("draw_polar", transparency)
+        from .gallery_3d_flow import check_polar_names  # matplotlib gallery batches 5-6
+
+        names = check_polar_names(self._data, angle, full_turn, degrees)
         self._yes_no("draw_polar", degrees=degrees)
         turn = None
         if full_turn is not None:
@@ -3103,7 +3200,7 @@ class ChartWords:
                                 'chart.draw_polar(angle="current_direction", distance="depth", full_turn=360)')
         from ..table.places import looks_like_direction
 
-        compass = turn is not None or looks_like_direction(angle)
+        compass = turn is not None or (not names and looks_like_direction(angle))
         if degrees is False and turn is not None:
             print("Note: full_turn= says how big a turn is, so degrees=False is not used.")
         if degrees is False and turn is None:
@@ -3114,7 +3211,7 @@ class ChartWords:
             )
         group, _ = colour_role(self._data, colour)
         check(self._data, angle=angle, distance=distance, colour=group)
-        _check_numbers(self._data, "draw_polar", angle=angle, distance=distance)
+        _check_numbers(self._data, "draw_polar", angle=None if names else angle, distance=distance)
         if drawn_as == "bars" and isinstance(angle, str) and isinstance(distance, str):
             used = self._data.dropna(subset=[angle, distance])[angle]
             if used.duplicated().any():
@@ -3123,7 +3220,7 @@ class ChartWords:
                                       "is in more than one row, so their bars would hide each other. Keep one row for "
                                       "each angle (table.find_total_of(...) or find_average_of(...)), or draw dots.")
         self._need_axes("draw_polar", "polar")
-        extra = {} if drawn_as == "dots" else {"drawn_as": drawn_as}
+        extra = {k: v for k, v in (("drawn_as", drawn_as), ("names", names)) if v not in ("dots", False)}
         return self._add("polar", "draw", _draw_polar, angle=angle, distance=distance,
                          colour=colour, degrees=degrees, transparency=transparency, full_turn=turn, compass=compass,
                          **extra)
@@ -3139,7 +3236,7 @@ class ChartWords:
     @friendly
     def draw_contour(self: _Same, x=None, y=None, z=None, filled=True, transparency=None, thickness=None,
                      value=None, with_numbers=None, with_decimals=None, hatched=False, only_at=None,
-                     mark_side=None, pattern_colour=None) -> _Same:
+                     mark_side=None, pattern_colour=None, smoothed=False) -> _Same:
         """A map where each colour band joins places with the same height.
         chart.draw_contour(x="east", y="north", z="height") (with sdata.get_example("island"))
 
@@ -3156,8 +3253,14 @@ class ChartWords:
         draws short ticks on that side of the lines, for example the side where a limit is kept.
         transparency=0.3 lets what is under it show through; thickness= sets the width of the lines.
         value= means the same as z=, as on draw_heatmap.
+        smoothed=True joins the points with curves instead of straight lines: they are joined by triangles, the
+        thin triangles at the edge are left out and each triangle is cut finer (smooth lines from few scattered
+        points; matplotlib TriAnalyzer, UniformTriRefiner and CubicTriInterpolator; experts: smoothed="geom").
         """
         z = _value_or_z("draw_contour", z, value, first="z", second="value")
+        from .gallery_3d_flow import check_smoothed_contour  # matplotlib gallery batches 5-6
+
+        smoothed = check_smoothed_contour(smoothed)
         transparency = check_transparency("draw_contour", transparency)
         thickness = check_thickness("draw_contour", thickness)
         self._yes_no("draw_contour", filled=filled, hatched=hatched)
@@ -3190,7 +3293,7 @@ class ChartWords:
         self._xyz("draw_contour", x, y, z)
         self._need_axes("draw_contour")
         extra = {k: v for k, v in (("numbers", with_numbers), ("decimals", with_decimals), ("hatched", hatched),
-                                   ("only_at", only_at), ("mark_side", mark_side))
+                                   ("only_at", only_at), ("mark_side", mark_side), ("smoothed", smoothed))
                  if v is not None and v is not False}  # "is": with_decimals=0 is kept (0 == False)
         if pattern_colour is not None:
             extra["pattern_colour"] = pattern_colour
@@ -3201,7 +3304,8 @@ class ChartWords:
 
     @friendly
     def draw_surface(self: _Same, x=None, y=None, z=None, transparency=None, as_wires=False,
-                     with_height_lines=False, value=None, light_from=None) -> _Same:
+                     with_height_lines=False, value=None, light_from=None, colour=None, with_height_bands=False,
+                     triangles_from=None) -> _Same:
         """A 3D landscape: z= is how high the ground is.
         chart.draw_surface(x="east", y="north", z="height") (with sdata.get_example("island"))
 
@@ -3212,17 +3316,38 @@ class ChartWords:
         light_from="top left" lights the landscape from that side (hill shading, matplotlib LightSource; "top" is
         the far end of y): "top", "top right", "right", ... or a compass angle in degrees.
         value= means the same as z=.
+        as_wires="along x" (or "along y") draws the lines one way only. with_height_lines="walls" throws the lines
+        of equal height onto the two back walls of the box, where they show the shape of the surface seen from the
+        side ("floor and walls": both; "floor" is the same as True); with_height_bands= takes the same places and
+        fills the bands between the lines instead (matplotlib contour and contourf with zdir= and offset=).
+        colour="steelblue" draws the surface in one colour, with no colour scale.
+        triangles_from=["angle", "width"] joins the points as they lie in those two columns, for shapes that bend
+        back over themselves (a strip, a ring); a table of triangles from table.find_triangles_between_points works
+        too (matplotlib plot_trisurf with triangles=).
         """
         z = _value_or_z("draw_surface", z, value, first="z", second="value")
         transparency = check_transparency("draw_surface", transparency)
-        self._yes_no("draw_surface", as_wires=as_wires, with_height_lines=with_height_lines)
+        from . import gallery_3d_flow as more_3d  # matplotlib gallery batches 5-6
+
+        as_wires = more_3d.check_wires(as_wires)
+        with_height_lines = more_3d.check_height_places("draw_surface", "with_height_lines", with_height_lines)
+        with_height_bands = more_3d.check_height_places("draw_surface", "with_height_bands", with_height_bands)
+        colour = more_3d.check_one_colour("draw_surface", self._data, colour)
         light = check_light("draw_surface", light_from)
         if light is not None and as_wires:
             raise SimplydataError("light_from= lights the faces of the landscape, and as_wires=True draws no faces. "
                                   "Choose one.")
+        if light is not None and colour is not None:
+            raise SimplydataError("light_from= colours the landscape by its height, lit from one side, and colour= "
+                                  "gives it one colour. Choose one.")
+        triangles = more_3d.check_triangles_from("draw_surface", self._data, triangles_from)
+        if triangles is not None and (as_wires or light is not None or with_height_lines or with_height_bands):
+            raise SimplydataError("triangles_from= draws the surface from triangles, so it takes no as_wires=, "
+                                  "light_from=, with_height_lines= or with_height_bands= (they need a grid).")
         self._xyz("draw_surface", x, y, z)
         self._need_axes("draw_surface", "3d")
-        extra = {"light": light} if light is not None else {}
+        extra = {k: v for k, v in (("light", light), ("colour", colour), ("height_bands", with_height_bands),
+                                   ("triangles", triangles)) if v is not None and v is not False}
         return self._add("surface", "draw", _draw_surface, x=x, y=y, z=z, transparency=transparency,
                          as_wires=as_wires, height_lines=with_height_lines, **extra)
 
@@ -3234,9 +3359,14 @@ class ChartWords:
         colour="class" gives each group its own colour; a number column with many values
         gets a colour scale (chart.use_colour_scale(...) chooses it).
         transparency=0.5 makes dots half see-through (0 is solid).
+        A number instead of a column puts every dot at that place, flat on that wall of the box:
+        chart.draw_dots_3d(x="hours", y=0, z="marks") draws the dots on the wall where y is 0.
         """
         transparency = check_transparency("draw_dots_3d", transparency)
         group, _ = colour_role(self._data, colour)
+        from .gallery_3d_flow import flat_places  # a number = a wall (matplotlib gallery batches 5-6)
+
+        x, y, z = flat_places("draw_dots_3d", self._data, x, y, z)
         self._xyz("draw_dots_3d", x, y, z, colour=group)
         self._need_axes("draw_dots_3d", "3d")
         return self._add("dots_3d", "draw", _draw_dots_3d, x=x, y=y, z=z, colour=colour,

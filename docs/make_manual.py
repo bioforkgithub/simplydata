@@ -209,6 +209,15 @@ UNDERNEATH = {
     "draw_residual_dots": "seaborn (residplot)",
     "draw_event_lines": "matplotlib (Axes.eventplot)",
     "draw_bars_3d": "matplotlib (Axes3D.bar3d)",
+    # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
+    "draw_contour_3d": "matplotlib (Axes3D.contour and contourf; tricontour and tricontourf for scattered points)",
+    "draw_sticks_3d": "matplotlib (Axes3D.stem)",
+    "draw_cubes_3d": "matplotlib (Axes3D.voxels; Axes3D.contourf with zdir= and offset= for drawn_as=\"outside faces\")",
+    "draw_flow_arrows": "matplotlib (Axes.quiver and quiverkey; barbs; streamplot)",
+    "draw_flow_arrows_3d": "matplotlib (Axes3D.quiver)",
+    "use_log_scale_z": "matplotlib (Axes3D.set_zscale(\"log\"), or \"symlog\")",
+    "draw_triangles_between_points": "matplotlib (tri.Triangulation, Axes.triplot; tripcolor for colour=)",
+    "draw_flow_bands": "matplotlib (sankey.Sankey: add(flows=, labels=, orientations=, prior=, connect=), finish)",
     "get_numbers_drawn": "matplotlib (the drawn artists: Line2D.get_xydata, PathCollection.get_offsets, BarContainer, "
                          "LineCollection.get_segments, fill_between paths, QuadMesh arrays, Wedge)",
     # chart types
@@ -1406,7 +1415,10 @@ _FACT_WORDS = {"bars": "the bars", "bar_colour_groups": "which bars share a colo
                "ax_lines": "the straight lines right across the chart", "tick_places": "where the ticks are",
                "background": "the background colour of the plot",
                "hexagons": "the places and counts of the hexagons",
-               "faces_3d": "the corners of the 3D shapes"}
+               "faces_3d": "the corners of the 3D shapes",
+               # matplotlib gallery batches 5-6
+               "arrows": "the arrows (where each starts and its parts)", "lines_3d": "the ends of the 3D lines",
+               "tables": "the words of the table in the chart"}
 
 
 def _checked(entry) -> str:

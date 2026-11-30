@@ -640,14 +640,34 @@ class ExtraChartWords:
         return self._add("draw_event_lines", "draw", _draw_event_lines, x=x, y=y, colour=colour, thickness=thickness)
 
     @friendly
-    def draw_bars_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None) -> _Same:
+    def draw_bars_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, drawn_as="bars",
+                     with_bins=None) -> _Same:
         """Bars standing in a 3D box: one bar for each row, as high as z.
         chart.draw_bars_3d(x="month", y="city", z="rain") (with sdata.get_example("weather"))
 
         x= and y= are where each bar stands (numbers, or names along the axis), z= its height. Each
         place needs one row. 3D bars hide each other: a heat map is often clearer.
+        drawn_as="flat bars" draws one flat bar chart for each y, standing one behind the other, each in its own
+        colour (matplotlib Axes3D.bar with zdir="y").
+        with_bins=10, without z=, counts the rows in each square of 10 ranges of x and 10 of y and draws a bar as
+        high as the count: a histogram of two columns (NumPy histogram2d, matplotlib Axes3D.bar3d).
         """
         transparency = check_transparency("draw_bars_3d", transparency)
+        from .gallery_3d_flow import _draw_flat_bars_3d, _draw_histogram_3d, check_bars_3d  # gallery batches 5-6
+
+        bins = check_bars_3d(z, drawn_as, with_bins)
+        if bins is not None:
+            if x is None or y is None:
+                raise SimplydataError('.draw_bars_3d(with_bins=) needs x= and y=, for example '
+                                      'chart.draw_bars_3d(x="hours", y="marks", with_bins=10).')
+            _check_colour_name("draw_bars_3d", colour)
+            check(self._data, x=x, y=y)
+            from .charts import _check_numbers
+
+            _check_numbers(self._data, "draw_bars_3d", x=x, y=y)
+            self._need_axes("draw_bars_3d", "3d")
+            return self._add("draw_bars_3d", "draw", _draw_histogram_3d, x=x, y=y, bins=bins, colour=colour,
+                             transparency=transparency)
         if x is None or y is None or z is None:
             raise SimplydataError('.draw_bars_3d() needs x=, y= and z=, for example '
                                   'chart.draw_bars_3d(x="class", y="subject", z="marks").')
@@ -657,5 +677,6 @@ class ExtraChartWords:
 
         _check_numbers(self._data, "draw_bars_3d", z=z)
         self._need_axes("draw_bars_3d", "3d")
-        return self._add("draw_bars_3d", "draw", _draw_bars_3d, x=x, y=y, z=z, colour=colour,
+        draw = _draw_flat_bars_3d if drawn_as == "flat bars" else _draw_bars_3d
+        return self._add("draw_bars_3d", "draw", draw, x=x, y=y, z=z, colour=colour,
                          transparency=transparency)

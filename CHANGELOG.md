@@ -112,6 +112,53 @@ Plain messages now stop `with_one_colour_bar=` on charts with other `log_from=` 
 options `draw_heatmap` would otherwise ignore, colour groups on a two-column `draw_spectrum`, and the old
 `draw_spectrum("signal", "time")`.
 
+### Added: matplotlib gallery, batches 5 and 6 (3D charts, triangle meshes, flow arrows, Sankey bands and specialty charts) (2026-11-29)
+
+The jobs of the gallery examples of these families can now be drawn with simplydata words (names approved by Manish
+2026-11-29). Map projections wait for the maps phase and the picture examples for the images phase; cubes on a curved
+grid are left to `chart.as_matplotlib()`. Eight new words:
+
+- `chart.draw_contour_3d(x=, y=, z=)`: lines of equal height at their own height in a 3D box (filled bands normally;
+  `drawn_as="ribbons"` pulls the lines out into ribbons); scattered points are joined by triangles.
+- `chart.draw_sticks_3d(x=, y=, z=)`: a stick from the floor up to each point (a 3D stem chart).
+- `chart.draw_cubes_3d(x=, y=, z=)`: cubes in a 3D grid (voxels); `block.start_chart().draw_cubes_3d()` on a block
+  with three directions; `drawn_as="outside faces"` colours the outside of a box of values.
+- `chart.draw_flow_arrows(x=, y=, part_x=, part_y=)` (`x_part=`, `y_part=` too): an arrow at each point (a vector
+  field), from the parts, from `direction=` and `speed=`, or up the slope of a value (`slope_of=`);
+  `drawn_as="wind barbs"` and `"flow lines"` (streamlines), `legend_arrow=` with `unit=`, `at_true_length=True`,
+  `colour_changes_with="speed"`.
+- `chart.draw_flow_arrows_3d(...)`: arrows in a 3D box.
+- `chart.use_log_scale_z()`: a log scale on the height of a 3D chart.
+- `chart.draw_triangles_between_points(x=, y=)`: the triangles that join scattered points (or your own,
+  `triangles_from=`), coloured by a column with `colour=`, blended with `smoothed=True`.
+- `chart.draw_flow_bands(links_from=, links_to=, strength=)`: a Sankey diagram.
+
+New options and values:
+
+- `draw_surface`: `colour=` (one colour), `with_height_lines="walls"` / `"floor and walls"`, `with_height_bands=`,
+  `as_wires="along x"` / `"along y"`, `triangles_from=` (shapes that bend back over themselves).
+- `draw_contour(smoothed=True)`: smooth lines from few scattered points (finer triangles, curved values).
+- `draw_lines_3d`: `with_band_between=True`, `filled_down=True` with `down_to=` (a waterfall chart).
+- `draw_bars_3d`: `drawn_as="flat bars"` (one flat bar chart behind another), `with_bins=` (a histogram of two
+  columns as 3D bars).
+- `look_from(from_far_away=True)`: no perspective. `write_note(z=)`: a note at x, y, z in a 3D chart.
+- `draw_error_bars(column_z=)`: error bars up and down a 3D chart.
+- `draw_polar`: names in `angle=` give one spoke each (a radar chart); `drawn_as="area"` fills each group's shape.
+  With names, `drawn_as="lines"` closes each loop without the fill and `drawn_as="bars"` draws one bar per spoke;
+  `write_note(across_chart=True)` also works on a 3D chart.
+- `draw_heatmap`: `drawn_as="squares by size"` (a Hinton diagram), `in_rings=True` (a bullseye).
+- `draw_dots(packed_together=True)`: packed bubbles. `draw_bars(with_table_under=True)`: the numbers under the bars.
+- A number in `x=`, `y=` or `z=` of `draw_dots_3d` and `draw_lines_3d` puts the points flat on that wall of the box.
+- Pointers from matplotlib names: `quiver`, `quiverkey`, `barbs`, `streamplot`, `voxels`, `triplot`, `Triangulation`,
+  `tripcolor`, `Sankey`, `table`, and for 3D charts (`Axes3D.`) `contour`, `stem`, `voxels`, `quiver`, `set_zscale`,
+  `set_proj_type`, `errorbar`, `text` and `fill_between`.
+
+Fixed:
+
+- `write_note(x=, y=)` on a 3D chart drew the note at a wrong place; it now takes `z=`, and without it says so.
+- `write_note(where=)` on a 3D chart stopped with a library error.
+- The numbers on a log axis of a 3D chart are written plainly (2, 3, 20), not as "2 x 10^0".
+
 ### Changed: the Python words on all pairs of rows check their memory first (same answers; plain limits on very large data) (memory batch 2, 2026-11-28)
 
 Each Python word that works on all pairs of rows, or makes a table of rows x rows, now works out its working memory

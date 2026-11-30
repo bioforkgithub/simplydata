@@ -7256,3 +7256,172 @@ BASIS["write_note across_chart="] = _b(
     "Leave it out for a note at x, y or at where=; the angle and size of your own: chart.as_matplotlib().",
     "Showing results: big, faint and slanted, the mark is seen on every part of the chart without hiding the data.",
     (), "P5", "No place, arrow or frame with it.", "starting value")
+
+# ---------------------------------------------------------------- matplotlib gallery, batches 5-6 (names approved by
+# Manish 2026-11-29): 3D charts, triangle meshes, flow arrows, Sankey bands and specialty charts
+BASIS["draw_contour_3d"] = _b(
+    "Filled bands at their own height in the 3D box, 10 levels chosen by matplotlib (Axes3D.contourf; tricontourf "
+    "on matplotlib's Delaunay triangles for scattered points), as draw_contour.",
+    "filled=False (lines, Axes3D.contour); chart.use_colour_scale(steps=) for your own levels.",
+    "Showing results: the same levels as the flat contour map, so the two charts agree.", (), "P3",
+    "At least 3 points with x, y and z.", "convention")
+BASIS['draw_contour_3d drawn_as="ribbons"'] = _b(
+    "Each level line pulled out into a ribbon that reaches down (matplotlib contour(extend3d=True)).",
+    "\"lines\" (normal).",
+    "Showing results: the ribbons show at which height each line lies when seen from the side.", (), "P3",
+    "Needs filled=False: matplotlib pulls out lines, not bands.", "convention")
+BASIS["draw_sticks_3d"] = _b(
+    "A stick from 0 up to each point with a dot on top and no base line (matplotlib Axes3D.stem, basefmt=\" \"), "
+    "in the chart's first colour.",
+    "colour= a column (one stem set per group) or one colour name; transparency=, thickness=.",
+    "Showing results: the stick ties each point to its place on the floor, so its height reads clearly.", (), "P5",
+    "", "starting value")
+BASIS["draw_cubes_3d"] = _b(
+    "A cube centred on each whole-number place (corners half-way between; matplotlib Axes3D.voxels with corner "
+    "arrays), so the axes show the table's own numbers; edges a darker shade of the cube's colour.",
+    "colour= a column of groups or numbers, or one colour name; drawn_as=\"outside faces\"; transparency=.",
+    "Showing results: centring each cube on its number keeps a cube at 3 between 2.5 and 3.5, as a bar stands on "
+    "its place.", (), "P5", "Whole numbers in x=, y= and z=; one row for each place; the memory of the grid is "
+    "checked first.", "starting value")
+BASIS["draw_flow_arrows"] = _b(
+    "slope_of=: on a full grid the slope by NumPy gradient (central differences inside, one-sided at the edges), in "
+    "the units of x and y; on scattered points the slope of matplotlib's CubicTriInterpolator (kind \"min_E\") at "
+    "each point. The arrows are matplotlib quiver's, which scales their lengths to fit the chart.",
+    "part_x= and part_y= (your own parts), or direction= and speed=; at_true_length=True; transparency=.",
+    "Showing results: central differences are NumPy's standard slope of gridded values, and the cubic slope on "
+    "triangles is the one of the matplotlib gallery's Trigradient example.", (), "P3",
+    "One way to know the arrows: the parts, direction and speed, or slope_of=.", "convention")
+BASIS["draw_flow_arrows direction="] = _b(
+    "direction= in compass degrees, the way the flow goes (0 north, up; 90 east, right): the part along x is "
+    "speed x sin(direction), along y speed x cos(direction).",
+    "part_x= and part_y= for parts you have; wind given as where it comes from needs 180 added first.",
+    "Showing results: an arrow points where the flow goes, as currents are given; meteorology gives wind as "
+    "where it comes from, which the help says.", (), "P5", "Both direction= and speed=.", "starting value")
+BASIS['draw_flow_arrows drawn_as="flow lines"'] = _b(
+    "Lines that follow the flow (matplotlib streamplot, density=1.2, lines 1 point wide), on the points as they are "
+    "when they make an evenly spaced grid, else on a 50 x 50 grid joined by straight-line interpolation (SciPy "
+    "griddata).",
+    "\"arrows\" (normal) or \"wind barbs\"; colour_changes_with=\"speed\".",
+    "Showing results: streamplot needs an evenly spaced grid; linear interpolation adds no bumps of its own.", (),
+    "P3", "Not with colour= a column.", "convention")
+BASIS["draw_flow_arrows legend_arrow="] = _b(
+    "A key arrow inside the bottom right corner (matplotlib quiverkey at 0.80, 0.04 of the chart), with its length "
+    "and unit= written on its right.",
+    "Leave it out: no key.",
+    "Showing results: a key inside the chart is read next to the arrows it measures.", (), "P5",
+    "Only with arrows (not wind barbs or flow lines); unit= needs legend_arrow=.", "starting value")
+BASIS["draw_flow_arrows_3d"] = _b(
+    "Each arrow as long as its parts in the units of the axes (matplotlib Axes3D.quiver, length=1, "
+    "normalize=False), its head 0.3 of its length.",
+    "Scale the parts in the table first (table.add_column) to make the arrows longer or shorter; colour= a column "
+    "of groups or numbers (draw_dots_3d's rule), or one colour name; transparency=.",
+    "Showing results: arrows at their true length can be measured against the axes.", (), "P5", "",
+    "starting value")
+BASIS["use_log_scale_z"] = _b(
+    "matplotlib Axes3D.set_zscale(\"log\"), with the numbers written plainly (2, 20, 200) instead of \"2 x 10^1\"; "
+    "matplotlib's own choice of which ticks get a number is kept.",
+    "through_zero=True (\"symlog\").",
+    "Showing results: plain numbers are read without decoding powers of ten, as on flat charts.", (), "P5",
+    "Every height above 0, or a plain message.", "starting value")
+BASIS["draw_triangles_between_points"] = _b(
+    "The Delaunay triangles of the points (matplotlib Triangulation), drawn as thin lines with a small dot at each "
+    "point (triplot).",
+    "triangles_from= your own triangles or two other columns; colour= to fill them; transparency=, thickness=.",
+    "Showing results: Delaunay triangles avoid thin slivers, the same triangles as "
+    "table.find_triangles_between_points.", (), "P3", "At least 3 points not on one line.", "convention")
+BASIS["draw_triangles_between_points colour="] = _b(
+    "Each triangle coloured by the average of its three corners (matplotlib tripcolor shading=\"flat\") on a scale "
+    "from the smallest to the biggest value at the points, the edges drawn faintly over it.",
+    "smoothed=True blends between the corners (shading=\"gouraud\"); colour= one colour name.",
+    "Showing results: a scale over the points' own values lets the colour bar show the table's numbers.", (), "P5",
+    "A column of numbers.", "starting value")
+BASIS["draw_flow_bands"] = _b(
+    "matplotlib's Sankey class: one piece for each place that gets bands and sends them on, joined to the place it "
+    "gets its flow from (prior=, connect=); a start with one band out is a named band into a piece (else a piece "
+    "itself), an end a named band out (or a piece of its own when a start with one band out also flows into it); "
+    "the widest piece is 1 wide; the first band in and out goes straight on, the others from above and below; "
+    "each piece in its own colour, 0.2 see-through.",
+    "strength= the amounts (each row counts 1 without it); colour= one colour name, or a column with one value for "
+    "each piece's place; transparency=.",
+    "Showing results: matplotlib's Sankey diagrams join pieces one after the other, so a flow that splits and "
+    "joins again, or a loop, is refused with a pointer to chart.as_matplotlib().", (), "P3",
+    "Amounts of 0 or more; one place to start from; every band in the drawing, or a plain message.", "convention")
+BASIS["draw_surface with_height_bands="] = _b(
+    "Filled bands of equal height thrown onto the floor (at the lowest height) and, with \"walls\", onto the two "
+    "walls seen behind the surface from the usual angle (the smallest x and the largest y): matplotlib contourf "
+    "with zdir= and offset=, as the gallery's projected contours.",
+    "\"floor\" (or True), \"walls\", \"floor and walls\"; with_height_lines= for lines.",
+    "Showing results: on the walls the bands show the surface's shape seen from the side.", (), "P3",
+    "Not with triangles_from= (needs a grid).", "convention")
+BASIS['draw_surface as_wires="along x"'] = _b(
+    "Only the lines that run along x, one for each y (matplotlib plot_wireframe ccount=0); \"along y\" the others "
+    "(rcount=0).",
+    "True (both ways).",
+    "Showing results: lines one way only show a series of profiles, as the gallery's wire frame in one direction.",
+    (), "P3", "", "convention")
+BASIS["draw_contour smoothed="] = _b(
+    "The points joined by Delaunay triangles, the thin triangles at the edge left out (circle ratio below 0.01, "
+    "matplotlib TriAnalyzer.get_flat_tri_mask), each triangle cut into 64 (UniformTriRefiner subdiv=3) with curved "
+    "values in between (CubicTriInterpolator kind \"min_E\"), as the gallery's smooth Delaunay example.",
+    "smoothed=\"geom\" (kind \"geom\"); False (straight lines between the points).",
+    "Showing results: few scattered points give jagged straight-line contours; the cubic refinement smooths them "
+    "without moving the values at the points.", (), "P3", "The memory of the finer triangles is checked first.",
+    "convention")
+BASIS["draw_lines_3d with_band_between="] = _b(
+    "A band between the first group's line and the second's, point by point (matplotlib Axes3D.fill_between), in "
+    "the first group's colour, see-through (transparency 0.4 normally), behind the lines.",
+    "transparency= for the band and lines.",
+    "Showing results: a light band keeps both edges in view.", (), "P5",
+    "colour= a column of exactly two groups, with the same number of rows.", "starting value")
+BASIS["draw_lines_3d filled_down="] = _b(
+    "Each line filled down to 0 (down_to= another height; matplotlib Axes3D.fill_between(x, y, z, x, y, level)), in "
+    "its group's colour, see-through, behind the lines.",
+    "down_to= the level filled to.",
+    "Showing results: curves set one behind another read as a waterfall when each is filled down.", (), "P5", "",
+    "starting value")
+BASIS['draw_bars_3d drawn_as="flat bars"'] = _b(
+    "One flat bar chart for each y, standing at that y (matplotlib Axes3D.bar with zdir=\"y\"), each in its own "
+    "colour, bars 0.8 of the gap between places wide.",
+    "\"bars\" (normal: boxes).",
+    "Showing results: flat bars in rows hide each other less than boxes.", (), "P3",
+    "One row for each place.", "convention")
+BASIS["draw_bars_3d with_bins="] = _b(
+    "Equal ranges from the smallest to the biggest value of x and of y (NumPy histogram2d), a bar as high as the "
+    "count in each square, 0.8 of the square with a gap round it (matplotlib Axes3D.bar3d).",
+    "with_bins= how many ranges each way; draw_hexagon_bins or draw_heatmap show the same counts flat.",
+    "Showing results: equal ranges are NumPy's and matplotlib's standard bins.", (), "P3",
+    "No z=: the count is the height.", "convention")
+BASIS["draw_error_bars column_z="] = _b(
+    "Error bars up and down from your column (two columns: below, above), in the dots' colours, with short caps "
+    "(matplotlib Axes3D.errorbar zerr=).",
+    "column_z= two columns for sizes that differ below and above.",
+    "Showing results: the sizes you worked out are drawn as they are.", (), "P5",
+    "After draw_dots_3d; not with column=, column_x=, every= or with_arrow=.", "starting value")
+BASIS['draw_polar drawn_as="area"'] = _b(
+    "Names in angle= get one spoke each, evenly spaced in the order they first appear, starting at the top and "
+    "going round clockwise; each group's points are joined round in order of angle, closed and filled see-through "
+    "(transparency 0.75) with the edge solid (matplotlib plot and fill on polar axes).",
+    "\"dots\" (normal); numbers in angle= keep their own angles.",
+    "Showing results: a radar chart is read from the top, clockwise; a see-through fill keeps the groups behind "
+    "in view.", (), "P5", "Names in angle= take no full_turn= or degrees=.", "starting value")
+BASIS['draw_heatmap drawn_as="squares by size"'] = _b(
+    "A square for each number, its area in proportion to the size of the number (the biggest 0.95 of its cell), "
+    "above 0 in the top end of the two-sided colour scale and below 0 in the bottom end; 0 draws nothing (a Hinton "
+    "diagram, matplotlib Rectangle patches).",
+    "\"cells\" (normal); chart.use_colour_scale(...) for the two colours.",
+    "Showing results: area, not side, is in proportion to the number, so big numbers do not look bigger than they "
+    "are.", (), "P5", "Takes no with_numbers=, cluster=, smoothed= or the other cell options.", "starting value")
+BASIS["draw_heatmap in_rings="] = _b(
+    "On polar axes the first y is the ring in the middle, each ring cut into as many equal segments as it has x "
+    "values, starting at the top and going round clockwise (matplotlib Axes.bar with width= and bottom=, as the "
+    "gallery's bullseye).",
+    "Leave it out: square cells.",
+    "Showing results: as the 17 segments of the heart's left ventricle are drawn.", (), "P3",
+    "Needs x=, y= and value=.", "convention")
+BASIS["draw_bars with_table_under="] = _b(
+    "The numbers of the bars as a table under the chart (matplotlib Axes.table, loc=\"bottom\"), written as on a "
+    "heat map (whole numbers as they are, others to 3 figures at most): one row for each colour group, one column "
+    "for each place; the names along x move into the table and the legend goes.",
+    "Leave it out: no table; write_numbers_on_bars() writes them on the bars.",
+    "Showing results: the table gives the exact numbers next to the bars.", (), "P5",
+    "Upright bars (no sideways= or drawn_as=\"hats\").", "starting value")
