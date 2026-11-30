@@ -446,7 +446,7 @@ class NumPySharedWords:
             kind = "length" if kind is None else kind
             if is_number(kind) and not isinstance(kind, bool):
                 order, said = float(kind), f"the {say(kind)}-norm"
-            elif kind in VECTOR_SIZES:
+            elif isinstance(kind, str) and kind in VECTOR_SIZES:
                 order, said = VECTOR_SIZES[kind], f"the {kind}"
             else:
                 raise choice_error("find_size", "kind", kind, list(VECTOR_SIZES))
@@ -455,7 +455,7 @@ class NumPySharedWords:
                   f"ord={order!r})")
             return found
         kind = "frobenius" if kind is None else kind
-        if kind not in GRID_SIZES:
+        if not isinstance(kind, str) or kind not in GRID_SIZES:
             raise choice_error("find_size", "kind", kind, list(GRID_SIZES))
         found = float(np.linalg.matrix_norm(values, ord=GRID_SIZES[kind]))
         print(f"The size of the grid, the {kind}: {found:.10g}   (NumPy linalg.matrix_norm, ord={GRID_SIZES[kind]!r})")

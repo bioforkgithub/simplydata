@@ -467,7 +467,7 @@ class NumPyGridWords:
         kind="frobenius", "biggest column total", "biggest row total" or "nuclear" use those sizes of the grid and
         its inverse instead. Nothing changes.
         """
-        if kind not in CONDITION_KINDS:
+        if not isinstance(kind, str) or kind not in CONDITION_KINDS:
             raise choice_error("find_condition_number", "kind", kind, list(CONDITION_KINDS))
         values = self._no_empty_cells("find_condition_number")
         if kind != "biggest stretch" and values.shape[0] != values.shape[1]:

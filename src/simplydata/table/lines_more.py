@@ -629,8 +629,8 @@ def read_dose_kind(of_kind, outcome) -> str:
     if of_kind is None:
         return "2 parameter log-logistic" if outcome == "yes or no" else "4 parameter log-logistic"
     key = of_kind.strip().lower() if isinstance(of_kind, str) else of_kind
-    key = DOSE_SPELLINGS.get(key, key)
-    if key not in DOSE_KINDS:
+    key = DOSE_SPELLINGS.get(key, key) if isinstance(key, str) else key
+    if not isinstance(key, str) or key not in DOSE_KINDS:
         raise choice_error("fit_dose_response", "of_kind", of_kind, list(DOSE_KINDS))
     if key == "2 parameter log-logistic" and outcome != "yes or no":
         raise SimplydataError('of_kind="2 parameter log-logistic" (limits fixed at 0 and 1) goes with outcome="yes or '

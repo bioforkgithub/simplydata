@@ -427,7 +427,7 @@ class SolvingWords:
 
         if isinstance(test_method, str):
             test_method = BREAK_DOWN_SPELLINGS.get(test_method.strip().lower(), test_method)
-        if test_method not in BREAK_DOWN:
+        if not isinstance(test_method, str) or test_method not in BREAK_DOWN:
             raise choice_error("break_down", "test_method", test_method, list(BREAK_DOWN))
         if split_at is not None and test_method != "cs":
             raise SimplydataError('split_at= goes with test_method="cs" only: where the grid is cut into four blocks.')

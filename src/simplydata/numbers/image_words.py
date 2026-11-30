@@ -332,8 +332,8 @@ class ImageWords:
 
         step = "find_edges"
         method = test_method.strip().lower() if isinstance(test_method, str) else test_method
-        method = EDGE_SPELLINGS.get(method, method)
-        if method not in EDGE_METHODS:
+        method = EDGE_SPELLINGS.get(method, method) if isinstance(method, str) else method
+        if not isinstance(method, str) or method not in EDGE_METHODS:
             raise choice_error(step, "test_method", test_method, list(EDGE_METHODS))
         values = np.asarray(self._values, dtype=float)
         _no_empty(values, step)
@@ -656,8 +656,12 @@ class ImageWords:
             call = f"ndimage.geometric_transform(grid, mapping, order={order}, mode=\"constant\", cval=np.nan)"
             what = f"from where the formulas says ({said})"
         else:
-            grid = np.eye(2) if matrix is None else (np.asarray(matrix._values, dtype=float) if hasattr(
-                matrix, "_values") else np.asarray(matrix, dtype=float))
+            try:
+                grid = np.eye(2) if matrix is None else (np.asarray(matrix._values, dtype=float) if hasattr(
+                    matrix, "_values") else np.asarray(matrix, dtype=float))
+            except (TypeError, ValueError):
+                raise SimplydataError("matrix= needs a 2 x 2 grid of numbers, such as matrix=[[1, 0.5], [0, 1]] "
+                                      f"(you gave {matrix!r}).") from None
             if grid.shape != (2, 2) or not np.isfinite(grid).all():
                 raise SimplydataError("matrix= needs a 2 x 2 grid of numbers, such as matrix=[[1, 0.5], [0, 1]].")
             out = ndimage.affine_transform(values, grid, offset=offset, order=order, mode="constant", cval=np.nan)
@@ -739,7 +743,11 @@ class ImageWords:
         if other is None:
             raise SimplydataError(f"{step}() needs a small grid of weights (a kernel)."
                                   + self._example("convolve_with([[0, 1, 0], [1, 4, 1], [0, 1, 0]])"))
-        kernel = np.asarray(getattr(other, "_values", other), dtype=float)
+        try:
+            kernel = np.asarray(getattr(other, "_values", other), dtype=float)
+        except (TypeError, ValueError):
+            raise SimplydataError(f"{step}() needs a small grid of weights (a kernel), not {other!r}."
+                                  + self._example("convolve_with([[0, 1, 0], [1, 4, 1], [0, 1, 0]])")) from None
         if kernel.ndim == 1:
             kernel = kernel.reshape(1, -1)
         if kernel.ndim != 2 or kernel.size == 0 or not np.isfinite(kernel).all():

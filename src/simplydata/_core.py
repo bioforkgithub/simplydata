@@ -27,8 +27,8 @@ from matplotlib.figure import Figure
 
 from . import _style
 from ._data import load
-from ._errors import (SimplydataError, choice_error, missing_word_error, old_word, other_name_error, public_words,
-                      suggest)
+from ._errors import (SimplydataError, choice_error, friendly, missing_word_error, old_word, other_name_error,
+                      public_words, suggest)
 from ._units import check_number
 
 # Phases decide drawing order, whatever order the user wrote the steps in.
@@ -460,6 +460,7 @@ class BaseChart:
         return list(grid.flat), ctx
 
     # ------------------------------------------------------------------ output
+    @friendly
     def save(self, file_name, quality: str = "normal", resolution=None, dpi=None, see_through=False,
              with_more_pages=None):
         """Save the chart. chart.save("marks.png") or chart.save("marks.tif", resolution=600)
@@ -476,6 +477,9 @@ class BaseChart:
         self._check_choice("save", "quality", quality, ("normal", "high"))
         if not isinstance(see_through, bool):
             raise SimplydataError(f".save() needs see_through=True or see_through=False, not {see_through!r}.")
+        if not isinstance(file_name, (str, Path)):
+            raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
+                                  f'{file_name!r}).\nFor example:  chart.save("marks.png")')
         path = Path(file_name)
         fmt = path.suffix.lower().lstrip(".")
         if not fmt:
@@ -677,6 +681,7 @@ class BaseChart:
     def _save_animation(self, path, resolution=100):
         raise SimplydataError('To save a .gif, first make an animation with chart.animate(over="year").')
 
+    @friendly
     def show(self: _Same) -> _Same:
         """Show the chart in a window. chart.show()
 
@@ -704,6 +709,7 @@ class BaseChart:
             self._cache = None
         return self
 
+    @friendly
     def get_numbers_drawn(self):
         """A table of the numbers the chart drew. chart.get_numbers_drawn()
 

@@ -264,6 +264,9 @@ class LayoutWords:
             raise SimplydataError(
                 '.draw_one_chart_for_each_group_in() needs a table, for example sdata.chart(sdata.get_example("marks")).draw_one_chart_for_each_group_in("class").')
         for name in (by, row, column):
+            if name is not None and not isinstance(name, str):
+                raise SimplydataError(f"draw_one_chart_for_each_group_in() takes one column name in quotes (you gave "
+                                      f'{name!r}), for example chart.draw_one_chart_for_each_group_in("class").')
             if name is not None and name not in data.columns:
                 raise column_error(name, data.columns)
 

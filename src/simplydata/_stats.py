@@ -75,7 +75,7 @@ def t_interval(values, level: float = 0.95):
 def check_show(step: str, show) -> str:
     """The show= name, written the usual way ("Biggest" -> "biggest"), or a friendly error."""
     name = _plain_name(show)
-    if name not in SHOW:
+    if not isinstance(name, str) or name not in SHOW:
         raise choice_error(step, "show", show, list(SHOW_NAMES))
     return name
 
@@ -85,7 +85,7 @@ def error_code(step: str, error, option: str = "error"):
     if error is None:
         return None
     name = _plain_name(error)
-    if name not in ERRORS:
+    if not isinstance(name, str) or name not in ERRORS:
         raise choice_error(step, option, error, list(ERROR_NAMES))
     return ERRORS[name]
 

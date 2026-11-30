@@ -516,6 +516,63 @@ _CALLS = threading.local()  # how deep inside words a call is: only the outermos
 _Word = TypeVar("_Word", bound=Callable[..., Any])
 
 
+class CallError(SimplydataError, TypeError):
+    """The values in brackets do not fit the word (a value missing, or one too many): a friendly message that is
+    still the TypeError Python tools expect for a wrong call."""
+
+
+def _say_given(value) -> str:
+    text = repr(value)
+    return text if len(text) <= 40 else text[:37] + "..."
+
+
+def _example_of(func) -> str:
+    """The first example call in a word's help text, such as table.find_average_of("marks"), or ""."""
+    name = func.__name__
+    for line in (func.__doc__ or "").splitlines():
+        found = re.search(r"[A-Za-z_][\w.]*\." + re.escape(name) + r"\(.*", line)
+        if found is None and line.strip().startswith(name + "("):
+            found = re.search(re.escape(name) + r"\(.*", line)
+        if found:
+            return re.split(r"\s{3,}", found.group(0).strip())[0]
+    return ""
+
+
+_NEEDED = {"column": "a column name in quotes", "columns": "column names in quotes", "name": "a name in quotes",
+           "file_name": "a file name in quotes", "other": "the other table"}
+
+
+def _call_error(func, sig, args, given) -> CallError:
+    """A plain message for values that do not fit the word: which value is missing, or how many it takes."""
+    name = func.__name__
+    places = [p for p in sig.parameters.values() if p.name != "self"
+              and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+    values = list(args[1:]) if args and "self" in sig.parameters else list(args)
+    example = _example_of(func)
+    example = f"\nFor example:  {example}" if example else ""
+    missing = [p.name for p in places[len(values):] if p.default is p.empty and p.name not in given]
+    missing += [p.name for p in sig.parameters.values() if p.kind is p.KEYWORD_ONLY and p.default is p.empty
+                and p.name not in given]
+    twice = [p.name for p in places[:len(values)] if p.name in given]
+    takes_more = any(p.kind is p.VAR_POSITIONAL for p in sig.parameters.values())
+    if twice:
+        return CallError(f".{name}() got {twice[0]} twice: once in its place and once as {twice[0]}=. "
+                         f"Give it once.{example}")
+    if missing:
+        what = " and ".join(_NEEDED.get(m, f"a value for {m}=") for m in missing)
+        return CallError(f".{name}() needs {what}, and none was given.{example}")
+    if not takes_more and len(values) > len(places):
+        extra = ", ".join(_say_given(v) for v in values[len(places):])
+        if not places:
+            return CallError(f".{name}() takes nothing in its brackets (it got {extra}).{example}")
+        named = ", ".join(p.name for p in places)
+        extra_word = "one" if len(values) - len(places) == 1 else "ones"
+        return CallError(f".{name}() takes {len(places)} value{'' if len(places) == 1 else 's'} in its brackets "
+                         f"({named}), and it got {len(values)}; the extra {extra_word}: {extra}. Give the other "
+                         f"options by name (option=value).{example}")
+    return CallError(f"The values in the brackets of .{name}() do not fit it.{example}")
+
+
 @overload
 def friendly(func: _Word, *, renamed: dict | None = None, others: dict | None = None,
              pointers: dict | None = None) -> _Word: ...
@@ -609,6 +666,10 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                 if key not in params and not takes_any:
                     raise option_error(func.__name__, key, params)
                 fixed[key] = value
+            try:  # the values in brackets fit the word: never a raw Python TypeError (rule 4)
+                sig.bind(*args, **fixed)
+            except TypeError:
+                raise _call_error(func, sig, args, fixed) from None
         except SimplydataError as exc:  # a wrong option, after an earlier step of the statement changed the table
             if outer and args:
                 _add_undo_reminder(exc, args[0])
