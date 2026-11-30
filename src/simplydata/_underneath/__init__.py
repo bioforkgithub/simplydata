@@ -1,6 +1,6 @@
-"""The same work in the packages underneath: tested entries for 716 of simplydata's 716 words.
+"""The same work in the packages underneath: tested entries for 717 of simplydata's 717 words.
 
-Every word has an entry. There are 1359 entries: one for each of 716 words, plus one for each option of those
+Every word has an entry. There are 1360 entries: one for each of 717 words, plus one for each option of those
 words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
 (tests/) and, for many statistics words, by the cases of the reliability study (validation/). The counts are kept
