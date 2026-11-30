@@ -35,6 +35,9 @@ FIRST_WORD_SPELLINGS = {
 class SimplydataError(Exception):
     """A problem explained in plain English."""
 
+    def __str__(self) -> str:  # examples in the message are said as code that runs when copied (see below)
+        return copyable_examples(super().__str__())
+
 
 class MissingWordError(SimplydataError, AttributeError):
     """Raised when someone asks for a step simplydata does not have.
@@ -53,11 +56,84 @@ _MEASURE_WORDS = ("average", "median", "total", "count", "smallest", "biggest", 
                   "range", "variance", "share", "mean", "sum")
 
 
+# ---------------------------------------------------------------- copyable examples in messages
+# Approved by Manish 2026-11-30 (real-chains replay: 40 rows met examples that could not be copied): a message's
+# example that names its practice table, 'table.word(...)   (with sdata.get_example("marks"))' or
+# 'with sdata.get_example("marks"): table.word(...)', is said as two lines of code that run as they are:
+#     table = sdata.get_example("marks")
+#     table.word(...)
+# (a chart example starts with chart = sdata.chart(sdata.get_example("marks"))). The help texts and the manual keep
+# their own layout; only what a message says is changed, when it is shown.
+_CODE_START = re.compile(r"(?:\b\w+ = )?\b(?:table|chart)\.\w+\(")
+_SUFFIX = re.compile(r'[ \t]*\((?:all )?with sdata\.get_example\("(\w+)"\)([^()]*)\)')
+_PREFIX = re.compile(r'(?:(?P<lead>[Ff]or example|[Ee]xample)[,:]?[ \t]*)?with sdata\.get_example\("(?P<name>\w+)"\)'
+                     r'[ \t]*[:;][ \t]*(?=(?:\w+ = )?(?:table|chart)\.)')
+
+
+def _maker(name: str, code: str) -> str:
+    """The line that makes the example's table (or chart)."""
+    if re.match(r"(?:\w+ = )?chart\.", code):
+        return f'chart = sdata.chart(sdata.get_example("{name}"))'
+    return f'table = sdata.get_example("{name}")'
+
 
 def raw_message(error) -> str:
     """A message as it was written (str() of a simplydata error makes its examples copyable), for code that looks
     for a known help text inside it."""
     return error.args[0] if error.args and isinstance(error.args[0], str) else str(error)
+
+
+def copyable_examples(text: str) -> str:
+    """A message with its examples written as code that runs when copied (see above)."""
+    if "with sdata.get_example(" not in text:
+        return text
+    lines = text.split("\n")
+    out: list[str] = []
+    for line in lines:
+        found = _PREFIX.search(line)
+        while found is not None:  # 'For example, with sdata.get_example("marks"): table.word(...)'
+            before, rest = line[:found.start()], line[found.end():]
+            lead = found.group("lead")
+            indent = re.match(r"[ \t]*", line).group(0)
+            rest = re.sub(r"\)\.$", ")", rest)  # the sentence's full stop is not part of the code
+            if lead or before.strip():
+                head = (before + (lead + ":" if lead else "")).rstrip()
+                out.append(head)
+                indent = indent + "  "
+            out.append(indent + _maker(found.group("name"), rest))
+            line = indent + rest
+            found = _PREFIX.search(line)
+        found = _SUFFIX.search(line)
+        if found is None:
+            out.append(line)
+            continue
+        name, extra = found.group(1), found.group(2).strip(" ,;")
+        comment = f"   # {extra}" if extra else ""
+        plain = line[:found.start()] + comment + line[found.end():]
+        start = _CODE_START.search(line[:found.start()])
+        if start is not None:
+            before, code = plain[:start.start()], re.sub(r"\)\.$", ")", plain[start.start():])
+            if re.search(r"[Ee]xample$", before.rstrip()):
+                before = before.rstrip() + ":"
+            if before.strip():
+                out += [before.rstrip(), "  " + _maker(name, code), "  " + code]
+            else:
+                out += [before + _maker(name, code), before + code]
+            continue
+        for back in range(len(out) - 1, max(-1, len(out) - 5), -1):  # the code began on a line above
+            above = _CODE_START.search(out[back])
+            if above is not None:
+                before, code = out[back][:above.start()], out[back][above.start():]
+                if before.strip():
+                    out[back:back + 1] = [before.rstrip(), "  " + _maker(name, code), "  " + code]
+                else:
+                    out[back:back + 1] = [before + _maker(name, code), out[back]]
+                out.append(plain)
+                break
+        else:
+            out.append(line[:found.start()] + f' (each example starts from table = sdata.get_example("{name}"))'
+                       + line[found.end():])
+    return "\n".join(part.rstrip() if part.strip() else part for part in out)
 
 
 def column_error(name, columns) -> SimplydataError:

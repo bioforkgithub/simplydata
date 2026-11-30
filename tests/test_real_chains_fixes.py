@@ -483,3 +483,27 @@ def test_a_column_taken_out_by_an_earlier_step_is_named_in_the_stop():
     with pytest.raises(SimplydataError, match=r'The earlier step "remove .*marks.*" took "marks" out of this table'):
         table.get_column("marks")
 
+
+# ================================================================== D. examples in messages are code that runs
+def _example_lines(message):
+    lines = message.split("\n")
+    start = next(i for i, line in enumerate(lines) if line.strip().startswith(("table = sdata.get_example(",
+                                                                                "chart = sdata.chart(")))
+    return [line.strip() for line in lines[start:start + 2]]
+
+
+@pytest.mark.parametrize("call, word", [
+    (lambda t: t.sort_by(), "sort_by"),  # 'table.sort_by("marks")   (with sdata.get_example("marks"))'
+    (lambda t: t.compare_average_to("marks", "sixty"), "compare_average_to"),  # 'with sdata.get_example(...): table...'
+    (lambda t: t.compare_averages_of("marks"), "compare_averages_of"),
+])
+def test_examples_in_messages_can_be_copied_and_run(call, word, tmp_path, monkeypatch):
+    with pytest.raises(SimplydataError) as found:
+        call(table_of("marks"))
+    message = str(found.value)
+    assert "with sdata.get_example" not in message
+    code = _example_lines(message)
+    assert code[0].startswith("table = sdata.get_example(") and code[1].startswith(f"table.{word}(")
+    monkeypatch.chdir(tmp_path)
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec("\n".join(code), {"sdata": sdata})  # noqa: S102 - the message's own example, run as a user would
