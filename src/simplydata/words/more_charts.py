@@ -966,8 +966,9 @@ class MoreChartWords:
     # -------------------------------------------------------------- a chart inside a chart
     @friendly
     def put_chart_inside(self: _Same, other_chart, where="top left", size=0.4) -> _Same:
-        """Draw another chart small, inside this one. chart.put_chart_inside(detail, where="top right")
-        (with sdata.get_example("weather"))
+        """Draw another chart small, inside this one.
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.put_chart_inside(detail, where="top right")
 
         other_chart is a chart made with sdata.chart(...), such as a close-up or an overview.
         where= is "top left" (normal), "top right", "bottom left" or "bottom right"; size=0.4 makes the
@@ -1288,7 +1289,8 @@ class MoreChartWords:
     @friendly
     def draw_wind_rose(self: _Same, direction=None, speed=None, every=30, transparency=None) -> _Same:
         """Bars round a compass: how often each direction (and speed) occurs.
-        chart.draw_wind_rose(direction="wind_direction", speed="wind_speed") (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_wind_rose(direction="wind_direction", speed="wind_speed")
 
         direction= holds compass degrees (0 north, 90 east); every=30 makes a bar for every 30 degrees,
         centred on north. speed= stacks the counts in speed bands at round numbers, slowest at the
@@ -1321,7 +1323,8 @@ class MoreChartWords:
     def draw_lines_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, thickness=None,
                       with_band_between=False, filled_down=False, down_to=None) -> _Same:
         """Lines in a 3D box, through the points in the order of the table.
-        chart.draw_lines_3d(x="east", y="north", z="height") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_lines_3d(x="east", y="north", z="height")
 
         colour="track" draws one line per group. transparency= and thickness= as on draw_lines.
         A number instead of a column puts the line flat on that wall of the box: chart.draw_lines_3d(x="time",

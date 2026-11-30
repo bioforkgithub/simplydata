@@ -36,9 +36,10 @@ class HiddenAnswerLines:
 def hide_answer_lines() -> HiddenAnswerLines:
     """Hide the answer lines inside a block, in a loop for example. with sdata.hide_answer_lines():
 
+      table = sdata.get_example("marks")
       with sdata.hide_answer_lines():
           for name in table.get_column_names():
-              counts = table.count_rows(for_each_group_in=name)   (with sdata.get_example("marks"))
+              counts = table.count_rows(for_each_group_in=name)
     Inside the block simplydata's words do not print their answer sentences, "Method:" lines or result tables.
     Every word still gives back the same value. Notes (the lines that start with "Note:"), errors, warnings, your
     own print(), the show_ words and sdata.help still show, and charts are still drawn. The sentences come back when

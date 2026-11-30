@@ -1016,8 +1016,8 @@ class CheckingMoreWords:
     def find_columns_that_predict(self, column=None, using=None, test_method="lasso", outcome="numbers", with_seed=1):
         """Choose the columns that predict a column, with the lasso and a penalty checked on left-out rows.
 
+        table = sdata.get_example("school")
         table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast", "class"])
-        (with sdata.get_example("school"))
         The lasso shrinks every effect towards 0 and sets the weakest to exactly 0, so only some
         columns are kept. How strongly it shrinks (the penalty) is chosen by cross-validation: the
         rows are split into 10 parts at random (with_seed=1 fixes the split), each part is left out
@@ -1123,7 +1123,8 @@ class CheckingMoreWords:
     def find_group_levels_of(self, column=None, using=None, grouped_by=None, outcome="numbers", own_slope_for=None):
         """Each group's own starting level (and own slope) in a mixed model.
 
-        table.find_group_levels_of("marks", using=["hours"], grouped_by="school")   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.find_group_levels_of("marks", using=["hours"], grouped_by="school")
         The mixed model of explain(..., grouped_by="school") gives each school its own
         starting level around the average one. This word shows each school's level (its
         distance from the average starting level, a BLUP: best linear unbiased prediction) with a

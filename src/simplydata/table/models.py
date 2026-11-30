@@ -1747,7 +1747,8 @@ class ModelWords:
                 against=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
-        table.explain("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.explain("marks", using=["hours", "breakfast"])
         outcome="numbers" (the default): linear model by least squares (R lm()).
         outcome="yes or no": logistic regression, odds ratios (R glm(family = binomial)).
         outcome="counts": Poisson regression, rate ratios (R glm(family = poisson));
@@ -2937,7 +2938,8 @@ class ModelWords:
                              show=None) -> _Same:
         """Add a column with the value the model predicts for each row.
 
-        table.add_predicted_column("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.add_predicted_column("marks", using=["hours", "breakfast"])
         The same model as explain() with the same options: outcome="numbers" gives the fitted
         value (R fitted(lm(...))), outcome="yes or no" the chance of yes from 0 to 1 and
         outcome="counts" the expected count (R fitted(glm(...))). With grouped_by= the

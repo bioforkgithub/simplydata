@@ -75,7 +75,8 @@ class DistributionTableWords:
                             censored_by=None):
         """Fit a distribution to a column by maximum likelihood; gives back the fitted distribution.
 
-        fit = table.fit_distribution_to("sales", "lognormal")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        fit = table.fit_distribution_to("sales", "lognormal")
         then fit.find_chance_that_value(is_above=600), fit.find_percentile(90), fit.draw_chart(), and fit.turn_into_table() for the
         result table (values, standard errors, log-likelihood, AIC, BIC, rows). As R
         MASS::fitdistr(x, "gamma") (fitdistrplus::fitdist for beta and others); standard
@@ -246,7 +247,8 @@ class DistributionTableWords:
                                   show=None) -> _Same:
         """Fit several distributions to a column and rank them by AIC (smaller is better).
 
-        table.compare_distributions_for("sales")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.compare_distributions_for("sales")
         distributions=("normal", "lognormal", "gamma", "weibull") by default. Each is fitted by
         maximum likelihood (as fit_distribution_to); the result table has one row per
         distribution with its values, log-likelihood, AIC, BIC, the AIC difference from the

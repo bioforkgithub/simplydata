@@ -491,8 +491,9 @@ class ExtraChartWords:
     # -------------------------------------------------------------- chart types
     @friendly(others={"gridsize": "with_bins"})
     def draw_hexagon_bins(self: _Same, x=None, y=None, with_bins=HEXAGONS_ACROSS, transparency=None) -> _Same:
-        """Many dots counted in hexagons: the darker, the more dots. chart.draw_hexagon_bins(x="hours", y="height")
-        (with sdata.get_example("marks"))
+        """Many dots counted in hexagons: the darker, the more dots.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_hexagon_bins(x="hours", y="height")
 
         with_bins=20 makes about 20 hexagons across; hexagons with no dots are left out. A colour bar
         says how many dots each colour stands for. Use it when dots would cover each other.
@@ -605,7 +606,8 @@ class ExtraChartWords:
     @friendly
     def draw_residual_dots(self: _Same, x=None, y=None, colour=None, transparency=None) -> _Same:
         """What is left of y after a straight line on x, as dots round a line at 0.
-        chart.draw_residual_dots(x="hours", y="marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_residual_dots(x="hours", y="marks")
 
         If the dots show a pattern (a curve, a fan), a straight line does not fit well. colour= one
         colour name.
@@ -626,7 +628,8 @@ class ExtraChartWords:
     @friendly
     def draw_event_lines(self: _Same, x=None, y=None, colour=None, thickness=None) -> _Same:
         """A short upright line at each value, so every time something happened shows.
-        chart.draw_event_lines(x="hours", y="class") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_event_lines(x="hours", y="class")
 
         y="class" draws one row of lines for each group; without y= all lines are on one row.
         colour= the same column as y= (each row its own colour) or one colour name.
@@ -643,7 +646,8 @@ class ExtraChartWords:
     def draw_bars_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, drawn_as="bars",
                      with_bins=None) -> _Same:
         """Bars standing in a 3D box: one bar for each row, as high as z.
-        chart.draw_bars_3d(x="month", y="city", z="rain") (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_bars_3d(x="month", y="city", z="rain")
 
         x= and y= are where each bar stands (numbers, or names along the axis), z= its height. Each
         place needs one row. 3D bars hide each other: a heat map is often clearer.

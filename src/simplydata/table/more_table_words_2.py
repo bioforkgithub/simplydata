@@ -90,7 +90,8 @@ class MoreTableWords2:
     def count_columns(self) -> int:
         """How many columns the table has (count_rows() gives the rows).
 
-        table.count_columns()   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.count_columns()
         Prints "The table has 6 columns." and gives back the number. As pandas df.shape[1] and Polars
         df.width; get_column_names() lists them.
         """
@@ -103,7 +104,8 @@ class MoreTableWords2:
     def rename_columns(self: _Same, new_names=None, add_in_front=None, add_at_end=None) -> _Same:
         """Give several columns new names at once, or add the same text in front of (or after) every name.
 
-        table.rename_columns({"temperature": "temp", "rain": "rain_mm"})   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.rename_columns({"temperature": "temp", "rain": "rain_mm"})
         The names go in curly brackets, each old name with its new one. add_in_front= and add_at_end=
         add text to every column name, for example before joining two tables that share names:
           table.rename_columns(add_in_front="w_")
@@ -154,7 +156,8 @@ class MoreTableWords2:
     def add_missing_combinations_of(self: _Same, *columns) -> _Same:
         """Add a row for every combination of these columns' values that is not in the table yet.
 
-        table.add_missing_combinations_of("station", "depth_m")   (with sdata.get_example("fjord_samples"))
+        table = sdata.get_example("fjord_samples")
+        table.add_missing_combinations_of("station", "depth_m")
         Every station then has a row for every depth, and a sample that was never taken shows as a
         row with empty cells, instead of being missing without a word. The sentence says how many
         rows were added. The rows come out sorted by these columns; rows with an empty cell in them
@@ -212,7 +215,8 @@ class MoreTableWords2:
     def round_dates_in(self: _Same, column=None, to_the=None, down_to=None, up_to=None) -> _Same:
         """Round the dates (or times) of a column: down to the month, up to the day, or to the nearest hour.
 
-        table.round_dates_in("date", down_to="month")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.round_dates_in("date", down_to="month")
         Every date becomes the first day of its month, ready to count or sum month by month.
           down_to="week"     back to the Monday of the week
           up_to="day"        forward to the next midnight (a time already on the hour stays)
@@ -285,7 +289,8 @@ class MoreTableWords2:
     def change_time_zone_in(self: _Same, column=None, to=None, recorded_in=None) -> _Same:
         """Change the clock times of a column to another time zone, such as from Oslo time to UTC.
 
-        table.change_time_zone_in("sampled_local", to="UTC", recorded_in="Europe/Oslo")   (with sdata.get_example("fjord_samples"))
+        table = sdata.get_example("fjord_samples")
+        table.change_time_zone_in("sampled_local", to="UTC", recorded_in="Europe/Oslo")
         recorded_in= says where clock times without a time zone were written (08:32 on board in
         Norway); to= gives the same moments on another clock (06:32 UTC in summer). A
         column that already has a time zone needs only to=; recorded_in= alone just writes the zone
@@ -366,7 +371,8 @@ class MoreTableWords2:
     def spread_into_yes_no_columns(self: _Same, column=None, separator=None) -> _Same:
         """Add a yes/no (True/False) column for each value of a text column: "fruit: apple", "fruit: banana" ...
 
-        table.spread_into_yes_no_columns("fruit")   (with sdata.get_example("fruit"))
+        table = sdata.get_example("fruit")
+        table.spread_into_yes_no_columns("fruit")
         Each new column is True in the rows that hold that value. Models and some charts need this
         form ("dummy" or "one-hot" columns). separator= is for cells that hold several values, such as
         "sul1;tetM": each value gets its own column, True where the cell names it:
@@ -458,7 +464,8 @@ class MoreTableWords2:
     def fill_empty_cells_from(self: _Same, other=None, using=None) -> _Same:
         """Fill the empty cells of this table from the matching rows of another table; filled cells never change.
 
-        table.fill_empty_cells_from({"sample_id": [1, 2, 12], "notes": ["calm", "calm", "rain"]}, using="sample_id")   (with sdata.get_example("fjord_samples"))
+        table = sdata.get_example("fjord_samples")
+        table.fill_empty_cells_from({"sample_id": [1, 2, 12], "notes": ["calm", "calm", "rain"]}, using="sample_id")
         Samples 1 and 2 get the note "calm"; sample 12 keeps its own note, because a filled cell never
         changes. For each row, the other table's row with the same key gives the value of every column the
         two tables share, but only where this table's cell is empty: a value typed here is never

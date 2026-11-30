@@ -298,7 +298,7 @@ def test_no_column_means_every_number_column_as_pandas_numeric_only(capsys):
     want = df.groupby("class")[numbers].mean()
     got = result.as_pandas().set_index("class")
     for c in numbers:
-        assert got[f"average of {c}"].tolist() == pytest.approx(want[c].tolist())
+        assert got[c].tolist() == pytest.approx(want[c].tolist())  # D7 extended: each column keeps its name
     totals = quiet(table.find_total_of)
     assert totals.as_pandas().iloc[0].tolist() == pytest.approx(df[numbers].sum().tolist())
     summary = quiet(table.find_summary_of, show=["average"])
@@ -316,8 +316,8 @@ def test_several_number_columns_one_after_the_other_with_groups_named():
     result = quiet(table.find_average_of, "marks", "hours", for_each_group_in="class")
     want = table.as_pandas().groupby("class")[["marks", "hours"]].mean()
     got = result.as_pandas().set_index("class")
-    assert got["average of marks"].tolist() == pytest.approx(want["marks"].tolist())
-    assert got["average of hours"].tolist() == pytest.approx(want["hours"].tolist())
+    assert got["marks"].tolist() == pytest.approx(want["marks"].tolist())  # D7 extended: names kept
+    assert got["hours"].tolist() == pytest.approx(want["hours"].tolist())
 
 
 # ================================================================== B. existing words that do the replay's jobs

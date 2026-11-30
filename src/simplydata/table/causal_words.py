@@ -60,8 +60,9 @@ class CausalWords:
                                    effect_for=None, against=None, match_within=None, show=None, interval=95):
         """Make two groups alike in other columns, then compare them (propensity scores, weighting, matching).
 
+        table = sdata.get_example("job_training")
         table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ", "race",
-        "married", "nodegree", "re74", "re75"])   (with sdata.get_example("job_training"))
+        "married", "nodegree", "re74", "re75"])
         In observational data the groups often differ before anything happens (older, sicker ...). This word
         first models each row's chance of being in a group from the columns of allowing_for= (the propensity
         score, R glm), then makes the groups alike in those columns and compares the column:

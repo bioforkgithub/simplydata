@@ -502,7 +502,8 @@ class LinesMoreWords:
                           for_each_group_in=None):
         """Fit a dose-response curve and find the dose for 50 % of the effect (ED50, EC50, LD50).
 
-        table.fit_dose_response(x="concentration", y="root_length")   (with sdata.get_example("toxicity"))
+        table = sdata.get_example("toxicity")
+        table.fit_dose_response(x="concentration", y="root_length")
         Fits a 4 parameter log-logistic curve (R drc::drm(fct = LL.4()), the usual curve in
         ecotoxicology) and prints the ED50 with its 95 % interval (delta method, R drc::ED()), the
         upper and lower limits and the steepness. doses_for_effect=[10, 50, 90] gives ED10, ED50
@@ -523,7 +524,8 @@ class LinesMoreWords:
     def find_best_power_of(self, column=None, using=None, test_method="box-cox", show="power"):
         """Find the power to raise a column to that brings it closest to a normal shape (Box-Cox).
 
-        table.find_best_power_of("days")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.find_best_power_of("days")
         Box-Cox finds the power by maximum likelihood (SciPy stats.boxcox), with its 95 %
         interval: power 1 is no change, 0.5 the square root, 0 the log, -1 one over the value.
         It names the simple power inside the interval nearest to the best one, and says whether

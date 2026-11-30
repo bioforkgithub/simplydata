@@ -804,7 +804,8 @@ class BetweenWords:
                   outside="empty") -> _Same:
         """Estimate a column at places between the known points, by joining the dots.
 
-        table.find_values_at("population", at={"year": [2001, 2003, 2011]}, for_each_group_in="country")   (with sdata.get_example("growth"))
+        table = sdata.get_example("growth")
+        table.find_values_at("population", at={"year": [2001, 2003, 2011]}, for_each_group_in="country")
         at= names the column(s) that place the points and the places wanted. One column joins
         the points along a line; two or more (at={"east": [1.5, 2.5], "north": [3, 4.5]},
         sdata.get_example("island")) join them across a surface: the lists are read as pairs,
@@ -889,7 +890,8 @@ class BetweenWords:
     def make_map_of(self: _Same, column=None, across=None, steps=50, joined_by="straight lines", smoothness=0) -> _Same:
         """Estimate a column at evenly spaced places across one or more columns (a map), ready for a contour or heatmap.
 
-        table.make_map_of("height", across=["east", "north"], steps=100)   (with sdata.get_example("island"))
+        table = sdata.get_example("island")
+        table.make_map_of("height", across=["east", "north"], steps=100)
         The map runs from the smallest to the biggest known value of each across= column,
         with steps= places along each (a number, or one per column). The points are joined
         as in table.find_values_at() (same joined_by= and smoothness=; smoothness="auto" needs R,

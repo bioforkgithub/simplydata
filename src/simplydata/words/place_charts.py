@@ -94,7 +94,8 @@ class PlaceChartWords:
     def draw_variogram(self: _Same, column=None, x=None, y=None, of_kind="spherical", between=None) -> _Same:
         """A variogram: how different two values are, on average, at each distance apart, as dots and a curve.
 
-        chart.draw_variogram("zinc", x="east", y="north")   (with sdata.get_example("stations"))
+        chart = sdata.chart(sdata.get_example("stations"))
+        chart.draw_variogram("zinc", x="east", y="north")
         Each dot is a bin of pairs of places: their distance apart (across) and the semivariance,
         half the average squared difference of their values (up). The curve is fitted through
         the dots (of_kind="spherical", "exponential", "gaussian" or "matern"); where it levels
@@ -140,7 +141,8 @@ class PlaceChartWords:
     def draw_threshold_check(self: _Same, x=None, between=None) -> _Same:
         """The threshold check: two panels that help choose values_above= for find_return_levels_of.
 
-        chart.draw_threshold_check(x="rain", between=[10, 30])   (with sdata.get_example("rain"))
+        chart = sdata.chart(sdata.get_example("rain"))
+        chart.draw_threshold_check(x="rain", between=[10, 30])
         Top: the mean excess, the average amount by which the values pass each threshold, with
         its 95 % interval (R extRemes::mrlplot); above a good threshold it runs along a straight
         line. Bottom: the shape (xi) of the generalised Pareto curve fitted above each of 10

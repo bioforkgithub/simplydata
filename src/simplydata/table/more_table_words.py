@@ -146,7 +146,8 @@ class MoreTableWords:
     def keep_rows_found_in(self: _Same, other=None, using=None) -> _Same:
         """Keep only the rows whose key (a name, a sample ID) is found in another table; no columns are added.
 
-        table.keep_rows_found_in({"name": ["Asha", "Ben"]}, using="name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_rows_found_in({"name": ["Asha", "Ben"]}, using="name")
         Only Asha's and Ben's rows stay. Unlike join_with, nothing comes in from the other table, and a
         row never appears twice, however often its key appears there (a semi join: pandas
         df[df["name"].isin(other["name"])], Polars join(how="semi")). using= pairs differently named
@@ -159,7 +160,8 @@ class MoreTableWords:
     def remove_rows_found_in(self: _Same, other=None, using=None) -> _Same:
         """Remove the rows whose key is found in another table: what is left is what the other table lacks.
 
-        table.remove_rows_found_in({"name": ["Asha", "Ben"]}, using="name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_rows_found_in({"name": ["Asha", "Ben"]}, using="name")
         The opposite of keep_rows_found_in (an anti join: pandas df[~df["name"].isin(other["name"])],
         Polars join(how="anti")). It finds, for example, the samples that have no lab result:
           samples.remove_rows_found_in(lab, using="sample_id")
@@ -172,7 +174,8 @@ class MoreTableWords:
     def clean_column_names(self: _Same) -> _Same:
         """Make every column name plain: small letters, no spaces or signs, words joined by "_".
 
-        table.clean_column_names()   (with sdata.get_example("fjord_stations"))
+        table = sdata.get_example("fjord_stations")
+        table.clean_column_names()
         "Distance to outfall (km)" becomes distance_to_outfall_km, "Latitude (°N)" latitude_n,
         "Sample ID " sample_id and "pH" ph; one line per change is printed. Clean names can be typed
         without quotes in a formula (add_column("ratio", "salinity / depth_m")). The rule is R
@@ -197,7 +200,8 @@ class MoreTableWords:
     def remove_rows_that_are_all_empty(self: _Same) -> _Same:
         """Remove the rows in which every cell is empty, as a spreadsheet leaves between blocks of data.
 
-        table.remove_rows_that_are_all_empty()   (with sdata.get_example("fjord_lab"))
+        table = sdata.get_example("fjord_lab")
+        table.remove_rows_that_are_all_empty()
         A row with some cells filled stays: remove_rows_with_empty_cells_in() is the word that removes
         a row for one empty cell. An empty cell is a missing value or text of only spaces, as
         everywhere in simplydata (pandas dropna(how="all"), Polars
@@ -219,7 +223,8 @@ class MoreTableWords:
     def remove_columns_that_are_all_empty(self: _Same) -> _Same:
         """Remove the columns in which every cell is empty, such as a column nobody filled in.
 
-        table.remove_columns_that_are_all_empty()   (with sdata.get_example("fjord_lab"))
+        table = sdata.get_example("fjord_lab")
+        table.remove_columns_that_are_all_empty()
         It says which columns went. A column with one filled cell stays. An empty cell is a missing
         value or text of only spaces (pandas dropna(axis=1, how="all"), Polars select() of the
         columns whose null_count() is below the number of rows).
@@ -244,7 +249,8 @@ class MoreTableWords:
     def show_duplicate_rows(self, columns=None):
         """Show the rows that repeat another row, each with its row number (the table does not change).
 
-        table.show_duplicate_rows()   (with sdata.get_example("fjord_lab"))
+        table = sdata.get_example("fjord_lab")
+        table.show_duplicate_rows()
         Without columns= a row repeats when every cell is the same; with columns= when those cells
         are: table.show_duplicate_rows(columns=["sample_id", "gene"]). Every copy is shown, the first one too (pandas df[df.duplicated(keep=False)], Polars
         df.filter(df.is_duplicated())), so you can see which copy to keep before
@@ -284,7 +290,8 @@ class MoreTableWords:
     def add_row_summary_column(self: _Same, name=None, columns=None, show="average") -> _Same:
         """Add a column with a summary of several columns in each row, such as the average of three visits.
 
-        table.add_row_summary_column("pain_average", columns=["pain_week_0", "pain_week_4", "pain_week_8"], show="average")   (with sdata.get_example("clinic"))
+        table = sdata.get_example("clinic")
+        table.add_row_summary_column("pain_average", columns=["pain_week_0", "pain_week_4", "pain_week_8"], show="average")
         show= can be "average", "total", "median", "smallest", "biggest", "standard deviation" or
         "count" (the filled cells). Empty cells are left out, and the sentence says how many rows had
         one; a row with every cell empty gets an empty cell (a count of 0). As pandas
@@ -333,7 +340,8 @@ class MoreTableWords:
     def turn_into_categories(self: _Same, column=None, in_order=None) -> _Same:
         """Turn a text column into categories: a fixed list of values, in an order you give.
 
-        table.turn_into_categories("nurse_rating", in_order=["mild", "moderate", "severe"])   (with sdata.get_example("clinic"))
+        table = sdata.get_example("clinic")
+        table.turn_into_categories("nurse_rating", in_order=["mild", "moderate", "severe"])
         Sorting, summaries for each group and charts then follow mild < moderate < severe instead of
         A to Z (count_each still lists the most common first; its in_order= gives this order). A value
         that is not in the list stops the word with its name, so a typing mistake such as "Severe"
@@ -403,7 +411,8 @@ class MoreTableWords:
     def split_into_rows(self: _Same, column=None, separator=None) -> _Same:
         """Split the cells of a column into rows: "sul1;tetM" becomes two rows, one value each.
 
-        table.split_into_rows("crew", separator=";")   (with sdata.get_example("fjord_samples"))
+        table = sdata.get_example("fjord_samples")
+        table.split_into_rows("crew", separator=";")
         The other columns are copied into each new row. A cell without the separator stays one row;
         an empty cell stays one row with an empty cell. A column that already holds lists (from a
         Polars or Parquet table) is split without separator=. As pandas
@@ -458,7 +467,8 @@ class MoreTableWords:
                            sorted_by=None, percent=None, with_column=None, by_running=None, across=None) -> _Same:
         """Add a running summary: for each row, the total (or average, biggest ...) from the first row up to this one.
 
-        table.add_running_column("sales_so_far", from_column="sales", show="total", for_each_group_in="shop", sorted_by="date")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.add_running_column("sales_so_far", from_column="sales", show="total", for_each_group_in="shop", sorted_by="date")
         show= can be "total" (a cumulative sum), "average", "smallest", "biggest", "count" (the filled
         cells so far) or "product". for_each_group_in= starts again in each group; sorted_by= works it
         out in the order of a column such as a date (the rows themselves keep their place).
@@ -551,7 +561,8 @@ class MoreTableWords:
     def add_row_number_column(self: _Same, name=None, for_each_group_in=None, sorted_by=None) -> _Same:
         """Add a column that numbers the rows 1, 2, 3 ..., starting again at 1 in each group.
 
-        table.add_row_number_column("day_number", for_each_group_in="station", sorted_by="date")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        table.add_row_number_column("day_number", for_each_group_in="station", sorted_by="date")
         Without for_each_group_in= the whole table is numbered from 1. sorted_by= numbers the rows in
         the order of a column such as a date (the rows themselves keep their place). Numbers start at
         1, as table.show() counts, not at 0 as pandas does. As pandas groupby().cumcount() + 1 and
@@ -683,7 +694,8 @@ class MoreTableWords:
     def keep_groups_where(self: _Same, condition=None, for_each_group_in=None) -> _Same:
         """Keep only the whole groups that meet a condition on a summary of the group.
 
-        table.keep_groups_where("average(marks) >= 50", for_each_group_in="school")   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.keep_groups_where("average(marks) >= 50", for_each_group_in="school")
         The condition uses the summary words of add_column: average(), median(), total(), smallest(),
         biggest() and count() (count() alone is the number of rows in the group), with the
         keep_rows_where signs and and / or:
@@ -698,7 +710,8 @@ class MoreTableWords:
     def remove_groups_where(self: _Same, condition=None, for_each_group_in=None) -> _Same:
         """Remove the whole groups that meet a condition on a summary of the group (the opposite of keep_groups_where).
 
-        table.remove_groups_where("average(marks) < 50", for_each_group_in="school")   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.remove_groups_where("average(marks) < 50", for_each_group_in="school")
         Same conditions as keep_groups_where. A group whose summary cannot be worked out (every cell
         empty) is never removed.
         """

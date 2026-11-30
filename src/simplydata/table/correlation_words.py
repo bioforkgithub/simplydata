@@ -29,7 +29,10 @@ class CorrelationWords:
     def compare_correlations(self: _Same, *columns, for_each_group_in=None, first=None, second=None) -> _Same:
         """Is one correlation stronger than another?
 
-        table.compare_correlations("hours", "marks", for_each_group_in="class")   (with sdata.get_example("marks"), two classes)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.keep_rows_where("class", is_one_of=["A", "B"])
+        table.compare_correlations("hours", "marks", for_each_group_in="class")
         The columns are given as in find_correlation_between("hours", "marks"). With for_each_group_in= (two
         groups): is the correlation of the two columns different in the two groups? Fisher's z
         test, R cocor::cocor.indep.groups(). With two pairs of columns that share one column, in

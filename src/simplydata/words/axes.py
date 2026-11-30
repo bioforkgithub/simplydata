@@ -1158,8 +1158,8 @@ class AxesWords:
         """A second y-axis on the right, for a column measured in other units.
 
         chart.draw_lines(x="month", y="temperature")
+        chart = sdata.chart(sdata.get_example("weather"))
         chart.add_second_y("rain", drawn_as="bars", labelled="Rain (mm)")
-        (with sdata.get_example("weather"))
 
         drawn_as= can be "lines", "bars" or "dots". It shares the x-axis with the chart before it.
         formula= writes the same values in other units on the right instead, with no new column:
@@ -1191,8 +1191,8 @@ class AxesWords:
 
         chart.draw_lines(x="month_number", y="temperature")
         chart.add_second_y("rain")
+        chart = sdata.chart(sdata.get_example("weather"))
         chart.add_third_y("wind_speed", labelled="Wind (m/s)")
-        (with sdata.get_example("weather"))
 
         It comes after add_second_y and takes the same options: drawn_as= "lines", "bars" or "dots", labelled=
         names its axis and colour= colours it (normal: a colour the other two do not use).

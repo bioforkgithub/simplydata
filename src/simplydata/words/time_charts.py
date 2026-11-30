@@ -280,7 +280,8 @@ class TimeChartWords:
     def draw_sticks(self: _Same, x=None, y=None, colour=None, thickness=None) -> _Same:
         """A thin line from 0 up (or down) to each value, with a dot on top (a stem chart).
 
-        chart.draw_sticks(x="month_number", y="rain", colour="city")   (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_sticks(x="month_number", y="rain", colour="city")
         Good for values at separate places, such as correlations for each number of rows back.
         colour="group" draws each group in its own colour. thickness=3 draws thicker sticks (normal is 1.5).
         """
@@ -316,7 +317,8 @@ class TimeChartWords:
     def draw_cross_correlation_bars(self: _Same, *columns, sorted_by=None, rows_back=None, **other_names) -> _Same:
         """Sticks for the correlation of two columns when the second is shifted by -k to k rows.
 
-        chart.draw_cross_correlation_bars("signal", "vibration", sorted_by="time", rows_back=20)   (with sdata.get_example("sensor"))
+        chart = sdata.chart(sdata.get_example("sensor"))
+        chart.draw_cross_correlation_bars("signal", "vibration", sorted_by="time", rows_back=20)
         The two columns first, sorted_by= the time column, as table.find_correlation_between: the heights are
         its numbers. A high stick at shift 6 means the second column follows the first 6 rows later.
         """
@@ -398,8 +400,10 @@ class TimeChartWords:
                  season="added", order=None, seasonal_order=None, interval=95) -> _Same:
         """The forecast after the data: a dashed line and its interval band, per colour group.
 
-        chart.draw_forecast(steps_ahead=12, repeats_every="year")   (after chart.draw_lines(x="month", y="visitors",
-        colour="museum") with sdata.get_example("visitors")). x= and y= come from the lines before it (or give them). The numbers and the printed sentence are
+        chart = sdata.chart(sdata.get_example("visitors"))
+        chart.draw_lines(x="month", y="visitors", colour="museum")
+        chart.draw_forecast(steps_ahead=12, repeats_every="year")
+        x= and y= come from the lines before it (or give them). The numbers and the printed sentence are
         those of table.forecast (test_method=, repeats_every=, interval= ...); the colour groups of the lines
         are forecast one by one.
         """
@@ -415,7 +419,8 @@ class TimeChartWords:
                       window=None, log_scale=True) -> _Same:
         """Power against frequency: which cycles a column holds, the 3 strongest peaks labelled with their period.
 
-        chart.draw_spectrum("signal", sorted_by="time")   (with sdata.get_example("sensor"))
+        chart = sdata.chart(sdata.get_example("sensor"))
+        chart.draw_spectrum("signal", sorted_by="time")
         The column first, sorted_by= the time column, as table.find_spectrum_of: the numbers are its numbers
         (test_method="periodogram", "welch" or "lomb-scargle"; show="power", "decibels" or "amplitude").
         show="angle" draws where in its cycle each frequency starts (-180 to 180 degrees) and show="phase" the
@@ -508,7 +513,8 @@ class TimeChartWords:
     def draw_spectrum_over_time(self: _Same, column=None, sorted_by=None, window=256, window_shape="hann") -> _Same:
         """How the cycles in a column change over time: a heat map of time, frequency and power (decibels).
 
-        chart.draw_spectrum_over_time("signal", sorted_by="time", window=100)   (with sdata.get_example("sensor"))
+        chart = sdata.chart(sdata.get_example("sensor"))
+        chart.draw_spectrum_over_time("signal", sorted_by="time", window=100)
         The column first, sorted_by= the time column. The column is cut into pieces of window= readings
         that overlap by half; each piece gets its periodogram (window_shape= weights, the mean of each piece
         removed), as SciPy signal.spectrogram; the time of each piece is its middle. The readings must be
@@ -542,7 +548,9 @@ class TimeChartWords:
     def draw_peak_dots(self: _Same, x=None, y=None, is_at_least=None, apart=None, stands_out_by=None, dips=False, is_at_most=None) -> _Same:
         """Dots on the peaks of the line (and on the dips with dips=True).
 
-        chart.draw_peak_dots(is_at_least=1, apart=0.05)   (after chart.draw_lines(x="time", y="signal") with sdata.get_example("sensor"))
+        chart = sdata.chart(sdata.get_example("sensor"))
+        chart.draw_lines(x="time", y="signal")
+        chart.draw_peak_dots(is_at_least=1, apart=0.05)
         The peaks are those of table.find_each_peak_that (is_at_least=, apart=, stands_out_by=); dips=True marks the
         dips of table.find_each_dip_that instead (is_at_most=). x= and y= come from the lines before it.
         """

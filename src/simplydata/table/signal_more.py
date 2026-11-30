@@ -21,7 +21,8 @@ class SignalMoreTableWords:
                             find_steepness_for=None, with_least_delay=False, start_from="rest") -> _Same:
         """Add a filtered copy of a column: some frequencies kept or removed (low-pass, high-pass, band, notch).
 
-        table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")
         One condition: keep_below=, keep_above=, keep_between=[low, high], remove_between=[low, high] or
         remove_at= one frequency (a notch, width= how wide). Frequencies are cycles per unit of the
         sorted_by column (per second for seconds, per day for dates). The options are those of
@@ -82,7 +83,8 @@ class SignalMoreTableWords:
     def add_envelope_column(self: _Same, name=None, from_column=None, show="envelope", sorted_by=None, for_each_group_in=None) -> _Same:
         """Add the envelope of a column: how big its wave is at each moment (from the Hilbert transform).
 
-        table.add_envelope_column("signal_envelope", from_column="signal", sorted_by="time")   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.add_envelope_column("signal_envelope", from_column="signal", sorted_by="time")
         show="envelope" (the size of the analytic signal), "phase" (in degrees, unwrapped) or "frequency"
         (how fast the phase turns, in cycles per unit of the sorted_by column; the last value of each
         series is empty). The readings must be evenly spaced and filled in. for_each_group_in= works on each group
@@ -165,7 +167,8 @@ class SignalMoreTableWords:
                             wide_at_least=None, for_each_group_in=None, **experts) -> _Same:
         """Find the peaks of a column: readings higher than both neighbours, with conditions.
 
-        table.find_each_peak_that("signal", sorted_by="time", is_at_least=1, apart=0.05)   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.find_each_peak_that("signal", sorted_by="time", is_at_least=1, apart=0.05)
         apart= and wide_at_least= are in units of the sorted_by column (readings without it). The other
         options and the result are those of numbers.find_each_peak_that, with the sorted_by value of each peak.
         Empty cells are never peaks. SciPy signal.find_peaks, as R pracma::findpeaks.
@@ -178,7 +181,8 @@ class SignalMoreTableWords:
                            wide_at_least=None, for_each_group_in=None, **experts) -> _Same:
         """Find the dips of a column: readings lower than both neighbours (find_each_peak_that upside down).
 
-        table.find_each_dip_that("signal", sorted_by="time", is_at_most=-1, apart=0.05)   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.find_each_dip_that("signal", sorted_by="time", is_at_most=-1, apart=0.05)
         """
         return self._table_peaks(True, column, sorted_by, None, is_at_most, apart, stands_out_by, wide_at_least,
                                  for_each_group_in, experts)

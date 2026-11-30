@@ -2454,7 +2454,9 @@ class ChartWords:
     def draw_bars(self: _Same, x=None, y=None, colour=None, show=AVERAGE_BY_DEFAULT, error=None,
                   stacked=False, sideways=False, transparency=None, hatched=False, drawn_as="bars",
                   pattern_colour=None, with_table_under=False, interval=None) -> _Same:
-        """Bars. chart.draw_bars(x="name", y="marks") (with sdata.get_example("marks"))
+        """Bars.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_bars(x="name", y="marks")
 
         colour="class" gives each group its own colour, or colour="blue" one colour (also "Sky Blue", or
         colour=(0.1, 0.2, 0.5): red, green and blue from 0 to 1, as in matplotlib). A list or a column of colour
@@ -2545,7 +2547,9 @@ class ChartWords:
                    thickness=None, transparency=None, joined_by="straight lines", dotted=False, in_row_order=False,
                    move_layer_by=None, with_dots_every=None, colour_changes_with=None,
                    empty_cells="leave out", interval=None, one_line_for_each=None) -> _Same:
-        """Lines. chart.draw_lines(x="month", y="temperature", colour="city") (with sdata.get_example("weather"))
+        """Lines.
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_lines(x="month", y="temperature", colour="city")
 
         colour="city" draws one line per group; colour= a number column with more different numbers than there
         are colours for groups gives a colour scale with a colour bar instead (as seaborn does), and
@@ -2688,7 +2692,9 @@ class ChartWords:
     def draw_dots(self: _Same, x=None, y=None, colour=None, size=None, shape=None, transparency=None,
                   hollow=False, show=None, error=None, move_layer_by=None, with_oval=None,
                   packed_together=False, sizes_between=None) -> _Same:
-        """Dots (a scatter chart). chart.draw_dots(x="hours", y="marks") (with sdata.get_example("marks"))
+        """Dots (a scatter chart).
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots(x="hours", y="marks")
 
         colour="class" colours dots by group. size="height" makes dots bigger for bigger
         values, or size=10 makes all dots that big. shape="subject" gives each group a shape.
@@ -2844,7 +2850,8 @@ class ChartWords:
     def draw_area(self: _Same, x=None, y=None, colour=None, stacked=False, transparency=None, thickness=None,
                   hatched=False, joined_by="straight lines", down_to=None, pattern_colour=None) -> _Same:
         """A line with the space under it coloured in.
-        chart.draw_area(x="year", y="population", colour="country") (with sdata.get_example("growth"))
+        chart = sdata.chart(sdata.get_example("growth"))
+        chart.draw_area(x="year", y="population", colour="country")
 
         colour="country" gives each group its own area; stacked=True piles the groups on top
         of each other, so the top edge shows the total; stacked="percent" makes each x 100 %, so the
@@ -2905,8 +2912,9 @@ class ChartWords:
                        drawn_as="bars", cumulative=False, bin_width=None, transparency=None, thickness=None,
                        y=None, hatched=False, weights=None, back_to_back=False, pattern_colour=None,
                        side_by_side=False, out_of=None) -> _Same:
-        """Bars that count how many values fall in each range. chart.draw_histogram(x="marks", with_bins=10)
-        (with sdata.get_example("marks"))
+        """Bars that count how many values fall in each range.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_histogram(x="marks", with_bins=10)
 
         with_bins= is how many bars (normally 10), or a list of where each bar starts and ends;
         bin_width=5 makes every bar 5 wide instead.
@@ -3159,7 +3167,8 @@ class ChartWords:
                    with_average_mark=False, whiskers_reach=None, median=None, middle_half=None,
                    whisker_ends=None, drawn_as=None) -> _Same:
         """Boxes that show the middle half of the values and the median.
-        chart.draw_boxes(x="class", y="marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_boxes(x="class", y="marks")
 
         The line in the box is the median, the box holds the middle half of the values,
         the whiskers reach the rest, and lone dots are values far away from the others.
@@ -3226,8 +3235,9 @@ class ChartWords:
     @friendly(others={"split": "in_halves"})
     def draw_violins(self: _Same, x=None, y=None, colour=None, transparency=None, thickness=None,
                      in_halves=False, inside=INSIDE_BY_DEFAULT, drawn_as=None, smoothness=None) -> _Same:
-        """Shapes that are wide where many values are. chart.draw_violins(x="class", y="marks")
-        (with sdata.get_example("marks"))
+        """Shapes that are wide where many values are.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_violins(x="class", y="marks")
 
         Each violin stops at the smallest and the largest value; the small box inside
         shows the middle half of the values.
@@ -3262,8 +3272,9 @@ class ChartWords:
 
     @friendly
     def draw_count_bars(self: _Same, x=None, colour=None, sideways=False, transparency=None, stacked=False) -> _Same:
-        """Bars that count how many rows each group has. chart.draw_count_bars(x="fruit", colour="shop")
-        (with sdata.get_example("fruit"))
+        """Bars that count how many rows each group has.
+        chart = sdata.chart(sdata.get_example("fruit"))
+        chart.draw_count_bars(x="fruit", colour="shop")
 
         colour="shop" splits each bar by group; sideways=True lays the bars down.
         transparency=0.5 makes them half see-through (0 is solid).
@@ -3288,7 +3299,8 @@ class ChartWords:
     @friendly
     def draw_all_dots(self: _Same, x=None, y=None, colour=None, transparency=None, move_layer_by=None) -> _Same:
         """Every value as a dot, spread out so no dot hides another.
-        chart.draw_all_dots(x="class", y="marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_all_dots(x="class", y="marks")
 
         Good on top of .draw_boxes() or .draw_violins(), to show each value as well; there the dots are dark
         grey, so they stand out (colour= still chooses your own).
@@ -3310,7 +3322,9 @@ class ChartWords:
     @friendly
     def draw_dashes(self: _Same, x=None, y=None, colour=None, width=0.8, thickness=None, transparency=None,
                     move_layer_by=None) -> _Same:
-        """A short flat line for each value. chart.draw_dashes(x="class", y="marks") (with sdata.get_example("marks"))
+        """A short flat line for each value.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dashes(x="class", y="marks")
 
         Each value is a dash across its group's place on the x axis, so values that are the same lie on top of
         each other and the spread of each group shows at a glance (seaborn so.Dash; a strip of dots without the
@@ -3338,8 +3352,9 @@ class ChartWords:
     @friendly
     def draw_density(self: _Same, x=None, colour=None, transparency=None, thickness=None, y=None,
                      filled=False, smoothness=None, out_of=None) -> _Same:
-        """A smooth curve that is high where many values are. chart.draw_density(x="marks", colour="class")
-        (with sdata.get_example("marks"))
+        """A smooth curve that is high where many values are.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_density(x="marks", colour="class")
 
         colour="class" draws one curve per group; each curve has an area of 1.
         thickness=3 draws thicker curves; transparency=0.5 makes them half see-through.
@@ -3386,7 +3401,8 @@ class ChartWords:
                      z=None, smoothed=False, with_true_spacing=False, only_non_zero=False, with_height_lines=False,
                      light_from=None, drawn_as="cells", in_rings=False) -> _Same:
         """A grid of coloured squares, one colour for each number.
-        chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True) (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)
 
         With no columns named, every number column of the table is used (rows are the
         table's rows): chart.draw_heatmap(with_numbers=True). x= and value= without y= draw one strip of
@@ -3497,7 +3513,9 @@ class ChartWords:
     @friendly
     def draw_map_of_empty_cells(self: _Same, columns=None) -> _Same:
         """A map of the empty cells: one row of the chart for each row of the table, one strip
-        for each column, with empty cells coloured. chart.draw_map_of_empty_cells() (with sdata.get_example("shop"))
+        for each column, with empty cells coloured.
+          chart = sdata.chart(sdata.get_example("shop"))
+          chart.draw_map_of_empty_cells()
 
         Under each column it says how many of its cells are empty. columns=["sales", "customers"]
         shows only those columns. A cell is empty when it is missing or holds only spaces.
@@ -3522,8 +3540,9 @@ class ChartWords:
     def draw_pie(self: _Same, labels=None, values=None, transparency=None, hatched=False, x=None, y=None,
                  hole=None, pattern_colour=None, break_down=None, by=None, with_lines_to_names=False,
                  grouped_by=None) -> _Same:
-        """A circle cut into slices, one slice per group. chart.draw_pie(labels="fruit", values="count")
-        (with sdata.get_example("fruit"))
+        """A circle cut into slices, one slice per group.
+        chart = sdata.chart(sdata.get_example("fruit"))
+        chart.draw_pie(labels="fruit", values="count")
 
         Without values= each slice shows how many rows have that label.
         transparency=0.3 makes the slices a little see-through (0 is solid).
@@ -3603,7 +3622,8 @@ class ChartWords:
     def draw_polar(self: _Same, angle=None, distance=None, colour=None, degrees=True, transparency=None, full_turn=None,
                    drawn_as="dots") -> _Same:
         """Dots on a round chart: how far round, and how far out.
-        chart.draw_polar(angle="wind_direction", distance="wind_speed", colour="city") (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")
 
         full_turn= says how big a full turn of the angles is: 360 (degrees), 24 (hours of the
         day), 12 (months) or "radians". With full_turn=, or when the angle column is named like a
@@ -3674,7 +3694,8 @@ class ChartWords:
                      value=None, with_numbers=None, with_decimals=None, hatched=False, only_at=None,
                      mark_side=None, pattern_colour=None, smoothed=False) -> _Same:
         """A map where each colour band joins places with the same height.
-        chart.draw_contour(x="east", y="north", z="height") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_contour(x="east", y="north", z="height")
 
         z= is the height (or depth, or temperature). The points can be a full grid or
         scattered; scattered points are joined up with straight lines in between. On a full grid, empty
@@ -3743,7 +3764,8 @@ class ChartWords:
                      with_height_lines=False, value=None, light_from=None, colour=None, with_height_bands=False,
                      triangles_from=None) -> _Same:
         """A 3D landscape: z= is how high the ground is.
-        chart.draw_surface(x="east", y="north", z="height") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_surface(x="east", y="north", z="height")
 
         The points can be a full grid or scattered; scattered points are joined up.
         chart.use_colour_scale(...) chooses the colours. transparency=0.3 makes it a little see-through.
@@ -3789,8 +3811,9 @@ class ChartWords:
 
     @friendly
     def draw_dots_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None) -> _Same:
-        """Dots floating in a 3D box. chart.draw_dots_3d(x="hours", y="height", z="marks", colour="class")
-        (with sdata.get_example("marks"))
+        """Dots floating in a 3D box.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots_3d(x="hours", y="height", z="marks", colour="class")
 
         colour="class" gives each group its own colour; a number column with many values
         gets a colour scale (chart.use_colour_scale(...) chooses it).
@@ -3861,7 +3884,8 @@ class ChartWords:
     def draw_qq_dots(self: _Same, column=None, for_each_group_in=None, transparency=None, thickness=None, distribution="normal",
                      against=None) -> _Same:
         """Dots that lie on a straight line when the values follow a normal (bell) curve.
-        chart.draw_qq_dots("marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_qq_dots("marks")
 
         Each value, smallest to biggest, is drawn against where it would be if the values
         were normal (a normal Q-Q plot, scipy.stats.probplot), with the straight line that
@@ -3907,7 +3931,8 @@ class ChartWords:
     @friendly
     def draw_cumulative_share(self: _Same, x=None, colour=None, transparency=None, thickness=None) -> _Same:
         """A line that climbs from 0 to 1: the share of values at or below each x.
-        chart.draw_cumulative_share(x="marks", colour="class") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_cumulative_share(x="marks", colour="class")
 
         Also called the empirical cumulative distribution (ECDF; seaborn's ecdfplot). It shows
         every value, needs no bins, and groups of any size compare directly: at marks = 50 a

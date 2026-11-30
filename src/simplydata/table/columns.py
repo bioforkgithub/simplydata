@@ -1177,7 +1177,8 @@ class ColumnWords:
 
         Numbers go smallest first and text goes A to Z. biggest_first=True turns this round:
         biggest number first, and text Z to A. Rows that tie keep the order they had.
-        table.sort_by("marks", biggest_first=True)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.sort_by("marks", biggest_first=True)
         With several columns, a list gives each its own direction:
           table.sort_by("class", "marks", biggest_first=[False, True])
         puts the classes A to Z and, inside each class, the best marks first (pandas
@@ -1565,6 +1566,7 @@ class ColumnWords:
         """Add a new column, worked out from other columns in plain words or with a formula.
 
         Choose one way:
+          table = sdata.get_example("marks")
           table.add_column("study_and_marks", by_adding=["hours", "marks"])
           table.add_column("half", from_column="marks", divide_by=2)
           table.add_column("school", value="Hill School")         same value in every row
@@ -1572,7 +1574,7 @@ class ColumnWords:
           table.add_column("notes", value=None)                   an empty column
           table.add_column("marks_per_hour", "marks / hours")     calculator style
           table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")
-        (all with sdata.get_example("marks")). by_subtracting=["a", "b"] means a - b and
+        by_subtracting=["a", "b"] means a - b and
         by_dividing=["a", "b"] means a / b, in the order written. Dividing by zero gives an
         empty cell. In a formula, a column name with spaces goes in backticks: "`max temp` - 2".
 
@@ -1588,14 +1590,16 @@ class ColumnWords:
         A date some time later or earlier: from_column= a date column with plus= or minus= a number
         and a unit, "30 days", "2 weeks", "1 month", "1 year" or "12 hours" (pandas + pd.DateOffset(months=1),
         Polars dt.offset_by("1mo")). A month after 31 January is 28 (or 29) February:
-          table.add_column("check_on", from_column="date", plus="1 month")   (with sdata.get_example("shop"))
+          table = sdata.get_example("shop")
+          table.add_column("check_on", from_column="date", plus="1 month")
         Dates with a time zone are counted on their own clock by Polars, on both engines: local clock
         times before 1970 follow the main world time-zone data (IANA), the same on every computer.
 
         Summary words in a formula, average() median() total() smallest() biggest() count(),
         give one value for the whole column, or for each group with for_each_group_in=:
+          table = sdata.get_example("marks")
           table.add_column("share", "marks / total(marks) * 100", for_each_group_in="class")
-        gives each mark as a percent of its class total (with sdata.get_example("marks")).
+        gives each mark as a percent of its class total.
         every="month" (or "hour", "day", "week", "quarter", "year") groups a date column in for_each_group_in= by its
         month, as find_summary_of(every=) does, and gives each row a value from its own month (pandas
         resample("MS").transform, Polars over(dt.truncate("1mo"))):
@@ -1606,7 +1610,8 @@ class ColumnWords:
         and gives back the new value.
           def per_hour(row):
               return row["marks"] / row["hours"]
-          table.add_column("per_hour", by_running=per_hour)   (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          table.add_column("per_hour", by_running=per_hour)
         """
         self._check_new_name(name, "add_column")
         frame, words = self._work_out(
@@ -1640,13 +1645,15 @@ class ColumnWords:
         """Change the values of a column in place, with the same ways as add_column().
 
         The column keeps its name and its place in the table; undo() brings the old values back.
-          table.change_column("marks", "marks / 10")              (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          table.change_column("marks", "marks / 10")
           table.change_column("marks", from_column="marks", plus=5)
           table.change_column("marks", "marks - average(marks)", for_each_group_in="class")
         in_rows_where= changes only the rows that meet a written condition (the keep_rows_where
         conditions); the other rows keep their value. As pandas df.loc[df["marks"] >= 50, "passed"] = "yes",
         the one safe way in pandas, and Polars pl.when(...).then(...).otherwise(pl.col("passed")):
-          table.change_column("passed", value="yes", in_rows_where="marks >= 50")   (with sdata.get_example("school"))
+          table = sdata.get_example("school")
+          table.change_column("passed", value="yes", in_rows_where="marks >= 50")
         A row whose condition cannot be checked (an empty cell) keeps its value too, and a note says so.
         """
         if isinstance(column, (list, tuple)):  # several columns: one meaning only, the same value in each
@@ -1684,12 +1691,14 @@ class ColumnWords:
         Two ways. With numbers: cut_at= says where one group ends and the next begins; names=
         has one more name than cut_at= has numbers. A value exactly on a cut goes into the
         higher group: with cut_at=[40, 60, 80], a mark of 60 is a "B". Empty cells stay empty.
+          table = sdata.get_example("marks")
           table.add_group_column("grade", from_column="marks", cut_at=[40, 60, 80], names=["D", "C", "B", "A"])
         With rules: each rule is a condition and the group name for rows that meet it. The
         first rule a row meets wins; rows that meet no rule get otherwise= (or stay empty).
         An empty cell never meets a rule.
+          table = sdata.get_example("marks")
           table.add_group_column("result", rules={"marks >= 80": "top", "marks >= 50": "pass"}, otherwise="fail")
-        (both with sdata.get_example("marks")). Rules can also be a list of pairs:
+        Rules can also be a list of pairs:
         rules=[("marks >= 80", "top"), ("marks >= 50", "pass")].
         into_equal_groups=4 makes 4 groups with about the same number of rows each (quarters): the
         cut points are the 25th, 50th and 75th percentiles, printed in the sentence. The groups are
@@ -1893,7 +1902,8 @@ class ColumnWords:
         The biggest value gets place 1 (biggest_first=False gives 1 to the smallest). Rows that
         tie share the best place and the next place is skipped, as in sports tables: 1, 2, 2, 4.
         Empty cells get no place.
-        table.add_rank_column("place", from_column="marks")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.add_rank_column("place", from_column="marks")
         for_each_group_in= starts the places again at 1 in each group. when_tied= says what rows
         that tie get: "share the best place" (1, 2, 2, 4), "share the average place" (1, 2.5, 2.5, 4),
         "no gaps" (1, 2, 2, 3) or "in table order" (1, 2, 3, 4). As pandas
@@ -1935,7 +1945,8 @@ class ColumnWords:
         A z-score of 2 is two standard deviations above the average, -1 one below. It puts
         columns measured in different units on one scale. SciPy stats.zscore(ddof=1), as R
         scale(). for_each_group_in= works it out within each group. Empty cells stay empty.
-        table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")
         """
         import numpy as np
         from scipy import stats
@@ -1969,7 +1980,8 @@ class ColumnWords:
         """Add a true/false column: True where a cell of from_column is empty.
 
         Add it before filling empty cells, to keep track of which values were filled in.
-        table.add_is_empty_column("sales_was_empty", from_column="sales")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.add_is_empty_column("sales_was_empty", from_column="sales")
         """
         from .conditions import _empty_in  # what counts as empty: missing, NaN or blank text
 
@@ -1995,8 +2007,8 @@ class ColumnWords:
         "week" (the ISO week number, 1 to 53), "day" (day of the month), "weekday" (1 is
         Monday ... 7 is Sunday, as in the ISO 8601 standard), "weekday name" ("Monday"),
         "day of year" (1 to 366), "hour" or "minute". Empty dates give empty cells.
-          table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")
-        (with sdata.get_example("shop"): which weekday was each day?)
+          table = sdata.get_example("shop")
+          table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")  # which weekday was each day?
         More parts: "date" (the day, without the time), "time" (the time of day), "second",
         "is weekend" (True on Saturday and Sunday), "days in month" (28 to 31), "is month end" (True
         on the last day of a month), "is leap year", and "year and month" (text such as "2026-03", to
@@ -2140,7 +2152,8 @@ class ColumnWords:
         the old column. The last new
         column keeps the rest of the text when there are more pieces. Spaces at the ends of
         each piece are removed, and missing pieces give empty cells.
-          table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])   (with sdata.get_example("fruit"))
+          table = sdata.get_example("fruit")
+          table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])
         written_as="json" reads JSON text in each cell ({"site": "N1", "depth": 12}) into one column for each field,
         named after it; a record inside a record gives "site.name" columns (as sdata.table names them for a .json
         file), and a list its values joined with ";". A record (struct) column, as Parquet files and Polars keep
@@ -2230,7 +2243,8 @@ class ColumnWords:
         """Replace a piece of text inside the cells of a text column, wherever it appears.
 
         The old text is plain text and capitals matter. with_value="" removes it.
-          table.replace_text_in("shop", " shop", with_value="")   (with sdata.get_example("fruit"))
+          table = sdata.get_example("fruit")
+          table.replace_text_in("shop", " shop", with_value="")
         matches_pattern= takes a regular expression instead of plain text (a pattern language for
         text: \\d means a digit, \\s a space, + "one or more"):
           table.replace_text_in("shop", matches_pattern=r"\\s+", with_value="_")
@@ -2352,7 +2366,8 @@ class ColumnWords:
           matches_pattern=r"\\d+"       the first piece that fits a regular expression; with
                                brackets ( ) in it, only the part inside the first brackets
         Cells where the mark or pattern is not found give empty cells.
-          table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)   (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)
         every_match=True with matches_pattern= keeps every piece that fits, not only the first, joined with ";"
         (separator= for another mark), as pandas str.findall and Polars str.extract_all; split_into_rows then
         gives one row for each piece:
@@ -2539,8 +2554,9 @@ class ColumnWords:
         "covariance" (from_column= and with_column=, or from_column= two columns: pandas rolling().corr() and
         rolling().cov(), Polars rolling_corr and rolling_cov). sorted_by= works it out in the order of a column such
         as a date (the rows themselves keep their place).
+          table = sdata.get_example("weather")
           table.add_rolling_column("rain_3_months", from_column="rain", window=3, show="total",
-                                   for_each_group_in="city", sorted_by="month_number")   (with sdata.get_example("weather"))
+                                   for_each_group_in="city", sorted_by="month_number")
         window="7 days" (or "12 hours", "2 weeks") is a window of time ending at this row's date: this
         day and the 6 days before, with whatever readings fall in it (sorted_by= a date column; empty
         cells are left out), as pandas rolling("7D"). centre=True puts the window's middle on the row (an odd window such as 7), as R
@@ -2798,8 +2814,9 @@ class ColumnWords:
         """Add a column with the value from the row before (or rows_back= rows before).
 
         The first row of each group has no row before it, so it gets an empty cell.
+          table = sdata.get_example("weather")
           table.add_previous_value_column("last_month", from_column="temperature", for_each_group_in="city",
-                                          sorted_by="month_number")   (with sdata.get_example("weather"))
+                                          sorted_by="month_number")
         rows_ahead=1 takes the value from the row after instead (the next value, a lead: pandas and Polars
         shift(-1), R dplyr lead()); the last row of each group then gets the empty cell:
           table.add_previous_value_column("next_month", from_column="temperature", rows_ahead=1,
@@ -2840,8 +2857,9 @@ class ColumnWords:
         in_percent=True gives the change as a percent of the previous value,
         (this - previous) / previous * 100; a previous value of 0 gives an empty cell.
         The first row of each group has nothing to compare with, so it is empty.
+          table = sdata.get_example("growth")
           table.add_change_column("growth", from_column="population", in_percent=True,
-                                  for_each_group_in="country", sorted_by="year")   (with sdata.get_example("growth"))
+                                  for_each_group_in="country", sorted_by="year")
         """
         step = "add_change_column"
         example = ('For example: table.add_change_column("growth", from_column="population", in_percent=True, '
@@ -2986,7 +3004,8 @@ class ColumnWords:
         The rows keep the order of this table, each followed by its matches in the order of the other
         table; with "all rows from both" the rows are sorted by using= instead. That is the order of pandas
         merge(), and Polars tables are joined in the same order (join(maintain_order="left_right")).
-        table.join_with({"name": ["Asha", "Ben"], "age": [12, 13]}, using="name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.join_with({"name": ["Asha", "Ben"], "age": [12, 13]}, using="name")
         When the two tables name the column differently, pair the names, this table's first:
           table.join_with({"student": ["Asha"], "age": [12]}, using={"name": "student"})
         check_that= stops the join before rows are repeated by mistake (pandas merge(validate=)):
@@ -3112,7 +3131,8 @@ class ColumnWords:
     def add_rows_from(self: _Same, other=None) -> _Same:
         """Put the rows of another table under this one; columns are matched by their names.
 
-        table.add_rows_from(sdata.get_example("marks"))   (with sdata.get_example("marks"): the class twice)
+        table = sdata.get_example("marks")
+        table.add_rows_from(sdata.get_example("marks"))  # the class twice
         table.add_rows_from([first, second]) adds the rows of several tables, in order (pandas
         concat([table, first, second]), Polars concat). A column that only one of the tables has is kept,
         and the rows of the others get empty cells in it, with a note that names it (pandas concat and Polars
@@ -3202,7 +3222,8 @@ class ColumnWords:
 
         This makes a "long" table, which most charts like. The new column names_to= holds the
         old column names and values_to= holds the values.
-        table.gather_into_rows(["temperature", "rain"])   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.gather_into_rows(["temperature", "rain"])
         Instead of a list, starts_with=, ends_with= or matches_pattern= (a regular expression) choose
         the columns by their names, as in keep_columns:
           table.gather_into_rows(starts_with="pain_week_", names_to="week", values_to="pain")
@@ -3250,7 +3271,8 @@ class ColumnWords:
     def spread_into_columns(self: _Same, names_from=None, values_from=None, show=None) -> _Same:
         """Turn rows into columns: each different value in names_from= becomes a new column, filled from values_from=.
 
-        table.spread_into_columns(names_from="city", values_from="temperature")   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.spread_into_columns(names_from="city", values_from="temperature")
         This makes a "wide" table, the opposite of gather_into_rows(): one column for each city,
         filled with its temperatures. As pandas df.pivot() and Polars df.pivot().
         Every other column says which row is which: rows become one row only when all the other

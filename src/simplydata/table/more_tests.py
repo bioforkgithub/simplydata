@@ -267,7 +267,9 @@ class MoreTestWords:
                           test_method=None) -> _Same:
         """Do the groups differ in the whole shape of their values, not only in the average?
 
-        table.compare_shapes_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_shapes_of("marks", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Two groups: the two-sample Kolmogorov-Smirnov test, which looks for the biggest gap

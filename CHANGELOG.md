@@ -5,6 +5,25 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: the owner's last decisions of 2026-11-30
+
+Approved by Manish on 2026-11-30 (design_evidence_private/behaviour_choice_method.md, end of file). Tests:
+tests/test_last_decisions.py.
+
+- **A group summary of several columns keeps each column's name** (D7 extended): `table.find_average_of(["hours",
+  "marks"], for_each_group_in="class")` gives the columns class, hours and marks, as pandas
+  `groupby()[cols].mean()` and dplyr `summarise(across())`, and the sentence says "The columns "hours" and "marks"
+  now hold the averages." The same for find_median_of, find_total_of, find_smallest_of, find_biggest_of,
+  find_standard_deviation_of and find_percentile_of. Words with several measures of a column (find_summary_of,
+  interval=) keep their measure names. Before: "average of hours", "average of marks".
+- **Group median fill:** `fill_empty_cells_in("marks", with_the="median", for_each_group_in="class")` fills each
+  gap with its group's median (pandas `groupby().transform("median")`, Polars `median().over()`), like the average.
+- **Copyable examples in the help pages:** every example in sdata.help() and the manual that named its practice table
+  as `table.word(...)   (with sdata.get_example("marks"))` is now two lines that run as they are:
+  `table = sdata.get_example("marks")` then `table.word(...)` (a chart starts with `chart =
+  sdata.chart(sdata.get_example("marks"))`). Examples on one subject also show the `keep_rows_where` line.
+  Messages were already shown this way.
+
 ### Added: the missing pieces from the user-guide walk-throughs (2026-11-30)
 
 The 25 jobs and decisions D1-D6 Manish approved on 2026-11-30 (design_evidence_private/

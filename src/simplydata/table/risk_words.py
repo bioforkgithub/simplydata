@@ -712,7 +712,8 @@ class RiskWords:
                       lower=None, alternative=None, show=None):
         """How much more (or less) often does something happen in one group than in another?
 
-        table.compare_risks("died", for_each_group_in="treatment", against="usual care")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.compare_risks("died", for_each_group_in="treatment", against="usual care")
         column: a column with two values (an event or not, such as "yes"/"no"); value= says
         which value is the event when it is not clear (positive= is accepted too). against= is the
         group the others are compared with (default: the first in sorted order, as R).
@@ -842,7 +843,8 @@ class RiskWords:
                 standard_population=None):
         """How often do events happen per unit of time, such as infections per 1000 patient-days?
 
-        table.rate_of("infections", time="patient_days", for_each_group_in="ward")   (with sdata.get_example("clinic"))
+        table = sdata.get_example("clinic")
+        table.rate_of("infections", time="patient_days", for_each_group_in="ward")
         Adds up the events and the time (in each group), and gives the rate per 1000 units of
         time (per= changes it) with its exact 95 % interval (statsmodels confint_poisson
         "exact-c", as R poisson.test()). Gives back one row per group, with the columns "rate",
@@ -881,8 +883,9 @@ class RiskWords:
                       alternative=None, allowing_for=None, standard_rates=None, test_method=None):
         """Do events happen more often per unit of time in one group than in another?
 
+        table = sdata.get_example("clinic")
         table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A")
-        (with sdata.get_example("clinic")). events: a column of counts; time=: the time each row was
+        events: a column of counts; time=: the time each row was
         followed (days, years). Adds them up per group and prints each rate per 1000 units of time
         (per=) with its exact interval, then the rate ratio with the exact conditional test
         (statsmodels test_poisson_2indep, as R poisson.test()) and R's exact interval of the ratio

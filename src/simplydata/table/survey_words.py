@@ -65,7 +65,8 @@ class SurveyWords:
     def use_survey_design(self: _Same, weights=None, strata=None, clusters=None, population_sizes=None) -> _Same:
         """Treat the table as a survey sample, so that the survey words give answers for the population.
 
-        table.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")   (with sdata.get_example("sampled_schools"))
+        table = sdata.get_example("sampled_schools")
+        table.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")
         weights=           how many people (schools, households ...) of the population each row stands for
         strata=            the column of the groups the sample was drawn within (strata)
         clusters=          the column of the clusters drawn first (schools, villages), when the rows were

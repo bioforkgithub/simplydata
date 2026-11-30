@@ -121,7 +121,8 @@ class PositionWords:
                               **conditions) -> _Same:
         """Keep rows by their position, counting from 1: a run, every n-th row, or a list.
 
-        table.keep_rows_by_position(10, to=20)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_rows_by_position(10, to=20)
         Both ends are included, so rows 10 to 20 are 11 rows. to="last" goes to the end;
         step=10 keeps every 10th row (1, 11, 21 ...); a list such as [1, 5, 9] keeps those rows
         in that order. The numbers are the ones table.show() prints, as pandas df.iloc[9:20].
@@ -151,7 +152,8 @@ class PositionWords:
     def remove_rows_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
         """Remove rows by their position, counting from 1: a run, every n-th row, or a list.
 
-        table.remove_rows_by_position([12, 40])   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_rows_by_position([12, 40])
         The opposite of keep_rows_by_position, with the same positions: remove_rows_by_position(1)
         removes the first row (a second header read as data), (2, step=2) every 2nd row.
         """
@@ -173,7 +175,8 @@ class PositionWords:
     def keep_columns_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
         """Keep columns by their position, counting from 1 at the left; it says which columns they were.
 
-        table.keep_columns_by_position(1, to=3)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_columns_by_position(1, to=3)
         Both ends are included. "last" is the last column; step=2 keeps every 2nd column; a list
         such as [3, 1] keeps those columns in that order. As pandas df.iloc[:, 0:3].
         """
@@ -190,7 +193,8 @@ class PositionWords:
     def remove_columns_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
         """Remove columns by their position, counting from 1 at the left; it says which columns they were.
 
-        table.remove_columns_by_position(1)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_columns_by_position(1)
         Handy for the "Unnamed: 0" column a CSV file often brings. Same positions as
         keep_columns_by_position.
         """
@@ -223,7 +227,8 @@ class PositionWords:
     def get_row(self, position=None):
         """One row as a plain dict of column: value, counting from 1. table.get_row(3)
 
-        table.get_row(3)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.get_row(3)
         table.get_row("last") is the last row. Empty cells become None. The table does not change.
         As pandas df.iloc[2].to_dict() and Polars df.row(2, named=True).
         A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps
@@ -251,7 +256,8 @@ class PositionWords:
     def get_cell_at(self, row=None, column=None):
         """The value in one cell: a row counting from 1 and a column by name. table.get_cell_at(row=3, column="marks")
 
-        table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.get_cell_at(row=3, column="marks")
         row="last" is the last row. An empty cell gives None, with a note. The table does not
         change. As pandas df.at[2, "marks"] and Polars df.item(2, "marks").
         A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps
@@ -324,7 +330,8 @@ class PositionWords:
     def reverse_rows(self: _Same) -> _Same:
         """Turn the table upside down: the last row comes first. table.reverse_rows()
 
-        table.reverse_rows()   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.reverse_rows()
         For an order by the values in a column use table.sort_by("marks", biggest_first=True).
         """
         total = len(self._frame)

@@ -461,7 +461,8 @@ class PatternWords:
     def add_principal_components(self: _Same, columns=None, how_many=2, same_scale=True) -> _Same:
         """Add principal components: a few new columns that hold most of the spread of many columns.
 
-        table.add_principal_components(how_many=2)   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        table.add_principal_components(how_many=2)
         Principal component analysis turns many related columns into new columns PC1, PC2 ...
         that do not overlap: PC1 holds the most spread, PC2 the most of what is left, and so
         on. The new columns are the scores of each row. columns=None uses every number
@@ -503,7 +504,8 @@ class PatternWords:
     def find_principal_components_of(self: _Same, columns=None, same_scale=True) -> _Same:
         """A table of the principal components: how much spread each explains and the weight of each column.
 
-        table.find_principal_components_of()   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        table.find_principal_components_of()
         One row per component (PC1, PC2 ...) with its standard deviation, the share of the
         spread it explains, the cumulative share, and one column of weights per original
         column, "weight of hours" and so on (the loadings, R prcomp()$rotation). A large
@@ -566,7 +568,8 @@ class PatternWords:
                      linkage=None, measure=None, show=None) -> _Same:
         """Sort the rows into groups of similar rows (clusters), in a new column.
 
-        table.add_clusters(how_many=3)   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        table.add_clusters(how_many=3)
         test_method="k-means" (the default) finds how_many clusters whose rows are as close as
         possible to their cluster's average, from 25 random starts (as R kmeans(nstart = 25));
         with_seed= makes the result the same every time. test_method="hierarchical" joins the closest
@@ -809,8 +812,9 @@ class PatternWords:
                                     power=None) -> _Same:
         """How different each row is from every other row: a square table of distances.
 
+        table = sdata.get_example("meadow")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
         table.find_distances_between_rows(columns=plants, names="plot")
-        (with sdata.get_example("meadow") and plants = ["clover", "daisy", ... "yarrow"], its ten plants)
         columns= is required: the columns to compare the rows on, so that a row number, a temperature or a
         read total is never counted in the distances (it would change every distance without a word).
         measure="bray-curtis" (the default, as R vegan::vegdist()) is the usual measure for
@@ -948,7 +952,9 @@ class PatternWords:
     def add_nmds(self: _Same, columns=None, measure="bray-curtis", dimensions=2, tries=20, with_seed=1, show=None) -> _Same:
         """Draw the rows as points on a map where close points are similar rows (NMDS), in new columns.
 
-        table.add_nmds(columns=plants)   (with sdata.get_example("meadow") and its ten plants in plants)
+        table = sdata.get_example("meadow")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+        table.add_nmds(columns=plants)
         columns= is required (the counts of each kind), so that a row number or a temperature is never
         counted as a species.
         Non-metric multidimensional scaling puts each row on a map with dimensions= axes
@@ -1020,8 +1026,9 @@ class PatternWords:
                             with_seed=1, test_method="permanova", show=None) -> _Same:
         """Do the groups really differ in their make-up across many columns (PERMANOVA)?
 
+        table = sdata.get_example("meadow")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
         table.compare_profiles_of(columns=plants, for_each_group_in="grazed")
-        (with sdata.get_example("meadow") and its ten plants in plants)
         columns= is required (the counts of each kind), so that a row number or a temperature is never
         counted as a species.
         Compares whole profiles, such as the counts of all plant species in a plot, between

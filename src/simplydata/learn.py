@@ -2517,7 +2517,9 @@ _TABLE = re.compile(r'sdata\.example\("(\w+)"\)')
 def _example_table(key: str) -> str | None:
     """The example table a word's examples use: named in the docstring, else in the help example.
 
-    A docstring names its table like this: chart.draw_lines(...) (with sdata.get_example("weather")).
+    A docstring makes its table on the line before its example (two lines that run as they are):
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_lines(...)
     """
     doc = "" if key in OPTIONS else inspect.getdoc(_function(key)) or ""
     found = _TABLE.search(doc) or _TABLE.search(HELP_EXAMPLES.get(key, ""))
@@ -2534,6 +2536,12 @@ def _summary(key: str) -> str:
     if call:
         first = first.split(call)[0]
         first = re.sub(r"\s*\w+\s*=\s*$", "", first)  # "... chart = table.start_chart()": drop "chart ="
+        # the example starts with the line that makes its table (copyable examples, approved by Manish 2026-11-30):
+        # 'table = sdata.get_example("marks")' or 'chart = sdata.chart(sdata.get_example("marks"))', maybe followed
+        # by set-up lines such as table.keep_rows_where(...); the summary ends before it
+        made = re.search(r'\s*\w+ = (?:sdata\.chart\()?sdata\.get_example\("\w+"\)', first)
+        if made:
+            first = first[:made.start()]
     first = first.strip().rstrip(":").strip()
     if first and first[-1] not in ".!?)":
         first += "."

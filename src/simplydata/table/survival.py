@@ -597,7 +597,8 @@ class SurvivalWords:
                                 average_time_up_to=None, value=None, show=None) -> _Same:
         """The share still without the event over time (Kaplan-Meier), with the median time.
 
-        table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment")
         time= is the time until the event or the end of follow-up; event= says whether the
         event happened (yes/no, True/False or 1/0; value="relapse" names the value that is the event).
         for_each_group_in= gives one curve per group.
@@ -886,7 +887,8 @@ class SurvivalWords:
                          average_time_up_to=None, value=None, competing_with=None) -> _Same:
         """Do the groups really differ in the time until the event? (log-rank test)
 
-        table.compare_survival(time="days", event="died", for_each_group_in="treatment")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.compare_survival(time="days", event="died", for_each_group_in="treatment")
         The log-rank test, as R survdiff(Surv(days, died == "yes") ~ treatment): at each event
         time the events are shared out over the groups by how many rows are at risk in each,
         and the observed events are compared with these expected ones over the whole
@@ -1100,7 +1102,8 @@ class SurvivalWords:
                          competing_with=None, test_method="cox", distribution=None, empty_cells="leave out", with_seed=1):
         """Which columns go with a higher or lower risk of the event? (Cox model, hazard ratios)
 
-        table.explain_survival(time="days", event="died", using=["treatment", "age"])   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.explain_survival(time="days", event="died", using=["treatment", "age"])
         The Cox proportional hazards model, as R coxph(Surv(days, died == "yes") ~ treatment +
         age), with Efron's method for tied times. A hazard ratio above 1 means a higher risk
         of the event at any moment (2 = twice the risk), below 1 a lower risk. Numbers count
