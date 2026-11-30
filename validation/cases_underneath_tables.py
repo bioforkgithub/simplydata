@@ -466,7 +466,7 @@ def cases(Case):
         Case("table.find_smallest_of", "the shortest sepal of each iris species", "iris", "real data",
              ours="""
                  s = sdata.table(data).find_smallest_of("Sepal.Length", for_each_group_in="Species")
-                 {s.get_cell_at(row=i, column="Species"): s.get_cell_at(row=i, column="smallest of Sepal.Length")
+                 {s.get_cell_at(row=i, column="Species"): s.get_cell_at(row=i, column="Sepal.Length")
                   for i in (1, 2, 3)}
              """,
              parent="""
@@ -492,7 +492,7 @@ def cases(Case):
              "real data",
              ours="""
                  s = sdata.table(data).find_standard_deviation_of("Petal.Length", for_each_group_in="Species")
-                 {s.get_cell_at(row=i, column="Species"): s.get_cell_at(row=i, column="standard deviation of Petal.Length")
+                 {s.get_cell_at(row=i, column="Species"): s.get_cell_at(row=i, column="Petal.Length")
                   for i in (1, 2, 3)}
              """,
              parent="""
