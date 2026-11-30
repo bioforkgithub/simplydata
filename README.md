@@ -223,7 +223,7 @@ on your own computer, and in Jupyter or IPython on the server you press Tab. See
 ## What simplydata handles
 
 **717 words (commands) in 67 groups, with 661 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
-87 R packages that it runs (plus R's own `stats`, and 20 more used only to check its answers), checked by 49898 reliability checks.** Every word hands the work to
+87 R packages that it runs (plus R's own `stats`, and 20 more used only to check its answers), checked by 49896 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -242,7 +242,7 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](docs/what_simplydata_handles.md#packages-underneath). How much of that is checked, counted on 2026-11-23: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 717 of the
-717 words with the package underneath and with R (49898 checks), and the separate test repository
+717 words with the package underneath and with R (49896 checks), and the separate test repository
 [simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) makes 26,718
 comparisons on published reference data in 32 notebooks: 26,265 agree, 422 differ for a reason it explains, 29 are
 simplydata errors being fixed and 2 were skipped. The other 0 words are not compared in the reliability study yet. The

@@ -1,0 +1,1 @@
+Note: each bar is the average of its rows (18 rows per bar), as in seaborn. show= says what a bar stands for instead ("median", "total", "count" ...); error= adds error bars.
