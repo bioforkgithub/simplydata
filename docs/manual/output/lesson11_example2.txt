@@ -1,5 +1,5 @@
 Replaced 1 cell in name.
-1 cell could not become numbers and is now empty, for example: "unknown"
+Note: 1 cell could not become numbers and is now empty, for example: "unknown"
 height is now numbers.
 The table has 3 rows and 2 columns.
 

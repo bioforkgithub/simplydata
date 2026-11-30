@@ -15365,8 +15365,8 @@ print(last)
 \wordentry{table.show()}{word:table.show}
 Show the table, every row and every column (or only the first \code{rows=}).
 
-\codeline{table.show()   table.show(rows=10)   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
-A table with more than 1,000 rows shows its first 1,000; choose another number with \code{rows=}. Rows are numbered from 1, the numbers \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()} takes.
+\codeline{table.show()   table.show(rows=10)   table.show(rows=range(3, 6))   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
+A table with more than 1,000 rows shows its first 1,000; choose another number with \code{rows=}. \code{rows=range}(3, 6) shows rows 3, 4 and 5, and \code{rows=[3,\allowbreak{} 5,\allowbreak{} 9]} those rows in that order, counting from 1 (as df.iloc[2:5] in pandas). Each row can be listed once, as in \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()}. Rows are numbered from 1, the numbers \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()} takes. The table does not change.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -15552,7 +15552,7 @@ df.row(44, named=True)                                       # (1) (2)
 The value in one cell: a row counting from 1 and a column by name. \code{table.\allowbreak{}get\_\allowbreak{}cell\_\allowbreak{}at(row=3,\allowbreak{} column=\textquotedbl{}marks\textquotedbl{})}
 
 \codeline{table.get\_cell\_at(row=3, column=\textquotedbl{}marks\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
-\code{row=\textquotedbl{}last\textquotedbl{}} is the last row. An empty cell gives None, with a note. The table does not change. As pandas df.at[2, \code{\textquotedbl{}marks\textquotedbl{}}] and Polars \code{df.\allowbreak{}item(2,\allowbreak{} \textquotedbl{}marks\textquotedbl{})}.
+\code{row=\textquotedbl{}last\textquotedbl{}} is the last row. An empty cell gives None, with a note. The table does not change. As pandas df.at[2, \code{\textquotedbl{}marks\textquotedbl{}}] and Polars \code{df.\allowbreak{}item(2,\allowbreak{} \textquotedbl{}marks\textquotedbl{})}. \code{row=range}(3, 6) gives the cells of rows 3, 4 and 5, and \code{row=[3,\allowbreak{} 5,\allowbreak{} 9]} those rows in that order (counting from 1): \code{sdata.\allowbreak{}number\_\allowbreak{}list} for a column of numbers, else a plain list (as pandas df[\code{\textquotedbl{}marks\textquotedbl{}}].iloc[2:5]).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -35539,7 +35539,7 @@ Run a function you wrote on the rows of each group, and join the answers into on
 
 def \code{best\_\allowbreak{}two(rows)}: return \code{rows.\allowbreak{}keep\_\allowbreak{}biggest\_\allowbreak{}rows(2,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{best = table.run\_on\_each\_group(best\_two, for\_each\_group\_in=\textquotedbl{}class\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
-The function gets each group's rows as a simplydata table (the group's columns too) and gives back a table, a dictionary (one row: \{\code{\textquotedbl{}best\textquotedbl{}}: ..., \code{\textquotedbl{}spread\textquotedbl{}}: ...\}) or one value (one row, in a column named after the function). The group columns come first in the new table, the groups in sorted order (an empty group last); the table itself does not change. The sentences of simplydata's words inside the function are not printed, so the output stays one sentence (what your own code prints is shown). For one summary per group, \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=\{\textquotedbl{}marks\textquotedbl{}: my\_\allowbreak{}measure\})} takes a function too. As pandas \code{groupby()}.apply(f) and Polars \code{group\_\allowbreak{}by()}.map\_groups(f).
+The function gets each group's rows as a simplydata table (the group's columns too) and gives back a table, a dictionary (one row: \{\code{\textquotedbl{}best\textquotedbl{}}: ..., \code{\textquotedbl{}spread\textquotedbl{}}: ...\}) or one value (one row, in a column named after the function). The group columns come first in the new table, the groups in sorted order (an empty group last); the table itself does not change. The answer sentences of simplydata's words inside the function are not printed, so the output stays one sentence (as with \code{sdata.\allowbreak{}hide\_\allowbreak{}answer\_\allowbreak{}lines()}: notes, errors and what your own code prints are shown). For one summary per group, \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=\{\textquotedbl{}marks\textquotedbl{}: my\_\allowbreak{}measure\})} takes a function too. As pandas \code{groupby()}.apply(f) and Polars \code{group\_\allowbreak{}by()}.map\_groups(f).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -45627,6 +45627,26 @@ sdata.use_memory_up_to(gigabytes=8)
 sdata.use_memory_up_to()
 \end{lstlisting}
 \undertext{\textit{Nothing underneath:} simplydata's own: a setting of its memory guard (how much working memory one word may use before it stops with a sentence). SciPy and NumPy have no such limit; the answers never change, only whether a big job runs.}
+\wordentry{sdata.hide\_answer\_lines()}{word:sdata.hide-answer-lines}
+Hide the answer lines inside a block, in a loop for example. with \code{sdata.\allowbreak{}hide\_\allowbreak{}answer\_\allowbreak{}lines()}:
+
+with \code{sdata.\allowbreak{}hide\_\allowbreak{}answer\_\allowbreak{}lines()}: for name in \code{table.\allowbreak{}get\_\allowbreak{}column\_\allowbreak{}names()}:\\{}
+\codeline{counts = table.count\_rows(for\_each\_group\_in=name)   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
+Inside the block simplydata's words do not print their answer sentences, \code{\textquotedbl{}Method:\textquotedbl{}} lines or result tables. Every word still gives back the same value. Notes (the lines that start with \code{\textquotedbl{}Note:\textquotedbl{}}), errors, warnings, your own \code{print()}, the \code{show\_\allowbreak{}} words and \code{sdata.\allowbreak{}help} still show, and charts are still drawn. The sentences come back when the block ends, also when an error stops it. It works only as a block: without with, nothing is hidden, and the next word says so. Kept for later, h = \code{sdata.\allowbreak{}hide\_\allowbreak{}answer\_\allowbreak{}lines()}, a word called before with h: says so too. Only the thread that opened the block is quiet: threads started inside it print as usual. As Python contextlib.redirect\_stdout and R \code{suppressMessages()}, except that the notes still show.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{simplydata's own: inside the block sys.stdout is replaced, as Python's contextlib.redirect\_stdout does, and a line printed by simplydata is left out unless it starts with \code{\textquotedbl{}Note:\textquotedbl{}} (notes, errors, warnings and your own \code{print()} still show). Nothing is computed, so there is nothing to compare: every word gives back the same value inside the block as outside.}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+table = sdata.table(sdata.get_example("marks"))
+with sdata.hide_answer_lines():
+    for name in table.get_column_names():
+        counts = table.count_rows(for_each_group_in=name)
+        print(name, counts.count_rows())
+\end{lstlisting}
+\undertext{\textit{Nothing underneath:} simplydata's own: inside the block sys.stdout is replaced, as Python's contextlib.redirect\_stdout does, and a line printed by simplydata is left out unless it starts with \code{\textquotedbl{}Note:\textquotedbl{}} (notes, errors, warnings and your own \code{print()} still show). Nothing is computed, so there is nothing to compare: every word gives back the same value inside the block as outside.}
 \unsection{30 days of simplydata}{group:30-days-of-simplydata}
 \wordentry{sdata.start\_30\_days()}{word:sdata.start-30-days}
 Start 30 days of simplydata: an hour a day of warm-up questions, lessons and tasks. \code{sdata.\allowbreak{}start\_\allowbreak{}30\_\allowbreak{}days()}
@@ -54023,6 +54043,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:sdata.go-to-next-day}{sdata.go\_to\_next\_day()}
 \indexline{word:f.group-by-powers-of}{formula.group\_by\_powers\_of()}
 \indexline{word:sdata.help}{sdata.help()}
+\indexline{word:sdata.hide-answer-lines}{sdata.hide\_answer\_lines()}
 \indexline{word:hide-colour-bar}{chart.hide\_color\_bar()}
 \indexline{word:hide-colour-bar}{chart.hide\_colour\_bar()}
 \indexline{word:hide-frame}{chart.hide\_frame()}

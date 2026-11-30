@@ -7,7 +7,7 @@ Kept the first 1 row of each group of "depth_m": 3 of 60 rows (3 groups).
 3          3    St.1 2026-05-12 08:56:00       30      25.0  KL;TO   NaN                  3               3
 Removed 2 of 244 rows: every cell in them was empty. 242 rows left.
 Removed 6 of 242 rows. 236 rows left.
-79 cells could not become numbers and are now empty, for example: "<LOD", "n.d."
+Note: 79 cells could not become numbers and are now empty, for example: "<LOD", "n.d."
 copies_per_ml is now numbers.
 Kept 3 of 4 groups of "gene": those where count(copies_per_ml) >= 40 (177 of 236 rows).
 Note: 29 empty cells in "copies_per_ml" were skipped.
