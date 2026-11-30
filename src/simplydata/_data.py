@@ -12,6 +12,7 @@ from __future__ import annotations
 import codecs
 import csv
 import glob
+import dataclasses
 import io
 import keyword
 import os
@@ -322,7 +323,58 @@ def _check_options_fit(kind: str, options: dict, label: str) -> None:
             )
 
 
+def _is_records(source) -> bool:
+    """A list of rows: dicts, named tuples, dataclasses or plain tuples (pandas DataFrame.from_records)."""
+    if not isinstance(source, (list, tuple)) or not source:
+        return False
+    first = source[0]
+    return (isinstance(first, dict) or (isinstance(first, tuple) and hasattr(first, "_fields"))
+            or dataclasses.is_dataclass(first) and not isinstance(first, type) or isinstance(first, (tuple, list)))
+
+
+def _records(source, column_names=None):
+    """A table from a list of rows, one column for each field (pandas map, 2026-11-30): dicts (a key missing in a row
+    is an empty cell), named tuples and dataclasses (their field names), or plain tuples and lists with
+    column_names= (pandas DataFrame(rows, columns=names)); every row must be the same kind of thing."""
+    first = source[0]
+    if isinstance(first, dict):
+        if not all(isinstance(row, dict) for row in source):
+            raise SimplydataError("Every row of the list should be a dict of column: value, like the first one.")
+        found = pd.DataFrame.from_records(source)
+    elif dataclasses.is_dataclass(first):
+        if not all(type(row) is type(first) for row in source):
+            raise SimplydataError("Every row of the list should be the same kind of dataclass as the first one.")
+        found = pd.DataFrame([dataclasses.asdict(row) for row in source])
+    elif isinstance(first, tuple) and hasattr(first, "_fields"):
+        if not all(isinstance(row, tuple) and getattr(row, "_fields", None) == first._fields for row in source):
+            raise SimplydataError("Every row of the list should be the same kind of named tuple as the first one.")
+        found = pd.DataFrame.from_records(source, columns=list(first._fields))
+    else:
+        if not all(isinstance(row, (tuple, list)) for row in source):
+            raise SimplydataError("Every row of the list should be a list or tuple of values, like the first one.")
+        widths = {len(row) for row in source}
+        if len(widths) != 1:
+            raise SimplydataError(f"The rows of the list hold different numbers of values ({sorted(widths)}); every "
+                                  "row needs one value for each column.")
+        width = widths.pop()
+        if column_names is None:
+            return None
+        if len(column_names) != width:
+            raise SimplydataError(f"Each row holds {width} value{'s' if width != 1 else ''}, but column_names= gives "
+                                  f"{len(column_names)} name{'s' if len(column_names) != 1 else ''}. Give one name "
+                                  "for each value, in order.")
+        found = pd.DataFrame.from_records(source, columns=list(column_names))
+    if column_names is not None:
+        if len(column_names) != found.shape[1]:
+            raise SimplydataError(f"The rows hold {found.shape[1]} columns, but column_names= gives "
+                                  f"{len(column_names)} names. Give one name for each column, in order.")
+        found.columns = list(column_names)
+    return found
+
+
 def _check_reading_source(source, options) -> None:
+    if options and set(options) == {"column_names"} and _is_records(source):
+        return  # sdata.table([(1, "a"), (2, "b")], column_names=["n", "letter"])
     if options and not isinstance(source, (str, os.PathLike)):
         names = ", ".join(f"{k}=" for k in options)
         raise SimplydataError(
@@ -485,12 +537,96 @@ def _read_one(source, kind, size, label, sheet=None, fast=False, keep_fast=False
         if "columns" in options:  # the parent's refusal of a missing column, said in words
             _check_columns_wanted(source, kind, label, options)
         raise
+    if kind in ("csv", "tsv") and not _is_polars(found) and "fixed_widths" not in options:
+        found = _one_value_more(found, source, kind, label, options)
+    if kind in ("csv", "tsv"):
+        found = _names_without_spaces(found, label)
+        if "column_names" in options:
+            _names_as_first_row_note(found, label)
     if "read_as_text" in options:
         _check_read_as_text(found, options["read_as_text"], label)
     if "columns" in options:  # in the order given (pandas usecols= and Polars columns= keep the file's order)
         wanted = options["columns"]
         found = found.select(wanted) if _is_polars(found) else found[wanted]
     return found
+
+
+def _one_value_more(found, source, kind, label, options):
+    """A CSV whose lines have one value more than the line of names (pandas map, 2026-11-30). pandas reads the first
+    value of each line as row labels, which simplydata tables do not keep, so a column would be lost or the values
+    would move one column over without a word. Two cases are told apart, both from the file itself:
+
+    * every line ends with a separator (a comma after the last value): read again without row labels, as pandas
+      read_csv(index_col=False) for such files, with a note;
+    * a real extra value at the start of each line: refused, with the way to read it (names for every value)."""
+    if found.index.equals(pd.RangeIndex(len(found))) or "column_names" in options or "columns" in options:
+        return found
+    if found.shape[1] and found.iloc[:, -1].isna().all():
+        extra = _pandas_text_options(options)
+        if "encoding" in options:
+            extra["encoding"] = options["encoding"]
+        sep = options.get("separator") or ("	" if kind == "tsv" else _guess_separator(
+            _rewind(source), options.get("encoding", "utf-8"), options.get("skip_rows", 0), _compression(label)))
+        if _compression(label) is not None:
+            extra["compression"] = _compression(label)
+        engine = {} if len(sep) == 1 else {"engine": "python"}
+        again = pd.read_csv(_rewind(source), sep=sep, index_col=False, **engine, **extra)
+        print(f'Note: each line of "{label}" ends with "{sep}" after its last value, so the empty value at the end '
+              "of each line was left out.")
+        return again
+    width = found.shape[1]
+    names = [str(c) for c in found.columns]
+    raise SimplydataError(
+        f'Each line of "{label}" has one value more than its line of column names ({width} names, {width + 1} values), '
+        "so simplydata cannot tell which name goes with which value (pandas would read the first value of each line "
+        "as row labels, and simplydata tables keep none).\nGive a name for every value and skip the line of names, "
+        f'for example:  sdata.table("{label}", column_names=[{_quoted_names(["row", *names])}], skip_rows=1)')
+
+
+def _quoted_names(names) -> str:
+    return ", ".join(f'"{name}"' for name in names)
+
+
+def _names_without_spaces(found, label):
+    """Column names with spaces at the start or end (a CSV written "a, b, c") lose them, with a note, so
+    get_column("b") finds the column; nothing is changed when that would give two columns the same name."""
+    names = [str(c) for c in found.columns]
+    trimmed = [n.strip() for n in names]
+    if trimmed == names or len(set(trimmed)) != len(trimmed) or not all(trimmed):
+        return found
+    changed = [f'"{n}" -> "{t}"' for n, t in zip(names, trimmed) if n != t]
+    print(f'Note: some column names in "{label}" had spaces at their start or end, which were taken off: '
+          + ", ".join(changed[:6]) + (" ..." if len(changed) > 6 else "") + ".")
+    if _is_polars(found):
+        return found.rename(dict(zip(found.columns, trimmed)))
+    found = found.copy()
+    found.columns = trimmed
+    return found
+
+
+def _looks_like_a_number(value) -> bool:
+    try:
+        float(str(value).strip().replace(",", "."))
+        return True
+    except ValueError:
+        return False
+
+
+def _names_as_first_row_note(found, label) -> None:
+    """column_names= reads a file that has no line of names. When the file has one, its first row holds the old
+    names as data: said (never changed) when the first row is all text and some column holds only numbers below."""
+    if _is_polars(found) or len(found) < 2:
+        return
+    first = found.iloc[0].tolist()
+    if not all(isinstance(v, str) and v.strip() and not _looks_like_a_number(v) for v in first):
+        return
+    rest = found.iloc[1:]
+    if not any(rest[c].dropna().map(_looks_like_a_number).all() and rest[c].notna().any() for c in found.columns):
+        return
+    shown = ", ".join(str(v) for v in first[:6]) + (" ..." if len(first) > 6 else "")
+    print(f'Note: the first row of "{label}" looks like column names ({shown}) and is kept as a row of data, '
+          "because column_names= is for a file without a line of names. If the file has its own names, add "
+          "skip_rows=1 to leave that line out, or leave out column_names= and rename the columns.")
 
 
 def _header_of(source, kind, options, header="infer"):
@@ -1380,6 +1516,12 @@ def load(source=None, sheet=None, fast: bool = False, options: dict | None = Non
                 "The lists in your table have different lengths.\n"
                 + ", ".join(f"{k}: {len(v)}" for k, v in source.items() if hasattr(v, "__len__"))
             ) from None
+    if _is_records(source):
+        found = _records(source, (options or {}).get("column_names"))
+        if found is not None:
+            return found
+    if isinstance(source, np.ndarray) and source.dtype.names:  # a NumPy record array: one column for each field
+        return pd.DataFrame(source)
     if isinstance(source, (list, tuple, np.ndarray)):
         arr = np.asarray(source)
         if arr.ndim == 1:
@@ -1475,4 +1617,4 @@ def load_native(source=None, sheet=None, fast: bool = False, options: dict | Non
         return source
     if isinstance(source, (str, os.PathLike)):
         return read_file(source, sheet=sheet, fast=fast, keep_fast=True, options=options)
-    return load(source, sheet=sheet, fast=fast)
+    return load(source, sheet=sheet, fast=fast, options=options)

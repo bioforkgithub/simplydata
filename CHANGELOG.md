@@ -5,6 +5,68 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: usability fix batch F1, from the walk-throughs of the pandas, Polars, matplotlib and seaborn guides (2026-11-30)
+
+Owner's decisions D1 to D3 (2026-11-30) and the safe fixes found by replaying the user guides with simplydata words.
+No new word, option, value or result-column name.
+
+- **The condition as it was read** (D3). Every sentence of `keep_rows_where` and `remove_rows_where` repeats the
+  condition in plain words, and says that the table was changed and how to take it back:
+  `Kept 16 of 54 rows where marks is above 50 and class is "A" (both must be true). The table was changed
+  (table.undo() takes it back).` A written condition is read back word by word ("or" says "either is enough",
+  `40 <= marks < 60` says which ends are included); `is_between=` says "both included". The other words that keep
+  or remove rows add the same undo line. When no row is kept, the sentence says why where the table shows it: the
+  biggest value is below the one asked for, a text differs only in capitals (`capitals_matter=False`), or two
+  values of one column are joined by "and" (`class == 'A' and class == 'B'` can never both be true; for either,
+  `class in ['A', 'B']` or `is_one_of=["A", "B"]`). When the table had already lost rows to an earlier step (a loop
+  that filters the same table again), a note says so and shows `table.make_copy().keep_rows_where(...)`.
+- **A changed table under a second name** (D1). simplydata words still change the table itself and give it back, so
+  chains keep working. When the result is stored under a new name (`small = table.keep_rows_where(...)`), one note
+  per session says that `small` and `table` are now the same table and shows the pandas way to keep a separate one:
+  `small = table.make_copy().keep_rows_where(...)`. It is found from the code that called the word (the store
+  straight after the call, and exactly one other name of the table), in scripts, functions and notebook cells;
+  when that is not certain, nothing is printed.
+- **Options after the column are named** (D2). `find_average_of("marks", "class")` still works for one release,
+  with a note: `the second value is read as for_each_group_in="class"; write it by name`. When the second value is
+  a number column (`find_average_of("marks", "hours")`, likely meaning two columns) the word stops and shows both
+  readings. The same for `find_median_of`, `find_total_of`, `find_smallest_of`, `find_biggest_of`,
+  `find_standard_deviation_of`, `find_most_common_of` and `count_different_values_in`.
+- **Never a raw Python error** (rule 4). A word called with a value missing or one too many now says so in plain
+  words, with an example (still a `TypeError` for Python tools). A new test calls every word of a table, a list,
+  grid and block of numbers and a chart with nothing, a list, a range, None, a number and an unknown object, and
+  allows only simplydata messages; the words it caught were fixed (`save` with a name not in quotes,
+  `count_empty_cells_in`, `find_survival_over_time`, `draw_error_bars`, `draw_one_chart_for_each_group_in`,
+  `fit_dose_response`, `convolve_with`, `deconvolve_by`, `find_phase_locking_to`, the frequency filters,
+  `find_number_fact`, `find_prime_factors`, `find_size`, `break_down`, `find_condition_number`, `find_edges`,
+  `move_and_stretch_by`, `show_first_rows`, `show_last_rows`). `chart.save`, `chart.show` and
+  `chart.get_numbers_drawn` now give the same friendly messages as the other words.
+- **Lists where one value is expected.** `is_equal_to=["A", "B"]` is read as `is_one_of=["A", "B"]` (with a note);
+  `contains=["bla", "tem"]` keeps the rows that contain any of them; `is_not_equal_to=` a list points to
+  `remove_rows_where(..., is_one_of=[...])`; no message suggests a list in quotes any more.
+- **A list of columns** works in `fill_empty_cells_in`, `turn_into_numbers`, `turn_into_dates`, `turn_into_text`,
+  `turn_into_lowercase`, `turn_into_uppercase`, `turn_into_title_case`, `turn_into_categories`,
+  `remove_extra_spaces_in`, `replace_values_in`, `replace_text_in` and `change_column` (with `value=`): the same step
+  on each column, one sentence each, one step for `undo()`.
+- **Reading files.** A CSV whose lines end with a comma keeps its first column (with a note); one whose lines have a
+  real extra value at the start is refused with the way to read it, instead of losing or shifting a column. Spaces
+  around column names (`a, b, c`) are taken off, with a note. `column_names=` on a file that has its own line of
+  names says that the first row looks like names. `describe_columns` works on tables with columns called "b" or
+  "c" (it stopped with a raw DuplicateError).
+- **Whole numbers with empty cells stay whole** in `show`, `show_first_rows`, `show_last_rows`, `get_row` and
+  `get_cell_at` (56, not 56.0), as pandas' nullable whole numbers show them.
+- **Dates.** `is_equal_to="2024"` on a date column means the whole year and `"2024-03"` the whole month; the ends of
+  `is_between=` work the same way. `turn_into_dates` reads times with a UTC offset (`2024-03-01T10:00:00Z`,
+  `+02:00`) as times on the UTC clock instead of emptying them, and on a Polars table gives days (Polars `Date`)
+  when no cell has a time.
+- **Putting values into a table.** `add_column(value=[...])` takes a list, a range or numbers with one value for each
+  row, and `value=None` makes an empty column; `sdata.table()` makes one column for each field from a list of
+  dicts, named tuples, dataclasses or a NumPy record array, and from a list of tuples with `column_names=`.
+- **Show words hand the table on.** `show()`, `show_first_rows()` and `show_last_rows()` give back the table, so
+  `table.show_first_rows(3).show_last_rows(3)` works (in Jupyter a table just shown is not shown twice);
+  `count_empty_cells_in()` gives back a small table ("column", "empty cells") as well as printing.
+- **Stacking tables.** `add_rows_from([first, second])` adds the rows of several tables; tables with different
+  columns are stacked with empty cells where a column is missing, and a note names those columns.
+
 ### Added: `with sdata.hide_answer_lines():` hides the answer lines inside a block; notes still show (2026-11-30)
 
 A new word, approved by Manish 2026-11-30, used as a with-block, in a loop for example:
