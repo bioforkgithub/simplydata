@@ -2643,7 +2643,7 @@ class ModelWords:
                 return robust.strip().upper(), None
             if robust in self._columns:
                 return "cluster", robust
-            raise SimplydataError(f'robust_errors= is True, a column whose rows may be alike (such as '
+            raise SimplydataError(f'robust_errors= is True or False, a column whose rows may be alike (such as '
                                   f'robust_errors="school": cluster-robust errors), or one of '
                                   f'{_list_words(repr(k) for k in ROBUST_KINDS)}; "{robust}" is not a column of the '
                                   f"table. Columns: {', '.join(map(str, self._columns))}.")

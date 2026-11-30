@@ -1,7 +1,7 @@
-"""The same work in the packages underneath: tested entries for 717 of simplydata's 717 words.
+"""The same work in the packages underneath: tested entries for 717 of simplydata's 718 words.
 
-Every word has an entry. There are 1360 entries: one for each of 717 words, plus one for each option of those
-words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
+There are 1360 entries: one for each of 717 words (the other 1 words have none: table.run, new), plus
+one for each option of those words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
 (tests/) and, for many statistics words, by the cases of the reliability study (validation/). The counts are kept
 true by tests/test_data_and_fixes.py. Each entry keeps, once, the code that does a word's job in the package simplydata uses: pandas and

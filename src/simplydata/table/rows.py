@@ -1746,7 +1746,7 @@ class RowWords:
         in its own group, and sorted_by= in the order of a column such as a date (the rows keep their place; pandas
         groupby().ffill() and bfill(), Polars forward_fill().over()):
           table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
-        with_the="average" (or "median") with for_each_group_in= fills each gap with the average of its own group
+        with_the="average" with for_each_group_in= fills each gap with the average of its own group
         (pandas fillna(df.groupby("shop")["customers"].transform("mean")), Polars fill_null(pl.col().mean().over())):
           table.fill_empty_cells_in("customers", with_the="average", for_each_group_in="shop")
         With no column named, every number column is filled (as pandas df.fillna(df.mean(numeric_only=True))), and
@@ -1779,14 +1779,15 @@ class RowWords:
             # column (pandas groupby().ffill() / bfill(), Polars forward_fill().over())
             if choice in ("value above", "value below") and (sorted_by is not None or for_each_group_in is not None):
                 return self._fill_down_in_groups(column, choice, sorted_by, for_each_group_in)
-            # real-chains replay (2026-11-30): the average or median of each group (pandas groupby().transform())
-            if choice in ("average", "median") and for_each_group_in is not None and sorted_by is None:
-                return self._fill_with_group_summary(column, "median" if choice == "median" else "average",
-                                                     for_each_group_in)
+            # real-chains replay (approved by Manish 2026-11-30): the average of each group (pandas
+            # groupby().transform("mean")); the median of each group was not approved, so it is still refused
+            if choice == "average" and for_each_group_in is not None and sorted_by is None:
+                return self._fill_with_group_summary(column, "average", for_each_group_in)
         if sorted_by is not None or for_each_group_in is not None:
             raise SimplydataError(
                 'sorted_by= and for_each_group_in= go with with_the="line between neighbours" (or "curve between '
-                'neighbours"), and with with_the="value above" or "value below".'
+                'neighbours"), and with with_the="value above" or "value below"; for_each_group_in= alone also goes '
+                'with with_the="average".'
                 + _example('table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date")',
                            "shop")
             )

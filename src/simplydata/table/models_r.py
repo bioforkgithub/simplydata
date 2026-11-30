@@ -372,7 +372,7 @@ def robust_cov(model, kind="HC3", groups=None):
     (HC0 with the G / (G - 1) adjustment for a GLM)."""
     from .._r import r_call
 
-    fit, kind = model["fit"], model["kind"]
+    fit, model_kind = model["fit"], model["kind"]  # kind= stays the sandwich type
     values = {"y": np.asarray(model["y"], dtype=float), "X": np.asarray(model["X"], dtype=float)}
     left, offset = "y", ""
     if fit.get("trials") is not None:
@@ -382,11 +382,11 @@ def robust_cov(model, kind="HC3", groups=None):
     link = fit.get("link")
     family = {"binomial": f"binomial(link = '{link or 'logit'}')", "poisson": f"poisson(link = '{link or 'log'}')",
               "quasipoisson": "quasipoisson", "gamma": f"Gamma(link = '{link or 'log'}')"}
-    if kind == "negbin":
+    if model_kind == "negbin":
         code = f"m <- MASS::glm.nb({left} ~ 0 + X{offset}); "
         packages = ("sandwich", "MASS")
     else:
-        code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[kind]}); "
+        code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[model_kind]}); "
         packages = ("sandwich",)
     if kind == "cluster":
         values["g"] = np.asarray(groups, dtype=str)
@@ -394,7 +394,8 @@ def robust_cov(model, kind="HC3", groups=None):
     else:
         code += f"unname(as.matrix(sandwich::vcovHC(m, type = '{kind}')))"
     out = r_call(code, packages=packages, source="sandwich::vcovCL" if kind == "cluster" else "sandwich::vcovHC",
-                 what="Robust standard errors for a GLM (R sandwich::vcovHC(type = \"HC3\"))",
+                 what="Robust standard errors for a GLM (R sandwich::vcovCL(cluster = ))" if kind == "cluster" else
+                 f"Robust standard errors for a GLM (R sandwich::vcovHC(type = \"{kind}\"))",
                  python_note="robust_errors=True works without R for outcome=\"numbers\" (statsmodels); statsmodels' GLM "
                              "gives only HC0, which is smaller with few rows", **values)
     k = model["X"].shape[1]
