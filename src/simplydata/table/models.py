@@ -2814,15 +2814,15 @@ class ModelWords:
             name = f"predicted {column}"
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
-        if name in self._columns:
-            raise SimplydataError(f'There is already a column called "{name}". Choose another name with name=.')
+        replaced = [name] if name in self._columns else []  # run again: replaced, as pandas df[name] = ... (chain sweep)
+        if name in names:
+            raise SimplydataError(f'There is already a column called "{name}", and the model reads it. Choose another '
+                                  "name with name=.")
         level = self._interval_level(interval, for_new_rows, outcome, grouped_by)
         # "predicted marks 95 % CI low", or "... 95 % prediction low" for one new row: the house pattern "<thing> 95 % CI low"
         kind = "prediction" if for_new_rows else "CI"
         ends = [f"{name} {level * 100:g} % {kind} {end}" for end in ("low", "high")] if level else []
-        for end in ends:
-            if end in self._columns:
-                raise SimplydataError(f'There is already a column called "{end}". Choose another name with name=.')
+        replaced += [end for end in ends if end in self._columns]
         keep = ~np.any([missing[nm] for nm in names], axis=0)
         model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep)
         columns = [model["fit"]["fitted"]]
@@ -2845,7 +2845,9 @@ class ModelWords:
         empty = len(keep) - model["n"]
         yes = f"; {model['yes_words']}" if model["yes_words"] else ""
         print(f'Added "{name}": {what} of "{column}" from {_list_words(_quoted(v) for v in variables)} '
-              f"({how}, {model['n']} rows{yes})." + (f" {empty} rows with an empty cell stay empty." if empty else ""))
+              f"({how}, {model['n']} rows{yes})." + (f" {empty} rows with an empty cell stay empty." if empty else "")
+              + (f" This replaced the column{'s' * (len(replaced) > 1)} {', '.join(chr(34) + c + chr(34) for c in replaced)}."
+                 if replaced else ""))
         if level:
             percent = f"{level * 100:g} %"
             if for_new_rows:

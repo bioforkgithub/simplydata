@@ -412,7 +412,7 @@ def test_percentile_of_matches_r(marks, engine, capsys):
     t = make(marks, engine)
     got = rows(t.find_percentile_of("marks", 90, for_each_group_in="class"))
     # R: tapply(m$marks, m$class, quantile, 0.9)
-    assert got["percentile 90 of marks"].tolist() == pytest.approx([86.3, 78.2, 73.2])
+    assert got["marks"].tolist() == pytest.approx([86.3, 78.2, 73.2])  # D7: the column keeps its name
     assert "The 90th percentile of \"marks\" for each \"class\"" in capsys.readouterr().out
     one = t.find_percentile_of("marks", 50)
     assert one == pytest.approx(float(np.median(marks["marks"])))

@@ -257,7 +257,7 @@ def test_smooth_old_values_still_work_and_new_options_are_checked():
     (dict(test_method="gaussian gradient"), lambda: ndimage.gaussian_gradient_magnitude(G, 1))])
 def test_find_edges_is_scipy(options, theirs):
     g = grid(RAMP)
-    g.find_edges(**options)
+    g = g.find_edges(**options)  # a find_ word gives back a new grid (chain fixes, 2026-11-30)
     assert np.allclose(g.as_numpy(), theirs(), rtol=1e-12, atol=1e-12)
 
 
@@ -403,7 +403,7 @@ def test_convolve_with_and_find_envelope_are_scipy_signal():
     g.convolve_with(row_weights=[1, 2, 1], column_weights=[1, 0, -1])
     assert np.allclose(g.as_numpy(), signal.sepfir2d(G, [1, 2, 1], [1, 0, -1]))
     g = grid(RAMP)
-    g.find_envelope()
+    g = g.find_envelope()  # a find_ word gives back a new grid (chain fixes, 2026-11-30)
     assert np.allclose(g.as_numpy(), np.abs(signal.hilbert2(G)))
     with pytest.raises(SimplydataError, match="odd number of weights"):
         grid(RAMP).convolve_with(row_weights=[1, 1], column_weights=[1, 2, 1])

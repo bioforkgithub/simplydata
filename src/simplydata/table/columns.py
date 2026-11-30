@@ -3252,11 +3252,17 @@ class ColumnWords:
                   '"1", "2", ... instead, and the old column names are in the column "column".')
             what = "swap rows and columns"
         flipped = flipped.infer_objects()
+        mixed = [c for c in flipped.columns[1:] if flipped[c].dtype == object
+                 and len({type(v) for v in flipped[c] if not (v is None or v != v)}) > 1]
+        for c in flipped.columns:  # a column that mixes text and numbers holds text, on both engines (chain sweep:
+            if flipped[c].dtype == object:  # as_polars() of a mixed column was a raw ArrowTypeError)
+                flipped[c] = [None if v is None or v != v else str(v) for v in flipped[c]]
+        flipped = flipped.infer_objects()
+        if mixed:
+            print(f"Note: {len(mixed)} new column{'s mix' if len(mixed) != 1 else ' mixes'} text and numbers, so "
+                  f"{'they hold' if len(mixed) != 1 else 'it holds'} text (the numbers written as text).")
         if self._frame.implementation.is_polars():
             import polars as pl
 
-            for c in flipped.columns:  # a column that mixes text and numbers goes to Polars as text
-                if flipped[c].dtype == object:
-                    flipped[c] = [None if v is None or v != v else str(v) for v in flipped[c]]
             flipped = pl.from_pandas(flipped)
         return self._change(what, nw.from_native(flipped, eager_only=True))

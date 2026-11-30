@@ -209,12 +209,13 @@ def test_move_columns(engine, capsys):
 def test_show_rows_with_empty_cells_in(engine, capsys):
     t = example("shop", engine)
     before = plain(t)
-    assert t.show_rows_with_empty_cells_in() is None
+    shown = t.show_rows_with_empty_cells_in()  # decision D8: the rows shown, as a new table
     out = capsys.readouterr().out
     df = raw("shop")
     holes = df[df.isna().any(axis=1)]
     polars = pl.from_pandas(df).filter(pl.any_horizontal(pl.all().is_null()))
     assert len(holes) == polars.height
+    assert len(shown) == len(holes)
     assert f"{len(holes)} rows of {len(df)} have an empty cell:" in out
     first = int(holes.index[0]) + 1
     assert f"\n{first} " in out or f"\n{first}  " in out

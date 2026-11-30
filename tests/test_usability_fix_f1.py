@@ -4,6 +4,7 @@ pandas, Polars, matplotlib and seaborn user guides. Each test here fails on 2b04
 from __future__ import annotations
 
 import dataclasses
+import sys
 import datetime as dt
 from collections import namedtuple
 
@@ -489,16 +490,25 @@ def test_trailing_commas_with_fast_give_no_raw_polars_error(tmp_path, capsys):
     assert table.as_list() == [{"a": 1, "b": 2, "c": 3}, {"a": 4, "b": 5, "c": 6}]
 
 
-# ---------------------------------------------------------------- show words give back nothing, as print()
-def test_show_words_give_back_nothing():
+# ---------------------------------------------------------------- show() gives back nothing, as print()
+def test_show_words_give_back_nothing(monkeypatch):
     table = marks_table()
     assert table.show() is None
     assert table.show(rows=2) is None
     assert table.show(rows=range(1, 3)) is None
-    assert table.show_first_rows(3) is None
-    assert table.show_last_rows(3) is None
-    assert not hasattr(type(table), "_ipython_display_")  # Jupyter shows a table with _repr_html_, as before
+    # owner's decision D8 (2026-11-30): show_first_rows and show_last_rows give back the rows they show, as pandas
+    # head() and tail(), and the table itself does not change
+    assert len(table.show_first_rows(3)) == 3 and len(table.show_last_rows(3)) == 3 and len(table) == 54
     assert "<table" in table._repr_html_()
+    shown = []  # Jupyter shows a table with _repr_html_, as before (now through _ipython_display_)
+    fake = type(sys)("IPython")
+    fake.get_ipython = lambda: None
+    display = type(sys)("IPython.display")
+    display.display = lambda data, raw=False: shown.append(data)
+    monkeypatch.setitem(sys.modules, "IPython", fake)
+    monkeypatch.setitem(sys.modules, "IPython.display", display)
+    table._ipython_display_()
+    assert "<table" in shown[0]["text/html"]
 
 
 def test_a_show_word_in_the_python_prompt_shows_the_table_once():

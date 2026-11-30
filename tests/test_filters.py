@@ -128,7 +128,7 @@ def test_fourier_and_back():
 
 def test_envelope_matches_r():
     nums = sensor()
-    nums.find_envelope()
+    nums = nums.find_envelope()  # a find_ word gives back new numbers (chain fixes, 2026-11-30)
     assert values(nums)[[0, 499]] == pytest.approx([0.954709332626447, 0.453261712062559], rel=1e-10)  # gsignal::hilbert
 
 
@@ -237,8 +237,11 @@ def test_add_envelope_column_matches_r(engine, capsys):
     assert "gsignal::hilbert" in out
     t.undo()
     assert "signal_phase" not in t._frame.columns
-    with pytest.raises(SimplydataError, match="already a column"):
-        t.add_envelope_column("size", from_column="signal")
+    capsys.readouterr()
+    t.add_envelope_column("size", from_column="signal")  # run again: replaced, as pandas df["size"] = ... (chain fixes)
+    assert 'Replaced the column "size".' in capsys.readouterr().out
+    with pytest.raises(SimplydataError, match="is the column of numbers to work on"):
+        t.add_envelope_column("signal", from_column="signal")
     with pytest.raises(SimplydataError, match="needs a name for the new column"):
         t.add_envelope_column(from_column="signal")  # every add_..._column word asks for the name
 

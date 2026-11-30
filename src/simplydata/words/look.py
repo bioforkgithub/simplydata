@@ -160,7 +160,10 @@ def _add_to_legend(ctx, entry, colour, drawn_as):
     place = dict(loc=getattr(old, "_loc", "best"))
     anchor = old.get_bbox_to_anchor()
     if anchor is not None and anchor is not holder.bbox:
-        place["bbox_to_anchor"] = anchor
+        # the old anchor is a box in screen units; handed over as it is, matplotlib transforms it a second time and
+        # the legend lands thousands of inches away (a chart too big to save: chain sweep 2026-11-30, cause 9).
+        # Hand over the same place in the axes' own units instead, as bbox_to_anchor=(1.01, 1) was given.
+        place["bbox_to_anchor"] = tuple(anchor.transformed(holder.transAxes.inverted()).bounds)
     old.remove()
     holder.legend(handles + [mark], labels + [entry], title=title, **place)
 

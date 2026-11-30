@@ -130,10 +130,10 @@ class MoreTableWords:
         before = len(self._frame)
         if keep:
             print(f"Kept {len(new)} of {_rows(before)}: those whose {said} is found in the other table."
-                  + changed_hint(before, len(new)))
+                  + changed_hint(before, len(new), self))
         else:
             print(f"Removed {before - len(new)} of {_rows(before)}: those whose {said} is found in the other table. "
-                  f"{_rows(len(new))} left." + changed_hint(before, len(new)))
+                  f"{_rows(len(new))} left." + changed_hint(before, len(new), self))
         empty = _count_in(self._frame, nw.any_horizontal(*[nw.col(k).is_null() for k in keys], ignore_nulls=True))
         if empty:
             print(f"Note: {_rows(empty)} {'has' if empty == 1 else 'have'} an empty {said}, which is never found "
@@ -210,7 +210,7 @@ class MoreTableWords:
         before, gone = len(self._frame), len(self._frame) - len(new)
         if gone:
             print(f"Removed {gone} of {_rows(before)}: every cell in {'it' if gone == 1 else 'them'} was empty. "
-                  f"{_rows(len(new))} left." + changed_hint(before, len(new)))
+                  f"{_rows(len(new))} left." + changed_hint(before, len(new), self))
         else:
             print(f"No row has every cell empty, so nothing was removed ({_rows(before)}).")
         return self._change(f"remove rows that are all empty ({gone})", new)
@@ -262,9 +262,11 @@ class MoreTableWords:
         repeats = self._frame.select(subset).is_duplicated()
         place = "_simplydata_place_"
         found = self._frame.with_row_index(place).filter(repeats)
+        from .._shown_once import mark_shown  # decision D8: the rows shown, as a new table (pandas df[mask])
+
         if not len(found):
             print(f"0 rows repeat another row{within}, so there is nothing to remove.")
-            return None
+            return mark_shown(self._new_table(found.drop(place)))
         positions = found[place].to_list()
         found = found.drop(place)
         groups = len(found.select(subset).unique())
@@ -275,7 +277,7 @@ class MoreTableWords:
         _show_native(numbered_at(nw.maybe_reset_index(found), positions))
         code = "" if columns is None else f"columns={subset!r}".replace("'", '"')
         print(f"table.remove_duplicate_rows({code}) keeps the first copy of each; keep=\"last\" keeps the last.")
-        return None
+        return mark_shown(self._new_table(nw.maybe_reset_index(found)))
 
     # ================================================================== across the columns of a row
     @friendly(others={"cols": "columns", "of": "columns"})
@@ -665,11 +667,11 @@ class MoreTableWords:
         rows_before = len(self._frame)
         if keep:
             print(f"Kept {groups_after} of {groups_before} groups of {label}: those where {condition} "
-                  f"({len(new)} of {_rows(rows_before)})." + changed_hint(rows_before, len(new)))
+                  f"({len(new)} of {_rows(rows_before)})." + changed_hint(rows_before, len(new), self))
         else:
             print(f"Removed {groups_before - groups_after} of {groups_before} groups of {label}: those where "
                   f"{condition} ({rows_before - len(new)} of {_rows(rows_before)}; {_rows(len(new))} left)."
-                  + changed_hint(rows_before, len(new)))
+                  + changed_hint(rows_before, len(new), self))
         unknown, _ = empty_cells_note(frame, true, false, list(said))
         if unknown:
             print(f"Note: in {_rows(unknown)} the summary is empty (a group with no filled cell), so the condition "

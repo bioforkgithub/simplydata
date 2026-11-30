@@ -326,7 +326,9 @@ class ImageWords:
         direction only), "laplace" (the second difference, ndimage.laplace: 0 on a steady slope), "gaussian
         laplace" or "gaussian gradient" (the same after a bell-curve smoothing of width=1 place;
         gaussian_laplace and gaussian_gradient_magnitude). At the edges of the grid the edge number is repeated
-        (SciPy mode "reflect"). As MATLAB edge and imgradient, R imager::imgradient. Undo with grid.undo().
+        (SciPy mode "reflect"). As MATLAB edge and imgradient, R imager::imgradient. Like every find_ word it only
+        looks: it gives back a new grid of the edges and the grid itself stays as it is (SciPy ndimage gives a new
+        array too).
         """
         from scipy import ndimage
 
@@ -366,8 +368,8 @@ class ImageWords:
             call = f"ndimage.{scipy_name}(grid, sigma={say(width)})"
             what = f"{'the second difference' if method == 'gaussian laplace' else 'the slope size'} after a bell " \
                    f"curve of {say(width)} place{'' if width == 1 else 's'}"
-        print(f"Edges by {EDGE_METHODS[method]}: {what}. SciPy {call}")
-        return self._change(f"edges ({method})", np.asarray(out, dtype=float))
+        print(f"Edges by {EDGE_METHODS[method]}: {what}, in a new grid (the grid itself is unchanged). SciPy {call}")
+        return self._like(np.asarray(out, dtype=float))
 
     # ------------------------------------------------------------------ patch shapes (batch 20, G9)
     @friendly(renamed={"above": "is_above", "below": "is_below", "at_least": "is_at_least", "at_most": "is_at_most",
@@ -773,13 +775,14 @@ class ImageWords:
 
         Each cell becomes the size (modulus) of the grid's analytic signal along both directions, which follows
         the outline of waves and ripples in the picture, as numbers.find_envelope does for one list. SciPy
-        signal.hilbert2 (from NumPy's FFT, so the picture wraps round at its edges). Undo with grid.undo().
+        signal.hilbert2 (from NumPy's FFT, so the picture wraps round at its edges). Like every find_ word it only
+        looks: it gives back a new grid and the grid itself stays as it is.
         """
         from scipy import signal
 
         values = np.asarray(self._values, dtype=float)
         _no_empty(values, "find_envelope")
         out = np.abs(signal.hilbert2(values))
-        print(f"The envelope of the {values.shape[0]} x {values.shape[1]} grid: the size of its analytic signal "
-              "(SciPy signal.hilbert2, then its absolute value).")
-        return self._change("envelope", out)
+        print(f"The envelope of the {values.shape[0]} x {values.shape[1]} grid, in a new grid: the size of its "
+              "analytic signal (SciPy signal.hilbert2, then its absolute value). The grid itself is unchanged.")
+        return self._like(out)

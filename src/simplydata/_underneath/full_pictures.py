@@ -9,7 +9,8 @@ from . import Entry
 PICTURE = "[[0, 0, 0, 0, 0, 0], [0, 7, 8, 1, 0, 0], [0, 9, 6, 0, 0, 3], [0, 0, 0, 0, 5, 4], [2, 0, 0, 0, 0, 0]]"
 RAMP = "[[1, 2, 4, 7, 11], [2, 3, 5, 8, 12], [4, 5, 7, 10, 14], [7, 8, 10, 13, 17]]"
 RING = "[[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 1, 0, 1, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0]]"
-EDGES = "simplydata also keeps the grid's size and says which filter it used; undo() gives the grid back."
+EDGES = ("simplydata also keeps the grid's size and says which filter it used; it gives back a new grid, and the "
+         "grid itself stays as it was.")
 SHAPES = "simplydata also counts the yes cells before and after, and undo() gives the grid back."
 
 
@@ -528,6 +529,6 @@ ENTRIES = [
         """},
         compare="value",
         tolerance=1e-12,
-        also="simplydata also keeps the grid's size; undo() gives the grid back.",
+        also="simplydata also keeps the grid's size, and gives back a new grid: the grid itself stays as it was.",
     ),
 ]

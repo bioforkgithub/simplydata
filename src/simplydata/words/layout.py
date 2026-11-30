@@ -208,6 +208,20 @@ def _zoom_box(ctx, chart, x_between, y_between, where):
     inset.tick_params(labelsize="small")
     inset.set_facecolor(matplotlib.rcParams["axes.facecolor"])
     inset.set_zorder(5)  # above the main plot's lines and legend
+    # a box wholly off the chart would be marked far outside it, and the saved picture would grow to thousands of
+    # inches (MemoryError at save: chain sweep 2026-11-30, cause 9); say so at once instead
+    (x0, x1), (y0, y1) = sorted(ax.get_xlim()), sorted(ax.get_ylim())
+    try:  # in the axes' own numbers (dates become numbers as matplotlib draws them)
+        xs = [float(ax.convert_xunits(v)) for v in x_between]
+        ys = [float(ax.convert_yunits(v)) for v in y_between]
+        off = min(xs) > x1 or max(xs) < x0 or min(ys) > y1 or max(ys) < y0
+    except (TypeError, ValueError):
+        off = False
+    if off:
+        raise SimplydataError(
+            f".add_zoom_box(x_between={list(x_between)}, y_between={list(y_between)}) zooms in on a part that is not "
+            f"on this chart: its x-axis runs from {x0:.4g} to {x1:.4g} and its y-axis from {y0:.4g} to {y1:.4g}.\n"
+            "Choose x_between= and y_between= inside them.")
     ax.indicate_inset_zoom(inset, edgecolor=matplotlib.rcParams["axes.edgecolor"])
 
 

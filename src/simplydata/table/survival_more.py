@@ -260,11 +260,11 @@ class SurvivalMoreWords:
                 raise SimplydataError(f"{option}= is the name of the new column, in quotes, such as {option}=\"{option}\".")
         if time == event:
             raise SimplydataError("time= and event= name two new columns, so they need different names.")
-        for name in (time, event):
-            if name in self._frame.columns:
-                raise SimplydataError(f'The table already has a column "{name}". Name the new one otherwise, for '
-                                      f'example {"time" if name == time else "event"}="{name}_2", or remove the old one '
-                                      f'first with table.remove_columns("{name}").')
+        replaced = [n for n in (time, event) if n in self._frame.columns and n not in dates]  # run again: replaced,
+        for name in (time, event):  # as pandas df[name] = ... (chain sweep); a date column it reads is never replaced
+            if name in dates:
+                raise SimplydataError(f'"{name}" is a column of dates this step reads, so the new column needs another '
+                                      f'name, for example {"time" if name == time else "event"}="{name}_2".')
         end_day = self._until_day(step, until)
         if to_date is None and event_date is None and end_day is None and not competing:
             raise SimplydataError(f"{step}() needs an end of follow-up: to_date=, event_date= or until= (or "
@@ -331,6 +331,9 @@ class SurvivalMoreWords:
                                          event_series)
         self._time_event_sentences(step, time, event, unit, from_date, kinds, event_date, competing, until,
                                    event_values, span, usable, prevalent, start, days)
+        if replaced:
+            print(f"(This replaced the column{'s' * (len(replaced) > 1)} "
+                  f"{' and '.join(chr(34) + n + chr(34) for n in replaced)}.)")
         what = f"add {time} and {event} from {from_date} to the first of {', '.join(kinds)} ({unit})"
         return self._change(what, frame)
 

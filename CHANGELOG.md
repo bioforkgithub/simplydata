@@ -5,6 +5,62 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: chains, from the chaining sweep of 42,516 chains (2026-11-30)
+
+Chains of words now work as freely as pandas and matplotlib chains. No new word, option, value or result-column
+name.
+
+- **A group summary of one column keeps the column's name** (owner's decision D7), as pandas
+  `df.groupby("class")["marks"].mean()` and Polars `group_by().agg(pl.col("marks").mean())` do, so the next word
+  finds it: `table.find_average_of("marks", for_each_group_in="class").sort_by("marks", biggest_first=True)` works.
+  The sentence says what the values are now: `The column "marks" now holds the averages.` This holds for
+  `find_average_of`, `find_median_of`, `find_total_of`, `find_biggest_of`, `find_smallest_of`,
+  `find_standard_deviation_of` and `find_percentile_of`, with or without `weights=`. Words that give several
+  measures of a column (`interval=`, `find_interval_of`, `find_summary_of`, `find_most_common_of`, several columns at
+  once) keep their names; when a column is not found, the message names the columns that hold its values and the
+  `rename_column` that gives the old name back.
+- **The undo reminder is said once per line of code** (owner's refinement of D3): a chain says
+  `(The table was changed: table.undo() takes back this line, or start with table.make_copy() to keep the
+  original.)` once, at its first changing step; a single step on its own line keeps the short reminder.
+  `table.undo()` takes back the whole last line, every step of a chain (a chain written over several lines counts
+  as one line, and each pass of a loop as its own). `start_again()` and `show_steps()` are unchanged.
+- **find_ words only look.** `numbers.find_envelope()`, `grid.find_envelope()` and `grid.find_edges()` give back new
+  numbers and leave the original as it was (as SciPy `signal.hilbert` and `ndimage.sobel` give a new array), as every
+  other find_ word does. `grid.make_columns_orthogonal()` gives back a new grid, as the other make_ words on numbers
+  and grids (`make_number_grid`, `make_pair_table_with`) do.
+- **Chart mistakes are said at the word.** `fit_line`, `fit_curve`, `fit_formula`, `fit_dose_response`,
+  `draw_smooth_line`, `draw_side_histograms`, `draw_error_bars` and `fit_distribution` stop at the word (or at the
+  drawing word that comes after them) when the layer they work on is already of another kind, with the message
+  `save()` used to give: `chart.draw_bars(...).fit_line()` stops at `fit_line`. With no layer yet, the check stays at
+  `save()`, because the layer may still come. Words that only work on flat charts (`shade_between_x`,
+  `shade_between_y`, `draw_rectangle`, `add_second_y`, labelled lines, `draw_line_with_slope`, `use_log_scale_x`,
+  `make_square`) stop at the word on 3D or round (polar) charts, and a 3D or polar drawing word stops when the chart
+  already has one, instead of a raw matplotlib error at `save()`.
+- **No raw Python errors in chains.** Empty numbers or an empty grid (after `keep_each_number_that`, or the null
+  space of a full-rank grid) stop with `There are no numbers: the numbers are empty after the step "keep numbers
+  above 50", so .take_fourier_transform() has nothing to work on.`; yes/no values given to a number word such as
+  `find_percentile` or `round_to` stop in words (NumPy stops on them too) and point to `find_average()` for the share
+  of yes; one reading has a Fourier transform; `columns==` and `columnss` are gone from the position messages;
+  `add_zoom_box` on a part that is not on the chart stops in words instead of a MemoryError, and `add_to_legend` on a
+  legend placed outside the chart keeps it there (the saved picture was thousands of inches wide); `sorted_by=` on a
+  result table that lacks the column says `Column "time" not found`; `swap_rows_and_columns()` writes a column that
+  mixes text and numbers as text on both engines (with a note), so `as_polars()` works; `table + table` says which
+  words join or add tables.
+- **An add_ word run again replaces its column**, as `add_column` and pandas `df["x"] = ...` do, and says so
+  (`Replaced the column "slow".`): `add_envelope_column`, `add_filtered_column`, `add_smoothed_column`,
+  `add_predicted_column`, `add_time_and_event_columns`, `add_trend_and_season` and `spread_into_yes_no_columns`.
+- **The show_ words give back what they show** (owner's decision D8), as pandas `head()`, `tail()`, `describe()` and
+  `df[mask]` do: `show_first_rows`, `show_last_rows`, `describe_columns`, `show_duplicate_rows`,
+  `show_rows_with_empty_cells_in` and `show_rows_with_outliers` give back the rows (or the description) as a new
+  table, and `show_first_numbers`, `show_last_numbers` and `grid.show_first_rows`/`show_last_rows` new numbers, so
+  `table.show_first_rows(5).sort_by("marks")` sorts those 5 rows. The table itself does not change. What was shown
+  is not shown a second time: in Jupyter or IPython the cell's own display of it is skipped in that cell, and at the
+  Python prompt the line's echo is `(shown above)`. `table.show()` still gives back nothing.
+- **Less noise.** The note that rows repeat one person is said once per column and line of code. seaborn's warning
+  that a swarm has no room for every dot, and SciPy's warning that a matrix logarithm may be inaccurate, are said in
+  plain words. A `.csv` file read with commas that fit every line no longer says the comma was guessed; it says what
+  was read (`Read "m.csv": 54 rows and 6 columns.`). A guess that could be wrong is still said.
+
 ### Fixed: habits, from the walk-throughs of the user guides (2026-11-30)
 
 What statsmodels, R, SciPy and pandas users type first now works or says exactly what to type instead. No new word,

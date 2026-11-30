@@ -381,7 +381,7 @@ def test_outliers_tukey_whole_column(engine, wild_df, capsys):
     t = _engine_table(wild_df, engine)
     low, high = _tukey(wild_df["hours"])
     mask = (wild_df["hours"] < low) | (wild_df["hours"] > high)
-    assert t.show_rows_with_outliers("hours") is None
+    assert len(t.show_rows_with_outliers("hours")) == int(mask.sum())  # decision D8: the rows shown, as a table
     out = capsys.readouterr().out
     assert "Tukey's rule" in out and "IQR" in out and "Q3 - Q1" in out
     assert f"below {round(low, 2)} or above {round(high, 2)}" in out

@@ -48,11 +48,25 @@ def suggest(word: str, options, n: int = 3, cutoff: float = 0.6) -> list[str]:
     return difflib.get_close_matches(str(word), [str(o) for o in options], n=n, cutoff=cutoff)
 
 
+# the measures a result column can be named after ("marks average" from find_summary_of(show=...))
+_MEASURE_WORDS = ("average", "median", "total", "count", "smallest", "biggest", "standard deviation", "percentile",
+                  "range", "variance", "share", "mean", "sum")
+
+
 def column_error(name, columns) -> SimplydataError:
     cols = [str(c) for c in columns]
     lines = [f'Column "{name}" not found.']
+    # a result table that names its columns after a measure ("average of marks 95 % CI low", "marks average"):
+    # point to the columns that hold the values of "marks" (chain sweep 2026-11-30, cause 1)
+    holding = [c for c in cols if isinstance(name, str) and name and c != name
+               and (re.fullmatch(rf".+ of {re.escape(name)}( \d.*)?", c)
+                    or (c.startswith(f"{name} ") and c[len(name) + 1:].startswith(_MEASURE_WORDS)))]
     guess = suggest(name, cols, n=1)
-    if guess:
+    if holding:
+        listed = ", ".join(f'"{c}"' for c in holding[:4])
+        lines.append(f'The values of "{name}" are in {listed} (a summary names its result columns this way); '
+                     f'table.rename_column("{holding[0]}", to="{name}") gives that column the name "{name}".')
+    elif guess:
         lines.append(f'Did you mean "{guess[0]}"?')
     if cols:
         lines.append("Columns you have: " + ", ".join(cols))
@@ -748,11 +762,17 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     note = ""
         history = args[0].__dict__.get("_history") if outer and args and hasattr(args[0], "__dict__") else None
         last_step = history[-1] if history else None
+        if outer:  # each outer word call has its own number: the steps of one call belong to one line (undo)
+            _CALLS.number = getattr(_CALLS, "number", 0) + 1
         _CALLS.depth = getattr(_CALLS, "depth", 0) + 1
         try:
             result = func(*args, **fixed)
             if note:
-                print(note)
+                from .table._same_line import first_time_on_this_line
+
+                said = re.match(r'Note: "(.+?)" repeats', note)  # once per column and line of your code
+                if first_time_on_this_line(said.group(0) if said else note):
+                    print(note)
             if history is not None and result is args[0] and history and history[-1] is not last_step:
                 from ._same_object_note import same_object_note  # a changing word stored under a new name (D1)
 
@@ -767,6 +787,14 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     said = now
             if said is not None and outer and args:  # an earlier step of the same statement changed the table
                 _add_undo_reminder(exc, args[0])
+            raise
+        except (ValueError, TypeError, IndexError, ZeroDivisionError, ArithmeticError, KeyError) as exc:
+            # a Python error from empty numbers (a list or grid left empty by an earlier step) or from yes/no values:
+            # say so plainly (numbers/_base.py _crash_stop)
+            stop = getattr(type(args[0]), "_crash_stop", None) if outer and args else None
+            said = stop(args[0], func.__name__, exc) if stop is not None else None
+            if said is not None:
+                raise SimplydataError(said) from None
             raise
         finally:
             _CALLS.depth -= 1

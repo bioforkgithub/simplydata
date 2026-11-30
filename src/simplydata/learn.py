@@ -2020,7 +2020,7 @@ HELP_EXAMPLES.update({
                                           "print(answer)",
                                           'sdata.solve_matrix_equation("riccati", a=[[0, 1], [0, 0]], b=[[0], [1]], '
                                           "q=[[1, 0], [0, 1]], r=[[1]])"),
-    "grid.find_edges": _lines(_PICTURE, 'grid.find_edges(test_method="sobel")', "print(grid)", "grid.undo()",
+    "grid.find_edges": _lines(_PICTURE, 'edges = grid.find_edges(test_method="sobel")', "print(edges)",
                               'grid.find_edges(test_method="laplace")'),
     "grid.change_patch_shapes": _lines(_PICTURE, 'grid.change_patch_shapes("grow", by=1, is_above=5)',
                                        "print(grid)", "grid.undo()",
@@ -2045,7 +2045,7 @@ HELP_EXAMPLES.update({
                                  "print(grid)", "grid.undo()",
                                  "grid.convolve_with(row_weights=[1, 2, 1], column_weights=[1, 2, 1])"),
     "grid.find_envelope": _lines("grid = sdata.number_grid([[0, 1, 0, -1], [1, 0, -1, 0], [0, -1, 0, 1]])",
-                                 "grid.find_envelope()", "print(grid)"),
+                                 "envelope = grid.find_envelope()", "print(envelope)"),
     "table.find_regions_around_points": _tx("stations", 'regions = table.find_regions_around_points(x="east", '
                                                         'y="north")\nregions.show_first_rows(5)'),
 })
@@ -2085,7 +2085,7 @@ HELP_EXAMPLES.update({
     "grid.find_permanent": _lines("grid = sdata.number_grid([[1, 2], [3, 4]])", "grid.find_permanent()",
                                   "grid.find_determinant()"),
     "grid.make_columns_orthogonal": _lines("grid = sdata.number_grid([[1, 1], [1, 0]])",
-                                           "grid.make_columns_orthogonal()", "print(grid)", "grid.undo()",
+                                           "columns = grid.make_columns_orthogonal()", "print(columns)",
                                            "grid.make_columns_orthogonal(of_length_1=True)"),
     # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps on a grid of numbers and an exact grid
     "grid.find_staircase_form": _lines("grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]], exactly=True)",
@@ -4388,12 +4388,12 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("fruit"))', "Make a table of fruit sales."),
                 ('totals = table.find_total_of("count", for_each_group_in="fruit")', "A new table called totals: one "
-                                                                       "row per fruit, with a column "
-                                                                       '"total of count". table itself '
+                                                                       "row per fruit; its column "
+                                                                       '"count" now holds the totals. table itself '
                                                                        "does not change."),
-                ('totals.sort_by("total of count", biggest_first=True)', "Best seller first."),
+                ('totals.sort_by("count", biggest_first=True)', "Best seller first."),
                 ("chart = totals.start_chart()", "Start a chart from the summary table."),
-                ('chart.draw_bars(x="fruit", y="total of count")', "One bar per fruit."),
+                ('chart.draw_bars(x="fruit", y="count")', "One bar per fruit."),
                 ("chart.write_numbers_on_bars()", "Write the total on each bar."),
                 ('chart.save("lesson12_fruit.png")', "Save the chart."),
             ]),
@@ -4541,11 +4541,11 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("weather"))
                 averages = table.find_average_of("temperature", for_each_group_in="city")
                 chart = averages.start_chart()
-                chart.draw_bars(x="city", y="average of temperature")
+                chart.draw_bars(x="city", y="temperature")
                 chart.write_numbers_on_bars(with_decimals=1)
                 chart.save("lesson12_temperature.png")"""),
-             "Frostby 1.0, Rainbridge 10.1 and Sunnyvale 17.0 degrees. The summary table's column is "
-             'called "average of temperature".'),
+             "Frostby 1.0, Rainbridge 10.1 and Sunnyvale 17.0 degrees. The summary table's column keeps its name, "
+             '"temperature", and now holds the averages.'),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
@@ -4775,19 +4775,19 @@ LESSONS = [
                  "Each child appears three times, once for each subject, so the 54 rows are not 54 independent "
                  "children: the three marks of one child are alike. A test that counts them as 54 children is "
                  "too sure of itself. So first make one value per child: the average of the child's three "
-                 "marks, in a new table of 18 rows with the column \"average of marks\"."),
-                ('children.compare_averages_of("average of marks", for_each_group_in="class")',
+                 "marks, in a new table of 18 rows whose column \"marks\" now holds the averages."),
+                ('children.compare_averages_of("marks", for_each_group_in="class")',
                  "Do the three classes really differ in their average mark? The answer comes in "
                  "words. The p-value says how often differences this big or bigger would turn up in "
                  "studies like this one if the classes were truly the same: here in about 8 of 100 "
                  "(p = 0.081), so these 18 children cannot tell. It is not the chance that the classes are "
                  "the same. (The 54 rows counted as 54 children would have given p = 0.028: too sure.) With "
                  "three or more groups this test is also called Welch's ANOVA; with two groups, a t-test."),
-                ('children.compare_each_pair_of("average of marks", for_each_group_in="class")',
+                ('children.compare_each_pair_of("marks", for_each_group_in="class")',
                  "Which classes differ? Each pair gets its own t-test (Welch's). Testing many pairs makes a "
                  "false alarm more likely, so the p-values are adjusted (Holm's method). Here no pair is "
                  "clearly different (A and C: adjusted p = 0.092)."),
-                ('children.compare_averages_of("average of marks", for_each_group_in="class", based_on="ranks")',
+                ('children.compare_averages_of("marks", for_each_group_in="class", based_on="ranks")',
                  "based_on=\"ranks\" puts the values in order and compares the places instead "
                  "(a Kruskal-Wallis test, or Mann-Whitney for two groups). It is safer when groups "
                  "are small and the values are not bell-shaped. Like the test above, it needs "
@@ -4925,7 +4925,7 @@ LESSONS = [
             'Is the average temperature different between the cities of sdata.get_example("weather")?',
             'Fit a straight line of "forest" against "year" in sdata.get_example("growth") for one country.',
             'Make the table of one average mark per child (children, as in part 3), remove the rows with outliers '
-            'in "average of marks" for_each_group_in="class", then compare the classes again. Did the answer '
+            'in "marks" for_each_group_in="class", then compare the classes again. Did the answer '
             "change?",
         ],
         solutions=[
@@ -4956,8 +4956,8 @@ LESSONS = [
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
                 children = table.find_average_of("marks", for_each_group_in=["class", "name"])
-                children.remove_rows_with_outliers("average of marks", for_each_group_in="class")
-                children.compare_averages_of("average of marks", for_each_group_in="class")"""),
+                children.remove_rows_with_outliers("marks", for_each_group_in="class")
+                children.compare_averages_of("marks", for_each_group_in="class")"""),
              "One child (Hana, 79.7 in class B) is removed. Class B goes down from 64.3 to 61.2, and p goes "
              "from 0.081 to 0.042: with 18 children, one child can change the answer. Report both, say "
              "which rule removed whom, and never remove a value only because it changes the result."),
@@ -4990,7 +4990,7 @@ LESSONS = [
                 ('children = table.find_average_of("marks", for_each_group_in=["class", "name"])',
                  "Each child is in the table three times, once for each subject, so the rows are not "
                  "independent. For the test, one value per child: the average of the child's three marks."),
-                ('children.compare_averages_of("average of marks", for_each_group_in="class")',
+                ('children.compare_averages_of("marks", for_each_group_in="class")',
                  "Test: could the differences between the classes be chance? With one value per child, "
                  "they could (p = 0.081)."),
                 ("a = table.start_chart()", "Chart A, from the cleaned table."),

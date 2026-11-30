@@ -41,6 +41,60 @@ PHASES = {
     "finish": 5,  # legend and other last touches
 }
 
+# Words whose steps matplotlib can only draw on flat axes: on 3D or round (polar) axes they failed while the chart
+# was drawn, with a raw error at save() (chain sweep 2026-11-30, cause 8). The check is at the word instead.
+FLAT_ONLY = {
+    "3d": frozenset({"shade_between_x", "shade_between_y", "draw_rectangle", "add_second_y", "add_third_y",
+                     "draw_line_at_x labelled", "draw_line_at_y labelled"}),
+    "polar": frozenset({"draw_line_with_slope", "add_second_y", "add_third_y", "use_log_scale_x", "make_square"}),
+}
+_NOT_FLAT = {"3d": "3D charts", "polar": "round (polar) charts"}
+
+# The kind of layer each drawing step leaves for the words after it (ctx.last["kind"] in words/charts.py), only for
+# steps that always leave that one kind; and the kinds each word that works on the last layer takes (its _layer check
+# when the chart is drawn). Used to stop at the word (Chart._layer_check).
+LAYER_KINDS = {name: name for name in ("all_dots", "area", "bars", "boxes", "contour", "cumulative_share", "dashes",
+                                       "density", "dots_3d", "histogram", "lines", "polar", "qq_dots", "spectrum",
+                                       "surface", "violins")}
+LAYER_KINDS.update({"count_bars": "bars", "draw_event_lines": "event_lines", "draw_hexagon_bins": "hexagon_bins",
+                    "draw_lines_3d": "lines_3d", "draw_residual_dots": "residual_dots", "draw_wind_rose": "wind_rose",
+                    "draw_time_bars": "time_bars", "heatmap": "heatmap", "pie": "pie"})
+NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
+               "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
+               "error_bars": {"dots", "lines", "polar", "dots_3d"}, "fit_distribution": {"histogram", "density"}}
+
+
+def _flat_only_error(word: str, projection: str, maker: str | None = None) -> SimplydataError:
+    made = f" (.{maker}() makes one)" if maker else ""
+    return SimplydataError(
+        f".{word}() works on flat charts with an x and a y axis, not on {_NOT_FLAT[projection]}{made}.\n"
+        f"Leave out .{word}(), or draw it on a flat chart of its own:  other = sdata.chart(table)")
+
+
+@contextmanager
+def _plain_library_warnings():
+    """While a chart is drawn: seaborn's warning that a swarm has no room for every dot is said once in plain words
+    (chain sweep 2026-11-30, cause 15); any other warning is passed on as it was."""
+    import re
+    import warnings
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        yield
+    said = False
+    for found in caught:
+        text = str(found.message)
+        share = re.match(r"\s*([0-9.]+%) of the points cannot be placed", text)
+        if share:
+            if not said:
+                print(f"Note: {share.group(1)} of the dots could not be placed side by side, so they sit on top of "
+                      "each other (seaborn's swarm has no room for them). A bigger chart gives them room: "
+                      "chart.set_size(width=10, height=8).")
+                said = True
+        else:
+            warnings.warn_explicit(found.message, found.category, found.filename, found.lineno)
+
+
 def _tidy_dates(fig):
     """Dates on an axis get short labels that don't overlap ("Jan", "Feb" ... with the year once)."""
     from matplotlib.dates import AutoDateFormatter, ConciseDateFormatter
@@ -258,7 +312,45 @@ class BaseChart:
         what = outermost_word() or what  # the word the user called, not the step it adds ("legend")
         history.append((word_running, what, list(self._steps), settings))
 
+    def _flat_only(self, name: str, kwargs: dict, projection) -> str | None:
+        """The word, when a step of it cannot be drawn on 3D or round (polar) axes (FLAT_ONLY), else None."""
+        word = self._public_name(name)
+        if word in ("draw_line_at_x", "draw_line_at_y") and kwargs.get("label") is not None:
+            word_key = f"{word} labelled"
+        else:
+            word_key = word
+        found = FLAT_ONLY.get(projection, ())
+        return word if word_key in found or name in found else None
+
+    def _layer_check(self, new: "Step"):
+        """Stop at the word when a word that works on one kind of layer (fit_line on dots ...) will meet another kind
+        when the chart is drawn: the same message the drawing gives at save(), as soon as the information is there
+        (chain sweep 2026-11-30, cause 5). Only layers whose kind is sure (LAYER_KINDS) are judged; a chart with no
+        layer yet is left to the drawing, since the layer may still come."""
+        steps = sorted(self._steps + [new], key=lambda s: (s.phase, s.order))
+        last = None
+        for step in steps:
+            if step.phase == PHASES["draw"] and step.scope == "axes" and step.name != "band":
+                last = step.name
+            needs = NEEDS_LAYER.get(step.name)
+            if needs is None or last is None or last not in LAYER_KINDS or LAYER_KINDS[last] in needs:
+                continue
+            if step is not new and new.name not in LAYER_KINDS:
+                continue  # an older mismatch is not this word's doing: it is said when the chart is drawn
+            if step.name == "fit_distribution":
+                from .words.curves import _histogram_layer_error
+
+                raise _histogram_layer_error(LAYER_KINDS[last])
+            from .words.stats import _wrong_layer
+
+            raise _wrong_layer(self._public_name(step.name), needs - {"dots_3d"}, LAYER_KINDS[last])
+
     def _add(self, name: str, phase: str, func: Callable, scope: str = "axes", **kwargs):
+        projection = self._settings.get("projection")
+        if self._flat_only(name, kwargs, projection):  # stop at the word, not at save() (chain sweep, cause 8)
+            raise _flat_only_error(self._flat_only(name, kwargs, projection), projection)
+        if name in NEEDS_LAYER or (PHASES[phase] == PHASES["draw"] and name in LAYER_KINDS):
+            self._layer_check(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))
         self._remember_for_undo(self._public_name(name))
         self._steps.append(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))
         self._cache = None
@@ -266,11 +358,22 @@ class BaseChart:
 
     def _replace(self, name: str, phase: str, func: Callable, scope: str = "axes", **kwargs):
         """Like _add, but a step with this name replaces an earlier one (e.g. write_title_on_top)."""
+        projection = self._settings.get("projection")
+        if self._flat_only(name, kwargs, projection):  # checked before the earlier step goes (as in _add)
+            raise _flat_only_error(self._flat_only(name, kwargs, projection), projection)
         self._remember_for_undo(self._public_name(name))
         self._steps = [s for s in self._steps if s.name != name]
         return self._add(name, phase, func, scope, **kwargs)
 
     def _set(self, **settings):
+        projection = settings.get("projection")
+        if projection in FLAT_ONLY:  # a 3D or round chart after a word that only works on flat charts
+            for step in self._steps:
+                word = self._flat_only(step.name, step.kwargs, projection)
+                if word:
+                    from ._cite import outermost_word
+
+                    raise _flat_only_error(word, projection, outermost_word())
         words = [_SETTING_WORDS[k] for k in settings if k in _SETTING_WORDS]
         self._remember_for_undo(words[0] if words else "a setting")
         self._settings.update(settings)
@@ -688,7 +791,7 @@ class BaseChart:
             extra["transparent"] = True  # chart.save(..., see_through=True): no page or panel background
         if exact:
             extra["bbox_inches"] = fig.bbox_inches  # the whole page, exactly the size asked for
-        with _style.context(self._settings):
+        with _style.context(self._settings), _plain_library_warnings():
             fig.savefig(path, dpi=resolution, format={"jpg": "jpeg", "tif": "tiff"}.get(fmt, fmt), **extra)
         return self
 
@@ -753,7 +856,7 @@ class BaseChart:
         """Lets Jupyter, VS Code and Spyder show the chart automatically."""
         fig = self._render()
         buf = io.BytesIO()
-        with _style.context(self._settings):
+        with _style.context(self._settings), _plain_library_warnings():
             fig.savefig(buf, format="png", dpi=100)
         return buf.getvalue()
 

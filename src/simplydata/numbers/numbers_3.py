@@ -273,12 +273,15 @@ class GridWords3:
         if hasattr(values, "_values"):
             values = np.asarray(values._values).ravel().tolist()
         if isinstance(values, (str, bytes)) or not isinstance(values, (list, tuple, np.ndarray, range)):
-            raise SimplydataError(f"{option}= needs a list of whole numbers from 1 to {size}.\nFor example:  {example}")
+            raise SimplydataError(f"{option} needs a list of whole numbers from 1 to {size}.\nFor example:  {example}")
         found = []
+        noun = option.rstrip("=").removesuffix("s")  # option is "rows=" or "columns="
+        if size == 0:
+            raise SimplydataError(f"The grid has no {noun}s (it is empty), so {option} has none to choose.")
         for v in values:
             if isinstance(v, (bool, np.bool_)) or not is_number(v) or float(v) != int(v) or not 1 <= v <= size:
-                raise SimplydataError(f"{option}= needs whole numbers from 1 to {size} (positions count from 1; this "
-                                      f"grid has {amount(size, option[:-1])}); it has {v!r}.\nFor example:  {example}")
+                raise SimplydataError(f"{option} needs whole numbers from 1 to {size} (positions count from 1; this "
+                                      f"grid has {amount(size, noun)}); it has {v!r}.\nFor example:  {example}")
             found.append(int(v))
         return found
 

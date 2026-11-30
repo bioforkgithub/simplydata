@@ -416,11 +416,12 @@ _SEPARATOR_OPTION = {",": '","', ";": '";"', "\t": '"tab"', "|": '"|"'}
 _guesses: list | None = None  # while a folder is read, the guesses are collected and said once
 
 
-def _guess_separator(source, encoding="utf-8", skip_rows=0, compression=None) -> str:
+def _guess_separator(source, encoding="utf-8", skip_rows=0, compression=None, sure=None) -> str:
     """The character between values in a text file: Python's csv.Sniffer, allowed to choose only a comma,
     semicolon, tab or bar. Anything else it might find (a letter such as the "e" of "species", a digit, a
     space or another sign) is refused. A file with one column has none of the four, so the sniffer fails and
-    "," is used: the file is read as one column."""
+    "," is used: the file is read as one column. sure= (a list) gets True when the sniffer found the separator and
+    every line of the sample has the same number of values with it (the guess is then not in doubt)."""
     try:
         if compression is not None:  # a .csv.gz or .zip file: the guess reads the start of the text inside
             sample = _start_of_compressed(source, compression)
@@ -437,15 +438,21 @@ def _guess_separator(source, encoding="utf-8", skip_rows=0, compression=None) ->
         lines = lines[:-1]  # the sample ends in the middle of a line
     if not lines:
         return ","
+    sniffed = True
     try:
         found = csv.Sniffer().sniff("\n".join(lines), delimiters=SEPARATORS).delimiter
     except csv.Error:
+        sniffed = False
         # rows of different lengths, or very wide rows: the column names alone decide; the separator is the one
         # of the four that turns up most often in them (none of them: one column)
         header = lines[0]
         counts = {sep: header.count(sep) for sep in SEPARATORS}
         found = max(counts, key=counts.get) if max(counts.values()) else ","
-    return found if found in SEPARATORS else ","
+    found = found if found in SEPARATORS else ","
+    if sure is not None:
+        sizes = {len(row) for row in csv.reader(lines, delimiter=found) if row}
+        sure.append(sniffed and len(sizes) == 1 and sizes.pop() > 1)
+    return found
 
 
 def _start_of_compressed(source, compression) -> bytes:
@@ -481,10 +488,24 @@ def _separator_for(source, kind, label, options) -> str:
         return options["separator"]
     if kind == "tsv":
         return "\t"
+    sure = []
     sep = _guess_separator(_rewind(source), options.get("encoding", "utf-8"), options.get("skip_rows", 0),
-                           _compression(label))
-    _say_guess(label, sep)
+                           _compression(label), sure=sure)
+    if sep == "," and sure and sure[0] and _is_csv_name(label):
+        # a .csv file read with commas that fit every line: nothing was in doubt (pandas read_csv takes the comma
+        # too), so only what was read is said (_read_one); the guess is said only when it could be wrong
+        if _guesses is None:
+            _SURE_COMMA.add(label)
+    else:
+        _say_guess(label, sep)
     return sep
+
+
+_SURE_COMMA: set = set()  # files read with a comma that was not in doubt: _read_one says their size instead
+
+
+def _is_csv_name(label) -> bool:
+    return str(label).lower().endswith((".csv", ".csv.gz", ".csv.zip", ".csv.bz2", ".csv.xz"))
 
 
 def _rewind(source):
@@ -551,6 +572,10 @@ def _read_one(source, kind, size, label, sheet=None, fast=False, keep_fast=False
     if "columns" in options:  # in the order given (pandas usecols= and Polars columns= keep the file's order)
         wanted = options["columns"]
         found = found.select(wanted) if _is_polars(found) else found[wanted]
+    if label in _SURE_COMMA:
+        _SURE_COMMA.discard(label)
+        rows, columns = found.shape
+        print(f'Read "{label}": {rows} row{"s" * (rows != 1)} and {columns} column{"s" * (columns != 1)}.')
     return found
 
 

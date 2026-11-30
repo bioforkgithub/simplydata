@@ -244,8 +244,10 @@ class TimeStepWords:
             name = f"{from_column}_smoothed"
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f"{step_name}() needs name= as the new column's name.\nFor example, {example}")
-        if name in self._columns:
-            raise SimplydataError(f'"{name}" is already a column; give another name.')
+        replaced = [name] if name in self._columns else []  # run again: replaced, as pandas df[name] = ...
+        if name == from_column:
+            raise SimplydataError(f'"{name}" is the column to smooth; give the new column another name (the step reads '
+                                  "that column, so it is never replaced).")
         if interval is not None:
             if chosen != "loess":
                 raise SimplydataError(f'interval= (a confidence band) goes with test_method="loess", not "{chosen}".\n'
@@ -254,9 +256,7 @@ class TimeStepWords:
             if isinstance(interval, bool) or not isinstance(interval, (int, float)) or not 50 <= interval < 100:
                 raise SimplydataError("interval= is the confidence level in percent, for example interval=95.")
             band = [f"{name} {interval:g} % CI low", f"{name} {interval:g} % CI high"]
-            taken = [c for c in band if c in self._columns]
-            if taken:
-                raise SimplydataError(f'"{taken[0]}" is already a column; give another name.')
+            replaced += [c for c in band if c in self._columns]
         series = series_of(self, from_column, sorted_by, for_each_group_in, step_name, example)
         filled = np.full(len(self._frame), np.nan)
         lows, highs = np.full(len(self._frame), np.nan), np.full(len(self._frame), np.nan)
@@ -279,7 +279,9 @@ class TimeStepWords:
         order = f' in order of "{sorted_by}"' if sorted_by else ""
         band_text = "" if interval is None else f' with its {interval:g} % confidence band ("{band[0]}", "{band[1]}")'
         added = f'"{name}"{band_text}'
-        print(f'Smoothed "{from_column}" with {got.sentence}{each}{order}. Added {added}.')
+        again = (f' (replaced the column{"s" * (len(replaced) > 1)} {", ".join(chr(34) + c + chr(34) for c in replaced)})'
+                 if replaced else "")
+        print(f'Smoothed "{from_column}" with {got.sentence}{each}{order}. Added {added}{again}.')
         print(f"Method: as R {got.r_call}" + (f"; the band is predict(m, se = TRUE)$fit +/- t x se.fit, with t from "
                                                "loess's own degrees of freedom (as R's predict.loess intervals)."
                                                if interval is not None else "."))

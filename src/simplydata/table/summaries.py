@@ -66,6 +66,18 @@ _SUMMARIES = {
     "find_standard_deviation_of": ("standard deviation", lambda c: nw.col(c).std(ddof=1)),
 }
 
+
+def _holds(column, said: str) -> str:
+    """'The column "marks" now holds the averages.': a group summary of one column keeps the column's name (owner's
+    decision D7, as pandas groupby()["marks"].mean() and Polars group_by().agg(pl.col("marks").mean())), and the
+    sentence says what its values are now."""
+    plural = {"average": "averages", "median": "medians", "total": "totals", "smallest": "smallest values",
+              "biggest": "biggest values", "standard deviation": "standard deviations"}.get(said)
+    if plural is None:
+        plural = said[:-1] + "ies" if said.endswith("y") else said + "s"
+    return f'The column "{column}" now holds the {plural}.'
+
+
 CORRELATION_METHODS = ("pearson", "spearman", "kendall", "somers", "gamma",
                        # families for 100 %, batches 3-4 (approved by Manish 2026-11-28): SciPy chatterjeexi,
                        # weightedtau and multiscale_graphcorr
@@ -1258,12 +1270,14 @@ class SummaryWords:
             if isinstance(column, str):
                 return _plain(result.item())
             return self._new_table(result)
+        if len(columns) == 1:  # owner's decision D7: the column keeps its own name, as pandas groupby().mean()
+            exprs = [make(columns[0]).alias(columns[0])]
         result = self._grouped(frame, groups, exprs)
         self._note_empty(frame, columns)
         each = _each(groups, periods)
         if len(columns) == 1:
-            values = _say_groups(result._frame, groups, f"{start} of {columns[0]}", periods)
-            print(f'The {said} of "{columns[0]}" for each {each}: {values}.')
+            values = _say_groups(result._frame, groups, columns[0], periods)
+            print(f'The {said} of "{columns[0]}" for each {each}: {values}. {_holds(columns[0], said)}')
         else:
             print(f"The {said} of {_names(columns)} for each {each}: a new table with {len(result)} rows.")
         _period_note(periods)
@@ -1320,16 +1334,16 @@ class SummaryWords:
             said = "weighted standard deviation"
             how = ("analytic weights: how precise each row is; NumPy cov(aweights=), as R sqrt(Hmisc::wtd.var(x, "
                    "w, normwt = TRUE))")
-        name = f"{said} of {column}"
         if not groups:
             value = found.get((), math.nan)
             print(f'The {said.replace("weighted ", "")} of "{column}", weighted by "{weights}", is {_say_number(value)} ({how}).')
             return value
         data = {g: [key[i] for key in found] for i, g in enumerate(groups)}
-        data[name] = list(found.values())
+        data[column] = list(found.values())  # D7: the column keeps its name
         table = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
-        shown = _say_groups(table._frame, groups, name)
-        print(f'The {said.replace("weighted ", "")} of "{column}", weighted by "{weights}", for each {_each(groups)}: {shown} ({how}).')
+        shown = _say_groups(table._frame, groups, column)
+        print(f'The {said.replace("weighted ", "")} of "{column}", weighted by "{weights}", for each {_each(groups)}: {shown} ({how}). '
+              + _holds(column, said))
         return table
 
     def _summary_interval(self, step, column, for_each, every, across, interval, share=None):
@@ -1888,7 +1902,6 @@ class SummaryWords:
             else:
                 found[key] = float(np.percentile(x, number, weights=w, method="inverted_cdf"))
         said = said or f"{_ordinal(number)} percentile"
-        start = "median" if said == "median" else f"percentile {number:g}"
         if kind == "frequency":
             r_type = PERCENTILE_RULES.index(rule) + 1
             how = (f'frequency weights: each row counts as often as its weight; NumPy percentile(method="{rule}") of '
@@ -1897,16 +1910,16 @@ class SummaryWords:
         else:
             how = ('analytic weights: NumPy percentile(weights=, method="inverted_cdf"), the weighted inverted CDF, as '
                    'R survey::svyquantile(qrule = "math")')
-        name = f"weighted {start} of {column}"
         if not groups:
             value = found.get((), math.nan)
             print(f'The {said} of "{column}", weighted by "{weights}", is {_say_number(value)} ({how}).')
             return value
         data = {g: [key[i] for key in found] for i, g in enumerate(groups)}
-        data[name] = list(found.values())
+        data[column] = list(found.values())  # D7: the column keeps its name
         table = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
-        shown = _say_groups(table._frame, groups, name)
-        print(f'The {said} of "{column}", weighted by "{weights}", for each {_each(groups)}: {shown} ({how}).')
+        shown = _say_groups(table._frame, groups, column)
+        print(f'The {said} of "{column}", weighted by "{weights}", for each {_each(groups)}: {shown} ({how}). '
+              + _holds(column, f"weighted {said}"))
         return table
 
     def _percentile_by_rule(self, step, column, number, for_each, every, across, rule):
@@ -1917,7 +1930,6 @@ class SummaryWords:
         frame = self._number_frame(step, [column])
         self._note_empty(frame, [column])
         arrays = self._group_arrays(frame, groups, column)
-        name = f"percentile {number:g}"
         values = {key: (float(np.percentile(x, number, method=rule)) if len(x) else math.nan)
                   for key, x in arrays.items()}
         r_type = PERCENTILE_RULES.index(rule) + 1
@@ -1927,10 +1939,11 @@ class SummaryWords:
             print(f'The {_ordinal(number)} percentile of "{column}" is {_say_number(value)} ({how}).')
             return value
         data = {g: [key[i] for key in values] for i, g in enumerate(groups)}
-        data[f"{name} of {column}"] = list(values.values())
+        data[column] = list(values.values())  # D7: the column keeps its name
         table = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
-        shown = _say_groups(table._frame, groups, f"{name} of {column}")
-        print(f'The {_ordinal(number)} percentile of "{column}" for each {_each(groups)}: {shown} ({how}).')
+        shown = _say_groups(table._frame, groups, column)
+        print(f'The {_ordinal(number)} percentile of "{column}" for each {_each(groups)}: {shown} ({how}). '
+              + _holds(column, f"{_ordinal(number)} percentile"))
         return table
 
     @friendly(renamed={"for_each": "for_each_group_in"})

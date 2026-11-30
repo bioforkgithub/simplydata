@@ -885,7 +885,7 @@ class RowWords:
             line += " The table had no rows to start with."
         elif not matched:
             line += " No row met the condition" + (f": {reason}" if reason else ".")
-        print(line + changed_hint(before, after))
+        print(line + changed_hint(before, after, self))
         if note:
             print(note)
         result = self._change(what, new)
@@ -945,8 +945,11 @@ class RowWords:
             rows_out.append(row)
         rows, cols = self._frame.shape
         print(f"The table has {_rows(rows)} and {_columns_count(cols)}.\n")
-        print(pd.DataFrame(rows_out).to_string(index=False))
-        return None
+        described = pd.DataFrame(rows_out)
+        print(described.to_string(index=False))
+        from .._shown_once import mark_shown  # decision D8: the description as a table, as pandas describe()
+
+        return mark_shown(type(self)(described))
 
     @friendly(others={"pattern": "show"})
     def count_empty_cells_in(self, columns=None, show=None):
@@ -1369,7 +1372,7 @@ class RowWords:
         groups = len(self._frame.select(keys).unique())
         label = ", ".join(f'"{k}"' for k in keys)
         print(f"Kept {what} of each group of {label}: {len(new)} of {_rows(len(self._frame))} "
-              f"({groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new)))
+              f"({groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
         return new
 
     @friendly(others={"how_many": "n"})
@@ -1392,7 +1395,7 @@ class RowWords:
             new = self._keep_in_each_group("keep_first_rows", keys, lambda place: place < n, f"the first {_rows(n)}")
             return self._change(f"keep the first {_rows(n)} of each group of {', '.join(keys)}", new)
         new = self._frame.head(n)
-        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new)))
+        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
         return self._change(f"keep the first {_rows(n)}", new)
 
     @friendly(others={"how_many": "n"})
@@ -1413,7 +1416,7 @@ class RowWords:
             new = self._keep_in_each_group("keep_last_rows", keys, lambda place: place < n, f"the last {_rows(n)}")
             return self._change(f"keep the last {_rows(n)} of each group of {', '.join(keys)}", new)
         new = self._frame.tail(n)
-        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new)))
+        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
         return self._change(f"keep the last {_rows(n)}", new)
 
     @friendly(renamed={"seed": "with_seed"}, others={"strata": "for_each_group_in", "by": "for_each_group_in",
@@ -1455,13 +1458,13 @@ class RowWords:
                 new = (self._frame.with_row_index("__simplydata_row").filter(nw.col("__simplydata_row").is_in(rows))
                        .drop("__simplydata_row"))
                 print(f"Kept {len(new)} of {_rows(before)} ({percent:g} %, rounded by pandas sample(frac=))."
-                      + changed_hint(before, len(new)))
+                      + changed_hint(before, len(new), self))
                 return self._change(f"keep {percent:g} % of the rows at random{said_seed}", new)
             if n > before:
                 print(f"The table has only {_rows(before)}, so all of them are kept.")
                 n = before
             new = self._frame.sample(n=n, seed=seed)
-            print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new)))
+            print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
             return self._change(f"keep {n} random rows{said_seed}", new)
         if isinstance(for_each_group_in, str):
             groups = [for_each_group_in]
@@ -1500,7 +1503,7 @@ class RowWords:
         label = ", ".join(f'"{g}"' for g in groups)
         if percent is None:
             print(f"Kept {n} random row{'s' * (n != 1)} from each group of {label} ({len(new)} of {_rows(before)}; "
-                  "pandas groupby().sample())." + changed_hint(before, len(new)))
+                  "pandas groupby().sample())." + changed_hint(before, len(new), self))
             if whole:
                 shown = ", ".join(_say_key(w) for w in whole[:6]) + (" ..." if len(whole) > 6 else "")
                 print(f"Note: {len(whole)} group{'s have' if len(whole) != 1 else ' has'} {n} row{'s' * (n != 1)} or "
@@ -1512,7 +1515,7 @@ class RowWords:
                               for k, v, n_rows in list(zip(sizes.index, got.to_numpy(), sizes.to_numpy()))[:8])
             print(f"Kept {percent:g} % of each group of {label}, rounded, at least 1 row each ({len(new)} of "
                   f"{_rows(before)}; pandas groupby().sample(frac=)): {parts}{' ...' if len(kept) > 8 else ''}."
-                  + changed_hint(before, len(new)))
+                  + changed_hint(before, len(new), self))
             if none:
                 print(f"Note: {len(none)} group{'s were' if len(none) != 1 else ' was'} too small for {percent:g} % to "
                       "give a row, so one row was picked from each.")
@@ -1552,7 +1555,7 @@ class RowWords:
         print(f"Removed {before - len(new)} of {_rows(before)}. {_rows(len(new))} left."
               + {"first": "", "last": " The last copy of each stayed.",
                  "none": " Every row that repeats was removed, the first copy too."}[keep]
-                 + changed_hint(before, len(new)))
+                 + changed_hint(before, len(new), self))
         if subset is None and len(new) == before:
             self._near_duplicates_note()
         if keep != "first":
@@ -2499,7 +2502,7 @@ class RowWords:
         before = len(self._frame)
         each = f" for each {', '.join(groups)}" if groups else ""
         print(f"Kept the {_rows(n)} with the {word} {by}{each}: {len(kept)} of {_rows(before)}."
-              + changed_hint(before, len(kept)))
+              + changed_hint(before, len(kept), self))
         if cut_ties:
             print(f"Note: {_rows(cut_ties)} had the same {by} as the last row kept and "
                   f"{'was' if cut_ties == 1 else 'were'} left out; rows that tie are kept in table order.")
@@ -2690,7 +2693,9 @@ class RowWords:
             _show_native(numbered_at(nw.maybe_reset_index(found), positions))
             print("The numbers on the left are the rows' places in the whole table, so "
                   f"table.remove_rows_by_position({_list_code(p + 1 for p in positions)}) would remove them.")
-        return None
+        from .._shown_once import mark_shown  # decision D8: the rows shown, as a new table (pandas df[mask])
+
+        return mark_shown(self._new_table(nw.maybe_reset_index(found)))
 
     @friendly(renamed={"rule": "test_method", "for_each": "for_each_group_in"})
     def remove_rows_with_outliers(self: _Same, column=None, for_each_group_in=None, test_method="1.5 IQR") -> _Same:
@@ -2709,5 +2714,5 @@ class RowWords:
         new = frame.filter(~nw.col(_NEW)).drop(helpers)
         before = len(frame)
         print(f"Removed {before - len(new)} of {_rows(before)}. {_rows(len(new))} left."
-              + changed_hint(before, len(new)))
+              + changed_hint(before, len(new), self))
         return self._change(f"remove rows with outliers in {column} ({words})", new)

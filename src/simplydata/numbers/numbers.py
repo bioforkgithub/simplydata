@@ -82,6 +82,11 @@ class Numbers(RandomPickWords, ChanceWords, MoreNumberWords, PickingWords, Maths
         )
 
     def __repr__(self):
+        from .._shown_once import echo_of_shown
+
+        echo = echo_of_shown(self)  # the prompt's echo right after a show_ word showed it (decision D8)
+        if echo is not None:
+            return echo
         body = np.array2string(self._values, separator=", ", threshold=60)
         if self._values.dtype.kind == "b":
             return (f"simplydata yes or no values: {amount(self._values.size, 'value')}, "
@@ -200,6 +205,11 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         )
 
     def __repr__(self):
+        from .._shown_once import echo_of_shown
+
+        echo = echo_of_shown(self)  # the prompt's echo right after a show_ word showed it (decision D8)
+        if echo is not None:
+            return echo
         rows, columns = self._values.shape
         body = np.array2string(self._values, separator=", ", threshold=200)
         if self._values.dtype.kind == "b":
@@ -228,18 +238,22 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
     @friendly
     def show_first_rows(self, rows=5):
-        """Show the first rows. grid.show_first_rows(5)"""
+        """Show the first rows and give them back as a new grid (as NumPy grid[:5]). grid.show_first_rows(5)"""
         n = check_whole("show_first_rows", "show_first_rows()", rows, "grid.show_first_rows(5)")
         print(np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
-        return None
+        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+
+        return mark_shown(self._like(np.array(self._values[:n])))
 
     @friendly
     def show_last_rows(self, rows=5):
-        """Show the last rows. grid.show_last_rows(5)"""
+        """Show the last rows and give them back as a new grid (as NumPy grid[-5:]). grid.show_last_rows(5)"""
         n = check_whole("show_last_rows", "show_last_rows()", rows, "grid.show_last_rows(5)")
         size = self._values.shape[0]
         print(np.array2string(self._values[size - min(n, size):], threshold=sys.maxsize, separator=", "))
-        return None
+        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+
+        return mark_shown(self._like(np.array(self._values[size - min(n, size):])))
 
     def _position(self, step, value, option):
         n = self._values.shape[0 if option == "row" else 1]

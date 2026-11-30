@@ -554,10 +554,11 @@ UNITS = {
             table = sdata.table(sdata.get_example("fruit"))
             totals = table.find_total_of("count", for_each_group_in="fruit")
             chart = totals.start_chart()
-            chart.draw_bars(x="fruit", y="total of count")
+            chart.draw_bars(x="fruit", y="count")
             chart.write_numbers_on_bars()
             chart.save("fruit_totals.png")'''),
-            'A summary gives back a new table, with a column called "total of count", ready for a chart.')],
+            'A summary gives back a new table: its column "count" keeps its name and now holds the totals, '
+            'ready for a chart.')],
     ),
     "lesson13": dict(
         lessons=[13],
@@ -590,13 +591,13 @@ UNITS = {
             'Read "The null hypothesis and the p-value" and "Effect sizes" in the manual.'],
         recall=[
             ("Which word tests whether the average marks differ between the classes?",
-             'children.compare_averages_of("average of marks", for_each_group_in="class"), on one value per child: '
+             'children.compare_averages_of("marks", for_each_group_in="class"), on one value per child: '
              'children = table.find_average_of("marks", for_each_group_in=["class", "name"])'),
             ("Each child is in the marks table three times. Why can a test not count the 54 rows as 54 children?",
              "The three marks of one child are alike, so the rows are not independent: the test would be too "
              "sure. Use one value per child, or compare the subjects within each child."),
             ("Which word says which pairs of groups differ?",
-             'children.compare_each_pair_of("average of marks", for_each_group_in="class")'),
+             'children.compare_each_pair_of("marks", for_each_group_in="class")'),
             ('A p-value says how often a difference this big would turn up if there were truly none. '
              'What says "how big is it?"',
              "The effect size: the difference in averages, Cohen's d or Hedges' g, omega-squared."),
@@ -1363,7 +1364,7 @@ UNITS = {
             table.remove_rows_with_empty_cells_in()
             table.find_average_of("marks", for_each_group_in="class")
             children = table.find_average_of("marks", for_each_group_in=["class", "name"])
-            children.compare_averages_of("average of marks", for_each_group_in="class")
+            children.compare_averages_of("marks", for_each_group_in="class")
             a = table.start_chart()
             a.draw_boxes(x="class", y="marks")
             b = table.start_chart()

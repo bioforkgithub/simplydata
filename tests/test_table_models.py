@@ -393,8 +393,10 @@ def test_add_predicted_column_mixed_model(school):
     # R: head(fitted(m1), 3)  (with each school's own level)
     assert t._frame.to_pandas()["predicted marks"][:3].tolist() == pytest.approx(
         [38.6549726182820, 39.1042257360214, 43.0326131416988], rel=1e-5)
-    with pytest.raises(SimplydataError, match="already a column"):
-        t.add_predicted_column("marks", using="hours")
+    t.add_predicted_column("marks", using="hours")  # run again: replaced, as pandas df["x"] = ... (chain fixes)
+    assert t._frame.to_pandas().columns.tolist().count("predicted marks") == 1
+    with pytest.raises(SimplydataError, match="the model reads it"):
+        t.add_predicted_column("marks", using="hours", name="hours")
 
 
 # ---------------------------------------------------------------- friendly errors
