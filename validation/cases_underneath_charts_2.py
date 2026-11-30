@@ -472,7 +472,7 @@ def _cases_new_marks(Case):
         _case(Case, "draw_bars_3d", "warpbreaks: the average breaks of each tension and wool as 3D bars", "warpbreaks",
               _ours("""
             averages = sdata.table(data).find_average_of("breaks", for_each_group_in=["tension", "wool"])
-            chart = averages.start_chart().draw_bars_3d(x="tension", y="wool", z="average of breaks")
+            chart = averages.start_chart().draw_bars_3d(x="tension", y="wool", z="breaks")
         """, """
             bars = chart.get_numbers_drawn()
             {"bars": bars.count_rows(), "tallest": bars.get_column("high").find_biggest(),
