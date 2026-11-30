@@ -23,6 +23,23 @@ thread never hides another thread's lines. Called without `with`, nothing is hid
 it works as a block. `sdata.help("quiet")` (and silent, verbose, suppressMessages, invisible, redirect_stdout,
 capture_output, mute, hush) points to it.
 
+### Added: several rows in `table.show(rows=)` and `table.get_cell_at(row=)` (2026-11-30)
+
+Approved by Manish 2026-11-30, with no new names. `table.show(rows=range(3, 6))` shows rows 3, 4 and 5 (every
+column, each row with its own number, the table unchanged), and `rows=[9, 3]` those rows in that order;
+`table.show(rows=10)` still shows the first 10 rows. `table.get_cell_at(row=range(3, 6), column="marks")` gives
+`[77, 73, 98]` on the marks table: simplydata numbers for a column of numbers, else a plain list; `row=[3, 5, 9]`
+keeps that order and `range(3, 6, 2)` takes rows 3 and 5. Positions count from 1, as everywhere; a row that does not
+exist (60 in a table of 54 rows, or 0) stops with a sentence that names it.
+
+### Added: an error says when an earlier step of the same line changed the table (2026-11-30)
+
+`table.keep_rows_by_position(3, to=5).get_columns("marks")` keeps rows 3 to 5 and then stops (there is no
+get_columns). The error now ends with "Note: an earlier step on this line had already changed the table (keep rows 3
+to 5); table.undo() takes it back." The line is added only when the change was made by an earlier call of the same
+statement in the same run of your code and is still the table's last step; where your source cannot be read
+(`python -c`), nothing is added.
+
 ### Changed: `table.run_on_each_group` shows the notes of the words inside your function (2026-11-30)
 
 It uses the same rule as `sdata.hide_answer_lines()`: the answer sentences of the words inside your function are

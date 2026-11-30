@@ -2187,15 +2187,29 @@ class RowWords:
     def show(self, rows=None):
         """Show the table, every row and every column (or only the first rows=).
 
-        table.show()   table.show(rows=10)   (with sdata.get_example("marks"))
+        table.show()   table.show(rows=10)   table.show(rows=range(3, 6))   (with sdata.get_example("marks"))
         A table with more than 1,000 rows shows its first 1,000; choose another number with rows=.
-        Rows are numbered from 1, the numbers keep_rows_by_position() takes.
+        rows=range(3, 6) shows rows 3, 4 and 5, and rows=[3, 5, 9] those rows in that order, counting from 1 (as
+        df.iloc[2:5] and df.iloc[[2, 4, 8]] in pandas). Rows are numbered from 1, the numbers
+        keep_rows_by_position() takes. The table does not change.
         """
         import pandas as pd
 
-        if rows is not None:
-            rows = _check_count("show", rows, "table.show(rows=10)")
+        example = "table.show(rows=10) or table.show(rows=range(3, 6))"
         total = len(self._frame)
+        if isinstance(rows, (list, tuple, range)):  # which rows, counting from 1 (as keep_rows_by_position)
+            picked = self._rows_picked("show", rows, None, None, f'{example}   (with sdata.get_example("marks"))')
+            positions = [int(i) for i in picked.array()]
+            with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
+                _show_native(numbered_at(self._frame[positions], positions))
+            print(f"({picked.words()} of {total}; the table did not change)")
+            return None
+        if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
+            raise SimplydataError(
+                f"rows= is how many rows to show from the top, like rows=10, or which rows, like rows=range(3, 6) "
+                f"or rows=[3, 5, 9] (counting from 1), not {rows!r}." + _example(example))
+        if rows is not None:
+            rows = int(rows)
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
             _show_native(numbered(part))

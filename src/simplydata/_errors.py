@@ -554,6 +554,12 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                 now = public_words(said)
                 if now != said:
                     exc.args = (now, *exc.args[1:])
+                    said = now
+            if said is not None and outer and args:  # an earlier step of the same statement changed the table
+                remind = getattr(type(args[0]), "_undo_reminder", None)
+                extra = remind(args[0]) if remind is not None else ""
+                if extra and extra not in said:
+                    exc.args = (said + extra, *exc.args[1:])
             raise
         finally:
             _CALLS.depth -= 1
