@@ -1,2 +1,2 @@
-Kept 12 of 36 rows.
+Kept 12 of 36 rows where city is "Rainbridge". The table was changed (table.undo() takes it back).
 155

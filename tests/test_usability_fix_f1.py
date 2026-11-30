@@ -307,11 +307,14 @@ def test_times_with_a_utc_offset_are_read_as_utc(engine):
     assert first == second == dt.datetime(2024, 3, 1, 10, tzinfo=dt.timezone.utc)
 
 
-def test_dates_without_a_time_become_days_on_polars():
+def test_dates_without_a_time_are_the_same_on_both_engines():
     pytest.importorskip("polars")
-    table = on("polars", {"d": ["2024-03-01", "2024-03-05"]})
-    table.turn_into_dates("d")
-    assert str(table.as_polars().schema["d"]) == "Date"
+    read = []
+    for engine in ("pandas", "polars"):
+        table = on(engine, {"d": ["2024-03-01", "2024-03-05", None]})
+        table.turn_into_dates("d")
+        read.append(table.get_column("d"))
+    assert read[0] == read[1] == [dt.datetime(2024, 3, 1), dt.datetime(2024, 3, 5), None]
 
 
 # ---------------------------------------------------------------- putting values into a table

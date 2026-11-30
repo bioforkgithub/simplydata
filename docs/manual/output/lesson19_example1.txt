@@ -1,4 +1,4 @@
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 "marks" goes up by 6.16 for each 1 more "hours" (95 % CI 4.40 to 7.91). R squared = 0.78: "hours" explains about 78 % of the differences in "marks".
 If there were truly no slope, a slope this steep or steeper would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
 Line: marks = 6.16 * hours + 30.3, by least squares over 18 rows. A link does not show that one thing causes the other.

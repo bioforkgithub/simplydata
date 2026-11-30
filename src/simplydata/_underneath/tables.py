@@ -781,12 +781,19 @@ ENTRIES += [
             # show()
             shown = df.copy()
             shown.index = range(1, len(df) + 1)                   # (1)
+            for name in shown.select_dtypes("float").columns:      # (3)
+                filled = shown[name].dropna()
+                if shown[name].isna().any() and len(filled) and (filled == filled.round()).all():
+                    shown[name] = pd.Series([v if v != v else int(v) for v in shown[name]],
+                                            index=shown.index, dtype=object)
             with pd.option_context("display.max_rows", None, "display.max_columns", None,
                                    "display.width", None):        # (2)
                 print(shown)
         """},
         compare="printed",
         choices=("the rows are numbered from 1, the way people count; pandas numbers them from 0.",
+                 "a column of whole numbers that has empty cells is shown as whole numbers (398, not 398.0); pandas "
+                 "stores such a column as decimals because of the empty cells, and the stored values do not change.",
                  "every row and every column is shown (up to 1,000 rows); pandas on its own shows the first and last "
                  "5 of these 180 rows with \"...\" between.",),
         also="rows= shows only the first rows. A table of more than 1,000 rows shows its first 1,000 and says how "

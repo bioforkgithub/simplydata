@@ -1,7 +1,7 @@
-Kept 11 of 54 rows.
+Kept 11 of 54 rows where marks is above 60 and subject is "Maths" (both must be true). The table was changed (table.undo() takes it back).
 Undone: keep rows where marks > 60 and subject == 'Maths'
-Removed 38 of 54 rows. 16 rows left.
-Kept the 2 rows with the biggest marks for each subject: 6 of 54 rows.
+Removed 38 of 54 rows where hours is below 3 or class is one of "B", "C" (either is enough). 16 rows left. The table was changed (table.undo() takes it back).
+Kept the 2 rows with the biggest marks for each subject: 6 of 54 rows. The table was changed (table.undo() takes it back).
 Note: 3 rows had the same marks as the last row kept and were left out; rows that tie are kept in table order.
      name class  subject  hours  marks  height
 1  Fatima     A  English    6.8     81     158

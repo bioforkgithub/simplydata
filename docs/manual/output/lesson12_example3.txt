@@ -1,2 +1,2 @@
-Kept 18 of 54 rows.
-Kept 6 of 18 rows.
+Kept 18 of 54 rows where class is "A". The table was changed (table.undo() takes it back).
+Kept 6 of 18 rows where subject is "Maths". The table was changed (table.undo() takes it back).
