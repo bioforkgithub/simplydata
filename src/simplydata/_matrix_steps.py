@@ -784,8 +784,13 @@ class ExactGridSteps:
         print(f"The {rows} x {columns} grid broken down by {name}, exactly (SymPy {call}): {back}.")
         for part, value in parts.items():
             print(f"  {part}: " + "; ".join(_rows_text(value)))
-        print("Each part is in the dict this gives back, for example parts[\"" + next(iter(parts)) + "\"].")
-        return {part: type(self)(value) for part, value in parts.items()}
+        from .numbers.solving_words import _SHORT_NAMES, _Parts
+
+        names = list(parts)
+        print("Each part is in the dict this gives back, for example parts[\"" + names[0] + "\"]"
+              + (f"; or unpack them in order: {', '.join(_SHORT_NAMES.get(n, n) for n in names)} = "
+                 f'grid.break_down(test_method="{method}")' if len(names) > 1 else "") + ".")
+        return _Parts({part: type(self)(value) for part, value in parts.items()})
 
     # ---------------------------------------------------------------- M7: the grid words on an exact grid
     def _picked(self, step: str, positions, to, step_size, axis: int):

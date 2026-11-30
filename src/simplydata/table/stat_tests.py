@@ -88,6 +88,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .rows import _NOT_GIVEN  # samples= / with_seed= of compare_shape_to: given or not
 from .._memory_guard import BYTES_PER_RESAMPLED_VALUE, batch_for, batch_for_tables, need_memory
 from .._stats import _plain_name
 from .columns import (CONSTANTS, FORMULA_HELP, FUNCTION_SPELLINGS, FUNCTIONS, SPECIAL_FUNCTIONS, TABLE_FUNCTIONS,
@@ -3017,8 +3018,8 @@ class StatTestWords:
         return float(result.statistic), float(result.pvalue)
 
     @friendly(renamed={"test": "test_method", "for_each": "for_each_group_in", "seed": "with_seed"})
-    def compare_shape_to(self, column=None, shape="normal", for_each_group_in=None, with_seed=1, samples=9999, test_method=None,
-                         full_turn=None):
+    def compare_shape_to(self, column=None, shape="normal", for_each_group_in=None, with_seed=_NOT_GIVEN,
+                         samples=_NOT_GIVEN, test_method=None, full_turn=None):
         """Do the values look bell-shaped (normal), or are they too far from it?
 
         table.compare_shape_to("marks", "normal", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
@@ -3058,10 +3059,17 @@ class StatTestWords:
         spread evenly around the circle, or is there a preferred direction? full_turn= says how
         big a full turn is (360 degrees, 24 hours, "radians"); with it, shape="uniform" means
         even around the circle too.
+
+        samples= and with_seed= belong to the simulated p-value of the Anderson-Darling test of another shape
+        (samples=9999 and with_seed=1 when left out). The other tests take their p-value from a formula or a table,
+        so with them these two options stop with a plain message instead of being ignored.
         """
-        from ..distributions import Distribution
+        from ..distributions import SHAPE_TEST_SAMPLES, Distribution
 
         step = "compare_shape_to"
+        simulated = {k: v for k, v in (("samples", samples), ("with_seed", with_seed)) if v is not _NOT_GIVEN}
+        samples = SHAPE_TEST_SAMPLES if samples is _NOT_GIVEN else samples
+        with_seed = 1 if with_seed is _NOT_GIVEN else with_seed
         example = 'with sdata.get_example("marks"): table.compare_shape_to("marks", "normal", for_each_group_in="class")'
         self._need_name(step, "the column", column, example)
         if full_turn is not None and isinstance(shape, Distribution):
@@ -3071,6 +3079,7 @@ class StatTestWords:
             if isinstance(shape, str) and shape.strip().lower() == "normal" and test_method is None:
                 print('On a circle (full_turn=) the shape to compare with is "even around the circle": the Rayleigh '
                       "test (review 3.1: the default with full_turn=).")
+            self._no_simulated_p(simulated, "the Rayleigh test")
             return self._compare_circle(step, column, shape, full_turn, for_each_group_in, test_method)
         if isinstance(shape, str) and shape.strip().lower() in ("uniform", "even") and _looks_like_direction(column):
             print(f'Note: "{column}" looks like directions. On a circle, "uniform" means even around the circle: '
@@ -3102,6 +3111,7 @@ class StatTestWords:
                                       f'standard_deviation=15), test_method="{test_method}").')
             self._check_choice(step, "test_method", test_method, NORMAL_TESTS)
         title, stat_name, r_name, smallest = SHAPE_TESTS[test_method]
+        self._no_simulated_p(simulated, f"the {title}")
         groups = self._group_columns(step, for_each_group_in, [column]) if for_each_group_in is not None else []
         frame = self._number_frame(step, [column])
         values = frame.select(nw.col(column).cast(nw.Float64))[column].to_numpy()
@@ -3186,6 +3196,19 @@ class StatTestWords:
                   "averages are usually still fine (the central limit theorem).")
         data = {k: [r[k] for r in rows] for k in rows[0]}
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+
+    @staticmethod
+    def _no_simulated_p(simulated, test):
+        """samples= / with_seed= given to a test whose p-value is not simulated: stop (never ignore a value)."""
+        if not simulated:
+            return
+        given = " and ".join(f"{k}={v!r}" for k, v in simulated.items())
+        raise SimplydataError(
+            f"{given} would change nothing here: {test} takes its p-value from a formula or a table, not from simulated "
+            "samples, so leave "
+            + ("them" if len(simulated) > 1 else "it") + " out. samples= and with_seed= go with another shape, "
+            'such as table.compare_shape_to("days", "gamma", samples=999, with_seed=1) (the Anderson-Darling test '
+            "with a simulated p-value).")
 
     def _compare_other_shape(self, step, column, shape, for_each, seed, samples):
         """compare_shape_to() for any shape but normal: the engine is distributions.shape_test."""

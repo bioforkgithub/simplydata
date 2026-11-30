@@ -152,7 +152,14 @@ def quantiles(dist, shares):
         return np.asarray(inner.ppf(shares), dtype=float)
     if hasattr(dist, "ppf"):
         return np.asarray(dist.ppf(shares), dtype=float)
-    out = dist.find_percentile(list(shares * 100))
+    if hasattr(dist, "_quantile"):  # a simplydata distribution: its own quantile, silent
+        return np.asarray(dist._quantile(shares, upper=False), dtype=float)
+    # shares as chances, never as percents: find_percentile([0.1, 0.5]) would stop (a percent or a share?)
+    import contextlib
+    import io
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = dist.find_cut_off(with_chance_below=[float(v) for v in shares.ravel()])
     return np.asarray(list(out) if not np.isscalar(out) else [out], dtype=float)
 
 

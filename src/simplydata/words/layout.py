@@ -228,18 +228,22 @@ class LayoutWords:
     # ------------------------------------------------------------ small multiples
     @friendly(renamed={"row": "down", "column": "across", "columns": "per_row"})
     def draw_one_chart_for_each_group_in(self: _Same, by=None, down=None, across=None, per_row=None, same_x=True,
-                                         same_y=True, with_one_colour_bar=False) -> _Same:
+                                         same_y=True, with_one_colour_bar=False, with_one_legend=False) -> _Same:
         """One small chart for each group. chart.draw_one_chart_for_each_group_in("class", per_row=3) (with sdata.get_example("marks"))
 
         per_row=3 puts 3 small charts in each row.
         down="class", across="subject" makes a table of charts: the classes go down (one
         row of charts each) and the subjects go across (one column of charts each).
         same_x=False / same_y=False lets each small chart choose its own axis range.
+        A colour group keeps one colour in every small chart, in the order of the whole table (as seaborn's
+        small charts do), also when a small chart has only some of the groups.
+        with_one_legend=True shows one legend for all the small charts, at the right of the page.
         with_one_colour_bar=True gives the small heatmaps (or contour maps ...) one colour scale and one colour bar
         beside them all, so one colour is one number in every chart; "each row" gives each row of charts its own
         bar, "each column" each column (under it).
         """
         one_bar = check_one_colour_bar(".draw_one_chart_for_each_group_in", with_one_colour_bar)
+        _check_bool("draw_one_chart_for_each_group_in", "with_one_legend", with_one_legend)
         row, column, columns = down, across, per_row
         if by is None and row is None and column is None:
             raise SimplydataError(
@@ -278,7 +282,8 @@ class LayoutWords:
             nrows = data[row].nunique(dropna=True) if row else 1
             ncols = data[column].nunique(dropna=True) if column else 1
         self._set(split=dict(by=by, row=row, column=column, columns=columns, same_x=same_x, same_y=same_y,
-                             **({"one_colour_bar": one_bar} if one_bar else {})))
+                             **({"one_colour_bar": one_bar} if one_bar else {}),
+                             **({"one_legend": True} if with_one_legend else {})))
         if not self._settings.get("size_set"):  # about 4 x 3.3 inches for each small chart
             self._set(width=max(6.0, 4.0 * ncols + 1.0), height=max(4.5, 3.3 * nrows + 1.2))
         return self
@@ -740,6 +745,52 @@ def _one_legend(fig, charts):
         for legend in legends:
             legend.remove()
     fig.legend(first[4], first[2], loc="outside center right", title=first[1] or None)
+
+
+def one_legend_for_panels(fig, axes, settings, data):
+    """draw_one_chart_for_each_group_in(with_one_legend=True): the small charts' legends become one legend at the
+    right of the page (matplotlib Figure.legend). Every group of any small chart is in it once, in the order of the
+    whole table; a group drawn another way in two small charts, or another legend name, stops with a message, so
+    the one legend can never be wrong for one of the charts."""
+    found = []
+    for number, ax in enumerate(axes, start=1):
+        legend = ax.get_legend()
+        if legend is None:
+            continue
+        entries = [(text.get_text(), handle) for text, handle in zip(legend.get_texts(), legend.legend_handles)
+                   if text.get_text() and not text.get_text().startswith("_")]
+        found.append((number, legend.get_title().get_text(), entries, legend))
+    if not found:
+        return
+    title = found[0][1]
+    labels, handles, looks = [], [], {}
+    for number, name, entries, _ in found:
+        if name != title:
+            raise SimplydataError(
+                f'with_one_legend=True needs the same legend in every small chart, but chart {number} has another '
+                f'legend name ("{name}" against "{title}").\nLeave out with_one_legend=True to keep each chart\'s own '
+                "legend.")
+        for label, handle in entries:
+            look = _handle_look(handle)
+            if label in looks and looks[label] != look:
+                raise SimplydataError(
+                    f'with_one_legend=True needs each group drawn the same way in every small chart, but "{label}" '
+                    f"is drawn another way in chart {number}.\nLeave out with_one_legend=True to keep each chart's "
+                    "own legend.")
+            if label not in looks:
+                looks[label] = look
+                labels.append(label)
+                handles.append(handle)
+    if title and data is not None and title in data.columns:  # the order of the whole table
+        from ._helpers import WholeTable
+
+        place = {str(v): i for i, v in enumerate(WholeTable(data, settings).levels(title))}
+        pairs = sorted(zip(labels, handles), key=lambda pair: place.get(pair[0], len(place)))
+        labels, handles = [p[0] for p in pairs], [p[1] for p in pairs]
+    for *_, legend in found:
+        legend.remove()
+    named = settings.get("legend_title")
+    fig.legend(handles, labels, loc="outside center right", title=(named if named is not None else title) or None)
 
 
 def _no_gaps(cells, cell_panels, rows, columns):

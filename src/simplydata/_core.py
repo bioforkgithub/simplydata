@@ -419,6 +419,11 @@ class BaseChart:
 
     def _render_split(self, fig, split):
         axes, ctx = self._render_split_panels(fig, split)
+        if split.get("one_legend") and not any(s.name == "legend" for s in self._steps):
+            # with_one_legend=True; a legend word (put_legend_at_top, hide_legend ...) already decides it
+            from .words.layout import one_legend_for_panels
+
+            one_legend_for_panels(fig, axes, self._settings, self._data)
         if split.get("one_colour_bar"):  # with_one_colour_bar= (matplotlib gallery batch 1)
             from .words.layout import one_colour_bar_for_panels
 
@@ -428,7 +433,16 @@ class BaseChart:
         return axes, ctx
 
     def _render_split_panels(self, fig, split):
+        from .words._helpers import WHOLE_TABLE, WholeTable
+
         data = self._data
+        whole = WholeTable(data, self._settings)  # every small chart: the groups and colours of the whole table
+
+        def part(mask):
+            rows = data[mask]
+            rows.attrs[WHOLE_TABLE] = whole
+            return rows
+
         row, column, by = split.get("row"), split.get("column"), split.get("by")
         share = dict(sharex=split.get("same_x", True), sharey=split.get("same_y", True))
         ctx = None
@@ -439,7 +453,7 @@ class BaseChart:
             grid = fig.subplots(nrows, ncols, squeeze=False, subplot_kw={"projection": self._settings["projection"]}, **share)
             flat = list(grid.flat)
             for ax, g in zip(flat, groups):
-                ctx = self._draw_panel(fig, ax, data[data[by] == g], panel_title=f"{by} = {g}", axes=flat)
+                ctx = self._draw_panel(fig, ax, part(data[by] == g), panel_title=f"{by} = {g}", axes=flat)
             for ax in flat[len(groups):]:
                 ax.set_visible(False)
             return flat[: len(groups)], ctx
@@ -456,7 +470,7 @@ class BaseChart:
                 if column:
                     mask &= data[column] == c
                     parts.append(f"{column} = {c}")
-                ctx = self._draw_panel(fig, grid[i][j], data[mask], panel_title=", ".join(parts), axes=list(grid.flat))
+                ctx = self._draw_panel(fig, grid[i][j], part(mask), panel_title=", ".join(parts), axes=list(grid.flat))
         return list(grid.flat), ctx
 
     # ------------------------------------------------------------------ output

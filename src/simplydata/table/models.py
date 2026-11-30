@@ -8,9 +8,10 @@ words. It gives back a table with one row per term (the model-level values are p
 Choices (the same defaults as R, so results can be checked there):
 
 * using=: column names. A column of numbers gets a slope. A text (or True/False) column is a
-  group column: each group is compared with the first group in sorted order, the baseline
-  (dummy coding, as R treatment contrasts). "hours * breakfast" means both columns and their
-  interaction, as in an R formula; "hours : breakfast" means the interaction only. The
+  group column: each group is compared with the first group in sorted order (or in the order
+  turn_into_categories gave), the baseline (dummy coding, as R treatment contrasts).
+  "hours * breakfast" means both columns and their interaction, as in an R formula;
+  "hours : breakfast" means the interaction only. The
   coding of a group column inside an interaction follows R's rule (full coding when the rest
   of the term is not in the model), so the columns are the same as R model.matrix().
 * outcome="numbers": linear model by least squares (R lm()), t-based 95 % intervals,
@@ -147,6 +148,23 @@ def _sort_key(value):
     return (str(type(value)), value)
 
 
+def category_order(table, name):
+    """The order turn_into_categories gave a column (pandas Categorical, Polars Enum), or None for other columns."""
+    native = table._frame.to_native()
+    try:
+        if table._frame.implementation.is_polars():
+            kind = native.schema[name]
+            categories = getattr(kind, "categories", None)
+            return None if categories is None else list(categories.to_list() if hasattr(categories, "to_list")
+                                                        else categories)
+        column = native[name]
+        if str(column.dtype) == "category":
+            return list(column.cat.categories)
+    except (AttributeError, KeyError, TypeError):
+        return None
+    return None
+
+
 def _quoted(name) -> str:
     return f'"{name}"'
 
@@ -154,6 +172,32 @@ def _quoted(name) -> str:
 def _r_name(name: str) -> str:
     plain = name.replace("_", "").replace(".", "").isalnum() and not name[0].isdigit()
     return name if plain else f"`{name}`"
+
+
+def _r_value(value) -> str:
+    """One group value as R writes it in c(...): text in double quotes, TRUE/FALSE, numbers as they are."""
+    if isinstance(value, (bool, np.bool_)):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, (int, float, np.integer, np.floating)):
+        return repr(value.item() if hasattr(value, "item") else value)
+    return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _r_pieces(pieces, levels) -> list[str]:
+    """The R formula pieces, with every group column whose baseline order is not R's sorted order written as
+    factor(g, levels = c(...)), so the R line gives the same baseline and the same effects (turn_into_categories)."""
+    named = {}
+    for name, found in (levels or {}).items():
+        if list(found) != sorted(found, key=_sort_key):
+            named[_r_name(name)] = (f"factor({_r_name(name)}, levels = c("
+                                    + ", ".join(_r_value(v) for v in found) + "))")
+    if not named:
+        return list(pieces)
+    out = []
+    for piece in pieces:
+        sign = " * " if " * " in piece else ":"
+        out.append(sign.join(named.get(part, part) for part in piece.split(sign)))
+    return out
 
 
 def _quiet(func, *args):
@@ -704,6 +748,16 @@ class ModelWords:
         out.update(exposure=exposure, trials=trials if kind != "quasibinomial" else None, link=link)
         return out
 
+    def _group_levels(self, name, values):
+        """The groups of a group column in a model, the first being the baseline: the order turn_into_categories
+        gave (as R uses the factor's levels and statsmodels a pandas Categorical's), otherwise sorted (as R)."""
+        found = sorted(set(values.tolist()), key=_sort_key)
+        order = category_order(self, name)
+        if not order:
+            return found
+        ordered = [v for v in order if v in found]
+        return ordered + [v for v in found if v not in ordered]
+
     def _fit_model(self, step, column, outcome, grouped_by, terms, variables, raw, kinds, keep, time=None,
                    out_of=None, link=None, grouping=None, weights=None, splines=None, kind=None, fit=True):
         """Fit the model on the rows in keep; a dict with everything the printing needs (fit=False: checked and set
@@ -729,7 +783,7 @@ class ModelWords:
         levels = {}
         for name in variables:
             if kinds[name] == "group":
-                found = sorted(set(data[name].tolist()), key=_sort_key)
+                found = self._group_levels(name, data[name])
                 if len(found) < 2:
                     which = f' ("{_label(found[0])}")' if found else ""
                     raise SimplydataError(f'The group column "{name}" has only one group{which} in the rows used, so '
@@ -1154,6 +1208,7 @@ class ModelWords:
         coef = self._coefficients(model)
         tests = self._whole_column_tests(model)
         fit, kind, n, column = model["fit"], model["kind"], model["n"], model["column"]
+        pieces = _r_pieces(pieces, model.get("levels"))
         formula = f"{_r_name(column)} ~ " + " + ".join(pieces)
         offset = f", offset = log({_r_name(model['time'])})" if model.get("time") else ""
         if model.get("out_of"):
@@ -1648,7 +1703,8 @@ class ModelWords:
         car::Anova(type = 3)) or "in order" (R anova(); the order of using= matters), with partial
         eta-squared for numbers (R effectsize).
         A text column in using= is a group column: each group is compared with the first group
-        in sorted order (the baseline). "hours * breakfast" adds both columns and their
+        in sorted order (the baseline), or the first in the order turn_into_categories gave (as R
+        uses the order of a factor's levels). "hours * breakfast" adds both columns and their
         interaction (does the effect of hours depend on breakfast?).
         weights="precision": each row counts as much as its weight says (precision weights, R
         lm(weights =) and glm(weights =); statsmodels WLS and GLM(var_weights=)); rows with weight 0
@@ -2249,7 +2305,7 @@ class ModelWords:
         levels = {}
         for name in variables:
             if kinds[name] == "group":
-                found = sorted(set(data[name].tolist()), key=_sort_key)
+                found = self._group_levels(name, data[name])
                 if len(found) < 2:
                     raise SimplydataError(f'The group column "{name}" has only one group in the rows used, so it '
                                           "cannot explain anything. Leave it out of using=.")
@@ -2545,7 +2601,7 @@ class ModelWords:
             levels = {}
             for name in zero_variables:
                 if kinds[name] == "group":
-                    levels[name] = sorted(set(data[name].tolist()), key=_sort_key)
+                    levels[name] = self._group_levels(name, data[name])
                     if len(levels[name]) < 2:
                         raise SimplydataError(f'The group column "{name}" has only one group in the rows used, so it '
                                               "cannot explain anything. Leave it out of zero_part_using=.")
@@ -2569,7 +2625,7 @@ class ModelWords:
         levels = {}
         for name in variables:
             if kinds[name] == "group":
-                found = sorted(set(data[name].tolist()), key=_sort_key)
+                found = self._group_levels(name, data[name])
                 if len(found) < 2:
                     raise SimplydataError(f'The group column "{name}" has only one group in the rows used, so it '
                                           "cannot explain anything. Leave it out of using=.")
@@ -2686,7 +2742,7 @@ class ModelWords:
         tq = stats.t.ppf(0.975, df)
         coef = dict(beta=qbar, se=se, stat=stat, p=p, low=qbar - tq * se, high=qbar + tq * se, name="t", df=df)
         self._print_terms(model, coef, f"{model['n']} rows, {rows_with_gaps} of them with empty cells filled in")
-        formula = f"{_r_name(column)} ~ " + " + ".join(pieces)
+        formula = f"{_r_name(column)} ~ " + " + ".join(_r_pieces(pieces, model.get("levels")))
         call = {"numbers": f"lm({formula})", "yes or no": f"glm({formula}, family = binomial)",
                 "counts": f"glm({formula}, family = poisson)",
                 "counts (overdispersed)": f"glm({formula}, family = quasipoisson)",

@@ -416,6 +416,18 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
                     f"every pair, use {self._name}.make_pair_table_with(other, by_{_BY.get(op, 'multiplying')}=True).")
         return NumberBlock(result, lined.names, lined.named)
 
+    def _compare(self, op: str, other):
+        """block > 5, block == other: yes or no values, one for each number, lined up as the sums are."""
+        from ._base import COMPARISONS, _compare_values
+
+        if isinstance(other, (bool, np.bool_)) and self._values.dtype.kind == "b":
+            return self._like(_compare_values(op, self._values, np.asarray(other)))
+        if not (is_number(other) or isinstance(other, (BaseNumbers, list, tuple, np.ndarray, range))):
+            return NotImplemented
+        lined, _, _ = self._lined_up(other, f"{self._name} {COMPARISONS[op][0]} other")
+        result, _, _ = calculate(op, lined.a, lined.b)
+        return NumberBlock(result, lined.names, lined.named)
+
     # the maths words take over= on blocks: plate.subtract(blank, over="row")
     @friendly
     def add(self: _Same, number=None, over=None) -> _Same:

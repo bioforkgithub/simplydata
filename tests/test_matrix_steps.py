@@ -609,7 +609,7 @@ def test_two_diagonals_is_the_bidiagonal_form_and_its_old_name_works():
     again = _quiet(_grid(IRIS).break_down, test_method="bidiagonal")["B"].as_numpy()
     assert np.array_equal(found, again)
     exact = _quiet(_exact([[3, 1], [1, 4]]).break_down, test_method="bidiagonal")
-    assert set(exact) == {"U", "B", "Vt"}
+    assert set(exact.keys()) == {"U", "B", "Vt"}
 
 
 def test_a_near_miss_of_skew_symmetric_never_suggests_symmetric():

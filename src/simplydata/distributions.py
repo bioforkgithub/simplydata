@@ -1315,13 +1315,36 @@ class Distribution:
             out = np.where(shares > 0.5, f.isf(1 - shares), f.ppf(shares)) if not upper else f.isf(shares)
         return np.asarray(out, dtype=float)
 
+    def _percent_or_share(self, ps, many):
+        """find_percentile(0.5): SciPy's ppf(0.5) takes a share (the median), simplydata a percent (the 0.5th
+        percentile). When every value is from 0 to 1 and one is between them, both readings are shown and the word
+        stops (behaviour rule 3), with the words that say each one for certain."""
+        if not (np.all((ps >= 0) & (ps <= 1)) and np.any((ps > 0) & (ps < 1))):
+            return
+        given = _shown_list(_say(p) for p in ps)
+        as_percent = self._quantile(ps / 100, upper=False)
+        as_share = self._quantile(ps, upper=False)
+        listed = "[" + ", ".join(_say(p) for p in ps) + "]" if many else _say(ps[0])
+        hundreds = "[" + ", ".join(_say(p * 100) for p in ps) + "]" if many else _say(ps[0] * 100)
+        raise SimplydataError(
+            f"find_percentile({listed}) could mean two things:\n"
+            f"  a percent, {given} % (simplydata's find_percentile takes percents from 0 to 100): "
+            f"{_shown_list(_answer(v) for v in as_percent)}\n"
+            f"    write  distribution.find_cut_off(with_chance_below={'[' if many else ''}"
+            + ", ".join(_say(p / 100) for p in ps) + f"{']' if many else ''})\n"
+            f"  a share from 0 to 1, as SciPy's ppf({listed}): {_shown_list(_answer(v) for v in as_share)}\n"
+            f"    write  distribution.find_percentile({hundreds})")
+
     @friendly
     def find_percentile(self, percent=None):
         """The value that this percent of the distribution is below: find_percentile(95).
 
         distribution.find_percentile(95)   (R qnorm(0.95, mean = 50, sd = 10)). find_percentile(50) is the median.
         For counts: the smallest count with at least that percent at or below it (R qbinom).
-        A list of percents gives Numbers.
+        A list of percents gives Numbers. Percents run from 0 to 100, not shares from 0 to 1 as SciPy's ppf: when
+        every value given is from 0 to 1 and one lies between them (find_percentile(0.5)), the word stops and shows
+        both readings, with the words that say each for certain (find_cut_off(with_chance_below=0.005) for the
+        0.5th percentile, find_percentile(50) for SciPy's ppf(0.5)).
         """
         example = "distribution.find_percentile(95)"
         if percent is None:
@@ -1330,6 +1353,7 @@ class Distribution:
         if np.any((ps < 0) | (ps > 100)):
             raise SimplydataError("find_percentile() needs a percent from 0 to 100: find_percentile(95) is the value 95 % of "
                                   f"the distribution is below.\nFor example:  {example}")
+        self._percent_or_share(ps, many)
         shares = ps / 100
         values = self._quantile(shares, upper=False)
         code = self._r("q", _r_vector(shares))
@@ -1501,16 +1525,29 @@ class Distribution:
 
     # ------------------------------------------------------------------ random numbers
     @friendly(renamed={"seed": "with_seed"})
-    def make_random_numbers(self, how_many=None, with_seed=SEED, rows=None, columns=None):
+    def make_random_numbers(self, *given, how_many=None, with_seed=None, rows=None, columns=None):
         """Numbers drawn at random from the distribution; the same seed gives the same numbers.
 
         distribution.make_random_numbers(how_many=100, with_seed=1)   (rows= and columns= give a grid)
+        Without with_seed= every call draws new numbers, as SciPy's rvs() and R's rnorm() do (so a loop of draws is
+        not the same sample again and again); with_seed= gives the same numbers every time.
         R's rnorm() and friends use another random number generator, so their numbers differ.
+        How many is given by name: make_random_numbers(5) stops and shows its two readings, because SciPy's
+        rvs(5) means a distribution moved to 5 (loc=5), not 5 numbers.
         """
         from .numbers._base import check_seed, check_whole
         from .numbers.numbers import NumberGrid, Numbers
 
         example = "distribution.make_random_numbers(how_many=100, with_seed=1)"
+        if given:
+            first = given[0]
+            shown = repr(first) if not isinstance(first, (int, float)) else _say(first)
+            raise SimplydataError(
+                f"make_random_numbers({', '.join(repr(g) for g in given)}) could mean two things:\n"
+                f"  {shown} random numbers:  distribution.make_random_numbers(how_many={shown})\n"
+                f"  as SciPy's rvs({shown}), numbers from the distribution moved to {shown} (loc={shown}): give the "
+                f"centre when the distribution is made, such as sdata.distribution(\"normal\", average={shown})"
+                f".make_random_numbers(how_many=1)")
         with_seed = check_seed(with_seed, example)
         if how_many is not None and (rows is not None or columns is not None):
             raise SimplydataError(f"Give how_many= for a list, or rows= and columns= for a grid, not both.\n"
