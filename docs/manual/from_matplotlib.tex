@@ -580,18 +580,14 @@ chart.draw_count_bars(x="class", colour="breakfast")
 chart.save("counts.png")
 \end{lstlisting}
 
-\textbf{Left to seaborn.} \code{boxenplot}, the letter-value boxes for big tables. Hand an empty chart
-over and let seaborn draw on its Axes:
+\textbf{The letter-value boxes} of \code{boxenplot} (a box inside a box, each one smaller, for big
+tables) are \code{drawn\_as="boxes in boxes"} on \code{draw\_boxes}:
 
 \begin{lstlisting}[style=py]
-import seaborn as sns
-
 marks = sdata.get_example("marks")
 chart = sdata.chart(marks)
-chart.label_x("subject")
-fig = chart.as_matplotlib()
-sns.boxenplot(marks.as_pandas(), x="subject", y="marks", ax=fig.axes[0])
-fig.savefig("boxen.png")
+chart.draw_boxes(x="subject", y="marks", drawn_as="boxes in boxes")
+chart.save("boxen.png")
 \end{lstlisting}
 
 \unsection{Averages with error bars}{from-matplotlib:error-bars}
@@ -719,8 +715,8 @@ matplotlib or seaborn code on \code{fig.axes}, then \code{fig.savefig(...)}.
     a later phase.
   \item \textbf{Interaction}: backends, mouse and key events, widgets (\code{Slider}, \code{Button}).
   \item \textbf{More 3D}: cubes on a curved grid, gaps between cubes and the direction of 3D text.
-  \item \textbf{seaborn's letter-value boxes} (\code{boxenplot}, shown above), a function of your own on
-    each panel of a grid (\code{FacetGrid.map}) and the objects interface (\code{seaborn.objects}).
+  \item \textbf{seaborn's} function of your own on each panel of a grid (\code{FacetGrid.map}) and the
+    objects interface (\code{seaborn.objects}).
   \item \textbf{Any \code{rcParams} setting} beyond the looks, fonts and sizes of \code{use\_style},
     \code{use\_font} and \code{use\_font\_size} (shown above).
 \end{itemize}

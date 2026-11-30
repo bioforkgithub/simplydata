@@ -66,6 +66,7 @@ FORMULA_HELP = (
     "  add_working_days(d, 10)    the date 10 working days (Monday to Friday) after a date column\n"
     "  count_working_days(a, b)   working days from date a up to (not counting) date b\n"
     "                             (both take skipping_dates=['2026-12-25'] to leave out holidays too)\n"
+    "  make_date(y, m, d)         the date of a year, month and day (columns or whole numbers)\n"
     "  length(x)                  how many characters the text in a column has\n"
     "  count_text(x, \";\")         how many times a piece of text is in the text of a column\n"
     "  is_a_finite_number(x)      True for a number that is not inf, -inf or empty, False otherwise\n"
@@ -90,6 +91,8 @@ SPECIAL_FUNCTIONS = ("tan", "erf", "erfc", "gamma", "lgamma", "digamma", "beta",
 # dt.add_business_days(10, roll="forward") (NumPy busday_offset(roll="forward")); count_working_days(start, end) is
 # Polars business_day_count (NumPy busday_count): Monday to Friday, the end date not counted
 DATE_FUNCTIONS = {"add_working_days": 2, "count_working_days": 2}
+# real-chains names (approved by Manish 2026-11-30): make_date(year, month, day) is Polars pl.date(y, m, d) (R lubridate
+# make_date, pandas to_datetime(df[["year", "month", "day"]])), worked out by Polars on both engines
 FUNCTION_SPELLINGS = {"besselj": "besselJ"}  # both spellings work
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): every maths function of
 # numbers.take_function by its formula name, its library name or SymPy's name (bessel_j(1, x), erfinv(x), Ei(x)),
@@ -115,6 +118,7 @@ OTHER_TOOL_NAMES = {"mean": "average", "avg": "average", "sum": "total", "min": 
                     "count_matches": "count_text", "busday_offset": "add_working_days",
                     "add_business_days": "add_working_days", "busday_count": "count_working_days",
                     "business_day_count": "count_working_days", "is_finite": "is_a_finite_number",
+                    "date": "make_date", "make_datetime": "make_date", "ISOdate": "make_date",
                     "isfinite": "is_a_finite_number",
                     "gammaln": "lgamma", "loggamma": "lgamma", "psi": "digamma", "jv": "bessel_j",
                     "power": "**", "pow": "**"}
@@ -442,6 +446,8 @@ class _FormulaReader:
             return self._text_function(node)
         if isinstance(node.func, ast.Name) and node.func.id in DATE_FUNCTIONS:
             return self._working_days(node)
+        if isinstance(node.func, ast.Name) and node.func.id == "make_date":
+            return self._make_date(node)
         if isinstance(node.func, ast.Name) and node.func.id in FUNCTION_SPELLINGS:
             node.func.id = FUNCTION_SPELLINGS[node.func.id]
         if not isinstance(node.func, ast.Name) or node.func.id not in FUNCTIONS:
@@ -574,6 +580,30 @@ class _FormulaReader:
         self.steps.append(("working_days", key, inside, name))
         return nw.col(key)
 
+    def _make_date(self, node):
+        """make_date(year, month, day): the date from three columns or whole numbers (Polars pl.date, as R lubridate
+        make_date and pandas to_datetime(df[["year", "month", "day"]])); an empty part gives an empty date."""
+        example = "make_date(year, month, day)"
+        if node.keywords or any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) != 3:
+            raise self._error(f"make_date() takes the year, the month and the day, each a column or a whole number, "
+                              f"for example {example} or make_date(year, month, 1).")
+        inside = []
+        for what, arg in zip(("year", "month", "day"), node.args):
+            column = self._column_name(arg)
+            if column is not None:
+                self._column(column, needs_number=False)
+                inside.append(column)
+            elif isinstance(arg, ast.Constant) and isinstance(arg.value, int) and not isinstance(arg.value, bool):
+                inside.append(arg.value)
+            else:
+                raise self._error(f"The {what} in make_date() is a column or a whole number, for example {example}.")
+        if not any(isinstance(item, str) for item in inside):
+            raise self._error(f"make_date() needs at least one column, for example {example}.")
+        key = f"_simplydata_special_{len(self.steps)}_"
+        self.specials.append((key, [], "make_date"))
+        self.steps.append(("make_date", key, inside, "make_date"))
+        return nw.col(key)
+
     def _summary(self, node):
         """average(marks), total(marks) ...: one value for the whole column (or each group)."""
         name = node.func.id
@@ -611,6 +641,10 @@ def _apply_summaries(frame, reader, keys):
     for kind, key, inner, word in reader.steps:
         if kind == "working_days":  # add_working_days(sent, 10), count_working_days(start, end)
             frame = _working_days(frame, key, inner, word)
+            temporary.append(key)
+            continue
+        if kind == "make_date":  # make_date(year, month, day)
+            frame = _make_date(frame, key, inner)
             temporary.append(key)
             continue
         if kind == "count_text":  # count_text(notes, ";"): word is the piece of text
@@ -659,6 +693,86 @@ def _working_days(frame, key, inside, word):
         expr = pl.business_day_count(pl.col(inside[0]).cast(pl.Date), pl.col(inside[1]).cast(pl.Date),
                                      holidays=holidays).cast(pl.Int64)
     values = data.select(expr.alias(key))[key]
+    if not polars:
+        values = _zone_clock._back_to_pandas(values, native.index)
+    return frame.with_columns(nw.from_native(values, series_only=True).alias(key))
+
+
+def _whole_months(frame, name, end, start):
+    """add_column(by_subtracting=[end, start], counted_in="months"): whole calendar months from start to end, counted
+    as an age is (R lubridate interval(start, end) %/% months(1)): the months between the two dates, one less when
+    the day and time of the end come before those of the start (31 January to 28 February is 0). Counted towards
+    zero, so end before start gives minus the months from end to start. Worked out by Polars on both engines."""
+    import polars as pl
+
+    native = frame.to_native()
+    polars = frame.implementation.is_polars()
+    data = native.select([end, start]) if polars else pl.from_pandas(native[[end, start]])
+
+    def parts(column):
+        c = pl.col(column)
+        if data.schema[column] == pl.Date:
+            c = c.cast(pl.Datetime("us"))
+        within = (c.dt.day().cast(pl.Int64) * 86_400_000_000 + c.dt.hour().cast(pl.Int64) * 3_600_000_000
+                  + c.dt.minute().cast(pl.Int64) * 60_000_000 + c.dt.second().cast(pl.Int64) * 1_000_000
+                  + c.dt.microsecond().cast(pl.Int64))
+        return c.dt.year().cast(pl.Int64) * 12 + c.dt.month().cast(pl.Int64), within
+
+    (e_month, e_rest), (s_month, s_rest) = parts(end), parts(start)
+    raw = e_month - s_month
+    forward = pl.col(end).cast(pl.Datetime("us")) >= pl.col(start).cast(pl.Datetime("us"))
+    months = pl.when(forward).then(raw - (e_rest < s_rest).cast(pl.Int64)).otherwise(
+        raw + (s_rest < e_rest).cast(pl.Int64))
+    values = data.select(months.alias(name))[name]
+    if not polars:
+        values = _zone_clock._back_to_pandas(values, native.index)
+    frame = frame.with_columns(nw.from_native(values, series_only=True).alias(name))
+    if frame[name].null_count() == 0:
+        frame = frame.with_columns(nw.col(name).cast(nw.Int64))
+    return frame
+
+
+def _make_date(frame, key, inside):
+    """make_date(year, month, day): Polars pl.date(y, m, d) on both engines (a pandas table gets the dates back as
+    pandas dates). A part that is empty gives an empty date; a day that does not exist (31 April) stops in words, as
+    pandas to_datetime does."""
+    import datetime as _dt
+
+    import polars as pl
+
+    native = frame.to_native()
+    polars = frame.implementation.is_polars()
+    columns = list(dict.fromkeys(c for c in inside if isinstance(c, str)))
+    data = native.select(columns) if polars else pl.from_pandas(native[columns])
+    parts = []
+    for what, item in zip(("year", "month", "day"), inside):
+        if not isinstance(item, str):
+            parts.append(pl.lit(item, dtype=pl.Int64))
+            continue
+        kind = data.schema[item]
+        if kind.is_float():
+            values = data[item].drop_nulls().drop_nans()
+            if len(values) and not (values == values.round(0)).all():
+                raise SimplydataError(f'make_date() needs whole numbers for the {what}, but "{item}" has numbers with '
+                                      "decimals.")
+            parts.append(pl.col(item).fill_nan(None).cast(pl.Int64))
+        elif kind.is_integer():
+            parts.append(pl.col(item).cast(pl.Int64))
+        else:
+            raise SimplydataError(f'make_date() needs whole numbers for the {what}, but "{item}" holds '
+                                  f'{"text" if kind == pl.String else kind}. If it holds numbers written as text, first '
+                                  f'write table.turn_into_numbers("{item}").')
+    whole = data.select([p.alias(n) for p, n in zip(parts, ("y", "m", "d"))])
+    for i, row in enumerate(whole.iter_rows()):  # a date that does not exist stops in words (pandas to_datetime)
+        if None in row:
+            continue
+        try:
+            _dt.date(*row)
+        except (ValueError, OverflowError):
+            raise SimplydataError(f"make_date() was given a date that does not exist (row {i + 1}: year {row[0]}, "
+                                  f"month {row[1]}, day {row[2]}). The month is 1 to 12 and the day must be in that "
+                                  "month.") from None
+    values = data.select(pl.date(*parts).alias(key))[key]
     if not polars:
         values = _zone_clock._back_to_pandas(values, native.index)
     return frame.with_columns(nw.from_native(values, series_only=True).alias(key))
@@ -1337,8 +1451,14 @@ class ColumnWords:
             from .text_date_words import sub_second_difference
 
             return sub_second_difference(self, name, end, start, unit)
+        if unit == "months":  # real-chains names (approved by Manish 2026-11-30, D6): whole calendar months
+            frame = _whole_months(self._frame, name, end, start)
+            print(f'"{name}" is the number of whole calendar months from {start} to {end}, counted as an age is '
+                  f"(31 January to 28 February is 0 months; negative when {end} is earlier).")
+            return frame, f"{end} - {start} (whole months)"
         if unit not in COUNTED_IN:
-            raise choice_error("add_column", "counted_in", counted_in, [*COUNTED_IN, *COUNTED_IN_BELOW_A_SECOND])
+            raise choice_error("add_column", "counted_in", counted_in,
+                               [*COUNTED_IN, "months", *COUNTED_IN_BELOW_A_SECOND])
         size = COUNTED_IN[unit]
         seconds = (a - b).dt.total_seconds()
         # whole units, counted towards zero: 1 day 23 hours is 1 day, and -1 day 23 hours is -1 day (as Polars
@@ -1459,7 +1579,9 @@ class ColumnWords:
         Days between two dates: by_subtracting=["end", "start"] with two date columns gives
         the number of whole days from start to end (a part of a day is not counted).
         counted_in="hours" (or "minutes", "weeks") counts whole hours instead, as Polars
-        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1); "milliseconds",
+        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1); counted_in="months" counts
+        whole calendar months, as an age is counted (31 January to 28 February is 0; R lubridate
+        interval(start, end) %/% months(1); for a decimal number of months, divide the days by 30.44); "milliseconds",
         "microseconds" and "nanoseconds" count the parts of a second (Polars dt.total_milliseconds() ..., on both
         engines, in whole numbers):
           table.add_column("hours", by_subtracting=["end", "start"], counted_in="hours")
@@ -2395,8 +2517,8 @@ class ColumnWords:
         the smallest, ties sharing the average place) and "standard error" (pandas rolling().first(), last(),
         nunique(), rank(), sem(); Polars rolling_rank and, with window="7 days", rolling_rank_by):
           table.add_rolling_column("rank_in_week", from_column="sales", window="7 days", show="rank", sorted_by="date")
-        by_running= runs a function you wrote on each window: it gets the window's filled values as a list of numbers
-        and gives back one number (pandas rolling().apply(f), Polars rolling_map):
+        by_running= runs a function you wrote on each window: it gets the window's filled values as NumPy numbers
+        (values.mean() works) and gives back one number (pandas rolling().apply(f, raw=True), Polars rolling_map):
           def my_range(values):
               return max(values) - min(values)
           table.add_rolling_column("range_3", from_column="sales", window=3, by_running=my_range)
@@ -2453,6 +2575,13 @@ class ColumnWords:
                                       "window_shape=.")
             function, fname = window_function(by_running, step, BY_RUNNING_WINDOW_EXAMPLE)
         else:
+            if callable(show):  # real-chains replay (row 12): pandas rolling(7).apply(f) is by_running=
+                own = getattr(show, "__name__", "my_function")
+                own = "my_function" if own == "<lambda>" else own
+                raise SimplydataError(f"show= takes the name of a summary, such as \"average\"; your own function goes in "
+                                      f"by_running=, which gets each window's filled values as NumPy numbers:\n"
+                                      f'  table.add_rolling_column("{name}", from_column="{from_column}", window={window!r}, '
+                                      f"by_running={own})")
             self._check_choice(step, "show", show, ROLLING_SHOWS)
         pair = show in ("correlation", "covariance")
         if with_column is not None:  # families for 100 %, batches 1-2: from_column="temp", with_column="oxygen"
@@ -2674,6 +2803,8 @@ class ColumnWords:
                           sorted_by=None) -> _Same:
         """Add a column with the change from the row before: this value minus the previous one.
 
+        A date column gives the whole days since the row before (as add_column(by_subtracting=[...]), pandas
+        diff() of dates).
         in_percent=True gives the change as a percent of the previous value,
         (this - previous) / previous * 100; a previous value of 0 gives an empty cell.
         The first row of each group has nothing to compare with, so it is empty.
@@ -2683,21 +2814,30 @@ class ColumnWords:
         step = "add_change_column"
         example = ('For example: table.add_change_column("growth", from_column="population", in_percent=True, '
                    'for_each_group_in="country", sorted_by="year")   (with sdata.get_example("growth"))')
-        keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example)
+        dates = isinstance(from_column, str) and from_column in self._columns and self._kind(from_column) == "date"
+        keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example,
+                                            numbers_only=not dates)
         if not isinstance(in_percent, bool):
             raise SimplydataError("in_percent= should be True or False.")
         rows_back = self._check_rows_back(rows_back)
 
+        if dates and in_percent:
+            raise SimplydataError("in_percent=True needs numbers; the change between dates is a number of days.")
+
         def make(frame, over):
             col = nw.col(from_column)
             previous = over(col.shift(rows_back))
+            if dates:  # real-chains replay (row 120): whole days from the row before, as add_column(by_subtracting=)
+                seconds = (col - previous).dt.total_seconds()
+                days = nw.when(seconds >= 0).then(seconds // 86400).otherwise(-((-seconds) // 86400))
+                return frame.with_columns(days.alias(name))
             change = col - previous
             expr = _divide(change, previous) * 100 if in_percent else change
             return frame.with_columns(expr.alias(name))
 
         group, how = self._order_words(keys, order)
         back = "the row before" if rows_back == 1 else f"{_rows_word(rows_back)} before"
-        unit = " in percent" if in_percent else ""
+        unit = " in percent" if in_percent else (" in whole days" if dates else "")
         print(f'Each "{name}" is the change in {from_column} from {back}{unit}{group}, {how}.')
         return self._row_after_row(
             name, keys, order, make, f'add change column "{name}" = change in {from_column} from {back}{unit}{group}')

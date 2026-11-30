@@ -116,7 +116,9 @@ def read_fit_formula(formula, columns, step="fit_formula") -> ParsedFormula:
             raise st._fit_error(
                 f'The right side of the formula has no column in it, so there is nothing to fit "{left}" to.'
             ) from None
-        raise SimplydataError(str(error).replace(st.FORMULA_HELP, st.FIT_HELP)) from None
+        from .._errors import raw_message
+
+        raise SimplydataError(raw_message(error).replace(st.FORMULA_HELP, st.FIT_HELP)) from None
     names = list(reader.values_to_find)
     if not names:
         raise st._fit_error("The formula has no value to find. Use a name that is not a column, such as a or b.")

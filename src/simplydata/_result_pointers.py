@@ -8,7 +8,7 @@ came back, so it can be copied and run: result.get_column("p-value"). Messages o
 
 from __future__ import annotations
 
-from ._errors import MissingWordError
+from ._errors import MissingWordError, SimplydataError
 
 # the attribute names, and what they are called in the message
 _EFFECT = ("effect", "odds ratio", "rate ratio", "hazard ratio", "risk ratio", "ratio of averages", "estimate",
@@ -62,6 +62,39 @@ def _columns_for(kind: str, columns: list[str]) -> list[str]:
     if kind == "y":
         return columns[1:] if columns[:1] == ["time"] else []
     return []
+
+
+class ResultNumber(float):
+    """D7 (approved by Manish 2026-11-30): a word that gives back a plain number where SciPy gives a result object
+    (r = table.find_correlation_between("hours", "marks"), as SciPy pearsonr) still gives a plain number: it adds,
+    rounds and prints as one. Only the SciPy habits stop kindly: unpacking it (r, p = ...) and reading .statistic
+    or .pvalue point to show="result table", which gives every number of the result as one row. It pickles and
+    copies as a plain float."""
+
+    def __new__(cls, value, call: str):
+        number = super().__new__(cls, value)
+        number._call = call
+        return number
+
+    def __reduce__(self):
+        return (float, (float(self),))
+
+    def __iter__(self):
+        raise SimplydataError(f"The word gave back one number, r = {float(self):.4g}, so it cannot be unpacked into "
+                              f"two (as SciPy's r, p = pearsonr(x, y)).\nThe sentence printed with it gives the p-value; "
+                              f"show=\"result table\" gives r, its interval and the p-value as one row:\n"
+                              f"  result = {self._call[:-1]}, show=\"result table\")\n"
+                              '  result.get_column("p-value")')
+
+    def __getattr__(self, name):
+        kind = _NAMES.get(name)
+        if name.startswith("_") or kind not in ("effect", "p", "statistic", "ci", "df", "se"):
+            raise AttributeError(name)
+        column = "r" if kind in ("effect", "statistic") else "p-value"
+        raise MissingWordError(f"simplydata has no step called .{name}(): the word gave back one number (r = "
+                               f"{float(self):.4g}), not a SciPy result.\nshow=\"result table\" gives r, its interval "
+                               f"and the p-value as one row:\n  result = {self._call[:-1]}, show=\"result table\")\n"
+                               f"  result.get_column(\"{column}\")")
 
 
 def result_attribute_error(columns, name: str) -> MissingWordError | None:

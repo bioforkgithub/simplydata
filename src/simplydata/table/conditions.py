@@ -24,7 +24,7 @@ import re
 
 import narwhals as nw
 
-from .._errors import SimplydataError, column_error
+from .._errors import SimplydataError, column_error, raw_message
 from .columns import CONSTANTS, FORMULA_HELP, TEXT_FUNCTIONS, _FormulaReader
 
 
@@ -242,7 +242,7 @@ class _ConditionReader(_FormulaReader):
         try:
             result = super().read()
         except SimplydataError as error:
-            message = str(error)
+            message = raw_message(error)  # as written, before its examples are made copyable
             if CONDITION_HELP in message and "cannot read" in message:
                 hint = self._hint()
                 if hint:
@@ -266,7 +266,7 @@ class _ConditionReader(_FormulaReader):
 
     def _from_formula(self, error):
         """A formula-reader message, if one slips through, with the condition help instead."""
-        message = str(error)
+        message = raw_message(error)
         if FORMULA_HELP not in message:
             return error
         message = message.replace("\n\n" + FORMULA_HELP, "")

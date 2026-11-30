@@ -107,6 +107,8 @@ EMPTY_CELLS = ("leave out", "multiple imputation")
 P_VALUE_BY = {"wald": "wald", "wald z": "wald", "z": "wald", "satterthwaite": "satterthwaite",
               "few groups": "satterthwaite", "likelihood ratio": "likelihood ratio",
               "likelihood-ratio": "likelihood ratio", "lr": "likelihood ratio", "lrt": "likelihood ratio"}
+# robust_errors= kinds of sandwich errors (statsmodels cov_type=, R sandwich::vcovHC(type = )); True is "HC3"
+ROBUST_KINDS = ("HC0", "HC1", "HC2", "HC3")
 EFFECTS = ("for the average group", "for the whole population")
 EFFECT_SPELLINGS = {"average group": "for the average group", "mixed": "for the average group",
                     "whole population": "for the whole population", "population": "for the whole population",
@@ -1452,11 +1454,23 @@ class ModelWords:
         for line in self._option_lines(model):
             print(line)
         if fit.get("robust") and kind != "riskratio":
-            how = "statsmodels OLS(cov_type=\"HC3\")" if kind == "lm" else "R sandwich itself"
+            sandwich, column, groups = fit.get("robust_how", ("HC3", None, None))
             tests_words = "t-tests" if kind == "lm" else "z-tests"
-            print("Instead of the usual standard errors: robust ones (sandwich, HC3), as R sandwich::vcovHC(m, type = \"HC3\") with "
-                  f"lmtest::coeftest() and coefci() ({how}): {tests_words} and 95 % intervals that stay right when the "
-                  "spread is not the same everywhere. The effects themselves do not change.")
+            if sandwich == "cluster":
+                how = ("statsmodels OLS(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
+                print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be alike '
+                      f"(cluster-robust, {groups} groups), as R sandwich::vcovCL(m, cluster = ~{column}) with "
+                      f"lmtest::coeftest() and coefci() ({how}): {tests_words} and 95 % intervals. The effects "
+                      "themselves do not change.")
+                if groups < 20:
+                    print(f"Note: only {groups} groups in \"{column}\"; cluster-robust errors need many groups (at least "
+                          "20 or so) and can be too small with fewer.")
+            else:
+                how = f"statsmodels OLS(cov_type=\"{sandwich}\")" if kind == "lm" else "R sandwich itself"
+                print(f"Instead of the usual standard errors: robust ones (sandwich, {sandwich}), as R "
+                      f"sandwich::vcovHC(m, type = \"{sandwich}\") with lmtest::coeftest() and coefci() ({how}): "
+                      f"{tests_words} and 95 % intervals that stay right when the spread is not the same everywhere. "
+                      "The effects themselves do not change.")
         for note in self._model_notes(model):
             print(note)
         self._closing(coef["p"][1:])
@@ -1748,6 +1762,9 @@ class ModelWords:
         "REML")). robust_errors=True (experts) gives robust standard errors (sandwich, HC3, as R
         sandwich::vcovHC()), which stay right when the spread is not the same everywhere; it does
         not make the model resistant to outliers (giving_outliers_less_weight=True does).
+        robust_errors="school" (a column) gives errors that allow rows of the same school to be alike
+        (cluster-robust: statsmodels cov_type="cluster" with groups= the school, R sandwich::vcovCL(m, cluster =
+        ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich kind (statsmodels cov_type=).
         empty_cells="multiple imputation"
         fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes
         the random filling. Prints each effect with its 95 % confidence interval and p-value in
@@ -1879,6 +1896,10 @@ class ModelWords:
                 ("interval_by=", interval_by, "wald"), ("resamples=", resamples, None),
                 ("crossed_with=", crossed_with, None), ("zero_part_using=", zero_part_using, None)])
         robust, smooth_for = robust_errors, curve_for
+        # real-chains names (approved by Manish 2026-11-30, D1): robust_errors="school" (a column) gives errors that
+        # allow rows of the same school to be alike (cluster-robust); "HC0" ... "HC3" are the sandwich kinds
+        robust_how = self._robust_how(robust)
+        robust = bool(robust)
         if isinstance(with_seed, bool) or not isinstance(with_seed, int):
             raise SimplydataError("with_seed= is a whole number that fixes the random filling-in or resampling, for "
                                   "example with_seed=1.")
@@ -1900,6 +1921,9 @@ class ModelWords:
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         names += [v for v in (time, out_of, inner) if v is not None]
         names += [v for _, v in options["columns"] if v not in names]
+        if robust_how[0] == "cluster" and robust_how[1] not in names:  # a row without its school is left out
+            missing[robust_how[1]] = np.asarray(self._frame[robust_how[1]].is_null().to_numpy(), dtype=bool)
+            names.append(robust_how[1])
         self._check_link(step, outcome, link, grouped_by, empty_cells)
         grouping = self._check_grouping(step, outcome, grouped_by, own_slope_for, p_value_by, effects, within_groups,
                                         variables, kinds)
@@ -1975,8 +1999,13 @@ class ModelWords:
             model["standardised"] = spread
         if options["show"] == "risk ratios":
             model["thing"] = "the chance of yes"
+        if options["show"] == "changes in chance":
+            return self._changes_in_chance(model)
         if robust:
-            self._make_robust(model)
+            groups = None
+            if robust_how[0] == "cluster":
+                groups = np.asarray(self._frame[robust_how[1]].to_list(), dtype=object)[keep]
+            self._make_robust(model, robust_how, groups)
         self._after_fit(model, options, with_seed)
         if table_of_tests is not None:
             from .anova_tables import need_r_for
@@ -2046,6 +2075,17 @@ class ModelWords:
                        "multiple imputation, curve_for=, table_of_tests=, robust_errors= (modified Poisson regression "
                        "already uses robust standard errors), weights=, interval_by= and p_value_by=.")
             kind = "riskratio" if method in (None, "modified poisson") else "logbinomial"
+        if show == "changes in chance":  # real-chains names (approved by Manish 2026-11-30, D2)
+            if outcome != "yes or no":
+                refuse('show="changes in chance" is for outcome="yes or no": how much the chance of yes changes for '
+                       'one more of each column, for example table.explain("passed", using=["hours"], outcome="yes or '
+                       'no", show="changes in chance").')
+            if grouped_by is not None or out_of is not None or link is not None or multiple or curve_for is not None \
+                    or test_type is not None or robust or weights is not None or interval != "wald" or \
+                    likelihood_ratio or less_weight:
+                refuse('show="changes in chance" works on its own for now: leave out grouped_by=, out_of=, link=, '
+                       "multiple imputation, curve_for=, table_of_tests=, robust_errors=, weights=, interval_by= and "
+                       "p_value_by=.")
         if show == "standardised effects":
             if outcome not in basic:
                 refuse(f'show="standardised effects" works with outcome="numbers", "yes or no", the count outcomes '
@@ -2556,20 +2596,87 @@ class ModelWords:
         if empty_cells != "leave out" or test_type is not None:
             raise SimplydataError("robust_errors=True cannot be used with multiple imputation or table_of_tests= yet.")
 
-    def _make_robust(self, model):
-        """Robust (sandwich, HC3) standard errors in place of the usual ones: statsmodels OLS(cov_type="HC3")
-        for least squares (= R sandwich::vcovHC(type = "HC3")); R sandwich itself for GLMs, since statsmodels'
-        GLM gives HC0 when HC3 is asked for."""
+    def _changes_in_chance(self, model):
+        """show="changes in chance" (outcome="yes or no"): the average marginal effects of the logistic model, how
+        much the chance of yes changes for one more of each column, averaged over the rows (statsmodels Logit
+        get_margeff(at="overall", dummy=True): a group column's effect is the change from its first group, as R
+        marginaleffects avg_slopes(); standard errors by the delta method)."""
+        import statsmodels.api as sm
+
+        from .risk_words import _rows_table
+
+        labels, owner = model["labels"], model["owner"]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            fitted = sm.Logit(np.asarray(model["y"], dtype=float), np.asarray(model["X"], dtype=float)).fit(disp=0)
+            margins = fitted.get_margeff(at="overall", method="dydx", dummy=True)
+        frame = margins.summary_frame()
+        rows, lines = [], []
+        names = labels[1:]
+        for i, name in enumerate(names):
+            change, se, z, p, low, high = (float(v) for v in frame.iloc[i, :6])
+            rows.append({"term": name, "change in chance": change, "standard error": se, "statistic": z,
+                         "p-value": p, "95 % CI low": low, "95 % CI high": high})
+            group = "(" in name and name.endswith(")") and " : " not in name
+            what = (f'"{name[:name.index(" (")]}" = {name[name.index("(") + 1:-1]} instead of the first group'
+                    if group else f'one more "{name}"')
+            lines.append(f"  {what}: {'+' if change >= 0 else ''}{_num(change * 100)} percentage points "
+                         f"(95 % CI {_num(low * 100)} to {_num(high * 100)}; p {"< 0.001" if p < 0.001 else "= " + format(p, ".3f")})")
+        print(f'How much the chance that "{model["column"]}" is yes changes, on average over the {model["n"]} rows '
+              "(average marginal effects):")
+        for line in lines:
+            print(line)
+        print("Method: logistic regression (R glm(family = binomial)), then the change in the chance of yes for each "
+              "row, averaged over the rows, as R marginaleffects avg_slopes() and statsmodels get_margeff(at="
+              '"overall"); a group column changes from its first group; intervals and p-values by the delta method.')
+        backend = self._frame.implementation
+        return _rows_table(lambda d: self._new_table(nw.from_dict(d, backend=backend)), rows)
+
+    def _robust_how(self, robust):
+        """robust_errors= read: (kind, column). True is ("HC3", None); "HC0" ... "HC3" the sandwich kind (statsmodels
+        cov_type, R vcovHC(type = )); a column name ("cluster", column), as statsmodels cov_type="cluster" with
+        groups= that column and R sandwich::vcovCL(m, cluster = ~column)."""
+        if robust is False or robust is True or robust is None:
+            return ("HC3", None) if robust else (None, None)
+        if isinstance(robust, str):
+            if robust.strip().upper() in ROBUST_KINDS:
+                return robust.strip().upper(), None
+            if robust in self._columns:
+                return "cluster", robust
+            raise SimplydataError(f'robust_errors= is True, a column whose rows may be alike (such as '
+                                  f'robust_errors="school": cluster-robust errors), or one of '
+                                  f'{_list_words(repr(k) for k in ROBUST_KINDS)}; "{robust}" is not a column of the '
+                                  f"table. Columns: {', '.join(map(str, self._columns))}.")
+        raise SimplydataError(f"robust_errors= is True or False, or a column name such as robust_errors=\"school\", "
+                              f"not {robust!r}.")
+
+    def _make_robust(self, model, how=("HC3", None), groups=None):
+        """Robust (sandwich) standard errors in place of the usual ones. Least squares: statsmodels OLS(cov_type=)
+        ("HC3" by default; "cluster" with groups=, which is R sandwich::vcovCL(m, cluster = ~school, type = "HC1")).
+        GLMs: R sandwich itself (vcovHC(type = ) or vcovCL(cluster = )), since statsmodels' GLM gives HC0 when HC3
+        is asked for."""
         fit = model["fit"]
+        kind, column = how
+        if kind == "cluster":
+            found = len(set(groups.tolist()))
+            if found < 2:
+                raise SimplydataError(f'robust_errors="{column}" needs at least 2 groups in "{column}"; the rows used '
+                                      f"have {found}.")
         if model["kind"] == "lm":
             from statsmodels.regression.linear_model import OLS
 
-            fit["cov"] = np.asarray(OLS(model["y"], model["X"]).fit(method="qr", cov_type="HC3").cov_params())
+            if kind == "cluster":
+                codes = np.unique(groups.astype(str), return_inverse=True)[1]
+                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
+            else:
+                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type=kind)
+            fit["cov"] = np.asarray(result.cov_params())
         else:
             from .models_r import robust_cov
 
-            fit["cov"] = robust_cov(model)
+            fit["cov"] = robust_cov(model, kind, None if groups is None else groups.astype(str))
         fit["robust"] = True
+        fit["robust_how"] = (kind, column, None if groups is None else len(set(groups.tolist())))
 
     @staticmethod
     def _check_link(step, outcome, link, grouped_by, empty_cells):

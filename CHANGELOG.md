@@ -5,6 +5,56 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added and fixed: the real-chains batch (replay of 951 real-world programs, 2026-11-30)
+
+The 10 names and 9 decisions Manish approved on 2026-11-30 (design_evidence_private/real_chains_names_2026-11-30.md),
+the existing words that do the replay's other jobs, and its small faults. Tests: tests/test_real_chains_fixes.py.
+
+- **New words.** `table.run(my_function, 3, limit=5)` hands the table to your own function inside a chain, the other
+  values going on to it, and gives back what the function gives back (pandas `df.pipe(f, *args, **kwargs)`;
+  `sdata.help("pipe")` points to it). The formula function `make_date(year, month, day)` in `add_column` makes a date
+  from columns or whole numbers (pandas `to_datetime(df[["year", "month", "day"]])`, R `lubridate::make_date`,
+  Polars `pl.date`); a day that does not exist stops in words.
+- **New options and values.** `draw_boxes(drawn_as="boxes in boxes")` (seaborn `boxenplot`);
+  `sdata.draw_all_pairs(..., with_fit_lines=True)` (seaborn `pairplot(kind="reg")`, one line per group);
+  `keep_rows_where(col, is_one_of_most_common=5)` and `remove_rows_where(...)`, with every value tied at 5th place
+  kept and said (R `forcats::fct_lump_n`); `replace_values_in(col, is_not_one_of_most_common=10, with_value="Other")`;
+  `explain(..., robust_errors="school")` for errors that allow rows of the same school to be alike
+  (statsmodels `cov_type="cluster"`, R `sandwich::vcovCL`), and `robust_errors="HC0"` ... `"HC3"`;
+  `explain(..., outcome="yes or no", show="changes in chance")`, the average marginal effects (statsmodels
+  `get_margeff(at="overall")`, R `marginaleffects::avg_slopes`); `add_column(..., by_subtracting=[end, start],
+  counted_in="months")`, whole calendar months counted as an age (31 January to 28 February is 0);
+  `with_picture=True` on `compare_averages_of(p_value_by="shuffling")` and `compare_average_to(
+  p_value_by="bootstrap")` gives back a chart of the made-up results with the p-value area in its own colour (R
+  `infer::visualize() + shade_p_value()`).
+- **No column named means every number column** (D9) on `find_average_of`, `find_total_of`, `find_summary_of`,
+  `fill_empty_cells_in` and `find_correlation_between` (pandas `numeric_only=True`); the sentence names the
+  columns. Several number columns one after the other, `find_average_of("marks", "hours",
+  for_each_group_in="class")`, are read as a list (one number column second with no groups named still stops with
+  both readings).
+- **A plain number stays a number** (D7): `r = table.find_correlation_between("hours", "marks")` adds and prints as
+  one, but `r, p = ...` and `r.pvalue` stop and show `show="result table"`.
+- **Existing words do more of the replay's jobs.** `draw_count_bars(stacked="percent")`; `draw_density(filled=True)`;
+  `draw_qq_dots("a", against="b")` (R `qqplot(x, y)`); `every="5 minutes"` (a count and a unit) on the summary
+  words (pandas `resample("5min")`); `compare_averages_of(p_value_by="shuffling")` with 3 or more groups (the
+  permutation F test); `compare_average_to(p_value_by="bootstrap", resamples=)`; `add_change_column` on a date
+  column (whole days); `by_running=` gets NumPy numbers (`values.mean()` works) and `show=my_function` points to it;
+  `write_numbers_on_bars("thousands", ending_with=" kg")` with the styles of `write_ticks_x_as`;
+  `fill_empty_cells_in(..., with_the="average", for_each_group_in=)` fills each gap with its group's average (pandas
+  `groupby().transform("mean")`). Pointers from the parent names: `kind="boxen"`, `kind="reg"`, `fill=`,
+  `position="fill"`, `multiple="fill"`, `norm=LogNorm()`, `cov_type=`, `cluster=`, `fct_lump`, `fct_infreq`,
+  `LogNorm`, `qqplot_2samples`, `get_margeff`, `vcovCL`, `difftime`, `relativedelta`, `linearHypothesis`, `corrplot`,
+  `boxenplot`, `make_date`, `pipe`; `show="matrix"` on `find_correlation_between` says the square table is the default.
+- **Small faults.** `draw_line_at_x(2, 4, 6)` stops and shows one step per line (it said "does not know the colour
+  6"); `label_legend` on a colour scale points to `label_colour_bar`; `replace_text_in(..., capitals_matter=False)`
+  with no match no longer stops with an internal Polars sentence; seaborn's zero-variance warning, pandas' JSON date
+  warning and NumPy's all-empty warning (numbers on bars of one row) are said in words or gone; a measure of
+  `find_summary_of` that is empty in every group stays a number column; a column not found that an earlier step
+  took out of the table names that step.
+- **Examples in messages run when copied.** A message's example is shown as two lines,
+  `table = sdata.get_example("marks")` then `table.word(...)` (a chart example starts with
+  `chart = sdata.chart(sdata.get_example(...))`), instead of `(with sdata.get_example("marks"))` after the code.
+
 ### Fixed: chains, from the chaining sweep of 42,516 chains (2026-11-30)
 
 Chains of words now work as freely as pandas and matplotlib chains. No new word, option, value or result-column

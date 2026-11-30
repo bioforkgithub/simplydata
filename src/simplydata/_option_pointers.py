@@ -73,7 +73,6 @@ OPTION_POINTERS = {
     "correlation": [(("explain",), ("within_groups",),
                      'within_groups="in time order" with effects="for the whole population" for rows alike in time '
                      "order (nlme corAR1 is not offered for mixed models)")],
-    "cov_type": [(("explain",), ("robust_errors",), "robust_errors=True (HC3 errors; statsmodels cov_type=\"HC3\")")],
     "typ": [(("explain",), ("table_of_tests",), 'table_of_tests="type 2" (statsmodels anova_lm(typ=2)), or "type 3"')],
     "q": [(("explain",), ("for_percentile",), "for_percentile=50 (statsmodels QuantReg q=0.5 is the 50th percentile)")],
     "tau": [(("explain",), ("for_percentile",), "for_percentile=50 (R quantreg tau = 0.5 is the 50th percentile)"),
@@ -208,8 +207,10 @@ OPTION_POINTERS = {
     "kind": [(("make_pair_table_with",), ("by_adding",), "by_adding=True (or by_subtracting=, by_dividing=)"),
              (("find_values_at",), ("joined_by",), 'joined_by="smooth curve" (or "straight lines", "steps", '
                                                    '"nearest")'),
-             (("draw_histogram",), (), 'chart.draw_density(x="flipper_length_mm") for kind="kde", a word of its own')],
-    "norm": [(("take_cosine_transform",), (), "nothing: the transform is always orthonormal (SciPy norm=\"ortho\")")],
+             (("draw_histogram",), (), 'chart.draw_density(x="flipper_length_mm") for kind="kde", a word of its own'),
+             # real-chains names (approved by Manish 2026-11-30)
+             (("draw_boxes",), ("drawn_as",), 'drawn_as="boxes in boxes" for seaborn kind="boxen"'),
+             (("draw_all_pairs",), ("with_fit_lines",), 'with_fit_lines=True for seaborn pairplot kind="reg"')],
     "mode": [(("convolve_with",), ("keep",), 'keep="same" (NumPy mode="same"), "all" or "valid"')],
     "order": [(("frequency_filter", "keep_each_frequency_that"), ("steepness",), "steepness=4 (SciPy order N=4)"),
               (("fit_line",), (), 'chart.fit_curve(of_degree=2) for a curve (seaborn order=2)')],
@@ -237,7 +238,23 @@ OPTION_POINTERS = {
     "ncols": [(None, ("per_row",), "per_row=2: the charts fill rows of 2")],
     "density": [(("draw_histogram",), ("show",), 'show="density"')],
     "stat": [(("draw_histogram",), ("show",), 'show="density" or show="percent"')],
-    "multiple": [(("draw_histogram",), ("stacked",), 'stacked=True for multiple="stack"')],
+    "multiple": [(("draw_histogram",), ("stacked",), 'stacked=True for multiple="stack"'),
+                 (("draw_count_bars",), ("stacked",), 'stacked="percent" for multiple="fill" (each stack makes 100 %)'),
+                 (("draw_density",), ("filled",), 'filled=True for multiple="layer" with fill=True')],
+    # real-chains replay (2026-11-30): the existing options that do these jobs
+    "position": [(("draw_count_bars", "draw_bars"), ("stacked",),
+                  'stacked="percent" for position="fill" (each stack makes 100 %), stacked=True for "stack"')],
+    "fill": [(("draw_density",), ("filled",), "filled=True: the area under each curve is coloured")],
+    "norm": [(("take_cosine_transform",), (), "nothing: the transform is always orthonormal (SciPy norm=\"ortho\")"),
+             (("use_colour_scale", "draw_heatmap"), (), 'chart.use_colour_scale("viridis", log=True) for '
+                                                         "norm=LogNorm(), a step after the drawing word")],
+    "cov_type": [(("explain",), ("robust_errors",),
+                  'robust_errors=True for cov_type="HC3" (or robust_errors="HC0" ... "HC3"), and robust_errors="school" '
+                  'for cov_type="cluster" with groups= the school column')],
+    "cluster": [(("explain",), ("robust_errors",), 'robust_errors="school": errors that allow rows of the same school '
+                                                   "to be alike (R vcovCL(cluster = ~school))")],
+    "y2": [(("draw_qq_dots",), ("against",), 'against="other_column": the values of one column against another '
+                                              "(statsmodels qqplot_2samples)")],
     "kde": [(("draw_histogram",), (), "chart.draw_density(x=...) after the histogram: a word of its own")],
     "legend": [(_DRAW, (), "chart.hide_legend(), a step of its own")],
     "title": [(_DRAW, (), 'chart.write_title_on_top("T"), a step of its own')],

@@ -337,7 +337,9 @@ def read_formula(text, columns=(), known=None) -> MathsFormula:
     try:
         function = reader.read()
     except SimplydataError as error:
-        message = str(error).replace(FIT_HELP, MATHS_HELP).replace(FORMULA_HELP, MATHS_HELP)
+        from ._errors import raw_message
+
+        message = raw_message(error).replace(FIT_HELP, MATHS_HELP).replace(FORMULA_HELP, MATHS_HELP)
         if not columns:  # fit_formula's examples use a column; here the example is a name to find
             message = message.replace("hours ** 2", "x ** 2").replace("(hours)", "(x)")
         message = message.replace(" in a formula to fit", " in a formula")

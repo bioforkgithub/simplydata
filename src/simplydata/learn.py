@@ -263,7 +263,7 @@ GROUPS = [
                              "table.remove_rows_found_in",
                              "table.add_missing_combinations_of", "table.spread_into_yes_no_columns",
                              "table.make_one_table_for_each_group_in", "table.run_on_each_group",
-                             "table.run_sql", "sdata.run_sql"]),
+                             "table.run", "table.run_sql", "sdata.run_sql"]),
     ("Undo and finish", ["table.undo", "table.show_steps", "table.start_again", "table.save",
                          "table.make_copy", "table.start_chart", "table.as_pandas", "table.as_polars",
                          "table.as_list"]),
@@ -1176,6 +1176,11 @@ HELP_EXAMPLES = {
         def spread(rows):
             return rows.find_biggest_of("marks") - rows.find_smallest_of("marks")
         table.run_on_each_group(spread, for_each_group_in="class").show()"""),
+    # real-chains names (approved by Manish 2026-11-30): your own function on the table, inside a chain (pandas pipe)
+    "table.run": _tx("marks", """\
+        def keep_top(rows, how_many):
+            return rows.keep_biggest_rows(how_many, by="marks")
+        table.run(keep_top, 3).find_average_of("marks")"""),
     "table.as_list": _tx("marks", "rows = table.as_list()\nprint(rows[0])\nprint(rows[0][\"marks\"])"),
     "table.keep_rows_found_in": _tx("marks", 'table.keep_rows_found_in({"name": ["Asha", "Ben"]}, using="name")\n'
                                              'table.count_each("name")'),

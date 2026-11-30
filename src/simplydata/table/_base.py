@@ -613,7 +613,15 @@ class BaseTable:
             elif kind == "xlsx":
                 pandas_table.to_excel(path, index=False)
             else:
-                pandas_table.to_json(path, orient="records", indent=2)
+                import warnings
+
+                with warnings.catch_warnings():  # pandas' future-change warning, said in words below
+                    warnings.simplefilter("ignore")
+                    pandas_table.to_json(path, orient="records", indent=2)
+                dates = [c for c in pandas_table.columns if str(pandas_table[c].dtype).startswith("datetime")]
+                if dates:  # real-chains replay (row 649): pandas warned with its file path
+                    print(f"Note: the dates in {', '.join(map(str, dates))} are written as milliseconds since "
+                          "1970-01-01, pandas to_json's way; a .csv or .parquet file keeps them as dates.")
         return self
 
     def _file_frame(self, kind, file_name):

@@ -365,9 +365,11 @@ def vif_r(model):
     return out
 
 
-def robust_cov(model):
+def robust_cov(model, kind="HC3", groups=None):
     """R sandwich::vcovHC(m, type = "HC3") of the GLM explain() fitted (refitted in R on the same model
-    matrix, offset and tries); statsmodels' GLM gives HC0 when HC3 is asked for."""
+    matrix, offset and tries); statsmodels' GLM gives HC0 when HC3 is asked for. kind="HC0" ... "HC2" another
+    type; kind="cluster" with groups (one text per row) is R sandwich::vcovCL(m, cluster = g), its own defaults
+    (HC0 with the G / (G - 1) adjustment for a GLM)."""
     from .._r import r_call
 
     fit, kind = model["fit"], model["kind"]
@@ -386,8 +388,12 @@ def robust_cov(model):
     else:
         code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[kind]}); "
         packages = ("sandwich",)
-    code += "unname(as.matrix(sandwich::vcovHC(m, type = 'HC3')))"
-    out = r_call(code, packages=packages, source="sandwich::vcovHC",
+    if kind == "cluster":
+        values["g"] = np.asarray(groups, dtype=str)
+        code += "unname(as.matrix(sandwich::vcovCL(m, cluster = g)))"
+    else:
+        code += f"unname(as.matrix(sandwich::vcovHC(m, type = '{kind}')))"
+    out = r_call(code, packages=packages, source="sandwich::vcovCL" if kind == "cluster" else "sandwich::vcovHC",
                  what="Robust standard errors for a GLM (R sandwich::vcovHC(type = \"HC3\"))",
                  python_note="robust_errors=True works without R for outcome=\"numbers\" (statsmodels); statsmodels' GLM "
                              "gives only HC0, which is smaller with few rows", **values)

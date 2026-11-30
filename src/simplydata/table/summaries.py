@@ -127,6 +127,9 @@ STRONGEST_PAIRS = 3  # a correlation table prints this many of its strongest pai
 
 # every= : the time step -> narwhals truncate code (weeks are done by hand: Monday start)
 EVERY = {"hour": "1h", "day": "1d", "week": None, "month": "1mo", "quarter": "1q", "year": "1y"}
+# every="5 minutes", "2 hours", "3 months": the Polars dt.truncate unit of each unit (Polars counts from 1970-01-01)
+POLARS_UNITS = {"second": "s", "minute": "m", "hour": "h", "day": "d", "week": "w", "month": "mo", "quarter": "q",
+                "year": "y"}
 EVERY_EXAMPLE = ('table.turn_into_dates("year")\n'
                  '              table.find_average_of("population", for_each_group_in="year", every="year")'
                  '   (with sdata.get_example("growth"))')
@@ -201,7 +204,7 @@ SUMMARY_LINES = 12  # find_summary_of prints at most this many rows; the table h
 STRENGTH_WORDS = ((0.8, "very strong"), (0.6, "strong"), (0.4, "medium"), (0.2, "weak"), (0.0, "very weak"))
 
 
-def _truncated(frame, column, code):
+def _truncated(frame, column, code, by_polars=False):
     """narwhals dt.truncate(code) of a date column, the start of its hour, day, month, quarter or year.
 
     A pandas column with a time zone is truncated by Polars dt.truncate and comes back as pandas: narwhals
@@ -211,7 +214,7 @@ def _truncated(frame, column, code):
     main world time zone data (IANA), the same on every computer (simplydata._zone_clock).
     """
     dtype = frame.schema[column]
-    if not (dtype == nw.Datetime and dtype.time_zone):
+    if not (dtype == nw.Datetime and dtype.time_zone) and not by_polars:
         return nw.col(column).dt.truncate(code)
     import polars as pl
 
@@ -1124,8 +1127,21 @@ class SummaryWords:
         if every is None:
             return frame, {}
         name = _plain_name(every)
-        if name not in EVERY:
-            raise choice_error(step, "every", every, list(EVERY))
+        code = None
+        if name not in EVERY:  # real-chains replay (2026-11-30): a count and a unit, every="5 minutes" (pandas
+            # resample("5min"), Polars group_by_dynamic(every="5m"), R floor_date(t, "5 minutes")), as on
+            # make_run_of_dates and put_ticks_x
+            from .._dates import read_every
+
+            try:
+                count, unit = read_every(every, step)
+            except SimplydataError:
+                raise choice_error(step, "every", every, [*EVERY, "5 minutes", "3 months"]) from None
+            if count == 1 and unit in EVERY:
+                name = unit
+            else:
+                code = f"{count}{POLARS_UNITS[unit]}"
+                name = f"{count} {unit}s"
         if not groups:
             raise SimplydataError(
                 f"every= needs the column of dates in for_each_group_in=, to say which dates to group.\n"
@@ -1144,6 +1160,11 @@ class SummaryWords:
             )
         frame = nw.maybe_reset_index(frame)
         for g in dates:
+            if code is not None:  # every="5 minutes": Polars dt.truncate("5m") on both engines (from 1970-01-01)
+                if schema[g] == nw.Date and code[-1] in "smh":
+                    continue  # a date has no hours or minutes: each day stays as it is
+                frame = frame.with_columns(_truncated(frame, g, code, by_polars=True))
+                continue
             if name == "week" and schema[g] == nw.Datetime and schema[g].time_zone:
                 # the Monday on the column's own clock: Polars dt.truncate("1w") on both engines (_zone_clock)
                 frame = frame.with_columns(_truncated(frame, g, "1w"))
@@ -1585,6 +1606,24 @@ class SummaryWords:
                   "version.")
         return value
 
+    def _plain_columns(self, step: str, column, extra: tuple, for_each_group_in, across=None, every_column=False):
+        """D9 and the real-chains replay (approved by Manish 2026-11-30): several columns written one after the other,
+        find_average_of("marks", "hours", for_each_group_in="class"), are read as the list ["marks", "hours"] when
+        every one of them is a number column and the groups are named (or there are three or more columns), as
+        pandas df.groupby("class")[["marks", "hours"]].mean(); one number column second with no groups named still
+        stops with both readings (D2). With every_column=True and no column at all, every number column is used
+        (pandas numeric_only=True), the group columns left out. Gives back (column, extra)."""
+        if column is None and not extra and every_column:
+            return self._every_number_column(step, [for_each_group_in, across]), ()
+        if not isinstance(column, str) or not extra or not all(isinstance(e, str) and e in self._columns for e in extra):
+            return column, extra
+        names = [column, *extra]
+        if column not in self._columns or any(self._kind_of(n) != "number" for n in names):
+            return column, extra
+        if for_each_group_in is None and len(extra) < 2:
+            return column, extra
+        return names, ()
+
     def _old_places(self, step: str, column, extra: tuple, **options):
         """The options of a summary word given by place, the old way, for one release (D2): the second value is
         for_each_group_in= (_second_value), and a third or later value is the option that stood in that place
@@ -1652,6 +1691,8 @@ class SummaryWords:
         """
         from .places import direction_note
 
+        column, extra = self._plain_columns("find_average_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
         for_each_group_in, every, across, interval, weights, with_totals = self._old_places(
             "find_average_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
             interval=interval, weights=weights, with_totals=with_totals)
@@ -1683,6 +1724,7 @@ class SummaryWords:
         "analytic".
         Under a survey design (use_survey_design) it gives the population median (R survey).
         """
+        column, extra = self._plain_columns("find_median_of", column, extra, for_each_group_in, across)
         for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
             "find_median_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
             interval=interval, weights=weights, weight_kind=weight_kind)
@@ -1714,6 +1756,8 @@ class SummaryWords:
         "(empty)", and count in the totals):
         table.find_total_of("count", for_each_group_in="shop", across="fruit", with_totals=True)
         """
+        column, extra = self._plain_columns("find_total_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
         for_each_group_in, every, across, with_totals = self._old_places(
             "find_total_of", column, extra, for_each_group_in=for_each_group_in, every=every,
             across=across, with_totals=with_totals)
@@ -1730,6 +1774,7 @@ class SummaryWords:
         table.find_smallest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
         across= and every= work as in find_average_of.
         """
+        column, extra = self._plain_columns("find_smallest_of", column, extra, for_each_group_in, across)
         for_each_group_in, every, across = self._old_places(
             "find_smallest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
         del extra
@@ -1742,6 +1787,7 @@ class SummaryWords:
         table.find_biggest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
         across= and every= work as in find_average_of.
         """
+        column, extra = self._plain_columns("find_biggest_of", column, extra, for_each_group_in, across)
         for_each_group_in, every, across = self._old_places(
             "find_biggest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
         del extra
@@ -1764,6 +1810,7 @@ class SummaryWords:
         it as how precise the row is, such as the number of values behind an average (NumPy
         cov(aweights=), as R sqrt(Hmisc::wtd.var(x, w, normwt = TRUE))).
         """
+        column, extra = self._plain_columns("find_standard_deviation_of", column, extra, for_each_group_in, across)
         for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
             "find_standard_deviation_of", column, extra, for_each_group_in=for_each_group_in, every=every,
             across=across, interval=interval, weights=weights, weight_kind=weight_kind)
@@ -2561,12 +2608,8 @@ class SummaryWords:
         if separator is not None and (not isinstance(show, (list, tuple, str)) or "joined text" not in (
                 [show] if isinstance(show, str) else list(show))):
             raise SimplydataError('separator= goes with show=["joined text"]: it is what goes between the texts.')
-        if column is None:
-            raise SimplydataError(
-                f"{step}() needs the column to summarise.\n"
-                f'For example:  table.{step}("marks", for_each_group_in="class", show=["average", "count"])'
-                '   (with sdata.get_example("marks"))'
-            )
+        if column is None:  # D9 (approved by Manish 2026-11-30): every number column, the groups left out
+            column = self._every_number_column(step, [for_each_group_in])
         columns = _as_list(step, "the column", column)
         measures = self._measures(step, show)
         groups = self._group_columns(step, for_each_group_in, columns) if for_each_group_in is not None else []
@@ -2634,6 +2677,10 @@ class SummaryWords:
                         data[name].append(own_values.get((key, name)))
         result = nw.from_dict(data, backend=self._frame.implementation)
         float_names = [n for n in out_names if _is_array_measure(n)]
+        # real-chains replay (row 34): a measure that is empty in every group (the standard deviation of one value)
+        # stays a number column, so round_numbers_in and the other number words take it
+        float_names += [n for n in names if n in data and n not in float_names and n not in ("count", "empty cells")
+                        and data[n] and all(v is None for v in data[n])]
         if float_names:
             result = result.with_columns(nw.col(n).cast(nw.Float64) for n in float_names)
         if ends:  # first and last keep the column's own kind (a whole number above 2**53 stays exact)
@@ -2975,6 +3022,13 @@ class SummaryWords:
         names = []
         for value in columns:
             names.extend(value if isinstance(value, (list, tuple)) else [value])
+        if not names:  # D9 (approved by Manish 2026-11-30): every number column, as pandas df.corr(numeric_only=True)
+            names = self._every_number_column(step, [allowing_for, sorted_by])
+        if isinstance(show, str) and _plain_name(show) in ("matrix", "correlation matrix", "square table", "table"):
+            shown_names = ", ".join(f'"{n}"' for n in (names if len(names) > 2 else ["hours", "marks", "height"]))
+            raise SimplydataError(f'show="{show}" is the default: with three or more columns, find_correlation_between '
+                                  "gives the square table of r (as pandas .corr()), so leave out show=:\n"
+                                  f"  table.{step}({shown_names})")
         if len(names) < 2 or not all(isinstance(v, str) for v in names):
             raise SimplydataError(
                 f"{step}() needs two column names in quotes (or more, for a correlation table).\n"
@@ -3216,8 +3270,11 @@ class SummaryWords:
                   + f' As R cor.test(method = "{method}", alternative = "{alternative}").')
         for line in extra:
             print(line)
-        if not result_table:
-            return r
+        if not result_table:  # D7 (approved 2026-11-30): a plain number; r, p = ... points to show="result table"
+            from .._result_pointers import ResultNumber
+
+            method_part = "" if method == "pearson" else f', test_method="{method}"'
+            return ResultNumber(r, f'table.find_correlation_between("{column_a}", "{column_b}"{method_part})')
         tested = {"two-sided": "both directions", "greater": "positive only", "less": "negative only"}
         data = {"column 1": [column_a], "column 2": [column_b], "method": [name], "r": [float(r)],
                 "95 % CI low": [float(low)], "95 % CI high": [float(high)],

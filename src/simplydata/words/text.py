@@ -239,7 +239,11 @@ def _text_colour_on(face):
     return "black" if 0.299 * r + 0.587 * g + 0.114 * b > 0.55 else "white"
 
 
-def _numbers_on_bars(ctx, decimals):
+# write_numbers_on_bars(style): the formats of write_ticks_x_as that suit a number on a bar (real-chains replay)
+BAR_NUMBER_FORMATS = ("thousands", "percent", "short numbers")
+
+
+def _numbers_on_bars(ctx, decimals, style=None, starting_with="", ending_with=""):
     ax = ctx.ax
     bars = [c for c in ax.containers if isinstance(c, mpl.container.BarContainer)]
     if not bars:
@@ -261,7 +265,14 @@ def _numbers_on_bars(ctx, decimals):
     def text(v):
         if v is None or np.isnan(v) or (stacked and v == 0):
             return ""
-        return f"{v:,.{decimals}f}"
+        if style == "percent":  # as write_ticks_x_as("percent"): matplotlib PercentFormatter
+            shown = mpl.ticker.PercentFormatter(xmax=100, decimals=decimals)(v)
+        elif style == "short numbers":  # 12.5 k: matplotlib EngFormatter, ending_with= is the unit after k, M ...
+            return (starting_with or "") + mpl.ticker.EngFormatter(unit=(ending_with or "").strip(),
+                                                                   places=decimals)(v)
+        else:
+            shown = f"{v:,.{decimals}f}"
+        return f"{starting_with or ''}{shown}{ending_with or ''}"
 
     if stacked:
         for c in bars:
@@ -293,6 +304,8 @@ def _numbers_on_bars(ctx, decimals):
         for patch, v in zip(c.patches, np.ravel(c.datavalues)):
             lab = text(v)
             span = error_ends(patch)
+            if span is not None and np.all(np.isnan(span)):  # a bar of one row has no error bar (real-chains
+                span = None  # replay, row 737: NumPy warned "All-NaN slice")
             if span is None or not lab:
                 plain.append(lab)
                 continue
@@ -623,13 +636,33 @@ class TextWords:
                          box=with_box, curved=with_curved_arrow)
 
     @friendly(renamed={"decimals": "with_decimals"})
-    def write_numbers_on_bars(self: _Same, with_decimals=0) -> _Same:
-        """Write the value of each bar on it. chart.write_numbers_on_bars() · with_decimals=1 shows 12.5"""
+    def write_numbers_on_bars(self: _Same, style=None, with_decimals=0, starting_with=None,
+                              ending_with=None) -> _Same:
+        """Write the value of each bar on it. chart.write_numbers_on_bars() · with_decimals=1 shows 12.5
+
+        The numbers are written as the ticks are (write_ticks_x_as): "thousands" (12,500, the normal), "percent"
+        (25 %, for values that are percents) or "short numbers" (12.5 k, 3.4 M); starting_with="$" and
+        ending_with=" kg" write a sign or unit with every number (matplotlib bar_label(fmt=)):
+          chart.write_numbers_on_bars("thousands", ending_with=" kg")
+        """
+        if isinstance(style, numbers.Integral) and not isinstance(style, bool):  # write_numbers_on_bars(1): decimals
+            style, with_decimals = None, style
         if isinstance(with_decimals, bool) or not isinstance(with_decimals, numbers.Integral) or not 0 <= with_decimals <= 6:
             raise SimplydataError(
                 ".write_numbers_on_bars() needs a whole number from 0 to 6 for with_decimals=, "
                 "for example chart.write_numbers_on_bars(with_decimals=1).")
-        return self._replace("numbers_on_bars", "extra", _numbers_on_bars, decimals=int(with_decimals))
+        if style is not None:
+            plain = " ".join(str(style).strip().lower().split())
+            plain = {"engineering": "short numbers"}.get(plain, plain)
+            self._check_choice("write_numbers_on_bars", "style", plain, list(BAR_NUMBER_FORMATS))
+            style = plain
+        for name, value in (("starting_with", starting_with), ("ending_with", ending_with)):
+            if value is not None and not isinstance(value, str):
+                raise SimplydataError(f'{name}= is the text written with every number, such as {name}="$", not '
+                                      f"{value!r}.")
+        more = {k: v for k, v in (("style", style), ("starting_with", starting_with), ("ending_with", ending_with))
+                if v is not None}
+        return self._replace("numbers_on_bars", "extra", _numbers_on_bars, decimals=int(with_decimals), **more)
 
     @friendly
     def write_names_on_dots(self: _Same, column, colour=None) -> _Same:

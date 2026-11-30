@@ -670,8 +670,8 @@ _TABLE = [
      "rolling_quantile rolling_quantile_by"),
     ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")',
      "concat_str format paste paste0 str_c unite"),
-    ('table.add_column("when", by_joining_text=["year", "month", "day"], separator="-"), then '
-     'table.turn_into_dates("when")', "date make_date"),
+    ('table.add_column("when", "make_date(year, month, day)"): the date of a year, month and day column (R '
+     "lubridate make_date, Polars pl.date)", "date make_date make_datetime"),
     ('table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)',
      "KDTree cKDTree query_ball_point NearestNeighbors knnsearch rangesearch nn2 get.knnx nearest_neighbours"),
     ('table.find_distances_to_rows_of(other, using=["east", "north"])', "cdist pdist2"),
@@ -741,8 +741,10 @@ _TABLE = [
      "to Polars: table.as_polars()", "list arr explode_list"),
     ("table.as_polars(), then Polars: every word already runs at once (fast=True runs Polars underneath), so "
      "simplydata has no lazy plans", "lazy collect"),
-    ("table.as_pandas(), then df.pipe(my_function): simplydata words chain one after the other already",
-     "pipe pipe_with_dtype"),
+    # real-chains names (approved by Manish 2026-11-30): pandas df.pipe(my_function) is table.run(my_function)
+    ("table.run(my_function): your own function gets the table and the chain goes on with what it gives back (as "
+     "pandas df.pipe(my_function); table.run(my_function, 3) gives it 3 too)", "pipe"),
+    ("table.as_pandas(), then Polars or pandas: Polars pipe_with_dtype is left to them", "pipe_with_dtype"),
 ]
 
 # chart.<name>
@@ -896,7 +898,7 @@ _CHART_4 = [
     # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "fill Polygon margins boxenplot"),
+     'seaborn to simplydata\" shows how)', "fill Polygon margins"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
      "SubplotZero axisartist"),
@@ -4315,6 +4317,34 @@ _HABITS_TABLE = [
      "pairs()); sdata.draw_all_pairs(table) draws every pair of number columns (R pairs())", "pairs"),
 ]
 
+# real-chains names (approved by Manish 2026-11-30): the parent names of the jobs the real-chains replay found, each
+# pointing to the new or existing word and option that does the job
+_REAL_CHAINS_TABLE = [
+    ('table.replace_values_in("country", is_not_one_of_most_common=10, with_value="Other") puts every value that is '
+     'not one of the 10 most common under "Other"; table.keep_rows_where("country", is_one_of_most_common=5) keeps '
+     "the rows of the 5 most common", "fct_lump fct_lump_n fct_other"),
+    ('chart.draw_count_bars(x="name").order_x(biggest_first=True): the bars in order of how often each value occurs',
+     "fct_infreq"),
+    ('table.add_column("days", by_subtracting=["end", "start"]): the whole days between two date columns '
+     '(counted_in="hours", "weeks" or "months" for other units)', "difftime timedelta relativedelta"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", show="changes in chance"): how much the chance '
+     "of yes changes for one more of each column (average marginal effects)",
+     "get_margeff margeff avg_slopes marginaleffects"),
+    ('table.explain("marks", using=["hours"], robust_errors="school"): errors that allow rows of the same school to '
+     "be alike (cluster-robust)", "vcovCL"),
+    ('table.compare_models("marks", using=["hours"], against=["hours", "sleep"]): an F test of whether the extra '
+     "columns help", "linearHypothesis"),
+    ('table.find_correlation_between("hours", "marks", "height") gives the square table of correlations, then '
+     ".start_chart().draw_heatmap(with_numbers=True) draws it", "corrplot ggcorrplot"),
+]
+_REAL_CHAINS_CHART = [
+    ('chart.draw_boxes(x="class", y="marks", drawn_as="boxes in boxes")', "boxenplot lvplot geom_lv"),
+    ('chart.draw_heatmap(x="shop", y="fruit", value="count").use_colour_scale("viridis", log=True)',
+     "LogNorm scale_fill_log10 scale_colour_log10 use_log_scale_colour log_colour"),
+    ('chart.draw_qq_dots("marks", against="hours"): the values of one column against those of another',
+     "qqplot_2samples"),
+]
+
 _HABITS_SDATA = [
     ("table.show(rows=50) shows 50 rows; table.show() shows them all (up to 1000)", "options"),
 ]
@@ -4355,8 +4385,10 @@ def _maths_family() -> dict:
 _MATHS = _maths_family()
 
 OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA),
-               "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE),
-               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART),
+               "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
+                               + _REAL_CHAINS_TABLE),
+               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
+                               + _REAL_CHAINS_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
                "numbers": _build(_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),

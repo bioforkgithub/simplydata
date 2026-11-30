@@ -1116,6 +1116,7 @@ class StatsWords:
         from .more_charts import check_between
 
         _check_position("draw_line_at_x", "value", value, "draw_line_at_x(10)")
+        _one_line_each("draw_line_at_x", value, dashed, colour)
         _fixed_colour("draw_line_at_x", colour)
         thickness = check_thickness("draw_line_at_x", thickness)
         between = check_between("draw_line_at_x", between, "draw_line_at_x(10, between=[20, 60])")
@@ -1134,6 +1135,7 @@ class StatsWords:
         from .more_charts import check_between
 
         _check_position("draw_line_at_y", "value", value, "draw_line_at_y(50)")
+        _one_line_each("draw_line_at_y", value, dashed, colour)
         _fixed_colour("draw_line_at_y", colour)
         thickness = check_thickness("draw_line_at_y", thickness)
         between = check_between("draw_line_at_y", between, "draw_line_at_y(50, between=[2, 6])")
@@ -1222,12 +1224,32 @@ class StatsWords:
         return self._add("shade_where", "extra", _draw_shade_where, condition=condition, colour=colour)
 
 
+def _one_line_each(word, value, dashed, colour):
+    """draw_line_at_x(2, 4, 6) (real-chains replay, 2026-11-30): the numbers after the first would be read as dashed=
+    and colour=; each line is a step of its own, so the word stops and shows the chain."""
+    extra = [v for v in (dashed, colour) if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    if not extra:
+        return
+    values = [value, *extra]
+    chain = "".join(f".{word}({_plain_number(v)})" for v in values)
+    raise SimplydataError(f".{word}() draws one line, at the first number; {_plain_number(extra[0])} would be read "
+                          f"as dashed= and the next as colour=. Draw one line in each step:\n  chart{chain}")
+
+
+def _plain_number(v):
+    return f"{v:g}" if isinstance(v, float) else str(v)
+
+
 # ====================================================================== sdata.draw_all_pairs
 class PairsChart(TextWords, LookWords, BaseChart):
     """Every number column against every other. Make one with sdata.draw_all_pairs(table)."""
 
-    def __init__(self, data, colour=None, columns=None):
+    def __init__(self, data, colour=None, columns=None, with_fit_lines=False):
         super().__init__(data)
+        if with_fit_lines not in (True, False) or not isinstance(with_fit_lines, (bool, int)):
+            raise SimplydataError("with_fit_lines= takes True or False, for example "
+                                  'sdata.draw_all_pairs(table, colour="class", with_fit_lines=True).')
+        self._fit_lines = bool(with_fit_lines)
         table = self._data
         if not len(table.columns):
             raise SimplydataError('sdata.draw_all_pairs() needs a table, for example sdata.draw_all_pairs(sdata.get_example("marks")).')
@@ -1274,6 +1296,23 @@ class PairsChart(TextWords, LookWords, BaseChart):
     def __repr__(self):
         return f"<simplydata pairs chart: {', '.join(map(str, self._columns))}>"
 
+    @staticmethod
+    def _fit_lines_in(ax, table, x, y, group, settings):
+        """with_fit_lines=True: the least-squares line of each group (or of all the dots) in its own colour, seaborn
+        regplot(scatter=False, ci=None), as pairplot(kind="reg") draws them, without the band (as fit_line)."""
+        if group:
+            pairs = zip(_sns_order(table[group]), palette_for(table, group, settings))  # seaborn's hue order
+            for g, colour in pairs:
+                part = table[table[group] == g][[x, y]].dropna()
+                if len(part) >= 2 and part[x].nunique() > 1:
+                    sns.regplot(data=part, x=x, y=y, ax=ax, scatter=False, ci=None, color=colour,
+                                line_kws={"linewidth": 1.5})
+        else:
+            part = table[[x, y]].dropna()
+            if len(part) >= 2 and part[x].nunique() > 1:
+                sns.regplot(data=part, x=x, y=y, ax=ax, scatter=False, ci=None, color=default_colour(settings, None),
+                            line_kws={"linewidth": 1.5})
+
     def _render(self) -> Figure:
         if self._cache is not None:
             return self._cache
@@ -1310,6 +1349,8 @@ class PairsChart(TextWords, LookWords, BaseChart):
                         if want_legend and ax.get_legend() is not None:
                             handles = ax.get_legend_handles_labels()
                             ax.get_legend().remove()
+                        if self._fit_lines:  # with_fit_lines=True: seaborn regplot, as pairplot(kind="reg")
+                            self._fit_lines_in(ax, table, col, row_col, group, s)
                     ax.set_xlabel(str(col) if i == k - 1 else "")
                     ax.set_ylabel(str(row_col) if j == 0 else "")
             if handles:
@@ -1320,12 +1361,15 @@ class PairsChart(TextWords, LookWords, BaseChart):
 
 
 @friendly
-def draw_all_pairs(data, colour=None, columns=None):
+def draw_all_pairs(data, colour=None, columns=None, with_fit_lines=False):
     """Every number column against every other. sdata.draw_all_pairs(sdata.get_example("marks"), colour="class")
 
     Histograms on the diagonal (density curves when colour= makes groups), dots
     everywhere else. colour="class" colours each group. columns=["hours", "marks"] chooses
     the columns. Empty cells are skipped. Then use it like any chart:
     .write_title_on_top("..."), .save("pairs.png").
+    with_fit_lines=True also draws the straight line of best fit (least squares) on each panel of dots, one for each
+    group with colour= (seaborn pairplot(kind="reg") without the band, as chart.fit_line()):
+      sdata.draw_all_pairs(sdata.get_example("marks"), colour="class", with_fit_lines=True)
     """
-    return PairsChart(data, colour=colour, columns=columns)
+    return PairsChart(data, colour=colour, columns=columns, with_fit_lines=with_fit_lines)

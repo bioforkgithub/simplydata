@@ -269,6 +269,10 @@ def _label_legend(ctx, text):
             leg.set_title(text or None)
             found = True
     if not found and not ctx.fig.legends and not ctx.store.get("legend_hidden"):
+        if ctx.store.get("colour_bar") is not None:  # real-chains replay (2026-11-30): colours of numbers
+            raise SimplydataError(
+                ".label_legend() names a legend of groups, but the colours of this chart are numbers, shown on a "
+                f'colour bar.\nName the colour bar instead: chart.label_colour_bar("{text}")')
         raise SimplydataError(
             ".label_legend() names the legend, but this chart has no legend.\n"
             'A legend appears when colour= makes groups, for example chart.draw_dots(x="hours", y="marks", colour="class").'

@@ -53,6 +53,13 @@ _MEASURE_WORDS = ("average", "median", "total", "count", "smallest", "biggest", 
                   "range", "variance", "share", "mean", "sum")
 
 
+
+def raw_message(error) -> str:
+    """A message as it was written (str() of a simplydata error makes its examples copyable), for code that looks
+    for a known help text inside it."""
+    return error.args[0] if error.args and isinstance(error.args[0], str) else str(error)
+
+
 def column_error(name, columns) -> SimplydataError:
     cols = [str(c) for c in columns]
     lines = [f'Column "{name}" not found.']
@@ -566,6 +573,28 @@ def _add_undo_reminder(exc, table) -> None:
         exc.args = (said + extra, *exc.args[1:])
 
 
+def _removed_by_earlier_step(exc, table) -> None:
+    """A column not found that an earlier step took out of this very table (real-chains replay, row 161:
+    X = t.remove_columns("marks"), then t.get_column("marks")): the stop names that step, since simplydata words
+    change the table itself."""
+    said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else ""
+    found = re.match(r'Column "(.+?)" not found', said)
+    history = getattr(table, "__dict__", {}).get("_history") if found else None
+    frame = getattr(table, "__dict__", {}).get("_frame")
+    if not history or frame is None:
+        return
+    name = found.group(1)
+    after = list(frame.columns)
+    for what, before in reversed(history):
+        columns = list(before.columns)
+        if name in columns and name not in after:
+            exc.args = (said + f'\nThe earlier step "{what}" took "{name}" out of this table: simplydata words change '
+                        "the table itself (as pandas inplace=True). table.undo() takes the step back; for a separate "
+                        "table, start that step with table.make_copy().", *exc.args[1:])
+            return
+        after = columns
+
+
 _CALLS = threading.local()  # how deep inside words a call is: only the outermost word is checked by the survey guard
 
 
@@ -787,6 +816,7 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     said = now
             if said is not None and outer and args:  # an earlier step of the same statement changed the table
                 _add_undo_reminder(exc, args[0])
+                _removed_by_earlier_step(exc, args[0])
             raise
         except (ValueError, TypeError, IndexError, ZeroDivisionError, ArithmeticError, KeyError) as exc:
             # a Python error from empty numbers (a list or grid left empty by an earlier step) or from yes/no values:

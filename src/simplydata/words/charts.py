@@ -1257,14 +1257,16 @@ INSIDE_BY_DEFAULT = _Normal("box")  # inside= not given: seaborn's own inner="bo
 
 
 def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, split=False, box_options=None,
-                inside=INSIDE_BY_DEFAULT):
+                inside=INSIDE_BY_DEFAULT, boxes_in_boxes=False):
     columns = wide_columns(ctx.data, y)
     if columns is not None:  # y=["Jan", "Feb", "Mar"]: one box for each column (seaborn's wide table)
         long, group, values = _long_from_wide(ctx, x, columns)
         if x is None:  # the columns along x
-            _draw_boxes(long, group, values, colour, violins, transparency, thickness, split, box_options, inside)
+            _draw_boxes(long, group, values, colour, violins, transparency, thickness, split, box_options, inside,
+                        boxes_in_boxes)
         else:  # the columns as colour groups beside each other
-            _draw_boxes(long, x, values, group, violins, transparency, thickness, split, box_options, inside)
+            _draw_boxes(long, x, values, group, violins, transparency, thickness, split, box_options, inside,
+                        boxes_in_boxes)
         _wide_names(ctx, long, group, values)
         return
     group, fixed = colour_role(ctx.data, colour)
@@ -1282,7 +1284,7 @@ def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, s
         kw["linewidth"] = thickness
     ax = ctx.ax
     before = set(ax.patches) | set(ax.collections)
-    if cues.in_black_and_white(ctx) and not violins:  # a white median with a black rim shows on any grey
+    if cues.in_black_and_white(ctx) and not violins and not boxes_in_boxes:  # a white median with a black rim
         from matplotlib import patheffects
 
         kw["medianprops"] = dict(color="white", linewidth=1.8,
@@ -1291,6 +1293,10 @@ def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, s
         # cut=0: a violin stops at the smallest and largest value, so it never shows
         # values that are impossible (such as marks below 0)
         sns.violinplot(cut=0, **({"split": True} if split else {}), **kw)
+    elif boxes_in_boxes:  # drawn_as="boxes in boxes" (real-chains names, 2026-11-30): seaborn boxenplot, its own
+        # letter values (Hofmann, Wickham and Kafadar 2017), seaborn's defaults for how many boxes
+        with _quiet():
+            sns.boxenplot(**kw)
     else:
         with _quiet():
             sns.boxplot(**kw)
@@ -1407,11 +1413,22 @@ def _draw_all_dots(ctx, x, y, colour, transparency=None):
 
 
 # ---------------------------------------------------------------- density
-def _draw_density(ctx, x, colour, transparency=None, thickness=None, y=None):
+def _draw_density(ctx, x, colour, transparency=None, thickness=None, y=None, filled=False):
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, x=x, y=y, colour=group)
     # common_norm=False: each group's curve has area 1, so small groups are not squashed
     kw = dict(data=table, x=n["x"], **_hue(table, n), ax=ctx.ax, common_norm=False)
+    if filled:  # filled=True: seaborn kdeplot(fill=True)
+        kw["fill"] = True
+    # real-chains replay (row 834): a group whose values are all the same has no curve; seaborn's warning (with
+    # its file path) is said in words instead
+    flat = [str(g) for g, rows in _groups(table, n["colour"])
+            if pd.to_numeric(rows[n["x"]], errors="coerce").dropna().nunique() < 2]
+    kw["warn_singular"] = False
+    if flat:
+        shown = ", ".join(flat[:6]) + (" ..." if len(flat) > 6 else "")
+        print(f"Note: {len(flat)} group{'s have' if len(flat) != 1 else ' has'} one value only (or the same value "
+              f"every time), so no density curve can be drawn for {'them' if len(flat) != 1 else 'it'}: {shown}.")
     if n["y"] is not None:  # two-way density contours (charts phase, batch 2)
         kw["y"] = n["y"]
     if transparency is not None:
@@ -2208,6 +2225,34 @@ def _draw_dots_3d(ctx, x, y, z, colour, transparency=None):
 QQ_SMALLEST = 3  # fewer values than this cannot show a shape
 
 
+def _draw_qq_two(ctx, x, y, transparency=None, thickness=None):
+    """draw_qq_dots(column, against=): the two-sample Q-Q plot of R qqplot(x, y): both columns sorted (empty cells
+    left out); when one has more values, it is read by straight lines (R approx(1:n, sorted, n = m)) at as many
+    evenly spaced places as the other has. The dashed line y = x is where the dots lie when both follow the same
+    distribution (R abline(0, 1))."""
+    table, n = _frame(ctx, on_x=None, on_y=None, x=x, y=y)
+    a = np.sort(pd.to_numeric(table[n["x"]], errors="coerce").dropna().to_numpy(dtype=float))
+    b = np.sort(pd.to_numeric(table[n["y"]], errors="coerce").dropna().to_numpy(dtype=float))
+    if min(len(a), len(b)) < 2:
+        raise SimplydataError(f'draw_qq_dots(against=) needs at least 2 numbers in each column; "{x}" has {len(a)} '
+                              f'and "{y}" has {len(b)}.')
+    if len(a) > len(b):
+        a = np.interp(np.linspace(1, len(a), len(b)), np.arange(1, len(a) + 1), a)
+    elif len(b) > len(a):
+        b = np.interp(np.linspace(1, len(b), len(a)), np.arange(1, len(b) + 1), b)
+    ax = ctx.ax
+    colour = default_colour(ctx.settings, None)
+    dots = ax.scatter(a, b, color=colour, alpha=opacity(transparency) if transparency is not None else 1.0,
+                      zorder=3)
+    low, high = min(a.min(), b.min()), max(a.max(), b.max())
+    ax.plot([low, high], [low, high], linestyle="--", color="grey",
+            linewidth=thickness if thickness is not None else 1.5, zorder=2)
+    ax.set_xlabel(str(x))
+    ax.set_ylabel(str(y))
+    del dots
+    _remember(ctx, "qq_dots", table, {"x": n["x"], "y": n["y"], "colour": None})
+
+
 def _draw_qq_dots(ctx, x, colour, transparency=None, thickness=None, distribution="normal", said=None):
     """scipy.stats.probplot: sorted values against normal quantiles at Filliben's positions,
     and the least-squares line through the dots. Another distribution= is fitted to each
@@ -2995,7 +3040,7 @@ class ChartWords:
     @friendly
     def draw_boxes(self: _Same, x=None, y=None, colour=None, transparency=None, thickness=None, notched=False,
                    with_average_mark=False, whiskers_reach=None, median=None, middle_half=None,
-                   whisker_ends=None) -> _Same:
+                   whisker_ends=None, drawn_as=None) -> _Same:
         """Boxes that show the middle half of the values and the median.
         chart.draw_boxes(x="class", y="marks") (with sdata.get_example("marks"))
 
@@ -3014,7 +3059,22 @@ class ChartWords:
         median=, middle_half= and whisker_ends= draw the boxes from numbers already worked out (one row per box,
         no values), with matplotlib Axes.bxp: the median, the two edges of the box and the two ends of the whiskers:
           chart.draw_boxes(x="site", median="med", middle_half=["q1", "q3"], whisker_ends=["low", "high"])
+        drawn_as="boxes in boxes" draws a box inside a box, each one smaller: the middle half, then the middle
+        three quarters, and so on outwards (letter values, Hofmann, Wickham and Kafadar 2017; seaborn boxenplot,
+        R lvplot). They show the ends of big groups better than whiskers do:
+          chart.draw_boxes(x="class", y="marks", drawn_as="boxes in boxes")
         """
+        if drawn_as is not None:
+            self._check_choice("draw_boxes", "drawn_as", drawn_as, ["boxes in boxes"])
+            given = [f"{k}=" for k, v in (("notched", notched), ("with_average_mark", with_average_mark),
+                                          ("whiskers_reach", whiskers_reach), ("median", median),
+                                          ("middle_half", middle_half), ("whisker_ends", whisker_ends))
+                     if v is not None and v is not False]
+            if given:
+                raise SimplydataError(f'drawn_as="boxes in boxes" has no whiskers, notches or average marks, so it '
+                                      f"takes no {', '.join(given)}. Leave {'it' if len(given) == 1 else 'them'} out.")
+            return self._boxes_or_violins("boxes", x, y, colour, transparency, thickness,
+                                          more={"boxes_in_boxes": True})
         options = {"notched": notched, "with_average_mark": with_average_mark, "whiskers_reach": whiskers_reach}
         if median is not None or middle_half is not None or whisker_ends is not None:
             return self._summary_boxes(x, y, colour, transparency, thickness, median, middle_half, whisker_ends,
@@ -3075,22 +3135,29 @@ class ChartWords:
 
 
     @friendly
-    def draw_count_bars(self: _Same, x=None, colour=None, sideways=False, transparency=None) -> _Same:
+    def draw_count_bars(self: _Same, x=None, colour=None, sideways=False, transparency=None, stacked=False) -> _Same:
         """Bars that count how many rows each group has. chart.draw_count_bars(x="fruit", colour="shop")
         (with sdata.get_example("fruit"))
 
         colour="shop" splits each bar by group; sideways=True lays the bars down.
         transparency=0.5 makes them half see-through (0 is solid).
+        stacked=True puts the groups of colour= on top of each other; stacked="percent" makes each stack 100 %, so
+        the bars show shares (as draw_bars; ggplot2 position = "fill", seaborn histplot(multiple="fill")):
+          chart.draw_count_bars(x="fruit", colour="shop", stacked="percent")
+        In the order of the table, as seaborn countplot; .order_x(biggest_first=True) puts the commonest first.
         """
         transparency = check_transparency("draw_count_bars", transparency)
         self._yes_no("draw_count_bars", sideways=sideways)
+        if stacked not in (True, False, "percent") or (stacked is not False and colour is None):
+            raise SimplydataError('stacked= is True, False or "percent", and it stacks the groups of colour=, for example '
+                                  'chart.draw_count_bars(x="fruit", colour="shop", stacked="percent").')
         if x is None:
             raise SimplydataError('.draw_count_bars() needs x=, for example chart.draw_count_bars(x="fruit").')
         group, _ = colour_role(self._data, colour)
         check(self._data, x=x, colour=group)
         self._need_axes("draw_count_bars")
         return self._add("count_bars", "draw", _draw_bars, x=x, y=None, colour=colour, show="count",
-                         error=None, stacked=False, sideways=sideways, transparency=transparency)
+                         error=None, stacked=stacked, sideways=sideways, transparency=transparency)
 
     @friendly
     def draw_all_dots(self: _Same, x=None, y=None, colour=None, transparency=None, move_layer_by=None) -> _Same:
@@ -3143,7 +3210,8 @@ class ChartWords:
                          thickness=thickness, transparency=transparency, **({"move_layer_by": move} if move else {}))
 
     @friendly
-    def draw_density(self: _Same, x=None, colour=None, transparency=None, thickness=None, y=None) -> _Same:
+    def draw_density(self: _Same, x=None, colour=None, transparency=None, thickness=None, y=None,
+                     filled=False) -> _Same:
         """A smooth curve that is high where many values are. chart.draw_density(x="marks", colour="class")
         (with sdata.get_example("marks"))
 
@@ -3151,7 +3219,10 @@ class ChartWords:
         thickness=3 draws thicker curves; transparency=0.5 makes them half see-through.
         y="hours" draws where pairs of values are common instead: rings of equal height, like a map
         (two-way density contours).
+        filled=True colours the area under each curve (or between the rings), as on draw_contour (seaborn
+        kdeplot(fill=True), ggplot2 geom_density(fill=)): chart.draw_density(x="marks", colour="class", filled=True)
         """
+        self._yes_no("draw_density", filled=filled)
         transparency = check_transparency("draw_density", transparency)
         thickness = check_thickness("draw_density", thickness)
         if x is None:
@@ -3161,7 +3232,7 @@ class ChartWords:
         _check_numbers(self._data, "draw_density", x=x, y=y)
         self._need_axes("draw_density")
         return self._add("density", "draw", _draw_density, x=x, colour=colour, transparency=transparency,
-                         thickness=thickness, y=y)
+                         thickness=thickness, y=y, **({"filled": True} if filled else {}))
 
     @friendly(renamed={"numbers": "with_numbers"})
     def draw_heatmap(self: _Same, x=None, y=None, value=None, with_numbers=False, cluster=False, transparency=None,
@@ -3640,7 +3711,8 @@ class ChartWords:
         return self._replace("band_legend", "extra", _band_legend)
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def draw_qq_dots(self: _Same, column=None, for_each_group_in=None, transparency=None, thickness=None, distribution="normal") -> _Same:
+    def draw_qq_dots(self: _Same, column=None, for_each_group_in=None, transparency=None, thickness=None, distribution="normal",
+                     against=None) -> _Same:
         """Dots that lie on a straight line when the values follow a normal (bell) curve.
         chart.draw_qq_dots("marks") (with sdata.get_example("marks"))
 
@@ -3653,11 +3725,27 @@ class ChartWords:
         ones, and R's qqline() draws its line through the quartiles instead.
         distribution="gamma" (any name of sdata.distribution) compares with that distribution
         instead, its parameters fitted to each group by maximum likelihood (printed once).
+        against="hours" compares the values of one column with those of another (a two-sample Q-Q plot, as R
+        qqplot(x, y) and statsmodels qqplot_2samples): both sorted, the longer one read at as many evenly spaced
+        places as the shorter has (R approx()), with the line y = x where the two would lie if they followed the
+        same distribution: chart.draw_qq_dots("marks", against="hours")
         """
         transparency = check_transparency("draw_qq_dots", transparency)
         thickness = check_thickness("draw_qq_dots", thickness)
         if column is None:
             raise SimplydataError('.draw_qq_dots() needs a column of numbers, for example chart.draw_qq_dots("marks").')
+        if against is not None:  # real-chains replay (2026-11-30): two columns, as R qqplot(x, y)
+            if for_each_group_in is not None or distribution != "normal":
+                raise SimplydataError("against= compares two columns with each other, so it takes no "
+                                      "for_each_group_in= or distribution=.")
+            if not isinstance(against, str):
+                raise SimplydataError('against= is the other column, in quotes, for example '
+                                      'chart.draw_qq_dots("marks", against="hours").')
+            check(self._data, x=column, y=against)
+            _check_numbers(self._data, "draw_qq_dots", column=column, against=against)
+            self._need_axes("draw_qq_dots")
+            return self._add("qq_dots", "draw", _draw_qq_two, x=column, y=against, transparency=transparency,
+                             thickness=thickness)
         if for_each_group_in is not None and not (isinstance(for_each_group_in, str) or is_listlike(for_each_group_in)):
             raise SimplydataError(f'for_each_group_in= should be a column name, such as for_each_group_in="class", not {for_each_group_in!r}.')
         check(self._data, x=column, colour=for_each_group_in)
