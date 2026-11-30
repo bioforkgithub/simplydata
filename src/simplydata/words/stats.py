@@ -219,6 +219,9 @@ def _layer(ctx, word, kinds):
     last = ctx.last
     if not last or last.get("kind") not in kinds:
         raise _wrong_layer(word, kinds, last.get("kind") if last else None)
+    if last.get("packed"):  # draw_dots(packed_together=True): circles packed with no axes, no x or y to work on
+        raise SimplydataError(f".{word}() works on dots placed by x and y, but draw_dots(packed_together=True) packs "
+                              "the circles together with no x or y. Draw the dots with x= and y= first.")
     return last
 
 
@@ -865,7 +868,7 @@ class StatsWords:
 
     @friendly(renamed={"kind": "of_kind"})
     def draw_error_bars(self: _Same, of_kind="standard deviation", column=None, dodge=True, column_x=None,
-                        every=None, with_arrow=None, drawn_as="bars") -> _Same:
+                        every=None, with_arrow=None, drawn_as="bars", column_z=None) -> _Same:
         """Error bars on dots or lines. chart.draw_error_bars("standard error")
 
         For every x value the bar shows the average of y and how sure or spread it is:
@@ -884,9 +887,20 @@ class StatsWords:
         With colour groups, bars at the same x move a little apart (with their lines and
         dots) so they do not hide each other; dodge=False keeps them on the true x.
         They work on draw_dots, draw_lines and draw_polar (along the distance).
+        column_z="depth error" draws error bars up and down a 3D chart, after draw_dots_3d (matplotlib
+        Axes3D.errorbar zerr=; two columns for the size below and above).
         """
         of_kind = error_code("draw_error_bars", of_kind, option="kind")
-        for option, value in (("column", column), ("column_x", column_x)):
+        draws = [s for s in self._steps if s.phase == PHASES["draw"] and s.name in _CHART_KINDS]
+        on_3d = bool(draws) and draws[-1].name == "dots_3d"
+        if on_3d and column_z is None:
+            raise SimplydataError('On a 3D chart error bars go up and down, from a column of sizes: give column_z=, '
+                                  'for example chart.draw_error_bars(column_z="depth error").')
+        if column_z is not None and (column is not None or column_x is not None or every is not None
+                                     or with_arrow is not None or drawn_as != "bars"):
+            raise SimplydataError("column_z= draws error bars up and down a 3D chart, from your column, so it takes "
+                                  "no column=, column_x=, every=, with_arrow= or drawn_as=.")
+        for option, value in (("column", column), ("column_x", column_x), ("column_z", column_z)):
             if value is None or two_columns(value, self._data):
                 continue
             if is_listlike(value):
@@ -909,6 +923,11 @@ class StatsWords:
             if column is None:
                 raise SimplydataError("with_arrow= a column gives each row its own direction, so it needs the error "
                                       'sizes of each row too: column="your error column".')
+        if column_z is not None:  # matplotlib gallery batches 5-6 (approved in batch 1-2, G7)
+            from .gallery_3d_flow import draw_error_bars_3d
+
+            self._check_layer_now("draw_error_bars", {"dots_3d"}, numeric=False)
+            return self._add("error_bars", "extra", draw_error_bars_3d, column=column_z)
         self._check_choice("draw_error_bars", "drawn_as", drawn_as, ERROR_DRAWN_AS)
         if drawn_as == "rectangles" and (column is None or column_x is None or with_arrow is not None):
             raise SimplydataError('drawn_as="rectangles" draws each error as a rectangle, so it needs the sizes '

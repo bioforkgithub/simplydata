@@ -888,13 +888,10 @@ _CHART_4 = [
     ("chart.as_matplotlib(), which gives the chart's matplotlib Figure: fig = chart.as_matplotlib(), then "
      "ax = fig.axes[0] is its Axes, and any matplotlib code works on them",
      "gcf gca get_figure get_axes Figure Axes fig ax axes figure plt pyplot matplotlib mpl"),
-    ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then fig.axes[0].table(...) "
-     "in matplotlib draws the table: simplydata draws no table inside a chart", "table add_table"),
     # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "quiver quiverkey barbs streamplot fill Polygon margins "
-                                             "boxenplot voxels triplot"),
+     'seaborn to simplydata\" shows how)', "fill Polygon margins boxenplot"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
      "SubplotZero axisartist"),
@@ -957,7 +954,7 @@ _CHART_4 = [
     ('chart.draw_lines(x="month_number", y="temperature", joined_by="steps")', "step"),
     ('chart.draw_heatmap(x="month", y="city", value="rain")', "matshow pcolor pcolorfast"),
     ('chart.draw_contour(x="east", y="north", z="height"), which joins scattered points up as tricontour does',
-     "tricontour tricontourf tripcolor"),
+     "tricontour tricontourf"),
     ('chart.draw_surface(x="east", y="north", z="height")', "plot_trisurf"),
     ('chart.draw_surface(x="east", y="north", z="height", as_wires=True)', "plot_wireframe"),
     ('chart.draw_dots_3d(x="east", y="north", z="height")', "scatter3D"),
@@ -1332,6 +1329,47 @@ _CHART_3D = [
     ("chart.set_range_z(-10, 20)", "set_zlim set_zlim3d"),
     ("chart.put_ticks_z(-10, 0, 10, 20)", "set_zticks"),
     ("chart.look_from(height=20, around=45)", "view_init"),
+]
+
+
+# matplotlib gallery batches 5-6 (approved by Manish 2026-11-29): jobs that now have a word or an option
+_CHART_5_6 = [
+    ('chart.draw_flow_arrows(x="east", y="north", part_x=..., part_y=...), or chart.draw_flow_arrows(x="east", '
+     'y="north", slope_of="height")', "quiver"),
+    ('chart.draw_flow_arrows(x=..., y=..., part_x=..., part_y=..., legend_arrow=1, unit="m/s")', "quiverkey"),
+    ('chart.draw_flow_arrows(x=..., y=..., part_x=..., part_y=..., drawn_as="wind barbs")', "barbs"),
+    ('chart.draw_flow_arrows(x="east", y="north", slope_of="height", drawn_as="flow lines")',
+     "streamplot streamlines"),
+    ("chart.draw_cubes_3d(x=..., y=..., z=...), or block.start_chart().draw_cubes_3d()", "voxels voxel"),
+    ('chart.draw_triangles_between_points(x="east", y="north")', "triplot Triangulation"),
+    ('chart.draw_triangles_between_points(x="east", y="north", colour="zinc")', "tripcolor"),
+    ("chart.draw_flow_bands(links_from=..., links_to=..., strength=...)", "Sankey sankey"),
+    ('chart.draw_bars(x="class", y="marks", colour="subject", with_table_under=True)',
+     "table add_table table_bottom"),
+    ('chart.draw_contour_3d(x="east", y="north", z="height")', "contour3D contourf3D"),
+    ('chart.draw_contour_3d(x="east", y="north", z="height", filled=False, drawn_as="ribbons")', "extend3d"),
+    ('chart.draw_surface(x="east", y="north", z="height")', "trisurf"),
+    ('chart.draw_sticks_3d(x="east", y="north", z="zinc")', "stem3d"),
+    ("chart.draw_flow_arrows_3d(x=..., y=..., z=..., part_x=..., part_y=..., part_z=...)", "quiver3d"),
+    ('chart.draw_polar(angle="subject", distance="marks", colour="class", drawn_as="area"): names in angle= give '
+     "one spoke each", "radar spider star_chart"),
+    ('chart.draw_heatmap(x="east", y="north", value="height", drawn_as="squares by size")', "hinton"),
+    ('chart.draw_heatmap(x="month", y="city", value="rain", in_rings=True)', "bullseye"),
+    ('chart.draw_dots(size="marks", colour="class", packed_together=True)', "packed_bubbles"),
+    ('chart.draw_surface(x="east", y="north", z="height"), then chart.look_from(from_far_away=True)',
+     "proj_type ortho orthographic"),
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.use_log_scale_z()', "zscale"),
+]
+_CHART_3D_5_6 = [
+    ('chart.draw_contour_3d(x="east", y="north", z="height")', "contour contourf tricontour tricontourf"),
+    ('chart.draw_sticks_3d(x="east", y="north", z="zinc")', "stem"),
+    ("chart.draw_cubes_3d(x=..., y=..., z=...)", "voxels"),
+    ("chart.draw_flow_arrows_3d(x=..., y=..., z=..., part_x=..., part_y=..., part_z=...)", "quiver quiver3D"),
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.use_log_scale_z()', "set_zscale"),
+    ("chart.look_from(from_far_away=True)", "set_proj_type"),
+    ("chart.draw_error_bars(column_z=...)", "errorbar"),
+    ('chart.write_note("top", x=..., y=..., z=...)', "text text3D"),
+    ("chart.draw_lines_3d(x=..., y=..., z=..., colour=..., with_band_between=True)", "fill_between"),
 ]
 
 
@@ -4112,7 +4150,8 @@ def _maths_family() -> dict:
 _MATHS = _maths_family()
 
 OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL), "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW),
-               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE), "chart3d": _build(_CHART_3D),
+               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6),
+               "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
                "numbers": _build(_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),
                "groups": _build(_GROUPS + _GROUPS_FINAL),

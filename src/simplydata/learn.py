@@ -72,7 +72,9 @@ GROUPS = [
     ("Several charts", ["draw_one_chart_for_each_group_in", "sdata.put_side_by_side", "sdata.put_one_above_other", "sdata.put_in_rows_and_columns",
                         "add_zoom_box", "animate"]),
     # charts phase, batch 2 (approved by Manish 2026-11-25)
-    ("More chart types", ["draw_rug_lines", "draw_wind_rose", "draw_arrow", "put_chart_inside", "add_second_x"]),
+    ("More chart types", ["draw_rug_lines", "draw_wind_rose", "draw_arrow", "put_chart_inside", "add_second_x",
+                          # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
+                          "draw_flow_arrows", "draw_flow_bands"]),
     ("Frame, ticks and shape", ["hide_frame", "hide_ticks_x", "hide_ticks_y", "show_small_ticks_x",
                                 "show_small_ticks_y", "use_true_shape", "make_square",
                                 # matplotlib gallery batch 3 (approved by Manish 2026-11-29)
@@ -81,13 +83,17 @@ GROUPS = [
                     "put_ticks_colour_bar",
                     # matplotlib gallery batch 1 (approved by Manish 2026-11-29)
                     "put_colour_bar_inside", "show_counts_on_colour_bar"]),
-    ("3D charts", ["draw_lines_3d", "label_z", "set_range_z", "put_ticks_z", "look_from"]),
+    ("3D charts", ["draw_lines_3d", "label_z", "set_range_z", "put_ticks_z", "look_from",
+                   # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
+                   "draw_contour_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_flow_arrows_3d", "use_log_scale_z"]),
     ("Describing a chart", ["say_what_it_shows"]),
     # charts phase, batch 3 (approved by Manish 2026-11-25)
     ("Web pages", ["show_in_web_page", "show_when_pointing", "add_range_bar_x"]),
     ("Breaks and other scales", ["break_between_y", "use_scale_x", "use_scale_y", "use_background_colour"]),
     ("More marks", ["draw_hexagon_bins", "draw_time_bars", "draw_rectangle", "draw_circle", "draw_residual_dots",
-                    "draw_event_lines", "draw_bars_3d"]),
+                    "draw_event_lines", "draw_bars_3d",
+                    # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
+                    "draw_triangles_between_points"]),
     # Table words: "table.name" is a step on a table (table.name(...)).
     ("Tables: start and look", ["sdata.table", "table.show_first_rows", "table.show_last_rows",
                                 "table.show", "table.get_column_names", "table.describe_columns", "table.get_column",
@@ -2236,6 +2242,36 @@ HELP_EXAMPLES.update({
                                'sdata.polynomial("jacobi", degree=2, alpha=1, beta=2)',
                                'through = sdata.polynomial("through points", x=[0, 1, 2], y=[1, 3, 7])',
                                "through.find_slope_formula()"),
+})
+
+
+# matplotlib gallery batches 5-6 (approved by Manish 2026-11-29): 3D charts, triangle meshes, flow arrows and bands
+HELP_EXAMPLES.update({
+    "draw_contour_3d": _ex("island", 'chart.draw_contour_3d(x="east", y="north", z="height", filled=False)',
+                           "draw_contour_3d"),
+    "draw_sticks_3d": _ex("stations", 'chart.draw_sticks_3d(x="east", y="north", z="zinc")', "draw_sticks_3d"),
+    "draw_cubes_3d": "\n".join(["import simplydata as sdata", 'island = sdata.get_example("island")',
+                                'island.add_column("level", "height // 30")', "chart = sdata.chart(island)",
+                                'chart.draw_cubes_3d(x="east", y="north", z="level", colour="level")',
+                                'chart.save("draw_cubes_3d.png")']),
+    "draw_flow_arrows": _ex("island", 'chart.draw_contour(x="east", y="north", z="height")\n'
+                            'chart.draw_flow_arrows(x="east", y="north", slope_of="height")', "draw_flow_arrows"),
+    "draw_flow_arrows_3d": "\n".join(["import simplydata as sdata", 'island = sdata.get_example("island")',
+                                      'island.add_column("u", "7 - north")', 'island.add_column("v", "east - 7")',
+                                      'island.add_column("w", "height / 50")', "chart = sdata.chart(island)",
+                                      'chart.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="u", '
+                                      'part_y="v", part_z="w")', 'chart.save("draw_flow_arrows_3d.png")']),
+    "use_log_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()',
+                           "use_log_scale_z"),
+    "draw_triangles_between_points": _ex("stations", 'chart.draw_triangles_between_points(x="east", y="north")',
+                                         "draw_triangles_between_points"),
+    "draw_flow_bands": "\n".join(["import simplydata as sdata",
+                                  'flows = sdata.table({"source": ["coal", "gas", "power", "power", "power"],',
+                                  '                     "use": ["power", "power", "homes", "industry", "lost"],',
+                                  '                     "kWh": [60, 40, 45, 35, 20]})',
+                                  "chart = sdata.chart(flows)",
+                                  'chart.draw_flow_bands(links_from="source", links_to="use", strength="kWh")',
+                                  'chart.save("draw_flow_bands.png")']),
 })
 
 

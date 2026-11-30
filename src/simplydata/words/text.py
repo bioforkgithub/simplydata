@@ -186,10 +186,11 @@ NOTE_PLACES = {"top left": (0.02, 0.98, "left", "top"), "top right": (0.98, 0.98
                "middle": (0.5, 0.5, "center", "center")}
 
 
-def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False):
+def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None):
     ax = ctx.ax
     if across:  # across_chart=True: big, faint, slanted text over the middle of the chart (a watermark)
-        note = ax.text(0.5, 0.5, text, transform=ax.transAxes, fontsize=ACROSS_SIZE * mpl.rcParams["font.size"],
+        put = ax.text2D if ax.name == "3d" else ax.text  # a 3D chart's text takes x, y and z
+        note = put(0.5, 0.5, text, transform=ax.transAxes, fontsize=ACROSS_SIZE * mpl.rcParams["font.size"],
                        alpha=ACROSS_ALPHA, rotation=ACROSS_ANGLE, ha="center", va="center", zorder=6)
         note.simplydata_part = "note"
         return
@@ -201,8 +202,14 @@ def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=Fa
                     lw=0.8)
     if where is not None:  # a fixed place in the plot area, whatever the data (matplotlib's transAxes)
         fx, fy, ha, va = NOTE_PLACES[where]
-        note = ax.text(fx, fy, text, transform=ax.transAxes, ha=ha, va=va, bbox=back, zorder=5)
+        put = ax.text2D if ax.name == "3d" else ax.text  # a 3D chart's text takes x, y and z
+        note = put(fx, fy, text, transform=ax.transAxes, ha=ha, va=va, bbox=back, zorder=5)
         note.simplydata_part, note.simplydata_where = "note", where
+        return
+    if ax.name == "3d" or z is not None:  # x, y and z in a 3D box (matplotlib gallery batches 5-6)
+        from .gallery_3d_flow import note_3d
+
+        note_3d(ctx, text, x, y, z, back)
         return
     px, py = tick_position(ax, "x", x), tick_position(ax, "y", y)
     if ax.name == "polar" and not isinstance(x, str):  # x is the angle, in the round chart's own turn
@@ -421,6 +428,12 @@ def _names_on_dots(ctx, column, colour):
             + '\nUse it after chart.draw_dots(x="hours", y="marks").'
         )
     ax, table = ctx.ax, last["table"]
+    if last.get("packed"):  # draw_dots(packed_together=True): each name in its circle (matplotlib gallery 5-6)
+        from .gallery_3d_flow import names_in_circles
+
+        if not is_listlike(column) and column not in table.columns:
+            raise column_error(column, table.columns)
+        return names_in_circles(ctx, list(column) if is_listlike(column) else list(table[column]))
     if is_listlike(column):
         names = list(column)
         if len(names) != len(table):
@@ -545,7 +558,7 @@ class TextWords:
 
     @friendly(renamed={"arrow": "with_arrow"})
     def write_note(self: _Same, text, x=None, y=None, with_arrow=False, where=None, with_box=False,
-                   with_curved_arrow=False, across_chart=False) -> _Same:
+                   with_curved_arrow=False, across_chart=False, z=None) -> _Same:
         """A note on the chart at a place x, y. chart.write_note("Biggest", x=2024, y=49)
 
         with_arrow=True puts the note a little away, with an arrow pointing at x, y;
@@ -559,12 +572,22 @@ class TextWords:
         watermark: chart.write_note("DRAFT", across_chart=True).
         On a round chart (draw_polar), x is the angle, in the chart's own turn (degrees, hours ...), and y the
         distance from the middle. A note longer than the chart goes onto more lines by itself.
+        On a 3D chart give the height too: chart.write_note("top", x=0, y=0, z=1).
         """
         text = _check_text("write_note", text, 'chart.write_note("Highest!", x=5, y=98)')
         for name, value in (("with_box", with_box), ("with_curved_arrow", with_curved_arrow),
                             ("across_chart", across_chart)):
             if not isinstance(value, bool):
                 raise SimplydataError(f".write_note() needs {name}=True or {name}=False, not {value!r}.")
+        if z is not None:  # a note at x, y, z in a 3D chart (matplotlib gallery batches 5-6)
+            if where is not None or with_arrow or with_curved_arrow or across_chart:
+                raise SimplydataError("write_note(z=) puts the note at x, y, z in a 3D chart, so it takes no where=, "
+                                      "with_arrow=, with_curved_arrow= or across_chart=.")
+            for name, v in (("x", x), ("y", y), ("z", z)):
+                if v is None or isinstance(v, bool) or not isinstance(v, numbers.Real):
+                    raise SimplydataError(f'.write_note(z=) needs numbers for x=, y= and z=, for example '
+                                          f'chart.write_note("top", x=0, y=0, z=1); {name}= is {v!r}.')
+            return self._add("note", "extra", _note, text=text, x=x, y=y, arrow=False, box=with_box, z=z)
         if across_chart:
             if x is not None or y is not None or where is not None:
                 raise SimplydataError(".write_note(across_chart=True) writes the note across the middle of the "
@@ -573,6 +596,9 @@ class TextWords:
                 raise SimplydataError(".write_note(across_chart=True) writes big, faint text with no arrow and no "
                                       "frame: leave out with_arrow=, with_curved_arrow= and with_box=.")
             return self._add("note", "extra", _note, text=text, x=None, y=None, arrow=False, across=True)
+        if where is None and self._settings.get("projection") == "3d":
+            raise SimplydataError('write_note on a 3D chart needs the height too: x=, y= and z=, for example '
+                                  'chart.write_note("top", x=0, y=0, z=1); or where="top left" for a fixed place.')
         if where is not None:
             if x is not None or y is not None:
                 raise SimplydataError('.write_note() takes a place by x= and y=, or by where=, not both. For example '
