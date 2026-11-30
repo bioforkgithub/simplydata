@@ -599,12 +599,18 @@ def test_fill_with_the_line_follows_dates_and_groups(engine, capsys):
     assert "in order of date, for each shop on its own" in capsys.readouterr().out
 
 
-def test_fill_with_the_line_errors(marks):
+def test_fill_with_the_line_errors(marks, marks_df, engine):
     with pytest.raises(SimplydataError, match="needs numbers"):
         marks.fill_empty_cells_in("name", with_the="line between neighbours")
     with pytest.raises(SimplydataError, match="numbers or dates"):
         marks.fill_empty_cells_in("marks", with_the="line between neighbours", sorted_by="name")
-    with pytest.raises(SimplydataError, match='go with with_the="line between neighbours"'):
-        marks.fill_empty_cells_in("marks", with_the="average", for_each_group_in="class")
     with pytest.raises(SimplydataError, match="line between neighbours"):
         marks.fill_empty_cells_in("marks", with_the="nearest")
+    # approved by Manish 2026-11-30 (real-chains replay, "Fill with the group average"): with_the="average" with
+    # for_each_group_in= is no longer refused; each gap gets its own group's average, as pandas groupby().transform()
+    data = marks_df.copy()
+    data.loc[[0, 5, 20, 40], "marks"] = np.nan
+    t = _engine_table(data, engine)
+    t.fill_empty_cells_in("marks", with_the="average", for_each_group_in="class")
+    want = data["marks"].fillna(data.groupby("class")["marks"].transform("mean"))
+    assert np.allclose(plain(t)["marks"].astype(float), want.astype(float))

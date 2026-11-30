@@ -195,8 +195,15 @@ def test_summary_of_errors(engine, gappy):
         t.find_summary_of("marks", show=["averge"])
     with pytest.raises(SimplydataError, match='"name" has text'):
         t.find_summary_of("name")
-    with pytest.raises(SimplydataError, match="needs the column"):
-        t.find_summary_of()
+    # approved by Manish 2026-11-30 (D9): no column named now means every number column (pandas numeric_only=True),
+    # so find_summary_of() is no longer refused; it summarises "marks" and "hours", checked against pandas
+    got = frame(t.find_summary_of())
+    assert got["column"].tolist() == ["marks", "hours"]
+    want = gappy[["marks", "hours"]]
+    np.testing.assert_allclose(got["count"].astype(float), want.count().to_numpy(dtype=float))
+    np.testing.assert_allclose(got["average"].astype(float), want.mean().to_numpy())
+    np.testing.assert_allclose(got["standard deviation"].astype(float), want.std(ddof=1).to_numpy())
+    np.testing.assert_allclose(got["median"].astype(float), want.median().to_numpy())
     with pytest.raises(SimplydataError, match="at least one measure"):
         t.find_summary_of("marks", show=[])
     with pytest.raises(SimplydataError, match='called "column"'):

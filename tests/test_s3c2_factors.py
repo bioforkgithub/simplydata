@@ -262,10 +262,10 @@ def test_a_column_in_two_factors_is_a_cross_loading(tests_table, needs_r, capsys
     (dict(columns=COLUMNS, how_many=6), "from 1 to 5 \\(9 columns can pin down at most 5 factors\\)"),
     (dict(columns=["x1", "x2", "x3"], how_many=2), "from 1 to 1"),
     (dict(columns=COLUMNS, how_many=True), 'how_many= as "automatic"'),
-    (dict(columns=COLUMNS, rotation="quartimax"), "does not know rotation='quartimax'.*\n.*rotation=\"oblimin\""),
+    (dict(columns=COLUMNS, rotation="quartimax"), "does not know rotation='quartimax'.*\nFor example,\n.*ability_tests.*\n.*rotation=\"oblimin\""),
     (dict(columns=COLUMNS, test_method="wls"), "does not know test_method='wls'"),
     (dict(columns=COLUMNS, with_seed=-1), "with_seed= as a whole number"),
-    (dict(columns=["x1", "x2", "school"]), '"school" does not hold numbers.*\n.*ability_tests'),
+    (dict(columns=["x1", "x2", "school"]), '"school" does not hold numbers.*\nFor example,\n.*ability_tests.*\n.*find_hidden_factors_behind'),
 ])
 def test_find_hidden_factors_behind_explains_wrong_input(tests_table, call, message):
     with pytest.raises(SimplydataError, match=message):
