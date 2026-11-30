@@ -407,7 +407,7 @@ def test_add_rows_whole_numbers_and_decimals(engine):
     same_values(plain(t)["a"], [1, 2, 2.5])
 
 
-def test_add_rows_from_errors(table, marks, capsys):
+def test_add_rows_from_errors(table, marks, engine, capsys):
     # F1 (owner-approved, 2026-11-30): tables with different columns are stacked as pandas concat does, with empty
     # cells where a column is missing and a note naming the columns (until then this was refused)
     table.add_rows_from({"name": ["Asha"], "mark": [3]})
@@ -416,7 +416,16 @@ def test_add_rows_from_errors(table, marks, capsys):
             "empty cells there.") in out
     assert 'Note: the column "mark" is not in this table, so it was added' in out
     expected = pd.concat([marks, pd.DataFrame({"name": ["Asha"], "mark": [3]})], ignore_index=True)
-    pd.testing.assert_frame_equal(plain(table), expected, check_dtype=False)
+    pd.testing.assert_frame_equal(plain(table), expected)
+    # the kinds each engine gives: "mark", whole numbers that now have empty cells, is turned into decimals by pandas
+    # concat (float64) and kept as whole numbers by Polars (Int64, the empty cells null); "marks" and "height" hold
+    # decimals on both engines (as plain() shows, both become pandas float64 above)
+    native = table._done()
+    kinds = {name: str(native.schema[name]) if engine == "polars" else str(native[name].dtype)
+             for name in ("marks", "height", "mark")}
+    expected_kinds = {"pandas": {"marks": "float64", "height": "float64", "mark": "float64"},
+                      "polars": {"marks": "Float64", "height": "Float64", "mark": "Int64"}}
+    assert kinds == expected_kinds[engine]
     with pytest.raises(SimplydataError, match="needs another table"):
         table.add_rows_from()
 

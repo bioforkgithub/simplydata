@@ -17,6 +17,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..chart import Chart
 
+import math
+import sys
 from pathlib import Path
 
 import narwhals as nw
@@ -114,17 +116,16 @@ def counted(n: int, word: str) -> str:
 
 
 def show(native):
-    """Show a table nicely: a real table in Jupyter/VS Code, text elsewhere."""
-    try:
-        from IPython import get_ipython
+    """Show a table nicely: a real table in Jupyter/VS Code, text elsewhere.
 
-        if get_ipython() is not None:
-            from IPython.display import display
+    IPython is looked up, never imported: when Jupyter or IPython runs the code it is loaded already, and in a plain
+    Python prompt or script there is no IPython to ask."""
+    ipython = sys.modules.get("IPython")
+    if ipython is not None and getattr(ipython, "get_ipython", lambda: None)() is not None:
+        from IPython.display import display
 
-            display(native)
-            return
-    except ImportError:
-        pass
+        display(native)
+        return
     print(native)
 
 
@@ -134,7 +135,7 @@ WHOLE_LIMIT = 2**53  # decimals above this are not all whole numbers that a deci
 def whole_with_gaps(native_column) -> bool:
     """A pandas column of decimals only because it has empty cells: every filled cell is a whole number and at least
     one cell is empty (pandas keeps 1, None, 3 as 1.0, NaN, 3.0; Polars keeps whole numbers whole). Such a column is
-    shown and read as whole numbers, as pandas' own nullable whole numbers (Int64) show them."""
+    shown and read as whole numbers (Polars and pandas' own nullable whole numbers, Int64, keep them so)."""
     import numpy as np
 
     kind = getattr(native_column, "dtype", None)
@@ -153,7 +154,10 @@ def whole_with_gaps(native_column) -> bool:
 
 def _whole_shown(shown, whole_from=None):
     """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers.
-    whole_from= is the whole table the rows come from (a few rows may have no empty cell)."""
+    whole_from= is the whole table the rows come from (a few rows may have no empty cell).
+
+    Their empty cells are shown as NaN, as in every other number column (pandas Int64 would show <NA>, so one table
+    would show empty cells two ways)."""
     if whole_from is not None and whole_from.implementation.is_pandas():
         native = whole_from.to_native()
         names = [name for name in shown.columns if name in native.columns and whole_with_gaps(native[name])]
@@ -161,10 +165,20 @@ def _whole_shown(shown, whole_from=None):
         names = [name for name in shown.columns if whole_with_gaps(shown[name])]
     if not names:
         return shown
+    import numpy as np
+
     shown = shown.copy()
     for name in names:
-        shown[name] = shown[name].astype("Int64")
+        shown[name] = _as_they_are([np.nan if value != value else int(value) for value in shown[name].tolist()],
+                                   shown.index)
     return shown
+
+
+def _as_they_are(values, index):
+    """A pandas column of plain Python values as they are (dtype object), for showing only."""
+    import pandas as pd
+
+    return pd.Series(values, index=index, dtype=object)
 
 
 def numbered(part, first: int = 0, whole_from=None):
@@ -205,8 +219,13 @@ def _show_whole(native):
 
 
 def _how_many_rows(word: str, rows) -> int:
-    """rows= of show_first_rows / show_last_rows: a whole number of rows, 0 or more."""
-    if isinstance(rows, bool) or not isinstance(rows, (int, float)) or rows != rows or rows < 0:
+    """rows= of show_first_rows / show_last_rows: a whole number of rows, 0 or more (5 or 5.0, never 2.7 or an
+    endless number)."""
+    import numbers
+
+    whole = isinstance(rows, numbers.Integral) or (isinstance(rows, numbers.Real) and math.isfinite(rows)
+                                                  and float(rows).is_integer())
+    if isinstance(rows, bool) or not whole or rows < 0:
         raise SimplydataError(f"{word}() takes how many rows to show, a whole number such as 5 (you gave {rows!r}).\n"
                               f"For example:  table.{word}(5)")
     return int(rows)
@@ -846,17 +865,16 @@ class BaseTable:
             print(f"Showing {rows} of {counted(total, 'row')}, {counted(len(self._columns), 'column')}.")
         else:
             print(f"{counted(total, 'row')}, {counted(len(self._columns), 'column')}.")
-        return self._shown()
+        return None
 
     @friendly
     def show_first_rows(self, rows=5):
         """Show the first rows, numbered from 1. table.show_first_rows(5)
 
-        It gives back the table, which it does not change, so a chain can go on (as pandas head()):
-        table.show_first_rows(3).show_last_rows(3)
+        It only shows (as print() and Polars show() do) and gives back nothing; the table does not change.
         """
         show(numbered(self._frame.head(_how_many_rows("show_first_rows", rows)), whole_from=self._frame))
-        return self._shown()
+        return None
 
     @friendly
     def show_last_rows(self, rows=5):
@@ -867,7 +885,7 @@ class BaseTable:
         """
         part = self._frame.tail(_how_many_rows("show_last_rows", rows))
         show(numbered(part, len(self._frame) - len(part), whole_from=self._frame))
-        return self._shown()
+        return None
 
     @friendly
     def get_column_names(self):
@@ -884,34 +902,6 @@ class BaseTable:
         mode = f" (a survey: {survey['said']})" if survey else ""
         return (f"simplydata table: {counted(rows, 'row')}, {counted(cols, 'column')}{mode}\n"
                 f"{numbered(self._frame.head(10), whole_from=self._frame)!r}")
-
-    def _shown(self):
-        """The table, given back by a word that has just shown it (show, show_first_rows, show_last_rows), so a chain
-        can go on. In Jupyter the table a cell ends with is shown once more; a table that the same cell has just
-        shown is not shown twice (the cell's number is remembered; see _ipython_display_)."""
-        try:
-            from IPython import get_ipython
-
-            shell = get_ipython()
-        except ImportError:
-            shell = None
-        if shell is not None:
-            object.__setattr__(self, "_shown_in_cell", getattr(shell, "execution_count", None))
-        return self
-
-    def _ipython_display_(self):
-        """How Jupyter and IPython show a table: as _repr_html_ and __repr__, unless a show word of the same cell
-        has just shown it (then nothing more)."""
-        from IPython import get_ipython
-        from IPython.display import display
-
-        shell = get_ipython()
-        shown_in = self.__dict__.get("_shown_in_cell")
-        if shell is not None and shown_in is not None:
-            object.__setattr__(self, "_shown_in_cell", None)
-            if shown_in == getattr(shell, "execution_count", None):
-                return
-        display({"text/html": self._repr_html_(), "text/plain": repr(self)}, raw=True)
 
     def _repr_html_(self):
         """The table in Jupyter and VS Code, with rows numbered from 1 (as everywhere in simplydata)."""

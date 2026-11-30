@@ -554,19 +554,24 @@ def _read_one(source, kind, size, label, sheet=None, fast=False, keep_fast=False
 def _one_value_more(found, source, kind, label, options):
     """A CSV whose lines have one value more than the line of names (pandas map, 2026-11-30). pandas reads the first
     value of each line as row labels, which simplydata tables do not keep, so a column would be lost or the values
-    would move one column over without a word. Two cases are told apart, both from the file itself:
+    would move one column over without a word. Two cases are told apart from the lines of the file themselves
+    (_ends_with_separator), never from the values pandas read:
 
-    * every line ends with a separator (a comma after the last value): read again without row labels, as pandas
-      read_csv(index_col=False) for such files, with a note;
-    * a real extra value at the start of each line: refused, with the way to read it (names for every value)."""
+    * every line of data ends with the separator (a comma after the last value): read again without row labels, as
+      pandas read_csv(index_col=False) for such files, with a note;
+    * otherwise the first value of each line is a row label, as R's write.table writes a table with its row names
+      (the line of names is one name short): pandas reads them as row labels, and they are left out, with a note
+      that says how to keep them as a column. The values stay under their own names."""
     if found.index.equals(pd.RangeIndex(len(found))) or "column_names" in options or "columns" in options:
         return found
-    if found.shape[1] and found.iloc[:, -1].isna().all():
+    width = found.shape[1]
+    names = [str(c) for c in found.columns]
+    sep = options.get("separator") or ("\t" if kind == "tsv" else _guess_separator(
+        _rewind(source), options.get("encoding", "utf-8"), options.get("skip_rows", 0), _compression(label)))
+    if found.index.nlevels == 1 and _ends_with_separator(source, sep, label, options, width):
         extra = _pandas_text_options(options)
         if "encoding" in options:
             extra["encoding"] = options["encoding"]
-        sep = options.get("separator") or ("	" if kind == "tsv" else _guess_separator(
-            _rewind(source), options.get("encoding", "utf-8"), options.get("skip_rows", 0), _compression(label)))
         if _compression(label) is not None:
             extra["compression"] = _compression(label)
         engine = {} if len(sep) == 1 else {"engine": "python"}
@@ -574,13 +579,74 @@ def _one_value_more(found, source, kind, label, options):
         print(f'Note: each line of "{label}" ends with "{sep}" after its last value, so the empty value at the end '
               "of each line was left out.")
         return again
-    width = found.shape[1]
-    names = [str(c) for c in found.columns]
-    raise SimplydataError(
-        f'Each line of "{label}" has one value more than its line of column names ({width} names, {width + 1} values), '
-        "so simplydata cannot tell which name goes with which value (pandas would read the first value of each line "
-        "as row labels, and simplydata tables keep none).\nGive a name for every value and skip the line of names, "
-        f'for example:  sdata.table("{label}", column_names=[{_quoted_names(["row", *names])}], skip_rows=1)')
+    more = found.index.nlevels
+    values = "one value" if more == 1 else f"{more} values"
+    labels = "the first value" if more == 1 else f"the first {more} values"
+    skip = options.get("skip_rows", 0) + 1
+    every = [*(["row"] if more == 1 else [f"row{i}" for i in range(1, more + 1)]), *names]
+    print(f'Note: each line of "{label}" has {values} more than its line of column names ({width} names, '
+          f"{width + more} values), as R's write.table writes its row names: {labels} of each line "
+          f"{'was' if more == 1 else 'were'} taken as row labels and left out, because simplydata tables keep no "
+          "row labels (they number the rows 1, 2, 3 ...). To keep them as a column, give a name for every value:  "
+          f'sdata.table("{label}", column_names=[{_quoted_names(every)}], skip_rows={skip})')
+    return found.reset_index(drop=True)
+
+
+def _raw_text(source, label, options) -> str | None:
+    """The whole text of a CSV or TSV file (a path, the bytes of a download, a .gz or a .zip), or None."""
+    import gzip
+    import zipfile
+
+    try:
+        compression = _compression(label)
+        data = source.getvalue() if isinstance(source, io.BytesIO) else None
+        if compression == "gzip":
+            with gzip.open(io.BytesIO(data) if data is not None else source, "rb") as fh:
+                data = fh.read()
+        elif compression == "zip":
+            with zipfile.ZipFile(io.BytesIO(data) if data is not None else source) as archive:
+                inside = [n for n in archive.namelist() if not n.endswith("/")]
+                if len(inside) != 1:
+                    return None
+                data = archive.read(inside[0])
+        elif data is None:
+            data = Path(source).read_bytes()
+        return data.decode(options.get("encoding", "utf-8"))
+    except (OSError, LookupError, UnicodeDecodeError, ValueError, TypeError, zipfile.BadZipFile):
+        return None
+
+
+def _ends_with_separator(source, sep, label, options, width) -> bool:
+    """True when every line of data of the file ends with the separator after its last value: the lines are read
+    from the file itself as pandas reads them (skip_rows=, skip_lines_starting_with=, blank lines and values in
+    double quotes, which may hold the separator or a line break), each holds one value more than the width names,
+    and the last character of the line is the separator, outside quotes. Anything else, or a file that cannot be
+    read here, gives False."""
+    text = _raw_text(source, label, options)
+    if text is None or len(sep) != 1:
+        return False
+    lines = text.splitlines()[options.get("skip_rows", 0) or 0:]
+    mark = options.get("skip_lines_starting_with")
+    last = [""]
+
+    def kept():
+        for line in lines:
+            if not line.strip() or (mark and line.startswith(mark)):
+                continue
+            last[0] = line
+            yield line
+
+    rows = csv.reader(kept(), delimiter=sep, quotechar='"')
+    try:
+        next(rows)  # the line of names
+        seen = 0
+        for row in rows:
+            if len(row) != width + 1 or row[-1] != "" or not last[0].endswith(sep):
+                return False
+            seen += 1
+    except (csv.Error, StopIteration):
+        return False
+    return seen > 0
 
 
 def _quoted_names(names) -> str:
@@ -758,7 +824,17 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
                     # Polars skip_rows= counts the rows left after the note lines are taken out; pandas
                     # skiprows= counts the lines as they are in the file. Polars skip_lines= counts those too.
                     extra["skip_lines"] = extra.pop("skip_rows")
-            fast_table = pl.read_csv(_rewind(source), separator=sep, infer_schema_length=10000, **extra)
+            try:
+                fast_table = pl.read_csv(_rewind(source), separator=sep, infer_schema_length=10000, **extra)
+            except Exception as error:  # noqa: BLE001 - only the one refusal below is handled here
+                if "more fields than defined" not in str(error):
+                    raise
+                # each line holds a value more than its line of names (a comma at every line end, or row labels as
+                # R's write.table writes them): pandas reads the file, and _one_value_more tells the two apart
+                found = _offset_times_as_dates(_read_text(source, kind, label, {**options, "separator": sep}),
+                                               label, options)
+                found = _one_value_more(found, source, kind, label, {**options, "separator": sep})
+                return pl_from(found) if keep_fast else found
         # A blank line: pandas read_csv skips it (skip_blank_lines=True), Polars read_csv makes it a row of empty
         # cells, the same row as a line of empty fields (",,"), which both keep. Polars has no option to skip blank
         # lines and its result cannot tell the two apart, so a file with a row of only empty cells is read by

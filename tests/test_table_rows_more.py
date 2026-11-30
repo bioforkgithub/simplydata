@@ -537,7 +537,7 @@ def test_round_to_errors(marks):
 
 
 def test_show(marks, marks_df, capsys):
-    assert marks.show() is marks  # F1: show() gives back the table, so a chain can go on
+    assert marks.show() is None
     out = capsys.readouterr().out
     assert out.count("Asha") == (marks_df["name"] == "Asha").sum()
     assert "subject" in out and "height" in out

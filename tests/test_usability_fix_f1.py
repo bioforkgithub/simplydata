@@ -230,13 +230,15 @@ def test_a_csv_with_a_comma_at_every_line_end_keeps_its_first_column(tmp_path, c
     assert table.as_list() == [{"a": "apple", "b": "bat", "c": 5.7}, {"a": "orange", "b": "cow", "c": 10.0}]
 
 
-def test_a_csv_with_one_value_more_than_names_is_refused_with_the_way_to_read_it(tmp_path):
+def test_a_csv_with_one_value_more_than_names_leaves_out_the_row_labels(tmp_path, capsys):
+    # review of F1: read as R's write.table writes such files (the first value of each line is a row label), no
+    # longer refused; every value stays under its own name, and the note says how to keep the labels
     path = tmp_path / "extra.csv"
     path.write_text("a,b,c\n4,apple,bat,5.7\n8,orange,cow,10\n")
-    with pytest.raises(SimplydataError) as found:
-        sdata.table(str(path))
-    assert 'Each line of "extra.csv" has one value more than its line of column names (3 names, 4 values)' in str(
-        found.value)
+    table = sdata.table(str(path))
+    assert ('Note: each line of "extra.csv" has one value more than its line of column names (3 names, 4 values)'
+            in capsys.readouterr().out)
+    assert table.as_list() == [{"a": "apple", "b": "bat", "c": 5.7}, {"a": "orange", "b": "cow", "c": 10.0}]
     table = sdata.table(str(path), column_names=["row", "a", "b", "c"], skip_rows=1)
     assert table.get_row(1) == {"row": 4, "a": "apple", "b": "bat", "c": 5.7}
 
@@ -339,14 +341,7 @@ def test_sdata_table_makes_columns_from_records():
     assert named.as_list() == [{"n": 1, "letter": "x"}, {"n": 2, "letter": "y"}]
 
 
-# ---------------------------------------------------------------- show words hand the table on; counts come back
-def test_show_words_give_back_the_table():
-    table = marks_table()
-    assert table.show(rows=2) is table
-    assert table.show_first_rows(3).show_last_rows(3) is table
-    assert table.show(rows=range(1, 3)) is table
-
-
+# ---------------------------------------------------------------- counts come back (show words: see the review tests)
 def test_count_empty_cells_in_gives_back_a_small_table():
     found = sdata.table(sdata.get_example("shop")).count_empty_cells_in()
     assert found.as_list() == [{"column": "date", "empty cells": 0}, {"column": "shop", "empty cells": 0},
@@ -364,3 +359,283 @@ def test_add_rows_from_takes_a_list_and_fills_missing_columns(engine, capsys):
     assert table.get_row(4) == {"a": 4, "b": None, "c": 9.5}
     table.undo()
     assert len(table) == 2
+
+
+# ================================================================ review of F1 (2026-11-30): each test below fails
+# on 26b2084 (the F1 head the review read, with main merged) and passes after the fix
+import builtins
+import code
+import contextlib
+import functools
+import io
+
+from simplydata import _errors
+from simplydata.table import _row_sentences
+from simplydata.table._row_sentences import why_no_row, written_reading
+
+SAME_OBJECT = "same object under a second name"
+
+
+def said_on_marks(condition, capsys):
+    marks_table().keep_rows_where(condition)
+    return capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- D3: a reason is said only when the table shows it
+def test_and_parts_that_each_match_some_rows_say_so(capsys):
+    out = said_on_marks("marks > 90 and class == 'C'", capsys)
+    assert ("Kept 0 of 54 rows where marks is above 90 and class is \"C\" (both must be true). No row met the "
+            "condition: each part matches some rows, but no row meets both.") in out
+    assert "the biggest is" not in out  # 98 is above 90: that is not why
+
+
+def test_a_part_that_no_row_matches_is_the_one_named(capsys):
+    out = said_on_marks("subject == 'Maths' and name == 'Nobody'", capsys)
+    assert 'No row met the condition: no cell in "name" is "Nobody". Its values:' in out
+    assert 'no cell in "subject"' not in out  # Maths is there
+
+
+def test_two_ranges_of_one_column_that_never_meet(capsys):
+    out = said_on_marks("marks > 50 and marks < 40", capsys)
+    assert "No row met the condition: each part matches some rows, but no row meets both." in out
+    assert "the biggest is" not in out
+
+
+def test_three_parts_that_each_match_some_rows(capsys):
+    out = said_on_marks("marks > 90 and class == 'C' and hours > 1", capsys)
+    assert "No row met the condition: each part matches some rows, but no row meets all of them." in out
+
+
+def test_plain_reasons_are_checked_on_the_table():
+    frame = marks_table()._frame  # marks go from 31 to 98
+    for option, value in [("above", 90), ("below", 40), ("at_least", 98), ("at_most", 31), ("equal_to", 61),
+                          ("between", [40, 60])]:
+        assert why_no_row(frame, "marks", option, value) == "", (option, value)
+    assert why_no_row(frame, "marks", "above", 98) == 'no value in "marks" is above 98: the biggest is 98.'
+    assert why_no_row(frame, "marks", "at_least", 99) == 'no value in "marks" is 99 or more: the biggest is 98.'
+    assert why_no_row(frame, "marks", "below", 31) == 'no value in "marks" is below 31: the smallest is 31.'
+    assert why_no_row(frame, "marks", "at_most", 30) == 'no value in "marks" is 30 or less: the smallest is 31.'
+    for option, value in [("equal_to", "Maths"), ("one_of", ["Maths", "Art"]), ("contains", "ath"),
+                          ("starts_with", "Ma"), ("ends_with", "ths")]:
+        assert why_no_row(frame, "subject", option, value) == "", (option, value)
+    assert why_no_row(frame, "subject", "equal_to", "maths", any_case=True) == ""
+    assert why_no_row(frame, "subject", "equal_to", "Art").startswith('no cell in "subject" is "Art".')
+
+
+def test_plain_condition_after_an_earlier_filter_reads_the_table_as_it_is(capsys):
+    table = marks_table()
+    table.keep_rows_where("class", is_equal_to="C")
+    capsys.readouterr()
+    table.keep_rows_where("marks", is_above=90)
+    assert 'No row met the condition: no value in "marks" is above 90: the biggest is 87.' in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- a value more on each line of a CSV
+def test_trailing_commas_are_found_in_the_lines_themselves(tmp_path, capsys):
+    path = tmp_path / "ends.csv"
+    path.write_text("made by a machine\n# a note\na,b,c\n1,2,3,\n# another note\n4,5,6,\n")
+    table = sdata.table(str(path), skip_rows=1, skip_lines_starting_with="#")
+    assert 'Note: each line of "ends.csv" ends with "," after its last value' in capsys.readouterr().out
+    assert table.as_list() == [{"a": 1, "b": 2, "c": 3}, {"a": 4, "b": 5, "c": 6}]
+
+
+def test_a_quoted_last_value_that_ends_with_a_comma_is_not_a_trailing_comma(tmp_path, capsys):
+    path = tmp_path / "quoted.csv"
+    path.write_text('a,b\nr1,1,"x,"\nr2,2,"y,"\n')
+    table = sdata.table(str(path))
+    assert table.as_list() == [{"a": 1, "b": "x,"}, {"a": 2, "b": "y,"}]
+    assert "taken as row labels" in capsys.readouterr().out
+
+
+R_NOTE = ('Note: each line of "{name}" has one value more than its line of column names (2 names, 3 values), '
+          "as R's "
+          "write.table writes its row names: the first value of each line was taken as row labels and left out, "
+          "because simplydata tables keep no row labels (they number the rows 1, 2, 3 ...). To keep them as a "
+          'column, give a name for every value:  sdata.table("{name}", column_names=["row", "a", "b"], skip_rows=1)')
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_r_write_table_files_are_read_without_moving_a_column(tmp_path, capsys, fast):
+    if fast:
+        pytest.importorskip("polars")
+    path = tmp_path / "rindex.csv"
+    path.write_text("a,b\nr1,1,2\nr2,3,4\n")
+    table = sdata.table(str(path), fast=fast)
+    assert R_NOTE.format(name="rindex.csv") in capsys.readouterr().out
+    assert table.as_list() == [{"a": 1, "b": 2}, {"a": 3, "b": 4}]
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_r_write_table_files_with_an_empty_last_column_are_not_trailing_commas(tmp_path, capsys, fast):
+    if fast:
+        pytest.importorskip("polars")
+    path = tmp_path / "rempty.csv"
+    path.write_text("a,b\nr1,1,NA\nr2,3,NA\n")
+    table = sdata.table(str(path), fast=fast)
+    out = capsys.readouterr().out
+    assert R_NOTE.format(name="rempty.csv") in out and "ends with" not in out
+    assert [table.get_row(1), table.get_row(2)] == [{"a": 1, "b": None}, {"a": 3, "b": None}]
+
+
+def test_trailing_commas_with_fast_give_no_raw_polars_error(tmp_path, capsys):
+    pytest.importorskip("polars")
+    path = tmp_path / "ends.csv"
+    path.write_text("a,b,c\n1,2,3,\n4,5,6,\n")
+    table = sdata.table(str(path), fast=True)
+    assert 'ends with "," after its last value' in capsys.readouterr().out
+    assert table.as_list() == [{"a": 1, "b": 2, "c": 3}, {"a": 4, "b": 5, "c": 6}]
+
+
+# ---------------------------------------------------------------- show words give back nothing, as print()
+def test_show_words_give_back_nothing():
+    table = marks_table()
+    assert table.show() is None
+    assert table.show(rows=2) is None
+    assert table.show(rows=range(1, 3)) is None
+    assert table.show_first_rows(3) is None
+    assert table.show_last_rows(3) is None
+    assert not hasattr(type(table), "_ipython_display_")  # Jupyter shows a table with _repr_html_, as before
+    assert "<table" in table._repr_html_()
+
+
+def test_a_show_word_in_the_python_prompt_shows_the_table_once():
+    shell = code.InteractiveInterpreter({"sdata": sdata})
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        shell.runsource('t = sdata.get_example("marks")')
+        shell.runsource("t.show_first_rows(2)", symbol="single")
+    assert "simplydata table:" not in out.getvalue()  # the prompt prints a result that is not None a second time
+    assert out.getvalue().count("Asha") == 2
+
+
+def test_show_words_do_not_import_ipython(monkeypatch):
+    table = marks_table()
+    asked = []
+    real = builtins.__import__
+
+    def watch(name, *args, **kwargs):
+        if name.split(".")[0] == "IPython":
+            asked.append(name)
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", watch)
+    with contextlib.redirect_stdout(io.StringIO()):
+        table.show_first_rows(2)
+        table.show_last_rows(2)
+        table.show(rows=2)
+    assert asked == []
+
+
+@pytest.mark.parametrize("rows", [float("inf"), 2.7, float("nan"), -1])
+def test_show_first_and_last_rows_need_a_whole_number(rows):
+    for word in ("show_first_rows", "show_last_rows"):
+        with pytest.raises(SimplydataError, match="a whole number such as 5"):
+            getattr(marks_table(), word)(rows)
+
+
+# ---------------------------------------------------------------- a list of columns is one step
+def test_a_list_of_columns_changes_nothing_when_a_later_column_fails(capsys):
+    table = sdata.table({"a": [1.0, None, 3.0], "b": [1.5, 2.0, None], "name": ["x", None, "z"]})
+    before = table.as_pandas()
+    with pytest.raises(SimplydataError) as found:
+        table.fill_empty_cells_in(["a", "name"], with_the="average")
+    assert 'with_the="average" needs numbers, but "name" is a text column' in str(found.value)
+    assert ('Nothing was changed: the step stopped at "name", so the columns before it were put back as they were.'
+            in str(found.value))
+    pd.testing.assert_frame_equal(table.as_pandas(), before)
+    capsys.readouterr()
+    table.show_steps()
+    assert capsys.readouterr().out == "No steps yet.\n"
+
+
+# ---------------------------------------------------------------- is_not_equal_to= a list
+def test_is_not_equal_to_a_list_points_to_what_was_meant():
+    with pytest.raises(SimplydataError) as found:
+        marks_table().remove_rows_where("class", is_not_equal_to=["A", "B"])
+    assert ('is_not_equal_to= takes one value. To remove the rows whose class is none of ["A", "B"], write '
+            'table.keep_rows_where("class", is_one_of=["A", "B"])') in str(found.value)
+    with pytest.raises(SimplydataError) as found:
+        marks_table().keep_rows_where("class", is_not_equal_to=["A", "B"])
+    assert ('is_not_equal_to= takes one value. To keep the rows whose class is none of ["A", "B"], write '
+            'table.remove_rows_where("class", is_one_of=["A", "B"])') in str(found.value)
+
+
+# ---------------------------------------------------------------- D1: the note only for the word's own call
+def test_no_same_table_note_when_the_word_is_called_by_another_function(capsys):
+    table = marks_table()
+    _errors._NOTED.discard(SAME_OBJECT)
+    out1 = list(map(table.keep_rows_where, ["marks > 50"]))
+    out2 = sorted(map(table.keep_rows_where, ["marks > 55"]), key=len)
+    out3 = sum(map(len, map(table.keep_rows_where, ["marks > 60"])))
+    out4 = functools.reduce(lambda part, condition: part.keep_rows_where(condition), ["marks > 65"], table)
+    assert "Note: out" not in capsys.readouterr().out
+    assert out1[0] is out2[0] is out4 is table and out3 > 0
+    del out1, out2, out4  # one other name of the table, as the note needs
+    small = table.keep_rows_where("marks", is_above=70)  # the word's own call still gets the note
+    assert "Note: small and table are now the same table" in capsys.readouterr().out
+    assert small is table
+
+
+def test_no_same_table_note_for_undo(capsys):
+    table = marks_table()
+    table.keep_rows_where("marks", is_above=50)
+    table.keep_rows_where("marks", is_above=60)
+    _errors._NOTED.discard(SAME_OBJECT)
+    earlier = table.undo()
+    assert "Note" not in capsys.readouterr().out
+    assert earlier is table
+
+
+# ---------------------------------------------------------------- D2: the old places still work for one release
+def test_three_values_in_the_old_places_still_work_with_a_note(capsys):
+    shop = sdata.table(sdata.get_example("shop"))
+    found = shop.find_average_of("sales", "date", "month")
+    out = capsys.readouterr().out
+    assert ('Note: the third value is read as every="month"; write it by name: table.find_average_of("sales", '
+            'for_each_group_in="date", every="month"). Without the name it will stop working in a later version.'
+            ) in out
+    assert found.as_list() == shop.find_average_of("sales", for_each_group_in="date", every="month").as_list()
+    with pytest.raises(SimplydataError, match="given twice"):
+        shop.find_average_of("sales", "date", "month", every="week")
+
+
+# ---------------------------------------------------------------- whole numbers with empty cells
+def test_whole_number_reading_is_in_the_help():
+    for word in ("get_cell_at", "get_row"):
+        assert "whole numbers with empty cells" in " ".join(getattr(sdata.table({"a": [1]}), word).__doc__.split())
+
+
+def test_empty_cells_look_the_same_in_every_number_column():
+    table = sdata.table({"n": [1, None, 3], "x": [1.5, None, 2.0]})
+    shown = repr(table)
+    assert "<NA>" not in shown and shown.count("NaN") == 2
+    assert "1.0" not in shown.splitlines()[2]  # whole numbers stay whole
+    assert "<NA>" not in table._repr_html_()
+
+
+# ---------------------------------------------------------------- written conditions: a year or a month; quotes
+@pytest.mark.parametrize("period", ["2026", "2026-02"])
+def test_a_written_year_or_month_means_the_whole_period(period, capsys):
+    plain = sdata.table(sdata.get_example("shop")).keep_rows_where("date", is_equal_to=period)
+    written = sdata.table(sdata.get_example("shop")).keep_rows_where(f"date == '{period}'")
+    pd.testing.assert_frame_equal(written.as_pandas(), plain.as_pandas())
+    others = sdata.table(sdata.get_example("shop")).keep_rows_where(f"date != '{period}'")
+    assert len(others) == 180 - len(plain)
+
+
+def test_text_with_double_quotes_is_shown_unambiguously(capsys):
+    table = sdata.table({"name": ['He said "hi"', "Ben"]})
+    table.keep_rows_where("name", is_equal_to='She said "no"')
+    out = capsys.readouterr().out
+    assert 'where name is "She said \\"no\\""' in out
+    assert 'no cell in "name" is "She said \\"no\\"". Its values: "He said \\"hi\\"", "Ben".' in out
+    table.undo()
+    capsys.readouterr()
+    table.keep_rows_where("name == 'She said \"no\"'")
+    assert 'where name is "She said \\"no\\""' in capsys.readouterr().out
+
+
+def test_the_names_kept_for_reading_back_do_not_grow():
+    for i in range(600):
+        written_reading(f"class == '{i}' and `my col` > {i}", ["class", "my col"])
+    assert len(_row_sentences._NAMES) <= 256

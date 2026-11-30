@@ -42,6 +42,7 @@ if TYPE_CHECKING:
     from ..numbers import Numbers
 
 import datetime as _dt
+import inspect
 import math
 
 import narwhals as nw
@@ -1570,6 +1571,42 @@ class SummaryWords:
                   "version.")
         return value
 
+    def _old_places(self, step: str, column, extra: tuple, **options):
+        """The options of a summary word given by place, the old way, for one release (D2): the second value is
+        for_each_group_in= (_second_value), and a third or later value is the option that stood in that place
+        before the options were named (every=, across=, ...), each said in a note. options are the word's options
+        in their old order, as given by name; gives back their values in that order."""
+        names = list(options)
+        values = dict(options)
+        if len(extra) > len(names):
+            shown = ", ".join(repr(v) for v in extra)
+            raise SimplydataError(f".{step}() takes the column first; the other options go by name (you gave "
+                                  f'{shown} after the column).\nFor example:  table.{step}("marks", '
+                                  f'for_each_group_in="class")   (with sdata.get_example("marks"))')
+        defaults = inspect.signature(getattr(type(self), step)).parameters
+        later = {}
+        for name, value in zip(names[1:], extra[1:]):
+            default, now = defaults[name].default, values[name]
+            if not (now is default or (isinstance(now, (str, bool, int, float)) and type(now) is type(default)
+                                       and now == default)):
+                raise SimplydataError(f".{step}() got {name}= given twice: by place ({value!r}) and by name "
+                                      f"({values[name]!r}). Give it once, by name: {name}={values[name]!r}.")
+            values[name] = later[name] = value
+        values[names[0]] = self._second_value(step, column, extra[:1], values[names[0]])
+        if later:
+            said = ", ".join(f"{name}={_quoted(value)}" for name, value in later.items())
+            call = ", ".join([_quoted(column), f"{names[0]}={_quoted(extra[0])}", said])
+            key = ("later values", step)
+            if key not in _NOTED:
+                _NOTED.add(key)
+                if len(later) == 1:
+                    print(f"Note: the third value is read as {said}; write it by name: table.{step}({call}). "
+                          "Without the name it will stop working in a later version.")
+                else:
+                    print(f"Note: the values after the second are read as {said}; write them by name: "
+                          f"table.{step}({call}). Without the names they will stop working in a later version.")
+        return tuple(values[name] for name in names)
+
     # ------------------------------------------------------------------ number words
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
     def find_average_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, interval=None,
@@ -1601,7 +1638,9 @@ class SummaryWords:
         """
         from .places import direction_note
 
-        for_each_group_in = self._second_value("find_average_of", column, extra, for_each_group_in)
+        for_each_group_in, every, across, interval, weights, with_totals = self._old_places(
+            "find_average_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
+            interval=interval, weights=weights, with_totals=with_totals)
         del extra
         if self._survey_on():
             self._survey_only("find_average_of", locals(), ("column", "for_each_group_in"))
@@ -1630,7 +1669,9 @@ class SummaryWords:
         "analytic".
         Under a survey design (use_survey_design) it gives the population median (R survey).
         """
-        for_each_group_in = self._second_value("find_median_of", column, extra, for_each_group_in)
+        for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
+            "find_median_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
+            interval=interval, weights=weights, weight_kind=weight_kind)
         del extra
         if self._survey_on():
             self._survey_only("find_median_of", locals(), ("column", "for_each_group_in"))
@@ -1659,7 +1700,9 @@ class SummaryWords:
         "(empty)", and count in the totals):
         table.find_total_of("count", for_each_group_in="shop", across="fruit", with_totals=True)
         """
-        for_each_group_in = self._second_value("find_total_of", column, extra, for_each_group_in)
+        for_each_group_in, every, across, with_totals = self._old_places(
+            "find_total_of", column, extra, for_each_group_in=for_each_group_in, every=every,
+            across=across, with_totals=with_totals)
         del extra
         if self._survey_on():
             self._survey_only("find_total_of", locals(), ("column", "for_each_group_in"))
@@ -1673,7 +1716,8 @@ class SummaryWords:
         table.find_smallest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
         across= and every= work as in find_average_of.
         """
-        for_each_group_in = self._second_value("find_smallest_of", column, extra, for_each_group_in)
+        for_each_group_in, every, across = self._old_places(
+            "find_smallest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
         del extra
         return self._summary("find_smallest_of", column, for_each_group_in, every, across)
 
@@ -1684,7 +1728,8 @@ class SummaryWords:
         table.find_biggest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
         across= and every= work as in find_average_of.
         """
-        for_each_group_in = self._second_value("find_biggest_of", column, extra, for_each_group_in)
+        for_each_group_in, every, across = self._old_places(
+            "find_biggest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
         del extra
         return self._summary("find_biggest_of", column, for_each_group_in, every, across)
 
@@ -1705,7 +1750,9 @@ class SummaryWords:
         it as how precise the row is, such as the number of values behind an average (NumPy
         cov(aweights=), as R sqrt(Hmisc::wtd.var(x, w, normwt = TRUE))).
         """
-        for_each_group_in = self._second_value("find_standard_deviation_of", column, extra, for_each_group_in)
+        for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
+            "find_standard_deviation_of", column, extra, for_each_group_in=for_each_group_in, every=every,
+            across=across, interval=interval, weights=weights, weight_kind=weight_kind)
         del extra
         if weights is not None:
             return self._weighted("find_standard_deviation_of", column, weights, for_each_group_in, every, across, interval,
@@ -1896,7 +1943,8 @@ class SummaryWords:
         group, the most common value, how many rows have it, its percent of the group's
         filled cells, and how many values share the top count.
         """
-        for_each_group_in = self._second_value("find_most_common_of", column, extra, for_each_group_in)
+        for_each_group_in, every = self._old_places(
+            "find_most_common_of", column, extra, for_each_group_in=for_each_group_in, every=every)
         del extra
         step = "find_most_common_of"
         example = 'table.find_most_common_of("days_absent", for_each_group_in="school")   (with sdata.get_example("school"))'
@@ -2137,7 +2185,8 @@ class SummaryWords:
         Empty cells are not counted (as pandas nunique()); a note says how many there were.
         Capital letters matter: "Apple" and "apple" are two values.
         """
-        for_each_group_in = self._second_value("count_different_values_in", column, extra, for_each_group_in)
+        for_each_group_in, every = self._old_places(
+            "count_different_values_in", column, extra, for_each_group_in=for_each_group_in, every=every)
         del extra
         step = "count_different_values_in"
         if not isinstance(column, str):

@@ -15,21 +15,27 @@ No new word, option, value or result-column name.
   `Kept 16 of 54 rows where marks is above 50 and class is "A" (both must be true). The table was changed
   (table.undo() takes it back).` A written condition is read back word by word ("or" says "either is enough",
   `40 <= marks < 60` says which ends are included); `is_between=` says "both included". The other words that keep
-  or remove rows add the same undo line. When no row is kept, the sentence says why where the table shows it: the
-  biggest value is below the one asked for, a text differs only in capitals (`capitals_matter=False`), or two
-  values of one column are joined by "and" (`class == 'A' and class == 'B'` can never both be true; for either,
-  `class in ['A', 'B']` or `is_one_of=["A", "B"]`). When the table had already lost rows to an earlier step (a loop
-  that filters the same table again), a note says so and shows `table.make_copy().keep_rows_where(...)`.
+  or remove rows add the same undo line. When no row is kept, the sentence says why where the table shows it, and
+  each reason is checked on the table before it is said: the biggest value is not above the one asked for, a text
+  differs only in capitals (`capitals_matter=False`), or two values of one column are joined by "and"
+  (`class == 'A' and class == 'B'` can never both be true; for either, `class in ['A', 'B']` or
+  `is_one_of=["A", "B"]`). For parts joined by "and", each part is counted on its own: a part's reason is given
+  only when that part alone matches no row, and when every part matches some rows the sentence says so ("each part
+  matches some rows, but no row meets both"). Text with double quotes in it is shown with `\"`.
+  When the table had already lost rows to an earlier step (a loop that filters the same table again), a note says
+  so and shows `table.make_copy().keep_rows_where(...)`.
 - **A changed table under a second name** (D1). simplydata words still change the table itself and give it back, so
   chains keep working. When the result is stored under a new name (`small = table.keep_rows_where(...)`), one note
   per session says that `small` and `table` are now the same table and shows the pandas way to keep a separate one:
   `small = table.make_copy().keep_rows_where(...)`. It is found from the code that called the word (the store
   straight after the call, and exactly one other name of the table), in scripts, functions and notebook cells;
-  when that is not certain, nothing is printed.
+  when that is not certain, nothing is printed. The call must be the word's own (`list(map(table.keep_rows_where,
+  ...))`, `sorted`, `sum` and `functools.reduce` give no note), and `undo()` never gives it.
 - **Options after the column are named** (D2). `find_average_of("marks", "class")` still works for one release,
   with a note: `the second value is read as for_each_group_in="class"; write it by name`. When the second value is
   a number column (`find_average_of("marks", "hours")`, likely meaning two columns) the word stops and shows both
-  readings. The same for `find_median_of`, `find_total_of`, `find_smallest_of`, `find_biggest_of`,
+  readings. The old three-place calls (`find_average_of("sales", "date", "month")`, the third value read as
+  `every=`) also still work for one release, with a note. The same for `find_median_of`, `find_total_of`, `find_smallest_of`, `find_biggest_of`,
   `find_standard_deviation_of`, `find_most_common_of` and `count_different_values_in`.
 - **Never a raw Python error** (rule 4). A word called with a value missing or one too many now says so in plain
   words, with an example (still a `TypeError` for Python tools). A new test calls every word of a table, a list,
@@ -46,24 +52,30 @@ No new word, option, value or result-column name.
 - **A list of columns** works in `fill_empty_cells_in`, `turn_into_numbers`, `turn_into_dates`, `turn_into_text`,
   `turn_into_lowercase`, `turn_into_uppercase`, `turn_into_title_case`, `turn_into_categories`,
   `remove_extra_spaces_in`, `replace_values_in`, `replace_text_in` and `change_column` (with `value=`): the same step
-  on each column, one sentence each, one step for `undo()`.
-- **Reading files.** A CSV whose lines end with a comma keeps its first column (with a note); one whose lines have a
-  real extra value at the start is refused with the way to read it, instead of losing or shifting a column. Spaces
+  on each column, one sentence each, one step for `undo()`. It is one step also when it stops: if a later
+  column cannot be changed, the table and its steps are put back, and the message says that nothing was changed.
+- **Reading files.** A CSV whose lines have one value more than its line of names is told apart from the lines
+  themselves: when every line ends with the separator (a comma after the last value), the empty last value is left
+  out and the first column kept (with a note); otherwise the first value of each line is read as a row label, as R's
+  `write.table` writes row names, and left out with a note that shows how to keep it as a column. No column is
+  lost or moved over, on either engine (`fast=True` too). Spaces
   around column names (`a, b, c`) are taken off, with a note. `column_names=` on a file that has its own line of
   names says that the first row looks like names. `describe_columns` works on tables with columns called "b" or
   "c" (it stopped with a raw DuplicateError).
 - **Whole numbers with empty cells stay whole** in `show`, `show_first_rows`, `show_last_rows`, `get_row` and
-  `get_cell_at` (56, not 56.0), as pandas' nullable whole numbers show them.
+  `get_cell_at` (56, not 56.0), as Polars keeps them; their empty cells are shown as NaN, as in the other number
+  columns.
 - **Dates.** `is_equal_to="2024"` on a date column means the whole year and `"2024-03"` the whole month; the ends of
-  `is_between=` work the same way. `turn_into_dates` reads times with a UTC offset (`2024-03-01T10:00:00Z`,
+  `is_between=` work the same way, and so do written conditions (`date == '2024'`, `date != '2024-03'`). `turn_into_dates` reads times with a UTC offset (`2024-03-01T10:00:00Z`,
   `+02:00`) as times on the UTC clock instead of emptying them, and on a Polars table gives days (Polars `Date`)
   when no cell has a time.
 - **Putting values into a table.** `add_column(value=[...])` takes a list, a range or numbers with one value for each
   row, and `value=None` makes an empty column; `sdata.table()` makes one column for each field from a list of
   dicts, named tuples, dataclasses or a NumPy record array, and from a list of tuples with `column_names=`.
-- **Show words hand the table on.** `show()`, `show_first_rows()` and `show_last_rows()` give back the table, so
-  `table.show_first_rows(3).show_last_rows(3)` works (in Jupyter a table just shown is not shown twice);
-  `count_empty_cells_in()` gives back a small table ("column", "empty cells") as well as printing.
+- **Counts come back.** `count_empty_cells_in()` gives back a small table ("column", "empty cells") as well as
+  printing. `show()`, `show_first_rows()` and `show_last_rows()` still give back nothing, as `print()` and Polars
+  `show()` do (owner's decision, 2026-11-30), so the Python prompt shows a table once; `show_first_rows(2.7)` and
+  an endless number stop with a plain message.
 - **Stacking tables.** `add_rows_from([first, second])` adds the rows of several tables; tables with different
   columns are stacked with empty cells where a column is missing, and a note names those columns.
 

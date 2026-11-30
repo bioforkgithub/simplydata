@@ -20,7 +20,7 @@ import numbers
 import re
 
 
-from .conditions import _CONTAINS, _empty_in, _is_number, _kind, _say
+from .conditions import _CONTAINS, _ConditionReader, _count_in, _empty_in, _is_number, _kind, _say
 
 UNDO_HINT = "The table was changed (table.undo() takes it back)."
 
@@ -39,6 +39,7 @@ def changed_hint(before: int, after: int) -> str:
 
 # ---------------------------------------------------------------------------- a written condition, read back
 _NAMES: dict = {}  # stand-in -> column name, for columns named like Python words ("class") or in backticks
+_NAMES_KEPT = 256  # the stand-ins are made from the names themselves, and forgotten when there are more than this
 
 
 def _tree(text: str, columns=()):
@@ -46,9 +47,11 @@ def _tree(text: str, columns=()):
     columns named like Python words (class) become stand-ins, and gene contains 'bla' becomes 'bla' in gene."""
     if not isinstance(text, str):
         return None
+    if len(_NAMES) > _NAMES_KEPT:
+        _NAMES.clear()
 
     def stand_in(name):
-        key = f"_simplydata_name_{len(_NAMES)}_"
+        key = f"_simplydata_name_{name.encode('utf-8').hex()}_"  # the same name always gets the same stand-in
         _NAMES[key] = name
         return key
 
@@ -206,7 +209,33 @@ def why_no_row(frame, column, option, value, any_case: bool = False) -> str:
         return ""
 
 
+def _comparable(found, wanted):
+    """found (a value of the column) and wanted (the value asked for) as values Python can compare: a pandas
+    Timestamp as a datetime, and a date as midnight of that day when the other side has a time."""
+    if hasattr(found, "to_pydatetime"):
+        found = found.to_pydatetime()
+    if hasattr(wanted, "to_pydatetime"):
+        wanted = wanted.to_pydatetime()
+
+    def day_only(v):
+        return isinstance(v, _dt.date) and not isinstance(v, _dt.datetime)
+
+    if day_only(found) and isinstance(wanted, _dt.datetime):
+        found = _dt.datetime.combine(found, _dt.time(), tzinfo=wanted.tzinfo)
+    elif day_only(wanted) and isinstance(found, _dt.datetime):
+        wanted = _dt.datetime.combine(wanted, _dt.time(), tzinfo=found.tzinfo)
+    return found, wanted
+
+
+def _said(value) -> str:
+    """A number or a date as the sentence says it."""
+    return _number_text(value) if isinstance(value, numbers.Real) and not isinstance(value, bool) else _say(value)
+
+
 def _why_no_row(frame, column, option, value, any_case):
+    """Each reason is checked on the table before it is said (D3): "the biggest is 98" only when 98 is not above the
+    value asked for, "no cell is "Art"" only when no cell is. When the check does not hold, or cannot be made, the
+    answer is "" (nothing is said)."""
     if column not in frame.columns:
         return ""
     if not len(_filled(frame, column)):
@@ -215,20 +244,36 @@ def _why_no_row(frame, column, option, value, any_case):
     if kind in ("number", "date") and option in ("above", "below", "at_least", "at_most", "between", "after",
                                                    "before", "equal_to"):
         low, high = _range(frame, column)
-        if hasattr(low, "to_pydatetime"):
-            low, high = low.to_pydatetime(), high.to_pydatetime()
-        spread = f'the values in "{column}" go from {_number_text(low)} to {_number_text(high)}.'
+        low, high = _comparable(low, high)
+        spread = f'the values in "{column}" go from {_said(low)} to {_said(high)}.'
+        values = _filled(frame, column).unique().to_list()
+        if option == "between":
+            if not isinstance(value, (list, tuple)) or len(value) != 2 or any(isinstance(v, str) for v in value):
+                return ""  # a year or a month ("2024-01"): not checked here, so not said
+            first, second = sorted(value)
+            if any(_comparable(v, first)[0] >= _comparable(v, first)[1]
+                   and _comparable(v, second)[0] <= _comparable(v, second)[1] for v in values):
+                return ""
+            return f'no value in "{column}" is between {_said(first)} and {_said(second)}; {spread}'
+        if isinstance(value, str) or value is None or (isinstance(value, float) and math.isnan(value)):
+            return ""  # a year or a month ("2024"), or nothing to compare: not checked, so not said
+        high_c, wanted = _comparable(high, value)
+        low_c, _ = _comparable(low, value)
         if option in ("above", "after"):
-            return f'no value in "{column}" is {option} {_number_text(value)}: the biggest is {_number_text(high)}.'
+            return (f'no value in "{column}" is {option} {_said(value)}: the biggest is {_said(high)}.'
+                    if high_c <= wanted else "")
         if option in ("below", "before"):
-            return f'no value in "{column}" is {option} {_number_text(value)}: the smallest is {_number_text(low)}.'
+            return (f'no value in "{column}" is {option} {_said(value)}: the smallest is {_said(low)}.'
+                    if low_c >= wanted else "")
         if option == "at_least":
-            return f'no value in "{column}" is {_number_text(value)} or more: the biggest is {_number_text(high)}.'
+            return (f'no value in "{column}" is {_said(value)} or more: the biggest is {_said(high)}.'
+                    if high_c < wanted else "")
         if option == "at_most":
-            return f'no value in "{column}" is {_number_text(value)} or less: the smallest is {_number_text(low)}.'
-        if option == "equal_to" and kind == "number" and isinstance(value, numbers.Real) and not math.isnan(value):
-            return f'no cell in "{column}" is exactly {_number_text(value)}; {spread}'
-        return spread
+            return (f'no value in "{column}" is {_said(value)} or less: the smallest is {_said(low)}.'
+                    if low_c > wanted else "")
+        if any(_comparable(v, value)[0] == wanted for v in values):
+            return ""
+        return f'no cell in "{column}" is exactly {_said(value)}; {spread}'
     if kind == "text" and option in ("equal_to", "one_of", "contains", "starts_with", "ends_with"):
         texts = list(value) if option == "one_of" and isinstance(value, (list, tuple, set)) else [value]
         texts = [t for t in texts if isinstance(t, str)]
@@ -237,20 +282,20 @@ def _why_no_row(frame, column, option, value, any_case):
         what = {"equal_to": "is", "one_of": "is one of", "contains": "contains", "starts_with": "starts with",
                 "ends_with": "ends with"}[option]
         asked = ", ".join(_say(t) for t in texts)
-        if not any_case:
-            if option in ("equal_to", "one_of"):
-                close = _same_but_capitals(frame, column, texts)
-            else:
-                test = {"contains": lambda v, t: t.casefold() in v.casefold(),
-                        "starts_with": lambda v, t: v.casefold().startswith(t.casefold()),
-                        "ends_with": lambda v, t: v.casefold().endswith(t.casefold())}[option]
-                close = [v for v in _filled(frame, column).unique(maintain_order=True).to_list()
-                         if isinstance(v, str) and any(test(v, t) for t in texts)][:3]
-            if close:
-                shown = ", ".join(_say(c) for c in close)
-                return (f'no cell in "{column}" {what} {asked} with these capitals, but {shown} '
-                        f"{'differs' if len(close) == 1 else 'differ'} only in capitals: capitals_matter=False "
-                        "matches both.")
+        test = {"equal_to": lambda v, t: v == t, "one_of": lambda v, t: v == t,
+                "contains": lambda v, t: t in v, "starts_with": lambda v, t: v.startswith(t),
+                "ends_with": lambda v, t: v.endswith(t)}[option]
+        present = [v for v in _filled(frame, column).unique(maintain_order=True).to_list() if isinstance(v, str)]
+        if any(test(v, t) for v in present for t in texts):
+            return ""  # a cell does match: that is not why
+        if any(test(v.casefold(), t.casefold()) for v in present for t in texts):
+            if any_case:
+                return ""
+            close = [v for v in present if any(test(v.casefold(), t.casefold()) for t in texts)][:3]
+            shown = ", ".join(_say(c) for c in close)
+            return (f'no cell in "{column}" {what} {asked} with these capitals, but {shown} '
+                    f"{'differs' if len(close) == 1 else 'differ'} only in capitals: capitals_matter=False "
+                    "matches both.")
         if option in ("equal_to", "one_of"):
             return f'no cell in "{column}" {what} {asked}. Its values: {_some_values(frame, column)}.'
         return f'no cell in "{column}" {what} {asked}.'
@@ -297,9 +342,51 @@ def why_no_row_written(frame, text: str) -> str:
         return ""
 
 
+def _part_text(node) -> str | None:
+    """One part of a written condition as text the condition reader reads, with column names in backticks."""
+    try:
+        text = ast.unparse(node)
+    except Exception:  # noqa: BLE001 - then the part is not counted
+        return None
+    for key, name in _NAMES.items():
+        text = text.replace(key, f"`{name}`")
+    return text
+
+
+def _rows_meeting(frame, node) -> int | None:
+    """How many rows meet one part of a written condition on its own (read as keep_rows_where reads it), or None
+    when it cannot be counted."""
+    text = _part_text(node)
+    if text is None:
+        return None
+    try:
+        true, _ = _ConditionReader(text, frame).read()
+        return _count_in(frame, true)
+    except Exception:  # noqa: BLE001 - a reason is a help; not counted, nothing said
+        return None
+
+
+def _part_reason(frame, part) -> str:
+    """The reason one part that no row meets gives, checked on the table; "" when there is none to say."""
+    found = _plain_part(part)
+    if found is None or found[0] not in frame.columns:
+        return ""
+    column, option, value = found
+    value = [_date_value(frame, column, v) for v in value] if option == "one_of" else _date_value(frame, column,
+                                                                                                value)
+    if option != "one_of" and value is None:
+        return ""
+    return why_no_row(frame, column, option, value)
+
+
 def _why_no_row_written(frame, text):
+    """Why no row meets a written condition. For parts joined by "and", each part is counted on its own: the reason
+    of a part is given only when that part alone matches no row; when every part matches some rows, the sentence
+    says so (only all of them together match none)."""
     tree = _tree(text, frame.columns)
     if tree is None:
+        return ""
+    if isinstance(tree, ast.BoolOp) and isinstance(tree.op, ast.Or):
         return ""
     parts = tree.values if isinstance(tree, ast.BoolOp) and isinstance(tree.op, ast.And) else [tree]
     equal: dict = {}
@@ -317,21 +404,19 @@ def _why_no_row_written(frame, text):
             both = "both" if len(values) == 2 else "all"
             return (f"{said} can never {both} be true in one row: for either, write \"{column} in [{listed}]\" "
                     f'or keep_rows_where("{column}", is_one_of=[{shown}]).')
-    if isinstance(tree, ast.BoolOp) and isinstance(tree.op, ast.Or):
+    if len(parts) == 1:
+        return _part_reason(frame, tree)
+    counts = [_rows_meeting(frame, part) for part in parts]
+    if None in counts:
         return ""
-    for part in parts:  # one part that no row meets explains it
-        found = _plain_part(part)
-        if found is None or found[0] not in frame.columns:
-            continue
-        column, option, value = found
-        value = [_date_value(frame, column, v) for v in value] if option == "one_of" else _date_value(frame, column,
-                                                                                                    value)
-        if option != "one_of" and value is None:
-            continue
-        reason = why_no_row(frame, column, option, value)
-        if reason:
-            return reason
-    return ""
+    for part, count in zip(parts, counts):  # the first part that no row meets on its own explains it
+        if count == 0:
+            reason = _part_reason(frame, part)
+            if reason:
+                return reason
+            words = _words(part)
+            return f"no row meets this part on its own: {words}." if words else ""
+    return f"each part matches some rows, but no row meets {'both' if len(parts) == 2 else 'all of them'}."
 
 
 def earlier_filter_note(history, step: str) -> str:

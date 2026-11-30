@@ -11,6 +11,10 @@ happens in a session, one note says so, with the real names and the real word:
 How it is found, without guessing:
 
   * the word changed the object (its undo list has a new last step) and gave the same object back;
+  * the call running in your code is the word's own call: the instruction that put the called thing on the stack is
+    LOAD_ATTR (or LOAD_METHOD, Python 3.10 and 3.11) with the word's name, found by counting back over the values the
+    call takes (dis.stack_effect). So list(map(table.keep_rows_where, ...)), sorted(...), sum(...) and
+    functools.reduce(...), which call the word from inside another function, give no note;
   * your code stores the result at once: in the code of the frame that called the word, the instruction after the
     call (f_lasti, the instruction running) is STORE_NAME, STORE_FAST, STORE_GLOBAL or STORE_DEREF (Python's dis
     module; a script, a function, a closure and a Jupyter or IPython cell all store this way);
@@ -20,7 +24,8 @@ How it is found, without guessing:
     last results in IPython are called _, __, _1 ...).
 
 Anything else (the result used in a chain, passed on, stored in a list, two other names of the same object, the
-code not readable) prints nothing.
+code not readable) prints nothing. Words for which "make_copy().word()" is no help never give the note (_NOT_FOR):
+undo() takes back a step of this very table, and its result is that table by design.
 """
 
 from __future__ import annotations
@@ -34,6 +39,10 @@ from ._errors import _NOTED, _in_package
 
 _STORES = ("STORE_NAME", "STORE_FAST", "STORE_GLOBAL", "STORE_DEREF", "STORE_FAST_LOAD_FAST", "STORE_FAST_STORE_FAST")
 _KEY = "same object under a second name"
+_NOT_FOR = frozenset({"undo"})  # words whose result is meant to be the same table: no note
+_LOADS = ("LOAD_ATTR", "LOAD_METHOD")  # how a method is put on the stack (LOAD_METHOD up to Python 3.11)
+_SKIPPED = ("PRECALL", "KW_NAMES", "CACHE", "EXTENDED_ARG", "NOP")  # no value of their own before a call
+_JUMPS = frozenset(dis.hasjrel) | frozenset(dis.hasjabs)
 # the words that make the note on each kind of object: (the same ..., changes ... itself, a separate ...)
 _WORDS = {"table": ("the same table", "simplydata changes the table itself", "For a separate table")}
 
@@ -45,14 +54,47 @@ def _instructions(code) -> tuple:
     return [i.offset for i in found], found
 
 
-def _stored_under(frame) -> str | None:
+def _calls_the_word(found, place: int, word: str) -> bool:
+    """True when the call at found[place] calls an attribute named word (table.word(...)).
+
+    The values the call takes (its arguments, and for CALL_KW / CALL_FUNCTION_KW the tuple of names) are counted
+    back with dis.stack_effect; the instruction before them put the called thing on the stack. Anything that cannot
+    be counted for sure (a jump inside the arguments, *args) gives False, so no note."""
+    call = found[place]
+    if call.opname == "CALL_FUNCTION_EX" or call.arg is None:
+        return False
+    wanted = call.arg + (1 if call.opname in ("CALL_KW", "CALL_FUNCTION_KW") else 0)
+    pushed, i = 0, place - 1
+    while i >= 0 and pushed < wanted:
+        step = found[i]
+        if step.opcode in _JUMPS or getattr(step, "is_jump_target", False):
+            return False
+        if step.opname not in _SKIPPED or (step.opname == "PRECALL" and i != place - 1):
+            try:
+                if step.opcode >= dis.HAVE_ARGUMENT:
+                    pushed += dis.stack_effect(step.opcode, step.arg, jump=False)
+                else:
+                    pushed += dis.stack_effect(step.opcode, jump=False)
+            except ValueError:
+                return False
+        i -= 1
+    while i >= 0 and found[i].opname in _SKIPPED:
+        i -= 1
+    return (pushed == wanted and i >= 0 and found[i].opname in _LOADS and found[i].argval == word
+            and not getattr(found[i], "is_jump_target", False))
+
+
+def _stored_under(frame, word: str | None = None) -> str | None:
     """The name the running call's result is stored under at once, or None.
 
     While a call runs, f_lasti is the call instruction or one of the cache entries after it (Python 3.12 gives the
-    last one), so the running instruction is the last one that starts at or before f_lasti."""
+    last one), so the running instruction is the last one that starts at or before f_lasti. With word, the running
+    call must be a call of that word itself (not of a function that calls it, such as map or sorted)."""
     offsets, found = _instructions(frame.f_code)
     place = bisect.bisect_right(offsets, frame.f_lasti) - 1
     if place < 0 or place + 1 >= len(found) or not found[place].opname.startswith("CALL"):
+        return None
+    if word is not None and not _calls_the_word(found, place, word):
         return None
     after = found[place + 1]
     if after.opname not in _STORES:
@@ -83,7 +125,7 @@ def _your_frame():
 
 def same_object_note(obj, word: str) -> None:
     """Print the note (once per session) when the changed object was just stored under a second name."""
-    if _KEY in _NOTED:
+    if _KEY in _NOTED or word in _NOT_FOR:
         return
     kind = getattr(type(obj), "_same_object_kind", None)
     if kind not in _WORDS:
@@ -92,7 +134,7 @@ def same_object_note(obj, word: str) -> None:
         frame = _your_frame()
         if frame is None:
             return
-        target = _stored_under(frame)
+        target = _stored_under(frame, word)
         if target is None:
             return
         own, outer = _names_of(obj, frame)

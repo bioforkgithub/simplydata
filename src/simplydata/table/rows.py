@@ -35,7 +35,7 @@ from ._row_sentences import (changed_hint, earlier_filter_note, plain_condition_
                              why_no_row_written, written_reading)
 from .conditions import (
     _NOT_GIVEN, _ConditionReader, _condition_error, _count_in, _empty_in, _is_number, _kind,
-    _looks_like_number, _on_clock_of, _rows, _say, empty_cells_note,
+    _looks_like_number, _on_clock_of, _period, _rows, _say, empty_cells_note, period_ends,
 )
 
 # Conditions for keep_rows_where() / remove_rows_where(), in the order they are listed in messages.
@@ -212,25 +212,13 @@ def _lists_read(step: str, column, options: dict) -> dict:
     if isinstance(options.get("not_equal_to"), listed):
         values = list(options["not_equal_to"])
         other = "remove_rows_where" if step == "keep_rows_where" else "keep_rows_where"
+        verb = "keep" if step == "keep_rows_where" else "remove"  # what the call meant, said the other way round
         raise SimplydataError(
-            f"is_not_equal_to= takes one value. For the rows whose {column} is none of {_values_code(values)}, write "
-            f'table.{other}("{column}", is_one_of={_values_code(values)})' if step in ("keep_rows_where",
-                                                                                    "remove_rows_where")
+            f"is_not_equal_to= takes one value. To {verb} the rows whose {column} is none of {_values_code(values)}, "
+            f'write table.{other}("{column}", is_one_of={_values_code(values)})' if step in ("keep_rows_where",
+                                                                                          "remove_rows_where")
             else f"is_not_equal_to= takes one value, not a list ({_values_code(values)}).")
     return options
-
-
-def _period(value):
-    """(year, month or None) for a date written as a year ("2024") or a year and month ("2024-03"), else None."""
-    if not isinstance(value, str):
-        return None
-    found = re.fullmatch(r"\s*(\d{4})(?:-(\d{1,2}))?\s*", value)
-    if not found:
-        return None
-    month = int(found.group(2)) if found.group(2) else None
-    if month is not None and not 1 <= month <= 12:
-        return None
-    return int(found.group(1)), month
 
 
 def _iso_or_same(value):
@@ -484,7 +472,10 @@ class RowWords:
     def _each_column(self, step: str, columns, given: dict):
         """A word that changes one column, given a list of columns (pandas map, 2026-11-30): the same step on each
         column in turn, as pandas df[["a", "b"]] = ..., with one sentence for each column and one step for undo()
-        (and show_steps). given holds the word's other options, as written."""
+        (and show_steps). given holds the word's other options, as written.
+
+        It is one step also when it stops: if a later column cannot be changed, the table and its steps are put back
+        as they were before the call, and the message says that nothing was changed."""
         names = list(columns)
         if not names or not all(isinstance(n, str) for n in names):
             raise SimplydataError(f".{step}() takes a column name in quotes, or a list of names, such as "
@@ -492,12 +483,29 @@ class RowWords:
         self._need_columns(*names)
         if len(set(names)) != len(names):
             raise SimplydataError(f".{step}() got a column twice in its list: {names!r}. Name each column once.")
-        before, last = self._frame, (self._history[-1] if self._history else None)
+        before, steps, changed_at = self._frame, list(self._history), self.__dict__.get("_changed_at")
         word = getattr(self, step)
+
+        def put_back():
+            object.__setattr__(self, "_frame", before)
+            self._history[:] = steps
+            object.__setattr__(self, "_changed_at", changed_at)
+
         for name in names:
-            word(name, **given)
-        while self._history and self._history[-1] is not last:
-            self._history.pop()
+            try:
+                word(name, **given)
+            except SimplydataError as error:
+                put_back()
+                if name == names[0]:
+                    raise
+                said = error.args[0] if error.args and isinstance(error.args[0], str) else str(error)
+                error.args = (f'{said}\nNothing was changed: the step stopped at "{name}", so the columns before '
+                              "it were put back as they were.", *error.args[1:])
+                raise
+            except BaseException:
+                put_back()
+                raise
+        self._history[:] = steps
         if self._frame is before:
             return self
         return self._one_step(f"{step}({_values_code(names)})", before)
@@ -577,15 +585,7 @@ class RowWords:
 
     def _period_ends(self, column: str, period: tuple):
         """(first moment, first moment after) of a year or a month, on the column's own kind and clock."""
-        year, month = period
-        start = _dt.datetime(year, month or 1, 1)
-        stop = _dt.datetime(year + 1, 1, 1) if not month else (
-            _dt.datetime(year + 1, 1, 1) if month == 12 else _dt.datetime(year, month + 1, 1))
-        dtype = self._frame.schema[column]
-        if dtype == nw.Datetime:
-            polars = self._frame.implementation.is_polars()
-            return _on_clock_of(start, dtype, polars), _on_clock_of(stop, dtype, polars)
-        return start.date(), stop.date()
+        return period_ends(self._frame, column, period)
 
     def _date_value(self, option: str, column: str, value):
         is_datetime = self._frame.schema[column] == nw.Datetime
@@ -2431,8 +2431,8 @@ class RowWords:
         A table with more than 1,000 rows shows its first 1,000; choose another number with rows=.
         rows=range(3, 6) shows rows 3, 4 and 5, and rows=[3, 5, 9] those rows in that order, counting from 1 (as
         df.iloc[2:5] in pandas). Each row can be listed once, as in keep_rows_by_position(). Rows are numbered from
-        1, the numbers keep_rows_by_position() takes. The table does not change, and show() gives it back, so a
-        chain can go on: table.show(rows=3).find_average_of("marks").
+        1, the numbers keep_rows_by_position() takes. The table does not change; show() only shows (as print() and
+        Polars show() do) and gives back nothing.
         """
         import pandas as pd
 
@@ -2444,7 +2444,7 @@ class RowWords:
             with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
                 _show_native(numbered_at(self._frame[positions], positions, whole_from=self._frame))
             print(f"({picked.words()} of {total}; the table did not change)")
-            return self._shown()
+            return None
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
             raise SimplydataError(
                 f"rows= needs a whole number of rows: how many rows to show from the top, like rows=10, or which rows, like rows=range(3, 6) "
@@ -2456,7 +2456,7 @@ class RowWords:
             _show_native(numbered(part, whole_from=self._frame))
         if len(part) < total:
             print(f"(the first {_rows(len(part))} of {total}; table.show(rows={total}) shows them all)")
-        return self._shown()
+        return None
 
     # ================================================================== biggest and smallest
     def _for_each(self, step: str, for_each, column, example: str) -> list:

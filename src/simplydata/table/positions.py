@@ -226,6 +226,8 @@ class PositionWords:
         table.get_row(3)   (with sdata.get_example("marks"))
         table.get_row("last") is the last row. Empty cells become None. The table does not change.
         As pandas df.iloc[2].to_dict() and Polars df.row(2, named=True).
+        A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps
+        such a column as decimals (56.0); once its empty cells are filled, pandas may keep it as decimals.
         """
         example = 'table.get_row(3)   (with sdata.get_example("marks"))'
         if position is None:
@@ -252,6 +254,8 @@ class PositionWords:
         table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))
         row="last" is the last row. An empty cell gives None, with a note. The table does not
         change. As pandas df.at[2, "marks"] and Polars df.item(2, "marks").
+        A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps
+        such a column as decimals (56.0); once its empty cells are filled, pandas may keep it as decimals.
         row=range(3, 6) gives the cells of rows 3, 4 and 5, and row=[3, 5, 9] those rows in that order (counting
         from 1): sdata.number_list for a column of numbers, else a plain list (as pandas df["marks"].iloc[2:5]).
         """
