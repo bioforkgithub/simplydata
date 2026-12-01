@@ -872,6 +872,9 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
         _CALLS.depth = getattr(_CALLS, "depth", 0) + 1
         try:
             result = func(*args, **fixed)
+            fits = getattr(type(args[0]), "_check_fits_now", None) if outer and args else None
+            if fits is not None:  # a chart word that does not fit the chart stops here, not at save() (C6)
+                fits(args[0], func.__name__, last_step)
             if note:
                 from .table._same_line import first_time_on_this_line
 

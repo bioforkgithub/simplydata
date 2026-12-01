@@ -59,9 +59,30 @@ LAYER_KINDS = {name: name for name in ("all_dots", "area", "bars", "boxes", "con
 LAYER_KINDS.update({"count_bars": "bars", "draw_event_lines": "event_lines", "draw_hexagon_bins": "hexagon_bins",
                     "draw_lines_3d": "lines_3d", "draw_residual_dots": "residual_dots", "draw_wind_rose": "wind_rose",
                     "draw_time_bars": "time_bars", "heatmap": "heatmap", "pie": "pie"})
+# drawing words that always leave a layer of their own kind (cross-talk sweep 2026-12-01, C6): fit_line after them,
+# or before them, is told at the word
+LAYER_KINDS.update({name: name for name in ("draw_difference_dots", "draw_forest_plot", "draw_funnel_plot",
+                                            "draw_trade_off_curve", "survival_curves")})
+LAYER_KINDS.update({"answer_bars": "draw_answer_bars", "cluster_tree": "draw_cluster_tree",
+                    "richness_curves": "draw_richness_curves", "threshold_check": "draw_threshold_check",
+                    "variogram": "draw_variogram", "draw_sticks_3d": "sticks_3d"})
 NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
                "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
                "error_bars": {"dots", "lines", "polar", "dots_3d"}, "fit_distribution": {"histogram", "density"}}
+
+# Words whose fit to the chart (a colour bar, a 3D axis, bars to write on, dots to fit a line to ...) can only be
+# seen when the chart is drawn. Once a drawing word is on the chart, each of them draws the chart at once and stops
+# with the same message the drawing gives at save() (cross-talk sweep 2026-12-01, C6). A chart with no drawing word
+# yet is left to the drawing, since the drawing may still come (steps may be given in any order).
+CHECKED_AT_WORD = frozenset({
+    "fit_line", "fit_curve", "fit_formula", "fit_dose_response", "fit_distribution", "draw_smooth_line",
+    "draw_error_bars", "draw_side_histograms",
+    "show_counts_on_colour_bar", "put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left",
+    "put_colour_bar_inside", "label_colour_bar", "put_ticks_colour_bar",
+    "use_log_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from",
+    "write_numbers_on_bars", "write_names_at_end_of_lines", "use_colour_scale", "break_between_y", "order_x",
+    "order_y", "order_legend", "label_legend", "add_zoom_box", "add_second_y", "put_axes_through_zero",
+    "draw_line_at_x", "draw_line_at_y"})
 
 
 def _flat_only_error(word: str, projection: str, maker: str | None = None) -> SimplydataError:
@@ -391,6 +412,57 @@ class BaseChart:
             from .words.stats import _wrong_layer
 
             raise _wrong_layer(self._public_name(step.name), needs - {"dots_3d"}, LAYER_KINDS[last])
+
+    def _check_fits_now(self, word: str, before) -> None:
+        """Called by the friendly decorator after a word of CHECKED_AT_WORD has run: when the chart already has a
+        drawing word, draw it now (nothing is shown or saved, notes and warnings stay quiet) and stop with the
+        drawing's own message about this word, so the mistake is told on the line that made it. The word's change
+        is taken back first, as for any word that stops. before: the last undo memory before the word ran."""
+        if word not in CHECKED_AT_WORD or "_steps" not in self.__dict__:
+            return
+        if not any(s.phase == PHASES["draw"] for s in self._steps):
+            return
+        import contextlib
+        import copy
+        import dataclasses
+        import warnings
+
+        from ._errors import _NOTED
+
+        def fresh(kwargs):  # a step's own memory (a fit said once: said={}) stays as it was for the real drawing
+            found = {}
+            for key, value in kwargs.items():
+                try:
+                    found[key] = copy.deepcopy(value) if isinstance(value, (dict, list, set)) else value
+                except Exception:  # noqa: BLE001 - something that cannot be copied is only read
+                    found[key] = value
+            return found
+
+        trial = object.__new__(type(self))  # the same chart, drawn on its own: nothing of it is kept
+        trial.__dict__.update(self.__dict__)
+        trial.__dict__.update(_steps=[dataclasses.replace(s, kwargs=fresh(s.kwargs)) for s in self._steps],
+                              _settings=copy.deepcopy(self._settings), _cache=None, _history=[])
+        noted = set(_NOTED)  # the notes said once a session are still to be said when the chart is drawn
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                trial._render()
+        except SimplydataError as exc:
+            said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else ""
+            # only this word's own mistake; "none yet": the layer it needs may still come with a later word
+            if not said.startswith(f".{word}(") or "none yet" in said.split("\n")[0]:
+                return
+            history = self.__dict__.get("_history") or []
+            if history and history[-1] is not before:
+                _, _, steps, settings = history.pop()
+                self._steps = list(steps)
+                self._settings = settings
+            raise
+        except Exception:  # noqa: BLE001 - any other trouble is told when the chart is drawn, as before
+            return
+        finally:
+            _NOTED.clear()
+            _NOTED.update(noted)
 
     def _add(self, name: str, phase: str, func: Callable, scope: str = "axes", **kwargs):
         projection = self._settings.get("projection")

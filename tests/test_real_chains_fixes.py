@@ -434,10 +434,9 @@ def test_several_lines_at_x_stop_and_show_one_step_each():
 
 
 def test_label_legend_on_a_colour_scale_points_to_label_colour_bar():
-    chart = (sdata.chart(sdata.get_example("fruit")).draw_heatmap(x="shop", y="fruit", value="count")
-             .label_legend("Count"))
-    with pytest.raises(SimplydataError, match=r'chart\.label_colour_bar\("Count"\)'):
-        chart.save("never.png")
+    chart = sdata.chart(sdata.get_example("fruit")).draw_heatmap(x="shop", y="fruit", value="count")
+    with pytest.raises(SimplydataError, match=r'chart\.label_colour_bar\("Count"\)'):  # at the word (C6)
+        chart.label_legend("Count")
 
 
 def test_replace_text_with_no_match_in_any_capitals_says_zero_cells(capsys):

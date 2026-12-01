@@ -228,9 +228,9 @@ def test_hide_colour_bar_removes_it_and_ticks_go_where_asked():
 
 
 def test_colour_bar_words_need_a_colour_bar():
-    chart = sdata.chart(example_frame("marks")).draw_dots(x="hours", y="marks").put_colour_bar_at_bottom()
-    with pytest.raises(SimplydataError, match="needs a chart with a colour bar"):
-        chart._render()
+    chart = sdata.chart(example_frame("marks")).draw_dots(x="hours", y="marks")
+    with pytest.raises(SimplydataError, match="needs a chart with a colour bar"):  # at the word (cross-talk C6)
+        chart.put_colour_bar_at_bottom()
     with pytest.raises(SimplydataError, match="labels="):
         sdata.chart().put_ticks_colour_bar(0, 1, labels=["a"])
 
@@ -261,9 +261,9 @@ def test_z_words_and_the_view_are_matplotlib_3d_settings():
 
 
 def test_z_words_need_a_3d_chart():
-    chart = sdata.chart(example_frame("marks")).draw_dots(x="hours", y="marks").label_z("z")
-    with pytest.raises(SimplydataError, match="3D charts"):
-        chart._render()
+    chart = sdata.chart(example_frame("marks")).draw_dots(x="hours", y="marks")
+    with pytest.raises(SimplydataError, match="3D charts"):  # at the word (cross-talk C6)
+        chart.label_z("z")
     with pytest.raises(SimplydataError, match="from -90 to 90"):
         sdata.chart().look_from(height=120)
     with pytest.raises(SimplydataError, match="low end must be smaller"):
