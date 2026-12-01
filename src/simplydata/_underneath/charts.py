@@ -1266,10 +1266,9 @@ ENTRIES += [
             sns.scatterplot(df, x="year", y="population", hue="country", ax=ax)
             # fit_formula("population = a * exp(b * (year - 2000))")
             for country, rows in df.groupby("country", sort=False):
-                (a, b), cov = optimize.curve_fit(lambda year, a, b: a * np.exp(b * (year - 2000)),
-                                                 rows["year"], rows["population"], p0=[1, 1],  # (1)
-                                                 method="trf", max_nfev=20000, xtol=1e-15, ftol=1e-15,  # (2)
-                                                 gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
+                (a, b), cov = optimize.curve_fit(lambda year, a, b: a * np.exp(b * (year - 2000)), rows["year"],
+                    rows["population"], p0=[1, 1], method="trf", max_nfev=20000, xtol=1e-15, ftol=1e-15,  # (1) (2)
+                    gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
                 xs = np.linspace(rows["year"].min(), rows["year"].max(), 200)
                 ax.plot(xs, a * np.exp(b * (xs - 2000)))
         """},
