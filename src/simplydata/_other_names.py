@@ -1154,7 +1154,7 @@ _BLOCKS = [
     ('block.remove_by_position_in("image", 40)', "delete drop_isel"),
     ("block.count_directions()", "ndim dim"),
     ("block.find_direction_names()", "dims dim_names"),
-    ("block.find_shape()", "shape size_of"),
+    ("block.find_shape()", "size_of"),  # block.shape is the size itself, as NumPy (2026-12-01)
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25)
     ('block.save("out.nc")', "to_netcdf"),
     ('block.find_average(in_each="month") for all Januaries together, or block.find_average(every="month") for each '

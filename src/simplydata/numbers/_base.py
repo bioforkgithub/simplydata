@@ -337,6 +337,14 @@ UFUNCS = {np.add: "add", np.subtract: "subtract", np.multiply: "times", np.true_
           np.power: "power", np.remainder: "remainder", np.floor_divide: "whole_divide"}
 
 
+class Shape(tuple):
+    """grid.shape and block.shape: the size as NumPy gives it, a tuple such as (3, 4) (Python merge, 2026-12-01).
+    It can still be called, so grid.shape() from older code gives the same tuple."""
+
+    def __call__(self):
+        return self
+
+
 class BaseNumbers:
     """Shared by Numbers and NumberGrid."""
 

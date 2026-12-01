@@ -32,7 +32,7 @@ from .peak_words import PeakNumberWords
 from .summaries import GridSummaryWords, SummaryWords
 from .more_number_words import MoreNumberWords, _short
 from .numbers_2 import ChanceWords, RandomPickWords, SmoothOverWords  # NumPy + SciPy phase, batch 2
-from ._base import NOT_GIVEN
+from ._base import NOT_GIVEN, Shape
 from .numbers_3 import GridWords3, NumberWords3, SharedWords3
 from .numbers_4 import GridWords4
 from .solving_words import SolvingWords  # numbers finishing: solve_for and break_down (P41)
@@ -144,7 +144,8 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
     _name = "grid"
     _noun = "grid"
     _OLD_WORDS = {**BaseNumbers._OLD_WORDS, "show_first": "show_first_rows", "show_last": "show_last_rows",
-                  "shape": "find_shape", "row": "get_row", "column": "get_column", "numbers": "get_all_numbers",}
+                  "row": "get_row", "column": "get_column", "numbers": "get_all_numbers",}
+    # grid.shape is no longer an old name: it gives the size like NumPy, Shape below (Manish, 2026-12-01)
     # Names people may try on a grid -> the grid word (they never run).
     _HINTS = {"keep_rows": "keep_rows_by_position", "remove_rows": "remove_rows_by_position",
               "keep_columns": "keep_columns_by_position", "remove_columns": "remove_columns_by_position",
@@ -236,6 +237,12 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
     def find_shape(self):
         """How many rows and columns, as (rows, columns). grid.find_shape()"""
         return tuple(int(n) for n in self._values.shape)
+
+    @property
+    def shape(self):
+        """The size as NumPy gives it, (rows, columns): grid.shape (Python merge, 2026-12-01). grid.shape() works
+        too."""
+        return Shape(int(n) for n in self._values.shape)
 
     @friendly
     def show_first_rows(self, rows=5):
