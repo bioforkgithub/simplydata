@@ -152,7 +152,9 @@ def test_the_pointers_name_the_chapter_that_exists():
 
     named = [w for w in OTHER_NAMES["chart"].values() if "From matplotlib and seaborn" in w]
     assert named and all('"From matplotlib and seaborn to simplydata"' in w for w in named)
-    assert OTHER_NAMES["chart"]["Polygon"] in named and OTHER_NAMES["chart"]["margins"] in named
+    assert OTHER_NAMES["chart"]["Polygon"] in named and OTHER_NAMES["chart"]["fill"] in named
+    # ax.margins has its own word since the 25 names (approved 2026-11-30): its pointer names that word
+    assert OTHER_NAMES["chart"]["margins"].startswith("chart.set_space_around_data(")
 
 
 HAND_OVERS = [p for p in EXAMPLES if ".as_matplotlib()" in p.values[0]]
