@@ -187,7 +187,11 @@ def test_line_given_before_the_drawing_word_is_checked_when_drawn(tmp_path):
 # ====================================================================== C7: plain words for the package's errors
 @pytest.mark.parametrize("engine", ENGINES)
 def test_return_levels_from_too_few_years_say_why_in_plain_words(engine, needs_r):
-    table = _table("sea_levels", engine).keep_first_rows(10)
+    # 10 yearly maxima that differ only in the 9th decimal: the curve has (almost) no spread, so R extRemes cannot
+    # estimate its covariance on any computer (the first 10 sea levels could on macOS, where its numerics differ)
+    frame = sdata.get_example("sea_levels").as_pandas().head(10)
+    frame["sea_level"] = [3.9 + i * 1e-9 for i in range(10)]
+    table = sdata.table(frame, fast=engine == "fast")
     with pytest.raises(SimplydataError) as stop:
         table.find_return_levels_of("sea_level", once_in=[10, 100], sorted_by="year")
     said = str(stop.value)
