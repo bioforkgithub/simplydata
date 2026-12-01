@@ -56,6 +56,24 @@ from ._base import counted
 from .conditions import _empty_in
 from .rows import _NOT_GIVEN
 
+
+
+def _value_counts(frame, columns):
+    """count_each: each value (or combination) and its "count", biggest count first and ties in the order they first
+    appear, empty cells a value of their own, from the table's own engine: pandas value_counts(dropna=False), or
+    Polars group_by(maintain_order=True).len() then sort(descending=True, maintain_order=True), which gives the same
+    order. The frame stays in its own engine."""
+    native = frame.to_native()
+    if frame.implementation.is_polars():
+        native = (native.group_by(columns, maintain_order=True).len("count")
+                  .sort("count", descending=True, maintain_order=True))
+    elif len(columns) == 1:
+        native = native[columns[0]].value_counts(dropna=False).reset_index()
+    else:
+        native = native.value_counts(columns, dropna=False).reset_index()
+    return nw.from_native(native, eager_only=True)
+
+
 # word -> (start of the result column name, narwhals calculation)
 _SUMMARIES = {
     "find_average_of": ("average", lambda c: nw.col(c).mean()),
@@ -2172,11 +2190,9 @@ class SummaryWords:
                                   f'column called "{clash[0]}". Rename it first.')
         total = len(self._frame)
         result = (
-            self._frame.group_by(columns, drop_null_keys=False)
-            .agg(nw.len().alias("count"))
+            _value_counts(self._frame, columns)
             .with_columns(nw.col("count").cast(nw.Int64))
             .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
-            .sort(["count", *columns], descending=[True] + [False] * len(columns), nulls_last=True)
         )
         names = ", ".join(f'"{c}"' for c in columns)
         print(f"How many rows have each combination of {names} ({len(result)} combination"
@@ -2230,11 +2246,9 @@ class SummaryWords:
             )
         total = len(self._frame)
         result = (
-            self._frame.group_by([column], drop_null_keys=False)
-            .agg(nw.len().alias("count"))
+            _value_counts(self._frame, [column])
             .with_columns(nw.col("count").cast(nw.Int64))
             .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
-            .sort(["count", column], descending=[True, False], nulls_last=True)
         )
         kinds = len(result)
         print(f'How many rows have each "{column}" ({kinds} different value{"" if kinds == 1 else "s"}): '
