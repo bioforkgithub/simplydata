@@ -51,6 +51,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 
 DEFAULT_START = 1.0
 MAX_DEGREE = 10  # as chart.fit_curve
@@ -1034,7 +1035,7 @@ class FittingWords:
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
         if name in self._columns:
-            raise SimplydataError(f'There is already a column called "{name}". Choose another name with name=.')
+            raise SimplydataValueError(f'There is already a column called "{name}". Choose another name with name=.')
         if for_each is not None:
             self._need_name(step, "for_each_group_in=", for_each, example)
             self._need_columns(for_each)

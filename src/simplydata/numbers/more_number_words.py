@@ -17,6 +17,7 @@ from .._typing import _Same
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 from ._base import NOT_GIVEN, BaseNumbers, amount, is_number, note_empty, plain, say, to_array
 
 _CONDITION_OPTIONS = ("is_above", "is_below", "is_at_least", "is_at_most", "is_equal_to", "is_not_equal_to",
@@ -125,7 +126,7 @@ class MoreNumberWords:
         try:
             return np.broadcast_to(mask, self._values.shape)
         except ValueError:
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f"There are {amount(mask.size, 'yes or no value')} but {amount(self._values.size)}: they need to "
                 f"line up (the same shape).\nFor example:  {self._name}.{step}(yes_no)") from None
 

@@ -17,6 +17,7 @@ import numbers as _nb
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 from .._typing import _Same
 from ._base import NOT_GIVEN, amount, is_number, say, to_array
 
@@ -354,8 +355,8 @@ class NumPyListWords:
         mine = np.asarray(self._values).ravel()
         theirs = _other(other, "find_dot_product_with", example)
         if mine.size != theirs.size:
-            raise SimplydataError(f"find_dot_product_with() needs two lists of the same length; these have "
-                                  f"{mine.size} and {theirs.size} numbers.")
+            raise SimplydataValueError(f"find_dot_product_with() needs two lists of the same length; these have "
+                                       f"{mine.size} and {theirs.size} numbers.")
         if np.isnan(mine.astype(float)).any() or np.isnan(theirs.astype(float)).any():
             raise SimplydataError("find_dot_product_with() needs no empty values; fill or remove them first.")
         found = np.dot(mine, theirs)

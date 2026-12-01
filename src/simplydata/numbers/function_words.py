@@ -16,6 +16,7 @@ import textwrap
 import numpy as np
 
 from .._errors import SimplydataError, friendly, suggest
+from .._errors import SimplydataValueError
 from .._typing import _Same
 from ._base import BaseNumbers, amount, note_empty, to_array
 
@@ -234,9 +235,9 @@ class FunctionWords:
         try:
             np.broadcast_shapes(array.shape, shape)
         except ValueError:
-            raise SimplydataError(f"{key}= has {array.size} numbers, which do not line up with the "
-                                  f"{amount(int(np.prod(shape)))} here: give one number, or one for each number."
-                                  + example) from None
+            raise SimplydataValueError(f"{key}= has {array.size} numbers, which do not line up with the "
+                                       f"{amount(int(np.prod(shape)))} here: give one number, or one for each number."
+                                       + example) from None
         return array
 
     # ------------------------------------------------------------------ bits (G10)
@@ -340,8 +341,8 @@ class FunctionWords:
         try:
             np.broadcast_shapes(array.shape, self._values.shape)
         except ValueError:
-            raise SimplydataError(f"{option}= has {array.size} numbers, which do not line up with these: give one "
-                                  "number, or one for each number.") from None
+            raise SimplydataValueError(f"{option}= has {array.size} numbers, which do not line up with these: give one "
+                                       "number, or one for each number.") from None
         return floats.astype(np.int64)
 
     def _pack(self, function_name, values, key):

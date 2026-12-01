@@ -50,6 +50,7 @@ import numpy as np
 
 from .. import _zone_clock
 from .._errors import _NOTED, SimplydataError, choice_error, friendly
+from .._errors import SimplydataTypeError
 from .._memory_guard import keep_fewer, need_memory
 from .._stats import _plain_name
 from ._base import counted
@@ -1126,7 +1127,7 @@ class SummaryWords:
                 what = "no numbers"
             numbers = [c for c, d in schema.items() if d.is_numeric()]
             hint = f"Columns with numbers: {', '.join(numbers)}" if numbers else "This table has no columns of numbers."
-            raise SimplydataError(
+            raise SimplydataTypeError(
                 f'{step} needs a column of numbers; "{name}" has {what}.\n'
                 f"{hint}\n"
                 f'For example, with sdata.get_example("marks"): table.{step}("marks")'

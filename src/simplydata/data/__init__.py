@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, overload
 
 import pandas as pd
 
-from .._errors import SimplydataError, suggest
+from .._errors import SimplydataError, SimplydataKeyError, suggest
 
 # name -> (what it is, what each column means)
 # Columns read as dates (the files keep them as year-month-day text).
@@ -560,7 +560,7 @@ def get_example(name: str | None = None, from_r_package: str | None = None) -> T
         if guess:
             lines.append(f'Did you mean sdata.get_example("{guess[0]}")?')
         lines.append("Tables you can use: " + ", ".join(EXAMPLES))
-        raise SimplydataError("\n".join(lines))
+        raise SimplydataKeyError("\n".join(lines))
     with (files(__name__) / f"{key}.csv").open("r", encoding="utf-8") as fh:
         text = {name: str for name in TEXT_COLUMNS.get(key, [])}
         frame = pd.read_csv(fh, parse_dates=DATE_COLUMNS.get(key, False), dtype=text or None)

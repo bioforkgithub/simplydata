@@ -23,7 +23,8 @@ import sys
 
 import numpy as np
 
-from .._errors import SimplydataError, choice_error, friendly, option_error
+from .._errors import (SimplydataError, SimplydataIndexError, SimplydataTypeError, choice_error, friendly,
+                       option_error)
 from .._positions import read_positions
 from ._base import NOT_GIVEN, amount, check_seed, check_whole, is_number, plain, say, to_array
 
@@ -201,8 +202,10 @@ class PickingWords(ReplacingWords):
             return n - 1
         if not isinstance(position, (int, np.integer)) or isinstance(position, bool) or not 1 <= position <= n:
             if n == 0:
-                raise SimplydataError(f"There are no {option}s to pick from: these {self._noun} are empty.")
-            raise SimplydataError(
+                raise SimplydataIndexError(f"There are no {option}s to pick from: these {self._noun} are empty.")
+            # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
+            whole = isinstance(position, (int, np.integer)) and not isinstance(position, bool)
+            raise (SimplydataIndexError if whole else SimplydataTypeError)(
                 f"{option} needs a whole number from 1 to {n}, or \"last\": positions count from 1, so 1 is "
                 f"the first and {n} is the last." + self._example(example)
             )

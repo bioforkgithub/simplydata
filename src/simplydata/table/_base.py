@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
 import math
 import sys
+import threading
 from pathlib import Path
 
 import narwhals as nw
@@ -26,8 +27,9 @@ import narwhals as nw
 from .. import _zone_clock
 from .._data import load_native
 from ._same_line import line_run, reminder, where_your_code_is
-from .._errors import (MissingWordError, SimplydataError, choice_error, column_error, friendly, missing_word_error,
-                       old_word, other_name_error, suggest)
+from .._errors import (MissingWordError, PickingError, SimplydataError, choice_error, column_error, friendly,
+                       missing_word_error, old_word, other_name_error, suggest)
+from .._errors import _NOTED, SimplydataAttributeError, SimplydataFileNotFoundError, SimplydataTypeError
 
 HISTORY_LIMIT = 30  # how many steps undo() can take back
 SHOW_LIMIT = 1000  # table.show() with no rows= shows at most this many rows
@@ -245,12 +247,28 @@ def _how_many_rows(word: str, rows) -> int:
     return int(rows)
 
 
-class PickingError(SimplydataError, TypeError):
-    """table[...] and loops over a table: a friendly error that is still the TypeError Python tools expect."""
-
-
 def _slice_text(key: slice) -> str:
     return f"{'' if key.start is None else key.start}:{'' if key.stop is None else key.stop}"
+
+
+LOOP_NOTE_ROWS = 100_000  # a loop over a bigger table gets a note once: words on whole columns are faster
+_KEYS_LOOKED_FOR = threading.local()  # dict(table): where Python last looked for table.keys (see _looked_for_keys)
+
+
+def _unpacking(frame) -> bool:
+    """True when the code running in frame is unpacking a value (a, b = table)."""
+    import dis
+
+    code = frame.f_code.co_code
+    return 0 <= frame.f_lasti < len(code) and dis.opname[code[frame.f_lasti]] in ("UNPACK_SEQUENCE", "UNPACK_EX")
+
+
+def _looked_for_keys(frame) -> bool:
+    """True when Python looked for table.keys at this very instruction before going through the table: dict(table)
+    and a_dict.update(table) do that (a table has no keys word, so they read (column, values) pairs instead)."""
+    place = getattr(_KEYS_LOOKED_FOR, "place", None)
+    _KEYS_LOOKED_FOR.place = None
+    return place == (id(frame), frame.f_code, frame.f_lasti)
 
 
 class BaseTable:
@@ -591,7 +609,7 @@ class BaseTable:
                 f'or table.save("{path.name}") without in_sheet=.'
             )
         if path.parent and not path.parent.exists():
-            raise SimplydataError(f'The folder "{path.parent}" does not exist. Create it first.')
+            raise SimplydataFileNotFoundError(f'The folder "{path.parent}" does not exist. Create it first.')
         frame = self._file_frame(kind, path.name)
         if in_sheet is not None:
             self._save_in_sheet(path, in_sheet, frame)
@@ -801,7 +819,7 @@ class BaseTable:
         if not isinstance(in_table, str) or not in_table.strip():
             raise SimplydataError(f"in_table= is the name of a table, in quotes.\nFor example:  {example}")
         if path.parent and not path.parent.exists():
-            raise SimplydataError(f'The folder "{path.parent}" does not exist. Create it first.')
+            raise SimplydataFileNotFoundError(f'The folder "{path.parent}" does not exist. Create it first.')
         pandas_table = self._frame.to_pandas()
         if kind == "duckdb":
             from .. import _sql
@@ -988,17 +1006,16 @@ class BaseTable:
 
     # ------------------------------------------------------------------ comparison symbols
     # pandas compares every cell (table == 3 gives a table of True/False), but simplydata words ask about columns and
-    # rows, and `if table == other:` would then quietly be true. So the symbols stop with the words that answer the
-    # question. Other things (None, text) are left to Python: a table is simply not equal to them.
+    # rows, and `if table == 3:` would then quietly be true. So the symbols stop with the words that answer the
+    # question. table == other_table is one True or False, as list == list (check_if_same_as, Python merge); other
+    # things (None, text) are left to Python: a table is simply not equal to them.
     def _compare(self, symbol, other):
         if getattr(other, "_is_simplydata_table", False) or isinstance(other, BaseTable):
-            if symbol in ("==", "!="):
-                raise SimplydataError(
-                    f"table {symbol} other does not say whether two tables are the same (pandas would compare every "
-                    "cell and give a table of True/False).\n"
-                    "Are the two tables the same?   table.check_if_same_as(other)   (gives True or False)")
-            raise SimplydataError(f"table {symbol} other has no meaning for two tables: compare columns instead, "
-                                  f'for example  table.get_column("marks") {symbol} other.get_column("marks")')
+            if symbol in ("==", "!="):  # Python merge (2026-12-01): one True or False, as list == list
+                same = self._same_as(other)
+                return same if symbol == "==" else not same
+            raise SimplydataTypeError(f"table {symbol} other has no meaning for two tables: compare columns instead, "
+                                      f'for example  table.get_column("marks") {symbol} other.get_column("marks")')
         from ..numbers._base import is_number
 
         if is_number(other) or (isinstance(other, str) and symbol in ("==", "!=")) or isinstance(other, (list, tuple)):
@@ -1036,34 +1053,118 @@ class BaseTable:
     def __ge__(self, other):
         return self._compare(">=", other)
 
-    __hash__ = object.__hash__  # tables stay usable in sets and as dict keys (by identity), as before
+    # == gives one True or False (check_if_same_as), so a table is unhashable, as a list or a dict (Python merge)
+    __hash__ = None
 
-    def __add__(self, other):
-        """table + other: never a raw TypeError (chain sweep 2026-11-30); the words that join or add tables."""
+    def _same_as(self, other) -> bool:
+        """table == other: the answer check_if_same_as gives, without its sentence."""
+        import contextlib
+        import io
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            return bool(self.check_if_same_as(other))
+
+    def _arithmetic_stop(self, symbol):
+        """table + other, - * / ** and -table: never a raw TypeError (chain sweep 2026-11-30, Python merge
+        2026-12-01); the words that do it. Also a TypeError, as Python's own for a symbol a type does not have."""
         frame = self.__dict__.get("_frame")
         numbers = [str(c) for c in frame.columns if frame.schema[c].is_numeric()] if frame is not None else []
         first, second = (numbers + ["marks", "hours"])[:2] if len(numbers) < 2 else numbers[:2]
-        raise SimplydataError(
-            "Tables are not added with +. The words that do it:\n"
-            "  table.add_rows_from(other)                     the rows of another table under these\n"
-            '  table.join_with(other, using="name")           the columns of another table, matched by a column\n'
-            f'  table.add_column("total", by_adding=["{first}", "{second}"])   a new column: two columns added row '
-            "by row\n"
-            "(pandas a + b adds two tables cell by cell; simplydata has no word for that.)")
+        if symbol == "+":
+            raise SimplydataTypeError(
+                "Tables are not added with +. The words that do it:\n"
+                "  table.add_rows_from(other)                     the rows of another table under these\n"
+                '  table.join_with(other, using="name")           the columns of another table, matched by a column\n'
+                f'  table.add_column("total", by_adding=["{first}", "{second}"])   a new column: two columns added row '
+                "by row\n"
+                "(pandas a + b adds two tables cell by cell; simplydata has no word for that.)")
+        said, way = {"-": ("subtracted with -", f'by_subtracting=["{first}", "{second}"]'),
+                     "*": ("multiplied with *", f'by_multiplying=["{first}", "{second}"]'),
+                     "/": ("divided with /", f'by_dividing=["{first}", "{second}"]'),
+                     "**": ("raised to a power with **", f'"{first} ** 2"'),
+                     "-table": ("turned negative with -", f'"-{first}"')}[symbol]
+        raise SimplydataTypeError(
+            f"Tables are not {said}: simplydata words work on columns.\n"
+            f'  table.add_column("new", {way})   a new column, worked out row by row\n'
+            "(pandas works out every cell of a table this way; simplydata has no word for that.)")
+
+    def __add__(self, other):
+        self._arithmetic_stop("+")
 
     __radd__ = __add__
 
+    def __sub__(self, other):
+        self._arithmetic_stop("-")
+
+    __rsub__ = __sub__
+
+    def __mul__(self, other):
+        self._arithmetic_stop("*")
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, other):
+        self._arithmetic_stop("/")
+
+    __rtruediv__ = __truediv__
+
+    def __pow__(self, other):
+        self._arithmetic_stop("**")
+
+    __rpow__ = __pow__
+
+    def __neg__(self):
+        self._arithmetic_stop("-table")
+
+    # ------------------------------------------------------------------ a table in Python's own tools (Python merge)
+    # "If you know Python, you know simplydata" (Manish, 2026-12-01): a table works as a list of rows and a dict of
+    # columns do. "marks" in table asks about column names (dict keys); for row in table, list(table) and
+    # reversed(table) give each row as a dict, as get_row gives it; dict(table) is {column: list of values}.
+    def __contains__(self, name):
+        return isinstance(name, str) and name in self._columns
+
+    def _rows_as_dicts(self) -> list:
+        """Every row as get_row gives it (each cell from its own column, empty cells None), read column by column."""
+        from .columns import _plain_cell
+
+        frame = self._frame
+        pandas = frame.implementation.is_pandas()
+        native = frame.to_native() if pandas else None
+        names = list(self._columns)
+        columns = []
+        for name in names:
+            values = [_plain_cell(v) for v in frame[name].to_list()]
+            if pandas and whole_with_gaps(native[name]):
+                values = [int(v) if isinstance(v, float) else v for v in values]
+            columns.append(values)
+        return [dict(zip(names, row)) for row in zip(*columns)] if names else [{} for _ in range(len(frame))]
+
+    def _rows_for_python(self) -> list:
+        """The rows for a loop, with a note once that words on whole columns are faster for a big table."""
+        rows = len(self._frame)
+        if rows > LOOP_NOTE_ROWS and "loop over a big table" not in _NOTED:
+            _NOTED.add("loop over a big table")
+            print(f"Note: a loop goes through the {rows:,} rows one at a time; words on whole columns "
+                  "(keep_rows_where, add_column, find_average_of) do it at once and are much faster.")
+        return self._rows_as_dicts()
+
     def __iter__(self):
-        frame = self.__dict__.get("_frame")
-        columns = [str(c) for c in frame.columns] if frame is not None else []
-        column = columns[0] if columns else "marks"
-        # habits batch: a, b = <a word's result> (SciPy's val, err = quad(...); la, v = eig(A)) ends here too
-        raise PickingError(
-            "A table is not gone through row by row with a loop: simplydata words work on every row at once.\n"
-            f"To look at one row write table.get_row(3) (rows count from 1); for one column, table.get_column(\"{column}\")."
-            + ("\nA word gives back one table, so a, b = ... does not split it into values: take each column with "
-               f"table.get_column(...) (its columns: {', '.join(columns)})." if columns else "")
-        )
+        caller = sys._getframe(1)
+        if _unpacking(caller):  # habits batch: a, b = <a word's result> (SciPy's val, err = quad(...); la, v = eig(A))
+            frame = self.__dict__.get("_frame")
+            columns = [str(c) for c in frame.columns] if frame is not None else []
+            raise PickingError(
+                "A word gives back one table, so a, b = ... does not split it into values: take each column with "
+                f"table.get_column(...) (its columns: {', '.join(columns)}).\n"
+                "To look at one row write table.get_row(3) (rows count from 1); a loop, for row in table, gives "
+                "each row as a dict.")
+        if _looked_for_keys(caller):  # dict(table): {column: list of values}, as dict() reads a dict of columns
+            rows = self._rows_as_dicts()
+            return iter([(name, [row[name] for row in rows]) for name in self._columns])
+        return iter(self._rows_for_python())
+
+    def __reversed__(self):
+        return reversed(self._rows_for_python())
 
     def _picking_help(self, key) -> str:
         """Why table[...] does not work, and the words that do (with the user's own column or rows)."""
@@ -1130,6 +1231,9 @@ class BaseTable:
     def __getattr__(self, name):
         if name.startswith("_"):
             raise AttributeError(name)
+        if name == "keys":  # dict(table) looks for keys first, then goes through the table (__iter__)
+            caller = sys._getframe(1)
+            _KEYS_LOOKED_FOR.place = (id(caller), caller.f_code, caller.f_lasti)
         if name in self._OLD_WORDS:
             return old_word(self, name, self._OLD_WORDS)
         frame = self.__dict__.get("_frame")
@@ -1157,7 +1261,7 @@ class BaseTable:
             return
         guesses = suggest(name, self._word_names())
         hint = f"table.{guesses[0]}(...)" if guesses else 'a step such as table.rename_column("old", to="new")'
-        raise SimplydataError(f"Steps are written with brackets, not with =.\nInstead of table.{name} = ..., write {hint}")
+        raise SimplydataAttributeError(f"Steps are written with brackets, not with =.\nInstead of table.{name} = ..., write {hint}")
 
 
 class _Step(tuple):

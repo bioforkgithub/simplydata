@@ -72,8 +72,9 @@ def test_comparing_numbers_that_do_not_line_up_says_so():
 
 def test_table_equals_table_points_to_check_if_same_as():
     table = sdata.get_example("school")
-    with pytest.raises(SimplydataError, match=r"table.check_if_same_as\(other\)"):
-        table == sdata.get_example("school")
+    # table == other_table stopped here until 2026-12-01; the Python merge decision (Manish) makes it the one True or
+    # False check_if_same_as gives (tests/test_python_merge.py), so this line asserted the old decision
+    assert (table == sdata.get_example("school")) is True and table.check_if_same_as(sdata.get_example("school"))
     with pytest.raises(SimplydataError, match=r"keep_rows_where\(\"hours\", is_equal_to=3\)"):
         table == 3
     assert (table == None) is False  # noqa: E711

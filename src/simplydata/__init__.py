@@ -119,6 +119,14 @@ def __getattr__(name):
     raise missing_sdata_word(name, __all__)
 
 
+def __dir__():
+    """dir(sdata) and tab completion: the words, without the modules they are written in (colours, data,
+    learn ...), which Python lists among the names once imported (Python merge, 2026-12-01)."""
+    import types
+
+    return sorted(n for n, v in globals().items() if not isinstance(v, types.ModuleType))
+
+
 __all__ = [
     "Chart", "NumberBlock", "NumberGrid", "Numbers", "SimplydataError", "System", "Table", "change_colour", "chart",
     "check_solution", "compare_averages",

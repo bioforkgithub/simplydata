@@ -17,6 +17,7 @@ import sys
 import numpy as np
 
 from .._errors import SimplydataError, friendly, option_error
+from .._errors import SimplydataFileNotFoundError, SimplydataIndexError, SimplydataTypeError
 from .._positions import read_positions
 from ._base import BaseNumbers, amount, check_seed, check_whole, is_number, plain, to_array
 from .distribution_words import DistributionNumberWords
@@ -265,7 +266,9 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         if isinstance(value, str) and value.strip().lower() == "last" and n:
             return n - 1
         if not isinstance(value, (int, np.integer)) or isinstance(value, bool) or not 1 <= value <= n:
-            raise SimplydataError(
+            # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
+            whole = isinstance(value, (int, np.integer)) and not isinstance(value, bool)
+            raise (SimplydataIndexError if whole else SimplydataTypeError)(
                 f"{option}= needs a whole number from 1 to {n}, or \"last\" (this grid has {amount(n, option)}); "
                 f"positions count from 1, so 1 is the first and {n} is the last." + self._example(example)
             )
@@ -508,7 +511,7 @@ def number_list(*values, to=None, step=None, how_many=None, channel=None, empty_
             )
         arr = to_array(values[0], "sdata.number_list()", _NUMBERS_EXAMPLE)
         if arr.ndim != 1:
-            raise SimplydataError(
+            raise SimplydataTypeError(
                 "sdata.number_list() makes one list of numbers. For rows and columns, use "
                 "sdata.number_grid([[1, 2], [3, 4]])."
             )
@@ -639,7 +642,7 @@ def _read_wav(file_name, channel=None):
     try:
         rate, data = wavfile.read(file_name)
     except FileNotFoundError:
-        raise SimplydataError(f'There is no file called "{file_name}".') from None
+        raise SimplydataFileNotFoundError(f'There is no file called "{file_name}".') from None
     except ValueError as error:
         raise SimplydataError(f'"{file_name}" could not be read as a .wav file ({error}).') from None
     channels = 1 if data.ndim == 1 else data.shape[1]

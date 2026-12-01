@@ -27,6 +27,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 from .._memory_guard import need_memory
 from .._time_axis import need_filled, need_regular, series_of
 from .stat_tests import _p_sentence, _p_shown
@@ -300,8 +301,8 @@ class TimeSeriesWords:
             raise SimplydataError(f"{step_name}() needs names= as a list of three new column names: trend, season, rest.")
         taken = [n for n in names if n in self._columns]  # run again: replaced, as pandas df[name] = ... (chain sweep)
         if column in names:
-            raise SimplydataError(f'"{column}" is already a column, the one split into a trend and a season; give other '
-                                  "names with names=[...].")
+            raise SimplydataValueError(f'"{column}" is already a column, the one split into a trend and a season; give other '
+                                       "names with names=[...].")
         series = series_of(self, column, sorted_by, for_each_group_in, step_name, example)
         n_rows = len(self._frame)
         filled = {name: np.full(n_rows, np.nan) for name in names}

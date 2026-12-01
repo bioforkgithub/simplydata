@@ -48,7 +48,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ._errors import MissingWordError, SimplydataError, friendly, old_word, suggest
+from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataTypeError,
+                      SimplydataValueError, friendly, old_word, suggest)
 from ._memory_guard import keep_fewer, need_memory
 
 REQUIRED = object()
@@ -646,7 +647,7 @@ def _find_family(name, step="distribution"):
         lines.append(f'Did you mean "{guess}"?')
     lines.append("Names you can use: " + ", ".join(f'"{n}"' for n in NAMES) + ", or any SciPy distribution by its "
                  'SciPy name (for example "burr12").')
-    raise SimplydataError("\n".join(lines))
+    raise SimplydataValueError("\n".join(lines))
 
 
 def _example(family) -> str:
@@ -754,12 +755,14 @@ def _read_params(family, given: dict, step="distribution") -> dict:
             continue
         problem = _kind_ok(p.kind, value)
         if problem:
-            raise SimplydataError(f"{p.name}= needs {problem}, not {value!r}.\nFor example:  {_example(family)}")
+            # Python merge: a number that does not fit (-1) is a ValueError, text or another kind a TypeError
+            kind = SimplydataValueError if _is_number(value) else SimplydataTypeError
+            raise kind(f"{p.name}= needs {problem}, not {value!r}.\nFor example:  {_example(family)}")
         out[p.name] = float(value)
     if family.check:
         problem = family.check(out)
         if problem:
-            raise SimplydataError(f"For a {family.title} distribution {problem}.\nFor example:  {_example(family)}")
+            raise SimplydataValueError(f"For a {family.title} distribution {problem}.\nFor example:  {_example(family)}")
     del names
     return {p.name: out[p.name] for p in family.params}
 
@@ -905,6 +908,11 @@ HINT_EXAMPLES = {"find_density_at": "distribution.find_density_at(60)",
                  "draw_chart": "distribution.draw_chart()", "show_parameters": "distribution.show_parameters()"}
 
 
+def _distribution_again(name, params, fit_info, backend):
+    """A pickled distribution made again (Distribution.__reduce_ex__)."""
+    return Distribution(FAMILY[name], params, fit_info=fit_info, backend=backend)
+
+
 class Distribution:
     """A distribution with its parameters. Make one with sdata.distribution("normal", average=50, standard_deviation=10).
 
@@ -940,7 +948,15 @@ class Distribution:
         object.__setattr__(self, "_frozen", frozen)
 
     def __setattr__(self, name, value):
-        raise SimplydataError("A distribution cannot be changed. Make a new one with sdata.distribution(...).")
+        raise SimplydataAttributeError("A distribution cannot be changed. Make a new one with sdata.distribution(...).")
+
+    def __reduce_ex__(self, protocol):
+        """pickle and copy.deepcopy (Python merge, 2026-12-01): a distribution of a named family is made again from
+        its family's name and parameters, since a family's helpers (lambdas) cannot be pickled."""
+        family = self._family
+        if type(self) is Distribution and isinstance(family, Family) and FAMILY.get(family.name) is family:
+            return (_distribution_again, (family.name, self._params, self._fit_info, self._backend))
+        return super().__reduce_ex__(protocol)
 
     # ------------------------------------------------------------------ for other parts of simplydata
     @property

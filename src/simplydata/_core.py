@@ -29,6 +29,7 @@ from . import _style
 from ._data import load
 from ._errors import (SimplydataError, choice_error, friendly, missing_word_error, old_word, other_name_error,
                       public_words, suggest)
+from ._errors import SimplydataAttributeError, SimplydataFileNotFoundError
 from ._units import check_number
 
 # Phases decide drawing order, whatever order the user wrote the steps in.
@@ -745,7 +746,7 @@ class BaseChart:
         if fmt not in SAVE_FORMATS + WEB_FORMATS:
             raise choice_error("save", "file type", fmt, SAVE_FORMATS + WEB_FORMATS)
         if path.parent and not path.parent.exists():
-            raise SimplydataError(f'The folder "{path.parent}" does not exist. Create it first.')
+            raise SimplydataFileNotFoundError(f'The folder "{path.parent}" does not exist. Create it first.')
         if with_more_pages is not None:  # matplotlib gallery batch 3: one PDF with several pages
             more = self._more_pages(with_more_pages, fmt)
             if self.__dict__.get("_settings", {}).get("animate"):
@@ -1028,7 +1029,7 @@ class BaseChart:
             words = self._word_names()
             guesses = [w for w in words if w.startswith(name) or f"_{name}_" in w] or suggest(name, words)
             hint = f'chart.{guesses[0]}({value!r})' if guesses else "a step such as chart.write_title_on_top(\"...\")"
-            raise SimplydataError(
+            raise SimplydataAttributeError(
                 f"Steps are written with brackets, not with =.\nInstead of chart.{name} = ..., write {hint}"
             )
         object.__setattr__(self, name, value)

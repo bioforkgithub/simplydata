@@ -83,6 +83,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, column_error, friendly
+from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
 from .stat_tests import _label, _list_words, _num, _shape_notes, _skipped_note, _whole
 from .summaries import _p_clause
@@ -2614,7 +2615,7 @@ class ModelWords:
                 raise SimplydataError(f'curve_for="{name}" must be a column of using= on its own (not in an '
                                       "interaction).")
             if kinds[name] != "number":
-                raise SimplydataError(f'curve_for="{name}" needs a column of numbers; "{name}" holds groups.')
+                raise SimplydataTypeError(f'curve_for="{name}" needs a column of numbers; "{name}" holds groups.')
             found = len(set(raw[name][keep].tolist()))  # on the rows the model uses, as R mgcv counts them
             if found < 10:
                 raise SimplydataError(f'curve_for="{name}" needs at least 10 different values to draw a smooth '
@@ -3052,8 +3053,8 @@ class ModelWords:
             raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
         replaced = [name] if name in self._columns else []  # run again: replaced, as pandas df[name] = ... (chain sweep)
         if name in names:
-            raise SimplydataError(f'There is already a column called "{name}", and the model reads it. Choose another '
-                                  "name with name=.")
+            raise SimplydataValueError(f'There is already a column called "{name}", and the model reads it. Choose another '
+                                       "name with name=.")
         if show == "residuals":
             if interval is not None or for_new_rows:
                 raise SimplydataError('show="residuals" adds what is left over in each row; interval= and '

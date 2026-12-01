@@ -23,7 +23,7 @@ from .._typing import _Same
 
 import narwhals as nw
 
-from .._errors import SimplydataError, friendly, option_error
+from .._errors import SimplydataError, SimplydataTypeError, friendly, option_error
 from .._positions import read_positions
 from ._base import whole_with_gaps
 from .columns import _plain_cell
@@ -236,8 +236,8 @@ class PositionWords:
         """
         example = 'table.get_row(3)   (with sdata.get_example("marks"))'
         if position is None:
-            raise SimplydataError('.get_row() needs which row, counting from 1, like table.get_row(3) or table.get_row("last").'
-                                  f"\nFor example:  {example}")
+            raise SimplydataTypeError('.get_row() needs which row, counting from 1, like table.get_row(3) or table.get_row("last").'
+                                      f"\nFor example:  {example}")
         i = self._one_row("row", position, example)
         # each cell read from its own column, so a whole-number column stays whole numbers (pandas df.iloc[2] puts
         # a row of numbers into one kind, decimals, when one of them is a decimal), also when it has empty cells

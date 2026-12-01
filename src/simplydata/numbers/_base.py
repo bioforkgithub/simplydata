@@ -30,13 +30,17 @@ if TYPE_CHECKING:
     from ..chart import Chart
     from ..table import Table
 
+import decimal
+import io
 import numbers as _nb
 import sys
+from collections.abc import ItemsView, Iterator, KeysView, ValuesView
 from pathlib import Path
 
 import numpy as np
 
 from .._errors import MissingWordError, SimplydataError, friendly, old_word, other_name_error, suggest
+from .._errors import PickingError, SimplydataAttributeError, SimplydataTypeError, SimplydataValueError
 
 HISTORY_LIMIT = 30  # how many steps undo() can take back
 
@@ -123,6 +127,7 @@ def _is_pandas(obj) -> bool:
 
 
 def _bad_item(item, step: str, example: str) -> SimplydataError:
+    # Python merge: text that is not a number is a ValueError, as float("a"); another kind a TypeError
     if isinstance(item, (str, bytes, np.str_)):
         text = item.decode() if isinstance(item, bytes) else str(item)
         hint = ""
@@ -131,12 +136,23 @@ def _bad_item(item, step: str, example: str) -> SimplydataError:
             hint = f" Write numbers without quotes: {text.strip()} not \"{text}\"."
         except ValueError:
             pass
-        return SimplydataError(f'{step} needs numbers, but "{text}" is text.{hint}\nFor example:  {example}')
+        return SimplydataValueError(f'{step} needs numbers, but "{text}" is text.{hint}\nFor example:  {example}')
     if isinstance(item, (bool, np.bool_)):
-        return SimplydataError(
+        return SimplydataTypeError(
             f"{step} needs numbers, not True/False. Write 1 for True and 0 for False.\nFor example:  {example}"
         )
-    return SimplydataError(f"{step} needs numbers, but it was given a {type(item).__name__}.\nFor example:  {example}")
+    return SimplydataTypeError(f"{step} needs numbers, but it was given a {type(item).__name__}.\nFor example:  {example}")
+
+
+def _too_big(values, step: str) -> SimplydataError:
+    """A whole number beyond NumPy's whole numbers (int64): a plain message, never a raw OverflowError."""
+    big = next((v for v in (values if isinstance(values, (list, tuple)) else [values])
+                if isinstance(v, int) and not -2**63 <= v < 2**63), None)
+    shown = f" ({big:.3g})" if big is not None else ""
+    return SimplydataValueError(
+        f"{step} holds whole numbers up to about 9.2 billion billion (9.2e18, NumPy's int64); one is bigger{shown}. "
+        f"Write it as a decimal number, such as {float(big) if big is not None else 1e30!r}, to keep it as a decimal "
+        "(about 16 digits are kept).")
 
 
 def to_array(values, step: str, example: str) -> np.ndarray:
@@ -146,18 +162,21 @@ def to_array(values, step: str, example: str) -> np.ndarray:
     """
     if isinstance(values, BaseNumbers):
         return values._values.copy()
-    if isinstance(values, range):
-        values = list(values)
+    if isinstance(values, (range, set, frozenset, KeysView, ValuesView, ItemsView)) or (
+            isinstance(values, Iterator) and not isinstance(values, io.IOBase)):
+        values = list(values)  # Python merge: any collection of numbers, as list() takes it
     if _is_polars(values) or _is_pandas(values):
         if hasattr(values, "collect"):  # Polars LazyFrame
             values = values.collect()
         values = values.to_numpy()
-    if isinstance(values, (str, bytes)) or is_number(values) or isinstance(values, (bool, np.bool_, dict, set)):
-        raise SimplydataError(f"{step} needs a list of numbers in square brackets.\nFor example:  {example}")
+    if isinstance(values, (str, bytes)) or is_number(values) or isinstance(values, (bool, np.bool_, dict)):
+        raise SimplydataTypeError(f"{step} needs a list of numbers in square brackets.\nFor example:  {example}")
     try:
         arr = np.asarray(values)
+    except OverflowError:
+        raise _too_big(values, step) from None
     except (ValueError, TypeError):
-        raise SimplydataError(
+        raise SimplydataValueError(
             f"{step} needs rows of the same length (every row needs the same number of numbers).\n"
             f"For example:  {example}"
         ) from None
@@ -180,12 +199,14 @@ def to_array(values, step: str, example: str) -> np.ndarray:
         for item in arr.ravel():
             if isinstance(item, (str, bytes, bool, np.bool_, np.str_)):
                 raise _bad_item(item, step, example)
+            if isinstance(item, decimal.Decimal):  # Python merge: a Decimal is a number (as float() reads it)
+                item = float(item)
             if is_number(item):
                 whole = whole and isinstance(item, _nb.Integral)
                 flat.append(item)
                 continue
             if isinstance(item, (list, tuple, np.ndarray)):
-                raise SimplydataError(
+                raise SimplydataValueError(
                     f"{step} needs rows of the same length (every row needs the same number of numbers).\n"
                     f"For example:  {example}"
                 )
@@ -200,7 +221,10 @@ def to_array(values, step: str, example: str) -> np.ndarray:
             whole = False
             flat.append(np.nan)
         dtype = np.int64 if whole and flat else np.float64
-        return np.array(flat, dtype=dtype).reshape(arr.shape)
+        try:
+            return np.array(flat, dtype=dtype).reshape(arr.shape)
+        except OverflowError:
+            raise _too_big(flat, step) from None
     raise SimplydataError(f"{step} needs numbers.\nFor example:  {example}")
 
 
@@ -407,7 +431,7 @@ class BaseNumbers:
                     )
                 except ValueError:
                     pass
-            raise SimplydataError(f".{step}() needs a number, or a list of numbers." + self._example(f"{step}(5)"))
+            raise SimplydataTypeError(f".{step}() needs a number, or a list of numbers." + self._example(f"{step}(5)"))
         values = to_array(other, f".{step}()", example)
         mine = self._values.shape
         if values.ndim == 0:
@@ -417,7 +441,7 @@ class BaseNumbers:
                 return values
             if values.ndim == 2 and values.shape[1] == mine[0]:
                 return values  # numbers + grid: added to each row of the grid
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f".{step}() needs one number, or {amount(mine[0])} (one for each of yours), "
                 f"but it was given {_describe(values)}." + self._example(f"{step}(5)")
             )
@@ -659,12 +683,16 @@ class BaseNumbers:
         except SimplydataError:
             if getattr(self, "_is_simplydata_block", False):
                 raise  # a block says how the two would line up
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f"{self._name} {symbol} other works with one number, or with numbers of the same shape (one for "
                 f"each), as NumPy {self._name} {symbol} 2; the other side here does not line up.\n"
                 f"For example:  even = {self._name}.keep_numbers_where({self._name} % 2 == 0)") from None
 
     def __neg__(self):
+        if self._values.dtype == bool:  # NumPy's own stop is a raw TypeError: say it plainly (Python merge)
+            raise SimplydataTypeError(
+                f"-{self._name} has no meaning for yes/no values (True and False); NumPy stops here too.\n"
+                f"The opposite yes/no values: {self._name} == False   (each yes becomes no and each no yes).")
         return self._wrap(-self._values)
 
     def __pos__(self):
@@ -697,7 +725,7 @@ class BaseNumbers:
         try:
             b = self._operand(other, op)
         except SimplydataError:
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f"{self._name} {symbol} other compares each number with one number, or with numbers of the same "
                 f"shape (one for each), and gives yes or no values; the other side here does not line up.\n"
                 f"For example:  {self._name} {symbol} 3   or   {self._name}.turn_into_yes_or_no({op}=3)") from None
@@ -732,7 +760,7 @@ class BaseNumbers:
             return bool(values.shape[0]) if values.ndim else True  # as before: true when there are numbers
         if values.size == 1:
             return bool(values.reshape(-1)[0])
-        raise SimplydataError(
+        raise SimplydataValueError(
             f"These are {amount(values.size, 'yes or no value')}, one for each number, so they cannot be read as one "
             "yes or no (in if, and, or, max() or sorted()).\n"
             f"Are two sets of numbers the same?   {self._name}.check_if_same_as(other)\n"
@@ -746,6 +774,21 @@ class BaseNumbers:
 
     def __iter__(self):
         return iter(self._values.tolist())
+
+    def __reversed__(self):
+        """reversed(numbers): the numbers from the last to the first, as reversed() of a list (a grid's rows from
+        the last row); the numbers themselves stay as they are."""
+        return reversed(list(self))
+
+    def __format__(self, spec):
+        """f"{numbers}" is the numbers as print shows them. A list takes no format such as :.2f (Python stops with a
+        TypeError), so numbers stop too, with the way to format each number."""
+        if not spec:
+            return str(self)
+        raise SimplydataTypeError(
+            f"{self._name} cannot take the format :{spec} as a whole (a Python list cannot either); one number can.\n"
+            f"Each number formatted:  [f\"{{v:{spec}}}\" for v in {self._name}]\n"
+            f"One number formatted:   f\"{{{self._name}.get_number_at(1):{spec}}}\"")
 
     def __array__(self, dtype=None, copy=None):
         return np.array(self._values, dtype=dtype, copy=True)
@@ -768,9 +811,9 @@ class BaseNumbers:
     def __getitem__(self, position):
         mask = _yes_no_key(position)
         if mask is None:
-            raise SimplydataError(self._picking_help())
+            raise PickingError(self._picking_help())  # also a TypeError, as table[0]
         if mask.shape != self._values.shape:
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f"{self._name}[yes_no] needs one yes or no value for each number ({self._values.size}), but there are "
                 f"{mask.size}.\nFor example:  big = {self._name} > 5   then   {self._name}[big]")
         from .numbers import Numbers
@@ -838,7 +881,7 @@ class BaseNumbers:
         if name.startswith("_"):
             object.__setattr__(self, name, value)
             return
-        raise SimplydataError(
+        raise SimplydataAttributeError(
             f"Steps are written with brackets, not with =.\n"
             f"Instead of {self._name}.{name} = ..., write a step such as {self._name}.add(5)"
         )

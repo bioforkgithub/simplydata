@@ -28,6 +28,7 @@ import numpy as np
 
 from .. import _zone_clock
 from .._errors import _NOTED, SimplydataError, choice_error, friendly, suggest
+from .._errors import SimplydataTypeError, SimplydataValueError
 from .._memory_guard import need_memory
 from ._base import numbered, numbered_at
 from ._base import show as _show_native
@@ -258,8 +259,9 @@ def _say_key(key) -> str:
 
 
 def _check_count(step: str, n, example: str) -> int:
-    if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 0:
-        raise SimplydataError(f".{step}() needs a whole number of rows, like 5." + _example(example))
+    if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 0:  # Python merge: -1 is a ValueError,
+        kind = SimplydataValueError if isinstance(n, numbers.Integral) and not isinstance(n, bool) else SimplydataTypeError
+        raise kind(f".{step}() needs a whole number of rows, like 5." + _example(example))  # "a" a TypeError
     return int(n)
 
 
@@ -566,7 +568,7 @@ class RowWords:
                     f'"{column}" is a number column, so write the number without quotes: '
                     f"{_is(option)}={value.strip()}" + _example(example)
                 )
-            raise SimplydataError(
+            raise SimplydataTypeError(
                 f'{_is(option)}= needs a number here, because "{column}" is a number column '
                 f"(you gave {_say(value)})." + _example(example)
             )
@@ -629,7 +631,7 @@ class RowWords:
                 f'like is_above=50 or is_equal_to="A".' + _example(example)
             )
         if column is None:
-            raise SimplydataError(f".{step}() needs a column name first." + _example(example))
+            raise SimplydataTypeError(f".{step}() needs a column name first." + _example(example))
         self._need_one_column(step, column, example)
         given = {k: v for k, v in options.items() if v is not _NOT_GIVEN}
         if not given:
@@ -769,8 +771,9 @@ class RowWords:
                 low, high = sorted(self._value_for(option, column, v, example) for v in value)
                 cond, words = (col >= low) & (col <= high), f"is between {_say(low)} and {_say(high)}"
         elif option == "one_of":
-            if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple, set)):
-                raise SimplydataError(
+            # a list, tuple, set or range (Python merge: any collection of values; one-time series become lists)
+            if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple, set, frozenset, range)):
+                raise SimplydataTypeError(
                     "is_one_of= needs a list in square brackets. For a single value use is_equal_to=."
                     + _example(f'table.{step}("subject", is_one_of=["Maths", "Science"])')
                 )
@@ -1233,7 +1236,7 @@ class RowWords:
         if to == old:
             raise SimplydataError(f'The column is already called "{old}".')
         if to in self._columns:
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f'There is already a column called "{to}". Pick another name, or remove that column first.'
                 + _example(example)
             )

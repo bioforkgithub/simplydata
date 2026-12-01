@@ -32,7 +32,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ._errors import MissingWordError, SimplydataError, choice_error, friendly, suggest
+from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataValueError,
+                      choice_error, friendly, suggest)
 from ._time_limit import EXACTLY_HINT, FORMULA_HINT, one_deadline
 
 INSTALL_EXACT = 'pip install "simplydata[exact]"   (or: conda install -c conda-forge sympy)'
@@ -159,8 +160,8 @@ def need_sympy(what: str):
 
 
 # ---------------------------------------------------------------- reading the text
-def _formula_error(problem: str) -> SimplydataError:
-    return SimplydataError(
+def _formula_error(problem: str) -> SimplydataValueError:
+    return SimplydataValueError(
         f"{problem}\nA formula uses numbers, letters (x, y, rate), + - * / and ** (or ^) for a power, brackets, pi, "
         "and the functions exp log sqrt abs sin cos tan arcsin arccos arctan arctan2 erf erfc gamma lgamma digamma "
         "beta besselJ sinc, and the maths functions of numbers.take_function by formula name "
@@ -1380,8 +1381,18 @@ class Formula(_AlgebraWords, _CalculusWords):
         object.__setattr__(self, "_history", [])
 
     def __setattr__(self, name, value):
-        raise SimplydataError("A formula is changed with its words, such as formula.make_simpler(); "
-                              "formula.undo() takes a step back.")
+        raise SimplydataAttributeError("A formula is changed with its words, such as formula.make_simpler(); "
+                                       "formula.undo() takes a step back.")
+
+    # Python merge (2026-12-01): two formulas are equal when their text is (formula("x+1") == formula("x+1")),
+    # and a formula hashes by its text, so equal formulas are one key in a dict or a set
+    def __eq__(self, other):
+        if isinstance(other, Formula):
+            return str(self) == str(other)
+        return NotImplemented
+
+    def __hash__(self):
+        return hash(str(self))
 
     @classmethod
     def _word_names(cls) -> list[str]:

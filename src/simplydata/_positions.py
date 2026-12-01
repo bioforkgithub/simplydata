@@ -19,6 +19,7 @@ import numbers as _nb
 import numpy as np
 
 from ._errors import SimplydataError
+from ._errors import SimplydataIndexError, SimplydataTypeError
 
 SHOW_AT_MOST = 10  # a list of positions longer than this is printed as its first 10 and "..."
 
@@ -107,7 +108,7 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
         extra = other_hint(value) if other_hint else None
         if extra:
             lines.append(extra)
-        return SimplydataError("\n".join(lines) + ex)
+        return SimplydataTypeError("\n".join(lines) + ex)
 
     def one(value, label=None):
         """One position, checked, counting from 1."""
@@ -119,18 +120,18 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
             raise wrong(value)
         value = int(value)
         if value == 0:
-            raise SimplydataError(
+            raise SimplydataIndexError(
                 f"Positions count from 1, so the first {noun} is 1, not 0 "
                 f"(Python's [ ] counts from 0; simplydata does not)." + ex
             )
         if value < 0:
             tail = f' or {last_hint}' if last_hint else ""
-            raise SimplydataError(
+            raise SimplydataIndexError(
                 f'{value} is not a position. For the last {noun}s use to="last"{tail}; '
                 f'"last" on its own is the last {noun}.' + ex
             )
         if value > total and label != "to":
-            raise SimplydataError(
+            raise SimplydataIndexError(
                 f"There is no {noun} {value}: positions count from 1, so 1 is the first {noun} and "
                 f"{total} is the last." + ex
             )
@@ -139,7 +140,7 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
     if positions is None:
         raise SimplydataError(f".{word}() needs which {noun}s, like 10, to=20 or [1, 5, 9]." + ex)
     if total == 0:
-        raise SimplydataError(f"There are no {count_noun} to choose from: {owner.lower()} none.")
+        raise SimplydataIndexError(f"There are no {count_noun} to choose from: {owner.lower()} none.")
 
     many = isinstance(positions, (list, tuple, range, np.ndarray, set))
     if many:
