@@ -293,3 +293,19 @@ def test_sql_with_group_by_but_no_order_by_says_the_order_is_not_fixed(engine, c
     table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station")
     table.run_sql("SELECT station FROM data WHERE station = 'GROUP BY'")
     assert "GROUP BY" not in capsys.readouterr().out
+
+
+# ====================================================================== the underneath entry of clean_column_names
+def test_the_polars_block_of_clean_column_names_turns_percent_into_words():
+    pl = pytest.importorskip("polars")
+    from simplydata._underneath import UNDERNEATH
+    from simplydata._underneath.check import run_python
+
+    # the entry's own Polars code, on a table whose names have "%" (its practice table, fjord_stations, has none)
+    code = UNDERNEATH["table.clean_column_names"].code["Polars"]
+    assert code.count('pl.read_csv("fjord_stations.csv")') == 1
+    names = ["odds ratio 95 % CI low", "Café depth"]
+    code = code.replace('pl.read_csv("fjord_stations.csv")', "given")
+    value, _, _ = run_python(code, {"given": pl.DataFrame({n: [1.0] for n in names})})
+    ours = sdata.table(pd.DataFrame({n: [1.0] for n in names})).clean_column_names().get_column_names()
+    assert list(value.columns) == ours == ["odds_ratio_95_percent_ci_low", "cafe_depth"]
