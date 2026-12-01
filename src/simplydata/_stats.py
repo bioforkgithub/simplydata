@@ -94,7 +94,7 @@ def error_code(step: str, error, option: str = "error", allow_pi: bool = False):
     if allow_pi and name in (MIDDLE_RANGE, "pi"):
         return "pi"
     if not isinstance(name, str) or name not in ERRORS:
-        raise choice_error(step, option, error, list(ERROR_NAMES) + ([MIDDLE_RANGE] if middle_range else []))
+        raise choice_error(step, option, error, list(ERROR_NAMES) + ([MIDDLE_RANGE] if allow_pi else []))
     return ERRORS[name]
 
 
