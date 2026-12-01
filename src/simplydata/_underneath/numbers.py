@@ -718,17 +718,17 @@ ENTRIES = [
             import pandas as pd
             s = pd.Series([3, np.nan, 5, 3, np.nan, 8, 5], name="number")
             # count_each()
-            counts = s.value_counts(dropna=False).rename("count").reset_index()   # (1)
+            counts = s.value_counts(dropna=False).rename("count").reset_index()   # (1) (3)
             counts["percent"] = (counts["count"] * 100.0 / len(s)).round(1)        # (2)
-            counts.sort_values(["count", "number"], ascending=[False, True],
-                               na_position="last", kind="stable")                  # (3)
+            counts
         """},
         compare="table",
         choices=("empty values are counted as a value of their own (dropna=False), so the percents are out of all "
                  "the numbers; pandas' value_counts() leaves them out by default.",
                  "percents are rounded to 1 decimal place.",
-                 "the biggest count comes first; equal counts go smallest number first, with the empty values last, "
-                 "so the order is the same every time.",),
+                 "the biggest count comes first and equal counts keep pandas' value_counts() order (the order they "
+                 "first appear), the same every time (owner's decision of 2026-12-01: the parent package orders "
+                 "ties).",),
         also="simplydata also lists the counts in a sentence. The result is a simplydata table (number, count, "
              "percent), so table words work on it.",
     ),
