@@ -49,7 +49,7 @@ def test_fit_line_on_difference_dots_stops_at_the_word(engine, tmp_path):
 
 
 @pytest.mark.parametrize("engine", ENGINES)
-def test_fit_curve_before_difference_dots_stops_at_the_drawing_word(engine):
+def test_fit_curve_before_difference_dots_stops_at_the_drawing_word(engine, needs_r):  # the limits come from R
     chart = _chart("clinic", engine).fit_curve(of_degree=2)
     with pytest.raises(SimplydataError, match=r"^\.fit_curve\(\) works on dots, but the last chart type is "
                                               r"draw_difference_dots"):

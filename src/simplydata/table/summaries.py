@@ -2179,7 +2179,6 @@ class SummaryWords:
         _period_note(periods)
         return result
 
-    @friendly
     def _count_combinations(self, columns):
         """count_each(["class", "passed"]) (missing-pieces names, item 8): pandas df.value_counts(columns,
         dropna=False) with the percent of all rows; empty cells are a value of their own, as for one column."""
@@ -2199,6 +2198,7 @@ class SummaryWords:
               f"{'' if len(result) == 1 else 's'}): {_say_groups(result, columns, 'count')}.")
         return self._new_table(nw.maybe_reset_index(result))
 
+    @friendly
     def count_each(self: _Same, column=None, interval=None, columns=None, in_order=None) -> _Same:
         """Each different value in a column, how many times it appears, and its percent.
 
