@@ -304,8 +304,8 @@ def _calls(written: str) -> list[str]:
             if CHAINED[base] is not None:
                 name = f"{CHAINED[base]}.{chained.group(1)}"
         key = learn._lookup(name)
-        if key is None and name.startswith("grid."):  # grid.as_numpy: a grid has the words of numbers too
-            key = learn._lookup("nums." + name[len("grid."):])
+        if key is None and name.startswith(("grid.", "block.")):  # grid.as_numpy: a grid has the words of numbers
+            key = learn._lookup("nums." + name.partition(".")[2])  # too, and so has a block (block.make_copy)
         if key is None:
             raise ValueError(f"{name} in simplydata/_other_names.py is not a word")
         found.append(key)

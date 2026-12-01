@@ -2511,7 +2511,7 @@ def _short_example(key: str) -> str:
     return call or _call_form(key)
 
 
-_TABLE = re.compile(r'sdata\.example\("(\w+)"\)')
+_TABLE = re.compile(r'sdata\.get_example\("(\w+)"\)')
 
 
 def _example_table(key: str) -> str | None:

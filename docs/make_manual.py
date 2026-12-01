@@ -133,6 +133,9 @@ UNDERNEATH = {
     "sdata.get_example": "pandas (read_csv of a small file inside simplydata), as a simplydata table",
     "show": "matplotlib (pyplot.show)",
     "save": "matplotlib (Figure.savefig); Pillow writes .gif animations",
+    # missing-pieces names (approved by Manish 2026-11-30, D1)
+    "make_copy": "plain Python (copy.deepcopy of the steps and settings, as matplotlib copy.deepcopy(fig)); the copy "
+                 "is drawn again with matplotlib and seaborn",
     # charts phase, batch 1
     "get_text_drawn": "matplotlib (the drawn Text artists: Axes.get_title, get_xlabel, get_ylabel, Figure.get_suptitle, "
                       "the legend's texts, Axes.texts, the tick labels, the colour bar's label)",
@@ -1341,7 +1344,7 @@ def _doc_text(doc: str) -> str:
                 if prose:
                     pieces.append(rich(" ".join(prose)))
                     prose = []
-                m = re.match(r"^(.*?)\s*(\(with sdata\.example\(.*\))?$", stripped)
+                m = re.match(r"^(.*?)\s*(\(with sdata\.get_example\(.*\))?$", stripped)
                 main, with_table = m.group(1), m.group(2)
                 text = r"\codeline{" + esc(main) + "}"
                 if with_table:
