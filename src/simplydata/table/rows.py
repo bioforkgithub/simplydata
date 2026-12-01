@@ -2713,6 +2713,11 @@ class RowWords:
                 f"or rows=[3, 5, 9] (counting from 1), not {rows!r}." + _example(example))
         if rows is not None:
             rows = int(rows)
+        from .._shown_once import SHOWN_ABOVE, repeat_of_shown
+
+        if repeat_of_shown(self, with_decimals is None and (rows is None or rows >= total)):
+            print(SHOWN_ABOVE)  # table.show_first_rows(5).show(): the same rows, shown earlier on this line
+            return None
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
             _show_native(numbered(rounded(part), whole_from=self._frame))

@@ -918,9 +918,12 @@ class BaseTable:
         not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
         """
         part = self._frame.head(_how_many_rows("show_first_rows", rows))
-        show(numbered(part, whole_from=self._frame))
-        from .._shown_once import mark_shown
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown
 
+        if repeat_of_shown(self, len(part) == len(self._frame)):  # the same rows, shown earlier on this line
+            print(SHOWN_ABOVE)
+        else:
+            show(numbered(part, whole_from=self._frame))
         return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
     @friendly
@@ -931,8 +934,12 @@ class BaseTable:
         table.keep_rows_by_position(52, to=54) takes.
         """
         part = self._frame.tail(_how_many_rows("show_last_rows", rows))
-        show(numbered(part, len(self._frame) - len(part), whole_from=self._frame))
-        from .._shown_once import mark_shown  # as pandas tail(): the rows, as a new table (decision D8)
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # as pandas tail(): a new table (D8)
+
+        if repeat_of_shown(self, len(part) == len(self._frame)):  # the same rows, shown earlier on this line
+            print(SHOWN_ABOVE)
+        else:
+            show(numbered(part, len(self._frame) - len(part), whole_from=self._frame))
 
         return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 

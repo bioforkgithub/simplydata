@@ -519,6 +519,11 @@ class BaseNumbers:
     @friendly
     def show(self):
         """Show every number. numbers.show()"""
+        from .._shown_once import SHOWN_ABOVE, repeat_of_shown
+
+        if repeat_of_shown(self, True):  # numbers.show_first_numbers(5).show(): said once
+            print(SHOWN_ABOVE)
+            return None
         print(np.array2string(self._values, threshold=sys.maxsize, separator=", "))
         return None
 

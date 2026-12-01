@@ -240,8 +240,10 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
     def show_first_rows(self, rows=5):
         """Show the first rows and give them back as a new grid (as NumPy grid[:5]). grid.show_first_rows(5)"""
         n = check_whole("show_first_rows", "show_first_rows()", rows, "grid.show_first_rows(5)")
-        print(np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
-        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.shape[0])
+              else np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[:n])))
 
@@ -250,8 +252,10 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """Show the last rows and give them back as a new grid (as NumPy grid[-5:]). grid.show_last_rows(5)"""
         n = check_whole("show_last_rows", "show_last_rows()", rows, "grid.show_last_rows(5)")
         size = self._values.shape[0]
-        print(np.array2string(self._values[size - min(n, size):], threshold=sys.maxsize, separator=", "))
-        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= size)
+              else np.array2string(self._values[size - min(n, size):], threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[size - min(n, size):])))
 
