@@ -468,6 +468,9 @@ def _pointer_table():
         # families for 100 %, batch 31: JSON text, a yes or no column and its two values, and short codes
         "raw": ['{"site": {"name": "N1"}}', '{"site": {"name": "N2"}}', '{"site": {"name": "S1"}}', '{"depth": 3}'],
         "took_resit": [True, False, True, False], "resit": [70, 60, 85, 50], "code": ["A1", "B22", "C333", "D4"],
+        # statsmodels deep check: three raters' ratings (Fleiss' kappa)
+        "rater_1": ["mild", "severe", "mild", "moderate"], "rater_2": ["mild", "severe", "moderate", "moderate"],
+        "rater_3": ["mild", "moderate", "mild", "moderate"],
     })
 
 
