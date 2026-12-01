@@ -268,12 +268,18 @@ class PositionWords:
         result.get_cell_at("hours", "effect") on the result of table.explain(...), and fit.get_cell_at("R squared",
         "value") on table.explain(..., show="how well it fits") (pandas df.loc["hours", "effect"] with the first
         column as the index).
+        On a table of one row, such as the result of a test, the row may be left out: result.get_cell_at("p-value")
+        or result.get_cell_at(column="p-value") reads the only row.
         """
         example = 'table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))'
+        if len(self._frame) == 1 and column is None and isinstance(row, str) and row in self._columns:
+            row, column = None, row  # result.get_cell_at("p-value"): the column of a one-row table
+        if len(self._frame) == 1 and row is None and column is not None:
+            row = 1  # one row to read: row= may be left out (Manish, 2026-12-01, Python merge)
         if row is None or column is None:
             missing = " and ".join(o for o, v in (("row=", row), ("column=", column)) if v is None)
-            raise SimplydataError(f".get_cell_at() needs {missing}: a row counting from 1 and a column name.\n"
-                                  f"For example:  {example}")
+            raise SimplydataTypeError(f".get_cell_at() needs {missing}: a row counting from 1 and a column name.\n"
+                                      f"For example:  {example}")
         if not isinstance(column, str):
             raise SimplydataError(
                 f'column= takes the column\'s name, like column="marks" (you gave {column!r}). '
