@@ -1388,11 +1388,23 @@ class ModelWords:
                 line += (f" The model as a whole (Wald F with robust errors = {_num(whole['stat'])}, df = {k} and "
                          f"{fit['df']}): {_p_clause(whole['p'], 'none of the columns truly mattered')}.")
             elif k > 0:
-                f = (r2 / k) / ((1 - r2) / fit["df"])
+                exact = 1 - r2 == 0  # NIST Wampler1/2: R squared is 1 to the last digit
+                if not exact:
+                    f = (r2 / k) / ((1 - r2) / fit["df"])
+                elif fit["rss"] > 0:  # statsmodels' F, mse_model / mse_resid (centred_tss - ssr): huge, not infinite
+                    w = np.ones(len(y)) if fit.get("weights") is None else np.asarray(fit["weights"], dtype=float)
+                    tss = float((w * (y - (w * y).sum() / w.sum()) ** 2).sum())
+                    f = ((tss - fit["rss"]) / k) / (fit["rss"] / fit["df"])
+                else:  # nothing left over at all: statsmodels gives an infinite F with p = 0
+                    f = math.inf
                 p = float(stats.f.sf(f, k, fit["df"]))
                 _measure(model, "model as a whole", f, **{"statistic name": "F", "statistic": float(f),
                                                           "degrees of freedom": float(k), "p-value": p})
                 line += f" The model as a whole (F = {_num(f)}, df = {k} and {fit['df']}): {_p_clause(p, 'none of the columns truly mattered')}."
+                if exact:
+                    line += (" The fit is exact: the model goes through every row (R squared is 1 to the last digit), "
+                             "so F is as big as the rounding allows (infinite when nothing at all is left over), "
+                             "as statsmodels gives it.")
             print(line)
         elif kind == "gee":
             groups = len(set(model["groups"].tolist()))

@@ -439,7 +439,10 @@ def fit_formula_core(formula, data, columns, start=None, between=None, weights=N
                               f"Try other start values, for example {start_hint}, or limits with between=.")
     df = n - p
     sigma = math.sqrt(rss / df)
-    centre = float(np.sum(weight * y) / np.sum(weight))
+    through_zero = _no_constant_term(parsed)
+    # a formula with no constant term (y = B1*x, a line through 0) gets the uncentred R squared, measured from 0, as R
+    # summary(lm(y ~ 0 + x)) and statsmodels without a constant (NIST NoInt1: 0.99937; centred it was -0.157)
+    centre = 0.0 if through_zero else float(np.sum(weight * y) / np.sum(weight))
     tss = float(np.sum(weight * (y - centre) ** 2))
     r2 = 1 - rss / tss if tss > 0 else math.nan
     # R logLik.nls: -N/2 (log(2 pi) + 1 - log(N) - sum(log(w)) / N + log(sum(w r^2))), with p + 1 values
@@ -463,7 +466,8 @@ def fit_formula_core(formula, data, columns, start=None, between=None, weights=N
                      f"{other_start}.")
     elif flat:
         than = "worse than" if r2 < 0 else "no better than"
-        notes.append(f"Note: R squared is {st._num(r2)}: the curve follows the data {than} a flat line at the average. "
+        flat_line = "the line y = 0" if through_zero else "a flat line at the average"
+        notes.append(f"Note: R squared is {st._num(r2)}: the curve follows the data {than} {flat_line}. "
                      "The formula may not suit the data; if it should, the search may have stopped in a flat region: "
                      f"try {other_start}{whole_range}.")
     at_limit = [f"{k} ended at its limit ({(lo if abs(v - lo) <= LIMIT_SHARE * max(1, abs(lo)) else hi):g})"
@@ -475,8 +479,50 @@ def fit_formula_core(formula, data, columns, start=None, between=None, weights=N
                      "and interval there are only a rough guide. Widen between= if the limit is not a real one.")
     sentence = _method_sentence(key, search, limited, weights_name)
     name = "differential evolution, then " + METHOD_WORDS[key] if search == "whole range" else METHOD_WORDS[key]
-    return FitResult(parsed, found, errors, cov, n, df, sigma, rss, r2, aic, converged, sentence, name, notes,
-                     skipped)
+    fit = FitResult(parsed, found, errors, cov, n, df, sigma, rss, r2, aic, converged, sentence, name, notes,
+                    skipped)
+    fit.uncentred = through_zero
+    return fit
+
+
+def _no_constant_term(parsed) -> bool:
+    """True when the right side is a sum of terms that each are one value to find times columns (and numbers), such
+    as "B1*x" or "a*hours + b*sleep": a straight line or plane through 0, a model with no constant term (R lm(y ~ 0 +
+    x)). Read with Python's ast, never run; a formula that cannot be read this way counts as having a constant."""
+    import ast
+
+    try:
+        tree = ast.parse(parsed.text.split("=", 1)[1].strip(), mode="eval").body
+    except (SyntaxError, IndexError, ValueError):
+        return False
+    values, columns = set(parsed.names), set(parsed.used)
+    terms = []
+
+    def split(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+            split(node.left)
+            split(node.right)
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            split(node.operand)
+        else:
+            terms.append(node)
+
+    def factors(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return factors(node.left) + factors(node.right)
+        return [node]
+
+    def names_in(node):
+        return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+    split(tree)
+    for term in terms:
+        with_values = [f for f in factors(term) if names_in(f) & values]
+        if len(with_values) != 1 or not (isinstance(with_values[0], ast.Name) and with_values[0].id in values):
+            return False
+        if not names_in(term) & columns:
+            return False
+    return True
 
 
 
@@ -764,9 +810,10 @@ class FittingWords:
         child is in the marks table three times, and a test needs rows that are independent.
         of_degree=2 is a curve with one bend, of_degree=3 can bend twice, and so on (up to 10), the
         same curve as chart.fit_curve(of_degree=). Least squares on the powers of x, as R
-        lm(y ~ poly(x, 2, raw = TRUE)). Prints the curve and R squared; gives back one row
-        per term (the intercept, x, x**2 ...) with its estimate, standard error, t, p-value
-        and 95 % confidence interval. weights="column" counts some rows more (as R
+        lm(y ~ poly(x, 2, raw = TRUE)). Prints the curve, R squared and the residual standard
+        error (R sigma()); gives back one row per term (the intercept, x, x**2 ...) with its
+        estimate, standard error, t, p-value and 95 % confidence interval, and the fit's R squared
+        and residual standard error. weights="column" counts some rows more (as R
         lm(weights =)); for_each_group_in="column" fits each group on its own. Rows with an empty
         cell are skipped.
         of_kind="logistic growth" fits a named curve instead of powers of x, by nonlinear least
@@ -835,7 +882,8 @@ class FittingWords:
                             "statistic": float(fit["t"][j]), "degrees of freedom": float(fit["df"]),
                             "p-value": float(fit["p"][j]), "95 % CI low": float(fit["low"][j]),
                             "95 % CI high": float(fit["high"][j]), "R squared": fit["r2"],
-                            "adjusted R squared": fit["adjusted"], "rows": fit["n"]})
+                            "adjusted R squared": fit["adjusted"], "residual standard error": fit["sigma"],
+                            "rows": fit["n"]})
                 rows.append(row)
             lines.append((label, fit))
         if not rows:
@@ -845,6 +893,7 @@ class FittingWords:
             fit = lines[0][1]
             print(f"Curve: {_curve_text(y, x, fit['beta'])} (each with its 95 % CI in the table); "
                   f"R squared = {fit['r2']:.2f}, adjusted {fit['adjusted']:.2f}.")
+            print(f"Residual standard error {st._num(fit['sigma'])} on {fit['df']} degrees of freedom (R sigma()).")
         else:
             print(f'Curves of degree {of_degree} for each "{for_each_group_in}" (each value with its 95 % CI in the table):')
             for label, fit in lines[:st.GROUPS_SHOWN]:
@@ -944,6 +993,10 @@ class FittingWords:
                              for k, v, lo, hi in zip(fit.names, fit.values, low, high))
 
         def quality(fit):
+            if getattr(fit, "uncentred", False):  # no constant term: measured from 0, as R and statsmodels
+                return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; "
+                        f"R squared = {fit.r2:.2f} (uncentred: the formula has no constant term, so it is measured "
+                        "from 0, not from the average, as R summary(lm(y ~ 0 + x)) and statsmodels give it).")
             return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; "
                     f"R squared = {fit.r2:.2f} (only a rough guide for a curve).")
 
