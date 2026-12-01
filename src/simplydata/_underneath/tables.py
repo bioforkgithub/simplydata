@@ -56,11 +56,11 @@ ENTRIES = [
             """,
         },
         compare="table",
-        names={"average of marks": "marks"},
         choices=("one row for each group, the groups sorted (English, Maths, Science), with rows whose group cell is "
                  "empty as a group of their own, last; empty cells in \"marks\" are skipped, as pandas and Polars do "
                  "(NumPy's mean would give nan).",),
-        also="simplydata also names the column \"average of marks\" and writes the averages in a sentence.",
+        also="The column keeps its name \"marks\", as in pandas and Polars; simplydata also writes the averages in a "
+             "sentence.",
     ),
 ]
 
@@ -1690,10 +1690,10 @@ ENTRIES += [
             """,
         },
         compare="table",
-        names={"smallest of temperature": "temperature"},
         choices=("one row for each city, the cities sorted A to Z (Polars' group_by gives them in any order).",),
-        also="Empty cells are skipped, as pandas and Polars do. simplydata also names the column \"smallest of "
-             "temperature\" and writes the values in a sentence; without for_each_group_in= it gives one number.",
+        also="Empty cells are skipped, as pandas and Polars do. The column keeps its name \"temperature\", as in "
+             "pandas and Polars; simplydata also writes the values in a sentence; without for_each_group_in= it gives "
+             "one number.",
     ),
     Entry(
         word="table.find_biggest_of",
@@ -1744,7 +1744,6 @@ ENTRIES += [
         },
         compare="table",
         tolerance=1e-12,
-        names={"standard deviation of marks": "marks"},
         choices=("the standard deviation of a sample (divide by n - 1), as pandas, Polars and R sd(); NumPy's own "
                  "default divides by n.",
                  "one row for each class, the classes sorted A to Z.",),

@@ -25,7 +25,7 @@ import narwhals as nw
 
 from .. import _zone_clock
 from .._data import load_native
-from ._same_line import reminder, where_your_code_is
+from ._same_line import line_run, reminder, where_your_code_is
 from .._errors import (MissingWordError, SimplydataError, choice_error, column_error, friendly, missing_word_error,
                        old_word, other_name_error, suggest)
 
@@ -329,13 +329,23 @@ class BaseTable:
         gives back a table that was numbered the same way.
         """
         frame = nw.maybe_reset_index(frame)
-        self._history.append((what, self._frame))
+        self._history.append(_Step((what, self._frame), line_run(self)["number"]))
         if len(self._history) > HISTORY_LIMIT:
             self._history.pop(0)
         object.__setattr__(self, "_frame", frame)
         # where your code was, so that an error later in the same statement can say the table was changed
         object.__setattr__(self, "_changed_at", (where_your_code_is(), self._history[-1]))
         return self
+
+    def _crash_stop(self, word: str, error) -> str | None:
+        """The friendly stop for a word that broke with a Python error on a table with no rows (left empty by an
+        earlier step, such as show_rows_with_outliers that found none), or None (_errors.friendly)."""
+        frame = self.__dict__.get("_frame")
+        if frame is None or len(frame):
+            return None
+        history = self.__dict__.get("_history") or []
+        after = f': the table is empty after the step "{history[-1][0]}"' if history else ""
+        return f"The table has no rows{after}, so .{word}() has nothing to work on."
 
     def _undo_reminder(self) -> str:
         """A line for an error: an earlier step of the same statement changed the table (table/_same_line.py)."""
@@ -355,13 +365,24 @@ class BaseTable:
     # ------------------------------------------------------------------ history words
     @friendly
     def undo(self: _Same) -> _Same:
-        """Take the last step back. table.undo()"""
+        """Take back the last line of your code: every step it made on the table. table.undo()
+
+        A chain such as table.keep_rows_where(...).sort_by(...) is one line, so one undo() takes back both steps
+        (owner's refinement of D3, 2026-11-30); steps on separate lines are taken back one line at a time.
+        table.show_steps() lists the steps, and table.start_again() goes back to the table as it was at the start."""
         if not self._history:
             print("Nothing to undo: this table has no steps yet.")
             return self
-        what, before = self._history.pop()
-        object.__setattr__(self, "_frame", before)
-        print(f"Undone: {what}")
+        run = getattr(self._history[-1], "run", None)
+        taken = [self._history.pop()]
+        while run is not None and self._history and getattr(self._history[-1], "run", None) == run:
+            taken.append(self._history.pop())
+        object.__setattr__(self, "_frame", taken[-1][1])
+        object.__setattr__(self, "_line_run", None)
+        if len(taken) == 1:
+            print(f"Undone: {taken[0][0]}")
+        else:
+            print(f"Undone, the {len(taken)} steps of the last line: " + "; ".join(w for w, _ in reversed(taken)))
         return self
 
     @friendly
@@ -592,7 +613,15 @@ class BaseTable:
             elif kind == "xlsx":
                 pandas_table.to_excel(path, index=False)
             else:
-                pandas_table.to_json(path, orient="records", indent=2)
+                import warnings
+
+                with warnings.catch_warnings():  # pandas' future-change warning, said in words below
+                    warnings.simplefilter("ignore")
+                    pandas_table.to_json(path, orient="records", indent=2)
+                dates = [c for c in pandas_table.columns if str(pandas_table[c].dtype).startswith("datetime")]
+                if dates:  # real-chains replay (row 649): pandas warned with its file path
+                    print(f"Note: the dates in {', '.join(map(str, dates))} are written as milliseconds since "
+                          "1970-01-01, pandas to_json's way; a .csv or .parquet file keeps them as dates.")
         return self
 
     def _file_frame(self, kind, file_name):
@@ -869,12 +898,16 @@ class BaseTable:
 
     @friendly
     def show_first_rows(self, rows=5):
-        """Show the first rows, numbered from 1. table.show_first_rows(5)
+        """Show the first rows, numbered from 1, and give them back as a new table. table.show_first_rows(5)
 
-        It only shows (as print() and Polars show() do) and gives back nothing; the table does not change.
+        As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
+        not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
         """
-        show(numbered(self._frame.head(_how_many_rows("show_first_rows", rows)), whole_from=self._frame))
-        return None
+        part = self._frame.head(_how_many_rows("show_first_rows", rows))
+        show(numbered(part, whole_from=self._frame))
+        from .._shown_once import mark_shown
+
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
     @friendly
     def show_last_rows(self, rows=5):
@@ -885,7 +918,9 @@ class BaseTable:
         """
         part = self._frame.tail(_how_many_rows("show_last_rows", rows))
         show(numbered(part, len(self._frame) - len(part), whole_from=self._frame))
-        return None
+        from .._shown_once import mark_shown  # as pandas tail(): the rows, as a new table (decision D8)
+
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
     @friendly
     def get_column_names(self):
@@ -897,11 +932,22 @@ class BaseTable:
         return len(self._frame)
 
     def __repr__(self):
+        from .._shown_once import echo_of_shown
+
+        echo = echo_of_shown(self)  # the prompt's echo right after a show_ word showed it (decision D8)
+        if echo is not None:
+            return echo
         rows, cols = self._frame.shape
         survey = self.__dict__.get("_survey")
         mode = f" (a survey: {survey['said']})" if survey else ""
         return (f"simplydata table: {counted(rows, 'row')}, {counted(cols, 'column')}{mode}\n"
                 f"{numbered(self._frame.head(10), whole_from=self._frame)!r}")
+
+    def _ipython_display_(self):
+        """In Jupyter and IPython: the usual view, except right after a show_ word showed it (_shown_once.py)."""
+        from .._shown_once import display_unless_just_shown
+
+        display_unless_just_shown(self)
 
     def _repr_html_(self):
         """The table in Jupyter and VS Code, with rows numbered from 1 (as everywhere in simplydata)."""
@@ -971,10 +1017,31 @@ class BaseTable:
 
     __hash__ = object.__hash__  # tables stay usable in sets and as dict keys (by identity), as before
 
+    def __add__(self, other):
+        """table + other: never a raw TypeError (chain sweep 2026-11-30); the words that join or add tables."""
+        frame = self.__dict__.get("_frame")
+        numbers = [str(c) for c in frame.columns if frame.schema[c].is_numeric()] if frame is not None else []
+        first, second = (numbers + ["marks", "hours"])[:2] if len(numbers) < 2 else numbers[:2]
+        raise SimplydataError(
+            "Tables are not added with +. The words that do it:\n"
+            "  table.add_rows_from(other)                     the rows of another table under these\n"
+            '  table.join_with(other, using="name")           the columns of another table, matched by a column\n'
+            f'  table.add_column("total", by_adding=["{first}", "{second}"])   a new column: two columns added row '
+            "by row\n"
+            "(pandas a + b adds two tables cell by cell; simplydata has no word for that.)")
+
+    __radd__ = __add__
+
     def __iter__(self):
+        frame = self.__dict__.get("_frame")
+        columns = [str(c) for c in frame.columns] if frame is not None else []
+        column = columns[0] if columns else "marks"
+        # habits batch: a, b = <a word's result> (SciPy's val, err = quad(...); la, v = eig(A)) ends here too
         raise PickingError(
             "A table is not gone through row by row with a loop: simplydata words work on every row at once.\n"
-            "To look at one row write table.get_row(3) (rows count from 1); for one column, table.get_column(\"marks\")."
+            f"To look at one row write table.get_row(3) (rows count from 1); for one column, table.get_column(\"{column}\")."
+            + ("\nA word gives back one table, so a, b = ... does not split it into values: take each column with "
+               f"table.get_column(...) (its columns: {', '.join(columns)})." if columns else "")
         )
 
     def _picking_help(self, key) -> str:
@@ -1054,7 +1121,10 @@ class BaseTable:
                 f'{name} is a column. For {what} write table.get_column("{name}"); to choose rows write {rows}.\n'
                 "Columns are named in quotes inside a word, never after a dot."
             )
-        error = other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names())
+        from .._result_pointers import result_attribute_error  # res.pvalue, res.params on a word's result (habits)
+
+        error = (result_attribute_error(frame.columns if frame is not None else [], name)
+                 or other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names()))
         extra = self._undo_reminder()
         if extra:
             error.args = (error.args[0] + extra, *error.args[1:])
@@ -1067,6 +1137,19 @@ class BaseTable:
         guesses = suggest(name, self._word_names())
         hint = f"table.{guesses[0]}(...)" if guesses else 'a step such as table.rename_column("old", to="new")'
         raise SimplydataError(f"Steps are written with brackets, not with =.\nInstead of table.{name} = ..., write {hint}")
+
+
+class _Step(tuple):
+    """One step of a table's history: (what was done, the table before), with the number of the line run that made it
+    (table/_same_line.py line_run), so that undo() takes back the whole last line. It unpacks as the pair."""
+
+    def __new__(cls, pair, run=None):
+        step = super().__new__(cls, pair)
+        step.run = run
+        return step
+
+    def __reduce__(self):
+        return (_Step, (tuple(self), self.run))
 
 
 def _same_but_capitals(path, in_table, there) -> None:

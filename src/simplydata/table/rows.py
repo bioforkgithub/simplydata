@@ -77,6 +77,12 @@ DATE_FORMATS = (
 
 
 
+def _ordinal(n: int) -> str:
+    """1st, 2nd, 3rd, 4th ... 11th, 12th, 13th, 21st."""
+    end = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{end}"
+
+
 def _is(key: str) -> str:
     """The condition option as it is written now: above -> is_above (the old names still work)."""
     return key if key.startswith("is_") or key in ("contains", "starts_with", "ends_with", "matches_pattern") \
@@ -370,7 +376,9 @@ def _text_values(frame, column) -> list:
 def _found_among(column, values, found) -> "nw.Expr":
     """column is one of the values for which found is True (narwhals is_in: pandas isin, Polars is_in)."""
     matches = [v for v, ok in zip(values, found) if ok]
-    return nw.col(column).cast(nw.String).is_in(matches) if matches else nw.lit(False)
+    if not matches:  # one False for each row: a lone literal cannot be counted (real-chains replay, row 844)
+        return nw.col(column).is_null() & nw.lit(False)
+    return nw.col(column).cast(nw.String).is_in(matches)
 
 
 def casefold_matches(frame, column, test) -> "nw.Expr":
@@ -654,6 +662,9 @@ class RowWords:
             )
         any_words = " (capitals do not matter)" if any_case else ""
 
+        if option in ("one_of_most_common", "not_one_of_most_common"):  # real-chains names (2026-11-30)
+            return self._most_common(step, column, option, value)
+
         if option == "is_empty":
             if not isinstance(value, bool):
                 raise SimplydataError(
@@ -885,7 +896,7 @@ class RowWords:
             line += " The table had no rows to start with."
         elif not matched:
             line += " No row met the condition" + (f": {reason}" if reason else ".")
-        print(line + changed_hint(before, after))
+        print(line + changed_hint(before, after, self))
         if note:
             print(note)
         result = self._change(what, new)
@@ -945,8 +956,11 @@ class RowWords:
             rows_out.append(row)
         rows, cols = self._frame.shape
         print(f"The table has {_rows(rows)} and {_columns_count(cols)}.\n")
-        print(pd.DataFrame(rows_out).to_string(index=False))
-        return None
+        described = pd.DataFrame(rows_out)
+        print(described.to_string(index=False))
+        from .._shown_once import mark_shown  # decision D8: the description as a table, as pandas describe()
+
+        return mark_shown(type(self)(described))
 
     @friendly(others={"pattern": "show"})
     def count_empty_cells_in(self, columns=None, show=None):
@@ -1221,6 +1235,48 @@ class RowWords:
         return self._change(f'rename column "{old}" to "{to}"', self._frame.rename({old: to}))
 
     # ================================================================== choosing rows
+    def _most_common(self, step, column, option, value):
+        """is_one_of_most_common=N (keep_rows_where, remove_rows_where) and is_not_one_of_most_common=N
+        (replace_values_in): the N values that turn up most often, every value tied at place N kept with them (D5,
+        approved 2026-11-30: as R forcats fct_lump_n, ties.method = "min"). Empty cells are not counted (pandas
+        value_counts(), forcats) and never match. Gives (condition, words)."""
+        written = _is(option)
+        example = f'table.{step}("{column}", {written}=5)' if step != "replace_values_in" else \
+            f'table.replace_values_in("{column}", is_not_one_of_most_common=10, with_value="Other")'
+        if isinstance(value, bool) or not isinstance(value, numbers.Integral) or value < 1:
+            raise SimplydataError(f"{written}= is how many of the most common values: a whole number of 1 or more, "
+                                  f"such as {written}=5." + _example(example))
+        n = int(value)
+        counts = {}
+        for v in self._frame[column].to_list():  # in table order, so a tie keeps the order of first appearance
+            if v is None or (isinstance(v, float) and v != v):
+                continue
+            counts[v] = counts.get(v, 0) + 1
+        ranked = sorted(counts.items(), key=lambda item: -item[1])  # stable: ties stay in table order
+        if not ranked:
+            raise SimplydataError(f'"{column}" has no values (every cell is empty), so it has no most common values.')
+        if n >= len(ranked):
+            top = [v for v, _ in ranked]
+            how = (f"all {len(ranked)} values of {column}, since it has only {len(ranked)} "
+                   f"(fewer than {n} or as many)")
+        else:
+            least = ranked[n - 1][1]
+            top = [v for v, c in ranked if c >= least]
+            how = f"the {n} most common values of {column}"
+            if len(top) > n:
+                how += (f": {len(top)} values, because {_ordinal(n)} place is shared by "
+                        f"{sum(1 for _, c in ranked if c == least)} values that turn up "
+                        f"{least} time{'s' if least != 1 else ''} each")
+        shown = ", ".join(_say(v) for v in top[:8]) + (" ..." if len(top) > 8 else "")
+        if len(top) == 1:  # is_one_of_most_common=1 with no tie: the most common value itself
+            how = f"the most common value of {column}"
+        else:
+            how = f"one of {how}"
+        cond = self._is_in(column, top).fill_null(False)
+        if option == "not_one_of_most_common":
+            return ~cond & ~self._empty(column), f"is not {how} ({shown})"
+        return cond, f"is {how} ({shown})"
+
     def _where(self, step: str, column, options: dict, extra: tuple, capitals_matter=True):
         """(condition, words, note) for keep_rows_where()/remove_rows_where(): a written condition or one plain word."""
         given = any(v is not _NOT_GIVEN for v in options.values())
@@ -1279,7 +1335,7 @@ class RowWords:
                         is_at_most=_NOT_GIVEN, is_equal_to=_NOT_GIVEN, is_not_equal_to=_NOT_GIVEN, is_between=_NOT_GIVEN,
                         is_one_of=_NOT_GIVEN, contains=_NOT_GIVEN, starts_with=_NOT_GIVEN, ends_with=_NOT_GIVEN,
                         is_empty=_NOT_GIVEN, is_after=_NOT_GIVEN, is_before=_NOT_GIVEN, matches_pattern=_NOT_GIVEN,
-                        capitals_matter=True, time_of_day_between=_NOT_GIVEN) -> _Same:
+                        capitals_matter=True, time_of_day_between=_NOT_GIVEN, is_one_of_most_common=_NOT_GIVEN) -> _Same:
         """Keep only the rows that match a condition.
 
         table.keep_rows_where("marks", is_above=50)   (with sdata.get_example("marks"))
@@ -1305,11 +1361,16 @@ class RowWords:
         goes past midnight. Seconds work too ("08:00:30"), and ["08:00", "08:00"] keeps one clock time (pandas
         at_time):
           table.keep_rows_where("time", time_of_day_between=["08:00", "17:00"])
+        is_one_of_most_common=5 keeps the rows of the 5 values that turn up most often (the 5 biggest groups); values
+        tied at 5th place are all kept, and the sentence says so (as R forcats fct_lump_n; pandas
+        df[df["country"].isin(df["country"].value_counts().index[:5])] keeps exactly 5). Empty cells are not
+        counted and not kept:
+          table.keep_rows_where("subject", is_one_of_most_common=2)
         """
         if time_of_day_between is not _NOT_GIVEN:  # families for 100 %, batches 1-2
             given = [v for v in (is_above, is_below, is_at_least, is_at_most, is_equal_to, is_not_equal_to,
                                  is_between, is_one_of, contains, starts_with, ends_with, is_empty, is_after,
-                                 is_before, matches_pattern) if v is not _NOT_GIVEN]
+                                 is_before, matches_pattern, is_one_of_most_common) if v is not _NOT_GIVEN]
             if given or extra:
                 raise SimplydataError("time_of_day_between= goes on its own, without another condition.")
             cond, words = self._time_of_day(column, time_of_day_between)
@@ -1317,7 +1378,7 @@ class RowWords:
         options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
                        not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, contains=contains,
                        starts_with=starts_with, ends_with=ends_with, is_empty=is_empty, after=is_after, before=is_before,
-                       matches_pattern=matches_pattern)
+                       matches_pattern=matches_pattern, one_of_most_common=is_one_of_most_common)
         cond, words, note, said, why = self._where("keep_rows_where", column, options, extra, capitals_matter)
         return self._filter(f"keep rows where {words}", cond, note=note, said=said, why=why, step="keep_rows_where")
 
@@ -1328,7 +1389,7 @@ class RowWords:
                           is_at_most=_NOT_GIVEN, is_equal_to=_NOT_GIVEN, is_not_equal_to=_NOT_GIVEN, is_between=_NOT_GIVEN,
                           is_one_of=_NOT_GIVEN, contains=_NOT_GIVEN, starts_with=_NOT_GIVEN, ends_with=_NOT_GIVEN,
                           is_empty=_NOT_GIVEN, is_after=_NOT_GIVEN, is_before=_NOT_GIVEN, matches_pattern=_NOT_GIVEN,
-                          capitals_matter=True) -> _Same:
+                          capitals_matter=True, is_one_of_most_common=_NOT_GIVEN) -> _Same:
         """Remove the rows that match a condition (the opposite of keep_rows_where).
 
         table.remove_rows_where("subject", is_equal_to="English")   (with sdata.get_example("marks"))
@@ -1337,11 +1398,12 @@ class RowWords:
         cell is empty is never removed by a comparison on that cell (use is_empty=True).
         capitals_matter=False and matches_pattern= work as in keep_rows_where:
           table.remove_rows_where("subject", is_equal_to="english", capitals_matter=False)
+        is_one_of_most_common=5 removes the rows of the 5 most common values (ties at 5th place all go).
         """
         options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
                        not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, contains=contains,
                        starts_with=starts_with, ends_with=ends_with, is_empty=is_empty, after=is_after, before=is_before,
-                       matches_pattern=matches_pattern)
+                       matches_pattern=matches_pattern, one_of_most_common=is_one_of_most_common)
         cond, words, note, said, why = self._where("remove_rows_where", column, options, extra, capitals_matter)
         return self._filter(f"remove rows where {words}", ~cond, kept_word=False, note=note, said=said, why=why,
                             step="remove_rows_where")
@@ -1369,7 +1431,7 @@ class RowWords:
         groups = len(self._frame.select(keys).unique())
         label = ", ".join(f'"{k}"' for k in keys)
         print(f"Kept {what} of each group of {label}: {len(new)} of {_rows(len(self._frame))} "
-              f"({groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new)))
+              f"({groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
         return new
 
     @friendly(others={"how_many": "n"})
@@ -1392,7 +1454,7 @@ class RowWords:
             new = self._keep_in_each_group("keep_first_rows", keys, lambda place: place < n, f"the first {_rows(n)}")
             return self._change(f"keep the first {_rows(n)} of each group of {', '.join(keys)}", new)
         new = self._frame.head(n)
-        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new)))
+        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
         return self._change(f"keep the first {_rows(n)}", new)
 
     @friendly(others={"how_many": "n"})
@@ -1413,7 +1475,7 @@ class RowWords:
             new = self._keep_in_each_group("keep_last_rows", keys, lambda place: place < n, f"the last {_rows(n)}")
             return self._change(f"keep the last {_rows(n)} of each group of {', '.join(keys)}", new)
         new = self._frame.tail(n)
-        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new)))
+        print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
         return self._change(f"keep the last {_rows(n)}", new)
 
     @friendly(renamed={"seed": "with_seed"}, others={"strata": "for_each_group_in", "by": "for_each_group_in",
@@ -1455,13 +1517,13 @@ class RowWords:
                 new = (self._frame.with_row_index("__simplydata_row").filter(nw.col("__simplydata_row").is_in(rows))
                        .drop("__simplydata_row"))
                 print(f"Kept {len(new)} of {_rows(before)} ({percent:g} %, rounded by pandas sample(frac=))."
-                      + changed_hint(before, len(new)))
+                      + changed_hint(before, len(new), self))
                 return self._change(f"keep {percent:g} % of the rows at random{said_seed}", new)
             if n > before:
                 print(f"The table has only {_rows(before)}, so all of them are kept.")
                 n = before
             new = self._frame.sample(n=n, seed=seed)
-            print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new)))
+            print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
             return self._change(f"keep {n} random rows{said_seed}", new)
         if isinstance(for_each_group_in, str):
             groups = [for_each_group_in]
@@ -1500,7 +1562,7 @@ class RowWords:
         label = ", ".join(f'"{g}"' for g in groups)
         if percent is None:
             print(f"Kept {n} random row{'s' * (n != 1)} from each group of {label} ({len(new)} of {_rows(before)}; "
-                  "pandas groupby().sample())." + changed_hint(before, len(new)))
+                  "pandas groupby().sample())." + changed_hint(before, len(new), self))
             if whole:
                 shown = ", ".join(_say_key(w) for w in whole[:6]) + (" ..." if len(whole) > 6 else "")
                 print(f"Note: {len(whole)} group{'s have' if len(whole) != 1 else ' has'} {n} row{'s' * (n != 1)} or "
@@ -1512,7 +1574,7 @@ class RowWords:
                               for k, v, n_rows in list(zip(sizes.index, got.to_numpy(), sizes.to_numpy()))[:8])
             print(f"Kept {percent:g} % of each group of {label}, rounded, at least 1 row each ({len(new)} of "
                   f"{_rows(before)}; pandas groupby().sample(frac=)): {parts}{' ...' if len(kept) > 8 else ''}."
-                  + changed_hint(before, len(new)))
+                  + changed_hint(before, len(new), self))
             if none:
                 print(f"Note: {len(none)} group{'s were' if len(none) != 1 else ' was'} too small for {percent:g} % to "
                       "give a row, so one row was picked from each.")
@@ -1552,7 +1614,7 @@ class RowWords:
         print(f"Removed {before - len(new)} of {_rows(before)}. {_rows(len(new))} left."
               + {"first": "", "last": " The last copy of each stayed.",
                  "none": " Every row that repeats was removed, the first copy too."}[keep]
-                 + changed_hint(before, len(new)))
+                 + changed_hint(before, len(new), self))
         if subset is None and len(new) == before:
             self._near_duplicates_note()
         if keep != "first":
@@ -1684,7 +1746,14 @@ class RowWords:
         in its own group, and sorted_by= in the order of a column such as a date (the rows keep their place; pandas
         groupby().ffill() and bfill(), Polars forward_fill().over()):
           table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
+        with_the="average" with for_each_group_in= fills each gap with the average of its own group
+        (pandas fillna(df.groupby("shop")["customers"].transform("mean")), Polars fill_null(pl.col().mean().over())):
+          table.fill_empty_cells_in("customers", with_the="average", for_each_group_in="shop")
+        With no column named, every number column is filled (as pandas df.fillna(df.mean(numeric_only=True))), and
+        the sentence names them: table.fill_empty_cells_in(with_the="median").
         """
+        if column is None and from_column is None:  # real-chains names (approved by Manish 2026-11-30, D9)
+            column = self._every_number_column("fill_empty_cells_in", [for_each_group_in, sorted_by])
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
             return self._each_column("fill_empty_cells_in", column, given)
@@ -1710,10 +1779,15 @@ class RowWords:
             # column (pandas groupby().ffill() / bfill(), Polars forward_fill().over())
             if choice in ("value above", "value below") and (sorted_by is not None or for_each_group_in is not None):
                 return self._fill_down_in_groups(column, choice, sorted_by, for_each_group_in)
+            # real-chains replay (approved by Manish 2026-11-30): the average of each group (pandas
+            # groupby().transform("mean")); the median of each group was not approved, so it is still refused
+            if choice == "average" and for_each_group_in is not None and sorted_by is None:
+                return self._fill_with_group_summary(column, "average", for_each_group_in)
         if sorted_by is not None or for_each_group_in is not None:
             raise SimplydataError(
                 'sorted_by= and for_each_group_in= go with with_the="line between neighbours" (or "curve between '
-                'neighbours"), and with with_the="value above" or "value below".'
+                'neighbours"), and with with_the="value above" or "value below"; for_each_group_in= alone also goes '
+                'with with_the="average".'
                 + _example('table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date")',
                            "shop")
             )
@@ -1746,6 +1820,54 @@ class RowWords:
         print(f"Filled {_cells(before - after)} in {column}."
               + (f" {_cells(after)} stayed empty (nothing to copy from)." if after else ""))
         return self._change(f"fill empty cells in {column} with {how}", new)
+
+    def _every_number_column(self, step, leave_out=()):
+        """D9 (approved by Manish 2026-11-30): no column named means every number column (pandas numeric_only=True,
+        R across(where(is.numeric))), leaving out the columns named in the other options; the sentence names them."""
+        out = set()
+        for item in leave_out:
+            if isinstance(item, str):
+                out.add(item)
+            elif isinstance(item, (list, tuple)):
+                out.update(i for i in item if isinstance(i, str))
+        names = [c for c in self._columns if self._kind_of(c) == "number" and c not in out]
+        if not names:
+            raise SimplydataError(f".{step}() was given no column, and the table has no number column to use. Name "
+                                  f'the column: table.{step}("marks", ...).')
+        print(f"No column named, so every number column is used: {', '.join(names)}.")
+        return names
+
+    def _fill_with_group_summary(self, column, choice, for_each):
+        """fill_empty_cells_in(with_the="average" or "median", for_each_group_in=): each gap gets the average (median)
+        of its own group, pandas df[col].fillna(df.groupby(keys, dropna=False)[col].transform("mean")), Polars
+        fill_null(pl.col(col).mean().over(keys)); a group with no number keeps its gaps."""
+        example = (f'For example: table.fill_empty_cells_in("{column}", with_the="{choice}", for_each_group_in="class")')
+        keys = self._group_keys(for_each, example)
+        kind = self._kind_of(column)
+        if kind != "number":
+            raise SimplydataError(f'with_the="{choice}" needs numbers, but "{column}" is a {kind} column.')
+        if column in keys:
+            raise SimplydataError(f'"{column}" is the column to fill, so it cannot also make the groups.')
+        empty = self._empty(column)
+        before = self._count(empty)
+        native = self._frame.to_native()
+        if self._frame.implementation.is_polars():
+            import polars as pl
+
+            c = pl.col(column).fill_nan(None) if native.schema[column].is_float() else pl.col(column)
+            summary = c.mean() if choice == "average" else c.median()
+            native = native.with_columns(pl.coalesce(c.cast(pl.Float64), summary.over(keys).cast(pl.Float64))
+                                         .alias(column))
+        else:
+            values = native.groupby(keys, sort=False, dropna=False)[column].transform(
+                "mean" if choice == "average" else "median")
+            native = native.assign(**{column: native[column].astype(float).fillna(values)})
+        new = nw.from_native(native, eager_only=True)
+        after = _count_in(new, _empty_in(new, column))
+        groups = ", ".join(f'"{k}"' for k in keys)
+        print(f"Filled {_cells(before - after)} in {column} with the {choice} of each group of {groups}."
+              + (f" {_cells(after)} stayed empty (a group with no numbers)." if after else ""))
+        return self._change(f"fill empty cells in {column} with the {choice} of each group of {', '.join(keys)}", new)
 
     def _fill_down_in_groups(self, column, choice, sorted_by, for_each):
         """fill_empty_cells_in(with_the="value above" or "value below", sorted_by=, for_each_group_in=): each gap takes
@@ -2172,7 +2294,7 @@ class RowWords:
                           is_below=_NOT_GIVEN, is_at_least=_NOT_GIVEN, is_at_most=_NOT_GIVEN, is_equal_to=_NOT_GIVEN,
                           is_not_equal_to=_NOT_GIVEN, is_between=_NOT_GIVEN, is_one_of=_NOT_GIVEN, contains=_NOT_GIVEN,
                           starts_with=_NOT_GIVEN, ends_with=_NOT_GIVEN, is_after=_NOT_GIVEN, is_before=_NOT_GIVEN,
-                          in_rows_where=None, capitals_matter=True) -> _Same:
+                          in_rows_where=None, capitals_matter=True, is_not_one_of_most_common=_NOT_GIVEN) -> _Same:
         """Replace a value (or a list of values) in a column; with_value=None makes those cells empty.
 
         table.replace_values_in("subject", "Maths", with_value="Math")   (with sdata.get_example("marks"))
@@ -2189,6 +2311,10 @@ class RowWords:
         capitals_matter=False finds the old text in any capitals ("maths", "MATHS"), in the old value
         and in the text conditions:
           table.replace_values_in("subject", "maths", with_value="Maths", capitals_matter=False)
+        is_not_one_of_most_common=10 with with_value="Other" puts every value that is not one of the 10 most common
+        under "Other" (R forcats fct_lump_n(f, n = 10)); values tied at 10th place all stay, and empty cells stay
+        empty:
+          table.replace_values_in("name", is_not_one_of_most_common=3, with_value="Other")
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
@@ -2197,10 +2323,10 @@ class RowWords:
         self._need_one_column("replace_values_in", column, example)
         options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
                        not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, contains=contains,
-                       starts_with=starts_with, ends_with=ends_with, after=is_after, before=is_before)
+                       starts_with=starts_with, ends_with=ends_with, after=is_after, before=is_before,
+                       not_one_of_most_common=is_not_one_of_most_common)
         if in_rows_where is not None:
-            given = {f"is_{k}" if k not in ("contains", "starts_with", "ends_with") else k: v
-                     for k, v in options.items() if v is not _NOT_GIVEN}
+            given = {_is(k): v for k, v in options.items() if v is not _NOT_GIVEN}
             given.update({k: v for k, v in (("old", old), ("with_value", with_value)) if v is not _NOT_GIVEN})
             given["capitals_matter"] = capitals_matter
             return self._only_in_rows("replace_values_in", column, in_rows_where,
@@ -2499,7 +2625,7 @@ class RowWords:
         before = len(self._frame)
         each = f" for each {', '.join(groups)}" if groups else ""
         print(f"Kept the {_rows(n)} with the {word} {by}{each}: {len(kept)} of {_rows(before)}."
-              + changed_hint(before, len(kept)))
+              + changed_hint(before, len(kept), self))
         if cut_ties:
             print(f"Note: {_rows(cut_ties)} had the same {by} as the last row kept and "
                   f"{'was' if cut_ties == 1 else 'were'} left out; rows that tie are kept in table order.")
@@ -2690,7 +2816,9 @@ class RowWords:
             _show_native(numbered_at(nw.maybe_reset_index(found), positions))
             print("The numbers on the left are the rows' places in the whole table, so "
                   f"table.remove_rows_by_position({_list_code(p + 1 for p in positions)}) would remove them.")
-        return None
+        from .._shown_once import mark_shown  # decision D8: the rows shown, as a new table (pandas df[mask])
+
+        return mark_shown(self._new_table(nw.maybe_reset_index(found)))
 
     @friendly(renamed={"rule": "test_method", "for_each": "for_each_group_in"})
     def remove_rows_with_outliers(self: _Same, column=None, for_each_group_in=None, test_method="1.5 IQR") -> _Same:
@@ -2709,5 +2837,5 @@ class RowWords:
         new = frame.filter(~nw.col(_NEW)).drop(helpers)
         before = len(frame)
         print(f"Removed {before - len(new)} of {_rows(before)}. {_rows(len(new))} left."
-              + changed_hint(before, len(new)))
+              + changed_hint(before, len(new), self))
         return self._change(f"remove rows with outliers in {column} ({words})", new)

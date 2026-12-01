@@ -630,7 +630,7 @@ def cases(Case):
              "iris", "real data",
              ours=f"""
                  grid = sdata.number_grid(data[{IRIS}].corr().to_numpy().tolist())
-                 grid.make_columns_orthogonal()
+                 grid = grid.make_columns_orthogonal()
                  v = grid.as_numpy()
                  unit = v / np.sqrt((v ** 2).sum(axis=0))
                  {{"first two at right angles": abs(round(float(v[:, 0] @ v[:, 1]), 12)),
@@ -652,7 +652,7 @@ def cases(Case):
              "QR's Q, up to the sign of each column", "iris", "real data", option="of_length_1=",
              ours=f"""
                  grid = sdata.number_grid(data[{IRIS}].corr().to_numpy().tolist())
-                 grid.make_columns_orthogonal(of_length_1=True)
+                 grid = grid.make_columns_orthogonal(of_length_1=True)
                  v = grid.as_numpy()
                  {{"cell 1, 1": abs(v[0, 0]), "cell 2, 3": abs(v[1, 2]), "cell 4, 4": abs(v[3, 3])}}
              """,

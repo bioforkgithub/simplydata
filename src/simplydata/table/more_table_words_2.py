@@ -428,13 +428,14 @@ class MoreTableWords2:
         names = values + ([label] if n_empty else [])
         if not values:
             raise SimplydataError(f'"{column}" has only empty cells, so there are no values to make columns of.')
-        clash = [n for n in names if n in self._columns]
-        if clash:
-            raise SimplydataError(f'The table already has a column "{clash[0]}". Rename it first (rename_column).')
+        clash = [n for n in names if n in self._columns]  # run again: replaced, as pandas df[name] = ... (chain sweep)
         found = found[names] if not self._frame.implementation.is_polars() else found.select(names)
-        frame = nw.concat([self._frame, nw.from_native(found, eager_only=True)], how="horizontal")
+        kept = self._frame.drop(clash) if clash else self._frame
+        frame = nw.concat([kept, nw.from_native(found, eager_only=True)], how="horizontal")
         shown = ", ".join(f'"{n}"' for n in names[:6]) + (f" ... ({len(names)} in all)" if len(names) > 6 else "")
-        print(f"Added {len(names)} yes/no column{'s' if len(names) != 1 else ''}: {shown}.")
+        again = (f" (replaced the column{'s' * (len(clash) > 1)} {', '.join(chr(34) + c + chr(34) for c in clash[:6])}"
+                 f"{' ...' if len(clash) > 6 else ''})" if clash else "")
+        print(f"Added {len(names)} yes/no column{'s' if len(names) != 1 else ''}: {shown}{again}.")
         if n_empty:
             print(f'Note: {_rows(n_empty)} had an empty "{column}"; the column "{label}" is True there, and the '
                   "other new columns are False.")

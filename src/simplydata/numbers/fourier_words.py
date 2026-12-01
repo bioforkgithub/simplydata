@@ -97,9 +97,11 @@ class FourierNumberWords:
             z, freq = fft.fft(x), fft.fftfreq(n, d=step)
         if with_zero_in_middle:
             z, freq = fft.fftshift(z), fft.fftshift(freq)
-        print(f"Fourier transform of {n} readings ({words}): {len(z)} frequencies from {freq.min():g} to "
-              f"{freq.max():g}; the biggest size (after frequency 0) is at "
-              f"{freq[freq != 0][np.argmax(np.abs(z[freq != 0]))]:g}.")
+        others = freq != 0
+        biggest = (f"the biggest size (after frequency 0) is at {freq[others][np.argmax(np.abs(z[others]))]:g}"
+                   if others.any() else "with one reading there is only frequency 0")  # chain sweep: no raw error
+        print(f"Fourier transform of {n} reading{'s' * (n != 1)} ({words}): {len(z)} frequenc"
+              f"{'ies' if len(z) != 1 else 'y'} from {freq.min():g} to {freq.max():g}; {biggest}.")
         print("Method: SciPy fft" + (".rfft" if show == "half" else ".fft")
               + (", then fft.fftshift (0 in the middle)" if with_zero_in_middle else "")
               + ", as R Mod(fft(x)) and Arg(fft(x)).")
@@ -117,7 +119,8 @@ class FourierNumberWords:
         numbers.find_envelope()
         show="envelope" (the size of the analytic signal), "phase" (in degrees, unwrapped) or "frequency"
         (how fast the phase turns, cycles per unit of time; the last value is empty). SciPy
-        signal.hilbert, as R gsignal::hilbert. Undo with numbers.undo().
+        signal.hilbert, as R gsignal::hilbert. Like every find_ word it only looks: it gives back new numbers
+        and the numbers themselves stay as they are (SciPy also gives a new array).
         """
         if show not in ENVELOPE_SHOWS:
             raise choice_error("envelope", "show", show, list(ENVELOPE_SHOWS))
@@ -126,8 +129,12 @@ class FourierNumberWords:
             raise SimplydataError("find_envelope() needs a value at every step; fill the empty ones first.")
         step, _ = read_time_step(time_step, sampling_rate, fs, getattr(self, "_time_step", None), "envelope")
         out = envelope_values(x, show, step)
-        print(f"The {show} of the numbers, from the analytic signal (SciPy signal.hilbert, as R gsignal::hilbert).")
-        return self._change(f"envelope ({show})", out)
+        print(f"The {show} of the numbers, from the analytic signal (SciPy signal.hilbert, as R gsignal::hilbert): "
+              "new numbers; the numbers themselves are unchanged.")
+        found = self._like(out)
+        if getattr(self, "_time_step", None) is not None:
+            found._time_step = self._time_step
+        return found
 
     @friendly
     def convolve_with(self: _Same, other, keep="all") -> _Same:

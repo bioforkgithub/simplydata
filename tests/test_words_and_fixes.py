@@ -48,7 +48,11 @@ def test_semicolon_tab_bar_and_comma_are_found(text, separator, said, tmp_path, 
     table = sdata.table(str(path))
     assert table.get_column_names() == ["a", "b"]
     assert len(table) == 2
-    assert f"with {said} between the columns (guessed)" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    if separator == ",":  # a .csv file whose commas fit every line: not in doubt, so not a guess (chain fixes)
+        assert "guessed" not in out and 'Read "two.csv": 2 rows and 2 columns.' in out
+    else:
+        assert f"with {said} between the columns (guessed)" in out
 
 
 def test_no_guess_line_when_the_separator_is_given(tmp_path, capsys):

@@ -277,7 +277,12 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            "table.as_pandas": None, "table.as_polars": None, "formula.as_sympy": None, "grid.as_sympy": None,
            "block.as_numpy": None, "chart.as_matplotlib": None,
            # a block of numbers with three directions starts a 3D chart (matplotlib gallery batches 5-6)
-           "block.start_chart": "chart"}
+           "block.start_chart": "chart",
+           # a table starts a chart too (pointer sweep 2026-11-30: 'table.start_chart().draw_bars(...)')
+           "table.start_chart": "chart",
+           # real-chains names (2026-11-30): chart words give back the chart, table.run what the function gives back
+           # (a table in the examples)
+           "chart.draw_count_bars": "chart", "chart.draw_heatmap": "chart", "table.run": "table"}
 
 
 def _calls(written: str) -> list[str]:

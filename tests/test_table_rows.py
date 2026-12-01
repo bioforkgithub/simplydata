@@ -66,7 +66,8 @@ def same(t, expected):
 
 # ---------------------------------------------------------------------- looking
 def test_describe_columns(marks, capsys):
-    assert marks.describe_columns() is None
+    described = marks.describe_columns()  # decision D8: the description as a table, as pandas describe()
+    assert described.as_pandas()["column"].tolist() == marks.get_column_names() and len(marks) == 54
     out = capsys.readouterr().out
     assert "54 rows and 6 columns" in out
     line = next(l for l in out.splitlines() if l.strip().startswith("marks"))

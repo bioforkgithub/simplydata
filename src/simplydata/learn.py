@@ -263,7 +263,7 @@ GROUPS = [
                              "table.remove_rows_found_in",
                              "table.add_missing_combinations_of", "table.spread_into_yes_no_columns",
                              "table.make_one_table_for_each_group_in", "table.run_on_each_group",
-                             "table.run_sql", "sdata.run_sql"]),
+                             "table.run", "table.run_sql", "sdata.run_sql"]),
     ("Undo and finish", ["table.undo", "table.show_steps", "table.start_again", "table.save",
                          "table.make_copy", "table.start_chart", "table.as_pandas", "table.as_polars",
                          "table.as_list"]),
@@ -1176,6 +1176,11 @@ HELP_EXAMPLES = {
         def spread(rows):
             return rows.find_biggest_of("marks") - rows.find_smallest_of("marks")
         table.run_on_each_group(spread, for_each_group_in="class").show()"""),
+    # real-chains names (approved by Manish 2026-11-30): your own function on the table, inside a chain (pandas pipe)
+    "table.run": _tx("marks", """\
+        def keep_top(rows, how_many):
+            return rows.keep_biggest_rows(how_many, by="marks")
+        table.run(keep_top, 3).find_average_of("marks")"""),
     "table.as_list": _tx("marks", "rows = table.as_list()\nprint(rows[0])\nprint(rows[0][\"marks\"])"),
     "table.keep_rows_found_in": _tx("marks", 'table.keep_rows_found_in({"name": ["Asha", "Ben"]}, using="name")\n'
                                              'table.count_each("name")'),
@@ -2020,7 +2025,7 @@ HELP_EXAMPLES.update({
                                           "print(answer)",
                                           'sdata.solve_matrix_equation("riccati", a=[[0, 1], [0, 0]], b=[[0], [1]], '
                                           "q=[[1, 0], [0, 1]], r=[[1]])"),
-    "grid.find_edges": _lines(_PICTURE, 'grid.find_edges(test_method="sobel")', "print(grid)", "grid.undo()",
+    "grid.find_edges": _lines(_PICTURE, 'edges = grid.find_edges(test_method="sobel")', "print(edges)",
                               'grid.find_edges(test_method="laplace")'),
     "grid.change_patch_shapes": _lines(_PICTURE, 'grid.change_patch_shapes("grow", by=1, is_above=5)',
                                        "print(grid)", "grid.undo()",
@@ -2045,7 +2050,7 @@ HELP_EXAMPLES.update({
                                  "print(grid)", "grid.undo()",
                                  "grid.convolve_with(row_weights=[1, 2, 1], column_weights=[1, 2, 1])"),
     "grid.find_envelope": _lines("grid = sdata.number_grid([[0, 1, 0, -1], [1, 0, -1, 0], [0, -1, 0, 1]])",
-                                 "grid.find_envelope()", "print(grid)"),
+                                 "envelope = grid.find_envelope()", "print(envelope)"),
     "table.find_regions_around_points": _tx("stations", 'regions = table.find_regions_around_points(x="east", '
                                                         'y="north")\nregions.show_first_rows(5)'),
 })
@@ -2085,7 +2090,7 @@ HELP_EXAMPLES.update({
     "grid.find_permanent": _lines("grid = sdata.number_grid([[1, 2], [3, 4]])", "grid.find_permanent()",
                                   "grid.find_determinant()"),
     "grid.make_columns_orthogonal": _lines("grid = sdata.number_grid([[1, 1], [1, 0]])",
-                                           "grid.make_columns_orthogonal()", "print(grid)", "grid.undo()",
+                                           "columns = grid.make_columns_orthogonal()", "print(columns)",
                                            "grid.make_columns_orthogonal(of_length_1=True)"),
     # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps on a grid of numbers and an exact grid
     "grid.find_staircase_form": _lines("grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]], exactly=True)",
@@ -2844,9 +2849,17 @@ def _print_other_names(word) -> bool:
     from ._other_names import (NAMESPACE_FALLBACK, NAMESPACE_SHOWN, NUMBER_SPACES, PROBED_SPACES, other_name_parts,
                                other_name_space)
 
+    from ._other_names import OTHER_NAMES
+
     w = _normalise(str(word))
     parts = other_name_parts(w)
-    if parts is not None and parts[0] is not None:  # str.replace, Series.dt.year, df.groupby("x").filter, ax.hist
+    # a name with a dot is looked up whole first (pointer sweep): t.test, kappam.fleiss and Box.test are R's names,
+    # and the part after the dot (test, fleiss) never answers for them
+    whole = [(kind, other_name_pointer(kind, w)) for kind in OTHER_NAMES] if "." in w else []
+    whole = [(kind, pointer) for kind, pointer in whole if pointer is not None]
+    if whole:
+        found, shown = whole[:1] if len({p for _, p in whole}) == 1 else whole, w
+    elif parts is not None and parts[0] is not None:  # str.replace, Series.dt.year, df.groupby("x").filter, ax.hist
         kind, w = parts
         space = NAMESPACE_SHOWN.get(kind) or other_name_space(_normalise(str(word)))
         kinds = (kind, *NAMESPACE_FALLBACK.get(kind, ()))
@@ -2896,6 +2909,12 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
         _print_help_overview()
         return None
     if isinstance(word, str):
+        from ._other_names import OTHER_NAMES
+
+        whole = _normalise(word)
+        if "." in whole and any(whole in names for names in OTHER_NAMES.values()):  # t.test, kappam.fleiss: R names
+            _print_other_names(word)
+            return None
         keys = _lookup_all(word)
         if not keys:  # weather.draw_bars, students.save: a name of your own in front of a simplydata word
             from ._other_names import NUMBER_SPACES, QUALIFIERS, WORD_SPACES, other_name_parts
@@ -2941,6 +2960,11 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
         lines, keys = _old_name_lines(old, typed if typed in _TYPED_KINDS and typed != "page" else None)
         if not keys:  # an old option of many words: say where to read more, not every word
             lines.append(f'To learn more, type sdata.help("{_call_form(old[0][2])[:-2]}").')
+        from ._errors import other_name_pointer
+
+        also = other_name_pointer("table", _normalise(str(word)))  # habits batch: "pairs" is R emmeans pairs() too
+        if also:
+            lines.append(f'"{_normalise(str(word))}" can also mean another job. {also}')
         print("\n".join(lines))
         if not keys:
             return None
@@ -2952,10 +2976,13 @@ def help(word=None) -> None:  # noqa: A001 - meant to be sdata.help
     if not keys and _print_other_option(word):  # families for 100 %, batch 31: other names of options
         return None
     if not keys and isinstance(word, str):  # pl.DataFrame.show, pl.Series.clear: the library's name is a word too
-        from ._other_names import other_name_parts
+        from ._other_names import QUALIFIERS, other_name_parts
 
         parts = other_name_parts(_normalise(word))
-        if parts is not None and parts[0] is None and _normalise(word) != parts[1]:
+        # only pd., pl., DataFrame. ... in front (a name of your own in front was looked up above): t.test,
+        # lillie.test and SIGN.test are R names, never the old option test= (pointer sweep)
+        if (parts is not None and parts[0] is None and _normalise(word) != parts[1]
+                and set(_normalise(word).split(".")[:-1]) <= QUALIFIERS):
             keys = _lookup_all(parts[1])
             if not keys and _old_names(parts[1]):  # pl.DataFrame.row: an old name of a word (row is get_row)
                 return help(parts[1])
@@ -4366,12 +4393,12 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("fruit"))', "Make a table of fruit sales."),
                 ('totals = table.find_total_of("count", for_each_group_in="fruit")', "A new table called totals: one "
-                                                                       "row per fruit, with a column "
-                                                                       '"total of count". table itself '
+                                                                       "row per fruit; its column "
+                                                                       '"count" now holds the totals. table itself '
                                                                        "does not change."),
-                ('totals.sort_by("total of count", biggest_first=True)', "Best seller first."),
+                ('totals.sort_by("count", biggest_first=True)', "Best seller first."),
                 ("chart = totals.start_chart()", "Start a chart from the summary table."),
-                ('chart.draw_bars(x="fruit", y="total of count")', "One bar per fruit."),
+                ('chart.draw_bars(x="fruit", y="count")', "One bar per fruit."),
                 ("chart.write_numbers_on_bars()", "Write the total on each bar."),
                 ('chart.save("lesson12_fruit.png")', "Save the chart."),
             ]),
@@ -4519,11 +4546,11 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("weather"))
                 averages = table.find_average_of("temperature", for_each_group_in="city")
                 chart = averages.start_chart()
-                chart.draw_bars(x="city", y="average of temperature")
+                chart.draw_bars(x="city", y="temperature")
                 chart.write_numbers_on_bars(with_decimals=1)
                 chart.save("lesson12_temperature.png")"""),
-             "Frostby 1.0, Rainbridge 10.1 and Sunnyvale 17.0 degrees. The summary table's column is "
-             'called "average of temperature".'),
+             "Frostby 1.0, Rainbridge 10.1 and Sunnyvale 17.0 degrees. The summary table's column keeps its name, "
+             '"temperature", and now holds the averages.'),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
@@ -4753,19 +4780,19 @@ LESSONS = [
                  "Each child appears three times, once for each subject, so the 54 rows are not 54 independent "
                  "children: the three marks of one child are alike. A test that counts them as 54 children is "
                  "too sure of itself. So first make one value per child: the average of the child's three "
-                 "marks, in a new table of 18 rows with the column \"average of marks\"."),
-                ('children.compare_averages_of("average of marks", for_each_group_in="class")',
+                 "marks, in a new table of 18 rows whose column \"marks\" now holds the averages."),
+                ('children.compare_averages_of("marks", for_each_group_in="class")',
                  "Do the three classes really differ in their average mark? The answer comes in "
                  "words. The p-value says how often differences this big or bigger would turn up in "
                  "studies like this one if the classes were truly the same: here in about 8 of 100 "
                  "(p = 0.081), so these 18 children cannot tell. It is not the chance that the classes are "
                  "the same. (The 54 rows counted as 54 children would have given p = 0.028: too sure.) With "
                  "three or more groups this test is also called Welch's ANOVA; with two groups, a t-test."),
-                ('children.compare_each_pair_of("average of marks", for_each_group_in="class")',
+                ('children.compare_each_pair_of("marks", for_each_group_in="class")',
                  "Which classes differ? Each pair gets its own t-test (Welch's). Testing many pairs makes a "
                  "false alarm more likely, so the p-values are adjusted (Holm's method). Here no pair is "
                  "clearly different (A and C: adjusted p = 0.092)."),
-                ('children.compare_averages_of("average of marks", for_each_group_in="class", based_on="ranks")',
+                ('children.compare_averages_of("marks", for_each_group_in="class", based_on="ranks")',
                  "based_on=\"ranks\" puts the values in order and compares the places instead "
                  "(a Kruskal-Wallis test, or Mann-Whitney for two groups). It is safer when groups "
                  "are small and the values are not bell-shaped. Like the test above, it needs "
@@ -4903,7 +4930,7 @@ LESSONS = [
             'Is the average temperature different between the cities of sdata.get_example("weather")?',
             'Fit a straight line of "forest" against "year" in sdata.get_example("growth") for one country.',
             'Make the table of one average mark per child (children, as in part 3), remove the rows with outliers '
-            'in "average of marks" for_each_group_in="class", then compare the classes again. Did the answer '
+            'in "marks" for_each_group_in="class", then compare the classes again. Did the answer '
             "change?",
         ],
         solutions=[
@@ -4934,8 +4961,8 @@ LESSONS = [
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
                 children = table.find_average_of("marks", for_each_group_in=["class", "name"])
-                children.remove_rows_with_outliers("average of marks", for_each_group_in="class")
-                children.compare_averages_of("average of marks", for_each_group_in="class")"""),
+                children.remove_rows_with_outliers("marks", for_each_group_in="class")
+                children.compare_averages_of("marks", for_each_group_in="class")"""),
              "One child (Hana, 79.7 in class B) is removed. Class B goes down from 64.3 to 61.2, and p goes "
              "from 0.081 to 0.042: with 18 children, one child can change the answer. Report both, say "
              "which rule removed whom, and never remove a value only because it changes the result."),
@@ -4968,7 +4995,7 @@ LESSONS = [
                 ('children = table.find_average_of("marks", for_each_group_in=["class", "name"])',
                  "Each child is in the table three times, once for each subject, so the rows are not "
                  "independent. For the test, one value per child: the average of the child's three marks."),
-                ('children.compare_averages_of("average of marks", for_each_group_in="class")',
+                ('children.compare_averages_of("marks", for_each_group_in="class")',
                  "Test: could the differences between the classes be chance? With one value per child, "
                  "they could (p = 0.081)."),
                 ("a = table.start_chart()", "Chart A, from the cleaned table."),

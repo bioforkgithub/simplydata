@@ -179,8 +179,20 @@ class MatrixWords:
                     how = f"SciPy linalg.fractional_matrix_power(grid, {say(power)})"
                 what = f"the grid multiplied as a matrix by itself, to the power {say(power)}"
             else:
-                out = getattr(linalg, scipy_name)(values)
+                import warnings
+
+                with warnings.catch_warnings(record=True) as caught:  # said in plain words below, never shown raw
+                    warnings.simplefilter("always")
+                    out = getattr(linalg, scipy_name)(values)
                 how = f"SciPy linalg.{scipy_name}"
+                for found in caught:  # chain sweep 2026-11-30, cause 15: "logm result may be inaccurate, ..."
+                    said = str(found.message)
+                    if "inaccurate" in said:
+                        error = said.split("err =")[-1].strip() if "err =" in said else ""
+                        print(f"Note: SciPy says the matrix {key} may be inaccurate for this grid"
+                              + (f" (its own error estimate is {error})" if error else "") + ".")
+                    else:
+                        warnings.warn(found.message, found.category, stacklevel=2)
             out = _finite_answer(_real_answer(out, step, f"the matrix {key}"), step, f"the matrix {key}")
             print(f"The matrix {key} of the {n} x {n} grid ({how}): {what}; not the {key} of each number.")
             return self._change(f"matrix {key}" + (f" {say(power)}" if key == "power" else ""), out)

@@ -322,12 +322,43 @@ class BaseNumbers:
     _OTHER_KIND = "numbers"  # the list of other tools' names in _other_names.py (blocks have their own too)
     _POINTERS: dict = {}  # names that cannot work here -> the whole explanation
 
+    def _ipython_display_(self):
+        """In Jupyter and IPython: the usual view, except right after a show_ word showed it (_shown_once.py)."""
+        from .._shown_once import display_unless_just_shown
+
+        display_unless_just_shown(self)
+
     def __init__(self, values):
         object.__setattr__(self, "_values", values)
         object.__setattr__(self, "_original", values)
         object.__setattr__(self, "_history", [])  # list of (what was done, values before, time step before)
 
     # ------------------------------------------------------------------ helpers for words
+    def _crash_stop(self, word: str, error) -> str | None:
+        """The friendly stop for a word that broke with a Python error on empty numbers or on yes/no values (chain
+        sweep 2026-11-30, causes 6 and 7), or None. Only used when the word itself failed (_errors.friendly)."""
+        values = self.__dict__.get("_values")
+        if values is None:
+            return None
+        values = np.asarray(values)
+        if values.dtype == bool and isinstance(error, TypeError):
+            return (f"The numbers are yes/no values (True and False), and .{word}() needs numbers; NumPy stops on "
+                    f"yes/no values here too.\nThe share of yes: {self._name}.find_average() (yes counts as 1 and no "
+                    f"as 0, as in NumPy mean); the original numbers: {self._name}.undo().")
+        if values.size:
+            return None
+        shape = np.asarray(values).shape
+        if len(shape) == 2:
+            what = (f"The grid is empty ({shape[0]} row{'s' * (shape[0] != 1)} and {shape[1]} column"
+                    f"{'s' * (shape[1] != 1)})")
+        else:
+            what = "There are no numbers"
+        history = self.__dict__.get("_history") or []
+        name = getattr(self, "_name", "numbers")
+        after = f": the numbers are empty after the step \"{history[-1][0]}\"" if history else ""
+        return (f"{what}{after}, so .{word}() has nothing to work on.\n"
+                f"{name}.undo() takes the last step back; {name}.show_steps() lists the steps.")
+
     def _change(self, what: str, values):
         """Replace the numbers with changed ones and remember the old ones (and their time step) for undo()."""
         self._history.append((what, self._values, getattr(self, "_time_step", None)))
@@ -710,6 +741,20 @@ class BaseNumbers:
                 f"simplydata has no step called .{name}() for {self._noun}.\n"
                 f"Did you mean {self._name}.{target}()?\nEvery step for {self._noun}: " + ", ".join(known)
             )
+        from .._errors import other_name_target
+        from .._other_names import OTHER_NAMES
+
+        for kind in ("ndarray", "numpy"):  # pointer sweep: NumPy's own names (grid.dtype, numbers.tolist, grid.T)
+            written = OTHER_NAMES[kind].get(name)
+            if written is None:
+                continue
+            word = other_name_target(written)
+            if written.startswith(("numbers.", "grid.", "block.")) and word not in known:
+                continue  # a word of another kind of numbers (grid.swap_rows_and_columns for numbers.T)
+            if written.startswith("numbers."):
+                written = self._name + written[len("numbers"):]
+            raise MissingWordError(f"simplydata has no step called .{name}().\nIn simplydata this is {written}.\n"
+                                   f'Type sdata.help("{word}") to learn more.')
         lines = [f"simplydata has no step called .{name}() for {self._noun}."]
         guesses = suggest(name, known)
         if guesses:

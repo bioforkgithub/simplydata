@@ -194,7 +194,7 @@ def _same_places(words, step, column, x, y, xs, ys, rows):
             f"than one row ({shown}{' ...' if len(same) > 3 else ''}). A station sampled many times needs its "
             "values averaged first:\n"
             f'  places = table.find_average_of("{column}", for_each_group_in=["{x}", "{y}"])\n'
-            f'  places.{step}("average of {column}", x="{x}", y="{y}")')
+            f'  places.{step}("{column}", x="{x}", y="{y}")')
 
 
 # ---------------------------------------------------------------------------- the words

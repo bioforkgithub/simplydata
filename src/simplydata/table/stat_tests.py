@@ -748,7 +748,7 @@ class StatTestWords:
     def compare_averages_of(self, column=None, for_each_group_in=None, based_on="averages", test_method=None, sides=2, higher=None,
                             lower=None, alternative=None, p_value_by="formula", shuffles=9999, with_seed=1,
                             same_within=None, not_lower=None, not_higher=None, in_order=None, matched_by=None,
-                            grouped_by=None, period=None, against=None, prior_width="medium"):
+                            grouped_by=None, period=None, against=None, prior_width="medium", with_picture=False):
         """Are the averages of the groups really different?
 
         table.compare_averages_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
@@ -781,6 +781,12 @@ class StatTestWords:
         labels shuffles=9999 times (with_seed=1) and counting how often the difference in averages is
         as big as the one in the data (SciPy permutation_test, as R perm::permTS()). When there
         are no more arrangements than shuffles, every one is counted and the p-value is exact.
+        With 3 or more groups the F of the ANOVA is shuffled (Welch's F, or the one-way ANOVA F with
+        test_method="anova"; SciPy permutation_test with f_oneway, as R infer calculate(stat = "F")).
+        with_picture=True (with p_value_by="shuffling") gives back a chart instead of the result table: a histogram
+        of the shuffled results, the ones as far out as the result found in their own colour, and a line at the
+        result found (as R infer visualize() + shade_p_value()); the sentences are printed as always:
+          table.compare_averages_of("marks", for_each_group_in="breakfast", p_value_by="shuffling", with_picture=True)
         same_within=5 (2 groups) asks whether the averages are the same within 5 (or within
         [-3, 5]): two one-sided tests (TOST, Welch; statsmodels ttost_ind, as R TOSTER::t_TOST()),
         with the 90 % interval. The answer is one of three: the same within the margin,
@@ -811,6 +817,12 @@ class StatTestWords:
         prior_width= sets: "medium" (0.707, the default), "wide" (1), "ultrawide" (1.414) or a number. The
         interval comes from 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
         """
+        if not isinstance(with_picture, bool):
+            raise SimplydataError("with_picture= takes True or False.")
+        if with_picture and p_value_by != "shuffling":
+            raise SimplydataError('with_picture=True draws the shuffled results, so it goes with p_value_by="shuffling": '
+                                  f'table.compare_averages_of("{column}", for_each_group_in="{for_each_group_in}", '
+                                  'p_value_by="shuffling", with_picture=True).')
         if self._survey_on():
             self._survey_only("compare_averages_of", locals(), ("column", "for_each_group_in"))
             return self._survey_compare_averages(column, for_each_group_in)
@@ -953,9 +965,10 @@ class StatTestWords:
                                      "TOSTER::t_TOST()", {f"count in {n1}": len(a), f"count in {n2}": len(b),
                                                           f"average in {n1}": float(a.mean()),
                                                           f"average in {n2}": float(b.mean())}, claim)
-        if p_value_by == "shuffling" and (k != 2 or test_method not in ("welch", "student")):
-            raise SimplydataError('p_value_by="shuffling" works for the difference between the averages of 2 groups '
-                                  "(Welch's or Student's t-test); leave it out here.")
+        if p_value_by == "shuffling" and test_method not in ("welch", "student", "welch anova", "anova"):
+            raise SimplydataError('p_value_by="shuffling" works for the averages (Welch\'s or Student\'s t-test for 2 '
+                                  "groups, Welch's ANOVA or the one-way ANOVA for 3 or more); leave it out here.")
+        found = None
         if test_method in MORE_AVERAGE_TESTS:
             return self._more_average_test(column, for_each_group_in, groups, test_method, alt, up, side_words, if_none)
         arrays = [g[1] for g in groups]
@@ -1004,6 +1017,7 @@ class StatTestWords:
                 from .resampling import difference_in_averages, resample_p
 
                 found = resample_p((a, b), difference_in_averages, "independent", alt, shuffles, with_seed)
+                found["what"], found["centre"], found["alternative"] = "difference in averages", 0.0, alt
                 p = found["p"]
                 row.update({"p-value": p, "p-value by": found["method"]})
                 second += (f" The p-value comes from shuffling, not from the t distribution: {found['words']} "
@@ -1037,6 +1051,22 @@ class StatTestWords:
                 first += (f" Omega-squared = {_num(omega)}{interval_text(es['low'], es['high'])}: the groups explain "
                           f'{share} of the differences in "{column}".')
             second = f"Test: {name} (F = {_num(f)}, df = {_whole(df1)} and {_whole(df2)}), {why}."
+            if p_value_by == "shuffling":  # real-chains replay (2026-11-30): the permutation F test, 3 or more groups
+                from .resampling import resample_p
+
+                welch = test_method == "welch anova"
+
+                def f_statistic(*samples, axis=-1):
+                    return stats.f_oneway(*samples, equal_var=not welch, axis=axis).statistic
+
+                found = resample_p(tuple(arrays), f_statistic, "independent", "greater", shuffles, with_seed)
+                found["what"], found["centre"], found["alternative"] = "F", 0.0, "greater"
+                p = found["p"]
+                row.update({"p-value": p, "p-value by": found["method"]})
+                p_line = _p_sentence(p, *ALIKE)
+                second += (f" The p-value comes from shuffling, not from the F distribution: {found['words']} "
+                           f"(SciPy permutation_test with f_oneway{'(equal_var=False)' if welch else ''}, as R infer "
+                           'calculate(stat = "F")).')
             if k > 2:
                 second += f' To see which groups differ: table.compare_each_pair_of("{column}", for_each_group_in="{for_each_group_in}").'
             notes = ([es["note"]] if es["note"] else []) + _shape_notes([(f'group "{n}"', v) for n, v in groups])
@@ -1104,6 +1134,11 @@ class StatTestWords:
         print(second)
         for note in notes:
             print(note)
+        if with_picture:
+            from .resampling import picture_of_made_up
+
+            return picture_of_made_up(self, found["made_up"], found["statistic"], found["centre"],
+                                      found["alternative"], found["what"], found["p"])
         return self._result_table(row)
 
     def _jonckheere(self, step, column, for_each, groups, in_order):
@@ -2274,7 +2309,8 @@ class StatTestWords:
               others={"rscale": "prior_width", "prior_scale": "prior_width"})
     def compare_average_to(self, column=None, value=None, based_on="averages", sides=2, higher=None, lower=None,
                            alternative=None, same_within=None, not_lower=None, not_higher=None, test_method=None,
-                           standard_deviation=None, prior_width="medium", with_seed=1):
+                           standard_deviation=None, prior_width="medium", with_seed=1, p_value_by="formula",
+                           resamples=9999, with_picture=False):
         """Is the average of a column really different from a number you choose?
 
         table.compare_average_to("marks", 60)   (with sdata.get_example("marks"), one subject)
@@ -2296,8 +2332,28 @@ class StatTestWords:
         instead of a p-value: R BayesFactor::ttestBF() with the JZS prior, prior_width= "medium" (0.707,
         the default), "wide", "ultrawide" or a number; 10,000 posterior draws (with_seed=1). Needs R
         (BayesFactor).
+        p_value_by="bootstrap": the p-value of the t-test is replaced by a bootstrap one, as R infer
+        hypothesize(null = "point", mu = 60) + generate(type = "bootstrap"): the values are moved to an average of
+        60, drawn again at random with replacement resamples=9999 times (with_seed=1, SciPy bootstrap), and the
+        p-value is the share of those averages as far from 60 as the average found. with_picture=True gives back a
+        chart of those averages instead of the result table, the p-value area in its own colour:
+          table.compare_average_to("marks", 60, p_value_by="bootstrap", with_picture=True)
         """
         step = "compare_average_to"
+        self._check_choice(step, "p_value_by", p_value_by, ("formula", "bootstrap"))
+        if not isinstance(with_picture, bool):
+            raise SimplydataError("with_picture= takes True or False.")
+        if with_picture and p_value_by != "bootstrap":
+            raise SimplydataError('with_picture=True draws the bootstrap averages, so it goes with p_value_by="bootstrap": '
+                                  f'table.compare_average_to("{column}", {value}, p_value_by="bootstrap", '
+                                  "with_picture=True).")
+        if resamples != 9999 and p_value_by != "bootstrap":
+            raise SimplydataError('resamples= is how many times the rows are drawn again for p_value_by="bootstrap"; '
+                                  "leave it out here.")
+        if p_value_by == "bootstrap" and (test_method is not None or standard_deviation is not None
+                                          or same_within is not None or based_on != "averages"):
+            raise SimplydataError('p_value_by="bootstrap" tests the average with the t-test\'s question; leave out '
+                                  "test_method=, standard_deviation=, same_within= and based_on=.")
         example = 'with sdata.get_example("marks"): table.compare_average_to("marks", 60)'
         self._need_name(step, "the column", column, example)
         if not _is_number(value) or not math.isfinite(value):
@@ -2317,9 +2373,10 @@ class StatTestWords:
             if len(values) < 2:
                 raise SimplydataError(f'{step}() needs at least 2 numbers in "{column}".')
             return bayes_words.one_column(self, column, float(value), values, width, seed)
-        if not isinstance(with_seed, (int, np.integer)) or isinstance(with_seed, bool) or with_seed != 1:
-            raise SimplydataError("with_seed= fixes the random draws of test_method=\"bayesian\"; the usual test has none, so "
-                                  "leave it out.")
+        if (not isinstance(with_seed, (int, np.integer)) or isinstance(with_seed, bool) or with_seed != 1) \
+                and p_value_by != "bootstrap":
+            raise SimplydataError("with_seed= fixes the random draws of test_method=\"bayesian\" or "
+                                  "p_value_by=\"bootstrap\"; the usual test has none, so leave it out.")
         (values,) = self._number_values(step, [column])
         if len(values) < 2:
             raise SimplydataError(f'{step}() needs at least 2 numbers in "{column}".')
@@ -2365,6 +2422,14 @@ class StatTestWords:
                      + ").")
             second = (f"Test: one-sample t-test (t = {_num(r['t'])}, df = {_whole(r['df'])}), the usual test for "
                       "one average against a fixed number.")
+            if p_value_by == "bootstrap":  # real-chains replay (2026-11-30): the bootstrap test of one average
+                from .resampling import bootstrap_p
+
+                found = bootstrap_p(values, float(value), alt, resamples, with_seed, step)
+                r["p"] = found["p"]
+                row.update({"p-value": found["p"], "p-value by": found["method"]})
+                second += (f" The p-value comes from the bootstrap, not from the t distribution: {found['words']} "
+                           "(SciPy bootstrap, as R infer).")
         else:
             median = float(np.median(values))
             row.update({"test": "Wilcoxon signed-rank test", "statistic name": "V", "statistic": r["v"],
@@ -2393,6 +2458,11 @@ class StatTestWords:
         print(second)
         for note in r["notes"]:
             print(note)
+        if with_picture:
+            from .resampling import picture_of_made_up
+
+            return picture_of_made_up(self, found["made_up"], found["statistic"], float(value), alt,
+                                      f"average of {column}", found["p"])
         return self._result_table(row)
 
     def _z_test(self, step, column, values, value, sd, based_on, alt, up, shown):

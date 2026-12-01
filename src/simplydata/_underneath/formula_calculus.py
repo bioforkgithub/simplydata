@@ -682,8 +682,8 @@ ENTRIES = [
         word="grid.make_columns_orthogonal",
         ours="""
             grid = sdata.number_grid([[1, 1], [1, 0]])
-            grid.make_columns_orthogonal()
-            grid.as_numpy().tolist()
+            columns = grid.make_columns_orthogonal()
+            columns.as_numpy().tolist()
         """,
         code={"SymPy": """
             import sympy as sp
@@ -698,8 +698,8 @@ ENTRIES = [
         word="grid.make_columns_orthogonal", option="of_length_1=",
         ours="""
             grid = sdata.number_grid([[1, 1], [1, 0]])
-            grid.make_columns_orthogonal(of_length_1=True)
-            grid.as_numpy().tolist()
+            columns = grid.make_columns_orthogonal(of_length_1=True)
+            columns.as_numpy().tolist()
         """,
         code={"SymPy": """
             import sympy as sp

@@ -2458,9 +2458,9 @@ A summary for each group is a table too, so you can sort it and draw it.
 import simplydata as sdata
 table = sdata.table(sdata.get_example("fruit"))
 totals = table.find_total_of("count", for_each_group_in="fruit")
-totals.sort_by("total of count", biggest_first=True)
+totals.sort_by("count", biggest_first=True)
 chart = totals.start_chart()
-chart.draw_bars(x="fruit", y="total of count")
+chart.draw_bars(x="fruit", y="count")
 chart.write_numbers_on_bars()
 chart.save("lesson12_fruit.png")
 \end{lstlisting}
@@ -2468,7 +2468,7 @@ chart.save("lesson12_fruit.png")
 \begin{lineexplain}
   \item[1] Load simplydata.
   \item[2] Make a table of fruit sales.
-  \item[3] A new table called totals: one row per fruit, with a column \code{\textquotedbl{}total of count\textquotedbl{}}. table itself does not change.
+  \item[3] A new table called totals: one row per fruit; its column \code{\textquotedbl{}count\textquotedbl{}} now holds the totals. table itself does not change.
   \item[4] Best seller first.
   \item[5] Start a chart from the summary table.
   \item[6] One bar per fruit.
@@ -2937,15 +2937,15 @@ Groups almost never have exactly the same average. A test asks: is the differenc
 import simplydata as sdata
 table = sdata.table(sdata.get_example("marks"))
 children = table.find_average_of("marks", for_each_group_in=["class", "name"])
-children.compare_averages_of("average of marks", for_each_group_in="class")
-children.compare_each_pair_of("average of marks", for_each_group_in="class")
-children.compare_averages_of("average of marks", for_each_group_in="class", based_on="ranks")
+children.compare_averages_of("marks", for_each_group_in="class")
+children.compare_each_pair_of("marks", for_each_group_in="class")
+children.compare_averages_of("marks", for_each_group_in="class", based_on="ranks")
 \end{lstlisting}
 \whateachline
 \begin{lineexplain}
   \item[1] Load simplydata.
   \item[2] Make a table of the marks.
-  \item[3] Each child appears three times, once for each subject, so the 54 rows are not 54 independent children: the three marks of one child are alike. A test that counts them as 54 children is too sure of itself. So first make one value per child: the average of the child's three marks, in a new table of 18 rows with the column \code{\textquotedbl{}average of marks\textquotedbl{}}.
+  \item[3] Each child appears three times, once for each subject, so the 54 rows are not 54 independent children: the three marks of one child are alike. A test that counts them as 54 children is too sure of itself. So first make one value per child: the average of the child's three marks, in a new table of 18 rows whose column \code{\textquotedbl{}marks\textquotedbl{}} now holds the averages.
   \item[4] Do the three classes really differ in their average mark? The answer comes in words. The p-value says how often differences this big or bigger would turn up in studies like this one if the classes were truly the same: here in about 8 of 100 (p = 0.081), so these 18 children cannot tell. It is not the chance that the classes are the same. (The 54 rows counted as 54 children would have given p = 0.028: too sure.) With three or more groups this test is also called Welch's ANOVA; with two groups, a t-test.
   \item[5] Which classes differ? Each pair gets its own t-test (Welch's). Testing many pairs makes a false alarm more likely, so the p-values are adjusted (Holm's method). Here no pair is clearly different (A and C: adjusted p = 0.092).
   \item[6] \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} puts the values in order and compares the places instead (a Kruskal-Wallis test, or Mann-Whitney for two groups). It is safer when groups are small and the values are not bell-shaped. Like the test above, it needs independent rows: one row per child.
@@ -3082,7 +3082,7 @@ marks.compare_matched_columns("Maths", "Science", "English")
   \item Compare the classes on the science marks only (\code{keep\_\allowbreak{}rows\_\allowbreak{}where(\textquotedbl{}subject\textquotedbl{},\allowbreak{} is\_\allowbreak{}equal\_\allowbreak{}to=\textquotedbl{}Science\textquotedbl{})}). Could the differences be chance?
   \item Is the average temperature different between the cities of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}?
   \item Fit a straight line of \code{\textquotedbl{}forest\textquotedbl{}} against \code{\textquotedbl{}year\textquotedbl{}} in \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}growth\textquotedbl{})} for one country.
-  \item Make the table of one average mark per child (children, as in part 3), remove the rows with outliers in \code{\textquotedbl{}average of marks\textquotedbl{}} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}}, then compare the classes again. Did the answer change?
+  \item Make the table of one average mark per child (children, as in part 3), remove the rows with outliers in \code{\textquotedbl{}marks\textquotedbl{}} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}}, then compare the classes again. Did the answer change?
 \end{enumerate}
 Worked solutions: page~\pageref{solutions:14}, or type \code{sdata.\allowbreak{}show\_\allowbreak{}lesson(14,\allowbreak{} solutions=True)}.
 \end{tryit}
@@ -3106,7 +3106,7 @@ table.describe_columns()
 table.remove_rows_with_empty_cells_in()
 table.find_average_of("marks", for_each_group_in="class")
 children = table.find_average_of("marks", for_each_group_in=["class", "name"])
-children.compare_averages_of("average of marks", for_each_group_in="class")
+children.compare_averages_of("marks", for_each_group_in="class")
 a = table.start_chart()
 a.draw_boxes(x="class", y="marks")
 a.draw_all_dots(x="class", y="marks")
@@ -6727,7 +6727,9 @@ Boxes that show the middle half of the values and the median.\\{}
 The line in the box is the median, the box holds the middle half of the values, the whiskers reach the rest, and lone dots are values far away from the others. \code{y=[\textquotedbl{}Jan\textquotedbl{},\allowbreak{} \textquotedbl{}Feb\textquotedbl{},\allowbreak{} \textquotedbl{}Mar\textquotedbl{}]}, names of columns of a wide table, draws one box for each column (as seaborn does with a wide table); with \code{x=} too, the columns are colour groups beside each other. \code{transparency=0.\allowbreak{}5} makes the boxes half see-through; \code{thickness=} sets the width of their lines. \code{notched=True} cuts a notch round the median that shows how sure it is (about a 95 \% interval; McGill, Tukey and Larsen 1978): when the notches of two boxes do not overlap, their medians differ. \code{with\_\allowbreak{}average\_\allowbreak{}mark=True} also marks the average of each box. \code{whiskers\_\allowbreak{}reach=} says how far the whiskers may reach: 1.5 times the box height (the normal), two percents such as [5, 95], or \code{\textquotedbl{}all values\textquotedbl{}} (from the smallest to the largest, so no lone dots); each whisker ends at the furthest value inside that reach, as in matplotlib:\\{}
 \codeline{chart.draw\_boxes(x=\textquotedbl{}class\textquotedbl{}, y=\textquotedbl{}marks\textquotedbl{}, notched=True, with\_average\_mark=True, whiskers\_reach=[5, 95])}\\{}
 \code{median=}, \code{middle\_\allowbreak{}half=} and \code{whisker\_\allowbreak{}ends=} draw the boxes from numbers already worked out (one row per box, no values), with matplotlib Axes.bxp: the median, the two edges of the box and the two ends of the whiskers:\\{}
-\codeline{chart.draw\_boxes(x=\textquotedbl{}site\textquotedbl{}, median=\textquotedbl{}med\textquotedbl{}, middle\_half=[\textquotedbl{}q1\textquotedbl{}, \textquotedbl{}q3\textquotedbl{}], whisker\_ends=[\textquotedbl{}low\textquotedbl{}, \textquotedbl{}high\textquotedbl{}])}
+\codeline{chart.draw\_boxes(x=\textquotedbl{}site\textquotedbl{}, median=\textquotedbl{}med\textquotedbl{}, middle\_half=[\textquotedbl{}q1\textquotedbl{}, \textquotedbl{}q3\textquotedbl{}], whisker\_ends=[\textquotedbl{}low\textquotedbl{}, \textquotedbl{}high\textquotedbl{}])}\\{}
+\code{drawn\_\allowbreak{}as=\textquotedbl{}boxes in boxes\textquotedbl{}} draws a box inside a box, each one smaller: the middle half, then the middle three quarters, and so on outwards (letter values, Hofmann, Wickham and Kafadar 2017; seaborn boxenplot, R lvplot). They show the ends of big groups better than whiskers do:\\{}
+\codeline{chart.draw\_boxes(x=\textquotedbl{}class\textquotedbl{}, y=\textquotedbl{}marks\textquotedbl{}, drawn\_as=\textquotedbl{}boxes in boxes\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6742,6 +6744,7 @@ The line in the box is the median, the box holds the middle half of the values, 
 \code{median=} & \\
 \code{middle\_\allowbreak{}half=} & \\
 \code{whisker\_\allowbreak{}ends=} & \\
+\code{drawn\_\allowbreak{}as=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-boxes]{How simplydata chooses methods}, page \pageref{basis:draw-boxes}: the default, the evidence and the checks.}
@@ -9156,7 +9159,7 @@ for j in range(5):
 \wordentry{chart.draw\_density()}{word:draw-density}
 A smooth curve that is high where many values are. \code{chart.\allowbreak{}draw\_\allowbreak{}density(x=\textquotedbl{}marks\textquotedbl{},\allowbreak{} colour=\textquotedbl{}class\textquotedbl{})} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
 
-\code{colour=\textquotedbl{}class\textquotedbl{}} draws one curve per group; each curve has an area of 1. \code{thickness=3} draws thicker curves; \code{transparency=0.\allowbreak{}5} makes them half see-through. \code{y=\textquotedbl{}hours\textquotedbl{}} draws where pairs of values are common instead: rings of equal height, like a map (two-way density contours).
+\code{colour=\textquotedbl{}class\textquotedbl{}} draws one curve per group; each curve has an area of 1. \code{thickness=3} draws thicker curves; \code{transparency=0.\allowbreak{}5} makes them half see-through. \code{y=\textquotedbl{}hours\textquotedbl{}} draws where pairs of values are common instead: rings of equal height, like a map (two-way density contours). \code{filled=True} colours the area under each curve (or between the rings), as on \code{draw\_\allowbreak{}contour} (seaborn \code{kdeplot(fill=True)}, ggplot2 \code{geom\_\allowbreak{}density(fill=)}): \code{chart.\allowbreak{}draw\_\allowbreak{}density(x=\textquotedbl{}marks\textquotedbl{},\allowbreak{} colour=\textquotedbl{}class\textquotedbl{},\allowbreak{} filled=True)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -9165,6 +9168,7 @@ A smooth curve that is high where many values are. \code{chart.\allowbreak{}draw
 \code{transparency=} & \\
 \code{thickness=} & \\
 \code{y=} & \\
+\code{filled=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-density]{How simplydata chooses methods}, page \pageref{basis:draw-density}: the default, the evidence and the checks.}
@@ -9220,7 +9224,9 @@ sns.kdeplot(df, x="hours", y="marks", common_norm=False, ax=ax)
 \wordentry{chart.draw\_count\_bars()}{word:draw-count-bars}
 Bars that count how many rows each group has. \code{chart.\allowbreak{}draw\_\allowbreak{}count\_\allowbreak{}bars(x=\textquotedbl{}fruit\textquotedbl{},\allowbreak{} colour=\textquotedbl{}shop\textquotedbl{})} (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}fruit\textquotedbl{})})
 
-\code{colour=\textquotedbl{}shop\textquotedbl{}} splits each bar by group; \code{sideways=True} lays the bars down. \code{transparency=0.\allowbreak{}5} makes them half see-through (0 is solid).
+\code{colour=\textquotedbl{}shop\textquotedbl{}} splits each bar by group; \code{sideways=True} lays the bars down. \code{transparency=0.\allowbreak{}5} makes them half see-through (0 is solid). \code{stacked=True} puts the groups of \code{colour=} on top of each other; \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each stack 100 \%, so the bars show shares (as \code{draw\_\allowbreak{}bars}; ggplot2 position = \code{\textquotedbl{}fill\textquotedbl{}}, seaborn \code{histplot(multiple=\textquotedbl{}fill\textquotedbl{})}):\\{}
+\codeline{chart.draw\_count\_bars(x=\textquotedbl{}fruit\textquotedbl{}, colour=\textquotedbl{}shop\textquotedbl{}, stacked=\textquotedbl{}percent\textquotedbl{})}\\{}
+In the order of the table, as seaborn countplot; .order\_x(\code{biggest\_\allowbreak{}first=True}) puts the commonest first.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -9228,6 +9234,7 @@ Bars that count how many rows each group has. \code{chart.\allowbreak{}draw\_\al
 \code{colour=} & \\
 \code{sideways=} & normally \code{False}\\
 \code{transparency=} & \\
+\code{stacked=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-count-bars]{How simplydata chooses methods}, page \pageref{basis:draw-count-bars}: the default, the evidence and the checks.}
@@ -9389,7 +9396,7 @@ top.set(xlabel="", ylabel=""); right.set(xlabel="", ylabel="")
 Dots that lie on a straight line when the values follow a normal (bell) curve.\\{}
 \codeline{chart.draw\_qq\_dots(\textquotedbl{}marks\textquotedbl{}) (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}
 
-Each value, smallest to biggest, is drawn against where it would be if the values were normal (a normal Q-Q plot, scipy.stats.probplot), with the straight line that fits the dots best. Dots that bend away from the line at the ends mean long or short tails; a curve means the values lean to one side. Good for checking residuals. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}} draws each group in its own colour, with its own line. SciPy places the dots at Filliben's positions; R's \code{qqnorm()} uses slightly different ones, and R's \code{qqline()} draws its line through the quartiles instead. \code{distribution=\textquotedbl{}gamma\textquotedbl{}} (any name of \code{sdata.\allowbreak{}distribution}) compares with that distribution instead, its parameters fitted to each group by maximum likelihood (printed once).
+Each value, smallest to biggest, is drawn against where it would be if the values were normal (a normal Q-Q plot, scipy.stats.probplot), with the straight line that fits the dots best. Dots that bend away from the line at the ends mean long or short tails; a curve means the values lean to one side. Good for checking residuals. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}} draws each group in its own colour, with its own line. SciPy places the dots at Filliben's positions; R's \code{qqnorm()} uses slightly different ones, and R's \code{qqline()} draws its line through the quartiles instead. \code{distribution=\textquotedbl{}gamma\textquotedbl{}} (any name of \code{sdata.\allowbreak{}distribution}) compares with that distribution instead, its parameters fitted to each group by maximum likelihood (printed once). \code{against=\textquotedbl{}hours\textquotedbl{}} compares the values of one column with those of another (a two-sample Q-Q plot, as R \code{qqplot(x,\allowbreak{} y)} and statsmodels \code{qqplot\_\allowbreak{}2samples}): both sorted, the longer one read at as many evenly spaced places as the shorter has (R \code{approx()}), with the line y = x where the two would lie if they followed the same distribution: \code{chart.\allowbreak{}draw\_\allowbreak{}qq\_\allowbreak{}dots(\textquotedbl{}marks\textquotedbl{},\allowbreak{} against=\textquotedbl{}hours\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -9398,6 +9405,7 @@ Each value, smallest to biggest, is drawn against where it would be if the value
 \code{transparency=} & \\
 \code{thickness=} & \\
 \code{distribution=} & normally \code{\textquotedbl{}normal\textquotedbl{}}\\
+\code{against=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-qq-dots]{How simplydata chooses methods}, page \pageref{basis:draw-qq-dots}: the default, the evidence and the checks.}
@@ -9487,13 +9495,15 @@ ax.set_ylabel("share at or below")                               # (1)
 \wordentry{sdata.draw\_all\_pairs()}{word:sdata.draw-all-pairs}
 Every number column against every other. \code{sdata.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}pairs(sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{}),\allowbreak{} colour=\textquotedbl{}class\textquotedbl{})}
 
-Histograms on the diagonal (density curves when \code{colour=} makes groups), dots everywhere else. \code{colour=\textquotedbl{}class\textquotedbl{}} colours each group. \code{columns=[\textquotedbl{}hours\textquotedbl{},\allowbreak{} \textquotedbl{}marks\textquotedbl{}]} chooses the columns. Empty cells are skipped. Then use it like any chart: .write\_title\_on\_top(\code{\textquotedbl{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\textquotedbl{}}), .save(\code{\textquotedbl{}pairs.\allowbreak{}png\textquotedbl{}}).
+Histograms on the diagonal (density curves when \code{colour=} makes groups), dots everywhere else. \code{colour=\textquotedbl{}class\textquotedbl{}} colours each group. \code{columns=[\textquotedbl{}hours\textquotedbl{},\allowbreak{} \textquotedbl{}marks\textquotedbl{}]} chooses the columns. Empty cells are skipped. Then use it like any chart: .write\_title\_on\_top(\code{\textquotedbl{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\textquotedbl{}}), .save(\code{\textquotedbl{}pairs.\allowbreak{}png\textquotedbl{}}). \code{with\_\allowbreak{}fit\_\allowbreak{}lines=True} also draws the straight line of best fit (least squares) on each panel of dots, one for each group with \code{colour=} (seaborn \code{pairplot(kind=\textquotedbl{}reg\textquotedbl{})} without the band, as \code{chart.\allowbreak{}fit\_\allowbreak{}line()}):\\{}
+\codeline{sdata.draw\_all\_pairs(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}), colour=\textquotedbl{}class\textquotedbl{}, with\_fit\_lines=True)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{data} & needed\\
 \code{colour=} & \\
 \code{columns=} & \\
+\code{with\_\allowbreak{}fit\_\allowbreak{}lines=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:sdata.draw-all-pairs]{How simplydata chooses methods}, page \pageref{basis:sdata.draw-all-pairs}: the default, the evidence and the checks.}
@@ -10134,9 +10144,15 @@ ax.set(xlabel="hours", ylabel="height", zlabel="marks")
 \wordentry{chart.write\_numbers\_on\_bars()}{word:write-numbers-on-bars}
 Write the value of each bar on it. \code{chart.\allowbreak{}write\_\allowbreak{}numbers\_\allowbreak{}on\_\allowbreak{}bars()} \textperiodcentered{} \code{with\_\allowbreak{}decimals=1} shows 12.5
 
+The numbers are written as the ticks are (\code{write\_\allowbreak{}ticks\_\allowbreak{}x\_\allowbreak{}as}): \code{\textquotedbl{}thousands\textquotedbl{}} (12,500, the normal), \code{\textquotedbl{}percent\textquotedbl{}} (25 \%, for values that are percents) or \code{\textquotedbl{}short numbers\textquotedbl{}} (12.5 k, 3.4 M); \code{starting\_\allowbreak{}with=\textquotedbl{}\$\textquotedbl{}} and \code{ending\_\allowbreak{}with=\textquotedbl{} kg\textquotedbl{}} write a sign or unit with every number (matplotlib \code{bar\_\allowbreak{}label(fmt=)}):\\{}
+\codeline{chart.write\_numbers\_on\_bars(\textquotedbl{}thousands\textquotedbl{}, ending\_with=\textquotedbl{} kg\textquotedbl{})}
+
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
+\code{style=} & \\
 \code{with\_\allowbreak{}decimals=} & normally \code{0}\\
+\code{starting\_\allowbreak{}with=} & \\
+\code{ending\_\allowbreak{}with=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:write-numbers-on-bars]{How simplydata chooses methods}, page \pageref{basis:write-numbers-on-bars}: the default, the evidence and the checks.}
@@ -15305,9 +15321,9 @@ pd.read_csv(path, sep=None, engine="python")         # (1)
 \undertext{\textit{Checked:} a test runs both and compares the table.}
 \end{underneathbox}
 \wordentry{table.show\_first\_rows()}{word:table.show-first-rows}
-Show the first rows, numbered from 1. \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}
+Show the first rows, numbered from 1, and give them back as a new table. \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}
 
-It only shows (as \code{print()} and Polars \code{show()} do) and gives back nothing; the table does not change.
+As pandas \code{head()}: \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}.sort\_by(\code{\textquotedbl{}marks\textquotedbl{}}) goes on with those rows. The table itself does not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -16229,7 +16245,9 @@ Plain words: \code{is\_\allowbreak{}above}, \code{is\_\allowbreak{}below}, \code
 \codeline{table.keep\_rows\_where(\textquotedbl{}subject\textquotedbl{}, is\_equal\_to=\textquotedbl{}maths\textquotedbl{}, capitals\_matter=False)}\\{}
 \codeline{table.keep\_rows\_where(\textquotedbl{}name\textquotedbl{}, matches\_pattern=r\textquotedbl{}\textasciicircum{}A\textquotedbl{})}\enspace names that start with A\\{}
 \code{time\_\allowbreak{}of\_\allowbreak{}day\_\allowbreak{}between=[\textquotedbl{}08:00\textquotedbl{},\allowbreak{} \textquotedbl{}17:00\textquotedbl{}]} keeps the rows whose time of day is between the two clock times, both included, on any day (pandas \code{between\_\allowbreak{}time}, Polars \code{dt.\allowbreak{}time()}.is\_between()); [\code{\textquotedbl{}22:00\textquotedbl{}}, \code{\textquotedbl{}06:00\textquotedbl{}}] goes past midnight. Seconds work too (\code{\textquotedbl{}08:00:30\textquotedbl{}}), and [\code{\textquotedbl{}08:00\textquotedbl{}}, \code{\textquotedbl{}08:00\textquotedbl{}}] keeps one clock time (pandas \code{at\_\allowbreak{}time}):\\{}
-\codeline{table.keep\_rows\_where(\textquotedbl{}time\textquotedbl{}, time\_of\_day\_between=[\textquotedbl{}08:00\textquotedbl{}, \textquotedbl{}17:00\textquotedbl{}])}
+\codeline{table.keep\_rows\_where(\textquotedbl{}time\textquotedbl{}, time\_of\_day\_between=[\textquotedbl{}08:00\textquotedbl{}, \textquotedbl{}17:00\textquotedbl{}])}\\{}
+\code{is\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}most\_\allowbreak{}common=5} keeps the rows of the 5 values that turn up most often (the 5 biggest groups); values tied at 5th place are all kept, and the sentence says so (as R forcats \code{fct\_\allowbreak{}lump\_\allowbreak{}n}; pandas df[df[\code{\textquotedbl{}country\textquotedbl{}}].isin(df[\code{\textquotedbl{}country\textquotedbl{}}].value\_counts().index[:5])] keeps exactly 5). Empty cells are not counted and not kept:\\{}
+\codeline{table.keep\_rows\_where(\textquotedbl{}subject\textquotedbl{}, is\_one\_of\_most\_common=2)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -16251,6 +16269,7 @@ Plain words: \code{is\_\allowbreak{}above}, \code{is\_\allowbreak{}below}, \code
 \code{matches\_\allowbreak{}pattern=} & \\
 \code{capitals\_\allowbreak{}matter=} & normally \code{True}\\
 \code{time\_\allowbreak{}of\_\allowbreak{}day\_\allowbreak{}between=} & \\
+\code{is\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}most\_\allowbreak{}common=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.keep-rows-where]{How simplydata chooses methods}, page \pageref{basis:table.keep-rows-where}: the default, the evidence and the checks.}
@@ -16334,7 +16353,8 @@ Remove the rows that match a condition (the opposite of \code{keep\_\allowbreak{
 \codeline{table.remove\_rows\_where(\textquotedbl{}subject\textquotedbl{}, is\_equal\_to=\textquotedbl{}English\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{table.remove\_rows\_where(\textquotedbl{}marks \textless{} 40 or hours \textless{} 2\textquotedbl{})}\enspace a written condition\\{}
 Same conditions as \code{keep\_\allowbreak{}rows\_\allowbreak{}where}; \code{is\_\allowbreak{}between=[low,\allowbreak{} high]} includes both ends. A row whose cell is empty is never removed by a comparison on that cell (use \code{is\_\allowbreak{}empty=True}). \code{capitals\_\allowbreak{}matter=False} and \code{matches\_\allowbreak{}pattern=} work as in \code{keep\_\allowbreak{}rows\_\allowbreak{}where}:\\{}
-\codeline{table.remove\_rows\_where(\textquotedbl{}subject\textquotedbl{}, is\_equal\_to=\textquotedbl{}english\textquotedbl{}, capitals\_matter=False)}
+\codeline{table.remove\_rows\_where(\textquotedbl{}subject\textquotedbl{}, is\_equal\_to=\textquotedbl{}english\textquotedbl{}, capitals\_matter=False)}\\{}
+\code{is\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}most\_\allowbreak{}common=5} removes the rows of the 5 most common values (ties at 5th place all go).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -16355,6 +16375,7 @@ Same conditions as \code{keep\_\allowbreak{}rows\_\allowbreak{}where}; \code{is\
 \code{is\_\allowbreak{}before=} & \\
 \code{matches\_\allowbreak{}pattern=} & \\
 \code{capitals\_\allowbreak{}matter=} & normally \code{True}\\
+\code{is\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}most\_\allowbreak{}common=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.remove-rows-where]{How simplydata chooses methods}, page \pageref{basis:table.remove-rows-where}: the default, the evidence and the checks.}
@@ -17183,7 +17204,10 @@ A list of columns fills each of them: \code{table.\allowbreak{}fill\_\allowbreak
 \code{from\_\allowbreak{}column=} fills each empty cell with the value of another column in the same row, such as a phone number from the mobile number; filled cells never change (pandas df[\code{\textquotedbl{}phone\textquotedbl{}}].fillna(df[\code{\textquotedbl{}mobile\textquotedbl{}}]), Polars \code{pl.\allowbreak{}coalesce(\textquotedbl{}phone\textquotedbl{},\allowbreak{} \textquotedbl{}mobile\textquotedbl{})}):\\{}
 \codeline{table.fill\_empty\_cells\_in(\textquotedbl{}phone\textquotedbl{}, from\_column=\textquotedbl{}mobile\textquotedbl{})}\\{}
 \code{with\_\allowbreak{}the=\textquotedbl{}value above\textquotedbl{}} (or \code{\textquotedbl{}value below\textquotedbl{}}) with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} fills each gap from the row above (below) in its own group, and \code{sorted\_\allowbreak{}by=} in the order of a column such as a date (the rows keep their place; pandas \code{groupby()}.ffill() and \code{bfill()}, Polars \code{forward\_\allowbreak{}fill()}.over()):\\{}
-\codeline{table.fill\_empty\_cells\_in(\textquotedbl{}customers\textquotedbl{}, with\_the=\textquotedbl{}value above\textquotedbl{}, sorted\_by=\textquotedbl{}date\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}shop\textquotedbl{})}
+\codeline{table.fill\_empty\_cells\_in(\textquotedbl{}customers\textquotedbl{}, with\_the=\textquotedbl{}value above\textquotedbl{}, sorted\_by=\textquotedbl{}date\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}shop\textquotedbl{})}\\{}
+\code{with\_\allowbreak{}the=\textquotedbl{}average\textquotedbl{}} with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} fills each gap with the average of its own group (pandas \code{fillna(df.\allowbreak{}groupby(\textquotedbl{}shop\textquotedbl{})[\textquotedbl{}customers\textquotedbl{}].\allowbreak{}transform(\textquotedbl{}mean\textquotedbl{}))}, Polars \code{fill\_\allowbreak{}null(pl.\allowbreak{}col().\allowbreak{}mean().\allowbreak{}over())}):\\{}
+\codeline{table.fill\_empty\_cells\_in(\textquotedbl{}customers\textquotedbl{}, with\_the=\textquotedbl{}average\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}shop\textquotedbl{})}\\{}
+With no column named, every number column is filled (as pandas \code{df.\allowbreak{}fillna(df.\allowbreak{}mean(numeric\_\allowbreak{}only=True))}), and the sentence names them: \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in(with\_\allowbreak{}the=\textquotedbl{}median\textquotedbl{})}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -17768,7 +17792,9 @@ Replace a value (or a list of values) in a column; \code{with\_\allowbreak{}valu
 With \{old: new\}, every cell is looked up once in the original column, so \{\code{\textquotedbl{}A\textquotedbl{}}: \code{\textquotedbl{}B\textquotedbl{}}, \code{\textquotedbl{}B\textquotedbl{}}: \code{\textquotedbl{}A\textquotedbl{}}\} swaps A and B. A new value of None makes those cells empty. The conditions are the \code{keep\_\allowbreak{}rows\_\allowbreak{}where} ones, one at a time: \code{is\_\allowbreak{}above}, \code{is\_\allowbreak{}below}, \code{is\_\allowbreak{}at\_\allowbreak{}least}, \code{is\_\allowbreak{}at\_\allowbreak{}most}, \code{is\_\allowbreak{}equal\_\allowbreak{}to}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to}, \code{is\_\allowbreak{}between}, \code{is\_\allowbreak{}one\_\allowbreak{}of}, contains, \code{starts\_\allowbreak{}with}, \code{ends\_\allowbreak{}with}, \code{is\_\allowbreak{}after}, \code{is\_\allowbreak{}before}. Empty cells never match (fill them with \code{fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in}). \code{in\_\allowbreak{}rows\_\allowbreak{}where=} replaces only in the rows that meet a written condition on other columns:\\{}
 \codeline{table.replace\_values\_in(\textquotedbl{}subject\textquotedbl{}, \textquotedbl{}Maths\textquotedbl{}, with\_value=\textquotedbl{}Math\textquotedbl{}, in\_rows\_where=\textquotedbl{}class == 'A'\textquotedbl{})}\\{}
 \code{capitals\_\allowbreak{}matter=False} finds the old text in any capitals (\code{\textquotedbl{}maths\textquotedbl{}}, \code{\textquotedbl{}MATHS\textquotedbl{}}), in the old value and in the text conditions:\\{}
-\codeline{table.replace\_values\_in(\textquotedbl{}subject\textquotedbl{}, \textquotedbl{}maths\textquotedbl{}, with\_value=\textquotedbl{}Maths\textquotedbl{}, capitals\_matter=False)}
+\codeline{table.replace\_values\_in(\textquotedbl{}subject\textquotedbl{}, \textquotedbl{}maths\textquotedbl{}, with\_value=\textquotedbl{}Maths\textquotedbl{}, capitals\_matter=False)}\\{}
+\code{is\_\allowbreak{}not\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}most\_\allowbreak{}common=10} with \code{with\_\allowbreak{}value=\textquotedbl{}Other\textquotedbl{}} puts every value that is not one of the 10 most common under \code{\textquotedbl{}Other\textquotedbl{}} (R forcats \code{fct\_\allowbreak{}lump\_\allowbreak{}n(f,\allowbreak{} n = 10)}); values tied at 10th place all stay, and empty cells stay empty:\\{}
+\codeline{table.replace\_values\_in(\textquotedbl{}name\textquotedbl{}, is\_not\_one\_of\_most\_common=3, with\_value=\textquotedbl{}Other\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -17790,6 +17816,7 @@ With \{old: new\}, every cell is looked up once in the original column, so \{\co
 \code{is\_\allowbreak{}before=} & \\
 \code{in\_\allowbreak{}rows\_\allowbreak{}where=} & \\
 \code{capitals\_\allowbreak{}matter=} & normally \code{True}\\
+\code{is\_\allowbreak{}not\_\allowbreak{}one\_\allowbreak{}of\_\allowbreak{}most\_\allowbreak{}common=} & \\
 \end{optiontable}
 
 \wordfield{Underneath}{pandas \code{assign()}, \code{mask()} \textperiodcentered{} Polars \code{col()}, \code{with\_\allowbreak{}columns()}, \code{when().\allowbreak{}then().\allowbreak{}otherwise().\allowbreak{}alias()}, \code{lit()}}
@@ -18283,7 +18310,7 @@ Choose one way:\\{}
 \codeline{table.add\_column(\textquotedbl{}name\_and\_class\textquotedbl{}, by\_joining\_text=[\textquotedbl{}name\textquotedbl{}, \textquotedbl{}class\textquotedbl{}], separator=\textquotedbl{} \textquotedbl{})}\\{}
 (all with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})}). \code{by\_\allowbreak{}subtracting=[\textquotedbl{}a\textquotedbl{},\allowbreak{} \textquotedbl{}b\textquotedbl{}]} means a - b and \code{by\_\allowbreak{}dividing=[\textquotedbl{}a\textquotedbl{},\allowbreak{} \textquotedbl{}b\textquotedbl{}]} means a / b, in the order written. Dividing by zero gives an empty cell. In a formula, a column name with spaces goes in backticks: \code{\textquotedbl{}`max temp` - 2\textquotedbl{}}.
 
-Days between two dates: \code{by\_\allowbreak{}subtracting=[\textquotedbl{}end\textquotedbl{},\allowbreak{} \textquotedbl{}start\textquotedbl{}]} with two date columns gives the number of whole days from start to end (a part of a day is not counted). \code{counted\_\allowbreak{}in=\textquotedbl{}hours\textquotedbl{}} (or \code{\textquotedbl{}minutes\textquotedbl{}}, \code{\textquotedbl{}weeks\textquotedbl{}}) counts whole hours instead, as Polars (end - start).dt.total\_hours() and pandas (end - start) / \code{pd.\allowbreak{}Timedelta(hours=1)}; \code{\textquotedbl{}milliseconds\textquotedbl{}}, \code{\textquotedbl{}microseconds\textquotedbl{}} and \code{\textquotedbl{}nanoseconds\textquotedbl{}} count the parts of a second (Polars \code{dt.\allowbreak{}total\_\allowbreak{}milliseconds()} ..., on both engines, in whole numbers):\\{}
+Days between two dates: \code{by\_\allowbreak{}subtracting=[\textquotedbl{}end\textquotedbl{},\allowbreak{} \textquotedbl{}start\textquotedbl{}]} with two date columns gives the number of whole days from start to end (a part of a day is not counted). \code{counted\_\allowbreak{}in=\textquotedbl{}hours\textquotedbl{}} (or \code{\textquotedbl{}minutes\textquotedbl{}}, \code{\textquotedbl{}weeks\textquotedbl{}}) counts whole hours instead, as Polars (end - start).dt.total\_hours() and pandas (end - start) / \code{pd.\allowbreak{}Timedelta(hours=1)}; \code{counted\_\allowbreak{}in=\textquotedbl{}months\textquotedbl{}} counts whole calendar months, as an age is counted (31 January to 28 February is 0; R lubridate \code{interval(start,\allowbreak{} end)} \%/\% \code{months(1)}; for a decimal number of months, divide the days by 30.44); \code{\textquotedbl{}milliseconds\textquotedbl{}}, \code{\textquotedbl{}microseconds\textquotedbl{}} and \code{\textquotedbl{}nanoseconds\textquotedbl{}} count the parts of a second (Polars \code{dt.\allowbreak{}total\_\allowbreak{}milliseconds()} ..., on both engines, in whole numbers):\\{}
 \codeline{table.add\_column(\textquotedbl{}hours\textquotedbl{}, by\_subtracting=[\textquotedbl{}end\textquotedbl{}, \textquotedbl{}start\textquotedbl{}], counted\_in=\textquotedbl{}hours\textquotedbl{})}\\{}
 A date some time later or earlier: \code{from\_\allowbreak{}column=} a date column with \code{plus=} or \code{minus=} a number and a unit, \code{\textquotedbl{}30 days\textquotedbl{}}, \code{\textquotedbl{}2 weeks\textquotedbl{}}, \code{\textquotedbl{}1 month\textquotedbl{}}, \code{\textquotedbl{}1 year\textquotedbl{}} or \code{\textquotedbl{}12 hours\textquotedbl{}} (pandas + \code{pd.\allowbreak{}DateOffset(months=1)}, Polars \code{dt.\allowbreak{}offset\_\allowbreak{}by(\textquotedbl{}1mo\textquotedbl{})}). A month after 31 January is 28 (or 29) February:\\{}
 \codeline{table.add\_column(\textquotedbl{}check\_on\textquotedbl{}, from\_column=\textquotedbl{}date\textquotedbl{}, plus=\textquotedbl{}1 month\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}shop\textquotedbl{}))}\\{}
@@ -19563,7 +19590,7 @@ Add a rolling (moving) summary: for each row, the average of this row and the ro
 \codeline{table.add\_rolling\_column(\textquotedbl{}rain\_3\_months\textquotedbl{}, from\_column=\textquotedbl{}rain\textquotedbl{}, window=3, show=\textquotedbl{}total\textquotedbl{},}\\{}
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}city\textquotedbl{}}, \code{sorted\_\allowbreak{}by=\textquotedbl{}month\_\allowbreak{}number\textquotedbl{}})   (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}weather\textquotedbl{})}) \code{window=\textquotedbl{}7 days\textquotedbl{}} (or \code{\textquotedbl{}12 hours\textquotedbl{}}, \code{\textquotedbl{}2 weeks\textquotedbl{}}) is a window of time ending at this row's date: this day and the 6 days before, with whatever readings fall in it (\code{sorted\_\allowbreak{}by=} a date column; empty cells are left out), as pandas \code{rolling(\textquotedbl{}7D\textquotedbl{})}. \code{centre=True} puts the window's middle on the row (an odd window such as 7), as R stats::\code{filter(x,\allowbreak{} rep(1/7,\allowbreak{} 7),\allowbreak{} sides = 2)}. \code{show=\textquotedbl{}first\textquotedbl{}}, \code{\textquotedbl{}last\textquotedbl{}}, \code{\textquotedbl{}count of different values\textquotedbl{}}, \code{\textquotedbl{}rank\textquotedbl{}} (the place of this row's value in its window, 1 for the smallest, ties sharing the average place) and \code{\textquotedbl{}standard error\textquotedbl{}} (pandas \code{rolling()}.first(), \code{last()}, \code{nunique()}, \code{rank()}, \code{sem()}; Polars \code{rolling\_\allowbreak{}rank} and, with \code{window=\textquotedbl{}7 days\textquotedbl{}}, \code{rolling\_\allowbreak{}rank\_\allowbreak{}by}):\\{}
 \codeline{table.add\_rolling\_column(\textquotedbl{}rank\_in\_week\textquotedbl{}, from\_column=\textquotedbl{}sales\textquotedbl{}, window=\textquotedbl{}7 days\textquotedbl{}, show=\textquotedbl{}rank\textquotedbl{}, sorted\_by=\textquotedbl{}date\textquotedbl{})}\\{}
-\code{by\_\allowbreak{}running=} runs a function you wrote on each window: it gets the window's filled values as a list of numbers and gives back one number (pandas \code{rolling()}.apply(f), Polars \code{rolling\_\allowbreak{}map}): def \code{my\_\allowbreak{}range(values)}: return \code{max(values)} - \code{min(values)}\\{}
+\code{by\_\allowbreak{}running=} runs a function you wrote on each window: it gets the window's filled values as NumPy numbers (\code{values.\allowbreak{}mean()} works) and gives back one number (pandas \code{rolling()}.apply(f, \code{raw=True}), Polars \code{rolling\_\allowbreak{}map}): def \code{my\_\allowbreak{}range(values)}: return \code{max(values)} - \code{min(values)}\\{}
 \codeline{table.add\_rolling\_column(\textquotedbl{}range\_3\textquotedbl{}, from\_column=\textquotedbl{}sales\textquotedbl{}, window=3, by\_running=my\_range)}\\{}
 \code{window\_\allowbreak{}shape=\textquotedbl{}hann\textquotedbl{}} (or \code{\textquotedbl{}triangle\textquotedbl{}}, \code{\textquotedbl{}hamming\textquotedbl{}}, (\code{\textquotedbl{}gaussian\textquotedbl{}}, 2) ...: the windows of \code{sdata.\allowbreak{}make\_\allowbreak{}window\_\allowbreak{}shape}) weighs the rows of each window, high in the middle (pandas \code{rolling(win\_\allowbreak{}type=)} with SciPy's windows), with \code{show=\textquotedbl{}average\textquotedbl{}}, \code{\textquotedbl{}total\textquotedbl{}}, \code{\textquotedbl{}variance\textquotedbl{}} or \code{\textquotedbl{}standard deviation\textquotedbl{}}. Give \code{centre=True} too, so the high middle sits on the row itself (a trailing hann window of 3 rows weighs only the row before). \code{weights=\textquotedbl{}exponential\textquotedbl{}} with \code{half\_\allowbreak{}life=}, \code{span=} or \code{alpha=} (as on \code{add\_\allowbreak{}smoothed\_\allowbreak{}column}) gives the exponentially weighted \code{\textquotedbl{}standard deviation\textquotedbl{}}, \code{\textquotedbl{}variance\textquotedbl{}}, \code{\textquotedbl{}total\textquotedbl{}}, \code{\textquotedbl{}correlation\textquotedbl{}} or \code{\textquotedbl{}covariance\textquotedbl{}} of all the rows so far (pandas \code{ewm()}, Polars \code{ewm\_\allowbreak{}std}, \code{ewm\_\allowbreak{}var}, \code{ewm\_\allowbreak{}sum}); the weighted average itself is \code{add\_\allowbreak{}smoothed\_\allowbreak{}column( test\_\allowbreak{}method=\textquotedbl{}exponential\textquotedbl{})}. \code{start\_\allowbreak{}from\_\allowbreak{}first\_\allowbreak{}value=True} (the default, as \code{add\_\allowbreak{}smoothed\_\allowbreak{}column}) starts the weights at the first value (pandas \code{adjust=False}); \code{start\_\allowbreak{}from\_\allowbreak{}first\_\allowbreak{}value=False} gives the weights that start afresh at each row (pandas and Polars \code{adjust=True}, their default); \code{show=\textquotedbl{}total\textquotedbl{}} always adds each value to the weighted total before it (pandas \code{ewm()}.sum() and Polars \code{ewm\_\allowbreak{}sum}, \code{adjust=True}). \code{empty\_\allowbreak{}cells=\textquotedbl{}keep\textquotedbl{}} (the default, as pandas and Polars) counts an empty cell as a step in the weights, \code{\textquotedbl{}leave out\textquotedbl{}} skips it; the row of an empty cell stays empty. \code{half\_\allowbreak{}life=\textquotedbl{}2 days\textquotedbl{}} with \code{sorted\_\allowbreak{}by=} a date column weighs by time (\code{show=\textquotedbl{}total\textquotedbl{}}, Polars \code{ewm\_\allowbreak{}sum\_\allowbreak{}by}).\\{}
 \codeline{table.add\_rolling\_column(\textquotedbl{}spread\textquotedbl{}, from\_column=\textquotedbl{}sales\textquotedbl{}, weights=\textquotedbl{}exponential\textquotedbl{}, half\_life=10,}\\{}
@@ -19916,7 +19943,7 @@ df.with_columns(after.alias("next_month"))
 \wordentry{table.add\_change\_column()}{word:table.add-change-column}
 Add a column with the change from the row before: this value minus the previous one.
 
-\code{in\_\allowbreak{}percent=True} gives the change as a percent of the previous value, (this - previous) / previous * 100; a previous value of 0 gives an empty cell. The first row of each group has nothing to compare with, so it is empty.\\{}
+A date column gives the whole days since the row before (as \code{add\_\allowbreak{}column(by\_\allowbreak{}subtracting=[.\allowbreak{}.\allowbreak{}.\allowbreak{}])}, pandas \code{diff()} of dates). \code{in\_\allowbreak{}percent=True} gives the change as a percent of the previous value, (this - previous) / previous * 100; a previous value of 0 gives an empty cell. The first row of each group has nothing to compare with, so it is empty.\\{}
 \codeline{table.add\_change\_column(\textquotedbl{}growth\textquotedbl{}, from\_column=\textquotedbl{}population\textquotedbl{}, in\_percent=True,}\\{}
 \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}country\textquotedbl{}}, \code{sorted\_\allowbreak{}by=\textquotedbl{}year\textquotedbl{}})   (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}growth\textquotedbl{})})
 
@@ -20381,7 +20408,7 @@ df.group_by("subject").agg(pl.col("marks").mean()).sort("subject", nulls_last=Tr
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) one row for each group, the groups sorted (English, Maths, Science), with rows whose group cell is empty as a group of their own, last; empty cells in \code{\textquotedbl{}marks\textquotedbl{}} are skipped, as pandas and Polars do (NumPy's mean would give nan).}
-\undertext{simplydata also names the column \code{\textquotedbl{}average of marks\textquotedbl{}} and writes the averages in a sentence.}
+\undertext{The column keeps its name \code{\textquotedbl{}marks\textquotedbl{}}, as in pandas and Polars; simplydata also writes the averages in a sentence.}
 \undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
@@ -20552,7 +20579,7 @@ df.group_by("city").agg(pl.col("temperature").min()).sort("city")       # (1)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) one row for each city, the cities sorted A to Z (Polars' \code{group\_\allowbreak{}by} gives them in any order).}
-\undertext{Empty cells are skipped, as pandas and Polars do. simplydata also names the column \code{\textquotedbl{}smallest of temperature\textquotedbl{}} and writes the values in a sentence; without \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} it gives one number.}
+\undertext{Empty cells are skipped, as pandas and Polars do. The column keeps its name \code{\textquotedbl{}temperature\textquotedbl{}}, as in pandas and Polars; simplydata also writes the values in a sentence; without \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} it gives one number.}
 \undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \wordentry{table.find\_biggest\_of()}{word:table.find-biggest-of}
@@ -21628,7 +21655,9 @@ Are the averages of the groups really different?
 \codeline{table.compare\_averages\_of(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}class\textquotedbl{})   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}), one subject)}\\{}
 One subject (\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where(\textquotedbl{}subject\textquotedbl{},\allowbreak{} is\_\allowbreak{}equal\_\allowbreak{}to=\textquotedbl{}Maths\textquotedbl{})}) gives one row per child: each child is in the marks table three times, and a test needs rows that are independent. Two groups: Welch's t-test (the R \code{t.\allowbreak{}test()} default). Three or more: Welch's one-way ANOVA (the R \code{oneway.\allowbreak{}test()} default). Neither needs the groups to have the same spread. \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} uses ranks instead (Mann-Whitney U or Kruskal-Wallis): safer when groups are small and their values are not bell-shaped. \code{test\_\allowbreak{}method=} chooses another test: \code{\textquotedbl{}welch\textquotedbl{}}, \code{\textquotedbl{}student\textquotedbl{}}, \code{\textquotedbl{}welch anova\textquotedbl{}}, \code{\textquotedbl{}anova\textquotedbl{}}, \code{\textquotedbl{}mann-whitney\textquotedbl{}} or \code{\textquotedbl{}kruskal-wallis\textquotedbl{}}; and \code{\textquotedbl{}yuen\textquotedbl{}} (Yuen's test of 20 \% trimmed averages, R WRS2::yuen, SciPy \code{ttest\_\allowbreak{}ind(trim=0.\allowbreak{}2)}), \code{\textquotedbl{}brunner-munzel\textquotedbl{}} (R brunnermunzel.test, SciPy brunnermunzel), \code{\textquotedbl{}alexander-govern\textquotedbl{}} (3 or more groups with different spreads, R onewaytests::ag.test, SciPy alexandergovern) or \code{\textquotedbl{}median\textquotedbl{}} (Mood's median test, SciPy \code{median\_\allowbreak{}test}, as R chisq.test on the counts above and not above the overall median), \code{\textquotedbl{}wilcoxon rank sum\textquotedbl{}} (2 groups, the rank sum against the normal curve, SciPy ranksums) or \code{\textquotedbl{}baumgartner-weiss-schindler\textquotedbl{}} (2 groups, a rank test that weighs the ends more, SciPy \code{bws\_\allowbreak{}test}, its p-value from shuffling: every way, or 9999 ways with seed 1). Prints the answer in words (with the test used and why) and gives back a one-row table of results. The effect size says how big the difference is: Hedges' g (the difference in standard deviations) for 2 groups, omega-squared (the share of the differences explained by the groups) for 3 or more. Each group is checked for a bell shape (Shapiro-Wilk) and a note says if it does not look like one; with 30 or more values that matters little (the central limit theorem). To see which groups differ, use \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()}. \code{sides=1}, \code{higher=\textquotedbl{}B\textquotedbl{}} (or \code{lower=\textquotedbl{}A\textquotedbl{}}) tests in one direction only (2 groups): that B is higher, as decided before seeing the data (R \code{t.\allowbreak{}test(alternative = .\allowbreak{}.\allowbreak{}.\allowbreak{})}, wilcox.test(\\{}
 \codeline{alternative = ...)); the 95 \% interval is then one-sided too. R's and SciPy's}\\{}
-\code{alternative=} is accepted. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}} (2 groups, averages): the p-value comes from shuffling the group labels \code{shuffles=9999} times (\code{with\_\allowbreak{}seed=1}) and counting how often the difference in averages is as big as the one in the data (SciPy \code{permutation\_\allowbreak{}test}, as R perm::\code{permTS()}). When there are no more arrangements than shuffles, every one is counted and the p-value is exact. \code{same\_\allowbreak{}within=5} (2 groups) asks whether the averages are the same within 5 (or within [-3, 5]): two one-sided tests (TOST, Welch; statsmodels \code{ttost\_\allowbreak{}ind}, as R TOSTER::\code{t\_\allowbreak{}TOST()}), with the 90 \% interval. The answer is one of three: the same within the margin, different, or the data cannot tell. \code{same\_\allowbreak{}within=5}, \code{not\_\allowbreak{}lower=\textquotedbl{}B\textquotedbl{}} is a non-inferiority test: is B lower than A by no more than 5? (one-sided; as R TOSTER::\code{t\_\allowbreak{}TOST(hypothesis = \textquotedbl{}MET\textquotedbl{})}). \code{not\_\allowbreak{}higher=\textquotedbl{}B\textquotedbl{}} asks whether B is higher by no more than 5, for outcomes where lower is better, such as pain. \code{matched\_\allowbreak{}by=\textquotedbl{}name\textquotedbl{}} is for repeated measures: the same person (or plot, animal ...) in every group of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, for example \code{compare\_\allowbreak{}averages\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{},\allowbreak{} matched\_\allowbreak{}by=\textquotedbl{}name\textquotedbl{})}. It runs a repeated-measures ANOVA with the Greenhouse-Geisser correction, R afex::\code{aov\_\allowbreak{}ez()} (needs R). \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=[\textquotedbl{}subject\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{}]} with one column that changes within a person and one that does not gives the mixed ANOVA. \code{grouped\_\allowbreak{}by=\textquotedbl{}tank\textquotedbl{}} is for several rows from each tank, each tank in one group (nested): a nested ANOVA that tests the groups against the differences between tanks, R \code{aov(length \textasciitilde{} diet + Error(tank))} (needs R). A list of columns, \code{compare\_\allowbreak{}averages\_\allowbreak{}of([\textquotedbl{}length\textquotedbl{},\allowbreak{} \textquotedbl{}width\textquotedbl{}],\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}species\textquotedbl{})}, compares them all at once: a MANOVA with Pillai's trace (statsmodels MANOVA, as R \code{summary(manova())}). \code{period=\textquotedbl{}visit\textquotedbl{}} with \code{matched\_\allowbreak{}by=\textquotedbl{}subject\textquotedbl{}} is the 2 x 2 crossover (bioequivalence): each subject had both formulations of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, one in each of two periods. The EMA model on the log scale (statsmodels OLS of \code{log(column)} on sequence, subject, period and formulation, as R \code{lm()}) gives the ratio of the geometric means with its 90 \% interval and the within-subject CV; \code{same\_\allowbreak{}within=[0.\allowbreak{}8,\allowbreak{} 1.\allowbreak{}25]} says whether the interval lies inside the limits. \code{against=} names the reference formulation (default: the first in sorted order). Under a survey design (\code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design}) two groups are compared by the design-based t test, R survey::svyttest. \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (two groups) gives the Bayes factor and a 95 \% credible interval of the difference instead of a p-value: R BayesFactor::\code{ttestBF()} with the JZS prior (Rouder et al. 2009), whose width \code{prior\_\allowbreak{}width=} sets: \code{\textquotedbl{}medium\textquotedbl{}} (0.707, the default), \code{\textquotedbl{}wide\textquotedbl{}} (1), \code{\textquotedbl{}ultrawide\textquotedbl{}} (1.414) or a number. The interval comes from 10,000 posterior draws (\code{with\_\allowbreak{}seed=1}). Needs R (BayesFactor).
+\code{alternative=} is accepted. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}} (2 groups, averages): the p-value comes from shuffling the group labels \code{shuffles=9999} times (\code{with\_\allowbreak{}seed=1}) and counting how often the difference in averages is as big as the one in the data (SciPy \code{permutation\_\allowbreak{}test}, as R perm::\code{permTS()}). When there are no more arrangements than shuffles, every one is counted and the p-value is exact. With 3 or more groups the F of the ANOVA is shuffled (Welch's F, or the one-way ANOVA F with \code{test\_\allowbreak{}method=\textquotedbl{}anova\textquotedbl{}}; SciPy \code{permutation\_\allowbreak{}test} with \code{f\_\allowbreak{}oneway}, as R infer \code{calculate(stat = \textquotedbl{}F\textquotedbl{})}). \code{with\_\allowbreak{}picture=True} (with \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}) gives back a chart instead of the result table: a histogram of the shuffled results, the ones as far out as the result found in their own colour, and a line at the result found (as R infer \code{visualize()} + \code{shade\_\allowbreak{}p\_\allowbreak{}value()}); the sentences are printed as always:\\{}
+\codeline{table.compare\_averages\_of(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}breakfast\textquotedbl{}, p\_value\_by=\textquotedbl{}shuffling\textquotedbl{}, with\_picture=True)}\\{}
+\code{same\_\allowbreak{}within=5} (2 groups) asks whether the averages are the same within 5 (or within [-3, 5]): two one-sided tests (TOST, Welch; statsmodels \code{ttost\_\allowbreak{}ind}, as R TOSTER::\code{t\_\allowbreak{}TOST()}), with the 90 \% interval. The answer is one of three: the same within the margin, different, or the data cannot tell. \code{same\_\allowbreak{}within=5}, \code{not\_\allowbreak{}lower=\textquotedbl{}B\textquotedbl{}} is a non-inferiority test: is B lower than A by no more than 5? (one-sided; as R TOSTER::\code{t\_\allowbreak{}TOST(hypothesis = \textquotedbl{}MET\textquotedbl{})}). \code{not\_\allowbreak{}higher=\textquotedbl{}B\textquotedbl{}} asks whether B is higher by no more than 5, for outcomes where lower is better, such as pain. \code{matched\_\allowbreak{}by=\textquotedbl{}name\textquotedbl{}} is for repeated measures: the same person (or plot, animal ...) in every group of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, for example \code{compare\_\allowbreak{}averages\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{},\allowbreak{} matched\_\allowbreak{}by=\textquotedbl{}name\textquotedbl{})}. It runs a repeated-measures ANOVA with the Greenhouse-Geisser correction, R afex::\code{aov\_\allowbreak{}ez()} (needs R). \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=[\textquotedbl{}subject\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{}]} with one column that changes within a person and one that does not gives the mixed ANOVA. \code{grouped\_\allowbreak{}by=\textquotedbl{}tank\textquotedbl{}} is for several rows from each tank, each tank in one group (nested): a nested ANOVA that tests the groups against the differences between tanks, R \code{aov(length \textasciitilde{} diet + Error(tank))} (needs R). A list of columns, \code{compare\_\allowbreak{}averages\_\allowbreak{}of([\textquotedbl{}length\textquotedbl{},\allowbreak{} \textquotedbl{}width\textquotedbl{}],\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}species\textquotedbl{})}, compares them all at once: a MANOVA with Pillai's trace (statsmodels MANOVA, as R \code{summary(manova())}). \code{period=\textquotedbl{}visit\textquotedbl{}} with \code{matched\_\allowbreak{}by=\textquotedbl{}subject\textquotedbl{}} is the 2 x 2 crossover (bioequivalence): each subject had both formulations of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, one in each of two periods. The EMA model on the log scale (statsmodels OLS of \code{log(column)} on sequence, subject, period and formulation, as R \code{lm()}) gives the ratio of the geometric means with its 90 \% interval and the within-subject CV; \code{same\_\allowbreak{}within=[0.\allowbreak{}8,\allowbreak{} 1.\allowbreak{}25]} says whether the interval lies inside the limits. \code{against=} names the reference formulation (default: the first in sorted order). Under a survey design (\code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design}) two groups are compared by the design-based t test, R survey::svyttest. \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (two groups) gives the Bayes factor and a 95 \% credible interval of the difference instead of a p-value: R BayesFactor::\code{ttestBF()} with the JZS prior (Rouder et al. 2009), whose width \code{prior\_\allowbreak{}width=} sets: \code{\textquotedbl{}medium\textquotedbl{}} (0.707, the default), \code{\textquotedbl{}wide\textquotedbl{}} (1), \code{\textquotedbl{}ultrawide\textquotedbl{}} (1.414) or a number. The interval comes from 10,000 posterior draws (\code{with\_\allowbreak{}seed=1}). Needs R (BayesFactor).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -21652,6 +21681,7 @@ One subject (\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}wher
 \code{period=} & \\
 \code{against=} & \\
 \code{prior\_\allowbreak{}width=} & normally \code{\textquotedbl{}medium\textquotedbl{}}\\
+\code{with\_\allowbreak{}picture=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.compare-averages-of]{How simplydata chooses methods}, page \pageref{basis:table.compare-averages-of}: the default, the evidence and the checks.}
@@ -21974,7 +22004,8 @@ Is the average of a column really different from a number you choose?
 \codeline{table.compare\_average\_to(\textquotedbl{}marks\textquotedbl{}, 60)   (with sdata.get\_example(\textquotedbl{}marks\textquotedbl{}), one subject)}\\{}
 One subject (\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where(\textquotedbl{}subject\textquotedbl{},\allowbreak{} is\_\allowbreak{}equal\_\allowbreak{}to=\textquotedbl{}Maths\textquotedbl{})}) gives one row per child: each child is in the marks table three times, and a test needs rows that are independent. A one-sample t-test, or the Wilcoxon signed-rank test (on the median) with \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}. Empty cells are skipped. Effect size: Cohen's d, the difference in standard deviations. Gives back a one-row table of results. \code{test\_\allowbreak{}method=\textquotedbl{}z\textquotedbl{}} with \code{standard\_\allowbreak{}deviation=10}: the z-test, for when the spread of the values is known beforehand (not worked out from these values), run in R (BSDA::\code{z.\allowbreak{}test()}). \code{sides=1}, \code{higher=\textquotedbl{}average\textquotedbl{}} (the average is above the number) or \code{lower=\textquotedbl{}average\textquotedbl{}} (below it) tests in one direction only, as decided before seeing the data (R t.test(x, mu = 60,\\{}
 \codeline{alternative = \textquotedbl{}greater\textquotedbl{})).}\\{}
-\code{same\_\allowbreak{}within=5} asks whether the average is within 5 of the number: two one-sided tests (statsmodels DescrStatsW.ttost\_mean, as R TOSTER::\code{t\_\allowbreak{}TOST(x - 60,\allowbreak{} eqb = 5)}); \code{same\_\allowbreak{}within=5}, \code{not\_\allowbreak{}lower=\textquotedbl{}average\textquotedbl{}} is a non-inferiority test (the average no more than 5 below the number), and \code{not\_\allowbreak{}higher=\textquotedbl{}average\textquotedbl{}} its mirror (no more than 5 above it). \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} gives the Bayes factor and a 95 \% credible interval of the average minus the number instead of a p-value: R BayesFactor::\code{ttestBF()} with the JZS prior, \code{prior\_\allowbreak{}width=} \code{\textquotedbl{}medium\textquotedbl{}} (0.707, the default), \code{\textquotedbl{}wide\textquotedbl{}}, \code{\textquotedbl{}ultrawide\textquotedbl{}} or a number; 10,000 posterior draws (\code{with\_\allowbreak{}seed=1}). Needs R (BayesFactor).
+\code{same\_\allowbreak{}within=5} asks whether the average is within 5 of the number: two one-sided tests (statsmodels DescrStatsW.ttost\_mean, as R TOSTER::\code{t\_\allowbreak{}TOST(x - 60,\allowbreak{} eqb = 5)}); \code{same\_\allowbreak{}within=5}, \code{not\_\allowbreak{}lower=\textquotedbl{}average\textquotedbl{}} is a non-inferiority test (the average no more than 5 below the number), and \code{not\_\allowbreak{}higher=\textquotedbl{}average\textquotedbl{}} its mirror (no more than 5 above it). \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} gives the Bayes factor and a 95 \% credible interval of the average minus the number instead of a p-value: R BayesFactor::\code{ttestBF()} with the JZS prior, \code{prior\_\allowbreak{}width=} \code{\textquotedbl{}medium\textquotedbl{}} (0.707, the default), \code{\textquotedbl{}wide\textquotedbl{}}, \code{\textquotedbl{}ultrawide\textquotedbl{}} or a number; 10,000 posterior draws (\code{with\_\allowbreak{}seed=1}). Needs R (BayesFactor). \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}: the p-value of the t-test is replaced by a bootstrap one, as R infer \code{hypothesize(null = \textquotedbl{}point\textquotedbl{},\allowbreak{} mu = 60)} + \code{generate(type = \textquotedbl{}bootstrap\textquotedbl{})}: the values are moved to an average of 60, drawn again at random with replacement \code{resamples=9999} times (\code{with\_\allowbreak{}seed=1}, SciPy bootstrap), and the p-value is the share of those averages as far from 60 as the average found. \code{with\_\allowbreak{}picture=True} gives back a chart of those averages instead of the result table, the p-value area in its own colour:\\{}
+\codeline{table.compare\_average\_to(\textquotedbl{}marks\textquotedbl{}, 60, p\_value\_by=\textquotedbl{}bootstrap\textquotedbl{}, with\_picture=True)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -21992,6 +22023,9 @@ One subject (\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}wher
 \code{standard\_\allowbreak{}deviation=} & \\
 \code{prior\_\allowbreak{}width=} & normally \code{\textquotedbl{}medium\textquotedbl{}}\\
 \code{with\_\allowbreak{}seed=} & normally \code{1}\\
+\code{p\_\allowbreak{}value\_\allowbreak{}by=} & normally \code{\textquotedbl{}formula\textquotedbl{}}\\
+\code{resamples=} & normally \code{9999}\\
+\code{with\_\allowbreak{}picture=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.compare-average-to]{How simplydata chooses methods}, page \pageref{basis:table.compare-average-to}: the default, the evidence and the checks.}
@@ -28275,7 +28309,7 @@ special.stdtridf(0.975, 2.1)                          # (1)
 Explain one column from several others with a model, and say how big each effect is.
 
 \codeline{table.explain(\textquotedbl{}marks\textquotedbl{}, using=[\textquotedbl{}hours\textquotedbl{}, \textquotedbl{}breakfast\textquotedbl{}])   (with sdata.get\_example(\textquotedbl{}school\textquotedbl{}))}\\{}
-\code{outcome=\textquotedbl{}numbers\textquotedbl{}} (the default): linear model by least squares (R \code{lm()}). \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: logistic regression, odds ratios (R \code{glm(family = binomial)}). \code{outcome=\textquotedbl{}counts\textquotedbl{}}: Poisson regression, rate ratios (R \code{glm(family = poisson)}); \code{outcome=\textquotedbl{}counts (overdispersed)\textquotedbl{}}: quasi-Poisson (R \code{glm(family = quasipoisson)}); \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}}: negative binomial (R MASS::\code{glm.\allowbreak{}nb()}). \code{outcome=\textquotedbl{}positive numbers\textquotedbl{}}: Gamma regression with a log link, for positive, skewed numbers such as times or amounts (R \code{glm(family = Gamma(link = \textquotedbl{}log\textquotedbl{}))}); effects multiply the average. \code{time=\textquotedbl{}years\textquotedbl{}} with counts: rates, the count per unit of time (R offset = \code{log(years)}). \code{out\_\allowbreak{}of=\textquotedbl{}tries\textquotedbl{}} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: the column holds the number of yes out of that many tries (R \code{glm(cbind(yes,\allowbreak{} tries - yes) \textasciitilde{} .\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} family = binomial)}). With \code{out\_\allowbreak{}of=}, \code{outcome=\textquotedbl{}yes or no (overdispersed)\textquotedbl{}} is quasi-binomial (R \code{glm(family = quasibinomial)}), for yes counts that vary more than the binomial allows. \code{outcome=\textquotedbl{}ordered groups\textquotedbl{}}: ordered logistic regression (R MASS::\code{polr()}); give the order of text groups, lowest first, with \code{in\_\allowbreak{}order=[\textquotedbl{}low\textquotedbl{},\allowbreak{} \textquotedbl{}middle\textquotedbl{},\allowbreak{} \textquotedbl{}high\textquotedbl{}]}. \code{outcome=\textquotedbl{}groups\textquotedbl{}}: multinomial logistic regression, each group against the first (R nnet::\code{multinom()}). \code{outcome=\textquotedbl{}shares\textquotedbl{}}: beta regression for shares between 0 and 1 (R betareg). \code{outcome=\textquotedbl{}counts with many zeros\textquotedbl{}}: zero-inflated Poisson regression (R pscl::\code{zeroinfl()}); \code{\textquotedbl{}counts with many zeros that vary a lot\textquotedbl{}}: zero-inflated negative binomial (pscl::\code{zeroinfl(dist = \textquotedbl{}negbin\textquotedbl{})}). \code{outcome=\textquotedbl{}counts in two steps\textquotedbl{}} (a hurdle model; \code{\textquotedbl{}hurdle\textquotedbl{}} works too): first zero or not, then how many among the counts above 0 (R pscl::\code{hurdle()}); \code{\textquotedbl{}counts in two steps that vary a lot\textquotedbl{}} with a negative binomial second step. \code{zero\_\allowbreak{}part\_\allowbreak{}using=[\textquotedbl{}distance\textquotedbl{}]} gives the zero part its own columns (R pscl's y \textasciitilde{} x \textbar{} z). \code{link=} (experts): \code{\textquotedbl{}probit\textquotedbl{}} or \code{\textquotedbl{}cloglog\textquotedbl{}} for yes or no, \code{\textquotedbl{}identity\textquotedbl{}} or \code{\textquotedbl{}sqrt\textquotedbl{}} for counts, \code{\textquotedbl{}inverse\textquotedbl{}} or \code{\textquotedbl{}identity\textquotedbl{}} for positive numbers; the effects are then on that scale, not ratios. \code{table\_\allowbreak{}of\_\allowbreak{}tests=\textquotedbl{}type 2\textquotedbl{}} adds a table with one test for each column (an ANOVA table): \code{\textquotedbl{}type 2\textquotedbl{}} (the usual choice, R car::\code{Anova(type = 2)}), \code{\textquotedbl{}type 3\textquotedbl{}} (sum-to-zero coding, R car::\code{Anova(type = 3)}) or \code{\textquotedbl{}in order\textquotedbl{}} (R \code{anova()}; the order of \code{using=} matters), with partial eta-squared for numbers (R effectsize). A text column in \code{using=} is a group column: each group is compared with the first group in sorted order (the baseline), or the first in the order \code{turn\_\allowbreak{}into\_\allowbreak{}categories} gave (as R uses the order of a factor's levels). \code{\textquotedbl{}hours * breakfast\textquotedbl{}} adds both columns and their interaction (does the effect of hours depend on breakfast?). \code{weights=\textquotedbl{}precision\textquotedbl{}}: each row counts as much as its weight says (precision weights, R \code{lm(weights =)} and \code{glm(weights =)}; statsmodels WLS and \code{GLM(var\_\allowbreak{}weights=)}); rows with weight 0 are left out, as R does. \code{show=\textquotedbl{}risk ratios\textquotedbl{}} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: risk ratios instead of odds ratios, by modified Poisson regression (Zou 2004; R \code{glm(family = poisson)} with sandwich::\code{vcovHC(type = \textquotedbl{}HC0\textquotedbl{})}); \code{test\_\allowbreak{}method=\textquotedbl{}log-binomial\textquotedbl{}} fits a log-binomial model instead (R \code{glm(family = binomial(link = \textquotedbl{}log\textquotedbl{}))}, which may not converge). \code{show=\textquotedbl{}standardised effects\textquotedbl{}} (also \code{\textquotedbl{}standardized effects\textquotedbl{}}): each effect per standard deviation, from the model fitted again on z-scores (R effectsize::\code{standardize\_\allowbreak{}parameters(method = \textquotedbl{}refit\textquotedbl{})}). \code{matched\_\allowbreak{}by=\textquotedbl{}set\textquotedbl{}} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: conditional logistic regression for matched case-control sets (R survival::\code{clogit()}; statsmodels ConditionalLogit). \code{giving\_\allowbreak{}outliers\_\allowbreak{}less\_\allowbreak{}weight=True}: robust regression (Huber's M-estimation, R MASS::\code{rlm()}; statsmodels RLM), so a few outliers in the column explained pull the effects less. Not the same as \code{robust\_\allowbreak{}errors=True}, which keeps the effects and only changes their standard errors. \code{curve\_\allowbreak{}for=\textquotedbl{}hours\textquotedbl{}} with \code{with\_\allowbreak{}knots=3}: \code{\textquotedbl{}hours\textquotedbl{}} follows a natural cubic spline whose pieces join at 3 knots, the points where the pieces of the curve join (R splines::\code{ns(hours,\allowbreak{} df = 4)}; patsy \code{cr()}); the printout gives the test of the whole curve, which asks whether \code{\textquotedbl{}hours\textquotedbl{}} matters at all (is the curve flat?), not whether it bends. \code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}} (or \code{\textquotedbl{}profile likelihood\textquotedbl{}}): profile-likelihood 95 \% intervals for yes or no and counts (R \code{confint()} of the glm; needs R); \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}: BCa intervals from \code{resamples=9999} resamples of the rows (\code{with\_\allowbreak{}seed=1}; SciPy bootstrap, as R boot::\code{boot.\allowbreak{}ci()}). A group with only a few rows can be missing from a resample; \code{explain()} then stops, and whether that happens depends on \code{with\_\allowbreak{}seed=}. Fewer resamples are not the fix: merge the rare group, or use \code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}} (yes or no and counts). \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}likelihood ratio\textquotedbl{}}: a likelihood-ratio test for each column (R \code{drop1(m,\allowbreak{} test = \textquotedbl{}LRT\textquotedbl{})}) instead of the Wald z-test. \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}: a mixed model with its own starting level for each school (R lme4::\code{lmer()}), for rows that belong together; \code{grouped\_\allowbreak{}by=[\textquotedbl{}school\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{}]} for classes inside schools ((1 \textbar{} school/class)). \code{own\_\allowbreak{}slope\_\allowbreak{}for=\textquotedbl{}hours\textquotedbl{}} gives each school its own slope for hours too (R lme4::\code{lmer()} itself, (1 + hours \textbar{} school)). \code{crossed\_\allowbreak{}with=\textquotedbl{}item\textquotedbl{}} with \code{grouped\_\allowbreak{}by=\textquotedbl{}subject\textquotedbl{}}: a second grouping crossed with the first, (1 \textbar{} subject) + (1 \textbar{} item) (R lme4 itself), when each subject meets several items. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} (or \code{\textquotedbl{}few groups\textquotedbl{}}) gives t-tests with Satterthwaite degrees of freedom (R lmerTest) instead of Wald z-tests. \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} fits GEE instead (statsmodels, as R geepack::\code{geeglm()}): effects averaged over all groups, with \code{within\_\allowbreak{}groups=\textquotedbl{}alike\textquotedbl{}} (the default), \code{\textquotedbl{}in time order\textquotedbl{}} (rows in table order, R geepack) or \code{\textquotedbl{}independent\textquotedbl{}}; GEE takes \code{time=}, \code{out\_\allowbreak{}of=} (R geepack) and \code{link=} for yes or no too. \code{curve\_\allowbreak{}for=\textquotedbl{}hours\textquotedbl{}} lets \code{\textquotedbl{}hours\textquotedbl{}} follow a curve instead of a straight line (a generalised additive model with a smooth term \code{s(hours)}, R mgcv::\code{gam(marks \textasciitilde{} s(hours) + .\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} method = \textquotedbl{}REML\textquotedbl{})}). \code{robust\_\allowbreak{}errors=True} (experts) gives robust standard errors (sandwich, HC3, as R sandwich::\code{vcovHC()}), which stay right when the spread is not the same everywhere; it does not make the model resistant to outliers (\code{giving\_\allowbreak{}outliers\_\allowbreak{}less\_\allowbreak{}weight=True} does). \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} fills in empty cells 20 times (R \code{mice()}) instead of leaving those rows out; \code{with\_\allowbreak{}seed=} fixes the random filling. Prints each effect with its 95 \% confidence interval and p-value in words, and how well the model fits: R squared (numbers), McFadden's pseudo R squared (yes or no, counts, groups; for yes or no also Nagelkerke's and Tjur's) or Nakagawa's R squared (\code{grouped\_\allowbreak{}by=}, R performance, needs R), with AIC and BIC (R \code{AIC()}, \code{BIC()}). Gives back a table with one row per term. A link does not show that one thing causes the other. \code{for\_\allowbreak{}percentile=90} (\code{outcome=\textquotedbl{}numbers\textquotedbl{}}) fits the line under which 90 \% of the values fall instead of the average line (quantile regression, R quantreg::\code{rq(tau = 0.\allowbreak{}9)}, needs R); a list such as [10, 50, 90] gives one block per percentile. \code{changes\_\allowbreak{}at=}\{\code{\textquotedbl{}month\textquotedbl{}}: 37\} adds a jump in level and a change of slope at month 37 (an interrupted time series), with the lag-1 autocorrelation of the leftovers. \code{spread\_\allowbreak{}changes\_\allowbreak{}with=\textquotedbl{}site\textquotedbl{}} lets each site have its own spread (a number column: the spread grows as a power of it), and \code{neighbours\_\allowbreak{}alike\_\allowbreak{}in\_\allowbreak{}order\_\allowbreak{}of=\textquotedbl{}date\textquotedbl{}} lets rows next to each other in date order be alike (\code{AR(1)}): generalised least squares, R nlme::\code{gls()} (needs R). \code{through=\textquotedbl{}job\_\allowbreak{}seeking\textquotedbl{}} with \code{using=\textquotedbl{}treatment\textquotedbl{}} (one column with two values) splits the effect of treatment into the part that goes through \code{job\_\allowbreak{}seeking} (the indirect effect) and the rest (the direct effect): causal mediation analysis (statsmodels Mediation, as R mediation::\code{mediate()}), with \code{allowing\_\allowbreak{}for=} the columns to take into account in both models and \code{against=} the starting value of \code{using=}. The printout says what the answer rests on. Under a survey design (\code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design}) it fits a survey-weighted model, R survey::svyglm (\code{outcome=} \code{\textquotedbl{}numbers\textquotedbl{}}, \code{\textquotedbl{}yes or no\textquotedbl{}} or \code{\textquotedbl{}counts\textquotedbl{}}). \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} fits the model the Bayesian way: R rstanarm::\code{stan\_\allowbreak{}glm()} (\code{outcome=\textquotedbl{}numbers\textquotedbl{}}, \code{\textquotedbl{}yes or no\textquotedbl{}} or \code{\textquotedbl{}counts\textquotedbl{}}), or \code{stan\_\allowbreak{}glmer()} with \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}, with 4 chains of 2000 iterations and\\{}
+\code{outcome=\textquotedbl{}numbers\textquotedbl{}} (the default): linear model by least squares (R \code{lm()}). \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: logistic regression, odds ratios (R \code{glm(family = binomial)}). \code{outcome=\textquotedbl{}counts\textquotedbl{}}: Poisson regression, rate ratios (R \code{glm(family = poisson)}); \code{outcome=\textquotedbl{}counts (overdispersed)\textquotedbl{}}: quasi-Poisson (R \code{glm(family = quasipoisson)}); \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}}: negative binomial (R MASS::\code{glm.\allowbreak{}nb()}). \code{outcome=\textquotedbl{}positive numbers\textquotedbl{}}: Gamma regression with a log link, for positive, skewed numbers such as times or amounts (R \code{glm(family = Gamma(link = \textquotedbl{}log\textquotedbl{}))}); effects multiply the average. \code{time=\textquotedbl{}years\textquotedbl{}} with counts: rates, the count per unit of time (R offset = \code{log(years)}). \code{out\_\allowbreak{}of=\textquotedbl{}tries\textquotedbl{}} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: the column holds the number of yes out of that many tries (R \code{glm(cbind(yes,\allowbreak{} tries - yes) \textasciitilde{} .\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} family = binomial)}). With \code{out\_\allowbreak{}of=}, \code{outcome=\textquotedbl{}yes or no (overdispersed)\textquotedbl{}} is quasi-binomial (R \code{glm(family = quasibinomial)}), for yes counts that vary more than the binomial allows. \code{outcome=\textquotedbl{}ordered groups\textquotedbl{}}: ordered logistic regression (R MASS::\code{polr()}); give the order of text groups, lowest first, with \code{in\_\allowbreak{}order=[\textquotedbl{}low\textquotedbl{},\allowbreak{} \textquotedbl{}middle\textquotedbl{},\allowbreak{} \textquotedbl{}high\textquotedbl{}]}. \code{outcome=\textquotedbl{}groups\textquotedbl{}}: multinomial logistic regression, each group against the first (R nnet::\code{multinom()}). \code{outcome=\textquotedbl{}shares\textquotedbl{}}: beta regression for shares between 0 and 1 (R betareg). \code{outcome=\textquotedbl{}counts with many zeros\textquotedbl{}}: zero-inflated Poisson regression (R pscl::\code{zeroinfl()}); \code{\textquotedbl{}counts with many zeros that vary a lot\textquotedbl{}}: zero-inflated negative binomial (pscl::\code{zeroinfl(dist = \textquotedbl{}negbin\textquotedbl{})}). \code{outcome=\textquotedbl{}counts in two steps\textquotedbl{}} (a hurdle model; \code{\textquotedbl{}hurdle\textquotedbl{}} works too): first zero or not, then how many among the counts above 0 (R pscl::\code{hurdle()}); \code{\textquotedbl{}counts in two steps that vary a lot\textquotedbl{}} with a negative binomial second step. \code{zero\_\allowbreak{}part\_\allowbreak{}using=[\textquotedbl{}distance\textquotedbl{}]} gives the zero part its own columns (R pscl's y \textasciitilde{} x \textbar{} z). \code{link=} (experts): \code{\textquotedbl{}probit\textquotedbl{}} or \code{\textquotedbl{}cloglog\textquotedbl{}} for yes or no, \code{\textquotedbl{}identity\textquotedbl{}} or \code{\textquotedbl{}sqrt\textquotedbl{}} for counts, \code{\textquotedbl{}inverse\textquotedbl{}} or \code{\textquotedbl{}identity\textquotedbl{}} for positive numbers; the effects are then on that scale, not ratios. \code{table\_\allowbreak{}of\_\allowbreak{}tests=\textquotedbl{}type 2\textquotedbl{}} adds a table with one test for each column (an ANOVA table): \code{\textquotedbl{}type 2\textquotedbl{}} (the usual choice, R car::\code{Anova(type = 2)}), \code{\textquotedbl{}type 3\textquotedbl{}} (sum-to-zero coding, R car::\code{Anova(type = 3)}) or \code{\textquotedbl{}in order\textquotedbl{}} (R \code{anova()}; the order of \code{using=} matters), with partial eta-squared for numbers (R effectsize). A text column in \code{using=} is a group column: each group is compared with the first group in sorted order (the baseline), or the first in the order \code{turn\_\allowbreak{}into\_\allowbreak{}categories} gave (as R uses the order of a factor's levels). \code{\textquotedbl{}hours * breakfast\textquotedbl{}} adds both columns and their interaction (does the effect of hours depend on breakfast?). \code{weights=\textquotedbl{}precision\textquotedbl{}}: each row counts as much as its weight says (precision weights, R \code{lm(weights =)} and \code{glm(weights =)}; statsmodels WLS and \code{GLM(var\_\allowbreak{}weights=)}); rows with weight 0 are left out, as R does. \code{show=\textquotedbl{}risk ratios\textquotedbl{}} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: risk ratios instead of odds ratios, by modified Poisson regression (Zou 2004; R \code{glm(family = poisson)} with sandwich::\code{vcovHC(type = \textquotedbl{}HC0\textquotedbl{})}); \code{test\_\allowbreak{}method=\textquotedbl{}log-binomial\textquotedbl{}} fits a log-binomial model instead (R \code{glm(family = binomial(link = \textquotedbl{}log\textquotedbl{}))}, which may not converge). \code{show=\textquotedbl{}standardised effects\textquotedbl{}} (also \code{\textquotedbl{}standardized effects\textquotedbl{}}): each effect per standard deviation, from the model fitted again on z-scores (R effectsize::\code{standardize\_\allowbreak{}parameters(method = \textquotedbl{}refit\textquotedbl{})}). \code{matched\_\allowbreak{}by=\textquotedbl{}set\textquotedbl{}} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}: conditional logistic regression for matched case-control sets (R survival::\code{clogit()}; statsmodels ConditionalLogit). \code{giving\_\allowbreak{}outliers\_\allowbreak{}less\_\allowbreak{}weight=True}: robust regression (Huber's M-estimation, R MASS::\code{rlm()}; statsmodels RLM), so a few outliers in the column explained pull the effects less. Not the same as \code{robust\_\allowbreak{}errors=True}, which keeps the effects and only changes their standard errors. \code{curve\_\allowbreak{}for=\textquotedbl{}hours\textquotedbl{}} with \code{with\_\allowbreak{}knots=3}: \code{\textquotedbl{}hours\textquotedbl{}} follows a natural cubic spline whose pieces join at 3 knots, the points where the pieces of the curve join (R splines::\code{ns(hours,\allowbreak{} df = 4)}; patsy \code{cr()}); the printout gives the test of the whole curve, which asks whether \code{\textquotedbl{}hours\textquotedbl{}} matters at all (is the curve flat?), not whether it bends. \code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}} (or \code{\textquotedbl{}profile likelihood\textquotedbl{}}): profile-likelihood 95 \% intervals for yes or no and counts (R \code{confint()} of the glm; needs R); \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}: BCa intervals from \code{resamples=9999} resamples of the rows (\code{with\_\allowbreak{}seed=1}; SciPy bootstrap, as R boot::\code{boot.\allowbreak{}ci()}). A group with only a few rows can be missing from a resample; \code{explain()} then stops, and whether that happens depends on \code{with\_\allowbreak{}seed=}. Fewer resamples are not the fix: merge the rare group, or use \code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}} (yes or no and counts). \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}likelihood ratio\textquotedbl{}}: a likelihood-ratio test for each column (R \code{drop1(m,\allowbreak{} test = \textquotedbl{}LRT\textquotedbl{})}) instead of the Wald z-test. \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}: a mixed model with its own starting level for each school (R lme4::\code{lmer()}), for rows that belong together; \code{grouped\_\allowbreak{}by=[\textquotedbl{}school\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{}]} for classes inside schools ((1 \textbar{} school/class)). \code{own\_\allowbreak{}slope\_\allowbreak{}for=\textquotedbl{}hours\textquotedbl{}} gives each school its own slope for hours too (R lme4::\code{lmer()} itself, (1 + hours \textbar{} school)). \code{crossed\_\allowbreak{}with=\textquotedbl{}item\textquotedbl{}} with \code{grouped\_\allowbreak{}by=\textquotedbl{}subject\textquotedbl{}}: a second grouping crossed with the first, (1 \textbar{} subject) + (1 \textbar{} item) (R lme4 itself), when each subject meets several items. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} (or \code{\textquotedbl{}few groups\textquotedbl{}}) gives t-tests with Satterthwaite degrees of freedom (R lmerTest) instead of Wald z-tests. \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} fits GEE instead (statsmodels, as R geepack::\code{geeglm()}): effects averaged over all groups, with \code{within\_\allowbreak{}groups=\textquotedbl{}alike\textquotedbl{}} (the default), \code{\textquotedbl{}in time order\textquotedbl{}} (rows in table order, R geepack) or \code{\textquotedbl{}independent\textquotedbl{}}; GEE takes \code{time=}, \code{out\_\allowbreak{}of=} (R geepack) and \code{link=} for yes or no too. \code{curve\_\allowbreak{}for=\textquotedbl{}hours\textquotedbl{}} lets \code{\textquotedbl{}hours\textquotedbl{}} follow a curve instead of a straight line (a generalised additive model with a smooth term \code{s(hours)}, R mgcv::\code{gam(marks \textasciitilde{} s(hours) + .\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} method = \textquotedbl{}REML\textquotedbl{})}). \code{robust\_\allowbreak{}errors=True} (experts) gives robust standard errors (sandwich, HC3, as R sandwich::\code{vcovHC()}), which stay right when the spread is not the same everywhere; it does not make the model resistant to outliers (\code{giving\_\allowbreak{}outliers\_\allowbreak{}less\_\allowbreak{}weight=True} does). \code{robust\_\allowbreak{}errors=\textquotedbl{}school\textquotedbl{}} (a column) gives errors that allow rows of the same school to be alike (cluster-robust: statsmodels \code{cov\_\allowbreak{}type=\textquotedbl{}cluster\textquotedbl{}} with \code{groups=} the school, R sandwich::\code{vcovCL(m,\allowbreak{} cluster = \textasciitilde{}school)}); \code{robust\_\allowbreak{}errors=\textquotedbl{}HC0\textquotedbl{}}, \code{\textquotedbl{}HC1\textquotedbl{}}, \code{\textquotedbl{}HC2\textquotedbl{}} or \code{\textquotedbl{}HC3\textquotedbl{}} chooses the sandwich kind (statsmodels \code{cov\_\allowbreak{}type=}). \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} fills in empty cells 20 times (R \code{mice()}) instead of leaving those rows out; \code{with\_\allowbreak{}seed=} fixes the random filling. Prints each effect with its 95 \% confidence interval and p-value in words, and how well the model fits: R squared (numbers), McFadden's pseudo R squared (yes or no, counts, groups; for yes or no also Nagelkerke's and Tjur's) or Nakagawa's R squared (\code{grouped\_\allowbreak{}by=}, R performance, needs R), with AIC and BIC (R \code{AIC()}, \code{BIC()}). Gives back a table with one row per term. A link does not show that one thing causes the other. \code{for\_\allowbreak{}percentile=90} (\code{outcome=\textquotedbl{}numbers\textquotedbl{}}) fits the line under which 90 \% of the values fall instead of the average line (quantile regression, R quantreg::\code{rq(tau = 0.\allowbreak{}9)}, needs R); a list such as [10, 50, 90] gives one block per percentile. \code{changes\_\allowbreak{}at=}\{\code{\textquotedbl{}month\textquotedbl{}}: 37\} adds a jump in level and a change of slope at month 37 (an interrupted time series), with the lag-1 autocorrelation of the leftovers. \code{spread\_\allowbreak{}changes\_\allowbreak{}with=\textquotedbl{}site\textquotedbl{}} lets each site have its own spread (a number column: the spread grows as a power of it), and \code{neighbours\_\allowbreak{}alike\_\allowbreak{}in\_\allowbreak{}order\_\allowbreak{}of=\textquotedbl{}date\textquotedbl{}} lets rows next to each other in date order be alike (\code{AR(1)}): generalised least squares, R nlme::\code{gls()} (needs R). \code{through=\textquotedbl{}job\_\allowbreak{}seeking\textquotedbl{}} with \code{using=\textquotedbl{}treatment\textquotedbl{}} (one column with two values) splits the effect of treatment into the part that goes through \code{job\_\allowbreak{}seeking} (the indirect effect) and the rest (the direct effect): causal mediation analysis (statsmodels Mediation, as R mediation::\code{mediate()}), with \code{allowing\_\allowbreak{}for=} the columns to take into account in both models and \code{against=} the starting value of \code{using=}. The printout says what the answer rests on. Under a survey design (\code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design}) it fits a survey-weighted model, R survey::svyglm (\code{outcome=} \code{\textquotedbl{}numbers\textquotedbl{}}, \code{\textquotedbl{}yes or no\textquotedbl{}} or \code{\textquotedbl{}counts\textquotedbl{}}). \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} fits the model the Bayesian way: R rstanarm::\code{stan\_\allowbreak{}glm()} (\code{outcome=\textquotedbl{}numbers\textquotedbl{}}, \code{\textquotedbl{}yes or no\textquotedbl{}} or \code{\textquotedbl{}counts\textquotedbl{}}), or \code{stan\_\allowbreak{}glmer()} with \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}, with 4 chains of 2000 iterations and\\{}
 \codeline{seed = with\_seed. It prints the prior used (rstanarm's default weakly informative priors, scaled to}\\{}
 the data, from \code{prior\_\allowbreak{}summary()}), each effect as the posterior median with its 95 \% credible interval (odds or rate ratios for yes/no and counts), and R-hat and effective draws from the posterior package; it warns, with what to do, before any estimate when the chains do not agree (R-hat above 1.01), when there are too few effective draws (below 400) or divergent transitions. \code{check\_\allowbreak{}model\_\allowbreak{}of(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} draws the posterior predictive check. Needs R (rstanarm, a large optional package).
 
@@ -33948,7 +33982,7 @@ pd.DataFrame({"power of z": np.arange(n, -1, -1), "numerator": b, "denominator":
 The envelope of the numbers: how big the wave is at each moment (from the Hilbert transform).
 
 \codeline{numbers.find\_envelope()}\\{}
-\code{show=\textquotedbl{}envelope\textquotedbl{}} (the size of the analytic signal), \code{\textquotedbl{}phase\textquotedbl{}} (in degrees, unwrapped) or \code{\textquotedbl{}frequency\textquotedbl{}} (how fast the phase turns, cycles per unit of time; the last value is empty). SciPy signal.hilbert, as R gsignal::hilbert. Undo with \code{numbers.\allowbreak{}undo()}.
+\code{show=\textquotedbl{}envelope\textquotedbl{}} (the size of the analytic signal), \code{\textquotedbl{}phase\textquotedbl{}} (in degrees, unwrapped) or \code{\textquotedbl{}frequency\textquotedbl{}} (how fast the phase turns, cycles per unit of time; the last value is empty). SciPy signal.hilbert, as R gsignal::hilbert. Like every \code{find\_\allowbreak{}} word it only looks: it gives back new numbers and the numbers themselves stay as they are (SciPy also gives a new array).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -35613,6 +35647,28 @@ best.sort("class", maintain_order=True).select(first)                 # (1) (2)
 \undertext{The function can give back a table, a dictionary (one row) or one value; the sentences of the words inside it are not printed, and the table itself does not change.}
 \undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
 \end{underneathbox}
+\wordentry{table.run()}{word:table.run}
+Run a function you wrote on the table, inside a chain. \code{table.\allowbreak{}run(keep\_\allowbreak{}top,\allowbreak{} 3)}   (with \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{})})
+
+def \code{keep\_\allowbreak{}top(rows,\allowbreak{} how\_\allowbreak{}many)}: return \code{rows.\allowbreak{}keep\_\allowbreak{}biggest\_\allowbreak{}rows(how\_\allowbreak{}many,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{})}\\{}
+\codeline{table.run(keep\_top, 3).find\_average\_of(\textquotedbl{}marks\textquotedbl{})}\\{}
+The function gets the table itself (a simplydata table, so it uses simplydata words), and the other things you give \code{run()} go on to it: \code{table.\allowbreak{}run(keep\_\allowbreak{}top,\allowbreak{} 3)} calls \code{keep\_\allowbreak{}top(table,\allowbreak{} 3)}, and \code{table.\allowbreak{}run(f,\allowbreak{} limit=3)} calls \code{f(table,\allowbreak{} limit=3)}. You get back what the function gives back, so a function that gives back a table keeps the chain going. Steps inside the function change the table as they always do, and \code{table.\allowbreak{}undo()} takes them back. As pandas \code{df.\allowbreak{}pipe(f,\allowbreak{} *args,\allowbreak{} **kwargs)} and R's pipe (table \%\textgreater{}\% \code{f()}).
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{function=} & \\
+\code{more.\allowbreak{}.\allowbreak{}.\allowbreak{}} & as many as you like, separated by commas\\
+\end{optiontable}
+
+\wordfield{Underneath}{narwhals, which runs the step in pandas or Polars (whichever holds the table)}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+table = sdata.table(sdata.get_example("marks"))
+def keep_top(rows, how_many):
+    return rows.keep_biggest_rows(how_many, by="marks")
+table.run(keep_top, 3).find_average_of("marks")
+\end{lstlisting}
 \wordentry{table.run\_sql()}{word:table.run-sql}
 Run an SQL query on the table, which the query calls data, and give back its answer as a new table.
 
@@ -35688,7 +35744,10 @@ con.sql("SELECT station, max(level) AS level FROM 'river.csv' GROUP BY station "
 \end{underneathbox}
 \unsection{Undo and finish}{group:Undo-and-finish}
 \wordentry{table.undo()}{word:table.undo}
-Take the last step back. \code{table.\allowbreak{}undo()}
+Take back the last line of your code: every step it made on the table. \code{table.\allowbreak{}undo()}
+
+A chain such as \code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.sort\_by(...) is one line, so one \code{undo()} takes back both steps (owner's refinement of D3, 2026-11-30); steps on separate lines are taken back one line at a time.\\{}
+\codeline{table.show\_steps() lists the steps, and table.start\_again() goes back to the table as it was at the start.}
 
 \wordfield{Options}{none: just write the empty brackets.}
 
@@ -36209,7 +36268,7 @@ print(np.array2string(values, threshold=sys.maxsize,     # (1)
 \undertext{\textit{Checked:} a test runs both and compares what both print (each line the code prints appears in what simplydata prints).}
 \end{underneathbox}
 \wordentry{numbers.show\_first\_numbers()}{word:nums.show-first-numbers}
-Show the first numbers. \code{numbers.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}numbers(5)}
+Show the first numbers and give them back as new numbers (as NumPy x[:5]). \code{numbers.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}numbers(5)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -36239,7 +36298,7 @@ print(np.array2string(values[:3], threshold=sys.maxsize, separator=", "))   # (1
 \undertext{\textit{Checked:} a test runs both and compares what both print (each line the code prints appears in what simplydata prints).}
 \end{underneathbox}
 \wordentry{numbers.show\_last\_numbers()}{word:nums.show-last-numbers}
-Show the last numbers. \code{numbers.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}numbers(5)}
+Show the last numbers and give them back as new numbers (as NumPy x[-5:]). \code{numbers.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}numbers(5)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -38559,7 +38618,7 @@ g.shape
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{grid.show\_first\_rows()}{word:grid.show-first-rows}
-Show the first rows. \code{grid.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}
+Show the first rows and give them back as a new grid (as NumPy grid[:5]). \code{grid.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -38589,7 +38648,7 @@ print(np.array2string(g[:2], threshold=sys.maxsize, separator=", "))   # (1)
 \undertext{\textit{Checked:} a test runs both and compares what both print (each line the code prints appears in what simplydata prints).}
 \end{underneathbox}
 \wordentry{grid.show\_last\_rows()}{word:grid.show-last-rows}
-Show the last rows. \code{grid.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}
+Show the last rows and give them back as a new grid (as NumPy grid[-5:]). \code{grid.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -40702,7 +40761,7 @@ linalg.solve_discrete_are(a, b, q, r)
 \wordentry{grid.find\_edges()}{word:grid.find-edges}
 Find the edges in a grid as a picture: where the numbers change fast. \code{grid.\allowbreak{}find\_\allowbreak{}edges(test\_\allowbreak{}method=\textquotedbl{}sobel\textquotedbl{})}
 
-Each cell becomes the size of the change round it, big at an edge and 0 where the numbers are flat. \code{test\_\allowbreak{}method=} \code{\textquotedbl{}sobel\textquotedbl{}} (the default) or \code{\textquotedbl{}prewitt\textquotedbl{}} (the slope size from SciPy ndimage.sobel or prewitt in both directions, by \code{generic\_\allowbreak{}gradient\_\allowbreak{}magnitude}; \code{along=\textquotedbl{}rows\textquotedbl{}} or \code{\textquotedbl{}columns\textquotedbl{}} gives the signed change in one direction only), \code{\textquotedbl{}laplace\textquotedbl{}} (the second difference, ndimage.laplace: 0 on a steady slope), \code{\textquotedbl{}gaussian laplace\textquotedbl{}} or \code{\textquotedbl{}gaussian gradient\textquotedbl{}} (the same after a bell-curve smoothing of \code{width=1} place; \code{gaussian\_\allowbreak{}laplace} and \code{gaussian\_\allowbreak{}gradient\_\allowbreak{}magnitude}). At the edges of the grid the edge number is repeated (SciPy mode \code{\textquotedbl{}reflect\textquotedbl{}}). As MATLAB edge and imgradient, R imager::imgradient. Undo with \code{grid.\allowbreak{}undo()}.
+Each cell becomes the size of the change round it, big at an edge and 0 where the numbers are flat. \code{test\_\allowbreak{}method=} \code{\textquotedbl{}sobel\textquotedbl{}} (the default) or \code{\textquotedbl{}prewitt\textquotedbl{}} (the slope size from SciPy ndimage.sobel or prewitt in both directions, by \code{generic\_\allowbreak{}gradient\_\allowbreak{}magnitude}; \code{along=\textquotedbl{}rows\textquotedbl{}} or \code{\textquotedbl{}columns\textquotedbl{}} gives the signed change in one direction only), \code{\textquotedbl{}laplace\textquotedbl{}} (the second difference, ndimage.laplace: 0 on a steady slope), \code{\textquotedbl{}gaussian laplace\textquotedbl{}} or \code{\textquotedbl{}gaussian gradient\textquotedbl{}} (the same after a bell-curve smoothing of \code{width=1} place; \code{gaussian\_\allowbreak{}laplace} and \code{gaussian\_\allowbreak{}gradient\_\allowbreak{}magnitude}). At the edges of the grid the edge number is repeated (SciPy mode \code{\textquotedbl{}reflect\textquotedbl{}}). As MATLAB edge and imgradient, R imager::imgradient. Like every \code{find\_\allowbreak{}} word it only looks: it gives back a new grid of the edges and the grid itself stays as it is (SciPy ndimage gives a new array too).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -40717,9 +40776,8 @@ Each cell becomes the size of the change round it, big at an edge and 0 where th
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 grid = sdata.number_grid([[0, 0, 0, 0, 0], [0, 7, 8, 1, 0], [0, 9, 6, 0, 0], [0, 0, 0, 0, 5]])
-grid.find_edges(test_method="sobel")
-print(grid)
-grid.undo()
+edges = grid.find_edges(test_method="sobel")
+print(edges)
 grid.find_edges(test_method="laplace")
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
@@ -40731,7 +40789,7 @@ g = np.array([[1, 2, 4, 7, 11], [2, 3, 5, 8, 12], [4, 5, 7, 10, 14], [7, 8, 10, 
 # find_edges(test_method="sobel")
 ndimage.generic_gradient_magnitude(g, ndimage.sobel)
 \end{lstlisting}
-\undertext{simplydata also keeps the grid's size and says which filter it used; \code{undo()} gives the grid back.}
+\undertext{simplydata also keeps the grid's size and says which filter it used; it gives back a new grid, and the grid itself stays as it was.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
@@ -40744,7 +40802,7 @@ g = np.array([[1, 2, 4, 7, 11], [2, 3, 5, 8, 12], [4, 5, 7, 10, 14], [7, 8, 10, 
 # find_edges(test_method="prewitt")
 ndimage.generic_gradient_magnitude(g, ndimage.prewitt)
 \end{lstlisting}
-\undertext{simplydata also keeps the grid's size and says which filter it used; \code{undo()} gives the grid back.}
+\undertext{simplydata also keeps the grid's size and says which filter it used; it gives back a new grid, and the grid itself stays as it was.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
@@ -40757,7 +40815,7 @@ g = np.array([[1, 2, 4, 7, 11], [2, 3, 5, 8, 12], [4, 5, 7, 10, 14], [7, 8, 10, 
 # find_edges(test_method="laplace")
 ndimage.laplace(g)
 \end{lstlisting}
-\undertext{simplydata also keeps the grid's size and says which filter it used; \code{undo()} gives the grid back.}
+\undertext{simplydata also keeps the grid's size and says which filter it used; it gives back a new grid, and the grid itself stays as it was.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
@@ -40770,7 +40828,7 @@ g = np.array([[1, 2, 4, 7, 11], [2, 3, 5, 8, 12], [4, 5, 7, 10, 14], [7, 8, 10, 
 # find_edges(test_method="gaussian laplace")
 ndimage.gaussian_laplace(g, sigma=1)
 \end{lstlisting}
-\undertext{simplydata also keeps the grid's size and says which filter it used; \code{undo()} gives the grid back.}
+\undertext{simplydata also keeps the grid's size and says which filter it used; it gives back a new grid, and the grid itself stays as it was.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
@@ -40783,7 +40841,7 @@ g = np.array([[1, 2, 4, 7, 11], [2, 3, 5, 8, 12], [4, 5, 7, 10, 14], [7, 8, 10, 
 # find_edges(test_method="gaussian gradient", width=2)
 ndimage.gaussian_gradient_magnitude(g, sigma=2)
 \end{lstlisting}
-\undertext{simplydata also keeps the grid's size and says which filter it used; \code{undo()} gives the grid back.}
+\undertext{simplydata also keeps the grid's size and says which filter it used; it gives back a new grid, and the grid itself stays as it was.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
@@ -40798,7 +40856,7 @@ ndimage.sobel(g, axis=1)   # (1)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) \code{along=} gives the signed change in one direction; without it, the slope size in both.}
-\undertext{simplydata also keeps the grid's size and says which filter it used; \code{undo()} gives the grid back.}
+\undertext{simplydata also keeps the grid's size and says which filter it used; it gives back a new grid, and the grid itself stays as it was.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{grid.change\_patch\_shapes()}{word:grid.change-patch-shapes}
@@ -41388,7 +41446,7 @@ signal.sepfir2d(g, [1, 2, 1], [1, 0, -1])   # (1)
 \wordentry{grid.find\_envelope()}{word:grid.find-envelope}
 The envelope of a grid as a picture: the size of its 2-D analytic signal (Hilbert transform). \code{grid.\allowbreak{}find\_\allowbreak{}envelope()}
 
-Each cell becomes the size (modulus) of the grid's analytic signal along both directions, which follows the outline of waves and ripples in the picture, as \code{numbers.\allowbreak{}find\_\allowbreak{}envelope} does for one list. SciPy signal.hilbert2 (from NumPy's FFT, so the picture wraps round at its edges). Undo with \code{grid.\allowbreak{}undo()}.
+Each cell becomes the size (modulus) of the grid's analytic signal along both directions, which follows the outline of waves and ripples in the picture, as \code{numbers.\allowbreak{}find\_\allowbreak{}envelope} does for one list. SciPy signal.hilbert2 (from NumPy's FFT, so the picture wraps round at its edges). Like every \code{find\_\allowbreak{}} word it only looks: it gives back a new grid and the grid itself stays as it is.
 
 \wordfield{Options}{none: just write the empty brackets.}
 
@@ -41397,8 +41455,8 @@ Each cell becomes the size (modulus) of the grid's analytic signal along both di
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 grid = sdata.number_grid([[0, 1, 0, -1], [1, 0, -1, 0], [0, -1, 0, 1]])
-grid.find_envelope()
-print(grid)
+envelope = grid.find_envelope()
+print(envelope)
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
 \underlib{SciPy}
@@ -41409,7 +41467,7 @@ g = np.array([[0, 1, 0, -1], [1, 0, -1, 0], [0, -1, 0, 1]], dtype=float)
 # find_envelope()
 np.abs(signal.hilbert2(g))
 \end{lstlisting}
-\undertext{simplydata also keeps the grid's size; \code{undo()} gives the grid back.}
+\undertext{simplydata also keeps the grid's size, and gives back a new grid: the grid itself stays as it was.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{grid.find\_permanent()}{word:grid.find-permanent}
@@ -41457,7 +41515,7 @@ str(sp.Matrix([[sp.Rational(1, 2), 1], [1, 2]]).per())
 Make the columns of the grid at right angles to each other (Gram-Schmidt). \code{grid.\allowbreak{}make\_\allowbreak{}columns\_\allowbreak{}orthogonal()}
 
 \codeline{sdata.number\_grid([[1, 1], [1, 0]]).make\_columns\_orthogonal() turns the columns (1, 1) and (1, 0) into (1, 1)}\\{}
-and (1/2, -1/2): each column has the parts along the columns before it taken away (Gram-Schmidt, SymPy GramSchmidt on the numbers as exact fractions). \code{of\_\allowbreak{}length\_\allowbreak{}1=True} also makes each column of length 1 (orthonormal). The columns must not depend on each other. The exact columns are printed; the grid keeps their decimals. Undo with \code{grid.\allowbreak{}undo()}. As SymPy GramSchmidt; R pracma::gramSchmidt.
+and (1/2, -1/2): each column has the parts along the columns before it taken away (Gram-Schmidt, SymPy GramSchmidt on the numbers as exact fractions). \code{of\_\allowbreak{}length\_\allowbreak{}1=True} also makes each column of length 1 (orthonormal). The columns must not depend on each other. The exact columns are printed, and a new grid holds their decimals; the grid itself stays as it is, as with every \code{make\_\allowbreak{}} word on a grid (\code{make\_\allowbreak{}number\_\allowbreak{}grid}, \code{make\_\allowbreak{}pair\_\allowbreak{}table\_\allowbreak{}with}). As SymPy GramSchmidt; R pracma::gramSchmidt.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -41469,9 +41527,8 @@ and (1/2, -1/2): each column has the parts along the columns before it taken awa
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 grid = sdata.number_grid([[1, 1], [1, 0]])
-grid.make_columns_orthogonal()
-print(grid)
-grid.undo()
+columns = grid.make_columns_orthogonal()
+print(columns)
 grid.make_columns_orthogonal(of_length_1=True)
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
@@ -46324,7 +46381,7 @@ import simplydata as sdata
 table = sdata.table(sdata.get_example("weather"))
 averages = table.find_average_of("temperature", for_each_group_in="city")
 chart = averages.start_chart()
-chart.draw_bars(x="city", y="average of temperature")
+chart.draw_bars(x="city", y="temperature")
 chart.write_numbers_on_bars(with_decimals=1)
 chart.save("lesson12_temperature.png")
 \end{lstlisting}
@@ -46333,7 +46390,7 @@ chart.save("lesson12_temperature.png")
 \includegraphics[width=0.52\textwidth,height=0.30\textheight,keepaspectratio]{figures/solution12_task2_lesson12_temperature.pdf}
 \captionof*{figure}{Lesson 12, task 2: \code{lesson12\_\allowbreak{}temperature.\allowbreak{}png}.}
 \end{minipage}\end{center}
-\solutionanswer{Frostby 1.0, Rainbridge 10.1 and Sunnyvale 17.0 degrees. The summary table's column is called \code{\textquotedbl{}average of temperature\textquotedbl{}}.}
+\solutionanswer{Frostby 1.0, Rainbridge 10.1 and Sunnyvale 17.0 degrees. The summary table's column keeps its name, \code{\textquotedbl{}temperature\textquotedbl{}}, and now holds the averages.}
 \solutiontask{3}{Is there a link between height and marks? Use \code{find\_\allowbreak{}correlation\_\allowbreak{}between} to find out.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -46409,13 +46466,13 @@ table.fit_line(x="year", y="forest")
 \end{lstlisting}
 \printedoutput{output/solution14_task3.txt}
 \solutionanswer{In Applia the forest shrinks by about 0.57 percentage points a year (95 \% CI 0.48 to 0.67), and the line explains 94 \% of the differences.}
-\solutiontask{4}{Make the table of one average mark per child (children, as in part 3), remove the rows with outliers in \code{\textquotedbl{}average of marks\textquotedbl{}} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}}, then compare the classes again. Did the answer change?}
+\solutiontask{4}{Make the table of one average mark per child (children, as in part 3), remove the rows with outliers in \code{\textquotedbl{}marks\textquotedbl{}} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}}, then compare the classes again. Did the answer change?}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 table = sdata.table(sdata.get_example("marks"))
 children = table.find_average_of("marks", for_each_group_in=["class", "name"])
-children.remove_rows_with_outliers("average of marks", for_each_group_in="class")
-children.compare_averages_of("average of marks", for_each_group_in="class")
+children.remove_rows_with_outliers("marks", for_each_group_in="class")
+children.compare_averages_of("marks", for_each_group_in="class")
 \end{lstlisting}
 \printedoutput{output/solution14_task4.txt}
 \solutionanswer{One child (Hana, 79.7 in class B) is removed. Class B goes down from 64.3 to 61.2, and p goes from 0.081 to 0.042: with 18 children, one child can change the answer. Report both, say which rule removed whom, and never remove a value only because it changes the result.}
@@ -54240,6 +54297,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.round-numbers-in}{table.round\_numbers\_in()}
 \indexline{word:nums.round-to}{numbers.round\_to()}
 \indexline{word:nums.round-up}{numbers.round\_up()}
+\indexline{word:table.run}{table.run()}
 \indexline{word:table.run-on-each-group}{table.run\_on\_each\_group()}
 \indexline{word:sdata.run-sql}{sdata.run\_sql()}
 \indexline{word:table.run-sql}{table.run\_sql()}

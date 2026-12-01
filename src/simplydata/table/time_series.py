@@ -289,9 +289,10 @@ class TimeSeriesWords:
             names = [f"{column}_trend", f"{column}_season", f"{column}_rest"]
         elif not (isinstance(names, (list, tuple)) and len(names) == 3 and all(isinstance(n, str) for n in names)):
             raise SimplydataError(f"{step_name}() needs names= as a list of three new column names: trend, season, rest.")
-        taken = [n for n in names if n in self._columns]
-        if taken:
-            raise SimplydataError(f'"{taken[0]}" is already a column; give other names with names=[...].')
+        taken = [n for n in names if n in self._columns]  # run again: replaced, as pandas df[name] = ... (chain sweep)
+        if column in names:
+            raise SimplydataError(f'"{column}" is already a column, the one split into a trend and a season; give other '
+                                  "names with names=[...].")
         series = series_of(self, column, sorted_by, for_each_group_in, step_name, example)
         n_rows = len(self._frame)
         filled = {name: np.full(n_rows, np.nan) for name in names}
@@ -318,7 +319,9 @@ class TimeSeriesWords:
             print(f"Split {what} into a trend, {cycle}and the rest.{season_words} the trend goes from "
                   f"{_num(trend[0])} to {_num(trend[-1])}; the rest has a standard deviation of "
                   f"{_num(float(np.nanstd(got['rest'], ddof=1)))}.")
-        print(f"Method: {how}, as R {call}. Added {', '.join(names)}.")
+        again = (f" (replaced the column{'s' * (len(taken) > 1)} {', '.join(chr(34) + n + chr(34) for n in taken)})"
+                 if taken else "")
+        print(f"Method: {how}, as R {call}. Added {', '.join(names)}{again}.")
         base = nw.maybe_reset_index(self._frame)
         new = [nw.new_series(name, [None if np.isnan(v) else float(v) for v in filled[name]], nw.Float64,
                              backend=base.implementation) for name in names]

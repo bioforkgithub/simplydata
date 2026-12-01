@@ -555,7 +555,7 @@ CHART_AUDIT_POINTERS = [
     ("fig.get_suptitle", "get_text_drawn"), ("ax.get_lines", "get_numbers_drawn"),
     ("ax.get_xbound", "get_scales_drawn"), ("ax.xaxis_inverted", "get_scales_drawn"),
     ("ax.get_zlim", "get_scales_drawn"), ("plt.cohere", "draw_spectrum"),
-    ("sns.get_dataset_names", "get_example"), ("ax.quiver", "draw_flow_arrows"), ("sns.boxenplot", "as_matplotlib"),
+    ("sns.get_dataset_names", "get_example"), ("ax.quiver", "draw_flow_arrows"), ("sns.boxenplot", "draw_boxes"),
     ("plt.streamplot", "draw_flow_arrows"), ("ax.margins", "as_matplotlib"),
     # review of the charts finishing PR
     ("ax.triplot", "draw_triangles_between_points"), ("sns.set", "use_style"), ("plt.style.use", "use_style"),

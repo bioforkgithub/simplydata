@@ -221,18 +221,22 @@ class PickingWords(ReplacingWords):
 
     @friendly
     def show_first_numbers(self, how_many=5):
-        """Show the first numbers. numbers.show_first_numbers(5)"""
+        """Show the first numbers and give them back as new numbers (as NumPy x[:5]). numbers.show_first_numbers(5)"""
         n = check_whole("show_first_numbers", "show_first_numbers()", how_many, "numbers.show_first_numbers(5)")
         print(np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
-        return None
+        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+
+        return mark_shown(self._like(np.array(self._values[:n])))
 
     @friendly
     def show_last_numbers(self, how_many=5):
-        """Show the last numbers. numbers.show_last_numbers(5)"""
+        """Show the last numbers and give them back as new numbers (as NumPy x[-5:]). numbers.show_last_numbers(5)"""
         n = check_whole("show_last_numbers", "show_last_numbers()", how_many, "numbers.show_last_numbers(5)")
-        print(np.array2string(self._values[self._values.size - min(n, self._values.size):],
-                              threshold=sys.maxsize, separator=", "))
-        return None
+        last = np.array(self._values[self._values.size - min(n, self._values.size):])
+        print(np.array2string(last, threshold=sys.maxsize, separator=", "))
+        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+
+        return mark_shown(self._like(last))
 
     # ================================================================== by position
     def _positions_picked(self, step: str, positions, to, step_size, example: str):

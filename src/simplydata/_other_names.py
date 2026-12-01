@@ -423,7 +423,7 @@ _TABLE = [
      "epi_tests sensitivity specificity ppv npv likelihood_ratio roc roc_auc_score auc youden diagnostic"),
     ('table.compare_accuracy("crp", "procalcitonin", truth="infected")', "roc_test delong"),
     ('table.agreement_between("nurse_rating", "doctor_rating")',
-     "cohen_kappa cohens_kappa kappa kappa2 fleiss_kappa kappam_fleiss icc intraclass kripp_alpha krippendorff ccc concordance"),
+     "cohen_kappa cohens_kappa kappa kappa2 fleiss_kappa kappam_fleiss intraclass kripp_alpha krippendorff ccc concordance"),
     ('table.limits_of_agreement("device_a", "device_b")', "bland_altman_stats limits_agreement"),
     ('table.reliability_of(["item_1", "item_2", "item_3"])', "cronbach_alpha cronbach alpha internal_consistency"),
     ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")', "p_adjust multipletests fdr"),
@@ -481,7 +481,7 @@ _TABLE = [
     ('table.fit_dose_response(x="concentration", y="root_length")', "drm drc dose_response ec50 ed50 ld50 lc50"),
     ('table.find_best_power_of("days")', "boxcox box_cox powerTransform yeojohnson yeo_johnson"),
     ('table.fit_line(x="hours", y="marks", test_method="standardised major axis"), on one subject (one row per child)',
-     "sma lmodel2 model_ii deming mcreg passing_bablok siegelslopes"),
+     "sma lmodel2 model_ii siegelslopes"),
     ('table.fit_line(x="hours", y="marks", with_bends=1), on one subject (one row per child)', "segmented piecewise_regression davies.test"),
     ('table.explain("marks", using=["hours"], for_percentile=90), on one subject (one row per child)', "quantreg rq quantile_regression QuantReg"),
     ('table.fit_curve(x="hour", y="density", of_kind="logistic growth")',
@@ -670,8 +670,8 @@ _TABLE = [
      "rolling_quantile rolling_quantile_by"),
     ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")',
      "concat_str format paste paste0 str_c unite"),
-    ('table.add_column("when", by_joining_text=["year", "month", "day"], separator="-"), then '
-     'table.turn_into_dates("when")', "date make_date"),
+    ('table.add_column("when", "make_date(year, month, day)"): the date of a year, month and day column (R '
+     "lubridate make_date, Polars pl.date)", "date make_date make_datetime"),
     ('table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)',
      "KDTree cKDTree query_ball_point NearestNeighbors knnsearch rangesearch nn2 get.knnx nearest_neighbours"),
     ('table.find_distances_to_rows_of(other, using=["east", "north"])', "cdist pdist2"),
@@ -741,8 +741,10 @@ _TABLE = [
      "to Polars: table.as_polars()", "list arr explode_list"),
     ("table.as_polars(), then Polars: every word already runs at once (fast=True runs Polars underneath), so "
      "simplydata has no lazy plans", "lazy collect"),
-    ("table.as_pandas(), then df.pipe(my_function): simplydata words chain one after the other already",
-     "pipe pipe_with_dtype"),
+    # real-chains names (approved by Manish 2026-11-30): pandas df.pipe(my_function) is table.run(my_function)
+    ("table.run(my_function): your own function gets the table and the chain goes on with what it gives back (as "
+     "pandas df.pipe(my_function); table.run(my_function, 3) gives it 3 too)", "pipe"),
+    ("table.as_pandas(), then Polars or pandas: Polars pipe_with_dtype is left to them", "pipe_with_dtype"),
 ]
 
 # chart.<name>
@@ -896,7 +898,7 @@ _CHART_4 = [
     # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "fill Polygon margins boxenplot"),
+     'seaborn to simplydata\" shows how)', "fill Polygon margins"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
      "SubplotZero axisartist"),
@@ -4140,6 +4142,234 @@ _RESAMPLE = [
      'a ax binner get_group groups indices ndim ngroups pipe'),
 ]
 
+# pointer sweep (2026-11-30): the R function names, statsmodels classes and other tools' names that the replication
+# of their user guides typed first and found no pointer for (or a wrong one). R names with a dot (t.test,
+# kappam.fleiss) are looked up whole: sdata.help("t.test") never reads the part after the dot.
+_SWEEP_TABLE = [
+    # R tests and effect sizes
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast") for two groups, '
+     'table.compare_average_to("marks", 60) for one group, or table.compare_before_and_after("Maths", "Science") for '
+     "pairs", "t.test"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast"), which prints Hedges\' g (the difference in '
+     "standard deviations) next to the test", "cohens_d cohen.d hedges_g hedges glass_delta"),
+    ('table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2"), which prints partial '
+     'eta-squared; table.compare_averages_of("marks", for_each_group_in="class") prints omega-squared',
+     "eta_squared etaSquared omega_squared epsilon_squared"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", based_on="ranks", test_method="dunn")',
+     "DunnTest dunnTest dunn_test dunn.test kwAllPairsDunnTest"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="games-howell")',
+     "games_howell_test GamesHowellTest gamesHowellTest"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="scheffe")',
+     "ScheffeTest scheffe_test scheffe.test"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey")',
+     "TukeyHSD tukey_hsd HSD.test pairwise_tukeyhsd"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class")', "pairwise.t.test"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", based_on="ranks")', "pairwise.wilcox.test"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", show="letters")',
+     "multcompLetters cld multcompView"),
+    ('table.compare_shape_to("marks", "normal", test_method="lilliefors")', "lillie.test lilliefors"),
+    ('table.compare_shape_to("marks", "normal", test_method="jarque-bera")', "jarque.bera.test"),
+    ('table.compare_shape_to("marks", "normal")', "shapiro.test"),
+    ('table.show_rows_with_outliers("marks", test_method="grubbs")', "grubbs.test"),
+    ('table.compare_before_and_after("Maths", "Science")', "exact2x2 mcnemar.test SIGN.test"),
+    ('table.compare_averages_of("marks", for_each_group_in="class", based_on="ranks")', "kruskal.test wilcox.test"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=[-5, 5])',
+     "t_TOST tsum_TOST TOSTtwo"),
+    ('table.compare_matched_columns("week_0", "week_4", "week_8")', "friedman.test"),
+    ('table.compare_counts_of("passed", for_each_group_in="breakfast")', "chisq.test fisher.test"),
+    ('table.find_correlation_between("hours", "marks")', "cor.test"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class")', "leveneTest var.test bartlett.test fligner.test"),
+    ('table.find_correlation_between("device_a", "device_b"), or table.agreement_between("device_a", "device_b", '
+     'test_method="lin") for agreement', "CCC lin.test"),
+    # mixed models, other models, imputation (R lme4, nlme, afex, nnet, MASS, mice)
+    ('table.explain("marks", using=["hours"], grouped_by="school")', "lme mixedlm MixedLM lmer4"),
+    ('table.compare_averages_of("density", for_each_group_in="hour", matched_by="flask")',
+     "aov_car aov_ez aov_4 AnovaRM ezANOVA anova_test"),
+    ('table.explain("class", using=["hours"], outcome="groups")', "multinom MNLogit mlogit"),
+    ('table.explain("class", using=["hours"], outcome="ordered groups", in_order=["A", "B", "C"])',
+     "polr clm OrderedModel ologit"),
+    ('table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")',
+     "mice pool MICE MICEData"),
+    ('table.agreement_between("nurse_rating", "doctor_rating") for raters, or table.explain("marks", using=["hours"], '
+     'grouped_by="school"), which prints the intraclass correlation (ICC) of a mixed model', "ICC icc icc_mixed"),
+    ('table.fit_line(x="device_a", y="device_b", test_method="deming"), or test_method="passing-bablok"',
+     "deming mcreg passing_bablok PaBa"),
+    # statsmodels classes and formula names
+    ('table.explain("marks", using=["hours", "breakfast"])', "OLS GLM dmatrices add_constant"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no")', "Logit Probit"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts")', "Poisson NegativeBinomial"),
+    ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
+     "GEE"),
+    ('table.explain("price", using=["shop"], weights="count")', "WLS"),
+    ('table.explain("marks", using=["hours"], spread_changes_with="school")', "GLS"),
+    ('table.add_predicted_column("marks", using=["hours"])',
+     "resid fittedvalues resid_pearson resid_deviance resid_response"),
+    ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])', "influence_plot"),
+    ('table.compare_to_truth("rapid_test", truth="infected")', "pred_table"),
+    ('table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"])', "fit_regularized"),
+    ('table.find_survival_over_time(time="days", event="died")', "SurvfuncRight survfunc"),
+    ('table.explain_survival(time="days", event="died", using=["age"])', "PHReg phreg cox.zph"),
+    ('table.compare_percent_to("passed", value="yes", percent=50)', "proportions_ztest proportion_confint "
+                                                                    "binom.test prop.test"),
+    ('table.compare_risks("died", for_each_group_in="treatment", against="usual care")',
+     "Table2x2 epi.2by2 riskratio.wald"),
+    ('table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ"])',
+     "TreatmentEffect bal.tab love.plot"),
+    ('table.find_principal_components_of()', "PCA principal princomp"),
+    ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"])',
+     "Factor fa.parallel KMO omega"),
+    ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"], rotation="varimax")',
+     "Varimax GPForth"),
+    ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"], rotation="oblimin")',
+     "GPFoblq quartimin"),
+    ('table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "speed": ["x7", "x8", "x9"]})',
+     "fitMeasures parameterEstimates"),
+    ('table.reliability_of(["item_1", "item_2", "item_3"])', "scoreItems"),
+    # R agreement, diagnostic tests, survival and planning names
+    ('table.agreement_between("nurse_rating", "doctor_rating")', "kappam.fleiss kappam.light"),
+    ('table.agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")', "kripp.alpha krippalpha"),
+    ('table.limits_of_agreement("device_a", "device_b")', "bland.altman.stats"),
+    ('table.compare_to_truth("rapid_test", truth="infected")', "epi.tests"),
+    ('table.compare_accuracy("crp", "procalcitonin", truth="infected")', "roc.test"),
+    ('table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", allowing_for=["age"])',
+     "adjustedsurv"),
+    ('table.explain_survival(time="months", event="outcome", value="relapse", competing_with="death", using=["age"], '
+     'test_method="fine-gray")', "FGR"),
+    ('table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", '
+     '"unvaccinated"])', "rma.uni rma.mh"),
+    # R vegan, clusters, places, extremes and time series
+    ('table.add_nmds(columns=[...])', "isoMDS stressplot"),
+    ('table.add_diversity_columns(columns=["blaTEM", "sul1"])', "fisher.alpha"),
+    ('table.add_clusters(how_many=3)', "pam agnes diana clara fanny cutree"),
+    ('table.add_clusters(how_many="automatic")', "clusGap"),
+    ('table.find_distances_between_rows(columns=[...], measure="bray-curtis")', "daisy"),
+    ('table.find_autocorrelation_of("zinc", x="east", y="north")', "moran.plot moran.test lm.morantest"),
+    ('table.find_average_direction_of("current_direction", full_turn=360)', "mean.circular"),
+    ('table.compare_shape_to("current_direction", shape="even around the circle", full_turn=360)', "rayleigh.test"),
+    ('table.find_return_levels_of("sea_level", once_in=[10, 100])', "return.level gev gpd"),
+    ('table.check_steady_over_time("signal", sorted_by="time")', "adf.test kpss.test PP.test ur.df ndiffs nsdiffs"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year")',
+     "Arima auto.arima ets tbats thetaf ses holt stlf get_forecast"),
+    ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")', "tsCV"),
+    ('table.find_best_power_of("days")', "BoxCox.lambda"),
+    ('table.find_change_points_in("nitrate", sorted_by="date")', "cpt.var cpt.np pettitt.test"),
+    ('table.find_spectrum_of("signal", sorted_by="time")', "spectrum randlsp"),
+    # statsmodels result attributes on the table a model word gives back
+    ("table.show(): the table a model word gives back has one row for each term, with its estimate, interval and "
+     "p-value", "params pvalues bse conf_int tvalues"),
+    ("table.count_rows()", "nobs"),
+    # pandas and Polars names a beginner guesses
+    ('table.keep_rows_where("marks", is_above=60)', "filter_rows select_rows show_rows_where"),
+    ('table.keep_columns("name", "marks")', "select_columns"),
+    ('table.remove_columns("height")', "delete_columns drop_columns"),
+    ('table.remove_rows_where("marks", is_below=50)', "delete_rows drop_rows remove_row"),
+    ('table.sort_by("marks")', "sort_rows"),
+    ('table.rename_column("marks", "score")', "rename_col"),
+    ('table.find_average_of("marks")', "find_mean_of"),
+    ('table.find_total_of("marks")', "find_sum_of"),
+    ('table.find_biggest_of("marks")', "find_max_of"),
+    ('table.find_smallest_of("marks")', "find_min_of"),
+    ('table.find_most_common_of("class")', "find_mode_of"),
+    ('table.find_summary_of("marks", show=["variance", "standard error", "skewness", "kurtosis"])',
+     "find_variance_of"),
+    ('table.find_percent_of_rows_where("marks", is_above=60), which gives the matching rows too',
+     "count_rows_where"),
+    ('table.fill_empty_cells_in("price", with_the="value above")', "fill_missing"),
+    ('table.remove_rows_with_empty_cells_in("price")', "drop_missing"),
+    ('table.count_empty_cells_in()', "count_missing"),
+    ('table.show_duplicate_rows()', "count_duplicate_rows add_is_duplicate_column"),
+    ('table.add_rows_from(other_table)', "add_row add_rows"),
+    ('table.save("results.csv")', "export write to_file"),
+    ('sdata.table("my_file.csv")', "load"),
+    ('table.get_column_names()', "show_columns"),
+    ('table.show_first_rows(5)', "show_rows"),
+    ('table.get_row(1)', "show_row get_rows"),
+    ('table.get_column("marks")', "show_column"),
+    ('table.count_rows(), which is 0 for an empty table', "check_if_empty empty"),
+    ('table.count_different_values_in("name"), the same as table.count_rows() when every value is different',
+     "check_if_unique"),
+    ('table.show_rows_with_empty_cells_in("price")', "keep_rows_with_empty_cells_in"),
+    ('table.turn_into_numbers("marks")', "turn_into_whole_numbers"),
+    ('table.join_with(other_table, using="name")', "add_columns_from"),
+    ('table.keep_biggest_rows(1, by="marks")', "find_row_with_biggest"),
+    ('table.start_chart().draw_bars(x="class", y="marks")', "plot_bar"),
+]
+
+# habits batch (2026-11-30): the pandas names a beginner guesses that the pointer sweep left without a pointer, each
+# target checked against the word's options; and R's pairs(), which means two jobs (emmeans pairs() and graphics
+# pairs())
+_HABITS_TABLE = [
+    ('table.change_column("marks", by_running=my_function): your own function, given each row (row["marks"] is its '
+     "value), one column at a time", "applymap"),
+    ('table.find_total_of("visitors", for_each_group_in="month", every="year") (or find_average_of ... the same way): '
+     "dates grouped into months, weeks or years", "resample"),
+    ('table.add_smoothed_column("smooth", from_column="visitors", test_method="exponential", half_life=3, '
+     'sorted_by="month", for_each_group_in="museum"), or table.add_rolling_column(..., weights="exponential", '
+     'show="standard deviation")', "ewm"),
+    ('table.add_column("total", "marks + hours"), one column at a time', "add_columns"),
+    ('table.count_rows(for_each_group_in="class"), or table.count_each("class")', "find_count_of"),
+    ('table.find_summary_of("marks", show=["range"])', "find_range_of"),
+    ('table.change_column("marks", value=75, in_rows_where="name == \'Asha\'"): a value in the rows that meet a '
+     "condition (pandas df.loc[...] = 75)", "set_cell set_cell_at set_value change_cell_at change_value"),
+    ('table.move_columns("marks", "hours", to="start") puts columns in the order you list them; in name order: '
+     "table.keep_columns(*sorted(table.get_column_names()))", "sort_columns"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class") compares each pair of groups (R emmeans '
+     "pairs()); sdata.draw_all_pairs(table) draws every pair of number columns (R pairs())", "pairs"),
+]
+
+# real-chains names (approved by Manish 2026-11-30): the parent names of the jobs the real-chains replay found, each
+# pointing to the new or existing word and option that does the job
+_REAL_CHAINS_TABLE = [
+    ('table.replace_values_in("country", is_not_one_of_most_common=10, with_value="Other") puts every value that is '
+     'not one of the 10 most common under "Other"; table.keep_rows_where("country", is_one_of_most_common=5) keeps '
+     "the rows of the 5 most common", "fct_lump fct_lump_n fct_other"),
+    ('chart.draw_count_bars(x="name").order_x(biggest_first=True): the bars in order of how often each value occurs',
+     "fct_infreq"),
+    ('table.add_column("days", by_subtracting=["end", "start"]): the whole days between two date columns '
+     '(counted_in="hours", "weeks" or "months" for other units)', "difftime timedelta relativedelta"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", show="changes in chance"): how much the chance '
+     "of yes changes for one more of each column (average marginal effects)",
+     "get_margeff margeff avg_slopes marginaleffects"),
+    ('table.explain("marks", using=["hours"], robust_errors="school"): errors that allow rows of the same school to '
+     "be alike (cluster-robust)", "vcovCL"),
+    ('table.compare_models("marks", using=["hours"], against=["hours", "sleep"]): an F test of whether the extra '
+     "columns help", "linearHypothesis"),
+    ('table.find_correlation_between("hours", "marks", "height") gives the square table of correlations, then '
+     ".start_chart().draw_heatmap(with_numbers=True) draws it", "corrplot ggcorrplot"),
+]
+_REAL_CHAINS_CHART = [
+    ('chart.draw_boxes(x="class", y="marks", drawn_as="boxes in boxes")', "boxenplot lvplot geom_lv"),
+    ('chart.draw_heatmap(x="shop", y="fruit", value="count").use_colour_scale("viridis", log=True)',
+     "LogNorm scale_fill_log10 scale_colour_log10 use_log_scale_colour log_colour"),
+    ('chart.draw_qq_dots("marks", against="hours"): the values of one column against those of another',
+     "qqplot_2samples"),
+]
+
+_HABITS_SDATA = [
+    ("table.show(rows=50) shows 50 rows; table.show() shows them all (up to 1000)", "options"),
+]
+
+_SWEEP_SDATA = [
+    ('sdata.find_how_many_needed(effect_size=0.5, power=0.8)',
+     "pwr.t.test power.t.test pwr.anova.test pwr.r.test pwr.chisq.test pwr.2p.test cohen.ES ES.h TTestIndPower "
+     "TTestPower NormalIndPower FTestAnovaPower GofChisquarePower pwrss.t.2means"),
+    ("sdata.find_how_many_needed(effect_size=0.5, power=0.8, same_within=[-0.5, 0.5])", "power_t_TOST"),
+    ('sdata.compare_counts(counts=[[20, 5], [12, 30]], test_method="barnard")', "exact.test"),
+    ('sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)',
+     "agricolae design.bib"),
+]
+
+_SWEEP_CHART = [
+    ('chart.fit_dose_response()', "draw_dose_response plot_dose_response"),
+    ("chart.fit_line()", "draw_regression draw_fitted_line draw_trend_line draw_regression_line abline_plot"),
+    ('chart.draw_cumulative_share(x="marks")', "draw_ecdf"),
+    ('chart.draw_dots(x="hours", y="marks")', "draw_points"),
+    ('chart.label_x("Hours") and chart.label_y("Marks")', "set_axis_labels"),
+    ('chart.hide_frame("top", "right")', "hide_spines"),
+    ("chart.set_range_x(0, 6) and chart.set_range_y(0, 20)", "set_range"),
+    ('chart.draw_forest_plot(x="estimate", y="measure")', "forest"),
+]
+
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,
 # made from its one name table (_maths_functions.py): numbers.take_function, work_on_bits, turn_into_yes_or_no(is_=),
 # sdata.find_zeros_of and sdata.find_area_points. A name a list above already points keeps that pointer.
@@ -4154,8 +4384,11 @@ def _maths_family() -> dict:
 
 _MATHS = _maths_family()
 
-OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL), "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW),
-               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6),
+OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA),
+               "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
+                               + _REAL_CHAINS_TABLE),
+               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
+                               + _REAL_CHAINS_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
                "numbers": _build(_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),

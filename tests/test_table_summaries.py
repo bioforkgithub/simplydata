@@ -115,18 +115,18 @@ def test_all_empty_gives_nan(engine):
 def test_for_each_matches_pandas_groupby(word, engine, gappy, capsys):
     t = make(gappy, engine)
     before = snapshot(t)
-    start, calc = WORDS[word]
+    _, calc = WORDS[word]
     summary = getattr(t, word)("marks", for_each_group_in="class")
     assert summary is not t and summary._is_simplydata_table
     got = summary._done()
     if engine == "polars":
         got = got.to_pandas()
-    assert list(got.columns) == ["class", f"{start} of marks"]
+    assert list(got.columns) == ["class", "marks"]  # D7: the column keeps its name, as pandas groupby().mean()
     expected = gappy.groupby("class", dropna=False)["marks"].agg(calc)
     # sorted by group, empty group last
     assert got["class"].iloc[:3].tolist() == ["A", "B", "C"]
     assert pd.isna(got["class"].iloc[3])
-    for key, value in zip(got["class"], got[f"{start} of marks"]):
+    for key, value in zip(got["class"], got["marks"]):
         want = expected[np.nan] if pd.isna(key) else expected[key]
         if pd.isna(want):
             assert pd.isna(value)  # e.g. SD of a single number
@@ -170,11 +170,11 @@ def test_pandas_result_has_clean_index(marks):
 
 def test_summary_works_with_chart_and_save(engine, marks, tmp_path):
     summary = make(marks, engine).find_average_of("marks", for_each_group_in="class")
-    chart = summary.start_chart().draw_bars(x="class", y="average of marks")
+    chart = summary.start_chart().draw_bars(x="class", y="marks")  # D7: the column keeps its name
     assert len(chart._render().axes[0].patches) == 2
     summary.save(tmp_path / "summary.csv")
     back = pd.read_csv(tmp_path / "summary.csv")
-    assert back["average of marks"].tolist() == pytest.approx(marks.groupby("class")["marks"].mean().tolist())
+    assert back["marks"].tolist() == pytest.approx(marks.groupby("class")["marks"].mean().tolist())
 
 
 def test_engine_kept(engine, marks):
@@ -341,7 +341,8 @@ def test_every_summary_prints_one_sentence(engine, gappy, capsys):
     t = make(gappy, engine)
     t.find_average_of("marks", for_each_group_in="class")
     out = capsys.readouterr().out.splitlines()
-    assert out[-1] == 'The average of "marks" for each "class": A 60, B 60, C 90, (empty) 60.'
+    assert out[-1] == ('The average of "marks" for each "class": A 60, B 60, C 90, (empty) 60. '
+                       'The column "marks" now holds the averages.')  # D7
     t.find_median_of(["marks", "hours"])
     assert capsys.readouterr().out.splitlines()[-1] == (
         'The median of "marks" is 65 (6 values); the median of "hours" is 2.5 (8 values).')

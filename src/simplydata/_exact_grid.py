@@ -228,9 +228,12 @@ class ExactGrid(ExactGridSteps):
     @friendly
     @one_deadline
     def make_columns_orthogonal(self, of_length_1=False):
-        """Make the columns at right angles to each other (Gram-Schmidt), exactly. grid.make_columns_orthogonal()"""
+        """A new exact grid whose columns are at right angles to each other (Gram-Schmidt). grid.make_columns_orthogonal()
+
+        As every make_ word on a grid (make_number_grid, make_pair_table_with), it gives back a new grid and leaves
+        this one as it is (SymPy GramSchmidt also gives new columns)."""
         new = _gram_schmidt(self._matrix, of_length_1)
-        return self._change("columns made orthogonal", new)
+        return type(self)(new)
 
     # ------------------------------------------------------------------------------------------- answers
     @friendly
@@ -383,13 +386,14 @@ class GridWords26:
         sdata.number_grid([[1, 1], [1, 0]]).make_columns_orthogonal() turns the columns (1, 1) and (1, 0) into (1, 1)
         and (1/2, -1/2): each column has the parts along the columns before it taken away (Gram-Schmidt, SymPy
         GramSchmidt on the numbers as exact fractions). of_length_1=True also makes each column of length 1
-        (orthonormal). The columns must not depend on each other. The exact columns are printed; the grid keeps
-        their decimals. Undo with grid.undo(). As SymPy GramSchmidt; R pracma::gramSchmidt.
+        (orthonormal). The columns must not depend on each other. The exact columns are printed, and a new grid
+        holds their decimals; the grid itself stays as it is, as with every make_ word on a grid (make_number_grid,
+        make_pair_table_with). As SymPy GramSchmidt; R pracma::gramSchmidt.
         """
         from ._formula import MAX_EXACT_GRID, exact_matrix
 
         matrix = exact_matrix(self._values, "make_columns_orthogonal", MAX_EXACT_GRID)
         new = _gram_schmidt(matrix, of_length_1)
         out = np.array(_run(new.evalf, what="SymPy evalf").tolist(), dtype=float)
-        print("The grid now holds these columns as decimals.")
-        return self._change("columns made orthogonal", out)
+        print("A new grid holds these columns as decimals; the grid itself is unchanged.")
+        return self._like(out)

@@ -66,7 +66,7 @@ def _matrix_function(Case, name, scipy_name, r_function):
 
 def _air(Case, word, title, call, parent_call, option="", tolerance=1e-12):
     return Case(word, f"AirPassengers as a 12 x 12 grid: {title}", "AirPassengers", "real data", option=option,
-                ours=_code(AIR_GRID, call, READ_AIR),
+                ours=_code(AIR_GRID, "grid = " + call if call.startswith("grid.") else call, READ_AIR),
                 parent=_code("from scipy import ndimage, signal", AIR_NUMPY, f"f = np.asarray({parent_call}, "
                                                                             "dtype=float)", READ_AIR_PARENT),
                 parent_label="SciPy (" + parent_call.split("(")[0] + ")", parent_tolerance=tolerance,

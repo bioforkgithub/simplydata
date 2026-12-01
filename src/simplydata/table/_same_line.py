@@ -19,6 +19,7 @@ Where the source cannot be read (code typed with python -c, for example) nothing
 from __future__ import annotations
 
 import ast
+import itertools
 import linecache
 import sys
 from collections import OrderedDict
@@ -114,3 +115,118 @@ def reminder(table) -> str:
         return ""
     return (f"\nNote: an earlier step on this line had already changed the table ({what}); table.undo() takes it "
             "back.")
+
+
+# ---------------------------------------------------------------------------- one line of code = one run of steps
+# Owner's refinement of D3 (2026-11-30, chain sweep): the undo reminder is said once per line of your code, and
+# table.undo() takes back every step of the last line. A line run is the steps made by one statement of your code
+# (the same running frame, the same code, the same statement; its line when the source cannot be read), while the
+# calls go forward in it (a later call has a later instruction) or belong to the same word call. A loop that runs
+# the line again starts at an earlier instruction, so each pass is a run of its own. Only plain values are kept.
+_RUN_NUMBERS = itertools.count(1)
+
+
+def _your_frame():
+    frame = sys._getframe(2)
+    while frame is not None and _in_package(frame.f_code.co_filename):
+        frame = frame.f_back
+    return frame
+
+
+def _place(frame):
+    """(id of the frame, which code, which statement) of the call running in your code, and its instruction."""
+    code, lasti = frame.f_code, frame.f_lasti
+    spans = _spans(code.co_filename)
+    statement = _statement(code, lasti, spans) if spans else None
+    where = ("statement", statement) if statement is not None else ("line", frame.f_lineno)
+    return (id(frame), (code.co_filename, code.co_qualname, code.co_firstlineno), where), lasti
+
+
+def line_run(obj) -> dict:
+    """The run of the line now running on obj: {"number", "said", ...}; made at the first step of the line.
+
+    Called by every step that changes obj (and by its sentence before the change); the calls of one word share one
+    run."""
+    from .._errors import _CALLS
+
+    call = getattr(_CALLS, "number", 0)
+    try:
+        frame = _your_frame()
+        key, lasti = _place(frame) if frame is not None else (None, -1)
+        del frame
+    except Exception:  # noqa: BLE001 - bookkeeping never stops a word
+        key, lasti = None, -1
+    last = obj.__dict__.get("_line_run")
+    if last is not None and key is not None and last["key"] == key and (lasti > last["lasti"] or call == last["call"]):
+        last["lasti"], last["call"] = max(lasti, last["lasti"]), call
+        return last
+    run = {"number": next(_RUN_NUMBERS), "key": key, "lasti": lasti, "call": call, "said": False}
+    object.__setattr__(obj, "_line_run", run)
+    return run
+
+
+_TREES: OrderedDict = OrderedDict()  # file name -> (its source, its ast), newest last
+
+
+def _tree_of(filename: str):
+    lines = linecache.getlines(filename)
+    if not lines:
+        return None
+    source = "".join(lines)
+    known = _TREES.get(filename)
+    if known is not None and known[0] == source:
+        _TREES.move_to_end(filename)
+        return known[1]
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return None
+    _TREES[filename] = (source, tree)
+    while len(_TREES) > _STATEMENTS_KEPT:
+        _TREES.popitem(last=False)
+    return tree
+
+
+def result_used_by_next_word() -> bool:
+    """True when your code calls something on the result of the word now running: table.word(...).next(...)."""
+    try:
+        frame = _your_frame()
+        if frame is None:
+            return False
+        code, lasti = frame.f_code, frame.f_lasti
+        del frame
+        line, end_line, col, end_col = list(code.co_positions())[lasti // 2]
+        tree = _tree_of(code.co_filename)
+    except Exception:  # noqa: BLE001
+        return False
+    if tree is None or line is None:
+        return False
+    return any(isinstance(node, ast.Attribute) and isinstance(node.value, ast.Call)
+               and (node.value.lineno, node.value.end_lineno, node.value.col_offset, node.value.end_col_offset)
+               == (line, end_line, col, end_col) for node in ast.walk(tree))
+
+
+_SAID_ON_LINE = {"key": None, "lasti": -1, "call": 0, "notes": set()}  # the notes said on the line now running
+
+
+def first_time_on_this_line(note: str) -> bool:
+    """True the first time a note is said on the line of your code now running (any object), False after that on
+    the same line; a new line, or the same line run again (a loop), starts afresh. The "values repeat" note of
+    every statistics word in a chain is said once (chain sweep 2026-11-30, cause 14)."""
+    from .._errors import _CALLS
+
+    call = getattr(_CALLS, "number", 0)
+    try:
+        frame = _your_frame()
+        key, lasti = _place(frame) if frame is not None else (None, -1)
+        del frame
+    except Exception:  # noqa: BLE001 - a note is said when the line cannot be known
+        return True
+    said = _SAID_ON_LINE
+    if key is None or said["key"] != key or not (lasti > said["lasti"] or call == said["call"]):
+        said.update(key=key, notes=set())
+    said["lasti"], said["call"] = lasti, call
+    if note in said["notes"]:
+        return False
+    said["notes"].add(note)
+    return True

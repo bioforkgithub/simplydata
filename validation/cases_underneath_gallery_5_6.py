@@ -256,7 +256,7 @@ def _three_d_cases(Case):
         _case(Case, "draw_bars_3d", "warpbreaks: average breaks for each wool and tension, a flat bar chart for each "
               "wool", "warpbreaks", _ours(_code("""
                 table = sdata.table(data).find_average_of("breaks", for_each_group_in=["tension", "wool"])
-                chart = sdata.chart(table).draw_bars_3d(x="tension", y="wool", z="average of breaks",
+                chart = sdata.chart(table).draw_bars_3d(x="tension", y="wool", z="breaks",
                                                         drawn_as="flat bars")
               """), "in_3d", extra=BAR_TOPS),
               _library(THREE_D, f"""
@@ -486,7 +486,7 @@ def _special_cases(Case):
         _case(Case, "draw_polar", "warpbreaks: average breaks for each tension as a radar chart, one shape per wool",
               "warpbreaks", _ours(_code("""
                 table = sdata.table(data).find_average_of("breaks", for_each_group_in=["wool", "tension"])
-                chart = sdata.chart(table).draw_polar(angle="tension", distance="average of breaks", colour="wool",
+                chart = sdata.chart(table).draw_polar(angle="tension", distance="breaks", colour="wool",
                                                       drawn_as="area")
               """), "lines", "shapes", "polar_start"),
               _library(POLAR, f"""

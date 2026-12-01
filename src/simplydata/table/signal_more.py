@@ -48,8 +48,10 @@ class SignalMoreTableWords:
             raise SimplydataError(f"{option}= needs two frequencies, the lower first, such as {option}=[1, 5].")
         if name is None:
             name = f"{from_column}_filtered"
-        if name in self._columns:
-            raise SimplydataError(f'"{name}" is already a column; give another name.')
+        replaced = name in self._columns  # run again: the column is replaced, as pandas df[name] = ... (chain sweep)
+        if name == from_column:
+            raise SimplydataError(f'"{name}" is the column of numbers to work on; give the new column another name (the step reads '
+                                  "that column, so it is never replaced).")
         series = series_of(self, from_column, sorted_by, for_each_group_in, step_name, example)
         filled = np.full(len(self._frame), np.nan)
         sentence = method_line = None
@@ -65,7 +67,7 @@ class SignalMoreTableWords:
                                                         with_least_delay=with_least_delay, start_from=start_from)
             filled[one.rows] = out
         print(sentence.replace("in ", f'in "{from_column}": ', 1) if len(series) == 1 else sentence)
-        print(method_line + f' Added "{name}".')
+        print(method_line + (f' Replaced the column "{name}".' if replaced else f' Added "{name}".'))
         if show_filter:
             step = series[-1].step
             show_filter_chart(made, step, show_filter, filter_call(option, value, step, test_method, steepness, ripple,
@@ -95,8 +97,10 @@ class SignalMoreTableWords:
         self._need_name(step_name, "the column (from_column=)", from_column, example)
         if show not in ENVELOPE_SHOWS:
             raise choice_error(step_name, "show", show, list(ENVELOPE_SHOWS))
-        if name in self._columns:
-            raise SimplydataError(f'"{name}" is already a column; give another name.')
+        replaced = name in self._columns  # run again: the column is replaced, as pandas df[name] = ... (chain sweep)
+        if name == from_column:
+            raise SimplydataError(f'"{name}" is the column of numbers to work on; give the new column another name (the step reads '
+                                  "that column, so it is never replaced).")
         series = series_of(self, from_column, sorted_by, for_each_group_in, step_name, example)
         filled = np.full(len(self._frame), np.nan)
         for one in series:
@@ -112,7 +116,8 @@ class SignalMoreTableWords:
             u = series[0].unit
             unit = (" (cycles per reading)" if u == "rows" else f" (cycles per {u[:-1]})" if u in (
                 "days", "seconds", "months", "quarters", "years") else f' (cycles per unit of "{u}")')
-        print(f'The {show} of "{from_column}"{unit}{each}{order}, from the analytic signal. Added "{name}".')
+        print(f'The {show} of "{from_column}"{unit}{each}{order}, from the analytic signal. '
+              + (f'Replaced the column "{name}".' if replaced else f'Added "{name}".'))
         print("Method: SciPy signal.hilbert, as R gsignal::hilbert(x).")
         base = nw.maybe_reset_index(self._frame)
         new = nw.new_series(name, [None if np.isnan(v) else float(v) for v in filled], nw.Float64,
@@ -126,6 +131,9 @@ class SignalMoreTableWords:
         step_name = "find_each_dip_that" if dips else "find_each_peak_that"
         example = f'table.{step_name}("signal", sorted_by="time", {"is_at_most=-1" if dips else "is_at_least=1"})'
         self._need_name(step_name, "the column", column, example)
+        self._need_columns(column)
+        if isinstance(sorted_by, str):  # checked as the column is (never a raw KeyError: chain sweep, cause 10)
+            self._need_columns(sorted_by)
         groups = self._group_columns(step_name, for_each, [column]) if for_each is not None else []
         raw = self._frame[sorted_by].to_numpy() if sorted_by is not None else None
         parts = []

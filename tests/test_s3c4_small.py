@@ -93,7 +93,7 @@ def test_weighted_percentile_for_each_group():
     result = sdata.table(WEIGHTED).find_percentile_of("length", 90, weights="n", for_each_group_in="site").as_pandas()
     for site, rows in WEIGHTED.groupby("site"):
         expected = np.percentile(np.repeat(rows["length"], rows["n"]), 90)
-        assert result.loc[result["site"] == site, "weighted percentile 90 of length"].item() == pytest.approx(expected)
+        assert result.loc[result["site"] == site, "length"].item() == pytest.approx(expected)  # D7: keeps its name
 
 
 def test_weighted_percentile_skips_empty_cells(capsys):

@@ -46,11 +46,15 @@ from .summaries import _p_clause
 Z95 = 1.959963984540054
 
 # show=: which result to show. "odds ratios" is the usual yes/no result.
-SHOW = ("odds ratios", "risk ratios", "standardised effects")
+SHOW = ("odds ratios", "risk ratios", "standardised effects", "changes in chance")
 SHOW_SPELLINGS = {"standardized effects": "standardised effects", "standardised": "standardised effects",
                   "standardized": "standardised effects", "odds ratio": "odds ratios", "risk ratio": "risk ratios",
                   "relative risks": "risk ratios", "relative risk": "risk ratios",
-                  "effects per standard deviation": "standardised effects"}
+                  "effects per standard deviation": "standardised effects",
+                  # real-chains names (approved by Manish 2026-11-30): average marginal effects (R marginaleffects
+                  # avg_slopes, statsmodels get_margeff)
+                  "change in chance": "changes in chance", "average slopes": "changes in chance",
+                  "marginal effects": "changes in chance", "average marginal effects": "changes in chance"}
 # method=: how the model is worked out (for now: how risk ratios are found)
 METHODS = ("modified poisson", "log-binomial")
 METHOD_SPELLINGS = {"modified poisson": "modified poisson", "log binomial": "log-binomial",

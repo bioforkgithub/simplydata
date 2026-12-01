@@ -35,6 +35,9 @@ FIRST_WORD_SPELLINGS = {
 class SimplydataError(Exception):
     """A problem explained in plain English."""
 
+    def __str__(self) -> str:  # examples in the message are said as code that runs when copied (see below)
+        return copyable_examples(super().__str__())
+
 
 class MissingWordError(SimplydataError, AttributeError):
     """Raised when someone asks for a step simplydata does not have.
@@ -48,11 +51,105 @@ def suggest(word: str, options, n: int = 3, cutoff: float = 0.6) -> list[str]:
     return difflib.get_close_matches(str(word), [str(o) for o in options], n=n, cutoff=cutoff)
 
 
+# the measures a result column can be named after ("marks average" from find_summary_of(show=...))
+_MEASURE_WORDS = ("average", "median", "total", "count", "smallest", "biggest", "standard deviation", "percentile",
+                  "range", "variance", "share", "mean", "sum")
+
+
+# ---------------------------------------------------------------- copyable examples in messages
+# Approved by Manish 2026-11-30 (real-chains replay: 40 rows met examples that could not be copied): a message's
+# example that names its practice table, 'table.word(...)   (with sdata.get_example("marks"))' or
+# 'with sdata.get_example("marks"): table.word(...)', is said as two lines of code that run as they are:
+#     table = sdata.get_example("marks")
+#     table.word(...)
+# (a chart example starts with chart = sdata.chart(sdata.get_example("marks"))). The help texts and the manual keep
+# their own layout; only what a message says is changed, when it is shown.
+_CODE_START = re.compile(r"(?:\b\w+ = )?\b(?:table|chart)\.\w+\(")
+_SUFFIX = re.compile(r'[ \t]*\((?:all )?with sdata\.get_example\("(\w+)"\)([^()]*)\)')
+_PREFIX = re.compile(r'(?:(?P<lead>[Ff]or example|[Ee]xample)[,:]?[ \t]*)?with sdata\.get_example\("(?P<name>\w+)"\)'
+                     r'[ \t]*[:;][ \t]*(?=(?:\w+ = )?(?:table|chart)\.)')
+
+
+def _maker(name: str, code: str) -> str:
+    """The line that makes the example's table (or chart)."""
+    if re.match(r"(?:\w+ = )?chart\.", code):
+        return f'chart = sdata.chart(sdata.get_example("{name}"))'
+    return f'table = sdata.get_example("{name}")'
+
+
+def raw_message(error) -> str:
+    """A message as it was written (str() of a simplydata error makes its examples copyable), for code that looks
+    for a known help text inside it."""
+    return error.args[0] if error.args and isinstance(error.args[0], str) else str(error)
+
+
+def copyable_examples(text: str) -> str:
+    """A message with its examples written as code that runs when copied (see above)."""
+    if "with sdata.get_example(" not in text:
+        return text
+    lines = text.split("\n")
+    out: list[str] = []
+    for line in lines:
+        found = _PREFIX.search(line)
+        while found is not None:  # 'For example, with sdata.get_example("marks"): table.word(...)'
+            before, rest = line[:found.start()], line[found.end():]
+            lead = found.group("lead")
+            indent = re.match(r"[ \t]*", line).group(0)
+            rest = re.sub(r"\)\.$", ")", rest)  # the sentence's full stop is not part of the code
+            if lead or before.strip():
+                head = (before + (lead + ":" if lead else "")).rstrip()
+                out.append(head)
+                indent = indent + "  "
+            out.append(indent + _maker(found.group("name"), rest))
+            line = indent + rest
+            found = _PREFIX.search(line)
+        found = _SUFFIX.search(line)
+        if found is None:
+            out.append(line)
+            continue
+        name, extra = found.group(1), found.group(2).strip(" ,;")
+        comment = f"   # {extra}" if extra else ""
+        plain = line[:found.start()] + comment + line[found.end():]
+        start = _CODE_START.search(line[:found.start()])
+        if start is not None:
+            before, code = plain[:start.start()], re.sub(r"\)\.$", ")", plain[start.start():])
+            if re.search(r"[Ee]xample$", before.rstrip()):
+                before = before.rstrip() + ":"
+            if before.strip():
+                out += [before.rstrip(), "  " + _maker(name, code), "  " + code]
+            else:
+                out += [before + _maker(name, code), before + code]
+            continue
+        for back in range(len(out) - 1, max(-1, len(out) - 5), -1):  # the code began on a line above
+            above = _CODE_START.search(out[back])
+            if above is not None:
+                before, code = out[back][:above.start()], out[back][above.start():]
+                if before.strip():
+                    out[back:back + 1] = [before.rstrip(), "  " + _maker(name, code), "  " + code]
+                else:
+                    out[back:back + 1] = [before + _maker(name, code), out[back]]
+                out.append(plain)
+                break
+        else:
+            out.append(line[:found.start()] + f' (each example starts from table = sdata.get_example("{name}"))'
+                       + line[found.end():])
+    return "\n".join(part.rstrip() if part.strip() else part for part in out)
+
+
 def column_error(name, columns) -> SimplydataError:
     cols = [str(c) for c in columns]
     lines = [f'Column "{name}" not found.']
+    # a result table that names its columns after a measure ("average of marks 95 % CI low", "marks average"):
+    # point to the columns that hold the values of "marks" (chain sweep 2026-11-30, cause 1)
+    holding = [c for c in cols if isinstance(name, str) and name and c != name
+               and (re.fullmatch(rf".+ of {re.escape(name)}( \d.*)?", c)
+                    or (c.startswith(f"{name} ") and c[len(name) + 1:].startswith(_MEASURE_WORDS)))]
     guess = suggest(name, cols, n=1)
-    if guess:
+    if holding:
+        listed = ", ".join(f'"{c}"' for c in holding[:4])
+        lines.append(f'The values of "{name}" are in {listed} (a summary names its result columns this way); '
+                     f'table.rename_column("{holding[0]}", to="{name}") gives that column the name "{name}".')
+    elif guess:
         lines.append(f'Did you mean "{guess[0]}"?')
     if cols:
         lines.append("Columns you have: " + ", ".join(cols))
@@ -122,6 +219,31 @@ def missing_sdata_word(name: str, known) -> MissingWordError:
     error = other_name_error("sdata", name)
     if error is not None:
         return error
+    from ._other_names import NUMBER_SPACES
+
+    # pointer sweep: a name sdata.help() knows from another list (sdata.fft, sdata.glm, sdata.zeros, sdata.cohens_d)
+    # points to its word on sdata. too: the table's, chart's and numbers' lists first, then NumPy's, SciPy's ...
+    # (not the str., dt. or groupby lists, where a name means something else). A name with more than one meaning
+    # (vstack: Polars' tables and NumPy's grids) gives each.
+    found = {}
+    for kind in ("table", "chart", "numbers", "block", *NUMBER_SPACES):
+        pointer = other_name_pointer(kind, name)
+        if pointer is not None:
+            found.setdefault(pointer, NUMBER_SPACES.get(kind, kind))
+    if found:
+        said = (next(iter(found)) if len(found) == 1
+                else "\n".join(f"  {kind}.{name}: {pointer}" for pointer, kind in found.items()))
+        words = " or ".join(dict.fromkeys(f'sdata.help("{other_name_target(p)}")' for p in found))
+        return MissingWordError(f"simplydata has no word called sdata.{name}.\n{said}\nType {words} to learn more.")
+    # sdata.draw_histogram(penguins, ...), as seaborn's sns.histplot(data, ...): a word of a chart or of a table
+    from .chart import Chart
+    from .table import Table
+
+    for owner, start in ((Chart, 'chart = sdata.chart(table), then chart'), (Table, "table")):
+        if not name.startswith("_") and callable(getattr(owner, name, None)):
+            return MissingWordError(f"simplydata has no word called sdata.{name}.\n.{name}() is a word of a "
+                                    f"{owner.__name__.lower()}: {start}.{name}(...).\n"
+                                    f'Type sdata.help("{name}") to learn more.')
     lines = [f"simplydata has no word called sdata.{name}."]
     guesses = suggest(name, [k for k in known if not k[0].isupper() and not k.startswith("_")])
     if guesses:
@@ -273,6 +395,15 @@ GROUP_COLOUR_WORDS = frozenset({
     "draw_trade_off_curve", "draw_all_pairs",
 })
 GROUP_COLOUR_WORDS = GROUP_COLOUR_WORDS | {"draw_rug_lines", "draw_lines_3d"}  # charts phase, batch 2
+
+# The table words that read a statsmodels or R formula ("marks ~ hours + C(class)"), habits batch 2026-11-30: the
+# same names as FORMULA_WORDS in _formula_reading.py (tests/test_habits.py checks that they agree).
+_FORMULA_WORDS = frozenset({
+    "explain", "compare_models", "add_predicted_column", "find_model_averages_of", "compare_averages_of",
+    "explain_survival", "find_survival_over_time", "fit_dose_response", "compare_to_truth",
+    "compare_balanced_groups_of", "combine_studies", "use_survey_design", "compare_profiles_of",
+    "explain_profiles_of", "add_axes_that_separate_groups", "find_variogram_of",
+})
 
 
 # Option names from pandas, seaborn, dplyr and scikit-learn that mean exactly one simplydata option, on every
@@ -518,6 +649,28 @@ def _add_undo_reminder(exc, table) -> None:
         exc.args = (said + extra, *exc.args[1:])
 
 
+def _removed_by_earlier_step(exc, table) -> None:
+    """A column not found that an earlier step took out of this very table (real-chains replay, row 161:
+    X = t.remove_columns("marks"), then t.get_column("marks")): the stop names that step, since simplydata words
+    change the table itself."""
+    said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else ""
+    found = re.match(r'Column "(.+?)" not found', said)
+    history = getattr(table, "__dict__", {}).get("_history") if found else None
+    frame = getattr(table, "__dict__", {}).get("_frame")
+    if not history or frame is None:
+        return
+    name = found.group(1)
+    after = list(frame.columns)
+    for what, before in reversed(history):
+        columns = list(before.columns)
+        if name in columns and name not in after:
+            exc.args = (said + f'\nThe earlier step "{what}" took "{name}" out of this table: simplydata words change '
+                        "the table itself (as pandas inplace=True). table.undo() takes the step back; for a separate "
+                        "table, start that step with table.make_copy().", *exc.args[1:])
+            return
+        after = columns
+
+
 _CALLS = threading.local()  # how deep inside words a call is: only the outermost word is checked by the survey guard
 
 
@@ -674,8 +827,20 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another "
                                           f"tool).\nIn simplydata this is {pointers[key]}.")
                 if key not in params and not takes_any:
+                    from ._option_pointers import option_pointer  # pointer sweep: R's and other tools' option names
+
+                    found = option_pointer(func.__name__, key, params)
+                    if found is not None:
+                        raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another "
+                                              f"tool).\n{found}")
                     raise option_error(func.__name__, key, params)
                 fixed[key] = value
+            if func.__name__ in _FORMULA_WORDS and args:  # habits batch: "marks ~ hours + C(class)" is read
+                from ._formula_reading import read_formula_call
+
+                read = read_formula_call(func.__name__, sig, args, fixed)
+                if read is not None:
+                    args, fixed = read
             try:  # the values in brackets fit the word: never a raw Python TypeError (rule 4)
                 sig.bind(*args, **fixed)
             except TypeError:
@@ -702,11 +867,17 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     note = ""
         history = args[0].__dict__.get("_history") if outer and args and hasattr(args[0], "__dict__") else None
         last_step = history[-1] if history else None
+        if outer:  # each outer word call has its own number: the steps of one call belong to one line (undo)
+            _CALLS.number = getattr(_CALLS, "number", 0) + 1
         _CALLS.depth = getattr(_CALLS, "depth", 0) + 1
         try:
             result = func(*args, **fixed)
             if note:
-                print(note)
+                from .table._same_line import first_time_on_this_line
+
+                said = re.match(r'Note: "(.+?)" repeats', note)  # once per column and line of your code
+                if first_time_on_this_line(said.group(0) if said else note):
+                    print(note)
             if history is not None and result is args[0] and history and history[-1] is not last_step:
                 from ._same_object_note import same_object_note  # a changing word stored under a new name (D1)
 
@@ -721,6 +892,15 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     said = now
             if said is not None and outer and args:  # an earlier step of the same statement changed the table
                 _add_undo_reminder(exc, args[0])
+                _removed_by_earlier_step(exc, args[0])
+            raise
+        except (ValueError, TypeError, IndexError, ZeroDivisionError, ArithmeticError, KeyError) as exc:
+            # a Python error from empty numbers (a list or grid left empty by an earlier step) or from yes/no values:
+            # say so plainly (numbers/_base.py _crash_stop)
+            stop = getattr(type(args[0]), "_crash_stop", None) if outer and args else None
+            said = stop(args[0], func.__name__, exc) if stop is not None else None
+            if said is not None:
+                raise SimplydataError(said) from None
             raise
         finally:
             _CALLS.depth -= 1

@@ -220,9 +220,11 @@ class MoreTableWordsThree:
         any_empty = nw.any_horizontal(*[self._empty(c) for c in names], ignore_nulls=True).fill_null(False)
         place = "_simplydata_place_"
         found = self._frame.with_row_index(place).filter(any_empty)
+        from .._shown_once import mark_shown  # decision D8: the rows shown, as a new table (pandas df[mask])
+
         if not len(found):
             print(f"No row has an empty cell{within} ({_rows(len(self._frame))}).")
-            return None
+            return mark_shown(self._new_table(found.drop(place)))
         positions = found[place].to_list()
         found = found.drop(place)
         print(f"{_rows(len(found))} of {len(self._frame)} {'has' if len(found) == 1 else 'have'} an empty "
@@ -233,7 +235,7 @@ class MoreTableWordsThree:
             print(f"Showing the first {shown}.")
         code = "" if columns is None else f"columns={names!r}".replace("'", '"')
         print(f"table.remove_rows_with_empty_cells_in({code}) removes them; fill_empty_cells_in fills a column.")
-        return None
+        return mark_shown(self._new_table(nw.maybe_reset_index(found)))
 
     # ================================================================== two tables side by side
     def _two_pandas(self, other, step):

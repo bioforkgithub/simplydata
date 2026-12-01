@@ -23,6 +23,9 @@ import re
 from .conditions import _CONTAINS, _ConditionReader, _count_in, _empty_in, _is_number, _kind, _say
 
 UNDO_HINT = "The table was changed (table.undo() takes it back)."
+# said once per line of code that runs several words (owner's refinement of D3, 2026-11-30)
+UNDO_HINT_LINE = ("(The table was changed: table.undo() takes back this line, or start with table.make_copy() to keep "
+                  "the original.)")
 
 _OPS = {ast.Gt: "is above", ast.Lt: "is below", ast.GtE: "is at least", ast.LtE: "is at most", ast.Eq: "is",
         ast.NotEq: "is not", ast.In: "is one of", ast.NotIn: "is not one of"}
@@ -32,9 +35,26 @@ _FLIP = {ast.Gt: ast.Lt, ast.Lt: ast.Gt, ast.GtE: ast.LtE, ast.LtE: ast.GtE, ast
 _SHOWN_VALUES = 6  # at most this many values of a column are named when a value is not there
 
 
-def changed_hint(before: int, after: int) -> str:
-    """" The table was changed (...)." when rows went, "" when the table kept every row."""
-    return f" {UNDO_HINT}" if before != after else ""
+def changed_hint(before: int, after: int, table=None) -> str:
+    """" The table was changed (...)." when rows went, "" when the table kept every row.
+
+    With the table, the reminder is said once per line of your code: "" when an earlier step of the same line already
+    said it, and the longer form, which names both ways back, when the line runs several words (a chain)."""
+    if before == after:
+        return ""
+    from .._errors import _CALLS
+
+    if table is None or getattr(_CALLS, "depth", 0) > 1:  # a word run inside another word: that word speaks
+        return f" {UNDO_HINT}"
+    from ._same_line import line_run, result_used_by_next_word
+
+    run = line_run(table)
+    if run["said"]:
+        return ""
+    run["said"] = True
+    history = table.__dict__.get("_history") or [None]
+    earlier = getattr(history[-1], "run", None) == run["number"]  # an earlier step of this line changed the table
+    return f" {UNDO_HINT_LINE if earlier or result_used_by_next_word() else UNDO_HINT}"
 
 
 # ---------------------------------------------------------------------------- a written condition, read back
@@ -437,5 +457,5 @@ def plain_condition_words(column, option, words) -> str:
     return f"{column} {words}"
 
 
-__all__ = ["UNDO_HINT", "changed_hint", "written_reading", "why_no_row", "why_no_row_written",
+__all__ = ["UNDO_HINT", "UNDO_HINT_LINE", "changed_hint", "written_reading", "why_no_row", "why_no_row_written",
            "earlier_filter_note", "plain_condition_words"]

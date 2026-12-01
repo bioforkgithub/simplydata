@@ -105,7 +105,7 @@ class PositionWords:
         groups = len(self._frame.select(keys).unique())
         label = ", ".join(f'"{k}"' for k in keys)
         print(f"Kept {picked.words()} of each group of {label} ({len(new)} of {_rows(len(self._frame))}; "
-              f"{groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new)))
+              f"{groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
         return self._change(f"keep {picked.short_words()} of each group of {', '.join(keys)}", new)
 
     def _columns_picked(self, step: str, positions, to, step_size, example: str):
@@ -142,7 +142,7 @@ class PositionWords:
         else:
             new = self._frame[picked.array().tolist()]
         print(f"Kept {picked.words()}{picked.in_order()} ({len(new)} of {_rows(total)})."
-              + changed_hint(total, len(new)))
+              + changed_hint(total, len(new), self))
         if picked.note:
             print(picked.note.format(verb="kept"))
         return self._change(f"keep {picked.short_words()}", new)
@@ -163,7 +163,7 @@ class PositionWords:
             raise SimplydataError("That would remove every row. Keep at least one.\nFor example:  " + example)
         new = self._frame[picked.kept_positions(total).tolist()]
         print(f"Removed {picked.words()} ({len(picked)} of {_rows(total)}). {_rows(len(new))} left."
-              + changed_hint(total, len(new)))
+              + changed_hint(total, len(new), self))
         if picked.note:
             print(picked.note.format(verb="removed"))
         return self._change(f"remove {picked.short_words()}", new)
