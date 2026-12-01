@@ -382,8 +382,10 @@ def _grew(call, rows):
 # review of memory batch 3: two sizes, so the fixed overhead of the allocator cancels, and the growth per pair of
 # rows between them must stay below the estimate; at the larger size the estimate is several times the margin
 @pytest.mark.parametrize("call, rows, per_pair", [
-    ('t.add_principal_coordinates(columns=list("abcdef"))', (1500, 3000), "principal coordinates"),
-    ('t.compare_profiles_of(list("abcdef"), for_each_group_in="group", permutations=99)', (1200, 2500),
+    # the big sizes keep each estimate (0.65 and 0.77 GB) under the guard's limit on a CI runner with 1.7 GB free
+    # (3,000 and 2,500 rows went over it, so the guard stopped the word before anything was measured)
+    ('t.add_principal_coordinates(columns=list("abcdef"))', (1500, 2600), "principal coordinates"),
+    ('t.compare_profiles_of(list("abcdef"), for_each_group_in="group", permutations=99)', (1200, 2000),
      "permanova"),
     ('t.add_clusters(columns=list("abcdef"), how_many=3, test_method="hierarchical", show="silhouette")',
      (2500, 5000), "silhouette"),
