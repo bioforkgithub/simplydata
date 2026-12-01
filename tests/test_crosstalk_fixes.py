@@ -228,3 +228,39 @@ def test_decimal_roots_of_a_repeated_root_say_what_to_do():
 def test_exact_roots_of_the_repeated_root_still_work():
     roots = sdata.formula("x**3").find_roots()
     assert list(roots.get_column("times")) == [3]
+
+
+# ====================================================================== survey design: words that describe nothing
+SURVEY = dict(weights="weight", strata="school_type", population_sizes="schools_of_type")
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_renaming_columns_works_under_a_survey_design(engine, needs_r):
+    table = _table("sampled_schools", engine).use_survey_design(**SURVEY)
+    table.clean_column_names()
+    table.rename_columns(add_in_front="my_")
+    assert "my_weight" in table.get_column_names()
+    table.move_columns("my_weight", to="start")
+    assert table.get_column_names()[0] == "my_weight"
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_adjusting_p_values_works_under_a_survey_design(engine, needs_r):
+    frame = pd.DataFrame({"test": ["a", "b", "c"], "p-value": [0.01, 0.02, 0.04], "weight": [1.0, 2.0, 3.0]})
+    table = sdata.table(frame, fast=engine == "fast").use_survey_design(weights="weight")
+    table.add_adjusted_p_value_column("p_adjusted", test_method="bonferroni")
+    assert list(table.get_column("p_adjusted")) == pytest.approx([0.03, 0.06, 0.12])
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_words_that_estimate_still_refuse_under_a_survey_design(engine, needs_r):
+    table = _table("sampled_schools", engine).use_survey_design(**SURVEY)
+    with pytest.raises(SimplydataError, match="would describe only these rows, not the population"):
+        table.find_standard_deviation_of("score")
+
+
+def test_the_words_let_through_are_table_words():
+    from simplydata.table.survey_words import _DATA_EXTRA
+
+    table = sdata.get_example("marks")
+    assert all(callable(getattr(table, word, None)) for word in _DATA_EXTRA)
