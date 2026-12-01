@@ -138,3 +138,47 @@ def test_a_word_before_any_drawing_word_is_still_checked_when_the_chart_is_drawn
     chart = sdata.chart(sdata.get_example("marks")).label_colour_bar("Marks").draw_dots(x="hours", y="marks")
     with pytest.raises(SimplydataError, match=r"^\.label_colour_bar\(\) needs a chart with a colour bar"):
         chart.save(tmp_path / "y.png")
+
+
+# ====================================================================== C5: a line far outside the axis
+@pytest.mark.parametrize("engine", ENGINES)
+def test_line_at_50_on_a_survival_chart_stops_at_the_word(engine, tmp_path):
+    chart = _chart("trial", engine).draw_survival_curves(time="days", event="died", colour="treatment",
+                                                         with_confidence_band=True)
+    with pytest.raises(SimplydataError) as stop:
+        chart.draw_line_at_y(50, labelled="pass mark")
+    said = str(stop.value)
+    assert said.startswith(".draw_line_at_y(50) is far outside the y-axis, which runs from 0 to"), said
+    assert "chart.draw_line_at_y(0.5)" in said and "stretch the saved chart" in said
+    chart.save(tmp_path / "x.png")
+    width, height = chart.get_size()
+    assert height < 20, (width, height)  # the chart keeps its own size (it was 225 inches)
+    chart.draw_line_at_y(0.5, labelled="half").save(tmp_path / "y.png")
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_line_at_x_far_outside_a_fixed_range_stops_at_the_word(engine):
+    chart = _chart("marks", engine).draw_dots(x="hours", y="marks").set_range_x(0, 10)
+    with pytest.raises(SimplydataError, match=r"^\.draw_line_at_x\(500\) is far outside the x-axis, which runs "
+                                              r"from 0 to 10.*\nGive a value inside that range, or widen the axis "
+                                              r"first: chart\.set_range_x\(0, 500\)"):
+        chart.draw_line_at_x(500)
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_lines_beyond_the_data_are_drawn_as_before(engine, tmp_path):
+    # the axis grows to show a line beyond the data; a line just past a fixed range is the user's choice
+    chart = _chart("marks", engine).draw_dots(x="hours", y="marks").draw_line_at_y(500, labelled="far")
+    chart.draw_line_at_x(-40).save(tmp_path / "x.png")
+    fixed = _chart("marks", engine).draw_dots(x="hours", y="marks").set_range_y(0, 100)
+    fixed.draw_line_at_y(150, labelled="just past").save(tmp_path / "y.png")
+    # a range given after the line counts: the line is checked against the axis as drawn
+    later = _chart("marks", engine).draw_dots(x="hours", y="marks").set_range_y(0, 10)
+    later.set_range_y(0, 600).draw_line_at_y(500).save(tmp_path / "z.png")
+
+
+def test_line_given_before_the_drawing_word_is_checked_when_drawn(tmp_path):
+    chart = sdata.chart(sdata.get_example("marks")).draw_line_at_y(5000, labelled="far").set_range_y(0, 100)
+    chart.draw_dots(x="hours", y="marks")
+    with pytest.raises(SimplydataError, match=r"^\.draw_line_at_y\(5000\) is far outside the y-axis"):
+        chart.save(tmp_path / "x.png")

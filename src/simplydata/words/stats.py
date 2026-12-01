@@ -695,8 +695,50 @@ def _draw_side_histograms(ctx, drawn_as="bars"):
     right.tick_params(labelleft=False, left=False, bottom=False, labelbottom=False)
 
 
+def _far_outside_check(ctx, axis, value, labelled):
+    """draw_line_at_x / draw_line_at_y: once the panel is drawn (its ranges set by every step, set_range_y too),
+    stop when the value lies far outside the axis: more than the axis's own length beyond either end (on a log
+    axis, in powers of ten). Such a line cannot be seen, and its label, written outside the plot, stretched the
+    saved chart to metres (a survival chart runs 0 to 1, draw_line_at_y(50); cross-talk sweep 2026-12-01, C5).
+    A line just beyond the data is drawn as before: the axis grows to show it, unless a range was fixed."""
+    import numbers
+
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
+        return  # dates and group names: their axis says where they are
+    ax = ctx.ax
+    if ax.name != "rectilinear":
+        return
+
+    def check():
+        low, high = sorted(ax.get_xlim() if axis == "x" else ax.get_ylim())
+        scale = ax.get_xscale() if axis == "x" else ax.get_yscale()
+        v, lo, hi = float(value), float(low), float(high)
+        if scale == "log":
+            if v <= 0 or lo <= 0:
+                return
+            v, lo, hi = math.log10(v), math.log10(lo), math.log10(hi)
+        elif scale != "linear":
+            return
+        if not all(math.isfinite(n) for n in (v, lo, hi)) or hi <= lo or lo - (hi - lo) <= v <= hi + (hi - lo):
+            return
+        said = f"{float(value):g}"
+        word = f".draw_line_at_{axis}({said})"
+        stretch = ", and its label would stretch the saved chart far beyond its size" if labelled else ""
+        if 0 <= low and high <= 1.1 and 1 < float(value) <= 100:  # a percent on an axis of shares
+            how = (f"If {said} means {said} %, write it as a share on this 0 to 1 axis: "
+                   f"chart.draw_line_at_{axis}({float(value) / 100:g}).")
+        else:
+            how = (f"Give a value inside that range, or widen the axis first: "
+                   f"chart.set_range_{axis}({min(float(low), float(value)):g}, {max(float(high), float(value)):g}).")
+        raise SimplydataError(f"{word} is far outside the {axis}-axis, which runs from {float(low):.3g} to "
+                              f"{float(high):.3g}: the line could not be seen{stretch}.\n{how}")
+
+    ctx.store.setdefault("after_panel", []).append(check)
+
+
 def _draw_line_at(ctx, axis, value, dashed, colour, label, thickness=None, between=None):
     ax = ctx.ax
+    _far_outside_check(ctx, axis, value, bool(label))
     style = dict(color=colour, linestyle="--" if dashed else "-",
                  linewidth=1.5 if thickness is None else thickness, zorder=2.5)
     size = rcParams["legend.fontsize"]

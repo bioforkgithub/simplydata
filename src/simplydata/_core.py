@@ -536,6 +536,8 @@ class BaseChart:
         )
         ctx.store["whole_table"] = self._data  # a panel shows part of it (draw_one_chart_for_each_group_in, animate)
         self._run([s for s in self._steps if s.scope == "axes"], ctx)
+        for check in ctx.store.pop("after_panel", []):  # checks that need the panel's final ranges (draw_line_at_y)
+            check()
         if panel_title is not None and not ax.get_title():
             ax.set_title(str(panel_title))
         return ctx
