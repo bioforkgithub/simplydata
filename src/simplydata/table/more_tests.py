@@ -447,7 +447,8 @@ class MoreTestWords:
         from statsmodels.sandbox.stats.runs import Runs
 
         runs = Runs((x > median).astype(int))
-        z, p = (float(v) for v in runs.runs_test(correction=False))
+        with np.errstate(invalid="ignore", divide="ignore"):  # too few values: statsmodels' z is 0 / 0 (NaN), said below
+            z, p = (float(v) for v in runs.runs_test(correction=False))
         n_runs, above = int(runs.n_runs), int((x > median).sum())
         order = "table order" if sorted_by is None else f'order of "{sorted_by}"'
         row = {"test": "runs test", "what it compares": f'the order of "{column}" ({order}) with a random order',
@@ -457,6 +458,8 @@ class MoreTestWords:
         lean = ("fewer runs than a random order usually gives: values on one side of the median tend to come "
                 "together" if z < 0 else "more runs than a random order usually gives: values tend to flip from "
                 "one side of the median to the other")
+        if math.isnan(z):
+            lean = "too few values for the runs test to compare with a random order"
         print(f'"{column}" in {order}: {n_runs} runs above and below the median ({_num(median)}) among {len(x)} '
               f"values, {lean}.")
         print(_p_sentence(p, "the order were truly random", "a number of runs this far from the usual or further",

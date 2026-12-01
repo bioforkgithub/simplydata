@@ -188,6 +188,11 @@ class TimeSeriesWords:
                 need_regular(one, step_name, sorted_by)
             if len(one.values) < 10:
                 raise SimplydataError(f"{step_name}() needs at least 10 readings; there are {len(one.values)}.")
+            if np.ptp(np.asarray(one.values, dtype=float)) == 0:  # R's tests stop with a raw message here
+                where = f" for {one.label}" if one.label else ""
+                raise SimplydataError(f'{step_name}() needs readings that change: every value of "{column}"{where} is '
+                                      "the same, so there is no wandering to test (the column is as steady as it "
+                                      "can be).")
             run_adf = test in ("both", "adf")
             out = r_call(_R_CODE.replace("NULL_KIND", f'"{AROUND[around]}"').replace("RUN_ADF",
                                                                                      "TRUE" if run_adf else "FALSE"),

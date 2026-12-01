@@ -102,16 +102,34 @@ def _plain_library_warnings():
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         yield
-    said = False
+    said = set()
     for found in caught:
         text = str(found.message)
         share = re.match(r"\s*([0-9.]+%) of the points cannot be placed", text)
+        # matplotlib on a log axis (chain sweep 2026-12-01, cause F05): values the word works out itself, such as
+        # residuals below 0, or a curve that starts at 0 (survival curves), cannot be shown on a log scale
+        no_positive = text.startswith("Data has no positive values, and therefore cannot be log-scaled")
+        limit = re.match(r"Attempt to set non-positive ([xy])lim on a log-scaled axis", text)
         if share:
-            if not said:
+            if "swarm" not in said:
                 print(f"Note: {share.group(1)} of the dots could not be placed side by side, so they sit on top of "
                       "each other (seaborn's swarm has no room for them). A bigger chart gives them room: "
                       "chart.set_size(width=10, height=8).")
-                said = True
+                said.add("swarm")
+        elif no_positive:
+            if "no positive" not in said:
+                print("Note: a log scale shows only numbers above 0, and what is drawn on it here (such as residuals, "
+                      "which go below 0) has none, so the log scale could not be used (matplotlib). Leave out the "
+                      "log scale, or write use_log_scale_y(through_zero=True) (or _x) for a scale that also shows 0 "
+                      "and numbers below it.")
+                said.add("no positive")
+        elif limit:
+            axis = limit.group(1)
+            if axis not in said:
+                print(f"Note: the {axis} axis reaches 0 or below (such as a curve that starts at 0), which a log "
+                      f"scale cannot show, so matplotlib kept its own range there. "
+                      f"use_log_scale_{axis}(through_zero=True) shows 0 too.")
+                said.add(axis)
         else:
             warnings.warn_explicit(found.message, found.category, found.filename, found.lineno)
 
@@ -599,7 +617,7 @@ class BaseChart:
     def _render(self) -> Figure:
         if self._cache is not None:
             return self._cache
-        with chart_notes():
+        with chart_notes(), _plain_library_warnings():  # the library's warnings while drawing, said plainly
             self._left_out_rows()
             if not self._settings.get("one_letter_colours"):
                 return self._render_now()
