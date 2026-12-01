@@ -80,7 +80,10 @@ def test_fit_curve_still_matches_an_easy_polynomial():
 # ---------------------------------------------------------------- 6 / A2: fit_formula on NIST BoxBOD, start 1
 def test_a_fit_stopped_in_a_flat_region_does_not_say_converged(capsys):
     data, _ = read_nist("BoxBOD.dat")
-    got = frame_of(sdata.table(data).fit_formula("y = b1 * (1 - exp(-b2 * x))", start={"b1": 1, "b2": 1})).iloc[0]
+    # Levenberg-Marquardt (the default until 2026-12-01) stops in a flat region from NIST's start 1; trust region, the
+    # default now, reaches the certified values from there
+    got = frame_of(sdata.table(data).fit_formula("y = b1 * (1 - exp(-b2 * x))", start={"b1": 1, "b2": 1},
+                                                 test_method="levenberg-marquardt")).iloc[0]
     out = capsys.readouterr().out
     assert got["converged"] == "no" and got["R squared"] < 0.01
     assert "the search may have stopped in a flat region" in out and 'search="whole range"' in out

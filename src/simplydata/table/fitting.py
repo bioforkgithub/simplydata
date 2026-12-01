@@ -12,11 +12,13 @@ Choices (the same defaults as R, so results can be checked there):
   loses digits in the standard errors (NIST Filip: none left). t-based 95 % intervals,
   R squared and adjusted R squared as R summary.lm(). weights= as R lm(weights =).
 * fit_formula("y = a * exp(b * x)"): nonlinear least squares, as R nls().
-  - Without between=: Levenberg-Marquardt (SciPy curve_fit method "lm"; R nls() uses
-    Gauss-Newton and minpack.lm::nlsLM() uses Levenberg-Marquardt: both land on the same
-    least-squares answer).
-  - With between=: trust region reflective, which keeps every value inside its limits
-    (curve_fit method "trf"), as R nls(algorithm = "port", lower =, upper =).
+  - Trust region reflective (SciPy curve_fit method "trf", least_squares), with or without
+    between= (it keeps every value inside its limits, as R nls(algorithm = "port", lower =,
+    upper =)). The default since 2026-12-01 (Manish): on the 27 NIST StRD nonlinear problems
+    from both NIST starts it gave at least 6 correct digits (LRE >= 6) in 52 of 54 fits,
+    Levenberg-Marquardt in 36 of 54 (b1-fixes/nist_methods_out.txt).
+  - test_method="levenberg-marquardt" is SciPy curve_fit method "lm" (as minpack.lm::nlsLM();
+    R nls() uses Gauss-Newton: both land on the same least-squares answer when they converge).
   - test_method= lets an expert choose "levenberg-marquardt", "trust region" or "dogbox".
   - weights=: weighted least squares (curve_fit sigma = 1 / sqrt(weights)), as R
     nls(weights =).
@@ -202,10 +204,12 @@ def _read_search(step, search) -> str:
 
 
 def _read_method(step, method, search, low, high) -> str:
-    """The curve_fit method: test_method= if given, else Levenberg-Marquardt, or trust region with limits."""
+    """The curve_fit method: test_method= if given, else trust region (with or without limits; NIST StRD: 52 of 54
+    fits to 6 digits or more, against 36 of 54 for Levenberg-Marquardt, so trust region is the default since
+    2026-12-01)."""
     limited = bool(np.any(np.isfinite(low)) or np.any(np.isfinite(high)))
     if method is None:
-        return "trf" if limited or search == "whole range" else "lm"
+        return "trf"
     key = method.strip().lower() if isinstance(method, str) else method
     key = METHOD_SPELLINGS.get(key, key)
     if key not in METHODS:
@@ -213,7 +217,8 @@ def _read_method(step, method, search, low, high) -> str:
     if METHODS[key] == "lm" and (limited or search == "whole range"):
         raise SimplydataError(
             "Levenberg-Marquardt cannot keep values between limits. With between= use test_method=\"trust region\" "
-            "(or leave test_method= out), or leave out between= to use Levenberg-Marquardt."
+            "(or leave test_method= out), or leave out between= to use Levenberg-Marquardt "
+            "(test_method=\"levenberg-marquardt\")."
         )
     return METHODS[key]
 
@@ -941,7 +946,7 @@ class FittingWords:
         table.fit_formula("population = a * exp(b * (year - 2000))")
         Write the column to fit on the left of =. On the right, names that are columns are
         data; any other name (such as a, b or rate) is a value to find. Uses nonlinear least
-        squares, as R nls() (Levenberg-Marquardt). Every value to find starts at 1; give
+        squares (trust region reflective, as R nls(algorithm = "port")). Every value to find starts at 1; give
         better start values with start={"a": 10, "b": 0.03} if the fit fails.
         between={"b": [0, None]} keeps a value between limits (None: no limit), as R
         nls(algorithm = "port"); search="whole range" searches the whole range of between=

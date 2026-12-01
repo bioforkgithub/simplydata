@@ -366,7 +366,8 @@ ENTRIES += [
             # fit_formula("population = a * exp(b * (year - 2000))")
             f = lambda year, a, b: a * np.exp(b * (year - 2000))
             (a, b), cov = optimize.curve_fit(f, rows["year"], rows["population"], p0=[1, 1],  # (1)
-                                             method="lm", maxfev=20000, xtol=1e-12, ftol=1e-12)  # (2)
+                                             method="trf", max_nfev=20000, xtol=1e-15, ftol=1e-15,  # (2)
+                                             gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
             se, df_left = np.sqrt(np.diag(cov)), len(rows) - 2
             t = stats.t.ppf(0.975, df_left)                                      # (3)
             {"a": a, "b": b, "standard error of a": se[0], "standard error of b": se[1],
@@ -379,8 +380,8 @@ ENTRIES += [
         tolerance=1e-7,
         choices=("names that are not columns (a, b) are the values to find, and each starts at 1 unless start= "
                  "says otherwise.",
-                 "Levenberg-Marquardt with tight stopping rules, as R nls(); between= limits switch to SciPy's trust "
-                 "region method (method=\"trf\").",
+                 "trust region reflective (SciPy method=\"trf\", as R nls(algorithm = \"port\")) with tight "
+                 "stopping rules; test_method=\"levenberg-marquardt\" gives SciPy's method=\"lm\".",
                  "each interval is the value plus and minus t (n - 2 degrees of freedom here) standard errors; R's "
                  "confint() on nls profiles the likelihood and can differ a little.",),
         also="The numbers agree to 7 digits: the search stops at a tolerance, not at an exact answer. simplydata also "

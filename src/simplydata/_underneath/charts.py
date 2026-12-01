@@ -1268,7 +1268,8 @@ ENTRIES += [
             for country, rows in df.groupby("country", sort=False):
                 (a, b), cov = optimize.curve_fit(lambda year, a, b: a * np.exp(b * (year - 2000)),
                                                  rows["year"], rows["population"], p0=[1, 1],  # (1)
-                                                 method="lm", maxfev=20000, xtol=1e-12, ftol=1e-12)  # (2)
+                                                 method="trf", max_nfev=20000, xtol=1e-15, ftol=1e-15,  # (2)
+                                                 gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
                 xs = np.linspace(rows["year"].min(), rows["year"].max(), 200)
                 ax.plot(xs, a * np.exp(b * (xs - 2000)))
         """},
@@ -1276,8 +1277,8 @@ ENTRIES += [
         check=("lines", "dots"),
         tolerance=1e-7,
         choices=("every value to find starts at 1 unless start= says otherwise.",
-                 "Levenberg-Marquardt, as R nls(), with tight stopping rules; between= limits switch to SciPy's "
-                 "trust region method.",),
+                 "trust region reflective (SciPy least_squares, as R nls(algorithm = \"port\")) with tight "
+                 "stopping rules; test_method=\"levenberg-marquardt\" gives SciPy's method=\"lm\".",),
         also="Each colour group gets its own curve, over the range of its own dots, and the values found are "
              "printed once with their 95 % intervals. The curves agree to 7 digits: the search stops at a "
              "tolerance, not at an exact answer. " + LOOK,
