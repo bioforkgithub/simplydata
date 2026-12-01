@@ -182,3 +182,49 @@ def test_line_given_before_the_drawing_word_is_checked_when_drawn(tmp_path):
     chart.draw_dots(x="hours", y="marks")
     with pytest.raises(SimplydataError, match=r"^\.draw_line_at_y\(5000\) is far outside the y-axis"):
         chart.save(tmp_path / "x.png")
+
+
+# ====================================================================== C7: plain words for the package's errors
+@pytest.mark.parametrize("engine", ENGINES)
+def test_return_levels_from_too_few_years_say_why_in_plain_words(engine, needs_r):
+    table = _table("sea_levels", engine).keep_first_rows(10)
+    with pytest.raises(SimplydataError) as stop:
+        table.find_return_levels_of("sea_level", once_in=[10, 100], sorted_by="year")
+    said = str(stop.value)
+    assert said.startswith("find_return_levels_of() cannot say how sure the return levels are: from 10 block "
+                           "maxima, R extRemes could not estimate"), said
+    assert "\nR extRemes said: Sorry, unable to calculate the parameter covariance matrix." in said
+    assert "Error in get(paste" not in said and "R stopped with" not in said and "try a different method" not in said
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_boxes_of_an_empty_column_stop_at_the_word(engine):
+    table = _table("trial", engine).find_best_power_of("days", test_method="yeo-johnson").keep_first_rows(10)
+    chart = sdata.chart(table)
+    with pytest.raises(SimplydataError, match=r'^\.draw_boxes\(\) needs numbers in y=, but every cell of '
+                                              r'"95 % CI low" is empty'):
+        chart.draw_boxes(x="column", y="95 % CI low")
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_boxes_with_one_empty_group_and_violins_of_nothing_still_draw(engine, tmp_path):
+    frame = pd.DataFrame({"g": ["a", "b", "b"], "v": [float("nan"), 1.0, 2.0]})
+    table = sdata.table(frame, fast=engine == "fast")
+    sdata.chart(table).draw_boxes(x="g", y="v").save(tmp_path / "x.png")
+    empty = sdata.table(pd.DataFrame({"g": ["a", "b"], "v": [float("nan")] * 2}), fast=engine == "fast")
+    sdata.chart(empty).draw_violins(x="g", y="v").save(tmp_path / "y.png")
+
+
+# ====================================================================== C1: decimal roots that do not settle
+def test_decimal_roots_of_a_repeated_root_say_what_to_do():
+    with pytest.raises(SimplydataError) as stop:
+        sdata.formula("x**3").find_roots(exactly=False)
+    said = str(stop.value)
+    assert said.startswith("formula.find_roots(exactly=False) found no roots of x**3: SymPy nroots did not settle"), said
+    assert 'formula.find_roots(show="intervals", between=[-10, 10])' in said
+    assert said.endswith("\nSymPy said: convergence to root failed")
+
+
+def test_exact_roots_of_the_repeated_root_still_work():
+    roots = sdata.formula("x**3").find_roots()
+    assert list(roots.get_column("times")) == [3]
