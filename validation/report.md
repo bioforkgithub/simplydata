@@ -1,10 +1,10 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-11-30. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-01. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**49899 checks passed, 10 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**49915 checks passed, 10 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -424,6 +424,29 @@ Note: The spline's own coefficients differ between patsy and R's ns() (another b
 | horsepower | R | -0.426359898323383 | -0.426359898323383 | relative 1e-08 | pass |
 | gearbox | R | 0.17251723761303 | 0.17251723761303 | relative 1e-08 | pass |
 | weight 95 % CI low | R | -0.768278926188221 | -0.768278926188221 | relative 1e-08 | pass |
+
+### `table.explain show="how well it fits"`
+
+**how well a line of fuel use from weight and horsepower fits: R squared, F, AIC and BIC** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| R squared | statsmodels OLS | 0.826785451882792 | 0.826785451882791 | relative 1e-09 | pass |
+| adjusted R squared | statsmodels OLS | 0.814839620978156 | 0.814839620978156 | relative 1e-09 | pass |
+| F | statsmodels OLS | 69.2112133917778 | 69.2112133917777 | relative 1e-09 | pass |
+| p-value of F | statsmodels OLS | 9.10905438522185e-12 | 9.109054385222e-12 | relative 1e-09 | pass |
+| AIC | statsmodels OLS | 156.652338825641 | 156.652338825641 | relative 1e-09 | pass |
+| BIC | statsmodels OLS | 162.51528243684 | 162.51528243684 | relative 1e-09 | pass |
+| rows | statsmodels OLS | 32 | 32 | relative 1e-09 | pass |
+| R squared | R | 0.826785451882792 | 0.826785451882791 | relative 1e-08 | pass |
+| adjusted R squared | R | 0.814839620978156 | 0.814839620978156 | relative 1e-08 | pass |
+| F | R | 69.2112133917778 | 69.2112133917777 | relative 1e-08 | pass |
+| p-value of F | R | 9.10905438522185e-12 | 9.10905438522202e-12 | relative 1e-08 | pass |
+| AIC | R | 156.652338825641 | 156.652338825641 | relative 1e-08 | pass |
+| BIC | R | 162.51528243684 | 162.51528243684 | relative 1e-08 | pass |
+| rows | R | 32 | 32 | relative 1e-08 | pass |
+
+Note: The table of show="how well it fits" is R broom::glance(m): the same numbers, one row each.
 
 ### `table.explain interval_by="bootstrap"`
 
@@ -2086,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.512528194551729 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748735818537447 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542774346056839 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279192786856794 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.242877425252933 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215971257314 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208529397268 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549529116456 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246492278981 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.51252831644766 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748735574731017 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542774788632505 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279193092610814 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.242877475357271 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215948725871 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208609240584 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549519068152 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246338674564 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173449 | 0.512528062224596 | relative 1e-05 | pass |
 | own part of x2 | R | 0.748735160386899 | 0.748735775111145 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729753 | 0.542774360020361 | relative 1e-05 | pass |
@@ -59754,6 +59777,8 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.explain with_knots=` | patsy and statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain show="standardised effects"` | statsmodels | pandas | result | relative 1e-09 | pass |
 | `table.explain show="standardised effects"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain show="how well it fits"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain show="how well it fits"` | statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain interval_by="bootstrap"` | SciPy and statsmodels | pandas | result | relative 1e-09 | pass |
 | `table.explain interval_by="bootstrap"` | SciPy and statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain interval_by="profile"` | R + Python | pandas | result | relative 1e-07 | pass |
@@ -61441,7 +61466,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `nums.find_standard_deviation` (2): empty values are skipped (np.nanstd), with a note saying how many; np.std would give nan.
 - `nums.count_each` (1): empty values are counted as a value of their own (dropna=False), so the percents are out of all the numbers; pandas' value_counts() leaves them out by default.
 - `nums.count_each` (2): percents are rounded to 1 decimal place.
-- `nums.count_each` (3): the biggest count comes first; equal counts go smallest number first, with the empty values last, so the order is the same every time.
+- `nums.count_each` (3): the biggest count comes first and equal counts keep pandas' value_counts() order (the order they first appear), the same every time (owner's decision of 2026-12-01: the parent package orders ties).
 - `nums.make_number_grid` (1): the numbers fill the grid row after row (NumPy's order "C"): 1 2 3, then 4 5 6.
 - `grid.show_first_rows` (1): the numbers are written with commas, like Python lists of rows; NumPy's print leaves out the commas. threshold=sys.maxsize keeps a long grid whole, as in show().
 - `grid.show_last_rows` (1): the numbers are written with commas, like Python lists of rows; NumPy's print leaves out the commas. threshold=sys.maxsize keeps a long grid whole, as in show().
@@ -61564,6 +61589,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain with_knots=` (2): a natural cubic spline without its constant (constraints="center"): the same curves as R lm(marks ~ splines::ns(hours, df = 4) + breakfast), so the fitted values and the other effects are R's.
 - `table.explain show="standardised effects"` (1): z-scores with the standard deviation of n - 1 (pandas' std(), R's sd()), on the rows the model uses.
 - `table.explain show="standardised effects"` (2): the model fitted again on the z-scores, as R effectsize::standardize_parameters(method = "refit"); group columns stay as they are, and the outcome is standardised only for numbers.
+- `table.explain show="how well it fits"` (1): one row per fit measure, in the order the printout says them, as R broom::glance(); the effects stay in explain()'s own table, one row per term (broom::tidy()). AIC and BIC are R's AIC() and BIC(), which count the standard deviation too (statsmodels' fit.aic + 2).
 - `table.explain interval_by="bootstrap"` (1): the rows are drawn again whole (case resampling), and the same model is fitted to each new table.
 - `table.explain interval_by="bootstrap"` (2): BCa intervals (bias-corrected and accelerated), as R boot::boot.ci(type = "bca"); with_seed= fixes the random draws.
 - `table.explain interval_by="profile"` (1): profile-likelihood intervals, R's confint() of a glm (in stats since R 4.4; before, in MASS); safer than Wald intervals with few rows or effects far from 1.
