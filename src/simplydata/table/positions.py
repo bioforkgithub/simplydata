@@ -121,7 +121,8 @@ class PositionWords:
                               **conditions) -> _Same:
         """Keep rows by their position, counting from 1: a run, every n-th row, or a list.
 
-        table.keep_rows_by_position(10, to=20)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_rows_by_position(10, to=20)
         Both ends are included, so rows 10 to 20 are 11 rows. to="last" goes to the end;
         step=10 keeps every 10th row (1, 11, 21 ...); a list such as [1, 5, 9] keeps those rows
         in that order. The numbers are the ones table.show() prints, as pandas df.iloc[9:20].
@@ -151,7 +152,8 @@ class PositionWords:
     def remove_rows_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
         """Remove rows by their position, counting from 1: a run, every n-th row, or a list.
 
-        table.remove_rows_by_position([12, 40])   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_rows_by_position([12, 40])
         The opposite of keep_rows_by_position, with the same positions: remove_rows_by_position(1)
         removes the first row (a second header read as data), (2, step=2) every 2nd row.
         """
@@ -173,7 +175,8 @@ class PositionWords:
     def keep_columns_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
         """Keep columns by their position, counting from 1 at the left; it says which columns they were.
 
-        table.keep_columns_by_position(1, to=3)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_columns_by_position(1, to=3)
         Both ends are included. "last" is the last column; step=2 keeps every 2nd column; a list
         such as [3, 1] keeps those columns in that order. As pandas df.iloc[:, 0:3].
         """
@@ -190,7 +193,8 @@ class PositionWords:
     def remove_columns_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
         """Remove columns by their position, counting from 1 at the left; it says which columns they were.
 
-        table.remove_columns_by_position(1)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_columns_by_position(1)
         Handy for the "Unnamed: 0" column a CSV file often brings. Same positions as
         keep_columns_by_position.
         """
@@ -223,7 +227,8 @@ class PositionWords:
     def get_row(self, position=None):
         """One row as a plain dict of column: value, counting from 1. table.get_row(3)
 
-        table.get_row(3)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.get_row(3)
         table.get_row("last") is the last row. Empty cells become None. The table does not change.
         As pandas df.iloc[2].to_dict() and Polars df.row(2, named=True).
         A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps
@@ -251,13 +256,18 @@ class PositionWords:
     def get_cell_at(self, row=None, column=None):
         """The value in one cell: a row counting from 1 and a column by name. table.get_cell_at(row=3, column="marks")
 
-        table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.get_cell_at(row=3, column="marks")
         row="last" is the last row. An empty cell gives None, with a note. The table does not
         change. As pandas df.at[2, "marks"] and Polars df.item(2, "marks").
         A column of whole numbers with empty cells gives whole numbers (56, as Polars gives), although pandas keeps
         such a column as decimals (56.0); once its empty cells are filled, pandas may keep it as decimals.
         row=range(3, 6) gives the cells of rows 3, 4 and 5, and row=[3, 5, 9] those rows in that order (counting
         from 1): sdata.number_list for a column of numbers, else a plain list (as pandas df["marks"].iloc[2:5]).
+        row= a name picks the row whose first column holds that name, as the terms of a result table:
+        result.get_cell_at("hours", "effect") on the result of table.explain(...), and fit.get_cell_at("R squared",
+        "value") on table.explain(..., show="how well it fits") (pandas df.loc["hours", "effect"] with the first
+        column as the index).
         """
         example = 'table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))'
         if row is None or column is None:
@@ -273,11 +283,36 @@ class PositionWords:
         self._need_columns(column)
         if isinstance(row, (list, tuple, range)):  # several rows, counting from 1 (as keep_rows_by_position)
             return self._cells_at(row, column)
-        i = self._one_row("get_cell_at", row, example)
+        if isinstance(row, str) and row.strip().lower() != "last" and not row.strip().isdigit():
+            i = self._row_named(row)
+        else:
+            i = self._one_row("get_cell_at", row, example)
         value = self._cell(i, column)
         if value is None:
             print(f'Note: row {i + 1}, column "{column}" is empty.')
         return value
+
+    def _row_named(self, name: str) -> int:
+        """get_cell_at("hours", ...): the row whose first column holds the name (missing-pieces names, 2026-11-30)."""
+        first = self._columns[0]
+        values = [_plain_cell(v) for v in self._frame[first].to_list()]
+        found = [i for i, v in enumerate(values) if isinstance(v, str) and v == name]
+        if len(found) == 1:
+            return found[0]
+        if found:
+            raise SimplydataError(f'"{name}" is in {len(found)} rows of the first column "{first}" (rows '
+                                  f"{', '.join(str(i + 1) for i in found)}); give the row by its number instead.")
+        from .models_extra import FIT_MEASURES
+
+        if first == "term" and name in FIT_MEASURES:  # D2a's fit rows (2026-11-30) are a table of their own now
+            raise SimplydataError(f'"{name}" is a fit measure, and this table has one row per term. The fit measures '
+                                  'come back as a table of their own, one row each:\n'
+                                  f'  table.explain(..., show="how well it fits").get_cell_at("{name}", "value")')
+        names = [v for v in values if isinstance(v, str)]
+        shown = ", ".join(f'"{v}"' for v in names[:12]) + (" ..." if len(names) > 12 else "")
+        raise SimplydataError(f'row="{name}" names a row by its first column, "{first}", but no row there is called '
+                              f'"{name}"' + (f". The names there: {shown}." if names else ", which holds no names.")
+                              + ' Rows by number count from 1: table.get_cell_at(row=3, column="marks").')
 
     def _cells_at(self, rows, column):
         """get_cell_at(row=range(3, 6) or [3, 5, 9], column=...): the cells of those rows, in that order."""
@@ -302,7 +337,8 @@ class PositionWords:
     def reverse_rows(self: _Same) -> _Same:
         """Turn the table upside down: the last row comes first. table.reverse_rows()
 
-        table.reverse_rows()   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.reverse_rows()
         For an order by the values in a column use table.sort_by("marks", biggest_first=True).
         """
         total = len(self._frame)

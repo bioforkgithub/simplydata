@@ -238,7 +238,9 @@ OPTION_POINTERS = {
     "ncols": [(None, ("per_row",), "per_row=2: the charts fill rows of 2")],
     "density": [(("draw_histogram",), ("show",), 'show="density"')],
     "stat": [(("draw_histogram",), ("show",), 'show="density" or show="percent"')],
-    "multiple": [(("draw_histogram",), ("stacked",), 'stacked=True for multiple="stack"'),
+    "multiple": [(("draw_histogram",), ("stacked", "side_by_side"),
+                  'side_by_side=True for multiple="dodge", stacked=True for multiple="stack"'),
+                 (("draw_histogram",), ("stacked",), 'stacked=True for multiple="stack"'),
                  (("draw_count_bars",), ("stacked",), 'stacked="percent" for multiple="fill" (each stack makes 100 %)'),
                  (("draw_density",), ("filled",), 'filled=True for multiple="layer" with fill=True')],
     # real-chains replay (2026-11-30): the existing options that do these jobs
@@ -261,7 +263,33 @@ OPTION_POINTERS = {
     "xlim": [(("set_range_x",), ("low", "high"), ".set_range_x(0, 3)")],
     "ylim": [(("set_range_y",), ("low", "high"), ".set_range_y(0, 3)")],
     "loc": [(("label_x", "label_y", "write_title_on_top"), ("where",), 'where="left"')],
-    "fontsize": [(_CHART_TEXT, (), "chart.use_font_size(title=20), a step of its own")],
+    "fontsize": [(("label_x", "label_y", "write_title_on_top"), ("size",), "size=14, the font size of this text "
+                                                                            "alone (in points)"),
+                 (_CHART_TEXT, (), "chart.use_font_size(title=20), a step of its own")],
+    # missing-pieces names (approved by Manish 2026-11-30): the parents' option names of the 25 jobs
+    "labelpad": [(("label_x", "label_y"), ("gap",), "gap=20, the space between the name and the axis in points")],
+    "pad": [(("write_title_on_top",), ("gap",), "gap=20, the space between the title and the chart in points")],
+    "errorbar": [(("draw_bars", "draw_lines"), ("error", "interval"),
+                  'error="middle range", interval=50 for errorbar=("pi", 50), and error="confidence interval", '
+                  'interval=99 for errorbar=("ci", 99)')],
+    "bw_adjust": [(("draw_density", "draw_violins"), ("smoothness",), "smoothness=0.25 (bigger is smoother)")],
+    "bw_method": [(("draw_density", "draw_violins"), ("smoothness",), "smoothness=, which multiplies Scott's "
+                                                                     "bandwidth (bigger is smoother)")],
+    "units": [(("draw_lines",), ("one_line_for_each",), 'one_line_for_each="subject"')],
+    "estimator": [(("draw_lines",), ("one_line_for_each", "show"),
+                   'one_line_for_each="subject" for estimator=None with units=, or show="median" for another '
+                   "summary")],
+    "sizes": [(("draw_dots",), ("sizes_between",), "sizes_between=[15, 200]")],
+    "common_norm": [(("draw_histogram", "draw_density"), ("out_of",), 'out_of="all rows" for common_norm=True')],
+    "limit": [(("fill_empty_cells_in",), ("at_most_in_a_row",), "at_most_in_a_row=1")],
+    "precision": [(("show",), ("with_decimals",), "with_decimals=1, for the eye only")],
+    "bins": [(("add_group_column",), ("into_equal_steps",), "into_equal_steps=4 for pd.cut(x, bins=4), or "
+                                                            "cut_at=[...] for your own edges")],
+    "into_equal_widths": [(("add_group_column",), ("into_equal_steps",), "into_equal_steps=4")],
+    "up_to": [(("fill_empty_cells_in",), ("at_most_in_a_row",), "at_most_in_a_row=1")],
+    "at_most": [(("fill_empty_cells_in",), ("at_most_in_a_row",), "at_most_in_a_row=1")],
+    "dodge": [(("draw_histogram",), ("side_by_side",), "side_by_side=True")],
+
     "font_scale": [(("use_font_size",), ("size",), "size=14, the font size in points")],
     "figsize": [(("chart",), (), "chart.set_size(width=5, height=3), a step of its own (in inches)")],
     "height": [(("chart", "draw_one_chart_for_each_group_in"), (),

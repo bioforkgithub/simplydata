@@ -142,13 +142,13 @@ def test_for_each_many_columns(engine, gappy, capsys):
     got = t.find_average_of(["marks", "hours"], for_each_group_in=["class", "subject"])._done()
     if engine == "polars":
         got = got.to_pandas()
-    assert list(got.columns) == ["class", "subject", "average of marks", "average of hours"]
+    assert list(got.columns) == ["class", "subject", "marks", "hours"]  # D7 extended: each column keeps its name
     expected = (gappy.groupby(["class", "subject"], dropna=False)[["marks", "hours"]].mean()
                 .reset_index().sort_values(["class", "subject"], na_position="last").reset_index(drop=True))
     assert got["class"].tolist()[:-1] == expected["class"].tolist()[:-1]
     assert got["subject"].tolist() == expected["subject"].tolist()
-    np.testing.assert_allclose(got["average of marks"], expected["marks"], equal_nan=True)
-    np.testing.assert_allclose(got["average of hours"], expected["hours"], equal_nan=True)
+    np.testing.assert_allclose(got["marks"], expected["marks"], equal_nan=True)
+    np.testing.assert_allclose(got["hours"], expected["hours"], equal_nan=True)
     assert capsys.readouterr().out.startswith('Note: empty cells were skipped: 3 in "marks", 1 in "hours".\n')
     unchanged(t, before)
 
@@ -217,7 +217,7 @@ def test_count_each(engine, gappy):
     assert got["subject"].tolist() == expected.index.tolist() == ["maths", "art"]
     assert got["count"].tolist() == expected.tolist() == [5, 4]
     assert got["percent"].tolist() == [55.6, 44.4]
-    # empty cells are a value of their own, and ties sort by value
+    # empty cells are a value of their own, and ties keep the order they first appear (pandas value_counts)
     cls = t.count_each("class")._done()
     if engine == "polars":
         cls = cls.to_pandas()
@@ -348,7 +348,8 @@ def test_every_summary_prints_one_sentence(engine, gappy, capsys):
         'The median of "marks" is 65 (6 values); the median of "hours" is 2.5 (8 values).')
     t.find_total_of(["marks", "hours"], for_each_group_in="class")
     assert capsys.readouterr().out.splitlines()[-1] == (
-        'The total of "marks" and "hours" for each "class": a new table with 4 rows.')
+        'The total of "marks" and "hours" for each "class": a new table with 4 rows. '
+        'The columns "marks" and "hours" now hold the totals.')  # D7 extended
 
 
 def test_count_each_prints_a_sentence(capsys):

@@ -80,33 +80,71 @@ def check_show(step: str, show) -> str:
     return name
 
 
-def error_code(step: str, error, option: str = "error"):
-    """"standard error" (or "se") -> "se". None stays None."""
+# error="middle range" on draw_bars and draw_lines (missing-pieces names, item 4, approved by Manish 2026-11-30): the
+# middle part of the values themselves, from percentiles (seaborn errorbar=("pi", 50)); interval= is its percent, and
+# the level of error="confidence interval" (seaborn errorbar=("ci", 99), here from the t distribution as always)
+MIDDLE_RANGE = "middle range"
+
+
+def error_code(step: str, error, option: str = "error", allow_pi: bool = False):
+    """"standard error" (or "se") -> "se". None stays None. allow_pi: "middle range" -> "pi" too."""
     if error is None:
         return None
     name = _plain_name(error)
+    if allow_pi and name in (MIDDLE_RANGE, "pi"):
+        return "pi"
     if not isinstance(name, str) or name not in ERRORS:
-        raise choice_error(step, option, error, list(ERROR_NAMES))
+        raise choice_error(step, option, error, list(ERROR_NAMES) + ([MIDDLE_RANGE] if allow_pi else []))
     return ERRORS[name]
 
 
-def say_error(code: str, what: str = "Error bars") -> None:
+def check_interval(step: str, interval, code):
+    """interval= (a percent above 0 and below 100) goes with error="confidence interval" or "middle range"."""
+    if interval is None:
+        return None
+    if code not in ("ci", "pi"):
+        raise SimplydataError(f'interval= is the percent of error="confidence interval" or error="middle range", '
+                              f'for example chart.{step}(x="class", y="marks", error="middle range", interval=50).')
+    if (isinstance(interval, bool) or not isinstance(interval, (int, float, np.integer, np.floating))
+            or not 0 < interval < 100):
+        raise SimplydataError(f"interval= is a percent above 0 and below 100, such as interval=50 (you gave "
+                              f"{interval!r}).")
+    return float(interval)
+
+
+def _percent(value) -> str:
+    return f"{value:g}"
+
+
+def say_error(code: str, what: str = "Error bars", interval=None) -> None:
     """One line that says which error was drawn, so the choice is never hidden."""
-    print(f"{what}: {ERROR_MEANING[code]}.")
+    if code == "pi":
+        level = 95.0 if interval is None else interval
+        print(f"{what}: the middle {_percent(level)} % of the values (from the {_percent((100 - level) / 2)}th to the "
+              f"{_percent((100 + level) / 2)}th percentile; seaborn errorbar=(\"pi\", {_percent(level)})).")
+    elif code == "ci" and interval is not None:
+        print(f"{what}: the {_percent(interval)} % confidence interval of the average (where the true average very "
+              "likely is; from the t distribution).")
+    else:
+        print(f"{what}: {ERROR_MEANING[code]}.")
 
 
-def check_error(step: str, error, show: str = "average"):
+def check_error(step: str, error, show: str = "average", interval=None):
     """Return what seaborn's errorbar= option needs for this error choice."""
-    code = error_code(step, error)
+    code = error_code(step, error, allow_pi=True)
     if code is None:
         return None
+    if code == "pi":  # the middle range of the values, whatever each bar stands for (seaborn errorbar=("pi", 95))
+        return ("pi", 95.0 if interval is None else float(interval))
     if SHOW.get(_plain_name(show)) != "mean":
         raise SimplydataError(
             f'error="{ERROR_LONG[code]}" goes with show="average".\n'
             f'You asked for show="{show}". Remove error= or use show="average".'
         )
     if code == "ci":
-        return t_interval
+        if interval is None:
+            return t_interval
+        return lambda values, level=float(interval) / 100: t_interval(values, level)
     return code  # seaborn's "sd" and "se" use n - 1, matching our rule
 
 

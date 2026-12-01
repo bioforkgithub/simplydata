@@ -751,7 +751,9 @@ class StatTestWords:
                             grouped_by=None, period=None, against=None, prior_width="medium", with_picture=False):
         """Are the averages of the groups really different?
 
-        table.compare_averages_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_averages_of("marks", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Two groups: Welch's t-test (the R t.test() default). Three or more: Welch's one-way
@@ -1290,7 +1292,9 @@ class StatTestWords:
                              show="pairs", matched_by=None, value=None):
         """Which pairs of groups differ? Every pair is compared, with Holm's correction.
 
-        table.compare_each_pair_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_each_pair_of("marks", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Each pair gets Welch's t-test (or Mann-Whitney U with based_on="ranks"). Testing many
@@ -1773,7 +1777,9 @@ class StatTestWords:
     def compare_spreads_of(self: _Same, column=None, for_each_group_in=None, test_method="levene") -> _Same:
         """Do the groups really differ in how spread out their values are?
 
-        table.compare_spreads_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_spreads_of("marks", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         test_method="levene" (the default): Levene's test centred on each group's median, also
@@ -2155,7 +2161,8 @@ class StatTestWords:
                                  prior_width="medium"):
         """Did the values really change from one column to the other, row by row?
 
-        table.compare_before_and_after("Maths", "Science")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.compare_before_and_after("Maths", "Science")
         For two measurements of the same thing, such as each child's mark before and after
         a course. Uses the change in each row (after minus before): a paired t-test, or the
         Wilcoxon signed-rank test with based_on="ranks". Rows with an empty cell in either
@@ -2313,7 +2320,9 @@ class StatTestWords:
                            resamples=9999, with_picture=False):
         """Is the average of a column really different from a number you choose?
 
-        table.compare_average_to("marks", 60)   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_average_to("marks", 60)
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         A one-sample t-test, or the Wilcoxon signed-rank test (on the median) with
@@ -2510,7 +2519,9 @@ class StatTestWords:
         """Does how often each value turns up really differ between groups?
 
         table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
-        table.compare_counts_of("result", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_counts_of("result", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         (Do the classes differ in how many children score 60 or more?) Counts the rows for
@@ -2800,7 +2811,8 @@ class StatTestWords:
     def compare_counts_to(self: _Same, column=None, expected=None, test_method="chi-square") -> _Same:
         """Does how often each value turns up really differ from the shares you expect?
 
-        table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})
         The chi-square goodness-of-fit test (as R chisq.test(x, p = ...)). expected= gives
         the share of each value, adding up to 1 (or percents adding up to 100); for a ratio
         such as 9:3:3:1 write {"a": 9/16, "b": 3/16, ...}. Without expected= every value is
@@ -2950,7 +2962,8 @@ class StatTestWords:
                            alternative=None, interval_by="exact") -> _Same:
         """Is the percent of rows with one value really different from a percent you choose?
 
-        table.compare_percent_to("passed", value="yes", percent=50)   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.compare_percent_to("passed", value="yes", percent=50)
         The exact binomial test (as R binom.test(x, n, p)), with the exact Clopper-Pearson
         95 % interval of the percent (as find_percent_of_rows_where()). Percents go from 0 to 100. For a
         yes/no column (yes/no, True/False or 1/0) value= may be left out: "yes" (True, 1)
@@ -3096,7 +3109,9 @@ class StatTestWords:
                          samples=_NOT_GIVEN, test_method=None, full_turn=None):
         """Do the values look bell-shaped (normal), or are they too far from it?
 
-        table.compare_shape_to("marks", "normal", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_shape_to("marks", "normal", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Uses the Shapiro-Wilk test (as R shapiro.test()), for 3 to 5000 values in each

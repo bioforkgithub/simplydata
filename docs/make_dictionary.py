@@ -282,7 +282,9 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            "table.start_chart": "chart",
            # real-chains names (2026-11-30): chart words give back the chart, table.run what the function gives back
            # (a table in the examples)
-           "chart.draw_count_bars": "chart", "chart.draw_heatmap": "chart", "table.run": "table"}
+           "chart.draw_count_bars": "chart", "chart.draw_heatmap": "chart", "table.run": "table",
+           # missing-pieces names (2026-11-30): the drawing word, then fit_line(one_line_for_all=True)
+           "chart.draw_dots": "chart"}
 
 
 def _calls(written: str) -> list[str]:
@@ -302,8 +304,8 @@ def _calls(written: str) -> list[str]:
             if CHAINED[base] is not None:
                 name = f"{CHAINED[base]}.{chained.group(1)}"
         key = learn._lookup(name)
-        if key is None and name.startswith("grid."):  # grid.as_numpy: a grid has the words of numbers too
-            key = learn._lookup("nums." + name[len("grid."):])
+        if key is None and name.startswith(("grid.", "block.")):  # grid.as_numpy: a grid has the words of numbers
+            key = learn._lookup("nums." + name.partition(".")[2])  # too, and so has a block (block.make_copy)
         if key is None:
             raise ValueError(f"{name} in simplydata/_other_names.py is not a word")
         found.append(key)

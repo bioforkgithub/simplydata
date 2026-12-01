@@ -5,6 +5,83 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: explain() gives one row per term again; the fit measures are show="how well it fits" (2026-12-01)
+
+Approved by Manish on 2026-12-01; reverses D2a of 2026-11-30 below. Tests: tests/test_explain_fit_table.py.
+
+- **explain() gives back one row per term** (statsmodels `res.params`, R `broom::tidy()`), with every show= value
+  and every kind of model. D2a's fit rows under the terms mixed into chains:
+  `keep_rows_where("term", is_not_equal_to="(intercept)").sort_by("p-value")` sorted "model as a whole" among the
+  effects, and a logistic model's residual deviance sat in the column "odds ratio".
+- **show="how well it fits"** gives back the fit measures as a table of their own, one row each, in the order the
+  printout says them: "measure" and "value", and for the model as a whole its test (statistic name, statistic,
+  degrees of freedom, p-value), as R `broom::glance()` and statsmodels `res.rsquared`, `res.aic`, `res.fvalue`,
+  `res.nobs`: `table.explain("marks", using=["hours"], show="how well it fits").get_cell_at("R squared", "value")`.
+  The printout is the same as before. "glance", "fit", "goodness of fit", "fit measures", "model fit" and "fit
+  statistics" as show= say "Did you mean show="how well it fits"?"; a fit measure asked of the effects table
+  (`result.get_cell_at("R squared", "effect")`) and `result.rsquared` / `result.aic` point to it.
+
+### Changed: the owner's last decisions of 2026-11-30
+
+Approved by Manish on 2026-11-30 (design_evidence_private/behaviour_choice_method.md, end of file). Tests:
+tests/test_last_decisions.py.
+
+- **A group summary of several columns keeps each column's name** (D7 extended): `table.find_average_of(["hours",
+  "marks"], for_each_group_in="class")` gives the columns class, hours and marks, as pandas
+  `groupby()[cols].mean()` and dplyr `summarise(across())`, and the sentence says "The columns "hours" and "marks"
+  now hold the averages." The same for find_median_of, find_total_of, find_smallest_of, find_biggest_of,
+  find_standard_deviation_of and find_percentile_of. Words with several measures of a column (find_summary_of,
+  interval=) keep their measure names. Before: "average of hours", "average of marks".
+- **Group median fill:** `fill_empty_cells_in("marks", with_the="median", for_each_group_in="class")` fills each
+  gap with its group's median (pandas `groupby().transform("median")`, Polars `median().over()`), like the average.
+- **Copyable examples in the help pages:** every example in sdata.help() and the manual that named its practice table
+  as `table.word(...)   (with sdata.get_example("marks"))` is now two lines that run as they are:
+  `table = sdata.get_example("marks")` then `table.word(...)` (a chart starts with `chart =
+  sdata.chart(sdata.get_example("marks"))`). Examples on one subject also show the `keep_rows_where` line.
+  Messages were already shown this way.
+
+### Added: the missing pieces from the user-guide walk-throughs (2026-11-30)
+
+The 25 jobs and decisions D1-D6 Manish approved on 2026-11-30 (design_evidence_private/
+missing_pieces_names_2026-11-30.md), each checked against its parent package. Tests: tests/test_names_25.py.
+
+- **New words.** `table.add_columns_from(other)` puts another table's columns beside these, row by row (pandas
+  `pd.concat([a, b], axis=1)`, Polars `hstack`). `table.turn_into_lengths_of_time("wait")` reads "2 hours",
+  "30 minutes" or "01:30:00" as lengths of time, and numbers with `counted_in="seconds"` (pandas `pd.to_timedelta`,
+  Polars `Duration`). `chart.set_space_around_data(0.2)` is matplotlib `ax.margins(0.2)`; 0 lets the data touch the
+  edges.
+- **Existing words on more objects.** `make_copy()` on numbers, grids, blocks, charts and pages (D1; NumPy
+  `a.copy()`, `copy.deepcopy`); `table.turn_into_yes_or_no("passed", is_equal_to="yes")` with the table conditions
+  (an empty cell is no); `sdata.use_style(...)` and `sdata.use_colours(...)` give every chart from now on in the
+  script one look (D3; matplotlib `plt.style.use`, seaborn `set_theme` / `set_palette`); `use_style` also takes a dict
+  of matplotlib settings or a `.mplstyle` file, and `sdata.use_style(None)` goes back to simplydata's look.
+- **New options and values.** `draw_bars` / `draw_lines(error="middle range", interval=50)` (seaborn
+  `errorbar=("pi", 50)`; `interval=99` on `error="confidence interval"`); `smoothness=` on `draw_density` and
+  `draw_violins` (seaborn `bw_adjust`); `gap=`, `colour=` and `size=` on `label_x`, `label_y` and
+  `write_title_on_top` (matplotlib `labelpad` / `pad`, `color`, `fontsize`); `draw_lines(one_line_for_each=
+  "subject")` (seaborn `units=`, `estimator=None`); `add_predicted_column(..., show="residuals")`, "left over" the
+  same, a column "residual of marks" (D4; statsmodels `res.resid`); `add_group_column(into_equal_steps=4)` (pandas
+  `pd.cut(x, 4)`); `fill_empty_cells_in(..., with_the="value above", at_most_in_a_row=1)` (pandas `ffill(limit=1)`);
+  `draw_histogram(side_by_side=True)` (seaborn `multiple="dodge"`); `draw_dots(sizes_between=[15, 200])` (seaborn
+  `sizes=`); `out_of="all rows"` on `draw_histogram` and `draw_density` (seaborn `common_norm=True`);
+  `fit_line(one_line_for_all=True)`; `table.show(with_decimals=1)` rounds what is shown only;
+  `x=` on `numbers.turn_into_running_area` and on `sdata.find_area_under(readings, x=x)` for readings at uneven
+  places (SciPy `cumulative_trapezoid` / `trapezoid` / `simpson` with `x=`); `grid.replace_part("row 2", ...)` and
+  `"column 3"` (NumPy `grid[1] = ...`, `grid[:, 2] = ...`).
+- **explain() results carry their fit measures** (reversed on 2026-12-01: now `show="how well it fits"`, see above)
+  as rows under the terms (D2a): R squared, adjusted R squared, the
+  model as a whole (its F or chi-square test), AIC, BIC, the deviance, a pseudo R squared, the variances of a mixed
+  model and the rows used, so `result.get_cell_at("R squared", "effect")` reads them (statsmodels `res.rsquared`,
+  `res.aic` ...); `get_cell_at` takes a row's name from the first column. An explain() result predicts for new rows:
+  `new.add_predicted_column("marks", using=result)`, with `interval=` (statsmodels `res.predict(new)`,
+  `get_prediction(new)`).
+- **Symbols and counts.** `numbers % 2` and `numbers // 2` make new numbers as NumPy does (D5); dividing by 0 gives
+  an empty value with a note. `table.count_each(["class", "passed"])` counts the combinations (pandas
+  `value_counts` on two columns).
+- The parents' names point to these words and options (`margins`, `hstack`, `to_timedelta`, `resid`, `mod`,
+  `set_theme`, `set_palette`, `labelpad=`, `bw_adjust=`, `units=`, `sizes=`, `common_norm=`, `limit=`,
+  `precision=`, `multiple="dodge"` ...).
+
 ### Added and fixed: the real-chains batch (replay of 951 real-world programs, 2026-11-30)
 
 The 10 names and 9 decisions Manish approved on 2026-11-30 (design_evidence_private/real_chains_names_2026-11-30.md),

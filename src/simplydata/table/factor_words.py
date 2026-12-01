@@ -95,8 +95,8 @@ class HiddenFactorWords:
                                    with_seed=1):
         """Find the hidden factors behind many columns: how many there are, and which columns go with which.
 
+        table = sdata.get_example("ability_tests")
         table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])
-        (with sdata.get_example("ability_tests"))
         Exploratory factor analysis: when many columns (questions, test scores) go together,
         a few hidden factors may lie behind them. Give the columns, as a list. how_many=
         "automatic" (the default) chooses how many factors by parallel analysis: the factors
@@ -261,8 +261,9 @@ class HiddenFactorWords:
     def check_hidden_factors(self, measured_by=None, formula=None):
         """Check a model of hidden factors you wrote down beforehand: does it match the data?
 
+        table = sdata.get_example("ability_tests")
         table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual": ["x4",
-        "x5", "x6"], "speed": ["x7", "x8", "x9"]})   (with sdata.get_example("ability_tests"))
+        "x5", "x6"], "speed": ["x7", "x8", "x9"]})
         Confirmatory factor analysis: measured_by= names each hidden factor and the columns that
         measure it (lavaan's =~, "is measured by"). Prints the chi-square test of the model (a
         small p-value is expected with many rows even for a useful model), then CFI, TLI,

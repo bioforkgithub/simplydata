@@ -726,6 +726,33 @@ CASES += [
              list(weight = e$Std_Coefficient[2], horsepower = e$Std_Coefficient[3], gearbox = e$Std_Coefficient[4],
                   `weight 95 % CI low` = e$CI_low[2])
          """, r_packages=("effectsize",), r_tolerance=1e-8),
+    Case("table.explain", "how well a line of fuel use from weight and horsepower fits: R squared, F, AIC and BIC",
+         "mtcars", "real data", option='show="how well it fits"',
+         ours="""
+             fit = sdata.table(data).explain("mpg", using=["wt", "hp"], show="how well it fits")
+             {"R squared": fit.get_cell_at("R squared", "value"),
+              "adjusted R squared": fit.get_cell_at("adjusted R squared", "value"),
+              "F": fit.get_cell_at("model as a whole", "statistic"),
+              "p-value of F": fit.get_cell_at("model as a whole", "p-value"),
+              "AIC": fit.get_cell_at("AIC", "value"), "BIC": fit.get_cell_at("BIC", "value"),
+              "rows": fit.get_cell_at("rows", "value")}
+         """,
+         parent="""
+             import statsmodels.api as sm
+             from statsmodels.tools import eval_measures
+             f = sm.OLS(data["mpg"], sm.add_constant(data[["wt", "hp"]])).fit()
+             k = f.df_model + 2  # R's AIC() counts the intercept, the slopes and the standard deviation
+             {"R squared": f.rsquared, "adjusted R squared": f.rsquared_adj, "F": f.fvalue, "p-value of F": f.f_pvalue,
+              "AIC": eval_measures.aic(f.llf, f.nobs, k), "BIC": eval_measures.bic(f.llf, f.nobs, k), "rows": f.nobs}
+         """, parent_label="statsmodels OLS",
+         r="""
+             m <- lm(mpg ~ wt + hp)
+             s <- summary(m)
+             list(`R squared` = s$r.squared, `adjusted R squared` = s$adj.r.squared, F = unname(s$fstatistic[1]),
+                  `p-value of F` = unname(pf(s$fstatistic[1], s$fstatistic[2], s$fstatistic[3], lower.tail = FALSE)),
+                  AIC = AIC(m), BIC = BIC(m), rows = nobs(m))
+         """, r_tolerance=1e-8,
+         note='The table of show="how well it fits" is R broom::glance(m): the same numbers, one row each.'),
     Case("table.explain", "bootstrap intervals of the air-flow effect on stack loss", "stackloss", "real data",
          option='interval_by="bootstrap"',
          ours="""

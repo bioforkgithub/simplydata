@@ -601,7 +601,8 @@ def compare_tables(ours, theirs, names: dict, tol: float) -> list[str]:
 def compare_result(ours, theirs: dict, fields, tol: float, row_name: str = "") -> list[str]:
     frame = _as_pandas(ours)
     if row_name:
-        found = frame[frame["term"] == row_name]
+        named_by = "term" if "term" in frame.columns else "measure"  # show="how well it fits": one row per measure
+        found = frame[frame[named_by] == row_name]
         if not len(found):
             return [f"no row {row_name!r} in simplydata's result"]
         row = found.iloc[0]

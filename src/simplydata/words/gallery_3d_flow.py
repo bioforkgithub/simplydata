@@ -1557,7 +1557,8 @@ class Gallery56Words:
     def draw_contour_3d(self: _Same, x=None, y=None, z=None, filled=True, transparency=None, thickness=None,
                         value=None, drawn_as="lines") -> _Same:
         """Lines of equal height drawn at their own height inside a 3D box (filled bands normally).
-        chart.draw_contour_3d(x="east", y="north", z="height", filled=False) (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_contour_3d(x="east", y="north", z="height", filled=False)
 
         The same as draw_contour, standing in 3D: z= is the height. The points can be a full grid or scattered
         (scattered points are joined by triangles, matplotlib tricontour). filled=False draws only the lines;
@@ -1584,7 +1585,8 @@ class Gallery56Words:
     @friendly
     def draw_sticks_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, thickness=None) -> _Same:
         """A stick from the floor of a 3D box up to each point, with a dot on top (a 3D stem chart).
-        chart.draw_sticks_3d(x="east", y="north", z="zinc") (with sdata.get_example("stations"))
+        chart = sdata.chart(sdata.get_example("stations"))
+        chart.draw_sticks_3d(x="east", y="north", z="zinc")
 
         x= and y= are where each stick stands, z= how high it goes (sticks go down for numbers below 0).
         colour="area" gives each group its own colour, or colour="red" one colour (matplotlib Axes3D.stem).
@@ -1603,7 +1605,8 @@ class Gallery56Words:
     @friendly
     def draw_cubes_3d(self: _Same, x=None, y=None, z=None, colour=None, drawn_as="cubes", transparency=None) -> _Same:
         """Small cubes filled in a 3D grid (voxels): one cube for each row, at whole-number places.
-        chart.draw_cubes_3d(x="east", y="north", z="level", colour="level") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_cubes_3d(x="east", y="north", z="level", colour="level")
 
         x=, y= and z= are whole numbers (1, 2, 3 ...): the place of each cube. colour="kind" gives each group its
         own colour, a column of many numbers a colour scale (with a colour bar), or colour="red" one colour.
@@ -1637,7 +1640,8 @@ class Gallery56Words:
                          speed=None, drawn_as="arrows", legend_arrow=None, unit=None, at_true_length=False,
                          slope_of=None, colour_changes_with=None, transparency=None) -> _Same:
         """An arrow at each point that shows a direction and a strength (currents, wind, any field of directions).
-        chart.draw_flow_arrows(x="east", y="north", slope_of="height") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_flow_arrows(x="east", y="north", slope_of="height")
 
         Give the parts of each arrow along x and along y: part_x="u", part_y="v" (x_part= and y_part= work too);
         or direction="current_direction" (compass degrees, the way it goes: 0 north, 90 east) with speed=. Wind
@@ -1723,8 +1727,8 @@ class Gallery56Words:
     def draw_flow_arrows_3d(self: _Same, x=None, y=None, z=None, part_x=None, part_y=None, part_z=None, colour=None,
                             transparency=None) -> _Same:
         """An arrow at each point of a 3D box, from its parts along x, y and z.
+        chart = sdata.chart(sdata.get_example("island"))
         chart.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="u", part_y="v", part_z="w")
-        (with sdata.get_example("island"))
 
         Each arrow is as long as its parts in the units of the axes (matplotlib Axes3D.quiver).
         x_part= and y_part= work too. colour="kind" gives each group its own colour, a column of many numbers a
@@ -1767,7 +1771,8 @@ class Gallery56Words:
     def draw_triangles_between_points(self: _Same, x=None, y=None, triangles_from=None, colour=None,
                                       smoothed=False, transparency=None, thickness=None) -> _Same:
         """The triangles that join scattered points (a triangle mesh), or triangles of your own.
-        chart.draw_triangles_between_points(x="east", y="north") (with sdata.get_example("stations"))
+        chart = sdata.chart(sdata.get_example("stations"))
+        chart.draw_triangles_between_points(x="east", y="north")
 
         The points are joined into the triangles with no point inside any triangle's circle (Delaunay), the
         same triangles as table.find_triangles_between_points. triangles_from= takes that table, or a table of

@@ -122,7 +122,8 @@ class MoreTableWordsThree:
     def add_zeros_in_front_of(self: _Same, column=None, to_length=None) -> _Same:
         """Add zeros in front of the text in a column until it has a length: "7" becomes "007".
 
-        table.add_zeros_in_front_of("sample_id", to_length=3)   (with sdata.get_example("fjord_samples"))
+        table = sdata.get_example("fjord_samples")
+        table.add_zeros_in_front_of("sample_id", to_length=3)
         Sample IDs typed as 7 in one file and 007 in another then match in a join. A longer text
         is never cut ("1234" stays "1234"), the sentence says how many there were, and an empty
         cell stays empty. A minus or plus sign stays in front ("-7" becomes "-07"). It works on
@@ -159,7 +160,8 @@ class MoreTableWordsThree:
     def move_columns(self: _Same, *names, to=None, after=None) -> _Same:
         """Move columns to the start or the end of the table, or after another column.
 
-        table.move_columns("marks", to="start")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.move_columns("marks", to="start")
         to="start" (also without to=) puts them first, in the order you list them; to="end" puts
         them last; after="name" puts them just after that column. The other columns keep their
         order, and no value changes. As pandas df[[...new order...]] and Polars df.select([...]);
@@ -200,7 +202,8 @@ class MoreTableWordsThree:
     def show_rows_with_empty_cells_in(self, columns=None):
         """Show the rows that have an empty cell, each with its row number (the table does not change).
 
-        table.show_rows_with_empty_cells_in()   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.show_rows_with_empty_cells_in()
         Without columns= a row is shown when any of its cells is empty; with columns= only an empty
         cell in those columns counts: table.show_rows_with_empty_cells_in(columns=["sales"]). An empty
         cell is a missing value or text of only spaces, as everywhere in simplydata (pandas
@@ -284,7 +287,8 @@ class MoreTableWordsThree:
     def show_differences_from(self, other=None):
         """Show the cells that differ between this table and another one, as row, column, this, other.
 
-        table.show_differences_from(sdata.get_example("marks"))   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.show_differences_from(sdata.get_example("marks"))
         Handy after cleaning: cleaned.show_differences_from(original) lists every cell that a step
         changed, and nothing else. Rows are compared in order (row 3 with row 3), so both tables
         need the same columns and the same number of rows; when they differ, simplydata says how.
@@ -318,7 +322,8 @@ class MoreTableWordsThree:
     def check_if_same_as(self, other=None) -> bool:
         """Check whether this table and another one are the same: it says so, or names the first difference.
 
-        table.check_if_same_as(sdata.get_example("marks"))   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.check_if_same_as(sdata.get_example("marks"))
         Gives back True or False, so it also works in an if. The same means the same columns in
         the same order, the same rows in the same order, the same values (two empty cells count as
         the same) and the same kinds (whole numbers and decimals are different kinds). As pandas
@@ -364,7 +369,8 @@ class MoreTableWordsThree:
     def run_sql(self, query=None) -> Table:
         """Run an SQL query on the table, which the query calls data, and give back its answer as a new table.
 
-        table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station")
         Inside the query the table is called data; a column with spaces goes in double quotes
         ("max temp"). The table itself does not change. The query runs in DuckDB, an optional extra
         (pip install "simplydata[sql]", or conda install -c conda-forge python-duckdb): DuckDB
@@ -389,6 +395,7 @@ class MoreTableWordsThree:
         rows, cols = result._frame.shape
         print(f"Ran the query with DuckDB on this table (called data in the query): {_rows(rows)}, "
               f"{cols} column{'s' if cols != 1 else ''}.")
+        _sql.order_note(query)
         return result
 
     # ================================================================== one table for each group
@@ -396,7 +403,8 @@ class MoreTableWordsThree:
     def make_one_table_for_each_group_in(self, column=None) -> dict:
         """Make one table for each group of a column, and give them back together: tables["Station A"].
 
-        tables = table.make_one_table_for_each_group_in("station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        tables = table.make_one_table_for_each_group_in("station")
         Each table has the rows of one group, in their order, and every column; the first table
         is the group seen first. Get one with tables["Station A"], and go through them with
         for name, part in tables.items(). With two columns, make_one_table_for_each_group_in(

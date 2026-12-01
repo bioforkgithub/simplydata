@@ -613,7 +613,9 @@ class FittingWords:
                  changes_at=None):
         """Fit the straight line y = slope * x + intercept that best follows the points.
 
-        table.fit_line(x="hours", y="marks")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.fit_line(x="hours", y="marks")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Ordinary least squares (the same as R lm(y ~ x)). Prints how much y goes up for each
@@ -755,7 +757,9 @@ class FittingWords:
                   always=None) -> _Same:
         """Fit a curve y = b0 + b1 * x + b2 * x**2 ... that best follows the points.
 
-        table.fit_curve(x="hours", y="marks", of_degree=2)   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.fit_curve(x="hours", y="marks", of_degree=2)
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         of_degree=2 is a curve with one bend, of_degree=3 can bend twice, and so on (up to 10), the
@@ -883,7 +887,8 @@ class FittingWords:
                     search="from start", test_method=None) -> _Same:
         """Find the values in a formula that make it follow the data best.
 
-        table.fit_formula("population = a * exp(b * (year - 2000))")   (with sdata.get_example("growth"))
+        table = sdata.get_example("growth")
+        table.fit_formula("population = a * exp(b * (year - 2000))")
         Write the column to fit on the left of =. On the right, names that are columns are
         data; any other name (such as a, b or rate) is a value to find. Uses nonlinear least
         squares, as R nls() (Levenberg-Marquardt). Every value to find starts at 1; give

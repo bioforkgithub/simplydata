@@ -142,7 +142,8 @@ class TextDateWords:
     def turn_into_sentence_case(self: _Same, column=None) -> _Same:
         """A capital for the first letter of each text only, the rest small. table.turn_into_sentence_case("name")
 
-        table.turn_into_sentence_case("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_sentence_case("name")
         "the BIG fjord" becomes "The big fjord": only the very first character of the whole text can become a
         capital (turn_into_title_case gives every word one). A text that starts with a space, a digit or a sign keeps
         it, and its letters all become small ("2nd TRY" becomes "2nd try"). As pandas str.capitalize() (Python's
@@ -166,7 +167,8 @@ class TextDateWords:
     def turn_into_standard_characters(self: _Same, column=None, form="NFC") -> _Same:
         """Write accented letters one way, so "é" typed two ways matches. table.turn_into_standard_characters("name")
 
-        table.turn_into_standard_characters("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_standard_characters("name")
         An "é" can be stored as one character or as "e" followed by an accent; they look the same but do not
         match in a join, a count or keep_rows_where. form= "NFC" (the default, the form most systems store: one
         character where Unicode has one), "NFD" (letters and accents apart), "NFKC" (as NFC, and look-alike
@@ -195,7 +197,8 @@ class TextDateWords:
     def change_part_of_date_in(self: _Same, column=None, part=None, to=None) -> _Same:
         """Set one part of each date and keep the rest. table.change_part_of_date_in("date", part="year", to=2026)
 
-        table.change_part_of_date_in("date", part="year", to=2026)   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.change_part_of_date_in("date", part="year", to=2026)
         part= "year", "month", "day", "hour", "minute", "second" or "microsecond"; to= a whole number. Every other
         part of each date stays as it was (2025-03-14 10:30 becomes 2026-03-14 10:30). A date the new part makes
         impossible (31 April, or 29 February in a year that is not a leap year) stops with a sentence that names
@@ -275,7 +278,8 @@ class TextDateWords:
     def turn_into_swapped_case(self: _Same, column=None) -> _Same:
         """Swap capital and small letters in a column: "aBc" becomes "AbC". table.turn_into_swapped_case("name")
 
-        table.turn_into_swapped_case("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_swapped_case("name")
         Each capital letter becomes small and each small letter a capital; anything that is not a letter stays. As
         pandas str.swapcase() (Python's str.swapcase), on both engines: Polars has no word for it.
         """
@@ -288,7 +292,8 @@ class TextDateWords:
     def turn_into_backwards_text(self: _Same, column=None) -> _Same:
         """Write the text in a column backwards: "abc" becomes "cba". table.turn_into_backwards_text("name")
 
-        table.turn_into_backwards_text("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_backwards_text("name")
         Letter by letter from the end (a DNA sequence read from the other end, before its complement). An empty cell
         stays empty. As Polars str.reverse(), on both engines (pandas writes it as str[::-1]).
         """
@@ -308,7 +313,8 @@ class TextDateWords:
     def repeat_text_in(self: _Same, column=None, how_many_times=None) -> _Same:
         """Repeat the text in each cell: "ab" 3 times becomes "ababab". table.repeat_text_in("name", how_many_times=3)
 
-        table.repeat_text_in("name", how_many_times=2)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.repeat_text_in("name", how_many_times=2)
         how_many_times= a whole number of 0 or more (0 gives empty text ""). As pandas str.repeat(2), on both
         engines: Polars has no word for it.
         """
@@ -327,7 +333,8 @@ class TextDateWords:
     def break_text_into_lines_in(self: _Same, column=None, line_length=None) -> _Same:
         """Break text into lines of line_length= characters. table.break_text_into_lines_in("name", line_length=3)
 
-        table.break_text_into_lines_in("name", line_length=3)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.break_text_into_lines_in("name", line_length=3)
         The text stays in its cell, with a line break ("\\n") put in between words so that no line is longer than
         line_length= characters; a word longer than that is cut, and spaces at a break are left out. As pandas
         str.wrap(40) (Python textwrap), on both engines: Polars has no word for it.

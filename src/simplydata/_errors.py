@@ -62,8 +62,8 @@ _MEASURE_WORDS = ("average", "median", "total", "count", "smallest", "biggest", 
 # 'with sdata.get_example("marks"): table.word(...)', is said as two lines of code that run as they are:
 #     table = sdata.get_example("marks")
 #     table.word(...)
-# (a chart example starts with chart = sdata.chart(sdata.get_example("marks"))). The help texts and the manual keep
-# their own layout; only what a message says is changed, when it is shown.
+# (a chart example starts with chart = sdata.chart(sdata.get_example("marks"))). The help pages (docstrings) are
+# written in that two-line form in the source (approved by Manish 2026-11-30); messages are changed when shown.
 _CODE_START = re.compile(r"(?:\b\w+ = )?\b(?:table|chart)\.\w+\(")
 _SUFFIX = re.compile(r'[ \t]*\((?:all )?with sdata\.get_example\("(\w+)"\)([^()]*)\)')
 _PREFIX = re.compile(r'(?:(?P<lead>[Ff]or example|[Ee]xample)[,:]?[ \t]*)?with sdata\.get_example\("(?P<name>\w+)"\)'
@@ -872,6 +872,9 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
         _CALLS.depth = getattr(_CALLS, "depth", 0) + 1
         try:
             result = func(*args, **fixed)
+            fits = getattr(type(args[0]), "_check_fits_now", None) if outer and args else None
+            if fits is not None:  # a chart word that does not fit the chart stops here, not at save() (C6)
+                fits(args[0], func.__name__, last_step)
             if note:
                 from .table._same_line import first_time_on_this_line
 

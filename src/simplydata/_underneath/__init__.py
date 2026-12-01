@@ -1,6 +1,7 @@
-"""The same work in the packages underneath: tested entries for 717 of simplydata's 718 words.
+"""The same work in the packages underneath: tested entries for 717 of simplydata's 726 words.
 
-There are 1360 entries: one for each of 717 words (the other 1 words have none: table.run, new), plus
+There are 1361 entries: one for each of 717 words (the other 9 words have none yet: make_copy, nums.make_copy, sdata.use_colours, sdata.use_style,
+set_space_around_data, table.add_columns_from, table.run, table.turn_into_lengths_of_time, table.turn_into_yes_or_no), plus
 one for each option of those words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
 (tests/) and, for many statistics words, by the cases of the reliability study (validation/). The counts are kept

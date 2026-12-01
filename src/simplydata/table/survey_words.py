@@ -23,7 +23,15 @@ SURVEY_WORDS = ("find_average_of", "find_total_of", "find_median_of", "find_perc
                 "find_percent_of_rows_where", "count_rows", "explain", "compare_averages_of", "compare_counts_of")
 # words of these classes look at or change the data itself, so they work as usual under a survey design
 _DATA_CLASSES = ("BaseTable", "RowWords", "ColumnWords", "PositionWords", "TimeStepWords", "SurveyWords")
-_DATA_EXTRA = ("get_column", "count_different_values_in", "find_smallest_of", "find_biggest_of", "start_chart")
+_DATA_EXTRA = ("get_column", "count_different_values_in", "find_smallest_of", "find_biggest_of", "start_chart",
+               # they only rename, reorder or write out the columns and their text, so they describe nothing
+               # (cross-talk sweep 2026-12-01): a renamed design column is then said by the next survey word
+               "clean_column_names", "rename_columns", "move_columns", "turn_into_title_case",
+               "turn_into_sentence_case", "turn_into_swapped_case", "turn_into_standard_characters",
+               "add_zeros_in_front_of", "fill_text_to_length_in", "break_text_into_lines_in",
+               # it adjusts p-values already worked out (one per test, R p.adjust()); it describes the tests, not
+               # the rows of the survey, so the design has nothing to add
+               "add_adjusted_p_value_column")
 _NOT_DATA = ("show_rows_with_outliers", "remove_rows_with_outliers")
 # data words that work out numbers from the rows: they still work, with a note that the rows are not weighted
 _UNWEIGHTED = ("describe_columns", "add_z_score_column", "add_rank_column", "add_rolling_column",
@@ -65,7 +73,8 @@ class SurveyWords:
     def use_survey_design(self: _Same, weights=None, strata=None, clusters=None, population_sizes=None) -> _Same:
         """Treat the table as a survey sample, so that the survey words give answers for the population.
 
-        table.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")   (with sdata.get_example("sampled_schools"))
+        table = sdata.get_example("sampled_schools")
+        table.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")
         weights=           how many people (schools, households ...) of the population each row stands for
         strata=            the column of the groups the sample was drawn within (strata)
         clusters=          the column of the clusters drawn first (schools, villages), when the rows were

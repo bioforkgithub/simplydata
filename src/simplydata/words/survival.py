@@ -222,7 +222,8 @@ class SurvivalChartWords:
                              with_at_risk_table=False, transparency=None, thickness=None, value=None,
                              allowing_for=None, followed_from=None) -> _Same:
         """The share still without the event over time (Kaplan-Meier curves).
-        chart.draw_survival_curves(time="days", event="died", colour="treatment") (with sdata.get_example("trial"))
+        chart = sdata.chart(sdata.get_example("trial"))
+        chart.draw_survival_curves(time="days", event="died", colour="treatment")
 
         time= is the time until the event or the end of follow-up; event= says whether the
         event happened (yes/no, True/False or 1/0; value="relapse" names the value that is the event).
@@ -299,9 +300,11 @@ class SurvivalChartWords:
     def draw_risk_curves(self: _Same, time=None, event=None, value=None, competing_with=None, colour=None,
                          with_confidence_band=False, transparency=None, thickness=None) -> _Same:
         """The chance of having had the event by each time, rising from 0 (cumulative incidence curves).
+
+        table = sdata.get_example("admissions")
+        table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
+        chart = table.start_chart()
         chart.draw_risk_curves(time="time", event="event", value="first_esbl", competing_with="discharged", colour="ward")
-        (with sdata.get_example("admissions"), after table.add_time_and_event_columns(from_date="admitted",
-        event_date="first_esbl", competing_with="discharged") and chart = table.start_chart())
 
         The twin of draw_survival_curves: the numbers of table.find_risk_over_time(). event= says which event
         happened; value= is the event you ask about and competing_with= the event (or list) that can come first

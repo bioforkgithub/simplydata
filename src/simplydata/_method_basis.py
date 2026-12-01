@@ -1558,6 +1558,15 @@ BASIS["table.explain show=\"standardised effects\""] = _b(
     "Schlesselman & Criqui 1986), which the printout says; Gelman 2008 discusses scaling by two standard "
     "deviations instead.",
     ("greenland1986", "gelman2008"), "P3", "A column with no spread is refused.", "convention")
+BASIS["table.explain show=\"how well it fits\""] = _b(
+    "The fit measures of the same model as a table of their own, one row per measure, as statsmodels gives them "
+    "(rsquared, rsquared_adj, fvalue and f_pvalue, aic, bic, nobs, deviance, prsquared, llr_pvalue) and R prints "
+    "them under summary() (as R broom::glance()); AIC and BIC as R AIC() and BIC().",
+    "Leave show= out for the effects, one row per term (statsmodels params, R broom::tidy()).",
+    "The effects and the measures of the whole model are different kinds of numbers; kept in one table, a chain "
+    "that sorts or picks effects mixes them (the owner's decision of 2026-12-01). Akaike 1974 and Burnham & "
+    "Anderson 2002 on reading AIC.",
+    ("akaike1974", "burnham2002"), "P2", "A model kind with no fit measures is refused, saying so.", "convention")
 BASIS["table.explain interval_by=\"bootstrap\""] = _b(
     "Rows drawn again whole (case resampling), the same model fitted to each, 9999 times (seed 1), BCa intervals "
     "(as R boot::boot.ci(type = \"bca\")).",

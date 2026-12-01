@@ -59,7 +59,8 @@ class FullWords:
     def get_different_values_in(self, column=None) -> Numbers | list:
         """The different values of a column, each once. classes = table.get_different_values_in("class")
 
-        classes = table.get_different_values_in("class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        classes = table.get_different_values_in("class")
         The values come in the order they first turn up in the table (pandas Series.unique(), Polars
         unique(maintain_order=True)), so sort the table first (sort_by) for another order. Empty cells are left
         out, with a note, as count_different_values_in leaves them out. A column of numbers gives
@@ -188,7 +189,8 @@ class FullWords:
                                matches_pattern=_NOT_GIVEN, capitals_matter=True, for_each_group_in=None):
         """Check whether every value of a column meets a condition. table.check_if_all_values_in("marks", is_above=0)
 
-        answer = table.check_if_all_values_in("marks", is_above=0)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        answer = table.check_if_all_values_in("marks", is_above=0)
         The conditions are the keep_rows_where ones, one at a time: is_above, is_below, is_at_least, is_at_most,
         is_equal_to, is_not_equal_to, is_between=[low, high], is_one_of=[...], contains, starts_with, ends_with,
         matches_pattern, is_after and is_before; a column of True and False needs none. Gives back True or False,
@@ -212,7 +214,8 @@ class FullWords:
                               matches_pattern=_NOT_GIVEN, capitals_matter=True, for_each_group_in=None):
         """Check whether any value of a column meets a condition. table.check_if_any_value_in("marks", is_above=90)
 
-        answer = table.check_if_any_value_in("marks", is_above=90)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        answer = table.check_if_any_value_in("marks", is_above=90)
         The conditions are the keep_rows_where ones, as in check_if_all_values_in; a column of True and False needs
         none. Gives back True or False, and says how many values meet it and the first row that does. Empty cells
         are left out, with a note (pandas Series.any() and Polars any() leave them out too). A list of columns
@@ -230,7 +233,8 @@ class FullWords:
     def check_if_sorted_by(self, column=None, biggest_first=False) -> bool:
         """Check whether the rows are in order of a column, smallest first. table.check_if_sorted_by("month_number")
 
-        answer = table.check_if_sorted_by("month_number")   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        answer = table.check_if_sorted_by("month_number")
         Values that tie may follow each other (pandas is_monotonic_increasing, Polars is_sorted()).
         biggest_first=True checks the other direction (pandas is_monotonic_decreasing, Polars
         is_sorted(descending=True)). Gives back True or False, and names the first row that is out of order.
@@ -288,9 +292,10 @@ class FullWords:
                               sorted_by=None) -> _Same:
         """Number each run of the same value. table.add_run_number_column("spell", from_column="level_band")
 
+        table = sdata.get_example("river")
+        table.add_group_column("level_band", from_column="level", cut_at=[2.5], names=["low", "high"])
         table.add_run_number_column("spell", from_column="level_band", for_each_group_in="station", sorted_by="date")
-        (with sdata.get_example("river"), after table.add_group_column("level_band", from_column="level",
-        cut_at=[2.5], names=["low", "high"]): each spell of low or high water at each station)
+        (each spell of low or high water at each station)
         A run is a stretch of rows in a row with the same value; the number goes up by one each time the value
         changes, as Polars rle_id() (plus 1, to count from 1) and pandas (s != s.shift()).cumsum(). Empty cells
         next to each other are one run (as Polars counts them). sorted_by= works in the order of a column such as
@@ -326,7 +331,8 @@ class FullWords:
     def turn_into_title_case(self: _Same, column=None) -> _Same:
         """Start each word with a capital letter ("asha ali" becomes "Asha Ali"). table.turn_into_title_case("name")
 
-        table.turn_into_title_case("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_title_case("name")
         The other letters of each word become small ("McDONALD" becomes "Mcdonald"). A new word starts after
         anything that is not a letter, so "o'neil" becomes "O'Neil" and "2nd" becomes "2Nd" (pandas str.title(), on
         both engines; Polars str.to_titlecase() gives the same answer except for ligatures and letter pairs, such as

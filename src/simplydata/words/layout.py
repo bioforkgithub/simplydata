@@ -243,7 +243,9 @@ class LayoutWords:
     @friendly(renamed={"row": "down", "column": "across", "columns": "per_row"})
     def draw_one_chart_for_each_group_in(self: _Same, by=None, down=None, across=None, per_row=None, same_x=True,
                                          same_y=True, with_one_colour_bar=False, with_one_legend=False) -> _Same:
-        """One small chart for each group. chart.draw_one_chart_for_each_group_in("class", per_row=3) (with sdata.get_example("marks"))
+        """One small chart for each group.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_one_chart_for_each_group_in("class", per_row=3)
 
         per_row=3 puts 3 small charts in each row.
         down="class", across="subject" makes a table of charts: the classes go down (one
@@ -307,7 +309,8 @@ class LayoutWords:
     def add_zoom_box(self: _Same, x_between=None, y_between=None, where="top right", **old) -> _Same:
         """A small box showing part of the chart close up.
 
-        chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60]) (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60])
         x_between= and y_between= are the part to show: [low, high] on each axis.
         where="top right" (default), "top left", "bottom right" or "bottom left".
         """
@@ -352,7 +355,9 @@ class LayoutWords:
     def animate(self: _Same, over, seconds_per_frame=0.8, keep=False) -> _Same:
         """A moving chart with one picture for each value of a column.
 
-        chart.animate(over="year") (with sdata.get_example("growth")), then chart.save("growth.gif")
+        chart = sdata.chart(sdata.get_example("growth"))
+        chart.animate(over="year")
+        chart.save("growth.gif")
         keep=True builds the chart up: each picture also keeps the values before it.
         """
         data = self._data

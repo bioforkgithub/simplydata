@@ -205,7 +205,8 @@ class PlaceWords:
     def find_average_direction_of(self, column=None, full_turn=None, for_each_group_in=None):
         """The average direction of a column of directions, angles or times of day, and how close together they are.
 
-        table.find_average_direction_of("current_direction", full_turn=360)   (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        table.find_average_direction_of("current_direction", full_turn=360)
         Directions cannot be averaged as plain numbers: the average of 350° and 10° is 0°
         (north), not 180°. full_turn= is required and says how big a full turn of your values
         is: 360 (degrees), 24 (hours of the day), 12 (months), 365 (days of the year) or
@@ -463,7 +464,8 @@ class PlaceWords:
     def find_variogram_of(self, column=None, x=None, y=None, of_kind="spherical", between=None):
         """A variogram: how different two values are, on average, at each distance apart.
 
-        table.find_variogram_of("zinc", x="east", y="north")   (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        table.find_variogram_of("zinc", x="east", y="north")
         Places close together usually have alike values; further apart they differ more, until
         beyond some distance (the range) they are unrelated. The variogram shows this: the
         semivariance (half the average squared difference) of all pairs of places in bins of
@@ -519,7 +521,8 @@ class PlaceWords:
     def find_return_levels_of(self, column=None, once_in=(10, 50, 100), values_above=None, sorted_by=None):
         """Return levels: the level reached on average once in 10, 50 or 100 years (extreme values).
 
-        table.find_return_levels_of("sea_level", once_in=[10, 50, 100])   (with sdata.get_example("sea_levels"))
+        table = sdata.get_example("sea_levels")
+        table.find_return_levels_of("sea_level", once_in=[10, 50, 100])
         A return level is the level reached on average once in a given number of years: the
         100-year level has a 1-in-100 chance of being reached in any one year (it can happen twice
         in a decade, or not in 200 years). Two ways:

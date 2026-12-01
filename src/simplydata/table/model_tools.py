@@ -175,8 +175,8 @@ class ModelToolWords:
                                in_order=None, comparing="each pair", within_each_group_in=None, over_range_of=None):
         """The average the model gives for each group, once the other columns are allowed for.
 
+        table = sdata.get_example("school")
         table.find_model_averages_of("marks", for_each_group_in="school", using=["hours", "breakfast"])
-        (with sdata.get_example("school"))
         The model is the one explain() fits from using= (for_each_group_in= is added if it is not in
         using=). Number columns are held at their averages and the other group columns are
         counted equally, so the groups are compared on an equal footing (adjusted averages,
@@ -525,7 +525,8 @@ class ModelToolWords:
                        with_seed=1):
         """Four pictures to check a model from explain(), as R plot(lm(...)).
 
-        table.check_model_of("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.check_model_of("marks", using=["hours", "breakfast"])
         1. Residuals against fitted values: the dots should lie in an even band around 0 with no
         curve (a curve means a straight line does not fit). 2. Normal Q-Q: the dots should lie
         on the line (the residuals follow a bell curve). 3. Scale-location: the line should be
@@ -788,7 +789,8 @@ class ModelToolWords:
     def show_rows_that_pull_model(self: _Same, column=None, using=None, outcome="numbers", grouped_by=None) -> _Same:
         """Show the rows that change a model from explain() the most (the table does not change).
 
-        table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])
         Each row's Cook's distance says how much all the model's effects would move without
         that row; rows above 4 / (number of rows), the usual rule of thumb, are shown, the
         biggest first, with their leverage (how unusual the row's values in using= are) and
@@ -938,8 +940,8 @@ class ModelToolWords:
                        in_order=None, check_on_left_out_rows=False, with_seed=1):
         """Does a bigger model explain the column better than a smaller one?
 
+        table = sdata.get_example("school")
         table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])
-        (with sdata.get_example("school"))
         Fits both models on the same rows (those with a value in every column of either model).
         When one model holds every column of the other (nested models), it tests whether the
         extra columns help, as R anova(m0, m1): an F test for outcome="numbers" (statsmodels

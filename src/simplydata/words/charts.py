@@ -20,7 +20,7 @@ from .._core import PHASES
 from .._data import frame_for, is_listlike
 from .._errors import SimplydataError, choice_error, column_error, friendly, suggest
 from .._memory_guard import keep_fewer, need_memory, pair_bytes, pairs
-from .._stats import SHOW, check_error, check_show, error_code, say_error
+from .._stats import SHOW, check_error, check_interval, check_show, error_code, say_error
 from . import _colour_scale as scales
 from . import second_cues as cues  # patterns, hollow dots, dashes and shapes (charts phase, batch 1)
 from ._helpers import (check, check_thickness, check_transparency, colour_role, default_colour,
@@ -374,7 +374,7 @@ def _draw_empty_cells(ctx, columns):
 
 # ---------------------------------------------------------------- bars
 def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=None, hatched=False,
-               pattern_colour=None, say_average=False):
+               pattern_colour=None, say_average=False, interval=None):
     group, fixed = colour_role(ctx.data, colour)
     how = SHOW[show]
     table, n = _frame(ctx, on_x="y" if sideways else "x", on_y="x" if sideways else "y",
@@ -429,7 +429,7 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
             else:
                 kw.update(x=n["x"], y=n["y"])
             kw["estimator"] = how
-            kw["errorbar"] = check_error("draw_bars", error, show)
+            kw["errorbar"] = check_error("draw_bars", error, show, interval)
             if error:
                 kw["capsize"] = 0.1
                 kw["err_kws"] = {"linewidth": 1.3}
@@ -564,6 +564,25 @@ def _draw_dashes(ctx, x, y, colour, width=0.8, thickness=None, transparency=None
 LINE_EMPTY_CELLS = ("leave out", "break the line")
 
 
+def check_smoothness(word, smoothness):
+    """smoothness= of draw_density and draw_violins (missing-pieces names, item 6, approved by Manish 2026-11-30): a
+    number above 0 that multiplies the usual bandwidth (seaborn bw_adjust=): bigger is smoother, as on the curve
+    words; 1 is the usual curve (Scott's rule, seaborn's own)."""
+    if smoothness is None:
+        return None
+    if (isinstance(smoothness, bool) or not isinstance(smoothness, (int, float, np.integer, np.floating))
+            or not math.isfinite(smoothness) or smoothness <= 0):
+        raise SimplydataError(f"smoothness= in .{word}() is a number above 0: 1 is the usual curve, 0.5 follows the "
+                              f"values more closely and 2 is smoother (seaborn bw_adjust=), not {smoothness!r}.")
+    return float(smoothness)
+
+
+def say_smoothness(smoothness):
+    print(f"Smoothness {smoothness:g}: the usual bandwidth (Scott's rule) times {smoothness:g}, so the curve is "
+          f"{'smoother' if smoothness > 1 else 'closer to the values' if smoothness < 1 else 'the usual one'} "
+          f"(seaborn bw_adjust={smoothness:g}).")
+
+
 def check_dash_pattern(dashed):
     """dashed=[6, 2] (your own dashes: on, off ... in points) -> a tuple; other values are left as they are."""
     if isinstance(dashed, (bool, str)) or dashed is None or not is_listlike(dashed):
@@ -578,7 +597,7 @@ def check_dash_pattern(dashed):
 
 def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None, thickness=None,
                 joined_by="straight lines", dotted=False, in_row_order=False, dots_every=None, colour_along=None,
-                empty_cells="leave out"):
+                empty_cells="leave out", interval=None, units=None):
     if colour_along is not None:
         return _draw_line_coloured_along(ctx, x, y, show, colour_along, transparency, thickness, joined_by,
                                          in_row_order, dots or dots_every is not None, dots_every)
@@ -594,7 +613,8 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
                                   dotted, dots_every)
     group, fixed = colour_role(ctx.data, colour)
     dash_column = dashed if isinstance(dashed, str) else None  # dashed="city": a dash pattern for each city
-    table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group, dashed=dash_column)
+    table, n = _frame(ctx, measure=SHOW[show], size_role="y", x=x, y=y, colour=group, dashed=dash_column,
+                      units=units)
     if joined_by not in ("straight lines", "steps"):
         # curves through the points: table/between.py, the engine of table.find_values_at()
         from .curves import draw_joined_lines, lines_colours
@@ -605,7 +625,9 @@ def _draw_lines(ctx, x, y, colour, show, error, dots, dashed, transparency=None,
         _remember(ctx, "lines", table, n, show=show)
         return
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax,
-              estimator=SHOW[show], errorbar=check_error("draw_lines", error, show))
+              estimator=SHOW[show], errorbar=check_error("draw_lines", error, show, interval))
+    if n["units"]:  # one_line_for_each="subject": seaborn units=, every line as it is
+        kw.update(units=n["units"], estimator=None, errorbar=None)
     by_number = _colour_by_number(ctx, table, n["colour"], "draw_lines")
     if by_number:  # many numbers (or chart.use_colour_scale): a colour scale with a colour bar (seaborn hue_norm=)
         cmap, norm, extend, _ = scales.scale_for(ctx, whole_column(table, n["colour"]), "draw_lines")
@@ -851,7 +873,7 @@ def _draw_ovals(ctx, table, n, share, fixed):
     ctx.store["ovals"] = ovals
 
 
-def _draw_dots(ctx, x, y, colour, size, shape, transparency=None, hollow=False, oval=None):
+def _draw_dots(ctx, x, y, colour, size, shape, transparency=None, hollow=False, oval=None, sizes_between=None):
     group, fixed = colour_role(ctx.data, colour)
     size_col = size if not isinstance(size, (int, float)) else None
     table, n = _frame(ctx, x=x, y=y, colour=group, size=size_col, shape=shape)
@@ -871,6 +893,8 @@ def _draw_dots(ctx, x, y, colour, size, shape, transparency=None, hollow=False, 
         kw["color"] = default_colour(ctx.settings, fixed)
     if isinstance(size, (int, float)):
         kw["s"] = size ** 2
+    if sizes_between is not None and n["size"] is not None:  # seaborn scatterplot(sizes=(15, 200))
+        kw["sizes"] = tuple(sizes_between)
     if transparency is not None:
         kw["alpha"] = opacity(transparency)
     # shapes: use_shapes() and the style "black and white" (charts phase, batch 1)
@@ -1145,6 +1169,7 @@ AVERAGE_BY_DEFAULT = _Normal("average")  # draw_bars(show=): "total" instead on 
 # ---------------------------------------------------------------- histogram
 HISTOGRAM_SHOW = ("count", "percent", "density")
 HISTOGRAM_DRAWN_AS = ("bars", "outline")  # drawn_as="outline" was steps=True (charts phase, batch 2)
+HISTOGRAM_OUT_OF = ("all rows",)  # out_of= of draw_histogram (missing-pieces names, item 23): seaborn common_norm=True
 
 
 def _width_edges(values, bin_width):
@@ -1208,7 +1233,7 @@ def _draw_back_to_back(ctx, table, n, bins, bin_width, show, transparency, thick
 
 def _draw_histogram(ctx, x, bins, colour, show="count", stacked=False, steps=False, cumulative=False,
                     bin_width=None, transparency=None, thickness=None, hatched=False, y=None, weights=None,
-                    back_to_back=False, pattern_colour=None):
+                    back_to_back=False, pattern_colour=None, side_by_side=False, out_of=None):
     if y is not None:  # a two-way histogram (charts phase, batch 2)
         from .more_charts import draw_histogram_2d
 
@@ -1228,8 +1253,8 @@ def _draw_histogram(ctx, x, bins, colour, show="count", stacked=False, steps=Fal
     if n["colour"]:
         # stacked: the stack adds up to all rows (100 % for percent); side by side, each
         # group's bars add up to 100 % (or have an area of 1), so groups of different size compare
-        kw["multiple"] = "stack" if stacked else "layer"
-        kw["common_norm"] = bool(stacked)
+        kw["multiple"] = "stack" if stacked else "dodge" if side_by_side else "layer"
+        kw["common_norm"] = bool(stacked) or out_of == "all rows"
     if steps:
         kw.update(element="step", fill=False)
     if transparency is not None:
@@ -1257,16 +1282,16 @@ INSIDE_BY_DEFAULT = _Normal("box")  # inside= not given: seaborn's own inner="bo
 
 
 def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, split=False, box_options=None,
-                inside=INSIDE_BY_DEFAULT, boxes_in_boxes=False):
+                inside=INSIDE_BY_DEFAULT, boxes_in_boxes=False, smoothness=None):
     columns = wide_columns(ctx.data, y)
     if columns is not None:  # y=["Jan", "Feb", "Mar"]: one box for each column (seaborn's wide table)
         long, group, values = _long_from_wide(ctx, x, columns)
         if x is None:  # the columns along x
             _draw_boxes(long, group, values, colour, violins, transparency, thickness, split, box_options, inside,
-                        boxes_in_boxes)
+                        boxes_in_boxes, smoothness)
         else:  # the columns as colour groups beside each other
             _draw_boxes(long, x, values, group, violins, transparency, thickness, split, box_options, inside,
-                        boxes_in_boxes)
+                        boxes_in_boxes, smoothness)
         _wide_names(ctx, long, group, values)
         return
     group, fixed = colour_role(ctx.data, colour)
@@ -1277,6 +1302,8 @@ def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, s
     kw.update(box_options or {})
     if inside is not INSIDE_BY_DEFAULT:  # inside= of draw_violins: seaborn violinplot(inner=)
         kw["inner"] = VIOLIN_INSIDE[inside]
+    if smoothness is not None:  # smoothness= of draw_violins: seaborn violinplot(bw_adjust=)
+        kw["bw_adjust"] = smoothness
     _seaborn_colours(kw, table, n, ctx, fixed)
     if n["colour"] and n["colour"] not in (n["x"], n["y"]):
         kw["gap"] = 0.1  # a little space between the boxes of one group
@@ -1413,11 +1440,15 @@ def _draw_all_dots(ctx, x, y, colour, transparency=None):
 
 
 # ---------------------------------------------------------------- density
-def _draw_density(ctx, x, colour, transparency=None, thickness=None, y=None, filled=False):
+def _draw_density(ctx, x, colour, transparency=None, thickness=None, y=None, filled=False, smoothness=None,
+                  out_of=None):
     group, fixed = colour_role(ctx.data, colour)
     table, n = _frame(ctx, x=x, y=y, colour=group)
-    # common_norm=False: each group's curve has area 1, so small groups are not squashed
-    kw = dict(data=table, x=n["x"], **_hue(table, n), ax=ctx.ax, common_norm=False)
+    # common_norm=False: each group's curve has area 1, so small groups are not squashed; out_of="all rows": the
+    # curves of all groups together have area 1 (seaborn common_norm=True)
+    kw = dict(data=table, x=n["x"], **_hue(table, n), ax=ctx.ax, common_norm=out_of == "all rows")
+    if smoothness is not None:  # smoothness=0.25: seaborn kdeplot(bw_adjust=0.25)
+        kw["bw_adjust"] = smoothness
     if filled:  # filled=True: seaborn kdeplot(fill=True)
         kw["fill"] = True
     # real-chains replay (row 834): a group whose values are all the same has no curve; seaborn's warning (with
@@ -2422,8 +2453,10 @@ class ChartWords:
     @friendly
     def draw_bars(self: _Same, x=None, y=None, colour=None, show=AVERAGE_BY_DEFAULT, error=None,
                   stacked=False, sideways=False, transparency=None, hatched=False, drawn_as="bars",
-                  pattern_colour=None, with_table_under=False) -> _Same:
-        """Bars. chart.draw_bars(x="name", y="marks") (with sdata.get_example("marks"))
+                  pattern_colour=None, with_table_under=False, interval=None) -> _Same:
+        """Bars.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_bars(x="name", y="marks")
 
         colour="class" gives each group its own colour, or colour="blue" one colour (also "Sky Blue", or
         colour=(0.1, 0.2, 0.5): red, green and blue from 0 to 1, as in matplotlib). A list or a column of colour
@@ -2432,7 +2465,10 @@ class ChartWords:
         "median", "total", "count", "smallest", "biggest" or "standard deviation". Without show=, a note says when
         bars are averages of several rows, and how many rows a bar holds (seaborn's barplot averages too).
         error="standard deviation", "standard error" or "confidence interval" adds error
-        bars (with show="average"); a line says which one was drawn.
+        bars (with show="average"); a line says which one was drawn. error="middle range" shows the middle 95 % of
+        the values themselves (from percentiles); interval=50 makes it the middle 50 % (seaborn errorbar=("pi", 50)),
+        and interval=99 makes error="confidence interval" a 99 % interval (seaborn errorbar=("ci", 99)):
+        chart.draw_bars(x="class", y="marks", error="middle range", interval=50).
         stacked=True puts groups on top of each other; stacked="percent" makes each stack 100 %, so the
         bars show shares of the total (show="total" is then the normal); sideways=True lays bars down.
         transparency=0.5 makes them half see-through (0 is solid).
@@ -2465,7 +2501,8 @@ class ChartWords:
         cues.check_switch("draw_bars", "hatched", hatched)
         show = check_show("draw_bars", show)
         check_error("draw_bars", error, show)
-        error = error_code("draw_bars", error)
+        error = error_code("draw_bars", error, allow_pi=True)
+        interval = check_interval("draw_bars", interval, error)
         x, y = single_list(x, y)
         if x is None:
             raise SimplydataError('.draw_bars() needs x=, for example chart.draw_bars(x="name", y="marks").')
@@ -2489,8 +2526,10 @@ class ChartWords:
         check(self._data, x=x, y=y, colour=group)
         self._need_axes("draw_bars")
         if error:
-            say_error(error)
+            say_error(error, interval=interval)
         extra = {} if pattern_colour is None else {"pattern_colour": pattern_colour}
+        if interval is not None:
+            extra["interval"] = interval
         if said_show is None and SHOW[show] == "mean":  # rows averaged without a word: say so when drawn
             extra["say_average"] = True
         self._add("bars", "draw", _draw_bars, x=x, y=y, colour=colour, show=show,
@@ -2507,8 +2546,10 @@ class ChartWords:
     def draw_lines(self: _Same, x=None, y=None, colour=None, show="average", error=None, with_dots=False, dashed=False,
                    thickness=None, transparency=None, joined_by="straight lines", dotted=False, in_row_order=False,
                    move_layer_by=None, with_dots_every=None, colour_changes_with=None,
-                   empty_cells="leave out") -> _Same:
-        """Lines. chart.draw_lines(x="month", y="temperature", colour="city") (with sdata.get_example("weather"))
+                   empty_cells="leave out", interval=None, one_line_for_each=None) -> _Same:
+        """Lines.
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_lines(x="month", y="temperature", colour="city")
 
         colour="city" draws one line per group; colour= a number column with more different numbers than there
         are colours for groups gives a colour scale with a colour bar instead (as seaborn does), and
@@ -2539,6 +2580,12 @@ class ChartWords:
         (chart.use_colour_scale(...) chooses the colours; steps=[...] colours it by bands, such as below and above 0).
         empty_cells="break the line" leaves a gap where a value is empty; normally ("leave out") the line joins
         the points on both sides of it.
+        error="middle range" shades the middle 95 % of the values themselves (from percentiles); interval=50 makes it
+        the middle 50 %, and interval=99 makes error="confidence interval" a 99 % interval (seaborn
+        errorbar=("pi", 50) and ("ci", 99)).
+        one_line_for_each="subject" draws one line for each subject, as it is (no average), coloured by colour= and
+        with no legend entry for each subject (seaborn lineplot(units="subject", estimator=None)):
+          chart.draw_lines(x="timepoint", y="signal", colour="region", one_line_for_each="subject")
         """
         from ..table.between import join_choice
 
@@ -2549,10 +2596,21 @@ class ChartWords:
         if SHOW[show] == "count":
             raise SimplydataError('.draw_lines() cannot use show="count". Use "average", "median" or "total".')
         check_error("draw_lines", error, show)
-        error = error_code("draw_lines", error)
+        error = error_code("draw_lines", error, allow_pi=True)
+        interval = check_interval("draw_lines", interval, error)
         x, y = single_list(x, y)
         if x is None or y is None:
             raise SimplydataError('.draw_lines() needs x= and y=, for example chart.draw_lines(x="month", y="temperature").')
+        if one_line_for_each is not None:
+            if not isinstance(one_line_for_each, str):
+                raise SimplydataError('one_line_for_each= is the column that names each line, such as '
+                                      f'one_line_for_each="subject", not {one_line_for_each!r}.')
+            check(self._data, one_line_for_each=one_line_for_each)
+            if (error or show != "average" or in_row_order or joined_by not in ("straight lines", "steps")
+                    or colour_changes_with is not None or empty_cells != "leave out"):
+                raise SimplydataError("one_line_for_each= draws every line as it is (no average), so it takes no "
+                                      "show=, error=, in_row_order=, colour_changes_with=, empty_cells= or curves "
+                                      "(joined_by= straight lines or steps).")
         group, _ = colour_role(self._data, colour)
         if isinstance(with_dots, np.bool_):  # NumPy's True and False (np.True_) are True and False
             with_dots = bool(with_dots)
@@ -2609,8 +2667,15 @@ class ChartWords:
                                   "show=, error= or joined_by=.")
         move_layer_by = check_move("draw_lines", move_layer_by)
         if error:
-            say_error(error, "Shaded band")
+            say_error(error, "Shaded band", interval)
         extra = {"in_row_order": True} if in_row_order else {}
+        if interval is not None:
+            extra["interval"] = interval
+        if one_line_for_each is not None:
+            lines = self._data[one_line_for_each].nunique()
+            print(f'One line for each "{one_line_for_each}" ({lines} lines), each drawn as it is, not averaged; '
+                  "colour= gives their colours (seaborn lineplot(units=..., estimator=None)).")
+            extra["units"] = one_line_for_each
         if move_layer_by:
             extra["move_layer_by"] = move_layer_by
         if with_dots_every is not None:
@@ -2626,8 +2691,10 @@ class ChartWords:
     @friendly(others={"with_ellipse": "with_oval"})
     def draw_dots(self: _Same, x=None, y=None, colour=None, size=None, shape=None, transparency=None,
                   hollow=False, show=None, error=None, move_layer_by=None, with_oval=None,
-                  packed_together=False) -> _Same:
-        """Dots (a scatter chart). chart.draw_dots(x="hours", y="marks") (with sdata.get_example("marks"))
+                  packed_together=False, sizes_between=None) -> _Same:
+        """Dots (a scatter chart).
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots(x="hours", y="marks")
 
         colour="class" colours dots by group. size="height" makes dots bigger for bigger
         values, or size=10 makes all dots that big. shape="subject" gives each group a shape.
@@ -2650,8 +2717,14 @@ class ChartWords:
         packed_together=True (with size= a column, and no x= or y=) draws a circle for each row, as big as its
         size, packed together without axes (packed bubbles); chart.write_names_on_dots("country") writes the names
         in the circles.
+        sizes_between=[15, 200] (with size= a column) makes the smallest value the smallest dot and the biggest
+        value the biggest, in seaborn's units: the area of a dot in square points (seaborn scatterplot(sizes=(15,
+        200)); size=10 on its own is a dot 10 points wide, an area of 100):
+          chart.draw_dots(x="total_bill", y="tip", size="size", sizes_between=[15, 200])
         """
         oval = self._oval_share(with_oval)
+        if sizes_between is not None:
+            sizes_between = self._sizes_between(sizes_between, size)
         transparency = check_transparency("draw_dots", transparency)
         move = check_move("draw_dots", move_layer_by)
         extra = {"move_layer_by": move} if move else {}
@@ -2708,9 +2781,30 @@ class ChartWords:
         if oval is not None:
             self._check_ovals(x, y, group)
             extra["oval"] = oval
+        if sizes_between is not None:
+            low, high = sizes_between
+            print(f'Dot sizes from {low:g} (the smallest "{size}") to {high:g} (the biggest), as areas in square points '
+                  f"(seaborn scatterplot(sizes=({low:g}, {high:g})))."
+            )
+            extra["sizes_between"] = sizes_between
         self._need_axes("draw_dots")
         return self._add("dots", "draw", _draw_dots, x=x, y=y, colour=colour, size=size, shape=shape,
                          transparency=transparency, hollow=hollow, **extra)
+
+    @staticmethod
+    def _sizes_between(sizes_between, size):
+        """sizes_between=[15, 200] of draw_dots (missing-pieces names, item 22, approved by Manish 2026-11-30)."""
+        if not isinstance(size, str):
+            raise SimplydataError("sizes_between= sets the smallest and the biggest dot when size= is a column, for "
+                                  'example chart.draw_dots(x="total_bill", y="tip", size="size", sizes_between=[15, '
+                                  "200]).")
+        pair = list(sizes_between) if is_listlike(sizes_between) and not isinstance(sizes_between, str) else None
+        if (pair is None or len(pair) != 2
+                or any(isinstance(v, bool) or not isinstance(v, (int, float, np.integer, np.floating)) for v in pair)
+                or not 0 <= pair[0] < pair[1]):
+            raise SimplydataError("sizes_between= is two numbers, the smallest dot first, such as sizes_between=[15, "
+                                  f"200] (areas in square points, as seaborn sizes=), not {sizes_between!r}.")
+        return [float(pair[0]), float(pair[1])]
 
     @staticmethod
     def _oval_share(with_oval):
@@ -2756,7 +2850,8 @@ class ChartWords:
     def draw_area(self: _Same, x=None, y=None, colour=None, stacked=False, transparency=None, thickness=None,
                   hatched=False, joined_by="straight lines", down_to=None, pattern_colour=None) -> _Same:
         """A line with the space under it coloured in.
-        chart.draw_area(x="year", y="population", colour="country") (with sdata.get_example("growth"))
+        chart = sdata.chart(sdata.get_example("growth"))
+        chart.draw_area(x="year", y="population", colour="country")
 
         colour="country" gives each group its own area; stacked=True piles the groups on top
         of each other, so the top edge shows the total; stacked="percent" makes each x 100 %, so the
@@ -2815,9 +2910,11 @@ class ChartWords:
     @friendly(renamed={"bins": "with_bins", "steps": ("drawn_as", {True: "outline", False: None})})
     def draw_histogram(self: _Same, x=None, with_bins=None, colour=None, show="count", stacked=False,
                        drawn_as="bars", cumulative=False, bin_width=None, transparency=None, thickness=None,
-                       y=None, hatched=False, weights=None, back_to_back=False, pattern_colour=None) -> _Same:
-        """Bars that count how many values fall in each range. chart.draw_histogram(x="marks", with_bins=10)
-        (with sdata.get_example("marks"))
+                       y=None, hatched=False, weights=None, back_to_back=False, pattern_colour=None,
+                       side_by_side=False, out_of=None) -> _Same:
+        """Bars that count how many values fall in each range.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_histogram(x="marks", with_bins=10)
 
         with_bins= is how many bars (normally 10), or a list of where each bar starts and ends;
         bin_width=5 makes every bar 5 wide instead.
@@ -2839,13 +2936,22 @@ class ChartWords:
         group's downwards from one line, in the same bins (a back-to-back histogram, or population pyramid; the
         numbers on the y axis have no minus sign): chart.draw_histogram(x="marks", colour="sex", back_to_back=True).
         The first group is the one listed first: numbers from small to big, words in the order they first appear.
+        side_by_side=True with colour= puts the bars of the groups next to each other in each bin, instead of over
+        each other (seaborn histplot(multiple="dodge")):
+          chart.draw_histogram(x="flipper_length_mm", colour="sex", side_by_side=True)
+        out_of="all rows" with colour= and show="density" or "percent" works out every group out of all the rows,
+        so the groups' bars together have an area of 1 (or make 100 %) and a small group stays small (seaborn
+        common_norm=True); normally each group is worked out on its own:
+          chart.draw_histogram(x="flipper_length_mm", colour="species", show="density", out_of="all rows")
         """
         transparency = check_transparency("draw_histogram", transparency)
         thickness = check_thickness("draw_histogram", thickness)
         self._check_choice("draw_histogram", "show", show, HISTOGRAM_SHOW)
         self._check_choice("draw_histogram", "drawn_as", drawn_as, HISTOGRAM_DRAWN_AS)
         self._yes_no("draw_histogram", stacked=stacked, cumulative=cumulative, hatched=hatched,
-                     back_to_back=back_to_back)
+                     back_to_back=back_to_back, side_by_side=side_by_side)
+        if out_of is not None:
+            self._check_choice("draw_histogram", "out_of", out_of, HISTOGRAM_OUT_OF)
         pattern_colour = check_pattern_colour("draw_histogram", pattern_colour, hatched)
         if hatched and drawn_as == "outline":
             raise SimplydataError('.draw_histogram() fills the bars with patterns with hatched=True, but '
@@ -2893,6 +2999,20 @@ class ChartWords:
             if (pd.to_numeric(self._data[weights], errors="coerce") < 0).any():
                 raise SimplydataError(f'weights="{weights}" says how many times each row counts, so it cannot hold '
                                       "numbers below 0.")
+        if side_by_side:
+            if stacked or back_to_back or y is not None:
+                raise SimplydataError("side_by_side=True puts the groups' bars next to each other, so stacked=, "
+                                      "back_to_back= and y= do not go with it. Choose one.")
+            if group is None or not isinstance(group, str):
+                raise SimplydataError("side_by_side=True puts the bars of the groups next to each other, so it needs "
+                                      'colour= a column, for example chart.draw_histogram(x="marks", colour="class", '
+                                      "side_by_side=True).")
+        if out_of is not None:
+            if group is None or not isinstance(group, str) or show == "count" or y is not None or back_to_back:
+                raise SimplydataError('out_of="all rows" works out the groups of colour= out of all the rows, so it '
+                                      'needs colour= a column and show="density" or "percent" (counts are counts '
+                                      'either way), for example chart.draw_histogram(x="marks", colour="class", '
+                                      'show="density", out_of="all rows").')
         if back_to_back:
             if stacked or cumulative or y is not None or drawn_as != "bars":
                 raise SimplydataError("back_to_back=True draws one group upwards and the other downwards, so "
@@ -2924,12 +3044,17 @@ class ChartWords:
                     f".draw_histogram(bin_width={bin_width:g}) would make more than 1000 bars for \"{x}\".\n"
                     "Choose a wider bin_width=.")
         self._need_axes("draw_histogram")
+        if out_of is not None:
+            print(f'Every group of "{group}" is worked out out of all the rows, so the bars of all the groups together '
+                  + ("have an area of 1" if show == "density" else "make 100 %")
+                  + " and a small group stays small (seaborn common_norm=True).")
         return self._add("histogram", "draw", _draw_histogram, x=x, bins=with_bins, colour=colour, show=show,
                          stacked=stacked, steps=drawn_as == "outline", cumulative=cumulative,
                          bin_width=None if bin_width is None else float(bin_width),
                          transparency=transparency, thickness=thickness, hatched=hatched, y=y,
                          **{k: v for k, v in (("weights", weights), ("back_to_back", back_to_back),
-                                              ("pattern_colour", pattern_colour)) if v is not None and v is not False})
+                                              ("pattern_colour", pattern_colour), ("side_by_side", side_by_side),
+                                              ("out_of", out_of)) if v is not None and v is not False})
 
     def _boxes_or_violins(self, word, x, y, colour, transparency=None, thickness=None, in_halves=False,
                           more=None):
@@ -2944,6 +3069,13 @@ class ChartWords:
         columns = self._wide_y(said, y, group, colour=colour, own_colours=x is not None, in_halves=in_halves)
         check(self._data, x=x, y=None if columns else y, colour=group)
         self._need_axes(said)
+        role, values = ("y", y) if y is not None else ("x", x)
+        empty = (word == "boxes" and not columns and isinstance(values, str) and values in self._data.columns
+                 and not self._data[values].notna().any())
+        if empty:  # matplotlib's boxplot fails on a column with no values at all (cross-talk sweep 2026-12-01, C7)
+            raise SimplydataError(f'.{said}() needs numbers in {role}=, but every cell of "{values}" is empty, so '
+                                  "there is no box to draw.\nPick a column that has values, or fill its empty cells "
+                                  "first if you know them.")
         if in_halves:  # charts phase, batch 2
             self._yes_no(said, in_halves=in_halves)
             if group is None:
@@ -3042,7 +3174,8 @@ class ChartWords:
                    with_average_mark=False, whiskers_reach=None, median=None, middle_half=None,
                    whisker_ends=None, drawn_as=None) -> _Same:
         """Boxes that show the middle half of the values and the median.
-        chart.draw_boxes(x="class", y="marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_boxes(x="class", y="marks")
 
         The line in the box is the median, the box holds the middle half of the values,
         the whiskers reach the rest, and lone dots are values far away from the others.
@@ -3108,9 +3241,10 @@ class ChartWords:
 
     @friendly(others={"split": "in_halves"})
     def draw_violins(self: _Same, x=None, y=None, colour=None, transparency=None, thickness=None,
-                     in_halves=False, inside=INSIDE_BY_DEFAULT, drawn_as=None) -> _Same:
-        """Shapes that are wide where many values are. chart.draw_violins(x="class", y="marks")
-        (with sdata.get_example("marks"))
+                     in_halves=False, inside=INSIDE_BY_DEFAULT, drawn_as=None, smoothness=None) -> _Same:
+        """Shapes that are wide where many values are.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_violins(x="class", y="marks")
 
         Each violin stops at the smallest and the largest value; the small box inside
         shows the middle half of the values.
@@ -3124,20 +3258,30 @@ class ChartWords:
         drawn_as="bars" draws each group as a histogram laid on its side and centred on its place, like a violin
         made of bars: 10 bins over the range of all the values, and the widest bar of all 0.8 of the room for a
         group, so the counts of the groups compare: chart.draw_violins(x="class", y="marks", drawn_as="bars").
+        smoothness= says how smooth the shapes are: 1 is usual, 0.5 follows the values more closely and 2 is
+        smoother (seaborn violinplot(bw_adjust=0.5)): chart.draw_violins(x="class", y="marks", smoothness=0.5)
         """
         if inside is not INSIDE_BY_DEFAULT:
             self._check_choice("draw_violins", "inside", inside, list(VIOLIN_INSIDE))
+        smoothness = check_smoothness("draw_violins", smoothness)
         if drawn_as is not None:
             self._check_choice("draw_violins", "drawn_as", drawn_as, ["bars"])
+            if smoothness is not None:
+                raise SimplydataError('smoothness= smooths the violin shapes; drawn_as="bars" draws histograms, '
+                                      "which have no smoothing. Leave out one of them.")
             return self._violin_bars(x, y, colour, transparency, thickness, in_halves, inside)
         more = {"inside": inside} if inside is not INSIDE_BY_DEFAULT else None
+        if smoothness is not None:
+            say_smoothness(smoothness)
+            more = {**(more or {}), "smoothness": smoothness}
         return self._boxes_or_violins("violins", x, y, colour, transparency, thickness, in_halves, more=more)
 
 
     @friendly
     def draw_count_bars(self: _Same, x=None, colour=None, sideways=False, transparency=None, stacked=False) -> _Same:
-        """Bars that count how many rows each group has. chart.draw_count_bars(x="fruit", colour="shop")
-        (with sdata.get_example("fruit"))
+        """Bars that count how many rows each group has.
+        chart = sdata.chart(sdata.get_example("fruit"))
+        chart.draw_count_bars(x="fruit", colour="shop")
 
         colour="shop" splits each bar by group; sideways=True lays the bars down.
         transparency=0.5 makes them half see-through (0 is solid).
@@ -3162,7 +3306,8 @@ class ChartWords:
     @friendly
     def draw_all_dots(self: _Same, x=None, y=None, colour=None, transparency=None, move_layer_by=None) -> _Same:
         """Every value as a dot, spread out so no dot hides another.
-        chart.draw_all_dots(x="class", y="marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_all_dots(x="class", y="marks")
 
         Good on top of .draw_boxes() or .draw_violins(), to show each value as well; there the dots are dark
         grey, so they stand out (colour= still chooses your own).
@@ -3184,7 +3329,9 @@ class ChartWords:
     @friendly
     def draw_dashes(self: _Same, x=None, y=None, colour=None, width=0.8, thickness=None, transparency=None,
                     move_layer_by=None) -> _Same:
-        """A short flat line for each value. chart.draw_dashes(x="class", y="marks") (with sdata.get_example("marks"))
+        """A short flat line for each value.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dashes(x="class", y="marks")
 
         Each value is a dash across its group's place on the x axis, so values that are the same lie on top of
         each other and the spread of each group shows at a glance (seaborn so.Dash; a strip of dots without the
@@ -3211,9 +3358,10 @@ class ChartWords:
 
     @friendly
     def draw_density(self: _Same, x=None, colour=None, transparency=None, thickness=None, y=None,
-                     filled=False) -> _Same:
-        """A smooth curve that is high where many values are. chart.draw_density(x="marks", colour="class")
-        (with sdata.get_example("marks"))
+                     filled=False, smoothness=None, out_of=None) -> _Same:
+        """A smooth curve that is high where many values are.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_density(x="marks", colour="class")
 
         colour="class" draws one curve per group; each curve has an area of 1.
         thickness=3 draws thicker curves; transparency=0.5 makes them half see-through.
@@ -3221,8 +3369,21 @@ class ChartWords:
         (two-way density contours).
         filled=True colours the area under each curve (or between the rings), as on draw_contour (seaborn
         kdeplot(fill=True), ggplot2 geom_density(fill=)): chart.draw_density(x="marks", colour="class", filled=True)
+        smoothness= says how smooth the curve is: 1 is the usual curve, smoothness=0.25 follows the values closely
+        and smoothness=2 is smoother (it multiplies the bandwidth: seaborn kdeplot(bw_adjust=0.25)), as on the
+        curve words, where bigger is smoother too: chart.draw_density(x="marks", smoothness=0.5)
+        out_of="all rows" with colour= works out every group out of all the rows, so the curves of all the groups
+        together have an area of 1 and a small group stays small (seaborn kdeplot(common_norm=True)):
+          chart.draw_density(x="marks", colour="class", out_of="all rows")
         """
         self._yes_no("draw_density", filled=filled)
+        smoothness = check_smoothness("draw_density", smoothness)
+        if out_of is not None:
+            self._check_choice("draw_density", "out_of", out_of, HISTOGRAM_OUT_OF)
+            if colour is None or not isinstance(colour_role(self._data, colour)[0], str):
+                raise SimplydataError('out_of="all rows" works out the groups of colour= out of all the rows, so it '
+                                      'needs colour= a column, for example chart.draw_density(x="marks", '
+                                      'colour="class", out_of="all rows").')
         transparency = check_transparency("draw_density", transparency)
         thickness = check_thickness("draw_density", thickness)
         if x is None:
@@ -3231,15 +3392,24 @@ class ChartWords:
         check(self._data, x=x, y=y, colour=group)
         _check_numbers(self._data, "draw_density", x=x, y=y)
         self._need_axes("draw_density")
+        extra = {"filled": True} if filled else {}
+        if smoothness is not None:
+            say_smoothness(smoothness)
+            extra["smoothness"] = smoothness
+        if out_of is not None:
+            print(f'Every group of "{colour}" is worked out out of all the rows, so the curves of all the groups '
+                  "together have an area of 1 and a small group stays small (seaborn common_norm=True).")
+            extra["out_of"] = out_of
         return self._add("density", "draw", _draw_density, x=x, colour=colour, transparency=transparency,
-                         thickness=thickness, y=y, **({"filled": True} if filled else {}))
+                         thickness=thickness, y=y, **extra)
 
     @friendly(renamed={"numbers": "with_numbers"})
     def draw_heatmap(self: _Same, x=None, y=None, value=None, with_numbers=False, cluster=False, transparency=None,
                      z=None, smoothed=False, with_true_spacing=False, only_non_zero=False, with_height_lines=False,
                      light_from=None, drawn_as="cells", in_rings=False) -> _Same:
         """A grid of coloured squares, one colour for each number.
-        chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True) (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)
 
         With no columns named, every number column of the table is used (rows are the
         table's rows): chart.draw_heatmap(with_numbers=True). x= and value= without y= draw one strip of
@@ -3350,7 +3520,9 @@ class ChartWords:
     @friendly
     def draw_map_of_empty_cells(self: _Same, columns=None) -> _Same:
         """A map of the empty cells: one row of the chart for each row of the table, one strip
-        for each column, with empty cells coloured. chart.draw_map_of_empty_cells() (with sdata.get_example("shop"))
+        for each column, with empty cells coloured.
+          chart = sdata.chart(sdata.get_example("shop"))
+          chart.draw_map_of_empty_cells()
 
         Under each column it says how many of its cells are empty. columns=["sales", "customers"]
         shows only those columns. A cell is empty when it is missing or holds only spaces.
@@ -3375,8 +3547,9 @@ class ChartWords:
     def draw_pie(self: _Same, labels=None, values=None, transparency=None, hatched=False, x=None, y=None,
                  hole=None, pattern_colour=None, break_down=None, by=None, with_lines_to_names=False,
                  grouped_by=None) -> _Same:
-        """A circle cut into slices, one slice per group. chart.draw_pie(labels="fruit", values="count")
-        (with sdata.get_example("fruit"))
+        """A circle cut into slices, one slice per group.
+        chart = sdata.chart(sdata.get_example("fruit"))
+        chart.draw_pie(labels="fruit", values="count")
 
         Without values= each slice shows how many rows have that label.
         transparency=0.3 makes the slices a little see-through (0 is solid).
@@ -3456,7 +3629,8 @@ class ChartWords:
     def draw_polar(self: _Same, angle=None, distance=None, colour=None, degrees=True, transparency=None, full_turn=None,
                    drawn_as="dots") -> _Same:
         """Dots on a round chart: how far round, and how far out.
-        chart.draw_polar(angle="wind_direction", distance="wind_speed", colour="city") (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")
 
         full_turn= says how big a full turn of the angles is: 360 (degrees), 24 (hours of the
         day), 12 (months) or "radians". With full_turn=, or when the angle column is named like a
@@ -3527,7 +3701,8 @@ class ChartWords:
                      value=None, with_numbers=None, with_decimals=None, hatched=False, only_at=None,
                      mark_side=None, pattern_colour=None, smoothed=False) -> _Same:
         """A map where each colour band joins places with the same height.
-        chart.draw_contour(x="east", y="north", z="height") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_contour(x="east", y="north", z="height")
 
         z= is the height (or depth, or temperature). The points can be a full grid or
         scattered; scattered points are joined up with straight lines in between. On a full grid, empty
@@ -3596,7 +3771,8 @@ class ChartWords:
                      with_height_lines=False, value=None, light_from=None, colour=None, with_height_bands=False,
                      triangles_from=None) -> _Same:
         """A 3D landscape: z= is how high the ground is.
-        chart.draw_surface(x="east", y="north", z="height") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_surface(x="east", y="north", z="height")
 
         The points can be a full grid or scattered; scattered points are joined up.
         chart.use_colour_scale(...) chooses the colours. transparency=0.3 makes it a little see-through.
@@ -3642,8 +3818,9 @@ class ChartWords:
 
     @friendly
     def draw_dots_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None) -> _Same:
-        """Dots floating in a 3D box. chart.draw_dots_3d(x="hours", y="height", z="marks", colour="class")
-        (with sdata.get_example("marks"))
+        """Dots floating in a 3D box.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_dots_3d(x="hours", y="height", z="marks", colour="class")
 
         colour="class" gives each group its own colour; a number column with many values
         gets a colour scale (chart.use_colour_scale(...) chooses it).
@@ -3714,7 +3891,8 @@ class ChartWords:
     def draw_qq_dots(self: _Same, column=None, for_each_group_in=None, transparency=None, thickness=None, distribution="normal",
                      against=None) -> _Same:
         """Dots that lie on a straight line when the values follow a normal (bell) curve.
-        chart.draw_qq_dots("marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_qq_dots("marks")
 
         Each value, smallest to biggest, is drawn against where it would be if the values
         were normal (a normal Q-Q plot, scipy.stats.probplot), with the straight line that
@@ -3760,7 +3938,8 @@ class ChartWords:
     @friendly
     def draw_cumulative_share(self: _Same, x=None, colour=None, transparency=None, thickness=None) -> _Same:
         """A line that climbs from 0 to 1: the share of values at or below each x.
-        chart.draw_cumulative_share(x="marks", colour="class") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_cumulative_share(x="marks", colour="class")
 
         Also called the empirical cumulative distribution (ECDF; seaborn's ecdfplot). It shows
         every value, needs no bins, and groups of any size compare directly: at marks = 50 a

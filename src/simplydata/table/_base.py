@@ -115,6 +115,20 @@ def counted(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
+def stable_sort(frame, columns, descending=False):
+    """Sort a narwhals frame with its own engine's stable sort, empty cells last: pandas sort_values(kind="stable",
+    na_position="last") or Polars sort(maintain_order=True, nulls_last=True). Rows that tie keep the order they came
+    in, from the parent package itself (no tiebreak of ours), and the frame stays in its own engine."""
+    columns = [columns] if isinstance(columns, str) else list(columns)
+    directions = [descending] * len(columns) if isinstance(descending, bool) else list(descending)
+    native = frame.to_native()
+    if frame.implementation.is_polars():
+        native = native.sort(columns, descending=directions, nulls_last=True, maintain_order=True)
+    else:
+        native = native.sort_values(columns, ascending=[not d for d in directions], kind="stable", na_position="last")
+    return nw.from_native(native, eager_only=True)
+
+
 def show(native):
     """Show a table nicely: a real table in Jupyter/VS Code, text elsewhere.
 

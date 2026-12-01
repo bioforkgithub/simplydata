@@ -334,6 +334,14 @@ def test_docstring_table_is_the_help_example_table(key):
         assert help_table and help_table.group(1) == named.group(1), key
 
 
+def test_the_docstring_table_pattern_still_finds_tables():
+    """The test above checks only the docstrings the pattern finds: after sdata.example became sdata.get_example the
+    pattern found none, and the test checked nothing. Many docstrings name their table, so it must find many."""
+    named = [k for k in KEYS if k not in learn.OPTIONS
+             and learn._TABLE.search(inspect.getdoc(learn._function(k)) or "")]
+    assert len(named) > 100, len(named)
+
+
 @pytest.mark.parametrize("key", KEYS)
 def test_every_docstring_example_runs_and_draws(key, tmp_path, monkeypatch, capsys):
     code = _doc_example_code(key)

@@ -114,6 +114,22 @@ def _patch_columns(shown, bins, values, labels, index) -> dict:
 
 
 # ---------------------------------------------------------------- numbers and grids
+
+def reading_places(x, count, step):
+    """x= of turn_into_running_area and sdata.find_area_under on readings (missing-pieces names, item 10): one place
+    for each reading, numbers going up (SciPy integrate's x=)."""
+    from ._base import to_array
+
+    places = np.asarray(to_array(x, "x=", f"{step}(x=places)"), dtype=float).ravel()
+    if places.size != count:
+        raise SimplydataError(f"x= needs one place for each reading: {count} readings, but {places.size} places.")
+    if np.isnan(places).any():
+        raise SimplydataError("x= has empty places; each reading needs its place.")
+    if np.any(np.diff(places) <= 0):
+        raise SimplydataError("x= needs the places going up, each bigger than the one before (sort the readings by "
+                              "their places first).")
+    return places
+
 class SharedWords3:
     @friendly
     def take_cube_root(self: _Same) -> _Same:
@@ -152,22 +168,38 @@ class SharedWords3:
 class NumberWords3:
     @friendly(renamed={"method": "test_method"})
     def turn_into_running_area(self: _Same, time_step=None, test_method="trapezoid", sampling_rate=None,
-                               fs=None) -> _Same:
+                               fs=None, x=None) -> _Same:
         """Turn readings into the area so far under their curve (a running integral). numbers.turn_into_running_area(time_step=60)
 
         A flow per second read every 60 seconds becomes the volume so far. The first number becomes 0 and the
         last is the whole area. test_method="trapezoid" (the default; SciPy integrate.cumulative_trapezoid,
         straight lines between readings) or "simpson" (cumulative_simpson). Undo with numbers.undo().
+        x= gives the place of each reading when they are not evenly spaced (SciPy cumulative_trapezoid(y, x=x)):
+          x = sdata.number_list([1, 3, 4]); y = x ** 2; y.turn_into_running_area(x=x)
         """
         from scipy import integrate
 
         key = str(test_method).strip().lower()
         if key not in RUNNING_AREA_METHODS:
             raise choice_error("turn_into_running_area", "test_method", test_method, list(RUNNING_AREA_METHODS))
-        x = np.asarray(self._values, dtype=float).ravel()
-        _no_empty(x, "turn_into_running_area")
-        if x.size < 2:
+        values = np.asarray(self._values, dtype=float).ravel()
+        _no_empty(values, "turn_into_running_area")
+        if values.size < 2:
             raise SimplydataError("turn_into_running_area() needs at least 2 readings.")
+        if x is not None:
+            if time_step is not None or sampling_rate is not None or fs is not None:
+                raise SimplydataError("x= gives the place of each reading, so the time step comes from it: leave out "
+                                      "time_step=, sampling_rate= and fs=.")
+            places = reading_places(x, values.size, "turn_into_running_area")
+            if key == "trapezoid":
+                out = integrate.cumulative_trapezoid(values, x=places, initial=0)
+            else:
+                out = integrate.cumulative_simpson(values, x=places, initial=0)
+            how, call = RUNNING_AREA_METHODS[key]
+            print(f"The area so far under {values.size} readings at the places in x= (from {places[0]:g} to "
+                  f"{places[-1]:g}), by {how} ({call}, with x=). The whole area is {out[-1]:.6g}.")
+            return self._change("running area", out)
+        x = values
         step, words = read_time_step(time_step, sampling_rate, fs, getattr(self, "_time_step", None),
                                      "turn_into_running_area")
         if time_step is None and sampling_rate is None and fs is None and getattr(self, "_time_step", None) is None:

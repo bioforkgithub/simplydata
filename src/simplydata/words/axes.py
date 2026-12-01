@@ -56,6 +56,14 @@ def tick_position(ax, axis, value):
 
 
 # ---------------------------------------------------------------- ranges
+def _space_around(ctx, space):
+    """set_space_around_data(0.2): matplotlib ax.margins(0.2) on every chart of the figure, then the limits worked
+    out again (an end fixed by set_range_x or set_range_y stays)."""
+    for ax in ctx.axes if ctx.axes else [ctx.ax]:
+        ax.margins(space)
+        ax.autoscale_view()
+
+
 def _range(ctx, axis, low, high):
     ax = ctx.ax
     get_lim = ax.get_xlim if axis == "x" else ax.get_ylim
@@ -785,6 +793,21 @@ class AxesWords:
         return self._replace(step, "axes", _range, axis=axis, low=low, high=high)
 
     @friendly
+    def set_space_around_data(self: _Same, amount=None) -> _Same:
+        """Space between the data and the edge of the chart. chart.set_space_around_data(0)
+
+        amount= is a share of the data's range on each side: 0 lets the data touch the edges, 0.2 leaves a fifth of
+        the range on each side (matplotlib ax.margins(0.2); matplotlib's own is 0.05). set_range_x and set_range_y
+        still fix the ends where they are used. Bars and histograms keep their foot on the axis, as in matplotlib.
+        """
+        if amount is None or isinstance(amount, bool) or not isinstance(amount, numbers.Real) \
+                or not np.isfinite(amount) or amount < 0:
+            raise SimplydataError("set_space_around_data() needs a share of the data's range, 0 or more: 0 lets the "
+                                  "data touch the edges and 0.2 leaves a fifth of the range on each side, for "
+                                  f"example chart.set_space_around_data(0.2) (you gave {amount!r}).")
+        return self._replace("space_around_data", "axes", _space_around, space=float(amount))
+
+    @friendly
     def set_range_x(self: _Same, low=None, high=None) -> _Same:
         """From where to where the x-axis goes. chart.set_range_x(0, 10)
 
@@ -1135,8 +1158,8 @@ class AxesWords:
         """A second y-axis on the right, for a column measured in other units.
 
         chart.draw_lines(x="month", y="temperature")
+        chart = sdata.chart(sdata.get_example("weather"))
         chart.add_second_y("rain", drawn_as="bars", labelled="Rain (mm)")
-        (with sdata.get_example("weather"))
 
         drawn_as= can be "lines", "bars" or "dots". It shares the x-axis with the chart before it.
         formula= writes the same values in other units on the right instead, with no new column:
@@ -1168,8 +1191,8 @@ class AxesWords:
 
         chart.draw_lines(x="month_number", y="temperature")
         chart.add_second_y("rain")
+        chart = sdata.chart(sdata.get_example("weather"))
         chart.add_third_y("wind_speed", labelled="Wind (m/s)")
-        (with sdata.get_example("weather"))
 
         It comes after add_second_y and takes the same options: drawn_as= "lines", "bars" or "dots", labelled=
         names its axis and colour= colours it (normal: a colour the other two do not use).

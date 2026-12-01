@@ -21,7 +21,8 @@ class SignalTableWords:
                          show="power", between=None, for_each_group_in=None) -> _Same:
         """Which repeating cycles (frequencies) a column holds over time, and how strong each is.
 
-        table.find_spectrum_of("signal", sorted_by="time")   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.find_spectrum_of("signal", sorted_by="time")
         sorted_by= is the time column (numbers or dates); it gives the order and the time between
         readings (dates: per day, or per month, quarter or year for calendar steps). Without it the
         rows are taken in table order and frequencies are in cycles per reading. The readings must be

@@ -56,6 +56,24 @@ from ._base import counted
 from .conditions import _empty_in
 from .rows import _NOT_GIVEN
 
+
+
+def _value_counts(frame, columns):
+    """count_each: each value (or combination) and its "count", biggest count first and ties in the order they first
+    appear, empty cells a value of their own, from the table's own engine: pandas value_counts(dropna=False), or
+    Polars group_by(maintain_order=True).len() then sort(descending=True, maintain_order=True), which gives the same
+    order. The frame stays in its own engine."""
+    native = frame.to_native()
+    if frame.implementation.is_polars():
+        native = (native.group_by(columns, maintain_order=True).len("count")
+                  .sort("count", descending=True, maintain_order=True))
+    elif len(columns) == 1:
+        native = native[columns[0]].value_counts(dropna=False).reset_index()
+    else:
+        native = native.value_counts(columns, dropna=False).reset_index()
+    return nw.from_native(native, eager_only=True)
+
+
 # word -> (start of the result column name, narwhals calculation)
 _SUMMARIES = {
     "find_average_of": ("average", lambda c: nw.col(c).mean()),
@@ -71,11 +89,15 @@ def _holds(column, said: str) -> str:
     """'The column "marks" now holds the averages.': a group summary of one column keeps the column's name (owner's
     decision D7, as pandas groupby()["marks"].mean() and Polars group_by().agg(pl.col("marks").mean())), and the
     sentence says what its values are now."""
+    return f'The column "{column}" now holds the {_plural(said)}.'
+
+
+def _plural(said: str) -> str:
     plural = {"average": "averages", "median": "medians", "total": "totals", "smallest": "smallest values",
               "biggest": "biggest values", "standard deviation": "standard deviations"}.get(said)
     if plural is None:
         plural = said[:-1] + "ies" if said.endswith("y") else said + "s"
-    return f'The column "{column}" now holds the {plural}.'
+    return plural
 
 
 CORRELATION_METHODS = ("pearson", "spearman", "kendall", "somers", "gamma",
@@ -1291,8 +1313,9 @@ class SummaryWords:
             if isinstance(column, str):
                 return _plain(result.item())
             return self._new_table(result)
-        if len(columns) == 1:  # owner's decision D7: the column keeps its own name, as pandas groupby().mean()
-            exprs = [make(columns[0]).alias(columns[0])]
+        # owner's decision D7 (one column) and D7 extended (several columns, 2026-11-30): each column keeps its own
+        # name, as pandas groupby()[cols].mean() and dplyr summarise(across())
+        exprs = [make(c).alias(c) for c in columns]
         result = self._grouped(frame, groups, exprs)
         self._note_empty(frame, columns)
         each = _each(groups, periods)
@@ -1300,7 +1323,8 @@ class SummaryWords:
             values = _say_groups(result._frame, groups, columns[0], periods)
             print(f'The {said} of "{columns[0]}" for each {each}: {values}. {_holds(columns[0], said)}')
         else:
-            print(f"The {said} of {_names(columns)} for each {each}: a new table with {len(result)} rows.")
+            print(f"The {said} of {_names(columns)} for each {each}: a new table with {len(result)} rows. "
+                  f"The columns {_names(columns)} now hold the {_plural(said)}.")
         _period_note(periods)
         return result
 
@@ -1453,7 +1477,9 @@ class SummaryWords:
                          resamples=9999, with_seed=1) -> _Same:
         """A confidence interval for any summary, from the bootstrap.
 
-        table.find_interval_of("marks", "median", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.find_interval_of("marks", "median", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         summary= is any one-number measure of find_summary_of() ("average", "median", "standard
@@ -1666,7 +1692,8 @@ class SummaryWords:
                         weights=None, with_totals=False):
         """The average (mean) of a column; empty cells are skipped.
 
-        table.find_average_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.find_average_of("marks", for_each_group_in="class")
         The options after the column are written with their names. find_average_of("marks", "class") still works
         for one release, with a note; with a number column second, find_average_of("marks", "hours"), it stops and
         shows both readings (the average of each column, or of marks for each hours value).
@@ -1677,7 +1704,8 @@ class SummaryWords:
         engines: local clock times before 1970 follow the main world time-zone data (IANA), the same on
         every computer):
         table.turn_into_dates("year")
-        table.find_average_of("population", for_each_group_in="year", every="year")   (with sdata.get_example("growth"))
+        table = sdata.get_example("growth")
+        table.find_average_of("population", for_each_group_in="year", every="year")
         interval=95 adds the 95 % confidence interval of each average (the t interval, as R
         t.test()) and gives back a table with the average, the interval and the count.
         weights="people" gives the weighted average: each row counts as much as its number in the
@@ -1714,7 +1742,8 @@ class SummaryWords:
                        weights=None, weight_kind="frequency"):
         """The middle number of a column once it is sorted; empty cells are skipped.
 
-        table.find_median_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.find_median_of("marks", for_each_group_in="class")
         across= and every= work as in find_average_of.
         interval=95 adds the 95 % confidence interval of each median: the exact interval from
         the order of the values (SciPy quantile_test, as R DescTools::MedianCI(method =
@@ -1747,7 +1776,8 @@ class SummaryWords:
     def find_total_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
         """All the numbers in a column added up; empty cells are skipped.
 
-        table.find_total_of("count", for_each_group_in="shop")   (with sdata.get_example("fruit"))
+        table = sdata.get_example("fruit")
+        table.find_total_of("count", for_each_group_in="shop")
         table.find_total_of("count", for_each_group_in="shop", across="fruit")   a cross table
         every="month" with a date column in for_each_group_in= gives the total of each month.
         Under a survey design (use_survey_design) it gives the estimated population total (R survey).
@@ -1771,7 +1801,8 @@ class SummaryWords:
     def find_smallest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
         """The smallest number in a column; empty cells are skipped.
 
-        table.find_smallest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.find_smallest_of("temperature", for_each_group_in="city")
         across= and every= work as in find_average_of.
         """
         column, extra = self._plain_columns("find_smallest_of", column, extra, for_each_group_in, across)
@@ -1784,7 +1815,8 @@ class SummaryWords:
     def find_biggest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
         """The biggest number in a column; empty cells are skipped.
 
-        table.find_biggest_of("temperature", for_each_group_in="city")   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.find_biggest_of("temperature", for_each_group_in="city")
         across= and every= work as in find_average_of.
         """
         column, extra = self._plain_columns("find_biggest_of", column, extra, for_each_group_in, across)
@@ -1799,7 +1831,8 @@ class SummaryWords:
         """How spread out the numbers are: the sample standard deviation (divide by n - 1).
 
         It is the same as pandas .std() and R sd(). Empty cells are skipped.
-        table.find_standard_deviation_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.find_standard_deviation_of("marks", for_each_group_in="class")
         across= and every= work as in find_average_of.
         interval=95 adds the 95 % confidence interval of each standard deviation (the chi-square
         interval of the variance from R DescTools::VarCI(), square-rooted; needs simplydata[r],
@@ -1831,7 +1864,8 @@ class SummaryWords:
                            interval=None, weights=None, weight_kind="frequency"):
         """The value below which a given percent of the numbers lie; empty cells are skipped.
 
-        table.find_percentile_of("marks", 90, for_each_group_in="class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.find_percentile_of("marks", 90, for_each_group_in="class")
         find_percentile_of("marks", 50) is the median, 25 and 75 the quartiles. Between two
         numbers it uses the usual linear rule (R quantile(type = 7), NumPy and pandas
         default). across= and every= work as in find_average_of.
@@ -1997,7 +2031,8 @@ class SummaryWords:
     def find_most_common_of(self, column=None, *extra, for_each_group_in=None, every=None):
         """The value that turns up most often (the mode), for numbers or text; empty cells are skipped.
 
-        table.find_most_common_of("days_absent", for_each_group_in="school")   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.find_most_common_of("days_absent", for_each_group_in="school")
         When values are tied, the smallest (first in order) is given and a note names the
         others. Without for_each_group_in= you get the value; with it a new table with, for each
         group, the most common value, how many rows have it, its percent of the group's
@@ -2076,9 +2111,11 @@ class SummaryWords:
     def count_rows(self, for_each_group_in=None, across=None, every=None, in_percent=False, with_totals=False):
         """How many rows the table has, or how many in each group.
 
-        table.count_rows(for_each_group_in="class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.count_rows(for_each_group_in="class")
         across= gives a cross table (pandas crosstab), one column per value:
-        table.count_rows(for_each_group_in="shop", across="fruit")   (with sdata.get_example("fruit"))
+        table = sdata.get_example("fruit")
+        table.count_rows(for_each_group_in="shop", across="fruit")
         in_percent=True gives percents (0 to 100) instead: of all rows, or with across= of
         each row of the cross table, so every row adds up to 100 %.
         every="month" with a date column in for_each_group_in= counts the rows of each month.
@@ -2142,27 +2179,55 @@ class SummaryWords:
         _period_note(periods)
         return result
 
+    def _count_combinations(self, columns):
+        """count_each(["class", "passed"]) (missing-pieces names, item 8): pandas df.value_counts(columns,
+        dropna=False) with the percent of all rows; empty cells are a value of their own, as for one column."""
+        self._need_columns(*columns)
+        clash = [c for c in columns if c in ("count", "percent")]
+        if clash:
+            raise SimplydataError(f'count_each() makes columns called "count" and "percent", so it cannot count a '
+                                  f'column called "{clash[0]}". Rename it first.')
+        total = len(self._frame)
+        result = (
+            _value_counts(self._frame, columns)
+            .with_columns(nw.col("count").cast(nw.Int64))
+            .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
+        )
+        names = ", ".join(f'"{c}"' for c in columns)
+        print(f"How many rows have each combination of {names} ({len(result)} combination"
+              f"{'' if len(result) == 1 else 's'}): {_say_groups(result, columns, 'count')}.")
+        return self._new_table(nw.maybe_reset_index(result))
+
     @friendly
     def count_each(self: _Same, column=None, interval=None, columns=None, in_order=None) -> _Same:
         """Each different value in a column, how many times it appears, and its percent.
 
         Biggest count first. Empty cells count as a value of their own, so the percents
         are out of all rows. Percents are rounded to 1 decimal place.
-        table.count_each("fruit")   (with sdata.get_example("fruit"))
+        table = sdata.get_example("fruit")
+        table.count_each("fruit")
         interval=95 adds a 95 % interval to each percent that holds for all of them at once
         (Sison and Glaz, statsmodels multinomial_proportions_confint, as R
         DescTools::MultinomCI()).
+        Several columns, count_each(["class", "passed"]), count each combination of their values, biggest count
+        first (pandas df.value_counts(["class", "passed"]), Polars group_by().len()); the cross table of two columns
+        is table.count_rows(for_each_group_in="class", across="passed").
         Answers on a scale (Likert items): columns= names the questions and in_order= the
         answers from the lowest to the highest; one row per question with the count and percent
         of each answer, the percent in the top two answers and the median answer:
+        table = sdata.get_example("course_feedback")
         table.count_each(columns=["teaching", "pace"], in_order=["strongly disagree", "disagree",
-        "neutral", "agree", "strongly agree"])   (with sdata.get_example("course_feedback"))
+        "neutral", "agree", "strongly agree"])
         """
         if columns is not None or in_order is not None:
             if interval is not None:
                 raise SimplydataError("interval= goes with one column without in_order=; for answers on a scale "
                                       "leave it out.")
             return self._count_answers(columns if columns is not None else column, in_order)
+        if isinstance(column, (list, tuple)) and len(column) >= 2 and all(isinstance(c, str) for c in column):
+            if interval is not None:
+                raise SimplydataError("interval= goes with one column; for combinations of columns leave it out.")
+            return self._count_combinations(list(column))
         if column is None:
             raise SimplydataError(
                 "count_each() needs one column name in quotes.\n"
@@ -2181,11 +2246,9 @@ class SummaryWords:
             )
         total = len(self._frame)
         result = (
-            self._frame.group_by([column], drop_null_keys=False)
-            .agg(nw.len().alias("count"))
+            _value_counts(self._frame, [column])
             .with_columns(nw.col("count").cast(nw.Int64))
             .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
-            .sort(["count", column], descending=[True, False], nulls_last=True)
         )
         kinds = len(result)
         print(f'How many rows have each "{column}" ({kinds} different value{"" if kinds == 1 else "s"}): '
@@ -2241,7 +2304,8 @@ class SummaryWords:
     def count_different_values_in(self, column=None, *extra, for_each_group_in=None, every=None):
         """How many different values a column has, or how many in each group.
 
-        table.count_different_values_in("name", for_each_group_in="class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.count_different_values_in("name", for_each_group_in="class")
         Empty cells are not counted (as pandas nunique()); a note says how many there were.
         Capital letters matter: "Apple" and "apple" are two values.
         """
@@ -2291,15 +2355,17 @@ class SummaryWords:
                                    ends_with=_NOT_GIVEN, is_empty=_NOT_GIVEN, interval_by="exact", capitals_matter=True):
         """What percent of the rows meet a condition, or each group's share.
 
-        table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class")
         With a condition (the same words as keep_rows_where: is_above, is_below, is_at_least, is_at_most,
         is_equal_to, is_not_equal_to, is_between, is_one_of, contains, starts_with, ends_with, is_empty):
         the percent of rows that meet it, out of the rows with a value in the column, with
         its 95 % confidence interval (Clopper-Pearson exact interval, as R binom.test).
         Without a condition:
         table.find_percent_of_rows_where(for_each_group_in="class")   each group's percent of all rows
+        table = sdata.get_example("fruit")
         table.find_percent_of_rows_where("count", for_each_group_in="shop")   each group's share of the total of a
-        column   (with sdata.get_example("fruit"))
+        column
         Percents go from 0 to 100. Without for_each_group_in= you get one number; with it a new table.
         interval_by= chooses the 95 % interval of a percent: "exact" (Clopper-Pearson, the default, as R
         binom.test()), "wilson" (Wilson score) or "agresti-coull"; the last two from statsmodels
@@ -2541,8 +2607,9 @@ class SummaryWords:
                         in_bins_of=None):
         """Several measures of one or more columns at once, in one tidy table.
 
+        table = sdata.get_example("marks")
         table.find_summary_of("marks", for_each_group_in="class", show=["average", "standard deviation", "count"])
-        (with sdata.get_example("marks")). Several columns: table.find_summary_of(["marks", "hours"]).
+        Several columns: table.find_summary_of(["marks", "hours"]).
         show= takes any of: "count" (numbers, empty cells left out), "average", "median",
         "total", "smallest", "biggest", "standard deviation" (sample, n - 1), "variance"
         (sample, n - 1), "standard error" (of the average), "confidence interval" (95 % t
@@ -2927,7 +2994,8 @@ class SummaryWords:
     def get_column(self, name=None) -> Numbers | list:
         """One column on its own: a column of numbers becomes sdata.number_list, any other a plain list.
 
-        marks = table.get_column("marks")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        marks = table.get_column("marks")
         then marks.find_average(), marks.start_chart() ... like any sdata.number_list. Empty cells become
         empty numbers. The table does not change.
         """
@@ -2962,7 +3030,9 @@ class SummaryWords:
                                  empty_cells="leave out", prior_width="medium"):
         """How strongly columns of numbers go up or down together, from -1 to 1.
 
-        table.find_correlation_between("hours", "marks")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.find_correlation_between("hours", "marks")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         test_method="pearson" (a straight-line link, the usual one), "spearman" (uses ranks,

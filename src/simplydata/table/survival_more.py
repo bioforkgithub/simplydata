@@ -45,9 +45,10 @@ class SurvivalMoreWords:
                             at_time_points=None) -> _Same:
         """The chance of having had the event by each time, when another event can come first (competing risks).
 
+        table = sdata.get_example("admissions")
+        table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
         table.find_risk_over_time(time="time", event="event", value="first_esbl", competing_with="discharged", for_each_group_in="ward")
-        (with sdata.get_example("admissions"), after table.add_time_and_event_columns(from_date="admitted",
-        event_date="first_esbl", competing_with="discharged")). time= is the time until the first event or the end of follow-up; event= is the column that says which
+        time= is the time until the first event or the end of follow-up; event= is the column that says which
         event happened; value= is the event you ask about and competing_with= the event (or a list) that can
         come first and stop it from happening. Every other value of event= counts as still followed without
         either event (censored), and the printout says how many rows each such value has. Prints, for each group
@@ -212,7 +213,8 @@ class SurvivalMoreWords:
                                    time="time", event="event", competing_with=None) -> _Same:
         """Add the time followed and whether the event happened, from date columns (person-time).
 
-        table.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="first_esbl")   (with sdata.get_example("admissions"))
+        table = sdata.get_example("admissions")
+        table.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="first_esbl")
         Follow-up runs from from_date= to the first of event_date=, to_date= and until= (a date for all rows,
         such as the end of the study). Adds two columns: "time" (from from_date= to that first date, in unit=
         "days", "weeks", "months" or "years") and "event": 1 when event_date= came first (on or before the

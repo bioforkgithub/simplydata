@@ -46,7 +46,8 @@ class TimeStepWords:
                           with_the=None) -> _Same:
         """Add a row for every date that is missing from a regular run of dates (other cells empty).
 
-        table.add_missing_dates("date", every="day", for_each_group_in="station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        table.add_missing_dates("date", every="day", for_each_group_in="station")
         every= is the step ("day", "week", "month", "hour", "15 minutes" ...); without it, the most
         common step between the dates, printed. for_each_group_in= fills each group's own run (the group's
         value is copied into the new rows). between=["2024-01-01", "2025-12-31"] also adds rows before
@@ -222,8 +223,9 @@ class TimeStepWords:
                             smoothness=None, alpha=None, span=None, half_life=None, com=None, interval=None) -> _Same:
         """Add a smoothed copy of a column: each value becomes a summary of its neighbours in time.
 
+        table = sdata.get_example("sensor")
         table.add_smoothed_column("signal_smoothed", from_column="signal", test_method="savitzky-golay", window=11, sorted_by="time")
-        (with sdata.get_example("sensor")). The methods and their options are those of
+        The methods and their options are those of
         numbers.smooth: "moving average" (weights=, ends=), "median" (R runmed, needs simplydata[r]),
         "savitzky-golay" (of_degree=), "exponential" (newest_weight=), "gaussian" (width=), "lowess" and
         "spline" (smoothness=; these two use the sorted_by values as x and allow uneven steps and empty

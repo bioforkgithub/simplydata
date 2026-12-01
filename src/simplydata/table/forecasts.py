@@ -110,8 +110,9 @@ class ForecastWords:
                  check_on_last=None, show="forecast", for_each_group_in=None) -> _Same:
         """Forecast the next values of a column, with an interval for each.
 
+        table = sdata.get_example("visitors")
         table.forecast("visitors", sorted_by="month", steps_ahead=12, repeats_every="year", for_each_group_in="museum")
-        (with sdata.get_example("visitors")). Gives back one row per future step: the sorted_by column carried
+        Gives back one row per future step: the sorted_by column carried
         on (months stay months), the forecast and its interval= (95 %) low and high. test_method=
         "exponential smoothing" (the default: Holt-Winters, a level, a trend unless trend=False, and a
         season with repeats_every=, season "added" or "multiplied"; R HoltWinters), "last value" (R
@@ -223,8 +224,9 @@ class ForecastWords:
                               order=None, seasonal_order=None, for_each_group_in=None) -> _Same:
         """Which forecast method would have done best on the last rows? (R forecast::accuracy)
 
+        table = sdata.get_example("visitors")
         table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
-        (with sdata.get_example("visitors")). Each method in test_method= is fitted on all but the last
+        Each method in test_method= is fitted on all but the last
         check_on_last= rows (12) and forecasts them; the methods are ranked by MASE, the average error
         divided by the average error of the simplest forecast inside the fitted rows (the same season
         last time with repeats_every=, otherwise the last value): below 1 is better than that. Also MAE
@@ -301,7 +303,8 @@ class ForecastWords:
     def find_change_points_in(self: _Same, column=None, sorted_by=None, change="average", penalty="mbic", for_each_group_in=None) -> _Same:
         """Find the points where the average of a column jumps to a new level (R changepoint, PELT).
 
-        table.find_change_points_in("nitrate", sorted_by="date", for_each_group_in="station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        table.find_change_points_in("nitrate", sorted_by="date", for_each_group_in="station")
         Splits the readings, in the order of sorted_by=, into pieces with their own average, and gives
         back one row per piece: where it starts and ends, how many readings, its average (and its
         standard deviation). change="average" (R changepoint::cpt.mean, after dividing the readings by

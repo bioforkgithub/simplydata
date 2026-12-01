@@ -210,8 +210,9 @@ class MetaWords:
                         estimates_are_ratios=None, p_values=None):
         """Combine the results of several studies into one (a meta-analysis), with how much they differ.
 
+        table = sdata.get_example("bcg")
         table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
-        out_of=["vaccinated", "unvaccinated"])   (with sdata.get_example("bcg"))
+        out_of=["vaccinated", "unvaccinated"])
         One row per study. Give one way in, each as columns of the table:
         counts: events=[first, second] and out_of=[first, second], the events and the people in
           the two groups of each study; show="risk ratios" (default), "odds ratios" or "risk

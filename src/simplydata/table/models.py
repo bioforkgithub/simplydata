@@ -287,6 +287,25 @@ def _design(data: dict, kinds: dict, levels: dict, terms: list[tuple], bases: di
     return np.column_stack(columns), labels, np.array(owner), parts_of
 
 
+# ---------------------------------------------------------------------------- the fit measures
+# The numbers of the fit lines of the printout (R squared, AIC, BIC, the model as a whole, the deviance, the variances
+# of a mixed model, the rows used: statsmodels res.rsquared, res.aic, res.bic, res.fvalue, res.nobs, res.deviance,
+# res.scale) travel with the result, and show="how well it fits" gives them back as a table of their own, one row
+# each (R broom::glance(); approved by Manish 2026-12-01). They are not rows of explain()'s table, which has one row
+# per term (statsmodels res.params, R broom::tidy()): D2a of 2026-11-30 put them there and mixed them into the effects.
+def _measure(model, name, value, **test):
+    """One fit measure (a row of the show="how well it fits" table), or a test of the model as a whole (test= its
+    statistic name, value, degrees of freedom and p-value)."""
+    if value is None:
+        return
+    value = float(value)
+    if not np.isfinite(value) and not test:
+        return
+    rows = model.setdefault("fit_rows", [])
+    rows[:] = [r for r in rows if r["term"] != name]  # a refit says it again: one row each
+    rows.append({"term": name, "value": value, **test})
+
+
 # ---------------------------------------------------------------------------- the fits
 def _least_squares(X, y, weights=None):
     """Least squares (R lm()) with statsmodels OLS, or WLS with precision weights (R lm(weights =)): beta,
@@ -1043,6 +1062,30 @@ class ModelWords:
             rows.append(row)
         keys = list(dict.fromkeys(k for r in rows for k in r))
         data = {key: [r.get(key, math.nan) for r in rows] for key in keys}
+        result = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+        # the fit measures of the printout travel with the result, for show="how well it fits" (not as rows)
+        object.__setattr__(result, "_fit_measures", list(model.get("fit_rows") or ()))
+        return result
+
+    def _fit_measures_table(self, result):
+        """show="how well it fits": the fit measures the printout said, one row each, in the order said (R
+        broom::glance(); statsmodels res.rsquared, res.aic ...): "measure", "value", and for the model as a whole its
+        test (statistic name, statistic, degrees of freedom, p-value)."""
+        measures = getattr(result, "_fit_measures", None)
+        if not measures:
+            raise SimplydataError('This kind of model gives no fit measures (R squared, AIC, BIC ...) to put in a '
+                                  'table, so show="how well it fits" has nothing to give back; the printout says what '
+                                  "there is. Leave show= out for the effects.")
+        tested = any("statistic" in m for m in measures)
+        rows = []
+        for m in measures:
+            row = {"measure": m["term"], "value": float(m["value"])}
+            if tested:
+                row.update({"statistic name": m.get("statistic name"), "statistic": m.get("statistic", math.nan),
+                            "degrees of freedom": m.get("degrees of freedom", math.nan),
+                            "p-value": m.get("p-value", math.nan)})
+            rows.append(row)
+        data = {key: [r[key] for r in rows] for key in rows[0]}
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     # ------------------------------------------------------------------ sentences
@@ -1207,6 +1250,7 @@ class ModelWords:
         """The printing of _report (see there)."""
         from scipy import stats
 
+        model["fit_rows"] = []  # the fit measures of this printout, in the order they are said
         coef = self._coefficients(model)
         tests = self._whole_column_tests(model)
         fit, kind, n, column = model["fit"], model["kind"], model["n"], model["column"]
@@ -1320,6 +1364,7 @@ class ModelWords:
                   f"{fitter}({formula} + {random}).")
         k = model["X"].shape[1] - 1
         if kind == "rlm":
+            _measure(model, "scale", fit["scale"])
             print(f"Scale (the typical distance of a row from the model, by the median absolute deviation): "
                   f"{_num(fit['scale'])}.")
         elif kind == "riskratio":
@@ -1331,15 +1376,22 @@ class ModelWords:
             y = model["y"]
             r2 = fit["r2"] if "r2" in fit else 1 - fit["rss"] / float(((y - y.mean()) ** 2).sum())
             adj = 1 - (1 - r2) * (n - 1) / fit["df"]
+            _measure(model, "R squared", r2)
+            _measure(model, "adjusted R squared", adj)
             line = (f"R squared = {r2:.3f} (adjusted {adj:.3f}): the model explains about {round(r2 * 100)} % of the "
                     f'differences in "{column}".')
             if k > 0 and fit.get("robust_whole"):
                 whole = fit["robust_whole"]
+                _measure(model, "model as a whole", whole["stat"], **{
+                    "statistic name": "F", "statistic": float(whole["stat"]), "degrees of freedom": float(k),
+                    "p-value": float(whole["p"])})
                 line += (f" The model as a whole (Wald F with robust errors = {_num(whole['stat'])}, df = {k} and "
                          f"{fit['df']}): {_p_clause(whole['p'], 'none of the columns truly mattered')}.")
             elif k > 0:
                 f = (r2 / k) / ((1 - r2) / fit["df"])
                 p = float(stats.f.sf(f, k, fit["df"]))
+                _measure(model, "model as a whole", f, **{"statistic name": "F", "statistic": float(f),
+                                                          "degrees of freedom": float(k), "p-value": p})
                 line += f" The model as a whole (F = {_num(f)}, df = {k} and {fit['df']}): {_p_clause(p, 'none of the columns truly mattered')}."
             print(line)
         elif kind == "gee":
@@ -1347,8 +1399,10 @@ class ModelWords:
             corr = model["grouping"]["corr"]
             line = f'{groups} groups in "{grouped_by}".'
             if corr != "independence":
+                _measure(model, "working correlation", fit["alpha"])
                 line += f" Working correlation between rows of a group: {_num(fit['alpha'])}."
             if model["outcome"] == "numbers":
+                _measure(model, "scale", fit["scale"])
                 line += f" Scale (variance) {_num(fit['scale'])}."
             print(line + " The effects are averages over the whole population of groups, not for one group.")
             if groups < 20:
@@ -1387,20 +1441,32 @@ class ModelWords:
                 print("Note: R lme4 warned that the fit did not settle fully; check the results or use fewer columns.")
         elif kind != "mixed":
             null = fit["null_deviance"]
+            _measure(model, "residual deviance", fit["deviance"])
+            _measure(model, "deviance with no columns", null)
+            if fit.get("alpha") is not None and kind == "negbin":
+                _measure(model, "dispersion (alpha)", fit["alpha"])
             line = (f"Residual deviance {_num(fit['deviance'])} on {fit['df']} df (with no columns: {_num(null)} on "
                     f"{n - 1} df).")
             if k > 0 and fit.get("robust_whole"):
                 whole = fit["robust_whole"]
+                _measure(model, "model as a whole", whole["stat"], **{
+                    "statistic name": "chi-square", "statistic": float(whole["stat"]), "degrees of freedom": float(k),
+                    "p-value": float(whole["p"])})
                 line += (f" The model as a whole (Wald chi-square with robust errors = {_num(whole['stat'])}, df = {k}): "
                          f"{_p_clause(whole['p'], 'none of the columns truly mattered')}.")
             elif kind not in ("quasipoisson", "gamma", "quasibinomial") and k > 0:
                 change = null - fit["deviance"]
                 p = float(stats.chi2.sf(change, k))
+                _measure(model, "model as a whole", change, **{
+                    "statistic name": "chi-square", "statistic": float(change), "degrees of freedom": float(k),
+                    "p-value": p})
                 line += (f" The model as a whole (likelihood-ratio chi-square = {_num(change)}, df = {k}): "
                          f"{_p_clause(p, 'none of the columns truly mattered')}.")
             print(line)
         else:
             between, within = fit["between"], fit["within"]
+            _measure(model, "variance between groups", between)
+            _measure(model, "variance within groups", within)
             icc = between / (between + within)
             groups = len(set(model["groups"].tolist()))
             crossed = (model.get("grouping") or {}).get("crossed")
@@ -1451,6 +1517,7 @@ class ModelWords:
                 print("Note: the fit did not settle fully (statsmodels warned about convergence); check the results "
                       "or use fewer columns.")
         print(self._fit_block(model))
+        _measure(model, "rows", n)  # the rows the model used, last of the fit measures (statsmodels res.nobs)
         for line in self._option_lines(model):
             print(line)
         if fit.get("robust") and kind != "riskratio":
@@ -1547,6 +1614,8 @@ class ModelWords:
                 try:
                     nakagawa = nakagawa_r(model)
                 except RMissing:
+                    _measure(model, "AIC", aic)
+                    _measure(model, "BIC", bic)
                     return (fit_line({"aic": aic, "bic": bic}, which=which) + "\nThe R squared is left out: for "
                             'mixed models it comes from R performance (needs R: pip install "simplydata[r]").')
                 except SimplydataError:  # R itself stopped (the refit or performance): no R squared, said plainly
@@ -1560,6 +1629,13 @@ class ModelWords:
             else:
                 start = "no R squared for this model"
                 method = "R performance::r2_nakagawa() cannot give one for it"
+            if nakagawa is not None and len(nakagawa) == 2 and np.all(np.isfinite(nakagawa)):
+                _measure(model, "R squared from the columns alone", nakagawa[1])
+                _measure(model, "R squared with the groups", nakagawa[0])
+        elif kind != "lm" and fit.get("llnull"):
+            _measure(model, "pseudo R squared", 1 - llf / fit["llnull"])
+        _measure(model, "AIC", aic)
+        _measure(model, "BIC", bic)
         return fit_line({"aic": aic, "bic": bic}, start=start, which=which, method=method)
 
     @staticmethod
@@ -1687,7 +1763,8 @@ class ModelWords:
                 against=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
-        table.explain("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.explain("marks", using=["hours", "breakfast"])
         outcome="numbers" (the default): linear model by least squares (R lm()).
         outcome="yes or no": logistic regression, odds ratios (R glm(family = binomial)).
         outcome="counts": Poisson regression, rate ratios (R glm(family = poisson));
@@ -1797,7 +1874,18 @@ class ModelWords:
         (R-hat above 1.01), when there are too few effective draws (below 400) or divergent transitions.
         check_model_of(..., test_method="bayesian") draws the posterior predictive check. Needs R (rstanarm, a large
         optional package).
+        show="how well it fits" gives back the fit measures instead, one row each with "measure" and "value": R
+        squared, adjusted R squared, the model as a whole with its test, AIC, BIC and the rows used (or the deviance
+        and a pseudo R squared, the variances of a mixed model ...), as R broom::glance() and statsmodels
+        res.rsquared, res.aic; the effects table itself has one row per term:
+          table = sdata.get_example("school")
+          table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
         """
+        from .models_extra import asks_for_fit_table
+
+        if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
+            given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}
+            return self._fit_measures_table(self.explain(**given))
         if self._survey_on():
             self._survey_only("explain", locals(), ("column", "using", "outcome"))
             return self._survey_explain(column, using, outcome)
@@ -2017,7 +2105,10 @@ class ModelWords:
             from .anova_tables import report
 
             more = report(model, table_of_tests)
-        return self._term_table(model, coef, tests, more_rows=more)
+        result = self._term_table(model, coef, tests, more_rows=more)
+        # new.add_predicted_column("marks", using=result) predicts from this model (missing-pieces names, item 9)
+        object.__setattr__(result, "_explained", model)
+        return result
 
     # ------------------------------------------------------------------ the S3a options
     def _read_options(self, step, outcome, grouped_by, empty_cells, time, out_of, link, test_type, own_slope_for,
@@ -2870,10 +2961,12 @@ class ModelWords:
     # ------------------------------------------------------------------ add_predicted_column
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_predicted_column(self: _Same, column=None, using=None, outcome="numbers", name=None, grouped_by=None,
-                             start=None, between=None, weights=None, for_each_group_in=None, interval=None, for_new_rows=False) -> _Same:
+                             start=None, between=None, weights=None, for_each_group_in=None, interval=None, for_new_rows=False,
+                             show=None) -> _Same:
         """Add a column with the value the model predicts for each row.
 
-        table.add_predicted_column("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.add_predicted_column("marks", using=["hours", "breakfast"])
         The same model as explain() with the same options: outcome="numbers" gives the fitted
         value (R fitted(lm(...))), outcome="yes or no" the chance of yes from 0 to 1 and
         outcome="counts" the expected count (R fitted(glm(...))). With grouped_by= the
@@ -2892,9 +2985,33 @@ class ModelWords:
         whose left-hand column is empty (as R predict(nls(...), newdata)):
         table.add_predicted_column("population = a * exp(b * (year - 2000))", for_each_group_in="country")
         using= a fit_formula() result takes its values instead of fitting again.
+        using= an explain() result predicts from that model for the rows of this table, new rows included, without
+        fitting again (statsmodels res.predict(new) and get_prediction(new).summary_frame(), R predict(m, newdata));
+        interval= and for_new_rows= work as above:
+          result = table.explain("marks", using=["hours"]); new = sdata.table({"hours": [2, 6, 10]})
+          new.add_predicted_column("marks", using=result)
+        show="residuals" adds what is left over after the prediction instead, "residual of marks": the value minus
+        the predicted value (statsmodels res.resid, R residuals(m, type = "response")); "left over" means the same:
+          table.add_predicted_column("marks", using=["hours"], show="residuals")
         """
         step = "add_predicted_column"
+        if show is not None:
+            show = self._prediction_show(show)
+        if getattr(using, "_explained", None) is not None:
+            if show is not None:
+                raise SimplydataError('show="residuals" needs the values of the column itself; with using= an explain() '
+                                      "result, give the columns instead: table.add_predicted_column(\"marks\", "
+                                      'using=["hours"], show="residuals").')
+            return self._predict_from_result(column, using, name, interval, for_new_rows, outcome, grouped_by,
+                                             start, between, weights, for_each_group_in)
+        if hasattr(using, "_frame") and isinstance(column, str) and "=" not in column:
+            raise SimplydataError("using= takes the columns of the model, a fit_formula() result, or an explain() "
+                                  "result of a model with one kind of fit (least squares or a generalised linear "
+                                  "model, no grouped_by=, curves or imputation); this result holds no such model.")
         if isinstance(column, str) and "=" in column:
+            if show is not None:
+                raise SimplydataError('show="residuals" is for a model from explain(); for a formula, '
+                                      "table.fit_formula() gives the residuals.")
             if interval is not None or for_new_rows:
                 raise SimplydataError("interval= and for_new_rows= are for a model from explain(); for a formula, "
                                       "table.fit_formula() prints the uncertainty of its values.")
@@ -2918,13 +3035,19 @@ class ModelWords:
             step, column, using, outcome, grouped_by, "leave out")
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         if name is None:
-            name = f"predicted {column}"
+            name = f"residual of {column}" if show == "residuals" else f"predicted {column}"
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
         replaced = [name] if name in self._columns else []  # run again: replaced, as pandas df[name] = ... (chain sweep)
         if name in names:
             raise SimplydataError(f'There is already a column called "{name}", and the model reads it. Choose another '
                                   "name with name=.")
+        if show == "residuals":
+            if interval is not None or for_new_rows:
+                raise SimplydataError('show="residuals" adds what is left over in each row; interval= and '
+                                      "for_new_rows= are for the predicted values. Leave them out.")
+            if name == f"predicted {column}":
+                name = f"residual of {column}"
         level = self._interval_level(interval, for_new_rows, outcome, grouped_by)
         # "predicted marks 95 % CI low", or "... 95 % prediction low" for one new row: the house pattern "<thing> 95 % CI low"
         kind = "prediction" if for_new_rows else "CI"
@@ -2933,6 +3056,11 @@ class ModelWords:
         keep = ~np.any([missing[nm] for nm in names], axis=0)
         model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep)
         columns = [model["fit"]["fitted"]]
+        if show == "residuals":  # what is left over: the value minus the fitted value (statsmodels res.resid)
+            observed = np.asarray(model["y"], dtype=float)
+            if model.get("fit", {}).get("trials") is not None:  # yes out of tries: on the scale of the shares
+                observed = observed / np.asarray(model["fit"]["trials"], dtype=float)
+            columns = [observed - np.asarray(model["fit"]["fitted"], dtype=float)]
         if level:
             columns += self._prediction_ends(model, level, for_new_rows)
         base = nw.maybe_reset_index(self._frame)
@@ -2951,6 +3079,9 @@ class ModelWords:
                "glmm": "generalised linear mixed model"}[model["kind"]]
         empty = len(keep) - model["n"]
         yes = f"; {model['yes_words']}" if model["yes_words"] else ""
+        if show == "residuals":
+            what = (f"what is left over after the prediction (the value minus {what}; statsmodels res.resid, R "
+                    'residuals(type = "response"))')
         print(f'Added "{name}": {what} of "{column}" from {_list_words(_quoted(v) for v in variables)} '
               f"({how}, {model['n']} rows{yes})." + (f" {empty} rows with an empty cell stay empty." if empty else "")
               + (f" This replaced the column{'s' * (len(replaced) > 1)} {', '.join(chr(34) + c + chr(34) for c in replaced)}."
@@ -2969,6 +3100,103 @@ class ModelWords:
                       "varies more: for_new_rows=True gives the prediction interval.")
         return self._change(f'add predicted column "{name}" ({column} from {", ".join(pieces)}, {outcome})',
                             base.with_columns(*new))
+
+    @staticmethod
+    def _prediction_show(show):
+        """show= of add_predicted_column: "residuals" (missing-pieces names, D4), "left over" its everyday name."""
+        plain = " ".join(show.strip().lower().split()) if isinstance(show, str) else show
+        if plain in ("residuals", "residual", "left over"):
+            return "residuals"
+        raise SimplydataError(f'show= in add_predicted_column() is "residuals" (what is left over after the '
+                              f'prediction; "left over" means the same), not {show!r}. Leave it out for the predicted '
+                              "values.")
+
+    def _predict_from_result(self, column, result, name, interval, for_new_rows, outcome, grouped_by, start, between,
+                             weights, for_each_group_in):
+        """add_predicted_column(using=<explain result>): the model of that result, on the rows of this table
+        (statsmodels res.predict(new) and get_prediction(new), R predict(m, newdata))."""
+        step = "add_predicted_column"
+        model = result._explained
+        given = [k for k, v in (("outcome", outcome != "numbers"), ("grouped_by", grouped_by is not None),
+                                ("start", start is not None), ("between", between is not None),
+                                ("weights", weights is not None), ("for_each_group_in", for_each_group_in is not None))
+                 if v]
+        if given:
+            raise SimplydataError(f"using= an explain() result takes the model as it was fitted, so "
+                                  f"{', '.join(k + '=' for k in given)} cannot change it here.")
+        if column is not None and column != model["column"]:
+            raise SimplydataError(f'This explain() result explains "{model["column"]}", not "{column}": write '
+                                  f'table.add_predicted_column("{model["column"]}", using=result).')
+        column = model["column"]
+        if model["kind"] not in ("lm", "binomial", "poisson", "negbin", "gamma") or model.get("splines") \
+                or model.get("time") is not None or model.get("out_of") is not None \
+                or model.get("weights") is not None or (model.get("fit") or {}).get("robust"):
+            raise SimplydataError("using= an explain() result predicts from a model fitted by least squares or a "
+                                  "generalised linear model without grouped_by=, with_knots=, time=, out_of=, "
+                                  "weights= or robust_errors=; for "
+                                  "this one give the columns again: table.add_predicted_column(\"marks\", "
+                                  'using=["hours"]).')
+        variables, kinds, levels = model["variables"], model["kinds"], model["levels"]
+        missing_columns = [v for v in variables if v not in self._columns]
+        if missing_columns:
+            raise SimplydataError(f"The model reads {_list_words(_quoted(v) for v in missing_columns)}, which "
+                                  f"{'is' if len(missing_columns) == 1 else 'are'} not in this table.")
+        frame = self._frame
+        keep = np.ones(len(frame), dtype=bool)
+        data = {}
+        for v in variables:
+            if kinds[v] == "number":
+                if not frame.schema[v].is_numeric():
+                    raise SimplydataError(f'The model read "{v}" as numbers, but here it holds text.')
+                values = frame[v].cast(nw.Float64).to_numpy().astype(float)
+                keep &= ~np.isnan(values)
+            else:
+                values = np.array(frame[v].to_list(), dtype=object)
+                keep &= np.array([not _missing(x) for x in values], dtype=bool)
+                unseen = sorted({_label(x) for x, k in zip(values, keep) if k} - {_label(x) for x in levels[v]})
+                if unseen:
+                    raise SimplydataError(f'"{v}" has {_list_words(_quoted(u) for u in unseen[:5])} here, which the '
+                                          "model never saw, so it has no effect for "
+                                          f"{'it' if len(unseen) == 1 else 'them'} (statsmodels and R stop too).")
+            data[v] = values
+        kept = {v: data[v][keep] for v in variables}
+        X, labels, _, _ = _design(kept, kinds, levels, model["terms"])
+        if labels != list(model["labels"]):  # pragma: no cover - the same terms and levels give the same columns
+            raise SimplydataError("The new rows do not make the model's columns.")
+        level = self._interval_level(interval, for_new_rows, model["outcome"], None)
+        if name is None:
+            name = f"predicted {column}"
+        if not isinstance(name, str) or not name.strip():
+            raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
+        fitted = self._statsmodels_fit(model)
+        frame_new = fitted.get_prediction(X).summary_frame(alpha=1 - (level or 0.95))
+        columns = [np.asarray(frame_new["mean"], dtype=float)]
+        kind_word = "prediction" if for_new_rows else "CI"
+        ends = [f"{name} {level * 100:g} % {kind_word} {end}" for end in ("low", "high")] if level else []
+        if level:
+            which = "obs" if for_new_rows else "mean"
+            columns += [np.asarray(frame_new[f"{which}_ci_lower"]), np.asarray(frame_new[f"{which}_ci_upper"])]
+        replaced = [c for c in [name] + ends if c in self._columns]
+        base = nw.maybe_reset_index(frame)
+        new = []
+        for label, found in zip([name] + ends, columns):
+            values = [None] * len(keep)
+            for i, value in zip(np.flatnonzero(keep), found):
+                values[i] = float(value)
+            new.append(nw.new_series(label, values, nw.Float64, backend=base.implementation))
+        empty = int((~keep).sum())
+        print(f'Added "{name}": the value of "{column}" the explain() model predicts for each of these '
+              f"{int(keep.sum())} rows, from {_list_words(_quoted(v) for v in variables)} (the model fitted on "
+              f"{model['n']} rows, not fitted again; statsmodels res.predict(new), R predict(m, newdata))."
+              + (f" {empty} rows with an empty cell stay empty." if empty else "")
+              + (f" This replaced the column{'s' * (len(replaced) > 1)} {', '.join(chr(34) + c + chr(34) for c in replaced)}."
+                 if replaced else ""))
+        if level:
+            print(f'Added "{ends[0]}" and "{ends[1]}": the {level * 100:g} % '
+                  + ("prediction interval, where one new row would fall" if for_new_rows else
+                     "confidence interval of the predicted average")
+                  + " (statsmodels get_prediction().summary_frame()).")
+        return self._change(f'add predicted column "{name}" (from an explain() result)', base.with_columns(*new))
 
     @staticmethod
     def _interval_level(interval, for_new_rows, outcome, grouped_by):

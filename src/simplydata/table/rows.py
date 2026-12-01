@@ -923,7 +923,8 @@ class RowWords:
     def describe_columns(self):
         """Describe every column: its kind, empty cells, smallest, biggest and average.
 
-        table.describe_columns()   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.describe_columns()
         """
         import pandas as pd
 
@@ -966,7 +967,8 @@ class RowWords:
     def count_empty_cells_in(self, columns=None, show=None):
         """Show how many empty cells each column has, or only the columns you name.
 
-        table.count_empty_cells_in()   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.count_empty_cells_in()
         table.count_empty_cells_in("sales") counts only that column, and
         table.count_empty_cells_in(["sales", "customers"]) only those columns.
         show="patterns" gives one row for each pattern of empty cells (which columns are empty
@@ -1171,7 +1173,8 @@ class RowWords:
                      matches_pattern=None, capitals_matter=True) -> _Same:
         """Keep only these columns: by name (in the order you list them), a run of names, or by kind.
 
-        table.keep_columns("name", "marks")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_columns("name", "marks")
         table.keep_columns("hours", to="height") keeps a run of columns, both ends included;
         of_kind="number" (or "text", "date", "true/false", the kinds describe_columns() prints)
         keeps every column of that kind; starts_with=, ends_with=, contains= (plain text, capital
@@ -1195,7 +1198,8 @@ class RowWords:
                        matches_pattern=None, capitals_matter=True) -> _Same:
         """Remove these columns: by name, a run of names, or by kind.
 
-        table.remove_columns("height")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_columns("height")
         The same ways as keep_columns: remove_columns("hours", to="marks"), remove_columns(of_kind="text"),
         remove_columns(starts_with="wind"), remove_columns(matches_pattern="^wind_"), and capitals_matter=False.
         """
@@ -1219,7 +1223,8 @@ class RowWords:
     def rename_column(self: _Same, old=None, to=None) -> _Same:
         """Give a column a new name.
 
-        table.rename_column("marks", to="score")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.rename_column("marks", to="score")
         """
         example = 'table.rename_column("marks", to="score")'
         self._need_one_column("rename_column", old, example)
@@ -1338,7 +1343,8 @@ class RowWords:
                         capitals_matter=True, time_of_day_between=_NOT_GIVEN, is_one_of_most_common=_NOT_GIVEN) -> _Same:
         """Keep only the rows that match a condition.
 
-        table.keep_rows_where("marks", is_above=50)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_rows_where("marks", is_above=50)
         table.keep_rows_where("marks > 50 and class == 'A'")   a written condition
         Plain words: is_above, is_below, is_at_least, is_at_most, is_equal_to, is_not_equal_to,
         is_between=[low, high] (both ends included), is_one_of=[...], contains, starts_with,
@@ -1392,7 +1398,8 @@ class RowWords:
                           capitals_matter=True, is_one_of_most_common=_NOT_GIVEN) -> _Same:
         """Remove the rows that match a condition (the opposite of keep_rows_where).
 
-        table.remove_rows_where("subject", is_equal_to="English")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_rows_where("subject", is_equal_to="English")
         table.remove_rows_where("marks < 40 or hours < 2")   a written condition
         Same conditions as keep_rows_where; is_between=[low, high] includes both ends. A row whose
         cell is empty is never removed by a comparison on that cell (use is_empty=True).
@@ -1407,6 +1414,40 @@ class RowWords:
         cond, words, note, said, why = self._where("remove_rows_where", column, options, extra, capitals_matter)
         return self._filter(f"remove rows where {words}", ~cond, kept_word=False, note=note, said=said, why=why,
                             step="remove_rows_where")
+
+    @friendly(pointers=CAPITALS_POINTERS)
+    def turn_into_yes_or_no(self: _Same, column=None, *extra, is_above=_NOT_GIVEN, is_below=_NOT_GIVEN,
+                            is_at_least=_NOT_GIVEN, is_at_most=_NOT_GIVEN, is_equal_to=_NOT_GIVEN,
+                            is_not_equal_to=_NOT_GIVEN, is_between=_NOT_GIVEN, is_one_of=_NOT_GIVEN, contains=_NOT_GIVEN,
+                            starts_with=_NOT_GIVEN, ends_with=_NOT_GIVEN, is_empty=_NOT_GIVEN, is_after=_NOT_GIVEN,
+                            is_before=_NOT_GIVEN, matches_pattern=_NOT_GIVEN, capitals_matter=True) -> _Same:
+        """Turn a column into yes or no values (True and False): yes where the cell passes the test.
+
+        table = sdata.get_example("school")
+        table.turn_into_yes_or_no("passed", is_equal_to="yes")
+        The same conditions as keep_rows_where (is_above=, is_equal_to=, is_one_of=, contains= ...); the rows stay, only
+        the column changes. An empty cell is no (False), as on numbers.turn_into_yes_or_no, unless is_empty=True
+        (pandas df["passed"] == "yes", Polars pl.col("passed") == "yes"). A new yes/no column next to the old one:
+        table.add_column("good", "marks > 60"). Undo with table.undo().
+        """
+        example = 'table.turn_into_yes_or_no("passed", is_equal_to="yes")'
+        self._need_one_column("turn_into_yes_or_no", column, example)
+        options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
+                       not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, contains=contains,
+                       starts_with=starts_with, ends_with=ends_with, is_empty=is_empty, after=is_after, before=is_before,
+                       matches_pattern=matches_pattern)
+        if extra or all(v is _NOT_GIVEN for v in options.values()):
+            raise SimplydataError(".turn_into_yes_or_no() needs the column and one condition, such as "
+                                  f"is_equal_to=\"yes\" or is_above=50.{_example(example)}")
+        cond, words, note, said, why = self._where("turn_into_yes_or_no", column, options, (), capitals_matter)
+        values = self._frame.select(nw.when(cond).then(nw.lit(True)).otherwise(nw.lit(False)).alias(column))[column]
+        yes = int(values.sum())
+        empty = self._count(self._empty(column)) if is_empty is _NOT_GIVEN else 0
+        print(f'"{column}" is now yes or no values: yes in {yes} of {_rows(len(values))}, where {said or words}'
+              + (f"; {empty} empty cell{'s are' if empty != 1 else ' is'} no" if empty else "") + ".")
+        if note:
+            print(note)
+        return self._change(f"turn {column} into yes or no ({words})", self._frame.with_columns(values))
 
     def _place_in_group(self, keys, from_end=False):
         """Each row's place inside its group, counting from 0 (from the last row with from_end=True): pandas
@@ -1438,7 +1479,8 @@ class RowWords:
     def keep_first_rows(self: _Same, n=5, for_each_group_in=None) -> _Same:
         """Keep only the first rows, of the whole table or of each group.
 
-        table.keep_first_rows(10)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_first_rows(10)
         for_each_group_in= keeps the first rows of each group, in the order the rows are in now, so
         after sort_by it keeps the best of each group (pandas groupby().head(), Polars group_by().head()):
           table.sort_by("marks", biggest_first=True)
@@ -1461,7 +1503,8 @@ class RowWords:
     def keep_last_rows(self: _Same, n=5, for_each_group_in=None) -> _Same:
         """Keep only the last rows, of the whole table or of each group.
 
-        table.keep_last_rows(10)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_last_rows(10)
         for_each_group_in= keeps the last rows of each group (pandas groupby().tail(), Polars
         group_by().tail()); the rows keep their order in the table:
           table.keep_last_rows(1, for_each_group_in="name")   each child's last row
@@ -1483,12 +1526,15 @@ class RowWords:
     def keep_random_rows(self: _Same, n=None, for_each_group_in=None, percent=None, with_seed=None) -> _Same:
         """Keep some rows picked at random; give a seed to get the same rows every time.
 
-        table.keep_random_rows(10, with_seed=1)   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_random_rows(10, with_seed=1)
         for_each_group_in= picks the rows within each group (a stratified random sample):
         table.keep_random_rows(2, for_each_group_in="class", with_seed=1)   2 rows from each class
         percent=10 keeps 10 % of the rows (of each group, with for_each_group_in=), rounded as pandas
         rounds (half to even), and at least 1 row of every group: table.keep_random_rows(percent=50, for_each_group_in="class", with_seed=1)
-        Underneath: pandas sample() and groupby().sample(), with random_state=with_seed.
+        Underneath: pandas sample() and groupby().sample(), with random_state=with_seed. A number of rows on the
+        fast engine comes from Polars sample(seed=), another generator, so the same seed keeps other rows there
+        (a note says so).
         """
         step = "keep_random_rows"
         example = "table.keep_random_rows(10, with_seed=1)"
@@ -1522,8 +1568,11 @@ class RowWords:
             if n > before:
                 print(f"The table has only {_rows(before)}, so all of them are kept.")
                 n = before
-            new = self._frame.sample(n=n, seed=seed)
+            new = self._frame.sample(n=n, seed=seed)  # pandas sample(random_state=) / Polars sample(seed=)
             print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
+            if seed is not None and self._engine == "Polars":  # owner's engine policy (c), cross-talk sweep 2026-12-01
+                print("Note: the fast engine (Polars) picks random rows with its own generator, so this seed keeps "
+                      "other rows than on the normal engine (pandas); fast=False gives pandas' rows.")
             return self._change(f"keep {n} random rows{said_seed}", new)
         if isinstance(for_each_group_in, str):
             groups = [for_each_group_in]
@@ -1588,7 +1637,8 @@ class RowWords:
     def remove_duplicate_rows(self: _Same, columns=None, keep="first") -> _Same:
         """Remove rows that repeat an earlier row, or that repeat it in the columns you name.
 
-        table.remove_duplicate_rows(columns=["name"])   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_duplicate_rows(columns=["name"])
         keep= says which copy stays: "first" (the normal choice), "last", or "none" (every row that
         repeats goes, the first copy too), as pandas drop_duplicates(keep=) and Polars unique(keep=):
           table.remove_duplicate_rows(columns=["name"], keep="last")
@@ -1702,7 +1752,8 @@ class RowWords:
     def remove_rows_with_empty_cells_in(self: _Same, column=None) -> _Same:
         """Remove rows with an empty cell (in any column, or only in the column you name).
 
-        table.remove_rows_with_empty_cells_in("sales")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.remove_rows_with_empty_cells_in("sales")
         """
         if column is None:
             names, what = self._columns, "remove rows with an empty cell"
@@ -1720,10 +1771,11 @@ class RowWords:
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def fill_empty_cells_in(self: _Same, column=None, with_value=None, with_the=None, sorted_by=None, for_each_group_in=None,
-                            in_rows_where=None, from_column=None) -> _Same:
+                            in_rows_where=None, from_column=None, at_most_in_a_row=None) -> _Same:
         """Fill the empty cells of a column with a value, or with the average, median, value above or value below.
 
-        table.fill_empty_cells_in("customers", with_the="median")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.fill_empty_cells_in("customers", with_the="median")
         A list of columns fills each of them: table.fill_empty_cells_in(["sales", "customers"], with_value=0).
         with_the="line between neighbours" fills each gap on the straight line between the
         filled cells just before and just after it (linear interpolation). It follows the rows
@@ -1749,8 +1801,15 @@ class RowWords:
         with_the="average" with for_each_group_in= fills each gap with the average of its own group
         (pandas fillna(df.groupby("shop")["customers"].transform("mean")), Polars fill_null(pl.col().mean().over())):
           table.fill_empty_cells_in("customers", with_the="average", for_each_group_in="shop")
+        with_the="median" with for_each_group_in= does the same with each group's median (pandas
+        groupby().transform("median")):
+          table.fill_empty_cells_in("customers", with_the="median", for_each_group_in="shop")
         With no column named, every number column is filled (as pandas df.fillna(df.mean(numeric_only=True))), and
         the sentence names them: table.fill_empty_cells_in(with_the="median").
+        at_most_in_a_row=1 with with_the="value above" (or "value below") fills at most 1 empty cell of each run of
+        empty cells, counted from the filled cell it copies; the rest of a longer run stays empty (pandas
+        ffill(limit=1), Polars forward_fill(limit=1)):
+          table.fill_empty_cells_in("sales", with_the="value above", at_most_in_a_row=1)
         """
         if column is None and from_column is None:  # real-chains names (approved by Manish 2026-11-30, D9)
             column = self._every_number_column("fill_empty_cells_in", [for_each_group_in, sorted_by])
@@ -1759,10 +1818,21 @@ class RowWords:
             return self._each_column("fill_empty_cells_in", column, given)
         example = 'table.fill_empty_cells_in("marks", with_the="average")'
         self._need_one_column("fill_empty_cells_in", column, example)
+        if at_most_in_a_row is not None:
+            choice = str(with_the).strip().lower() if with_the is not None else None
+            if (isinstance(at_most_in_a_row, bool) or not isinstance(at_most_in_a_row, numbers.Integral)
+                    or at_most_in_a_row < 1):
+                raise SimplydataError("at_most_in_a_row= is how many empty cells of a run to fill, a whole number "
+                                      f"such as at_most_in_a_row=1, not {at_most_in_a_row!r}.")
+            if (choice not in ("value above", "value below") or sorted_by is not None
+                    or for_each_group_in is not None or from_column is not None):
+                raise SimplydataError('at_most_in_a_row= goes with with_the="value above" or "value below" (without '
+                                      "sorted_by= and for_each_group_in=), for example "
+                                      'table.fill_empty_cells_in("sales", with_the="value above", at_most_in_a_row=1).')
         if in_rows_where is not None:
             return self._only_in_rows("fill_empty_cells_in", column, in_rows_where, lambda: self.fill_empty_cells_in(
                 column, with_value=with_value, with_the=with_the, sorted_by=sorted_by,
-                for_each_group_in=for_each_group_in, from_column=from_column))
+                for_each_group_in=for_each_group_in, from_column=from_column, at_most_in_a_row=at_most_in_a_row))
         if from_column is not None:
             return self._fill_from_column(column, from_column, with_value, with_the, sorted_by, for_each_group_in)
         if (with_value is None) == (with_the is None):
@@ -1780,14 +1850,15 @@ class RowWords:
             if choice in ("value above", "value below") and (sorted_by is not None or for_each_group_in is not None):
                 return self._fill_down_in_groups(column, choice, sorted_by, for_each_group_in)
             # real-chains replay (approved by Manish 2026-11-30): the average of each group (pandas
-            # groupby().transform("mean")); the median of each group was not approved, so it is still refused
-            if choice == "average" and for_each_group_in is not None and sorted_by is None:
-                return self._fill_with_group_summary(column, "average", for_each_group_in)
+            # groupby().transform("mean")), and the median of each group (approved the same day, pandas
+            # groupby().transform("median"))
+            if choice in ("average", "median") and for_each_group_in is not None and sorted_by is None:
+                return self._fill_with_group_summary(column, choice, for_each_group_in)
         if sorted_by is not None or for_each_group_in is not None:
             raise SimplydataError(
                 'sorted_by= and for_each_group_in= go with with_the="line between neighbours" (or "curve between '
                 'neighbours"), and with with_the="value above" or "value below"; for_each_group_in= alone also goes '
-                'with with_the="average".'
+                'with with_the="average" or "median".'
                 + _example('table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date")',
                            "shop")
             )
@@ -1813,12 +1884,17 @@ class RowWords:
                 new_col, how = nw.when(empty).then(nw.lit(float(value))).otherwise(col), f"the {choice}"
             else:
                 strategy = "forward" if choice == "value above" else "backward"
-                new_col, how = nw.when(~empty).then(col).fill_null(strategy=strategy), f"the {choice}"
+                new_col, how = (nw.when(~empty).then(col).fill_null(strategy=strategy, limit=at_most_in_a_row),
+                                f"the {choice}")
+                if at_most_in_a_row is not None:
+                    how += f", at most {at_most_in_a_row} in a row"
         before = self._count(empty)
         new = self._frame.with_columns(new_col.alias(column))
         after = _count_in(new, _empty_in(new, column))
         print(f"Filled {_cells(before - after)} in {column}."
-              + (f" {_cells(after)} stayed empty (nothing to copy from)." if after else ""))
+              + (f" {_cells(after)} stayed empty (nothing to copy from"
+                 + (f", or more than {at_most_in_a_row} in a row" if at_most_in_a_row is not None else "") + ")."
+                 if after else ""))
         return self._change(f"fill empty cells in {column} with {how}", new)
 
     def _every_number_column(self, step, leave_out=()):
@@ -2010,7 +2086,8 @@ class RowWords:
     def turn_into_numbers(self: _Same, column=None, show_problems=False) -> _Same:
         """Turn a column into numbers; cells that are not numbers become empty.
 
-        table.turn_into_numbers("marks")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_numbers("marks")
         Understands 12.5, -3, 1e3, 1 200 and 1,200 (thousands) and 12,5 (decimal comma).
         show_problems=True first shows the cells that would become empty, with their row and text (such as
         "<0.5" or "n.d."), and leaves the table as it is, so you can fix them first (as pandas
@@ -2050,6 +2127,56 @@ class RowWords:
         self._report_failed(column, "numbers", values)
         print(f"{column} is now numbers.")
         return self._change(f"turn {column} into numbers", self._frame.with_columns(values))
+
+    @friendly(others={"unit": "counted_in"})
+    def turn_into_lengths_of_time(self: _Same, column=None, counted_in=None) -> _Same:
+        """Turn a column into lengths of time, such as 2 hours or 30 minutes. table.turn_into_lengths_of_time("wait")
+
+        Text such as "2 hours", "30 minutes", "1 day 3 hours", "1.5 h" or "01:30:00" is read as pandas
+        pd.to_timedelta reads it (Polars keeps them as pl.Duration); cells that are not a length of time become
+        empty, and the sentence says how many. counted_in="seconds" turns numbers into lengths of time
+        ("minutes", "hours", "days", "weeks" and "milliseconds" too). Lengths of time add to dates
+        (table.add_column("end", "start + wait")) and can be added up. Undo with table.undo().
+        """
+        import pandas as pd
+
+        example = 'table.turn_into_lengths_of_time("wait")'
+        self._need_one_column("turn_into_lengths_of_time", column, example)
+        units = {"seconds": "s", "minutes": "min", "hours": "h", "days": "D", "weeks": "W", "milliseconds": "ms"}
+        kind = self._kind_of(column)
+        values = self._frame[column].to_pandas()
+        if kind == "number":
+            if counted_in is None:
+                raise SimplydataError(f'"{column}" holds numbers, so say what they count: counted_in="seconds" (or '
+                                      '"minutes", "hours", "days" ...), as pandas pd.to_timedelta(x, unit="s").'
+                                      + _example(f'table.turn_into_lengths_of_time("{column}", counted_in="seconds")'))
+            if counted_in not in units:
+                raise choice_error("turn_into_lengths_of_time", "counted_in", counted_in, list(units))
+            found = pd.to_timedelta(values.astype("float64"), unit=units[counted_in])
+            how = f"numbers of {counted_in}"
+        else:
+            if counted_in is not None:
+                raise SimplydataError(f'counted_in= says what numbers count; "{column}" holds {kind} values, which '
+                                      "say their own units (\"2 hours\").")
+            if kind == "date":
+                raise SimplydataError(f'"{column}" holds dates, which are points in time, not lengths of time. The '
+                                      'time between two dates: table.add_column("days", by_subtracting=["end", '
+                                      '"start"]).')
+            text = values.astype(object).where(values.notna(), None)
+            found = pd.to_timedelta(text.map(lambda v: v.strip() if isinstance(v, str) else v), errors="coerce")
+            how = "text"
+        failed = int((found.isna() & values.notna()).sum())
+        found = found.rename(column).reset_index(drop=True)
+        if self._frame.implementation.is_polars():
+            import polars as pl
+
+            new = nw.from_native(pl.from_pandas(found), series_only=True)
+        else:
+            new = nw.from_native(found, series_only=True)
+        print(f'{column} is now lengths of time, read from {how} (pandas pd.to_timedelta).'
+              + (f" {failed} cell{'s were' if failed != 1 else ' was'} not a length of time and "
+                 f"{'are' if failed != 1 else 'is'} now empty." if failed else ""))
+        return self._change(f"turn {column} into lengths of time", self._frame.with_columns(new.alias(column)))
 
     def _utc_times(self, column):
         """turn_into_dates on text whose every filled cell is a date and time with its UTC offset (ISO 8601, such as
@@ -2119,7 +2246,8 @@ class RowWords:
     def turn_into_dates(self: _Same, column=None, order=None, written_like=None, from_unix_seconds=False) -> _Same:
         """Turn a column into dates; cells that are not dates become empty.
 
-        table.turn_into_dates("year")   (with sdata.get_example("growth"))
+        table = sdata.get_example("growth")
+        table.turn_into_dates("year")
         Understands 2026-03-15, 15/03/2026, 15.03.2026, 15 March 2026, March 15, 2026, 2026-03 and 2026.
         Times with their UTC offset (2024-03-01T10:00:00Z, 2024-03-01 12:00:00+02:00) become times on the UTC
         clock. Dates without a time are kept as dates and times at midnight on both engines, so a pandas and a
@@ -2196,13 +2324,15 @@ class RowWords:
     def turn_into_text(self: _Same, column=None, written_like=None) -> _Same:
         """Turn a column into text.
 
-        table.turn_into_text("month_number")   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.turn_into_text("month_number")
         Dates become text such as 2026-03-15. written_like= gives an example date written the way
         you want them: written_like="31.12.2026" gives 15.03.2026 for 15 March, and
         written_like="March 31, 2026" gives March 15, 2026 (the day must be above 12, so it is not
         taken for the month; days and months are written with two digits, 03). As pandas
         dt.strftime("%d.%m.%Y") and Polars dt.to_string("%d.%m.%Y"); % codes work too:
-          table.turn_into_text("date", written_like="31.12.2026")   (with sdata.get_example("shop"))
+          table = sdata.get_example("shop")
+          table.turn_into_text("date", written_like="31.12.2026")
         Times with a time zone are written by Polars on both engines: local clock times before 1970
         follow the main world time-zone data (IANA), the same on every computer.
         """
@@ -2255,7 +2385,8 @@ class RowWords:
     def turn_into_lowercase(self: _Same, column=None) -> _Same:
         """Write all the text in a column in small letters.
 
-        table.turn_into_lowercase("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_lowercase("name")
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
@@ -2266,7 +2397,8 @@ class RowWords:
     def turn_into_uppercase(self: _Same, column=None) -> _Same:
         """Write all the text in a column in capital letters.
 
-        table.turn_into_uppercase("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.turn_into_uppercase("name")
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
@@ -2277,7 +2409,8 @@ class RowWords:
     def remove_extra_spaces_in(self: _Same, column=None) -> _Same:
         """Remove spaces at the start and end of the text, and double spaces inside it.
 
-        table.remove_extra_spaces_in("name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_extra_spaces_in("name")
         """
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
@@ -2297,7 +2430,8 @@ class RowWords:
                           in_rows_where=None, capitals_matter=True, is_not_one_of_most_common=_NOT_GIVEN) -> _Same:
         """Replace a value (or a list of values) in a column; with_value=None makes those cells empty.
 
-        table.replace_values_in("subject", "Maths", with_value="Math")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.replace_values_in("subject", "Maths", with_value="Math")
         table.replace_values_in("class", {"A": "Class A", "B": "Class B"})   several at once, old: new
         table.replace_values_in("marks", is_above=90, with_value=90)   every value that meets a condition
         With {old: new}, every cell is looked up once in the original column, so
@@ -2471,8 +2605,8 @@ class RowWords:
     def round_numbers_in(self: _Same, column=None, with_decimals=_NOT_GIVEN, significant_figures=None) -> _Same:
         """Round numbers to this many decimal places: in one column, a list of columns, or every number column.
 
+        table = sdata.get_example("marks")
         table.round_numbers_in("hours", 0)   table.round_numbers_in(["hours", "marks"], 1)   table.round_numbers_in(1)
-        (with sdata.get_example("marks"))
         A number exactly halfway goes to the even neighbour (2.5 becomes 2, 3.5 becomes 4),
         like R and NumPy; this stops a run of halves from always pushing totals up.
         round_numbers_in("price", with_decimals=0) gives whole numbers; a negative number of places rounds to tens (-1), hundreds (-2)
@@ -2547,25 +2681,30 @@ class RowWords:
         return self._change(f"round {where} to {to}", new)
 
     @friendly
-    def show(self, rows=None):
+    def show(self, rows=None, with_decimals=None):
         """Show the table, every row and every column (or only the first rows=).
 
-        table.show()   table.show(rows=10)   table.show(rows=range(3, 6))   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.show()   table.show(rows=10)   table.show(rows=range(3, 6))
         A table with more than 1,000 rows shows its first 1,000; choose another number with rows=.
         rows=range(3, 6) shows rows 3, 4 and 5, and rows=[3, 5, 9] those rows in that order, counting from 1 (as
         df.iloc[2:5] in pandas). Each row can be listed once, as in keep_rows_by_position(). Rows are numbered from
         1, the numbers keep_rows_by_position() takes. The table does not change; show() only shows (as print() and
         Polars show() do) and gives back nothing.
+        with_decimals=1 shows the decimal numbers rounded to 1 decimal place, for the eye only: the table keeps every
+        digit (pandas df.style.format(precision=1); table.round_numbers_in(...) rounds the table itself):
+          table.show(with_decimals=1)
         """
         import pandas as pd
 
         example = "table.show(rows=10) or table.show(rows=range(3, 6))"
         total = len(self._frame)
+        rounded = self._rounded_for_show(with_decimals)
         if isinstance(rows, (list, tuple, range)):  # which rows, counting from 1 (as keep_rows_by_position)
             picked = self._rows_picked("show", rows, None, None, f'{example}   (with sdata.get_example("marks"))')
             positions = [int(i) for i in picked.array()]
             with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-                _show_native(numbered_at(self._frame[positions], positions, whole_from=self._frame))
+                _show_native(numbered_at(rounded(self._frame[positions]), positions, whole_from=self._frame))
             print(f"({picked.words()} of {total}; the table did not change)")
             return None
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
@@ -2576,10 +2715,28 @@ class RowWords:
             rows = int(rows)
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-            _show_native(numbered(part, whole_from=self._frame))
+            _show_native(numbered(rounded(part), whole_from=self._frame))
         if len(part) < total:
             print(f"(the first {_rows(len(part))} of {total}; table.show(rows={total}) shows them all)")
+        if with_decimals is not None:
+            print(f"(decimal numbers shown with {with_decimals} decimal place{'s' if with_decimals != 1 else ''}; the "
+                  "table keeps every digit)")
         return None
+
+    def _rounded_for_show(self, with_decimals):
+        """show(with_decimals=1) (missing-pieces names, item 12): the decimal columns of the shown rows rounded, the
+        table itself untouched; nothing changes without it."""
+        if with_decimals is None:
+            return lambda frame: frame
+        if isinstance(with_decimals, bool) or not isinstance(with_decimals, numbers.Integral) or with_decimals < 0:
+            raise SimplydataError(f"with_decimals= is how many decimal places to show, a whole number such as "
+                                  f"with_decimals=1, not {with_decimals!r}." + _example("table.show(with_decimals=1)"))
+        decimals = [c for c in self._columns if self._frame.schema[c].is_float()]
+
+        def rounded(frame):
+            return frame.with_columns(*(nw.col(c).round(int(with_decimals)) for c in decimals)) if decimals else frame
+
+        return rounded
 
     # ================================================================== biggest and smallest
     def _for_each(self, step: str, for_each, column, example: str) -> list:
@@ -2637,7 +2794,8 @@ class RowWords:
     def keep_biggest_rows(self: _Same, n=None, by=None, for_each_group_in=None) -> _Same:
         """Keep the n rows with the biggest values in a column (also for each group).
 
-        table.keep_biggest_rows(3, by="marks", for_each_group_in="subject")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_biggest_rows(3, by="marks", for_each_group_in="subject")
         The rows come biggest first. Exactly n rows are kept: when rows tie at the cut, the
         ones higher up in the table are kept (a note says so). Empty cells are never kept.
         """
@@ -2647,7 +2805,8 @@ class RowWords:
     def keep_smallest_rows(self: _Same, n=None, by=None, for_each_group_in=None) -> _Same:
         """Keep the n rows with the smallest values in a column (also for each group).
 
-        table.keep_smallest_rows(3, by="marks", for_each_group_in="subject")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.keep_smallest_rows(3, by="marks", for_each_group_in="subject")
         The rows come smallest first. Exactly n rows are kept: when rows tie at the cut, the
         ones higher up in the table are kept (a note says so). Empty cells are never kept.
         """
@@ -2797,7 +2956,8 @@ class RowWords:
     def show_rows_with_outliers(self, column=None, for_each_group_in=None, test_method="1.5 IQR"):
         """Show the rows whose value in a column is an outlier, and say why (the table does not change).
 
-        table.show_rows_with_outliers("marks", for_each_group_in="subject")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.show_rows_with_outliers("marks", for_each_group_in="subject")
         test_method="1.5 IQR" (the default) is Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR
         or above Q3 + 1.5 x IQR. Also test_method="3 IQR" or test_method="3 standard deviations", or an
         outlier test run in R (simplydata[r]): test_method="grubbs" (outliers::grubbs.test(), the value
@@ -2824,7 +2984,8 @@ class RowWords:
     def remove_rows_with_outliers(self: _Same, column=None, for_each_group_in=None, test_method="1.5 IQR") -> _Same:
         """Remove the rows whose value in a column is an outlier, and say how many and why.
 
-        table.remove_rows_with_outliers("marks", for_each_group_in="subject")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.remove_rows_with_outliers("marks", for_each_group_in="subject")
         test_method="1.5 IQR" (the default) is Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR
         or above Q3 + 1.5 x IQR. Also test_method="3 IQR" or test_method="3 standard deviations", or an
         outlier test run in R (simplydata[r]): test_method="grubbs" (outliers::grubbs.test(), the value

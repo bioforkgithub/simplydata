@@ -424,8 +424,15 @@ def test_fill_value_above_in_groups_is_new_and_other_choices_still_refuse_groups
     assert np.isnan(_values(table, "customers")).sum() == 5
     table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
     assert np.isnan(_values(table, "customers")).sum() == 0
+    # group median fill approved by Manish 2026-11-30: each gap takes its group's median, as pandas
+    # groupby().transform("median")
+    fresh = sdata.get_example("shop")
+    df = fresh.as_pandas()
+    fresh.fill_empty_cells_in("customers", with_the="median", for_each_group_in="shop")
+    want = df["customers"].fillna(df.groupby("shop", dropna=False)["customers"].transform("median"))
+    _same(_values(fresh, "customers"), want.to_numpy())
     with pytest.raises(SimplydataError, match='and with with_the="value above" or "value below"'):
-        table.fill_empty_cells_in("customers", with_the="median", for_each_group_in="shop")
+        table.fill_empty_cells_in("customers", with_the="median", sorted_by="date", for_each_group_in="shop")
 
 
 def test_the_groupby_ffill_pointer_runs_and_matches_pandas(capsys):

@@ -160,6 +160,17 @@ def font_file_name(path: str) -> str:
     return font_manager.FontProperties(fname=path).get_name()
 
 
+# sdata.use_style(...) and sdata.use_colours(...) (missing-pieces names, D3, approved by Manish 2026-11-30): the look
+# of every chart made after them in this script (matplotlib plt.style.use and rcParams, seaborn set_theme and
+# set_palette). Each new chart starts from these settings; a chart's own use_style / use_colours still wins.
+SCRIPT = {}
+
+
+def script_settings() -> dict:
+    """The settings a new chart starts with, from sdata.use_style and sdata.use_colours (copies)."""
+    return {k: (dict(v) if isinstance(v, dict) else list(v) if isinstance(v, list) else v) for k, v in SCRIPT.items()}
+
+
 def rc_for(settings: dict) -> dict:
     style = settings.get("style", "paper")
     if style in STYLES:
@@ -167,6 +178,8 @@ def rc_for(settings: dict) -> dict:
         rc.update(STYLES[style])
     else:  # a matplotlib style sheet, or the hand-drawn look
         rc = _other_style_rc(style)
+    if settings.get("matplotlib_settings"):  # sdata.use_style({...}) or a .mplstyle file: on top of the look
+        rc.update(settings["matplotlib_settings"])
     size = settings.get("font_size")
     if size:
         # every size in points on the look's own font.size first ("large" is a part of it), then all scaled

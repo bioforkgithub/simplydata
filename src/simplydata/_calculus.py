@@ -118,8 +118,38 @@ def _quiet(call, *args, **kwargs):
     return out, notes
 
 
+def _area_of_readings(readings, x, test_method, between, exactly, known):
+    """sdata.find_area_under(numbers, x=places) (missing-pieces names, item 10): SciPy integrate.trapezoid(y, x=x),
+    or integrate.simpson(y, x=x) with test_method="simpson"."""
+    from scipy import integrate
+
+    from .numbers._base import to_array
+    from .numbers.numbers_3 import reading_places
+
+    if between is not None or exactly or known is not None:
+        raise SimplydataError("find_area_under() of readings takes x= (their places) and test_method=; between=, "
+                              "exactly= and known= are for a formula.")
+    values = np.asarray(to_array(getattr(readings, "_values", readings), "the readings",
+                                 "sdata.find_area_under(y, x=x)"), dtype=float).ravel()
+    if values.size < 2 or np.isnan(values).any():
+        raise SimplydataError("find_area_under() of readings needs at least 2 readings, none of them empty.")
+    key = "trapezoid" if str(test_method).strip().lower() in ("quad", "trapezoid") else str(test_method).strip().lower()
+    if key not in ("trapezoid", "simpson"):
+        raise choice_error("find_area_under", "test_method", test_method, ["trapezoid", "simpson"])
+    if x is None:
+        places, where = np.arange(values.size, dtype=float), "1 apart (give x= for their places)"
+    else:
+        places, where = reading_places(x, values.size, "find_area_under"), "at the places in x="
+    func = integrate.trapezoid if key == "trapezoid" else integrate.simpson
+    value = float(func(values, x=places))
+    print(f"The area under {values.size} readings {where}: {_show(value)}, by "
+          + ("straight lines between the readings (SciPy integrate.trapezoid(y, x=x))." if key == "trapezoid" else
+             "Simpson's rule (SciPy integrate.simpson(y, x=x))."))
+    return value
+
+
 @friendly(renamed={"method": "test_method"})
-def find_area_under(formula=None, between=None, test_method="quad", exactly=False, known=None):
+def find_area_under(formula=None, between=None, test_method="quad", exactly=False, known=None, x=None):
     """The area under a formula's curve between two values (the definite integral). sdata.find_area_under("x**2", between=[0, 3])
 
     sdata.find_area_under("exp(-x**2)", between=[0, "infinity"]) gives 0.886227 (half the square root of pi).
@@ -130,6 +160,9 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
     numbers) or "romberg on even steps" (integrate.romb on 1025 points; ends must be numbers).
     exactly=True gives the exact answer from SymPy integrate (simplydata[exact]),
     as a formula. For a list of readings use numbers.turn_into_running_area().
+    Readings instead of a formula give the whole area under them: x= the place of each reading, not evenly spaced
+    (SciPy integrate.trapezoid(y, x=x); test_method="simpson" for integrate.simpson(y, x=x)):
+      x = sdata.number_list([1, 3, 4]); sdata.find_area_under(x ** 2, x=x)
     """
     from scipy import integrate
 
@@ -137,6 +170,11 @@ def find_area_under(formula=None, between=None, test_method="quad", exactly=Fals
     example = 'sdata.find_area_under("x**2", between=[0, 3])'
     if formula is None:
         raise SimplydataError(f"find_area_under() needs a formula in quotes.\nFor example:  {example}")
+    if not isinstance(formula, str) and (hasattr(formula, "_values") or isinstance(formula, (list, tuple, np.ndarray))):
+        return _area_of_readings(formula, x, test_method, between, exactly, known)
+    if x is not None:
+        raise SimplydataError("x= gives the places of readings; a formula has its own letter, so give between=[low, "
+                              f"high] instead.\nFor example:  {example}")
     if not isinstance(exactly, bool):
         raise SimplydataError("exactly= should be True or False.")
     text = _text_of(formula, step)

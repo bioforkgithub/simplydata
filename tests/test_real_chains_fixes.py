@@ -189,8 +189,8 @@ def test_robust_errors_by_a_column_are_statsmodels_cluster_robust_errors(capsys)
     df = table.as_pandas()
     fit = sm.OLS(df["marks"], sm.add_constant(df["hours"])).fit(
         cov_type="cluster", cov_kwds={"groups": pd.factorize(df["school"])[0]})
-    got = result.as_pandas()["standard error"].tolist()
-    assert got == pytest.approx(fit.bse.tolist(), rel=1e-9)
+    # one row per term (the fit measures are show="how well it fits" since 2026-12-01)
+    assert result.as_pandas()["standard error"].tolist() == pytest.approx(fit.bse.tolist(), rel=1e-9)
 
 
 def test_robust_errors_take_the_statsmodels_kinds_and_refuse_an_unknown_column():
@@ -296,7 +296,7 @@ def test_no_column_means_every_number_column_as_pandas_numeric_only(capsys):
     want = df.groupby("class")[numbers].mean()
     got = result.as_pandas().set_index("class")
     for c in numbers:
-        assert got[f"average of {c}"].tolist() == pytest.approx(want[c].tolist())
+        assert got[c].tolist() == pytest.approx(want[c].tolist())  # D7 extended: each column keeps its name
     totals = quiet(table.find_total_of)
     assert totals.as_pandas().iloc[0].tolist() == pytest.approx(df[numbers].sum().tolist())
     summary = quiet(table.find_summary_of, show=["average"])
@@ -314,8 +314,8 @@ def test_several_number_columns_one_after_the_other_with_groups_named():
     result = quiet(table.find_average_of, "marks", "hours", for_each_group_in="class")
     want = table.as_pandas().groupby("class")[["marks", "hours"]].mean()
     got = result.as_pandas().set_index("class")
-    assert got["average of marks"].tolist() == pytest.approx(want["marks"].tolist())
-    assert got["average of hours"].tolist() == pytest.approx(want["hours"].tolist())
+    assert got["marks"].tolist() == pytest.approx(want["marks"].tolist())  # D7 extended: names kept
+    assert got["hours"].tolist() == pytest.approx(want["hours"].tolist())
 
 
 # ================================================================== B. existing words that do the replay's jobs
@@ -432,10 +432,9 @@ def test_several_lines_at_x_stop_and_show_one_step_each():
 
 
 def test_label_legend_on_a_colour_scale_points_to_label_colour_bar():
-    chart = (sdata.chart(sdata.get_example("fruit")).draw_heatmap(x="shop", y="fruit", value="count")
-             .label_legend("Count"))
-    with pytest.raises(SimplydataError, match=r'chart\.label_colour_bar\("Count"\)'):
-        chart.save("never.png")
+    chart = sdata.chart(sdata.get_example("fruit")).draw_heatmap(x="shop", y="fruit", value="count")
+    with pytest.raises(SimplydataError, match=r'chart\.label_colour_bar\("Count"\)'):  # at the word (C6)
+        chart.label_legend("Count")
 
 
 def test_replace_text_with_no_match_in_any_capitals_says_zero_cells(capsys):

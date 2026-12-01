@@ -120,8 +120,13 @@ def result_attribute_error(columns, name: str) -> MissingWordError | None:
                                     "(the table you fitted on, with the smaller and the bigger list of columns).")
         if kind == "fit":
             return MissingWordError(f"{head}, with one row for each term; {what} (R squared, AIC, BIC) is printed in "
-                                    "the sentence above it, not kept in the table.\ntable.compare_models(...) "
-                                    "compares two models.")
+                                    'the sentence above it, and show="how well it fits" gives it back as a table of '
+                                    "its own, one row per measure:\n"
+                                    '  table = sdata.get_example("school")\n'
+                                    '  fit = table.explain("marks", using=["hours", "breakfast"], show="how well it '
+                                    'fits")\n'
+                                    '  fit.get_cell_at("R squared", "value")\n'
+                                    "table.compare_models(...) compares two models.")
         return MissingWordError(f"{head}, with one row for each term; {what} are printed in the sentence above it "
                                 "(the variance between groups and within them), not kept in the table.\n"
                                 'table.find_group_levels_of(...) gives the level of each group.')

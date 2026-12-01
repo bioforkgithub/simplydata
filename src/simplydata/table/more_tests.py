@@ -267,7 +267,9 @@ class MoreTestWords:
                           test_method=None) -> _Same:
         """Do the groups differ in the whole shape of their values, not only in the average?
 
-        table.compare_shapes_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_shapes_of("marks", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Two groups: the two-sample Kolmogorov-Smirnov test, which looks for the biggest gap
@@ -423,7 +425,9 @@ class MoreTestWords:
             self._need_columns(sorted_by)
             if sorted_by == column:
                 raise SimplydataError(f'sorted_by= should be another column than "{column}" (the order to test).')
-            frame = frame.sort(sorted_by, nulls_last=True)
+            from ._base import stable_sort  # tied rows keep their order: pandas kind="stable", Polars maintain_order
+
+            frame = stable_sort(frame, sorted_by)
         values = frame[column].to_numpy().astype(float)
         keep = ~np.isnan(values)
         _skipped_note(int((~keep).sum()), [column])

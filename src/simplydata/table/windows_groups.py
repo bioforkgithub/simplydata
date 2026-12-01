@@ -241,7 +241,9 @@ def running_across(table, name, across, show, step):
 class WindowGroupWords:
     @friendly
     def run(self: _Same, function=None, *more, **options):
-        """Run a function you wrote on the table, inside a chain. table.run(keep_top, 3)   (with sdata.get_example("marks"))
+        """Run a function you wrote on the table, inside a chain.
+        table = sdata.get_example("marks")
+        table.run(keep_top, 3)
 
           def keep_top(rows, how_many):
               return rows.keep_biggest_rows(how_many, by="marks")
@@ -281,7 +283,8 @@ class WindowGroupWords:
 
           def best_two(rows):
               return rows.keep_biggest_rows(2, by="marks")
-          best = table.run_on_each_group(best_two, for_each_group_in="class")   (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          best = table.run_on_each_group(best_two, for_each_group_in="class")
         The function gets each group's rows as a simplydata table (the group's columns too) and gives back a table,
         a dictionary (one row: {"best": ..., "spread": ...}) or one value (one row, in a column named after the
         function). The group columns come first in the new table, the groups in sorted order (an empty group last);

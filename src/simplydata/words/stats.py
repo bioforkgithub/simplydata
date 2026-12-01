@@ -528,9 +528,12 @@ def _dodge(ax, last, bars):
     return [xs + off for xs, off in zip(numbers, offsets)]
 
 
-def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thickness=None, smoothness="auto"):
+def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thickness=None, smoothness="auto",
+              all_rows=False):
     last = _layer(ctx, word, {"dots"})
     table, x, y, group = last["table"], last["x"], last["y"], last["colour"]
+    if all_rows:  # fit_line(one_line_for_all=True): one line through every dot, whatever its colour group
+        group = None
     _numeric_xy(word, table, x, y)
     ax = ctx.ax
     drawn = 0
@@ -569,8 +572,9 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
         )
 
 
-def _draw_fit_line(ctx, band, show_equation, colour, thickness=None):
-    _draw_fit(ctx, "fit_line", "line", colour, show_equation, band=band, thickness=thickness)
+def _draw_fit_line(ctx, band, show_equation, colour, thickness=None, one_line_for_all=False):
+    _draw_fit(ctx, "fit_line", "line", colour, show_equation, band=band, thickness=thickness,
+              all_rows=one_line_for_all)
 
 
 def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None):
@@ -691,8 +695,50 @@ def _draw_side_histograms(ctx, drawn_as="bars"):
     right.tick_params(labelleft=False, left=False, bottom=False, labelbottom=False)
 
 
+def _far_outside_check(ctx, axis, value, labelled):
+    """draw_line_at_x / draw_line_at_y: once the panel is drawn (its ranges set by every step, set_range_y too),
+    stop when the value lies far outside the axis: more than the axis's own length beyond either end (on a log
+    axis, in powers of ten). Such a line cannot be seen, and its label, written outside the plot, stretched the
+    saved chart to metres (a survival chart runs 0 to 1, draw_line_at_y(50); cross-talk sweep 2026-12-01, C5).
+    A line just beyond the data is drawn as before: the axis grows to show it, unless a range was fixed."""
+    import numbers
+
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
+        return  # dates and group names: their axis says where they are
+    ax = ctx.ax
+    if ax.name != "rectilinear":
+        return
+
+    def check():
+        low, high = sorted(ax.get_xlim() if axis == "x" else ax.get_ylim())
+        scale = ax.get_xscale() if axis == "x" else ax.get_yscale()
+        v, lo, hi = float(value), float(low), float(high)
+        if scale == "log":
+            if v <= 0 or lo <= 0:
+                return
+            v, lo, hi = math.log10(v), math.log10(lo), math.log10(hi)
+        elif scale != "linear":
+            return
+        if not all(math.isfinite(n) for n in (v, lo, hi)) or hi <= lo or lo - (hi - lo) <= v <= hi + (hi - lo):
+            return
+        said = f"{float(value):g}"
+        word = f".draw_line_at_{axis}({said})"
+        stretch = ", and its label would stretch the saved chart far beyond its size" if labelled else ""
+        if 0 <= low and high <= 1.1 and 1 < float(value) <= 100:  # a percent on an axis of shares
+            how = (f"If {said} means {said} %, write it as a share on this 0 to 1 axis: "
+                   f"chart.draw_line_at_{axis}({float(value) / 100:g}).")
+        else:
+            how = (f"Give a value inside that range, or widen the axis first: "
+                   f"chart.set_range_{axis}({min(float(low), float(value)):g}, {max(float(high), float(value)):g}).")
+        raise SimplydataError(f"{word} is far outside the {axis}-axis, which runs from {float(low):.3g} to "
+                              f"{float(high):.3g}: the line could not be seen{stretch}.\n{how}")
+
+    ctx.store.setdefault("after_panel", []).append(check)
+
+
 def _draw_line_at(ctx, axis, value, dashed, colour, label, thickness=None, between=None):
     ax = ctx.ax
+    _far_outside_check(ctx, axis, value, bool(label))
     style = dict(color=colour, linestyle="--" if dashed else "-",
                  linewidth=1.5 if thickness is None else thickness, zorder=2.5)
     size = rcParams["legend.fontsize"]
@@ -956,7 +1002,8 @@ class StatsWords:
                          dodge=bool(dodge), **extra)
 
     @friendly(renamed={"band": "with_confidence_band", "confidence_band": "with_confidence_band"})
-    def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None) -> _Same:
+    def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None,
+                 one_line_for_all=False) -> _Same:
         """A straight line that fits the dots best (linear regression). chart.fit_line()
 
         The line is found by least squares: it makes the squared distances from the dots
@@ -965,13 +1012,19 @@ class StatsWords:
         likely is.
         show_equation=True writes the equation and R² on the chart.
         Each colour group gets its own line. colour="red" makes every line red.
+        one_line_for_all=True fits one line through all the dots, whatever their colour group (seaborn regplot on
+        all the rows over a coloured scatterplot):
+          chart.draw_dots(x="total_bill", y="tip", colour="time").fit_line(one_line_for_all=True)
         thickness=3 draws a thicker line (normal is 2).
         """
         _fixed_colour("fit_line", colour)
         thickness = check_thickness("fit_line", thickness)
+        if not isinstance(one_line_for_all, bool):
+            raise SimplydataError(f"one_line_for_all= in .fit_line() should be True or False, not {one_line_for_all!r}.")
         self._check_layer_now("fit_line", {"dots"})
+        extra = {"one_line_for_all": True} if one_line_for_all else {}
         return self._add("fit_line", "extra", _draw_fit_line, band=bool(with_confidence_band),
-                         show_equation=bool(show_equation), colour=colour, thickness=thickness)
+                         show_equation=bool(show_equation), colour=colour, thickness=thickness, **extra)
 
     @friendly(renamed={"degree": "of_degree"})
     def fit_curve(self: _Same, of_degree=2, show_equation=False, colour=None, thickness=None) -> _Same:

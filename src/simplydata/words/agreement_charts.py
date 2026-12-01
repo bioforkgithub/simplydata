@@ -271,7 +271,8 @@ class AgreementChartWords:
     def draw_trade_off_curve(self: _Same, score=None, truth=None, positive=None, colour=None, positive_when="higher",
                         transparency=None, thickness=None) -> _Same:
         """How a score trades found cases against false alarms, cut-off by cut-off (the ROC curve).
-        chart.draw_trade_off_curve(score="crp", truth="infected") (with sdata.get_example("clinic"))
+        chart = sdata.chart(sdata.get_example("clinic"))
+        chart.draw_trade_off_curve(score="crp", truth="infected")
 
         Each possible cut-off of the score gives a point: along, the share of those without it
         who test positive anyway (false alarms, 1 - specificity); up, the share of those with it
@@ -319,7 +320,8 @@ class AgreementChartWords:
     @friendly(renamed={"x": "first", "y": "second"})
     def draw_difference_dots(self: _Same, first=None, second=None, transparency=None) -> _Same:
         """Do two ways of measuring agree? The difference of each pair against its average (Bland-Altman).
-        chart.draw_difference_dots(first="device_a", second="device_b") (with sdata.get_example("clinic"))
+        chart = sdata.chart(sdata.get_example("clinic"))
+        chart.draw_difference_dots(first="device_a", second="device_b")
 
         One dot per row: along, the average of the two measurements; up, first minus second. The
         names are those of table.limits_of_agreement(first, second). The solid

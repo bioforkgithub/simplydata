@@ -31,9 +31,10 @@ def _two_columns(step: str, x, y, example: str, names=("x", "y")):
 class PointWords:
     @friendly(renamed={"points": "containing"})
     def find_triangles_between_points(self: _Same, x=None, y=None, containing=None) -> _Same:
-        """Join the points into triangles with no point inside any of them (Delaunay). triangles = table.find_triangles_between_points(x="east", y="north")
+        """Join the points into triangles with no point inside any of them (Delaunay).
 
-        (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        triangles = table.find_triangles_between_points(x="east", y="north")
 
         Gives back one row for each triangle: its corners as the numbers of the table's rows (from 1), and the x
         and y of each corner. Of all ways to join the points into triangles, this one avoids thin slivers: no
@@ -88,9 +89,10 @@ class PointWords:
 
     @friendly
     def find_regions_around_points(self: _Same, x=None, y=None, longitude=None, latitude=None) -> _Same:
-        """The region round each point that is nearer to it than to any other point (Voronoi). regions = table.find_regions_around_points(x="east", y="north")
+        """The region round each point that is nearer to it than to any other point (Voronoi).
 
-        (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        regions = table.find_regions_around_points(x="east", y="north")
 
         Gives back one row for each point: its row in the table (from 1), how many corners its region has, its
         area, whether the region is open (it reaches out without end at the edge of the points, so it has no area)

@@ -92,7 +92,8 @@ class TimeSeriesWords:
                                 nearest=None, permutations=999, with_seed=1):
         """How much a column is like itself some rows back, or at nearby places (autocorrelation).
 
-        table.find_autocorrelation_of("signal", sorted_by="time", rows_back=40)   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.find_autocorrelation_of("signal", sorted_by="time", rows_back=40)
         The correlation of the column with itself 1, 2, ... rows_back= rows back (default as R:
         10 x log10 of the number of readings). A pattern that repeats every 12 rows shows as a high
         correlation 12 rows back. show="correlation" (R acf), "partial" (R pacf: each rows back with
@@ -103,7 +104,8 @@ class TimeSeriesWords:
         options. Gives back one row per rows back.
 
         Nearby places (spatial autocorrelation, Moran's I):
-        table.find_autocorrelation_of("zinc", x="east", y="north")   (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        table.find_autocorrelation_of("zinc", x="east", y="north")
         Are the values of nearby places more alike than those of distant ones? x= and y= say
         where each row is. Moran's I is near 0 when the values are scattered at random, above 0
         when nearby places are alike. Every pair of places counts, nearer pairs more (weights
@@ -156,7 +158,8 @@ class TimeSeriesWords:
     def check_steady_over_time(self: _Same, column=None, sorted_by=None, around="level", test_method="both", for_each_group_in=None) -> _Same:
         """Does a column stay steady over time, or does it wander? (ADF and KPSS tests, as R tseries)
 
-        table.check_steady_over_time("signal", sorted_by="time")   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.check_steady_over_time("signal", sorted_by="time")
         "Steady" (stationary) means the column keeps the same average and spread over time: it goes
         up and down around one level (around="level") or around one straight line (around="straight
         line"). Two tests that start from opposite assumptions run together (test_method="both"; "adf" or
@@ -263,8 +266,9 @@ class TimeSeriesWords:
                              season_window=7, robust=False, for_each_group_in=None, names=None) -> _Same:
         """Split a column into a trend, a season that repeats, and the rest, as three new columns.
 
+        table = sdata.get_example("visitors")
         table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
-        (with sdata.get_example("visitors")). Adds visitors_trend, visitors_season and visitors_rest (names=
+        Adds visitors_trend, visitors_season and visitors_rest (names=
         gives three other names); trend + season + rest = the column (season "added"). repeats_every= is
         the number of readings in one cycle (12, or "year" for monthly readings). test_method="loess" (the
         default, R stl(): statsmodels STL with R's settings; season_window= odd number of cycles, at least
@@ -332,7 +336,8 @@ class TimeSeriesWords:
     def find_trend_of(self: _Same, column=None, sorted_by=None, repeats_every=None, for_each_group_in=None) -> _Same:
         """Does a column keep rising or falling over time, and by how much? (Mann-Kendall test, Sen's slope)
 
-        table.find_trend_of("visitors", sorted_by="month", for_each_group_in="museum")   (with sdata.get_example("visitors"))
+        table = sdata.get_example("visitors")
+        table.find_trend_of("visitors", sorted_by="month", for_each_group_in="museum")
         Sen's slope is the middle (median) of the slopes between every pair of readings, so a few odd
         readings do not move it, with its 95 % interval (SciPy theilslopes, as R trend::sens.slope): the
         change per reading in table order, per month (quarter, year) for dates one calendar step apart,

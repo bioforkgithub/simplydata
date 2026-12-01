@@ -201,15 +201,15 @@ def test_colour_scale_wrong_options(call, message):
 
 
 def test_colour_scale_log_with_zero_values_is_explained(island):
-    chart = sdata.chart(island).draw_contour(x="east", y="north", z="height").use_colour_scale(log=True)
-    with pytest.raises(SimplydataError, match="cannot colour zero or negative"):
-        chart._render()
+    chart = sdata.chart(island).draw_contour(x="east", y="north", z="height")
+    with pytest.raises(SimplydataError, match="cannot colour zero or negative"):  # at the word (cross-talk C6)
+        chart.use_colour_scale(log=True)
 
 
 def test_colour_scale_on_a_chart_without_number_colours_is_explained(marks):
-    chart = sdata.chart(marks).draw_bars(x="class", y="marks").use_colour_scale("magma")
-    with pytest.raises(SimplydataError, match="nothing coloured by numbers"):
-        chart._render()
+    chart = sdata.chart(marks).draw_bars(x="class", y="marks")
+    with pytest.raises(SimplydataError, match="nothing coloured by numbers"):  # at the word (cross-talk C6)
+        chart.use_colour_scale("magma")
 
 
 def test_colour_scale_american_spelling(weather):

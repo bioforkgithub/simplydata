@@ -245,6 +245,28 @@ ENTRIES = [
              "standardised effects depend on the sample's spread (Greenland et al. 1986). " + SENTENCE,
     ),
     Entry(
+        word="table.explain", option='show="how well it fits"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+        """,
+        code={"statsmodels": """
+            import statsmodels.formula.api as smf
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            # explain("marks", using=["hours", "breakfast"], show="how well it fits")
+            fit = smf.ols("marks ~ hours + breakfast", data=df).fit()
+            {"value": fit.rsquared}                                   # (1)
+        """},
+        compare="result", row="R squared", fields=("value",), tolerance=1e-9,
+        choices=("one row per fit measure, in the order the printout says them, as R broom::glance(); the effects "
+                 "stay in explain()'s own table, one row per term (broom::tidy()). AIC and BIC are R's AIC() and "
+                 "BIC(), which count the standard deviation too (statsmodels' fit.aic + 2).",),
+        also="simplydata also gives the adjusted R squared, the F test of the model as a whole (fit.fvalue, "
+             "fit.f_pvalue), AIC, BIC and the rows used (fit.nobs) in the same table, and prints them in words.",
+    ),
+    Entry(
         word="table.explain", option='interval_by="bootstrap"',
         data="marks",
         ours="""

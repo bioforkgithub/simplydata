@@ -55,6 +55,36 @@ SHOW_SPELLINGS = {"standardized effects": "standardised effects", "standardised"
                   # avg_slopes, statsmodels get_margeff)
                   "change in chance": "changes in chance", "average slopes": "changes in chance",
                   "marginal effects": "changes in chance", "average marginal effects": "changes in chance"}
+# show="how well it fits" (approved by Manish 2026-12-01, reverses D2a of 2026-11-30): the fit measures of the model as
+# a table of their own, one row per measure (R broom::glance(); statsmodels res.rsquared, res.aic ...), while
+# explain() itself gives one row per term (broom::tidy(); statsmodels res.params)
+FIT_SHOW = "how well it fits"
+SHOW += (FIT_SHOW,)
+# other tools' and fields' names for it: pointed to ("Did you mean ...?"), not run
+FIT_SHOW_GUESSES = ("glance", "fit", "goodness of fit", "fit measures", "model fit", "fit statistics")
+# the names of the fit measures (the rows of that table), as the printout says them
+FIT_MEASURES = ("scale", "R squared", "adjusted R squared", "model as a whole", "working correlation",
+                "residual deviance", "deviance with no columns", "dispersion (alpha)", "variance between groups",
+                "variance within groups", "rows", "R squared from the columns alone", "R squared with the groups",
+                "pseudo R squared", "AIC", "BIC")
+
+
+def asks_for_fit_table(show) -> bool:
+    """show="how well it fits" on explain(): True. One of its other names: a "Did you mean" error. Else False."""
+    if not isinstance(show, str):
+        return False
+    text = " ".join(show.strip().lower().replace("-", " ").replace("_", " ").split())
+    if text == FIT_SHOW:
+        return True
+    if text in FIT_SHOW_GUESSES:
+        raise SimplydataError(f'show="{show}" is not a choice of explain(). Did you mean show="{FIT_SHOW}"? It gives '
+                              "back the fit measures of the model (R squared, AIC, BIC ...) as a table, one row each, "
+                              "as R broom::glance():\n"
+                              '  table = sdata.get_example("school")\n'
+                              f'  table.explain("marks", using=["hours", "breakfast"], show="{FIT_SHOW}")')
+    return False
+
+
 # method=: how the model is worked out (for now: how risk ratios are found)
 METHODS = ("modified poisson", "log-binomial")
 METHOD_SPELLINGS = {"modified poisson": "modified poisson", "log binomial": "log-binomial",

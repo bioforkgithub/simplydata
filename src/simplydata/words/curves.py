@@ -478,8 +478,9 @@ class CurveWords:
     def fit_distribution(self: _Same, distribution="normal", colour=None, thickness=None) -> _Same:
         """The best-fitting distribution's curve over a histogram or density chart. chart.fit_distribution("normal")
 
-        After a histogram or density, for example chart.draw_histogram(x="marks", show="density")
-        (with sdata.get_example("marks")).
+        After a histogram or density, for example:
+          chart = sdata.chart(sdata.get_example("marks"))
+          chart.draw_histogram(x="marks", show="density")
 
         The parameters are found by maximum likelihood, as table.fit_distribution_to (R
         MASS::fitdistr()), and printed (once). Each colour group gets its own curve. Over a
