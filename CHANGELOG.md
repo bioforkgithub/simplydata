@@ -5,6 +5,22 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: explain() gives one row per term again; the fit measures are show="how well it fits" (2026-12-01)
+
+Approved by Manish on 2026-12-01; reverses D2a of 2026-11-30 below. Tests: tests/test_explain_fit_table.py.
+
+- **explain() gives back one row per term** (statsmodels `res.params`, R `broom::tidy()`), with every show= value
+  and every kind of model. D2a's fit rows under the terms mixed into chains:
+  `keep_rows_where("term", is_not_equal_to="(intercept)").sort_by("p-value")` sorted "model as a whole" among the
+  effects, and a logistic model's residual deviance sat in the column "odds ratio".
+- **show="how well it fits"** gives back the fit measures as a table of their own, one row each, in the order the
+  printout says them: "measure" and "value", and for the model as a whole its test (statistic name, statistic,
+  degrees of freedom, p-value), as R `broom::glance()` and statsmodels `res.rsquared`, `res.aic`, `res.fvalue`,
+  `res.nobs`: `table.explain("marks", using=["hours"], show="how well it fits").get_cell_at("R squared", "value")`.
+  The printout is the same as before. "glance", "fit", "goodness of fit", "fit measures", "model fit" and "fit
+  statistics" as show= say "Did you mean show="how well it fits"?"; a fit measure asked of the effects table
+  (`result.get_cell_at("R squared", "effect")`) and `result.rsquared` / `result.aic` point to it.
+
 ### Changed: the owner's last decisions of 2026-11-30
 
 Approved by Manish on 2026-11-30 (design_evidence_private/behaviour_choice_method.md, end of file). Tests:
@@ -52,7 +68,8 @@ missing_pieces_names_2026-11-30.md), each checked against its parent package. Te
   `x=` on `numbers.turn_into_running_area` and on `sdata.find_area_under(readings, x=x)` for readings at uneven
   places (SciPy `cumulative_trapezoid` / `trapezoid` / `simpson` with `x=`); `grid.replace_part("row 2", ...)` and
   `"column 3"` (NumPy `grid[1] = ...`, `grid[:, 2] = ...`).
-- **explain() results carry their fit measures** as rows under the terms (D2a): R squared, adjusted R squared, the
+- **explain() results carry their fit measures** (reversed on 2026-12-01: now `show="how well it fits"`, see above)
+  as rows under the terms (D2a): R squared, adjusted R squared, the
   model as a whole (its F or chi-square test), AIC, BIC, the deviance, a pseudo R squared, the variances of a mixed
   model and the rows used, so `result.get_cell_at("R squared", "effect")` reads them (statsmodels `res.rsquared`,
   `res.aic` ...); `get_cell_at` takes a row's name from the first column. An explain() result predicts for new rows:

@@ -119,11 +119,11 @@ def test_interaction_and_whole_column_test_match_r(school, engine, capsys):
                                            "statistic": -0.552830039850225, "p-value": 5.81127983109754e-01})
     check(got["school (whole column)"], {"statistic": 10.46741, "p-value": 1.9926e-14}, rel=1e-4)
     assert got["school (whole column)"]["degrees of freedom"] == 11
-    # main effects first, then the interaction, as R; the fit measures follow as rows (missing-pieces D2a, 2026-11-30)
-    fit_rows = ["R squared", "adjusted R squared", "model as a whole", "AIC", "BIC", "rows"]
-    assert list(got)[-len(fit_rows):] == fit_rows
-    assert list(got)[-2 - len(fit_rows)] == "hours : breakfast (yes)"
+    assert list(got)[-2] == "hours : breakfast (yes)"  # main effects first, then the interaction, as R
     out = capsys.readouterr().out
+    # the fit measures are a table of their own, show="how well it fits" (approved 2026-12-01; D2a had them as rows)
+    fit = make(school, engine).explain("marks", using=["hours * breakfast", "school"], show="how well it fits")
+    assert fit.get_column("measure") == ["R squared", "adjusted R squared", "model as a whole", "AIC", "BIC", "rows"]
     assert "school, all groups together: F test (F = 10.5, df = 11 and 165)" in out
     assert "(interaction)" in out and "as R lm(marks ~ hours * breakfast + school)" in out
 

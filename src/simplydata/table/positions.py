@@ -265,8 +265,9 @@ class PositionWords:
         row=range(3, 6) gives the cells of rows 3, 4 and 5, and row=[3, 5, 9] those rows in that order (counting
         from 1): sdata.number_list for a column of numbers, else a plain list (as pandas df["marks"].iloc[2:5]).
         row= a name picks the row whose first column holds that name, as the terms of a result table:
-        result.get_cell_at("R squared", "effect") on the result of table.explain(...) (pandas df.loc["R squared",
-        "effect"] with the first column as the index).
+        result.get_cell_at("hours", "effect") on the result of table.explain(...), and fit.get_cell_at("R squared",
+        "value") on table.explain(..., show="how well it fits") (pandas df.loc["hours", "effect"] with the first
+        column as the index).
         """
         example = 'table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))'
         if row is None or column is None:
@@ -292,7 +293,7 @@ class PositionWords:
         return value
 
     def _row_named(self, name: str) -> int:
-        """get_cell_at("R squared", ...): the row whose first column holds the name (missing-pieces names, D2a)."""
+        """get_cell_at("hours", ...): the row whose first column holds the name (missing-pieces names, 2026-11-30)."""
         first = self._columns[0]
         values = [_plain_cell(v) for v in self._frame[first].to_list()]
         found = [i for i, v in enumerate(values) if isinstance(v, str) and v == name]
@@ -301,6 +302,12 @@ class PositionWords:
         if found:
             raise SimplydataError(f'"{name}" is in {len(found)} rows of the first column "{first}" (rows '
                                   f"{', '.join(str(i + 1) for i in found)}); give the row by its number instead.")
+        from .models_extra import FIT_MEASURES
+
+        if first == "term" and name in FIT_MEASURES:  # D2a's fit rows (2026-11-30) are a table of their own now
+            raise SimplydataError(f'"{name}" is a fit measure, and this table has one row per term. The fit measures '
+                                  'come back as a table of their own, one row each:\n'
+                                  f'  table.explain(..., show="how well it fits").get_cell_at("{name}", "value")')
         names = [v for v in values if isinstance(v, str)]
         shown = ", ".join(f'"{v}"' for v in names[:12]) + (" ..." if len(names) > 12 else "")
         raise SimplydataError(f'row="{name}" names a row by its first column, "{first}", but no row there is called '

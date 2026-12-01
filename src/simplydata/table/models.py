@@ -287,14 +287,15 @@ def _design(data: dict, kinds: dict, levels: dict, terms: list[tuple], bases: di
     return np.column_stack(columns), labels, np.array(owner), parts_of
 
 
-# ---------------------------------------------------------------------------- the fit measures as rows
-# Missing-pieces names, D2a (approved by Manish 2026-11-30): the numbers of the fit lines of the printout (R squared,
-# AIC, BIC, the model as a whole, the deviance, the variances of a mixed model, the rows used) travel with the result
-# as extra rows under the terms, as the rows of the ANOVA table already do, so result.get_cell_at("R squared",
-# "effect") reads them (statsmodels res.rsquared, res.aic, res.bic, res.fvalue, res.nobs, res.deviance, res.scale).
+# ---------------------------------------------------------------------------- the fit measures
+# The numbers of the fit lines of the printout (R squared, AIC, BIC, the model as a whole, the deviance, the variances
+# of a mixed model, the rows used: statsmodels res.rsquared, res.aic, res.bic, res.fvalue, res.nobs, res.deviance,
+# res.scale) travel with the result, and show="how well it fits" gives them back as a table of their own, one row
+# each (R broom::glance(); approved by Manish 2026-12-01). They are not rows of explain()'s table, which has one row
+# per term (statsmodels res.params, R broom::tidy()): D2a of 2026-11-30 put them there and mixed them into the effects.
 def _measure(model, name, value, **test):
-    """One fit measure (a row under the terms), or a test of the model as a whole (test= its statistic name, value,
-    degrees of freedom and p-value)."""
+    """One fit measure (a row of the show="how well it fits" table), or a test of the model as a whole (test= its
+    statistic name, value, degrees of freedom and p-value)."""
     if value is None:
         return
     value = float(value)
@@ -1059,17 +1060,32 @@ class ModelWords:
             row = {key: math.nan for key in rows[0]}
             row.update(more)
             rows.append(row)
-        for measure in model.get("fit_rows") or ():  # D2a: R squared, AIC, BIC ... under the terms
-            row = {key: math.nan for key in rows[0]}
-            row.update({"term": measure["term"], "statistic name": None})  # text columns stay text (Polars)
-            if "statistic" in measure:  # the model as a whole: a test, as the whole-column rows
-                row.update({key: measure[key] for key in ("statistic name", "statistic", "degrees of freedom",
-                                                          "p-value") if key in measure})
-            else:
-                row[effect] = measure["value"]
-            rows.append(row)
         keys = list(dict.fromkeys(k for r in rows for k in r))
         data = {key: [r.get(key, math.nan) for r in rows] for key in keys}
+        result = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+        # the fit measures of the printout travel with the result, for show="how well it fits" (not as rows)
+        object.__setattr__(result, "_fit_measures", list(model.get("fit_rows") or ()))
+        return result
+
+    def _fit_measures_table(self, result):
+        """show="how well it fits": the fit measures the printout said, one row each, in the order said (R
+        broom::glance(); statsmodels res.rsquared, res.aic ...): "measure", "value", and for the model as a whole its
+        test (statistic name, statistic, degrees of freedom, p-value)."""
+        measures = getattr(result, "_fit_measures", None)
+        if not measures:
+            raise SimplydataError('This kind of model gives no fit measures (R squared, AIC, BIC ...) to put in a '
+                                  'table, so show="how well it fits" has nothing to give back; the printout says what '
+                                  "there is. Leave show= out for the effects.")
+        tested = any("statistic" in m for m in measures)
+        rows = []
+        for m in measures:
+            row = {"measure": m["term"], "value": float(m["value"])}
+            if tested:
+                row.update({"statistic name": m.get("statistic name"), "statistic": m.get("statistic", math.nan),
+                            "degrees of freedom": m.get("degrees of freedom", math.nan),
+                            "p-value": m.get("p-value", math.nan)})
+            rows.append(row)
+        data = {key: [r[key] for r in rows] for key in rows[0]}
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     # ------------------------------------------------------------------ sentences
@@ -1234,7 +1250,7 @@ class ModelWords:
         """The printing of _report (see there)."""
         from scipy import stats
 
-        model["fit_rows"] = []  # the fit measures of this printout (D2a), in the order they are said
+        model["fit_rows"] = []  # the fit measures of this printout, in the order they are said
         coef = self._coefficients(model)
         tests = self._whole_column_tests(model)
         fit, kind, n, column = model["fit"], model["kind"], model["n"], model["column"]
@@ -1858,7 +1874,18 @@ class ModelWords:
         (R-hat above 1.01), when there are too few effective draws (below 400) or divergent transitions.
         check_model_of(..., test_method="bayesian") draws the posterior predictive check. Needs R (rstanarm, a large
         optional package).
+        show="how well it fits" gives back the fit measures instead, one row each with "measure" and "value": R
+        squared, adjusted R squared, the model as a whole with its test, AIC, BIC and the rows used (or the deviance
+        and a pseudo R squared, the variances of a mixed model ...), as R broom::glance() and statsmodels
+        res.rsquared, res.aic; the effects table itself has one row per term:
+          table = sdata.get_example("school")
+          table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
         """
+        from .models_extra import asks_for_fit_table
+
+        if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
+            given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}
+            return self._fit_measures_table(self.explain(**given))
         if self._survey_on():
             self._survey_only("explain", locals(), ("column", "using", "outcome"))
             return self._survey_explain(column, using, outcome)

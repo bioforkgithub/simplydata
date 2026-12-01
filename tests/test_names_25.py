@@ -65,49 +65,53 @@ def test_make_copy_on_charts_and_pages_keeps_the_original_as_it_was():
     assert second.as_matplotlib()._suptitle.get_text() == "copy"
 
 
-# ---------------------------------------------------------------- 2 and D2a: fit measures as rows under the terms
+# ---------------------------------------------------------------- 2 and D2a: fit measures, now their own table
+# D2a (2026-11-30) put the fit measures as rows under the terms; reversed 2026-12-01: explain() has one row per term,
+# and show="how well it fits" gives the fit measures as a table of their own, one row each (R broom::glance()).
+# The same numbers are checked against statsmodels as before, read from "value" of that table.
 def test_explain_result_carries_r_squared_aic_and_f_as_rows_like_statsmodels():
     import statsmodels.formula.api as smf
 
     table = _table()
-    result = table.explain("marks", using=["hours"])
+    result = table.explain("marks", using=["hours"], show="how well it fits")
     fit = smf.ols("marks ~ hours", table.as_pandas()).fit()
-    assert result.get_cell_at("R squared", "effect") == pytest.approx(fit.rsquared, rel=1e-10)
-    assert result.get_cell_at("adjusted R squared", "effect") == pytest.approx(fit.rsquared_adj, rel=1e-10)
+    assert result.get_cell_at("R squared", "value") == pytest.approx(fit.rsquared, rel=1e-10)
+    assert result.get_cell_at("adjusted R squared", "value") == pytest.approx(fit.rsquared_adj, rel=1e-10)
     assert result.get_cell_at("model as a whole", "statistic") == pytest.approx(fit.fvalue, rel=1e-9)
     assert result.get_cell_at("model as a whole", "p-value") == pytest.approx(fit.f_pvalue, rel=1e-6)
-    assert result.get_cell_at("rows", "effect") == fit.nobs
+    assert result.get_cell_at("rows", "value") == fit.nobs
     # AIC and BIC as R AIC(), which counts the standard deviation too (statsmodels counts one value less)
-    assert result.get_cell_at("AIC", "effect") == pytest.approx(fit.aic + 2, rel=1e-9)
-    assert result.get_cell_at("BIC", "effect") == pytest.approx(fit.bic + np.log(fit.nobs), rel=1e-9)
-    # the terms are still the first rows
-    assert result.get_cell_at(1, "term") == "(intercept)" and result.get_cell_at(2, "term") == "hours"
+    assert result.get_cell_at("AIC", "value") == pytest.approx(fit.aic + 2, rel=1e-9)
+    assert result.get_cell_at("BIC", "value") == pytest.approx(fit.bic + np.log(fit.nobs), rel=1e-9)
+    # the terms are the rows of the effects table, and only they
+    effects = table.explain("marks", using=["hours"])
+    assert effects.get_column("term") == ["(intercept)", "hours"]
 
 
 def test_a_yes_no_model_gives_its_deviance_and_pseudo_r_squared_as_rows():
     import statsmodels.api as sm
 
     school = sdata.get_example("school")
-    result = school.explain("passed", using=["hours"], outcome="yes or no")
+    result = school.explain("passed", using=["hours"], outcome="yes or no", show="how well it fits")
     frame = school.as_pandas()
     fit = sm.GLM((frame["passed"] == "yes").astype(float), sm.add_constant(frame[["hours"]]),
                  family=sm.families.Binomial()).fit()
-    assert result.get_cell_at("residual deviance", "odds ratio") == pytest.approx(fit.deviance, rel=1e-6)
-    assert result.get_cell_at("AIC", "odds ratio") == pytest.approx(fit.aic, rel=1e-6)
-    assert result.get_cell_at("pseudo R squared", "odds ratio") == pytest.approx(1 - fit.llf / fit.llnull, rel=1e-6)
+    assert result.get_cell_at("residual deviance", "value") == pytest.approx(fit.deviance, rel=1e-6)
+    assert result.get_cell_at("AIC", "value") == pytest.approx(fit.aic, rel=1e-6)
+    assert result.get_cell_at("pseudo R squared", "value") == pytest.approx(1 - fit.llf / fit.llnull, rel=1e-6)
 
 
 def test_the_fit_measure_rows_work_on_a_polars_table_too():
-    result = _table(polars=True).explain("marks", using=["hours"])
-    pandas_result = _table().explain("marks", using=["hours"])
-    assert result.get_cell_at("R squared", "effect") == pytest.approx(pandas_result.get_cell_at("R squared", "effect"))
+    result = _table(polars=True).explain("marks", using=["hours"], show="how well it fits")
+    pandas_result = _table().explain("marks", using=["hours"], show="how well it fits")
+    assert result.get_cell_at("R squared", "value") == pytest.approx(pandas_result.get_cell_at("R squared", "value"))
     assert result.get_cell_at("model as a whole", "statistic name") == "F"
 
 
 def test_a_row_name_that_is_not_there_says_the_names():
-    result = _table().explain("marks", using=["hours"])
+    result = _table().explain("marks", using=["hours"], show="how well it fits")
     with pytest.raises(sdata.SimplydataError, match="R squared"):
-        result.get_cell_at("R-squared", "effect")
+        result.get_cell_at("R-squared", "value")
 
 
 # ---------------------------------------------------------------- 3 and D3: sdata.use_style, sdata.use_colours

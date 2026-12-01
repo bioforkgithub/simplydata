@@ -284,9 +284,11 @@ def test_explain_takes_the_first_category_as_the_baseline(capsys):
     table = sdata.get_example("school")
     table.turn_into_categories("class", in_order=["red", "blue", "green"])
     result = table.explain("marks", using=["hours", "class"])
-    # the fit measures follow as rows (missing-pieces names D2a, approved 2026-11-30)
     assert result.get_column("term") == ["(intercept)", "hours", "class (blue)", "class (green)",
-                                         "class (whole column)", *["R squared", "adjusted R squared", "model as a whole", "AIC", "BIC", "rows"]]
+                                         "class (whole column)"]
+    # the fit measures are a table of their own, show="how well it fits" (approved 2026-12-01; D2a had them as rows)
+    fit = table.explain("marks", using=["hours", "class"], show="how well it fits")
+    assert fit.get_column("measure") == ["R squared", "adjusted R squared", "model as a whole", "AIC", "BIC", "rows"]
     assert 'class "blue" against "red"' in capsys.readouterr().out
 
 

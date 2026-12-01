@@ -344,8 +344,9 @@ _TABLE = [
      '"breakfast"]) for several', "linregress lm ols"),
     ('table.explain("passed", using=["hours"], outcome="yes or no")', "glm logit lmer glmer"),
     ('table.explain("marks", using=["hours", "breakfast"]), which prints R squared (or a pseudo R squared), AIC '
-     'and BIC and gives them as rows under the terms: result.get_cell_at("R squared", "effect"); '
-     "table.compare_models(...) compares two models", "r2 r_squared rsquared pseudo_r2 r2_nakagawa aic bic"),
+     'and BIC; table.explain("marks", using=["hours", "breakfast"], show="how well it fits") gives them back as a '
+     'table, one row each: fit.get_cell_at("R squared", "value"); table.compare_models(...) compares two models',
+     "r2 r_squared rsquared pseudo_r2 r2_nakagawa aic bic glance"),
     ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
      "gee geeglm"),
     ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours")',

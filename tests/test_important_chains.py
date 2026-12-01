@@ -306,7 +306,8 @@ def test_bars_that_summarise_by_themselves(name, show, engine):
 
 
 # ================================================================ 4. fit a model -> read the results -> check it
-# the fit measures under the terms of an explain() result (missing-pieces names D2a, approved 2026-11-30)
+# the fit measures of a least-squares model, the rows of explain(..., show="how well it fits") (approved 2026-12-01;
+# until then, D2a of 2026-11-30, they were rows under the terms)
 FIT_ROWS_LEAST_SQUARES = ["R squared", "adjusted R squared", "model as a whole", "AIC", "BIC", "rows"]
 MODELS = {"marks": ("marks", ["hours"]), "school": ("marks", ["hours", "breakfast"]),
           "growth": ("population", ["year"]), "weather": ("temperature", ["rain", "month_number"])}
@@ -330,17 +331,17 @@ def _statsmodels_terms(df, y, xs):
     for n in MODELS for e in ENGINES])
 def test_fit_a_model_then_read_its_effects_and_p_values(name, engine):
     y, xs = MODELS[name]
-    result = frame(start(name, engine).explain(y, using=xs))
+    got = frame(start(name, engine).explain(y, using=xs))
     fit, terms = _statsmodels_terms(example(name), y, xs)
-    # the terms first, then the fit measures as rows under them (missing-pieces names D2a, approved 2026-11-30)
-    got, measures = result.iloc[:len(terms)], result.iloc[len(terms):]
+    # one row per term, as statsmodels params; the fit measures come from show="how well it fits" (2026-12-01)
+    measures = frame(start(name, engine).explain(y, using=xs, show="how well it fits"))
     assert sorted(got["term"]) == sorted(terms)  # the same terms (statsmodels lists group columns first)
     assert got["effect"].tolist() == pytest.approx([fit.params[terms[t]] for t in got["term"]])
     assert got["standard error"].tolist() == pytest.approx([fit.bse[terms[t]] for t in got["term"]])
     assert got["p-value"].tolist() == pytest.approx([fit.pvalues[terms[t]] for t in got["term"]], rel=1e-6)
-    assert measures["term"].tolist() == FIT_ROWS_LEAST_SQUARES
-    by_name = measures.set_index("term")
-    assert by_name.loc["R squared", "effect"] == pytest.approx(fit.rsquared)
+    assert measures["measure"].tolist() == FIT_ROWS_LEAST_SQUARES
+    by_name = measures.set_index("measure")
+    assert by_name.loc["R squared", "value"] == pytest.approx(fit.rsquared)
     assert by_name.loc["model as a whole", "p-value"] == pytest.approx(fit.f_pvalue, rel=1e-6)
 
 
@@ -356,11 +357,8 @@ def test_fit_a_model_then_chain_on_its_table_of_effects(name, engine):
     fit, terms = _statsmodels_terms(example(name), y, xs)
     want = fit.pvalues.drop("Intercept").sort_values(kind="stable")
     back = {v: k for k, v in terms.items()}
-    # the fit measures are rows too (D2a, approved 2026-11-30): the terms keep their order among themselves, the
-    # model as a whole (it has a p-value) sorts in with them, and the measures without a p-value come last
-    assert [t for t in got if t in terms] == [back[k] for k in want.index]
-    rest = [m for m in FIT_ROWS_LEAST_SQUARES if m != "model as a whole"]
-    assert got[-len(rest):] == rest and sorted(got) == sorted([back[k] for k in want.index] + FIT_ROWS_LEAST_SQUARES)
+    # only the terms, in statsmodels' p-value order (the fit measures are not rows of this table since 2026-12-01)
+    assert got == [back[k] for k in want.index]
 
 
 @pytest.mark.parametrize("name, engine", [
@@ -387,15 +385,16 @@ def test_filter_then_fit_a_yes_or_no_model_then_read_the_odds_ratios(engine):
     df = df[df["age"] >= 60].assign(died=lambda d: (d["died"] == "yes").astype(int))
     fit = smf.logit("died ~ age + treatment", data=df).fit(disp=0)
     terms = {"(intercept)": "Intercept", "age": "age", "treatment (usual care)": "treatment[T.usual care]"}
-    measures = got.iloc[len(terms):]  # the fit measures under the terms (D2a, approved 2026-11-30)
-    got = got.iloc[:len(terms)]
+    # one row per term; the fit measures come from show="how well it fits" (approved 2026-12-01)
+    measures = frame(start("trial", engine).keep_rows_where("age", is_at_least=60)
+                     .explain("died", using=["age", "treatment"], outcome="yes or no", show="how well it fits"))
     assert got["term"].tolist() == list(terms)
     assert got["odds ratio"].tolist() == pytest.approx([np.exp(fit.params[terms[t]]) for t in terms], rel=1e-6)
     assert got["p-value"].tolist() == pytest.approx([fit.pvalues[terms[t]] for t in terms], rel=1e-5)
-    assert measures["term"].tolist() == ["residual deviance", "deviance with no columns", "model as a whole",
-                                         "pseudo R squared", "AIC", "BIC", "rows"]
-    by_name = measures.set_index("term")
-    assert by_name.loc["pseudo R squared", "odds ratio"] == pytest.approx(fit.prsquared, rel=1e-6)
+    assert measures["measure"].tolist() == ["residual deviance", "deviance with no columns", "model as a whole",
+                                            "pseudo R squared", "AIC", "BIC", "rows"]
+    by_name = measures.set_index("measure")
+    assert by_name.loc["pseudo R squared", "value"] == pytest.approx(fit.prsquared, rel=1e-6)
     assert by_name.loc["model as a whole", "p-value"] == pytest.approx(fit.llr_pvalue, rel=1e-5)
 
 
