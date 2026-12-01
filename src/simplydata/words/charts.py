@@ -3069,6 +3069,13 @@ class ChartWords:
         columns = self._wide_y(said, y, group, colour=colour, own_colours=x is not None, in_halves=in_halves)
         check(self._data, x=x, y=None if columns else y, colour=group)
         self._need_axes(said)
+        role, values = ("y", y) if y is not None else ("x", x)
+        empty = (word == "boxes" and not columns and isinstance(values, str) and values in self._data.columns
+                 and not self._data[values].notna().any())
+        if empty:  # matplotlib's boxplot fails on a column with no values at all (cross-talk sweep 2026-12-01, C7)
+            raise SimplydataError(f'.{said}() needs numbers in {role}=, but every cell of "{values}" is empty, so '
+                                  "there is no box to draw.\nPick a column that has values, or fill its empty cells "
+                                  "first if you know them.")
         if in_halves:  # charts phase, batch 2
             self._yes_no(said, in_halves=in_halves)
             if group is None:

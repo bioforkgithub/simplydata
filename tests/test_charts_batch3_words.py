@@ -80,9 +80,8 @@ def test_break_between_y_checks_its_numbers():
         chart.break_between_y(50, 5)
     with pytest.raises(SimplydataError, match="two numbers"):
         chart.break_between_y("a", 5)
-    chart.break_between_y(5, 500)
-    with pytest.raises(SimplydataError, match="would hide 3 drawn values between 5 and 500"):
-        quiet(chart._render)
+    with pytest.raises(SimplydataError, match="would hide 3 drawn values between 5 and 500"):  # at the word (C6)
+        chart.break_between_y(5, 500)
     with pytest.raises(SimplydataError, match="flat chart"):
         sdata.chart(example_frame("island")).draw_surface(x="east", y="north", z="height").break_between_y(1, 2)
 

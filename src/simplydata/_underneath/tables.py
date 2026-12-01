@@ -2062,7 +2062,8 @@ ENTRIES += [
                 import polars as pl, re, unicodedata
                 df = pl.read_csv("fjord_stations.csv")
                 # clean_column_names()
-                ascii_ = [unicodedata.normalize("NFKD", c).encode("ascii", "ignore").decode() for c in df.columns]
+                ascii_ = [unicodedata.normalize("NFKD", c.replace("%", "_percent_")).encode("ascii", "ignore").decode()
+                          for c in df.columns]
                 df.rename({c: re.sub(r"[^0-9A-Za-z]+", "_", a).strip("_").lower()
                            for c, a in zip(df.columns, ascii_)})                     # (1)
             """,

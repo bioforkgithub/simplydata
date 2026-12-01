@@ -182,9 +182,9 @@ def test_numbers_go_past_error_bars(marks):
 
 
 def test_numbers_need_bars(weather):
-    chart = sdata.chart(weather).draw_lines(x="month", y="rain").write_numbers_on_bars()
-    with pytest.raises(SimplydataError, match="no bars"):
-        chart._render()
+    chart = sdata.chart(weather).draw_lines(x="month", y="rain")
+    with pytest.raises(SimplydataError, match="no bars"):  # at the word (cross-talk sweep C6)
+        chart.write_numbers_on_bars()
 
 
 def test_numbers_decimals_checked(marks):
