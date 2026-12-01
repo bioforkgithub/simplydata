@@ -164,8 +164,6 @@ class SummaryWords(SummaryCore):
         counts = series.value_counts(dropna=False).rename("count").reset_index()
         counts["count"] = counts["count"].astype("int64")
         counts["percent"] = (counts["count"] * 100.0 / max(len(series), 1)).round(1)
-        counts = counts.sort_values(["count", "number"], ascending=[False, True], na_position="last",
-                                    kind="stable").reset_index(drop=True)
         items = [f"{'(empty)' if np.isnan(n) else say(n)} ({c} time{'' if c == 1 else 's'})" for n, c in
                  zip(counts["number"].astype(float), counts["count"])]
         listed = ", ".join(items[:IN_SENTENCE]) + (f" ... and {len(items) - IN_SENTENCE} more" if len(items) > IN_SENTENCE else "")

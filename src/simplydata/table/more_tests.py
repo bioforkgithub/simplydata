@@ -425,7 +425,9 @@ class MoreTestWords:
             self._need_columns(sorted_by)
             if sorted_by == column:
                 raise SimplydataError(f'sorted_by= should be another column than "{column}" (the order to test).')
-            frame = frame.sort(sorted_by, nulls_last=True)
+            from ._base import stable_sort  # tied rows keep their order: pandas kind="stable", Polars maintain_order
+
+            frame = stable_sort(frame, sorted_by)
         values = frame[column].to_numpy().astype(float)
         keep = ~np.isnan(values)
         _skipped_note(int((~keep).sum()), [column])

@@ -22,6 +22,7 @@ from .. import _zone_clock
 from .._errors import SimplydataError, friendly, suggest
 from .._memory_guard import need_memory
 from .._typing import _Same
+from ._base import stable_sort
 from .conditions import _count_in, _kind, _rows
 from .more_table_words import _example, _words_list
 
@@ -190,7 +191,6 @@ class MoreTableWords2:
             values = frame.select(c).filter(~nw.col(c).is_null()).unique()
             grid = values if grid is None else grid.join(values, how="cross")
         missing = grid.join(frame.select(cols).unique(), on=cols, how="anti")  # the pairs not in the table
-        index = "_simplydata_row_"
         if len(missing) and not frame.implementation.is_polars():
             # pandas would turn whole numbers into decimals for the new empty cells (and lose digits above 2**53):
             # its nullable whole numbers (Int64) keep them whole, as Polars does
@@ -204,7 +204,7 @@ class MoreTableWords2:
             new = nw.from_native(pd.concat([native, extra], ignore_index=True), eager_only=True)
         else:
             new = nw.concat([frame, missing], how="diagonal") if len(missing) else frame
-        new = (new.with_row_index(index).sort([*cols, index], nulls_last=True).drop(index))
+        new = stable_sort(new, cols)  # tied rows keep their order: pandas kind="stable", Polars maintain_order
         sizes = " x ".join(str(count) for count in counts)
         print(f"Added {_rows(len(missing))} for the missing combinations of {_words_list(cols)} ({sizes} = "
               f"{len(grid)} combinations); their other cells are empty. The rows are sorted by {', '.join(cols)}.")
