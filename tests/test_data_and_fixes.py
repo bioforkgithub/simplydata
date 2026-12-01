@@ -68,7 +68,12 @@ def cell(result, column, where, value):
 def test_explain_reaches_the_nist_longley_standard_errors():
     data, certified = read_nist("Longley")
     got = quiet(sdata.table(data).explain, "y", using=[f"x{i}" for i in range(1, 7)])
-    effects, errors = list(got.get_column("effect")), list(got.get_column("standard error"))
+    # the effect rows only: since the approved fit rows (2026-11-30) the table ends with R squared, AIC, BIC ...
+    fit_rows = {"R squared", "adjusted R squared", "model as a whole", "AIC", "BIC", "rows"}
+    rows = [i for i, term in enumerate(got.get_column("term")) if term not in fit_rows]
+    assert len(rows) + len(fit_rows) == len(got.get_column("term"))  # every fit row is there, nothing else was added
+    effects = [list(got.get_column("effect"))[i] for i in rows]
+    errors = [list(got.get_column("standard error"))[i] for i in rows]
     assert len(effects) == len(certified) == 7
     # statsmodels' inv(R'R) after its QR fit gave 7.97 to 9.42 digits for the standard errors; inv(R) inv(R)' of the
     # QR factor (R summary.lm()'s chol2inv) gives 12.6 to 14.2 here, the estimates 10.9 to 13.1

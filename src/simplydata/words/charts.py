@@ -2501,7 +2501,7 @@ class ChartWords:
         cues.check_switch("draw_bars", "hatched", hatched)
         show = check_show("draw_bars", show)
         check_error("draw_bars", error, show)
-        error = error_code("draw_bars", error, middle_range=True)
+        error = error_code("draw_bars", error, allow_pi=True)
         interval = check_interval("draw_bars", interval, error)
         x, y = single_list(x, y)
         if x is None:
@@ -2596,7 +2596,7 @@ class ChartWords:
         if SHOW[show] == "count":
             raise SimplydataError('.draw_lines() cannot use show="count". Use "average", "median" or "total".')
         check_error("draw_lines", error, show)
-        error = error_code("draw_lines", error, middle_range=True)
+        error = error_code("draw_lines", error, allow_pi=True)
         interval = check_interval("draw_lines", interval, error)
         x, y = single_list(x, y)
         if x is None or y is None:

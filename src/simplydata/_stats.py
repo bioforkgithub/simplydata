@@ -86,12 +86,12 @@ def check_show(step: str, show) -> str:
 MIDDLE_RANGE = "middle range"
 
 
-def error_code(step: str, error, option: str = "error", middle_range: bool = False):
-    """"standard error" (or "se") -> "se". None stays None. middle_range: "middle range" -> "pi" too."""
+def error_code(step: str, error, option: str = "error", allow_pi: bool = False):
+    """"standard error" (or "se") -> "se". None stays None. allow_pi: "middle range" -> "pi" too."""
     if error is None:
         return None
     name = _plain_name(error)
-    if middle_range and name in (MIDDLE_RANGE, "pi"):
+    if allow_pi and name in (MIDDLE_RANGE, "pi"):
         return "pi"
     if not isinstance(name, str) or name not in ERRORS:
         raise choice_error(step, option, error, list(ERROR_NAMES) + ([MIDDLE_RANGE] if middle_range else []))
@@ -131,7 +131,7 @@ def say_error(code: str, what: str = "Error bars", interval=None) -> None:
 
 def check_error(step: str, error, show: str = "average", interval=None):
     """Return what seaborn's errorbar= option needs for this error choice."""
-    code = error_code(step, error, middle_range=True)
+    code = error_code(step, error, allow_pi=True)
     if code is None:
         return None
     if code == "pi":  # the middle range of the values, whatever each bar stands for (seaborn errorbar=("pi", 95))
