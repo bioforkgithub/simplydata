@@ -1532,7 +1532,9 @@ class RowWords:
         table.keep_random_rows(2, for_each_group_in="class", with_seed=1)   2 rows from each class
         percent=10 keeps 10 % of the rows (of each group, with for_each_group_in=), rounded as pandas
         rounds (half to even), and at least 1 row of every group: table.keep_random_rows(percent=50, for_each_group_in="class", with_seed=1)
-        Underneath: pandas sample() and groupby().sample(), with random_state=with_seed.
+        Underneath: pandas sample() and groupby().sample(), with random_state=with_seed. A number of rows on the
+        fast engine comes from Polars sample(seed=), another generator, so the same seed keeps other rows there
+        (a note says so).
         """
         step = "keep_random_rows"
         example = "table.keep_random_rows(10, with_seed=1)"
@@ -1566,8 +1568,11 @@ class RowWords:
             if n > before:
                 print(f"The table has only {_rows(before)}, so all of them are kept.")
                 n = before
-            new = self._frame.sample(n=n, seed=seed)
+            new = self._frame.sample(n=n, seed=seed)  # pandas sample(random_state=) / Polars sample(seed=)
             print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
+            if seed is not None and self._engine == "Polars":  # owner's engine policy (c), cross-talk sweep 2026-12-01
+                print("Note: the fast engine (Polars) picks random rows with its own generator, so this seed keeps "
+                      "other rows than on the normal engine (pandas); fast=False gives pandas' rows.")
             return self._change(f"keep {n} random rows{said_seed}", new)
         if isinstance(for_each_group_in, str):
             groups = [for_each_group_in]

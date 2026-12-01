@@ -264,3 +264,32 @@ def test_the_words_let_through_are_table_words():
 
     table = sdata.get_example("marks")
     assert all(callable(getattr(table, word, None)) for word in _DATA_EXTRA)
+
+
+# ====================================================================== the engines: one note where they differ
+def test_random_rows_with_a_seed_on_the_fast_engine_say_the_engines_differ(capsys):
+    sdata.table(sdata.get_example("marks"), fast=True).keep_random_rows(5, with_seed=1)
+    lines = [line for line in capsys.readouterr().out.splitlines() if line.startswith("Note:")]
+    assert lines == ["Note: the fast engine (Polars) picks random rows with its own generator, so this seed keeps "
+                     "other rows than on the normal engine (pandas); fast=False gives pandas' rows."]
+
+
+def test_random_rows_on_the_normal_engine_or_without_a_seed_need_no_note(capsys):
+    sdata.get_example("marks").keep_random_rows(5, with_seed=1)
+    sdata.table(sdata.get_example("marks"), fast=True).keep_random_rows(5)
+    assert "Note:" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_sql_with_group_by_but_no_order_by_says_the_order_is_not_fixed(engine, capsys):
+    pytest.importorskip("duckdb")
+    table = _table("river", engine)
+    result = table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station")
+    out = capsys.readouterr().out
+    assert ("Note: the query has GROUP BY but no ORDER BY, so the order of its rows is not fixed (it can change "
+            "between runs and engines); add ORDER BY, such as ORDER BY station, to fix it.") in out
+    assert sorted(result.get_column("station")) == ["Station A", "Station B"]  # rows left as DuckDB gave
+    capsys.readouterr()
+    table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station")
+    table.run_sql("SELECT station FROM data WHERE station = 'GROUP BY'")
+    assert "GROUP BY" not in capsys.readouterr().out

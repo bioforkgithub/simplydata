@@ -111,6 +111,16 @@ def run(con, query: str, example: str, polars: bool):
             from None
 
 
+def order_note(query: str) -> None:
+    """GROUP BY with no ORDER BY: SQL promises no order of the groups, and DuckDB gives them in another order from
+    one run or engine to the next (cross-talk sweep 2026-12-01). One line says so; the rows are left as DuckDB gave
+    them."""
+    text = re.sub(r"'(?:[^']|'')*'", "''", str(query))  # words inside quoted text do not count
+    if re.search(r"\bGROUP\s+BY\b", text, re.IGNORECASE) and not re.search(r"\bORDER\s+BY\b", text, re.IGNORECASE):
+        print("Note: the query has GROUP BY but no ORDER BY, so the order of its rows is not fixed (it can change "
+              "between runs and engines); add ORDER BY, such as ORDER BY station, to fix it.")
+
+
 def quoted(name: str) -> str:
     """An SQL name in double quotes, a " inside written twice (the SQL standard)."""
     return '"' + str(name).replace('"', '""') + '"'
@@ -140,4 +150,5 @@ def run_sql(query=None) -> Table:
     result = Table(answer)
     rows, cols = answer.shape
     print(f"Ran the query with DuckDB: {rows} row{'s' if rows != 1 else ''}, {cols} column{'s' if cols != 1 else ''}.")
+    order_note(query)
     return result

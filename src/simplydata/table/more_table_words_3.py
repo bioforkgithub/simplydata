@@ -395,6 +395,7 @@ class MoreTableWordsThree:
         rows, cols = result._frame.shape
         print(f"Ran the query with DuckDB on this table (called data in the query): {_rows(rows)}, "
               f"{cols} column{'s' if cols != 1 else ''}.")
+        _sql.order_note(query)
         return result
 
     # ================================================================== one table for each group
