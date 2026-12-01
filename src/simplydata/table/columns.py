@@ -1129,7 +1129,9 @@ class ColumnWords:
         index, step = "_simplydata_row_", "_simplydata_step_"
         frame = self._frame.with_row_index(index)
         if order:
-            frame = nw.maybe_reset_index(frame.sort([*order, index], nulls_last=True))
+            from ._base import stable_sort  # tied rows keep their order: the parent's stable sort
+
+            frame = nw.maybe_reset_index(stable_sort(frame, order))
         frame = frame.with_row_index(step)
 
         def over(expr):
@@ -1176,7 +1178,9 @@ class ColumnWords:
         """Put the rows in order of one or more columns; empty cells go last.
 
         Numbers go smallest first and text goes A to Z. biggest_first=True turns this round:
-        biggest number first, and text Z to A. Rows that tie keep the order they had.
+        biggest number first, and text Z to A. Rows that tie keep the order they came in (pandas
+        sort_values(kind="stable"), Polars sort(maintain_order=True)); pandas' default sort does not promise an
+        order for ties.
         table = sdata.get_example("marks")
         table.sort_by("marks", biggest_first=True)
         With several columns, a list gives each its own direction:
@@ -1203,12 +1207,9 @@ class ColumnWords:
         else:
             raise SimplydataError("biggest_first= should be True or False, or a list with one for each column.")
         self._need_columns(*names)
-        order_column = "_simplydata_order_"
-        frame = (
-            self._frame.with_row_index(order_column)
-            .sort([*names, order_column], descending=directions + [False], nulls_last=True)
-            .drop(order_column)
-        )
+        from ._base import stable_sort  # the parent's own stable sort: pandas kind="stable", Polars maintain_order
+
+        frame = stable_sort(self._frame, names, directions)
         if len(set(directions)) == 1:
             order = "biggest first" if directions[0] else "smallest first"
             return self._change(f"sort by {', '.join(map(str, names))} ({order})", frame)

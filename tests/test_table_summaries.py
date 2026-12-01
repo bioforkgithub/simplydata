@@ -217,7 +217,7 @@ def test_count_each(engine, gappy):
     assert got["subject"].tolist() == expected.index.tolist() == ["maths", "art"]
     assert got["count"].tolist() == expected.tolist() == [5, 4]
     assert got["percent"].tolist() == [55.6, 44.4]
-    # empty cells are a value of their own, and ties sort by value
+    # empty cells are a value of their own, and ties keep the order they first appear (pandas value_counts)
     cls = t.count_each("class")._done()
     if engine == "polars":
         cls = cls.to_pandas()
