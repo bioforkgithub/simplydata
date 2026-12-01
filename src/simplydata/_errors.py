@@ -341,6 +341,16 @@ def public_words(text: str) -> str:
     return pattern.sub(lambda m: f"{m.group(1)}{found[m.group(2)]}(", text)
 
 
+def _own_words_object(obj) -> bool:
+    """True for a table, numbers, a formula ... (an object with words of its own that is not a chart): its messages
+    keep its own word names, so table.forecast() is not said as the chart's .draw_forecast() (cause A04)."""
+    if obj is None or not hasattr(type(obj), "_word_names"):
+        return False
+    from ._core import BaseChart
+
+    return not isinstance(obj, BaseChart)
+
+
 def other_option_note(other: str, own: str) -> None:
     """Print, once per session, that an option name from another tool is written another way here."""
     key = f"other {other}={own}="
@@ -888,7 +898,7 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
             return result
         except SimplydataError as exc:
             said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else None
-            if said is not None and "." in said:
+            if said is not None and "." in said and not _own_words_object(args[0] if args else None):
                 now = public_words(said)
                 if now != said:
                     exc.args = (now, *exc.args[1:])

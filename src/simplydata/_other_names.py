@@ -125,7 +125,10 @@ _SDATA = [
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.find_determinant()", "det"),
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.take_inverse()", "inv"),
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.find_eigenvalues()", "eig eigvals eigvalsh eigen eigenvals"),
-    ("sdata.number_list(0, to=10, how_many=50)", "linspace arange seq seq_len array"),
+    ("sdata.number_list(0, to=10, how_many=50)", "linspace seq seq_len array"),
+    # B1 fixes (cause A04): NumPy's arange counts in steps and leaves its end out; number_list includes to=
+    ("sdata.number_list(0, to=9): 0, 1 ... 9, as NumPy arange(10) (to= is included, so it is one less than "
+     "arange's end); sdata.number_list(0, to=8, step=2) counts in steps", "arange"),
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25)
     ('sdata.number_block("sst.nc", values="sst")',
      "open_dataset open_mfdataset open_dataarray Dataset nc_open ncvar_get rast read_stars ncread"),
@@ -136,9 +139,15 @@ _SDATA = [
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25)
     ("sdata.number_block(of_shape=(24, 8, 12), filled_with=0)",
      "ndarray tensor zeros_like ones_like full_like empty_like empty DataArray"),
-    ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack column_stack"),
+    ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack"),
+    # B1 fixes (cause A04): column_stack puts lists side by side as the columns of a grid
+    ("sdata.number_grid([a, b]).swap_rows_and_columns(): each list becomes a column, as NumPy column_stack((a, b))",
+     "column_stack"),
     ("sdata.stretch_to_same_shape(a, b)", "broadcast_arrays"),
-    ("sdata.number_grid(rows=2, columns=3, filled_with=0)", "zeros ones matrix full"),
+    ("sdata.number_grid(rows=2, columns=3, filled_with=0)", "zeros matrix"),
+    # B1 fixes (cause A04): ones and full were pointed to a grid of 0s
+    ("sdata.number_grid(rows=2, columns=3, filled_with=1)", "ones"),
+    ("sdata.number_grid(rows=2, columns=3, filled_with=7), as NumPy full((2, 3), 7)", "full"),
     ('sdata.chart(table), then chart.draw_lines(x="year", y="population")', "plot figure subplots ggplot"),
     ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child), on a table',
      "ttest ttest_ind t_test anova aov f_oneway"),
@@ -771,7 +780,10 @@ _CHART = [
     ('chart.draw_bars(x="class", y="marks")', "barplot geom_bar geom_col bar"),
     ('chart.draw_bars(x="class", y="marks", sideways=True)', "barh"),
     ('chart.draw_histogram(x="marks")', "hist geom_histogram histplot"),
-    ('chart.draw_boxes(x="class", y="marks")', "boxplot geom_boxplot box"),
+    ('chart.draw_boxes(x="class", y="marks")', "boxplot geom_boxplot"),
+    # B1 fixes (cause A04): matplotlib's plt.box(False) takes the frame away; plotly's px.box draws boxes
+    ('chart.draw_boxes(x="class", y="marks") draws boxes of values (plotly px.box); matplotlib plt.box(False), '
+     "which takes the frame around the chart away, is chart.hide_frame()", "box"),
     ('chart.draw_violins(x="class", y="marks")', "violinplot geom_violin violin"),
     ('chart.draw_density(x="marks")', "kdeplot geom_density kde"),
     ('chart.draw_cumulative_share(x="marks")', "ecdfplot ecdf stat_ecdf"),
@@ -1041,6 +1053,8 @@ _CHART_4 = [
 # nums.<name> (numbers). Older ones (mean, sum, min ...) are in numbers/_base.py HINTS.
 _NUMBERS = [
     ('numbers.fit_distribution("gamma")', "fit fitdistr fitdist"),
+    # B1 fixes (cause A04): find_variance got "Did you mean .find_median()?"
+    ("numbers.find_standard_deviation() ** 2 for the variance (sample, n - 1, as R var())", "find_variance variance"),
     ("numbers.find_spectrum(time_step=0.01)", "fft_power spectral_density"),
     ("numbers.find_autocorrelation(rows_back=10)", "acf"),
     ('numbers.find_autocorrelation(rows_back=5, show="partial")', "pacf"),
@@ -1405,7 +1419,10 @@ _NUMPY = [
     ('sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", skipping_dates=["2026-12-25", '
      '"2026-12-26"]): Monday to Friday without those dates (count_working_days and add_working_days take '
      "skipping_dates= too)", "busdaycalendar"),
-    ("numbers.find_average()", "mean average nanmean"),
+    ("numbers.find_average()", "mean nanmean"),
+    # B1 fixes (cause A04): np.average takes weights=, which numbers.find_average() has not
+    ('numbers.find_average(), as np.average(x); with weights, as np.average(x, weights=w), put both in a table: '
+     'table.find_average_of("marks", weights="people") (R weighted.mean())', "average"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
     ("numbers.find_smallest()", "min amin nanmin"),
