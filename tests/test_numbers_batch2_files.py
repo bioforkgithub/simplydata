@@ -176,7 +176,7 @@ def test_keep_on_disk_reads_only_the_part_kept(xr, tmp_path, no_network, capsys)
     assert isinstance(block, FileBlock) and block._on_disk()
     assert block.find_shape() == (24, 3, 4)
     block.keep_where("latitude", is_between=[60, 62])  # written low to high on labels that run downward
-    block.keep_by_position_in("time", 1, to=6)
+    block.keep_by_position_in("time", 0, to=5)
     assert block._on_disk(), "cutting must not read the numbers"
     assert block.find_shape() == (6, 2, 4)
     capsys.readouterr()
@@ -191,7 +191,7 @@ def test_keep_on_disk_reads_only_the_part_kept(xr, tmp_path, no_network, capsys)
 def test_keep_on_disk_undo_and_nearest(xr, tmp_path):
     write_sst(xr, tmp_path / "sst.nc")
     block = sdata.number_block(str(tmp_path / "sst.nc"), values="sst", keep_on_disk=True)
-    block.keep_by_position_in("time", [1, 2])
+    block.keep_by_position_in("time", [0, 1])
     block.undo()
     assert block.find_shape() == (24, 3, 4) and block._on_disk()
     station = block.get_numbers_nearest_to(latitude=60.4, longitude=4.6)

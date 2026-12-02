@@ -137,8 +137,8 @@ def test_in_order_p_values_use_the_full_models_residual_df(capsys):
     reference = anova_lm(smf.ols("marks ~ C(Q('class')) * C(breakfast)", data=school).fit(), typ=1)
     for term, row in (("class", 0), ("breakfast", 1), ("class : breakfast", 2)):
         found = sdata.table(result).keep_rows_where("term", is_equal_to=f"{term} (test, in order)")
-        assert found.get_cell_at(row=1, column="statistic") == pytest.approx(reference["F"].iloc[row], rel=1e-9)
-        assert found.get_cell_at(row=1, column="p-value") == pytest.approx(reference["PR(>F)"].iloc[row], rel=1e-9)
+        assert found.get_cell_at(row=0, column="statistic") == pytest.approx(reference["F"].iloc[row], rel=1e-9)
+        assert found.get_cell_at(row=0, column="p-value") == pytest.approx(reference["PR(>F)"].iloc[row], rel=1e-9)
     capsys.readouterr()
 
 
@@ -148,9 +148,9 @@ def test_in_order_p_values_match_r_anova_on_moore(needs_r, capsys):
     moore = sdata.get_example("Moore", from_r_package="carData")
     result = moore.explain("conformity", using=["fcategory * partner.status"], table_of_tests="in order")
     status = sdata.table(result).keep_rows_where("term", is_equal_to="partner.status (test, in order)")
-    assert status.get_cell_at(row=1, column="p-value") == pytest.approx(0.0028742, rel=1e-4)
+    assert status.get_cell_at(row=0, column="p-value") == pytest.approx(0.0028742, rel=1e-4)
     first = sdata.table(result).keep_rows_where("term", is_equal_to="fcategory (test, in order)")
-    assert first.get_cell_at(row=1, column="p-value") == pytest.approx(0.915010, rel=1e-5)
+    assert first.get_cell_at(row=0, column="p-value") == pytest.approx(0.915010, rel=1e-5)
     capsys.readouterr()
 
 
@@ -175,8 +175,8 @@ def test_misra1a_trust_region_and_dogbox_reach_nist_digits(method, capsys):
     result = data.fit_formula("y = b1*(1-exp(-b2*x))", start={"b1": 250, "b2": 0.0005}, test_method=method)
     certified = {"b1": (2.3894212918e02, 2.7070075241e00), "b2": (5.5015643181e-04, 7.2668688436e-06)}
     for name, (estimate, error) in certified.items():
-        assert _lre(result.get_cell_at(row=1, column=name), estimate) >= 8
-        assert _lre(result.get_cell_at(row=1, column=f"standard error of {name}"), error) >= 8
+        assert _lre(result.get_cell_at(row=0, column=name), estimate) >= 8
+        assert _lre(result.get_cell_at(row=0, column=f"standard error of {name}"), error) >= 8
     capsys.readouterr()
 
 
@@ -208,8 +208,8 @@ def test_lanczos1_standard_errors_stop_at_the_double_precision_limit(method, cap
     data = sdata.table({"y": LANCZOS1_Y, "x": list(x)})
     result = data.fit_formula("y = b1*exp(-b2*x) + b3*exp(-b4*x) + b5*exp(-b6*x)", start=start, test_method=method)
     for name, (estimate, error) in LANCZOS1.items():
-        assert _lre(result.get_cell_at(row=1, column=name), estimate) >= 10
-        assert _lre(result.get_cell_at(row=1, column=f"standard error of {name}"), error) >= 2.9
+        assert _lre(result.get_cell_at(row=0, column=name), estimate) >= 10
+        assert _lre(result.get_cell_at(row=0, column=f"standard error of {name}"), error) >= 2.9
     # the package underneath, called with the options simplydata passes, gives the same numbers
     if method == "levenberg-marquardt":
         options = {"method": "lm", "maxfev": 20000, "xtol": 1e-12, "ftol": 1e-12}
@@ -219,8 +219,8 @@ def test_lanczos1_standard_errors_stop_at_the_double_precision_limit(method, cap
     found, cov = optimize.curve_fit(lambda x, b1, b2, b3, b4, b5, b6: b1 * np.exp(-b2 * x) + b3 * np.exp(-b4 * x)
                                     + b5 * np.exp(-b6 * x), x, y, p0=list(start.values()), **options)
     for name, value, error in zip(start, found, np.sqrt(np.diag(cov))):
-        assert result.get_cell_at(row=1, column=name) == pytest.approx(value, rel=1e-9)
-        assert result.get_cell_at(row=1, column=f"standard error of {name}") == pytest.approx(error, rel=1e-2)
+        assert result.get_cell_at(row=0, column=name) == pytest.approx(value, rel=1e-9)
+        assert result.get_cell_at(row=0, column=f"standard error of {name}") == pytest.approx(error, rel=1e-2)
     capsys.readouterr()
 
 
@@ -235,7 +235,7 @@ def test_compare_forecasts_scales_mase_by_the_same_season_last_time(needs_r, cap
         result = co2.compare_forecasts_for("co2", sorted_by="time", repeats_every=12, check_on_last=last,
                                            test_method=["exponential smoothing", "same season last time"])
         smoothing = result.keep_rows_where("method", is_equal_to="exponential smoothing")
-        assert smoothing.get_cell_at(row=1, column="MASE") == pytest.approx(expected, rel=1e-9)
+        assert smoothing.get_cell_at(row=0, column="MASE") == pytest.approx(expected, rel=1e-9)
     capsys.readouterr()
 
 
@@ -277,7 +277,7 @@ def test_numbers_drawn_names_the_bars_and_the_series(capsys):
 def test_numbers_drawn_reads_dates_cells_slices_and_error_bars(capsys):
     visitors = example_frame("visitors")
     drawn = sdata.chart(visitors).draw_lines(x="month", y="visitors", colour="museum").get_numbers_drawn()
-    first = drawn.get_row(1)
+    first = drawn.get_row(0)
     assert str(first["x"])[:10] == str(visitors["month"].min())[:10]
     weather = example_frame("weather")
     cells = sdata.chart(weather).draw_heatmap(x="month", y="city", value="rain").get_numbers_drawn()
@@ -325,7 +325,7 @@ def test_new_tables_work_on_both_engines(engine, capsys):
         pytest.importorskip("polars")
     data = sdata.table(sdata.get_example("school"), fast=engine == "polars")
     found = sdata.table(data).show_rows_that_pull_model("marks", using=["hours", "breakfast"])
-    assert found.get_cell_at(row=1, column="row") == 48
+    assert found.get_cell_at(row=0, column="row") == 47  # row 47 counting from 0 (R's which.max gives 48)
     numbers = sdata.table(data).check_model_of("marks", using=["hours", "sleep"], show="numbers")
     assert len(numbers) == 5
     result = sdata.table(data).find_correlation_between("hours", "marks", show="result table")
@@ -346,7 +346,7 @@ def test_rows_that_pull_come_back_as_a_table(capsys):
     cooks = influence.cooks_distance[0]
     above = np.sort(cooks[cooks > 4 / len(used)])[::-1]
     assert list(found.get_column("Cook's distance")) == pytest.approx(above, rel=1e-9)
-    assert found.get_cell_at(row=1, column="row") == 48  # R: which.max(cooks.distance(m)) on the whole table
+    assert found.get_cell_at(row=0, column="row") == 47  # R: which.max(cooks.distance(m)) - 1 on the whole table
     out = capsys.readouterr().out
     assert "Gives back a table of the" in out
 
@@ -371,8 +371,8 @@ def test_check_numbers_are_the_printed_tests(capsys):
     fit = sm.OLS(used["marks"].to_numpy(), X).fit()
     bp, bp_p, _, _ = het_breuschpagan(fit.resid, X, robust=True)
     row = sdata.table(numbers).keep_rows_where("check", is_equal_to="Breusch-Pagan test (chi-square)")
-    assert row.get_cell_at(row=1, column="value") == pytest.approx(bp, rel=1e-9)
-    assert row.get_cell_at(row=1, column="p-value") == pytest.approx(bp_p, rel=1e-9)
+    assert row.get_cell_at(row=0, column="value") == pytest.approx(bp, rel=1e-9)
+    assert row.get_cell_at(row=0, column="p-value") == pytest.approx(bp_p, rel=1e-9)
     vif = sdata.table(numbers).keep_rows_where("check", is_equal_to="variance inflation factor")
     assert vif.get_column("term") == ["hours", "sleep"]
     capsys.readouterr()
@@ -415,11 +415,11 @@ def test_repeat_each_row_by_refuses_bad_counts(counts, message):
 def test_get_example_from_an_r_package(needs_r, capsys):
     mtcars = sdata.get_example("mtcars", from_r_package="datasets")
     assert mtcars.get_column_names()[:2] == ["row name", "mpg"]
-    assert mtcars.get_cell_at(row=1, column="row name") == "Mazda RX4"
+    assert mtcars.get_cell_at(row=0, column="row name") == "Mazda RX4"
     lung = sdata.get_example("lung", from_r_package="survival")  # kept in the data file "cancer"
     assert len(lung) == 228
     moore = sdata.get_example("Moore", from_r_package="carData")
-    assert moore.get_cell_at(row=1, column="partner.status") == "low"  # a factor's value reads as its text
+    assert moore.get_cell_at(row=0, column="partner.status") == "low"  # a factor's value reads as its text
     out = capsys.readouterr().out
     assert 'Loaded "lung" from the R package survival: 228 rows, 10 columns' in out
     with pytest.raises(SimplydataError, match='Did you mean sdata.get_example\\("lung", from_r_package="survival"\\)'):
@@ -443,15 +443,15 @@ def test_correlation_result_table_for_two_columns(capsys):
                                          "interval from", "p-value", "p-value from", "tested", "rows", "strength"]
     reference = stats.pearsonr(marks["hours"], marks["marks"])
     ci = reference.confidence_interval(0.95)
-    row = result.get_row(1)
+    row = result.get_row(0)
     assert row["r"] == pytest.approx(reference.statistic, rel=1e-12)
     assert row["p-value"] == pytest.approx(reference.pvalue, rel=1e-9)
     assert (row["95 % CI low"], row["95 % CI high"]) == pytest.approx((ci.low, ci.high), rel=1e-12)
     assert row["rows"] == 54 and row["p-value from"] == "formula" and row["tested"] == "both directions"
     shuffled = sdata.table(marks).find_correlation_between("hours", "marks", show="result table", p_value_by="shuffling",
                                                            interval_by="bootstrap", shuffles=999, resamples=999)
-    assert shuffled.get_cell_at(row=1, column="p-value from") == "shuffling"
-    assert shuffled.get_cell_at(row=1, column="interval from") == "bootstrap (BCa)"
+    assert shuffled.get_cell_at(row=0, column="p-value from") == "shuffling"
+    assert shuffled.get_cell_at(row=0, column="interval from") == "bootstrap (BCa)"
     capsys.readouterr()
 
 
@@ -470,7 +470,7 @@ def test_survival_show_median_gives_the_printed_medians(capsys):
     medians = sdata.table(trial).find_survival_over_time(time="days", event="died", for_each_group_in="treatment",
                                                          show="median")
     assert medians.get_column_names() == ["treatment", "rows", "events", "median", "95 % CI low", "95 % CI high"]
-    for i, group in enumerate(medians.get_column("treatment"), start=1):
+    for i, group in enumerate(medians.get_column("treatment")):
         rows = trial[trial["treatment"] == group]
         fit = SurvfuncRight(rows["days"], (rows["died"] == "yes").astype(float))
         assert medians.get_cell_at(row=i, column="median") == pytest.approx(fit.quantile(0.5), rel=1e-12)
@@ -503,12 +503,12 @@ def test_survival_show_median_matches_r(needs_r, capsys):
 def test_fit_formula_note_says_converged_and_the_warnings(capsys):
     data = _nist_data("Misra1a")
     good = data.fit_formula("y = b1*(1-exp(-b2*x))", start={"b1": 250, "b2": 0.0005})
-    assert good.get_cell_at(row=1, column="note") == "converged"
+    assert good.get_cell_at(row=0, column="note") == "converged"
     # NIST BoxBOD from its far start 1: Levenberg-Marquardt stops in a flat region (FINDINGS A2), and the note says so
     # (trust region, the default since 2026-12-01, reaches the certified values from there)
     bad = _nist_data("BoxBOD").fit_formula("y = b1*(1-exp(-b2*x))", start={"b1": 1, "b2": 1},
                                            test_method="levenberg-marquardt")
-    note = bad.get_cell_at(row=1, column="note")
+    note = bad.get_cell_at(row=0, column="note")
     assert note.startswith("did not converge; ") and "flat region" in note
     capsys.readouterr()
 
@@ -524,7 +524,7 @@ def test_nmds_show_numbers_matches_vegan(needs_r, capsys):
     stress = r_call("set.seed(1); f <- vegan::metaMDS(vegan::vegdist(x, method = 'bray'), k = 2, try = 20, "
                     "trymax = 100, autotransform = FALSE, trace = 0); f$stress", packages=("vegan",),
                     x=meadow[species].to_numpy(dtype=float))
-    assert numbers.get_cell_at(row=1, column="stress") == pytest.approx(float(np.atleast_1d(stress)[0]), rel=1e-9)
+    assert numbers.get_cell_at(row=0, column="stress") == pytest.approx(float(np.atleast_1d(stress)[0]), rel=1e-9)
     added = sdata.table(meadow).add_nmds(columns=species)
     assert list(added.get_column("NMDS1")) == pytest.approx(list(numbers.get_column("NMDS1")), rel=1e-12)
     capsys.readouterr()
@@ -540,6 +540,6 @@ def test_correspondence_show_numbers_matches_vegan(needs_r, capsys):
                                           "CA1 share of the inertia", "CA2 share of the inertia", "total inertia"]
     share = r_call("summary(vegan::eigenvals(vegan::cca(x)))[2, 1:2]", packages=("vegan",),
                    x=resistome[genes].to_numpy(dtype=float))
-    assert numbers.get_cell_at(row=1, column="CA1 share of the inertia") == pytest.approx(float(share[0]), rel=1e-9)
-    assert numbers.get_cell_at(row=1, column="CA2 share of the inertia") == pytest.approx(float(share[1]), rel=1e-9)
+    assert numbers.get_cell_at(row=0, column="CA1 share of the inertia") == pytest.approx(float(share[0]), rel=1e-9)
+    assert numbers.get_cell_at(row=0, column="CA2 share of the inertia") == pytest.approx(float(share[1]), rel=1e-9)
     capsys.readouterr()

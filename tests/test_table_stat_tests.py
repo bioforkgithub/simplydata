@@ -176,7 +176,7 @@ def _no_r(monkeypatch):
 def test_mann_whitney_with_ties_without_r(marks, monkeypatch, capsys):
     _no_r(monkeypatch)
     ab = marks[marks["class"].isin(["A", "B"])].reset_index(drop=True)
-    got = make_table(ab).compare_averages_of("marks", for_each_group_in="class", based_on="ranks").get_row(1)
+    got = make_table(ab).compare_averages_of("marks", for_each_group_in="class", based_on="ranks").get_row(0)
     # without R: the normal approximation, R: wilcox.test(marks ~ class, data = ab, exact = FALSE)
     assert got["statistic"] == 213.5
     assert got["p-value"] == pytest.approx(0.106305448775518, rel=1e-8)
@@ -234,7 +234,7 @@ def test_each_pair_welch_holm_matches_r(marks, engine, capsys):
 
 
 def _holm_column(result):
-    return [result.get_row(i)["p-value (Holm)"] for i in range(1, len(result) + 1)]
+    return [result.get_row(i)["p-value (Holm)"] for i in range(len(result))]
 
 
 def test_each_pair_on_ranks_matches_r(marks, needs_r_4_6):

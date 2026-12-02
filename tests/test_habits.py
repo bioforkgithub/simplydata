@@ -228,7 +228,7 @@ def test_model_result_attributes_point_to_the_column(model, habit, column):  # s
 
 
 def test_the_written_way_gives_the_values(model):
-    assert model.get_cell_at(row=2, column="p-value") < 0.001
+    assert model.get_cell_at(row=1, column="p-value") < 0.001
 
 
 @pytest.mark.parametrize("habit, said", [
@@ -324,9 +324,9 @@ def test_the_pointed_examples_run():
     marks = sdata.get_example("marks")
     with sdata.hide_answer_lines():
         marks.change_column("hours", by_running=lambda row: row["hours"] + 1)
-        assert marks.get_cell_at(row=1, column="hours") == pytest.approx(7.3)
+        assert marks.get_cell_at(row=0, column="hours") == pytest.approx(7.3)
         marks.change_column("marks", value=75, in_rows_where="name == 'Asha'")
-        assert marks.get_cell_at(row=1, column="marks") == 75
+        assert marks.get_cell_at(row=0, column="marks") == 75
         marks.find_summary_of("marks", show=["range"])
         marks.move_columns("marks", "hours", to="start")
         assert marks.get_column_names()[:2] == ["marks", "hours"]

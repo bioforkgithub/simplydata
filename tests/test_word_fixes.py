@@ -46,7 +46,7 @@ def test_get_example_works_with_table_words_and_as_before_inside_sdata_table(cap
     again = sdata.table(sdata.get_example("marks"))  # 0.2.x code keeps working
     assert again.get_column_names() == marks.get_column_names()
     fast = sdata.table(sdata.get_example("marks"), fast=True)
-    assert fast.get_cell_at(row=3, column="marks") == marks.get_cell_at(row=3, column="marks")
+    assert fast.get_cell_at(row=2, column="marks") == marks.get_cell_at(row=2, column="marks")
     capsys.readouterr()
 
 
@@ -116,8 +116,8 @@ def test_sdata_compare_rates_says_the_first_given_is_the_reference(capsys):
     ratio = sdata.table(result).keep_rows_where("measure", is_equal_to="rate ratio")
     # R poisson.test(c(15, 30), c(1200, 1100)): the group, then the reference (ward B), in the order given
     reference = test_poisson_2indep(15, 1200, 30, 1100, method="exact-cond")
-    assert ratio.get_cell_at(row=1, column="estimate") == pytest.approx(float(reference.ratio), rel=1e-12)
-    assert ratio.get_cell_at(row=1, column="group") == "ward A"
+    assert ratio.get_cell_at(row=0, column="estimate") == pytest.approx(float(reference.ratio), rel=1e-12)
+    assert ratio.get_cell_at(row=0, column="group") == "ward A"
 
 
 def test_sdata_compare_risks_says_the_first_given_too(capsys):
@@ -138,7 +138,7 @@ def test_sdata_compare_rates_order_matches_r_poisson_test(needs_r, capsys):
     result = sdata.compare_rates(events=[30, 15], time=[1100, 1200], names=["ward B", "ward A"])
     ratio = sdata.table(result).keep_rows_where("measure", is_equal_to="rate ratio")
     r = r_call("unname(poisson.test(c(15, 30), c(1200, 1100))$estimate)")
-    assert ratio.get_cell_at(row=1, column="estimate") == pytest.approx(float(np.asarray(r)[0]), rel=1e-10)
+    assert ratio.get_cell_at(row=0, column="estimate") == pytest.approx(float(np.asarray(r)[0]), rel=1e-10)
     capsys.readouterr()
 
 
@@ -151,8 +151,8 @@ def test_find_middle_range_is_scipy_ppf_and_isf_of_the_tail(percent, capsys):
 
     tail = (100 - percent) / 200
     middle = sdata.distribution("normal", average=0, standard_deviation=1).find_middle_range(percent)
-    assert middle.get_number_at(1) == stats.norm.ppf(tail)
-    assert middle.get_number_at(2) == stats.norm.isf(tail)
+    assert middle.get_number_at(0) == stats.norm.ppf(tail)
+    assert middle.get_number_at(1) == stats.norm.isf(tail)
     out = capsys.readouterr().out
     assert "lower.tail = FALSE" in out
 
@@ -382,7 +382,7 @@ def test_a25_dunn_holm_has_the_running_maximum_as_r(needs_r, capsys):
         pair = (table.get_cell_at(row=row, column="group 1"), table.get_cell_at(row=row, column="group 2"))
         assert table.get_cell_at(row=row, column="p-value (adjusted)") == pytest.approx(reference[pair], rel=1e-9), pair
     bf = sdata.table(result).keep_rows_where("group 1", is_equal_to="B").keep_rows_where("group 2", is_equal_to="F")
-    assert bf.get_cell_at(row=1, column="p-value (adjusted)") == 1.0
+    assert bf.get_cell_at(row=0, column="p-value (adjusted)") == 1.0
     capsys.readouterr()
 
 
@@ -424,8 +424,8 @@ def test_a26_trust_region_and_dogbox_reach_6_digits_on_thurber_mgh09_and_enso(na
     data, starts, certified = _nist(name)
     result = data.fit_formula(NIST_FORMULAS[name], start=starts, test_method=method)
     for b, (estimate, error) in certified.items():
-        assert _digits(result.get_cell_at(row=1, column=b), estimate) >= 6, b
-        assert _digits(result.get_cell_at(row=1, column=f"standard error of {b}"), error) >= 6, b
+        assert _digits(result.get_cell_at(row=0, column=b), estimate) >= 6, b
+        assert _digits(result.get_cell_at(row=0, column=f"standard error of {b}"), error) >= 6, b
     capsys.readouterr()
 
 

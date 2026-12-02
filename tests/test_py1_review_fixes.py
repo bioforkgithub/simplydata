@@ -155,7 +155,7 @@ def test_a_column_of_decimals_is_numbers(fast):
     t = sdata.table({"price": [decimal.Decimal("1.5"), decimal.Decimal("2.5")], "n": [decimal.Decimal(1), None]},
                     fast=fast)
     assert t.find_average_of("price") == 2.0
-    assert t.get_row(1) == {"price": 1.5, "n": 1}
+    assert t.get_row(0) == {"price": 1.5, "n": 1}
 
 
 def test_get_cell_at_row_by_name_is_never_read_as_the_column():

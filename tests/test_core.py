@@ -43,7 +43,7 @@ def test_lists_work_without_table():
 def test_single_list_is_y():
     chart = sdata.chart().draw_lines([3, 5, 2])
     line = chart._render().axes[0].lines[0]
-    assert list(line.get_xdata()) == [1, 2, 3]
+    assert list(line.get_xdata()) == [0, 1, 2]  # as matplotlib plot(y): x counts from 0
     assert list(line.get_ydata()) == [3, 5, 2]
 
 

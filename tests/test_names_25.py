@@ -231,17 +231,17 @@ def test_running_area_and_area_under_readings_at_uneven_places_are_scipy():
         integrate.simpson([1, 9, 16], x=[1, 3, 4]))
 
 
-# ---------------------------------------------------------------- 11: replace_part("row 2") and "column 3"
+# ---------------------------------------------------------------- 11: replace_part("row 1") and "column 3"
 def test_replace_part_sets_a_whole_row_or_column_as_numpy_assignment():
     grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]])
-    grid.replace_part("row 2", with_value=0)
-    grid.replace_part("column 3", with_value=[7, 8])
+    grid.replace_part("row 1", with_value=0)
+    grid.replace_part("column 2", with_value=[7, 8])
     expected = np.array([[1, 2, 3], [4, 5, 6]])
     expected[1] = 0
     expected[:, 2] = [7, 8]
     assert grid.as_numpy().tolist() == expected.tolist()
     with pytest.raises(sdata.SimplydataError, match="2 rows"):
-        grid.replace_part("row 5", with_value=0)
+        grid.replace_part("row 4", with_value=0)
 
 
 # ---------------------------------------------------------------- 12: show(with_decimals=)
@@ -250,7 +250,7 @@ def test_show_with_decimals_rounds_only_what_is_shown(capsys):
     table.show(with_decimals=1)
     out = capsys.readouterr().out
     assert "1.2" in out and "1.23456" not in out
-    assert table.get_cell_at(1, "x") == 1.23456
+    assert table.get_cell_at(0, "x") == 1.23456
 
 
 # ---------------------------------------------------------------- 13: add_columns_from
@@ -324,7 +324,7 @@ def test_show_residuals_adds_what_is_left_over_as_statsmodels_resid():
 def test_into_equal_steps_is_pandas_cut_into_equal_widths(polars):
     table = _table(polars)
     table.add_group_column("band", from_column="marks", into_equal_steps=4)
-    expected = pd.cut(_table().as_pandas()["marks"], 4, labels=False) + 1
+    expected = pd.cut(_table().as_pandas()["marks"], 4, labels=False)
     assert table.as_pandas()["band"].tolist() == expected.tolist()
 
 

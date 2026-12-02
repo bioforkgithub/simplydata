@@ -32,7 +32,7 @@ def _maths(fast=False):
     return table
 
 
-def _cell(result, column, row=1):
+def _cell(result, column, row=0):
     return result.get_cell_at(row=row, column=column)
 
 
@@ -75,7 +75,7 @@ MEASURES = [
 def test_each_new_summary_measure_matches_scipy_for_each_group(name, scipy_measure, fast, capsys):
     df = _frame("marks")
     result = _table("marks", fast).find_summary_of("marks", show=[name], for_each_group_in="class")
-    for row, (group, part) in enumerate(df.dropna(subset=["marks"]).groupby("class"), start=1):
+    for row, (group, part) in enumerate(df.dropna(subset=["marks"]).groupby("class")):
         assert _cell(result, "class", row) == group
         assert _cell(result, name, row) == pytest.approx(float(scipy_measure(part["marks"].to_numpy(float))),
                                                          rel=1e-12, abs=1e-12)
@@ -143,8 +143,8 @@ def test_a_measure_with_too_few_values_or_no_positive_numbers_is_empty_with_a_no
     df = pd.DataFrame({"g": ["a", "a", "b", "b", "b"], "x": [-1.0, 2.0, 3.0, 4.0, 5.0]})
     result = sdata.table(df).find_summary_of("x", show=["geometric standard deviation", "smallest from 10"],
                                              for_each_group_in="g")
-    assert _cell(result, "geometric standard deviation", 1) is None
-    assert _cell(result, "geometric standard deviation", 2) == pytest.approx(stats.gstd([3.0, 4.0, 5.0]))
+    assert _cell(result, "geometric standard deviation", 0) is None
+    assert _cell(result, "geometric standard deviation", 1) == pytest.approx(stats.gstd([3.0, 4.0, 5.0]))
     out = capsys.readouterr().out
     assert "needs numbers above 0" in out and "has no value of 10 or more" in out
 
@@ -271,7 +271,7 @@ def test_compare_shapes_of_two_group_tests_refuse_three_groups():
 def test_compare_shape_to_skewness_and_kurtosis_tests_match_scipy(test, scipy_test, capsys):
     df = _frame("marks")  # 18 values in each class (the skewness test needs 8)
     result = _table("marks").compare_shape_to("marks", "normal", for_each_group_in="class", test_method=test)
-    for row, (_, part) in enumerate(df.groupby("class"), start=1):
+    for row, (_, part) in enumerate(df.groupby("class")):
         found = scipy_test(part["marks"].dropna().to_numpy(float))
         assert _cell(result, "statistic", row) == pytest.approx(found.statistic, rel=1e-12)
         assert _cell(result, "p-value", row) == pytest.approx(found.pvalue, rel=1e-12)
@@ -338,7 +338,7 @@ def test_e_test_of_two_rates_matches_scipy_poisson_means_test(capsys):
 def test_bayesian_interval_matches_scipy_bayes_mvs(summary, place):
     df = _frame("marks").query("subject == 'Maths'")
     result = _maths().find_interval_of("marks", summary, for_each_group_in="class", test_method="bayesian")
-    for row, (_, part) in enumerate(df.groupby("class"), start=1):
+    for row, (_, part) in enumerate(df.groupby("class")):
         found = stats.bayes_mvs(part["marks"].dropna().to_numpy(float), alpha=0.95)[place]
         assert _cell(result, f"{summary} of marks", row) == pytest.approx(found.statistic, rel=1e-12)
         assert _cell(result, f"{summary} of marks 95 % CI low", row) == pytest.approx(found.minmax[0], rel=1e-12)
@@ -418,7 +418,7 @@ def test_distances_between_groups_match_scipy(fast, capsys):
         stats.wasserstein_distance(parts["A"]["marks"], parts["B"]["marks"]), rel=1e-12)
     assert result.count_rows() == 3
     result = table.compare_distributions_for("marks", for_each_group_in="class", show="energy distance")
-    assert _cell(result, "energy distance", 3) == pytest.approx(
+    assert _cell(result, "energy distance", 2) == pytest.approx(
         stats.energy_distance(parts["B"]["marks"], parts["C"]["marks"]), rel=1e-12)
     result = table.compare_distributions_for(["marks", "hours"], for_each_group_in="class",
                                              show="wasserstein distance")

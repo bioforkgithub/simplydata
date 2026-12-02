@@ -314,7 +314,7 @@ def test_undo_takes_the_last_word_back(capsys):
     assert chart._settings["style"] == "paper"
     assert "Undone: chart.use_style()" in capsys.readouterr().out
     chart.undo()
-    assert chart.get_scales_drawn().get_cell_at(row=2, column="kind") == "numbers"
+    assert chart.get_scales_drawn().get_cell_at(row=1, column="kind") == "numbers"
     chart.undo()
     assert chart.get_numbers_drawn().count_rows() == 0
     chart.undo()

@@ -64,7 +64,7 @@ def test_read_as_text_keeps_ids_as_typed(tmp_path, monkeypatch, capsys):
             polars = pl.read_csv("lab.csv", schema_overrides={"sample_id": pl.String})["sample_id"].to_list()
             assert [None if pd.isna(v) else v for v in got] == polars
     one = sdata.table("lab.csv", read_as_text="sample_id")
-    assert one.get_cell_at(row=1, column="sample_id") == "001"
+    assert one.get_cell_at(row=0, column="sample_id") == "001"
     with pytest.raises(SimplydataError, match='Did you mean "sample_id"'):
         sdata.table("lab.csv", read_as_text=["sampleid"])
     with pytest.raises(SimplydataError, match="list of the column names"):
@@ -78,8 +78,8 @@ def test_read_as_text_from_other_tools(tmp_path, monkeypatch, capsys):
     raw("fjord_lab").to_csv("lab.csv", index=False)
     lab = sdata.table("lab.csv", dtype={"sample_id": str})
     assert "Note: dtype= is read_as_text= in simplydata." in capsys.readouterr().out
-    assert lab.get_cell_at(row=1, column="sample_id") == "001"
-    assert sdata.table("lab.csv", schema_overrides={"sample_id": pl.String}).get_cell_at(row=1, column="sample_id") == "001"
+    assert lab.get_cell_at(row=0, column="sample_id") == "001"
+    assert sdata.table("lab.csv", schema_overrides={"sample_id": pl.String}).get_cell_at(row=0, column="sample_id") == "001"
     with pytest.raises(SimplydataError, match="turn_into_numbers"):
         sdata.table("lab.csv", dtype={"ct": float})
 
@@ -228,10 +228,10 @@ def test_first_and_last_rows_of_each_group(engine, capsys):
     t.keep_last_rows(1, for_each_group_in=["name"])
     same(plain(t), marks.groupby("name", sort=False).tail(1))
     t.undo()
-    t.keep_rows_by_position([1, 3], for_each_group_in="name")
+    t.keep_rows_by_position([0, 2], for_each_group_in="name")
     same(plain(t), marks.groupby("name", sort=False).nth([0, 2]))
     t.undo()
-    t.keep_rows_by_position(2, to="last", for_each_group_in="name")
+    t.keep_rows_by_position(1, to="last", for_each_group_in="name")
     same(plain(t), marks.groupby("name", sort=False).nth(slice(1, None)))
     with pytest.raises(SimplydataError, match="keep_last_rows"):
         t.keep_rows_by_position("last", for_each_group_in="name")
@@ -292,7 +292,7 @@ def test_show_duplicate_rows_matches_pandas(engine, capsys):
     shown = lab[lab.duplicated(keep=False)]
     assert f"{len(shown)} rows repeat another row" in out
     for position in shown.index:
-        assert f"\n{position + 1} " in out
+        assert f"\n{position} " in out
     assert len(t) == len(lab) and not t._history  # the table does not change
     t.show_duplicate_rows(columns=["sample_id", "gene", "lab_code", "copies_per_ml", "ct"])
     t.remove_duplicate_rows()
@@ -598,13 +598,13 @@ def test_row_numbers_match_cumcount(engine, capsys):
     t = build(river, engine)
     t.add_row_number_column("day_number", for_each_group_in="station", sorted_by="date")
     ordered = river.sort_values(["date"], kind="stable")
-    expected = (ordered.groupby("station").cumcount() + 1).sort_index()
+    expected = ordered.groupby("station").cumcount().sort_index()
     assert plain(t)["day_number"].tolist() == expected.tolist()
     polars = (pl.from_pandas(river).with_row_index().sort("date")
-              .with_columns(pl.int_range(1, pl.len() + 1).over("station").alias("n")).sort("index"))
+              .with_columns(pl.int_range(0, pl.len()).over("station").alias("n")).sort("index"))
     assert plain(t)["day_number"].tolist() == polars["n"].to_list()
     t.add_row_number_column("row")
-    assert plain(t)["row"].tolist() == list(range(1, len(river) + 1))
+    assert plain(t)["row"].tolist() == list(range(0, len(river)))
 
 
 # ---------------------------------------------------------------- P13 keep_groups_where / remove_groups_where

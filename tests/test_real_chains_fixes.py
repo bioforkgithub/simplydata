@@ -101,7 +101,7 @@ def test_make_date_keeps_an_empty_part_empty_and_stops_on_a_date_that_does_not_e
     table = sdata.table({"year": [2024.0, None], "month": [1, 2], "day": [5, 3]})
     quiet(table.add_column, "date", "make_date(year, month, day)")
     assert pd.isna(table.as_pandas()["date"].iloc[1])
-    with pytest.raises(SimplydataError, match=r"does not exist \(row 1: year 2026, month 4, day 31\)"):
+    with pytest.raises(SimplydataError, match=r"does not exist \(row 0: year 2026, month 4, day 31\)"):
         sdata.table({"year": [2026], "month": [4], "day": [31]}).add_column("d", "make_date(year, month, day)")
 
 

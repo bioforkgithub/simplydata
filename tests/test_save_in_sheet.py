@@ -39,16 +39,16 @@ def test_round_trip_in_sheet_then_sheet_all(tmp_path, fast, capsys):
 
     one = sdata.table(results, sheet="2026")
     assert one.count_rows() == 2
-    assert one.get_row(2) == {"name": "Ben", "marks": 85}
+    assert one.get_row(1) == {"name": "Ben", "marks": 85}
 
     # The manual's lines (save and sdata.table docstrings), run as written.
     everything = sdata.table(results, sheet="all")
     assert everything.get_column_names() == ["sheet", "name", "marks"]
     per_sheet = everything.count_rows(for_each_group_in="sheet")
-    assert per_sheet.get_row(1)["sheet"] == "2025" and per_sheet.get_row(2)["sheet"] == "2026"
+    assert per_sheet.get_row(0)["sheet"] == "2025" and per_sheet.get_row(1)["sheet"] == "2026"
     assert list(per_sheet.get_column(per_sheet.get_column_names()[-1])) == [3, 2]
     averages = everything.find_average_of("marks", for_each_group_in="sheet")
-    assert averages.get_row(1)["sheet"] == "2025" and averages.get_row(2)["sheet"] == "2026"
+    assert averages.get_row(0)["sheet"] == "2025" and averages.get_row(1)["sheet"] == "2026"
     assert list(averages.get_column(averages.get_column_names()[-1])) == [70, 75]
     everything.keep_rows_where("sheet", is_equal_to="2026")
     assert everything.count_rows() == 2

@@ -1,5 +1,5 @@
 """Choosing parts of a table by position, one row or cell, reverse_rows, keep_columns by run/kind/name,
-replace_values with conditions, the printed row numbers (from 1) and the friendly pointers for [ ] and dots.
+replace_values with conditions, the printed row numbers (from 0) and the friendly pointers for [ ] and dots.
 
 Every result is checked against the pandas .iloc / Polars expression written next to it."""
 
@@ -59,7 +59,7 @@ def same(t, expected):
     pd.testing.assert_frame_equal(plain(t), expected.reset_index(drop=True), check_dtype=False)
 
 
-# ====================================================================== P0: row numbers from 1
+# ====================================================================== P0: row numbers from 0, as in Python
 def _labels(out):
     """The row numbers printed at the start of each row of a printed table."""
     return [int(line.split()[0]) for line in out.splitlines() if re.match(r"^\d+\s", line)]
@@ -68,34 +68,34 @@ def _labels(out):
 def test_show_last_rows_numbers_rows_in_the_whole_table(marks, capsys):
     marks.show_last_rows(3)
     out = capsys.readouterr().out
-    assert _labels(out) == [52, 53, 54]
-    assert not re.search(r"^51 ", out, re.M)
+    assert _labels(out) == [51, 52, 53]
+    assert not re.search(r"^50 ", out, re.M)
 
 
-def test_show_first_rows_and_show_count_from_1(marks, capsys):
+def test_show_first_rows_and_show_count_from_0(marks, capsys):
     marks.show_first_rows(3)
-    assert _labels(capsys.readouterr().out) == [1, 2, 3]
+    assert _labels(capsys.readouterr().out) == [0, 1, 2]
     marks.show(rows=3)
-    assert _labels(capsys.readouterr().out) == [1, 2, 3]
+    assert _labels(capsys.readouterr().out) == [0, 1, 2]
     marks.keep_rows_where("class", is_equal_to="B")
     capsys.readouterr()
     marks.show()
     labels = _labels(capsys.readouterr().out)
-    assert labels == list(range(1, len(marks) + 1))  # numbered again after a step
+    assert labels == list(range(0, len(marks)))  # numbered again after a step
 
 
-def test_repr_and_notebook_display_count_from_1(marks):
+def test_repr_and_notebook_display_count_from_0(marks):
     text = repr(marks)
-    assert _labels(text)[:3] == [1, 2, 3]
+    assert _labels(text)[:3] == [0, 1, 2]
     html = marks._repr_html_()
-    assert "<th>1</th>" in html and "<th>54</th>" in html and "<th>0</th>" not in html
+    assert "<th>0</th>" in html and "<th>53</th>" in html and "<th>54</th>" not in html
 
 
 def test_big_polars_table_in_a_notebook_shows_both_ends():
     pl = pytest.importorskip("polars")
     t = make_table(pl.DataFrame({"x": range(20_000)}))
     html = t._repr_html_()
-    assert "<th>1</th>" in html and "<th>20000</th>" in html and "<th>0</th>" not in html
+    assert "<th>0</th>" in html and "<th>19999</th>" in html and "<th>20000</th>" not in html
 
 
 def test_stored_table_keeps_its_own_index(marks):
@@ -112,41 +112,44 @@ def test_show_rows_with_outliers_gives_row_numbers_in_the_whole_table(engine, ca
     t = _engine_table(data, engine)
     t.show_rows_with_outliers("x")
     out = capsys.readouterr().out
-    expected = [i + 1 for i in np.flatnonzero(data["x"].isin([100, -50]))]  # pandas: positions of the outliers
-    assert _labels(out) == expected == [9, 12]
-    assert "table.remove_rows_by_position([9, 12])" in out
-    t.remove_rows_by_position([9, 12])
+    expected = [int(i) for i in np.flatnonzero(data["x"].isin([100, -50]))]  # pandas: positions of the outliers
+    assert _labels(out) == expected == [8, 11]
+    assert "table.remove_rows_by_position([8, 11])" in out
+    t.remove_rows_by_position([8, 11])
     assert plain(t)["x"].tolist() == data["x"].drop(index=data.index[[8, 11]]).tolist()
 
 
 # ====================================================================== keep_rows_by_position
 def test_keep_a_run_of_rows(marks, marks_df, capsys):
-    marks.keep_rows_by_position(10, to=20)
-    assert "Kept rows 10 to 20 (11 of 54 rows)." in capsys.readouterr().out
+    marks.keep_rows_by_position(9, to=19)
+    assert "Kept rows 9 to 19 (11 of 54 rows)." in capsys.readouterr().out
     same(marks, marks_df.iloc[9:20])  # pandas df.iloc[9:20]
 
 
 def test_keep_every_nth_row(marks, marks_df, capsys):
-    marks.keep_rows_by_position(1, step=10)
+    marks.keep_rows_by_position(0, step=10)
     out = capsys.readouterr().out
-    assert "Kept every 10th row from row 1 to row 54: rows 1, 11, 21, 31, 41, 51 (6 of 54 rows)." in out
+    assert "Kept every 10th row from row 0 to row 53: rows 0, 10, 20, 30, 40, 50 (6 of 54 rows)." in out
     same(marks, marks_df.iloc[0::10])
 
 
 def test_every_nth_row_with_an_end(marks, marks_df, capsys):
-    marks.keep_rows_by_position(3, to=20, step=3)
-    assert "every 3rd row from row 3 to row 20" in capsys.readouterr().out
+    marks.keep_rows_by_position(2, to=19, step=3)
+    assert "every 3rd row from row 2 to row 19" in capsys.readouterr().out
     same(marks, marks_df.iloc[2:20:3])
 
 
 def test_keep_a_list_of_rows_in_that_order(marks, marks_df, capsys):
-    marks.keep_rows_by_position([9, 1, 5])
-    assert "Kept rows 9, 1, 5, in that order (3 of 54 rows)." in capsys.readouterr().out
+    marks.keep_rows_by_position([8, 0, 4])
+    assert "Kept rows 8, 0, 4, in that order (3 of 54 rows)." in capsys.readouterr().out
     same(marks, marks_df.take([8, 0, 4]))  # pandas df.take / Polars df[[8, 0, 4]]
 
 
 def test_a_range_is_a_list(marks, marks_df):
-    marks.keep_rows_by_position(range(1, 6))
+    marks.keep_rows_by_position(range(0, 5))
+    same(marks, marks_df.iloc[0:5])
+    marks.undo()
+    marks.keep_rows_by_position(range(5))  # range() starts at 0, and so do positions
     same(marks, marks_df.iloc[0:5])
 
 
@@ -157,36 +160,42 @@ def test_long_lists_are_printed_short(marks, capsys):
 
 
 def test_keep_one_row_and_the_last_row(marks, marks_df, capsys):
-    marks.keep_rows_by_position(3)
-    assert "Kept row 3 (1 of 54 rows)." in capsys.readouterr().out
+    marks.keep_rows_by_position(2)
+    assert "Kept row 2 (1 of 54 rows)." in capsys.readouterr().out
     same(marks, marks_df.iloc[[2]])
+    marks.undo()
+    marks.keep_rows_by_position(0)  # 0 is the first row, as in Python
+    same(marks, marks_df.iloc[[0]])
+    marks.undo()
+    marks.keep_rows_by_position(-1)  # -1 is the last row, as in Python
+    same(marks, marks_df.iloc[[-1]])
     marks.undo()
     marks.keep_rows_by_position("last")
     same(marks, marks_df.iloc[[-1]])
     marks.undo()
-    marks.keep_rows_by_position(50, to="last")
+    marks.keep_rows_by_position(49, to="last")
     same(marks, marks_df.iloc[49:])
 
 
 def test_to_beyond_the_end_stops_at_the_last_row_with_a_note(marks, marks_df, capsys):
-    marks.keep_rows_by_position(50, to=60)
+    marks.keep_rows_by_position(49, to=59)
     out = capsys.readouterr().out
-    assert "The table has 54 rows, so rows 50 to 54 were kept." in out
+    assert "The table has 54 rows, so rows 49 to 53 were kept." in out
     same(marks, marks_df.iloc[49:])
 
 
 def test_positions_are_of_the_table_as_it_is_now(marks, marks_df):
     marks.keep_rows_where("class", is_equal_to="B")
-    marks.keep_rows_by_position(1, to=2)
+    marks.keep_rows_by_position(0, to=1)
     same(marks, marks_df[marks_df["class"] == "B"].iloc[0:2])
 
 
 def test_keep_rows_by_position_undo_and_steps(marks, marks_df, capsys):
-    marks.keep_rows_by_position(10, to=20)
-    marks.keep_rows_by_position(1, step=2)
+    marks.keep_rows_by_position(9, to=19)
+    marks.keep_rows_by_position(0, step=2)
     marks.show_steps()
     out = capsys.readouterr().out
-    assert "1. keep rows 10 to 20" in out and "2. keep every 2nd row from row 1 to row 11" in out
+    assert "1. keep rows 9 to 19" in out and "2. keep every 2nd row from row 0 to row 10" in out
     marks.undo()
     same(marks, marks_df.iloc[9:20])
     marks.undo()
@@ -195,7 +204,7 @@ def test_keep_rows_by_position_undo_and_steps(marks, marks_df, capsys):
 
 def test_every_step_copies(marks):
     before = marks._frame
-    marks.keep_rows_by_position(1, to=5)
+    marks.keep_rows_by_position(0, to=4)
     marks.replace_values_in("marks", is_above=0, with_value=0)
     assert plain(marks)["marks"].tolist() == [0] * 5
     marks.undo()
@@ -205,30 +214,32 @@ def test_every_step_copies(marks):
 
 
 @pytest.mark.parametrize("call, message", [
-    (lambda t: t.keep_rows_by_position(), "needs which rows, like 10, to=20 or [1, 5, 9]"),
-    (lambda t: t.keep_rows_by_position(0), "Positions count from 1, so the first row is 1, not 0"),
-    (lambda t: t.keep_rows_by_position(-1), '-1 is not a position. For the last rows use to="last" or '
-                                            "table.keep_last_rows(3)"),
-    (lambda t: t.keep_rows_by_position(2.5), 'Row positions are whole numbers from 1 to 54, or "last"'),
-    (lambda t: t.keep_rows_by_position(True), "whole numbers from 1 to 54"),
-    (lambda t: t.keep_rows_by_position("first"), "whole numbers from 1 to 54"),
-    (lambda t: t.keep_rows_by_position(20, to=10), "Row 20 comes after row 10. Write the smaller first: "
-                                                   "table.keep_rows_by_position(10, to=20); to turn the table "
+    (lambda t: t.keep_rows_by_position(), "needs which rows, counting from 0, like 10, to=20 or [0, 4, 8]"),
+    (lambda t: t.keep_rows_by_position(54), "There is no row 54: positions count from 0, as in Python (0 is the "
+                                            "first), so 53 is the last row (or -1)"),
+    (lambda t: t.keep_rows_by_position(-55), "There is no row -55: there are 54 rows, so -1 is the last and -54 the "
+                                             "first, as in Python (table.keep_last_rows(3))"),
+    (lambda t: t.keep_rows_by_position(2.5), 'Row positions are whole numbers from 0 to 53, counting from 0 as in '
+                                             'Python (0 is the first, -1 the last), or "last"'),
+    (lambda t: t.keep_rows_by_position(True), "whole numbers from 0 to 53"),
+    (lambda t: t.keep_rows_by_position("first"), "whole numbers from 0 to 53"),
+    (lambda t: t.keep_rows_by_position(19, to=9), "Row 19 comes after row 9. Write the smaller first: "
+                                                   "table.keep_rows_by_position(9, to=19); to turn the table "
                                                    "upside down use table.reverse_rows()"),
-    (lambda t: t.keep_rows_by_position([1, 5], to=9), "to= and step= go with one starting row, not with a list"),
-    (lambda t: t.keep_rows_by_position(1, step=0), "step= is how many rows to move on each time"),
-    (lambda t: t.keep_rows_by_position(1, step=1.5), "step= is how many rows"),
-    (lambda t: t.keep_rows_by_position([1, 5, 1]), "Row 1 is listed twice"),
+    (lambda t: t.keep_rows_by_position([0, 4], to=8), "to= and step= go with one starting row, not with a list"),
+    (lambda t: t.keep_rows_by_position(0, step=0), "step= is how many rows to move on each time"),
+    (lambda t: t.keep_rows_by_position(0, step=1.5), "step= is how many rows"),
+    (lambda t: t.keep_rows_by_position([0, 4, 0]), "Row 0 is listed twice"),
     (lambda t: t.keep_rows_by_position(list(range(1, 60))), "The list has 59 positions, but there are only 54"),
     (lambda t: t.keep_rows_by_position([]), "The list of rows is empty"),
-    (lambda t: t.keep_rows_by_position(60), "There is no row 60: positions count from 1, so 1 is the first row and "
-                                            "54 is the last"),
-    (lambda t: t.keep_rows_by_position(range(5)), "range() starts at 0"),
+    (lambda t: t.keep_rows_by_position(59), "There is no row 59: positions count from 0, as in Python (0 is the "
+                                            "first), so 53 is the last row (or -1)"),
+    (lambda t: t.keep_rows_by_position(range(50, 56)), "There is no row 54"),
     (lambda t: t.keep_rows_by_position({1, 2}), "a set has no order"),
     (lambda t: t.keep_rows_by_position("marks", above=50), 'table.keep_rows_where("marks", is_above=...)'),
     (lambda t: t.keep_rows_by_position("marks"), '"marks" is a column'),
-    (lambda t: t.keep_rows_by_position(1, stpe=2), "Did you mean step=?"),
-    (lambda t: t.remove_rows_by_position(1, to="last"), "That would remove every row"),
+    (lambda t: t.keep_rows_by_position(0, stpe=2), "Did you mean step=?"),
+    (lambda t: t.remove_rows_by_position(0, to="last"), "That would remove every row"),
     (lambda t: t.remove_rows_by_position("marks", below=50), 'table.remove_rows_where("marks", is_below=...)'),
 ])
 def test_keep_rows_by_position_errors(marks, call, message):
@@ -241,52 +252,52 @@ def test_keep_rows_by_position_errors(marks, call, message):
 def test_empty_table_has_no_positions(engine):
     t = _engine_table(pd.DataFrame({"x": pd.Series([], dtype=float)}), engine)
     with pytest.raises(SimplydataError, match="no rows to choose from"):
-        t.keep_rows_by_position(1)
+        t.keep_rows_by_position(0)
 
 
 # ====================================================================== remove_rows_by_position
 def test_remove_rows_by_position(marks, marks_df, capsys):
-    marks.remove_rows_by_position([12, 40])
-    assert "Removed rows 12, 40 (2 of 54 rows). 52 rows left." in capsys.readouterr().out
+    marks.remove_rows_by_position([11, 39])
+    assert "Removed rows 11, 39 (2 of 54 rows). 52 rows left." in capsys.readouterr().out
     same(marks, marks_df.drop(index=marks_df.index[[11, 39]]))  # pandas df.drop(index=df.index[[11, 39]])
 
 
 def test_remove_the_first_row_and_every_second_row(marks, marks_df):
-    marks.remove_rows_by_position(1)
+    marks.remove_rows_by_position(0)
     same(marks, marks_df.iloc[1:])
     marks.undo()
-    marks.remove_rows_by_position(2, step=2)
+    marks.remove_rows_by_position(1, step=2)
     same(marks, marks_df.iloc[0::2])  # NumPy np.delete(a, range(1, 54, 2), axis=0)
 
 
 def test_remove_rows_to_beyond_the_end(marks, marks_df, capsys):
-    marks.remove_rows_by_position(50, to=99)
-    assert "so rows 50 to 54 were removed" in capsys.readouterr().out
+    marks.remove_rows_by_position(49, to=98)
+    assert "so rows 49 to 53 were removed" in capsys.readouterr().out
     same(marks, marks_df.iloc[:49])
 
 
 # ====================================================================== columns by position
 def test_keep_columns_by_position_names_the_columns(marks, marks_df, capsys):
-    marks.keep_columns_by_position(1, to=3)
-    assert "Kept columns 1 to 3: name, class, subject." in capsys.readouterr().out
+    marks.keep_columns_by_position(0, to=2)
+    assert "Kept columns 0 to 2: name, class, subject." in capsys.readouterr().out
     same(marks, marks_df.iloc[:, 0:3])  # Polars df.select(cs.by_index(0, 1, 2))
     marks.undo()
     marks.keep_columns_by_position("last")
     same(marks, marks_df.iloc[:, [-1]])  # Polars cs.last()
     marks.undo()
-    marks.keep_columns_by_position([5, 1])
+    marks.keep_columns_by_position([4, 0])
     same(marks, marks_df[["marks", "name"]])
     marks.undo()
-    marks.keep_columns_by_position(1, step=2)
+    marks.keep_columns_by_position(0, step=2)
     same(marks, marks_df.iloc[:, ::2])
 
 
 def test_remove_columns_by_position(marks, marks_df, capsys):
-    marks.remove_columns_by_position(1)
-    assert "Removed column 1: name. 5 columns left." in capsys.readouterr().out
+    marks.remove_columns_by_position(0)
+    assert "Removed column 0: name. 5 columns left." in capsys.readouterr().out
     same(marks, marks_df.drop(columns=marks_df.columns[0]))
     marks.undo()
-    marks.remove_columns_by_position(4, to="last")
+    marks.remove_columns_by_position(3, to="last")
     same(marks, marks_df.iloc[:, :3])
 
 
@@ -295,17 +306,20 @@ def test_unnamed_column_from_a_csv(engine, tmp_path):
     pd.DataFrame({"a": [1, 2], "b": [3, 4]}).to_csv(path)  # writes the index as a column with no name
     t = sdata.table(str(path), fast=engine == "polars")
     first = t.get_column_names()[0]
-    t.remove_columns_by_position(1)
+    t.remove_columns_by_position(0)
     assert t.get_column_names() == ["a", "b"] and first not in t.get_column_names()
 
 
 @pytest.mark.parametrize("call, message", [
-    (lambda t: t.keep_columns_by_position(0), "the first column is 1, not 0"),
-    (lambda t: t.keep_columns_by_position(9), "There is no column 9"),
-    (lambda t: t.keep_columns_by_position(3, to=1), "Column 3 comes after column 1"),
+    (lambda t: t.keep_columns_by_position(6), "There is no column 6: positions count from 0, as in Python (0 is the "
+                                              "first), so 5 is the last column (or -1)"),
+    (lambda t: t.keep_columns_by_position(-7), "There is no column -7: there are 6 columns, so -1 is the last and -6 "
+                                               "the first"),
+    (lambda t: t.keep_columns_by_position(8), "There is no column 8"),
+    (lambda t: t.keep_columns_by_position(2, to=0), "Column 2 comes after column 0"),
     (lambda t: t.keep_columns_by_position("marks"), 'table.keep_columns("marks")'),
     (lambda t: t.keep_columns_by_position(starts_with="h"), "table.keep_columns(starts_with=...)"),
-    (lambda t: t.remove_columns_by_position(1, to="last"), "That would remove every column"),
+    (lambda t: t.remove_columns_by_position(0, to="last"), "That would remove every column"),
 ])
 def test_columns_by_position_errors(marks, call, message):
     with pytest.raises(SimplydataError) as info:
@@ -315,15 +329,17 @@ def test_columns_by_position_errors(marks, call, message):
 
 # ====================================================================== row and cell_at
 def test_row_gives_a_plain_dict(marks, marks_df):
-    row = marks.get_row(3)
+    row = marks.get_row(2)
     assert row == marks_df.iloc[2].to_dict()  # pandas df.iloc[2].to_dict(); Polars df.row(2, named=True)
     assert type(row["marks"]) is int and type(row["hours"]) is float
     assert marks.get_row("last")["name"] == marks_df.iloc[-1]["name"]
+    assert marks.get_row(0) == marks_df.iloc[0].to_dict()  # 0 is the first row, as in Python
+    assert marks.get_row(-1) == marks.get_row("last") == marks_df.iloc[-1].to_dict()
     assert not marks._history
 
 
 def test_cell_at(marks, marks_df, capsys):
-    assert marks.get_cell_at(row=3, column="marks") == marks_df.at[2, "marks"]  # Polars df.item(2, "marks")
+    assert marks.get_cell_at(row=2, column="marks") == marks_df.at[2, "marks"]  # Polars df.item(2, "marks")
     assert marks.get_cell_at(row="last", column="name") == marks_df["name"].iloc[-1]
     assert capsys.readouterr().out == ""
     assert not marks._history
@@ -333,28 +349,30 @@ def test_cell_at_empty_cell_and_dates(engine):
     data = pd.DataFrame({"x": [1.0, np.nan], "when": pd.to_datetime(["2026-03-15", "2026-04-01"]),
                          "ok": [True, False]})
     t = _engine_table(data, engine)
-    assert t.get_cell_at(row=2, column="x") is None
-    assert t.get_cell_at(row=1, column="when") == dt.datetime(2026, 3, 15)
-    assert t.get_cell_at(row=1, column="ok") is True
-    assert t.get_row(2) == {"x": None, "when": dt.datetime(2026, 4, 1), "ok": False}
+    assert t.get_cell_at(row=1, column="x") is None
+    assert t.get_cell_at(row=0, column="when") == dt.datetime(2026, 3, 15)
+    assert t.get_cell_at(row=0, column="ok") is True
+    assert t.get_row(1) == {"x": None, "when": dt.datetime(2026, 4, 1), "ok": False}
 
 
 def test_cell_at_says_when_a_cell_is_empty(engine, capsys):
     t = _engine_table(pd.DataFrame({"marks": [1.0, None, 3.0]}), engine)
-    t.get_cell_at(row=2, column="marks")
-    assert 'Note: row 2, column "marks" is empty.' in capsys.readouterr().out
+    t.get_cell_at(row=1, column="marks")
+    assert 'Note: row 1, column "marks" is empty.' in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("call, message", [
-    (lambda t: t.get_cell_at(row=3, column=2), 'column= takes the column\'s name, like column="marks"'),
-    (lambda t: t.get_cell_at(row=3), "needs column="),
+    (lambda t: t.get_cell_at(row=2, column=2), 'column= takes the column\'s name, like column="marks"'),
+    (lambda t: t.get_cell_at(row=2), "needs column="),
     (lambda t: t.get_cell_at(column="marks"), "needs row="),
-    (lambda t: t.get_cell_at(row=99, column="marks"), "There is no row 99"),
-    (lambda t: t.get_cell_at(row=1, column="mraks"), 'Did you mean "marks"?'),
-    (lambda t: t.get_row(0), "the first row is 1, not 0"),
+    (lambda t: t.get_cell_at(row=98, column="marks"), "There is no row 98"),
+    (lambda t: t.get_cell_at(row=0, column="mraks"), 'Did you mean "marks"?'),
+    (lambda t: t.get_row(54), "There is no row 54: positions count from 0, as in Python (0 is the first), so 53 "
+                              "is the last row (or -1)"),
     (lambda t: t.get_row(), "needs which row"),
-    (lambda t: t.get_row([1, 2]), "table.keep_rows_by_position([1, 2])"),
-    (lambda t: t.get_row(-1), '"last" on its own is the last row'),
+    (lambda t: t.get_row([0, 1]), "table.keep_rows_by_position([0, 1])"),
+    (lambda t: t.get_row(-55), 'There is no row -55: there are 54 rows, so -1 is the last and -54 the first, as '
+                               'in Python (table.get_row("last"))'),
 ])
 def test_row_and_cell_errors(marks, call, message):
     with pytest.raises(SimplydataError) as info:
@@ -561,19 +579,20 @@ def test_replace_values_old_ways_still_work(marks, marks_df):
     ("marks", 'For the column "marks" on its own write table.get_column("marks").'),
     ("mraks", 'There is no column "mraks". Did you mean table.get_column("marks")?'),
     (["name", "marks"], 'To keep these columns write table.keep_columns("name", "marks").'),
-    (slice(2, 5), "In Python [2:5] means rows 3 to 5 counting from 1: table.keep_rows_by_position(3, to=5)."),
-    (slice(None, 3), "rows 1 to 3 counting from 1: table.keep_rows_by_position(1, to=3)."),
-    (slice(10, None), 'table.keep_rows_by_position(11, to="last")'),
-    (2, "In Python [2] is row 3 counting from 1: table.get_row(3) shows it."),
-    (-1, 'table.get_row("last")'),
+    (slice(2, 5), "Rows [2:5] are rows 2 to 4, both included: table.keep_rows_by_position(2, to=4)."),
+    (slice(None, 3), "Rows [:3] are rows 0 to 2, both included: table.keep_rows_by_position(0, to=2)."),
+    (slice(10, None), 'table.keep_rows_by_position(10, to="last")'),
+    (2, "Row [2] is table.get_row(2): positions count from 0, as in Python (0 is the first, -1 the last)."),
+    (-1, "Row [-1] is table.get_row(-1): positions count from 0, as in Python (0 is the first, -1 the last)."),
 ])
 def test_brackets_point_to_the_words(marks, key, first_line):
     with pytest.raises(SimplydataError) as info:
         marks[key]
     text = str(info.value)
     assert first_line in text.splitlines()[0]
-    assert "Python's [ ] counts from 0, so simplydata does not use it" in text
-    assert "table.keep_rows_by_position(10, to=20)" in text and 'table.get_cell_at(row=3, column="marks")' in text
+    assert "positions count from 0, as in Python (0 is the first)" in text
+    assert "table.get_row(0)" in text
+    assert "table.keep_rows_by_position(10, to=20)" in text and 'table.get_cell_at(row=0, column="marks")' in text
 
 
 def test_brackets_error_is_still_a_type_error(marks):
@@ -581,7 +600,7 @@ def test_brackets_error_is_still_a_type_error(marks):
         marks["marks"]
     # list(table) stopped here until 2026-12-01; the Python merge decision (Manish) gives each row as a dict, as
     # get_row gives it (tests/test_python_merge.py), so this line asserted the old decision
-    assert list(marks)[0] == marks.get_row(1)
+    assert list(marks)[0] == marks.get_row(0)
 
 
 def test_column_after_a_dot_points_to_column_and_keep_rows(marks):

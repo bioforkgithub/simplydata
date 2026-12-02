@@ -48,7 +48,7 @@ def test_check_if_all_and_any_match_pandas_and_polars(fast, capsys):
     assert table.check_if_all_values_in("depth", is_above=4) is False
     out = capsys.readouterr().out
     assert "Note: 1 empty cell" in out and 'No: 1 of the 3 values in "depth" do not meet "is above 4" (the first in ' \
-                                          "row 1)." in out
+                                          "row 0)." in out
     assert table.check_if_any_value_in("dose", is_above=100) is bool((df["dose"] > 100).any()) is True
     assert table.check_if_any_value_in("dose", is_above=200) is False
     assert table.check_if_all_values_in("ok") is True  # a True/False column needs no condition; empty left out
@@ -80,7 +80,7 @@ def test_check_if_sorted_by_matches_is_monotonic_and_is_sorted(fast, capsys):
     assert table.check_if_sorted_by("day") is bool(df["day"].dropna().is_monotonic_increasing) is True
     assert table.check_if_sorted_by("level") is pl.from_pandas(df)["level"].is_sorted() is False
     out = capsys.readouterr().out
-    assert 'No: the rows are not in order of "level", smallest first: row 2 (2) comes after 3.' in out
+    assert 'No: the rows are not in order of "level", smallest first: row 1 (2) comes after 3.' in out
     assert table.check_if_sorted_by("level", biggest_first=True) is bool(df["level"].is_monotonic_decreasing)
     assert table.check_if_sorted_by("site") is True
 
@@ -90,11 +90,11 @@ def test_add_run_number_column_matches_polars_rle_id(fast):
     df = pd.DataFrame({"t": [5, 1, 2, 3, 4, 6], "g": ["x", "x", "x", "y", "y", "y"],
                        "wet": ["no", "no", "yes", None, None, "yes"]})
     table = sdata.table(df, fast=fast).add_run_number_column("run", from_column="wet")
-    expected = (pl.from_pandas(df).select(pl.col("wet").rle_id() + 1)["wet"]).to_list()
-    assert table.get_column("run").as_numpy().tolist() == expected == [1, 1, 2, 3, 3, 4]
+    expected = (pl.from_pandas(df).select(pl.col("wet").rle_id())["wet"]).to_list()
+    assert table.get_column("run").as_numpy().tolist() == expected == [0, 0, 1, 2, 2, 3]
     ordered = sdata.table(df, fast=fast).add_run_number_column("run", from_column="wet", for_each_group_in="g",
                                                                sorted_by="t")
-    want = pl.from_pandas(df).select((pl.col("wet").rle_id() + 1).over("g", order_by="t"))["wet"].to_list()
+    want = pl.from_pandas(df).select(pl.col("wet").rle_id().over("g", order_by="t"))["wet"].to_list()
     assert ordered.get_column("run").as_numpy().tolist() == want
 
 
@@ -181,7 +181,7 @@ def test_show_problems_names_the_cells_and_changes_nothing(fast, capsys):
     table = sdata.table({"dose": ["1.5", "<0.5", "n.d.", None, "2,5"]}, fast=fast)
     table.turn_into_numbers("dose", show_problems=True)
     out = capsys.readouterr().out
-    assert 'row 2 "<0.5", row 3 "n.d."' in out and "The table is unchanged" in out
+    assert 'row 1 "<0.5", row 2 "n.d."' in out and "The table is unchanged" in out
     assert table.get_column("dose")[1] == "<0.5"
 
 
@@ -246,7 +246,7 @@ def test_every_match_and_position_of(fast):
     table.add_column_with_part_of_text("at", from_column="name", position_of="an")
     found = df["name"].str.find("an")
     np.testing.assert_allclose(table.get_column("at").as_numpy(),
-                               (found + 1).where((found >= 0) & df["name"].notna()).to_numpy(dtype=float))
+                               found.where((found >= 0) & df["name"].notna()).to_numpy(dtype=float))
 
 
 @pytest.mark.parametrize("fast", ENGINES)

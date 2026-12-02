@@ -95,9 +95,13 @@ def test_grid_picked_by_yes_or_no_values_gives_a_flat_list_as_numpy(capsys):
     assert grid[(grid > 2) & (grid < 11)].as_numpy().tolist() == [3, 4, 5, 6, 7, 8, 9, 10]
 
 
-def test_positions_in_square_brackets_still_point_to_the_words():
-    with pytest.raises(SimplydataError, match="positions count from 1"):
-        sdata.number_list([1, 2, 3])[0]
+def test_positions_in_square_brackets_count_from_0_as_in_python():
+    # numbers[0] stopped here until 2026-12-01; positions now count from 0 (owner's decision), so [ ] indexes like a
+    # Python list, and a position past the end still stops with words
+    numbers = sdata.number_list([1, 2, 3])
+    assert numbers[0] == list(numbers)[0] == 1 and numbers[-1] == list(numbers)[-1] == 3
+    with pytest.raises(SimplydataError, match="positions count from 0"):
+        numbers[3]
 
 
 # ---------------------------------------------------------------- max(grid), sum(grid)

@@ -65,7 +65,7 @@ def test_staircase_form_is_sympy_echelon_form_and_rref():
     grid = _exact(rows)
     found, said = _said(grid.find_staircase_form)
     assert _matrix(found) == sp.Matrix(rows).echelon_form()
-    assert "Pivot columns (where each step starts): 1, 2; the rank is 2" in said and "SymPy echelon_form" in said
+    assert "Pivot columns (where each step starts, counting from 0): 0, 1; the rank is 2" in said and "SymPy echelon_form" in said
     reduced = _quiet(grid.find_staircase_form, reduced=True)
     assert _matrix(reduced) == sp.Matrix(rows).rref()[0]
     assert _matrix(grid) == sp.Matrix(rows)  # nothing changes in the grid
@@ -93,10 +93,10 @@ def test_staircase_form_on_numbers_uses_the_exact_fractions():
 
 # ------------------------------------------------------------------------------------------------ M2 row steps
 @pytest.mark.parametrize("step, options, sympy_call", [
-    ("swap", {"rows": [1, 3]}, lambda m: m.elementary_row_op("n<->m", row1=0, row2=2)),
-    ("multiply", {"row": 2, "by": "1/3"}, lambda m: m.elementary_row_op("n->kn", row=1, k=_sp().Rational(1, 3))),
-    ("add", {"row": 3, "times": -2, "of_row": 1}, lambda m: m.elementary_row_op("n->n+km", row=2, k=-2, row2=0)),
-    ("reorder", {"order": [2, 3, 1]}, lambda m: m.permute_rows([1, 2, 0])),
+    ("swap", {"rows": [0, 2]}, lambda m: m.elementary_row_op("n<->m", row1=0, row2=2)),
+    ("multiply", {"row": 1, "by": "1/3"}, lambda m: m.elementary_row_op("n->kn", row=1, k=_sp().Rational(1, 3))),
+    ("add", {"row": 2, "times": -2, "of_row": 0}, lambda m: m.elementary_row_op("n->n+km", row=2, k=-2, row2=0)),
+    ("reorder", {"order": [1, 2, 0]}, lambda m: m.permute_rows([1, 2, 0])),
 ])
 def test_row_steps_are_sympy_elementary_row_ops(step, options, sympy_call):
     sp = _sp()
@@ -108,11 +108,11 @@ def test_row_steps_are_sympy_elementary_row_ops(step, options, sympy_call):
 
 
 @pytest.mark.parametrize("step, options, sympy_call", [
-    ("swap", {"columns": [1, 2]}, lambda m: m.elementary_col_op("n<->m", col1=0, col2=1)),
-    ("multiply", {"column": 3, "by": 2}, lambda m: m.elementary_col_op("n->kn", col=2, k=2)),
-    ("add", {"column": 1, "times": "1/2", "of_column": 3},
+    ("swap", {"columns": [0, 1]}, lambda m: m.elementary_col_op("n<->m", col1=0, col2=1)),
+    ("multiply", {"column": 2, "by": 2}, lambda m: m.elementary_col_op("n->kn", col=2, k=2)),
+    ("add", {"column": 0, "times": "1/2", "of_column": 2},
      lambda m: m.elementary_col_op("n->n+km", col=0, k=_sp().Rational(1, 2), col2=2)),
-    ("reorder", {"order": [3, 1, 2]}, lambda m: m.permute_cols([2, 0, 1])),
+    ("reorder", {"order": [2, 0, 1]}, lambda m: m.permute_cols([2, 0, 1])),
 ])
 def test_column_steps_are_sympy_elementary_col_ops(step, options, sympy_call):
     sp = _sp()
@@ -122,12 +122,12 @@ def test_column_steps_are_sympy_elementary_col_ops(step, options, sympy_call):
 
 
 @pytest.mark.parametrize("word, step, options, numpy_call", [
-    ("do_row_step", "swap", {"rows": [1, 3]}, lambda g: g[[2, 1, 0]]),
-    ("do_row_step", "multiply", {"row": 2, "by": 0.5}, lambda g: np.vstack([g[0], g[1] * 0.5, g[2]])),
-    ("do_row_step", "add", {"row": 3, "times": -7, "of_row": 1}, lambda g: np.vstack([g[0], g[1], g[2] - 7 * g[0]])),
-    ("do_row_step", "reorder", {"order": [3, 1, 2]}, lambda g: g[[2, 0, 1]]),
-    ("do_column_step", "swap", {"columns": [2, 3]}, lambda g: g[:, [0, 2, 1]]),
-    ("do_column_step", "add", {"column": 2, "times": 2, "of_column": 1},
+    ("do_row_step", "swap", {"rows": [0, 2]}, lambda g: g[[2, 1, 0]]),
+    ("do_row_step", "multiply", {"row": 1, "by": 0.5}, lambda g: np.vstack([g[0], g[1] * 0.5, g[2]])),
+    ("do_row_step", "add", {"row": 2, "times": -7, "of_row": 0}, lambda g: np.vstack([g[0], g[1], g[2] - 7 * g[0]])),
+    ("do_row_step", "reorder", {"order": [2, 0, 1]}, lambda g: g[[2, 0, 1]]),
+    ("do_column_step", "swap", {"columns": [1, 2]}, lambda g: g[:, [0, 2, 1]]),
+    ("do_column_step", "add", {"column": 1, "times": 2, "of_column": 0},
      lambda g: np.column_stack([g[:, 0], g[:, 1] + 2 * g[:, 0], g[:, 2]])),
 ])
 def test_steps_on_numbers_match_numpy(word, step, options, numpy_call):
@@ -137,15 +137,16 @@ def test_steps_on_numbers_match_numpy(word, step, options, numpy_call):
 
 
 @pytest.mark.parametrize("call, message", [
-    (lambda g: g.do_row_step("swap", rows=[1, 1]), "two different rows"),
-    (lambda g: g.do_row_step("swap", rows=[1, 4]), "row position, a whole number from 1 to 3"),
-    (lambda g: g.do_row_step("multiply", row=1, by=0), "a number other than 0"),
-    (lambda g: g.do_row_step("multiply", row=1), '"multiply" needs by='),
-    (lambda g: g.do_row_step("add", row=1, times=2, of_row=1), "needs a row other than"),
-    (lambda g: g.do_row_step("swap", rows=[1, 2], by=2), 'by= does not go with "swap"'),
-    (lambda g: g.do_row_step("reorder", order=[1, 1, 2]), "every row position from 1 to 3 once"),
+    (lambda g: g.do_row_step("swap", rows=[0, 0]), "two different rows"),
+    (lambda g: g.do_row_step("swap", rows=[0, 3]), "row position, a whole number from 0 to 2"),
+    (lambda g: g.do_row_step("swap", rows=[0, -4]), "row position, a whole number from 0 to 2"),
+    (lambda g: g.do_row_step("multiply", row=0, by=0), "a number other than 0"),
+    (lambda g: g.do_row_step("multiply", row=0), '"multiply" needs by='),
+    (lambda g: g.do_row_step("add", row=0, times=2, of_row=0), "needs a row other than"),
+    (lambda g: g.do_row_step("swap", rows=[0, 1], by=2), 'by= does not go with "swap"'),
+    (lambda g: g.do_row_step("reorder", order=[0, 0, 1]), "every row position from 0 to 2 once"),
     (lambda g: g.do_row_step("flip"), 'does not know name="flip"'),
-    (lambda g: g.do_column_step("add", column=1, times=2), '"add" needs of_column='),
+    (lambda g: g.do_column_step("add", column=0, times=2), '"add" needs of_column='),
 ])
 def test_row_steps_give_plain_errors(call, message):
     for grid in (_exact(A), _grid(A)):
@@ -157,7 +158,7 @@ def test_row_steps_give_plain_errors(call, message):
 @pytest.mark.parametrize("name, options, sympy_call", [
     ("adjugate", {}, lambda m: m.adjugate()),
     ("cofactors", {}, lambda m: m.cofactor_matrix()),
-    ("minor grid", {"row": 2, "column": 3}, lambda m: m.minor_submatrix(1, 2)),
+    ("minor grid", {"row": 1, "column": 2}, lambda m: m.minor_submatrix(1, 2)),
     ("row space", {}, lambda m: _sp().Matrix.vstack(*m.rowspace())),
 ])
 def test_grid_facts_are_sympy_matrix_methods(name, options, sympy_call):
@@ -171,9 +172,9 @@ def test_grid_facts_are_sympy_matrix_methods(name, options, sympy_call):
 def test_number_facts_and_the_characteristic_polynomial():
     sp = _sp()
     m = sp.Matrix(A)
-    assert _quiet(_exact(A).find_fact, "cofactor", row=1, column=2).as_sympy() == m.cofactor(0, 1) == 2
-    assert _quiet(_exact(A).find_fact, "minor", row=1, column=2).as_sympy() == m.minor(0, 1) == -2
-    assert _quiet(_grid(A).find_fact, "minor", row=1, column=2) == -2.0
+    assert _quiet(_exact(A).find_fact, "cofactor", row=0, column=1).as_sympy() == m.cofactor(0, 1) == 2
+    assert _quiet(_exact(A).find_fact, "minor", row=0, column=1).as_sympy() == m.minor(0, 1) == -2
+    assert _quiet(_grid(A).find_fact, "minor", row=0, column=1) == -2.0
     x = sp.Symbol("x")
     assert _quiet(_exact(A).find_fact, "characteristic polynomial").as_sympy() == m.charpoly(x).as_expr()
     # a grid with an x of its own gets the next letter, t
@@ -200,7 +201,7 @@ def test_left_eigenvectors_unit_length_and_jacobian():
 
 @pytest.mark.parametrize("call, message", [
     (lambda: _exact(A).find_fact("minor"), '"minor" needs row= and column='),
-    (lambda: _exact(A).find_fact("adjugate", row=1), "row= and column= go with"),
+    (lambda: _exact(A).find_fact("adjugate", row=0), "row= and column= go with"),
     (lambda: _exact([[1, 2, 3]]).find_fact("adjugate"), "needs a square grid"),
     (lambda: _exact(A).find_fact("unit length"), "scales a list"),
     (lambda: _exact([[0], [0]]).find_fact("unit length"), "length 0"),
@@ -373,18 +374,18 @@ def test_grid_words_on_an_exact_grid_match_sympy():
     sp = _sp()
     m = sp.Matrix(A)
     grid = _exact(A)
-    _quiet(grid.remove_rows_by_position, 2)
+    _quiet(grid.remove_rows_by_position, 1)
     expected = m.copy()
     expected.row_del(1)
     assert _matrix(grid) == expected
     _quiet(grid.undo)
-    _quiet(grid.remove_columns_by_position, [1, 3])
+    _quiet(grid.remove_columns_by_position, [0, 2])
     assert _matrix(grid) == m.extract([0, 1, 2], [1])
     _quiet(grid.undo)
-    _quiet(grid.keep_rows_by_position, [3, 1])
+    _quiet(grid.keep_rows_by_position, [2, 0])
     assert _matrix(grid) == m.extract([2, 0], [0, 1, 2])
     _quiet(grid.undo)
-    _quiet(grid.keep_columns_by_position, 2, to=3)
+    _quiet(grid.keep_columns_by_position, 1, to=2)
     assert _matrix(grid) == m.extract([0, 1, 2], [1, 2])
     _quiet(grid.undo)
     _quiet(grid.rotate, by_degrees=90)
@@ -441,15 +442,15 @@ def test_exact_grid_words_refuse_what_they_cannot_do():
     with pytest.raises(SimplydataError, match="compared exactly"):
         _quiet(_exact(A).check_if_same_as, _exact(A), within=0.1)
     with pytest.raises(SimplydataError, match="That would remove every row"):
-        _quiet(_exact(A).remove_rows_by_position, 1, to=3)
+        _quiet(_exact(A).remove_rows_by_position, 0, to=2)
 
 
 # ------------------------------------------------------------------------------------------------ M8 add rows
 def test_add_rows_and_columns_on_numbers_are_numpy_insert():
     grid = _grid([[1, 2], [5, 6]])
-    _quiet(grid.add_rows, [[3, 4]], before_row=2)
+    _quiet(grid.add_rows, [[3, 4]], before_row=1)
     assert grid.as_numpy().tolist() == np.insert(np.array([[1, 2], [5, 6]]), 1, [3, 4], axis=0).tolist()
-    _quiet(grid.add_columns, [[9, 9, 9]], before_column=1)
+    _quiet(grid.add_columns, [[9, 9, 9]], before_column=0)
     assert grid.as_numpy().tolist() == [[9, 1, 2], [9, 3, 4], [9, 5, 6]]
     _quiet(grid.add_rows, [0.5, 0.25, 1])
     assert grid.as_numpy()[-1].tolist() == [0.5, 0.25, 1.0]  # whole numbers become decimals, never cut
@@ -457,14 +458,14 @@ def test_add_rows_and_columns_on_numbers_are_numpy_insert():
     assert grid.as_numpy()[:, -2:].tolist() == [[1, 5], [2, 6], [3, 7], [4, 8]]
     with pytest.raises(SimplydataError, match="Each new row needs 5 cells"):
         _quiet(grid.add_rows, [[1, 2]])
-    with pytest.raises(SimplydataError, match="before_row= needs a row position from 1 to 4"):
+    with pytest.raises(SimplydataError, match="before_row= needs a row position from 0 to 3"):
         _quiet(grid.add_rows, [[1, 2, 3, 4, 5]], before_row=9)
 
 
 def test_add_rows_and_columns_on_an_exact_grid_are_sympy_row_and_col_insert():
     sp = _sp()
     grid = _exact([[1, 2], [5, 6]])
-    _quiet(grid.add_rows, [[3, "a"]], before_row=2)
+    _quiet(grid.add_rows, [[3, "a"]], before_row=1)
     expected = sp.Matrix([[1, 2], [5, 6]]).row_insert(1, sp.Matrix([[3, sp.Symbol("a")]]))
     assert _matrix(grid) == expected
     _quiet(grid.add_columns, [[9, 9, 9]])
@@ -485,7 +486,7 @@ def test_the_new_exact_words_go_through_the_time_limit(monkeypatch):
     _quiet(grid.find_staircase_form, reduced=True)
     _quiet(grid.find_fact, "adjugate")
     _quiet(grid.check_if_grid_is, "power becomes zero")
-    _quiet(grid.do_row_step, "swap", rows=[1, 2])
+    _quiet(grid.do_row_step, "swap", rows=[0, 1])
     assert {"rref", "adjugate", "elementary_row_op"} <= set(seen) and len(seen) >= 4
 
 
@@ -644,9 +645,9 @@ def test_definite_kinds_on_decimals_count_rounding_eigenvalues_as_zero(seed):
 
 def test_staircase_on_decimals_says_when_a_step_is_rounding_sized():
     """0.1 * 3 is 0.30000000000000004 in decimals, so the second row is not exactly 0.1 times the first: the exact
-    fractions keep a step of 4.4e-17 in column 2, and the note says it may be rounding."""
+    fractions keep a step of 4.4e-17 in column 1 (counting from 0), and the note says it may be rounding."""
     found, said = _said(_grid([[1, 3], [0.1, 0.1 * 3]]).find_staircase_form)
-    assert "Note: the step in column 2 starts with only 4.44e-17" in said
+    assert "Note: the step in column 1 starts with only 4.44e-17" in said
     assert 0 < found.as_numpy()[1, 1] < 1e-16  # kept by the exact fractions, said in the note
     clean, said = _said(_grid([[1, 3], [2, 7]]).find_staircase_form)
     assert "Note:" not in said

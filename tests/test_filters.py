@@ -100,13 +100,14 @@ def test_filter_errors():
 def test_peaks_match_r_pracma(capsys):
     result = sensor().find_each_peak_that(is_at_least=1, apart=10)
     # R: pk <- pracma::findpeaks(x, minpeakheight = 1, minpeakdistance = 10); nrow(pk) = 41; first positions
+    # 4, 14, 50, 91, 133 in R (counting from 1), so 3, 13, 49, 90, 132 counting from 0
     frame = result._frame.to_pandas()
     assert len(frame) == 41
-    assert frame["position"].tolist()[:5] == [4, 14, 50, 91, 133]
+    assert frame["position"].tolist()[:5] == [4 - 1, 14 - 1, 50 - 1, 91 - 1, 133 - 1]
     # R: the prominence by its definition (prom() in ref_partC_more.R) of the first peak = 0.6494
     assert frame["stands out by"].iloc[0] == pytest.approx(0.6494, rel=1e-12)
     out = capsys.readouterr().out
-    assert "Found 41 peaks" in out and "the highest is 3.48 at position 778" in out  # R: max at 778, 3.4792
+    assert "Found 41 peaks" in out and "the highest is 3.48 at position 777" in out  # R: max at 778 (from 1), 3.4792
 
 
 def test_dips_match_r_pracma():
@@ -176,8 +177,9 @@ def test_table_filter_and_peaks(capsys):
         assert np.asarray(t._frame["slow"].to_numpy(), dtype=float)[499] == pytest.approx(0.360961693964092, rel=1e-8)
         peaks = t.find_each_peak_that("signal", sorted_by="time", is_at_least=1, apart=0.05)
         frame = peaks._frame.to_pandas() if hasattr(peaks._frame, "to_pandas") else peaks._frame
-        # R: pracma::findpeaks(x, minpeakheight = 1, minpeakdistance = 10): 41 peaks, the first at reading 4
-        assert len(frame) == 41 and frame["position"].iloc[0] == 4
+        # R: pracma::findpeaks(x, minpeakheight = 1, minpeakdistance = 10): 41 peaks, the first at reading 4 (R
+        # counts from 1), so position 3 counting from 0
+        assert len(frame) == 41 and frame["position"].iloc[0] == 4 - 1
         assert frame["time"].iloc[0] == pytest.approx(0.015)
         t.undo()
         assert "slow" not in t._frame.columns
@@ -197,9 +199,9 @@ def test_wav_reading_matches_r_tuner(capsys):
     assert left._time_step == 1 / 8000
     out = capsys.readouterr().out
     assert "8,000 readings per second" in out and "16-bit whole numbers, scaled to -1 to 1 (divided by 2^15)" in out
-    assert values(sdata.number_list(str(file), channel=2)).tolist() == [v / 32768 for v in (5, 6, 7, 8, 9)]
+    assert values(sdata.number_list(str(file), channel=1)).tolist() == [v / 32768 for v in (5, 6, 7, 8, 9)]
     with pytest.raises(SimplydataError, match="channel="):
-        sdata.number_list(str(file), channel=3)
+        sdata.number_list(str(file), channel=2)
 
 
 def test_wav_round_trip(tmp_path, capsys):

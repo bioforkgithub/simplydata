@@ -188,20 +188,20 @@ def test_check_if_same_as():
         sdata.number_list([1, 2]).allclose
 
 
-def test_find_where_biggest_and_smallest_count_from_one(capsys):
+def test_find_where_biggest_and_smallest_count_from_zero(capsys):
     nums = sdata.number_list([12, 15, 9, 20, 14])
-    assert nums.find_where_biggest() == int(np.argmax([12, 15, 9, 20, 14])) + 1
-    assert "is at position 4 (NumPy index 3)" in capsys.readouterr().out
-    assert nums.find_where_smallest() == int(np.argmin([12, 15, 9, 20, 14])) + 1
+    assert nums.find_where_biggest() == int(np.argmax([12, 15, 9, 20, 14])) == 3
+    assert "The biggest number, 20, is at position 3 (counting from 0, as in Python)" in capsys.readouterr().out
+    assert nums.find_where_smallest() == int(np.argmin([12, 15, 9, 20, 14])) == 2
     grid = sdata.number_grid(GRID.tolist())
-    expected = tuple(int(i) + 1 for i in np.unravel_index(np.argmax(GRID), GRID.shape))
+    expected = tuple(int(i) for i in np.unravel_index(np.argmax(GRID), GRID.shape))
     assert grid.find_where_biggest() == expected
-    np.testing.assert_array_equal(grid.find_where_biggest(over="column").as_numpy(), np.argmax(GRID, axis=1) + 1)
+    np.testing.assert_array_equal(grid.find_where_biggest(over="column").as_numpy(), np.argmax(GRID, axis=1))
     block = sdata.number_block(BLOCK, directions_named=["image", "row", "column"])
-    np.testing.assert_array_equal(block.find_where_smallest(over="image").as_numpy(), np.argmin(BLOCK, axis=0) + 1)
-    assert block.find_where_biggest() == tuple(int(i) + 1 for i in np.unravel_index(np.argmax(BLOCK), BLOCK.shape))
+    np.testing.assert_array_equal(block.find_where_smallest(over="image").as_numpy(), np.argmin(BLOCK, axis=0))
+    assert block.find_where_biggest() == tuple(int(i) for i in np.unravel_index(np.argmax(BLOCK), BLOCK.shape))
     gaps = sdata.number_list([np.nan, 3.0, 7.0])
-    assert gaps.find_where_biggest() == int(np.nanargmax([np.nan, 3.0, 7.0])) + 1
+    assert gaps.find_where_biggest() == int(np.nanargmax([np.nan, 3.0, 7.0])) == 2
 
 
 def test_make_pair_table_with_equals_outer():
@@ -225,10 +225,10 @@ def test_make_pair_table_with_equals_outer():
 # ---------------------------------------------------------------------- grids: rows by a test on one column (P03)
 def test_grid_keep_and_remove_rows_where():
     grid = sdata.number_grid(GRID.tolist())
-    grid.keep_rows_where(column=3, is_above=4.5)
+    grid.keep_rows_where(column=2, is_above=4.5)
     np.testing.assert_array_equal(grid.as_numpy(), GRID[GRID[:, 2] > 4.5])
     grid = sdata.number_grid(GRID.tolist())
-    grid.remove_rows_where(column=1, is_between=[3, 5])
+    grid.remove_rows_where(column=0, is_between=[3, 5])
     np.testing.assert_array_equal(grid.as_numpy(), GRID[~((GRID[:, 0] >= 3) & (GRID[:, 0] <= 5))])
     with pytest.raises(sdata.SimplydataError, match="column="):
         sdata.number_grid(GRID.tolist()).keep_rows_where(column="a", is_above=1)

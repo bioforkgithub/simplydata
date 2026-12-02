@@ -504,10 +504,10 @@ def test_equal_groups_match_qcut(engine, capsys):
     marks = raw("marks")
     t = build(marks, engine)
     t.add_group_column("quarter", from_column="marks", into_equal_groups=4)
-    expected = pd.qcut(marks["marks"], 4, labels=False) + 1
+    expected = pd.qcut(marks["marks"], 4, labels=False)
     assert plain(t)["quarter"].tolist() == expected.tolist()
     if engine == "polars":
-        native = pl.from_pandas(marks)["marks"].qcut(4, labels=["1", "2", "3", "4"]).cast(pl.String).cast(pl.Int64)
+        native = pl.from_pandas(marks)["marks"].qcut(4, labels=["0", "1", "2", "3"]).cast(pl.String).cast(pl.Int64)
         assert plain(t)["quarter"].tolist() == native.to_list()
     cuts = pd.qcut(marks["marks"], 4, retbins=True)[1][1:-1]
     assert "cut at " + ", ".join(f"{c:g}" for c in cuts) in capsys.readouterr().out

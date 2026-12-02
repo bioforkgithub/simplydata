@@ -259,7 +259,7 @@ def test_distances_without_names_and_with_empty_cells(engine, capsys):
     data.loc[2, "moss"] = None
     result = make(data, engine).find_distances_between_rows(columns=SPECIES)._frame.to_pandas()
     assert "1 row with an empty cell" in capsys.readouterr().out
-    assert result.columns[0] == "row" and result["row"].tolist()[:3] == ["1", "2", "4"]
+    assert result.columns[0] == "row" and result["row"].tolist()[:3] == ["0", "1", "3"]
     assert result.shape == (29, 30)
 
 

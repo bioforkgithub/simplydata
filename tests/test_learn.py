@@ -81,7 +81,7 @@ def test_example_tables_load_with_the_columns_described(name, capsys):
         assert with_empty == {"grade"} and empty["grade"] == 1
     elif name == "fjord_samples":  # tables phase: most notes are empty; sample_id is stored as a number
         assert with_empty == {"notes"} and _is_dates(table, "sampled_local")
-        assert table.get_cell_at(row=7, column="sample_id") == 7
+        assert table.get_cell_at(row=6, column="sample_id") == 7
     elif name == "fjord_lab":  # messy on purpose: 2 empty rows and an empty column, IDs kept as text ("001")
         assert with_empty == set(columns) and empty["checked_by"] == len(table)
         assert table.get_column("sample_id")[:2] == ["001", "001"] and "141" in table.get_column("sample_id")

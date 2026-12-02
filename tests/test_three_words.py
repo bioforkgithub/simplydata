@@ -41,17 +41,17 @@ def test_correspondence_numbers_give_eigenvalues_and_total_inertia(needs_r, caps
     assert numbers.get_column_names() == ["row", "CA1", "CA2", "CA1 eigenvalue", "CA2 eigenvalue",
                                           "CA1 share of the inertia", "CA2 share of the inertia", "total inertia"]
     for k in (1, 2):
-        assert numbers.get_cell_at(row=1, column=f"CA{k} eigenvalue") == pytest.approx(VARESPEC_EIGENVALUES[k - 1],
+        assert numbers.get_cell_at(row=0, column=f"CA{k} eigenvalue") == pytest.approx(VARESPEC_EIGENVALUES[k - 1],
                                                                                        rel=1e-10)
-        assert numbers.get_cell_at(row=1, column=f"CA{k} share of the inertia") == pytest.approx(
+        assert numbers.get_cell_at(row=0, column=f"CA{k} share of the inertia") == pytest.approx(
             VARESPEC_SHARES[k - 1], rel=1e-10)
-    assert numbers.get_cell_at(row=1, column="total inertia") == pytest.approx(VARESPEC_TOTAL, rel=1e-10)
+    assert numbers.get_cell_at(row=0, column="total inertia") == pytest.approx(VARESPEC_TOTAL, rel=1e-10)
     # Oksanen's vegan tutorial prints 0.5249 and 0.3568 of a total inertia of 2.083
-    assert round(numbers.get_cell_at(row=1, column="CA1 eigenvalue"), 4) == 0.5249
-    assert round(numbers.get_cell_at(row=1, column="CA2 eigenvalue"), 4) == 0.3568
-    assert round(numbers.get_cell_at(row=1, column="total inertia"), 3) == 2.083
+    assert round(numbers.get_cell_at(row=0, column="CA1 eigenvalue"), 4) == 0.5249
+    assert round(numbers.get_cell_at(row=0, column="CA2 eigenvalue"), 4) == 0.3568
+    assert round(numbers.get_cell_at(row=0, column="total inertia"), 3) == 2.083
     # the same number on every row: it belongs to the whole map
-    assert set(numbers.get_column("total inertia")) == {numbers.get_cell_at(row=1, column="total inertia")}
+    assert set(numbers.get_column("total inertia")) == {numbers.get_cell_at(row=0, column="total inertia")}
     out = capsys.readouterr().out
     assert "(eigenvalue 0.525)" in out and "of the total inertia 2.08" in out
 
@@ -65,9 +65,9 @@ def test_correspondence_numbers_match_vegan_run_now(needs_r, capsys):
     r = r_call("m <- vegan::cca(x); list(eig = summary(vegan::eigenvals(m))[1, 1:2], total = m$tot.chi)",
                packages=("vegan",), x=x)
     for k in (1, 2):
-        assert numbers.get_cell_at(row=1, column=f"CA{k} eigenvalue") == pytest.approx(float(r["eig"][k - 1]),
+        assert numbers.get_cell_at(row=0, column=f"CA{k} eigenvalue") == pytest.approx(float(r["eig"][k - 1]),
                                                                                        rel=1e-10)
-    assert numbers.get_cell_at(row=1, column="total inertia") == pytest.approx(float(r["total"][0]), rel=1e-10)
+    assert numbers.get_cell_at(row=0, column="total inertia") == pytest.approx(float(r["total"][0]), rel=1e-10)
     capsys.readouterr()
 
 
@@ -81,8 +81,8 @@ def test_multiple_correspondence_numbers_give_the_total_adjusted_inertia(needs_r
     r = r_call("d <- data.frame(a, b, c, stringsAsFactors = TRUE); m <- ca::mjca(d, lambda = 'adjusted'); "
                "list(share = m$inertia.e, total = m$inertia.t)", packages=("ca",),
                **{k: np.array(v, dtype=object) for k, v in answers.items()})
-    assert numbers.get_cell_at(row=1, column="total inertia") == pytest.approx(float(r["total"][0]), rel=1e-10)
-    assert numbers.get_cell_at(row=1, column="CA1 share of the inertia") == pytest.approx(float(r["share"][0]),
+    assert numbers.get_cell_at(row=0, column="total inertia") == pytest.approx(float(r["total"][0]), rel=1e-10)
+    assert numbers.get_cell_at(row=0, column="CA1 share of the inertia") == pytest.approx(float(r["share"][0]),
                                                                                         rel=1e-10)
     capsys.readouterr()
 
@@ -96,12 +96,12 @@ def test_partial_correlation_result_table_matches_ppcor(method, needs_r, capsys)
     assert found.get_column_names() == ["column 1", "column 2", "allowing for", "method", "r", "statistic name",
                                         "statistic", "p-value", "tested", "rows", "strength"]
     r, statistic, p, n = MTCARS_PARTIAL[method]
-    assert found.get_cell_at(row=1, column="r") == pytest.approx(r, rel=1e-10)
-    assert found.get_cell_at(row=1, column="statistic") == pytest.approx(statistic, rel=1e-10)
-    assert found.get_cell_at(row=1, column="p-value") == pytest.approx(p, rel=1e-8)
-    assert found.get_cell_at(row=1, column="rows") == n
-    assert found.get_cell_at(row=1, column="statistic name") == "t"
-    assert found.get_cell_at(row=1, column="allowing for") == "hp"
+    assert found.get_cell_at(row=0, column="r") == pytest.approx(r, rel=1e-10)
+    assert found.get_cell_at(row=0, column="statistic") == pytest.approx(statistic, rel=1e-10)
+    assert found.get_cell_at(row=0, column="p-value") == pytest.approx(p, rel=1e-8)
+    assert found.get_cell_at(row=0, column="rows") == n
+    assert found.get_cell_at(row=0, column="statistic name") == "t"
+    assert found.get_cell_at(row=0, column="allowing for") == "hp"
     # the number given back without show= is the same r
     assert cars.find_correlation_between("mpg", "wt", allowing_for="hp", test_method=method) == pytest.approx(
         r, rel=1e-10)
@@ -117,10 +117,10 @@ def test_partial_correlation_result_table_matches_ppcor_run_now(needs_r, capsys)
     x, y, z = (np.asarray(cars.get_column(c), dtype=float) for c in ("mpg", "wt", "hp"))
     r = r_call("p <- ppcor::pcor.test(x, y, z, method = 'kendall'); list(r = p$estimate, s = p$statistic, "
                "p = p$p.value, n = p$n)", packages=("ppcor",), x=x, y=y, z=z)
-    assert found.get_cell_at(row=1, column="statistic name") == "z"
+    assert found.get_cell_at(row=0, column="statistic name") == "z"
     for column, key in (("r", "r"), ("statistic", "s"), ("p-value", "p")):
-        assert found.get_cell_at(row=1, column=column) == pytest.approx(float(r[key][0]), rel=1e-10)
-    assert found.get_cell_at(row=1, column="rows") == int(r["n"][0])
+        assert found.get_cell_at(row=0, column=column) == pytest.approx(float(r[key][0]), rel=1e-10)
+    assert found.get_cell_at(row=0, column="rows") == int(r["n"][0])
     capsys.readouterr()
 
 
@@ -140,15 +140,15 @@ def test_trade_off_curve_gives_the_best_cut_off_as_a_number(needs_r, capsys):
     chart.draw_trade_off_curve(score="s100b", truth="outcome", positive="Poor")
     best = chart.get_numbers_drawn().keep_rows_where("kind", is_equal_to="dot")
     assert len(best) == 1
-    assert best.get_cell_at(row=1, column="value") == pytest.approx(ASAH_BEST["threshold"], rel=1e-12)
-    assert best.get_cell_at(row=1, column="y") == pytest.approx(ASAH_BEST["sensitivity"], rel=1e-12)
-    assert best.get_cell_at(row=1, column="x") == pytest.approx(1 - ASAH_BEST["specificity"], rel=1e-12)
-    assert best.get_cell_at(row=1, column="series").startswith("s100b: AUC")
+    assert best.get_cell_at(row=0, column="value") == pytest.approx(ASAH_BEST["threshold"], rel=1e-12)
+    assert best.get_cell_at(row=0, column="y") == pytest.approx(ASAH_BEST["sensitivity"], rel=1e-12)
+    assert best.get_cell_at(row=0, column="x") == pytest.approx(1 - ASAH_BEST["specificity"], rel=1e-12)
+    assert best.get_cell_at(row=0, column="series").startswith("s100b: AUC")
     # the same cut-off, sensitivity and specificity as table.compare_to_truth's result table
     found = asah.compare_to_truth("s100b", truth="outcome", positive="Poor")
     measures = list(found.get_column("measure"))
     cut = found.get_cell_at(row=measures.index("best cut-off (Youden's index)") + 1, column="estimate")
-    assert cut == pytest.approx(best.get_cell_at(row=1, column="value"), rel=1e-12)
+    assert cut == pytest.approx(best.get_cell_at(row=0, column="value"), rel=1e-12)
     capsys.readouterr()
 
 
@@ -164,8 +164,8 @@ def test_trade_off_curve_cut_off_matches_proc_run_now(needs_r, capsys):
                "b <- pROC::coords(r, 'best', best.method = 'youden', ret = c('threshold', 'sensitivity'), "
                "transpose = FALSE); list(cut = b$threshold[1], se = b$sensitivity[1])", packages=("pROC",),
                truth=truth, score=np.asarray(asah.get_column("s100b"), dtype=float))
-    assert best.get_cell_at(row=1, column="value") == pytest.approx(float(r["cut"][0]), rel=1e-12)
-    assert best.get_cell_at(row=1, column="y") == pytest.approx(float(r["se"][0]), rel=1e-12)
+    assert best.get_cell_at(row=0, column="value") == pytest.approx(float(r["cut"][0]), rel=1e-12)
+    assert best.get_cell_at(row=0, column="y") == pytest.approx(float(r["se"][0]), rel=1e-12)
     capsys.readouterr()
 
 

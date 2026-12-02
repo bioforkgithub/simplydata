@@ -357,7 +357,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         if picked.note:
             print(picked.note.format(verb="kept" if keep else "removed"))
         if new.shape[axis] == 1:
-            print(f"One {noun} is left, so this is still a grid; grid.get_{noun}(1) gives it as numbers.")
+            print(f"One {noun} is left, so this is still a grid; grid.get_{noun}(0) gives it as numbers.")
         verb = "keep" if keep else "remove"
         return self._change(f"{verb} {picked.short_words()}", new)
 
