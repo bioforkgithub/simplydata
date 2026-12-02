@@ -380,8 +380,8 @@ def _tests(Case):
              MICHELSON, "real data", option='test_method="bayesian"',
              ours="""
                  i = sdata.table(data).find_interval_of("y", "average", test_method="bayesian")
-                 {"low": i.get_cell_at(row=0, column="average of y 95 % CI low"),
-                  "high": i.get_cell_at(row=0, column="average of y 95 % CI high")}
+                 {"low": i.get_cell_at(row=0, column="y 95 % CI low"),
+                  "high": i.get_cell_at(row=0, column="y 95 % CI high")}
              """,
              parent="""
                  from scipy import stats
