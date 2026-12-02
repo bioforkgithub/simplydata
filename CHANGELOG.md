@@ -78,6 +78,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   and with exactly 2 groups (Welch's t-test or Mann-Whitney U, SciPy `alternative=`). Tukey, the R follow-up tests,
   3 or more groups without `against=`, `matched_by=`, percents and letters stop and point to the word that asks it.
   Owner's decision 2026-12-02 (rank 29).
+- `compare_spreads_of`: `interval=90` sets the level of the interval of the ratio of the variances (`test_method="f"`,
+  R `var.test(conf.level =)`; rank 19), and `sides=1, higher="B"` (B more spread out) asks a one-sided question with
+  `test_method="f"` (R `var.test(alternative =)`), `"ansari"` and `"mood"` (SciPy `alternative=`; rank 29). Levene,
+  Bartlett, Fligner-Killeen and O'Brien have neither and stop, saying which test has it. Owner's decisions 2026-12-02.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

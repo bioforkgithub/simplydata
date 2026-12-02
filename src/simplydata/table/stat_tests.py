@@ -405,6 +405,12 @@ def _no_interval(level, why):
         raise SimplydataError(f"interval={level:g} cannot be used here: {why}. Leave out interval=.")
 
 
+SPREAD_PARENTS = {"levene": "Levene's test (SciPy levene)", "bartlett": "Bartlett's test (SciPy bartlett)",
+                  "fligner": "the Fligner-Killeen test (SciPy fligner)", "o'brien": "O'Brien's test (SciPy f_oneway)",
+                  "ansari": "the Ansari-Bradley test (SciPy ansari)", "mood": "Mood's test (SciPy mood)",
+                  "f": "the F test (R var.test())"}
+
+
 def _no_sides(side_given, why):
     """sides=1 (higher=/lower=/alternative=) on a path whose parent has no one-sided test: a kind stop that says why."""
     if side_given:
@@ -1925,7 +1931,8 @@ class StatTestWords:
 
     # ------------------------------------------------------------------ compare_spreads_of
     @friendly(renamed={"test": "test_method", "for_each": "for_each_group_in"})
-    def compare_spreads_of(self: _Same, column=None, for_each_group_in=None, test_method="levene") -> _Same:
+    def compare_spreads_of(self: _Same, column=None, for_each_group_in=None, test_method="levene", interval=95, sides=2,
+                           higher=None, lower=None, alternative=None) -> _Same:
         """Do the groups really differ in how spread out their values are?
 
         table = sdata.get_example("marks")
@@ -1948,6 +1955,11 @@ class StatTestWords:
         Empty cells are skipped. Prints the standard deviation of each group and the answer
         in words; gives back a one-row table of results. compare_averages_of() uses Welch's
         test by default, which does not need equal spreads.
+        interval=90 sets the level of the interval of the ratio of the variances (95 by default), as on compare_risks;
+        only test_method="f" has one (R var.test(conf.level =)), the other tests stop and say why.
+        sides=1 with higher="B" (B more spread out) or lower= (as on compare_averages_of) asks a one-sided question
+        with the 2-group tests whose parent has one: test_method="f" (R var.test(alternative =)), "ansari" and
+        "mood" (SciPy alternative=). Levene, Bartlett, Fligner-Killeen and O'Brien look either way and stop.
         """
         step = "compare_spreads_of"
         self._one_column_at_a_time(step, column, for_each_group_in=for_each_group_in)
@@ -1956,12 +1968,26 @@ class StatTestWords:
         chosen = SPREAD_ALIASES.get(chosen, chosen)
         if chosen not in SPREAD_TESTS:
             raise choice_error(step, "test_method", test_method, list(SPREAD_TESTS))
+        level = _interval_level(step, interval, f'table.{step}("marks", for_each_group_in="class", test_method="f", '
+                                                'interval=90)')
+        if chosen != "f":
+            _no_interval(level, f"{SPREAD_PARENTS[chosen]} gives a p-value, not an interval; test_method=\"f\" (2 "
+                                "groups, R var.test()) gives the interval of the ratio of the variances")
+        sided = _side_given(sides, higher, lower, alternative)
+        if sided and chosen not in ("f", "ansari", "mood"):
+            _no_sides(sided, f"{SPREAD_PARENTS[chosen]} looks for a difference in spread either way; with 2 groups "
+                             'test_method="f", "ansari" or "mood" ask a one-sided question')
         groups = self._groups(step, column, for_each_group_in, example)
         names = [g[0] for g in groups]
         arrays = [g[1] for g in groups]
         if chosen in TWO_GROUP_SPREAD_TESTS and len(arrays) != 2:
             raise SimplydataError(f'test_method="{chosen}" compares exactly 2 groups, but "{for_each_group_in}" has {len(arrays)}. '
                                   'Use test_method="levene" (the default) for all groups at once.')
+        alt, up = "two-sided", None
+        if sided:
+            alt, up = _direction(step, sides, higher, lower, alternative, {names[0]: "greater", names[1]: "less"},
+                                 f'table.{step}("{column}", for_each_group_in="{for_each_group_in}", '
+                                 f'test_method="{chosen}", sides=1, higher="{names[-1]}")')
         spreads = [float(v.std(ddof=1)) for v in arrays]
         if all(s == 0 for s in spreads):
             raise SimplydataError(f'Every value is the same within each group of "{for_each_group_in}", so there is no '
@@ -1999,14 +2025,14 @@ class StatTestWords:
             second = (f"Test: {name} (K-squared = {_num(stat)}, df = {_whole(df)}), as R bartlett.test(); "
                       "it assumes bell-shaped values.")
         elif chosen == "ansari":
-            result = stats.ansari(*arrays)
+            result = stats.ansari(*arrays, alternative=alt)
             stat, p = float(result.statistic), float(result.pvalue)
             name = "Ansari-Bradley test"
             row.update({"test": name, "statistic name": "AB", "statistic": stat, "p-value": p})
             second = (f"Test: {name} (AB = {_whole(stat)}), as R ansari.test(); it uses ranks, so it does not need "
                       "bell-shaped values, but it assumes the groups have the same middle.")
         elif chosen == "mood":
-            result = stats.mood(*arrays)
+            result = stats.mood(*arrays, alternative=alt)
             stat, p = float(result.statistic), float(result.pvalue)
             name = "Mood's test of scale"
             row.update({"test": name, "statistic name": "z", "statistic": stat, "p-value": p})
@@ -2015,20 +2041,23 @@ class StatTestWords:
         elif chosen == "f":
             from .._r import r_call
 
-            found = r_call("t <- stats::var.test(a, b); list(f = t$statistic, df = t$parameter, p = t$p.value, "
-                           "ci = t$conf.int)", what="The F test of two variances (R var.test())",
+            side = {"two-sided": "two.sided", "greater": "greater", "less": "less"}[alt]
+            found = r_call("t <- stats::var.test(a, b, alternative = side, conf.level = lv); list(f = t$statistic, "
+                           "df = t$parameter, p = t$p.value, ci = t$conf.int)",
+                           what="The F test of two variances (R var.test())",
                            python_note="SciPy has no F test of two variances; Levene's test (the default) needs no R",
-                           a=arrays[0], b=arrays[1])
+                           a=arrays[0], b=arrays[1], side=side, lv=level / 100)
             stat, p = float(found["f"][0]), float(found["p"][0])
             df1, df2 = (float(v) for v in found["df"])
             low, high = (float(v) for v in found["ci"])
             name = "F test of two variances"
             row.update({"test": name, "statistic name": "F", "statistic": stat, "degrees of freedom 1": df1,
                         "degrees of freedom 2": df2, "p-value": p, "ratio of variances": stat,
-                        "ratio 95 % CI low": low, "ratio 95 % CI high": high})
-            second = (f"Test: {name} (F = {_num(stat)}, df = {_whole(df1)} and {_whole(df2)}; 95 % CI of the ratio of "
-                      f"the variances {_num(low)} to {_num(high)}), as R var.test(), run in R; it assumes bell-shaped "
-                      "values and is easily fooled when they are not.")
+                        f"ratio {level:g} % CI low": low, f"ratio {level:g} % CI high": high})
+            second = (f"Test: {name} (F = {_num(stat)}, df = {_whole(df1)} and {_whole(df2)}; "
+                      f"{'' if up is None else 'one-sided '}{level:g} % CI of the ratio of the variances "
+                      f"{_interval_words(low, high)}), as R var.test(), run in R; it assumes bell-shaped values and is "
+                      "easily fooled when they are not.")
         elif chosen == "o'brien":
             if any(len(v) < 3 for v in arrays):
                 raise SimplydataError("O'Brien's test needs at least 3 values in each group.")
@@ -2054,9 +2083,15 @@ class StatTestWords:
         for n, v, s in zip(names, arrays, spreads):
             row[f"count in {n}"] = len(v)
             row[f"standard deviation in {n}"] = s
+        if_none = "the groups truly had the same spread"
+        if up is not None:
+            down = names[1] if up == names[0] else names[0]
+            row["sides"] = f"one-sided: {up} more spread out"
+            second += " " + _one_sided_sentence(f"{up} more spread out than {down}", f"{up} less spread out")
+            if_none = f"{up} were truly not more spread out than {down}"
         listed = _list_words(f"{_num(s)} in {n}" for n, s in zip(names, spreads))
         print(f'The standard deviation of "{column}" is {listed}.')
-        print(_p_sentence(p, "the groups truly had the same spread", "differences in spread this big or bigger",
+        print(_p_sentence(p, if_none, "differences in spread this big or bigger",
                           "that the groups have the same spread"))
         print(second)
         if chosen == "bartlett":

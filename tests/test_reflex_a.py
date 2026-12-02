@@ -899,3 +899,48 @@ def test_compare_each_pair_of_interval_r_parts_at_that_level(needs_r):
     assert got["difference 90 % CI low"].tolist() == pytest.approx(list(np.asarray(want["low"], dtype=float)), rel=1e-9)
     assert got["difference 90 % CI high"].tolist() == pytest.approx(list(np.asarray(want["high"], dtype=float)),
                                                                     rel=1e-9)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("test_method, scipy_name", [("ansari", "ansari"), ("mood", "mood")])
+@pytest.mark.parametrize("side, alternative", [({"higher": "A"}, "greater"), ({"lower": "A"}, "less")])
+def test_compare_spreads_of_one_sided_is_scipy(fast, test_method, scipy_name, side, alternative):
+    from scipy import stats
+
+    table, (a, b) = _two_classes(fast)
+    with sdata.hide_answer_lines():
+        got = table.compare_spreads_of("marks", for_each_group_in="class", test_method=test_method, sides=1,
+                                       **side).as_pandas()
+    want = getattr(stats, scipy_name)(a, b, alternative=alternative)
+    assert got["p-value"][0] == pytest.approx(want.pvalue, rel=1e-12)
+    assert got["statistic"][0] == pytest.approx(want.statistic, rel=1e-12)
+    assert got["sides"][0] == f"one-sided: {'A' if alternative == 'greater' else 'B'} more spread out"
+
+
+@pytest.mark.parametrize("options, said", [
+    ({"interval": 90}, "Levene's test (SciPy levene) gives a p-value, not an interval"),
+    ({"test_method": "fligner", "interval": 90}, 'test_method="f"'),
+    ({"sides": 1, "higher": "A"}, 'test_method="f", "ansari" or "mood"'),
+    ({"test_method": "bartlett", "sides": 1, "higher": "A"}, "SciPy bartlett"),
+])
+def test_compare_spreads_of_interval_and_sides_stop_kindly(options, said):
+    table, _ = _two_classes()
+    with pytest.raises(sdata.SimplydataError, match="cannot be used here") as stop:
+        table.compare_spreads_of("marks", for_each_group_in="class", **options)
+    assert said in str(stop.value)
+
+
+def test_compare_spreads_of_f_test_level_and_side_are_r_var_test(needs_r):
+    import numpy as np
+
+    from simplydata._r import r_call
+
+    table, (a, b) = _two_classes()
+    with sdata.hide_answer_lines():
+        got = table.compare_spreads_of("marks", for_each_group_in="class", test_method="f", interval=90, sides=1,
+                                       lower="A").as_pandas()
+    want = r_call("t <- stats::var.test(a, b, alternative = 'less', conf.level = 0.9); list(p = t$p.value, "
+                  "ci = as.numeric(t$conf.int))", packages=(), a=a, b=b)
+    assert got["p-value"][0] == pytest.approx(float(np.asarray(want["p"])[0]), rel=1e-9)
+    assert [got["ratio 90 % CI low"][0], got["ratio 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(want["ci"], dtype=float)), rel=1e-9)
