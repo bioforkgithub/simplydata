@@ -193,8 +193,8 @@ Each habit below works today, and the test runs each one.
 - A single answer is a plain Python number, so `float()`, `round()` and f-strings work on it.
 - `help()` and `dir()` work on tables, on numbers and on each word.
 - `"marks" in table` asks whether the table has that column, as `in` on a dict asks about its keys.
-- `for row in table` and `list(table)` give each row as a dict (as `table.get_row` gives it), and `dict(table)`
-  gives each column as a list.
+- `for row in table` and `list(table)` give each row as a dict (as `table.get_row` gives it). `dict(table)` could
+  mean the columns or the rows, so it does not guess: it stops and shows the line for each.
 - `table == other` gives one True or False (the answer of `table.check_if_same_as(other)`), and `formula == formula`
   compares their text.
 - `except KeyError`, `ValueError`, `TypeError`, `FileNotFoundError` and `IndexError` catch simplydata's stops: a
@@ -244,7 +244,7 @@ print("find_average_of" in dir(table))     # True
 
 print("marks" in table)                    # True
 first = list(table)[0]                     # {'name': 'Asha', 'class': 'A', ...}
-columns = dict(table)                      # {'name': [...], 'class': [...], ...}
+columns = {name: list(table.get_column(name)) for name in table.get_column_names()}   # the columns
 print(table == sdata.table(Path("marks.csv")))   # True
 try:
     table.get_column("markz")

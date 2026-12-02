@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 
 import math
 import sys
-import threading
 from pathlib import Path
 
 import narwhals as nw
@@ -253,64 +252,12 @@ def _slice_text(key: slice) -> str:
 
 
 LOOP_NOTE_ROWS = 100_000  # a loop over a bigger table gets a note once: words on whole columns are faster
-_KEYS_LOOKED_FOR = threading.local()  # dict(table): where Python last looked for table.keys (see _looked_for_keys)
-
-
 def _unpacking(frame) -> bool:
     """True when the code running in frame is unpacking a value (a, b = table)."""
     import dis
 
     code = frame.f_code.co_code
     return 0 <= frame.f_lasti < len(code) and dis.opname[code[frame.f_lasti]] in ("UNPACK_SEQUENCE", "UNPACK_EX")
-
-
-def _place(frame, table) -> tuple:
-    return id(frame), frame.f_code, frame.f_lasti, id(table)
-
-
-def _calling(frame) -> bool:
-    """True when the instruction running in frame is a call (dict(table) looks for keys inside its call)."""
-    import dis
-
-    code = frame.f_code.co_code
-    return 0 <= frame.f_lasti < len(code) and dis.opname[code[frame.f_lasti]].startswith(("CALL", "PRECALL"))
-
-
-def _calls_dict(frame):
-    """Whether the call running in frame calls dict(...) or a dict's .update(...): True, False, or None when Python
-    gives no positions to tell (3.10). The callable is the load that starts where the call starts (its position)."""
-    import builtins
-    import dis
-
-    found = [i for i in dis.get_instructions(frame.f_code) if i.offset <= frame.f_lasti]
-    if not found or found[-1].offset != frame.f_lasti or getattr(found[-1], "positions", None) is None:
-        return None
-    call = found[-1].positions
-    if call.lineno is None:
-        return None
-    loads = [i for i in found[:-1] if i.opname.startswith("LOAD") and i.positions and i.positions.lineno == call.lineno
-             and i.positions.col_offset == call.col_offset and i.positions.end_col_offset < call.end_col_offset]
-    if not loads:
-        return False
-    load = loads[-1]
-    if load.opname in ("LOAD_ATTR", "LOAD_METHOD"):
-        return load.argval == "update"
-    if load.argval != "dict":
-        return False
-    where = (frame.f_locals, frame.f_globals, vars(builtins))
-    return next((space[load.argval] for space in where if load.argval in space), None) is dict
-
-
-def _looked_for_keys(frame, table) -> bool:
-    """True when Python looked for table.keys at this very instruction, for this table, before going through it,
-    and the call there is dict(...) or .update(...): dict(table) and a_dict.update(table) do that (a table has no
-    keys word, so they read (column, values) pairs instead). Anything else (list(table) after a keys lookup that
-    was not dict's, review 2026-12-02) gives the rows."""
-    place = getattr(_KEYS_LOOKED_FOR, "place", None)
-    _KEYS_LOOKED_FOR.place = None
-    if place != _place(frame, table):
-        return False
-    return _calls_dict(frame) is not False
 
 
 class BaseTable:
@@ -1207,10 +1154,17 @@ class BaseTable:
                 f"table.get_column(...) (its columns: {', '.join(columns)}).\n"
                 "For the rows, each as a dict:  first, second = list(table)   or   for row in table: ...\n"
                 "To look at one row write table.get_row(3) (rows count from 0, as in Python).")
-        if _looked_for_keys(caller, self):  # dict(table): {column: list of values}, as dict() reads a dict of columns
-            rows = self._rows_as_dicts()
-            return iter([(name, [row[name] for row in rows]) for name in self._columns])
         return iter(self._rows_for_python())
+
+    def _dict_of_a_table(self):
+        """dict(table) and a_dict.update(table): a table has columns and rows, so a dict of it could mean either.
+        In the face of ambiguity, refuse the temptation to guess (the Zen of Python): stop and show both."""
+        from .._errors import SimplydataTypeError
+
+        raise SimplydataTypeError(
+            "dict(table) could mean the columns or the rows, so simplydata does not guess. Write which one:\n"
+            "  the columns:  {name: list(table.get_column(name)) for name in table.get_column_names()}\n"
+            "  the rows:    table.as_list()   (a list with one dict per row; for row in table: ... goes through them)")
 
     def __reversed__(self):
         return reversed(self._rows_for_python())
@@ -1281,9 +1235,8 @@ class BaseTable:
     def __getattr__(self, name):
         if name.startswith("_"):
             raise AttributeError(name)
-        if name == "keys":  # dict(table) looks for keys first, then goes through the table (__iter__)
-            caller = sys._getframe(1)
-            _KEYS_LOOKED_FOR.place = _place(caller, self) if _calling(caller) else None
+        if name == "keys":  # dict(table) and a_dict.update(table) call keys() first: stop there, never guess
+            return self._dict_of_a_table
         if name in self._OLD_WORDS:
             return old_word(self, name, self._OLD_WORDS)
         frame = self.__dict__.get("_frame")

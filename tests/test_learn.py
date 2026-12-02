@@ -643,8 +643,11 @@ def test_dictionary_lists_every_other_name_and_old_name():
         # as the dictionary shows each namespace: list.contains, np.ma.compressed, rolling.mean, Matrix.rref
         prefix = {"numbers": "nums", "text": "str", "dates": "dt", "groups": "groupby", "lists": "list",
                   **NUMBER_SPACES, **dictionary.SHOWN_WITH_SPACE}.get(kind, kind)
+        # a name that is also a simplydata word is written with its object in front (make_dictionary.other_names:
+        # numbers.find_variance, since distribution.find_variance is a word)
+        written_as = dictionary.WRITTEN.get(kind, prefix)
         for name in names:
-            assert name in listed or f"{prefix}.{name}" in listed, name
+            assert name in listed or f"{prefix}.{name}" in listed or f"{written_as}.{name}" in listed, name
     for old, _, _ in dictionary.old_names():
         assert old in listed, old
     for old in ("fit_straight_line", "all_points", "band=", "big_data="):

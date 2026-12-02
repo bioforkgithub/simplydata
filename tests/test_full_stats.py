@@ -340,9 +340,10 @@ def test_bayesian_interval_matches_scipy_bayes_mvs(summary, place):
     result = _maths().find_interval_of("marks", summary, for_each_group_in="class", test_method="bayesian")
     for row, (_, part) in enumerate(df.groupby("class")):
         found = stats.bayes_mvs(part["marks"].dropna().to_numpy(float), alpha=0.95)[place]
-        assert _cell(result, f"{summary} of marks", row) == pytest.approx(found.statistic, rel=1e-12)
-        assert _cell(result, f"{summary} of marks 95 % CI low", row) == pytest.approx(found.minmax[0], rel=1e-12)
-        assert _cell(result, f"{summary} of marks 95 % CI high", row) == pytest.approx(found.minmax[1], rel=1e-12)
+        # D7 (the owner's decision): a group summary keeps the column's name, "marks", not "{summary} of marks"
+        assert _cell(result, "marks", row) == pytest.approx(found.statistic, rel=1e-12)
+        assert _cell(result, "marks 95 % CI low", row) == pytest.approx(found.minmax[0], rel=1e-12)
+        assert _cell(result, "marks 95 % CI high", row) == pytest.approx(found.minmax[1], rel=1e-12)
 
 
 @pytest.mark.parametrize("method, scipy_method", [("fisher", "fisher"), ("stouffer", "stouffer"),
