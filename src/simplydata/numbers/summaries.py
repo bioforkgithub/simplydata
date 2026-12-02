@@ -226,6 +226,34 @@ class SummaryWords(SummaryCore):
         return self._as_column().count_different_values_in("numbers")
 
     @friendly
+    def find_correlation_with(self, other_numbers=None, test_method="pearson", show="r"):
+        """How strongly these numbers and other numbers go up or down together, from -1 to 1.
+
+        hours = sdata.number_list([1, 2, 3, 4, 5])
+        hours.find_correlation_with(sdata.number_list([50, 55, 61, 70, 68]))
+        The numbers version of table.find_correlation_between (reflex names #12, approved by Manish 2026-12-02):
+        the same test_method= ("pearson", "spearman", "kendall") and show= ("r", "result table"), and the same
+        parents (SciPy pearsonr, spearmanr, kendalltau). The two lists are paired by position, so they need the same
+        length; a pair with an empty value is left out.
+        """
+        import pandas as pd
+
+        from ..table import Table
+        from ._base import to_array
+
+        if other_numbers is None:
+            raise SimplydataError("find_correlation_with() needs the other numbers, paired by position."
+                                  + self._example("find_correlation_with(sdata.number_list([50, 55, 61]))"))
+        x = np.asarray(self._values, dtype=float).ravel()
+        y = np.asarray(to_array(other_numbers, "find_correlation_with()",
+                                "numbers.find_correlation_with([50, 55, 61])"), dtype=float).ravel()
+        if x.size != y.size:
+            raise SimplydataError(f"find_correlation_with() pairs the numbers by position, so both need the same "
+                                  f"length; these have {x.size} and {y.size}.")
+        pair = Table(pd.DataFrame({"numbers": x, "other numbers": y}))
+        return pair.find_correlation_between("numbers", "other numbers", test_method=test_method, show=show)
+
+    @friendly
     def find_interval(self, summary="average", interval=95, test_method="bootstrap", resamples=9999, with_seed=1):
         """A confidence interval for any summary of the numbers, from the bootstrap.
 
