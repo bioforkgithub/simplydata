@@ -688,6 +688,21 @@ class StatTestWords:
         return self._new_table(frame)
 
     @staticmethod
+    def _one_column_at_a_time(step: str, column, before="", **named):
+        """A list of columns given to a compare_ word that tests one column (owner's decision 2026-12-02, rank 16):
+        stop and show one call per column, ready to copy."""
+        if not (isinstance(column, (list, tuple)) and column and all(isinstance(c, str) for c in column)):
+            return
+
+        def said(v):
+            return f'"{v}"' if isinstance(v, str) else repr(v)
+
+        rest = (f", {said(before)}" if before else "") + "".join(f", {k}={said(v)}" for k, v in named.items()
+                                                                if v is not None)
+        calls = "\n".join(f'  table.{step}("{c}"{rest})' for c in column)
+        raise SimplydataError(f"{step}() compares one column at a time. Give one column in each call:\n{calls}")
+
+    @staticmethod
     def _need_name(step: str, option: str, value, example: str):
         if not isinstance(value, str):
             raise SimplydataError(f"{step}() needs {option} as a column name in quotes.\nFor example, {example}")
@@ -1349,6 +1364,7 @@ class StatTestWords:
         table.compare_each_pair_of("resistant", for_each_group_in="farm", based_on="percents", value="yes")
         """
         step = "compare_each_pair_of"
+        self._one_column_at_a_time(step, column, for_each_group_in=for_each_group_in)
         self._check_choice(step, "show", show, ("pairs", "letters"))
         if based_on == "percents":
             if matched_by is not None or against is not None or show != "pairs":
@@ -1809,6 +1825,7 @@ class StatTestWords:
         test by default, which does not need equal spreads.
         """
         step = "compare_spreads_of"
+        self._one_column_at_a_time(step, column, for_each_group_in=for_each_group_in)
         example = 'with sdata.get_example("marks"): table.compare_spreads_of("marks", for_each_group_in="class")'
         chosen = _plain_name(test_method)
         chosen = SPREAD_ALIASES.get(chosen, chosen)
@@ -2560,6 +2577,7 @@ class StatTestWords:
         "rows"), each group's total fixed (the for_each_group_in= groups are the rows), with the
         Gunel-Dickey prior (concentration 1); 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
         """
+        self._one_column_at_a_time("compare_counts_of", column, for_each_group_in=for_each_group_in)
         if self._survey_on():
             self._survey_only("compare_counts_of", locals(), ("column", "for_each_group_in"))
             return self._survey_compare_counts(column, for_each_group_in)
@@ -3166,6 +3184,8 @@ class StatTestWords:
         from ..distributions import SHAPE_TEST_SAMPLES, Distribution
 
         step = "compare_shape_to"
+        self._one_column_at_a_time(step, column, shape if isinstance(shape, str) else "",
+                                   for_each_group_in=for_each_group_in)
         simulated = {k: v for k, v in (("samples", samples), ("with_seed", with_seed)) if v is not _NOT_GIVEN}
         samples = SHAPE_TEST_SAMPLES if samples is _NOT_GIVEN else samples
         with_seed = 1 if with_seed is _NOT_GIVEN else with_seed

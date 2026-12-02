@@ -489,3 +489,22 @@ def test_percent_of_rows_where_a_list_gives_one_row_per_column(fast):
 def test_most_common_of_a_list_of_mixed_kinds_stops_kindly():
     with pytest.raises(sdata.SimplydataError, match="of one kind"):
         _marks().find_most_common_of(["marks", "class"])
+
+
+# ---------------------------------------------------------------- rank 16: a list to a one-column compare_ word
+# owner's decision 2026-12-02 (rank 16): stop kindly with one call per column, ready to copy
+@pytest.mark.parametrize("word, args, groups", [
+    ("compare_spreads_of", (["marks", "hours"],), "class"),
+    ("compare_each_pair_of", (["marks", "hours"],), "class"),
+    ("compare_counts_of", (["subject", "class"],), "name"),
+    ("compare_shape_to", (["marks", "hours"], "normal"), None),
+])
+def test_a_list_to_a_one_column_compare_word_shows_one_call_per_column(word, args, groups):
+    options = {"for_each_group_in": groups} if groups else {}
+    with pytest.raises(sdata.SimplydataError) as stop:
+        getattr(_marks(), word)(*args, **options)
+    said = str(stop.value)
+    assert f"{word}() compares one column at a time" in said
+    rest = (', "normal"' if word == "compare_shape_to" else "") + (f', for_each_group_in="{groups}"' if groups else "")
+    for column in args[0]:
+        assert f'table.{word}("{column}"{rest})' in said
