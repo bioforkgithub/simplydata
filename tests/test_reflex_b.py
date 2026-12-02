@@ -205,3 +205,55 @@ def test_draw_sticks_takes_transparency():
     chart._draw_panel(fig, ax)
     assert ax.collections[0].get_alpha() == pytest.approx(0.75)  # the sticks: matplotlib alpha = 1 - transparency
     assert ax.lines[0].get_alpha() == pytest.approx(0.75)  # the dots on top
+
+
+# ---------------------------------------------------------------- chart siblings alike: sideways= (R2)
+def _panel(chart):
+    from matplotlib.figure import Figure
+
+    fig = Figure()
+    ax = fig.add_subplot()
+    chart._draw_panel(fig, ax)
+    return ax
+
+
+def _seaborn_panel(draw, **kw):
+    from matplotlib.figure import Figure
+
+    ax = Figure().add_subplot()
+    draw(ax=ax, **kw)
+    return ax
+
+
+def _box_paths(ax):
+    import numpy as np
+
+    return [np.round(p.get_path().vertices, 9).tolist() for p in ax.patches] + [
+        np.round(c.get_paths()[0].vertices, 9).tolist() for c in ax.collections if c.get_paths()]
+
+
+@pytest.mark.parametrize("word, seaborn_word", [("draw_boxes", "boxplot"), ("draw_violins", "violinplot")])
+def test_draw_boxes_and_violins_lie_down_with_sideways(word, seaborn_word):
+    import seaborn as sns
+
+    school = sdata.get_example("school")
+    ax = _panel(getattr(sdata.chart(school), word)(x="class", y="marks", sideways=True))
+    extra = {"cut": 0} if word == "draw_violins" else {}
+    parent = _seaborn_panel(getattr(sns, seaborn_word), data=school.as_pandas(), x="marks", y="class", orient="h",
+                            saturation=1, color=ax.patches[0].get_facecolor() if ax.patches else None, **extra)
+    assert [t.get_text() for t in ax.get_yticklabels()] == [t.get_text() for t in parent.get_yticklabels()]
+    assert _box_paths(ax) == _box_paths(parent)  # the same shapes seaborn draws laid down
+    assert ax.get_xlabel() == "marks" and ax.get_ylabel() == "class"
+
+
+def test_draw_histogram_lies_down_with_sideways():
+    import seaborn as sns
+
+    school = sdata.get_example("school")
+    ax = _panel(sdata.chart(school).draw_histogram(x="marks", sideways=True))
+    parent = _seaborn_panel(sns.histplot, data=school.as_pandas(), y="marks", bins=10)
+    assert [p.get_width() for p in ax.patches] == [p.get_width() for p in parent.patches]  # counts along x
+    assert [p.get_y() for p in ax.patches] == [p.get_y() for p in parent.patches]
+    assert ax.get_xlabel() == "count" and ax.get_ylabel() == "marks"
+    with pytest.raises(SimplydataError, match="sideways=True lays the bars of one column down"):
+        sdata.chart(school).draw_histogram(x="marks", y="hours", sideways=True)

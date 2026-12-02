@@ -1233,17 +1233,19 @@ def _draw_back_to_back(ctx, table, n, bins, bin_width, show, transparency, thick
 
 def _draw_histogram(ctx, x, bins, colour, show="count", stacked=False, steps=False, cumulative=False,
                     bin_width=None, transparency=None, thickness=None, hatched=False, y=None, weights=None,
-                    back_to_back=False, pattern_colour=None, side_by_side=False, out_of=None):
+                    back_to_back=False, pattern_colour=None, side_by_side=False, out_of=None, sideways=False):
     if y is not None:  # a two-way histogram (charts phase, batch 2)
         from .more_charts import draw_histogram_2d
 
         return draw_histogram_2d(ctx, x, y, bins, colour, show, transparency)
     group, fixed = colour_role(ctx.data, colour)
-    table, n = _frame(ctx, x=x, colour=group, weights=weights)
+    table, n = _frame(ctx, on_x="y" if sideways else "x", on_y="x" if sideways else "y", x=x, colour=group,
+                      weights=weights)
     if back_to_back:  # matplotlib gallery batch 4: the bihistogram
         return _draw_back_to_back(ctx, table, n, bins, bin_width, show, transparency, thickness, hatched,
                                   pattern_colour)
-    kw = dict(data=table, x=n["x"], **_hue(table, n), ax=ctx.ax, stat=show, cumulative=cumulative)
+    kw = dict(data=table, **{"y" if sideways else "x": n["x"]}, **_hue(table, n), ax=ctx.ax, stat=show,
+              cumulative=cumulative)  # sideways=True: seaborn histplot(y=...) lays the bars down
     if n["weights"] is not None:  # each row counts as many times as its weight (seaborn histplot weights=)
         kw["weights"] = n["weights"]
     if bin_width is not None:
@@ -1271,8 +1273,8 @@ def _draw_histogram(ctx, x, bins, colour, show="count", stacked=False, steps=Fal
         cues.patterns_by_colour(ctx.ax, drawn_before)
     elif cues.in_black_and_white(ctx):
         cues.dashes_by_colour(ctx.ax, [])
-    ctx.ax.set_ylabel(("cumulative " if cumulative else "") + show)
-    _remember(ctx, "histogram", table, n)
+    (ctx.ax.set_xlabel if sideways else ctx.ax.set_ylabel)(("cumulative " if cumulative else "") + show)
+    _remember(ctx, "histogram", table, n, sideways=sideways)
 
 
 # ---------------------------------------------------------------- boxes and violins
@@ -1282,21 +1284,24 @@ INSIDE_BY_DEFAULT = _Normal("box")  # inside= not given: seaborn's own inner="bo
 
 
 def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, split=False, box_options=None,
-                inside=INSIDE_BY_DEFAULT, boxes_in_boxes=False, smoothness=None):
+                inside=INSIDE_BY_DEFAULT, boxes_in_boxes=False, smoothness=None, sideways=False):
     columns = wide_columns(ctx.data, y)
     if columns is not None:  # y=["Jan", "Feb", "Mar"]: one box for each column (seaborn's wide table)
         long, group, values = _long_from_wide(ctx, x, columns)
         if x is None:  # the columns along x
             _draw_boxes(long, group, values, colour, violins, transparency, thickness, split, box_options, inside,
-                        boxes_in_boxes, smoothness)
+                        boxes_in_boxes, smoothness, sideways)
         else:  # the columns as colour groups beside each other
             _draw_boxes(long, x, values, group, violins, transparency, thickness, split, box_options, inside,
-                        boxes_in_boxes, smoothness)
+                        boxes_in_boxes, smoothness, sideways)
         _wide_names(ctx, long, group, values)
         return
     group, fixed = colour_role(ctx.data, colour)
-    table, n = _frame(ctx, measure="median", size_role=_number_role(ctx.data, x, y), x=x, y=y, colour=group)
+    table, n = _frame(ctx, on_x="y" if sideways else "x", on_y="x" if sideways else "y", measure="median",
+                      size_role=_number_role(ctx.data, x, y), x=x, y=y, colour=group)
     kw = dict(data=table, x=n["x"], y=n["y"], **_hue(table, n), ax=ctx.ax, saturation=1)
+    if sideways:  # sideways=True lays the boxes down, as draw_bars: the groups along y (seaborn orient="h")
+        kw.update(x=n["y"], y=n["x"], orient="h")
     # notched=, with_average_mark=, whiskers_reach= (matplotlib gallery batch 4): seaborn boxplot(notch=,
     # showmeans=, whis=), which hands them to matplotlib's boxplot_stats and Axes.bxp
     kw.update(box_options or {})
@@ -1331,7 +1336,7 @@ def _draw_boxes(ctx, x, y, colour, violins, transparency=None, thickness=None, s
     if cues.in_black_and_white(ctx):  # each group its own pattern (charts phase, batch 1)
         cues.patterns_by_colour(ax, before)
     ctx.store["boxes_drawn"] = True  # dots drawn on top then get a colour that stands out
-    _remember(ctx, "violins" if violins else "boxes", table, n)
+    _remember(ctx, "violins" if violins else "boxes", table, n, sideways=sideways)
 
 
 def _draw_summary_boxes(ctx, x, median, middle_half, whisker_ends, colour, transparency=None, thickness=None):
@@ -2911,7 +2916,7 @@ class ChartWords:
     def draw_histogram(self: _Same, x=None, with_bins=None, colour=None, show="count", stacked=False,
                        drawn_as="bars", cumulative=False, bin_width=None, transparency=None, thickness=None,
                        y=None, hatched=False, weights=None, back_to_back=False, pattern_colour=None,
-                       side_by_side=False, out_of=None) -> _Same:
+                       side_by_side=False, out_of=None, sideways=False) -> _Same:
         """Bars that count how many values fall in each range.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_histogram(x="marks", with_bins=10)
@@ -2943,8 +2948,16 @@ class ChartWords:
         so the groups' bars together have an area of 1 (or make 100 %) and a small group stays small (seaborn
         common_norm=True); normally each group is worked out on its own:
           chart.draw_histogram(x="flipper_length_mm", colour="species", show="density", out_of="all rows")
+        sideways=True lays the bars down, as draw_bars does: the values go up the y-axis and the counts along the
+        x-axis (seaborn histplot(y=...)): chart.draw_histogram(x="marks", sideways=True)
         """
         transparency = check_transparency("draw_histogram", transparency)
+        self._yes_no("draw_histogram", sideways=sideways)
+        if sideways and (y is not None or back_to_back):
+            raise SimplydataError("sideways=True lays the bars of one column down; "
+                                  + ("y= draws a grid of squares" if y is not None
+                                     else "back_to_back=True draws one group upwards and the other downwards")
+                                  + ", which does not lie down. Leave out one of them.")
         thickness = check_thickness("draw_histogram", thickness)
         self._check_choice("draw_histogram", "show", show, HISTOGRAM_SHOW)
         self._check_choice("draw_histogram", "drawn_as", drawn_as, HISTOGRAM_DRAWN_AS)
@@ -3054,13 +3067,17 @@ class ChartWords:
                          transparency=transparency, thickness=thickness, hatched=hatched, y=y,
                          **{k: v for k, v in (("weights", weights), ("back_to_back", back_to_back),
                                               ("pattern_colour", pattern_colour), ("side_by_side", side_by_side),
-                                              ("out_of", out_of)) if v is not None and v is not False})
+                                              ("out_of", out_of), ("sideways", sideways))
+                            if v is not None and v is not False})
 
     def _boxes_or_violins(self, word, x, y, colour, transparency=None, thickness=None, in_halves=False,
-                          more=None):
+                          more=None, sideways=False):
         said = self._public_name(word)  # the step keeps its inner name; messages use the word as written
         transparency = check_transparency(said, transparency)
         thickness = check_thickness(said, thickness)
+        self._yes_no(said, sideways=sideways)
+        if sideways:
+            more = {**(more or {}), "sideways": True}
         if x is None and y is None:
             raise SimplydataError(
                 f'.{said}() needs y= (and usually x=), for example chart.{said}(x="class", y="marks").'
@@ -3172,7 +3189,7 @@ class ChartWords:
     @friendly
     def draw_boxes(self: _Same, x=None, y=None, colour=None, transparency=None, thickness=None, notched=False,
                    with_average_mark=False, whiskers_reach=None, median=None, middle_half=None,
-                   whisker_ends=None, drawn_as=None) -> _Same:
+                   whisker_ends=None, drawn_as=None, sideways=False) -> _Same:
         """Boxes that show the middle half of the values and the median.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_boxes(x="class", y="marks")
@@ -3196,6 +3213,8 @@ class ChartWords:
         three quarters, and so on outwards (letter values, Hofmann, Wickham and Kafadar 2017; seaborn boxenplot,
         R lvplot). They show the ends of big groups better than whiskers do:
           chart.draw_boxes(x="class", y="marks", drawn_as="boxes in boxes")
+        sideways=True lays the boxes down, as draw_bars does: the groups of x go up the y-axis and the values along
+        the x-axis (seaborn boxplot(orient="h")): chart.draw_boxes(x="class", y="marks", sideways=True)
         """
         if drawn_as is not None:
             self._check_choice("draw_boxes", "drawn_as", drawn_as, ["boxes in boxes"])
@@ -3207,9 +3226,14 @@ class ChartWords:
                 raise SimplydataError(f'drawn_as="boxes in boxes" has no whiskers, notches or average marks, so it '
                                       f"takes no {', '.join(given)}. Leave {'it' if len(given) == 1 else 'them'} out.")
             return self._boxes_or_violins("boxes", x, y, colour, transparency, thickness,
-                                          more={"boxes_in_boxes": True})
+                                          more={"boxes_in_boxes": True}, sideways=sideways)
         options = {"notched": notched, "with_average_mark": with_average_mark, "whiskers_reach": whiskers_reach}
         if median is not None or middle_half is not None or whisker_ends is not None:
+            if sideways is not False:
+                raise SimplydataError("sideways=True lays down boxes drawn from the values; boxes drawn from numbers "
+                                      "already worked out (median=, middle_half=, whisker_ends=) stand upright.\n"
+                                      'Leave out sideways=, or draw from the values: chart.draw_boxes(x="class", '
+                                      'y="marks", sideways=True).')
             return self._summary_boxes(x, y, colour, transparency, thickness, median, middle_half, whisker_ends,
                                        options)
         self._yes_no("draw_boxes", notched=notched, with_average_mark=with_average_mark)
@@ -3217,7 +3241,7 @@ class ChartWords:
         box = {k: v for k, v in (("notch", notched), ("showmeans", with_average_mark), ("whis", whis))
                if v is not None and v is not False}
         return self._boxes_or_violins("boxes", x, y, colour, transparency, thickness,
-                                      more={"box_options": box} if box else None)
+                                      more={"box_options": box} if box else None, sideways=sideways)
 
     def _violin_bars(self, x, y, colour, transparency, thickness, in_halves, inside):
         """draw_violins(drawn_as="bars"): checked here, drawn by _draw_violin_bars."""
@@ -3241,7 +3265,8 @@ class ChartWords:
 
     @friendly(others={"split": "in_halves"})
     def draw_violins(self: _Same, x=None, y=None, colour=None, transparency=None, thickness=None,
-                     in_halves=False, inside=INSIDE_BY_DEFAULT, drawn_as=None, smoothness=None) -> _Same:
+                     in_halves=False, inside=INSIDE_BY_DEFAULT, drawn_as=None, smoothness=None,
+                     sideways=False) -> _Same:
         """Shapes that are wide where many values are.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_violins(x="class", y="marks")
@@ -3260,6 +3285,8 @@ class ChartWords:
         group, so the counts of the groups compare: chart.draw_violins(x="class", y="marks", drawn_as="bars").
         smoothness= says how smooth the shapes are: 1 is usual, 0.5 follows the values more closely and 2 is
         smoother (seaborn violinplot(bw_adjust=0.5)): chart.draw_violins(x="class", y="marks", smoothness=0.5)
+        sideways=True lays the violins down, as draw_bars does: the groups of x go up the y-axis and the values along
+        the x-axis (seaborn violinplot(orient="h")): chart.draw_violins(x="class", y="marks", sideways=True)
         """
         if inside is not INSIDE_BY_DEFAULT:
             self._check_choice("draw_violins", "inside", inside, list(VIOLIN_INSIDE))
@@ -3269,12 +3296,16 @@ class ChartWords:
             if smoothness is not None:
                 raise SimplydataError('smoothness= smooths the violin shapes; drawn_as="bars" draws histograms, '
                                       "which have no smoothing. Leave out one of them.")
+            if sideways is not False:
+                raise SimplydataError('drawn_as="bars" already lays a histogram on its side in each group, so it '
+                                      "takes no sideways=. Leave out one of them.")
             return self._violin_bars(x, y, colour, transparency, thickness, in_halves, inside)
         more = {"inside": inside} if inside is not INSIDE_BY_DEFAULT else None
         if smoothness is not None:
             say_smoothness(smoothness)
             more = {**(more or {}), "smoothness": smoothness}
-        return self._boxes_or_violins("violins", x, y, colour, transparency, thickness, in_halves, more=more)
+        return self._boxes_or_violins("violins", x, y, colour, transparency, thickness, in_halves, more=more,
+                                      sideways=sideways)
 
 
     @friendly

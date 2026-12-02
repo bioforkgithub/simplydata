@@ -32,6 +32,8 @@ Tests: tests/test_reflex_b.py.
   `show_rows_with_outliers` and `remove_rows_with_outliers` take a list of columns, a row counting when any of them
   is an outlier, each column judged on its own limits.
 - **`chart.draw_sticks(transparency=0.5)`** makes the sticks and their dots see-through, as the other `draw_` words do.
+- **`sideways=True` on `draw_boxes`, `draw_violins` and `draw_histogram`** lays them down, as on `draw_bars`:
+  seaborn's own boxes, violins and histogram bars, drawn with `orient="h"` (histplot `y=`).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
