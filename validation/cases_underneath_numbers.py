@@ -73,7 +73,7 @@ def cases(Case):
              "real data",
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
-                 {"month 1": numbers.get_number_at(1), "month 144": numbers.get_number_at(144),
+                 {"month 1": numbers.get_number_at(0), "month 144": numbers.get_number_at(143),
                   "last": numbers.get_number_at("last")}
              """,
              parent="""
@@ -123,7 +123,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["y"].tolist())
                  numbers.subtract(299)
-                 {"total": numbers.find_total(), "first": numbers.get_number_at(1)}
+                 {"total": numbers.find_total(), "first": numbers.get_number_at(0)}
              """,
              parent="""
                  d = data["y"].to_numpy() - 299
@@ -176,7 +176,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["disp"].tolist())
                  numbers.take_square_root()
-                 {"total": numbers.find_total(), "first": numbers.get_number_at(1)}
+                 {"total": numbers.find_total(), "first": numbers.get_number_at(0)}
              """,
              parent="""
                  s = np.sqrt(data["disp"].to_numpy())
@@ -206,7 +206,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["mpg"].tolist())
                  numbers.round_to(0)
-                 {"total": numbers.find_total(), "Toyota Corona (21.5)": numbers.get_number_at(21)}
+                 {"total": numbers.find_total(), "Toyota Corona (21.5)": numbers.get_number_at(20)}
              """,
              parent="""
                  r = np.round(data["mpg"].to_numpy(), 0)
@@ -219,7 +219,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
                  numbers.take_log()
-                 {"total": numbers.find_total(), "first": numbers.get_number_at(1)}
+                 {"total": numbers.find_total(), "first": numbers.get_number_at(0)}
              """,
              parent="""
                  l = np.log(data["passengers"].to_numpy())
@@ -244,7 +244,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
                  numbers.turn_into_running_total()
-                 {"after 12 months": numbers.get_number_at(12), "after 144 months": numbers.get_number_at("last")}
+                 {"after 12 months": numbers.get_number_at(11), "after 144 months": numbers.get_number_at("last")}
              """,
              parent="""
                  c = data["passengers"].cumsum()
@@ -299,7 +299,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["y"].tolist())
                  numbers.keep_random_numbers(10, with_seed=1)
-                 {"kept": numbers.count(), "total": numbers.find_total(), "first kept": numbers.get_number_at(1)}
+                 {"kept": numbers.count(), "total": numbers.find_total(), "first kept": numbers.get_number_at(0)}
              """,
              parent="""
                  y = data["y"].to_numpy()
@@ -311,7 +311,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["y"].tolist())
                  numbers.remove_duplicate_numbers()
-                 {"different": numbers.count(), "total": numbers.find_total(), "third": numbers.get_number_at(3)}
+                 {"different": numbers.count(), "total": numbers.find_total(), "third": numbers.get_number_at(2)}
              """,
              parent="""
                  u = data["y"].drop_duplicates(keep="first").to_numpy()
@@ -339,7 +339,7 @@ def cases(Case):
         Case("nums.keep_numbers_by_position", "months 13 to 24 (1950) of AirPassengers", "AirPassengers", "real data",
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
-                 numbers.keep_numbers_by_position(13, to=24)
+                 numbers.keep_numbers_by_position(12, to=23)
                  {"kept": numbers.count(), "total": numbers.find_total()}
              """,
              parent="""
@@ -352,7 +352,7 @@ def cases(Case):
         Case("nums.remove_numbers_by_position", "AirPassengers without its first year", "AirPassengers", "real data",
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
-                 numbers.remove_numbers_by_position(1, to=12)
+                 numbers.remove_numbers_by_position(0, to=11)
                  {"left": numbers.count(), "total": numbers.find_total()}
              """,
              parent="""
@@ -401,7 +401,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["bmi"].tolist())
                  numbers.sort(biggest_first=True)
-                 {"first": numbers.get_number_at(1), "16th": numbers.get_number_at(16),
+                 {"first": numbers.get_number_at(0), "16th": numbers.get_number_at(15),
                   "empty at the end": numbers.count_empty_numbers()}
              """,
              parent="""
@@ -416,7 +416,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
                  numbers.reverse()
-                 {"first": numbers.get_number_at(1), "last": numbers.get_number_at("last")}
+                 {"first": numbers.get_number_at(0), "last": numbers.get_number_at("last")}
              """,
              parent="""
                  r = data["passengers"].to_numpy()[::-1]
@@ -474,10 +474,10 @@ def cases(Case):
         Case("nums.count_each", "how many mtcars cars have 4, 6 and 8 cylinders", "mtcars", "real data",
              ours="""
                  counts = sdata.number_list(data["cyl"].tolist()).count_each()
-                 {"first number": counts.get_cell_at(row=1, column="number"),
-                  "its count": counts.get_cell_at(row=1, column="count"),
-                  "its percent": counts.get_cell_at(row=1, column="percent"),
-                  "count of 6": counts.get_cell_at(row=3, column="count")}
+                 {"first number": counts.get_cell_at(row=0, column="number"),
+                  "its count": counts.get_cell_at(row=0, column="count"),
+                  "its percent": counts.get_cell_at(row=0, column="percent"),
+                  "count of 6": counts.get_cell_at(row=2, column="count")}
              """,
              parent="""
                  c = data["cyl"].value_counts()
@@ -492,8 +492,8 @@ def cases(Case):
              "real data",
              ours="""
                  grid = sdata.number_list(data["passengers"].tolist()).make_number_grid(columns=12)
-                 {"rows": grid.count_rows(), "all Julys": grid.get_column(7).find_total(),
-                  "1955": grid.get_row(7).find_total()}
+                 {"rows": grid.count_rows(), "all Julys": grid.get_column(6).find_total(),
+                  "1955": grid.get_row(6).find_total()}
              """,
              parent="""
                  g = data["passengers"].to_numpy().reshape(-1, 12)
@@ -560,8 +560,8 @@ def cases(Case):
              """, r_tolerance=1e-12),
         Case("grid.get_number_at", "the petal length of the last iris flower, counting from 1", "iris", "real data",
              ours=_grid("""
-                 {"row 150, column 3": grid.get_number_at(row=150, column=3),
-                  "row 1, column 1": grid.get_number_at(row=1, column=1)}
+                 {"row 150, column 3": grid.get_number_at(row=149, column=2),
+                  "row 1, column 1": grid.get_number_at(row=0, column=0)}
              """),
              parent=f"""
                  g = data[{IRIS}].to_numpy()
@@ -572,7 +572,7 @@ def cases(Case):
              """, r_tolerance=0.0),
         Case("grid.get_row", "the four measurements of the first iris flower", "iris", "real data",
              ours=_grid("""
-                 row = grid.get_row(1)
+                 row = grid.get_row(0)
                  {"numbers": row.count(), "total": row.find_total()}
              """),
              parent=f"""
@@ -584,7 +584,7 @@ def cases(Case):
              """, r_tolerance=1e-12),
         Case("grid.get_column", "the 150 iris petal lengths, column 3 of the grid", "iris", "real data",
              ours=_grid("""
-                 column = grid.get_column(3)
+                 column = grid.get_column(2)
                  {"numbers": column.count(), "total": column.find_total()}
              """),
              parent=f"""
@@ -597,7 +597,7 @@ def cases(Case):
         Case("grid.get_all_numbers", "all 600 iris measurements as one list, row by row", "iris", "real data",
              ours=_grid("""
                  numbers = grid.get_all_numbers()
-                 {"numbers": numbers.count(), "total": numbers.find_total(), "fifth": numbers.get_number_at(5)}
+                 {"numbers": numbers.count(), "total": numbers.find_total(), "fifth": numbers.get_number_at(4)}
              """),
              parent=f"""
                  flat = data[{IRIS}].to_numpy().ravel()
@@ -610,8 +610,8 @@ def cases(Case):
         Case("grid.keep_rows_by_position", "rows 51 to 100 of the iris grid: the versicolor flowers", "iris",
              "real data",
              ours=_grid("""
-                 grid.keep_rows_by_position(51, to=100)
-                 {"rows": grid.count_rows(), "total sepal length": grid.get_column(1).find_total()}
+                 grid.keep_rows_by_position(50, to=99)
+                 {"rows": grid.count_rows(), "total sepal length": grid.get_column(0).find_total()}
              """),
              parent=f"""
                  kept = data[{IRIS}].to_numpy()[50:100]
@@ -622,7 +622,7 @@ def cases(Case):
              """, r_tolerance=1e-12),
         Case("grid.keep_columns_by_position", "columns 3 to 4 of the iris grid: the petals", "iris", "real data",
              ours=_grid("""
-                 grid.keep_columns_by_position(3, to=4)
+                 grid.keep_columns_by_position(2, to=3)
                  {"columns": grid.count_columns(), "total": grid.find_total()}
              """),
              parent=f"""
@@ -635,8 +635,8 @@ def cases(Case):
         Case("grid.remove_rows_by_position", "the iris grid without its first 50 rows (setosa)", "iris",
              "real data",
              ours=_grid("""
-                 grid.remove_rows_by_position(1, to=50)
-                 {"rows": grid.count_rows(), "total petal length": grid.get_column(3).find_total()}
+                 grid.remove_rows_by_position(0, to=49)
+                 {"rows": grid.count_rows(), "total petal length": grid.get_column(2).find_total()}
              """),
              parent=f"""
                  left = np.delete(data[{IRIS}].to_numpy(), np.arange(0, 50), axis=0)
@@ -648,7 +648,7 @@ def cases(Case):
         Case("grid.remove_columns_by_position", "columns 1 and 3 (the lengths) removed from the iris grid", "iris",
              "real data",
              ours=_grid("""
-                 grid.remove_columns_by_position(1, step=2)
+                 grid.remove_columns_by_position(0, step=2)
                  {"columns": grid.count_columns(), "total of the widths": grid.find_total()}
              """),
              parent=f"""
@@ -663,7 +663,7 @@ def cases(Case):
              ours=_grid("""
                  grid.replace_each_number_that(is_below=1, with_value=0)
                  rows, columns = grid.find_shape()
-                 {"rows": rows, "total": grid.find_total(), "petal width total": grid.get_column(4).find_total()}
+                 {"rows": rows, "total": grid.find_total(), "petal width total": grid.get_column(3).find_total()}
              """),
              parent=f"""
                  g = data[{IRIS}].to_numpy()
@@ -678,7 +678,7 @@ def cases(Case):
              ours=_grid("""
                  grid.swap_rows_and_columns()
                  rows, columns = grid.find_shape()
-                 {"rows": rows, "columns": columns, "row 3, column 150": grid.get_number_at(row=3, column=150)}
+                 {"rows": rows, "columns": columns, "row 3, column 150": grid.get_number_at(row=2, column=149)}
              """),
              parent=f"""
                  t = data[{IRIS}].to_numpy().T

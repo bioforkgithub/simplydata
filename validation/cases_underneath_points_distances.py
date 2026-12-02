@@ -54,15 +54,15 @@ def _code(*parts: str) -> str:
     return "\n".join(textwrap.dedent(part).strip("\n") for part in parts if part and part.strip())
 OURS_DISTANCES = """
     d = sdata.table(data).find_distances_between_rows(columns={columns}, measure="{measure}")
-    {{"1 to 3": d.get_cell_at(row=1, column="3"), "5 to 20": d.get_cell_at(row=5, column="20"),
-     "total": sum(d.get_column(str(i)).find_total() for i in range(1, {rows} + 1))}}
+    {{"0 to 2": d.get_cell_at(row=0, column="2"), "4 to 19": d.get_cell_at(row=4, column="19"),
+     "total": sum(d.get_column(str(i)).find_total() for i in range({rows}))}}
 """
 PARENT_DISTANCES = """
     from scipy.spatial.distance import pdist, squareform
     d = squareform(pdist({x}, "{metric}"))
-    {{"1 to 3": d[0, 2], "5 to 20": d[4, 19], "total": d.sum()}}
+    {{"0 to 2": d[0, 2], "4 to 19": d[4, 19], "total": d.sum()}}
 """
-R_LIST = "list(`1 to 3` = D[1, 3], `5 to 20` = D[5, 20], total = sum(D))"
+R_LIST = "list(`0 to 2` = D[1, 3], `4 to 19` = D[5, 20], total = sum(D))"  # simplydata names rows from 0: its 0 and 2 are R's 1 and 3
 
 
 def cases(Case):
@@ -70,9 +70,9 @@ def cases(Case):
         return Case("sdata.make_spread_out_points", title, dataset, "real data", option=option,
                     ours=_code(start, f"""
                         points = sdata.make_spread_out_points({call})
-                        {{"total of column 1": points.get_column(1).find_total(),
-                         "total of the last column": points.get_column(points.count_columns()).find_total(),
-                         "row 1, column 1": points.get_number_at(row=1, column=1), "points": points.count_rows()}}
+                        {{"total of column 1": points.get_column(0).find_total(),
+                         "total of the last column": points.get_column(-1).find_total(),
+                         "row 1, column 1": points.get_number_at(row=0, column=0), "points": points.count_rows()}}
                     """),
                     parent=_code(start, f"""
                         from scipy.stats import qmc
@@ -113,7 +113,7 @@ def cases(Case):
                         t = sdata.table(data).add_clusters(columns={IRIS}, how_many=3, test_method="hierarchical",
                                                            linkage="{kind}")
                         c = t.get_column("cluster")
-                        {{"cluster of flower 51": c.get_number_at(51),
+                        {{"cluster of flower 51": c.get_number_at(50),
                          "size of cluster 1": c.turn_into_yes_or_no(is_equal_to=1).find_total(),
                          "size of cluster 2": c.turn_into_yes_or_no(is_equal_to=2).find_total()}}
                     """,
@@ -165,8 +165,8 @@ def cases(Case):
                  first = sdata.table(data); first.keep_first_rows(25)
                  last = sdata.table(data); last.keep_last_rows(25)
                  h = first.find_distances_to_rows_of(last, using=["lon", "lat"], test_method="hausdorff")
-                 {"first to last": h.get_cell_at(row=1, column="distance"),
-                  "last to first": h.get_cell_at(row=2, column="distance")}
+                 {"first to last": h.get_cell_at(row=0, column="distance"),
+                  "last to first": h.get_cell_at(row=1, column="distance")}
              """,
              parent="""
                  from scipy.spatial.distance import directed_hausdorff
@@ -185,8 +185,8 @@ def cases(Case):
              "scale): the height at which each pair of flowers joins", "iris", "real data", option='show="tree fit"',
              ours=f"""
                  fit = sdata.table(data).add_clusters(columns={IRIS}, test_method="hierarchical", show="tree fit")
-                 {{"flowers 1 and 2": fit.get_cell_at(row=1, column="height in the tree"),
-                  "flowers 1 and 150": fit.get_cell_at(row=149, column="height in the tree"),
+                 {{"flowers 1 and 2": fit.get_cell_at(row=0, column="height in the tree"),
+                  "flowers 1 and 150": fit.get_cell_at(row=148, column="height in the tree"),
                   "total of the heights": fit.get_column("height in the tree").find_total()}}
              """,
              parent=f"""
@@ -232,7 +232,7 @@ def cases(Case):
                  path = os.path.join(tempfile.mkdtemp(), "iris.mat")
                  savemat(path, {{"iris": data[{IRIS}].to_numpy(dtype=float), "species": "setosa"}})
                  block = sdata.number_block(path, values="iris")
-                 {{"total": block.find_total(), "row 51, column 3": block.get_number_at(row=51, column=3),
+                 {{"total": block.find_total(), "row 51, column 3": block.get_number_at(row=50, column=2),
                   "rows": block.find_shape()[0]}}
              """,
              parent=f"""
@@ -251,7 +251,7 @@ def cases(Case):
                  block = sdata.number_block(np.asarray(data["passengers"], dtype=float).reshape(12, 12).tolist())
                  block.save(path)
                  back = sdata.number_block(path, values="values")
-                 {"total": back.find_total(), "1960, December": back.get_number_at(row=12, column=12)}
+                 {"total": back.find_total(), "1960, December": back.get_number_at(row=11, column=11)}
              """,
              parent="""
                  import os, tempfile
@@ -272,8 +272,8 @@ def cases(Case):
                  run = sdata.make_run_of_dates("1949-01-01", to="1960-12-31", every="working day",
                                                skipping_dates=list(data["month"]))
                  {"working days": run.count_rows(),
-                  "first": float(pd.Timestamp(run.get_cell_at(row=1, column="date")).toordinal()),
-                  "last": float(pd.Timestamp(run.get_cell_at(row=run.count_rows(), column="date")).toordinal())}
+                  "first": float(pd.Timestamp(run.get_cell_at(row=0, column="date")).toordinal()),
+                  "last": float(pd.Timestamp(run.get_cell_at(row=-1, column="date")).toordinal())}
              """,
              parent="""
                  calendar = np.busdaycalendar(holidays=list(data["month"]))
@@ -296,7 +296,7 @@ def cases(Case):
                  t.add_column("due", f"add_working_days(month, 20, skipping_dates=[{skip}])")
                  t.add_column("days", f"count_working_days(month, due, skipping_dates=[{skip}])")
                  {"total of the working days": t.get_column("days").find_total(),
-                  "last due": float(pd.Timestamp(t.get_cell_at(row=144, column="due")).toordinal())}
+                  "last due": float(pd.Timestamp(t.get_cell_at(row=143, column="due")).toordinal())}
              """,
              parent="""
                  days = pd.to_datetime(data["month"]).to_numpy().astype("datetime64[D]")
@@ -328,16 +328,17 @@ def cases(Case):
              ours="""
                  t = sdata.table(data).add_column_with_part_of_text("last_a", from_column="model", position_of="a",
                                                                     from_the_end=True)
-                 {"total": t.get_column("last_a").find_total(), "first car": t.get_cell_at(row=1, column="last_a"),
+                 {"total": t.get_column("last_a").find_total(), "first car": t.get_cell_at(row=0, column="last_a"),
                   "names without an a": t.keep_rows_where("last_a", is_empty=True).count_rows()}
              """,
              parent="""
                  found = data["model"].str.rfind("a")
-                 {"total": (found[found >= 0] + 1).sum(), "first car": found[0] + 1,
+                 {"total": found[found >= 0].sum(), "first car": found[0],
                   "names without an a": (found < 0).sum()}
              """, parent_label="pandas str.rfind", parent_tolerance=0,
              r="""
                  p <- sapply(gregexpr("a", model, fixed = TRUE), max)
-                 list(total = sum(p[p > 0]), `first car` = p[1], `names without an a` = sum(p < 0))
+                 # R counts from 1; simplydata from 0, as pandas and Python
+                 list(total = sum(p[p > 0] - 1), `first car` = p[1] - 1, `names without an a` = sum(p < 0))
              """, r_tolerance=0),
     ]

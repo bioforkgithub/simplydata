@@ -80,13 +80,12 @@ ENTRIES += [
             import pandas as pd
             df = pd.read_csv("marks.csv")
             # show_first_rows(rows=3)
-            first = df.head(3)
-            first.index = range(1, 4)        # (1)
+            first = df.head(3)               # (1)
             print(first)
         """},
         compare="printed",
-        choices=("the rows are numbered from 1, the way people count; pandas numbers them from 0. Only what is "
-                 "shown changes: as_pandas() still gives the table with pandas' own row labels.",),
+        choices=("the rows are numbered from 0, as pandas numbers them and as Python counts; as_pandas() gives the "
+                 "table with the same row labels.",),
         also="A Polars table has no row labels, so simplydata shows it through pandas with the same numbers. In "
              "Jupyter or VS Code the rows are shown as a table instead of text.",
     ),
@@ -203,25 +202,25 @@ ENTRIES += [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
-            table.keep_rows_by_position(10, to=20)
+            table.keep_rows_by_position(9, to=19)
         """,
         code={
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # keep_rows_by_position(10, to=20)
+                # keep_rows_by_position(9, to=19)
                 df.iloc[9:20]                    # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
-                # keep_rows_by_position(10, to=20)
+                # keep_rows_by_position(9, to=19)
                 df.slice(9, 11)                  # (1)
             """,
         },
         compare="table",
-        choices=("rows are counted from 1 and both ends are kept, so rows 10 to 20 are 11 rows: Python's 9:20 "
-                 "(it counts from 0 and leaves out the end); in Polars, 11 rows from row 9.",),
+        choices=("rows count from 0, as in Python, and both ends are kept, so rows 9 to 19 are 11 rows: Python's "
+                 "9:20 (a slice leaves out its end); in Polars, 11 rows from row 9.",),
         also="step= keeps every n-th row and a list keeps those rows in that order. " + SAID,
     ),
     Entry(
@@ -729,14 +728,13 @@ ENTRIES += [
             q1, q3 = marks.transform("quantile", 0.25), marks.transform("quantile", 0.75)   # (1)
             far = 1.5 * (q3 - q1)
             found = df[(df["marks"] < q1 - far) | (df["marks"] > q3 + far)]                  # (2)
-            found.index = found.index + 1                                                   # (3)
-            print(found)
+            print(found)                                                                    # (3)
         """},
         compare="printed",
         choices=("the quartiles of each class by pandas' (and R's type 7) linear method; rows with an empty class "
                  "are a group of their own (dropna=False).",
                  "Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR.",
-                 "each row is shown with its place in the whole table, counted from 1, so "
+                 "each row is shown with its place in the whole table, counted from 0 as in Python, so "
                  "remove_rows_by_position() can follow.",),
         also="simplydata also prints the limits of each group and how many rows it found; the table does not "
              "change. test_method= takes \"3 IQR\", \"3 standard deviations\" or a test run in R (Grubbs, Dixon, "
@@ -758,15 +756,14 @@ ENTRIES += [
             import pandas as pd
             df = pd.read_csv("marks.csv")
             # show_last_rows(rows=3)
-            last = df.tail(3)
-            last.index = range(len(df) - 2, len(df) + 1)     # (1)
+            last = df.tail(3)                # (1)
             print(last)
         """},
         compare="printed",
-        choices=("each row is numbered with its place in the whole table, counted from 1: the last 3 of 54 rows are "
-                 "52, 53 and 54, the numbers keep_rows_by_position() takes.",),
-        also="A Polars table has no row labels, so simplydata shows it through pandas with the same numbers. Only "
-             "what is shown changes; the table keeps pandas' own row labels.",
+        choices=("each row is numbered with its place in the whole table, counted from 0 as in Python: the last 3 "
+                 "of 54 rows are 51, 52 and 53, the numbers keep_rows_by_position() takes.",),
+        also="A Polars table has no row labels, so simplydata shows it through pandas with the same numbers, as "
+             "pandas' own tail() does.",
     ),
     Entry(
         word="table.show",
@@ -779,8 +776,7 @@ ENTRIES += [
             import pandas as pd
             df = pd.read_csv("shop.csv", parse_dates=["date"])
             # show()
-            shown = df.copy()
-            shown.index = range(1, len(df) + 1)                   # (1)
+            shown = df.copy()                                      # (1)
             for name in shown.select_dtypes("float").columns:      # (3)
                 filled = shown[name].dropna()
                 if shown[name].isna().any() and len(filled) and (filled == filled.round()).all():
@@ -791,7 +787,7 @@ ENTRIES += [
                 print(shown)
         """},
         compare="printed",
-        choices=("the rows are numbered from 1, the way people count; pandas numbers them from 0.",
+        choices=("the rows are numbered from 0, as pandas numbers them and as Python counts.",
                  "a column of whole numbers that has empty cells is shown as whole numbers (398, not 398.0); pandas "
                  "stores such a column as decimals because of the empty cells, and the stored values do not change.",
                  "every row and every column is shown (up to 1,000 rows); pandas on its own shows the first and last "
@@ -856,27 +852,27 @@ ENTRIES += [
         data="shop",
         ours="""
             table = sdata.get_example("shop")
-            table.get_row(45)
+            table.get_row(44)
         """,
         code={
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("shop.csv", parse_dates=["date"])
-                # get_row(position=45)
+                # get_row(position=44)
                 row = df.iloc[44].to_dict()                                  # (1)
                 {k: None if pd.isna(v) else v for k, v in row.items()}       # (2)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("shop.csv", schema_overrides={"date": pl.Datetime})   # dates with a time, as pandas
-                # get_row(position=45)
+                # get_row(position=44)
                 df.row(44, named=True)                                       # (1) (2)
             """,
         },
         compare="value",
         tolerance=0.0,
-        choices=("rows are counted from 1, so row 45 is Python's position 44.",
-                 "an empty cell becomes None, on both engines (pandas gives nan, Polars None); row 45 has no sales.",),
+        choices=("rows count from 0, as in Python, so row 44 is Python's position 44 (the 45th row).",
+                 "an empty cell becomes None, on both engines (pandas gives nan, Polars None); row 44 has no sales.",),
         also="get_row(\"last\") is the last row. Numbers and dates come back as plain Python values. The table does "
              "not change.",
     ),
@@ -885,25 +881,25 @@ ENTRIES += [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
-            table.get_cell_at(row=3, column="marks")
+            table.get_cell_at(row=2, column="marks")
         """,
         code={
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # get_cell_at(row=3, column="marks")
+                # get_cell_at(row=2, column="marks")
                 df["marks"].iloc[2]              # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
-                # get_cell_at(row=3, column="marks")
+                # get_cell_at(row=2, column="marks")
                 df.item(2, "marks")              # (1)
             """,
         },
         compare="value",
         tolerance=0.0,
-        choices=("rows are counted from 1, so row 3 is Python's position 2.",),
+        choices=("rows count from 0, as in Python, so row 2 is Python's position 2 (the third row).",),
         also="row=\"last\" is the last row. An empty cell gives None and a note says so. The table does not change.",
     ),
     Entry(
@@ -936,25 +932,25 @@ ENTRIES += [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
-            table.keep_columns_by_position(1, to=3)
+            table.keep_columns_by_position(0, to=2)
         """,
         code={
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # keep_columns_by_position(1, to=3)
+                # keep_columns_by_position(0, to=2)
                 df.iloc[:, 0:3]                     # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
-                # keep_columns_by_position(1, to=3)
+                # keep_columns_by_position(0, to=2)
                 df.select(df.columns[0:3])          # (1)
             """,
         },
         compare="table",
-        choices=("columns are counted from 1 at the left and both ends are kept, so columns 1 to 3 are Python's "
-                 "0:3.",),
+        choices=("columns count from 0 at the left, as in Python, and both ends are kept, so columns 0 to 2 are "
+                 "Python's 0:3.",),
         also="\"last\" is the last column, step= keeps every n-th column and a list keeps those columns in that "
              "order. simplydata also names the columns it kept. " + SAID,
     ),
@@ -963,26 +959,26 @@ ENTRIES += [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
-            table.remove_columns_by_position(2, to=3)
+            table.remove_columns_by_position(1, to=2)
         """,
         code={
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # remove_columns_by_position(2, to=3)
+                # remove_columns_by_position(1, to=2)
                 df.drop(columns=df.columns[1:3])    # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
-                # remove_columns_by_position(2, to=3)
+                # remove_columns_by_position(1, to=2)
                 df.drop(df.columns[1:3])            # (1)
             """,
         },
         compare="table",
-        choices=("columns are counted from 1 at the left and both ends are removed, so columns 2 to 3 are Python's "
-                 "1:3.",),
-        also="Handy for the \"Unnamed: 0\" column a CSV file often brings (remove_columns_by_position(1)). "
+        choices=("columns count from 0 at the left, as in Python, and both ends are removed, so columns 1 to 2 are "
+                 "Python's 1:3.",),
+        also="Handy for the \"Unnamed: 0\" column a CSV file often brings (remove_columns_by_position(0)). "
              "simplydata names the columns it removed and stops rather than remove every column. " + SAID,
     ),
     Entry(
@@ -1066,25 +1062,25 @@ ENTRIES += [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
-            table.remove_rows_by_position([12, 40])
+            table.remove_rows_by_position([11, 39])
         """,
         code={
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # remove_rows_by_position([12, 40])
+                # remove_rows_by_position([11, 39])
                 df.drop(index=df.index[[11, 39]])                         # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
-                # remove_rows_by_position([12, 40])
+                # remove_rows_by_position([11, 39])
                 df.filter(~pl.int_range(pl.len()).is_in([11, 39]))        # (1)
             """,
         },
         compare="table",
-        choices=("rows are counted from 1, so rows 12 and 40 are Python's positions 11 and 39.",),
-        also="A run (remove_rows_by_position(10, to=20)) keeps both ends, as keep_rows_by_position() does, and "
+        choices=("rows count from 0, as in Python, so rows 11 and 39 are Python's positions 11 and 39.",),
+        also="A run (remove_rows_by_position(9, to=19)) keeps both ends, as keep_rows_by_position() does, and "
              "step= removes every n-th row. simplydata stops rather than remove every row. " + SAID,
     ),
     Entry(
@@ -2156,7 +2152,7 @@ ENTRIES += [
             """,
         },
         compare="printed",
-        choices=("every copy is shown, the first one too (keep=False), each with its row number counted from 1, and "
+        choices=("every copy is shown, the first one too (keep=False), each with its row number counted from 0, and "
                  "two empty cells count as the same; the table does not change.",),
         also="simplydata also prints the rows themselves and the remove_duplicate_rows() line that would remove them.",
     ),
@@ -2295,20 +2291,20 @@ ENTRIES += [
                 df = pd.read_csv("river.csv", parse_dates=["date"])
                 # add_row_number_column("day_number", for_each_group_in="station", sorted_by="date")
                 ordered = df.sort_values("date", kind="stable")
-                number = ordered.groupby("station", dropna=False).cumcount() + 1     # (1)
+                number = ordered.groupby("station", dropna=False).cumcount()         # (1)
                 df.assign(day_number=number.sort_index())
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("river.csv", try_parse_dates=True)
                 # add_row_number_column("day_number", for_each_group_in="station", sorted_by="date")
-                number = pl.int_range(1, pl.len() + 1).over("station", order_by="date")   # (1)
+                number = pl.int_range(0, pl.len()).over("station", order_by="date")       # (1)
                 df.with_columns(number.alias("day_number"))
             """,
         },
         compare="table",
-        choices=("numbers start at 1, as table.show() counts (pandas cumcount() starts at 0), in the order of "
-                 "sorted_by=, while the rows keep their place.",),
+        choices=("numbers start at 0, as table.show(), Python's enumerate and pandas cumcount() count, in the order "
+                 "of sorted_by=, while the rows keep their place.",),
         also=SAID,
     ),
     Entry(
@@ -2795,19 +2791,19 @@ ENTRIES += [
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
                 # add_group_column("quarter", from_column="marks", into_equal_groups=4)
-                df.assign(quarter=pd.qcut(df["marks"], 4, labels=False) + 1)        # (1)
+                df.assign(quarter=pd.qcut(df["marks"], 4, labels=False))            # (1)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
                 # add_group_column("quarter", from_column="marks", into_equal_groups=4)
-                quarter = pl.col("marks").qcut(4, labels=["1", "2", "3", "4"]).cast(pl.String)
+                quarter = pl.col("marks").qcut(4, labels=["0", "1", "2", "3"]).cast(pl.String)
                 df.with_columns(quarter.cast(pl.Int64).alias("quarter"))             # (1)
             """,
         },
         compare="table",
-        choices=("the groups are numbered 1 (the smallest values) to 4, counted from 1 as everywhere in simplydata "
-                 "(pandas labels=False counts from 0), or named with names=; the cut points are printed.",),
+        choices=("the groups are numbered 0 (the smallest values) to 3, counted from 0 as pandas labels=False "
+                 "does, or named with names=; the cut points are printed.",),
         also="too many equal values for the groups is refused with a plain sentence. " + SAID,
     ),
     Entry(
@@ -2985,7 +2981,7 @@ ENTRIES += [
         },
         compare="printed",
         choices=("a row is shown when any of its cells (or of the columns= named) is empty, with its row number counted "
-                 "from 1; text of only spaces counts as empty too, and the table does not change.",),
+                 "from 0; text of only spaces counts as empty too, and the table does not change.",),
         also="simplydata also prints the rows themselves and the remove_rows_with_empty_cells_in() line that would "
              "remove them.",
     ),
@@ -3006,14 +3002,15 @@ ENTRIES += [
                 # show_differences_from(original)
                 cells = df.compare(original, result_names=("this", "other"))         # (1)
                 n = int(cells.xs("this", axis=1, level=1).notna().sum().sum())
-                print(f"{n} cells differ, in {len(cells)} rows (rows counted from 1; empty cells shown as None):")
+                print(f"{n} cells differ, in {len(cells)} rows "
+                      "(rows counted from 0, as in Python; empty cells shown as None):")
             """,
         },
         compare="printed",
         choices=("rows are compared in order (row 3 with row 3), and two empty cells count as the same (pandas "
                  "compare); tables with other columns or another number of rows are not compared cell by cell, and "
                  "simplydata says how they differ. Polars tables go through pandas compare.",),
-        also="simplydata also shows the differing cells as row, column, this, other, with rows counted from 1.",
+        also="simplydata also shows the differing cells as row, column, this, other, with rows counted from 0.",
     ),
     Entry(
         word="table.check_if_same_as",

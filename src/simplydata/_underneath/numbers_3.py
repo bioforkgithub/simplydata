@@ -408,34 +408,34 @@ ENTRIES = [
         word="grid.get_numbers_at_pairs",
         ours="""
             grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])
-            grid.get_numbers_at_pairs(rows=[1, 2, 2], columns=[3, 3, 1])
+            grid.get_numbers_at_pairs(rows=[0, 1, 1], columns=[2, 2, 0])
         """,
         code={"NumPy": """
             import numpy as np
             g = np.array([[3, 5, 2], [8, 6, 4]])
-            # get_numbers_at_pairs(rows=[1, 2, 2], columns=[3, 3, 1])
-            g[np.array([1, 2, 2]) - 1, np.array([3, 3, 1]) - 1]   # (1)
+            # get_numbers_at_pairs(rows=[0, 1, 1], columns=[2, 2, 0])
+            g[[0, 1, 1], [2, 2, 0]]                               # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("positions count from 1, so 1 is taken off before NumPy's indexing (which counts from 0).",),
+        choices=("positions count from 0, as in NumPy, so they go straight into NumPy's indexing.",),
         also="simplydata also says which words give the rectangle of those rows and columns instead.",
     ),
     Entry(
         word="grid.get_numbers_from_each_row_at",
         ours="""
             grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])
-            grid.get_numbers_from_each_row_at(columns=[[2, 1], [3, 3]])
+            grid.get_numbers_from_each_row_at(columns=[[1, 0], [2, 2]])
         """,
         code={"NumPy": """
             import numpy as np
             g = np.array([[3, 5, 2], [8, 6, 4]])
-            # get_numbers_from_each_row_at(columns=[[2, 1], [3, 3]])
-            np.take_along_axis(g, np.array([[2, 1], [3, 3]]) - 1, axis=1)   # (1)
+            # get_numbers_from_each_row_at(columns=[[1, 0], [2, 2]])
+            np.take_along_axis(g, np.array([[1, 0], [2, 2]]), axis=1)       # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("positions count from 1, so 1 is taken off before NumPy's take_along_axis.",),
+        choices=("positions count from 0, as in NumPy, so they go straight into take_along_axis.",),
         also="simplydata also takes one position for each row as a plain list and gives numbers back.",
     ),
     Entry(
@@ -454,13 +454,14 @@ ENTRIES = [
             c = np.array(ndimage.center_of_mass(g > 5, labels, i))           # (2)
             pd.DataFrame({"patch": i, "cells": ndimage.sum_labels(np.ones_like(g), labels, i).astype(int),
                           "total": ndimage.sum_labels(g, labels, i), "average": ndimage.mean(g, labels, i),
-                          "centre row": c[:, 0] + 1, "centre column": c[:, 1] + 1})
+                          "centre row": c[:, 0], "centre column": c[:, 1]})
         """},
         compare="table",
         tolerance=1e-12,
         choices=("cells that share a side touch (SciPy label's own default); touching=\"corners\" lets a shared "
                  "corner count too.",
-                 "the centre of the cells, each counting the same, from 1 (not weighted by the values).",),
+                 "the centre of the cells, each counting the same, from 0 as SciPy gives it (not weighted by the "
+                 "values).",),
         also="simplydata also says how many cells meet the condition, and empty cells are never in a patch.",
     ),
     Entry(

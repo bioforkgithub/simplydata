@@ -289,9 +289,9 @@ ENTRIES += [
             prom, left, right = signal.peak_prominences(y, peaks)
             width = signal.peak_widths(y, peaks, rel_height=0.5,
                                        prominence_data=(prom, left, right))[0]  # (2)
-            pd.DataFrame({"position": peaks + 1, "time": df["time"].to_numpy()[peaks],
+            pd.DataFrame({"position": peaks, "time": df["time"].to_numpy()[peaks],
                           "value": y[peaks], "stands out by": prom, "width": width * step,
-                          "left base": left + 1, "right base": right + 1})     # (3)
+                          "left base": left, "right base": right})     # (3)
         """},
         compare="table",
         tolerance=1e-9,
@@ -301,7 +301,7 @@ ENTRIES += [
                  "lose a peak.",
                  "each peak's width is measured halfway down its prominence (as R pracma::findpeaks), and written in "
                  "units of sorted_by.",
-                 "positions and bases count from 1, as the rows do.",),
+                 "positions and bases count from 0, as the rows do and as SciPy gives them.",),
         also="Empty cells are never peaks and split their neighbours. stands_out_by= and wide_at_least= are SciPy's "
              "prominence= and width=. simplydata also says how many peaks it found and which is highest.",
     ),

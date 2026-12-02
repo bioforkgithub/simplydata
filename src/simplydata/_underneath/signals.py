@@ -222,7 +222,7 @@ ENTRIES += [
         word="nums.forecast",
         data="visitors",
         ours="""
-            numbers = sdata.get_example("visitors").keep_rows_by_position(1, to=144).get_column("visitors")
+            numbers = sdata.get_example("visitors").keep_rows_by_position(0, to=143).get_column("visitors")
             numbers.forecast(steps_ahead=12, repeats_every=12)
         """,
         code={
@@ -314,14 +314,14 @@ ENTRIES += [
             prom, left, right = signal.peak_prominences(x, peaks)
             width = signal.peak_widths(x, peaks, rel_height=0.5,
                                        prominence_data=(prom, left, right))[0]   # (1)
-            pd.DataFrame({"position": peaks + 1, "value": x[peaks], "stands out by": prom,
-                          "width": width, "left base": left + 1, "right base": right + 1})   # (2)
+            pd.DataFrame({"position": peaks, "value": x[peaks], "stands out by": prom,
+                          "width": width, "left base": left, "right base": right})   # (2)
         """},
         compare="table",
         tolerance=1e-12,
         choices=("each peak's width is measured halfway down its prominence: SciPy peak_widths(rel_height=0.5), as "
                  "MATLAB findpeaks(\"WidthReference\", \"halfprom\"); in readings (in units of time with time_step=).",
-                 "positions and bases count from 1.",),
+                 "positions and bases count from 0, as SciPy gives them.",),
         also="A flat top (3, 3) counts once, at its middle, as SciPy does. apart=, stands_out_by= and wide_at_least= "
              "are SciPy's distance=, prominence= and width=. simplydata also says how many peaks it found and which "
              "is highest.",
@@ -340,14 +340,15 @@ ENTRIES += [
             dips, _ = signal.find_peaks(-x, height=-2)                    # (1)
             prom, left, right = signal.peak_prominences(-x, dips)
             width = signal.peak_widths(-x, dips, rel_height=0.5, prominence_data=(prom, left, right))[0]
-            pd.DataFrame({"position": dips + 1, "value": x[dips], "stands out by": prom,
-                          "width": width, "left base": left + 1, "right base": right + 1})   # (2)
+            pd.DataFrame({"position": dips, "value": x[dips], "stands out by": prom,
+                          "width": width, "left base": left, "right base": right})   # (2)
         """},
         compare="table",
         tolerance=1e-12,
         choices=("the dips are the peaks of minus the numbers, so is_at_most=2 becomes SciPy's height=-2 (as R "
                  "pracma::findpeaks(-x) for dips without flat bottoms); widths are measured halfway down.",
-                 "positions and bases count from 1; the value is the number itself, not minus it.",),
+                 "positions and bases count from 0, as SciPy gives them; the value is the number itself, not "
+                 "minus it.",),
         also="simplydata also says how many dips it found and which is lowest.",
     ),
     Entry(
@@ -366,9 +367,9 @@ ENTRIES += [
             dips, _ = signal.find_peaks(y, height=1, distance=round(0.035 / step, 9))   # (2)
             prom, left, right = signal.peak_prominences(y, dips)
             width = signal.peak_widths(y, dips, rel_height=0.5, prominence_data=(prom, left, right))[0]
-            pd.DataFrame({"position": dips + 1, "time": df["time"].to_numpy()[dips],
+            pd.DataFrame({"position": dips, "time": df["time"].to_numpy()[dips],
                           "value": -y[dips], "stands out by": prom, "width": width * step,
-                          "left base": left + 1, "right base": right + 1})
+                          "left base": left, "right base": right})
         """},
         compare="table",
         tolerance=1e-9,
@@ -376,7 +377,7 @@ ENTRIES += [
                  "apart= is in units of sorted_by, so it becomes a number of readings (0.035 / 0.005 = 7). simplydata "
                  "rounds it to 9 decimals first: in floating point it is 7.000000000000001, which SciPy rounds up "
                  "to 8 readings, and 3 of the dips here would be lost.",),
-        also="Widths are in units of sorted_by and positions count from 1, as in find_each_peak_that. Empty cells are "
+        also="Widths are in units of sorted_by and positions count from 0, as in find_each_peak_that. Empty cells are "
              "never dips. simplydata also says how many dips it found and which is lowest.",
     ),
     # ------------------------------------------------------------------ spectra

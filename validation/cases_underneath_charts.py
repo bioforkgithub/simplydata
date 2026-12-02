@@ -65,8 +65,8 @@ GRID_MTCARS = """
 
 CURVE_ENDS = """
     curve = drawn.keep_rows_where("kind", is_equal_to="line")
-    {{"{first}": curve.get_cell_at(row=1, column="y"),
-     "{last}": curve.get_cell_at(row=curve.count_rows(), column="y")}}
+    {{"{first}": curve.get_cell_at(row=0, column="y"),
+     "{last}": curve.get_cell_at(row=-1, column="y")}}
 """
 
 
@@ -95,7 +95,7 @@ def cases(Case):
         """, "matplotlib plt.show", r="""
             list(`4 cylinders` = mean(mpg[cyl == 4]), `8 cylinders` = mean(mpg[cyl == 8]))
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
-            {"4 cylinders": drawn.get_cell_at(row=1, column="y"), "8 cylinders": drawn.get_cell_at(row=3, column="y")}
+            {"4 cylinders": drawn.get_cell_at(row=0, column="y"), "8 cylinders": drawn.get_cell_at(row=2, column="y")}
         """),
         _pair(Case, "draw_area", "Seatbelts: UK drivers killed in each month of the year, averaged over 1969-84",
               "Seatbelts", """
@@ -112,8 +112,8 @@ def cases(Case):
                  months = length(unique(month_of_year)))
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             line = drawn.keep_rows_where("kind", is_equal_to="line")
-            {"January": line.get_cell_at(row=1, column="y"),
-             "December": line.get_cell_at(row=line.count_rows(), column="y"), "months": line.count_rows()}
+            {"January": line.get_cell_at(row=0, column="y"),
+             "December": line.get_cell_at(row=-1, column="y"), "months": line.count_rows()}
         """),
         _pair(Case, "draw_pie", "mtcars: the share of cars with 4, 6 and 8 cylinders", "mtcars", """
             chart = sdata.chart(data).draw_pie(labels="cyl")
@@ -143,7 +143,7 @@ def cases(Case):
             list(dots = length(DriversKilled), `angle of the first dot` = 2 * pi * month_of_year[1] / 12,
                  `zero at` = pi / 2, direction = -1)
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
-            {"dots": drawn.count_rows(), "angle of the first dot": drawn.get_cell_at(row=1, column="x"),
+            {"dots": drawn.count_rows(), "angle of the first dot": drawn.get_cell_at(row=0, column="x"),
              "zero at": f["polar_start"][0], "direction": f["polar_start"][1]}
         """, facts="where a round chart starts and which way it turns"),
         _pair(Case, "draw_contour", "mtcars: fuel use over weight and horsepower, a scattered map joined up", "mtcars",
@@ -186,7 +186,7 @@ def cases(Case):
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             # on a 3D chart the value column holds z
             {"dots": drawn.count_rows(), "groups": drawn.count_different_values_in("series"),
-             "z of the first dot": drawn.get_cell_at(row=1, column="value")}
+             "z of the first dot": drawn.get_cell_at(row=0, column="value")}
         """),
         _pair(Case, "draw_band", "Lake Huron: the level each year, with a band 1 foot either side", "Lake Huron", """
             table = sdata.table(data)
@@ -235,7 +235,7 @@ def cases(Case):
             list(sticks = length(level), `last height` = level[length(level)])
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             sticks = drawn.keep_rows_where("kind", is_equal_to="segment")
-            {"sticks": sticks.count_rows(), "last height": sticks.get_cell_at(row=sticks.count_rows(), column="high"),
+            {"sticks": sticks.count_rows(), "last height": sticks.get_cell_at(row=-1, column="high"),
              "width": f["segments"][0][1][0]}
         """, facts="the width of the sticks"),
         _pair(Case, "draw_error_bars", "Fisher's iris: sepal length of each species with its standard deviation",
@@ -341,8 +341,8 @@ def cases(Case):
         """, "seaborn countplot", r="""
             list(`3 gears` = sum(gear == 3), `4 gears` = sum(gear == 4), `5 gears` = sum(gear == 5))
         """, tolerance=0.0, r_tolerance=0.0, ours_read="""
-            {"3 gears": drawn.get_cell_at(row=1, column="y"), "4 gears": drawn.get_cell_at(row=2, column="y"),
-             "5 gears": drawn.get_cell_at(row=3, column="y")}
+            {"3 gears": drawn.get_cell_at(row=0, column="y"), "4 gears": drawn.get_cell_at(row=1, column="y"),
+             "5 gears": drawn.get_cell_at(row=2, column="y")}
         """),
         _pair(Case, "draw_side_histograms", "Fisher's iris: sepal length against width, with a histogram on each side",
               "iris", """
@@ -451,7 +451,7 @@ def cases(Case):
             list(setosa = mean(Sepal.Length[Species == "setosa"]))
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             {"words in DejaVu Serif": float(sum(name == "DejaVu Serif" for name in f["fonts"])),
-             "setosa": drawn.get_cell_at(row=1, column="y")}
+             "setosa": drawn.get_cell_at(row=0, column="y")}
         """, facts="the fonts"),
         _pair(Case, "set_range_x", "mtcars: fuel use against weight, the x-axis from 0", "mtcars", """
             chart = sdata.chart(data).draw_dots(x="wt", y="mpg").set_range_x(0, None)
@@ -502,7 +502,7 @@ def cases(Case):
             list(`4 cylinders` = mean(mpg[cyl == 4]))
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             {"ticks": len(f["tick_places"][1]), "top tick": f["tick_places"][1][-1],
-             "4 cylinders": drawn.get_cell_at(row=1, column="y")}
+             "4 cylinders": drawn.get_cell_at(row=0, column="y")}
         """, facts="the places of the ticks"),
         _pair(Case, "rotate_labels_y", "mtcars: the 32 car names beside sideways bars, turned 30 degrees", "mtcars", """
             chart = sdata.chart(data).draw_bars(x="model", y="mpg", sideways=True).rotate_labels_y(30)
@@ -555,7 +555,7 @@ def cases(Case):
             list(magma = 1, `scale low` = min(m), `scale high` = max(m), `wool A, tension L` = m["A", "L"])
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             {"magma": float(f["cells"][0][2] == "magma"), "scale low": f["cells"][0][3], "scale high": f["cells"][0][4],
-             "wool A, tension L": drawn.get_cell_at(row=1, column="value")}
+             "wool A, tension L": drawn.get_cell_at(row=0, column="value")}
         """, facts="the colour scale"),
         *[_pair(Case, word, f"Fisher's iris: sepal length against width, {words}", "iris", f"""
             chart = sdata.chart(data).draw_dots(x="Sepal.Length", y="Sepal.Width").{word}()
@@ -641,7 +641,7 @@ def cases(Case):
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             # sideways bars: y is the group, x the length
             {"top name virginica": float(f["ticks"][1][0] == "virginica"),
-             "bar at the top": drawn.keep_rows_where("y", is_equal_to="virginica").get_cell_at(row=1, column="x")}
+             "bar at the top": drawn.keep_rows_where("y", is_equal_to="virginica").get_cell_at(row=0, column="x")}
         """, facts="the names beside an axis"),
         _pair(Case, "order_legend", "warpbreaks: bars of the two wools, wool B first", "warpbreaks", """
             chart = sdata.chart(data).draw_bars(x="tension", y="breaks", colour="wool").order_legend("B", "A")
@@ -654,7 +654,7 @@ def cases(Case):
             list(`first entry B` = 1, `first bar (wool B, tension L)` = mean(breaks[wool == "B" & tension == "L"]))
         """, tolerance=1e-12, r_tolerance=1e-12, ours_read="""
             # the bars of each wool run L, M, H, so the first bar of wool B is tension L
-            first_of_b = drawn.keep_rows_where("series", is_equal_to="B").get_cell_at(row=1, column="y")
+            first_of_b = drawn.keep_rows_where("series", is_equal_to="B").get_cell_at(row=0, column="y")
             {"first entry B": float(f["legend"][1] == "B"), "first bar (wool B, tension L)": first_of_b}
         """, facts="the legend"),
         _pair(Case, "add_zoom_box", "mtcars: fuel use against weight, with the cars of 2.5 to 3.5 (1000 lb) close up",
@@ -691,7 +691,7 @@ def cases(Case):
                  sizes = dots.get_column("x").take_absolute_value()
                  rows = dots.count_rows()
                  drawn.undo()
-                 no_effect = drawn.keep_rows_where("kind", is_equal_to="line").get_cell_at(row=1, column="x")
+                 no_effect = drawn.keep_rows_where("kind", is_equal_to="line").get_cell_at(row=0, column="x")
                  {"smallest difference": sizes.find_smallest(), "largest difference": sizes.find_biggest(),
                   "line of no effect at": no_effect, "rows": rows}
              """),

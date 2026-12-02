@@ -18,7 +18,7 @@ def _summary(option, measure, call, data="marks", column="marks", tolerance=1e-1
         ours=f"""
             table = sdata.get_example("{data}")
             summary = table.find_summary_of("{column}", show=["{measure}"])
-            summary.get_cell_at(row=1, column="{measure}")
+            summary.get_cell_at(row=0, column="{measure}")
         """,
         code={"SciPy": f"""
             import pandas as pd
@@ -44,7 +44,7 @@ def _test(word, option, ours, call, data="marks", setup="", field="p-value", tol
         ours=f"""
             table = sdata.get_example("{data}")
             {ours}
-            result.get_cell_at(row=1, column="{field}")
+            result.get_cell_at(row=0, column="{field}")
         """,
         code={"SciPy": f"""
             import pandas as pd
@@ -123,7 +123,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             summary = table.find_summary_of("marks", show=["average"], in_bins_of={"hours": 2})
-            summary.get_cell_at(row=2, column="average")
+            summary.get_cell_at(row=1, column="average")
         """,
         code={"SciPy": """
             import numpy as np
@@ -150,7 +150,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             summary = table.find_summary_of("marks", show=["average"], in_bins_of={"hours": 5, "height": 20})
-            summary.get_cell_at(row=1, column="average")
+            summary.get_cell_at(row=0, column="average")
         """,
         code={"SciPy": """
             import numpy as np
@@ -176,7 +176,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             summary = table.find_summary_of("hours", show=["running count"], in_bins_of={"hours": 2})
-            summary.get_cell_at(row=3, column="running count")
+            summary.get_cell_at(row=2, column="running count")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -199,7 +199,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             summary = table.find_summary_of("hours", show=["share of values"], in_bins_of={"hours": 2})
-            summary.get_cell_at(row=4, column="share of values")
+            summary.get_cell_at(row=3, column="share of values")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -362,7 +362,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             interval = table.find_interval_of("marks", "average", test_method="bayesian")
-            interval.get_cell_at(row=1, column="average of marks 95 % CI low")
+            interval.get_cell_at(row=0, column="average of marks 95 % CI low")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -386,7 +386,7 @@ ENTRIES = [
             table = sdata.get_example("many_tests")
             table.keep_first_rows(10)
             result = table.combine_studies(names="gene", p_values="p-value", test_method="fisher")
-            result.get_cell_at(row=1, column="p-value")
+            result.get_cell_at(row=0, column="p-value")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -409,7 +409,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("trial")
             powers = table.find_best_power_of("days", show="log-likelihood")
-            powers.get_cell_at(row=21, column="log-likelihood")
+            powers.get_cell_at(row=20, column="log-likelihood")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -420,7 +420,7 @@ ENTRIES = [
         """},
         compare="value",
         tolerance=1e-12,
-        choices=("the powers -2 to 2 in steps of 0.1 (row 21 is power 0, the log); yeojohnson_llf with "
+        choices=("the powers -2 to 2 in steps of 0.1 (row 20 is power 0, the log); yeojohnson_llf with "
                  "test_method=\"yeo-johnson\".",),
         also=TOLD,
     ),
@@ -431,7 +431,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("trial")
             powers = table.find_best_power_of("days", show="normal plot correlation")
-            powers.get_cell_at(row=31, column="normal plot correlation")
+            powers.get_cell_at(row=30, column="normal plot correlation")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -454,7 +454,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("trial")
             best = table.find_best_power_of("days", show="best by normal plot")
-            best.get_cell_at(row=1, column="power")
+            best.get_cell_at(row=0, column="power")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -476,7 +476,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("trial")
             best = table.find_best_power_of("days", test_method="tukey lambda")
-            best.get_cell_at(row=1, column="lambda")
+            best.get_cell_at(row=0, column="lambda")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -499,7 +499,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             result = table.compare_distributions_for("marks", for_each_group_in="class", show="wasserstein distance")
-            result.get_cell_at(row=1, column="wasserstein distance")
+            result.get_cell_at(row=0, column="wasserstein distance")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -522,7 +522,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             result = table.compare_distributions_for("marks", for_each_group_in="class", show="energy distance")
-            result.get_cell_at(row=3, column="energy distance")
+            result.get_cell_at(row=2, column="energy distance")
         """,
         code={"SciPy": """
             import pandas as pd
@@ -534,7 +534,7 @@ ENTRIES = [
         """},
         compare="value",
         tolerance=1e-12,
-        choices=("the pairs in sorted order: A and B, A and C, then B and C (row 3).",),
+        choices=("the pairs in sorted order: A and B, A and C, then B and C (row 2).",),
         also=TOLD,
     ),
     # ---------------------------------------------------------------- the new word and the censored fit
@@ -542,7 +542,7 @@ ENTRIES = [
         word="sdata.find_sensitivity_of",
         ours="""
             answer = sdata.find_sensitivity_of("a * x**2 + b", ranges={"a": [0, 1], "b": [0, 5], "x": [0, 2]})
-            answer.get_cell_at(row=3, column="total index")
+            answer.get_cell_at(row=2, column="total index")
         """,
         code={"SciPy": """
             import numpy as np

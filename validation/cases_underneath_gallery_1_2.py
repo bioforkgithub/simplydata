@@ -466,7 +466,7 @@ def _lines_cases(Case):
              "total ozone": sum(row["y"] for row in points if row["y"] == row["y"])}
         """), _library("""
             fig, ax = plt.subplots()
-            line, = ax.plot(np.arange(1, len(data) + 1), data["Ozone"], linewidth=2)
+            line, = ax.plot(np.arange(len(data)), data["Ozone"], linewidth=2)
             y = np.asarray(line.get_ydata(), dtype=float)
         """, """
             {"points": len(y), "empty points": int(np.isnan(y).sum()), "total ozone": np.nansum(y)}

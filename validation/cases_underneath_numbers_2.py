@@ -195,7 +195,7 @@ def cases(Case):
         Case("block.smooth", "El Nino grid: the average of each 3 x 3 neighbourhood of years and months", **nino,
              ours=_code(NINO_GRID_OURS, """
                  block.smooth(over=["year", "month"], window=3)
-                 block.keep_by_position_in("year", 2, to=60).keep_by_position_in("month", 2, to=11)
+                 block.keep_by_position_in("year", 1, to=59).keep_by_position_in("month", 1, to=10)
              """, _ours_flat("block.get_all_numbers()")),
              parent=_code(NINO_GRID_NP, """
                  from scipy import ndimage

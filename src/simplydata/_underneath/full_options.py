@@ -263,11 +263,12 @@ ENTRIES = [
                 df = pd.read_csv("marks.csv")
                 # add_column_with_part_of_text("where_a", from_column="name", position_of="a")
                 found = df["name"].str.find("a")                                          # (1)
-                df.assign(where_a=(found + 1).where(found >= 0))
+                df.assign(where_a=found.where(found >= 0))
             """,
         },
         compare="table",
-        choices=("counted from 1, and an empty cell where it is not found (pandas find() gives -1); characters are "
+        choices=("counted from 0, as pandas find() and Python's str.find, and an empty cell where it is not found "
+                 "(find() gives -1); characters are "
                  "counted on both engines (Polars str.find counts bytes).",),
         also=SAID,
     ),

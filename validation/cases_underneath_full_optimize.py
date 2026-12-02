@@ -52,7 +52,7 @@ def _solver_case(Case, value, scipy_name, sign):
                 "worked out by hand)", option=f'test_method="{value}"', **CLOSED,
                 ours=f"""
                     r = sdata.solve({SYSTEM!r}, start={{"x": 0, "y": 0}}, test_method="{value}")
-                    {{"x": r.get_cell_at(row=1, column="x"), "y": r.get_cell_at(row=1, column="y")}}
+                    {{"x": r.get_cell_at(row=0, column="x"), "y": r.get_cell_at(row=0, column="y")}}
                 """,
                 published={"x": (0.5, 1e-9, "worked out: x = y = 1 - sqrt(1 - 2 * 0.375)"),
                            "y": (0.5, 1e-9, "worked out: x = y = 1 - sqrt(1 - 2 * 0.375)")},
@@ -79,7 +79,7 @@ def cases(Case):
                  n = len(data); q = ((data["mpg"] - data["mpg"].mean()) ** 2).sum()
                  r = sdata.find_where_smallest("n*log(s) + q/(2*s**2)", between=[1, 20], known={"n": n, "q": q},
                                                test_method="golden section")
-                 {"s": r.get_cell_at(row=1, column="s")}
+                 {"s": r.get_cell_at(row=0, column="s")}
              """),
              parent="""
                  {"s": data["mpg"].std(ddof=0)}
@@ -97,7 +97,7 @@ def cases(Case):
              ours=_code(LIKELIHOOD, """
                  r = sdata.find_where_smallest(formula, between={"mu": [10, 30], "s": [1, 15]}, known=known,
                                                search="whole range", test_method="grid search")
-                 {"mu": r.get_cell_at(row=1, column="mu"), "s": r.get_cell_at(row=1, column="s")}
+                 {"mu": r.get_cell_at(row=0, column="mu"), "s": r.get_cell_at(row=0, column="s")}
              """),
              parent="""
                  {"mu": data["mpg"].mean(), "s": data["mpg"].std(ddof=0)}
@@ -114,7 +114,7 @@ def cases(Case):
                ours=_code(LIKELIHOOD, f"""
                    r = sdata.find_where_smallest(formula, start={{"mu": 15, "s": 4}}, known=known,
                                                  test_method="{value}")
-                   {{"mu": r.get_cell_at(row=1, column="mu"), "s": r.get_cell_at(row=1, column="s")}}
+                   {{"mu": r.get_cell_at(row=0, column="mu"), "s": r.get_cell_at(row=0, column="s")}}
                """),
                parent="""
                    {"mu": data["mpg"].mean(), "s": data["mpg"].std(ddof=0)}
@@ -131,7 +131,7 @@ def cases(Case):
              dataset="closed form (no data)", kind="closed form",
              ours="""
                  r = sdata.solve("x = cos(x)", start=1, test_method="fixed point")
-                 {"x": r.get_cell_at(row=1, column="x")}
+                 {"x": r.get_cell_at(row=0, column="x")}
              """,
              published={"x": (0.7390851332151607, 1e-12, "OEIS A003957 (the Dottie number)")},
              parent="""
@@ -151,7 +151,7 @@ def cases(Case):
              ours="""
                  r = sdata.table(data).fit_curve(x="hp", y="mpg", always="falling")
                  fitted = r.get_column("fitted mpg")
-                 {"first": fitted.get_number_at(1), "last": fitted.get_number_at(32), "total": fitted.find_total()}
+                 {"first": fitted.get_number_at(0), "last": fitted.get_number_at(31), "total": fitted.find_total()}
              """,
              parent="""
                  from scipy import optimize
@@ -193,13 +193,13 @@ def cases(Case):
                  flows = [[abs(i - j) for j in hp] for i in hp]
                  distances = [[abs(i - j) for j in wt] for i in wt]
                  r = sdata.find_best_pairing(flows, with_distances=distances)
-                 {"first place": float(r.get_cell_at(row=1, column="place")), "items": r.count_rows()}
+                 {"first place": float(r.get_cell_at(row=0, column="place")), "items": r.count_rows()}
              """),
              parent="""
                  from scipy import optimize
                  hp, wt = data["hp"].to_numpy(float)[:6], data["wt"].to_numpy(float)[6:12]
                  r = optimize.quadratic_assignment(np.abs(hp[:, None] - hp), np.abs(wt[:, None] - wt), method="faq")
-                 {"first place": r.col_ind[0] + 1.0, "items": 6}
+                 {"first place": float(r.col_ind[0]), "items": 6}
              """, parent_label="SciPy optimize.quadratic_assignment (FAQ)", parent_tolerance=0.0,
              note="The quadratic assignment problem is hard, so there is no exact answer to compare with; R has no "
                   "common equivalent. The check is that simplydata makes SciPy's call."),
@@ -289,8 +289,8 @@ def cases(Case):
              **CLOSED,
              ours="""
                  path = sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1.5])
-                 {"y at 0.75": path.get_cell_at(row=51, column="y"),
-                  "slope at 0": path.get_cell_at(row=1, column="dy/dx")}
+                 {"y at 0.75": path.get_cell_at(row=50, column="y"),
+                  "slope at 0": path.get_cell_at(row=0, column="dy/dx")}
              """,
              published={"y at 0.75": (0.6816387600233341 / 0.9974949866040544, 1e-8,
                                       "worked out: sin(0.75) / sin(1.5)"),
@@ -314,7 +314,7 @@ def cases(Case):
              "through the 10 points", option='joined_by="polynomial"', **HURON,
              ours=_code(EVERY_10, """
                  r = sdata.table(data).find_values_at("level", at={"year": [1900, 1950]}, joined_by="polynomial")
-                 {"1900": r.get_cell_at(row=1, column="level"), "1950": r.get_cell_at(row=2, column="level")}
+                 {"1900": r.get_cell_at(row=0, column="level"), "1950": r.get_cell_at(row=1, column="level")}
              """),
              parent=_scipy_curve("""
                  f = interpolate.BarycentricInterpolator(x, y)
@@ -329,7 +329,7 @@ def cases(Case):
              "rational curve", option='joined_by="rational curve"', **HURON,
              ours=_code(EVERY_10, """
                  r = sdata.table(data).find_values_at("level", at={"year": [1900, 1950]}, joined_by="rational curve")
-                 {"1900": r.get_cell_at(row=1, column="level"), "1950": r.get_cell_at(row=2, column="level")}
+                 {"1900": r.get_cell_at(row=0, column="level"), "1950": r.get_cell_at(row=1, column="level")}
              """),
              parent=_scipy_curve("""
                  f = interpolate.FloaterHormannInterpolator(x, y, d=3)
@@ -340,7 +340,7 @@ def cases(Case):
              "curve", option='joined_by="aaa"', **HURON,
              ours=_code(EVERY_10, """
                  r = sdata.table(data).find_values_at("level", at={"year": [1900, 1950]}, joined_by="aaa")
-                 {"1900": r.get_cell_at(row=1, column="level"), "1950": r.get_cell_at(row=2, column="level")}
+                 {"1900": r.get_cell_at(row=0, column="level"), "1950": r.get_cell_at(row=1, column="level")}
              """),
              parent=_scipy_curve("""
                  f = interpolate.AAA(x, y)
@@ -353,8 +353,8 @@ def cases(Case):
              ours="""
                  r = sdata.table(data).find_values_at("stack_loss", at={"air_flow": [60, 70], "water_temp": [20, 22]},
                                                       joined_by="smooth triangles")
-                 {"first": r.get_cell_at(row=1, column="stack_loss"),
-                  "second": r.get_cell_at(row=2, column="stack_loss")}
+                 {"first": r.get_cell_at(row=0, column="stack_loss"),
+                  "second": r.get_cell_at(row=1, column="stack_loss")}
              """,
              parent="""
                  from scipy import interpolate
@@ -472,7 +472,7 @@ def cases(Case):
              ours="""
                  path = sdata.curve_through_points(x=data["wt"][:6], y=data["mpg"][:6], in_order=True)
                  middle = path.find_value_at(0.5)
-                 {"x": middle.get_cell_at(row=1, column="x"), "y": middle.get_cell_at(row=1, column="y")}
+                 {"x": middle.get_cell_at(row=0, column="x"), "y": middle.get_cell_at(row=0, column="y")}
              """,
              parent="""
                  from scipy import interpolate
@@ -511,7 +511,7 @@ def cases(Case):
         Case("curve.find_value_at", "Lake Huron every 10 years: the natural spline at 1888, 1922 and 1958", **HURON,
              ours=_code(_curve(), """
                  values = curve.find_value_at([1888, 1922, 1958])
-                 {"1888": values.get_number_at(1), "1922": values.get_number_at(2), "1958": values.get_number_at(3)}
+                 {"1888": values.get_number_at(0), "1922": values.get_number_at(1), "1958": values.get_number_at(2)}
              """),
              r=CURVE_R + "v <- f(c(1888, 1922, 1958)); list(`1888` = v[1], `1922` = v[2], `1958` = v[3])",
              r_tolerance=1e-10),
@@ -526,7 +526,7 @@ def cases(Case):
         Case("curve.find_zeros", "Lake Huron every 10 years: the years the natural spline crosses 579 ft", **HURON,
              ours=_code(_curve(), """
                  years = curve.find_zeros(where_value_is=579)
-                 {"first": years.get_number_at(1), "count": years.count()}
+                 {"first": years.get_number_at(0), "count": years.count()}
              """),
              parent=_scipy_curve("""
                  f = interpolate.make_interp_spline(x, y, k=3, bc_type="natural")
@@ -549,8 +549,8 @@ def cases(Case):
         Case("curve.show_pieces", "Lake Huron every 10 years: the cubic pieces of the natural spline", **HURON,
              ours=_code(_curve(), """
                  pieces = curve.show_pieces()
-                 {"pieces": pieces.count_rows(), "first constant": pieces.get_cell_at(row=1, column="constant"),
-                  "last cube": pieces.get_cell_at(row=9, column="(x - from)**3")}
+                 {"pieces": pieces.count_rows(), "first constant": pieces.get_cell_at(row=0, column="constant"),
+                  "last cube": pieces.get_cell_at(row=8, column="(x - from)**3")}
              """),
              parent=_scipy_curve("""
                  p = interpolate.PPoly.from_spline(interpolate.make_interp_spline(x, y, k=3, bc_type="natural"))
@@ -563,8 +563,8 @@ def cases(Case):
              **HURON,
              ours=_code(_curve(), """
                  knots = curve.show_knots()
-                 {"knots": knots.count_rows(), "first coefficient": knots.get_cell_at(row=1, column="coefficient"),
-                  "third coefficient": knots.get_cell_at(row=3, column="coefficient")}
+                 {"knots": knots.count_rows(), "first coefficient": knots.get_cell_at(row=0, column="coefficient"),
+                  "third coefficient": knots.get_cell_at(row=2, column="coefficient")}
              """),
              parent=_scipy_curve("""
                  f = interpolate.make_interp_spline(x, y, k=3, bc_type="natural")

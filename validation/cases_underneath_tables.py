@@ -29,7 +29,7 @@ def _printed(call: str, then: str) -> str:
 def cases(Case):
     return [
         # ---- looking at a table
-        Case("table.show_last_rows", "the last 3 of Fisher's 150 iris flowers, numbered 148 to 150", "iris",
+        Case("table.show_last_rows", "the last 3 of Fisher's 150 iris flowers, numbered 147 to 149 (from 0)", "iris",
              "real data",
              ours=_printed('sdata.table(data).show_last_rows(3)', """
                  rows = [line.split() for line in lines[1:]]
@@ -38,21 +38,22 @@ def cases(Case):
              """),
              parent="""
                  last = data.tail(3)
-                 {"rows shown": len(last), "first row number": len(data) - 2,
+                 {"rows shown": len(last), "first row number": int(last.index[0]),
                   "sepal length total": last["Sepal.Length"].sum()}
              """, parent_label="pandas tail", parent_tolerance=1e-12,
              r="""
                  n <- length(Sepal.Length)
-                 list(`rows shown` = 3, `first row number` = n - 2, `sepal length total` = sum(tail(Sepal.Length, 3)))
+                 # R counts rows from 1; simplydata and pandas from 0
+                 list(`rows shown` = 3, `first row number` = n - 2 - 1, `sepal length total` = sum(tail(Sepal.Length, 3)))
              """, r_tolerance=1e-12),
-        Case("table.show", "all 144 months of AirPassengers shown, numbered from 1", "AirPassengers", "real data",
+        Case("table.show", "all 144 months of AirPassengers shown, numbered from 0", "AirPassengers", "real data",
              ours=_printed('sdata.table(data).show()', """
                  rows = [line.split() for line in lines[1:] if line.split()[0].isdigit()]
                  {"rows shown": len(rows), "last row number": int(rows[-1][0]),
                   "total passengers": sum(int(r[2]) for r in rows)}
              """),
              parent="""
-                 {"rows shown": len(data), "last row number": len(data), "total passengers": data["passengers"].sum()}
+                 {"rows shown": len(data), "last row number": int(data.index[-1]), "total passengers": data["passengers"].sum()}
              """, parent_label="pandas (every row)", parent_tolerance=0.0,
              r="""
                  list(`rows shown` = length(passengers), `total passengers` = sum(passengers))
@@ -80,7 +81,7 @@ def cases(Case):
              """, r_tolerance=1e-12),
         Case("table.get_row", "the first NHANES person: an age and three empty cells", "nhanes (mice)", "real data",
              ours="""
-                 row = sdata.table(data).get_row(1)
+                 row = sdata.table(data).get_row(0)
                  {"age group": row["age"], "empty cells": sum(v is None for v in row.values())}
              """,
              parent="""
@@ -92,7 +93,7 @@ def cases(Case):
              """, r_tolerance=0.0),
         Case("table.get_cell_at", "the horsepower of the third car in mtcars (Datsun 710)", "mtcars", "published",
              ours="""
-                 {"hp": sdata.table(data).get_cell_at(row=3, column="hp")}
+                 {"hp": sdata.table(data).get_cell_at(row=2, column="hp")}
              """,
              published={"hp": (93, 0.0, "Henderson & Velleman (1981)")},
              parent="""
@@ -113,7 +114,7 @@ def cases(Case):
              """, parent_label="pandas drop(columns=)", parent_tolerance=1e-12),
         Case("table.keep_columns_by_position", "columns 2 to 4 of mtcars (mpg, cyl, disp)", "mtcars", "real data",
              ours="""
-                 t = sdata.table(data).keep_columns_by_position(2, to=4)
+                 t = sdata.table(data).keep_columns_by_position(1, to=3)
                  {"columns": len(t.get_column_names()), "total disp": t.get_column("disp").find_total()}
              """,
              parent="""
@@ -127,7 +128,7 @@ def cases(Case):
         Case("table.remove_columns_by_position", "mtcars without its first column (the car names)", "mtcars",
              "real data",
              ours="""
-                 names = sdata.table(data).remove_columns_by_position(1).get_column_names()
+                 names = sdata.table(data).remove_columns_by_position(0).get_column_names()
                  {"columns": len(names), "mpg is first": float(names[0] == "mpg")}
              """,
              parent="""
@@ -172,7 +173,7 @@ def cases(Case):
              """, r_tolerance=1e-12),
         Case("table.remove_rows_by_position", "mtcars without its first and last car", "mtcars", "real data",
              ours="""
-                 mpg = sdata.table(data).remove_rows_by_position([1, 32]).get_column("mpg")
+                 mpg = sdata.table(data).remove_rows_by_position([0, 31]).get_column("mpg")
                  {"rows": mpg.count(), "total mpg": mpg.find_total()}
              """,
              parent="""
@@ -186,7 +187,7 @@ def cases(Case):
              "real data",
              ours="""
                  t = sdata.table(data).reverse_rows()
-                 {"first": t.get_cell_at(row=1, column="passengers"), "last": t.get_cell_at(row=144, column="passengers")}
+                 {"first": t.get_cell_at(row=0, column="passengers"), "last": t.get_cell_at(row=143, column="passengers")}
              """,
              parent="""
                  back = data.iloc[::-1]
@@ -211,29 +212,29 @@ def cases(Case):
              "cylinders two cars tie at 245 hp for third place)", "mtcars", "real data",
              ours="""
                  t = sdata.table(data).keep_biggest_rows(3, by="hp", for_each_group_in="cyl")
-                 third = t.get_cell_at(row=9, column="model")
+                 third = t.get_cell_at(row=8, column="model")
                  {"rows": t.count_rows(), "total hp": t.get_column("hp").find_total(),
-                  "first hp": t.get_cell_at(row=1, column="hp"), "third 8-cylinder hp": t.get_cell_at(row=9, column="hp"),
-                  "row of the third 8-cylinder car": sdata.table(data).get_column("model").index(third) + 1}
+                  "first hp": t.get_cell_at(row=0, column="hp"), "third 8-cylinder hp": t.get_cell_at(row=8, column="hp"),
+                  "row of the third 8-cylinder car": sdata.table(data).get_column("model").index(third)}
              """,
              parent="""
                  top = data.sort_values("hp", ascending=False, kind="stable").groupby("cyl").head(3)
                  top = top.sort_values("cyl", kind="stable")
                  {"rows": len(top), "total hp": top["hp"].sum(), "first hp": top["hp"].iloc[0],
-                  "third 8-cylinder hp": top["hp"].iloc[8], "row of the third 8-cylinder car": int(top.index[8]) + 1}
+                  "third 8-cylinder hp": top["hp"].iloc[8], "row of the third 8-cylinder car": int(top.index[8])}
              """, parent_label="pandas sort_values (stable) and groupby().head()", parent_tolerance=0.0,
              r="""
                  top <- tapply(hp, cyl, function(v) head(sort(v, decreasing = TRUE), 3))
                  eight <- which(cyl == 8); third <- eight[order(-hp[eight])][3]
                  list(`total hp` = sum(unlist(top)), `first hp` = top[["4"]][1], `third 8-cylinder hp` = hp[third],
-                      `row of the third 8-cylinder car` = third)
+                      `row of the third 8-cylinder car` = third - 1)  # R counts rows from 1, pandas from 0
              """, r_tolerance=0.0),
         Case("table.keep_smallest_rows", "mtcars: the 3 thirstiest cars for each number of cylinders", "mtcars",
              "real data",
              ours="""
                  t = sdata.table(data).keep_smallest_rows(3, by="mpg", for_each_group_in="cyl")
                  {"rows": t.count_rows(), "total mpg": t.get_column("mpg").find_total(),
-                  "first mpg": t.get_cell_at(row=1, column="mpg")}
+                  "first mpg": t.get_cell_at(row=0, column="mpg")}
              """,
              parent="""
                  low = data.sort_values("mpg", kind="stable").groupby("cyl").head(3)
@@ -301,7 +302,7 @@ def cases(Case):
         Case("table.turn_into_dates", "the 144 months of AirPassengers read as dates", "AirPassengers", "real data",
              ours="""
                  t = sdata.table(data).turn_into_dates("month")
-                 first, last = t.get_cell_at(row=1, column="month"), t.get_cell_at(row=144, column="month")
+                 first, last = t.get_cell_at(row=0, column="month"), t.get_cell_at(row=143, column="month")
                  {"first year": first.year, "last year": last.year, "last month": last.month}
              """,
              parent="""
@@ -342,7 +343,7 @@ def cases(Case):
         Case("table.round_numbers_in", "mtcars weights rounded to 1 decimal", "mtcars", "real data",
              ours="""
                  wt = sdata.table(data).round_numbers_in("wt", 1).get_column("wt")
-                 {"total": wt.find_total(), "first": wt.get_number_at(1)}
+                 {"total": wt.find_total(), "first": wt.get_number_at(0)}
              """,
              parent="""
                  r = data["wt"].round(1)
@@ -364,7 +365,7 @@ def cases(Case):
              "real data",
              ours="""
                  place = sdata.table(data).add_rank_column("place", from_column="mpg").get_column("place")
-                 {"first car": place.get_number_at(1), "sum of places": place.find_total()}
+                 {"first car": place.get_number_at(0), "sum of places": place.find_total()}
              """,
              parent="""
                  r = data["mpg"].rank(method="min", ascending=False)
@@ -379,7 +380,7 @@ def cases(Case):
              ours="""
                  t = sdata.table(data).turn_into_dates("month")
                  day = t.add_column_with_part_of_date("weekday", from_column="month", part="weekday").get_column("weekday")
-                 {"total": day.find_total(), "first": day.get_number_at(1)}
+                 {"total": day.find_total(), "first": day.get_number_at(0)}
              """,
              parent="""
                  d = pd.to_datetime(data["month"]).dt.dayofweek + 1
@@ -436,7 +437,7 @@ def cases(Case):
              ours="""
                  before = sdata.table(data).add_previous_value_column("last_month", from_column="passengers",
                                                                       sorted_by="month").get_column("last_month")
-                 {"empty": before.count_empty_numbers(), "total": before.find_total(), "row 2": before.get_number_at(2)}
+                 {"empty": before.count_empty_numbers(), "total": before.find_total(), "row 2": before.get_number_at(1)}
              """,
              parent="""
                  b = data.sort_values("month", kind="stable")["passengers"].shift(1)
@@ -451,7 +452,7 @@ def cases(Case):
              ours="""
                  g = sdata.table(data).add_change_column("growth", from_column="passengers", in_percent=True,
                                                          sorted_by="month").get_column("growth")
-                 {"last": g.get_number_at(144), "total": g.find_total(), "empty": g.count_empty_numbers()}
+                 {"last": g.get_number_at(143), "total": g.find_total(), "empty": g.count_empty_numbers()}
              """,
              parent="""
                  p = data.sort_values("month", kind="stable")["passengers"]
@@ -467,7 +468,7 @@ def cases(Case):
              ours="""
                  s = sdata.table(data).find_smallest_of("Sepal.Length", for_each_group_in="Species")
                  {s.get_cell_at(row=i, column="Species"): s.get_cell_at(row=i, column="Sepal.Length")
-                  for i in (1, 2, 3)}
+                  for i in (0, 1, 2)}
              """,
              parent="""
                  m = data.groupby("Species")["Sepal.Length"].min()
@@ -493,7 +494,7 @@ def cases(Case):
              ours="""
                  s = sdata.table(data).find_standard_deviation_of("Petal.Length", for_each_group_in="Species")
                  {s.get_cell_at(row=i, column="Species"): s.get_cell_at(row=i, column="Petal.Length")
-                  for i in (1, 2, 3)}
+                  for i in (0, 1, 2)}
              """,
              parent="""
                  sd = data.groupby("Species")["Petal.Length"].std(ddof=1)
@@ -529,9 +530,9 @@ def cases(Case):
              "mtcars", "real data",
              ours="""
                  s = sdata.table(data).find_interval_of("mpg", "average")
-                 {"average": s.get_cell_at(row=1, column="average of mpg"),
-                  "low": s.get_cell_at(row=1, column="average of mpg 95 % CI low"),
-                  "high": s.get_cell_at(row=1, column="average of mpg 95 % CI high")}
+                 {"average": s.get_cell_at(row=0, column="average of mpg"),
+                  "low": s.get_cell_at(row=0, column="average of mpg 95 % CI low"),
+                  "high": s.get_cell_at(row=0, column="average of mpg 95 % CI high")}
              """,
              parent="""
                  from scipy import stats
@@ -575,7 +576,7 @@ def cases(Case):
              ours="""
                  t = sdata.table(data).spread_into_columns(names_from="group", values_from="extra")
                  {"patients": t.count_rows(), "average drug 2": t.get_column("drug 2").find_total() / t.count_rows(),
-                  "patient 1 drug 1": t.get_cell_at(row=1, column="drug 1")}
+                  "patient 1 drug 1": t.get_cell_at(row=0, column="drug 1")}
              """,
              published={"average drug 2": (2.33, 0.005, "Student (1908)")},
              parent="""
@@ -591,8 +592,8 @@ def cases(Case):
              ours="""
                  t = sdata.table(data).keep_columns("model", "mpg", "hp").swap_rows_and_columns()
                  {"columns": len(t.get_column_names()), "rows": t.count_rows(),
-                  "Mazda RX4 mpg": t.get_cell_at(row=1, column="Mazda RX4"),
-                  "Volvo 142E hp": t.get_cell_at(row=2, column="Volvo 142E")}
+                  "Mazda RX4 mpg": t.get_cell_at(row=0, column="Mazda RX4"),
+                  "Volvo 142E hp": t.get_cell_at(row=1, column="Volvo 142E")}
              """,
              parent="""
                  flipped = data.set_index("model")[["mpg", "hp"]].T

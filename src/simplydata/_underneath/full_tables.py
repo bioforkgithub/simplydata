@@ -137,7 +137,7 @@ ENTRIES = [
                 # add_run_number_column("spell", from_column="band", for_each_group_in="station", sorted_by="date")
                 ordered = df.sort_values("date", kind="stable")                      # (1)
                 spell = ordered.groupby("station")["band"].transform(
-                    lambda s: (s.fillna("") != s.fillna("").shift()).cumsum())        # (2)
+                    lambda s: (s.fillna("") != s.fillna("").shift()).cumsum() - 1)    # (2)
                 df.assign(spell=spell)
             """,
             "Polars": """
@@ -147,13 +147,14 @@ ENTRIES = [
                     pl.lit("low"))
                 df = df.with_columns(band.alias("band"))
                 # add_run_number_column("spell", from_column="band", for_each_group_in="station", sorted_by="date")
-                spell = (pl.col("band").rle_id() + 1).over("station", order_by="date")   # (1) (2)
+                spell = pl.col("band").rle_id().over("station", order_by="date")         # (1) (2)
                 df.with_columns(spell.alias("spell"))
             """,
         },
         compare="table",
         choices=("the runs follow sorted_by=, but the rows keep their place in the table.",
-                 "within each station, counted from 1 (Polars rle_id() counts from 0); empty cells next to each other "
+                 "within each station, counted from 0 as Polars rle_id() counts (pandas cumsum() counts the changes "
+                 "from 1, hence the - 1); empty cells next to each other "
                  "are one run, as Polars counts them.",),
         also="count_rows(for_each_group_in=[\"station\", \"spell\"]) then gives the length of each run (Polars "
              "rle()). " + SAID,

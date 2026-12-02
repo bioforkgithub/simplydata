@@ -67,7 +67,7 @@ ENTRIES = [
             path = os.path.join(tempfile.mkdtemp(), "plate.nc")
             sdata.number_block(np.arange(12.0).reshape(3, 4), directions_named=["row", "column"]).save(path)
             block = sdata.number_block(path, values="values", keep_on_disk=True)
-            block.keep_by_position_in("row", 2).get_all_numbers()
+            block.keep_by_position_in("row", 1).get_all_numbers()
         """, {"xarray": """
             import os, tempfile
             import numpy as np, xarray as xr

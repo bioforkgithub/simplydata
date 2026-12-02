@@ -616,8 +616,8 @@ ENTRIES = [
             """,
             "Python": """
                 import pandas as pd
-                out = pd.DataFrame(d, columns=[str(i) for i in range(1, len(d) + 1)])
-                out.insert(0, "row", [str(i) for i in range(1, len(d) + 1)])
+                out = pd.DataFrame(d, columns=[str(i) for i in range(len(d))])
+                out.insert(0, "row", [str(i) for i in range(len(d))])
                 out
             """,
         },

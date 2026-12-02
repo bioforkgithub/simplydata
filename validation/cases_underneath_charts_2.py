@@ -122,11 +122,11 @@ def _cases_batch1(Case):
             'chart = sdata.chart(data).draw_dots(x="Sepal.Length", y="Petal.Length", colour="Species")', """
             text = chart.get_text_drawn()
             entries = text.keep_rows_where("part", is_equal_to="legend entry")
-            count, first = entries.count_rows(), entries.get_cell_at(row=1, column="text")
+            count, first = entries.count_rows(), entries.get_cell_at(row=0, column="text")
             text.undo()
-            title = text.keep_rows_where("part", is_equal_to="legend title").get_cell_at(row=1, column="text")
+            title = text.keep_rows_where("part", is_equal_to="legend title").get_cell_at(row=0, column="text")
             text.undo()
-            x_label = text.keep_rows_where("part", is_equal_to="x label").get_cell_at(row=1, column="text")
+            x_label = text.keep_rows_where("part", is_equal_to="x label").get_cell_at(row=0, column="text")
             {"legend entries": count, "first entry setosa": float(first == "setosa"),
              "legend named Species": float(title == "Species"), "x label Sepal.Length": float(x_label == "Sepal.Length")}
         """), _library("""
@@ -142,9 +142,9 @@ def _cases_batch1(Case):
         _case(Case, "get_scales_drawn", "mtcars: the ranges of the axes of fuel use against weight", "mtcars", _ours(
             MTCARS_DOTS, """
             scales = chart.get_scales_drawn()
-            {"x from": scales.get_cell_at(row=1, column="low"), "x to": scales.get_cell_at(row=1, column="high"),
-             "y from": scales.get_cell_at(row=2, column="low"), "y to": scales.get_cell_at(row=2, column="high"),
-             "x in numbers": float(scales.get_cell_at(row=1, column="kind") == "numbers")}
+            {"x from": scales.get_cell_at(row=0, column="low"), "x to": scales.get_cell_at(row=0, column="high"),
+             "y from": scales.get_cell_at(row=1, column="low"), "y to": scales.get_cell_at(row=1, column="high"),
+             "x in numbers": float(scales.get_cell_at(row=0, column="kind") == "numbers")}
         """), _library(MTCARS_SEABORN, """
             {"x from": f["limits"][0][0], "x to": f["limits"][0][1], "y from": f["limits"][1][0],
              "y to": f["limits"][1][1], "x in numbers": float(f["scales"][0] == "linear")}
@@ -172,7 +172,7 @@ def _cases_batch1(Case):
             chart.write_letter("B")
         """, """
             text = chart.get_text_drawn()
-            letter = text.keep_rows_where("part", is_equal_to="panel letter").get_cell_at(row=1, column="text")
+            letter = text.keep_rows_where("part", is_equal_to="panel letter").get_cell_at(row=0, column="text")
             {"letter B": float(letter == "B"), "dots": chart.get_numbers_drawn().count_rows(),
              "bold": float(ax._left_title.get_fontweight() in ("bold", 700))}
         """, "the weight of the letter"), _library(IRIS_SEABORN, """
@@ -190,7 +190,7 @@ def _cases_batch1(Case):
             chart.put_legend_inside("top left")
         """, """
             text = chart.get_text_drawn()
-            where = text.keep_rows_where("part", is_equal_to="legend title").get_cell_at(row=1, column="where")
+            where = text.keep_rows_where("part", is_equal_to="legend title").get_cell_at(row=0, column="where")
             {"said inside top left": float(where == "inside top left"), "place code": f["legend_place"][0][1],
              "legends on the chart": sum(p[0] == "chart" for p in f["legend_place"]),
              "entries": len(f["legend_place"][0][4]) - 1}
@@ -306,7 +306,7 @@ def _cases_new_marks(Case):
             chart.put_chart_inside(detail, where="bottom right", size=0.35)
         """, """
             bars = chart.get_numbers_drawn().keep_rows_where("kind", is_equal_to="bar")
-            {"wool A": bars.get_cell_at(row=1, column="y"), "wool B": bars.get_cell_at(row=2, column="y"),
+            {"wool A": bars.get_cell_at(row=0, column="y"), "wool B": bars.get_cell_at(row=1, column="y"),
              "left": f["insets"][0][0][0], "bottom": f["insets"][0][0][1], "width": f["insets"][0][0][2]}
         """, "the place of a small chart inside a chart"), _library(WOOL_SEABORN, """
             inset = ax.inset_axes([1 - 0.03 - 0.35, 0.03, 0.35, 0.35])
@@ -390,7 +390,7 @@ def _cases_new_marks(Case):
         """, """
             drawn = chart.get_numbers_drawn()
             box = drawn.keep_rows_where("kind", is_equal_to="rectangle")
-            low, high = box.get_cell_at(row=1, column="low"), box.get_cell_at(row=1, column="high")
+            low, high = box.get_cell_at(row=0, column="low"), box.get_cell_at(row=0, column="high")
             drawn.undo()
             inside = (drawn.keep_rows_where("kind", is_equal_to="dot").keep_rows_where("x", is_between=[3, 4])
                       .keep_rows_where("y", is_between=[15, 20]))
@@ -430,7 +430,7 @@ def _cases_new_marks(Case):
             chart = sdata.chart(data).draw_residual_dots(x="wt", y="mpg")
         """, """
             dots = chart.get_numbers_drawn().keep_rows_where("kind", is_equal_to="dot")
-            {"Mazda RX4": dots.get_cell_at(row=1, column="y"), "largest": dots.get_column("y").find_biggest(),
+            {"Mazda RX4": dots.get_cell_at(row=0, column="y"), "largest": dots.get_column("y").find_biggest(),
              "smallest": dots.get_column("y").find_smallest(), "cars": dots.count_rows(),
              "y-axis named": float(f["labels"][1] == "residual of mpg")}
         """, "the name of the y-axis"), _library("""
@@ -451,7 +451,7 @@ def _cases_new_marks(Case):
         """, """
             lines = chart.get_numbers_drawn()
             count, most = lines.count_rows(), lines.get_column("x").find_biggest()
-            length = lines.get_cell_at(row=1, column="high") - lines.get_cell_at(row=1, column="low")
+            length = lines.get_cell_at(row=0, column="high") - lines.get_cell_at(row=0, column="low")
             first_row = lines.keep_rows_where("y", is_equal_to=lines.get_column("y").find_smallest())
             {"lines": count, "lines in the first row": first_row.count_rows(), "line length": length,
              "most breaks": most}
@@ -498,8 +498,8 @@ def _cases_new_marks(Case):
         """, """
             # on a 3D chart the value column holds z
             line = chart.get_numbers_drawn()
-            {"months": line.count_rows(), "z of the first month": line.get_cell_at(row=1, column="value"),
-             "z of the last month": line.get_cell_at(row=line.count_rows(), column="value"),
+            {"months": line.count_rows(), "z of the first month": line.get_cell_at(row=0, column="value"),
+             "z of the last month": line.get_cell_at(row=-1, column="value"),
              "z named DriversKilled": float(f["in_3d"][0] == "DriversKilled")}
         """, "the name of the z-axis"), _library("""
             fig = plt.figure()
@@ -545,8 +545,8 @@ def _cases_axes_and_look(Case):
             chart.add_second_x(formula="(x - 32) * 5 / 9", labelled="Temperature (C)")
         """, """
             scales = chart.get_scales_drawn().keep_rows_where("scale", is_equal_to="second x")
-            {"top from": scales.get_cell_at(row=1, column="low"), "top to": scales.get_cell_at(row=1, column="high"),
-             "top named": float(scales.get_cell_at(row=1, column="name") == "Temperature (C)")}
+            {"top from": scales.get_cell_at(row=0, column="low"), "top to": scales.get_cell_at(row=0, column="high"),
+             "top named": float(scales.get_cell_at(row=0, column="name") == "Temperature (C)")}
         """), _library("""
             fig, ax = plt.subplots()
             sns.scatterplot(data, x="Temp", y="Wind", ax=ax)
@@ -565,9 +565,9 @@ def _cases_axes_and_look(Case):
             chart.add_second_y(formula="(y - 32) * 5 / 9", labelled="Temperature (C)")
         """, """
             scales = chart.get_scales_drawn().keep_rows_where("scale", is_equal_to="second y")
-            {"right from": scales.get_cell_at(row=1, column="low"),
-             "right to": scales.get_cell_at(row=1, column="high"),
-             "right named": float(scales.get_cell_at(row=1, column="name") == "Temperature (C)")}
+            {"right from": scales.get_cell_at(row=0, column="low"),
+             "right to": scales.get_cell_at(row=0, column="high"),
+             "right named": float(scales.get_cell_at(row=0, column="name") == "Temperature (C)")}
         """), _library("""
             fig, ax = plt.subplots()
             sns.scatterplot(data, x="Wind", y="Temp", ax=ax)
@@ -636,8 +636,8 @@ def _cases_axes_and_look(Case):
             chart = sdata.chart(data).draw_dots(x="lwt", y="ftv").use_log_scale_y(through_zero=True)
         """, """
             scales = chart.get_scales_drawn()
-            {"through zero": float(scales.get_cell_at(row=2, column="kind") == "log through zero"),
-             "y from": scales.get_cell_at(row=2, column="low"), "y to": scales.get_cell_at(row=2, column="high"),
+            {"through zero": float(scales.get_cell_at(row=1, column="kind") == "log through zero"),
+             "y from": scales.get_cell_at(row=1, column="low"), "y to": scales.get_cell_at(row=1, column="high"),
              "dots at 0": chart.get_numbers_drawn().keep_rows_where("y", is_equal_to=0).count_rows()}
         """), _library("""
             fig, ax = plt.subplots()
@@ -655,11 +655,11 @@ def _cases_axes_and_look(Case):
         """, """
             bars = chart.get_numbers_drawn()
             top = bars.keep_rows_where("panel", is_equal_to=1)
-            eight = top.get_cell_at(row=1, column="y")
+            eight = top.get_cell_at(row=0, column="y")
             bars.undo()
             bottom = bars.keep_rows_where("panel", is_equal_to=2)
             panels = f["every_panel"]
-            {"8 cylinders (top part)": eight, "4 cylinders (bottom part)": bottom.get_cell_at(row=1, column="y"),
+            {"8 cylinders (top part)": eight, "4 cylinders (bottom part)": bottom.get_cell_at(row=0, column="y"),
              "top part from": panels[0][9][0], "bottom part to": panels[1][9][1], "parts": len(panels)}
         """, "the ranges of the two parts"), _library("""
             fig, (top, bottom) = plt.subplots(2, 1, sharex=True)
@@ -683,7 +683,7 @@ def _cases_axes_and_look(Case):
         """, """
             ends = f["segments"][0][0][1]
             line = chart.get_numbers_drawn().keep_rows_where("kind", is_equal_to="segment")
-            {"at y": line.get_cell_at(row=1, column="y"), "from x": float(ends[:, 0].min()),
+            {"at y": line.get_cell_at(row=0, column="y"), "from x": float(ends[:, 0].min()),
              "to x": float(ends[:, 0].max()), "dots": len(f["dots"])}
         """, "the ends of a line drawn between two places"), _library(MTCARS_SEABORN, """
             ax.hlines(20, 2, 4, colors="grey", linestyles="--", linewidths=1.5, zorder=2.5)
@@ -701,7 +701,7 @@ def _cases_axes_and_look(Case):
         """, """
             sizes = f["font_sizes"]
             {"title": sizes[0], "x label": sizes[1], "x ticks": sizes[3], "y ticks": sizes[4],
-             "setosa": chart.get_numbers_drawn().get_cell_at(row=1, column="y")}
+             "setosa": chart.get_numbers_drawn().get_cell_at(row=0, column="y")}
         """, "the font sizes"), _code(LIBRARY, """
             sizes = {"axes.titlesize": 20, "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.labelsize": 13}
             with plt.rc_context(sizes):
@@ -791,7 +791,7 @@ def _cases_colour_bars_and_3d(Case):
             chart.label_z("Petal length (cm)")
         """, """
             text = chart.get_text_drawn()
-            name = text.keep_rows_where("part", is_equal_to="z label").get_cell_at(row=1, column="text")
+            name = text.keep_rows_where("part", is_equal_to="z label").get_cell_at(row=0, column="text")
             {"named as asked": float(name == "Petal length (cm)"), "dots": chart.get_numbers_drawn().count_rows()}
         """), _library(IRIS_3D_MATPLOTLIB, """
             ax.set_zlabel("Petal length (cm)")
@@ -805,7 +805,7 @@ def _cases_colour_bars_and_3d(Case):
             chart.set_range_z(0, 8)
         """, """
             z = chart.get_scales_drawn().keep_rows_where("scale", is_equal_to="z")
-            {"z from": z.get_cell_at(row=1, column="low"), "z to": z.get_cell_at(row=1, column="high")}
+            {"z from": z.get_cell_at(row=0, column="low"), "z to": z.get_cell_at(row=0, column="high")}
         """), _library(IRIS_3D_MATPLOTLIB, """
             ax.set_zlim(0, 8)
         """, """
@@ -921,7 +921,7 @@ def _cases_options(Case):
         """, """
             averages = chart.get_numbers_drawn().keep_rows_where("kind", is_equal_to="dot")
             bar = [line for line in f["lines"] if len(line[0]) > 3 and abs(np.nanmean(line[0])) < 0.2][0]
-            {"average at L": averages.get_cell_at(row=1, column="y"), "average at H": averages.get_cell_at(row=3, column="y"),
+            {"average at L": averages.get_cell_at(row=0, column="y"), "average at H": averages.get_cell_at(row=2, column="y"),
              "standard error at L": float((np.nanmax(bar[1]) - np.nanmin(bar[1])) / 2)}
         """, "error bars over named groups"), _library("""
             fig, ax = plt.subplots()
@@ -943,10 +943,10 @@ def _cases_options(Case):
         """, """
             bars = chart.get_numbers_drawn()
             a = bars.keep_rows_where("series", is_equal_to="A")
-            a_at_l = a.get_cell_at(row=1, column="y")
+            a_at_l = a.get_cell_at(row=0, column="y")
             bars.undo()
             b = bars.keep_rows_where("series", is_equal_to="B")
-            {"wool A at L (%)": a_at_l, "wool B at H (%)": b.get_cell_at(row=3, column="y"),
+            {"wool A at L (%)": a_at_l, "wool B at H (%)": b.get_cell_at(row=2, column="y"),
              "top of each stack": b.get_column("high").find_biggest(),
              "y-axis named": float(f["labels"][1] == "percent of total breaks")}
         """, "the name of the y-axis"), _library("""

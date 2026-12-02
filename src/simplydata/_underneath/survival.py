@@ -230,7 +230,7 @@ OPTION_ENTRIES = [
             table = sdata.get_example("trial")
             table.add_column("joined", "days / 4 + 0.1")
             result = table.find_survival_over_time(time="days", event="died", followed_from="joined")
-            result.keep_rows_by_position([21])
+            result.keep_rows_by_position([20])
         """,
         code={"statsmodels": """
             from statsmodels.duration.survfunc import SurvfuncRight

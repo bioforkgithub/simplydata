@@ -243,8 +243,8 @@ def _cases(Case):
              "Port Pirie (ismev)", "real data",
              ours="""
                  r = sdata.table(data).find_return_levels_of("sea_level", once_in=[100], sorted_by="year")
-                 {"100-year profile 95 % CI low": r.get_cell_at(row=1, column="95 % CI low"),
-                  "100-year profile 95 % CI high": r.get_cell_at(row=1, column="95 % CI high")}
+                 {"100-year profile 95 % CI low": r.get_cell_at(row=0, column="95 % CI low"),
+                  "100-year profile 95 % CI high": r.get_cell_at(row=0, column="95 % CI high")}
              """,
              r="""
                  f <- extRemes::fevd(sea_level, type = "GEV", method = "MLE")
@@ -261,8 +261,8 @@ def _cases(Case):
              "Port Pirie (ismev)", "real data",
              ours="""
                  r = sdata.table(data).find_return_levels_of("sea_level", once_in=[100], sorted_by="year")
-                 {"100-year profile 95 % CI low": r.get_cell_at(row=1, column="95 % CI low"),
-                  "100-year profile 95 % CI high": r.get_cell_at(row=1, column="95 % CI high")}
+                 {"100-year profile 95 % CI low": r.get_cell_at(row=0, column="95 % CI low"),
+                  "100-year profile 95 % CI high": r.get_cell_at(row=0, column="95 % CI high")}
              """,
              r="""
                  f <- extRemes::fevd(sea_level, type = "GEV", method = "MLE",
