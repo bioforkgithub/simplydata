@@ -577,3 +577,53 @@ def test_compare_averages_of_interval_r_parts_at_that_level(needs_r_4_6):
                    "correct = TRUE)$conf.int)", packages=(), a=a, b=b)
     assert [ranks["shift 90 % CI low"][0], ranks["shift 90 % CI high"][0]] == pytest.approx(
         list(np.asarray(shift, dtype=float)), rel=1e-9)
+
+
+def _maths(fast=False):
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("marks").as_pandas()
+    frame = frame[frame["subject"] == "Maths"].reset_index(drop=True)
+    return sdata.table(frame, fast=fast), frame["marks"].to_numpy(float)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("sides, alternative", [({}, "two-sided"), ({"sides": 1, "lower": "average"}, "less")])
+def test_compare_average_to_interval_is_scipy_at_that_level(fast, sides, alternative, capsys):
+    from scipy import stats
+
+    table, values = _maths(fast)
+    got = table.compare_average_to("marks", 60, interval=90, **sides).as_pandas()
+    want = stats.ttest_1samp(values, 60, alternative=alternative).confidence_interval(confidence_level=0.90)
+    assert "average 95 % CI low" not in got.columns
+    assert got["average 90 % CI low"][0] == pytest.approx(want.low, rel=1e-12)
+    assert got["average 90 % CI high"][0] == pytest.approx(want.high, rel=1e-12)
+    assert "90 % CI of the average" in capsys.readouterr().out
+
+
+def test_compare_average_to_interval_stops_kindly():
+    table, _ = _maths()
+    with pytest.raises(sdata.SimplydataError, match="such as interval=95"):
+        table.compare_average_to("marks", 60, interval=0.9)
+    with pytest.raises(sdata.SimplydataError, match="interval=90 cannot be used here: same_within="):
+        table.compare_average_to("marks", 60, same_within=5, interval=90)
+    with pytest.raises(sdata.SimplydataError, match="interval= cannot be used with test_method=\"bayesian\""):
+        table.compare_average_to("marks", 60, test_method="bayesian", interval=90)
+
+
+def test_compare_average_to_interval_r_parts_at_that_level(needs_r):
+    import numpy as np
+
+    from simplydata._r import r_call
+
+    table, values = _maths()
+    with sdata.hide_answer_lines():
+        got = table.compare_average_to("marks", 60, interval=90).as_pandas()
+        z = table.compare_average_to("marks", 60, test_method="z", standard_deviation=10, interval=90).as_pandas()
+    d = r_call("as.numeric(effectsize::cohens_d(x, mu = 60, ci = 0.9)[c('CI_low', 'CI_high')])",
+               packages=("effectsize",), x=values)
+    assert [got["effect size 90 % CI low"][0], got["effect size 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(d, dtype=float)), rel=1e-9)
+    want = r_call("as.numeric(BSDA::z.test(x, mu = 60, sigma.x = 10, conf.level = 0.9)$conf.int)",
+                  packages=("BSDA",), x=values)
+    assert [z["average 90 % CI low"][0], z["average 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(want, dtype=float)), rel=1e-9)

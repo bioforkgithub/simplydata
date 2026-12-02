@@ -2052,7 +2052,8 @@ class StatTestWords:
         return self._result_table(row)
 
     # ------------------------------------------------------------------ paired and one-sample
-    def _one_sample(self, step, values, label, against, based_on, what, notes_label, alternative="two-sided"):
+    def _one_sample(self, step, values, label, against, based_on, what, notes_label, alternative="two-sided",
+                    level=95):
         """Shared by compare_before_and_after (changes against 0) and compare_average_to."""
         from scipy import stats
 
@@ -2064,20 +2065,20 @@ class StatTestWords:
                     "Check the data."
                 )
             result = stats.ttest_1samp(values, against, alternative=alternative)
-            low, high = result.confidence_interval(0.95)
+            low, high = result.confidence_interval(level / 100)
             t, p, df = float(result.statistic), float(result.pvalue), float(result.df)
-            es = effect_size("cohens_d_one", x=values, mu=float(against))
+            es = effect_size("cohens_d_one", level, x=values, mu=float(against))
             return row, dict(t=t, p=p, df=df, low=float(low), high=float(high), d=es["value"], d_low=es["low"],
-                             d_high=es["high"], d_text=interval_text(es["low"], es["high"]), have_d=not es["note"],
+                             d_high=es["high"], d_text=interval_text(es["low"], es["high"], level), have_d=not es["note"],
                              notes=([es["note"]] if es["note"] else [])
                              + _shape_notes([(None, values)], what=notes_label))
         found = _signed_rank(values - against, alternative)
         if found is None:
             raise SimplydataError(f"Every {label} is exactly {_num(against)}, so there is nothing to test.")
         v, p, how, zeros, lean = found
-        es = effect_size("rank_biserial_one", x=values, mu=float(against))
+        es = effect_size("rank_biserial_one", level, x=values, mu=float(against))
         return row, dict(v=v, p=p, r=es["value"], r_low=es["low"], r_high=es["high"],
-                         r_text=interval_text(es["low"], es["high"]), have_r=not es["note"], lean=lean, how=how,
+                         r_text=interval_text(es["low"], es["high"], level), have_r=not es["note"], lean=lean, how=how,
                          zeros=zeros, notes=[es["note"]] if es["note"] else [])
 
     def _paired_kind(self, before, after):
@@ -2389,7 +2390,7 @@ class StatTestWords:
     def compare_average_to(self, column=None, value=None, based_on="averages", sides=2, higher=None, lower=None,
                            alternative=None, same_within=None, not_lower=None, not_higher=None, test_method=None,
                            standard_deviation=None, prior_width="medium", with_seed=1, p_value_by="formula",
-                           resamples=9999, with_picture=False):
+                           resamples=9999, with_picture=False, interval=95):
         """Is the average of a column really different from a number you choose?
 
         table = sdata.get_example("marks")
@@ -2419,8 +2420,14 @@ class StatTestWords:
         p-value is the share of those averages as far from 60 as the average found. with_picture=True gives back a
         chart of those averages instead of the result table, the p-value area in its own colour:
           table.compare_average_to("marks", 60, p_value_by="bootstrap", with_picture=True)
+        interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the average
+        (SciPy confidence_interval(confidence_level=); R BSDA::z.test(conf.level =) for the z-test) and of the effect
+        size (R effectsize ci =); the column names follow it ("average 90 % CI low"). same_within= and
+        test_method="bayesian" stop and say why.
         """
         step = "compare_average_to"
+        level = _interval_level(step, interval, 'table.compare_average_to("marks", 60, interval=90)')
+        ci = f"{level:g} % CI"
         self._check_choice(step, "p_value_by", p_value_by, ("formula", "bootstrap"))
         if not isinstance(with_picture, bool):
             raise SimplydataError("with_picture= takes True or False.")
@@ -2447,7 +2454,7 @@ class StatTestWords:
                 ("based_on=", based_on, "averages"), ("sides=", sides, 2), ("higher=", higher, None),
                 ("lower=", lower, None), ("alternative=", alternative, None), ("same_within=", same_within, None),
                 ("not_lower=", not_lower, None), ("not_higher=", not_higher, None),
-                ("standard_deviation=", standard_deviation, None)])
+                ("standard_deviation=", standard_deviation, None), ("interval=", interval, 95)])
             seed = bayes_words.check_seed(with_seed)
             width = bayes_r.width_value(prior_width)
             (values,) = self._number_values(step, [column])
@@ -2472,6 +2479,7 @@ class StatTestWords:
         if same_within is not None:
             if based_on != "averages":
                 raise SimplydataError("same_within= works on the average; leave out based_on=.")
+            _no_interval(level, SAME_WITHIN_LEVEL)
             words = {"average": f'the average of "{column}"', "_value": shown}
             return self._same_within(step, "one sample", (values - float(value),), same_within,
                                      None if up is None else words[up], words["average"], shown, "one-sample t",
@@ -2483,9 +2491,9 @@ class StatTestWords:
                                       f'test_method="z": table.compare_average_to("{column}", {shown}, test_method="z", '
                                       f"standard_deviation={standard_deviation!r}).")
             self._check_choice(step, "test_method", test_method, ("z", "bayesian"))
-            return self._z_test(step, column, values, float(value), standard_deviation, based_on, alt, up, shown)
+            return self._z_test(step, column, values, float(value), standard_deviation, based_on, alt, up, shown, level)
         row, r = self._one_sample(step, values, f'value of "{column}"', float(value), based_on, what,
-                                  f'the values of "{column}"', alt)
+                                  f'the values of "{column}"', alt, level)
         mean = float(values.mean())
         if based_on == "averages":
             diff = mean - value
@@ -2493,11 +2501,11 @@ class StatTestWords:
             row.update({"test": "one-sample t-test", "statistic name": "t", "statistic": r["t"],
                         "degrees of freedom": r["df"], "p-value": r["p"],
                         "effect size name": "difference in standard deviations (Cohen's d)",
-                        "effect size": r["d"], "effect size 95 % CI low": r["d_low"],
-                        "effect size 95 % CI high": r["d_high"], "average": mean,
-                        "average 95 % CI low": r["low"], "average 95 % CI high": r["high"]})
+                        "effect size": r["d"], f"effect size {ci} low": r["d_low"],
+                        f"effect size {ci} high": r["d_high"], "average": mean,
+                        f"average {ci} low": r["low"], f"average {ci} high": r["high"]})
             first = (f'The average "{column}" is {_num(mean)}, which is {_num(abs(diff))} {direction} than '
-                     f"{shown} ({'' if up is None else 'one-sided '}95 % CI of the average "
+                     f"{shown} ({'' if up is None else 'one-sided '}{ci} of the average "
                      f"{_interval_words(r['low'], r['high'])}"
                      + (f"; Cohen's d = {_num(r['d'])}{r['d_text']}" if r["have_d"] else "")
                      + ").")
@@ -2517,8 +2525,8 @@ class StatTestWords:
                         "p-value": r["p"],
                         "effect size name": "how far the values lean above rather than below the number, -1 to 1 "
                                             "(rank-biserial correlation)",
-                        "effect size": r["r"], "effect size 95 % CI low": r["r_low"],
-                        "effect size 95 % CI high": r["r_high"], "median": median, "average": mean})
+                        "effect size": r["r"], f"effect size {ci} low": r["r_low"],
+                        f"effect size {ci} high": r["r_high"], "median": median, "average": mean})
             size = f" (rank-biserial correlation = {_num(r['r'])}{r['r_text']})" if r["have_r"] else ""
             first = f'The median "{column}" is {_num(median)}, against {shown}{size}.'
             second = (f"Test: Wilcoxon signed-rank test (V = {_whole(r['v'])}, {r['how']}), which uses ranks, so it "
@@ -2546,7 +2554,7 @@ class StatTestWords:
                                       f"average of {column}", found["p"])
         return self._result_table(row)
 
-    def _z_test(self, step, column, values, value, sd, based_on, alt, up, shown):
+    def _z_test(self, step, column, values, value, sd, based_on, alt, up, shown, level=95):
         """The one-sample z-test with a known standard deviation, from R BSDA::z.test() (statsmodels' ztest
         uses the standard deviation of the values, so it is not this test)."""
         from .._r import r_call
@@ -2557,17 +2565,17 @@ class StatTestWords:
             raise SimplydataError(f'test_method="z" needs the known standard deviation, such as standard_deviation=10 '
                                   f'(known beforehand, not worked out from "{column}").')
         side = {"two-sided": "two.sided", "greater": "greater", "less": "less"}[alt]
-        found = r_call("z <- BSDA::z.test(x, mu = mu, sigma.x = s, alternative = side); "
+        found = r_call("z <- BSDA::z.test(x, mu = mu, sigma.x = s, alternative = side, conf.level = lv); "
                        "list(z = unname(z$statistic), p = z$p.value, ci = as.numeric(z$conf.int))", packages=("BSDA",),
                        what="the z-test with a known standard deviation (R BSDA::z.test())",
                        python_note="statsmodels ztest uses the standard deviation of the values, not a known one",
-                       x=values, mu=value, s=float(sd), side=side)
+                       x=values, mu=value, s=float(sd), side=side, lv=level / 100)
         z, p = float(np.asarray(found["z"])[0]), float(np.asarray(found["p"])[0])
         low, high = (float(v) for v in np.asarray(found["ci"], dtype=float))
         mean = float(values.mean())
         diff = mean - value
         print(f'The average "{column}" is {_num(mean)}, which is {_num(abs(diff))} {"higher" if diff > 0 else "lower"} '
-              f"than {shown} ({'' if up is None else 'one-sided '}95 % CI of the average {_interval_words(low, high)}).")
+              f"than {shown} ({'' if up is None else 'one-sided '}{level:g} % CI of the average {_interval_words(low, high)}).")
         if_none = f"the average were truly {shown}" if up is None else (
             f"the average were truly not {'above' if up == 'average' else 'below'} {shown}")
         print(_p_sentence(p, if_none, "a difference this big or bigger", f"that the average is {shown}"))
@@ -2581,7 +2589,8 @@ class StatTestWords:
         return self._result_table({"test": "one-sample z-test", "what it compares": f'the average of "{column}" against '
                                    f"{shown}", "statistic name": "z", "statistic": z, "p-value": p,
                                    "known standard deviation": float(sd), "average": mean,
-                                   "average 95 % CI low": low, "average 95 % CI high": high, "rows": len(values)})
+                                   f"average {level:g} % CI low": low, f"average {level:g} % CI high": high,
+                                   "rows": len(values)})
 
     # ------------------------------------------------------------------ compare_counts_of
     @friendly(renamed={"test": "test_method", "bayesian": ("test_method", {True: "bayesian", False: None}),
