@@ -60,7 +60,11 @@ def test_percentiles_and_weighted_summaries_keep_the_name_too(capsys):
 
 
 def test_a_summary_with_several_measures_points_to_the_column_that_holds_the_values():
+    # find_average_of(interval=) now keeps "marks" (owner, 2026-12-02, rank 26), so the chain goes on; the pointer is
+    # checked on find_interval_of with no groups, which still names its value column after the measure
     interval = quiet(marks().find_average_of, "marks", for_each_group_in="class", interval=95)
+    quiet(interval.sort_by, "marks")
+    interval = quiet(marks().find_interval_of, "marks", "average", resamples=99)
     with pytest.raises(SimplydataError) as stop:
         interval.sort_by("marks")
     said = str(stop.value)

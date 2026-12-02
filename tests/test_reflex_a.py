@@ -275,3 +275,24 @@ def test_find_summary_of_puts_the_group_column_first(fast):
     assert one["class"].tolist() == want["class"].tolist()
     assert one["average"].tolist() == pytest.approx(want["mean"].tolist(), rel=1e-12)
     assert one["count"].tolist() == want["count"].tolist()
+
+
+# ---------------------------------------------------------------- rank 26: interval= never renames the value column
+# owner's decision 2026-12-02 (rank 26): "marks", "marks 95 % CI low", "marks 95 % CI high", the level following
+# interval=, with and without for_each_group_in=
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("word, args, pandas_way", [
+    ("find_average_of", (), lambda s: s.mean()),
+    ("find_median_of", (), lambda s: s.median()),
+    ("find_percentile_of", (90,), lambda s: s.quantile(0.9)),
+])
+def test_interval_keeps_the_plain_column_name(fast, word, args, pandas_way):
+    table = _marks(fast)
+    frame = table.as_pandas()
+    with sdata.hide_answer_lines():
+        grouped = getattr(table, word)("marks", *args, for_each_group_in="class", interval=95).as_pandas()
+        whole = getattr(table, word)("marks", *args, interval=90).as_pandas()
+    assert list(grouped.columns) == ["class", "marks", "marks 95 % CI low", "marks 95 % CI high", "count"]
+    assert list(whole.columns) == ["marks", "marks 90 % CI low", "marks 90 % CI high", "count"]
+    assert grouped["marks"].tolist() == pytest.approx(pandas_way(frame.groupby("class")["marks"]).tolist(), rel=1e-12)
+    assert whole["marks"][0] == pytest.approx(pandas_way(frame["marks"]), rel=1e-12)

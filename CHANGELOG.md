@@ -36,6 +36,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   `df.median(numeric_only=True)` and so on); `for_each_group_in=` works too. Owner's decision 2026-12-02 (rank 4).
 - `find_summary_of(for_each_group_in=)` puts the group column(s) first, then `"column"`, then the measures
   (`["class", "column", "average", ...]`), as every grouped result. Owner's decision 2026-12-02 (rank 7).
+- Adding `interval=` to `find_average_of`, `find_median_of`, `find_percentile_of` or `find_standard_deviation_of`
+  no longer renames the value column: `"marks"`, `"marks 95 % CI low"`, `"marks 95 % CI high"` (the level follows
+  `interval=`), with or without `for_each_group_in=`, so the next word in a chain finds `"marks"`. Owner's decision
+  2026-12-02 (rank 26).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

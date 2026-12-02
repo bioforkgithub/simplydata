@@ -30,9 +30,9 @@ def frame(result):
 def test_average_interval(marks, capsys):
     got = frame(marks.find_average_of("marks", for_each_group_in="class", interval=95))
     # R: t.test(m$marks[m$class == "A"])$conf.int (and B, C)
-    assert got["average of marks 95 % CI low"].tolist() == pytest.approx(
+    assert got["marks 95 % CI low"].tolist() == pytest.approx(  # owner, 2026-12-02, rank 26
         [64.9994097456, 56.88642231031, 51.55951455139], rel=1e-10)
-    assert got["average of marks 95 % CI high"].tolist() == pytest.approx(
+    assert got["marks 95 % CI high"].tolist() == pytest.approx(
         [78.66725692107, 71.66913324524, 65.66270767083], rel=1e-10)
     assert got["count"].tolist() == [18, 18, 18]
     assert "t interval, as R t.test()" in capsys.readouterr().out
@@ -44,22 +44,22 @@ def test_average_interval(marks, capsys):
 def test_median_and_percentile_interval(marks, capsys):
     got = frame(marks.find_median_of("marks", for_each_group_in="class", interval=95))
     # R: DescTools::MedianCI(x, method = "exact") per class: 61-81, 57-74, 48-71
-    assert got["median of marks 95 % CI low"].tolist() == [61, 57, 48]
-    assert got["median of marks 95 % CI high"].tolist() == [81, 74, 71]
+    assert got["marks 95 % CI low"].tolist() == [61, 57, 48]  # owner, 2026-12-02, rank 26
+    assert got["marks 95 % CI high"].tolist() == [81, 74, 71]
     # R: DescTools::QuantileCI(m$marks, probs = 0.25, method = "exact"): 54.25, 47 to 59
     got = frame(marks.find_percentile_of("marks", 25, interval=95))
     assert got.iloc[0].tolist()[:3] == [54.25, 47, 59]
     got = frame(marks.find_percentile_of("marks", 90, for_each_group_in="class", interval=95))
-    assert math.isnan(got["percentile 90 of marks 95 % CI high"][0])  # R QuantileCI: NA too
+    assert math.isnan(got["marks 95 % CI high"][0])  # R QuantileCI: NA too
     assert "too few values for an upper end" in capsys.readouterr().out
 
 
 def test_standard_deviation_interval(marks, needs_r):
     got = frame(marks.find_standard_deviation_of("marks", for_each_group_in="class", interval=95))
     # R: sqrt(DescTools::VarCI(x, method = "classic")) per class
-    assert got["standard deviation of marks 95 % CI low"].tolist() == pytest.approx(
+    assert got["marks 95 % CI low"].tolist() == pytest.approx(
         [10.31210965379, 11.15325143633, 10.64056921688], rel=1e-10)
-    assert got["standard deviation of marks 95 % CI high"].tolist() == pytest.approx(
+    assert got["marks 95 % CI high"].tolist() == pytest.approx(
         [20.60180273904, 22.28225782159, 21.25800785649], rel=1e-10)
 
 

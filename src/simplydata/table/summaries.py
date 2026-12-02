@@ -1495,8 +1495,11 @@ class SummaryWords:
                     found = stats.quantile_test(x, q=value, p=p).confidence_interval(level / 100)
                     low, high = found.low, found.high
             rows.append(list(key) + [value, float(low), float(high), n])
-        names = [f"{start} of {column}", f"{start} of {column} {level:g} % CI low",
-                 f"{start} of {column} {level:g} % CI high", "count"]
+        # adding interval= never renames the value column (owner's decision 2026-12-02, rank 26): "marks", "marks 95 %
+        # CI low", "marks 95 % CI high", as without interval=; a column called "count" keeps the long name, since the
+        # result has a "count" column of its own
+        name = column if column != "count" else f"{start} of {column}"
+        names = [name, f"{name} {level:g} % CI low", f"{name} {level:g} % CI high", "count"]
         data = {name: [r[i] for r in rows] for i, name in enumerate(list(groups) + names)}
         table = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
         parts = []
@@ -1515,7 +1518,8 @@ class SummaryWords:
         where = f' for each {_each(groups)}' if groups else ""
         said = kind if share is None else f"{_ordinal(share * 100)} percentile"
         print(f'The {said} of "{column}"{where}, with the values that fit the data ({level:g} % confidence '
-              f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}.")
+              f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}."
+              f"{_holds_each(column, groups, said)}")
         print(f"Interval: {how}.")
         if any(math.isnan(r[-3]) or math.isnan(r[-2]) for r in rows):
             print("Note: an end of the interval is empty where there are too few values to reach that level.")
