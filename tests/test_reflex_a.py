@@ -944,3 +944,56 @@ def test_compare_spreads_of_f_test_level_and_side_are_r_var_test(needs_r):
     assert got["p-value"][0] == pytest.approx(float(np.asarray(want["p"])[0]), rel=1e-9)
     assert [got["ratio 90 % CI low"][0], got["ratio 90 % CI high"][0]] == pytest.approx(
         list(np.asarray(want["ci"], dtype=float)), rel=1e-9)
+
+
+def _farms(fast=False):
+    return sdata.table({"farm": ["a"] * 10 + ["b"] * 10,
+                        "resistant": ["yes"] * 2 + ["no"] * 8 + ["yes"] * 7 + ["no"] * 3}, fast=fast)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("side, alternative", [({"higher": "b"}, "less"), ({"lower": "b"}, "greater"),
+                                               ({"higher": "a"}, "greater")])
+def test_compare_counts_of_fisher_one_sided_is_scipy(fast, side, alternative):
+    from scipy import stats
+
+    with sdata.hide_answer_lines():
+        got = _farms(fast).compare_counts_of("resistant", for_each_group_in="farm", test_method="fisher", sides=1,
+                                             **side).as_pandas()
+    want = stats.fisher_exact([[2, 7], [8, 3]], alternative=alternative)  # rows yes, no; columns a, b
+    assert got["p-value"][0] == pytest.approx(want.pvalue, rel=1e-12)
+    assert got["statistic"][0] == pytest.approx(want.statistic, rel=1e-12)
+    assert got["sides"][0] == f"one-sided: {'b' if alternative == 'less' else 'a'} higher"
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_compare_counts_of_interval_names_the_level(fast):
+    with sdata.hide_answer_lines():
+        got = _farms(fast).compare_counts_of("resistant", for_each_group_in="farm", interval=90).as_pandas()
+    assert "effect size 90 % CI low" in got.columns and "effect size 95 % CI low" not in got.columns
+
+
+@pytest.mark.parametrize("options, said", [
+    ({"sides": 1, "higher": "b"}, 'test_method="fisher", sides=1, higher="b"'),
+    ({"test_method": "g", "sides": 1, "higher": "b"}, 'test_method="g" looks for a difference either way'),
+    ({"test_method": "trend", "in_order": ["a", "b"], "interval": 90}, "prop.trend.test"),
+    ({"show": "cells", "interval": 90}, "standardised residual"),
+])
+def test_compare_counts_of_interval_and_sides_stop_kindly(options, said):
+    with pytest.raises(sdata.SimplydataError, match="cannot be used here") as stop:
+        _farms().compare_counts_of("resistant", for_each_group_in="farm", **options)
+    assert said in str(stop.value)
+
+
+def test_compare_counts_of_interval_is_r_effectsize_at_that_level(needs_r):
+    import numpy as np
+
+    from simplydata._r import r_call
+
+    with sdata.hide_answer_lines():
+        got = _farms().compare_counts_of("resistant", for_each_group_in="farm", interval=90).as_pandas()
+    want = r_call("as.numeric(effectsize::cramers_v(x, adjust = FALSE, ci = 0.9, alternative = 'two.sided')"
+                  "[c('CI_low', 'CI_high')])", packages=("effectsize",),
+                  x=np.array([[8.0, 3.0], [2.0, 7.0]]))  # rows no, yes; columns a, b (sorted, as compare_counts_of)
+    assert [got["effect size 90 % CI low"][0], got["effect size 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(want, dtype=float)), rel=1e-9)

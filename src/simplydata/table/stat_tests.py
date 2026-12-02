@@ -2722,7 +2722,8 @@ class StatTestWords:
     @friendly(renamed={"test": "test_method", "bayesian": ("test_method", {True: "bayesian", False: None}),
                        "between": "for_each_group_in", "for_each": "for_each_group_in", "seed": "with_seed"})
     def compare_counts_of(self, column=None, for_each_group_in=None, test_method=None, in_order=None, p_value_by="formula",
-                          shuffles=9999, with_seed=1, show=None):
+                          shuffles=9999, with_seed=1, show=None, interval=95, sides=2, higher=None, lower=None,
+                          alternative=None):
         """Does how often each value turns up really differ between groups?
 
         table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
@@ -2756,6 +2757,12 @@ class StatTestWords:
         instead of a p-value: R BayesFactor::contingencyTableBF(sampleType = "indepMulti", fixedMargin =
         "rows"), each group's total fixed (the for_each_group_in= groups are the rows), with the
         Gunel-Dickey prior (concentration 1); 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
+        interval=90 sets the level of the interval of Cramer's V (95 by default; R effectsize ci =), as on
+        compare_risks; the column names follow it. The trend test and show="cells" have no interval and stop.
+        sides=1 with higher="B" (or lower=, as on compare_averages_of) asks whether group B has the higher share of
+        the event value (chosen as compare_risks chooses it: yes-like values, else the second in sorted order) with
+        Fisher's exact test on a 2 x 2 table (test_method="fisher", SciPy fisher_exact(alternative=)). The chi-square,
+        G and trend tests look either way and stop; compare_risks(..., sides=1, higher=) also asks it.
         """
         self._one_column_at_a_time("compare_counts_of", column, for_each_group_in=for_each_group_in)
         if self._survey_on():
@@ -2763,6 +2770,8 @@ class StatTestWords:
             return self._survey_compare_counts(column, for_each_group_in)
         step = "compare_counts_of"
         example = 'with sdata.get_example("fruit"): table.compare_counts_of("fruit", for_each_group_in="shop")'
+        level = _interval_level(step, interval, f'table.{step}("fruit", for_each_group_in="shop", interval=90)')
+        sided = _side_given(sides, higher, lower, alternative)
         self._need_name(step, "the column", column, example)
         self._need_name(step, "for_each_group_in=", for_each_group_in, example)
         self._need_columns(column, for_each_group_in)
@@ -2813,14 +2822,43 @@ class StatTestWords:
 
             bayes_words.check_bayes_options(step, [
                 ("in_order=", in_order, None), ("p_value_by=", p_value_by, "formula"),
-                ("shuffles=", shuffles, 9999), ("show=", show, None)])
+                ("shuffles=", shuffles, 9999), ("show=", show, None), ("interval=", interval, 95),
+                ("sides=", sides, 2), ("higher=", higher, None), ("lower=", lower, None),
+                ("alternative=", alternative, None)])
             return bayes_words.counts(self, column, for_each_group_in, [_label(v) for v in rows_of],
                                       [_label(v) for v in cols_of], [_label(k) for k in row_keys],
                                       [_label(k) for k in col_keys], bayes_words.check_seed(with_seed))
         if test_method == "trend":
+            _no_interval(level, "the Cochran-Armitage test (R prop.trend.test()) gives a p-value, not an interval")
+            _no_sides(sided, "the Cochran-Armitage test (R prop.trend.test()) looks for a trend either way")
             return self._trend_test(step, observed, column, for_each_group_in, row_keys, col_keys)
+        if show == "cells":
+            _no_interval(level, 'show="cells" gives the standardised residual of each cell, without intervals')
+        alt, event_row = "two-sided", None
+        if sided:
+            if test_method != "fisher" or observed.shape != (2, 2) or p_value_by != "formula":
+                what = (f'test_method="{test_method}"' if test_method not in (None, "fisher") else
+                        f"the chi-square test" if test_method is None else f"Fisher's test on a {observed.shape[0]} x "
+                        f"{observed.shape[1]} table")
+                _no_sides(sided, f"{what} looks for a difference either way; Fisher's exact test on a 2 x 2 table "
+                                 f'asks the one-sided question: table.{step}("{column}", for_each_group_in='
+                                 f'"{for_each_group_in}", test_method="fisher", sides=1, higher="{_label(col_keys[-1])}")'
+                                 + ", as does compare_risks(..., sides=1, higher=)")
+            from .risk_words import _event_value
+
+            event, event_words = _event_value(step, column, rows_of, None)
+            event_row = row_keys.index(event)
+            alt, up = _direction(step, sides, higher, lower, alternative, {col_keys[0]: "greater", col_keys[1]: "less"},
+                                 f'table.{step}("{column}", for_each_group_in="{for_each_group_in}", test_method="fisher", '
+                                 f'sides=1, higher="{_label(col_keys[-1])}")')
+            down = col_keys[1] if up == col_keys[0] else col_keys[0]
+            alt_words = (f'a higher share of "{column}" = {event_words} in {_label(up)} than in {_label(down)}',
+                         f"{_label(down)}",
+                         _label(up))
         result = self._counts_engine(observed, column, for_each_group_in, test_method, p_value_by=p_value_by, shuffles=int(shuffles),
-                                     seed=int(with_seed), samples_in_columns=True)
+                                     seed=int(with_seed), samples_in_columns=True, level=level,
+                                     alternative=alt, event_row=event_row,
+                                     side_words=alt_words if event_row is not None else None)
         if show == "cells":
             return self._count_cells(observed, column, for_each_group_in, row_keys, col_keys)
         return result
@@ -2880,7 +2918,8 @@ class StatTestWords:
         return self._result_table(row)
 
     def _counts_engine(self, observed, column, for_each, test, what=None, unit="rows", unrelated=None,
-                       p_value_by="formula", shuffles=9999, seed=1, samples_in_columns=False):
+                       p_value_by="formula", shuffles=9999, seed=1, samples_in_columns=False, level=95,
+                       alternative="two-sided", event_row=None, side_words=None):
         """compare_counts on a table of counts (also sdata.compare_counts([[20, 40], [30, 30]])).
 
         samples_in_columns: the groups compared are the columns of observed (compare_counts_of, where the
@@ -2899,7 +2938,7 @@ class StatTestWords:
         expected = chi.expected_freq
         n = int(observed.sum())
         v = float(stats.contingency.association(observed, method="cramer", correction=False))
-        v_ci = interval_only("cramers_v", x=observed.astype(float))
+        v_ci = interval_only("cramers_v", level, x=observed.astype(float))
         two_by_two = observed.shape == (2, 2)
         what = what or f'how often each "{column}" turns up in each "{for_each}"'
         row = {"test": None, "what it compares": what}
@@ -2932,12 +2971,21 @@ class StatTestWords:
             row.update({"test": "Fisher's exact test", "p-value": p})
             second = f"Test: Fisher's exact test on the {size} table (chosen with test_method=), its p-value {how}."
         elif test == "fisher":
-            result = stats.fisher_exact(observed)
+            if event_row is None:
+                result = stats.fisher_exact(observed)
+            else:  # one-sided: the event value's row first, so the odds ratio is the first group's odds over the second's
+                result = stats.fisher_exact(observed[[event_row, 1 - event_row]], alternative=alternative)
             p = float(result.pvalue)
             row.update({"test": "Fisher's exact test", "statistic name": "odds ratio (sample)",
                         "statistic": float(result.statistic), "p-value": p})
             second = ("Test: Fisher's exact test (chosen with test_method=), which gives an exact p-value, so it is safe "
                       "with small counts.")
+            if side_words is not None:
+                looks, other, up = side_words
+                row["sides"] = f"one-sided: {up} higher"
+                second += (" " + _one_sided_sentence(looks, f"a lower share in {up}") + f' As SciPy '
+                           f'fisher_exact(alternative="{alternative}").')
+                unrelated = f"{up} truly had no higher share than {other}"
         elif test == "g":
             g = stats.chi2_contingency(observed, lambda_="log-likelihood", correction=False)
             stat, p, df = float(g.statistic), float(g.pvalue), int(g.dof)
@@ -2981,10 +3029,11 @@ class StatTestWords:
                           f"{shuffles} random tables with the same totals (SciPy, with_seed={seed}), as R "
                           "chisq.test(simulate.p.value = TRUE).")
         row.update({"effect size name": "strength of the link, 0 (none) to 1 (complete) (Cramer's V)",
-                    "effect size": v, "effect size 95 % CI low": v_ci["low"], "effect size 95 % CI high": v_ci["high"],
+                    "effect size": v, f"effect size {level:g} % CI low": v_ci["low"],
+                    f"effect size {level:g} % CI high": v_ci["high"],
                     "rows": n, "smallest expected count": float(expected.min())})
         first = (f"Comparing {what} ({size} table, {n} {unit}): Cramer's V = {_num(v)} (unadjusted; "
-                 + (interval_text(v_ci["low"], v_ci["high"])[2:-1] + "; " if not v_ci["note"] else "")
+                 + (interval_text(v_ci["low"], v_ci["high"], level)[2:-1] + "; " if not v_ci["note"] else "")
                  + "0 means no link, 1 a complete link).")
         # fix batch "silent wrong answers 2": R effectsize 1.0's cramers_v() now corrects for bias by default
         sided = ("", "") if v_ci["note"] else (" with a two-sided interval", ", with a one-sided interval")

@@ -82,6 +82,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   R `var.test(conf.level =)`; rank 19), and `sides=1, higher="B"` (B more spread out) asks a one-sided question with
   `test_method="f"` (R `var.test(alternative =)`), `"ansari"` and `"mood"` (SciPy `alternative=`; rank 29). Levene,
   Bartlett, Fligner-Killeen and O'Brien have neither and stop, saying which test has it. Owner's decisions 2026-12-02.
+- `compare_counts_of`: `interval=90` sets the level of the interval of Cramer's V (R effectsize `ci =`; rank 19), and
+  `sides=1, higher="b"` asks whether group b has the higher share of the event value with Fisher's exact test on a
+  2 x 2 table (SciPy `fisher_exact(alternative=)`; rank 29). The chi-square, G and trend tests and `show="cells"`
+  stop and say why. Owner's decisions 2026-12-02.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
