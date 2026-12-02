@@ -131,8 +131,8 @@ ENTRIES = [
             "along one direction the 1d filter (minimum_filter1d), with the edge number repeated."),
     _smooth("percentile", ", window=3, percentile=90",
             'ndimage.percentile_filter(g, 90, size=3, mode="reflect", axes=(0, 1))'),
-    _smooth("rank", ", window=3, rank=2", 'ndimage.rank_filter(g, 1, size=3, mode="reflect", axes=(0, 1))',
-            "rank= counts from 1 (SciPy's rank from 0), in a window of 3 x 3 cells."),
+    _smooth("rank", ", window=3, rank=1", 'ndimage.rank_filter(g, 1, size=3, mode="reflect", axes=(0, 1))',
+            "rank= counts from 0, as SciPy's rank does, in a window of 3 x 3 cells."),
     _smooth("summary", ", window=3, summary=\"range\"",
             'ndimage.vectorized_filter(g, np.ptp, size=3, mode="reflect", axes=(0, 1))'),
     _smooth("fourier gaussian", ", width=1", "np.fft.ifft2(ndimage.fourier_gaussian(np.fft.fft2(g), sigma=1)).real",
@@ -181,7 +181,7 @@ ENTRIES = [
     _binary("keep patches with points", "seeds = np.zeros(mask.shape, dtype=bool)\n"
                                         "            seeds[1, 1] = True\n"
                                         "            ndimage.binary_propagation(seeds, structure=s, mask=mask)",
-            ", starting_points=[[2, 2]]"),
+            ", starting_points=[[1, 1]]"),
     Entry(
         word="grid.change_patch_shapes", option="is_above=",
         ours=f"""
@@ -223,11 +223,11 @@ ENTRIES = [
             # find_each_patch_that(is_above=2, show=["biggest", "where biggest", "standard deviation", "range"])
             low, high, where_low, where_high = ndimage.extrema(g, labels, np.arange(1, n + 1))   # (1)
             spread = ndimage.labeled_comprehension(g, labels, np.arange(1, n + 1), np.ptp, float, np.nan)
-            [r + 1 for r, c in where_high] + spread.tolist()
+            [r for r, c in where_high] + spread.tolist()
         """},
         compare="value",
         tolerance=1e-12,
-        choices=("positions count from 1; the standard deviation has n in the bottom (ndimage.standard_deviation, "
+        choices=("positions count from 0, as SciPy gives them; the standard deviation has n in the bottom (ndimage.standard_deviation, "
                  "as NumPy).",),
         also="simplydata also adds each value as a column of the patch table, with the patch's cells, total and "
              "centre.",
@@ -241,7 +241,7 @@ ENTRIES = [
         word="grid.split_touching_patches",
         ours="""
             grid = sdata.number_grid([[1, 2, 9, 2, 1], [1, 3, 9, 3, 1], [1, 2, 9, 2, 1]])
-            grid.split_touching_patches(starting_points=[[2, 1], [2, 5]])
+            grid.split_touching_patches(starting_points=[[1, 0], [1, 4]])
         """,
         code={"SciPy": """
             import numpy as np
@@ -249,11 +249,12 @@ ENTRIES = [
             g = np.array([[1, 2, 9, 2, 1], [1, 3, 9, 3, 1], [1, 2, 9, 2, 1]], dtype=np.uint16)
             markers = np.zeros(g.shape, dtype=np.int32)
             markers[1, 0], markers[1, 4] = 1, 2   # (1)
-            # split_touching_patches(starting_points=[[2, 1], [2, 5]])
+            # split_touching_patches(starting_points=[[1, 0], [1, 4]])
             ndimage.watershed_ift(g, markers, structure=ndimage.generate_binary_structure(2, 1))
         """},
         compare="value",
-        choices=("each starting point (from 1) gets its own patch number, in the order given.",),
+        choices=("each starting point (row and column from 0, as in Python) gets its own patch number, 1, 2 ..., "
+                 "in the order given.",),
         also="simplydata also checks the numbers are whole grey levels and says how many cells each patch has.",
     ),
     Entry(
@@ -287,12 +288,12 @@ ENTRIES = [
             from scipy import ndimage
             g = np.array({RAMP}, dtype=float)
             # move_and_stretch_by(formulas={{"row": "row", "column": "column + 0.5*row"}})
-            where = lambda p: (p[0], (p[1] + 1) + 0.5 * (p[0] + 1) - 1)   # (1)
+            where = lambda p: (p[0], p[1] + 0.5 * p[0])                   # (1)
             ndimage.geometric_transform(g, where, order=1, mode="constant", cval=np.nan)
         """},
         compare="value",
         tolerance=1e-12,
-        choices=("the formulas' row and column count from 1, so 1 is added before and taken away after.",),
+        choices=("the formulas' row and column count from 0, as SciPy's positions do, so they go in as they are.",),
         also="simplydata also reads the formulas safely and counts the cells that came from outside.",
     ),
     Entry(
@@ -328,12 +329,12 @@ ENTRIES = [
             from scipy.spatial import Delaunay
             df = pd.read_csv("stations.csv")
             # find_triangles_between_points(x="east", y="north")
-            corners = Delaunay(df[["east", "north"]].to_numpy()).simplices + 1   # (1)
-            pd.DataFrame({"triangle": range(1, len(corners) + 1), "corner 1": corners[:, 0],
+            corners = Delaunay(df[["east", "north"]].to_numpy()).simplices       # (1)
+            pd.DataFrame({"triangle": range(len(corners)), "corner 1": corners[:, 0],
                           "corner 2": corners[:, 1], "corner 3": corners[:, 2]})
         """},
         compare="table",
-        choices=("the corners are the table's rows, counted from 1.",),
+        choices=("the triangles and their corners (the table's rows) count from 0, as SciPy gives them.",),
         also="simplydata also gives the x and y of each corner, and leaves out rows with an empty cell.",
     ),
     Entry(
@@ -351,10 +352,11 @@ ENTRIES = [
             df = pd.read_csv("stations.csv")
             # find_triangles_between_points(x="east", y="north", containing=...)
             mesh = Delaunay(df[["east", "north"]].to_numpy())
-            mesh.find_simplex(np.array([[4000, 1000], [5200, 2500]])) + 1.0   # (1)
+            mesh.find_simplex(np.array([[4000, 1000], [5200, 2500]])).astype(float)   # (1)
         """},
         compare="value",
-        choices=("the triangle numbers count from 1; a point outside every triangle is empty.",),
+        choices=("the triangle numbers count from 0, as SciPy's find_simplex; a point outside every triangle is "
+                 "empty.",),
         also="simplydata also gives the corners of each point's triangle.",
     ),
     Entry(
@@ -414,8 +416,8 @@ ENTRIES = [
             xy = pd.read_csv("stations.csv").head(4)[["east", "north"]].to_numpy()
             # find_distances_between_rows(columns=["east", "north"], measure="minkowski", power=3)
             d = cdist(xy, xy, "minkowski", p=3)   # (1)
-            out = pd.DataFrame(d, columns=["1", "2", "3", "4"])
-            out.insert(0, "row", ["1", "2", "3", "4"])
+            out = pd.DataFrame(d, columns=["0", "1", "2", "3"])
+            out.insert(0, "row", ["0", "1", "2", "3"])
             out
         """},
         compare="table",
@@ -446,18 +448,18 @@ ENTRIES = [
         word="grid.smooth", option='ends="zeros"',
         ours=f"""
             grid = sdata.number_grid({RAMP})
-            grid.smooth(test_method="rank", rank=2, window=3, ends="zeros")
+            grid.smooth(test_method="rank", rank=1, window=3, ends="zeros")
         """,
         code={"SciPy": f"""
             import numpy as np
             from scipy import signal
             g = np.array({RAMP}, dtype=float)
-            # smooth(test_method="rank", rank=2, window=3, ends="zeros")
+            # smooth(test_method="rank", rank=1, window=3, ends="zeros")
             signal.order_filter(g, np.ones((3, 3)), 1)   # (1)
         """},
         compare="value",
         tolerance=1e-12,
-        choices=("rank= counts from 1 (SciPy's rank from 0); the cells outside the grid count as 0.",),
+        choices=("rank= counts from 0, as SciPy's rank does; the cells outside the grid count as 0.",),
         also="simplydata also says what each cell became; undo() gives the grid back.",
     ),
     Entry(

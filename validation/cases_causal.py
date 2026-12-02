@@ -280,10 +280,10 @@ def _cases(Case):
                  r = sdata.table(data).explain("depress2", using="treat", through="job_seek",
                                                allowing_for=["econ_hard", "sex", "age"])
                  r.keep_rows_where("term", is_equal_to="indirect effect (through job_seek)")
-                 ind = r.get_row(1)
+                 ind = r.get_row(0)
                  r.undo()
                  r.keep_rows_where("term", is_equal_to="total effect")
-                 tot = r.get_row(1)
+                 tot = r.get_row(0)
                  # the Monte Carlo error of a mean of 1000 simulated effects: their spread (the 95 % interval of the
                  # draws spans about 3.92 of it) over the square root of 1000
                  {"indirect effect": ind["estimate"], "indirect low": ind["95 % CI low"], "total effect": tot["estimate"],
@@ -346,7 +346,7 @@ def _cases(Case):
                                                                 empty_cells="multiple imputation")
                  t.keep_rows_where("column 1", is_equal_to="Ozone")
                  t.keep_rows_where("column 2", is_equal_to="Temp")
-                 {"r": t.get_cell_at(row=1, column="r")}
+                 {"r": t.get_cell_at(row=0, column="r")}
              """,
              r="""
                  d <- data.frame(Ozone = Ozone, Solar.R = Solar.R, Temp = Temp, Wind = Wind)
@@ -369,10 +369,10 @@ def _cases(Case):
                                                         using=["age", "sex", "ph.karno", "wt.loss"],
                                                         empty_cells="multiple imputation")
                  r.keep_rows_where("term", is_equal_to="sex")
-                 sex = r.get_cell_at(row=1, column="hazard ratio")
+                 sex = r.get_cell_at(row=0, column="hazard ratio")
                  r.undo()
                  r.keep_rows_where("term", is_equal_to="ph.karno")
-                 {"hazard ratio sex": sex, "hazard ratio ph.karno": r.get_cell_at(row=1, column="hazard ratio")}
+                 {"hazard ratio sex": sex, "hazard ratio ph.karno": r.get_cell_at(row=0, column="hazard ratio")}
              """,
              r="""
                  d <- data.frame(time = time, status = as.numeric(status == 2), age = age, sex = sex, ph.karno = ph.karno,

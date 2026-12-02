@@ -10,7 +10,7 @@ Each simplydata word is run on real, published data and compared with the publis
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1020-azure (x86_64) |
+| system | Linux 7.0.0-1018-aws (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.2.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -1966,12 +1966,12 @@ Note: The example of vegan's anosim help; the design check found R 0.258.
 
 ### `table.find_distances_between_rows measure="aitchison"`
 
-**measure="aitchison": mite, cores 1, 2 and 70** (real data; data: mite (vegan))
+**measure="aitchison": mite, cores 0, 1 and 69 (from 0)** (real data; data: mite (vegan))
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 2 | R | 7.52901680609539 | 7.52901680609539 | relative 1e-09 | pass |
-| 1 to 70 | R | 10.6620447965476 | 10.6620447965476 | relative 1e-09 | pass |
+| 0 to 1 | R | 7.52901680609539 | 7.52901680609539 | relative 1e-09 | pass |
+| 0 to 69 | R | 10.6620447965476 | 10.6620447965476 | relative 1e-09 | pass |
 
 ### `table.add_clusters how_many="automatic"`
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527936169711 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736069183374 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774316651783 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193015189776 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877154327308 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215859292291 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208508252163 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.46854977178044 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246182636168 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528084198544 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736178180357 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774140030583 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193065695496 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877240829287 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215628762071 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208616233126 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549536607296 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246679839228 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -3007,12 +3007,12 @@ Note: The picture's lines are R stats::density() of the data and of each set mad
 
 ### `table.show_first_rows`
 
-**the first 3 of Fisher's 150 iris flowers, numbered from 1** (real data; data: iris)
+**the first 3 of Fisher's 150 iris flowers, numbered from 0** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | rows shown | pandas head | 3 | 3 | relative 1e-12 | pass |
-| first row number | pandas head | 1 | 1 | relative 1e-12 | pass |
+| first row number | pandas head | 0 | 0 | relative 1e-12 | pass |
 | sepal length total | pandas head | 14.7 | 14.7 | relative 1e-12 | pass |
 
 ### `table.describe_columns`
@@ -3059,7 +3059,7 @@ Note: The picture's lines are R stats::density() of the data and of each set mad
 
 ### `table.keep_rows_by_position`
 
-**rows 10 to 20 of mtcars** (real data; data: mtcars)
+**the 10th to 20th rows of mtcars (positions 9 to 19)** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -3239,7 +3239,7 @@ Note: The picture's lines are R stats::density() of the data and of each set mad
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | rows found | pandas quantile (linear) and Tukey's rule | 1 | 1 | exact | pass |
-| sum of row numbers | pandas quantile (linear) and Tukey's rule | 30 | 30 | exact | pass |
+| sum of row numbers | pandas quantile (linear) and Tukey's rule | 29 | 29 | exact | pass |
 
 ### `sdata.table`
 
@@ -3932,7 +3932,7 @@ Note: The years run 1875 to 1972 without a gap, so the slope per year equals R's
 |---|---|---|---|---|---|
 | highest peak | Box & Jenkins (1976): July 1960 | 622 | 622 | within 0 (printed rounding) | pass |
 | peaks | SciPy find_peaks(distance=6) | 15 | 15 | exact | pass |
-| first peak (row) | SciPy find_peaks(distance=6) | 7 | 7 | exact | pass |
+| first peak (row) | SciPy find_peaks(distance=6) | 6 | 6 | exact | pass |
 | highest peak | SciPy find_peaks(distance=6) | 622 | 622 | exact | pass |
 
 ### `table.add_nmds`
@@ -6298,17 +6298,17 @@ Note: The Figure is a copy: the note written on it in matplotlib is not on the s
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| runs | pandas (s != s.shift()).cumsum() | 5 | 5 | exact | pass |
-| sum of row x run | pandas (s != s.shift()).cumsum() | 1946 | 1946 | exact | pass |
-| runs | R | 5 | 5 | exact | pass |
-| sum of row x run | R | 1946 | 1946 | exact | pass |
+| last run number | pandas (s != s.shift()).cumsum() - 1 | 4 | 4 | exact | pass |
+| sum of row x run | pandas (s != s.shift()).cumsum() - 1 | 1418 | 1418 | exact | pass |
+| last run number | R | 4 | 4 | exact | pass |
+| sum of row x run | R | 1418 | 1418 | exact | pass |
 
 **mtcars: the runs of automatic and manual cars in the order of the table (a Polars table)** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| runs | Polars rle_id() + 1 | 5 | 5 | exact | pass |
-| sum of row x run | Polars rle_id() + 1 | 1946 | 1946 | exact | pass |
+| last run number | Polars rle_id() | 4 | 4 | exact | pass |
+| sum of row x run | Polars rle_id() | 1418 | 1418 | exact | pass |
 
 ### `table.turn_into_title_case`
 
@@ -6503,17 +6503,17 @@ Note: Polars round_sig_figs takes a half away from 0 (5.25 becomes 5.3); simplyd
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| names with an a | pandas str.find + 1 | 21 | 21 | exact | pass |
-| total of the places | pandas str.find + 1 | 129 | 129 | exact | pass |
+| names with an a | pandas str.find | 21 | 21 | exact | pass |
+| total of the places | pandas str.find | 108 | 108 | exact | pass |
 | names with an a | R | 21 | 21 | exact | pass |
-| total of the places | R | 129 | 129 | exact | pass |
+| total of the places | R | 108 | 108 | exact | pass |
 
 **mtcars: where "a" first comes in each car name (a Polars table)** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| names with an a | Polars str.find + 1 (the names are plain letters, so bytes are characters) | 21 | 21 | exact | pass |
-| total of the places | Polars str.find + 1 (the names are plain letters, so bytes are characters) | 129 | 129 | exact | pass |
+| names with an a | Polars str.find (the names are plain letters, so bytes are characters) | 21 | 21 | exact | pass |
+| total of the places | Polars str.find (the names are plain letters, so bytes are characters) | 108 | 108 | exact | pass |
 
 ### `table.add_column_with_part_of_date part="is month start"`
 
@@ -7267,7 +7267,7 @@ Note: R's image packages (EBImage, imager) are not installed for the study, so S
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | biggest | SciPy ndimage.extrema and standard_deviation | 622 | 622 | relative 1e-12 | pass |
-| row | SciPy ndimage.extrema and standard_deviation | 36 | 36 | relative 1e-12 | pass |
+| row | SciPy ndimage.extrema and standard_deviation | 33 | 33 | relative 1e-12 | pass |
 | spread | SciPy ndimage.extrema and standard_deviation | 75.4864501322668 | 75.4864501322668 | relative 1e-12 | pass |
 
 Note: R's image packages (EBImage, imager) are not installed for the study, so SciPy itself is the reference.
@@ -7300,11 +7300,11 @@ Note: R deldir is not among the R packages the study installs, so SciPy itself i
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| row 1 to 2 | SciPy spatial.distance.cdist (minkowski) | 63.2220267184647 | 63.2220267184647 | relative 1e-12 | pass |
-| row 4 to 5 | SciPy spatial.distance.cdist (minkowski) | 154.01024556561 | 154.01024556561 | relative 1e-12 | pass |
+| row 0 to 1 | SciPy spatial.distance.cdist (minkowski) | 63.2220267184647 | 63.2220267184647 | relative 1e-12 | pass |
+| row 3 to 4 | SciPy spatial.distance.cdist (minkowski) | 154.01024556561 | 154.01024556561 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.cdist (minkowski) | 3985.66125587882 | 3985.66125587882 | relative 1e-12 | pass |
-| row 1 to 2 | R | 63.2220267184647 | 63.2220267184647 | relative 1e-12 | pass |
-| row 4 to 5 | R | 154.01024556561 | 154.01024556561 | relative 1e-12 | pass |
+| row 0 to 1 | R | 63.2220267184647 | 63.2220267184647 | relative 1e-12 | pass |
+| row 3 to 4 | R | 154.01024556561 | 154.01024556561 | relative 1e-12 | pass |
 | total | R | 3985.66125587882 | 3985.66125587882 | relative 1e-12 | pass |
 
 ### `grid.break_down test_method="cs"`
@@ -7837,8 +7837,8 @@ Note: R's image packages (EBImage, imager) are not installed for the study, so S
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| total | SciPy (np.nan_to_num) | 27581 | 27581 | relative 1e-12 | pass |
-| row 3 column 5 | SciPy (np.nan_to_num) | 188.5 | 188.5 | relative 1e-12 | pass |
+| total | SciPy (np.nan_to_num) | 29181.5 | 29181.5 | relative 1e-12 | pass |
+| row 3 column 5 | SciPy (np.nan_to_num) | 178 | 178 | relative 1e-12 | pass |
 | row 12 column 12 | SciPy (np.nan_to_num) | 0 | 0 | relative 1e-12 | pass |
 
 Note: R's image packages (EBImage, imager) are not installed for the study, so SciPy itself is the reference.
@@ -7861,8 +7861,8 @@ Note: R's image packages (EBImage, imager) are not installed for the study, so S
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy Delaunay.find_simplex | 155 | 155 | exact | pass |
-| second | SciPy Delaunay.find_simplex | 219 | 219 | exact | pass |
+| first | SciPy Delaunay.find_simplex | 154 | 154 | exact | pass |
+| second | SciPy Delaunay.find_simplex | 218 | 218 | exact | pass |
 
 Note: R deldir is not among the R packages the study installs, so SciPy itself is the reference.
 
@@ -7969,16 +7969,16 @@ Note: The regions on a sphere cover all of it, so their areas add up to 4 pi r s
 
 ### `nums.find_positions_where`
 
-**AirPassengers: the months with more than 500 passengers (their positions from 1)** (real data; data: AirPassengers)
+**AirPassengers: the months with more than 500 passengers (their positions from 0)** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | how many | NumPy flatnonzero | 7 | 7 | relative 1e-12 | pass |
-| first | NumPy flatnonzero | 116 | 116 | relative 1e-12 | pass |
-| total of the positions | NumPy flatnonzero | 929 | 929 | relative 1e-12 | pass |
+| first | NumPy flatnonzero | 115 | 115 | relative 1e-12 | pass |
+| total of the positions | NumPy flatnonzero | 922 | 922 | relative 1e-12 | pass |
 | how many | R | 7 | 7 | relative 1e-12 | pass |
-| first | R | 116 | 116 | relative 1e-12 | pass |
-| total of the positions | R | 929 | 929 | relative 1e-12 | pass |
+| first | R | 115 | 115 | relative 1e-12 | pass |
+| total of the positions | R | 922 | 922 | relative 1e-12 | pass |
 
 ### `nums.keep_numbers_also_in`
 
@@ -8063,12 +8063,12 @@ Note: The regions on a sphere cover all of it, so their areas add up to 4 pi r s
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | NumPy argsort | 31 | 31 | relative 1e-12 | pass |
-| second | NumPy argsort | 29 | 29 | relative 1e-12 | pass |
-| third | NumPy argsort | 7 | 7 | relative 1e-12 | pass |
-| first | R | 31 | 31 | relative 1e-12 | pass |
-| second | R | 29 | 29 | relative 1e-12 | pass |
-| third | R | 7 | 7 | relative 1e-12 | pass |
+| first | NumPy argsort | 30 | 30 | relative 1e-12 | pass |
+| second | NumPy argsort | 28 | 28 | relative 1e-12 | pass |
+| third | NumPy argsort | 6 | 6 | relative 1e-12 | pass |
+| first | R | 30 | 30 | relative 1e-12 | pass |
+| second | R | 28 | 28 | relative 1e-12 | pass |
+| third | R | 6 | 6 | relative 1e-12 | pass |
 
 ### `nums.sort then_by=`
 
@@ -8089,11 +8089,11 @@ Note: The regions on a sphere cover all of it, so their areas add up to 4 pi r s
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first of 3 | NumPy unique_all | 4 | 4 | relative 1e-12 | pass |
-| first of 5 | NumPy unique_all | 27 | 27 | relative 1e-12 | pass |
+| first of 3 | NumPy unique_all | 3 | 3 | relative 1e-12 | pass |
+| first of 5 | NumPy unique_all | 26 | 26 | relative 1e-12 | pass |
 | count of 4 | NumPy unique_all | 12 | 12 | relative 1e-12 | pass |
-| first of 3 | R | 4 | 4 | relative 1e-12 | pass |
-| first of 5 | R | 27 | 27 | relative 1e-12 | pass |
+| first of 3 | R | 3 | 3 | relative 1e-12 | pass |
+| first of 5 | R | 26 | 26 | relative 1e-12 | pass |
 | count of 4 | R | 12 | 12 | relative 1e-12 | pass |
 
 ### `nums.change_angles_to remove_jumps=`
@@ -8116,11 +8116,11 @@ Note: R has no unwrap in base; the angles run on smoothly by construction, (i - 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | how many | NumPy argwhere | 7 | 7 | relative 1e-12 | pass |
-| first year | NumPy argwhere | 10 | 10 | relative 1e-12 | pass |
-| total of the months | NumPy argwhere | 53 | 53 | relative 1e-12 | pass |
+| first year | NumPy argwhere | 9 | 9 | relative 1e-12 | pass |
+| total of the months | NumPy argwhere | 46 | 46 | relative 1e-12 | pass |
 | how many | R | 7 | 7 | relative 1e-12 | pass |
-| first year | R | 10 | 10 | relative 1e-12 | pass |
-| total of the months | R | 53 | 53 | relative 1e-12 | pass |
+| first year | R | 9 | 9 | relative 1e-12 | pass |
+| total of the months | R | 46 | 46 | relative 1e-12 | pass |
 
 ### `grid.multiply_as_matrix_by`
 
@@ -8304,12 +8304,12 @@ Note: The basis itself is fixed only up to a rotation, so the projection q q' is
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first car | NumPy unique_inverse | 2 | 2 | relative 1e-12 | pass |
-| fourth car | NumPy unique_inverse | 1 | 1 | relative 1e-12 | pass |
-| total | NumPy unique_inverse | 54 | 54 | relative 1e-12 | pass |
-| first car | R | 2 | 2 | relative 1e-12 | pass |
-| fourth car | R | 1 | 1 | relative 1e-12 | pass |
-| total | R | 54 | 54 | relative 1e-12 | pass |
+| first car | NumPy unique_inverse | 1 | 1 | relative 1e-12 | pass |
+| fourth car | NumPy unique_inverse | 0 | 0 | relative 1e-12 | pass |
+| total | NumPy unique_inverse | 22 | 22 | relative 1e-12 | pass |
+| first car | R | 1 | 1 | relative 1e-12 | pass |
+| fourth car | R | 0 | 0 | relative 1e-12 | pass |
+| total | R | 22 | 22 | relative 1e-12 | pass |
 
 ### `nums.replace_numbers_where at_positions=`
 
@@ -8403,7 +8403,7 @@ Note: Base R has no fast Hankel transform (FFTLog), so the check is against SciP
 
 ### `sdata.number_grid from_formula=`
 
-**AirPassengers as 12 years x 12 months, times the grid row x column: the weighted totals** (real data; data: AirPassengers)
+**AirPassengers as 12 years x 12 months, times the grid (row + 1) x (column + 1), rows and columns counted from 0: the weighted totals** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -8670,7 +8670,7 @@ Note: R isoreg() fits a curve that rises; minus the fit to minus mpg is the curv
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first place | SciPy optimize.quadratic_assignment (FAQ) | 2 | 2 | exact | pass |
+| first place | SciPy optimize.quadratic_assignment (FAQ) | 1 | 1 | exact | pass |
 | items | SciPy optimize.quadratic_assignment (FAQ) | 6 | 6 | exact | pass |
 
 Note: The quadratic assignment problem is hard, so there is no exact answer to compare with; R has no common equivalent. The check is that simplydata makes SciPy's call.
@@ -11572,7 +11572,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_row_step`
 
-**add: do_row_step("add", row=3, times=-2, of_row=1) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**add: do_row_step("add", row=2, times=-2, of_row=0) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11588,7 +11588,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_row_step name="swap"`
 
-**swap: do_row_step("swap", rows=[1, 3]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**swap: do_row_step("swap", rows=[0, 2]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11613,7 +11613,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_row_step name="multiply"`
 
-**multiply: do_row_step("multiply", row=2, by=0.5) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**multiply: do_row_step("multiply", row=1, by=0.5) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11629,7 +11629,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_row_step name="reorder"`
 
-**reorder: do_row_step("reorder", order=[2, 3, 1]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**reorder: do_row_step("reorder", order=[1, 2, 0]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11645,7 +11645,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_column_step`
 
-**add: do_column_step("add", column=2, times=3, of_column=3) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**add: do_column_step("add", column=1, times=3, of_column=2) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11661,7 +11661,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_column_step name="swap"`
 
-**swap: do_column_step("swap", columns=[1, 2]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**swap: do_column_step("swap", columns=[0, 1]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11686,7 +11686,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_column_step name="multiply"`
 
-**multiply: do_column_step("multiply", column=1, by=-1) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**multiply: do_column_step("multiply", column=0, by=-1) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11702,7 +11702,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.do_column_step name="reorder"`
 
-**reorder: do_column_step("reorder", order=[3, 1, 2]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
+**reorder: do_column_step("reorder", order=[2, 0, 1]) on AirPassengers' first 3 years x 3 months** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -11780,24 +11780,24 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.find_fact name="cofactor"`
 
-**the cofactor of row 1, column 2 of the iris correlations** (real data; data: iris)
+**the cofactor of row 0, column 1 of the iris correlations** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| cell 1 | NumPy det of the grid without row 1 and column 2, with the sign (-1)**(1 + 2) | -0.0196493052235801 | -0.0196493052235801 | relative 1e-12 | pass |
+| cell 1 | NumPy det of the grid without row 0 and column 1, with the sign (-1)**(0 + 1) | -0.0196493052235801 | -0.0196493052235801 | relative 1e-12 | pass |
 
 ### `grid.find_fact name="minor"`
 
-**the minor of row 3, column 3 of the iris correlations** (real data; data: iris)
+**the minor of row 2, column 2 of the iris correlations** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| cell 1 | NumPy det of the grid without row 3 and column 3 | 0.253518580309529 | 0.25351858030953 | relative 1e-12 | pass |
+| cell 1 | NumPy det of the grid without row 2 and column 2 | 0.253518580309529 | 0.25351858030953 | relative 1e-12 | pass |
 | cell 1 | R | 0.253518580309529 | 0.253518580309529 | relative 1e-09 | pass |
 
 ### `grid.find_fact name="minor grid"`
 
-**the grid left of the iris correlations without row 2 and column 4** (real data; data: iris)
+**the grid left of the iris correlations without row 1 and column 3** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -12119,7 +12119,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.add_rows before_row=`
 
-**before_row=2: the fourth year of AirPassengers put between the first two** (real data; data: AirPassengers)
+**before_row=1: the fourth year of AirPassengers put between the first two** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -12181,7 +12181,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.add_columns before_column=`
 
-**before_column=1: the fourth month of AirPassengers put first** (real data; data: AirPassengers)
+**before_column=0: the fourth month of AirPassengers put first** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -12446,7 +12446,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `nums.keep_numbers_by_position`
 
-**months 13 to 24 (1950) of AirPassengers** (real data; data: AirPassengers)
+**the 13th to 24th months (1950) of AirPassengers (positions 12 to 23)** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -12649,7 +12649,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.get_column`
 
-**the 150 iris petal lengths, column 3 of the grid** (real data; data: iris)
+**the 150 iris petal lengths, column 2 of the grid (the third)** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -12673,7 +12673,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.keep_rows_by_position`
 
-**rows 51 to 100 of the iris grid: the versicolor flowers** (real data; data: iris)
+**the 51st to 100th rows of the iris grid (positions 50 to 99): the versicolor flowers** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -12684,7 +12684,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.keep_columns_by_position`
 
-**columns 3 to 4 of the iris grid: the petals** (real data; data: iris)
+**the 3rd and 4th columns of the iris grid (positions 2 to 3): the petals** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -12706,7 +12706,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `grid.remove_columns_by_position`
 
-**columns 1 and 3 (the lengths) removed from the iris grid** (real data; data: iris)
+**columns 0 and 2 (the lengths, the 1st and 3rd) removed from the iris grid** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -16814,50 +16814,50 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 ### `nums.find_where_biggest`
 
-**AirPassengers: the month (counting from 1) with the most passengers** (real data; data: AirPassengers)
+**AirPassengers: the month (counting from 0) with the most passengers** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| position | NumPy argmax + 1 | 139 | 139 | exact | pass |
-| position | R | 139 | 139 | exact | pass |
+| position | NumPy argmax | 138 | 138 | exact | pass |
+| position | R | 138 | 138 | exact | pass |
 
 **AirPassengers: the busiest month of each year (over the months)** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 0 | NumPy | 7 | 7 | exact | pass |
-| 1 | NumPy | 7 | 7 | exact | pass |
-| 2 | NumPy | 7 | 7 | exact | pass |
-| 3 | NumPy | 8 | 8 | exact | pass |
-| 4 | NumPy | 8 | 8 | exact | pass |
-| 5 | NumPy | 7 | 7 | exact | pass |
-| 6 | NumPy | 7 | 7 | exact | pass |
-| 7 | NumPy | 7 | 7 | exact | pass |
-| 8 | NumPy | 8 | 8 | exact | pass |
-| 9 | NumPy | 8 | 8 | exact | pass |
-| 10 | NumPy | 8 | 8 | exact | pass |
-| 11 | NumPy | 7 | 7 | exact | pass |
-| 0 | R | 7 | 7 | relative 1e-12 | pass |
-| 1 | R | 7 | 7 | relative 1e-12 | pass |
-| 2 | R | 7 | 7 | relative 1e-12 | pass |
-| 3 | R | 8 | 8 | relative 1e-12 | pass |
-| 4 | R | 8 | 8 | relative 1e-12 | pass |
-| 5 | R | 7 | 7 | relative 1e-12 | pass |
-| 6 | R | 7 | 7 | relative 1e-12 | pass |
-| 7 | R | 7 | 7 | relative 1e-12 | pass |
-| 8 | R | 8 | 8 | relative 1e-12 | pass |
-| 9 | R | 8 | 8 | relative 1e-12 | pass |
-| 10 | R | 8 | 8 | relative 1e-12 | pass |
-| 11 | R | 7 | 7 | relative 1e-12 | pass |
+| 0 | NumPy | 6 | 6 | exact | pass |
+| 1 | NumPy | 6 | 6 | exact | pass |
+| 2 | NumPy | 6 | 6 | exact | pass |
+| 3 | NumPy | 7 | 7 | exact | pass |
+| 4 | NumPy | 7 | 7 | exact | pass |
+| 5 | NumPy | 6 | 6 | exact | pass |
+| 6 | NumPy | 6 | 6 | exact | pass |
+| 7 | NumPy | 6 | 6 | exact | pass |
+| 8 | NumPy | 7 | 7 | exact | pass |
+| 9 | NumPy | 7 | 7 | exact | pass |
+| 10 | NumPy | 7 | 7 | exact | pass |
+| 11 | NumPy | 6 | 6 | exact | pass |
+| 0 | R | 6 | 6 | relative 1e-12 | pass |
+| 1 | R | 6 | 6 | relative 1e-12 | pass |
+| 2 | R | 6 | 6 | relative 1e-12 | pass |
+| 3 | R | 7 | 7 | relative 1e-12 | pass |
+| 4 | R | 7 | 7 | relative 1e-12 | pass |
+| 5 | R | 6 | 6 | relative 1e-12 | pass |
+| 6 | R | 6 | 6 | relative 1e-12 | pass |
+| 7 | R | 6 | 6 | relative 1e-12 | pass |
+| 8 | R | 7 | 7 | relative 1e-12 | pass |
+| 9 | R | 7 | 7 | relative 1e-12 | pass |
+| 10 | R | 7 | 7 | relative 1e-12 | pass |
+| 11 | R | 6 | 6 | relative 1e-12 | pass |
 
 ### `nums.find_where_smallest`
 
-**Lake Huron: the year (counting from 1) with the lowest level** (real data; data: Lake Huron)
+**Lake Huron: the year (counting from 0) with the lowest level** (real data; data: Lake Huron)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| position | NumPy argmin + 1 | 90 | 90 | exact | pass |
-| position | R | 90 | 90 | exact | pass |
+| position | NumPy argmin | 89 | 89 | exact | pass |
+| position | R | 89 | 89 | exact | pass |
 
 ### `nums.make_pair_table_with`
 
@@ -18532,7 +18532,7 @@ Note: R's fft has no shift; the R line puts the negative frequencies first, as f
 
 ### `block.remove_by_position_in`
 
-**iris: without versicolor (species 2)** (real data; data: iris)
+**iris: without versicolor (species position 1, the second)** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -53170,11 +53170,11 @@ Note: Named directions line up by name: the averages (species x measurement) are
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| patches | SciPy ndimage.label, sum_labels and center_of_mass (from 1) | 3 | 3 | relative 1e-12 | pass |
-| cells | SciPy ndimage.label, sum_labels and center_of_mass (from 1) | 28 | 28 | relative 1e-12 | pass |
-| biggest total | SciPy ndimage.label, sum_labels and center_of_mass (from 1) | 11770 | 11770 | relative 1e-12 | pass |
-| centre rows | SciPy ndimage.label, sum_labels and center_of_mass (from 1) | 34.1 | 34.1 | relative 1e-12 | pass |
-| centre columns | SciPy ndimage.label, sum_labels and center_of_mass (from 1) | 20 | 20 | relative 1e-12 | pass |
+| patches | SciPy ndimage.label, sum_labels and center_of_mass | 3 | 3 | relative 1e-12 | pass |
+| cells | SciPy ndimage.label, sum_labels and center_of_mass | 28 | 28 | relative 1e-12 | pass |
+| biggest total | SciPy ndimage.label, sum_labels and center_of_mass | 11770 | 11770 | relative 1e-12 | pass |
+| centre rows | SciPy ndimage.label, sum_labels and center_of_mass | 31.1 | 31.1 | relative 1e-12 | pass |
+| centre columns | SciPy ndimage.label, sum_labels and center_of_mass | 17 | 17 | relative 1e-12 | pass |
 
 ### `grid.change_size_to`
 
@@ -53240,11 +53240,11 @@ Note: Named directions line up by name: the averages (species x measurement) are
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| row 1 to 153 | SciPy spatial.distance.cdist | 3964.44308825338 | 3964.44308825338 | relative 1e-12 | pass |
-| row 5 to 155 | SciPy spatial.distance.cdist | 3212.78695216474 | 3212.78695216474 | relative 1e-12 | pass |
+| row 0 to 152 | SciPy spatial.distance.cdist | 3964.44308825338 | 3964.44308825338 | relative 1e-12 | pass |
+| row 4 to 154 | SciPy spatial.distance.cdist | 3212.78695216474 | 3212.78695216474 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.cdist | 54299.9379071537 | 54299.9379071537 | relative 1e-12 | pass |
-| row 1 to 153 | R | 3964.44308825338 | 3964.44308825338 | relative 1e-12 | pass |
-| row 5 to 155 | R | 3212.78695216474 | 3212.78695216474 | relative 1e-12 | pass |
+| row 0 to 152 | R | 3964.44308825338 | 3964.44308825338 | relative 1e-12 | pass |
+| row 4 to 154 | R | 3212.78695216474 | 3212.78695216474 | relative 1e-12 | pass |
 | total | R | 54299.9379071537 | 54299.9379071537 | relative 1e-12 | pass |
 
 ### `table.find_fence_around`
@@ -53713,7 +53713,7 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | D total | SciPy linalg.ldl | 2.18064106331972 | 2.18064106331972 | relative 1e-12 | pass |
-| first in row order | SciPy linalg.ldl | 1 | 1 | relative 1e-12 | pass |
+| first in row order | SciPy linalg.ldl | 0 | 0 | relative 1e-12 | pass |
 | multiplied back | SciPy linalg.ldl | 1 | 1 | relative 1e-12 | pass |
 
 **test_method="hessenberg": AirPassengers as 12 x 12, Q times H times Q turned** (real data; data: AirPassengers)
@@ -53837,11 +53837,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (correlation) | 0.0102193838944485 | 0.0102193838944485 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (correlation) | 0.10493494098282 | 0.10493494098282 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (correlation) | 0.0102193838944485 | 0.0102193838944485 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (correlation) | 0.10493494098282 | 0.10493494098282 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (correlation) | 33.6435981007593 | 33.6435981007593 | relative 1e-12 | pass |
-| 1 to 3 | R | 0.0102193838944485 | 0.0102193838944489 | relative 1e-09 | pass |
-| 5 to 20 | R | 0.10493494098282 | 0.10493494098282 | relative 1e-09 | pass |
+| 0 to 2 | R | 0.0102193838944485 | 0.0102193838944489 | relative 1e-09 | pass |
+| 4 to 19 | R | 0.10493494098282 | 0.10493494098282 | relative 1e-09 | pass |
 | total | R | 33.6435981007593 | 33.6435981007593 | relative 1e-09 | pass |
 
 ### `table.find_distances_between_rows measure="squared euclidean"`
@@ -53850,11 +53850,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (sqeuclidean) | 3014.955 | 3014.955 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (sqeuclidean) | 95826.265325 | 95826.265325 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (sqeuclidean) | 3014.955 | 3014.955 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (sqeuclidean) | 95826.265325 | 95826.265325 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (sqeuclidean) | 39896797.750072 | 39896797.750072 | relative 1e-12 | pass |
-| 1 to 3 | R | 3014.955 | 3014.955 | relative 1e-09 | pass |
-| 5 to 20 | R | 95826.265325 | 95826.265325 | relative 1e-09 | pass |
+| 0 to 2 | R | 3014.955 | 3014.955 | relative 1e-09 | pass |
+| 4 to 19 | R | 95826.265325 | 95826.265325 | relative 1e-09 | pass |
 | total | R | 39896797.750072 | 39896797.750072 | relative 1e-09 | pass |
 
 ### `table.find_distances_between_rows measure="standardized euclidean"`
@@ -53863,11 +53863,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (seuclidean) | 3.24306438935646 | 3.24306438935646 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (seuclidean) | 6.23302262625774 | 6.23302262625774 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (seuclidean) | 3.24306438935646 | 3.24306438935646 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (seuclidean) | 6.23302262625774 | 6.23302262625774 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (seuclidean) | 4308.56945779193 | 4308.56945779193 | relative 1e-12 | pass |
-| 1 to 3 | R | 3.24306438935646 | 3.24306438935646 | relative 1e-09 | pass |
-| 5 to 20 | R | 6.23302262625774 | 6.23302262625774 | relative 1e-09 | pass |
+| 0 to 2 | R | 3.24306438935646 | 3.24306438935646 | relative 1e-09 | pass |
+| 4 to 19 | R | 6.23302262625774 | 6.23302262625774 | relative 1e-09 | pass |
 | total | R | 4308.56945779193 | 4308.56945779193 | relative 1e-09 | pass |
 
 ### `table.find_distances_between_rows measure="mahalanobis"`
@@ -53876,11 +53876,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (mahalanobis) | 4.36150551887866 | 4.36150551887866 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (mahalanobis) | 3.71334137006141 | 3.71334137006141 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (mahalanobis) | 4.36150551887866 | 4.36150551887866 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (mahalanobis) | 3.71334137006141 | 3.71334137006141 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (mahalanobis) | 4553.10846501893 | 4553.10846501893 | relative 1e-12 | pass |
-| 1 to 3 | R | 4.36150551887866 | 4.36150551887866 | relative 1e-09 | pass |
-| 5 to 20 | R | 3.71334137006141 | 3.71334137006141 | relative 1e-09 | pass |
+| 0 to 2 | R | 4.36150551887866 | 4.36150551887866 | relative 1e-09 | pass |
+| 4 to 19 | R | 3.71334137006141 | 3.71334137006141 | relative 1e-09 | pass |
 | total | R | 4553.10846501893 | 4553.10846501893 | relative 1e-09 | pass |
 
 ### `table.find_distances_between_rows measure="jensen-shannon"`
@@ -53889,11 +53889,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (jensenshannon) | 0.0790089987438066 | 0.0790089987438066 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (jensenshannon) | 0.247734694616121 | 0.247734694616121 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (jensenshannon) | 0.0790089987438066 | 0.0790089987438066 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (jensenshannon) | 0.247734694616121 | 0.247734694616121 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (jensenshannon) | 123.020424743676 | 123.020424743676 | relative 1e-12 | pass |
-| 1 to 3 | R | 0.0790089987438066 | 0.0790089987438068 | relative 1e-09 | pass |
-| 5 to 20 | R | 0.247734694616121 | 0.247734694616121 | relative 1e-09 | pass |
+| 0 to 2 | R | 0.0790089987438066 | 0.0790089987438068 | relative 1e-09 | pass |
+| 4 to 19 | R | 0.247734694616121 | 0.247734694616121 | relative 1e-09 | pass |
 | total | R | 123.020424743676 | 123.020424743676 | relative 1e-09 | pass |
 
 ### `table.find_distances_between_rows measure="dice"`
@@ -53902,11 +53902,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (dice) | 0.466666666666667 | 0.466666666666667 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (dice) | 0.818181818181818 | 0.818181818181818 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (dice) | 0.466666666666667 | 0.466666666666667 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (dice) | 0.818181818181818 | 0.818181818181818 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (dice) | 209.756480794548 | 209.756480794548 | relative 1e-12 | pass |
-| 1 to 3 | R | 0.466666666666667 | 0.466666666666667 | relative 1e-12 | pass |
-| 5 to 20 | R | 0.818181818181818 | 0.818181818181818 | relative 1e-12 | pass |
+| 0 to 2 | R | 0.466666666666667 | 0.466666666666667 | relative 1e-12 | pass |
+| 4 to 19 | R | 0.818181818181818 | 0.818181818181818 | relative 1e-12 | pass |
 | total | R | 209.756480794548 | 209.756480794548 | relative 1e-12 | pass |
 
 ### `table.find_distances_between_rows measure="rogers-tanimoto"`
@@ -53915,11 +53915,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (rogerstanimoto) | 0.378378378378378 | 0.378378378378378 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (rogerstanimoto) | 0.75 | 0.75 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (rogerstanimoto) | 0.378378378378378 | 0.378378378378378 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (rogerstanimoto) | 0.75 | 0.75 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (rogerstanimoto) | 193.061096878903 | 193.061096878903 | relative 1e-12 | pass |
-| 1 to 3 | R | 0.378378378378378 | 0.378378378378378 | relative 1e-12 | pass |
-| 5 to 20 | R | 0.75 | 0.75 | relative 1e-12 | pass |
+| 0 to 2 | R | 0.378378378378378 | 0.378378378378378 | relative 1e-12 | pass |
+| 4 to 19 | R | 0.75 | 0.75 | relative 1e-12 | pass |
 | total | R | 193.061096878903 | 193.061096878903 | relative 1e-12 | pass |
 
 ### `table.find_distances_between_rows measure="russell-rao"`
@@ -53928,11 +53928,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (russellrao) | 0.866666666666667 | 0.866666666666667 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (russellrao) | 0.933333333333333 | 0.933333333333333 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (russellrao) | 0.866666666666667 | 0.866666666666667 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (russellrao) | 0.933333333333333 | 0.933333333333333 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (russellrao) | 321.866666666667 | 321.866666666667 | relative 1e-12 | pass |
-| 1 to 3 | R | 0.866666666666667 | 0.866666666666667 | relative 1e-12 | pass |
-| 5 to 20 | R | 0.933333333333333 | 0.933333333333333 | relative 1e-12 | pass |
+| 0 to 2 | R | 0.866666666666667 | 0.866666666666667 | relative 1e-12 | pass |
+| 4 to 19 | R | 0.933333333333333 | 0.933333333333333 | relative 1e-12 | pass |
 | total | R | 321.866666666667 | 321.866666666667 | relative 1e-12 | pass |
 
 ### `table.find_distances_between_rows measure="sokal-sneath"`
@@ -53941,11 +53941,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (sokalsneath) | 0.777777777777778 | 0.777777777777778 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (sokalsneath) | 0.947368421052632 | 0.947368421052632 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (sokalsneath) | 0.777777777777778 | 0.777777777777778 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (sokalsneath) | 0.947368421052632 | 0.947368421052632 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (sokalsneath) | 303.890054450561 | 303.890054450561 | relative 1e-12 | pass |
-| 1 to 3 | R | 0.777777777777778 | 0.777777777777778 | relative 1e-12 | pass |
-| 5 to 20 | R | 0.947368421052632 | 0.947368421052632 | relative 1e-12 | pass |
+| 0 to 2 | R | 0.777777777777778 | 0.777777777777778 | relative 1e-12 | pass |
+| 4 to 19 | R | 0.947368421052632 | 0.947368421052632 | relative 1e-12 | pass |
 | total | R | 303.890054450561 | 303.890054450561 | relative 1e-12 | pass |
 
 ### `table.find_distances_between_rows measure="yule"`
@@ -53954,11 +53954,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1 to 3 | SciPy spatial.distance.pdist (yule) | 0.146341463414634 | 0.146341463414634 | relative 1e-12 | pass |
-| 5 to 20 | SciPy spatial.distance.pdist (yule) | 1.56521739130435 | 1.56521739130435 | relative 1e-12 | pass |
+| 0 to 2 | SciPy spatial.distance.pdist (yule) | 0.146341463414634 | 0.146341463414634 | relative 1e-12 | pass |
+| 4 to 19 | SciPy spatial.distance.pdist (yule) | 1.56521739130435 | 1.56521739130435 | relative 1e-12 | pass |
 | total | SciPy spatial.distance.pdist (yule) | 258.118519699328 | 258.118519699328 | relative 1e-12 | pass |
-| 1 to 3 | R | 0.146341463414634 | 0.146341463414634 | relative 1e-12 | pass |
-| 5 to 20 | R | 1.56521739130435 | 1.56521739130435 | relative 1e-12 | pass |
+| 0 to 2 | R | 0.146341463414634 | 0.146341463414634 | relative 1e-12 | pass |
+| 4 to 19 | R | 1.56521739130435 | 1.56521739130435 | relative 1e-12 | pass |
 | total | R | 258.118519699328 | 258.118519699328 | relative 1e-12 | pass |
 
 ### `table.find_distances_to_rows_of test_method="hausdorff"`
@@ -54088,11 +54088,11 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| total | pandas str.rfind | 183 | 183 | exact | pass |
-| first car | pandas str.rfind | 5 | 5 | exact | pass |
+| total | pandas str.rfind | 162 | 162 | exact | pass |
+| first car | pandas str.rfind | 4 | 4 | exact | pass |
 | names without an a | pandas str.rfind | 11 | 11 | exact | pass |
-| total | R | 183 | 183 | exact | pass |
-| first car | R | 5 | 5 | exact | pass |
+| total | R | 162 | 162 | exact | pass |
+| first car | R | 4 | 4 | exact | pass |
 | names without an a | R | 11 | 11 | exact | pass |
 
 ### `nums.smooth`
@@ -54221,10 +54221,10 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | peaks | SciPy find_peaks(distance=6) and peak_widths | 21 | 21 | relative 1e-12 | pass |
-| first peak | SciPy find_peaks(distance=6) and peak_widths | 5 | 5 | relative 1e-12 | pass |
+| first peak | SciPy find_peaks(distance=6) and peak_widths | 4 | 4 | relative 1e-12 | pass |
 | its width | SciPy find_peaks(distance=6) and peak_widths | 0.744939271255061 | 0.744939271255061 | relative 1e-12 | pass |
 | peaks | R | 21 | 21 | exact | pass |
-| first peak | R | 5 | 5 | exact | pass |
+| first peak | R | 4 | 4 | exact | pass |
 
 Note: pracma::findpeaks keeps the higher of two close peaks first, as SciPy's distance= does.
 
@@ -54233,12 +54233,12 @@ Note: pracma::findpeaks keeps the higher of two close peaks first, as SciPy's di
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | peaks | SciPy signal.find_peaks | 17 | 17 | exact | pass |
-| first position | SciPy signal.find_peaks | 28 | 28 | exact | pass |
-| sum of positions | SciPy signal.find_peaks | 3156 | 3156 | exact | pass |
+| first position | SciPy signal.find_peaks | 27 | 27 | exact | pass |
+| sum of positions | SciPy signal.find_peaks | 3139 | 3139 | exact | pass |
 | highest | SciPy signal.find_peaks | 190.2 | 190.2 | exact | pass |
 | peaks | R | 17 | 17 | exact | pass |
-| first position | R | 28 | 28 | exact | pass |
-| sum of positions | R | 3156 | 3156 | exact | pass |
+| first position | R | 27 | 27 | exact | pass |
+| sum of positions | R | 3139 | 3139 | exact | pass |
 | highest | R | 190.2 | 190.2 | exact | pass |
 
 Note: R: the readings higher than both neighbours, written out in base R.
@@ -54251,15 +54251,15 @@ Note: R: the readings higher than both neighbours, written out in base R.
 |---|---|---|---|---|---|
 | dips | SciPy find_peaks on minus the level | 13 | 13 | exact | pass |
 | lowest dip | SciPy find_peaks on minus the level | 575.96 | 575.96 | exact | pass |
-| first dip | SciPy find_peaks on minus the level | 5 | 5 | exact | pass |
+| first dip | SciPy find_peaks on minus the level | 4 | 4 | exact | pass |
 
 **the yearly sunspot numbers: the solar minima of at most 5** (real data; data: yearly sunspot numbers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | dips | SciPy signal.find_peaks on minus the numbers | 11 | 11 | relative 1e-12 | pass |
-| first position | SciPy signal.find_peaks on minus the numbers | 12 | 12 | relative 1e-12 | pass |
-| sum of positions | SciPy signal.find_peaks on minus the numbers | 1432 | 1432 | relative 1e-12 | pass |
+| first position | SciPy signal.find_peaks on minus the numbers | 11 | 11 | relative 1e-12 | pass |
+| sum of positions | SciPy signal.find_peaks on minus the numbers | 1421 | 1421 | relative 1e-12 | pass |
 | biggest stands out by | SciPy signal.find_peaks on minus the numbers | 154.4 | 154.4 | relative 1e-12 | pass |
 
 ### `table.find_each_dip_that`
@@ -54269,7 +54269,7 @@ Note: R: the readings higher than both neighbours, written out in base R.
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | dips | SciPy find_peaks on minus the passengers | 15 | 15 | exact | pass |
-| first dip | SciPy find_peaks on minus the passengers | 5 | 5 | exact | pass |
+| first dip | SciPy find_peaks on minus the passengers | 4 | 4 | exact | pass |
 | lowest dip | SciPy find_peaks on minus the passengers | 104 | 104 | exact | pass |
 
 **the yearly sunspot numbers: the years of the solar minima of at most 5** (real data; data: yearly sunspot numbers)
@@ -54484,10 +54484,10 @@ Note: R: the analytic signal written out with base R fft (as gsignal::hilbert).
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1957 (row 258) | SciPy signal.hilbert | 196.927165296085 | 196.927165296085 | relative 1e-09 | pass |
+| 1957 (row 257) | SciPy signal.hilbert | 196.927165296085 | 196.927165296085 | relative 1e-09 | pass |
 | last | SciPy signal.hilbert | 39.9516118079954 | 39.9516118079954 | relative 1e-09 | pass |
 | total | SciPy signal.hilbert | 19786.6446978571 | 19786.6446978571 | relative 1e-09 | pass |
-| 1957 (row 258) | R | 196.927165296085 | 196.927165296085 | relative 1e-09 | pass |
+| 1957 (row 257) | R | 196.927165296085 | 196.927165296085 | relative 1e-09 | pass |
 | last | R | 39.9516118079954 | 39.951611807996 | relative 1e-09 | pass |
 | total | R | 19786.6446978571 | 19786.6446978571 | relative 1e-09 | pass |
 
@@ -54743,10 +54743,10 @@ Note: With each input held for a year, the lag is exactly y[t] = a y[t - 1] + (1
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1957 (row 258) | python-control sample_system (zoh) and forced_response | 67.4058432652337 | 67.4058432652337 | relative 1e-09 | pass |
+| 1957 (row 257) | python-control sample_system (zoh) and forced_response | 67.4058432652337 | 67.4058432652337 | relative 1e-09 | pass |
 | last | python-control sample_system (zoh) and forced_response | 47.1249787683812 | 47.1249787683812 | relative 1e-09 | pass |
 | total | python-control sample_system (zoh) and forced_response | 15157.6527023422 | 15157.6527023422 | relative 1e-09 | pass |
-| 1957 (row 258) | R | 67.4058432652337 | 67.4058432652337 | relative 1e-09 | pass |
+| 1957 (row 257) | R | 67.4058432652337 | 67.4058432652337 | relative 1e-09 | pass |
 | last | R | 47.1249787683812 | 47.1249787683812 | relative 1e-09 | pass |
 | total | R | 15157.6527023422 | 15157.6527023422 | relative 1e-09 | pass |
 
@@ -55577,25 +55577,25 @@ Note: The sign of a component is arbitrary, so the weight is compared without it
 
 ### `table.show_last_rows`
 
-**the last 3 of Fisher's 150 iris flowers, numbered 148 to 150** (real data; data: iris)
+**the last 3 of Fisher's 150 iris flowers, numbered 147 to 149 (from 0)** (real data; data: iris)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | rows shown | pandas tail | 3 | 3 | relative 1e-12 | pass |
-| first row number | pandas tail | 148 | 148 | relative 1e-12 | pass |
+| first row number | pandas tail | 147 | 147 | relative 1e-12 | pass |
 | sepal length total | pandas tail | 18.6 | 18.6 | relative 1e-12 | pass |
 | rows shown | R | 3 | 3 | relative 1e-12 | pass |
-| first row number | R | 148 | 148 | relative 1e-12 | pass |
+| first row number | R | 147 | 147 | relative 1e-12 | pass |
 | sepal length total | R | 18.6 | 18.6 | relative 1e-12 | pass |
 
 ### `table.show`
 
-**all 144 months of AirPassengers shown, numbered from 1** (real data; data: AirPassengers)
+**all 144 months of AirPassengers shown, numbered from 0** (real data; data: AirPassengers)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | rows shown | pandas (every row) | 144 | 144 | exact | pass |
-| last row number | pandas (every row) | 144 | 144 | exact | pass |
+| last row number | pandas (every row) | 143 | 143 | exact | pass |
 | total passengers | pandas (every row) | 40363 | 40363 | exact | pass |
 | rows shown | R | 144 | 144 | exact | pass |
 | total passengers | R | 40363 | 40363 | exact | pass |
@@ -55654,7 +55654,7 @@ Note: The sign of a component is arbitrary, so the weight is compared without it
 
 ### `table.keep_columns_by_position`
 
-**columns 2 to 4 of mtcars (mpg, cyl, disp)** (real data; data: mtcars)
+**the 2nd to 4th columns of mtcars (positions 1 to 3: mpg, cyl, disp)** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -55750,11 +55750,11 @@ Note: The sign of a component is arbitrary, so the weight is compared without it
 | total hp | pandas sort_values (stable) and groupby().head() | 1584 | 1584 | exact | pass |
 | first hp | pandas sort_values (stable) and groupby().head() | 113 | 113 | exact | pass |
 | third 8-cylinder hp | pandas sort_values (stable) and groupby().head() | 245 | 245 | exact | pass |
-| row of the third 8-cylinder car | pandas sort_values (stable) and groupby().head() | 7 | 7 | exact | pass |
+| row of the third 8-cylinder car | pandas sort_values (stable) and groupby().head() | 6 | 6 | exact | pass |
 | total hp | R | 1584 | 1584 | exact | pass |
 | first hp | R | 113 | 113 | exact | pass |
 | third 8-cylinder hp | R | 245 | 245 | exact | pass |
-| row of the third 8-cylinder car | R | 7 | 7 | exact | pass |
+| row of the third 8-cylinder car | R | 6 | 6 | exact | pass |
 
 ### `table.keep_smallest_rows`
 
@@ -56174,26 +56174,26 @@ Note: R boot::boot.ci() draws other random rows, so only SciPy, with the same se
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| cars in quarter 1 | pandas qcut(4) | 8 | 8 | exact | pass |
-| cars in quarter 2 | pandas qcut(4) | 9 | 9 | exact | pass |
-| cars in quarter 3 | pandas qcut(4) | 8 | 8 | exact | pass |
-| cars in quarter 4 | pandas qcut(4) | 7 | 7 | exact | pass |
-| quarter of each car (sum of row x quarter) | pandas qcut(4) | 1303 | 1303 | exact | pass |
-| cars in quarter 1 | R | 8 | 8 | exact | pass |
-| cars in quarter 2 | R | 9 | 9 | exact | pass |
-| cars in quarter 3 | R | 8 | 8 | exact | pass |
-| cars in quarter 4 | R | 7 | 7 | exact | pass |
-| quarter of each car (sum of row x quarter) | R | 1303 | 1303 | exact | pass |
+| cars in quarter 0 | pandas qcut(4) | 8 | 8 | exact | pass |
+| cars in quarter 1 | pandas qcut(4) | 9 | 9 | exact | pass |
+| cars in quarter 2 | pandas qcut(4) | 8 | 8 | exact | pass |
+| cars in quarter 3 | pandas qcut(4) | 7 | 7 | exact | pass |
+| quarter of each car (sum of row x quarter) | pandas qcut(4) | 775 | 775 | exact | pass |
+| cars in quarter 0 | R | 8 | 8 | exact | pass |
+| cars in quarter 1 | R | 9 | 9 | exact | pass |
+| cars in quarter 2 | R | 8 | 8 | exact | pass |
+| cars in quarter 3 | R | 7 | 7 | exact | pass |
+| quarter of each car (sum of row x quarter) | R | 775 | 775 | exact | pass |
 
 **mtcars miles per gallon in four equal groups (quarters) (a Polars table)** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| cars in quarter 1 | Polars qcut(4) | 8 | 8 | exact | pass |
-| cars in quarter 2 | Polars qcut(4) | 9 | 9 | exact | pass |
-| cars in quarter 3 | Polars qcut(4) | 8 | 8 | exact | pass |
-| cars in quarter 4 | Polars qcut(4) | 7 | 7 | exact | pass |
-| quarter of each car (sum of row x quarter) | Polars qcut(4) | 1303 | 1303 | exact | pass |
+| cars in quarter 0 | Polars qcut(4) | 8 | 8 | exact | pass |
+| cars in quarter 1 | Polars qcut(4) | 9 | 9 | exact | pass |
+| cars in quarter 2 | Polars qcut(4) | 8 | 8 | exact | pass |
+| cars in quarter 3 | Polars qcut(4) | 7 | 7 | exact | pass |
+| quarter of each car (sum of row x quarter) | Polars qcut(4) | 775 | 775 | exact | pass |
 
 ### `table.add_missing_combinations_of`
 
@@ -56203,12 +56203,12 @@ Note: R boot::boot.ci() draws other random rows, so only SciPy, with the same se
 |---|---|---|---|---|---|
 | rows | pandas MultiIndex.from_product, merge(indicator=True), concat, sort_values (stable) | 33 | 33 | exact | pass |
 | empty mpg | pandas MultiIndex.from_product, merge(indicator=True), concat, sort_values (stable) | 1 | 1 | exact | pass |
-| row of the new pair | pandas MultiIndex.from_product, merge(indicator=True), concat, sort_values (stable) | 31 | 31 | exact | pass |
+| row of the new pair | pandas MultiIndex.from_product, merge(indicator=True), concat, sort_values (stable) | 30 | 30 | exact | pass |
 | its cylinders | pandas MultiIndex.from_product, merge(indicator=True), concat, sort_values (stable) | 8 | 8 | exact | pass |
 | its gears | pandas MultiIndex.from_product, merge(indicator=True), concat, sort_values (stable) | 4 | 4 | exact | pass |
 | rows | R | 33 | 33 | exact | pass |
 | empty mpg | R | 1 | 1 | exact | pass |
-| row of the new pair | R | 31 | 31 | exact | pass |
+| row of the new pair | R | 30 | 30 | exact | pass |
 | its cylinders | R | 8 | 8 | exact | pass |
 | its gears | R | 4 | 4 | exact | pass |
 
@@ -56218,7 +56218,7 @@ Note: R boot::boot.ci() draws other random rows, so only SciPy, with the same se
 |---|---|---|---|---|---|
 | rows | Polars join(how="cross"), join(how="anti"), concat, sort | 33 | 33 | exact | pass |
 | empty mpg | Polars join(how="cross"), join(how="anti"), concat, sort | 1 | 1 | exact | pass |
-| row of the new pair | Polars join(how="cross"), join(how="anti"), concat, sort | 31 | 31 | exact | pass |
+| row of the new pair | Polars join(how="cross"), join(how="anti"), concat, sort | 30 | 30 | exact | pass |
 | its cylinders | Polars join(how="cross"), join(how="anti"), concat, sort | 8 | 8 | exact | pass |
 | its gears | Polars join(how="cross"), join(how="anti"), concat, sort | 4 | 4 | exact | pass |
 
@@ -56252,17 +56252,17 @@ Note: R boot::boot.ci() draws other random rows, so only SciPy, with the same se
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| biggest number | pandas sort_values (stable), groupby().cumcount() + 1 | 14 | 14 | exact | pass |
-| sum of row x number | pandas sort_values (stable), groupby().cumcount() + 1 | 3754 | 3754 | exact | pass |
-| biggest number | R | 14 | 14 | exact | pass |
-| sum of row x number | R | 3754 | 3754 | exact | pass |
+| biggest number | pandas sort_values (stable), groupby().cumcount() | 13 | 13 | exact | pass |
+| sum of row x number | pandas sort_values (stable), groupby().cumcount() | 3226 | 3226 | exact | pass |
+| biggest number | R | 13 | 13 | exact | pass |
+| sum of row x number | R | 3226 | 3226 | exact | pass |
 
 **mtcars: the cars numbered from the least powerful within each number of cylinders (ties keep the table's order) (a Polars table)** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| biggest number | Polars int_range(1, len() + 1).over(order_by=) | 14 | 14 | exact | pass |
-| sum of row x number | Polars int_range(1, len() + 1).over(order_by=) | 3754 | 3754 | exact | pass |
+| biggest number | Polars int_range(0, len()).over(order_by=) | 13 | 13 | exact | pass |
+| sum of row x number | Polars int_range(0, len()).over(order_by=) | 3226 | 3226 | exact | pass |
 
 ### `table.add_row_summary_column`
 
@@ -58087,11 +58087,11 @@ Note: R round.POSIXt(x, "hours") also sends a time exactly half way up.
 | yes in Species: setosa | pandas get_dummies(prefix_sep=": ") | 50 | 50 | exact | pass |
 | yes in Species: versicolor | pandas get_dummies(prefix_sep=": ") | 50 | 50 | exact | pass |
 | yes in Species: virginica | pandas get_dummies(prefix_sep=": ") | 50 | 50 | exact | pass |
-| row 51 is versicolor | pandas get_dummies(prefix_sep=": ") | 1 | 1 | exact | pass |
+| row 50 is versicolor | pandas get_dummies(prefix_sep=": ") | 1 | 1 | exact | pass |
 | yes in Species: setosa | R | 50 | 50 | exact | pass |
 | yes in Species: versicolor | R | 50 | 50 | exact | pass |
 | yes in Species: virginica | R | 50 | 50 | exact | pass |
-| row 51 is versicolor | R | 1 | 1 | exact | pass |
+| row 50 is versicolor | R | 1 | 1 | exact | pass |
 
 **iris: a yes/no column for each species (a Polars table)** (real data; data: iris)
 
@@ -58101,7 +58101,7 @@ Note: R round.POSIXt(x, "hours") also sends a time exactly half way up.
 | yes in Species: setosa | Polars to_dummies(separator=": ") | 50 | 50 | exact | pass |
 | yes in Species: versicolor | Polars to_dummies(separator=": ") | 50 | 50 | exact | pass |
 | yes in Species: virginica | Polars to_dummies(separator=": ") | 50 | 50 | exact | pass |
-| row 51 is versicolor | Polars to_dummies(separator=": ") | 1 | 1 | exact | pass |
+| row 50 is versicolor | Polars to_dummies(separator=": ") | 1 | 1 | exact | pass |
 
 ### `table.join_with keep="every combination"`
 
@@ -58963,8 +58963,8 @@ Note: The numbers come back from what matplotlib drew; Anscombe prints the slope
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first row | Daniel & Wood (1980): observation 21 is the most influential | 21 | 21 | within 0 (printed rounding) | pass |
-| first row | R | 21 | 21 | relative 1e-09 | pass |
+| first row | Daniel & Wood (1980): observation 21 is the most influential | 20 | 20 | within 0 (printed rounding) | pass |
+| first row | R | 20 | 20 | relative 1e-09 | pass |
 | its Cook's distance | R | 0.691999916339513 | 0.69199991633951 | relative 1e-09 | pass |
 | rows found | R | 1 | 1 | relative 1e-09 | pass |
 
@@ -61315,12 +61315,12 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `use_font_size title=` (1): title= and ticks= replace those two sizes only; the axis names (13) and the legend (11) keep the sizes of the paper look at text size 12.
 - `table.keep_rows_where` (1): is_above= means strictly above (>); use is_at_least= for >=. Rows with an empty cell in "marks" are left out, as in pandas and Polars.
 - `table.find_average_of` (1): one row for each group, the groups sorted (English, Maths, Science), with rows whose group cell is empty as a group of their own, last; empty cells in "marks" are skipped, as pandas and Polars do (NumPy's mean would give nan).
-- `table.show_first_rows` (1): the rows are numbered from 1, the way people count; pandas numbers them from 0. Only what is shown changes: as_pandas() still gives the table with pandas' own row labels.
+- `table.show_first_rows` (1): the rows are numbered from 0, as pandas numbers them and as Python counts; as_pandas() gives the table with the same row labels.
 - `table.describe_columns` (1): numbers are written for people: whole numbers without .0, others rounded to 2 decimals.
 - `table.describe_columns` (2): text columns get the number of different values (empty cells left out), number columns the smallest, biggest and average (empty cells left out, as pandas does).
 - `table.sort_by` (1): rows that tie keep the order they had (a stable sort); pandas' own default sort (quicksort) does not promise that.
 - `table.sort_by` (2): empty cells go last, also when the biggest come first (Polars' own default puts them first).
-- `table.keep_rows_by_position` (1): rows are counted from 1 and both ends are kept, so rows 10 to 20 are 11 rows: Python's 9:20 (it counts from 0 and leaves out the end); in Polars, 11 rows from row 9.
+- `table.keep_rows_by_position` (1): rows count from 0, as in Python, and both ends are kept, so rows 9 to 19 are 11 rows: Python's 9:20 (a slice leaves out its end); in Polars, 11 rows from row 9.
 - `table.fill_empty_cells_in` (1): the median of the filled cells of the whole column (the empty cells left out).
 - `table.turn_into_numbers` (1): a comma between groups of three digits is a thousands mark: 1,200 is twelve hundred.
 - `table.turn_into_numbers` (2): any other single comma is a decimal comma: 12,5 is twelve and a half.
@@ -61340,18 +61340,18 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.add_rolling_column` (2): the window is this row and the 2 rows before it, within each city; the first 2 rows of each city stay empty until the window is full.
 - `table.show_rows_with_outliers` (1): the quartiles of each class by pandas' (and R's type 7) linear method; rows with an empty class are a group of their own (dropna=False).
 - `table.show_rows_with_outliers` (2): Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR.
-- `table.show_rows_with_outliers` (3): each row is shown with its place in the whole table, counted from 1, so remove_rows_by_position() can follow.
-- `table.show_last_rows` (1): each row is numbered with its place in the whole table, counted from 1: the last 3 of 54 rows are 52, 53 and 54, the numbers keep_rows_by_position() takes.
-- `table.show` (1): the rows are numbered from 1, the way people count; pandas numbers them from 0.
+- `table.show_rows_with_outliers` (3): each row is shown with its place in the whole table, counted from 0 as in Python, so remove_rows_by_position() can follow.
+- `table.show_last_rows` (1): each row is numbered with its place in the whole table, counted from 0 as in Python: the last 3 of 54 rows are 51, 52 and 53, the numbers keep_rows_by_position() takes.
+- `table.show` (1): the rows are numbered from 0, as pandas numbers them and as Python counts.
 - `table.show` (2): a column of whole numbers that has empty cells is shown as whole numbers (398, not 398.0); pandas stores such a column as decimals because of the empty cells, and the stored values do not change.
 - `table.show` (3): every row and every column is shown (up to 1,000 rows); pandas on its own shows the first and last 5 of these 180 rows with "..." between.
-- `table.get_row` (1): rows are counted from 1, so row 45 is Python's position 44.
-- `table.get_row` (2): an empty cell becomes None, on both engines (pandas gives nan, Polars None); row 45 has no sales.
-- `table.get_cell_at` (1): rows are counted from 1, so row 3 is Python's position 2.
-- `table.keep_columns_by_position` (1): columns are counted from 1 at the left and both ends are kept, so columns 1 to 3 are Python's 0:3.
-- `table.remove_columns_by_position` (1): columns are counted from 1 at the left and both ends are removed, so columns 2 to 3 are Python's 1:3.
+- `table.get_row` (1): rows count from 0, as in Python, so row 44 is Python's position 44 (the 45th row).
+- `table.get_row` (2): an empty cell becomes None, on both engines (pandas gives nan, Polars None); row 44 has no sales.
+- `table.get_cell_at` (1): rows count from 0, as in Python, so row 2 is Python's position 2 (the third row).
+- `table.keep_columns_by_position` (1): columns count from 0 at the left, as in Python, and both ends are kept, so columns 0 to 2 are Python's 0:3.
+- `table.remove_columns_by_position` (1): columns count from 0 at the left, as in Python, and both ends are removed, so columns 1 to 2 are Python's 1:3.
 - `table.remove_rows_where` (1): a row whose cell is empty is never removed by a comparison: the 10 rows without sales stay. In pandas an empty cell is never below 300; in Polars the comparison gives null, which is made False first (without it Polars' filter would drop those rows too).
-- `table.remove_rows_by_position` (1): rows are counted from 1, so rows 12 and 40 are Python's positions 11 and 39.
+- `table.remove_rows_by_position` (1): rows count from 0, as in Python, so rows 11 and 39 are Python's positions 11 and 39.
 - `table.remove_duplicate_rows` (1): the first row of each name is kept and the rows stay in their order; Polars' own default keeps any one of them, in any order.
 - `table.keep_biggest_rows` (1): exactly 4 rows: when rows tie at the cut, the ones higher up in the table are kept (a stable sort). Here English and Maths each have two 4th-best marks; a note says so.
 - `table.keep_biggest_rows` (2): the groups come in order (English, Maths, Science), biggest first within each.
@@ -61395,13 +61395,13 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.clean_column_names` (1): the rule of R janitor::clean_names(): % becomes percent and # number, letters such as ø and é become plain letters, every run of other signs one "_", small letters; a name that starts with a digit gets an x in front and a repeated name _2. Unlike janitor, pH becomes ph, not p_h.
 - `table.remove_rows_that_are_all_empty` (1): a row goes only when every cell is empty; an empty cell is a missing value or text of only spaces (pandas and Polars count "   " as filled).
 - `table.remove_columns_that_are_all_empty` (1): a column goes only when every cell is empty (a missing value or text of only spaces); a table whose every cell is empty is refused rather than left with no columns.
-- `table.show_duplicate_rows` (1): every copy is shown, the first one too (keep=False), each with its row number counted from 1, and two empty cells count as the same; the table does not change.
+- `table.show_duplicate_rows` (1): every copy is shown, the first one too (keep=False), each with its row number counted from 0, and two empty cells count as the same; the table does not change.
 - `table.add_row_summary_column` (1): empty cells are left out of each row's summary, as pandas (skipna) and Polars do; a row with every cell empty gets an empty cell, also for show="total" (pandas sum(min_count=1); Polars sum_horizontal alone would give 0).
 - `table.turn_into_categories` (1): a value that is not in in_order= stops the word with its name (pandas Categorical would turn it into an empty cell without a word; Polars Enum refuses it too); without in_order= the order is the one in which the values first appear.
 - `table.split_into_rows` (1): the separator is plain text, not a pattern; a cell without it stays one row, and an empty cell stays one row with an empty cell.
 - `table.add_running_column` (1): the sum follows sorted_by= (here the date) while the rows keep their place in the table;
 - `table.add_running_column` (2): an empty cell stays empty and is left out of the rows after it (for show="average" too, whose pandas expanding().mean() would carry the average on).
-- `table.add_row_number_column` (1): numbers start at 1, as table.show() counts (pandas cumcount() starts at 0), in the order of sorted_by=, while the rows keep their place.
+- `table.add_row_number_column` (1): numbers start at 0, as table.show(), Python's enumerate and pandas cumcount() count, in the order of sorted_by=, while the rows keep their place.
 - `table.keep_groups_where` (1): whole groups stay or go, in their places; empty cells are left out of each summary, and a group whose summary cannot be worked out (every cell empty) is left out.
 - `table.remove_groups_where` (1): whole groups go, the others stay in their places; a group whose summary cannot be worked out is never removed.
 - `table.join_with using=` (1): check_that= runs pandas' and Polars' own validate= and, when a key repeats, says which values repeat and in which table, before anything is joined;
@@ -61415,12 +61415,12 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.spread_into_yes_no_columns` (1): the new columns are True/False, A to Z, after the others, and the column itself stays; empty cells get a column of their own called "fruit: (empty)" on both engines (pandas dummy_na=True names it "fruit: nan", Polars "fruit: null").
 - `table.fill_empty_cells_from` (1): only empty cells take a value (text of only spaces counts as empty); a filled cell never changes, and a key that is in the other table twice stops the word with its name, so it is never unclear which row fills.
 - `table.count_rows with_totals=` (1): each total is worked out from the rows themselves, as pandas margins=True does (for an average, the average of all the rows, not of the cells); Polars has no margins, so simplydata works out each total with group_by().agg() on both engines. The total row and column are called "(total)"; rows with an empty key stay, as "(empty)", and count in the totals (pandas leaves them out; this table has none).
-- `table.add_group_column into_equal_groups=` (1): the groups are numbered 1 (the smallest values) to 4, counted from 1 as everywhere in simplydata (pandas labels=False counts from 0), or named with names=; the cut points are printed.
+- `table.add_group_column into_equal_groups=` (1): the groups are numbered 0 (the smallest values) to 3, counted from 0 as pandas labels=False does, or named with names=; the cut points are printed.
 - `table.turn_into_text written_like=` (1): the example date is turned into the % codes by a fixed table of its parts (a four-digit year, the number above 12 as the day, month and weekday names); an example whose day is 12 or less is refused, because then the day cannot be told from the month.
 - `table.add_column counted_in=` (1): whole units, counted towards zero, as for days: 1 hour 59 minutes is 1 hour (Polars total_hours(); pandas gives 1.98 until it is truncated).
 - `table.round_dates_in to_the=` (1): a time exactly half way goes up (10:30 becomes 11:00), as Polars dt.round() does; pandas dt.round() would send it to the even hour (10:00), so the two engines would differ.
 - `table.add_zeros_in_front_of` (1): zeros go in front until the text has to_length= characters; a longer text is never cut, a minus or plus sign stays in front, and an empty cell stays empty (str.zfill in pandas and Polars).
-- `table.show_rows_with_empty_cells_in` (1): a row is shown when any of its cells (or of the columns= named) is empty, with its row number counted from 1; text of only spaces counts as empty too, and the table does not change.
+- `table.show_rows_with_empty_cells_in` (1): a row is shown when any of its cells (or of the columns= named) is empty, with its row number counted from 0; text of only spaces counts as empty too, and the table does not change.
 - `table.show_differences_from` (1): rows are compared in order (row 3 with row 3), and two empty cells count as the same (pandas compare); tables with other columns or another number of rows are not compared cell by cell, and simplydata says how they differ. Polars tables go through pandas compare.
 - `table.check_if_same_as` (1): the same means the same columns in the same order, the same rows, the same values and the same kinds (pandas and Polars equals); two empty cells count as the same.
 - `table.run_sql` (1): DuckDB runs with no extensions loaded or installed on their own and no access to files or the web, the settings locked, and only one SELECT is run: a query can never fetch, install or write anything;
@@ -61441,7 +61441,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `nums.show` (2): the numbers are written with commas between them, like a Python list; NumPy's print leaves out the commas.
 - `nums.show_first_numbers` (1): the numbers are written with commas between them, like a Python list; NumPy's print leaves out the commas. threshold=sys.maxsize keeps a long list whole, as in show().
 - `nums.show_last_numbers` (1): the numbers are written with commas between them, like a Python list; NumPy's print leaves out the commas. threshold=sys.maxsize keeps a long list whole, as in show().
-- `nums.get_number_at` (1): positions count from 1, the way people count and the way charts number the x axis: 2 is the second number. NumPy's [ ] counts from 0, so the same number is values[1].
+- `nums.get_number_at` (1): positions count from 0, as in Python and NumPy: 1 is the second number, values[1]; numbers[1] gives it too.
 - `nums.count` (1): empty values are counted too: count() is how many places there are. The filled ones alone are count() minus count_empty_numbers(), as np.count_nonzero(~np.isnan(values)).
 - `nums.divide_by` (1): dividing by 0 has no answer, so the number becomes empty (nan) and a note says how many; NumPy gives inf (or nan for 0 / 0) with a warning.
 - `nums.raise_to_power` (1): whole numbers to a minus power are worked out as decimals; NumPy's np.power on whole numbers stops with an error instead.
@@ -61453,8 +61453,8 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `nums.keep_random_numbers` (1): NumPy's random generator (default_rng) with the seed you give, picking without repeats; the old np.random.seed() gives another pick.
 - `nums.keep_random_numbers` (2): the numbers kept stay in their order in the list; rng.choice alone gives them in the order they were drawn.
 - `nums.remove_duplicate_numbers` (1): each number is kept once, in its first place, and the order stays as it was; empty values count as one value, so the first empty one stays. NumPy's np.unique would sort the numbers instead.
-- `nums.keep_numbers_by_position` (1): positions count from 1 and both ends are kept: positions 2 to 4 are three numbers. NumPy counts from 0 and leaves out the end, so the same numbers are values[1:4].
-- `nums.remove_numbers_by_position` (1): positions count from 1 and both ends go: positions 2 and 3 are removed. NumPy counts from 0, so they are places 1 and 2.
+- `nums.keep_numbers_by_position` (1): positions count from 0, as in NumPy, and both ends are kept: positions 1 to 3 are three numbers. NumPy's slice leaves out its end, so the same numbers are values[1:4].
+- `nums.remove_numbers_by_position` (1): positions count from 0, as in NumPy, and both ends go: positions 1 and 2 are removed, np.arange(1, 3).
 - `nums.replace_each_number_that` (1): is_above= means strictly above (>). An empty value matches no condition, so it stays empty; only is_empty=True picks the empty values.
 - `nums.fill_empty_numbers` (1): each gap is filled on the straight line between the values just before and just after it, spaced by position (linear interpolation).
 - `nums.fill_empty_numbers` (2): empty values at the start or the end have a neighbour on one side only, so they stay empty, with a note; np.interp alone would copy the first and last values outward.
@@ -61470,14 +61470,14 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `nums.make_number_grid` (1): the numbers fill the grid row after row (NumPy's order "C"): 1 2 3, then 4 5 6.
 - `grid.show_first_rows` (1): the numbers are written with commas, like Python lists of rows; NumPy's print leaves out the commas. threshold=sys.maxsize keeps a long grid whole, as in show().
 - `grid.show_last_rows` (1): the numbers are written with commas, like Python lists of rows; NumPy's print leaves out the commas. threshold=sys.maxsize keeps a long grid whole, as in show().
-- `grid.get_number_at` (1): rows and columns count from 1: row 2, column 3 is the bottom right number here. NumPy counts from 0, so it is g[1, 2].
-- `grid.get_row` (1): rows count from 1: get_row(2) is the second row from the top, NumPy g[1]. It comes back as new numbers (a copy), so changing them leaves the grid as it was.
-- `grid.get_column` (1): columns count from 1 at the left: get_column(2) is NumPy g[:, 1]. It comes back as new numbers (a copy), so changing them leaves the grid as it was.
+- `grid.get_number_at` (1): rows and columns count from 0, as in NumPy: row 1, column 2 is the bottom right number here, g[1, 2].
+- `grid.get_row` (1): rows count from 0, as in NumPy: get_row(1) is the second row from the top, g[1]. It comes back as new numbers (a copy), so changing them leaves the grid as it was.
+- `grid.get_column` (1): columns count from 0 at the left, as in NumPy: get_column(1) is g[:, 1]. It comes back as new numbers (a copy), so changing them leaves the grid as it was.
 - `grid.get_all_numbers` (1): the numbers are read row by row (NumPy's order "C"): 3 5 2, then 8 6 4. Column by column would be g.ravel(order="F").
-- `grid.keep_rows_by_position` (1): rows count from 1 and both ends are kept: rows 2 to 3 are two rows. NumPy counts from 0 and leaves out the end, so the same rows are g[1:3].
-- `grid.keep_columns_by_position` (1): columns count from 1 at the left and both ends are kept: columns 2 to 4 are three columns, NumPy g[:, 1:4].
-- `grid.remove_rows_by_position` (1): rows count from 1: row 1 is the top row, NumPy's row 0.
-- `grid.remove_columns_by_position` (1): columns count from 1 at the left: from column 1 with step=2 removes columns 1, 3 and 5, NumPy's columns 0, 2 and 4.
+- `grid.keep_rows_by_position` (1): rows count from 0, as in NumPy, and both ends are kept: rows 1 to 2 are two rows. NumPy's slice leaves out its end, so the same rows are g[1:3].
+- `grid.keep_columns_by_position` (1): columns count from 0 at the left, as in NumPy, and both ends are kept: columns 1 to 3 are three columns, g[:, 1:4].
+- `grid.remove_rows_by_position` (1): rows count from 0, as in NumPy: row 0 is the top row.
+- `grid.remove_columns_by_position` (1): columns count from 0 at the left, as in NumPy: from column 0 with step=2 removes columns 0, 2 and 4.
 - `grid.replace_each_number_that` (1): the numbers are changed where they are, so the grid keeps its rows and columns (np.where); g[g < 4] would give a flat list instead. An empty value matches no condition, so it stays empty.
 - `nums.turn_into_table` (1): the column is called "value" unless you give name=, such as turn_into_table(name="marks").
 - `nums.start_chart` (1): the numbers become a table with one column called "value", so chart words name it: draw_histogram(x="value").
@@ -61501,7 +61501,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_trend_of` (3): readings one calendar month apart give the slope per month, and 12 times it per year.
 - `table.find_each_peak_that` (1): apart= is in units of sorted_by, so it becomes a number of readings (0.05 / 0.005 = 10) for SciPy's distance=. simplydata rounds that number to 9 decimals first: 0.05 / 0.005 is 10.000000000000002 in floating point, and SciPy rounds distance= up, to 11 readings, which can lose a peak.
 - `table.find_each_peak_that` (2): each peak's width is measured halfway down its prominence (as R pracma::findpeaks), and written in units of sorted_by.
-- `table.find_each_peak_that` (3): positions and bases count from 1, as the rows do.
+- `table.find_each_peak_that` (3): positions and bases count from 0, as the rows do and as SciPy gives them.
 - `table.add_nmds` (1): with_seed=1 is R's own set.seed(1), so the random starts are the same every time.
 - `table.add_nmds` (2): at least 20 random starts, and more (up to 100) until the best map has been found twice.
 - `table.add_nmds` (3): the counts are used as they are (autotransform = FALSE); vegan's own default may take square roots first, which changes the map without saying so.
@@ -61849,7 +61849,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain test_method="bayesian", grouped_by=` (1): a mixed model with its own starting level for each school, (1 \| school), rstanarm's decov prior for the group spread; otherwise as explain(test_method="bayesian").
 - `table.check_model_of test_method="bayesian"` (1): 50 sets of made-up values from the fitted model (posterior_predict(draws = 50)), as bayesplot's pp_check() shows by default.
 - `table.check_model_of test_method="bayesian"` (2): each set and the data as a density on one grid from the smallest to the largest value, R stats::density() with its bw.nrd0 bandwidth, the rule bayesplot::ppc_dens_overlay uses through ggplot2; the lines are drawn with matplotlib.
-- `table.show_rows_that_pull_model` (1): rows with a Cook's distance above 4 / (number of rows), a rule of thumb (Bollen & Jackman 1985), biggest first, numbered from 1 in the whole table (empty cells included).
+- `table.show_rows_that_pull_model` (1): rows with a Cook's distance above 4 / (number of rows), a rule of thumb (Bollen & Jackman 1985), biggest first, numbered from 0 in the whole table, as pandas' row labels (empty cells included).
 - `sdata.get_example from_r_package=` (1): R itself loads the dataset (utils::data, from the data file that holds it: lung is kept in "cancer"); groups (factors) become categories in the order of R's levels and R's NA empty cells; row names that carry information become a first column "row name".
 - `table.check_model_of show="numbers"` (1): Koenker's studentised Breusch-Pagan test (robust=True, as R lmtest::bptest's default), which does not assume bell-shaped errors.
 - `table.find_correlation_between show="result table"` (1): the 95 % interval of Pearson's r from Fisher's z, as SciPy pearsonr and R cor.test.
@@ -61875,9 +61875,9 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_forecasts_for` (2): the held-back readings are given to forecast::accuracy as a series with 12 readings a cycle, so MASE divides the average error by that of the same season last time inside the fitted readings (the last value without repeats_every=); given as plain numbers, accuracy would scale by the last value.
 - `table.compare_forecasts_for` (3): the methods are ranked by MASE, best first.
 - `nums.find_each_peak_that` (1): each peak's width is measured halfway down its prominence: SciPy peak_widths(rel_height=0.5), as MATLAB findpeaks("WidthReference", "halfprom"); in readings (in units of time with time_step=).
-- `nums.find_each_peak_that` (2): positions and bases count from 1.
+- `nums.find_each_peak_that` (2): positions and bases count from 0, as SciPy gives them.
 - `nums.find_each_dip_that` (1): the dips are the peaks of minus the numbers, so is_at_most=2 becomes SciPy's height=-2 (as R pracma::findpeaks(-x) for dips without flat bottoms); widths are measured halfway down.
-- `nums.find_each_dip_that` (2): positions and bases count from 1; the value is the number itself, not minus it.
+- `nums.find_each_dip_that` (2): positions and bases count from 0, as SciPy gives them; the value is the number itself, not minus it.
 - `table.find_each_dip_that` (1): the dips are the peaks of minus the readings: is_at_most=-1 becomes SciPy's height=1.
 - `table.find_each_dip_that` (2): apart= is in units of sorted_by, so it becomes a number of readings (0.035 / 0.005 = 7). simplydata rounds it to 9 decimals first: in floating point it is 7.000000000000001, which SciPy rounds up to 8 readings, and 3 of the dips here would be lost.
 - `table.find_spectrum_of` (1): sorted_by="time" gives the time between readings (0.005), so the frequencies are per second.
@@ -61959,7 +61959,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `nums.turn_into_yes_or_no` (1): an empty value is no (NumPy's nan > 20 is False too); is_empty=True asks for the empty ones.
 - `nums.check_if_all_numbers` (1): empty values are skipped: NumPy's np.all(values > 0) would say False because nan > 0 is False.
 - `nums.take_sin` (1): angles are in radians unless degrees=True, as in NumPy, so the code is the same as NumPy's (np.sin(values) without degrees=True).
-- `nums.find_where_biggest` (1): positions count from 1 (NumPy's argmax counts from 0); empty values are skipped (np.nanargmax); on a tie, the first.
+- `nums.find_where_biggest` (1): positions count from 0, as NumPy's argmax gives them; empty values are skipped (np.nanargmax); on a tie, the first.
 - `block.find_average` (1): over= names the direction that goes (NumPy's axis= as a name); empty values are skipped (np.nanmean).
 - `block.keep_where` (1): the range is taken in either order, and turned round when the labels run downward (xarray sel would give nothing for slice(5, 2)).
 - `block.change_shape_to` (1): the numbers are read row by row (NumPy's C order); one_row_per= must be the first direction, so a reshape cannot mix up directions (move_direction first otherwise).
@@ -61985,10 +61985,10 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `nums.turn_into_running_area` (1): initial=0: the first number becomes 0, so the result is as long as the readings.
 - `nums.find_coherence_with` (1): segments of 256 readings (SciPy's default), or, for a recording shorter than 1152 readings, eight half-overlapping segments of n / 4.5 readings (as MATLAB mscohere), so the coherence is always an average over several segments (with one segment it is 1 at every frequency).
 - `nums.take_cosine_transform` (1): type 2 (the usual DCT) with orthonormal scaling, so the sum of squares stays the same; SciPy's own default has no scaling.
-- `grid.get_numbers_at_pairs` (1): positions count from 1, so 1 is taken off before NumPy's indexing (which counts from 0).
-- `grid.get_numbers_from_each_row_at` (1): positions count from 1, so 1 is taken off before NumPy's take_along_axis.
+- `grid.get_numbers_at_pairs` (1): positions count from 0, as in NumPy, so they go straight into NumPy's indexing.
+- `grid.get_numbers_from_each_row_at` (1): positions count from 0, as in NumPy, so they go straight into take_along_axis.
 - `grid.find_each_patch_that` (1): cells that share a side touch (SciPy label's own default); touching="corners" lets a shared corner count too.
-- `grid.find_each_patch_that` (2): the centre of the cells, each counting the same, from 1 (not weighted by the values).
+- `grid.find_each_patch_that` (2): the centre of the cells, each counting the same, from 0 as SciPy gives it (not weighted by the values).
 - `grid.change_size_to` (1): straight lines between neighbouring cells (order=1); SciPy zoom's own default is a cubic spline (order=3), which can overshoot the numbers.
 - `grid.rotate` (1): the grid keeps its size (reshape=False) and straight lines between neighbouring cells (order=1).
 - `grid.rotate` (2): cells that come from outside the old grid are empty (cval=nan), not 0 as in SciPy's default.
@@ -62011,13 +62011,13 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `grid.solve_for between=` (1): between=[0, None] is non-negative least squares, SciPy optimize.nnls (Lawson and Hanson's active set method); any other limits use optimize.lsq_linear with method="bvls" (bounded-variable least squares), whose active-set answer is exact, not iterative.
 - `grid.solve_for exactly=` (1): the numbers become the fractions they stand for (0.2 is 1/5), then SymPy LUsolve works exactly; a grid that is not square uses SymPy solve_least_squares. The answer keeps the decimals of the exact fractions, which are printed.
 - `grid.break_down` (1): the singular value decomposition by default, the one every grid has (square or not); its short (economic) form, as R svd(): U has as many columns as the grid.
-- `grid.break_down test_method=` (1): each test_method= is SciPy linalg's own call with its own defaults (lu gives grid = P L U, cholesky the upper triangle, schur the real form); qr is the short (economic) form, as R qr(); ldl's row order counts from 1.
+- `grid.break_down test_method=` (1): each test_method= is SciPy linalg's own call with its own defaults (lu gives grid = P L U, cholesky the upper triangle, schur the real form); qr is the short (economic) form, as R qr(); ldl's row order counts from 0, as SciPy's.
 - `table.get_different_values_in` (1): the values in the order they first turn up, empty cells left out (pandas unique() keeps an empty value; Polars unique() needs maintain_order=True for this order).
 - `table.check_if_all_values_in` (1): empty cells are left out, as pandas all() and Polars all() leave them out.
 - `table.check_if_any_value_in` (1): empty cells are left out, as pandas any() and Polars any() leave them out.
 - `table.check_if_sorted_by` (1): values that tie may follow each other, and empty cells are left out (pandas is_monotonic_increasing says False for a column with an empty cell).
 - `table.add_run_number_column` (1): the runs follow sorted_by=, but the rows keep their place in the table.
-- `table.add_run_number_column` (2): within each station, counted from 1 (Polars rle_id() counts from 0); empty cells next to each other are one run, as Polars counts them.
+- `table.add_run_number_column` (2): within each station, counted from 0 as Polars rle_id() counts (pandas cumsum() counts the changes from 1, hence the - 1); empty cells next to each other are one run, as Polars counts them.
 - `table.turn_into_title_case` (1): a new word starts after anything that is not a letter ("o'neil" becomes "O'Neil"): pandas str.title() and Polars str.to_titlecase() agree on this.
 - `table.fill_text_to_length_in` (1): at="end" by default (the text stays at the left), with a space unless with_character= says otherwise; "both ends" is pandas str.pad(side="both") on both engines.
 - `table.turn_into_sentence_case` (1): pandas str.capitalize() (Python's str.capitalize) on both engines: Polars has no word for it.
@@ -62045,7 +62045,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.round_numbers_in significant_figures=` (1): each number as it is written, a half to the even digit, R signif() in nearly every case (R works on the stored number, so 0.639075 at 5 figures is 0.63907 there); Polars round_sig_figs takes a half away from 0: 5.25 would be 5.3.
 - `table.keep_rows_where time_of_day_between=` (1): both clock times included, on any day; a start after the end goes past midnight, as pandas between_time.
 - `table.add_column_with_part_of_text every_match=` (1): every piece that fits, joined with ";" (separator= for another mark); a text with none gives an empty cell.
-- `table.add_column_with_part_of_text position_of=` (1): counted from 1, and an empty cell where it is not found (pandas find() gives -1); characters are counted on both engines (Polars str.find counts bytes).
+- `table.add_column_with_part_of_text position_of=` (1): counted from 0, as pandas find() and Python's str.find, and an empty cell where it is not found (find() gives -1); characters are counted on both engines (Polars str.find counts bytes).
 - `table.add_column_with_part_of_date part="is month start"` (1): worked out by Polars on both engines; an empty date gives an empty cell (pandas gives False).
 - `table.add_column_with_part_of_date part="is working day"` (1): Monday to Friday; no public holidays are left out.
 - `table.add_column_with_part_of_date part="unix time"` (1): whole seconds since 1 January 1970 on the UTC clock (Polars dt.epoch("s")).
@@ -62090,12 +62090,12 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_rates test_method="e-test"` (1): the other group against against=, with diff=0 (equal rates).
 - `table.find_interval_of test_method="bayesian"` (1): Jeffreys' uninformative prior, as SciPy bayes_mvs; "variance" and "standard deviation" take its other two parts.
 - `table.combine_studies p_values=` (1): Fisher's method when test_method= is left out ("stouffer", "pearson", "tippett" and "mudholkar-george" are SciPy's others); no R needed.
-- `table.find_best_power_of show="log-likelihood"` (1): the powers -2 to 2 in steps of 0.1 (row 21 is power 0, the log); yeojohnson_llf with test_method="yeo-johnson".
+- `table.find_best_power_of show="log-likelihood"` (1): the powers -2 to 2 in steps of 0.1 (row 20 is power 0, the log); yeojohnson_llf with test_method="yeo-johnson".
 - `table.find_best_power_of show="normal plot correlation"` (1): 41 powers from -2 to 2 (SciPy N=41); yeojohnson_normplot with test_method="yeo-johnson" and ppcc_plot of the Tukey lambda shape with test_method="tukey lambda".
 - `table.find_best_power_of show="best by normal plot"` (1): the Box-Cox power with the straightest normal probability plot; show="power" (the default) is the one by maximum likelihood.
 - `table.find_best_power_of test_method="tukey lambda"` (1): the Tukey lambda shape (SciPy's default dist="tukeylambda") whose probability plot correlation is biggest.
 - `table.compare_distributions_for show="wasserstein distance"` (1): one row per pair of groups, in sorted order (A and B first); a list of columns uses wasserstein_distance_nd.
-- `table.compare_distributions_for show="energy distance"` (1): the pairs in sorted order: A and B, A and C, then B and C (row 3).
+- `table.compare_distributions_for show="energy distance"` (1): the pairs in sorted order: A and B, A and C, then B and C (row 2).
 - `sdata.find_sensitivity_of` (1): the names in the order they first turn up in the formula, each spread evenly over its range.
 - `sdata.find_sensitivity_of` (2): 1024 points in each base sample and seed 1 unless how_many= and with_seed= say otherwise.
 - `table.fit_distribution_to censored_by=` (1): the rows where censored_by= says yes are right-censored: their value is only a lower limit.
@@ -62136,7 +62136,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `sdata.solve test_method="exciting mixing"` (2): a tight tolerance (fatol 1e-12) and up to 5000 steps; SciPy's own default stops at about 6e-6.
 - `table.fit_curve always=` (1): the rows in the order of x, and at a tied x the biggest y first when rising (the smallest first when falling), as R isoreg() orders them (order(x, -y)).
 - `sdata.find_best_pairing` (1): the exact answer of the linear assignment problem (shortest augmenting path), as R lpSolve::lp.assign().
-- `sdata.find_best_pairing` (2): rows and columns named 1, 2, 3 ... (or by the table's names), not counted from 0.
+- `sdata.find_best_pairing` (2): rows and columns named 0, 1, 2 ... (their positions, counted from 0 as in Python and SciPy), or by the table's names.
 - `sdata.find_best_pairing with_distances=` (1): the Fast Approximate QAP method (Vogelstein et al. 2015), SciPy's default; test_method="2-opt" swaps places instead.
 - `sdata.find_area_under test_method="quasi monte carlo"` (1): scrambled Halton points with_seed=1, so the same call gives the same estimate.
 - `sdata.find_area_under test_method="romberg on even steps"` (1): 1025 evenly spaced points (2**10 + 1, as romb needs).
@@ -62204,25 +62204,25 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `grid.find_eigenvalues structure=` (1): biggest first, as R eigen() for a symmetric grid; structure="banded" uses linalg.eigvals_banded.
 - `grid.smooth test_method="biggest"` (1): a square window of 3 x 3 cells; at the edges the edge number is repeated (SciPy mode "reflect").
 - `grid.smooth test_method="smallest"` (1): along one direction the 1d filter (minimum_filter1d), with the edge number repeated.
-- `grid.smooth test_method="rank"` (1): rank= counts from 1 (SciPy's rank from 0), in a window of 3 x 3 cells.
+- `grid.smooth test_method="rank"` (1): rank= counts from 0, as SciPy's rank does, in a window of 3 x 3 cells.
 - `grid.smooth test_method="fourier gaussian"` (1): the smoothing is done in the frequencies (NumPy fft2), so the picture wraps round at its edges.
 - `grid.find_edges along=` (1): along= gives the signed change in one direction; without it, the slope size in both.
 - `grid.change_patch_shapes` (1): the neighbours touch by their sides (touching="corners" lets a shared corner count too), and the grid is repeated 2 x by cells out at its edges (as SciPy mode "reflect").
 - `grid.change_patch_shapes is_above=` (1): the patches are the cells that meet the condition; by=2 is two steps (iterations=2), and the edge cells are repeated 2 x by cells out (as the grey picture's mode "reflect").
 - `grid.change_patch_shapes how="grow" on numbers` (1): without a condition, a grid of numbers changes as a grey picture: the neighbours touch by their sides, grown to by= cells by iterate_structure.
-- `grid.find_each_patch_that show=` (1): positions count from 1; the standard deviation has n in the bottom (ndimage.standard_deviation, as NumPy).
+- `grid.find_each_patch_that show=` (1): positions count from 0, as SciPy gives them; the standard deviation has n in the bottom (ndimage.standard_deviation, as NumPy).
 - `grid.find_distance_to_nearest` (1): the distance is measured from every cell that does not meet the condition to the nearest one that does (0 at those).
-- `grid.split_touching_patches` (1): each starting point (from 1) gets its own patch number, in the order given.
+- `grid.split_touching_patches` (1): each starting point (row and column from 0, as in Python) gets its own patch number, 1, 2 ..., in the order given.
 - `grid.move_and_stretch_by` (1): straight lines between neighbouring cells (order 1), and cells from outside the old grid are empty.
-- `grid.move_and_stretch_by formulas=` (1): the formulas' row and column count from 1, so 1 is added before and taken away after.
+- `grid.move_and_stretch_by formulas=` (1): the formulas' row and column count from 0, as SciPy's positions do, so they go in as they are.
 - `grid.move_and_stretch_by test_method="fourier"` (1): shift= says where each new cell takes its number from, as for affine_transform, so SciPy's fourier_shift is given minus shift=.
-- `table.find_triangles_between_points` (1): the corners are the table's rows, counted from 1.
-- `table.find_triangles_between_points containing=` (1): the triangle numbers count from 1; a point outside every triangle is empty.
+- `table.find_triangles_between_points` (1): the triangles and their corners (the table's rows) count from 0, as SciPy gives them.
+- `table.find_triangles_between_points containing=` (1): the triangle numbers count from 0, as SciPy's find_simplex; a point outside every triangle is empty.
 - `table.find_regions_around_points` (1): a region that reaches out without end (an index -1 in SciPy) is open and has no area; a closed region is convex, so ConvexHull gives its area.
 - `table.find_regions_around_points longitude=` (1): the areas in square kilometres on a sphere of the earth's mean radius, 6371.0088 km.
 - `table.find_distances_between_rows measure="minkowski"` (1): power= is the p of the Minkowski distance: 1 is Manhattan, 2 straight-line.
 - `grid.smooth test_method="spline"` (1): a cubic smoothing spline surface; smoothness=5 is SciPy's own default (lmbda=5.0).
-- `grid.smooth ends="zeros"` (1): rank= counts from 1 (SciPy's rank from 0); the cells outside the grid count as 0.
+- `grid.smooth ends="zeros"` (1): rank= counts from 0, as SciPy's rank does; the cells outside the grid count as 0.
 - `grid.convolve_with` (1): cells outside the grid count as 0 (SciPy's boundary "fill"), as numbers.convolve_with.
 - `grid.convolve_with row_weights=` (1): at the edges the edge numbers are repeated (as SciPy mode "reflect") and the grid keeps its size, as SciPy sepfir2d.
 - `f.find_roots` (1): a root that repeats has one row, with the number of times in the column times (SymPy all_roots lists it once for each time).

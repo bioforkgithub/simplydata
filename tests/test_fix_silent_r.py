@@ -37,7 +37,7 @@ def test_counts_in_the_brackets_stop_and_ask_for_names(given):
 def test_the_named_counts_still_give_epi_tests_sensitivity(capsys):
     result = sdata.table(sdata.compare_to_truth(found=670, false_alarms=202, missed=74, correct_negatives=640))
     found = result.keep_rows_where("measure", is_equal_to="sensitivity")
-    assert found.get_cell_at(row=1, column="estimate") == pytest.approx(670 / 744, rel=1e-12)
+    assert found.get_cell_at(row=0, column="estimate") == pytest.approx(670 / 744, rel=1e-12)
     capsys.readouterr()
 
 
@@ -80,7 +80,7 @@ def test_permanova_with_columns_is_still_vegans_after_the_join(needs_r, capsys):
     r2 = r_call('e <- new.env(); utils::data(list = c("dune", "dune.env"), package = "vegan", envir = e); '
                 "vegan::adonis2(e$dune ~ Management, data = e$dune.env, permutations = 99)$R2[1]",
                 packages=("vegan",))
-    assert row.get_cell_at(row=1, column="R squared") == pytest.approx(float(np.atleast_1d(r2)[0]), rel=1e-9)
+    assert row.get_cell_at(row=0, column="R squared") == pytest.approx(float(np.atleast_1d(r2)[0]), rel=1e-9)
     capsys.readouterr()
 
 
@@ -158,7 +158,7 @@ def test_von_mises_kappa_is_still_the_exact_solution_not_circulars(needs_r, caps
 
     turtles = sdata.get_example("turtles", from_r_package="circular")
     turtles.add_column("rad", formula="arrival * 3.141592653589793 / 180")
-    kappa = turtles.fit_distribution_to("rad", "von mises").turn_into_table().get_cell_at(row=1,
+    kappa = turtles.fit_distribution_to("rad", "von mises").turn_into_table().get_cell_at(row=0,
                                                                                           column="concentration")
     r = r_call('e <- new.env(); utils::data("turtles", package = "circular", envir = e); '
                "x <- circular::circular(e$turtles$arrival * pi / 180); m <- circular::mle.vonmises(x); "
@@ -207,7 +207,7 @@ def test_left_out_rows_say_the_parts_cv_glm_uses(needs_r, capsys):
     assert "rows were split into 11 parts" in out and "K = 11" in out and "rows were split into 10" not in out
     r = r_call("d <- datasets::mtcars; set.seed(1); suppressWarnings(boot::cv.glm(d, stats::glm(mpg ~ wt + hp, "
                "data = d), K = 10))$delta[1]", packages=("boot",))
-    first = sdata.table(result).get_cell_at(row=1, column="mean squared error on left-out rows")
+    first = sdata.table(result).get_cell_at(row=0, column="mean squared error on left-out rows")
     assert first == pytest.approx(float(np.atleast_1d(r)[0]), rel=1e-12)
 
 
@@ -247,11 +247,11 @@ def test_the_note_says_which_group_is_on_top_and_how_to_get_rs_way(capsys):
     assert "as R takes counts" not in out
     assert ('compared against "exposed" (the first given), so each ratio is "not exposed" over "exposed"' in out
             and 'for that, give against="not exposed".' in out)
-    ratio = first.keep_rows_where("measure", is_equal_to="risk ratio").get_cell_at(row=1, column="estimate")
+    ratio = first.keep_rows_where("measure", is_equal_to="risk ratio").get_cell_at(row=0, column="estimate")
     assert ratio == pytest.approx((5 / 3354) / (13 / 2176), rel=1e-12)  # the numbers are as before
     second = sdata.table(sdata.compare_risks(events=[13, 5], out_of=[2176, 3354], names=["exposed", "not exposed"],
                                              against="not exposed"))
-    ratio = second.keep_rows_where("measure", is_equal_to="risk ratio").get_cell_at(row=1, column="estimate")
+    ratio = second.keep_rows_where("measure", is_equal_to="risk ratio").get_cell_at(row=0, column="estimate")
     assert ratio == pytest.approx((13 / 2176) / (5 / 3354), rel=1e-12)  # epi.2by2: 4.01
     capsys.readouterr()
 
@@ -277,7 +277,7 @@ def test_r_factors_keep_rs_levels_so_explain_takes_rs_baseline(needs_r, capsys):
     out = capsys.readouterr().out
     assert 'tension "M" against "L"' in out and 'tension "H" against "L"' in out
     terms = list(result.get_column("term"))
-    middle, high = terms.index("tension (M)") + 1, terms.index("tension (H)") + 1
+    middle, high = terms.index("tension (M)"), terms.index("tension (H)")
     assert result.get_cell_at(row=middle, column="effect") == pytest.approx(float(r[1]), rel=1e-12)
     assert result.get_cell_at(row=high, column="effect") == pytest.approx(float(r[2]), rel=1e-12)
     capsys.readouterr()
@@ -285,5 +285,5 @@ def test_r_factors_keep_rs_levels_so_explain_takes_rs_baseline(needs_r, capsys):
 
 def test_r_factor_values_still_read_as_their_text(needs_r, capsys):
     moore = sdata.get_example("Moore", from_r_package="carData")
-    assert moore.get_cell_at(row=1, column="partner.status") == "low"
+    assert moore.get_cell_at(row=0, column="partner.status") == "low"
     capsys.readouterr()

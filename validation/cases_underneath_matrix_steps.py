@@ -120,25 +120,25 @@ def cases(Case):
                  setNames(as.list(found), paste("cell", seq_along(found)))
              """),
         # ---------------------------------------------------------------- M2: row and column steps
-        row_step("grid.do_row_step", "add", "row=3, times=-2, of_row=1", "np.vstack([g[0], g[1], g[2] - 2 * g[0]])"),
-        row_step("grid.do_row_step", "swap", "rows=[1, 3]", "g[[2, 1, 0]]",
+        row_step("grid.do_row_step", "add", "row=2, times=-2, of_row=0", "np.vstack([g[0], g[1], g[2] - 2 * g[0]])"),
+        row_step("grid.do_row_step", "swap", "rows=[0, 2]", "g[[2, 1, 0]]",
                  r=f"""
                      g <- {AP_R}[1:3, 1:3]
                      found <- as.vector(t(g[c(3, 2, 1), ]))
                      setNames(as.list(found), paste("cell", seq_along(found)))
                  """),
-        row_step("grid.do_row_step", "multiply", "row=2, by=0.5", "np.vstack([g[0], g[1] * 0.5, g[2]])"),
-        row_step("grid.do_row_step", "reorder", "order=[2, 3, 1]", "g[[1, 2, 0]]"),
-        row_step("grid.do_column_step", "add", "column=2, times=3, of_column=3",
+        row_step("grid.do_row_step", "multiply", "row=1, by=0.5", "np.vstack([g[0], g[1] * 0.5, g[2]])"),
+        row_step("grid.do_row_step", "reorder", "order=[1, 2, 0]", "g[[1, 2, 0]]"),
+        row_step("grid.do_column_step", "add", "column=1, times=3, of_column=2",
                  "np.column_stack([g[:, 0], g[:, 1] + 3 * g[:, 2], g[:, 2]])"),
-        row_step("grid.do_column_step", "swap", "columns=[1, 2]", "g[:, [1, 0, 2]]",
+        row_step("grid.do_column_step", "swap", "columns=[0, 1]", "g[:, [1, 0, 2]]",
                  r=f"""
                      g <- {AP_R}[1:3, 1:3]
                      found <- as.vector(t(g[, c(2, 1, 3)]))
                      setNames(as.list(found), paste("cell", seq_along(found)))
                  """),
-        row_step("grid.do_column_step", "multiply", "column=1, by=-1", "np.column_stack([-g[:, 0], g[:, 1:]])"),
-        row_step("grid.do_column_step", "reorder", "order=[3, 1, 2]", "g[:, [2, 0, 1]]"),
+        row_step("grid.do_column_step", "multiply", "column=0, by=-1", "np.column_stack([-g[:, 0], g[:, 1:]])"),
+        row_step("grid.do_column_step", "reorder", "order=[2, 0, 1]", "g[:, [2, 0, 1]]"),
         # ---------------------------------------------------------------- M3: the facts of a grid
         fact("adjugate", "", "the adjugate of the iris correlations is their determinant times their inverse",
              "iris", CORR, "np.linalg.det(g) * np.linalg.inv(g)", "NumPy det times inv (the definition)",
@@ -149,17 +149,17 @@ def cases(Case):
              """),
         fact("cofactors", "", "the cofactors of the iris correlations: the adjugate turned round", "iris", CORR,
              "(np.linalg.det(g) * np.linalg.inv(g)).T", "NumPy det times inv, transposed"),
-        fact("cofactor", "row=1, column=2", "the cofactor of row 1, column 2 of the iris correlations", "iris", CORR,
+        fact("cofactor", "row=0, column=1", "the cofactor of row 0, column 1 of the iris correlations", "iris", CORR,
              "[-np.linalg.det(np.delete(np.delete(g, 0, axis=0), 1, axis=1))]",
-             "NumPy det of the grid without row 1 and column 2, with the sign (-1)**(1 + 2)"),
-        fact("minor", "row=3, column=3", "the minor of row 3, column 3 of the iris correlations", "iris", CORR,
+             "NumPy det of the grid without row 0 and column 1, with the sign (-1)**(0 + 1)"),
+        fact("minor", "row=2, column=2", "the minor of row 2, column 2 of the iris correlations", "iris", CORR,
              "[np.linalg.det(np.delete(np.delete(g, 2, axis=0), 2, axis=1))]",
-             "NumPy det of the grid without row 3 and column 3",
+             "NumPy det of the grid without row 2 and column 2",
              r=f"""
                  c <- {IRIS_R}
                  list(`cell 1` = det(c[-3, -3]))
              """),
-        fact("minor grid", "row=2, column=4", "the grid left of the iris correlations without row 2 and column 4",
+        fact("minor grid", "row=1, column=3", "the grid left of the iris correlations without row 1 and column 3",
              "iris", CORR, "np.delete(np.delete(g, 1, axis=0), 3, axis=1)", "NumPy delete"),
         real("grid.find_fact", "the characteristic polynomial of the iris correlations has their eigenvalues as roots "
              "(NumPy poly, R eigen())", "iris",
@@ -351,11 +351,11 @@ def cases(Case):
                  found <- as.vector(t(rbind(g[1:3, 1:3], g[4, 1:3])))
                  setNames(as.list(found), paste("cell", seq_along(found)))
              """, r_tolerance=0.0),
-        real("grid.add_rows", "before_row=2: the fourth year of AirPassengers put between the first two",
+        real("grid.add_rows", "before_row=1: the fourth year of AirPassengers put between the first two",
              "AirPassengers",
              f"""
                  grid = sdata.number_grid({AP}[:3, :3].tolist())
-                 grid.add_rows({AP}[3:4, :3].tolist(), before_row=2)
+                 grid.add_rows({AP}[3:4, :3].tolist(), before_row=1)
                  found = grid.as_numpy()
                  {CELLS}
              """, f"""
@@ -383,10 +383,10 @@ def cases(Case):
                  found <- as.vector(t(cbind(g[1:3, 1:3], g[1:3, 4])))
                  setNames(as.list(found), paste("cell", seq_along(found)))
              """, r_tolerance=0.0),
-        real("grid.add_columns", "before_column=1: the fourth month of AirPassengers put first", "AirPassengers",
+        real("grid.add_columns", "before_column=0: the fourth month of AirPassengers put first", "AirPassengers",
              f"""
                  grid = sdata.number_grid({AP}[:3, :3].tolist())
-                 grid.add_columns([{AP}[:3, 3].tolist()], before_column=1)
+                 grid.add_columns([{AP}[:3, 3].tolist()], before_column=0)
                  found = grid.as_numpy()
                  {CELLS}
              """, f"""

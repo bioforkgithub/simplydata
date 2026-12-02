@@ -49,7 +49,7 @@ NOINT1 = {"x": [60.0, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70],
 def test_fit_formula_through_zero_gives_the_uncentred_r_squared_as_r_and_statsmodels(capsys):
     import statsmodels.api as sm
 
-    got = sdata.table(NOINT1).fit_formula("y = B1*x").get_cell_at(row=1, column="R squared")
+    got = sdata.table(NOINT1).fit_formula("y = B1*x").get_cell_at(row=0, column="R squared")
     parent = sm.OLS(NOINT1["y"], np.asarray(NOINT1["x"])[:, None]).fit().rsquared  # no constant: uncentred
     assert got == pytest.approx(parent, rel=1e-9)
     assert got == pytest.approx(0.999365492298663, rel=1e-12)  # NIST certified R squared
@@ -59,7 +59,7 @@ def test_fit_formula_through_zero_gives_the_uncentred_r_squared_as_r_and_statsmo
 def test_fit_formula_with_a_constant_keeps_the_centred_r_squared():
     import statsmodels.api as sm
 
-    got = sdata.table(NOINT1).fit_formula("y = a + B1*x").get_cell_at(row=1, column="R squared")
+    got = sdata.table(NOINT1).fit_formula("y = a + B1*x").get_cell_at(row=0, column="R squared")
     parent = sm.OLS(NOINT1["y"], sm.add_constant(np.asarray(NOINT1["x"]))).fit().rsquared
     assert got == pytest.approx(parent, rel=1e-9)
 
@@ -69,7 +69,7 @@ def test_find_autocorrelation_of_takes_three_readings_as_statsmodels_acf():
     from statsmodels.tsa.stattools import acf
 
     y = [10000001.0, 10000003.0, 10000002.0]  # NIST NumAcc1, certified r(1) = -0.5 exactly
-    got = _quiet(sdata.table({"y": y}).find_autocorrelation_of, "y", rows_back=1).get_cell_at(row=1,
+    got = _quiet(sdata.table({"y": y}).find_autocorrelation_of, "y", rows_back=1).get_cell_at(row=0,
                                                                                                 column="correlation")
     assert got == pytest.approx(acf(np.array(y), nlags=1, adjusted=False, fft=False)[1], rel=1e-12)
     assert got == pytest.approx(-0.5, rel=1e-12)
@@ -85,7 +85,7 @@ def test_fit_curve_gives_the_residual_standard_error_as_statsmodels(capsys):
     capsys.readouterr()
     curve = table.fit_curve(x="hours", y="marks", of_degree=2)
     parent = sm.OLS(y, np.column_stack([np.ones_like(x), x, x ** 2])).fit()
-    assert curve.get_cell_at(row=1, column="residual standard error") == pytest.approx(math.sqrt(parent.scale),
+    assert curve.get_cell_at(row=0, column="residual standard error") == pytest.approx(math.sqrt(parent.scale),
                                                                                        rel=1e-9)
     assert "Residual standard error" in capsys.readouterr().out
 
@@ -124,7 +124,7 @@ def test_find_average_of_every_number_column_keeps_each_column_name_as_pandas_me
     expected = table.as_pandas().mean(numeric_only=True)
     assert found.get_column_names() == list(expected.index)
     for name, value in expected.items():
-        assert found.get_cell_at(row=1, column=name) == pytest.approx(value)
+        assert found.get_cell_at(row=0, column=name) == pytest.approx(value)
 
 
 # ---------------------------------------------------------------- 2. find_summary_of on text and dates, as pandas agg
@@ -137,9 +137,9 @@ def test_find_summary_of_counts_and_ends_of_text_and_date_columns_as_pandas_agg(
     filled = frame["date"].dropna()  # pandas first() / last() skip empty cells, as groupby().first() does
     parent = {"count": frame["date"].count(), "first": filled.iloc[0], "last": filled.iloc[-1],
               "smallest": frame["date"].min(), "biggest": frame["date"].max()}
-    assert dates.get_cell_at(row=1, column="count") == parent["count"]
+    assert dates.get_cell_at(row=0, column="count") == parent["count"]
     for name in ("first", "last", "smallest", "biggest"):
-        assert pd.Timestamp(dates.get_cell_at(row=1, column=name)) == parent[name]
+        assert pd.Timestamp(dates.get_cell_at(row=0, column=name)) == parent[name]
     shops = _quiet(table.find_summary_of, "shop", show=["count", "smallest", "biggest"], for_each_group_in="date")
     expected = frame.groupby("date")["shop"].agg(["count", "min", "max"])
     assert shops.get_column("count").as_numpy().tolist() == expected["count"].tolist()

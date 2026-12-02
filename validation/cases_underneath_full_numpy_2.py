@@ -31,22 +31,22 @@ def cases(Case):
              "mtcars", "real data", option='show="which number"',
              ours="""
                  which = sdata.number_list(data["gear"].tolist()).remove_duplicate_numbers(show="which number")
-                 {"first car": which.get_number_at(1), "fourth car": which.get_number_at(4),
+                 {"first car": which.get_number_at(0), "fourth car": which.get_number_at(3),
                   "total": which.find_total()}
              """,
              parent="""
-                 w = np.unique_inverse(data["gear"].to_numpy()).inverse_indices + 1
+                 w = np.unique_inverse(data["gear"].to_numpy()).inverse_indices
                  {"first car": w[0], "fourth car": w[3], "total": w.sum()}
              """, parent_label="NumPy unique_inverse", parent_tolerance=1e-12,
              r="""
-                 w <- match(gear, sort(unique(gear)))
+                 w <- match(gear, sort(unique(gear))) - 1  # R counts from 1; simplydata and NumPy from 0
                  list(`first car` = w[1], `fourth car` = w[4], total = sum(w))
              """, r_tolerance=1e-12),
         Case("nums.replace_numbers_where", "AirPassengers: the January of each of the first three years set to 0",
              "AirPassengers", "real data", option="at_positions=",
              ours=_code(AIR, """
-                 numbers.replace_numbers_where(at_positions=[1, 13, 25], with_value=0)
-                 {"total": numbers.find_total(), "13th": numbers.get_number_at(13), "2nd": numbers.get_number_at(2)}
+                 numbers.replace_numbers_where(at_positions=[0, 12, 24], with_value=0)
+                 {"total": numbers.find_total(), "13th": numbers.get_number_at(12), "2nd": numbers.get_number_at(1)}
              """),
              parent=_code(AIR_X, """
                  np.put(x, [0, 12, 24], 0)
@@ -62,7 +62,7 @@ def cases(Case):
                  quiet = numbers.turn_into_yes_or_no(is_below=150)
                  busy = numbers.turn_into_yes_or_no(is_above=400)
                  numbers.replace_numbers_where(rules=[(quiet, -1), (busy, 1)], with_value=0)
-                 {"total": numbers.find_total(), "first": numbers.get_number_at(1), "last": numbers.get_number_at(144)}
+                 {"total": numbers.find_total(), "first": numbers.get_number_at(0), "last": numbers.get_number_at(143)}
              """),
              parent=_code(AIR_X, """
                  m = np.select([x < 150, x > 400], [-1, 1], default=0)
@@ -79,7 +79,7 @@ def cases(Case):
                  first = sdata.number_list(np.asarray(data['passengers'], dtype=float).tolist())
                  quiet = first.turn_into_yes_or_no(is_below=150)
                  numbers.replace_numbers_where(quiet, with_value=later)
-                 {"total": numbers.find_total(), "first": numbers.get_number_at(1), "smallest": numbers.find_smallest()}
+                 {"total": numbers.find_total(), "first": numbers.get_number_at(0), "smallest": numbers.find_smallest()}
              """),
              parent=_code(AIR_X, """
                  later = np.concatenate([x[12:], np.zeros(12)])
@@ -95,7 +95,7 @@ def cases(Case):
              "monthly counts", "AirPassengers", "real data", option="inverse=",
              ours=_code(AIR, """
                  numbers.take_cosine_transform(inverse=True)
-                 {"first": numbers.get_number_at(1), "fifth": numbers.get_number_at(5), "total": numbers.find_total()}
+                 {"first": numbers.get_number_at(0), "fifth": numbers.get_number_at(4), "total": numbers.find_total()}
              """),
              parent=_code(AIR_X, """
                  from scipy import fft
@@ -113,8 +113,8 @@ def cases(Case):
              "AirPassengers", "real data", option='kind="sine"',
              ours=_code(AIR, """
                  numbers.take_cosine_transform(kind="sine")
-                 {"first": numbers.get_number_at(1), "second": numbers.get_number_at(2),
-                  "last": numbers.get_number_at(144)}
+                 {"first": numbers.get_number_at(0), "second": numbers.get_number_at(1),
+                  "last": numbers.get_number_at(143)}
              """),
              parent=_code(AIR_X, """
                  from scipy import fft
@@ -134,7 +134,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(np.asarray(data['passengers'][:12], dtype=float).tolist())
                  numbers.take_cosine_transform(kind="hankel", log_step=0.1, order=0)
-                 {"first": numbers.get_number_at(1), "sixth": numbers.get_number_at(6), "total": numbers.find_total()}
+                 {"first": numbers.get_number_at(0), "sixth": numbers.get_number_at(5), "total": numbers.find_total()}
              """,
              parent="""
                  from scipy import fft
@@ -148,7 +148,7 @@ def cases(Case):
              ours=_code(AIR, """
                  low, high = numbers.find_smallest(), numbers.find_biggest()
                  spaced = sdata.number_list(low, to=high, how_many=5, spacing="log")
-                 {"second": spaced.get_number_at(2), "middle": spaced.get_number_at(3), "total": spaced.find_total()}
+                 {"second": spaced.get_number_at(1), "middle": spaced.get_number_at(2), "total": spaced.find_total()}
              """),
              parent=_code(AIR_X, """
                  s = np.geomspace(x.min(), x.max(), 5)
@@ -158,12 +158,12 @@ def cases(Case):
                  x <- as.numeric(passengers); s <- exp(seq(log(min(x)), log(max(x)), length.out = 5))
                  list(second = s[2], middle = s[3], total = sum(s))
              """, r_tolerance=1e-12),
-        Case("sdata.number_grid", "AirPassengers as 12 years x 12 months, times the grid row x column: the weighted "
-             "totals", "AirPassengers", "real data", option="from_formula=",
+        Case("sdata.number_grid", "AirPassengers as 12 years x 12 months, times the grid (row + 1) x (column + 1), rows "
+             "and columns counted from 0: the weighted totals", "AirPassengers", "real data", option="from_formula=",
              ours=_code(AIR_GRID, """
-                 weights = sdata.number_grid(from_formula="row * column", rows=12, columns=12)
+                 weights = sdata.number_grid(from_formula="(row + 1) * (column + 1)", rows=12, columns=12)
                  product = grid.multiply_as_matrix_by(weights)
-                 {"corner": product.get_number_at(row=12, column=12), "first": product.get_number_at(row=1, column=1),
+                 {"corner": product.get_number_at(row=11, column=11), "first": product.get_number_at(row=0, column=0),
                   "total": product.get_all_numbers().find_total()}
              """),
              parent=_code(AIR_G, """
@@ -180,7 +180,7 @@ def cases(Case):
              ours=_code(AIR_GRID, """
                  shift = sdata.number_grid(kind="identity", size=12, shifted_by=1)
                  moved = shift.multiply_as_matrix_by(grid)
-                 {"first": moved.get_number_at(row=1, column=1), "last row": moved.get_number_at(row=12, column=12),
+                 {"first": moved.get_number_at(row=0, column=0), "last row": moved.get_number_at(row=11, column=11),
                   "total": moved.get_all_numbers().find_total()}
              """),
              parent=_code(AIR_G, """
@@ -197,7 +197,7 @@ def cases(Case):
                  points = sdata.number_grid(data[["Sepal.Length", "Sepal.Width", "Petal.Length"]].to_numpy().tolist())
                  turn = sdata.number_grid(kind="rotation", axis="z", by_degrees=30)
                  turned = points.multiply_as_matrix_by(turn.swap_rows_and_columns())
-                 {"first": turned.get_number_at(row=1, column=1), "second": turned.get_number_at(row=1, column=2),
+                 {"first": turned.get_number_at(row=0, column=0), "second": turned.get_number_at(row=0, column=1),
                   "total": turned.get_all_numbers().find_total()}
              """,
              parent="""
@@ -216,7 +216,7 @@ def cases(Case):
              "1", "iris", "real data", option='"chebyshev"',
              ours=_code("x = data['Petal.Length'].to_numpy()\n", SCALE, """
                  values = sdata.polynomial("chebyshev", degree=5).find_value_at(x=s.tolist())
-                 {"total": values.find_total(), "biggest": values.find_biggest(), "first": values.get_number_at(1)}
+                 {"total": values.find_total(), "biggest": values.find_biggest(), "first": values.get_number_at(0)}
              """),
              parent=_code("x = data['Petal.Length'].to_numpy()\n", SCALE, """
                  from scipy import special
@@ -233,7 +233,7 @@ def cases(Case):
              ours="""
                  x = data["mpg"].to_numpy(); z = (x - x.mean()) / x.std(ddof=1)
                  values = sdata.polynomial("probabilists hermite", degree=4).find_value_at(x=z.tolist())
-                 {"total": values.find_total(), "biggest": values.find_biggest(), "first": values.get_number_at(1)}
+                 {"total": values.find_total(), "biggest": values.find_biggest(), "first": values.get_number_at(0)}
              """,
              parent="""
                  from scipy import special
@@ -249,7 +249,7 @@ def cases(Case):
              "monthly counts scaled to -1 to 1", "AirPassengers", "real data", option='"jacobi"',
              ours=_code(AIR_X, SCALE, """
                  values = sdata.polynomial("jacobi", degree=3, alpha=1, beta=2).find_value_at(x=s.tolist())
-                 {"total": values.find_total(), "biggest": values.find_biggest(), "first": values.get_number_at(1)}
+                 {"total": values.find_total(), "biggest": values.find_biggest(), "first": values.get_number_at(0)}
              """),
              parent=_code(AIR_X, SCALE, """
                  from scipy import special
@@ -269,7 +269,7 @@ def cases(Case):
              ours="""
                  formula = sdata.polynomial("from roots", roots=data["wt"].head(3).tolist())
                  values = formula.find_value_at(x=data["wt"].tolist())
-                 {"total": values.find_total(), "last": values.get_number_at(32), "fifth": values.get_number_at(5)}
+                 {"total": values.find_total(), "last": values.get_number_at(31), "fifth": values.get_number_at(4)}
              """,
              parent="""
                  v = np.polyval(np.poly(data["wt"].head(3).to_numpy()), data["wt"].to_numpy())

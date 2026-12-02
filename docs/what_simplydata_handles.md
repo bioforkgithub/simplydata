@@ -13,7 +13,7 @@ Approximate: the names counted on 2026-11-21, the code per task on 2026-11-23.
 |---|---|---|
 | Names to learn | about 10,650 functions: about 5,460 in the Python packages (SciPy about 1,750, pandas 850, Polars 815, matplotlib 745, NumPy 660, statsmodels 545, seaborn 100; each package's public API) and about 5,190 in the R packages, with R's `stats` (R `getNamespaceExports`; before the community packages were added) | 1399 names: 726 commands and 673 options, about 92 % fewer |
 | Packages and languages | 101 packages run by simplydata (14 Python, 87 R), plus 15 R ones that only check its answers, in Python and R | 1 package, in basic Python |
-| Code per task | 7293 lines and 6654 function calls in the 1306 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3346 lines and 3693 calls (median 2 lines a task), about 54 % fewer lines; recount with `python validation/count_reduction.py` |
+| Code per task | 7290 lines and 6646 function calls in the 1306 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3346 lines and 3693 calls (median 2 lines a task), about 54 % fewer lines; recount with `python validation/count_reduction.py` |
 | Choosing the method | you choose, from the package's documentation | the recommended default, with its published basis: see [How simplydata chooses methods](how_simplydata_chooses.md) (you can also choose the method you want) |
 
 ## Packages underneath
@@ -221,19 +221,19 @@ grid.find_total(for_each="row")
 
 ### Choosing parts
 
-Rows, columns and numbers by their place, counting from 1 the way the printed row numbers do,
+Rows, columns and numbers by their place, counting from 0 as in Python and the printed row numbers,
 with both ends included:
 
 ```python
 table = sdata.table(sdata.get_example("marks"))
-table.keep_rows_by_position(10, to=20)                                 # rows 10 to 20, both ends included
-table.keep_rows_by_position(1, step=2)                                 # every 2nd row
+table.keep_rows_by_position(9, to=19)                                 # rows 9 to 19, both ends included
+table.keep_rows_by_position(0, step=2)                                 # every 2nd row
 table.keep_columns("hours", to="height")                               # a run of columns by name
 table.keep_columns(of_kind="number")                                   # every number column
-table.get_cell_at(row=3, column="marks")                               # one cell
+table.get_cell_at(row=2, column="marks")                               # one cell
 table.replace_values_in("marks", is_above=90, with_value=90)
 grid = sdata.number_list(1, to=24).make_number_grid(columns=6)
-grid.keep_rows_by_position(2, to=3).keep_columns_by_position(1, to=3)  # a block
+grid.keep_rows_by_position(1, to=2).keep_columns_by_position(0, to=2)  # a block
 ```
 
 ### More statistics

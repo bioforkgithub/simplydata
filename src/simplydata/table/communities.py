@@ -86,7 +86,7 @@ class CommunityWords:
             self._need_columns(names)
             values = self._frame[names].to_list()
             return [str(values[i]) for i in np.flatnonzero(keep)]
-        return [f"row {i + 1}" for i in np.flatnonzero(keep)]
+        return [f"row {i}" for i in np.flatnonzero(keep)]
 
     @staticmethod
     def _name_list(step, option, value, example):

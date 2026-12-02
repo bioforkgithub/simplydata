@@ -171,7 +171,7 @@ def cases(Case):
         Case("grid.keep_rows_where", "iris: the flowers (rows) whose petal length is above 5 cm", **iris,
              ours=_code(f"""
                  grid = sdata.number_grid(data[{MEASURES}].to_numpy().tolist())
-                 grid.keep_rows_where(column=3, is_above=5)
+                 grid.keep_rows_where(column=2, is_above=5)
              """, _ours_flat("grid.get_all_numbers()")),
              parent=_code(f"""
                  import numpy as np
@@ -182,7 +182,7 @@ def cases(Case):
         Case("grid.remove_rows_where", "iris: the flowers left when sepals below 5 cm are removed", **iris,
              ours=_code(f"""
                  grid = sdata.number_grid(data[{MEASURES}].to_numpy().tolist())
-                 grid.remove_rows_where(column=1, is_below=5)
+                 grid.remove_rows_where(column=0, is_below=5)
              """, _ours_flat("grid.get_all_numbers()")),
              parent=_code(f"""
                  import numpy as np
@@ -237,27 +237,29 @@ def cases(Case):
              parent=_code(MONTH_ANGLES, "import numpy as np\nx = np.deg2rad((months.to_numpy() - 1) * 30)", NP_FLAT),
              parent_label="NumPy deg2rad", parent_tolerance=1e-15,
              r=R_MONTHS + "flat((mo - 1) * 30 * pi / 180)", r_tolerance=1e-12),
-        Case("nums.find_where_biggest", "AirPassengers: the month (counting from 1) with the most passengers", **air,
+        Case("nums.find_where_biggest", "AirPassengers: the month (counting from 0) with the most passengers", **air,
              ours="""
                  {"position": sdata.number_list(data["passengers"].tolist()).find_where_biggest()}
              """,
              parent="""
                  import numpy as np
-                 {"position": int(np.argmax(data["passengers"].to_numpy())) + 1}
-             """, parent_label="NumPy argmax + 1", parent_tolerance=0.0,
-             r="list(position = which.max(passengers))", r_tolerance=0.0),
-        Case("nums.find_where_smallest", "Lake Huron: the year (counting from 1) with the lowest level", **huron,
+                 {"position": int(np.argmax(data["passengers"].to_numpy()))}
+             """, parent_label="NumPy argmax", parent_tolerance=0.0,
+             r="list(position = which.max(passengers) - 1)  # R counts from 1, simplydata and NumPy from 0",
+             r_tolerance=0.0),
+        Case("nums.find_where_smallest", "Lake Huron: the year (counting from 0) with the lowest level", **huron,
              ours="""
                  {"position": sdata.number_list(data["level"].tolist()).find_where_smallest()}
              """,
              parent="""
                  import numpy as np
-                 {"position": int(np.argmin(data["level"].to_numpy())) + 1}
-             """, parent_label="NumPy argmin + 1", parent_tolerance=0.0,
-             r="list(position = which.min(level))", r_tolerance=0.0),
+                 {"position": int(np.argmin(data["level"].to_numpy()))}
+             """, parent_label="NumPy argmin", parent_tolerance=0.0,
+             r="list(position = which.min(level) - 1)  # R counts from 1, simplydata and NumPy from 0",
+             r_tolerance=0.0),
         air_case("nums.find_where_biggest", "AirPassengers: the busiest month of each year (over the months)", """
                  busiest = block.find_where_biggest(over="month_of_year")
-             """, "x = np.argmax(m, axis=1) + 1", "x <- apply(m, 1, which.max)",
+             """, "x = np.argmax(m, axis=1)", "x <- apply(m, 1, which.max) - 1  # R counts from 1",
                  numbers="busiest.get_all_numbers()"),
         Case("nums.make_pair_table_with", "Lake Huron: every year's level minus every other's (the first 10 years)",
              **huron,
@@ -301,16 +303,16 @@ def cases(Case):
         block_case("block.count_directions", "iris as a block: how many directions",
                    "n = [block.count_directions()]", "x = np.array([a.ndim])", "x <- length(dim(a))", numbers="n"),
         block_case("block.get_number_at", "iris: the petal length of the 10th versicolor flower",
-                   "n = [block.get_number_at(species=2, flower=10, measurement=3)]", "x = np.array([a[1, 9, 2]])",
+                   "n = [block.get_number_at(species=1, flower=9, measurement=2)]", "x = np.array([a[1, 9, 2]])",
                    "x <- a[2, 10, 3]", numbers="n"),
         block_case("block.find_average", "iris: the average of each measurement in each species (over the flowers)",
                    'means = block.find_average(over="flower")', "x = np.nanmean(a, axis=1)",
                    "x <- apply(a, c(1, 3), mean)", tolerance=1e-12, numbers="means.get_all_numbers()"),
         block_case("block.keep_by_position_in", "iris: the sepal and petal lengths only (measurements 1 and 3)",
-                   'block.keep_by_position_in("measurement", [1, 3])', "x = np.take(a, [0, 2], axis=2)",
+                   'block.keep_by_position_in("measurement", [0, 2])', "x = np.take(a, [0, 2], axis=2)",
                    "x <- a[, , c(1, 3)]"),
-        block_case("block.remove_by_position_in", "iris: without versicolor (species 2)",
-                   'block.remove_by_position_in("species", 2)', "x = np.delete(a, [1], axis=0)", "x <- a[-2, , ]"),
+        block_case("block.remove_by_position_in", "iris: without versicolor (species position 1, the second)",
+                   'block.remove_by_position_in("species", 1)', "x = np.delete(a, [1], axis=0)", "x <- a[-2, , ]"),
         air_case("block.keep_where", "AirPassengers: the years 1950 to 1955, the range written backwards",
                  'block.keep_where("year", is_between=[1955, 1950])', "x = m[(years >= 1950) & (years <= 1955)]",
                  "x <- m[years >= 1950 & years <= 1955, ]"),
@@ -322,12 +324,12 @@ def cases(Case):
                    'block.change_shape_to(one_row_per="species")', "x = a.reshape(3, -1)",
                    "x <- t(sapply(1:3, function(s) as.vector(t(a[s, , ]))))"),
         block_case("block.add_direction", "iris: a direction of size 1 in front (shape and numbers)",
-                   'block.add_direction("plate", at_position=1)\nshape = list(block.find_shape())',
+                   'block.add_direction("plate", at_position=0)\nshape = list(block.find_shape())',
                    "x = np.concatenate([np.expand_dims(a, 0).shape, np.ravel(np.expand_dims(a, 0))])",
                    "x <- c(1, dim(a), as.vector(aperm(a)))",
                    numbers="shape + list(block.get_all_numbers())"),
         block_case("block.remove_directions_of_size_one", "iris: setosa alone, without its direction of size 1",
-                   'block.keep_by_position_in("species", 1)\nblock.remove_directions_of_size_one()\n'
+                   'block.keep_by_position_in("species", 0)\nblock.remove_directions_of_size_one()\n'
                    "shape = list(block.find_shape())",
                    "s = np.squeeze(a[:1])\nx = np.concatenate([s.shape, np.ravel(s)])",
                    "s <- a[1, , ]\nx <- c(dim(s), as.vector(t(s)))",
@@ -336,7 +338,7 @@ def cases(Case):
                    'block.swap_directions("flower", "measurement")', "x = np.swapaxes(a, 1, 2)",
                    "x <- aperm(a, c(1, 3, 2))"),
         block_case("block.move_direction", "iris: the measurement direction moved to the front",
-                   'block.move_direction("measurement", to_position=1)', "x = np.moveaxis(a, 2, 0)",
+                   'block.move_direction("measurement", to_position=0)', "x = np.moveaxis(a, 2, 0)",
                    "x <- aperm(a, c(3, 1, 2))"),
         block_case("block.rotate", "iris: each species' 50 x 4 table turned a quarter turn",
                    "block.rotate(by_quarter_turns=1)", "x = np.rot90(a, k=1, axes=(1, 2))",
@@ -346,7 +348,7 @@ def cases(Case):
         block_case("block.move_round_by", "iris: the flowers moved round by 3 (the last 3 come first)",
                    'block.move_round_by(3, over="flower")', "x = np.roll(a, 3, axis=1)", "x <- a[, c(48:50, 1:47), ]"),
         block_case("block.insert_numbers", "iris: a measurement of 0 put in at position 2",
-                   'block.insert_numbers(0, at_position=2, over="measurement")', "x = np.insert(a, 1, 0, axis=2)",
+                   'block.insert_numbers(0, at_position=1, over="measurement")', "x = np.insert(a, 1, 0, axis=2)",
                    "x <- array(0, dim = c(3, 50, 5))\nx[, , c(1, 3, 4, 5)] <- a"),
         block_case("block.repeat_each_number", "iris: each species twice in a row",
                    'block.repeat_each_number(2, over="species")', "x = np.repeat(a, 2, axis=0)",
@@ -355,8 +357,8 @@ def cases(Case):
                    'block.repeat_whole_block(2, over="species")', "x = np.tile(a, (2, 1, 1))",
                    "x <- a[rep(1:3, times = 2), , ]"),
         air_case("block.add_numbers_from", "AirPassengers: the last 6 years added after the first 6",
-                 'first = sdata.number_block(block).keep_by_position_in("year", 1, to=6)\n'
-                 'last = sdata.number_block(block).keep_by_position_in("year", 7, to=12)\n'
+                 'first = sdata.number_block(block).keep_by_position_in("year", 0, to=5)\n'
+                 'last = sdata.number_block(block).keep_by_position_in("year", 6, to=11)\n'
                  'first.add_numbers_from(last, over="year")',
                  "x = np.concatenate([m[:6], m[6:]], axis=0)", "x <- rbind(m[1:6, ], m[7:12, ])",
                  numbers="first.get_all_numbers()"),

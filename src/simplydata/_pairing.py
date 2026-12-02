@@ -60,8 +60,8 @@ def _grid_of(values, what: str, example: str):
         raise SimplydataError(f"{what} needs a grid of numbers with rows and columns.\nFor example:  {example}")
     if np.isinf(numbers).any():
         raise SimplydataError(f"{what} has an infinite number; leave a pair that is not allowed empty (None).")
-    rows = rows or [str(i + 1) for i in range(numbers.shape[0])]
-    columns = columns or [str(j + 1) for j in range(numbers.shape[1])]
+    rows = rows or [str(i) for i in range(numbers.shape[0])]  # positions from 0, as in Python
+    columns = columns or [str(j) for j in range(numbers.shape[1])]
     return numbers, rows, columns
 
 

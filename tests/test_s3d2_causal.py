@@ -64,7 +64,7 @@ def _flutd(swap=False):
 def test_crossover_gives_the_published_reference_results(name, ratio, low, high):
     """Schütz, Labes & Fuglsang (2014), Table II (R, SAS and WinNonlin agree); needs a local copy of the data."""
     r = sdata.table(_schutz(name)).compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                                       period="period", same_within=[0.8, 1.25]).get_row(1)
+                                                       period="period", same_within=[0.8, 1.25]).get_row(0)
     assert round(r["estimate"] * 100, 2) == ratio
     assert round(r["90 % CI low"] * 100, 2) == low and round(r["90 % CI high"] * 100, 2) == high
 
@@ -77,7 +77,7 @@ def test_crossover_is_the_ema_model_of_statsmodels(capsys):
     df = df.assign(sequence=df["subject"].map(first))
     m = smf.ols("np.log(auc) ~ C(sequence) + C(subject) + C(period) + C(formulation)", data=df).fit()
     r = _crossover("A").compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                            period="period").get_row(1)
+                                            period="period").get_row(0)
     assert r["estimate"] == pytest.approx(math.exp(m.params["C(formulation)[T.test]"]), rel=1e-12)
     assert r["within-subject CV"] == pytest.approx(math.sqrt(math.exp(m.mse_resid) - 1), rel=1e-12)
     assert r["degrees of freedom"] == 16
@@ -89,11 +89,11 @@ def test_crossover_is_the_ema_model_of_statsmodels(capsys):
 def test_crossover_verdicts_and_margin_spellings(capsys):
     t = _crossover("A")
     a = t.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period",
-                              same_within=1.25).get_row(1)
+                              same_within=1.25).get_row(0)
     assert a["answer"] == "same within the margin" and a["margin low"] == pytest.approx(0.8)
     assert "bioequivalent" in capsys.readouterr().out
     b = _crossover("B").compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                            period="period", same_within=[0.8, 1.25]).get_row(1)
+                                            period="period", same_within=[0.8, 1.25]).get_row(0)
     assert b["answer"] == "the data cannot tell"
     assert "this does not show that they differ" in capsys.readouterr().out
 
@@ -103,15 +103,15 @@ def test_crossover_against_turns_the_ratio_round():
     usual = t.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period")
     turned = t.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period",
                                    against="test")
-    assert turned.get_cell_at(row=1, column="estimate") == pytest.approx(
-        1 / usual.get_cell_at(row=1, column="estimate"), rel=1e-12)
+    assert turned.get_cell_at(row=0, column="estimate") == pytest.approx(
+        1 / usual.get_cell_at(row=0, column="estimate"), rel=1e-12)
 
 
 def test_crossover_leaves_out_and_names_subjects_without_both_periods(capsys):
     df = example_frame("drug_levels")
     df = df[~((df["subject"] == 3) & (df["period"] == 2))]
     r = sdata.table(df).compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                            period="period").get_row(1)
+                                            period="period").get_row(0)
     assert r["subjects"] == 17
     assert "1 subject without both formulations" in capsys.readouterr().out
 
@@ -538,9 +538,9 @@ def test_crossover_period_order_follows_the_values():
     df = example_frame("drug_levels")
     named = df.assign(period=df["period"].map({1: "early", 2: "late"}))
     r = sdata.table(named).compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                               period="period").get_row(1)
+                                               period="period").get_row(0)
     plain = _crossover("A").compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                                period="period").get_row(1)
+                                                period="period").get_row(0)
     assert r["estimate"] == pytest.approx(plain["estimate"], rel=1e-12)
 
 

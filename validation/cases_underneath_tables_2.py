@@ -131,7 +131,7 @@ def cases(Case):
                 t = sdata.run_sql(f"SELECT cyl, count(*) AS cars, avg(mpg) AS mpg, max(hp) AS hp FROM '{cars}' "
                                   "GROUP BY cyl ORDER BY cyl")
             found = {}
-            for i in range(1, t.count_rows() + 1):
+            for i in range(t.count_rows()):
                 c = t.get_cell_at(row=i, column="cyl")
                 found.update({f"{c} cylinders: cars": t.get_cell_at(row=i, column="cars"),
                               f"{c} cylinders: average mpg": t.get_cell_at(row=i, column="mpg"),
@@ -173,7 +173,7 @@ def cases(Case):
                 t = sdata.table(source).run_sql('SELECT Species, avg("Sepal.Length") AS sepal, count(*) AS n '
                                                 'FROM data GROUP BY Species ORDER BY Species')
                 found = {}
-                for i in range(1, t.count_rows() + 1):
+                for i in range(t.count_rows()):
                     s = t.get_cell_at(row=i, column="Species")
                     found.update({f"{s}: average sepal length": t.get_cell_at(row=i, column="sepal"),
                                   f"{s}: flowers": t.get_cell_at(row=i, column="n")})
@@ -210,7 +210,7 @@ def cases(Case):
              t.turn_into_dates("start")
              t.add_column("weeks", by_subtracting=["month", "start"], counted_in="weeks")
              w = t.get_column("weeks")
-             {"total weeks": w.find_total(), "February": w.get_number_at(2), "last month": w.get_number_at(144)}
+             {"total weeks": w.find_total(), "February": w.get_number_at(1), "last month": w.get_number_at(143)}
          """,
          pandas="""
              w = np.trunc((pd.to_datetime(data["month"]) - pd.to_datetime(data["start"])) / pd.Timedelta(weeks=1))
@@ -230,24 +230,24 @@ def cases(Case):
          ours="""
              t = sdata.table(source).add_group_column("quarter", from_column="mpg", into_equal_groups=4)
              q = [int(v) for v in t.get_column("quarter")]
-             {**{f"cars in quarter {k}": q.count(k) for k in (1, 2, 3, 4)},
+             {**{f"cars in quarter {k}": q.count(k) for k in (0, 1, 2, 3)},
               "quarter of each car (sum of row x quarter)": sum(i * v for i, v in enumerate(q, 1))}
          """,
          pandas="""
-             q = [int(v) for v in pd.qcut(data["mpg"], 4, labels=False) + 1]
-             {**{f"cars in quarter {k}": q.count(k) for k in (1, 2, 3, 4)},
+             q = [int(v) for v in pd.qcut(data["mpg"], 4, labels=False)]
+             {**{f"cars in quarter {k}": q.count(k) for k in (0, 1, 2, 3)},
               "quarter of each car (sum of row x quarter)": sum(i * v for i, v in enumerate(q, 1))}
          """, pandas_label="pandas qcut(4)",
          polars="""
-             q = df.select(pl.col("mpg").qcut(4, labels=["1", "2", "3", "4"]).cast(pl.String).cast(pl.Int64))["mpg"]
+             q = df.select(pl.col("mpg").qcut(4, labels=["0", "1", "2", "3"]).cast(pl.String).cast(pl.Int64))["mpg"]
              q = q.to_list()
-             {**{f"cars in quarter {k}": q.count(k) for k in (1, 2, 3, 4)},
+             {**{f"cars in quarter {k}": q.count(k) for k in (0, 1, 2, 3)},
               "quarter of each car (sum of row x quarter)": sum(i * v for i, v in enumerate(q, 1))}
          """, polars_label="Polars qcut(4)",
          r="""
-             q <- cut(mpg, quantile(mpg, 0:4 / 4), include.lowest = TRUE, labels = FALSE)
-             list(`cars in quarter 1` = sum(q == 1), `cars in quarter 2` = sum(q == 2), `cars in quarter 3` = sum(q == 3),
-                  `cars in quarter 4` = sum(q == 4),
+             q <- cut(mpg, quantile(mpg, 0:4 / 4), include.lowest = TRUE, labels = FALSE) - 1  # R's groups 1-4 as 0-3
+             list(`cars in quarter 0` = sum(q == 0), `cars in quarter 1` = sum(q == 1), `cars in quarter 2` = sum(q == 2),
+                  `cars in quarter 3` = sum(q == 3),
                   `quarter of each car (sum of row x quarter)` = sum(seq_along(q) * q))
          """)
     both("table.add_missing_combinations_of", "mtcars: the one missing pair of cylinders and gears (8 cylinders, 4 "
@@ -255,7 +255,7 @@ def cases(Case):
          ours="""
              t = sdata.table(source).add_missing_combinations_of("cyl", "gear")
              mpg = t.get_column("mpg")
-             empty_row = [i for i in range(1, t.count_rows() + 1) if t.get_cell_at(row=i, column="mpg") is None][0]
+             empty_row = [i for i in range(t.count_rows()) if t.get_cell_at(row=i, column="mpg") is None][0]
              {"rows": t.count_rows(), "empty mpg": mpg.count_empty_numbers(), "row of the new pair": empty_row,
               "its cylinders": t.get_cell_at(row=empty_row, column="cyl"),
               "its gears": t.get_cell_at(row=empty_row, column="gear")}
@@ -267,7 +267,7 @@ def cases(Case):
              missing = found[found["_merge"] == "left_only"].drop(columns="_merge")
              t = pd.concat([data, missing]).sort_values(keys, kind="stable", na_position="last")
              at = int(np.flatnonzero(t["mpg"].isna().to_numpy())[0])
-             {"rows": len(t), "empty mpg": int(t["mpg"].isna().sum()), "row of the new pair": at + 1,
+             {"rows": len(t), "empty mpg": int(t["mpg"].isna().sum()), "row of the new pair": at,
               "its cylinders": t["cyl"].iloc[at], "its gears": t["gear"].iloc[at]}
          """, pandas_label="pandas MultiIndex.from_product, merge(indicator=True), concat, sort_values (stable)",
          polars="""
@@ -276,7 +276,7 @@ def cases(Case):
              missing = grid.join(df.select(keys).unique(), on=keys, how="anti")
              t = pl.concat([df, missing], how="diagonal").sort(keys, maintain_order=True, nulls_last=True)
              at = t.with_row_index().filter(pl.col("mpg").is_null())["index"][0]
-             {"rows": t.height, "empty mpg": t["mpg"].null_count(), "row of the new pair": at + 1,
+             {"rows": t.height, "empty mpg": t["mpg"].null_count(), "row of the new pair": at,
               "its cylinders": t["cyl"][at], "its gears": t["gear"][at]}
          """, polars_label="Polars join(how=\"cross\"), join(how=\"anti\"), concat, sort",
          r="""
@@ -286,7 +286,8 @@ def cases(Case):
              all_cyl <- c(cyl, new$cyl); all_gear <- c(gear, new$gear); all_mpg <- c(mpg, rep(NA, nrow(new)))
              o <- order(all_cyl, all_gear)
              at <- which(is.na(all_mpg[o]))
-             list(rows = length(o), `empty mpg` = sum(is.na(all_mpg)), `row of the new pair` = at,
+             # R counts rows from 1; simplydata, pandas and Polars from 0
+             list(rows = length(o), `empty mpg` = sum(is.na(all_mpg)), `row of the new pair` = at - 1,
                   `its cylinders` = all_cyl[o][at], `its gears` = all_gear[o][at])
          """)
     both("table.add_rank_column", "mtcars: each car's place for fuel use within its number of cylinders, ties "
@@ -295,8 +296,8 @@ def cases(Case):
              t = sdata.table(source).add_rank_column("place", from_column="mpg", for_each_group_in="cyl",
                                                      when_tied="share the average place")
              p = t.get_column("place")
-             {"sum of places": p.find_total(), "Mazda RX4": p.get_number_at(1), "Mazda RX4 Wag": p.get_number_at(2),
-              "sum of row x place": sum(i * p.get_number_at(i) for i in range(1, 33))}
+             {"sum of places": p.find_total(), "Mazda RX4": p.get_number_at(0), "Mazda RX4 Wag": p.get_number_at(1),
+              "sum of row x place": sum((i + 1) * p.get_number_at(i) for i in range(32))}
          """,
          pandas="""
              p = data.groupby("cyl")["mpg"].rank(method="average", ascending=False)
@@ -318,20 +319,20 @@ def cases(Case):
          ours="""
              t = sdata.table(source).add_row_number_column("number", for_each_group_in="cyl", sorted_by="hp")
              n = t.get_column("number")
-             {"biggest number": n.find_biggest(), "sum of row x number": sum(i * n.get_number_at(i) for i in range(1, 33))}
+             {"biggest number": n.find_biggest(), "sum of row x number": sum((i + 1) * n.get_number_at(i) for i in range(32))}
          """,
          pandas="""
              ordered = data.sort_values("hp", kind="stable")
-             n = (ordered.groupby("cyl", dropna=False).cumcount() + 1).sort_index()
+             n = ordered.groupby("cyl", dropna=False).cumcount().sort_index()
              {"biggest number": n.max(), "sum of row x number": sum(i * v for i, v in enumerate(n, 1))}
-         """, pandas_label="pandas sort_values (stable), groupby().cumcount() + 1",
+         """, pandas_label="pandas sort_values (stable), groupby().cumcount()",
          polars="""
-             n = df.select(pl.int_range(1, pl.len() + 1).over("cyl", order_by="hp").alias("n"))["n"]
+             n = df.select(pl.int_range(0, pl.len()).over("cyl", order_by="hp").alias("n"))["n"]
              {"biggest number": n.max(), "sum of row x number": sum(i * v for i, v in enumerate(n, 1))}
-         """, polars_label="Polars int_range(1, len() + 1).over(order_by=)",
+         """, polars_label="Polars int_range(0, len()).over(order_by=)",
          r="""
              n <- integer(length(hp))
-             for (g in unique(cyl)) { i <- which(cyl == g); i <- i[order(hp[i])]; n[i] <- seq_along(i) }
+             for (g in unique(cyl)) { i <- which(cyl == g); i <- i[order(hp[i])]; n[i] <- seq_along(i) - 1 }  # from 0
              list(`biggest number` = max(n), `sum of row x number` = sum(seq_along(n) * n))
          """)
     both("table.add_row_summary_column", "iris: the average of the four measurements of each flower", "iris",
@@ -339,7 +340,7 @@ def cases(Case):
          ours="""
              columns = ["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]
              a = sdata.table(source).add_row_summary_column("average", columns=columns, show="average").get_column("average")
-             {"total": a.find_total(), "first flower": a.get_number_at(1), "last flower": a.get_number_at(150)}
+             {"total": a.find_total(), "first flower": a.get_number_at(0), "last flower": a.get_number_at(149)}
          """,
          pandas="""
              a = data[["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]].mean(axis=1)
@@ -359,8 +360,8 @@ def cases(Case):
          ours="""
              s = sdata.table(source).add_running_column("so_far", from_column="DriversKilled", show="total",
                                                         for_each_group_in="year", sorted_by="month").get_column("so_far")
-             {"total": s.find_total(), "December 1969": s.get_number_at(12), "December 1984": s.get_number_at(192),
-              "January 1970": s.get_number_at(13)}
+             {"total": s.find_total(), "December 1969": s.get_number_at(11), "December 1984": s.get_number_at(191),
+              "January 1970": s.get_number_at(12)}
          """,
          pandas="""
              ordered = data.sort_values("month", kind="stable")
@@ -430,7 +431,7 @@ def cases(Case):
          setup='data = data.assign(month=pd.to_datetime(data["month"]))',
          ours="""
              t = sdata.table(source).change_time_zone_in("month", to="UTC", recorded_in="Europe/Oslo")
-             hours = [t.get_cell_at(row=i, column="month").hour for i in range(1, 145)]
+             hours = [t.get_cell_at(row=i, column="month").hour for i in range(144)]
              {"months at 22:00 UTC (summer time)": hours.count(22), "months at 23:00 UTC": hours.count(23),
               "sum of row x hour": sum(i * h for i, h in enumerate(hours, 1))}
          """,
@@ -458,7 +459,7 @@ def cases(Case):
          setup='data = data.assign(month=pd.to_datetime(data["month"]))',
          ours="""
              t = sdata.table(source).change_time_zone_in("month", to="UTC", recorded_in="America/New_York")
-             hours = [t.get_cell_at(row=i, column="month").hour for i in range(1, 145)]
+             hours = [t.get_cell_at(row=i, column="month").hour for i in range(144)]
              {"months at 04:00 UTC (summer time)": hours.count(4), "months at 05:00 UTC": hours.count(5),
               "sum of row x hour": sum(i * h for i, h in enumerate(hours, 1))}
          """,
@@ -488,7 +489,7 @@ def cases(Case):
              t = sdata.table(source)
              t.add_column_with_part_of_date("day", from_column="month", part="day")
              t.change_time_zone_in("month", to="UTC")
-             hours = [t.get_cell_at(row=i, column="month").hour for i in range(1, 145)]
+             hours = [t.get_cell_at(row=i, column="month").hour for i in range(144)]
              {"first of the month in New York": sum(d == 1 for d in t.get_column("day")),
               "months at 04:00 UTC (summer time)": hours.count(4), "months at 05:00 UTC": hours.count(5),
               "sum of row x hour": sum(i * h for i, h in enumerate(hours, 1))}
@@ -518,7 +519,7 @@ def cases(Case):
              t = sdata.table(source)
              t.turn_into_dates("month")
              t.round_dates_in("month", down_to="week")
-             days = [t.get_cell_at(row=i, column="month") for i in range(1, 145)]
+             days = [t.get_cell_at(row=i, column="month") for i in range(144)]
              {"still the first of the month": sum(d.day == 1 for d in days),
               "all Mondays": float(all(d.weekday() == 0 for d in days)),
               **{f"row {i}: {str(d)[:10]}": 1.0 for i, d in enumerate(days, 1)}}
@@ -548,7 +549,7 @@ def cases(Case):
                'pd.to_timedelta((data["hour"] * 60).round(), unit="min"))',
          ours="""
              t = sdata.table(source).round_dates_in("arrived", to_the="hour")
-             times = [t.get_cell_at(row=i, column="arrived") for i in range(1, 255)]
+             times = [t.get_cell_at(row=i, column="arrived") for i in range(254)]
              {"sum of hours": sum(x.hour for x in times), "next day": sum(x.day == 2 for x in times),
               "sum of row x hour": sum(i * x.hour for i, x in enumerate(times, 1)),
               "on the hour": float(all(x.minute == 0 and x.second == 0 for x in times))}
@@ -599,8 +600,8 @@ def cases(Case):
              t.turn_into_categories("tension", in_order=["H", "M", "L"])
              t.sort_by("tension")
              b = t.get_column("breaks")
-             {"first tension is H": float(t.get_cell_at(row=1, column="tension") == "H"),
-              "sum of row x breaks": sum(i * b.get_number_at(i) for i in range(1, 55))}
+             {"first tension is H": float(t.get_cell_at(row=0, column="tension") == "H"),
+              "sum of row x breaks": sum((i + 1) * b.get_number_at(i) for i in range(54))}
          """,
          pandas="""
              d = data.copy()
@@ -713,7 +714,7 @@ def cases(Case):
              t = sdata.table(source).keep_rows_found_in({"tension": ["L", "H", "L"]}, using="tension")
              b = t.get_column("breaks")
              {"rows": t.count_rows(), "total breaks": b.find_total(),
-              "sum of row x breaks": sum(i * b.get_number_at(i) for i in range(1, t.count_rows() + 1))}
+              "sum of row x breaks": sum((i + 1) * b.get_number_at(i) for i in range(t.count_rows()))}
          """,
          pandas="""
              d = data[data["tension"].isin(pd.DataFrame({"tension": ["L", "H", "L"]})["tension"])]
@@ -736,7 +737,7 @@ def cases(Case):
              t = sdata.table(source).remove_rows_found_in({"tension": ["L"]}, using="tension")
              b = t.get_column("breaks")
              {"rows": t.count_rows(), "total breaks": b.find_total(),
-              "sum of row x breaks": sum(i * b.get_number_at(i) for i in range(1, t.count_rows() + 1))}
+              "sum of row x breaks": sum((i + 1) * b.get_number_at(i) for i in range(t.count_rows()))}
          """,
          pandas="""
              d = data[~data["tension"].isin(pd.DataFrame({"tension": ["L"]})["tension"])]
@@ -932,7 +933,7 @@ def cases(Case):
              cm = t.get_column("cm")
              part = t.get_column("part")
              {"rows": t.count_rows(), "columns": len(t.get_column_names()), "total cm": cm.find_total(),
-              "Sepal.Width rows": part.count("Sepal.Width"), "row 151": cm.get_number_at(151)}
+              "Sepal.Width rows": part.count("Sepal.Width"), "row 151": cm.get_number_at(150)}
          """,
          pandas="""
              names = [c for c in data.columns if c.startswith("Sepal.")]
@@ -960,7 +961,7 @@ def cases(Case):
              t.keep_columns("wool", "tension", "breaks")
              t.spread_into_columns(names_from="tension", values_from="breaks", show="total")
              found = {"columns": len(t.get_column_names())}
-             for i in range(1, t.count_rows() + 1):
+             for i in range(t.count_rows()):
                  w = t.get_cell_at(row=i, column="wool")
                  found.update({f"wool {w}, tension {k}": t.get_cell_at(row=i, column=k) for k in ("L", "M", "H")})
              found
@@ -990,24 +991,24 @@ def cases(Case):
              t = sdata.table(source).spread_into_yes_no_columns("Species")
              names = t.get_column_names()
              {"columns": len(names), **{f"yes in {n}": sum(bool(v) for v in t.get_column(n)) for n in names[5:]},
-              "row 51 is versicolor": float(bool(t.get_cell_at(row=51, column="Species: versicolor")))}
+              "row 50 is versicolor": float(bool(t.get_cell_at(row=50, column="Species: versicolor")))}
          """,
          pandas="""
              yes_no = pd.get_dummies(data["Species"], prefix="Species", prefix_sep=": ")
              d = pd.concat([data, yes_no], axis=1)
              {"columns": d.shape[1], **{f"yes in {n}": int(yes_no[n].sum()) for n in yes_no.columns},
-              "row 51 is versicolor": float(bool(d["Species: versicolor"].iloc[50]))}
+              "row 50 is versicolor": float(bool(d["Species: versicolor"].iloc[50]))}
          """, pandas_label="pandas get_dummies(prefix_sep=\": \")",
          polars="""
              yes_no = df["Species"].to_dummies(separator=": ").cast(pl.Boolean)
              d = pl.concat([df, yes_no], how="horizontal")
              {"columns": d.width, **{f"yes in {n}": int(yes_no[n].sum()) for n in yes_no.columns},
-              "row 51 is versicolor": float(bool(d["Species: versicolor"][50]))}
+              "row 50 is versicolor": float(bool(d["Species: versicolor"][50]))}
          """, polars_label="Polars to_dummies(separator=\": \")",
          r="""
              n <- table(Species)
              list(`yes in Species: setosa` = n[["setosa"]], `yes in Species: versicolor` = n[["versicolor"]],
-                  `yes in Species: virginica` = n[["virginica"]], `row 51 is versicolor` = as.numeric(Species[51] == "versicolor"))
+                  `yes in Species: virginica` = n[["virginica"]], `row 50 is versicolor` = as.numeric(Species[51] == "versicolor"))
          """)
     both("table.join_with", "mtcars: every car paired with both kinds of gearbox (64 rows)", "mtcars", "real data",
          option='keep="every combination"',
@@ -1016,7 +1017,7 @@ def cases(Case):
              t.keep_columns("model", "mpg")
              t.join_with({"gearbox": ["automatic", "manual"]}, keep="every combination")
              rows = [f"{t.get_cell_at(row=i, column='model')} / {t.get_cell_at(row=i, column='gearbox')}"
-                     for i in range(1, t.count_rows() + 1)]
+                     for i in range(t.count_rows())]
              {"rows": t.count_rows(), "total mpg": t.get_column("mpg").find_total(),
               **{f"row {i}: {r}": 1.0 for i, r in enumerate(rows, 1)}}
          """,
@@ -1047,7 +1048,7 @@ def cases(Case):
                                                keep="all rows from this table")
              q = t.get_column("quarter_start")
              {"rows": t.count_rows(), "empty": q.count_empty_numbers(), "total": q.find_total(),
-              "February 1949": q.get_number_at(2), "sum of row x value": sum(i * v for i, v in enumerate(q, 1) if v == v)}
+              "February 1949": q.get_number_at(1), "sum of row x value": sum(i * v for i, v in enumerate(q, 1) if v == v)}
          """,
          pandas="""
              d = data.reset_index().sort_values("month", kind="stable")
@@ -1084,7 +1085,7 @@ def cases(Case):
              t = sdata.table(source).join_with(kinds, using={"Species": "kind"}, check_that="each row has one match")
              names = t.get_column_names()
              s = t.get_column("species_petal_length")
-             {"rows": t.count_rows(), "columns": len(names), "total": s.find_total(), "row 150": s.get_number_at(150),
+             {"rows": t.count_rows(), "columns": len(names), "total": s.find_total(), "row 150": s.get_number_at(149),
               **{f"column {i}: {n}": 1.0 for i, n in enumerate(names, 1)}}
          """,
          pandas="""
@@ -1108,8 +1109,8 @@ def cases(Case):
          ours="""
              t = sdata.table(source).fill_empty_cells_from(averages, using="age")
              b = t.get_column("bmi")
-             {"empty left": b.count_empty_numbers(), "total": b.find_total(), "first person": b.get_number_at(1),
-              "sum of row x bmi": sum(i * b.get_number_at(i) for i in range(1, 26))}
+             {"empty left": b.count_empty_numbers(), "total": b.find_total(), "first person": b.get_number_at(0),
+              "sum of row x bmi": sum((i + 1) * b.get_number_at(i) for i in range(25))}
          """,
          pandas="""
              keyed = data.set_index("age")
@@ -1136,7 +1137,7 @@ def cases(Case):
              s = sdata.table(source).find_summary_of("bmi", show=["first", "biggest", "smallest", "last"],
                                                      for_each_group_in="age")
              found = {}
-             for i in range(1, s.count_rows() + 1):
+             for i in range(s.count_rows()):
                  a = s.get_cell_at(row=i, column="age")
                  found.update({f"age group {a}: {k}": s.get_cell_at(row=i, column=k)
                                for k in ("first", "biggest", "smallest", "last")})
@@ -1247,7 +1248,7 @@ def cases(Case):
         ours="""
             t = sdata.table(data).count_rows(for_each_group_in="wool", across="tension", with_totals=True)
             found = {"columns": len(t.get_column_names())}
-            for i in range(1, t.count_rows() + 1):
+            for i in range(t.count_rows()):
                 w = t.get_cell_at(row=i, column="wool")
                 found.update({f"{w}, {k}": t.get_cell_at(row=i, column=k) for k in ("L", "M", "H", "(total)")})
             found
@@ -1283,7 +1284,7 @@ def cases(Case):
                 back = sdata.table(results, table_name="cars_again")
                 found = {"rows": back.count_rows(), "columns": len(back.get_column_names()),
                          "total hp": back.get_column("hp").find_total(), "total wt": back.get_column("wt").find_total(),
-                         "row 3": float(back.get_cell_at(row=3, column="model") == "Datsun 710")}
+                         "row 3": float(back.get_cell_at(row=2, column="model") == "Datsun 710")}
             found
         """,
         parent="""

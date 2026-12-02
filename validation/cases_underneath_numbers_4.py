@@ -172,7 +172,7 @@ def cases(Case):
         closed("sdata.solve", "for_letter=\"T\": p V = n R T gives T = p V / (n R); one mole at 101325 Pa in 22.4 L",
                """
                    found = sdata.solve("p*V = n*R*T", for_letter="T", exactly=True)
-                   T = sdata.formula(found.get_cell_at(row=1, column="T exactly"))
+                   T = sdata.formula(found.get_cell_at(row=0, column="T exactly"))
                    {"T": T.find_value_at(p=101325, V=0.0224, n=1, R=8.314)}
                """, {"T": (101325 * 0.0224 / 8.314, 1e-12, CLOSED_FORM)},
                """
@@ -187,7 +187,7 @@ def cases(Case):
         closed("sdata.solve", "letters_are=: c^2 = 4 with c positive has the one solution c = 2",
                """
                    found = sdata.solve("c**2 = 4", exactly=True, letters_are={"c": "positive"})
-                   {"solutions": found.count_rows(), "c": found.get_cell_at(row=1, column="c")}
+                   {"solutions": found.count_rows(), "c": found.get_cell_at(row=0, column="c")}
                """, {"solutions": (1.0, 0.0, CLOSED_FORM), "c": (2.0, 0.0, CLOSED_FORM)},
                """
                    import sympy as sp
@@ -198,8 +198,8 @@ def cases(Case):
         closed("sdata.solve", "a rule: x^2 - 4 > 0 holds for x < -2 and x > 2 (the roots of x^2 - 4)",
                """
                    found = sdata.solve("x**2 - 4 > 0", exactly=True)
-                   {"pieces": found.count_rows(), "first ends at": found.get_cell_at(row=1, column="to"),
-                    "second starts at": found.get_cell_at(row=2, column="from")}
+                   {"pieces": found.count_rows(), "first ends at": found.get_cell_at(row=0, column="to"),
+                    "second starts at": found.get_cell_at(row=1, column="from")}
                """, {"pieces": (2.0, 0.0, CLOSED_FORM), "first ends at": (-2.0, 0.0, CLOSED_FORM),
                      "second starts at": (2.0, 0.0, CLOSED_FORM)},
                """
@@ -291,8 +291,8 @@ def cases(Case):
                """
                    p = sdata.find_path_over_time("d2x/dt2 = -k*x - c*dx/dt", at_start={"x": 1, "dx/dt": 0},
                                                  between=[0, 10], known={"k": 4, "c": 0.5}, time_step=0.5)
-                   {"x at 5": p.get_cell_at(row=11, column="x"), "x at 10": p.get_cell_at(row=21, column="x"),
-                    "dx/dt at 5": p.get_cell_at(row=11, column="dx/dt")}
+                   {"x at 5": p.get_cell_at(row=10, column="x"), "x at 10": p.get_cell_at(row=20, column="x"),
+                    "dx/dt at 5": p.get_cell_at(row=10, column="dx/dt")}
                """, {"x at 5": (_damped(5)[0], 1e-4, CLOSED_FORM + ": exp(-c t / 2) (cos w t + c / (2 w) sin w t), "
                                                    "within the solver's tolerance"),
                      "x at 10": (_damped(10)[0], 1e-4, CLOSED_FORM),
@@ -352,7 +352,7 @@ def cases(Case):
              ours=f"""
                  grid = sdata.number_grid(data[{IRIS}].corr().to_numpy().tolist())
                  grid.take_inverse()
-                 {{"first": grid.get_number_at(row=1, column=1), "corner": grid.get_number_at(row=1, column=4),
+                 {{"first": grid.get_number_at(row=0, column=0), "corner": grid.get_number_at(row=0, column=3),
                   "total": grid.find_total()}}
              """,
              parent=f"""
@@ -367,10 +367,10 @@ def cases(Case):
         Case("grid.take_inverse", "exactly=True: the first 3 years x 3 months of AirPassengers, inverted exactly",
              "AirPassengers", "real data", option="exactly=",
              ours=_code(AIR_GRID, """
-                 grid.keep_rows_by_position(1, to=3)
-                 grid.keep_columns_by_position(1, to=3)
+                 grid.keep_rows_by_position(0, to=2)
+                 grid.keep_columns_by_position(0, to=2)
                  grid.take_inverse(exactly=True)
-                 {"first": grid.get_number_at(row=1, column=1), "total": grid.find_total()}
+                 {"first": grid.get_number_at(row=0, column=0), "total": grid.find_total()}
              """),
              parent=_code(AIR_NUMPY, """
                  import sympy as sp
@@ -386,8 +386,8 @@ def cases(Case):
              ours=f"""
                  grid = sdata.number_grid(data[{IRIS}].corr().to_numpy().tolist())
                  e = grid.find_eigenvalues()
-                 {{"biggest": e.get_cell_at(row=1, column="eigenvalue"),
-                  "smallest": e.get_cell_at(row=4, column="eigenvalue"),
+                 {{"biggest": e.get_cell_at(row=0, column="eigenvalue"),
+                  "smallest": e.get_cell_at(row=3, column="eigenvalue"),
                   "total": e.get_column("eigenvalue").find_total()}}
              """,
              parent=f"""
@@ -403,14 +403,14 @@ def cases(Case):
         Case("grid.find_eigenvalues", "AirPassengers, first 4 years x 4 months (not symmetric): in R eigen()'s order",
              "AirPassengers", "real data",
              ours=_code(AIR_GRID, """
-                 grid.keep_rows_by_position(1, to=4)
-                 grid.keep_columns_by_position(1, to=4)
+                 grid.keep_rows_by_position(0, to=3)
+                 grid.keep_columns_by_position(0, to=3)
                  e = grid.find_eigenvalues()
-                 {"first": e.get_cell_at(row=1, column="eigenvalue"),
-                  "second": e.get_cell_at(row=2, column="eigenvalue"),
-                  "third": e.get_cell_at(row=3, column="eigenvalue"),
-                  "third, imaginary": e.get_cell_at(row=3, column="imaginary part"),
-                  "fourth, imaginary": e.get_cell_at(row=4, column="imaginary part")}
+                 {"first": e.get_cell_at(row=0, column="eigenvalue"),
+                  "second": e.get_cell_at(row=1, column="eigenvalue"),
+                  "third": e.get_cell_at(row=2, column="eigenvalue"),
+                  "third, imaginary": e.get_cell_at(row=2, column="imaginary part"),
+                  "fourth, imaginary": e.get_cell_at(row=3, column="imaginary part")}
              """),
              parent=_code(AIR_NUMPY, """
                  from scipy import linalg
@@ -427,11 +427,11 @@ def cases(Case):
         Case("grid.find_eigenvalues", "exactly=True: January and February of 1949 and 1950 (AirPassengers), exactly",
              "AirPassengers", "real data", option="exactly=",
              ours=_code(AIR_GRID, """
-                 grid.keep_rows_by_position(1, to=2)
-                 grid.keep_columns_by_position(1, to=2)
+                 grid.keep_rows_by_position(0, to=1)
+                 grid.keep_columns_by_position(0, to=1)
                  e = grid.find_eigenvalues(exactly=True)
-                 {"biggest": e.get_cell_at(row=1, column="eigenvalue"),
-                  "smallest": e.get_cell_at(row=2, column="eigenvalue")}
+                 {"biggest": e.get_cell_at(row=0, column="eigenvalue"),
+                  "smallest": e.get_cell_at(row=1, column="eigenvalue")}
              """),
              parent=_code(AIR_NUMPY, """
                  import sympy as sp

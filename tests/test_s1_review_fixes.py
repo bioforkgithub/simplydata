@@ -138,7 +138,7 @@ def test_rates_one_sided_wording(needs_r, capsys):
 
 def test_counts_with_an_empty_column():
     # R: chisq.test(matrix(c(0, 0, 5, 7), 2))$p.value: NaN
-    with pytest.raises(SimplydataError, match="only zeros in column 1"):
+    with pytest.raises(SimplydataError, match="only zeros in column 0"):
         sdata.compare_counts([[0, 5], [0, 7]])
 
 
@@ -215,7 +215,7 @@ def test_perfect_kappa_has_no_nan(capsys):
 
 def test_icc_one_way_names_the_call(needs_r, capsys):
     got = kappa_table().agreement_between("pain_week_0", "pain_week_4", raters="different per row")
-    method = got.get_row(1)["method"]
+    method = got.get_row(0)["method"]
     # the one-way ICC is psych::ICC's row ICC1 whatever checking_for= says (irr::icc ignored type= there too)
     assert method == "R psych::ICC(lmer = FALSE), row ICC1"
     assert "its row ICC1" in capsys.readouterr().out

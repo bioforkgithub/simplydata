@@ -63,7 +63,7 @@ def check_not_negative(step, x, columns, what):
 def check_no_empty_rows(step, x, what, labels=None):
     empty = np.flatnonzero((x > 0).sum(axis=1) == 0)
     if len(empty):
-        which = ", ".join(str(labels[i]) if labels is not None else f"row {i + 1}" for i in empty[:5])
+        which = ", ".join(str(labels[i]) if labels is not None else f"row {i}" for i in empty[:5])
         raise SimplydataError(
             f"{step}() {what} cannot use a row with nothing in it (every value 0), and {len(empty)} "
             f"row{'s are' if len(empty) > 1 else ' is'} like that ({which}). Remove "

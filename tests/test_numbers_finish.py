@@ -143,11 +143,11 @@ def test_each_method_is_scipy_linalg(method, call, names, capsys):
     assert "SciPy linalg." in out and all(f"  {n}:" in out for n in names)
 
 
-def test_ldl_gives_its_row_order_counted_from_1():
+def test_ldl_gives_its_row_order_counted_from_0():
     low, d, order = linalg.ldl(np.array(SQUARE))
     parts = _parts("ldl")
     assert np.allclose(parts["L"], low) and np.allclose(parts["D"], d)
-    assert np.array_equal(parts["row order"], order + 1)
+    assert np.array_equal(parts["row order"], order)
 
 
 def test_qz_needs_the_other_grid():

@@ -34,7 +34,7 @@ def _printed(call: str, then: str) -> str:
 def _cases(Case):
     return [
         # ---- tables: start and look
-        Case("table.show_first_rows", "the first 3 of Fisher's 150 iris flowers, numbered from 1", "iris", "real data",
+        Case("table.show_first_rows", "the first 3 of Fisher's 150 iris flowers, numbered from 0", "iris", "real data",
              ours=_printed('sdata.table(data).show_first_rows(3)', """
                  rows = [line.split() for line in lines[1:]]
                  {"rows shown": len(rows), "first row number": int(rows[0][0]),
@@ -42,7 +42,7 @@ def _cases(Case):
              """),
              parent="""
                  first = data.head(3)
-                 {"rows shown": len(first), "first row number": 1, "sepal length total": first["Sepal.Length"].sum()}
+                 {"rows shown": len(first), "first row number": int(first.index[0]), "sepal length total": first["Sepal.Length"].sum()}
              """, parent_label="pandas head", parent_tolerance=1e-12),
         Case("table.describe_columns", "the columns of Fisher's iris data: averages and kinds", "iris", "real data",
              ours=_printed('sdata.table(data).describe_columns()', """
@@ -82,17 +82,17 @@ def _cases(Case):
              ours="""
                  s = sdata.table(data).sort_by("bmi", biggest_first=True)
                  bmi = s.get_column("bmi")
-                 {"first bmi": s.get_cell_at(row=1, column="bmi"), "first empty row": bmi.count() - bmi.count_empty_numbers(),
-                  "age of the first row": s.get_cell_at(row=1, column="age")}
+                 {"first bmi": s.get_cell_at(row=0, column="bmi"), "first empty row": bmi.count() - bmi.count_empty_numbers(),
+                  "age of the first row": s.get_cell_at(row=0, column="age")}
              """,
              parent="""
                  s = data.sort_values("bmi", ascending=False, kind="stable", na_position="last")
                  {"first bmi": s["bmi"].iloc[0], "first empty row": int(s["bmi"].isna().to_numpy().argmax()),
                   "age of the first row": s["age"].iloc[0]}
              """, parent_label="pandas sort_values (stable)", parent_tolerance=0.0),
-        Case("table.keep_rows_by_position", "rows 10 to 20 of mtcars", "mtcars", "real data",
+        Case("table.keep_rows_by_position", "the 10th to 20th rows of mtcars (positions 9 to 19)", "mtcars", "real data",
              ours="""
-                 mpg = sdata.table(data).keep_rows_by_position(10, to=20).get_column("mpg")
+                 mpg = sdata.table(data).keep_rows_by_position(9, to=19).get_column("mpg")
                  {"rows": mpg.count(), "total mpg": mpg.find_total()}
              """,
              parent="""
@@ -129,7 +129,7 @@ def _cases(Case):
         Case("table.add_column", "mtcars horsepower per 1000 lb", "mtcars", "real data",
              ours="""
                  t = sdata.table(data).add_column("hp_per_wt", "hp / wt")
-                 {"total": t.get_column("hp_per_wt").find_total(), "first": t.get_cell_at(row=1, column="hp_per_wt")}
+                 {"total": t.get_column("hp_per_wt").find_total(), "first": t.get_cell_at(row=0, column="hp_per_wt")}
              """,
              parent="""
                  x = data["hp"] / data["wt"]
@@ -160,7 +160,7 @@ def _cases(Case):
              ours="""
                  s = sdata.table(data).find_summary_of("Sepal.Length", for_each_group_in="Species",
                                                        show=["average", "standard deviation", "count"])
-                 rows = {s.get_cell_at(row=i, column="Species"): i for i in (1, 2, 3)}
+                 rows = {s.get_cell_at(row=i, column="Species"): i for i in (0, 1, 2)}
                  {f"{k} {sp}": s.get_cell_at(row=rows[sp], column=m) for sp in ("setosa", "virginica")
                   for k, m in {"average": "average", "sd": "standard deviation", "count": "count"}.items()}
              """,
@@ -190,7 +190,7 @@ def _cases(Case):
              ours="""
                  t = sdata.table(data).add_z_score_column("z", from_column="Sepal.Length",
                                                           for_each_group_in="Species")
-                 {"first": t.get_cell_at(row=1, column="z"), "last": t.get_cell_at(row=150, column="z"),
+                 {"first": t.get_cell_at(row=0, column="z"), "last": t.get_cell_at(row=149, column="z"),
                   "sum of squares": t.get_column("z").raise_to_power(2).find_total()}
              """,
              parent="""
@@ -306,7 +306,7 @@ def _cases(Case):
              ours="""
                  t = sdata.table(data).add_rolling_column("year_total", from_column="passengers", window=12,
                                                           show="total")
-                 {"last": t.get_cell_at(row=144, column="year_total"), "first full": t.get_cell_at(row=12, column="year_total"),
+                 {"last": t.get_cell_at(row=143, column="year_total"), "first full": t.get_cell_at(row=11, column="year_total"),
                   "empty": t.get_column("year_total").count_empty_numbers()}
              """,
              parent="""
@@ -328,7 +328,7 @@ def _cases(Case):
                  g = data.groupby("cyl")["hp"]
                  q1, q3 = g.transform("quantile", 0.25), g.transform("quantile", 0.75)
                  found = data[(data["hp"] < q1 - 1.5 * (q3 - q1)) | (data["hp"] > q3 + 1.5 * (q3 - q1))]
-                 {"rows found": len(found), "sum of row numbers": int(np.sum(np.asarray(found.index) + 1))}
+                 {"rows found": len(found), "sum of row numbers": int(np.sum(np.asarray(found.index)))}
              """, parent_label="pandas quantile (linear) and Tukey's rule", parent_tolerance=0.0),
         # ---- starting words
         Case("sdata.table", "Fisher's iris data read from a CSV file", "iris", "real data",
@@ -383,7 +383,7 @@ def _cases(Case):
              ours="""
                  t = sdata.table(data).keep_rows_where("group", is_equal_to="drug 2")
                  drawn = t.start_chart().draw_bars(x="group", y="extra").get_numbers_drawn()
-                 {"bar": drawn.get_cell_at(row=1, column="y"), "bars": drawn.get_column("y").count()}
+                 {"bar": drawn.get_cell_at(row=0, column="y"), "bars": drawn.get_column("y").count()}
              """,
              published={"bar": (2.33, 0.005, "Student (1908)")},
              parent="""
@@ -407,8 +407,8 @@ def _cases(Case):
              ours="""
                  values = data[["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]].to_numpy().ravel()
                  grid = sdata.number_grid(values.tolist(), columns=4)
-                 {"rows": grid.count_rows(), "total of column 3": grid.get_column(3).find_total(),
-                  "row 2 column 1": grid.get_number_at(row=2, column=1)}
+                 {"rows": grid.count_rows(), "total of column 3": grid.get_column(2).find_total(),
+                  "row 2 column 1": grid.get_number_at(row=1, column=0)}
              """,
              parent="""
                  grid = data[["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]].to_numpy()
@@ -435,7 +435,7 @@ def _cases(Case):
              ours="""
                  m, s = data["y"].mean(), data["y"].std()
                  numbers = sdata.make_random_numbers(how_many=100, average=m, standard_deviation=s, with_seed=1)
-                 {"first": numbers.get_number_at(1), "total": numbers.find_total()}
+                 {"first": numbers.get_number_at(0), "total": numbers.find_total()}
              """,
              parent="""
                  m, s = data["y"].mean(), data["y"].std()
@@ -507,8 +507,8 @@ def _cases(Case):
              "warpbreaks", "real data",
              ours="""
                  r = sdata.table(data).compare_spreads_of("breaks", for_each_group_in="tension")
-                 {"F": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value"),
-                  "df 2": r.get_cell_at(row=1, column="degrees of freedom 2")}
+                 {"F": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value"),
+                  "df 2": r.get_cell_at(row=0, column="degrees of freedom 2")}
              """,
              parent="""
                  from scipy import stats
@@ -527,7 +527,7 @@ def _cases(Case):
              ours="""
                  t = data.assign(low=data["low"].map({1: "yes", 0: "no"}))
                  r = sdata.table(t).compare_percent_to("low", value="yes", percent=30)
-                 {name: r.get_cell_at(row=1, column=column) for name, column in (
+                 {name: r.get_cell_at(row=0, column=column) for name, column in (
                      ("low births", "statistic"), ("p-value", "p-value"), ("CI low", "percent 95 % CI low"),
                      ("CI high", "percent 95 % CI high"))}
              """,
@@ -546,8 +546,8 @@ def _cases(Case):
              "real data",
              ours="""
                  t = sdata.table(data).add_principal_components(how_many=2)
-                 {"PC1 of row 1": t.get_cell_at(row=1, column="PC1"), "PC2 of row 1": t.get_cell_at(row=1, column="PC2"),
-                  "PC1 of row 150": t.get_cell_at(row=150, column="PC1")}
+                 {"PC1 of row 1": t.get_cell_at(row=0, column="PC1"), "PC2 of row 1": t.get_cell_at(row=0, column="PC2"),
+                  "PC1 of row 150": t.get_cell_at(row=149, column="PC1")}
              """,
              parent="""
                  from statsmodels.multivariate.pca import PCA
@@ -569,7 +569,7 @@ def _cases(Case):
              "real data",
              ours="""
                  t = sdata.table(data).add_predicted_column("mpg", using=["wt", "hp"])
-                 {"first": t.get_cell_at(row=1, column="predicted mpg"), "last": t.get_cell_at(row=32, column="predicted mpg")}
+                 {"first": t.get_cell_at(row=0, column="predicted mpg"), "last": t.get_cell_at(row=31, column="predicted mpg")}
              """,
              parent="""
                  import statsmodels.formula.api as smf
@@ -636,7 +636,7 @@ def _cases_batch_2(Case):
                  chart.save(os.path.join(tempfile.gettempdir(), "mtcars_save.png"))
              """, """
                  {"width (inches)": f["size"][0], "height (inches)": f["size"][1],
-                  "4 cylinders": drawn.get_cell_at(row=1, column="y")}
+                  "4 cylinders": drawn.get_cell_at(row=0, column="y")}
              """, facts="the size of the figure"),
              parent=_library_chart(f"""
                  import os
@@ -657,7 +657,7 @@ def _cases_batch_2(Case):
                  chart.write_title_on_top("Sepal length of three irises")
              """, """
                  {"title as written": float(f["labels"][2] == "Sepal length of three irises"),
-                  "setosa": drawn.get_cell_at(row=1, column="y")}
+                  "setosa": drawn.get_cell_at(row=0, column="y")}
              """, facts="the title"),
              parent=_library_chart("""
                  fig, ax = plt.subplots()
@@ -710,7 +710,7 @@ def _cases_batch_2(Case):
                  chart.write_caption_at_bottom("Data: Fisher (1936)")
              """, """
                  {"caption written": float("Data: Fisher (1936)" in f["texts"][1]),
-                  "virginica": drawn.get_cell_at(row=3, column="y")}
+                  "virginica": drawn.get_cell_at(row=2, column="y")}
              """, facts="the texts written on a chart"),
              parent=_library_chart("""
                  fig, ax = plt.subplots(layout="constrained")
@@ -798,8 +798,8 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_bars(x="tension", y="breaks").order_x("H", "M", "L")
              """, """
-                 {"first bar (H)": drawn.get_cell_at(row=1, column="y"), "last bar (L)": drawn.get_cell_at(row=3, column="y"),
-                  "first name": float(drawn.get_cell_at(row=1, column="x") == "H")}
+                 {"first bar (H)": drawn.get_cell_at(row=0, column="y"), "last bar (L)": drawn.get_cell_at(row=2, column="y"),
+                  "first name": float(drawn.get_cell_at(row=0, column="x") == "H")}
              """),
              parent=_library_chart("""
                  fig, ax = plt.subplots()
@@ -847,8 +847,8 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_lines(x="tension", y="breaks", colour="wool")
              """, """
-                 {"wool A at L": drawn.get_cell_at(row=1, column="y"), "wool A at H": drawn.get_cell_at(row=3, column="y"),
-                  "wool B at M": drawn.get_cell_at(row=5, column="y")}
+                 {"wool A at L": drawn.get_cell_at(row=0, column="y"), "wool A at H": drawn.get_cell_at(row=2, column="y"),
+                  "wool B at M": drawn.get_cell_at(row=4, column="y")}
              """),
              parent=_library_chart(f"""
                  fig, ax = plt.subplots()
@@ -867,9 +867,9 @@ def _cases_batch_2(Case):
                  boxes = drawn.keep_rows_where("kind", is_equal_to="shape").count_different_values_in("layer")
                  drawn.undo()
                  # each box is 5 lines: two whiskers, two caps and the median, so layers 5 and 15 are the medians
-                 setosa = drawn.keep_rows_where("layer", is_equal_to=5).get_cell_at(row=1, column="y")
+                 setosa = drawn.keep_rows_where("layer", is_equal_to=4).get_cell_at(row=0, column="y")
                  drawn.undo()
-                 virginica = drawn.keep_rows_where("layer", is_equal_to=15).get_cell_at(row=1, column="y")
+                 virginica = drawn.keep_rows_where("layer", is_equal_to=14).get_cell_at(row=0, column="y")
                  {"boxes": boxes, "setosa median": setosa, "virginica median": virginica}
              """),
              parent=_library_chart("""
@@ -889,8 +889,8 @@ def _cases_batch_2(Case):
                  chart = sdata.chart(data).draw_boxes(x="Species", y="Petal.Length")
                  chart.draw_all_dots(x="Species", y="Petal.Length")
              """, """
-                 # layers 18 to 20 are the dots of the three species (the boxes' far values, layers 6 and 12, are dots too)
-                 dots = drawn.keep_rows_where("layer", is_between=[18, 20]).get_column("y")
+                 # layers 17 to 19 are the dots of the three species (the boxes' far values, layers 5 and 11, are dots too)
+                 dots = drawn.keep_rows_where("layer", is_between=[17, 19]).get_column("y")
                  {"dots": dots.count(), "total of the values": dots.find_total(),
                   "dark grey dots": f["colours"][1].count("#333333ff")}
              """, facts="colours"),
@@ -911,10 +911,10 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_violins(x="Species", y="Sepal.Length")
              """, """
-                 # each violin is a sideways band (layers 10, 11 and 12, after the 9 lines of the boxes inside): its
+                 # each violin is a sideways band (layers 9, 10 and 11, after the 9 lines of the boxes inside): its
                  # place along the sepal lengths is y, its width runs from low to high
                  tops = {}
-                 for name, layer in zip(["setosa", "versicolor", "virginica"], [10, 11, 12]):
+                 for name, layer in zip(["setosa", "versicolor", "virginica"], [9, 10, 11]):
                      tops[f"top of the {name} violin"] = drawn.keep_rows_where("layer", is_equal_to=layer).get_column(
                          "y").find_biggest()
                      drawn.undo()
@@ -940,8 +940,8 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_bars(x="cyl", y="mpg", show="median")
              """, """
-                 {"4 cylinders": drawn.get_cell_at(row=1, column="y"), "6 cylinders": drawn.get_cell_at(row=2, column="y"),
-                  "8 cylinders": drawn.get_cell_at(row=3, column="y")}
+                 {"4 cylinders": drawn.get_cell_at(row=0, column="y"), "6 cylinders": drawn.get_cell_at(row=1, column="y"),
+                  "8 cylinders": drawn.get_cell_at(row=2, column="y")}
              """),
              parent=_library_chart("""
                  fig, ax = plt.subplots()
@@ -957,8 +957,8 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_bars(x="cyl", y="mpg", error="standard deviation")
              """, """
-                 # layer 1 is the bars; layer 2 the error bar of the 4-cylinder bar, with its caps
-                 error = drawn.keep_rows_where("layer", is_equal_to=2).get_column("y")
+                 # layer 0 is the bars; layer 1 the error bar of the 4-cylinder bar, with its caps
+                 error = drawn.keep_rows_where("layer", is_equal_to=1).get_column("y")
                  {"top of the 4-cylinder bar": error.find_biggest(), "bottom of it": error.find_smallest()}
              """),
              parent=_library_chart("""
@@ -996,8 +996,8 @@ def _cases_batch_2(Case):
                  chart = sdata.chart(data).draw_dots(x="wt", y="mpg").fit_line()
              """, """
                  line = drawn.keep_rows_where("kind", is_equal_to="line")
-                 {"line at the lightest car": line.get_cell_at(row=1, column="y"),
-                  "line at the heaviest car": line.get_cell_at(row=line.count_rows(), column="y")}
+                 {"line at the lightest car": line.get_cell_at(row=0, column="y"),
+                  "line at the heaviest car": line.get_cell_at(row=-1, column="y")}
              """),
              parent=_library_chart("""
                  from scipy import stats
@@ -1018,12 +1018,12 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_qq_dots("y")
              """, """
-                 # layer 1 is the straight line (two points), layer 2 the dots from the smallest value up
-                 x0, y0 = drawn.get_cell_at(row=1, column="x"), drawn.get_cell_at(row=1, column="y")
-                 x1, y1 = drawn.get_cell_at(row=2, column="x"), drawn.get_cell_at(row=2, column="y")
-                 dots = drawn.keep_rows_where("layer", is_equal_to=2)
+                 # layer 0 is the straight line (two points), layer 1 the dots from the smallest value up
+                 x0, y0 = drawn.get_cell_at(row=0, column="x"), drawn.get_cell_at(row=0, column="y")
+                 x1, y1 = drawn.get_cell_at(row=1, column="x"), drawn.get_cell_at(row=1, column="y")
+                 dots = drawn.keep_rows_where("layer", is_equal_to=1)
                  {"dots": dots.count_rows(), "slope of the line": (y1 - y0) / (x1 - x0),
-                  "smallest value": dots.get_cell_at(row=1, column="y")}
+                  "smallest value": dots.get_cell_at(row=0, column="y")}
              """),
              parent=_library_chart("""
                  from scipy import stats
@@ -1057,7 +1057,7 @@ def _cases_batch_2(Case):
                  chart = sdata.chart(data).draw_dots(x="wt", y="mpg")
                  chart.draw_line_at_y(20.090625, labelled="average")
              """, """
-                 {"line at": drawn.get_cell_at(row=1, column="y"), "label written": float("average" in f["texts"][1])}
+                 {"line at": drawn.get_cell_at(row=0, column="y"), "label written": float("average" in f["texts"][1])}
              """, facts="the texts written on a chart"),
              parent=_library_chart("""
                  fig, ax = plt.subplots()
@@ -1075,7 +1075,7 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_dots(x="wt", y="mpg").shade_between_y(15.425, 22.8)
              """, """
-                 low, high = drawn.get_cell_at(row=1, column="low"), drawn.get_cell_at(row=1, column="high")
+                 low, high = drawn.get_cell_at(row=0, column="low"), drawn.get_cell_at(row=0, column="high")
                  {"bottom of the band": low, "height of the band": high - low,
                   "width (share of the chart)": f["bars"][0][2]}
              """, facts="the width of a band as a share of the chart"),
@@ -1110,7 +1110,7 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_dots(x="wt", y="mpg").draw_line_at_x(3.5, labelled="3,500 lb")
              """, """
-                 {"line at": drawn.get_cell_at(row=1, column="x"), "label written": float("3,500 lb" in f["texts"][1])}
+                 {"line at": drawn.get_cell_at(row=0, column="x"), "label written": float("3,500 lb" in f["texts"][1])}
              """, facts="the texts written on a chart"),
              published={"line at": (3.5, 0, "exact")},
              parent=_library_chart("""
@@ -1128,7 +1128,7 @@ def _cases_batch_2(Case):
              """, """
                  shown = [t for t in f["ticks"][1] if t]
                  {"labels with %": sum(t.endswith("%") for t in shown), "labels": len(shown),
-                  "race 1": drawn.get_cell_at(row=1, column="y")}
+                  "race 1": drawn.get_cell_at(row=0, column="y")}
              """, facts="tick labels"),
              parent=_library_chart("""
                  from matplotlib import ticker
@@ -1175,8 +1175,8 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_heatmap(x="tension", y="wool", value="breaks", with_numbers=True)
              """, """
-                 {"cells": drawn.count_rows(), "wool A, tension L": drawn.get_cell_at(row=1, column="value"),
-                  "wool B, tension H": drawn.get_cell_at(row=6, column="value"), "numbers written": len(f["texts"][1])}
+                 {"cells": drawn.count_rows(), "wool A, tension L": drawn.get_cell_at(row=0, column="value"),
+                  "wool B, tension H": drawn.get_cell_at(row=5, column="value"), "numbers written": len(f["texts"][1])}
              """, facts="the numbers written in the cells"),
              parent=_library_chart("""
                  wide = data.pivot_table(index="wool", columns="tension", values="breaks", aggfunc="mean", sort=False)
@@ -1197,10 +1197,10 @@ def _cases_batch_2(Case):
                  chart = sdata.chart(data).draw_dots(x="Sepal.Length", y="Petal.Length")
                  chart.draw_one_chart_for_each_group_in("Species")
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 first = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 first = drawn.keep_rows_where("panel", is_equal_to=0).count_rows()
                  drawn.undo()
-                 last = drawn.keep_rows_where("panel", is_equal_to=3).count_rows()
+                 last = drawn.keep_rows_where("panel", is_equal_to=2).count_rows()
                  {"panels": panels, "dots in the first": first, "dots in the last": last, "width (inches)": f["size"][0]}
              """, facts="the size of the figure"),
              published={"panels": (3, 0, "exact"), "dots in the first": (50, 0, "exact"),
@@ -1221,8 +1221,8 @@ def _cases_batch_2(Case):
                  b = sdata.chart(data).draw_boxes(x="cyl", y="mpg")
                  chart = sdata.put_side_by_side(a, b, same_y=True)
              """, """
-                 {"panels": drawn.get_column("panel").find_biggest(), "width (inches)": f["size"][0],
-                  "top of the y axis": f["limits"][1][1], "4 cylinders": drawn.get_cell_at(row=1, column="y")}
+                 {"panels": drawn.get_column("panel").find_biggest() + 1, "width (inches)": f["size"][0],
+                  "top of the y axis": f["limits"][1][1], "4 cylinders": drawn.get_cell_at(row=0, column="y")}
              """, facts="the size of the figure and the range of an axis"),
              parent=_library_chart(f"""
                  fig = plt.figure(figsize=(12, 4.5), layout="constrained")
@@ -1245,10 +1245,10 @@ def _cases_batch_2(Case):
                  b = sdata.chart(data).draw_histogram(x="Sepal.Length")
                  chart = sdata.put_one_above_other(a, b)
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 dots = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 dots = drawn.keep_rows_where("panel", is_equal_to=0).count_rows()
                  drawn.undo()
-                 bars = drawn.keep_rows_where("panel", is_equal_to=2).count_rows()
+                 bars = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
                  {"panels": panels, "height (inches)": f["size"][1], "dots": dots, "bars": bars}
              """, facts="the size of the figure"),
              parent=_library_chart("""
@@ -1267,8 +1267,8 @@ def _cases_batch_2(Case):
                  charts = [sdata.chart(data).draw_histogram(x=name) for name in names]
                  chart = sdata.put_in_rows_and_columns(*charts, per_row=2)
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 last = drawn.keep_rows_where("panel", is_equal_to=4).get_column("y").find_total()
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 last = drawn.keep_rows_where("panel", is_equal_to=3).get_column("y").find_total()
                  {"panels": panels, "width (inches)": f["size"][0], "height (inches)": f["size"][1],
                   "flowers in the last histogram": last}
              """, facts="the size of the figure"),
@@ -1288,7 +1288,7 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.draw_all_pairs(data, colour="Species")
              """, """
-                 second = drawn.keep_rows_where("panel", is_equal_to=2).count_rows()
+                 second = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
                  drawn.undo()
                  with_dots = drawn.keep_rows_where("kind", is_equal_to="dot").count_different_values_in("panel")
                  {"panels and diagonal axes": f["panels"], "dots in the second panel": second,
@@ -1316,10 +1316,10 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_lines(x="cyl", y="mpg").add_second_y("hp", drawn_as="bars")
              """, """
-                 # a second y-axis belongs to the panel it is drawn on (panel 1); the bars are drawn only on it
+                 # a second y-axis belongs to the panel it is drawn on (panel 0); the bars are drawn only on it
                  bars = drawn.keep_rows_where("kind", is_equal_to="bar")
-                 {"4 cylinders": bars.get_cell_at(row=1, column="y"), "6 cylinders": bars.get_cell_at(row=2, column="y"),
-                  "8 cylinders": bars.get_cell_at(row=3, column="y")}
+                 {"4 cylinders": bars.get_cell_at(row=0, column="y"), "6 cylinders": bars.get_cell_at(row=1, column="y"),
+                  "8 cylinders": bars.get_cell_at(row=2, column="y")}
              """),
              parent=_library_chart("""
                  fig, ax = plt.subplots()
@@ -1339,7 +1339,7 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_bars(x="cyl", y="mpg").animate(over="gear")
              """, """
-                 {"4 cylinders": drawn.get_cell_at(row=1, column="y"), "8 cylinders": drawn.get_cell_at(row=3, column="y"),
+                 {"4 cylinders": drawn.get_cell_at(row=0, column="y"), "8 cylinders": drawn.get_cell_at(row=2, column="y"),
                   "named by its gear": float(f["labels"][2] == "gear: 5")}
              """, facts="the title"),
              parent=_library_chart("""
@@ -1362,8 +1362,8 @@ def _cases_batch_2(Case):
                  chart.fit_formula("rate = Vm * conc / (K + conc)", start={"Vm": 200, "K": 0.1})
              """, """
                  curve = drawn.keep_rows_where("kind", is_equal_to="line")
-                 {"curve at the highest concentration": curve.get_cell_at(row=curve.count_rows(), column="y"),
-                  "curve at the lowest": curve.get_cell_at(row=1, column="y")}
+                 {"curve at the highest concentration": curve.get_cell_at(row=-1, column="y"),
+                  "curve at the lowest": curve.get_cell_at(row=0, column="y")}
              """),
              parent=_library_chart("""
                  from scipy import optimize
@@ -1386,9 +1386,9 @@ def _cases_batch_2(Case):
              "Lake Huron", "real data",
              ours="""
                  r = sdata.table(data).find_trend_of("level", sorted_by="year")
-                 {"slope per year": r.get_cell_at(row=1, column="slope"),
-                  "slope 95 % CI low": r.get_cell_at(row=1, column="95 % CI low"),
-                  "z": r.get_cell_at(row=1, column="z"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"slope per year": r.get_cell_at(row=0, column="slope"),
+                  "slope 95 % CI low": r.get_cell_at(row=0, column="95 % CI low"),
+                  "z": r.get_cell_at(row=0, column="z"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -1406,13 +1406,13 @@ def _cases_batch_2(Case):
              "AirPassengers", "real data",
              ours="""
                  r = sdata.table(data).find_each_peak_that("passengers", apart=6)
-                 {"peaks": r.count_rows(), "first peak (row)": r.get_cell_at(row=1, column="position"),
+                 {"peaks": r.count_rows(), "first peak (row)": r.get_cell_at(row=0, column="position"),
                   "highest peak": r.get_column("value").find_biggest()}
              """,
              parent="""
                  from scipy import signal
                  peaks, _ = signal.find_peaks(data["passengers"].to_numpy(dtype=float), distance=6)
-                 {"peaks": len(peaks), "first peak (row)": peaks[0] + 1,
+                 {"peaks": len(peaks), "first peak (row)": peaks[0],
                   "highest peak": data["passengers"].to_numpy()[peaks].max()}
              """, parent_label="SciPy find_peaks(distance=6)", parent_tolerance=0.0,
              published={"highest peak": (622, 0, "Box & Jenkins (1976): July 1960")}),
@@ -1420,9 +1420,9 @@ def _cases_batch_2(Case):
              ours="""
                  species = [c for c in data.columns if c not in ("Management", "A1")]
                  t = sdata.table(data).add_nmds(columns=species)
-                 {"NMDS1 of plot 1": t.get_cell_at(row=1, column="NMDS1"),
-                  "NMDS2 of plot 1": t.get_cell_at(row=1, column="NMDS2"),
-                  "NMDS1 of plot 20": t.get_cell_at(row=20, column="NMDS1")}
+                 {"NMDS1 of plot 1": t.get_cell_at(row=0, column="NMDS1"),
+                  "NMDS2 of plot 1": t.get_cell_at(row=0, column="NMDS2"),
+                  "NMDS1 of plot 20": t.get_cell_at(row=19, column="NMDS1")}
              """,
              r="""
                  e <- new.env(); utils::data("dune", package = "vegan", envir = e)
@@ -1436,8 +1436,8 @@ def _cases_batch_2(Case):
              "published",
              ours="""
                  r = sdata.table(data).fit_formula("rate = Vm * conc / (K + conc)", start={"Vm": 200, "K": 0.1})
-                 {"Vm": r.get_cell_at(row=1, column="Vm"), "K": r.get_cell_at(row=1, column="K"),
-                  "standard error of K": r.get_cell_at(row=1, column="standard error of K")}
+                 {"Vm": r.get_cell_at(row=0, column="Vm"), "K": r.get_cell_at(row=0, column="K"),
+                  "standard error of K": r.get_cell_at(row=0, column="standard error of K")}
              """,
              published={"Vm": (212.7, 0.05, "Bates & Watts (1988)"), "K": (0.06412, 0.000005, "Bates & Watts (1988)")},
              parent="""
@@ -1457,9 +1457,9 @@ def _cases_batch_2(Case):
              "rounding first base", "published",
              ours="""
                  r = sdata.table(data).compare_matched_columns("round_out", "narrow_angle", "wide_angle")
-                 {"chi-square": r.get_cell_at(row=1, column="statistic"),
-                  "degrees of freedom": r.get_cell_at(row=1, column="degrees of freedom"),
-                  "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "degrees of freedom": r.get_cell_at(row=0, column="degrees of freedom"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              published={"chi-square": (11.143, 0.0005, "R friedman.test help (Hollander & Wolfe 1973)"),
                         "p-value": (0.003805, 0.0000005, "R friedman.test help (Hollander & Wolfe 1973)")},

@@ -1,10 +1,10 @@
-"number_at_station" numbers the rows from 1 (separately for each station), in order of sampled_local.
+"number_at_station" numbers the rows from 0 (separately for each station), in order of sampled_local.
 Each "samples_so_far" is the count of sample_id from the first row up to this one, in order of sampled_local.
 Kept the first 1 row of each group of "depth_m": 3 of 60 rows (3 groups). The table was changed (table.undo() takes it back).
    sample_id station       sampled_local  depth_m  salinity   crew notes  number_at_station  samples_so_far
-1          1    St.1 2026-05-12 08:32:00        1      20.3  KL;TO   NaN                  1               1
-2          2    St.1 2026-05-12 08:46:00       10      21.1     AH   NaN                  2               2
-3          3    St.1 2026-05-12 08:56:00       30      25.0  KL;TO   NaN                  3               3
+0          1    St.1 2026-05-12 08:32:00        1      20.3  KL;TO   NaN                  0               1
+1          2    St.1 2026-05-12 08:46:00       10      21.1     AH   NaN                  1               2
+2          3    St.1 2026-05-12 08:56:00       30      25.0  KL;TO   NaN                  2               3
 Removed 2 of 244 rows: every cell in them was empty. 242 rows left. The table was changed (table.undo() takes it back).
 Removed 6 of 242 rows. 236 rows left. The table was changed (table.undo() takes it back).
 Note: 79 cells could not become numbers and are now empty, for example: "<LOD", "n.d."

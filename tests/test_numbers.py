@@ -108,23 +108,24 @@ def test_making_grids():
 
 
 # ====================================================================== looking and picking
-def test_positions_count_from_one():
+def test_positions_count_from_zero():
     nums = number_list([3, 5, 2, 8])
-    assert nums.get_number_at(1) == 3 and nums.get_number_at(4) == 8
-    assert isinstance(nums.get_number_at(1), int)
-    with pytest.raises(SimplydataError, match="from 1 to 4"):
-        nums.get_number_at(0)
-    with pytest.raises(SimplydataError, match="count from 1"):
-        nums[0]
+    assert nums.get_number_at(0) == 3 and nums.get_number_at(3) == 8
+    assert nums.get_number_at(-1) == 8 and nums.get_number_at(-4) == 3
+    assert isinstance(nums.get_number_at(0), int)
+    with pytest.raises(SimplydataError, match="from 0 to 3"):
+        nums.get_number_at(4)
+    with pytest.raises(SimplydataError, match="from 0 to 3"):
+        nums.get_number_at(-5)
+    assert nums[0] == list(nums)[0] == 3  # [ ] counts from 0, as in Python
     grid = number_grid([[1, 2, 3], [4, 5, 6]])
-    assert grid.get_number_at(row=2, column=3) == 6
-    same(grid.get_row(1), [1, 2, 3])
-    same(grid.get_column(2), [2, 5])
+    assert grid.get_number_at(row=1, column=2) == 6
+    same(grid.get_row(0), [1, 2, 3])
+    same(grid.get_column(1), [2, 5])
     same(grid.get_all_numbers(), [1, 2, 3, 4, 5, 6])
-    with pytest.raises(SimplydataError, match="from 1 to 2"):
-        grid.get_row(3)
-    with pytest.raises(SimplydataError, match="number_at"):
-        grid[0, 0]
+    with pytest.raises(SimplydataError, match="from 0 to 1"):
+        grid.get_row(2)
+    assert grid[0, 0] == grid.get_number_at(row=0, column=0) == 1  # [ ] counts from 0, as in NumPy
 
 
 def test_show_words(capsys):
@@ -266,7 +267,7 @@ def test_power_edge_cases(capsys):
     same(number_list([-4, 4]) ** 0.5, [NAN, 2])
     assert "power with decimals" in capsys.readouterr().out
     big = number_list([10]) ** 30
-    assert big.get_number_at(1) == pytest.approx(1e30)  # no silent whole-number overflow
+    assert big.get_number_at(0) == pytest.approx(1e30)  # no silent whole-number overflow
     assert (number_list([2, 3]) ** 2).as_numpy().dtype.kind == "i"
 
 
@@ -301,7 +302,7 @@ def test_round_half_to_even():
     nums.round_to(2)
     same(nums, np.round([0.5, 1.5, 2.5, 3.5, 2.675, 1234], 2))
     nums.round_to(-2)
-    assert nums.get_number_at(6) == 1200
+    assert nums.get_number_at(5) == 1200
     with pytest.raises(SimplydataError, match="whole number"):
         nums.round_to(1.5)
 
@@ -429,12 +430,12 @@ def test_done_table_save(tmp_path):
     plain = nums.as_numpy()
     assert isinstance(plain, np.ndarray)
     plain[0] = 99
-    assert nums.get_number_at(1) == 1  # as_numpy() gives a copy
+    assert nums.get_number_at(0) == 1  # as_numpy() gives a copy
     assert nums.turn_into_table(name="marks").get_column_names() == ["marks"]
     nums.save(tmp_path / "nums.csv")
     assert pd.read_csv(tmp_path / "nums.csv")["value"].tolist() == [1, 2, 3]
     grid = number_grid([[1, 2], [3, 4]])
-    assert grid.turn_into_table().get_column_names() == ["1", "2"]
+    assert grid.turn_into_table().get_column_names() == ["0", "1"]
     grid.save(tmp_path / "grid.csv")
     assert pd.read_csv(tmp_path / "grid.csv").values.tolist() == [[1, 2], [3, 4]]
     with pytest.raises(SimplydataError, match="file type"):
@@ -449,7 +450,7 @@ def test_charts_and_tables_accept_numbers():
     grid = number_grid([[1, 2], [3, 4]])
     assert not is_listlike(grid)
     frame = load(grid)
-    assert list(frame.columns) == ["1", "2"] and list(frame.index) == [1, 2]
+    assert list(frame.columns) == ["0", "1"] and list(frame.index) == [0, 1]
     table, names = frame_for(pd.DataFrame(), y=nums)
     assert table[names["y"]].tolist() == [3, 5, 2]
     sdata.chart().draw_lines(nums).draw_dots(x=nums, y=nums * 2).draw_histogram(x=nums)._render()

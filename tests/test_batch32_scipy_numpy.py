@@ -196,7 +196,7 @@ def test_tree_fit_is_scipy_cophenet(engine, capsys):
     np.testing.assert_allclose(fit["distance"], d, rtol=1e-14)
     np.testing.assert_allclose(fit["height in the tree"], heights, rtol=1e-14)
     first, second = np.triu_indices(len(x), k=1)
-    assert fit["first row"].tolist() == (first + 1).tolist() and fit["second row"].tolist() == (second + 1).tolist()
+    assert fit["first row"].tolist() == first.tolist() and fit["second row"].tolist() == second.tolist()
     assert f"Cophenetic correlation {r:.3f}" in capsys.readouterr().out
     with pytest.raises(SimplydataError, match='test_method="hierarchical"'):
         _table("meadow", engine).add_clusters(columns=PLANTS, show="tree fit")
@@ -354,7 +354,7 @@ def test_position_of_from_the_end_is_pandas_rfind(engine):
     table = _frame(engine, {"name": names})
     table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)
     found = pd.Series(names, dtype=object).str.rfind("an")
-    expected = [None if pd.isna(v) or v < 0 else v + 1 for v in found]
+    expected = [None if pd.isna(v) or v < 0 else int(v) for v in found]
     assert [None if pd.isna(v) else int(v) for v in table.as_pandas()["last_an"]] == expected
 
 

@@ -12,7 +12,7 @@ _bf); grid.split_touching_patches (watershed_ift); grid.move_and_stretch_by (aff
 fourier_shift). scipy.signal's 2-D names join them: order_filter and spline_filter (with cspline2d) as values of
 grid.smooth, grid.convolve_with (convolve2d, correlate2d, sepfir2d) and grid.find_envelope (hilbert2). Every number
 comes from SciPy (and NumPy's FFT for the Fourier filters). Own code is glue only:
-checks, sentences, positions counted from 1.
+checks, sentences, positions counted from 0, as in Python.
 """
 
 from __future__ import annotations
@@ -113,23 +113,23 @@ def _steps(by, step: str) -> int:
 
 
 def _points(points, shape, step: str, option: str, example: str) -> list[tuple[int, int]]:
-    """[[row, column], ...] counting from 1 -> [(row, column)] from 0."""
+    """[[row, column], ...] counting from 0 as in Python (-1 the last) -> [(row, column)] from 0."""
     if hasattr(points, "_values"):
         points = np.asarray(points._values).tolist()
     if not isinstance(points, (list, tuple)) or not points:
-        raise SimplydataError(f"{step}() needs {option}= as a list of [row, column] positions, counting from 1.\n"
+        raise SimplydataError(f"{step}() needs {option}= as a list of [row, column] positions, counting from 0.\n"
                               f"For example:  {example}")
     found = []
     for point in points:
         if not isinstance(point, (list, tuple)) or len(point) != 2 or not all(
                 is_number(v) and float(v) == int(v) for v in point):
-            raise SimplydataError(f"{option}= needs [row, column] pairs of whole numbers, counting from 1; it has "
+            raise SimplydataError(f"{option}= needs [row, column] pairs of whole numbers, counting from 0; it has "
                                   f"{point!r}.\nFor example:  {example}")
         row, column = int(point[0]), int(point[1])
-        if not (1 <= row <= shape[0] and 1 <= column <= shape[1]):
+        if not (-shape[0] <= row < shape[0] and -shape[1] <= column < shape[1]):
             raise SimplydataError(f"{option}= has [{row}, {column}], outside the grid ({shape[0]} rows, {shape[1]} "
-                                  "columns; positions count from 1).")
-        found.append((row - 1, column - 1))
+                                  "columns; positions count from 0, as in Python).")
+        found.append((row % shape[0], column % shape[1]))
     return found
 
 
@@ -148,8 +148,8 @@ class ImageWords:
         gaussian's and median's default: the edge number is repeated, d c b a | a b c d) or "mirror" (it is not:
         d c b | a b c d). More ways (families for 100 %, plan 2.9), each over a square window= of cells: "biggest"
         and "smallest" (SciPy ndimage.maximum_filter and minimum_filter; maximum_filter1d and minimum_filter1d
-        along one direction), "percentile" with percentile=90 (percentile_filter), "rank" with rank=1 (the cell
-        that comes at that place when the window is sorted, from 1; rank_filter), "summary" with summary="range"
+        along one direction), "percentile" with percentile=90 (percentile_filter), "rank" with rank=0 (the cell
+        that comes at that place when the window is sorted, from 0 as SciPy counts, -1 the biggest; rank_filter), "summary" with summary="range"
         (or "average", "median", "total", "standard deviation" with n in the bottom, "biggest", "smallest": that
         NumPy summary of each
         window; vectorized_filter, as generic_filter), and the Fourier filters "fourier gaussian" (width=),
@@ -255,17 +255,19 @@ class ImageWords:
                      "the biggest)")
         elif method == "rank":
             cells = k ** len(axes)
-            if not isinstance(rank, _nb.Integral) or isinstance(rank, bool) or not 1 <= rank <= cells:
-                raise SimplydataError(f'test_method="rank" needs rank= as a whole number from 1 to {cells} (the '
-                                      f"place in the sorted window of {cells} cells, counting from 1).")
+            if not isinstance(rank, _nb.Integral) or isinstance(rank, bool) or not -cells <= rank < cells:
+                raise SimplydataError(f'test_method="rank" needs rank= as a whole number from 0 to {cells - 1} (the '
+                                      f"place in the sorted window of {cells} cells, counting from 0 as SciPy does; "
+                                      "-1 is the biggest).")
+            place = int(rank) % cells
             if zeros:  # the cells outside count as 0: SciPy signal.order_filter
                 from scipy import signal
 
-                out = signal.order_filter(values, np.ones((k, k)), int(rank) - 1)
-                call = f"signal.order_filter(grid, np.ones(({k}, {k})), {int(rank) - 1})"
+                out = signal.order_filter(values, np.ones((k, k)), place)
+                call = f"signal.order_filter(grid, np.ones(({k}, {k})), {place})"
             else:
-                out = ndimage.rank_filter(values, int(rank) - 1, size=k, mode=mode, axes=tuple(axes))
-                call = f"ndimage.rank_filter(grid, {int(rank) - 1}, size={k}, mode=\"{mode}\", axes={tuple(axes)})"
+                out = ndimage.rank_filter(values, place, size=k, mode=mode, axes=tuple(axes))
+                call = f"ndimage.rank_filter(grid, {place}, size={k}, mode=\"{mode}\", axes={tuple(axes)})"
             words = f"number {int(rank)} of {_window_words(k, axes, along)}, sorted from the smallest"
         else:
             if summary not in SUMMARIES:
@@ -387,7 +389,7 @@ class ImageWords:
         holes", "top hat" (what opening removes: small bright spots), "dark top hat" (what closing adds),
         "outline" (grown minus shrunk), "laplace" (grown plus shrunk minus twice the grid), "match pattern" with
         pattern= rows of 1 (in the patch) and 0 (outside) (hit or miss), or "keep patches with points" with
-        starting_points=[[row, column], ...] from 1. by= cells (1 unless you say); touching="sides" (the default)
+        starting_points=[[row, column], ...] from 0. by= cells (1 unless you say); touching="sides" (the default)
         or "corners" for the neighbours. At the edges the edge cells are repeated, for patches and grey pictures
         alike (SciPy mode "reflect"), so closing never removes a cell. SciPy
         ndimage.binary_dilation, binary_erosion, binary_opening,
@@ -415,7 +417,7 @@ class ImageWords:
                                   "and 0 (outside), such as pattern=[[0, 1, 0], [1, 1, 1], [0, 1, 0]].")
         if (starting_points is not None) != (chosen == "keep patches with points"):
             raise SimplydataError('starting_points= goes with how="keep patches with points", which needs it: '
-                                  "[[row, column], ...] counting from 1.")
+                                  "[[row, column], ...] counting from 0.")
         if chosen in ("fill holes", "match pattern", "keep patches with points") and by != 1:
             raise SimplydataError(f'how="{chosen}" takes no by=.')
         given = _conditions(is_above, is_below, is_at_least, is_at_most, is_equal_to, is_not_equal_to, is_between,
@@ -570,7 +572,7 @@ class ImageWords:
         Think of the numbers as heights: water rising from each starting point fills the low ground, and where two
         floods meet is the border between their patches. Gives back a new grid of patch numbers (1 for the first
         starting point, 2 for the second ...), as for splitting touching cells or grains in a picture.
-        starting_points=[[row, column], ...] count from 1. The numbers need to be whole numbers from 0 to 65535 (a
+        starting_points=[[row, column], ...] count from 0, as in Python. The numbers need to be whole numbers from 0 to 65535 (a
         picture's grey levels; round_to first if not). touching="sides" (the default) or "corners". SciPy
         ndimage.watershed_ift (the image foresting transform), as MATLAB watershed with markers. Nothing changes
         in the grid.
@@ -580,7 +582,7 @@ class ImageWords:
         from .numbers import NumberGrid
 
         step = "split_touching_patches"
-        example = "grid.split_touching_patches(starting_points=[[1, 1], [2, 3]])"
+        example = "grid.split_touching_patches(starting_points=[[0, 0], [1, 2]])"
         if touching not in TOUCHING:
             raise choice_error(step, "touching", touching, list(TOUCHING))
         values = np.asarray(self._values)
@@ -594,7 +596,7 @@ class ImageWords:
         points = _points(starting_points, values.shape, step, "starting_points", example)
         twice = sorted({p for p in points if points.count(p) > 1})
         if twice:
-            raise SimplydataError(f"starting_points= has [{twice[0][0] + 1}, {twice[0][1] + 1}] more than once; each "
+            raise SimplydataError(f"starting_points= has [{twice[0][0]}, {twice[0][1]}] more than once; each "
                                   "starting point makes its own patch, so give each place once.")
         markers = np.zeros(values.shape, dtype=np.int32)
         for label, (row, column) in enumerate(points, 1):
@@ -605,7 +607,7 @@ class ImageWords:
         print(f"{len(points)} patch{'' if len(points) == 1 else 'es'} grown from the starting points along the low "
               "ground, touching by their "
               f"{touching}: " + ", ".join(f"patch {i} has {int(n)} cells" for i, n in enumerate(sizes[:8], 1))
-              + (" ..." if len(sizes) > 8 else "") + ". SciPy ndimage.watershed_ift (positions from 1).")
+              + (" ..." if len(sizes) > 8 else "") + ". SciPy ndimage.watershed_ift (positions from 0).")
         return NumberGrid(np.asarray(out, dtype=float))
 
     # ------------------------------------------------------------------ move and stretch (batch 21)
@@ -617,7 +619,7 @@ class ImageWords:
         cells, measured from the first cell; SciPy ndimage.affine_transform). So shift=[0, 2] takes each number
         from 2 columns further on (the picture moves 2 columns back), matrix=[[2, 0], [0, 2]] takes from twice as
         far (the picture shrinks to half). formulas={"row": "row + 0.1*column**2", "column": "column"} gives where each
-        new cell comes from as formulas of row and column (positions from 1; SciPy ndimage.geometric_transform).
+        new cell comes from as formulas of row and column (positions from 0, as in Python; SciPy ndimage.geometric_transform).
         test_method= "linear" (the default), "nearest" or "cubic", as change_size_to; "fourier" moves by shift=
         alone, also by part of a cell, with the picture wrapping round (ndimage.fourier_shift on NumPy's FFT).
         Cells that come from outside the old grid are empty. As MATLAB imwarp, R imager::imwarp. Undo with
@@ -691,8 +693,8 @@ class ImageWords:
             formulas[key] = formula
 
         def mapping(position):
-            here = {"row": position[0] + 1.0, "column": position[1] + 1.0}
-            return tuple(float(formulas[key]({n: here[n] for n in formulas[key].names})) - 1.0
+            here = {"row": float(position[0]), "column": float(position[1])}
+            return tuple(float(formulas[key]({n: here[n] for n in formulas[key].names}))
                          for key in ("row", "column"))
 
         return mapping, f'row from {rule["row"]}, column from {rule["column"]}'

@@ -159,11 +159,11 @@ def _whole(value) -> bool:
 
 
 def position(value, option: str, total: int, noun: str) -> int:
-    """A row or column position counting from 1, checked; given back counting from 0 (as SymPy counts)."""
-    if not _whole(value) or not 1 <= int(value) <= total:
-        raise SimplydataError(f"{option}= needs a {noun} position, a whole number from 1 to {total} (counting from "
-                              f"1), such as {option}=1; it is {value!r}.")
-    return int(value) - 1
+    """A row or column position counting from 0 as in Python (-1 the last), checked; given back from 0 (as SymPy)."""
+    if not _whole(value) or not -total <= int(value) < total:
+        raise SimplydataError(f"{option}= needs a {noun} position, a whole number from 0 to {total - 1} (counting from "
+                              f"0, as in Python; -1 is the last), such as {option}=0; it is {value!r}.")
+    return int(value) % total
 
 
 def exact_value(value, option: str):
@@ -282,7 +282,7 @@ def say_staircase(form, carried, pivots, reduced: bool, how: str, exact: bool) -
     how_exact = "exactly" if exact else "as exact fractions"
     print(f"The {kind} of the {rows} x {columns} grid (a staircase{steps}), {how_exact} ({how}):")
     _print_rows(form)
-    print("Pivot columns (where each step starts): " + (", ".join(str(p + 1) for p in pivots) or "none")
+    print("Pivot columns (where each step starts, counting from 0): " + (", ".join(str(p) for p in pivots) or "none")
           + f"; the rank is {len(pivots)}.")
     if carried is not None:
         print("The right side, carried along by the same row steps:")
@@ -334,10 +334,10 @@ def read_step(name, axis: int, given: dict, total: int) -> dict:
     else:
         order = given["order"]
         if not isinstance(order, (list, tuple)) or len(order) != total or not all(_whole(p) for p in order) or \
-                sorted(int(p) for p in order) != list(range(1, total + 1)):
-            raise SimplydataError(f'"reorder" needs order= as every {noun} position from 1 to {total} once, in the new '
-                                  f"order, such as order={list(range(total, 0, -1))}.")
-        step["order"] = [int(p) - 1 for p in order]
+                sorted(int(p) for p in order) != list(range(total)):
+            raise SimplydataError(f'"reorder" needs order= as every {noun} position from 0 to {total - 1} once (counting '
+                                  f"from 0, as in Python), in the new order, such as order={list(range(total - 1, -1, -1))}.")
+        step["order"] = [int(p) for p in order]
     return step
 
 
@@ -345,12 +345,12 @@ def step_words(step: dict, axis: int, shown_value: str = "") -> str:
     noun = "row" if axis == 0 else "column"
     name = step["name"]
     if name == "swap":
-        return f"{noun.capitalize()}s {step['first'] + 1} and {step['second'] + 1} swapped"
+        return f"{noun.capitalize()}s {step['first']} and {step['second']} swapped"
     if name == "multiply":
-        return f"{noun.capitalize()} {step['first'] + 1} multiplied by {shown_value}"
+        return f"{noun.capitalize()} {step['first']} multiplied by {shown_value}"
     if name == "add":
-        return f"{shown_value} times {noun} {step['second'] + 1} added to {noun} {step['first'] + 1}"
-    return f"{noun.capitalize()}s put in the order " + ", ".join(str(p + 1) for p in step["order"])
+        return f"{shown_value} times {noun} {step['second']} added to {noun} {step['first']}"
+    return f"{noun.capitalize()}s put in the order " + ", ".join(str(p) for p in step["order"])
 
 
 def exact_step(matrix, step: dict, axis: int):
@@ -401,7 +401,7 @@ def exact_fact(matrix, name: str, row, column, letters, step: str = "find_fact")
     if name in AT_A_CELL:
         if row is None or column is None:
             raise SimplydataError(f'"{name}" needs row= and column=: the cell whose row and column are left out. '
-                                  f'For example:  grid.find_fact("{name}", row=1, column=2)')
+                                  f'For example:  grid.find_fact("{name}", row=0, column=1)')
     elif row is not None or column is not None:
         raise SimplydataError(f'row= and column= go with "cofactor", "minor" and "minor grid"; "{name}" takes '
                               "neither.")
@@ -628,14 +628,15 @@ def rows_to_insert(new, width: int, axis: int, step: str):
 
 
 def insert_place(before, total: int, option: str) -> int:
-    """before_row= / before_column=: the position the new ones go before, counting from 1 (from 0 back); without it,
-    at the end."""
+    """before_row= / before_column=: the position the new ones go before, counting from 0 as in Python (-1 the last);
+    without it, at the end."""
     if before is None:
         return total
     noun = option.split("_")[1]
-    if not _whole(before) or not 1 <= int(before) <= total:
-        raise SimplydataError(f"{option}= needs a {noun} position from 1 to {total}; leave it out to add at the end.")
-    return int(before) - 1
+    if not _whole(before) or not -total <= int(before) < total:
+        raise SimplydataError(f"{option}= needs a {noun} position from 0 to {total - 1} (counting from 0, as in Python); "
+                              "leave it out to add at the end.")
+    return int(before) % total
 
 
 def blocks(of):
@@ -726,13 +727,13 @@ class ExactGridSteps:
 
     @friendly
     def do_row_step(self, name=None, rows=None, row=None, by=None, times=None, of_row=None, order=None):
-        """One row step on the exact grid: swap, multiply, add or reorder. grid.do_row_step("swap", rows=[1, 2])"""
+        """One row step on the exact grid: swap, multiply, add or reorder. grid.do_row_step("swap", rows=[0, 1])"""
         return self._step(0, name, {"rows": rows, "row": row, "by": by, "times": times, "of_row": of_row,
                                     "order": order})
 
     @friendly
     def do_column_step(self, name=None, columns=None, column=None, by=None, times=None, of_column=None, order=None):
-        """One column step on the exact grid: swap, multiply, add, reorder. grid.do_column_step("swap", columns=[1, 2])
+        """One column step on the exact grid: swap, multiply, add, reorder. grid.do_column_step("swap", columns=[0, 1])
         """
         return self._step(1, name, {"columns": columns, "column": column, "by": by, "times": times,
                                     "of_column": of_column, "order": order})
@@ -825,22 +826,22 @@ class ExactGridSteps:
 
     @friendly
     def keep_rows_by_position(self, positions=None, to=None, step=None):
-        """Keep rows of the exact grid by their position, counting from 1. grid.keep_rows_by_position(1, to=2)"""
+        """Keep rows of the exact grid by their position, counting from 0. grid.keep_rows_by_position(0, to=1)"""
         return self._by_position("keep_rows_by_position", positions, to, step, 0, keep=True)
 
     @friendly
     def remove_rows_by_position(self, positions=None, to=None, step=None):
-        """Remove rows of the exact grid by their position, counting from 1. grid.remove_rows_by_position(1)"""
+        """Remove rows of the exact grid by their position, counting from 0. grid.remove_rows_by_position(0)"""
         return self._by_position("remove_rows_by_position", positions, to, step, 0, keep=False)
 
     @friendly
     def keep_columns_by_position(self, positions=None, to=None, step=None):
-        """Keep columns of the exact grid by their position, counting from 1. grid.keep_columns_by_position(2)"""
+        """Keep columns of the exact grid by their position, counting from 0. grid.keep_columns_by_position(1)"""
         return self._by_position("keep_columns_by_position", positions, to, step, 1, keep=True)
 
     @friendly
     def remove_columns_by_position(self, positions=None, to=None, step=None):
-        """Remove columns of the exact grid by their position, counting from 1. grid.remove_columns_by_position(1)"""
+        """Remove columns of the exact grid by their position, counting from 0. grid.remove_columns_by_position(0)"""
         return self._by_position("remove_columns_by_position", positions, to, step, 1, keep=False)
 
     @friendly
@@ -1020,10 +1021,10 @@ class ExactGridSteps:
 
     @friendly
     def add_rows(self, rows=None, before_row=None):
-        """Put new rows into the exact grid; at the end, or before_row=. grid.add_rows([[3, 4]], before_row=2)"""
+        """Put new rows into the exact grid; at the end, or before_row=. grid.add_rows([[3, 4]], before_row=1)"""
         return self._insert(rows, before_row, 0)
 
     @friendly
     def add_columns(self, columns=None, before_column=None):
-        """Put new columns (each list one column) into the exact grid. grid.add_columns([[9, 9]], before_column=2)"""
+        """Put new columns (each list one column) into the exact grid. grid.add_columns([[9, 9]], before_column=1)"""
         return self._insert(columns, before_column, 1)

@@ -203,6 +203,8 @@ Each habit below works today, and the test runs each one.
 - `datetime.date` values, `decimal.Decimal` numbers and generators work as input.
 - `result.get_cell_at("p-value")` reads the only row of a one-row result, such as a test's, without `row=`.
 - `grid.shape` gives the size as NumPy does, such as `(2, 3)`.
+- Positions count from 0, as in Python: `numbers[0]` and `numbers.get_number_at(0)` are the first number,
+  `numbers[-1]` the last, `table.get_row(0)` the first row and `table.get_cell_at(row=0, column="marks")` its mark.
 
 ```python
 import array
@@ -252,11 +254,18 @@ except KeyError as problem:
 result = table.compare_averages_of("marks", for_each_group_in="class")
 print(result.get_cell_at("p-value"))
 print(sdata.number_grid([[1, 2, 3], [4, 5, 6]]).shape)   # (2, 3)
+
+marks = table.get_column("marks")
+print(marks[0], marks[-1], list(marks[1:3]))   # 61 71 [66, 77]: as a Python list
+print(marks.get_number_at(0))              # 61, the first number
+print(table.get_row(0)["name"])            # Asha, the first row
+print(table.get_cell_at(row=0, column="marks"))   # 61
+print(table.get_cell_at(row=-1, column="name"))   # Rosa, the last row
 ```
 
 ## Where simplydata chooses differently, on purpose
 
-Two choices differ from what a Python programmer might expect. Both are deliberate.
+One choice differs from what a Python programmer might expect. It is deliberate.
 
 **Words change the table itself.** In Python, `list.sort()` changes the list in place, and simplydata's words do
 the same with a table. Because of that, every step can be taken back: `table.undo()` undoes the last one. To keep
@@ -277,22 +286,32 @@ maths.keep_rows_where("subject", is_equal_to="Maths")
 print(len(maths), len(original))   # 18 54
 ```
 
-**How positions are counted.** Today, positions in simplydata's words count from 1: `table.get_row(1)` is the
-first row and `numbers.get_number_at(1)` is the first number. Square brackets are not used for positions;
-`table[0]` stops and names the word to use. Python counts from 0, so this choice is being reviewed. This page
-will be updated when it is decided.
+## Positions count from 0, as in Python
+
+Every position in simplydata counts from 0, as Python's lists, `range()`, `enumerate()`, pandas and NumPy do:
+0 is the first and -1 the last. Words that give a position back give one you can use straight away in Python,
+and printed tables number their rows from 0. Numbers and grids take square brackets as a Python list and a NumPy
+array do. A table does not: `table[...]` is pandas syntax, so it stops and names the word to use. A run with `to=`
+includes both ends, as people say "rows 10 to 20".
 
 ```python
 import simplydata as sdata
 
+numbers = sdata.number_list([61, 66, 77, 52])
+print(numbers[0], numbers[-1])             # 61 52
+print(list(numbers[1:3]))                  # [66, 77]
+print(numbers.get_number_at(0))            # 61
+where = numbers.find_where_biggest()       # 2
+print(list(numbers)[where])                # 77
+
 table = sdata.get_example("marks")
-print(table.get_row(1))                    # the first row
-marks = table.get_column("marks")
-print(marks.get_number_at(1))              # the first number
+print(table.get_row(0)["name"])            # Asha: the first row
+print(table.get_cell_at(row=0, column="marks"))   # 61
+table.keep_rows_by_position(0, to=2)       # rows 0, 1 and 2
 
 try:
     table[0]
 except sdata.SimplydataError as problem:
     print(problem)
-# In Python [0] is row 1 counting from 1: table.get_row(1) shows it.
+# Row [0] is table.get_row(0): positions count from 0, as in Python (0 is the first, -1 the last).
 ```

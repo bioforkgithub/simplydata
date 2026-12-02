@@ -508,11 +508,11 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{sdata.\allowbreak{}table(sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{}))}\opts{\code{data=}, \code{sheet=}, \code{fast=}, \code{separator=}, \code{decimal\_\allowbreak{}mark=}, \code{thousands\_\allowbreak{}mark=}, \code{empty\_\allowbreak{}values=}, \code{skip\_\allowbreak{}rows=}, \code{encoding=}, \code{table\_\allowbreak{}number=} and 8 more}}{Start a table.}{pandas \code{str()}, \code{files()}}
 
-\cmd{\code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}\opts{\code{rows=}}}{Show the first rows, numbered from 1, and give them back as a new table.}{pandas \code{head()}, \code{range()}}
+\cmd{\code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}\opts{\code{rows=}}}{Show the first rows, numbered from 0 as in Python, and give them back as a new table.}{pandas \code{head()}}
 
-\cmd{\code{table.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}\opts{\code{rows=}}}{Show the last rows, with their row numbers in the whole table.}{pandas \code{tail()}, \code{range()}}
+\cmd{\code{table.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}\opts{\code{rows=}}}{Show the last rows, with their row numbers in the whole table.}{pandas \code{tail()}}
 
-\cmd{\code{table.\allowbreak{}show()}\opts{\code{rows=}, \code{with\_\allowbreak{}decimals=}}}{Show the table, every row and every column (or only the first \code{rows=}).}{pandas \code{copy()}, \code{range()}, \code{select\_\allowbreak{}dtypes()}, \code{dropna()}, \code{isna().\allowbreak{}any()}, \code{all()}, \code{round()}, \code{Series()}, \code{option\_\allowbreak{}context()}}
+\cmd{\code{table.\allowbreak{}show()}\opts{\code{rows=}, \code{with\_\allowbreak{}decimals=}}}{Show the table, every row and every column (or only the first \code{rows=}).}{pandas \code{copy()}, \code{select\_\allowbreak{}dtypes()}, \code{dropna()}, \code{isna().\allowbreak{}any()}, \code{all()}, \code{round()}, \code{Series()}, \code{option\_\allowbreak{}context()}}
 
 \cmd{\code{table.\allowbreak{}get\_\allowbreak{}column\_\allowbreak{}names()}}{The names of all columns.}{pandas \code{read\_\allowbreak{}csv()} \textperiodcentered{} Polars \code{read\_\allowbreak{}csv()}}
 
@@ -520,9 +520,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}get\_\allowbreak{}column(\textquotedbl{}marks\textquotedbl{})}\opts{\code{name=}}}{One column on its own: a column of numbers becomes \code{sdata.\allowbreak{}number\_\allowbreak{}list}, any other a plain list.}{pandas \code{to\_\allowbreak{}numpy()} \textperiodcentered{} Polars \code{to\_\allowbreak{}numpy()}}
 
-\cmd{\code{table.\allowbreak{}get\_\allowbreak{}row(3)}\opts{\code{position=}}}{One row as a plain dict of column: value, counting from 1.}{pandas \code{iloc.\allowbreak{}to\_\allowbreak{}dict()}, \code{iloc[]}, \code{isna()}, \code{items()} \textperiodcentered{} Polars \code{row()}}
+\cmd{\code{table.\allowbreak{}get\_\allowbreak{}row(0)}\opts{\code{position=}}}{One row as a plain dict of column: value, counting from 0 as in Python.}{pandas \code{iloc.\allowbreak{}to\_\allowbreak{}dict()}, \code{iloc[]}, \code{isna()}, \code{items()} \textperiodcentered{} Polars \code{row()}}
 
-\cmd{\code{table.\allowbreak{}get\_\allowbreak{}cell\_\allowbreak{}at(row=3,\allowbreak{} column=\textquotedbl{}marks\textquotedbl{})}\opts{\code{row=}, \code{column=}}}{The value in one cell: a row counting from 1 and a column by name.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{item()}}
+\cmd{\code{table.\allowbreak{}get\_\allowbreak{}cell\_\allowbreak{}at(row=0,\allowbreak{} column=\textquotedbl{}marks\textquotedbl{})}\opts{\code{row=}, \code{column=}}}{The value in one cell: a row counting from 0 and a column by name.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{item()}}
 
 \cmd{\code{table.\allowbreak{}count\_\allowbreak{}columns()}}{How many columns the table has (\code{count\_\allowbreak{}rows()} gives the rows).}{pandas \code{read\_\allowbreak{}csv()} \textperiodcentered{} Polars \code{read\_\allowbreak{}csv()}}
 
@@ -546,9 +546,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}remove\_\allowbreak{}columns(\textquotedbl{}height\textquotedbl{})}\opts{\code{names.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{to=}, \code{of\_\allowbreak{}kind=}, \code{starts\_\allowbreak{}with=}, \code{ends\_\allowbreak{}with=}, \code{contains=}, \code{matches\_\allowbreak{}pattern=}, \code{capitals\_\allowbreak{}matter=}}}{Remove these columns: by name, a run of names, or by kind.}{pandas \code{drop()} \textperiodcentered{} Polars \code{drop()}}
 
-\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(1,\allowbreak{} to=3)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep columns by their position, counting from 1 at the left; it says which columns they were.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{select()}}
+\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(0,\allowbreak{} to=2)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep columns by their position, counting from 0 at the left, as in Python; it says which columns they were.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{select()}}
 
-\cmd{\code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(1)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove columns by their position, counting from 1 at the left; it says which columns they were.}{pandas \code{drop()} \textperiodcentered{} Polars \code{drop()}}
+\cmd{\code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(0)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove columns by their position, counting from 0 at the left, as in Python; it says which columns they were.}{pandas \code{drop()} \textperiodcentered{} Polars \code{drop()}}
 
 \cmd{\code{table.\allowbreak{}rename\_\allowbreak{}column(\textquotedbl{}marks\textquotedbl{},\allowbreak{} to=\textquotedbl{}score\textquotedbl{})}\opts{\code{old=}, \code{to=}}}{Give a column a new name.}{pandas \code{rename()} \textperiodcentered{} Polars \code{rename()}}
 
@@ -572,9 +572,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}keep\_\allowbreak{}last\_\allowbreak{}rows(10)}\opts{\code{n=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep only the last rows, of the whole table or of each group.}{pandas \code{tail()} \textperiodcentered{} Polars \code{tail()}}
 
-\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(10,\allowbreak{} to=20)}\opts{\code{positions=}, \code{to=}, \code{step=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep rows by their position, counting from 1: a run, every n-th row, or a list.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{slice()}}
+\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(10,\allowbreak{} to=20)}\opts{\code{positions=}, \code{to=}, \code{step=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep rows by their position, counting from 0 as in Python: a run, every n-th row, or a list.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{slice()}}
 
-\cmd{\code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position([12,\allowbreak{} 40])}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove rows by their position, counting from 1: a run, every n-th row, or a list.}{pandas \code{drop()} \textperiodcentered{} Polars \code{filter()}, \code{int\_\allowbreak{}range().\allowbreak{}is\_\allowbreak{}in()}}
+\cmd{\code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position([12,\allowbreak{} 40])}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove rows by their position, counting from 0 as in Python: a run, every n-th row, or a list.}{pandas \code{drop()} \textperiodcentered{} Polars \code{filter()}, \code{int\_\allowbreak{}range().\allowbreak{}is\_\allowbreak{}in()}}
 
 \cmd{\code{table.\allowbreak{}reverse\_\allowbreak{}rows()}}{Turn the table upside down: the last row comes first.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{reverse()}}
 
@@ -678,7 +678,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}add\_\allowbreak{}row\_\allowbreak{}summary\_\allowbreak{}column(\textquotedbl{}pain\_\allowbreak{}average\textquotedbl{},\allowbreak{} columns=[\textquotedbl{}pain\_\allowbreak{}week\_\allowbreak{}0\textquotedbl{},\allowbreak{} \textquotedbl{}pain\_\allowbreak{}week\_\allowbreak{}4\textquotedbl{},\allowbreak{} \textquotedbl{}pain\_\allowbreak{}week\_\allowbreak{}8\textquotedbl{}],\allowbreak{} show=\textquotedbl{}average\textquotedbl{})}\opts{\code{name=}, \code{columns=}, \code{show=}}}{Add a column with a summary of several columns in each row, such as the average of three visits.}{pandas \code{assign()}, \code{mean()} \textperiodcentered{} Polars \code{with\_\allowbreak{}columns()}, \code{mean\_\allowbreak{}horizontal().\allowbreak{}alias()}}
 
-\cmd{\code{table.\allowbreak{}add\_\allowbreak{}row\_\allowbreak{}number\_\allowbreak{}column(\textquotedbl{}day\_\allowbreak{}number\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}station\textquotedbl{},\allowbreak{} sorted\_\allowbreak{}by=\textquotedbl{}date\textquotedbl{})}\opts{\code{name=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{sorted\_\allowbreak{}by=}}}{Add a column that numbers the rows 1, 2, 3 ..., starting again at 1 in each group.}{pandas \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}cumcount()}, \code{assign()}, \code{sort\_\allowbreak{}index()} \textperiodcentered{} Polars \code{int\_\allowbreak{}range().\allowbreak{}over()}, \code{with\_\allowbreak{}columns()}, \code{alias()}}
+\cmd{\code{table.\allowbreak{}add\_\allowbreak{}row\_\allowbreak{}number\_\allowbreak{}column(\textquotedbl{}day\_\allowbreak{}number\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}station\textquotedbl{},\allowbreak{} sorted\_\allowbreak{}by=\textquotedbl{}date\textquotedbl{})}\opts{\code{name=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{sorted\_\allowbreak{}by=}}}{Add a column that numbers the rows 0, 1, 2 ..., starting again at 0 in each group.}{pandas \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}cumcount()}, \code{assign()}, \code{sort\_\allowbreak{}index()} \textperiodcentered{} Polars \code{int\_\allowbreak{}range().\allowbreak{}over()}, \code{with\_\allowbreak{}columns()}, \code{alias()}}
 
 \end{cardtable}
 
@@ -727,7 +727,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}add\_\allowbreak{}running\_\allowbreak{}column(\textquotedbl{}sales\_\allowbreak{}so\_\allowbreak{}far\textquotedbl{},\allowbreak{} from\_\allowbreak{}column=\textquotedbl{}sales\textquotedbl{},\allowbreak{} show=\textquotedbl{}total\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}shop\textquotedbl{},\allowbreak{} sorted\_\allowbreak{}by=\textquotedbl{}date\textquotedbl{})}\opts{\code{name=}, \code{from\_\allowbreak{}column=}, \code{show=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{sorted\_\allowbreak{}by=}, \code{percent=}, \code{with\_\allowbreak{}column=}, \code{by\_\allowbreak{}running=}, \code{across=}}}{Add a running summary: for each row, the total (or average, biggest ...) from the first row up to this one.}{pandas \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}cumsum()}, \code{assign()}, \code{sort\_\allowbreak{}index()} \textperiodcentered{} Polars \code{col().\allowbreak{}cum\_\allowbreak{}sum().\allowbreak{}over()}, \code{with\_\allowbreak{}columns()}, \code{alias()}}
 
-\cmd{\code{table.\allowbreak{}add\_\allowbreak{}run\_\allowbreak{}number\_\allowbreak{}column(\textquotedbl{}spell\textquotedbl{},\allowbreak{} from\_\allowbreak{}column=\textquotedbl{}level\_\allowbreak{}band\textquotedbl{})}\opts{\code{name=}, \code{from\_\allowbreak{}column=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{sorted\_\allowbreak{}by=}}}{Number each run of the same value.}{pandas \code{select()}, \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}transform()}, \code{cumsum()}, \code{fillna()}, \code{fillna().\allowbreak{}shift()}, \code{assign()} \textperiodcentered{} Polars \code{when().\allowbreak{}then().\allowbreak{}when().\allowbreak{}then()}, \code{col()}, \code{lit()}, \code{with\_\allowbreak{}columns()}, \code{alias()}, \code{over()}, \code{col().\allowbreak{}rle\_\allowbreak{}id()}}
+\cmd{\code{table.\allowbreak{}add\_\allowbreak{}run\_\allowbreak{}number\_\allowbreak{}column(\textquotedbl{}spell\textquotedbl{},\allowbreak{} from\_\allowbreak{}column=\textquotedbl{}level\_\allowbreak{}band\textquotedbl{})}\opts{\code{name=}, \code{from\_\allowbreak{}column=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{sorted\_\allowbreak{}by=}}}{Number each run of the same value.}{pandas \code{select()}, \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}transform()}, \code{cumsum()}, \code{fillna()}, \code{fillna().\allowbreak{}shift()}, \code{assign()} \textperiodcentered{} Polars \code{when().\allowbreak{}then().\allowbreak{}when().\allowbreak{}then()}, \code{col()}, \code{lit()}, \code{with\_\allowbreak{}columns()}, \code{alias()}, \code{col().\allowbreak{}rle\_\allowbreak{}id().\allowbreak{}over()}}
 
 \end{cardtable}
 
@@ -1384,7 +1384,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}numbers(5)}\opts{\code{how\_\allowbreak{}many=}}}{Show the last numbers and give them back as new numbers (as NumPy x[-5:]).}{NumPy \code{array2string()}}
 
-\cmd{\code{numbers.\allowbreak{}get\_\allowbreak{}number\_\allowbreak{}at(1)}\opts{\code{position=}}}{The number at a position, counting from 1: \code{get\_\allowbreak{}number\_\allowbreak{}at(1)} is the first number.}{NumPy \code{array()}}
+\cmd{\code{numbers.\allowbreak{}get\_\allowbreak{}number\_\allowbreak{}at(0)}\opts{\code{position=}}}{The number at a position, counting from 0 as in Python: \code{get\_\allowbreak{}number\_\allowbreak{}at(0)} is the first number.}{NumPy \code{array()}}
 
 \cmd{\code{numbers.\allowbreak{}count()}}{How many numbers there are (empty ones included).}{NumPy \code{array()}}
 
@@ -1470,9 +1470,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}remove\_\allowbreak{}empty\_\allowbreak{}numbers()}}{Remove the empty (missing) values.}{NumPy \code{isnan()}}
 
-\cmd{\code{numbers.\allowbreak{}keep\_\allowbreak{}numbers\_\allowbreak{}by\_\allowbreak{}position(2,\allowbreak{} to=4)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep numbers by their position, counting from 1: a run, every n-th number, or a list.}{NumPy \code{array()}}
+\cmd{\code{numbers.\allowbreak{}keep\_\allowbreak{}numbers\_\allowbreak{}by\_\allowbreak{}position(1,\allowbreak{} to=3)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep numbers by their position, counting from 0 as in Python: a run, every n-th number, or a list.}{NumPy \code{array()}}
 
-\cmd{\code{numbers.\allowbreak{}remove\_\allowbreak{}numbers\_\allowbreak{}by\_\allowbreak{}position(\textquotedbl{}last\textquotedbl{})}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove numbers by their position, counting from 1: a run, every n-th number, or a list.}{NumPy \code{delete()}, \code{arange()}}
+\cmd{\code{numbers.\allowbreak{}remove\_\allowbreak{}numbers\_\allowbreak{}by\_\allowbreak{}position(\textquotedbl{}last\textquotedbl{})}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove numbers by their position, counting from 0 as in Python: a run, every n-th number, or a list.}{NumPy \code{delete()}, \code{arange()}}
 
 \cmd{\code{numbers.\allowbreak{}replace\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that(-999,\allowbreak{} with\_\allowbreak{}value=None)}\opts{\code{old=}, \code{with\_\allowbreak{}value=}, \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=} and 1 more}}{Replace a number, or every number that meets one condition; \code{with\_\allowbreak{}value=\textquotedbl{}empty\textquotedbl{}} (or None) makes them empty.}{NumPy \code{where()}}
 
@@ -1484,9 +1484,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}count\_\allowbreak{}in\_\allowbreak{}bins(edges=[0,\allowbreak{} 10,\allowbreak{} 20,\allowbreak{} 50])}\opts{\code{edges=}, \code{how\_\allowbreak{}many\_\allowbreak{}bins=}, \code{between=}, \code{together\_\allowbreak{}with=}, \code{other\_\allowbreak{}edges=}}}{How many numbers fall in each bin.}{NumPy \code{histogram()}, \code{DataFrame()}}
 
-\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}bin\_\allowbreak{}of\_\allowbreak{}each(edges=[0,\allowbreak{} 10,\allowbreak{} 20,\allowbreak{} 50])}\opts{\code{edges=}, \code{bins\_\allowbreak{}include=}}}{For each number, the bin it falls in, counting from 1.}{NumPy \code{digitize()}}
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}bin\_\allowbreak{}of\_\allowbreak{}each(edges=[0,\allowbreak{} 10,\allowbreak{} 20,\allowbreak{} 50])}\opts{\code{edges=}, \code{bins\_\allowbreak{}include=}}}{For each number, the bin it falls in, numbered as NumPy digitize numbers them.}{NumPy \code{digitize()}}
 
-\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}positions\_\allowbreak{}where(is\_\allowbreak{}above=30)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}, \code{show=}}}{The positions of the numbers that pass a test, from 1.}{NumPy \code{flatnonzero()}}
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}positions\_\allowbreak{}where(is\_\allowbreak{}above=30)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}, \code{show=}}}{The positions of the numbers that pass a test, from 0 as in Python.}{NumPy \code{flatnonzero()}}
 
 \cmd{\code{numbers.\allowbreak{}keep\_\allowbreak{}numbers\_\allowbreak{}also\_\allowbreak{}in(other\_\allowbreak{}numbers)}\opts{\code{other=}}}{Keep the numbers that are in the other numbers too, each once.}{NumPy \code{intersect1d()}}
 
@@ -1538,21 +1538,21 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{grid.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}\opts{\code{rows=}}}{Show the last rows and give them back as a new grid (as NumPy grid[-5:]).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{array2string()}}
 
-\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}number\_\allowbreak{}at(row=1,\allowbreak{} column=2)}\opts{\code{row=}, \code{column=}}}{The number at a row and column, counting from 1.}{NumPy \code{array()}}
+\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}number\_\allowbreak{}at(row=0,\allowbreak{} column=1)}\opts{\code{row=}, \code{column=}}}{The number at a row and column, counting from 0 as in Python.}{NumPy \code{array()}}
 
-\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}row(1)}\opts{\code{position=}}}{One row of the grid as new numbers, counting from 1: \code{get\_\allowbreak{}row(1)} is the top row.}{NumPy \code{copy()}}
+\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}row(0)}\opts{\code{position=}}}{One row of the grid as new numbers, counting from 0: \code{get\_\allowbreak{}row(0)} is the top row.}{NumPy \code{copy()}}
 
-\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}column(1)}\opts{\code{position=}}}{One column of the grid as new numbers, counting from 1: \code{get\_\allowbreak{}column(1)} is the left one.}{NumPy \code{copy()}}
+\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}column(0)}\opts{\code{position=}}}{One column of the grid as new numbers, counting from 0: \code{get\_\allowbreak{}column(0)} is the left one.}{NumPy \code{copy()}}
 
 \cmd{\code{grid.\allowbreak{}get\_\allowbreak{}all\_\allowbreak{}numbers()}}{All the numbers of the grid as a list, row by row (flatten).}{NumPy \code{ravel().\allowbreak{}copy()}}
 
-\cmd{\code{grid.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(1,\allowbreak{} to=2)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep rows of the grid by their position, counting from 1: a run, every n-th row, or a list.}{NumPy \code{arange().\allowbreak{}reshape()}}
+\cmd{\code{grid.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(0,\allowbreak{} to=1)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep rows of the grid by their position, counting from 0 as in Python: a run, every n-th row, or a list.}{NumPy \code{arange().\allowbreak{}reshape()}}
 
-\cmd{\code{grid.\allowbreak{}keep\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(2,\allowbreak{} to=3)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep columns of the grid by their position, counting from 1 at the left.}{NumPy \code{arange().\allowbreak{}reshape()}}
+\cmd{\code{grid.\allowbreak{}keep\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(1,\allowbreak{} to=2)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Keep columns of the grid by their position, counting from 0 at the left.}{NumPy \code{arange().\allowbreak{}reshape()}}
 
-\cmd{\code{grid.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(1)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove rows of the grid by their position, counting from 1.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{delete()}}
+\cmd{\code{grid.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(0)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove rows of the grid by their position, counting from 0.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{delete()}}
 
-\cmd{\code{grid.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(1)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove columns of the grid by their position, counting from 1 at the left.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{delete()}}
+\cmd{\code{grid.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(0)}\opts{\code{positions=}, \code{to=}, \code{step=}}}{Remove columns of the grid by their position, counting from 0 at the left.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{delete()}}
 
 \cmd{\code{grid.\allowbreak{}replace\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that(is\_\allowbreak{}below=4,\allowbreak{} with\_\allowbreak{}value=0)}\opts{\code{old=}, \code{with\_\allowbreak{}value=}, \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=} and 1 more}}{Replace a number, or every number that meets one condition; the grid keeps its rows and columns.}{NumPy \code{where()}}
 
@@ -1560,7 +1560,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{sdata.\allowbreak{}make\_\allowbreak{}coordinate\_\allowbreak{}grids(x=[0,\allowbreak{} 1,\allowbreak{} 2],\allowbreak{} y=[10,\allowbreak{} 20])}\opts{\code{x=}, \code{y=}, \code{rows=}, \code{columns=}}}{The x and the y at every point. \code{x\_\allowbreak{}grid},.}{NumPy \code{meshgrid()}}
 
-\cmd{\code{grid.\allowbreak{}find\_\allowbreak{}positions\_\allowbreak{}where(is\_\allowbreak{}above=4)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}, \code{show=}}}{The positions of the numbers that pass a test, from 1. positions = \code{numbers.\allowbreak{}find\_\allowbreak{}positions\_\allowbreak{}where(is\_\allowbreak{}above=30)}}{NumPy \code{argwhere()}, \code{DataFrame()}}
+\cmd{\code{grid.\allowbreak{}find\_\allowbreak{}positions\_\allowbreak{}where(is\_\allowbreak{}above=4)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}, \code{show=}}}{The positions of the numbers that pass a test, from 0 as in Python. positions = \code{numbers.\allowbreak{}find\_\allowbreak{}positions\_\allowbreak{}where(is\_\allowbreak{}above=30)}}{NumPy \code{argwhere()}, \code{DataFrame()}}
 
 \cmd{\code{grid.\allowbreak{}add\_\allowbreak{}border(width=2,\allowbreak{} with\_\allowbreak{}value=0)}\opts{\code{width=}, \code{with\_\allowbreak{}value=}}}{Add a border of numbers round the grid.}{NumPy \code{pad()}}
 
@@ -1574,9 +1574,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \begin{cardtable}
 
-\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}at\_\allowbreak{}pairs(rows=[1,\allowbreak{} 2],\allowbreak{} columns=[3,\allowbreak{} 3])}\opts{\code{rows=}, \code{columns=}}}{The numbers at pairs of a row and a column, counting from 1.}{NumPy \code{array()}}
+\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}at\_\allowbreak{}pairs(rows=[0,\allowbreak{} 1],\allowbreak{} columns=[2,\allowbreak{} 2])}\opts{\code{rows=}, \code{columns=}}}{The numbers at pairs of a row and a column, counting from 0.}{NumPy \code{array()}}
 
-\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}from\_\allowbreak{}each\_\allowbreak{}row\_\allowbreak{}at(columns=[2,\allowbreak{} 1])}\opts{\code{columns=}}}{From each row, the numbers at its own columns, counting from 1.}{NumPy \code{take\_\allowbreak{}along\_\allowbreak{}axis()}}
+\cmd{\code{grid.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}from\_\allowbreak{}each\_\allowbreak{}row\_\allowbreak{}at(columns=[1,\allowbreak{} 0])}\opts{\code{columns=}}}{From each row, the numbers at its own columns, counting from 0.}{NumPy \code{take\_\allowbreak{}along\_\allowbreak{}axis()}}
 
 \cmd{\code{grid.\allowbreak{}find\_\allowbreak{}each\_\allowbreak{}patch\_\allowbreak{}that(is\_\allowbreak{}above=5)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{touching=}, \code{show=} and 1 more}}{Find each patch of touching cells that meet a condition.}{SciPy \code{label()}, \code{arange()}, \code{center\_\allowbreak{}of\_\allowbreak{}mass()}, \code{DataFrame()}, \code{sum\_\allowbreak{}labels().\allowbreak{}astype()}, \code{ones\_\allowbreak{}like()}, \code{sum\_\allowbreak{}labels()}, \code{mean()}}
 
@@ -1638,15 +1638,15 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{grid.\allowbreak{}find\_\allowbreak{}staircase\_\allowbreak{}form()}\opts{\code{reduced=}, \code{together\_\allowbreak{}with=}}}{The row echelon form of the grid: a staircase, zeros below each step.}{SymPy \code{Matrix()}, \code{echelon\_\allowbreak{}form().\allowbreak{}evalf().\allowbreak{}tolist()}}
 
-\cmd{\code{grid.\allowbreak{}do\_\allowbreak{}row\_\allowbreak{}step(\textquotedbl{}swap\textquotedbl{},\allowbreak{} rows=[1,\allowbreak{} 2])}\opts{\code{name=}, \code{rows=}, \code{row=}, \code{by=}, \code{times=}, \code{of\_\allowbreak{}row=}, \code{order=}}}{One row step (a row operation): swap, multiply, add or reorder.}{NumPy \code{tolist()} \textperiodcentered{} SymPy \code{Matrix()}, \code{elementary\_\allowbreak{}row\_\allowbreak{}op().\allowbreak{}evalf().\allowbreak{}tolist()}}
+\cmd{\code{grid.\allowbreak{}do\_\allowbreak{}row\_\allowbreak{}step(\textquotedbl{}swap\textquotedbl{},\allowbreak{} rows=[0,\allowbreak{} 1])}\opts{\code{name=}, \code{rows=}, \code{row=}, \code{by=}, \code{times=}, \code{of\_\allowbreak{}row=}, \code{order=}}}{One row step (a row operation): swap, multiply, add or reorder.}{NumPy \code{tolist()} \textperiodcentered{} SymPy \code{Matrix()}, \code{elementary\_\allowbreak{}row\_\allowbreak{}op().\allowbreak{}evalf().\allowbreak{}tolist()}}
 
-\cmd{\code{grid.\allowbreak{}do\_\allowbreak{}column\_\allowbreak{}step(\textquotedbl{}swap\textquotedbl{},\allowbreak{} columns=[1,\allowbreak{} 2])}\opts{\code{name=}, \code{columns=}, \code{column=}, \code{by=}, \code{times=}, \code{of\_\allowbreak{}column=}, \code{order=}}}{One column step: swap, multiply, add or reorder.}{NumPy \code{tolist()} \textperiodcentered{} SymPy \code{Matrix()}, \code{elementary\_\allowbreak{}col\_\allowbreak{}op().\allowbreak{}evalf().\allowbreak{}tolist()}}
+\cmd{\code{grid.\allowbreak{}do\_\allowbreak{}column\_\allowbreak{}step(\textquotedbl{}swap\textquotedbl{},\allowbreak{} columns=[0,\allowbreak{} 1])}\opts{\code{name=}, \code{columns=}, \code{column=}, \code{by=}, \code{times=}, \code{of\_\allowbreak{}column=}, \code{order=}}}{One column step: swap, multiply, add or reorder.}{NumPy \code{tolist()} \textperiodcentered{} SymPy \code{Matrix()}, \code{elementary\_\allowbreak{}col\_\allowbreak{}op().\allowbreak{}evalf().\allowbreak{}tolist()}}
 
 \cmd{\code{grid.\allowbreak{}find\_\allowbreak{}fact(\textquotedbl{}adjugate\textquotedbl{})}\opts{\code{name=}, \code{row=}, \code{column=}, \code{letters=}}}{One fact of a grid as a matrix: adjugate, cofactors, a minor ...}{SymPy \code{Matrix()}, \code{str()}, \code{adjugate()}}
 
-\cmd{\code{grid.\allowbreak{}add\_\allowbreak{}rows([[3,\allowbreak{} 4]],\allowbreak{} before\_\allowbreak{}row=2)}\opts{\code{rows=}, \code{before\_\allowbreak{}row=}}}{Put new rows into the grid, at the end or before a row.}{NumPy \code{insert().\allowbreak{}tolist()}}
+\cmd{\code{grid.\allowbreak{}add\_\allowbreak{}rows([[3,\allowbreak{} 4]],\allowbreak{} before\_\allowbreak{}row=1)}\opts{\code{rows=}, \code{before\_\allowbreak{}row=}}}{Put new rows into the grid, at the end or before a row.}{NumPy \code{insert().\allowbreak{}tolist()}}
 
-\cmd{\code{grid.\allowbreak{}add\_\allowbreak{}columns([[9,\allowbreak{} 9]],\allowbreak{} before\_\allowbreak{}column=2)}\opts{\code{columns=}, \code{before\_\allowbreak{}column=}}}{Put new columns into the grid, at the right or before a column.}{NumPy \code{insert().\allowbreak{}tolist()}}
+\cmd{\code{grid.\allowbreak{}add\_\allowbreak{}columns([[9,\allowbreak{} 9]],\allowbreak{} before\_\allowbreak{}column=1)}\opts{\code{columns=}, \code{before\_\allowbreak{}column=}}}{Put new columns into the grid, at the right or before a column.}{NumPy \code{insert().\allowbreak{}tolist()}}
 
 \end{cardtable}
 
@@ -1692,9 +1692,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as(other,\allowbreak{} within=0.\allowbreak{}001)}\opts{\code{other=}, \code{within=}}}{Check whether these numbers and others are the same: it says so and gives back True or False.}{NumPy \code{bool()}, \code{allclose()}}
 
-\cmd{\code{grid.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where(column=3,\allowbreak{} is\_\allowbreak{}above=0.\allowbreak{}5)}\opts{\code{column=}, \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}}}{Keep the rows whose number in one column passes a test.}{NumPy \code{boolean indexing}}
+\cmd{\code{grid.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where(column=2,\allowbreak{} is\_\allowbreak{}above=0.\allowbreak{}5)}\opts{\code{column=}, \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}}}{Keep the rows whose number in one column passes a test.}{NumPy \code{boolean indexing}}
 
-\cmd{\code{grid.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}where(column=1,\allowbreak{} is\_\allowbreak{}empty=True)}\opts{\code{column=}, \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}}}{Remove the rows whose number in one column passes a test.}{NumPy \code{array()}}
+\cmd{\code{grid.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}where(column=0,\allowbreak{} is\_\allowbreak{}empty=True)}\opts{\code{column=}, \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}}}{Remove the rows whose number in one column passes a test.}{NumPy \code{array()}}
 
 \end{cardtable}
 
@@ -1716,9 +1716,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}change\_\allowbreak{}angles\_\allowbreak{}to(\textquotedbl{}degrees\textquotedbl{})}\opts{\code{unit=}, \code{remove\_\allowbreak{}jumps=}}}{Change angles between radians and degrees (NumPy rad2deg, deg2rad).}{NumPy \code{rad2deg()}}
 
-\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest()}\opts{\code{over=}}}{Where the biggest number is, counting from 1 (NumPy argmax + 1).}{NumPy \code{nanargmax()}}
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest()}\opts{\code{over=}}}{Where the biggest number is, counting from 0 as in Python (NumPy argmax).}{NumPy \code{nanargmax()}}
 
-\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}smallest()}\opts{\code{over=}}}{Where the smallest number is, counting from 1 (NumPy argmin + 1).}{NumPy \code{nanargmin()}}
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}smallest()}\opts{\code{over=}}}{Where the smallest number is, counting from 0 as in Python (NumPy argmin).}{NumPy \code{nanargmin()}}
 
 \cmd{\code{numbers.\allowbreak{}make\_\allowbreak{}pair\_\allowbreak{}table\_\allowbreak{}with(depths,\allowbreak{} by\_\allowbreak{}subtracting=True)}\opts{\code{other=}, \code{by\_\allowbreak{}adding=}, \code{by\_\allowbreak{}subtracting=}, \code{by\_\allowbreak{}multiplying=}, \code{by\_\allowbreak{}dividing=}, \code{as\_\allowbreak{}blocks=}, \code{column\_\allowbreak{}by\_\allowbreak{}column=}}}{A new table of every pair: each number with each of the other numbers (NumPy outer).}{NumPy \code{subtract.\allowbreak{}outer()}}
 
@@ -1736,13 +1736,13 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{block.\allowbreak{}find\_\allowbreak{}direction\_\allowbreak{}names()}}{The names of the directions, in order.}{simplydata's own: the names of the directions, kept next to the NumPy array (NumPy arrays have no names; xarray's DataArray.dims holds them).}
 
-\cmd{\code{block.\allowbreak{}get\_\allowbreak{}number\_\allowbreak{}at(hour=1,\allowbreak{} row=2,\allowbreak{} column=3)}\opts{\code{positions.\allowbreak{}.\allowbreak{}.\allowbreak{}}}}{The number at one position in every direction, counting from 1.}{NumPy \code{arange().\allowbreak{}reshape()}}
+\cmd{\code{block.\allowbreak{}get\_\allowbreak{}number\_\allowbreak{}at(hour=0,\allowbreak{} row=1,\allowbreak{} column=2)}\opts{\code{positions.\allowbreak{}.\allowbreak{}.\allowbreak{}}}}{The number at one position in every direction, counting from 0.}{NumPy \code{arange().\allowbreak{}reshape()}}
 
 \cmd{\code{block.\allowbreak{}find\_\allowbreak{}average(over=\textquotedbl{}hour\textquotedbl{})}\opts{\code{over=}, \code{in\_\allowbreak{}each=}, \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}, \code{every=}, \code{in\_\allowbreak{}groups\_\allowbreak{}of=}}}{The average (mean) of the numbers; empty values are skipped.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{nanmean()}}
 
-\cmd{\code{block.\allowbreak{}keep\_\allowbreak{}by\_\allowbreak{}position\_\allowbreak{}in(\textquotedbl{}hour\textquotedbl{},\allowbreak{} [1,\allowbreak{} 3])}\opts{\code{direction=}, \code{positions=}, \code{to=}, \code{step=}}}{Keep some positions along one direction, counting from 1, both ends included.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{take()}}
+\cmd{\code{block.\allowbreak{}keep\_\allowbreak{}by\_\allowbreak{}position\_\allowbreak{}in(\textquotedbl{}hour\textquotedbl{},\allowbreak{} [0,\allowbreak{} 2])}\opts{\code{direction=}, \code{positions=}, \code{to=}, \code{step=}}}{Keep some positions along one direction, counting from 0, both ends included.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{take()}}
 
-\cmd{\code{block.\allowbreak{}remove\_\allowbreak{}by\_\allowbreak{}position\_\allowbreak{}in(\textquotedbl{}hour\textquotedbl{},\allowbreak{} 24)}\opts{\code{direction=}, \code{positions=}, \code{to=}, \code{step=}}}{Remove some positions along one direction, counting from 1.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{delete()}}
+\cmd{\code{block.\allowbreak{}remove\_\allowbreak{}by\_\allowbreak{}position\_\allowbreak{}in(\textquotedbl{}hour\textquotedbl{},\allowbreak{} 23)}\opts{\code{direction=}, \code{positions=}, \code{to=}, \code{step=}}}{Remove some positions along one direction, counting from 0.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{delete()}}
 
 \cmd{\code{block.\allowbreak{}keep\_\allowbreak{}where(\textquotedbl{}east\textquotedbl{},\allowbreak{} is\_\allowbreak{}between=[2,\allowbreak{} 5])}\opts{\code{direction=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}}}{Keep the part of a labelled direction whose labels pass (xarray sel).}{xarray \code{set\_\allowbreak{}index().\allowbreak{}to\_\allowbreak{}xarray()}, \code{sel()}, \code{slice()}}
 
@@ -1756,13 +1756,13 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{block.\allowbreak{}change\_\allowbreak{}shape\_\allowbreak{}to(one\_\allowbreak{}row\_\allowbreak{}per=\textquotedbl{}hour\textquotedbl{})}\opts{\code{sizes.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{one\_\allowbreak{}row\_\allowbreak{}per=}, \code{fill=}, \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}}}{Give the numbers a new shape, row by row (NumPy reshape).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{reshape()}}
 
-\cmd{\code{block.\allowbreak{}add\_\allowbreak{}direction(\textquotedbl{}plate\textquotedbl{},\allowbreak{} at\_\allowbreak{}position=1)}\opts{\code{name=}, \code{at\_\allowbreak{}position=}, \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}}}{Add a direction of size 1, with a name (NumPy \code{expand\_\allowbreak{}dims}).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{expand\_\allowbreak{}dims()}}
+\cmd{\code{block.\allowbreak{}add\_\allowbreak{}direction(\textquotedbl{}plate\textquotedbl{},\allowbreak{} at\_\allowbreak{}position=0)}\opts{\code{name=}, \code{at\_\allowbreak{}position=}, \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}}}{Add a direction of size 1, with a name (NumPy \code{expand\_\allowbreak{}dims}).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{expand\_\allowbreak{}dims()}}
 
 \cmd{\code{block.\allowbreak{}remove\_\allowbreak{}directions\_\allowbreak{}of\_\allowbreak{}size\_\allowbreak{}one()}\opts{\code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}}}{Remove every direction that has size 1 (NumPy squeeze).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{squeeze()}}
 
 \cmd{\code{block.\allowbreak{}swap\_\allowbreak{}directions(\textquotedbl{}row\textquotedbl{},\allowbreak{} \textquotedbl{}column\textquotedbl{})}\opts{\code{first=}, \code{second=}, \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}}}{Swap two directions (NumPy swapaxes).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{swapaxes()}}
 
-\cmd{\code{block.\allowbreak{}move\_\allowbreak{}direction(\textquotedbl{}column\textquotedbl{},\allowbreak{} to\_\allowbreak{}position=1)}\opts{\code{name=}, \code{to\_\allowbreak{}position=}, \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}}}{Move one direction to another place (NumPy moveaxis).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{moveaxis()}}
+\cmd{\code{block.\allowbreak{}move\_\allowbreak{}direction(\textquotedbl{}column\textquotedbl{},\allowbreak{} to\_\allowbreak{}position=0)}\opts{\code{name=}, \code{to\_\allowbreak{}position=}, \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=}}}{Move one direction to another place (NumPy moveaxis).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{moveaxis()}}
 
 \cmd{\code{block.\allowbreak{}rotate(by\_\allowbreak{}quarter\_\allowbreak{}turns=1)}\opts{\code{by\_\allowbreak{}quarter\_\allowbreak{}turns=}, \code{over=}, \code{by\_\allowbreak{}degrees=}, \code{test\_\allowbreak{}method=}}}{Turn the block a quarter turn (or more) anticlockwise, as a picture (NumPy rot90).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{rot90()}}
 

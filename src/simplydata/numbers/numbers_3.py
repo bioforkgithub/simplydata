@@ -5,8 +5,8 @@ On numbers: turn_into_running_area (SciPy integrate.cumulative_trapezoid / cumul
 show_as_fraction (SymPy nsimplify). On grids: get_numbers_at_pairs (NumPy indexing with pairs),
 get_numbers_from_each_row_at (NumPy take_along_axis), find_each_patch_that (SciPy ndimage.label, sum_labels, mean,
 center_of_mass), change_size_to (SciPy ndimage.zoom), rotate(by_degrees=) (SciPy ndimage.rotate), take_matrix_exp
-(SciPy linalg.expm) and find_null_space (SciPy linalg.null_space). Positions count from 1, as everywhere in
-simplydata; the sentence also gives NumPy's own positions (from 0). Own code is glue only.
+(SciPy linalg.expm) and find_null_space (SciPy linalg.null_space). Positions count from 0, as in Python and
+everywhere in simplydata, the same as NumPy's own positions. Own code is glue only.
 """
 
 from __future__ import annotations
@@ -83,9 +83,9 @@ def _patch_columns(shown, bins, values, labels, index) -> dict:
         elif value == "smallest":
             columns["smallest"] = np.asarray(smallest, dtype=float)
         elif value == "where biggest":
-            columns["row of biggest"], columns["column of biggest"] = where_big[:, 0] + 1, where_big[:, 1] + 1
+            columns["row of biggest"], columns["column of biggest"] = where_big[:, 0], where_big[:, 1]
         elif value == "where smallest":
-            columns["row of smallest"], columns["column of smallest"] = where_small[:, 0] + 1, where_small[:, 1] + 1
+            columns["row of smallest"], columns["column of smallest"] = where_small[:, 0], where_small[:, 1]
         elif value in ("median", "standard deviation", "variance"):
             function = {"median": ndimage.median, "standard deviation": ndimage.standard_deviation,
                         "variance": ndimage.variance}[value]
@@ -94,7 +94,7 @@ def _patch_columns(shown, bins, values, labels, index) -> dict:
             columns["range"] = ndimage.labeled_comprehension(values, labels, index, np.ptp, float, np.nan)
         elif value == "positions":
             found = ndimage.value_indices(labels, ignore_value=0)
-            columns["positions"] = [" ".join(f"({r + 1}, {c + 1})" for r, c in zip(*found[i])) for i in index]
+            columns["positions"] = [" ".join(f"({r}, {c})" for r, c in zip(*found[i])) for i in index]
         else:  # the bins run over the cells of the patches (never empty: an empty cell is in no patch)
             inside = values[labels > 0]
             low, high = float(np.nanmin(inside)), float(np.nanmax(inside))
@@ -306,29 +306,31 @@ class GridWords3:
         if hasattr(values, "_values"):
             values = np.asarray(values._values).ravel().tolist()
         if isinstance(values, (str, bytes)) or not isinstance(values, (list, tuple, np.ndarray, range)):
-            raise SimplydataError(f"{option} needs a list of whole numbers from 1 to {size}.\nFor example:  {example}")
+            raise SimplydataError(f"{option} needs a list of whole numbers from 0 to {size - 1} (counting from 0, as in "
+                                  f"Python).\nFor example:  {example}")
         found = []
         noun = option.rstrip("=").removesuffix("s")  # option is "rows=" or "columns="
         if size == 0:
             raise SimplydataError(f"The grid has no {noun}s (it is empty), so {option} has none to choose.")
         for v in values:
-            if isinstance(v, (bool, np.bool_)) or not is_number(v) or float(v) != int(v) or not 1 <= v <= size:
-                raise SimplydataError(f"{option} needs whole numbers from 1 to {size} (positions count from 1; this "
-                                      f"grid has {amount(size, noun)}); it has {v!r}.\nFor example:  {example}")
-            found.append(int(v))
+            if isinstance(v, (bool, np.bool_)) or not is_number(v) or float(v) != int(v) or not -size <= v < size:
+                raise SimplydataError(f"{option} needs whole numbers from 0 to {size - 1} (positions count from 0, as "
+                                      f"in Python, and -1 is the last; this grid has {amount(size, noun)}); it has "
+                                      f"{v!r}.\nFor example:  {example}")
+            found.append(int(v) % size)
         return found
 
     @friendly
     def get_numbers_at_pairs(self, rows=None, columns=None):
-        """The numbers at pairs of a row and a column, counting from 1. grid.get_numbers_at_pairs(rows=[1, 2], columns=[3, 3])
+        """The numbers at pairs of a row and a column, counting from 0. grid.get_numbers_at_pairs(rows=[0, 1], columns=[2, 2])
 
-        rows=[1, 2, 3] with columns=[4, 4, 5] gives three numbers: at (1, 4), (2, 4) and (3, 5). For the
-        rectangle of those rows and columns, use keep_rows_by_position then keep_columns_by_position. As NumPy
-        g[[0, 1, 2], [3, 3, 4]] (from 0).
+        rows=[0, 1, 2] with columns=[3, 3, 4] gives three numbers: at (0, 3), (1, 3) and (2, 4), as NumPy
+        g[[0, 1, 2], [3, 3, 4]]. For the rectangle of those rows and columns, use keep_rows_by_position then
+        keep_columns_by_position.
         """
         from .numbers import Numbers
 
-        example = "grid.get_numbers_at_pairs(rows=[1, 2], columns=[3, 3])"
+        example = "grid.get_numbers_at_pairs(rows=[0, 1], columns=[2, 2])"
         n_rows, n_columns = self._values.shape
         if rows is None or columns is None:
             raise SimplydataError(f"get_numbers_at_pairs() needs rows= and columns=, one of each for every pair.\n"
@@ -339,24 +341,24 @@ class GridWords3:
             raise SimplydataError(f"get_numbers_at_pairs() needs as many rows as columns, one of each for every "
                                   f"pair; it got {len(r)} rows and {len(c)} columns.\nFor the rectangle of these rows "
                                   "and columns, use keep_rows_by_position then keep_columns_by_position.")
-        picked = self._values[np.array(r) - 1, np.array(c) - 1]
+        picked = self._values[np.array(r), np.array(c)]
         pairs = ", ".join(f"({a}, {b})" for a, b in zip(r[:6], c[:6])) + (" ..." if len(r) > 6 else "")
-        print(f"{amount(len(r))} at the pairs (row, column) {pairs}. NumPy: g[{[a - 1 for a in r][:6]}, "
-              f"{[b - 1 for b in c][:6]}] (from 0). For the rectangle of these rows and columns, use "
+        print(f"{amount(len(r))} at the pairs (row, column) {pairs}. NumPy: g[{r[:6]}, "
+              f"{c[:6]}]. For the rectangle of these rows and columns, use "
               "keep_rows_by_position then keep_columns_by_position.")
         return Numbers(np.array(picked).copy())
 
     @friendly
     def get_numbers_from_each_row_at(self, columns=None):
-        """From each row, the numbers at its own columns, counting from 1. grid.get_numbers_from_each_row_at(columns=[2, 1])
+        """From each row, the numbers at its own columns, counting from 0. grid.get_numbers_from_each_row_at(columns=[1, 0])
 
         columns= has one position for each row (a list), or a grid with one row of positions for each row. As
-        NumPy take_along_axis(g, positions - 1, axis=1).
+        NumPy take_along_axis(g, positions, axis=1).
         """
         from .numbers import NumberGrid, Numbers
         from ._base import to_array
 
-        example = "grid.get_numbers_from_each_row_at(columns=[2, 1])"
+        example = "grid.get_numbers_from_each_row_at(columns=[1, 0])"
         n_rows, n_columns = self._values.shape
         if columns is None:
             raise SimplydataError(f"get_numbers_from_each_row_at() needs columns=, the positions to take from each "
@@ -369,14 +371,14 @@ class GridWords3:
             raise SimplydataError(f"columns= needs one position (or one row of positions) for each of the {n_rows} "
                                   f"rows; it has {positions.shape[0]}.\nFor example:  {example}")
         if positions.dtype.kind == "f" and (np.isnan(positions).any() or (positions != np.round(positions)).any()):
-            raise SimplydataError("columns= needs whole numbers (positions count from 1).")
+            raise SimplydataError("columns= needs whole numbers (positions count from 0, as in Python).")
         positions = positions.astype(np.int64)
-        if positions.min() < 1 or positions.max() > n_columns:
-            raise SimplydataError(f"columns= needs positions from 1 to {n_columns} (this grid has "
-                                  f"{amount(n_columns, 'column')}).")
-        picked = np.take_along_axis(self._values, positions - 1, axis=1)
+        if positions.min() < -n_columns or positions.max() >= n_columns:
+            raise SimplydataError(f"columns= needs positions from 0 to {n_columns - 1}, counting from 0 as in Python "
+                                  f"(-1 is the last; this grid has {amount(n_columns, 'column')}).")
+        picked = np.take_along_axis(self._values, positions % n_columns, axis=1)
         print(f"From each of the {n_rows} rows, {amount(positions.shape[1])} at its own columns (NumPy "
-              "take_along_axis, positions - 1, axis=1).")
+              "take_along_axis, positions, axis=1).")
         return Numbers(picked.ravel().copy()) if one_each else NumberGrid(picked.copy())
 
     @friendly(renamed={"above": "is_above", "below": "is_below", "at_least": "is_at_least", "at_most": "is_at_most",
@@ -386,13 +388,13 @@ class GridWords3:
                              is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, touching="sides", show=None, bins=None):
         """Find each patch of touching cells that meet a condition. grid.find_each_patch_that(is_above=5)
 
-        Gives back a table: patch, cells, total, average, centre row, centre column (counting from 1; each cell
+        Gives back a table: patch, cells, total, average, centre row, centre column (counting from 0; each cell
         counts the same). touching="sides" (the default: cells that share a side) or "corners" (a shared corner
         is enough). Empty cells are never in a patch. SciPy ndimage.label, sum_labels, mean and center_of_mass.
         show= adds columns, one value or a list: "biggest", "smallest" and "where biggest", "where smallest" (the
-        row and column, from 1; SciPy ndimage.extrema), "median", "standard deviation", "variance" (SciPy ndimage's
+        row and column, from 0; SciPy ndimage.extrema), "median", "standard deviation", "variance" (SciPy ndimage's
         own, with n in the bottom, as NumPy), "range" (biggest minus smallest;
-        labeled_comprehension with NumPy ptp), "positions" (every cell of the patch, from 1; value_indices) and
+        labeled_comprehension with NumPy ptp), "positions" (every cell of the patch, from 0; value_indices) and
         "counts in bins" with bins= a number of equal bins from the smallest to the biggest cell of the patches
         (ndimage.histogram).
         """
@@ -420,11 +422,11 @@ class GridWords3:
             cells = totals = averages = np.array([], dtype=float)
             centres = np.empty((0, 2))
         table = pd.DataFrame({"patch": index, "cells": np.asarray(cells, dtype=np.int64), "total": totals,
-                              "average": averages, "centre row": centres[:, 0] + 1,
-                              "centre column": centres[:, 1] + 1})
+                              "average": averages, "centre row": centres[:, 0],
+                              "centre column": centres[:, 1]})
         print(f"{count} {'patch' if count == 1 else 'patches'} of cells {words.replace('are ', '')}, "
               f"touching by their {touching} ({int(mask.sum())} of {values.size} cells). SciPy ndimage.label; the "
-              "centres count from 1.")
+              "centres count from 0, as in Python.")
         if shown:
             for name, column in _patch_columns(shown, bins, values, labels, index).items():
                 table[name] = column

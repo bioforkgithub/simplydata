@@ -14,7 +14,7 @@ Explaining "marks" from "hours" and "breakfast" (180 rows). Each effect below ho
 Method: robust regression by M-estimation with Huber's weights (k = 1.345, the scale by the median absolute deviation), as R MASS::rlm(marks ~ hours + breakfast) (statsmodels RLM): rows far from the model are given less weight, so a few outliers in the column explained pull the effects less. Standard errors by Huber's H1 formula; R's summary(rlm) uses a slightly different small-sample correction, so its standard errors differ in the third digit. Wald 95 % intervals and z-tests. It does not resist unusual values in the using= columns (leverage): table.show_rows_that_pull_model() finds those.
 Scale (the typical distance of a row from the model, by the median absolute deviation): 8.29.
 How well it fits: robust regression has no likelihood or R squared to compare (as R MASS::rlm()).
-Rows given less weight (35 of 180; 1 is full weight): row 48 (weight 0.43), row 41 (weight 0.52), row 52 (weight 0.53), row 31 (weight 0.56), row 32 (weight 0.58), row 35 (weight 0.60), row 159 (weight 0.61), row 15 (weight 0.63), and 27 more.
+Rows given less weight (35 of 180; 1 is full weight): row 47 (weight 0.43), row 40 (weight 0.52), row 51 (weight 0.53), row 30 (weight 0.56), row 31 (weight 0.58), row 34 (weight 0.60), row 158 (weight 0.61), row 14 (weight 0.63), and 27 more.
 A link does not show that one thing causes the other.
 Explaining "marks" from "hours" and "breakfast" (180 rows). Each effect below holds the other columns fixed:
   intercept: 32.3, the expected "marks" when every number column is 0 and every group column is at its baseline.

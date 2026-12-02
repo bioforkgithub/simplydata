@@ -568,7 +568,7 @@ UNITS = {
             ("Which word gives the middle value of numbers?", "numbers.find_median()"),
             ("How do you make 100 random numbers with average 50 and standard deviation 10, the same every time?",
              "sdata.make_random_numbers(how_many=100, average=50, standard_deviation=10, with_seed=1)"),
-            ("How do you get the number in row 1, column 2 of a grid?", "grid.get_number_at(row=1, column=2)"),
+            ("How do you get the number in the first row, second column of a grid?", "grid.get_number_at(row=0, column=1)"),
         ],
         task=["Make 200 random heights with average 150 and standard deviation 8 (with_seed=1). What is their 90th "
               "percentile? Draw them as a histogram."],

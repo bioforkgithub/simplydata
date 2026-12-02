@@ -271,7 +271,7 @@ def test_text_parts_match_pandas(engine, capsys):
     same_values(plain(t)["first3"], clean(s.str[:3]))
     t.add_column_with_part_of_text("last2", from_column="code", last_characters=2)
     same_values(plain(t)["last2"], clean(s.str[-2:]))
-    t.add_column_with_part_of_text("mid", from_column="code", characters=[2, 4])
+    t.add_column_with_part_of_text("mid", from_column="code", characters=[1, 4])
     same_values(plain(t)["mid"], clean(s.str[1:4]))
     t.add_column_with_part_of_text("before", from_column="code", before="_")
     found = s.str.contains("_", regex=False) == True  # noqa: E712
@@ -302,8 +302,8 @@ def test_text_part_errors(engine):
         t.add_column_with_part_of_text("x", from_column="code", before="_", after="_")
     with pytest.raises(SimplydataError, match="whole number"):
         t.add_column_with_part_of_text("x", from_column="code", first_characters=0)
-    with pytest.raises(SimplydataError, match="counting from 1"):
-        t.add_column_with_part_of_text("x", from_column="code", characters=[3, 1])
+    with pytest.raises(SimplydataError, match="counting from 0, and the one after the last"):
+        t.add_column_with_part_of_text("x", from_column="code", characters=[2, 1])
     with pytest.raises(SimplydataError, match="works on text"):
         t.add_column_with_part_of_text("x", from_column="n", first_characters=1)
     with pytest.raises(SimplydataError, match="the mark in quotes"):
@@ -445,7 +445,7 @@ def test_by_running_errors(table):
     def broken(row):
         return row["marks"] / 0
 
-    with pytest.raises(SimplydataError, match=r"(?s)broken\(\) stopped at row 1 .*ZeroDivisionError"):
+    with pytest.raises(SimplydataError, match=r"(?s)broken\(\) stopped at row 0 .*ZeroDivisionError"):
         table.add_column("x", by_running=broken)
     with pytest.raises(SimplydataError, match="without quotes and without brackets"):
         table.add_column("x", by_running="broken")

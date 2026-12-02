@@ -137,7 +137,7 @@ def test_area_stacked_percent_makes_each_x_100():
     wide = growth.pivot_table(index="year", columns="country", values="population", aggfunc="mean")
     shares = wide.div(wide.sum(axis=1), axis=0) * 100
     drawn = chart.get_numbers_drawn().as_pandas()
-    first = drawn[drawn["layer"] == 1]
+    first = drawn[drawn["layer"] == 0]
     assert first["high"].to_numpy() == pytest.approx(shares[first["series"].iloc[0]].to_numpy())
     last = drawn[drawn["layer"] == drawn["layer"].max()]
     assert last["high"].to_numpy() == pytest.approx(np.full(len(shares), 100.0))

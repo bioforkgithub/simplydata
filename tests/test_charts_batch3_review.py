@@ -175,8 +175,8 @@ def test_a_broken_chart_reads_each_point_once_on_its_part():
     with contextlib.redirect_stdout(io.StringIO()):
         table = chart.get_numbers_drawn().as_pandas()
     assert sorted(table["y"]) == sorted(BROKEN["y"])  # once each
-    assert set(table.loc[table["panel"] == 1, "y"]) == {95, 100}  # the upper part
-    assert set(table.loc[table["panel"] == 2, "y"]) == {10, 12, 30}  # the lower part
+    assert set(table.loc[table["panel"] == 0, "y"]) == {95, 100}  # the upper part
+    assert set(table.loc[table["panel"] == 1, "y"]) == {10, 12, 30}  # the lower part
 
 
 # ---------------------------------------------------------------- 4. nothing is left out without a word

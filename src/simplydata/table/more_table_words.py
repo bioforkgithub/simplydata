@@ -559,14 +559,14 @@ class MoreTableWords:
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_row_number_column(self: _Same, name=None, for_each_group_in=None, sorted_by=None) -> _Same:
-        """Add a column that numbers the rows 1, 2, 3 ..., starting again at 1 in each group.
+        """Add a column that numbers the rows 0, 1, 2 ..., starting again at 0 in each group.
 
         table = sdata.get_example("river")
         table.add_row_number_column("day_number", for_each_group_in="station", sorted_by="date")
-        Without for_each_group_in= the whole table is numbered from 1. sorted_by= numbers the rows in
+        Without for_each_group_in= the whole table is numbered from 0. sorted_by= numbers the rows in
         the order of a column such as a date (the rows themselves keep their place). Numbers start at
-        1, as table.show() counts, not at 0 as pandas does. As pandas groupby().cumcount() + 1 and
-        Polars pl.int_range(1, pl.len() + 1).over(...).
+        0, as Python's enumerate, table.show() and pandas count. As pandas groupby().cumcount() and
+        Polars pl.int_range(0, pl.len()).over(...).
         """
         step = "add_row_number_column"
         example = (f'For example: table.{step}("day_number", for_each_group_in="station", sorted_by="date")'
@@ -579,16 +579,16 @@ class MoreTableWords:
             if frame.implementation.is_polars():
                 import polars as pl
 
-                number = pl.int_range(1, pl.len() + 1)
+                number = pl.int_range(0, pl.len())
                 values = native.select((number.over(keys) if keys else number).alias("n"))["n"].to_numpy()
             elif keys:
-                values = (native.groupby(keys, sort=False, dropna=False).cumcount() + 1).to_numpy()
+                values = native.groupby(keys, sort=False, dropna=False).cumcount().to_numpy()
             else:
-                values = range(1, len(native) + 1)
+                values = range(len(native))
             return frame.with_columns(nw.new_series(name, list(values), nw.Int64, backend=frame.implementation))
 
         group, how = self._order_words(keys, order)
-        print(f'"{name}" numbers the rows from 1{group}, {how}.')
+        print(f'"{name}" numbers the rows from 0{group}, {how}.')
         return self._row_after_row(name, keys, order, make, f'add row number column "{name}"{group}')
 
     # ================================================================== whole groups

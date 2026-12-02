@@ -59,7 +59,7 @@ def cell(result, column, where, value):
     """One cell of a simplydata result: the row whose column `where` holds `value`, read with simplydata words."""
     with contextlib.redirect_stdout(io.StringIO()):
         result.keep_rows_where(where, is_equal_to=value)
-        found = result.get_cell_at(row=1, column=column)
+        found = result.get_cell_at(row=0, column=column)
         result.undo()
     return found
 
@@ -144,7 +144,7 @@ def test_attributable_fraction_intervals_are_named_as_epir_makes_them(needs_r, c
     score = r_call("r <- epiR::epi.2by2(as.table(matrix(c(13, 2163, 5, 3349), nrow = 2, byrow = TRUE)), "
                    "method = 'cohort.count'); unlist(r$massoc.detail$RR.strata.score)", packages=("epiR",))
     rr, low, high = (float(v) for v in np.asarray(score)[:3])
-    af, paf = got.get_row(1), got.get_row(2)
+    af, paf = got.get_row(0), got.get_row(1)
     assert af["estimate"] == pytest.approx((rr - 1) / rr, rel=1e-12)
     assert af["estimate 95 % CI low"] == pytest.approx((low - 1) / low, rel=1e-12)
     assert af["estimate 95 % CI high"] == pytest.approx((high - 1) / high, rel=1e-12)
@@ -165,7 +165,7 @@ def test_two_percent_power_is_power_prop_test_default():
     got = sdata.find_chance_of_finding(for_test="compare_counts", percents=[50, 75], values_per_group=50)
     # R's help page of power.prop.test: power.prop.test(n = 50, p1 = .50, p2 = .75) prints power = 0.7401659
     # (strict = FALSE, the default); with strict = TRUE it is 0.7401672, which statsmodels' two-sided call gave
-    power = got.get_cell_at(row=1, column="power")
+    power = got.get_cell_at(row=0, column="power")
     assert power == pytest.approx(0.7401659, abs=5e-8)
     assert power == pytest.approx(0.7401659013313877, rel=1e-12)
 
@@ -174,7 +174,7 @@ def test_two_percent_power_with_that_many_matches_r(needs_r):
     from simplydata._r import r_call
 
     for p1, p2 in ((50, 75), (30, 15), (10, 5)):
-        got = sdata.find_how_many_needed(for_test="compare_counts", percents=[p1, p2]).get_row(1)
+        got = sdata.find_how_many_needed(for_test="compare_counts", percents=[p1, p2]).get_row(0)
         r = r_call(f"power.prop.test(n = {int(got['values per group'])}, p1 = {p1 / 100}, p2 = {p2 / 100})$power")
         assert got["power with that many"] == pytest.approx(float(np.asarray(r)[0]), rel=1e-10)
 
@@ -247,7 +247,7 @@ def test_find_return_levels_above_a_threshold_runs_extremes_to_convergence(needs
     rain = pd.DataFrame({"rain": np.asarray(d, dtype=float)})
     rain["date"] = pd.date_range("1914-01-01", periods=len(rain), freq="D")
     got = quiet(sdata.table(rain).find_return_levels_of, "rain", once_in=[100], values_above=30, sorted_by="date")
-    level = got.get_cell_at(row=1, column="level")
+    level = got.get_cell_at(row=0, column="level")
     # extRemes::fevd(threshold = 30, type = "GP", time.units = "days") with optim's reltol 1e-14, on this computer
     # (106.3427642503 on Windows, 106.3427381844 on macOS: the likelihood is that flat); optim's default stopping rule
     # gave 106.342311 on Windows (4.3e-6 away). Coles (2001), section 4.4.1, prints 106.3

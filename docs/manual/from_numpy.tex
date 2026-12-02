@@ -24,8 +24,9 @@ Every example starts with \code{import simplydata as sdata}. It is written once 
     1-D array), \code{sdata.number\_grid} makes rows and columns (a 2-D array) and
     \code{sdata.number\_block} makes numbers in any number of directions, each with a name (an n-D
     array, or an xarray DataArray). The words of numbers work on grids and blocks too.
-  \item \textbf{Positions count from 1.} \code{numbers.get\_number\_at(1)} is the first number. NumPy
-    counts from 0, so the sentence a word prints gives NumPy's position too.
+  \item \textbf{Positions count from 0, as in NumPy.} \code{numbers[0]} and \code{numbers.get\_number\_at(0)}
+    are the first number and \code{numbers[-1]} the last; \code{numbers[1:3]} and \code{grid[0, 1]} index as NumPy
+    does.
   \item \textbf{A word changes the object, and \code{undo} takes it back.} \code{numbers.take\_log()}
     changes \code{numbers} itself and prints what it did. \code{numbers.undo()} brings back the numbers
     from before. A word that finds something (an average, a determinant) gives it back and changes
@@ -108,22 +109,23 @@ block.count_directions()                 # 3
 ``Indexing and slicing'', and \href{https://numpy.org/doc/stable/user/basics.indexing.html}{Indexing
 on ndarrays}.
 
-\textbf{In simplydata.} \code{get\_number\_at} is \code{a[i]} (from 1); \code{keep\_numbers\_by\_position(2,
-to=4)} is a slice and keeps both ends; \code{grid.get\_row} and \code{grid.get\_column} are \code{a[i, :]}
+\textbf{In simplydata.} \code{numbers[i]} and \code{get\_number\_at(i)} are \code{a[i]} (from 0);
+\code{keep\_numbers\_by\_position(1, to=3)} is \code{a[1:4]}: a run with \code{to=} keeps both ends;
+\code{grid.get\_row} and \code{grid.get\_column} are \code{a[i, :]}
 and \code{a[:, j]}. \code{keep\_each\_number\_that(is\_above=5)} is \code{a[a > 5]}.
 \code{grid.get\_part("diagonal")} and \code{grid.get\_part("upper triangle")} are \code{np.diagonal} and
-\code{np.triu}; \code{find\_positions\_where(is\_above=5)} is \code{np.nonzero} (counting from 1).
+\code{np.triu}; \code{find\_positions\_where(is\_above=5)} is \code{np.nonzero} (counting from 0).
 
 \begin{lstlisting}[style=py]
 numbers = sdata.number_list([4, 8, 15, 16, 23, 42])
-numbers.get_number_at(1)                 # 4, the first number (NumPy's a[0])
-numbers.keep_numbers_by_position(2, to=4)
+numbers.get_number_at(0)                 # 4, the first number (NumPy's a[0])
+numbers.keep_numbers_by_position(1, to=3)
 print(numbers)                           # 8, 15, 16
 numbers.undo()
 numbers.keep_each_number_that(is_above=10)
 grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]])
-grid.get_row(2)
-grid.get_column(3)
+grid.get_row(1)
+grid.get_column(2)
 grid.get_part("diagonal")                # 1 and 5
 \end{lstlisting}
 
@@ -228,7 +230,7 @@ block = sdata.number_block(of_shape=(2, 6), filled_with=0, directions_named=["ro
 block.change_shape_to(2, 3, 2)
 block.find_shape()
 grid = sdata.number_grid([[1, 2], [5, 6]])
-grid.add_rows([[3, 4]], before_row=2)    # the new row goes in as row 2
+grid.add_rows([[3, 4]], before_row=1)    # the new row goes in as row 1, the second
 grid.add_columns([[9, 9, 9]])            # a column of 9s at the right
 \end{lstlisting}
 

@@ -190,7 +190,7 @@ class FourierNumberWords:
         "quadratic spline" (SciPy cspline1d / qspline1d and their _eval: a spline through every reading, ends
         mirrored, read at the new times from the first reading on; no filter, so make the step smaller or take
         the fast cycles out first). Keeping every n-th
-        reading without a filter is keep_numbers_by_position(1, step=n), which can fold fast cycles into
+        reading without a filter is keep_numbers_by_position(0, step=n), which can fold fast cycles into
         slow ones (aliasing). The numbers remember the new time step. Undo with numbers.undo().
         """
         from fractions import Fraction

@@ -77,8 +77,8 @@ def test_neighbours_alike_in_even_order_uses_ar1_and_matches_nlme(needs_r, capsy
 def test_neighbours_alike_with_uneven_dates_uses_car1(needs_r, capsys):
     river = sdata.table(sdata.get_example("river"))
     river.keep_rows_where("station", is_equal_to="Station A")
-    river.keep_rows_by_position(1, to=60)
-    river.remove_rows_by_position(5)
+    river.keep_rows_by_position(0, to=59)
+    river.remove_rows_by_position(4)
     river.explain("level", using=["nitrate"], neighbours_alike_in_order_of="date")
     assert "corCAR1(form = ~ date)" in capsys.readouterr().out
 

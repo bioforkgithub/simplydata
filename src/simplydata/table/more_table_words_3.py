@@ -268,7 +268,7 @@ class MoreTableWordsThree:
 
     @staticmethod
     def _cell_differences(here, there):
-        """pandas compare(): every cell that differs, as (row from 1, column, this value, other value)."""
+        """pandas compare(): every cell that differs, as (row from 0, column, this value, other value)."""
         # pandas DataFrame.compare(other, result_names=("this", "other")): differing cells only; two empty cells
         # are the same
         found = here.reset_index(drop=True).compare(there.reset_index(drop=True), result_names=("this", "other"))
@@ -280,7 +280,7 @@ class MoreTableWordsThree:
             for column in columns:
                 this, that = _cell(found.at[row, (column, "this")]), _cell(found.at[row, (column, "other")])
                 if this is not None or that is not None:
-                    cells.append((int(row) + 1, column, this, that))
+                    cells.append((int(row), column, this, that))
         return cells
 
     @friendly(others={"other_table": "other"})
@@ -311,7 +311,7 @@ class MoreTableWordsThree:
 
         rows = len({c[0] for c in cells})
         print(f"{len(cells)} {'cell differs' if len(cells) == 1 else 'cells differ'}, in {_rows(rows)} "
-              f"(rows counted from 1; empty cells shown as None):")
+              f"(rows counted from 0, as in Python; empty cells shown as None):")
         shown = pd.DataFrame(cells[:DIFFERENCES_SHOWN], columns=["row", "column", "this", "other"], dtype=object)
         _show_native(shown.set_index("row"))
         if len(cells) > DIFFERENCES_SHOWN:

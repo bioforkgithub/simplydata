@@ -72,15 +72,15 @@ EXCEPTIONS = [
     ("save into a missing folder (table)", lambda d: marks().save(os.path.join(d, "no", "t.csv")), FileNotFoundError),
     ("save into a missing folder (chart)",
      lambda d: _chart().draw_dots(x="hours", y="marks").save(os.path.join(d, "no", "c.png")), FileNotFoundError),
-    ("row out of range (get_row(999))", lambda d: marks().get_row(999), IndexError),
-    ("row 0 (get_row(0))", lambda d: marks().get_row(0), IndexError),
-    ("cell out of range (get_cell_at(row=999))", lambda d: marks().get_cell_at(row=999, column="marks"), IndexError),
-    ("position out of range (numbers.get_number_at(99))",
-     lambda d: sdata.number_list([1, 2]).get_number_at(99), IndexError),
-    ("position 0 (numbers.get_number_at(0))", lambda d: sdata.number_list([1, 2]).get_number_at(0), IndexError),
-    ("position out of range (grid.get_number_at(row=9))",
-     lambda d: sdata.number_grid([[1, 2], [3, 4]]).get_number_at(row=9, column=1), IndexError),
-    ("keep_rows_by_position(999)", lambda d: marks().keep_rows_by_position(999), IndexError),
+    ("row out of range (get_row(999))", lambda d: marks().get_row(998), IndexError),
+    ("row -55 (get_row(-55))", lambda d: marks().get_row(-55), IndexError),
+    ("cell out of range (get_cell_at(row=999))", lambda d: marks().get_cell_at(row=998, column="marks"), IndexError),
+    ("position out of range (numbers.get_number_at(98))",
+     lambda d: sdata.number_list([1, 2]).get_number_at(98), IndexError),
+    ("position -3 (numbers.get_number_at(-3))", lambda d: sdata.number_list([1, 2]).get_number_at(-3), IndexError),
+    ("position out of range (grid.get_number_at(row=8))",
+     lambda d: sdata.number_grid([[1, 2], [3, 4]]).get_number_at(row=8, column=0), IndexError),
+    ("keep_rows_by_position(999)", lambda d: marks().keep_rows_by_position(998), IndexError),
     ("wrong value (keep_first_rows(-1))", lambda d: marks().keep_first_rows(-1), ValueError),
     ("bad distribution name", lambda d: sdata.distribution("normul"), ValueError),
     ("bad distribution parameter",
@@ -103,8 +103,9 @@ EXCEPTIONS = [
     ("wrong kind (average of a text column)", lambda d: marks().find_average_of("name"), TypeError),
     ("unknown option", lambda d: marks().keep_rows_where("marks", is_abuv=5), TypeError),
     ("missing first argument", lambda d: marks().keep_rows_where(), TypeError),
-    ("numbers[0]", lambda d: sdata.number_list([1, 2])[0], TypeError),
-    ("grid[0]", lambda d: sdata.number_grid([[1, 2], [3, 4]])[0], TypeError),
+    ("numbers[2]", lambda d: sdata.number_list([1, 2])[2], IndexError),
+    ("grid[2]", lambda d: sdata.number_grid([[1, 2], [3, 4]])[2], IndexError),
+    ("block[0]", lambda d: sdata.number_block(np.zeros((2, 2, 2)))[0], TypeError),
     ("table[0]", lambda d: marks()[0], TypeError),
     ("table.x = 5", lambda d: setattr(marks(), "marks", 5), AttributeError),
     ("numbers.x = 5", lambda d: setattr(sdata.number_list([1, 2]), "x", 5), AttributeError),
@@ -144,7 +145,13 @@ def test_the_built_in_catches_it_in_plain_python(tmp_path):
 def test_numbers_grid_and_table_brackets_stop_with_the_same_kind():
     from simplydata.table._base import PickingError
 
-    for thing in (sdata.number_list([1, 2]), sdata.number_grid([[1, 2], [3, 4]]), marks()):
+    # numbers[0] and grid[0] stopped here until 2026-12-01; positions now count from 0 (owner's decision), so they
+    # index like a Python list / NumPy array; a block and a table still stop
+    numbers = sdata.number_list([1, 2])
+    assert numbers[0] == list(numbers)[0] == 1 and numbers[-1] == list(numbers)[-1] == 2
+    grid = sdata.number_grid([[1, 2], [3, 4]])
+    assert list(grid[0]) == [1, 2] and grid[1, 0] == 3
+    for thing in (sdata.number_block(np.zeros((2, 2, 2))), marks()):
         with pytest.raises(PickingError):
             thing[0]
 
@@ -160,7 +167,7 @@ def test_in_asks_about_column_names_as_dict_keys(make):
 
 
 def _every_row(table):
-    return [table.get_row(i) for i in range(1, len(table) + 1)]
+    return [table.get_row(i) for i in range(len(table))]
 
 
 @pytest.mark.parametrize("name", ["marks", "weather", "trial", "clinic", "rain", "fjord_logger", "sensor"])
@@ -372,22 +379,22 @@ def test_formulas_compare_equal_by_their_text_and_are_unhashable_as_they_change_
 def test_get_cell_at_reads_the_only_row_of_a_result():
     result = marks().compare_averages_of("marks", for_each_group_in="class")
     assert len(result) == 1
-    expected = result.get_cell_at(row=1, column="p-value")
+    expected = result.get_cell_at(row=0, column="p-value")
     assert result.get_cell_at("p-value") == expected
     assert result.get_cell_at(column="p-value") == expected
-    assert result.get_cell_at(1, "p-value") == expected  # the positional form keeps its meaning
+    assert result.get_cell_at(0, "p-value") == expected  # the positional form keeps its meaning
 
 
 def test_get_cell_at_still_needs_the_row_on_a_table_of_several_rows():
     with pytest.raises(SimplydataError) as caught:
         marks().get_cell_at(column="marks")
     assert "needs row=" in str(caught.value)
-    assert marks().get_cell_at(3, "marks") == marks().get_cell_at(row=3, column="marks")
+    assert marks().get_cell_at(2, "marks") == marks().get_cell_at(row=2, column="marks")
 
 
 def test_get_cell_at_by_row_label_keeps_its_meaning():
     result = sdata.get_example("school").explain("marks", using=["hours"])
-    assert result.get_cell_at("hours", "effect") == result.get_cell_at(row=2, column="effect")
+    assert result.get_cell_at("hours", "effect") == result.get_cell_at(row=1, column="effect")
 
 
 # ---------------------------------------------------------------- 4. trust region is the default for fit_formula
@@ -408,8 +415,8 @@ def test_fit_formula_uses_trust_region_by_default_with_scipy_numbers(capsys):
 
     scipy_fit = optimize.least_squares(leftover, [1.0, 1.0], method="trf", max_nfev=20000, xtol=1e-15, ftol=1e-15,
                                        gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
-    assert fit.get_cell_at(row=1, column="a") == pytest.approx(scipy_fit.x[0], rel=1e-9)
-    assert fit.get_cell_at(row=1, column="b") == pytest.approx(scipy_fit.x[1], rel=1e-9)
+    assert fit.get_cell_at(row=0, column="a") == pytest.approx(scipy_fit.x[0], rel=1e-9)
+    assert fit.get_cell_at(row=0, column="b") == pytest.approx(scipy_fit.x[1], rel=1e-9)
 
 
 # ---------------------------------------------------------------- 5. grid.shape and block.shape as NumPy

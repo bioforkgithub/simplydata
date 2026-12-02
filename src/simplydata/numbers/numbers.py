@@ -79,12 +79,12 @@ class Numbers(RandomPickWords, ChanceWords, MoreNumberWords, PickingWords, Maths
 
     def _picking_help(self) -> str:
         return (
-            "Numbers are picked with words, and positions count from 1:\n"
-            "    numbers.get_number_at(1)              the first number\n"
-            '    numbers.get_number_at("last")         the last number\n'
-            "    numbers.keep_first_numbers(3)     keep only the first 3\n"
-            "    numbers.keep_numbers_by_position(3, to=8)   the numbers at positions 3 to 8\n"
-            "Python's [ ] counts from 0, so simplydata does not use it. "
+            "Numbers are picked as in Python, and positions count from 0 (0 is the first):\n"
+            "    numbers[0]   or   numbers.get_number_at(0)     the first number\n"
+            "    numbers[-1]  or   numbers.get_number_at(-1)    the last number\n"
+            "    numbers[1:3]                          the numbers at positions 1 and 2, as a Python slice\n"
+            "    numbers.keep_numbers_by_position(3, to=8)   the numbers at positions 3 to 8, both included\n"
+            "    numbers[numbers > 5]                  the numbers where yes or no values say yes\n"
             "For a NumPy array, use numbers.as_numpy()."
         )
 
@@ -106,7 +106,7 @@ _GRID_KEEP_NUMBERS = (
     "different lengths; that is why NumPy's g[g > 5] gives a flat list).\n"
     "For the numbers above 5 as a list:  grid.get_all_numbers().keep_each_number_that(is_above=5)\n"
     "To change them where they are:      grid.replace_each_number_that(is_above=5, with_value=0)\n"
-    "To keep whole rows or columns:      grid.keep_rows_by_position(1, to=2)"
+    "To keep whole rows or columns:      grid.keep_rows_by_position(0, to=1)"
 )
 
 
@@ -192,23 +192,24 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
                  "keep_numbers": _GRID_KEEP_NUMBERS, "remove_numbers": _GRID_KEEP_NUMBERS}
 
     def _as_pandas(self, name=None, for_chart=False):
-        """A table with columns called "1", "2", ...; for charts the rows are numbered from 1 too."""
+        """A table with columns called "0", "1", ... (their positions, from 0 as in Python and pandas
+        DataFrame(grid)); for charts the rows are numbered from 0 too."""
         import pandas as pd
 
         rows, columns = self._values.shape
-        frame = pd.DataFrame(self._values, columns=[str(i) for i in range(1, columns + 1)])
+        frame = pd.DataFrame(self._values, columns=[str(i) for i in range(columns)])
         if for_chart:
-            frame.index = pd.RangeIndex(1, rows + 1)
+            frame.index = pd.RangeIndex(0, rows)
         return frame
 
     def _picking_help(self) -> str:
         return (
-            "Numbers in a grid are picked with words, and positions count from 1:\n"
-            "    grid.get_number_at(row=1, column=2)   one number\n"
-            "    grid.get_row(1)                       the first row, as numbers\n"
-            "    grid.get_column(2)                    the second column, as numbers\n"
-            "    grid.keep_rows_by_position(2, to=5).keep_columns_by_position(1, to=3)   a block\n"
-            "Python's [ ] counts from 0, so simplydata does not use it. "
+            "Numbers in a grid are picked as in Python and NumPy, and positions count from 0 (0 is the first):\n"
+            "    grid[0, 1]   or   grid.get_number_at(row=0, column=1)   one number\n"
+            "    grid[0]      or   grid.get_row(0)                       the first row, as numbers\n"
+            "    grid[:, 1]   or   grid.get_column(1)                    the second column, as numbers\n"
+            "    grid[1:5, 0:3]                        rows 1 to 4 and columns 0 to 2, as NumPy slices\n"
+            "    grid.keep_rows_by_position(1, to=4).keep_columns_by_position(0, to=2)   the same, both ends included\n"
             "For a NumPy array, use grid.as_numpy()."
         )
 
@@ -275,40 +276,42 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
     def _position(self, step, value, option):
         n = self._values.shape[0 if option == "row" else 1]
-        example = f"{step}(row=1, column=2)" if step == "get_number_at" else f"{step}(1)"
+        example = f"{step}(row=0, column=1)" if step == "get_number_at" else f"{step}(0)"
         if isinstance(value, str) and value.strip().lower() == "last" and n:
             return n - 1
-        if not isinstance(value, (int, np.integer)) or isinstance(value, bool) or not 1 <= value <= n:
+        if not isinstance(value, (int, np.integer)) or isinstance(value, bool) or not -n <= value < n:
             # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
             whole = isinstance(value, (int, np.integer)) and not isinstance(value, bool)
             raise (SimplydataIndexError if whole else SimplydataTypeError)(
-                f"{option}= needs a whole number from 1 to {n}, or \"last\" (this grid has {amount(n, option)}); "
-                f"positions count from 1, so 1 is the first and {n} is the last." + self._example(example)
+                f"{option}= needs a whole number from 0 to {n - 1} (or from -{n} to -1, from the end), or \"last\" "
+                f"(this grid has {amount(n, option)}); "
+                f"positions count from 0, as in Python, so 0 is the first and {n - 1} (or -1) the last."
+                + self._example(example)
             )
-        return int(value) - 1
+        return int(value) % n
 
     @friendly
     def get_number_at(self, row=None, column=None):
-        """The number at a row and column, counting from 1. grid.get_number_at(row=1, column=2)
+        """The number at a row and column, counting from 0 as in Python. grid.get_number_at(row=0, column=1)
 
-        "last" is the last row or column: grid.get_number_at(row="last", column="last").
+        As NumPy grid[0, 1]. -1 and "last" are the last row or column: grid.get_number_at(row=-1, column="last").
         """
         return plain(self._values[self._position("get_number_at", row, "row"),
                                   self._position("get_number_at", column, "column")])
 
     @friendly
     def get_row(self, position=None):
-        """One row of the grid as new numbers, counting from 1: get_row(1) is the top row. grid.get_row(1)
+        """One row of the grid as new numbers, counting from 0: get_row(0) is the top row. grid.get_row(0)
 
-        grid.get_row("last") is the bottom row.
+        As NumPy grid[0]. grid.get_row(-1) and grid.get_row("last") are the bottom row.
         """
         return Numbers(self._values[self._position("row", position, "row")].copy())
 
     @friendly
     def get_column(self, position=None):
-        """One column of the grid as new numbers, counting from 1: get_column(1) is the left one. grid.get_column(1)
+        """One column of the grid as new numbers, counting from 0: get_column(0) is the left one. grid.get_column(0)
 
-        grid.get_column("last") is the right one.
+        As NumPy grid[:, 0]. grid.get_column(-1) and grid.get_column("last") are the right one.
         """
         return Numbers(self._values[:, self._position("column", position, "column")].copy())
 
@@ -320,7 +323,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
     # ------------------------------------------------------------------ rows and columns by position
     def _grid_picked(self, step: str, positions, to, step_size, conditions: dict, axis: int):
         noun = "row" if axis == 0 else "column"
-        example = f"grid.{step}(1, to=2)"
+        example = f"grid.{step}(0, to=1)"
         if conditions:
             key = next(iter(conditions))
             if key in ("above", "below", "at_least", "at_most", "equal_to", "not_equal_to", "between",
@@ -355,25 +358,25 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         if picked.note:
             print(picked.note.format(verb="kept" if keep else "removed"))
         if new.shape[axis] == 1:
-            print(f"One {noun} is left, so this is still a grid; grid.get_{noun}(1) gives it as numbers.")
+            print(f"One {noun} is left, so this is still a grid; grid.get_{noun}(0) gives it as numbers.")
         verb = "keep" if keep else "remove"
         return self._change(f"{verb} {picked.short_words()}", new)
 
     @friendly
     def keep_rows_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Keep rows of the grid by their position, counting from 1: a run, every n-th row, or a list.
+        """Keep rows of the grid by their position, counting from 0 as in Python: a run, every n-th row, or a list.
 
-        grid.keep_rows_by_position(1, to=2)
-        Both ends are included; to="last" goes to the bottom; step=2 keeps every 2nd row; a list
-        such as [2, 1] keeps those rows in that order. A block is two steps:
-        grid.keep_rows_by_position(2, to=5).keep_columns_by_position(1, to=3), as NumPy g[1:5, 0:3].
+        grid.keep_rows_by_position(0, to=1)
+        Both ends are included; to="last" goes to the bottom; -1 is the bottom row; step=2 keeps every 2nd row; a
+        list such as [1, 0] keeps those rows in that order. A block is two steps:
+        grid.keep_rows_by_position(1, to=4).keep_columns_by_position(0, to=2), as NumPy g[1:5, 0:3].
         """
         picked = self._grid_picked("keep_rows_by_position", positions, to, step, conditions, 0)
         return self._grid_step("keep_rows_by_position", picked, 0, keep=True)
 
     @friendly
     def remove_rows_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Remove rows of the grid by their position, counting from 1. grid.remove_rows_by_position(1)
+        """Remove rows of the grid by their position, counting from 0. grid.remove_rows_by_position(0)
 
         The same positions as keep_rows_by_position. As NumPy np.delete(g, 0, axis=0).
         """
@@ -382,9 +385,9 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
     @friendly
     def keep_columns_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Keep columns of the grid by their position, counting from 1 at the left. grid.keep_columns_by_position(2, to=3)
+        """Keep columns of the grid by their position, counting from 0 at the left. grid.keep_columns_by_position(1, to=2)
 
-        The same positions as keep_rows_by_position: a run (to=), every n-th (step=) or a list.
+        The same positions as keep_rows_by_position: a run (to=, both ends included), every n-th (step=) or a list.
         As NumPy g[:, 1:3].
         """
         picked = self._grid_picked("keep_columns_by_position", positions, to, step, conditions, 1)
@@ -392,7 +395,7 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
     @friendly
     def remove_columns_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Remove columns of the grid by their position, counting from 1 at the left. grid.remove_columns_by_position(1)
+        """Remove columns of the grid by their position, counting from 0 at the left. grid.remove_columns_by_position(0)
 
         The same positions as keep_columns_by_position. As NumPy np.delete(g, 0, axis=1).
         """
@@ -401,13 +404,13 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
 
     # ------------------------------------------------------------------ rows by a test on one column (P03)
     def _rows_where(self, step, column, given, keep):
-        example = f"grid.{step}(column=3, is_above=0.5)"
+        example = f"grid.{step}(column=2, is_above=0.5)"
         columns = self._values.shape[1]
-        if not isinstance(column, (int, np.integer)) or isinstance(column, bool) or not 1 <= column <= columns:
-            raise SimplydataError(f"column= needs the position of the column, a whole number from 1 to {columns} "
-                                  f"(grid columns have no names).\nFor example:  {example}")
+        if not isinstance(column, (int, np.integer)) or isinstance(column, bool) or not -columns <= column < columns:
+            raise SimplydataError(f"column= needs the position of the column, a whole number from 0 to {columns - 1} "
+                                  f"(counting from 0, as in Python; grid columns have no names).\nFor example:  {example}")
         options = {_short(k): v for k, v in given.items()}
-        test, words = Numbers(self._values[:, int(column) - 1])._condition(step, options, ())
+        test, words = Numbers(self._values[:, int(column) % columns])._condition(step, options, ())
         chosen = test if keep else np.logical_not(test)
         new = self._values[chosen]
         total = self._values.shape[0]
@@ -415,16 +418,16 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         count = int(np.count_nonzero(test))
         print(f"{verb} {count} of {amount(total, 'row')} (column {column} {words}); the grid is now "
               f"{amount(new.shape[0], 'row')} by {amount(columns, 'column')}. "
-              f"NumPy: grid[{'' if keep else '~'}(grid[:, {int(column) - 1}] test)]")
+              f"NumPy: grid[{'' if keep else '~'}(grid[:, {int(column) % columns}] test)]")
         return self._change(f"{'keep' if keep else 'remove'} rows where column {column} {words}", new)
 
     @friendly
     def keep_rows_where(self: _Same, column=None, *, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                         is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN, is_between=NOT_GIVEN,
                         is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN) -> _Same:
-        """Keep the rows whose number in one column passes a test. grid.keep_rows_where(column=3, is_above=0.5)
+        """Keep the rows whose number in one column passes a test. grid.keep_rows_where(column=2, is_above=0.5)
 
-        column= is the position of the column, counting from 1; the tests are those of table.keep_rows_where.
+        column= is the position of the column, counting from 0 as in Python; the tests are those of table.keep_rows_where.
         NumPy: grid[grid[:, 2] > 0.5].
         """
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
@@ -436,9 +439,9 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
     def remove_rows_where(self: _Same, column=None, *, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                           is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN, is_between=NOT_GIVEN,
                           is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN) -> _Same:
-        """Remove the rows whose number in one column passes a test. grid.remove_rows_where(column=1, is_empty=True)
+        """Remove the rows whose number in one column passes a test. grid.remove_rows_where(column=0, is_empty=True)
 
-        column= is the position of the column, counting from 1. NumPy: grid[~(grid[:, 0] test)].
+        column= is the position of the column, counting from 0 as in Python. NumPy: grid[~(grid[:, 0] test)].
         """
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
                      is_equal_to=is_equal_to, is_not_equal_to=is_not_equal_to, is_between=is_between,
@@ -499,7 +502,7 @@ def number_list(*values, to=None, step=None, how_many=None, channel=None, empty_
     sdata.number_list(10, to=1)                  counting down: 10, 9 ... 1
     sdata.number_list(1, to=1000, how_many=4, spacing="log")   1, 10, 100, 1000: each the one before times the same
                                                  factor (NumPy geomspace; NumPy logspace gives the same from powers)
-    sdata.number_list("call.wav", channel=1)      the readings of a sound file, scaled to -1 to 1 (they remember their time step)
+    sdata.number_list("call.wav", channel=0)      the readings of a sound file, scaled to -1 to 1 (they remember their time step)
     sdata.number_list("readings.txt", empty_values=[-999])   one column of numbers from a text file (.txt, .csv, .tsv,
                                                  .dat); empty_values= are the markers that mean "no reading" (only
                                                  those: other text, "NA" too, is refused; pandas read_csv)
@@ -515,7 +518,7 @@ def number_list(*values, to=None, step=None, how_many=None, channel=None, empty_
     if len(values) == 1 and isinstance(values[0], str) and values[0].lower().endswith(".wav"):
         return _read_wav(values[0], channel)
     if channel is not None:
-        raise SimplydataError('channel= goes with a .wav file, such as sdata.number_list("call.wav", channel=1).')
+        raise SimplydataError('channel= goes with a .wav file, such as sdata.number_list("call.wav", channel=0).')
     if len(values) == 1 and not is_number(values[0]):
         if to is not None or step is not None or how_many is not None:
             raise SimplydataError(
@@ -659,10 +662,11 @@ def _read_wav(file_name, channel=None):
     except ValueError as error:
         raise SimplydataError(f'"{file_name}" could not be read as a .wav file ({error}).') from None
     channels = 1 if data.ndim == 1 else data.shape[1]
-    chosen = 1 if channel is None else channel
-    if isinstance(chosen, bool) or not isinstance(chosen, int) or not 1 <= chosen <= channels:
-        raise SimplydataError(f"channel= needs a whole number from 1 to {channels} (the file has {channels}).")
-    values = data if data.ndim == 1 else data[:, chosen - 1]
+    chosen = 0 if channel is None else channel
+    if isinstance(chosen, bool) or not isinstance(chosen, int) or not 0 <= chosen < channels:
+        raise SimplydataError(f"channel= needs a whole number from 0 to {channels - 1}, counting from 0 as in Python "
+                              f"(the file has {channels}).")
+    values = data if data.ndim == 1 else data[:, chosen]
     bits, kind = _wav_header(file_name)
     x = np.asarray(values, dtype=float)
     if data.dtype.kind == "f":
@@ -747,7 +751,7 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
         vstack).
         shifted_by=1 moves a diagonal one place up, -1 down.
     sdata.number_grid(from_formula="row * column", rows=3, columns=4)   each cell from a formula of its row and
-        column, counting from 1 (NumPy fromfunction)
+        column, counting from 0 as in Python (NumPy fromfunction)
     sdata.number_grid([[1, "1/3"], ["a", 2]], exactly=True)   an exact grid (SymPy Matrix): fractions stay
                                                  fractions and a cell may be a formula with letters, up to 12 x 12
     sdata.number_grid(table)                     a table of numbers as a grid, one row for each row and one column
@@ -789,7 +793,7 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
         if from_formula is not None:
             found = grid_from_formula(from_formula, rows, columns)
             print(f"A grid of {amount(found.shape[0], 'row')} and {amount(found.shape[1], 'column')} from "
-                  f"{from_formula!r}, with row and column counting from 1 (NumPy fromfunction).")
+                  f"{from_formula!r}, with row and column counting from 0 (NumPy fromfunction).")
             return NumberGrid(found)
         found, how = special_grid(kind, values, rows=rows, columns=columns, size=size, first_column=first_column,
                                   first_row=first_row, last_row=last_row, of=of, shifted_by=shifted_by,

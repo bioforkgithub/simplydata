@@ -186,7 +186,7 @@ def test_add_row_number_column_sorted_by_uses_the_parent_stable_sort(monkeypatch
     assert stable(seen[:1], fast)  # the sort by "n"; the later sort by the (unique) row number puts the rows back
     monkeypatch.undo()
     order = TIES.sort_values("n", kind="stable", na_position="last")
-    expected = pd.Series(range(1, len(TIES) + 1), index=order.index).sort_index().tolist()
+    expected = pd.Series(range(0, len(TIES)), index=order.index).sort_index().tolist()
     native = t._frame.to_native()
     assert (native["rn"].to_list() if fast else native["rn"].tolist()) == expected
 

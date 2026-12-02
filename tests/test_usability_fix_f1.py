@@ -92,8 +92,8 @@ def test_keeping_every_row_does_not_say_the_table_changed(capsys):
 
 
 def test_other_keep_words_say_how_to_undo(capsys):
-    marks_table().keep_rows_by_position(10, to=20)
-    assert capsys.readouterr().out == ("Kept rows 10 to 20 (11 of 54 rows). The table was changed (table.undo() takes "
+    marks_table().keep_rows_by_position(9, to=19)
+    assert capsys.readouterr().out == ("Kept rows 9 to 19 (11 of 54 rows). The table was changed (table.undo() takes "
                                        "it back).\n")
 
 
@@ -241,7 +241,7 @@ def test_a_csv_with_one_value_more_than_names_leaves_out_the_row_labels(tmp_path
             in capsys.readouterr().out)
     assert table.as_list() == [{"a": "apple", "b": "bat", "c": 5.7}, {"a": "orange", "b": "cow", "c": 10.0}]
     table = sdata.table(str(path), column_names=["row", "a", "b", "c"], skip_rows=1)
-    assert table.get_row(1) == {"row": 4, "a": "apple", "b": "bat", "c": 5.7}
+    assert table.get_row(0) == {"row": 4, "a": "apple", "b": "bat", "c": 5.7}
 
 
 def test_spaces_after_commas_leave_the_column_names(tmp_path, capsys):
@@ -265,7 +265,7 @@ def test_column_names_on_a_file_with_names_says_so(tmp_path, capsys):
 def test_a_latin_1_file_is_read_with_its_encoding(tmp_path):
     path = tmp_path / "latin.csv"
     path.write_bytes("word,length\nTräumen,7\n".encode("latin-1"))
-    assert sdata.table(str(path), encoding="latin-1").get_cell_at(row=1, column="word") == "Träumen"
+    assert sdata.table(str(path), encoding="latin-1").get_cell_at(row=0, column="word") == "Träumen"
 
 
 def test_describe_columns_works_on_columns_named_b_and_c(capsys):
@@ -279,13 +279,13 @@ def test_describe_columns_works_on_columns_named_b_and_c(capsys):
 # ---------------------------------------------------------------- whole numbers with empty cells
 def test_whole_numbers_with_empty_cells_stay_whole(capsys):
     table = sdata.table(sdata.get_example("shop"))
-    row = table.get_row(1)
+    row = table.get_row(0)
     assert row["customers"] == 56 and type(row["customers"]) is int
-    assert type(table.get_cell_at(row=1, column="customers")) is int
+    assert type(table.get_cell_at(row=0, column="customers")) is int
     table.show_first_rows(1)
     assert "56.0" not in capsys.readouterr().out
     gaps = sdata.table({"a": [1, None, 3], "b": [1.5, 2.0, None]})
-    assert gaps.get_row(1) == {"a": 1, "b": 1.5} and type(gaps.get_row(1)["a"]) is int
+    assert gaps.get_row(0) == {"a": 1, "b": 1.5} and type(gaps.get_row(0)["a"]) is int
     gaps.show()
     out = capsys.readouterr().out
     assert "1.0" not in out.split("\n")[1] and "1.5" in out
@@ -304,7 +304,7 @@ def test_a_year_or_a_month_means_the_whole_period(capsys):
 def test_times_with_a_utc_offset_are_read_as_utc(engine):
     table = on(engine, {"t": ["2024-03-01T10:00:00Z", "2024-03-01 12:00:00+02:00"]})
     table.turn_into_dates("t")
-    first, second = table.get_cell_at(row=1, column="t"), table.get_cell_at(row=2, column="t")
+    first, second = table.get_cell_at(row=0, column="t"), table.get_cell_at(row=1, column="t")
     assert first == second == dt.datetime(2024, 3, 1, 10, tzinfo=dt.timezone.utc)
 
 
@@ -324,7 +324,7 @@ def test_add_column_takes_a_list_numbers_and_none(engine):
     table.add_column("id", value=[1, 2, 3])
     table.add_column("twice", value=table.get_column("marks") * 2)
     table.add_column("empty", value=None)
-    assert table.get_row(2) == {"marks": 60, "id": 2, "twice": 120, "empty": None}
+    assert table.get_row(1) == {"marks": 60, "id": 2, "twice": 120, "empty": None}
     with pytest.raises(SimplydataError, match="value= got 2 values, but the table has 3 rows"):
         table.add_column("short", value=[1, 2])
 
@@ -340,7 +340,7 @@ def test_sdata_table_makes_columns_from_records():
 
     assert sdata.table([Plot("a", 1.5)]).as_list() == [{"name": "a", "size": 1.5}]
     rows = sdata.table([{"a": 1, "b": 2}, {"a": 5, "c": 20}])
-    assert rows.get_column_names() == ["a", "b", "c"] and rows.get_row(2)["b"] is None
+    assert rows.get_column_names() == ["a", "b", "c"] and rows.get_row(1)["b"] is None
     named = sdata.table([(1, "x"), (2, "y")], column_names=["n", "letter"])
     assert named.as_list() == [{"n": 1, "letter": "x"}, {"n": 2, "letter": "y"}]
 
@@ -360,7 +360,7 @@ def test_add_rows_from_takes_a_list_and_fills_missing_columns(engine, capsys):
     assert 'Note: the column "b" is not in every other table, so the added rows have empty cells there.' in out
     assert 'Note: the column "c" is not in this table, so it was added, with empty cells in the rows already here.' in out
     assert table.get_column_names() == ["a", "b", "c"]
-    assert table.get_row(4) == {"a": 4, "b": None, "c": 9.5}
+    assert table.get_row(3) == {"a": 4, "b": None, "c": 9.5}
     table.undo()
     assert len(table) == 2
 
@@ -478,7 +478,7 @@ def test_r_write_table_files_with_an_empty_last_column_are_not_trailing_commas(t
     table = sdata.table(str(path), fast=fast)
     out = capsys.readouterr().out
     assert R_NOTE.format(name="rempty.csv") in out and "ends with" not in out
-    assert [table.get_row(1), table.get_row(2)] == [{"a": 1, "b": None}, {"a": 3, "b": None}]
+    assert [table.get_row(0), table.get_row(1)] == [{"a": 1, "b": None}, {"a": 3, "b": None}]
 
 
 def test_trailing_commas_with_fast_give_no_raw_polars_error(tmp_path, capsys):
@@ -495,7 +495,7 @@ def test_show_words_give_back_nothing(monkeypatch):
     table = marks_table()
     assert table.show() is None
     assert table.show(rows=2) is None
-    assert table.show(rows=range(1, 3)) is None
+    assert table.show(rows=range(0, 2)) is None
     # owner's decision D8 (2026-11-30): show_first_rows and show_last_rows give back the rows they show, as pandas
     # head() and tail(), and the table itself does not change
     assert len(table.show_first_rows(3)) == 3 and len(table.show_last_rows(3)) == 3 and len(table) == 54

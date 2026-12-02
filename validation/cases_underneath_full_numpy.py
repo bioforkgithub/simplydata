@@ -46,7 +46,7 @@ def cases(Case):
                  x = np.asarray(data['passengers'], dtype=float)
                  ratios = sdata.number_list((x[1:12] / x[0:11]).tolist())
                  ratios.turn_into_running_total(show="product")
-                 {"after 6 months": ratios.get_number_at(6), "after 11 months": ratios.get_number_at(11)}
+                 {"after 6 months": ratios.get_number_at(5), "after 11 months": ratios.get_number_at(10)}
              """,
              parent=_code(AIR_X, """
                  p = np.cumprod(x[1:12] / x[0:11])
@@ -60,7 +60,7 @@ def cases(Case):
              "AirPassengers", "real data",
              ours=_code(AIR, """
                  numbers.turn_into_changes(rows_back=12)
-                 {"count": numbers.count(), "first": numbers.get_number_at(1), "last": numbers.get_number_at("last"),
+                 {"count": numbers.count(), "first": numbers.get_number_at(0), "last": numbers.get_number_at("last"),
                   "average": numbers.find_average()}
              """),
              parent=_code(AIR_X, """
@@ -89,7 +89,7 @@ def cases(Case):
              "last month (central differences)", "AirPassengers", "real data",
              ours=_code(AIR, """
                  numbers.turn_into_slopes(time_step=1 / 12)
-                 {"first": numbers.get_number_at(1), "month 70": numbers.get_number_at(70),
+                 {"first": numbers.get_number_at(0), "month 70": numbers.get_number_at(69),
                   "last": numbers.get_number_at("last")}
              """),
              parent=_code(AIR_X, """
@@ -105,7 +105,7 @@ def cases(Case):
              ours="""
                  counts = sdata.number_list(data["mpg"].tolist()).count_in_bins(edges=[10, 15, 20, 25, 35])
                  found = counts.get_column("count")
-                 {f"bin {i}": found.get_number_at(i) for i in range(1, 5)}
+                 {f"bin {i}": found.get_number_at(i - 1) for i in range(1, 5)}
              """,
              parent="""
                  found = np.histogram(data["mpg"], bins=[10, 15, 20, 25, 35])[0]
@@ -119,7 +119,7 @@ def cases(Case):
              "up to 400)", "mtcars", "real data",
              ours="""
                  bins = sdata.number_list(data["hp"].tolist()).find_bin_of_each(edges=[0, 100, 150, 250, 400])
-                 {"total of the bins": bins.find_total(), "car 31 (Maserati Bora)": bins.get_number_at(31),
+                 {"total of the bins": bins.find_total(), "car 31 (Maserati Bora)": bins.get_number_at(30),
                   "in bin 1": bins.count_numbers_that(is_equal_to=1)}
              """,
              parent="""
@@ -131,18 +131,18 @@ def cases(Case):
                  list(`total of the bins` = sum(b), `car 31 (Maserati Bora)` = b[31], `in bin 1` = sum(b == 1))
              """, r_tolerance=1e-12),
         Case("nums.find_positions_where", "AirPassengers: the months with more than 500 passengers (their positions "
-             "from 1)", "AirPassengers", "real data",
+             "from 0)", "AirPassengers", "real data",
              ours=_code(AIR, """
                  positions = numbers.find_positions_where(is_above=500)
-                 {"how many": positions.count(), "first": positions.get_number_at(1),
+                 {"how many": positions.count(), "first": positions.get_number_at(0),
                   "total of the positions": positions.find_total()}
              """),
              parent=_code(AIR_X, """
-                 p = np.flatnonzero(x > 500) + 1
+                 p = np.flatnonzero(x > 500)
                  {"how many": len(p), "first": p[0], "total of the positions": p.sum()}
              """), parent_label="NumPy flatnonzero", parent_tolerance=1e-12,
              r="""
-                 p <- which(passengers > 500)
+                 p <- which(passengers > 500) - 1  # R counts from 1; simplydata and NumPy from 0, so 1 is taken off
                  list(`how many` = length(p), first = p[1], `total of the positions` = sum(p))
              """, r_tolerance=1e-12),
         Case("nums.keep_numbers_also_in", "mtcars: the horsepower values found among both the automatic and the "
@@ -224,7 +224,7 @@ def cases(Case):
                  a = data.loc[data["Species"] == "setosa", cols].mean().tolist()
                  b = data.loc[data["Species"] == "virginica", cols].mean().tolist()
                  c = sdata.number_list(a).find_cross_product_with(b)
-                 {"x": c.get_number_at(1), "y": c.get_number_at(2), "z": c.get_number_at(3)}
+                 {"x": c.get_number_at(0), "y": c.get_number_at(1), "z": c.get_number_at(2)}
              """,
              parent="""
                  cols = ["Sepal.Length", "Sepal.Width", "Petal.Length"]
@@ -256,14 +256,14 @@ def cases(Case):
              "first)", "mtcars", "real data", option='show="positions"',
              ours="""
                  order = sdata.number_list(data["hp"].tolist()).sort(show="positions", biggest_first=True)
-                 {"first": order.get_number_at(1), "second": order.get_number_at(2), "third": order.get_number_at(3)}
+                 {"first": order.get_number_at(0), "second": order.get_number_at(1), "third": order.get_number_at(2)}
              """,
              parent="""
-                 o = np.argsort(-data["hp"].to_numpy(), kind="stable") + 1
+                 o = np.argsort(-data["hp"].to_numpy(), kind="stable")
                  {"first": o[0], "second": o[1], "third": o[2]}
              """, parent_label="NumPy argsort", parent_tolerance=1e-12,
              r="""
-                 o <- order(hp, decreasing = TRUE)
+                 o <- order(hp, decreasing = TRUE) - 1  # R counts from 1; simplydata and NumPy from 0, so 1 is taken off
                  list(first = o[1], second = o[2], third = o[3])
              """, r_tolerance=1e-12),
         Case("nums.sort", "mtcars: cylinders sorted, with ties in the order of fuel use; the fuel use of the cars "
@@ -271,7 +271,7 @@ def cases(Case):
              ours="""
                  cyl = sdata.number_list(data["cyl"].tolist())
                  cyl.sort(then_by=data["mpg"].tolist())
-                 {"first": cyl.get_number_at(1), "middle": cyl.get_number_at(16), "last": cyl.get_number_at(32)}
+                 {"first": cyl.get_number_at(0), "middle": cyl.get_number_at(15), "last": cyl.get_number_at(31)}
              """,
              parent="""
                  o = np.lexsort((data["mpg"], data["cyl"]))
@@ -287,15 +287,16 @@ def cases(Case):
              ours="""
                  t = sdata.number_list(data["gear"].tolist()).remove_duplicate_numbers(show="positions")
                  first, count = t.get_column("first position"), t.get_column("count")
-                 {"first of 3": first.get_number_at(1), "first of 5": first.get_number_at(3),
-                  "count of 4": count.get_number_at(2)}
+                 {"first of 3": first.get_number_at(0), "first of 5": first.get_number_at(2),
+                  "count of 4": count.get_number_at(1)}
              """,
              parent="""
                  u = np.unique_all(data["gear"].to_numpy())
-                 {"first of 3": u.indices[0] + 1, "first of 5": u.indices[2] + 1, "count of 4": u.counts[1]}
+                 {"first of 3": u.indices[0], "first of 5": u.indices[2], "count of 4": u.counts[1]}
              """, parent_label="NumPy unique_all", parent_tolerance=1e-12,
              r="""
-                 list(`first of 3` = match(3, gear), `first of 5` = match(5, gear), `count of 4` = sum(gear == 4))
+                 # R counts from 1; simplydata and NumPy from 0, so 1 is taken off
+                 list(`first of 3` = match(3, gear) - 1, `first of 5` = match(5, gear) - 1, `count of 4` = sum(gear == 4))
              """, r_tolerance=1e-12),
         Case("nums.change_angles_to", "AirPassengers: the month of each reading as an angle in degrees, wrapping round "
              "each year, run on smoothly; the last angle", "AirPassengers", "real data", option="remove_jumps=",
@@ -318,15 +319,16 @@ def cases(Case):
              "above 500 passengers", "AirPassengers", "real data",
              ours=_code(AIR_GRID, """
                  where = grid.find_positions_where(is_above=500)
-                 {"how many": where.count_rows(), "first year": where.get_column("row").get_number_at(1),
+                 {"how many": where.count_rows(), "first year": where.get_column("row").get_number_at(0),
                   "total of the months": where.get_column("column").find_total()}
              """),
              parent=_code(AIR_G, """
-                 w = np.argwhere(g > 500) + 1
+                 w = np.argwhere(g > 500)
                  {"how many": len(w), "first year": w[0, 0], "total of the months": w[:, 1].sum()}
              """), parent_label="NumPy argwhere", parent_tolerance=1e-12,
              r=_code(AIR_R, """
                  w <- which(g > 500, arr.ind = TRUE); w <- w[order(w[, 1], w[, 2]), , drop = FALSE]
+                 w <- w - 1  # R counts from 1; simplydata and NumPy from 0, so 1 is taken off
                  list(`how many` = nrow(w), `first year` = w[1, 1], `total of the months` = sum(w[, 2]))
              """), r_tolerance=1e-12),
         Case("grid.multiply_as_matrix_by", "iris: the cross-product grid of the four measurements (X'X); its trace "
@@ -334,7 +336,7 @@ def cases(Case):
              ours=f"""
                  m = data[{IRIS}].to_numpy()
                  product = sdata.number_grid(m.T.tolist()).multiply_as_matrix_by(m.tolist())
-                 {{"sepal length x petal width": product.get_number_at(row=1, column=4),
+                 {{"sepal length x petal width": product.get_number_at(row=0, column=3),
                   "trace": product.get_part("diagonal").find_total()}}
              """,
              parent=f"""
@@ -442,7 +444,7 @@ def cases(Case):
                  m = data[{IRIS}].to_numpy()
                  q = sdata.number_grid(m.tolist()).find_column_space()
                  projection = q.multiply_as_matrix_by(q.as_numpy().T.tolist())
-                 {{"directions": q.count_columns(), "first value": projection.get_number_at(row=1, column=1)}}
+                 {{"directions": q.count_columns(), "first value": projection.get_number_at(row=0, column=0)}}
              """,
              parent=f"""
                  from scipy import linalg
@@ -460,7 +462,7 @@ def cases(Case):
              ours=_code(AIR_GRID, """
                  table = grid.take_fourier_transform(show="all")
                  size = table.get_column("size")
-                 {"size at 0, 0": size.get_number_at(1), "size at 0, 1": size.get_number_at(2)}
+                 {"size at 0, 0": size.get_number_at(0), "size at 0, 1": size.get_number_at(1)}
              """),
              parent=_code(AIR_G, """
                  from scipy import fft
@@ -475,7 +477,7 @@ def cases(Case):
              "transform (orthonormal)", "AirPassengers", "real data",
              ours=_code(AIR_GRID, """
                  grid.take_cosine_transform()
-                 {"first": grid.get_number_at(row=1, column=1), "second": grid.get_number_at(row=1, column=2)}
+                 {"first": grid.get_number_at(row=0, column=0), "second": grid.get_number_at(row=0, column=1)}
              """),
              parent=_code(AIR_G, """
                  from scipy import fft
@@ -492,7 +494,7 @@ def cases(Case):
              ours=f"""
                  grid = sdata.number_grid(data[{IRIS}].to_numpy().tolist())
                  grid.take_inverse(closest_possible=True)
-                 {{"first": grid.get_number_at(row=1, column=1), "total": grid.get_all_numbers().find_total()}}
+                 {{"first": grid.get_number_at(row=0, column=0), "total": grid.get_all_numbers().find_total()}}
              """,
              parent=f"""
                  from scipy import linalg
@@ -522,7 +524,7 @@ def cases(Case):
                  x = np.asarray(data['passengers'], dtype=float); x = x - x.mean()
                  acov = [float(np.dot(x[:len(x) - k], x[k:]) / len(x)) for k in range(12)]
                  grid = sdata.number_grid(kind="toeplitz", first_column=acov)
-                 {"log determinant": grid.find_determinant(as_log=True), "corner": grid.get_number_at(row=12, column=1)}
+                 {"log determinant": grid.find_determinant(as_log=True), "corner": grid.get_number_at(row=11, column=0)}
              """,
              parent=_code(AIR_X, """
                  from scipy import linalg
@@ -541,7 +543,7 @@ def cases(Case):
                  x_grid, y_grid = sdata.make_coordinate_grids(x=data["wt"].head(4).tolist(),
                                                               y=data["hp"].head(4).tolist())
                  {"x total": x_grid.get_all_numbers().find_total(), "y total": y_grid.get_all_numbers().find_total(),
-                  "corner": y_grid.get_number_at(row=4, column=1)}
+                  "corner": y_grid.get_number_at(row=3, column=0)}
              """,
              parent="""
                  x_grid, y_grid = np.meshgrid(data["wt"].head(4), data["hp"].head(4))

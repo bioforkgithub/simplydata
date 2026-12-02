@@ -16,8 +16,8 @@ Rules shared by every word (the same as tables):
 * an "empty" value is NaN (missing). Summaries skip empty values and say how many.
 * a calculation with no answer (dividing by 0, the square root of a negative number,
   the log of 0) gives an empty value and a short note, never a crash or "inf".
-* positions count from 1, like people do and like charts do (chart.draw_lines([3, 5, 2])
-  puts the first number at x = 1). Python's [ ] (which counts from 0) is not used.
+* positions count from 0, as in Python: numbers[0] and numbers.get_number_at(0) are the first number,
+  -1 the last, and chart.draw_lines([3, 5, 2]) puts the first number at x = 0 (as matplotlib plot(y)).
 """
 
 from __future__ import annotations
@@ -41,6 +41,7 @@ import numpy as np
 
 from .._errors import MissingWordError, SimplydataError, friendly, old_word, other_name_error, suggest
 from .._errors import PickingError, SimplydataAttributeError, SimplydataTypeError, SimplydataValueError
+from .._errors import SimplydataIndexError
 from .._errors import _endless, plain_decimal
 
 HISTORY_LIMIT = 30  # how many steps undo() can take back
@@ -820,7 +821,7 @@ class BaseNumbers:
         raise SimplydataTypeError(
             f"{self._name} cannot take the format :{spec} as a whole (a Python list cannot either); one number can.\n"
             f"Each number formatted:  [f\"{{v:{spec}}}\" for v in {self._name}]\n"
-            f"One number formatted:   f\"{{{self._name}.get_number_at(1):{spec}}}\"")
+            f"One number formatted:   f\"{{{self._name}.get_number_at(0):{spec}}}\"")
 
     def __array__(self, dtype=None, copy=None):
         return np.array(self._values, dtype=dtype, copy=True)
@@ -843,6 +844,10 @@ class BaseNumbers:
     def __getitem__(self, position):
         mask = _yes_no_key(position)
         if mask is None:
+            from .numbers import NumberGrid, Numbers
+
+            if isinstance(self, (Numbers, NumberGrid)) and _index_key(position, self._values.ndim):
+                return self._python_index(position)  # numbers[0], numbers[-1], numbers[1:3], grid[0, 1]: as Python
             raise PickingError(self._picking_help())  # also a TypeError, as table[0]
         if mask.shape != self._values.shape:
             raise SimplydataValueError(
@@ -856,6 +861,23 @@ class BaseNumbers:
         print(f"Kept {int(kept.size)} of {amount(self._values.size)} where the yes or no values say yes{flat}; "
               f"{self._name} itself is unchanged (NumPy {self._name}[yes_no]).")
         return Numbers(kept)
+
+    def _python_index(self, key):
+        """numbers[0], numbers[-1], numbers[1:3], grid[0], grid[0, 1], grid[:, 2]: positions count from 0, as in Python
+        and NumPy. One number gives a plain Python number; a slice, a row or a column gives new numbers or a new grid
+        (a copy, as a Python list slice is)."""
+        try:
+            found = self._values[key]
+        except IndexError:
+            shape = self._values.shape
+            size = (f"{amount(shape[0])}" if len(shape) == 1 else
+                    f"{amount(shape[0], 'row')} and {amount(shape[1], 'column')}")
+            raise SimplydataIndexError(
+                f"{self._name}[{_key_text(key)}] is out of range: there are {size}, and positions count from 0, as in "
+                "Python (0 is the first, -1 the last).") from None
+        if isinstance(found, np.ndarray):
+            return self._wrap(found.copy())
+        return plain(found)
 
     @classmethod
     def _word_names(cls) -> list[str]:
@@ -917,6 +939,25 @@ class BaseNumbers:
             f"Steps are written with brackets, not with =.\n"
             f"Instead of {self._name}.{name} = ..., write a step such as {self._name}.add(5)"
         )
+
+
+def _key_text(key) -> str:
+    """0, -1, 1:3 or 0, 2 as written between the brackets."""
+    def one(k):
+        if isinstance(k, slice):
+            text = f"{'' if k.start is None else k.start}:{'' if k.stop is None else k.stop}"
+            return text + (f":{k.step}" if k.step is not None else "")
+        return str(k)
+
+    return ", ".join(one(k) for k in key) if isinstance(key, tuple) else one(key)
+
+
+def _index_key(key, ndim) -> bool:
+    """True for Python's own indexing: a whole number or a slice (on a grid also a pair of them, as NumPy g[0, 1])."""
+    def part(k):
+        return isinstance(k, slice) or (isinstance(k, (int, np.integer)) and not isinstance(k, (bool, np.bool_)))
+
+    return part(key) or (ndim == 2 and isinstance(key, tuple) and len(key) == 2 and all(part(k) for k in key))
 
 
 def _yes_no_key(key):

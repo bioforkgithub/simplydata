@@ -63,7 +63,7 @@ def test_a_second_y_axis_belongs_to_its_panel(capsys):
     chart = sdata.chart(sdata.get_example("weather")).draw_lines(x="month_number", y="temperature")
     chart.add_second_y("rain")
     drawn = chart.get_numbers_drawn()
-    assert set(drawn.get_column("panel")) == {1}
+    assert set(drawn.get_column("panel")) == {0}
     assert len(set(drawn.get_column("layer"))) == 2
 
 
@@ -163,14 +163,14 @@ def test_scales_drawn_are_matplotlibs_ranges(capsys):
 def test_scales_drawn_say_log_flipped_groups_and_dates(capsys):
     chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks").use_log_scale_y().flip_x()
     scales = chart.get_scales_drawn()
-    assert scales.get_cell_at(row=2, column="kind") == "log"
+    assert scales.get_cell_at(row=1, column="kind") == "log"
     assert scales.get_column("flipped") == [True, False]
     bars = sdata.chart(sdata.get_example("marks")).draw_bars(x="class", y="marks").get_scales_drawn()
-    assert bars.get_cell_at(row=1, column="kind") == "groups"
-    assert bars.get_cell_at(row=1, column="tick words") == "A, B, C"
+    assert bars.get_cell_at(row=0, column="kind") == "groups"
+    assert bars.get_cell_at(row=0, column="tick words") == "A, B, C"
     dates = sdata.chart(sdata.get_example("shop")).draw_lines(x="date", y="sales").get_scales_drawn()
-    assert dates.get_cell_at(row=1, column="kind") == "dates"
-    assert hasattr(dates.get_cell_at(row=1, column="low"), "year")
+    assert dates.get_cell_at(row=0, column="kind") == "dates"
+    assert hasattr(dates.get_cell_at(row=0, column="low"), "year")
 
 
 def test_scales_drawn_read_the_colour_scale(capsys):
@@ -178,20 +178,20 @@ def test_scales_drawn_read_the_colour_scale(capsys):
     chart = sdata.chart(sdata.get_example("island")).draw_contour(x="east", y="north", z="height")
     colour = _rows(chart.get_scales_drawn(), "scale", "colour")
     assert colour.count_rows() == 1
-    assert colour.get_cell_at(row=1, column="colours") == "viridis"
-    low, high = colour.get_cell_at(row=1, column="low"), colour.get_cell_at(row=1, column="high")
+    assert colour.get_cell_at(row=0, column="colours") == "viridis"
+    low, high = colour.get_cell_at(row=0, column="low"), colour.get_cell_at(row=0, column="high")
     assert low <= df["height"].min() and high >= df["height"].max()
     middle = sdata.chart(sdata.get_example("island")).draw_contour(x="east", y="north", z="height")
     middle.use_colour_scale("blue to red", middle=0, between=[-10, 140])  # a TwoSlopeNorm keeps its middle
-    assert _rows(middle.get_scales_drawn(), "scale", "colour").get_cell_at(row=1, column="middle") == 0
+    assert _rows(middle.get_scales_drawn(), "scale", "colour").get_cell_at(row=0, column="middle") == 0
 
 
 def test_shared_ranges_on_split_charts(capsys):
     chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
     chart.draw_one_chart_for_each_group_in("class")
     scales = chart.get_scales_drawn()
-    first_y = _rows(_rows(scales, "panel", 1), "scale", "y")
-    assert first_y.get_cell_at(row=1, column="shared with") == "2, 3"
+    first_y = _rows(_rows(scales, "panel", 0), "scale", "y")
+    assert first_y.get_cell_at(row=0, column="shared with") == "1, 2"
 
 
 # ---------------------------------------------------------------- get_size

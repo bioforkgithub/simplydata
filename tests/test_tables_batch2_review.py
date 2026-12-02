@@ -67,7 +67,7 @@ def test_equal_groups_and_cut_points_are_the_same_on_both(capsys):
         assert pa == pb
         if not isinstance(a, str):
             series = pd.Series(x, dtype="float64")
-            expected = pd.qcut(series, k, labels=False) + 1
+            expected = pd.qcut(series, k, labels=False)
             assert a["q"] == [None if pd.isna(v) else int(v) for v in expected]
 
 

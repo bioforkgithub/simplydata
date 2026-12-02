@@ -55,8 +55,8 @@ def cases(Case):
              "real data",
              ours="""
                  s = sdata.number_list(data["level"]).smooth()
-                 {"empty at the ends": s.count_empty_numbers(), "third year": s.get_number_at(3),
-                  "year 50": s.get_number_at(50)}
+                 {"empty at the ends": s.count_empty_numbers(), "third year": s.get_number_at(2),
+                  "year 50": s.get_number_at(49)}
              """,
              parent="""
                  m = data["level"].rolling(5, center=True).mean()
@@ -72,7 +72,7 @@ def cases(Case):
              'the first and last year (ends="mirror")', "Lake Huron", "real data", option='ends="mirror"',
              ours="""
                  s = sdata.number_list(data["level"]).smooth(ends="mirror")
-                 {"first year": s.get_number_at(1), "second year": s.get_number_at(2), "last year": s.get_number_at(98)}
+                 {"first year": s.get_number_at(0), "second year": s.get_number_at(1), "last year": s.get_number_at(97)}
              """,
              parent="""
                  from scipy import ndimage
@@ -89,7 +89,7 @@ def cases(Case):
              'the first and last year repeated (ends="reflect")', "Lake Huron", "real data", option='ends="reflect"',
              ours="""
                  s = sdata.number_list(data["level"]).smooth(ends="reflect")
-                 {"first year": s.get_number_at(1), "second year": s.get_number_at(2), "last year": s.get_number_at(98)}
+                 {"first year": s.get_number_at(0), "second year": s.get_number_at(1), "last year": s.get_number_at(97)}
              """,
              parent="""
                  from scipy import ndimage
@@ -105,7 +105,7 @@ def cases(Case):
         Case("nums.remove_trend", "the level of Lake Huron without its straight-line fall", "Lake Huron", "real data",
              ours="""
                  d = sdata.number_list(data["level"]).remove_trend()
-                 {"first year": d.get_number_at(1), "last year": d.get_number_at(98), "total": d.find_total()}
+                 {"first year": d.get_number_at(0), "last year": d.get_number_at(97), "total": d.find_total()}
              """,
              parent="""
                  from scipy import signal
@@ -120,9 +120,9 @@ def cases(Case):
              "AirPassengers", "real data",
              ours=_join(AIR, """
                  t.add_trend_and_season("passengers", sorted_by="month", repeats_every="year")
-                 {"trend, January 1949": t.get_cell_at(row=1, column="passengers_trend"),
-                  "season, July 1955": t.get_cell_at(row=79, column="passengers_season"),
-                  "rest, December 1960": t.get_cell_at(row=144, column="passengers_rest")}
+                 {"trend, January 1949": t.get_cell_at(row=0, column="passengers_trend"),
+                  "season, July 1955": t.get_cell_at(row=78, column="passengers_season"),
+                  "rest, December 1960": t.get_cell_at(row=143, column="passengers_rest")}
              """),
              parent="""
                  from statsmodels.tsa.seasonal import STL
@@ -142,9 +142,9 @@ def cases(Case):
              "Lake Huron", "real data",
              ours="""
                  r = sdata.number_list(data["level"]).find_autocorrelation()
-                 {"rows back": r.count_rows(), "1 year back": r.get_cell_at(row=1, column="correlation"),
-                  "2 years back": r.get_cell_at(row=2, column="correlation"),
-                  "Ljung-Box statistic": r.get_cell_at(row=1, column="Ljung-Box statistic")}
+                 {"rows back": r.count_rows(), "1 year back": r.get_cell_at(row=0, column="correlation"),
+                  "2 years back": r.get_cell_at(row=1, column="correlation"),
+                  "Ljung-Box statistic": r.get_cell_at(row=0, column="Ljung-Box statistic")}
              """,
              parent="""
                  from statsmodels.stats.diagnostic import acorr_ljungbox
@@ -163,9 +163,9 @@ def cases(Case):
              "Lake Huron", "real data", ours_r=("urca", "tseries"),
              ours="""
                  r = sdata.table(data).check_steady_over_time("level", sorted_by="year")
-                 {"ADF statistic": r.get_cell_at(row=1, column="statistic"),
-                  "ADF p-value": r.get_cell_at(row=1, column="p-value"),
-                  "KPSS statistic": r.get_cell_at(row=2, column="statistic")}
+                 {"ADF statistic": r.get_cell_at(row=0, column="statistic"),
+                  "ADF p-value": r.get_cell_at(row=0, column="p-value"),
+                  "KPSS statistic": r.get_cell_at(row=1, column="statistic")}
              """,
              r="""
                  lags <- trunc((length(level) - 1)^(1/3))
@@ -179,8 +179,8 @@ def cases(Case):
              "Lake Huron", "real data", ours_r=("changepoint",),
              ours="""
                  r = sdata.table(data).find_change_points_in("level", sorted_by="year")
-                 {"pieces": r.count_rows(), "first piece ends": r.get_cell_at(row=1, column="to"),
-                  "average of the first piece": r.get_cell_at(row=1, column="average")}
+                 {"pieces": r.count_rows(), "first piece ends": r.get_cell_at(row=0, column="to"),
+                  "average of the first piece": r.get_cell_at(row=0, column="average")}
              """,
              r="""
                  s <- stats::mad(diff(level)) / sqrt(2)
@@ -193,9 +193,9 @@ def cases(Case):
              "AirPassengers", "real data", ours_r=("forecast",),
              ours="""
                  r = sdata.number_list(data["passengers"]).forecast(steps_ahead=12, repeats_every=12)
-                 {"January 1961": r.get_cell_at(row=1, column="forecast"),
-                  "January 1961, 95 % low": r.get_cell_at(row=1, column="forecast 95 % prediction low"),
-                  "December 1961": r.get_cell_at(row=12, column="forecast")}
+                 {"January 1961": r.get_cell_at(row=0, column="forecast"),
+                  "January 1961, 95 % low": r.get_cell_at(row=0, column="forecast 95 % prediction low"),
+                  "December 1961": r.get_cell_at(row=11, column="forecast")}
              """,
              r="""
                  f <- forecast::forecast(stats::HoltWinters(stats::ts(passengers, frequency = 12)), h = 12, level = 95)
@@ -205,8 +205,8 @@ def cases(Case):
              "real data", ours_r=("forecast",),
              ours=_join(AIR, """
                  r = t.compare_forecasts_for("passengers", sorted_by="month", repeats_every="year")
-                 {"best MASE": r.get_cell_at(row=1, column="MASE"), "worst MASE": r.get_cell_at(row=4, column="MASE"),
-                  "best MAE": r.get_cell_at(row=1, column="MAE")}
+                 {"best MASE": r.get_cell_at(row=0, column="MASE"), "worst MASE": r.get_cell_at(row=3, column="MASE"),
+                  "best MAE": r.get_cell_at(row=0, column="MAE")}
              """),
              r="""
                  y <- stats::ts(passengers[1:132], frequency = 12); test <- passengers[133:144]
@@ -220,18 +220,18 @@ def cases(Case):
              "Seatbelts", "real data",
              ours="""
                  r = sdata.number_list(data["drivers"]).find_each_peak_that(apart=6)
-                 {"peaks": r.count_rows(), "first peak": r.get_cell_at(row=1, column="position"),
-                  "its width": r.get_cell_at(row=1, column="width")}
+                 {"peaks": r.count_rows(), "first peak": r.get_cell_at(row=0, column="position"),
+                  "its width": r.get_cell_at(row=0, column="width")}
              """,
              parent="""
                  from scipy import signal
                  y = data["drivers"].to_numpy(dtype=float)
                  p, _ = signal.find_peaks(y, distance=6)
-                 {"peaks": len(p), "first peak": p[0] + 1, "its width": signal.peak_widths(y, p, rel_height=0.5)[0][0]}
+                 {"peaks": len(p), "first peak": p[0], "its width": signal.peak_widths(y, p, rel_height=0.5)[0][0]}
              """, parent_label="SciPy find_peaks(distance=6) and peak_widths", parent_tolerance=1e-12,
              r="""
                  p <- pracma::findpeaks(drivers, minpeakdistance = 6, sortstr = FALSE)
-                 list(peaks = nrow(p), `first peak` = min(p[, 2]))
+                 list(peaks = nrow(p), `first peak` = min(p[, 2]) - 1)  # R counts from 1, simplydata and SciPy from 0
              """, r_packages=("pracma",), r_tolerance=0.0,
              note="pracma::findpeaks keeps the higher of two close peaks first, as SciPy's distance= does."),
         Case("nums.find_each_dip_that", "the level of Lake Huron: the lowest years, dips at least 5 years apart",
@@ -239,33 +239,33 @@ def cases(Case):
              ours="""
                  r = sdata.number_list(data["level"]).find_each_dip_that(apart=5)
                  {"dips": r.count_rows(), "lowest dip": r.get_column("value").find_smallest(),
-                  "first dip": r.get_cell_at(row=1, column="position")}
+                  "first dip": r.get_cell_at(row=0, column="position")}
              """,
              parent="""
                  from scipy import signal
                  y = data["level"].to_numpy(dtype=float)
                  d, _ = signal.find_peaks(-y, distance=5)
-                 {"dips": len(d), "lowest dip": y[d].min(), "first dip": d[0] + 1}
+                 {"dips": len(d), "lowest dip": y[d].min(), "first dip": d[0]}
              """, parent_label="SciPy find_peaks on minus the level", parent_tolerance=0.0),
         Case("table.find_each_dip_that", "the air passengers: the dips at least 6 months apart", "AirPassengers",
              "real data",
              ours=_join(AIR, """
                  r = t.find_each_dip_that("passengers", apart=6)
-                 {"dips": r.count_rows(), "first dip": r.get_cell_at(row=1, column="position"),
+                 {"dips": r.count_rows(), "first dip": r.get_cell_at(row=0, column="position"),
                   "lowest dip": r.get_column("value").find_smallest()}
              """),
              parent="""
                  from scipy import signal
                  y = data["passengers"].to_numpy(dtype=float)
                  d, _ = signal.find_peaks(-y, distance=6)
-                 {"dips": len(d), "first dip": d[0] + 1, "lowest dip": y[d].min()}
+                 {"dips": len(d), "first dip": d[0], "lowest dip": y[d].min()}
              """, parent_label="SciPy find_peaks on minus the passengers", parent_tolerance=0.0),
         # ---- spectra
         Case("table.find_spectrum_of", "the level of Lake Huron: the periodogram, per year", "Lake Huron", "real data",
              ours="""
                  r = sdata.table(data).find_spectrum_of("level", sorted_by="year")
-                 {"frequencies": r.count_rows(), "power at 1 / 98 per year": r.get_cell_at(row=2, column="power"),
-                  "power at 10 / 98 per year": r.get_cell_at(row=11, column="power")}
+                 {"frequencies": r.count_rows(), "power at 1 / 98 per year": r.get_cell_at(row=1, column="power"),
+                  "power at 10 / 98 per year": r.get_cell_at(row=10, column="power")}
              """,
              parent="""
                  from scipy import signal
@@ -283,7 +283,7 @@ def cases(Case):
              "Seatbelts", "real data",
              ours="""
                  r = sdata.number_list(data["drivers"]).find_spectrum()
-                 {"power at 1 / 12 per month": r.get_cell_at(row=17, column="power")}
+                 {"power at 1 / 12 per month": r.get_cell_at(row=16, column="power")}
              """,
              parent="""
                  from scipy import signal
@@ -300,7 +300,7 @@ def cases(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).spectrum("level", sorted_by="year")
              """, """
-                 {"points": drawn.count_rows(), "first power drawn": drawn.get_cell_at(row=1, column="y"),
+                 {"points": drawn.count_rows(), "first power drawn": drawn.get_cell_at(row=0, column="y"),
                   "labels": len(f["texts"][1])}
              """, facts="the labels written on the chart"),
              parent="""
@@ -315,7 +315,7 @@ def cases(Case):
                  chart = sdata.chart(data).spectrum_over_time("drivers", window=48)
              """, """
                  # row 2: the cells go piece by piece along the lowest frequency first, as SciPy's p.ravel() does
-                 {"cells": drawn.count_rows(), "first cell (decibels)": drawn.get_cell_at(row=2, column="value")}
+                 {"cells": drawn.count_rows(), "first cell (decibels)": drawn.get_cell_at(row=1, column="value")}
              """),
              parent="""
                  import numpy as np
@@ -329,7 +329,7 @@ def cases(Case):
              "Lake Huron", "real data",
              ours="""
                  s = sdata.number_list(data["level"]).keep_each_frequency_that(is_below=0.1, time_step=1)
-                 {"first year": s.get_number_at(1), "year 50": s.get_number_at(50)}
+                 {"first year": s.get_number_at(0), "year 50": s.get_number_at(49)}
              """,
              parent="""
                  from scipy import signal
@@ -342,7 +342,7 @@ def cases(Case):
              ours="""
                  s = sdata.number_list(data["drivers"]).remove_each_frequency_that(is_equal_to=1, time_step=1 / 12,
                                                                               width=0.1)
-                 {"first month": s.get_number_at(1), "month 100": s.get_number_at(100)}
+                 {"first month": s.get_number_at(0), "month 100": s.get_number_at(99)}
              """,
              parent="""
                  from scipy import signal
@@ -355,7 +355,7 @@ def cases(Case):
              ours="""
                  t = sdata.table(data)
                  t.add_filtered_column("slow", from_column="level", keep_below=0.1, sorted_by="year")
-                 {"1875": t.get_cell_at(row=1, column="slow"), "1924": t.get_cell_at(row=50, column="slow")}
+                 {"1875": t.get_cell_at(row=0, column="slow"), "1924": t.get_cell_at(row=49, column="slow")}
              """,
              parent="""
                  from scipy import signal
@@ -369,8 +369,8 @@ def cases(Case):
              ours="""
                  f = sdata.frequency_filter(keep_below=10, time_step=0.005)
                  t, g = f.table(), f.frequency_response(between=[10, 20], how_many=2)
-                 {"b0": t.get_cell_at(row=1, column="numerator"), "a1": t.get_cell_at(row=2, column="denominator"),
-                  "a4": t.get_cell_at(row=5, column="denominator"), "gain at 10": g.get_cell_at(row=1, column="gain"),
+                 {"b0": t.get_cell_at(row=0, column="numerator"), "a1": t.get_cell_at(row=1, column="denominator"),
+                  "a4": t.get_cell_at(row=4, column="denominator"), "gain at 10": g.get_cell_at(row=0, column="gain"),
                   "numerator total / denominator total": t.get_column("numerator").find_total()
                   / t.get_column("denominator").find_total()}
              """,
@@ -392,7 +392,7 @@ def cases(Case):
         Case("nums.find_envelope", "the Lake Huron level about its average: the envelope", "Lake Huron", "real data",
              ours="""
                  e = sdata.number_list(data["level"]).remove_trend(test_method="average").find_envelope()
-                 {"first year": e.get_number_at(1), "year 50": e.get_number_at(50)}
+                 {"first year": e.get_number_at(0), "year 50": e.get_number_at(49)}
              """,
              parent="""
                  import numpy as np
@@ -410,8 +410,8 @@ def cases(Case):
              ours="""
                  t = sdata.table(data)
                  t.add_envelope_column("envelope", from_column="drivers", sorted_by="month")
-                 {"first month": t.get_cell_at(row=1, column="envelope"),
-                  "month 100": t.get_cell_at(row=100, column="envelope")}
+                 {"first month": t.get_cell_at(row=0, column="envelope"),
+                  "month 100": t.get_cell_at(row=99, column="envelope")}
              """,
              parent="""
                  import numpy as np
@@ -428,9 +428,9 @@ def cases(Case):
              "Lake Huron", "real data",
              ours="""
                  r = sdata.number_list(data["level"]).take_fourier_transform()
-                 {"frequencies": r.count_rows(), "size at 0": r.get_cell_at(row=1, column="size"),
-                  "size at 1 / 98": r.get_cell_at(row=2, column="size"),
-                  "phase at 1 / 98": r.get_cell_at(row=2, column="phase")}
+                 {"frequencies": r.count_rows(), "size at 0": r.get_cell_at(row=0, column="size"),
+                  "size at 1 / 98": r.get_cell_at(row=1, column="size"),
+                  "phase at 1 / 98": r.get_cell_at(row=1, column="phase")}
              """,
              parent="""
                  import numpy as np
@@ -447,7 +447,7 @@ def cases(Case):
              "real data",
              ours="""
                  back = sdata.find_inverse_fourier_transform(sdata.number_list(data["level"]).take_fourier_transform())
-                 {"count": back.count(), "first year": back.get_number_at(1), "last year": back.get_number_at(98)}
+                 {"count": back.count(), "first year": back.get_number_at(0), "last year": back.get_number_at(97)}
              """,
              parent="""
                  {"count": len(data), "first year": data["level"].iloc[0], "last year": data["level"].iloc[-1]}
@@ -456,7 +456,7 @@ def cases(Case):
              "real data",
              ours="""
                  c = sdata.number_list(data["passengers"]).convolve_with([1, 2, 1])
-                 {"count": c.count(), "first": c.get_number_at(1), "number 100": c.get_number_at(100)}
+                 {"count": c.count(), "first": c.get_number_at(0), "number 100": c.get_number_at(99)}
              """,
              parent="""
                  import numpy as np
@@ -470,7 +470,7 @@ def cases(Case):
         Case("nums.deconvolve_by", "the air passengers divided by 1 + 0.5 z^-1", "AirPassengers", "real data",
              ours="""
                  q = sdata.number_list(data["passengers"]).deconvolve_by([1, 0.5])
-                 {"count": q.count(), "first": q.get_number_at(1), "number 100": q.get_number_at(100)}
+                 {"count": q.count(), "first": q.get_number_at(0), "number 100": q.get_number_at(99)}
              """,
              parent="""
                  from scipy import signal
@@ -486,7 +486,7 @@ def cases(Case):
              "real data",
              ours="""
                  r = sdata.number_list(data["passengers"]).change_time_step(to=2, time_step=1)
-                 {"count": r.count(), "first": r.get_number_at(1), "number 30": r.get_number_at(30)}
+                 {"count": r.count(), "first": r.get_number_at(0), "number 30": r.get_number_at(29)}
              """,
              parent="""
                  from scipy import signal
@@ -497,7 +497,7 @@ def cases(Case):
              "closed form",
              ours="""
                  w = sdata.make_wave("square", frequency=5, time_step=0.01, how_many=100)
-                 {"first": w.get_number_at(1), "number 11": w.get_number_at(11), "total": w.find_total()}
+                 {"first": w.get_number_at(0), "number 11": w.get_number_at(10), "total": w.find_total()}
              """,
              published={"first": (1.0, 0.0, CLOSED_FORM), "number 11": (-1.0, 0.0, CLOSED_FORM),
                         "total": (0.0, 0.0, CLOSED_FORM)},
@@ -511,7 +511,7 @@ def cases(Case):
         Case("sdata.make_window_shape", "the symmetric Hann window of 64 weights", "closed form (no data)", "closed form",
              ours="""
                  w = sdata.make_window_shape("hann", how_many=64)
-                 {"first": w.get_number_at(1), "number 32": w.get_number_at(32), "total": w.find_total()}
+                 {"first": w.get_number_at(0), "number 32": w.get_number_at(31), "total": w.find_total()}
              """,
              published={"first": (0.0, 1e-15, CLOSED_FORM), "total": (31.5, 1e-12, CLOSED_FORM + ": (64 - 1) / 2")},
              parent="""
@@ -527,8 +527,8 @@ def cases(Case):
         Case("sdata.system", "2 / (2 s^2 + 4 s + 10) is written as 1 / (s^2 + 2 s + 5)", "closed form (no data)", "closed form",
              ours="""
                  t = sdata.system("2 / (2*s**2 + 4*s + 10)").table()
-                 {"top": t.get_cell_at(row=3, column="numerator"), "s": t.get_cell_at(row=2, column="denominator"),
-                  "constant": t.get_cell_at(row=3, column="denominator")}
+                 {"top": t.get_cell_at(row=2, column="numerator"), "s": t.get_cell_at(row=1, column="denominator"),
+                  "constant": t.get_cell_at(row=2, column="denominator")}
              """,
              published={"top": (1.0, 1e-15, CLOSED_FORM), "s": (2.0, 1e-15, CLOSED_FORM),
                         "constant": (5.0, 1e-15, CLOSED_FORM)}),
@@ -536,8 +536,8 @@ def cases(Case):
              "closed form (no data)", "closed form",
              ours="""
                  r = sdata.system("1 / (s**2 + 2*s + 5)").step_response(until=10)
-                 {"at time 10 / 199 x 31": r.get_cell_at(row=32, column="output"),
-                  "at time 10": r.get_cell_at(row=200, column="output")}
+                 {"at time 10 / 199 x 31": r.get_cell_at(row=31, column="output"),
+                  "at time 10": r.get_cell_at(row=199, column="output")}
              """,
              published={"at time 10 / 199 x 31": (STEP(10 / 199 * 31), 1e-7, STEP_FORM),
                         "at time 10": (STEP(10.0), 1e-7, STEP_FORM)},
@@ -552,8 +552,8 @@ def cases(Case):
              "closed form (no data)", "closed form",
              ours="""
                  r = sdata.system("1 / (s**2 + 2*s + 5)").impulse_response(until=10)
-                 {"at time 10 / 199 x 31": r.get_cell_at(row=32, column="output"),
-                  "at time 10": r.get_cell_at(row=200, column="output")}
+                 {"at time 10 / 199 x 31": r.get_cell_at(row=31, column="output"),
+                  "at time 10": r.get_cell_at(row=199, column="output")}
              """,
              published={"at time 10 / 199 x 31": (IMPULSE(10 / 199 * 31), 1e-7, IMPULSE_FORM),
                         "at time 10": (IMPULSE(10.0), 1e-7, IMPULSE_FORM)},
@@ -568,8 +568,8 @@ def cases(Case):
              ours="""
                  r = sdata.system("1 / (5*s + 1)").response_to(sdata.number_list(data["level"]),
                                                              time_points=sdata.number_list(data["year"]))
-                 {"output after 1 year": r.get_cell_at(row=2, column="output"),
-                  "output in 1972": r.get_cell_at(row=98, column="output")}
+                 {"output after 1 year": r.get_cell_at(row=1, column="output"),
+                  "output in 1972": r.get_cell_at(row=97, column="output")}
              """,
              parent="""
                  from scipy import signal
@@ -587,8 +587,8 @@ def cases(Case):
         Case("system.frequency_response", "1 / (s^2 + 2 s + 5) at 1 radian per second", "closed form (no data)", "closed form",
              ours="""
                  r = sdata.system("1 / (s**2 + 2*s + 5)").frequency_response(between=[1, 10], how_many=2)
-                 {"gain at 1": r.get_cell_at(row=1, column="gain"),
-                  "phase at 1": r.get_cell_at(row=1, column="phase (degrees)")}
+                 {"gain at 1": r.get_cell_at(row=0, column="gain"),
+                  "phase at 1": r.get_cell_at(row=0, column="phase (degrees)")}
              """,
              published={"gain at 1": (20 ** -0.5, 1e-12, CLOSED_FORM + ": 1 / sqrt(16 + 4)"),
                         "phase at 1": (-26.56505117707799, 1e-10, CLOSED_FORM + ": -atan(2 / 4) in degrees")},
@@ -599,9 +599,9 @@ def cases(Case):
         Case("system.poles", "1 / (s^2 + 2 s + 5): poles -1 +/- 2i", "closed form (no data)", "closed form",
              ours="""
                  r = sdata.system("1 / (s**2 + 2*s + 5)").poles()
-                 {"real part": r.get_cell_at(row=1, column="real part"),
-                  "damping ratio": r.get_cell_at(row=1, column="damping ratio"),
-                  "natural frequency": r.get_cell_at(row=1, column="natural frequency")}
+                 {"real part": r.get_cell_at(row=0, column="real part"),
+                  "damping ratio": r.get_cell_at(row=0, column="damping ratio"),
+                  "natural frequency": r.get_cell_at(row=0, column="natural frequency")}
              """,
              published={"real part": (-1.0, 1e-12, CLOSED_FORM), "damping ratio": (5 ** -0.5, 1e-12, CLOSED_FORM),
                         "natural frequency": (5 ** 0.5, 1e-12, CLOSED_FORM)},
@@ -612,7 +612,7 @@ def cases(Case):
         Case("system.zeros", "(s + 1) / (s^2 + 2 s + 5): one zero at -1", "closed form (no data)", "closed form",
              ours="""
                  r = sdata.system("(s + 1) / (s**2 + 2*s + 5)").zeros()
-                 {"zeros": r.count_rows(), "real part": r.get_cell_at(row=1, column="real part")}
+                 {"zeros": r.count_rows(), "real part": r.get_cell_at(row=0, column="real part")}
              """,
              published={"zeros": (1, 0, CLOSED_FORM), "real part": (-1.0, 1e-12, CLOSED_FORM)}),
         Case("system.is_stable", "1 / (s^2 + 4) rings for ever: poles on the axis are not stable", "closed form (no data)",
@@ -634,7 +634,7 @@ def cases(Case):
         Case("system.in_steps", "1 / (s + 1) in steps of 0.1 (zero order hold)", "closed form (no data)", "closed form",
              ours="""
                  t = sdata.system("1 / (s + 1)").in_steps(time_step=0.1).table()
-                 {"top": t.get_cell_at(row=2, column="numerator"), "pole": -t.get_cell_at(row=2, column="denominator")}
+                 {"top": t.get_cell_at(row=1, column="numerator"), "pole": -t.get_cell_at(row=1, column="denominator")}
              """,
              published={"top": (0.09516258196404048, 1e-12, CLOSED_FORM + ": 1 - exp(-0.1)"),
                         "pole": (0.9048374180359595, 1e-12, CLOSED_FORM + ": exp(-0.1)")},
@@ -645,21 +645,21 @@ def cases(Case):
         Case("system.then", "1 / (s + 1), then 1 / (s + 2): 1 / (s^2 + 3 s + 2)", "closed form (no data)", "closed form",
              ours="""
                  t = sdata.system("1 / (s + 1)").then(sdata.system("1 / (s + 2)")).table()
-                 {"s": t.get_cell_at(row=2, column="denominator"), "constant": t.get_cell_at(row=3, column="denominator")}
+                 {"s": t.get_cell_at(row=1, column="denominator"), "constant": t.get_cell_at(row=2, column="denominator")}
              """,
              published={"s": (3.0, 1e-15, CLOSED_FORM), "constant": (2.0, 1e-15, CLOSED_FORM)}),
         Case("system.add", "1 / (s + 1) and 1 / (s + 2) side by side: (2 s + 3) / (s^2 + 3 s + 2)", "closed form (no data)",
              "closed form",
              ours="""
                  t = sdata.system("1 / (s + 1)").add(sdata.system("1 / (s + 2)")).table()
-                 {"top s": t.get_cell_at(row=2, column="numerator"),
-                  "top constant": t.get_cell_at(row=3, column="numerator")}
+                 {"top s": t.get_cell_at(row=1, column="numerator"),
+                  "top constant": t.get_cell_at(row=2, column="numerator")}
              """,
              published={"top s": (2.0, 1e-15, CLOSED_FORM), "top constant": (3.0, 1e-15, CLOSED_FORM)}),
         Case("system.with_feedback", "1 / (s^2 + 2 s + 5) in a loop: 1 / (s^2 + 2 s + 6)", "closed form (no data)", "closed form",
              ours="""
                  t = sdata.system("1 / (s**2 + 2*s + 5)").with_feedback().table()
-                 {"constant": t.get_cell_at(row=3, column="denominator")}
+                 {"constant": t.get_cell_at(row=2, column="denominator")}
              """,
              published={"constant": (6.0, 1e-15, CLOSED_FORM)}),
         Case("system.table", "(s + 1) / (s^2 + 2 s + 5) as numbers, and in state space", "closed form (no data)", "closed form",
@@ -667,7 +667,7 @@ def cases(Case):
                  system = sdata.system("(s + 1) / (s**2 + 2*s + 5)")
                  t = system.table()
                  ss = system.table(form="state space")
-                 {"top s^2": t.get_cell_at(row=1, column="numerator"), "rows of A, B, C, D": ss.count_rows()}
+                 {"top s^2": t.get_cell_at(row=0, column="numerator"), "rows of A, B, C, D": ss.count_rows()}
              """,
              published={"top s^2": (0.0, 0, CLOSED_FORM), "rows of A, B, C, D": (9, 0, "4 + 2 + 2 + 1 numbers")}),
         Case("system.chart", "the Bode chart of 1 / (s^2 + 2 s + 5): its first gain is SciPy's", "closed form (no data)",
@@ -676,9 +676,9 @@ def cases(Case):
                  import math
                  chart = sdata.system("1 / (s**2 + 2*s + 5)").chart()
              """, """
-                 gain = drawn.keep_rows_where("panel", is_equal_to=1)   # panel 1 of a Bode chart is the gain, 2 the phase
-                 w = gain.get_cell_at(row=1, column="x")
-                 first = gain.get_cell_at(row=1, column="y")
+                 gain = drawn.keep_rows_where("panel", is_equal_to=0)   # panel 0 of a Bode chart is the gain, 1 the phase
+                 w = gain.get_cell_at(row=0, column="x")
+                 first = gain.get_cell_at(row=0, column="y")
                  exact = -10 * math.log10((5 - w ** 2) ** 2 + (2 * w) ** 2)   # 20 log10 |1 / (5 - w^2 + 2 i w)|
                  {"frequencies": gain.count_rows(), "first gain (decibels)": first,
                   "first gain minus its closed form": first - exact}
@@ -698,7 +698,7 @@ def cases(Case):
                  chart = sdata.chart(data).autocorrelation_bars("level", sorted_by="year")
              """, """
                  sticks = drawn.keep_rows_where("kind", is_equal_to="dot")   # one dot on the top of each stick
-                 {"sticks": sticks.count_rows(), "1 year back": sticks.get_cell_at(row=1, column="y")}
+                 {"sticks": sticks.count_rows(), "1 year back": sticks.get_cell_at(row=0, column="y")}
              """),
              parent="""
                  from statsmodels.tsa.stattools import acf
@@ -715,9 +715,9 @@ def cases(Case):
              """, """
                  sticks = drawn.keep_rows_where("kind", is_equal_to="dot")   # one dot on the top of each stick
                  count = sticks.count_rows()
-                 shift_0 = sticks.keep_rows_where("x", is_equal_to=0).get_cell_at(row=1, column="y")
+                 shift_0 = sticks.keep_rows_where("x", is_equal_to=0).get_cell_at(row=0, column="y")
                  sticks.undo()
-                 shift_1 = sticks.keep_rows_where("x", is_equal_to=1).get_cell_at(row=1, column="y")
+                 shift_1 = sticks.keep_rows_where("x", is_equal_to=1).get_cell_at(row=0, column="y")
                  {"sticks": count, "shift 0": shift_0, "shift 1": shift_1}
              """),
              r="""
@@ -730,8 +730,8 @@ def cases(Case):
                  chart = sdata.chart(data).lag_dots("level", sorted_by="year")
              """, """
                  dots = drawn.keep_rows_where("kind", is_equal_to="dot")
-                 {"dots": dots.count_rows(), "first dot x": dots.get_cell_at(row=1, column="x"),
-                  "first dot y": dots.get_cell_at(row=1, column="y")}
+                 {"dots": dots.count_rows(), "first dot x": dots.get_cell_at(row=0, column="x"),
+                  "first dot y": dots.get_cell_at(row=0, column="y")}
              """),
              parent="""
                  {"dots": len(data) - 1, "first dot x": data["level"].iloc[0], "first dot y": data["level"].iloc[1]}
@@ -742,7 +742,7 @@ def cases(Case):
                  chart = sdata.chart(data).draw_lines(x="month", y="drivers").peak_dots(apart=6)
              """, """
                  dots = drawn.keep_rows_where("kind", is_equal_to="dot")
-                 {"dots": dots.count_rows(), "first dot (month)": dots.get_cell_at(row=1, column="x"),
+                 {"dots": dots.count_rows(), "first dot (month)": dots.get_cell_at(row=0, column="x"),
                   "highest": dots.get_column("y").find_biggest()}
              """),
              parent="""
@@ -757,9 +757,9 @@ def cases(Case):
                  chart = t.start_chart().draw_lines(x="month", y="passengers").forecast(steps_ahead=12,
                                                                                        repeats_every="year")
              """, """
-                 # layer 2: the forecast line (layer 1 is the passengers, layer 3 the band); neither line has a name
-                 ahead = drawn.keep_rows_where("layer", is_equal_to=2)
-                 {"months drawn": ahead.count_rows(), "January 1961": ahead.get_cell_at(row=1, column="y"),
+                 # layer 1: the forecast line (layer 0 is the passengers, layer 2 the band); neither line has a name
+                 ahead = drawn.keep_rows_where("layer", is_equal_to=1)
+                 {"months drawn": ahead.count_rows(), "January 1961": ahead.get_cell_at(row=0, column="y"),
                   "December 1961": ahead.get_cell_at(row="last", column="y")}
              """)),
              r="""
@@ -771,10 +771,10 @@ def cases(Case):
              ours=_join(AIR, _ours_drawn("""
                  chart = t.start_chart().trend_and_season(x="month", y="passengers", repeats_every="year")
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 # panel 2: the panels are drawn top to bottom as the column, its trend, its season and the rest
-                 trend = drawn.keep_rows_where("panel", is_equal_to=2)
-                 {"panels": panels, "trend, January 1949": trend.get_cell_at(row=1, column="y"),
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 # panel 1: the panels are drawn top to bottom as the column, its trend, its season and the rest
+                 trend = drawn.keep_rows_where("panel", is_equal_to=1)
+                 {"panels": panels, "trend, January 1949": trend.get_cell_at(row=0, column="y"),
                   "trend, December 1960": trend.get_cell_at(row="last", column="y")}
              """)),
              parent="""

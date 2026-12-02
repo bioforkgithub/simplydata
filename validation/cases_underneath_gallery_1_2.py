@@ -466,7 +466,7 @@ def _lines_cases(Case):
              "total ozone": sum(row["y"] for row in points if row["y"] == row["y"])}
         """), _library("""
             fig, ax = plt.subplots()
-            line, = ax.plot(np.arange(1, len(data) + 1), data["Ozone"], linewidth=2)
+            line, = ax.plot(np.arange(len(data)), data["Ozone"], linewidth=2)
             y = np.asarray(line.get_ydata(), dtype=float)
         """, """
             {"points": len(y), "empty points": int(np.isnan(y).sum()), "total ozone": np.nansum(y)}
@@ -819,7 +819,7 @@ def _more_option_cases(Case):
             # which edges are long enough to carry their number depends on the size of the letters, so the numbers
             # written are checked against the heights of the edges, not counted
             written = chart.get_text_drawn().keep_rows_where("part", is_equal_to="note").as_list()
-            filled = bands.keep_rows_where("layer", is_equal_to=1)  # the bands; layer 2 holds their edges
+            filled = bands.keep_rows_where("layer", is_equal_to=0)  # the bands; layer 1 holds their edges
             {"bands": filled.count_different_values_in("value"), "some written": float(len(written) > 0),
              "each the height of an edge": float(all(any(abs(float(row["text"]) - h) < 1e-9 for h in heights)
                                                      for row in written))}

@@ -972,8 +972,8 @@ class BaseChart:
 
         One row per drawn point, in layers: each line, group of dots, set of bars, band, set of
         stems or error bars is one layer. The columns:
-          panel   the chart number (1 unless the chart is split into several)
-          layer   the layer number on that chart
+          panel   the chart number, counting from 0 as in Python (0 unless the chart is split into several)
+          layer   the layer number on that chart, from 0
           kind    "line", "dot", "bar", "band", "stem", "error bar", "segment", "rectangle",
                   "cell" (a heat map square), "slice" (a pie slice) or "shape"
           series  the name of the layer in the legend (empty when it has none)

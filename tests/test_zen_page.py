@@ -158,7 +158,7 @@ def _check_rows_and_columns():
     import simplydata as sdata
 
     table = sdata.get_example("marks")
-    assert list(table)[0] == table.get_row(1) and [row for row in table] == list(table)
+    assert list(table)[0] == table.get_row(0) and [row for row in table] == list(table)
     try:  # dict(table) could mean the columns or the rows: it stops and shows both (refuse to guess)
         dict(table)
     except TypeError as stop:
@@ -180,7 +180,7 @@ def _check_builtin_errors():
     table = sdata.get_example("marks")
     for call, kind in ((lambda: table.get_column("markz"), KeyError), (lambda: sdata.formula("x +* 2"), ValueError),
                        (lambda: sdata.table(42), TypeError), (lambda: sdata.table("no_such_file.csv"), FileNotFoundError),
-                       (lambda: table.get_row(999), IndexError)):
+                       (lambda: table.get_row(998), IndexError)):
         with pytest.raises(kind) as caught:
             call()
         assert isinstance(caught.value, sdata.SimplydataError)
@@ -201,7 +201,7 @@ def _check_one_row_cell():
     import simplydata as sdata
 
     result = sdata.get_example("marks").compare_averages_of("marks", for_each_group_in="class")
-    assert result.get_cell_at("p-value") == result.get_cell_at(row=1, column="p-value")
+    assert result.get_cell_at("p-value") == result.get_cell_at(row=0, column="p-value")
 
 
 def _check_shape():
@@ -211,6 +211,41 @@ def _check_shape():
 
     grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]])
     assert grid.shape == (2, 3) == np.asarray(grid).shape
+
+
+def _check_count_from_0():
+    import numpy as np
+
+    import simplydata as sdata
+
+    table = sdata.get_example("marks")
+    frame = table.as_pandas()
+    numbers = table.get_column("marks")
+    plain = frame["marks"].tolist()
+    assert numbers[0] == plain[0] == numbers.get_number_at(0)
+    assert numbers[-1] == plain[-1] == numbers.get_number_at(-1)
+    assert list(numbers[1:3]) == plain[1:3]
+    assert table.get_row(0) == frame.iloc[0].to_dict()
+    assert table.get_cell_at(row=0, column="marks") == plain[0]
+    assert table.get_cell_at(row=-1, column="name") == frame["name"].iloc[-1]
+    with contextlib.redirect_stdout(io.StringIO()):
+        where = numbers.find_where_biggest()
+    assert where == int(np.argmax(plain)) and plain[where] == max(plain)
+
+
+def test_the_page_says_positions_count_from_0_and_the_example_shows_it(quiet_place):
+    assert "being reviewed" not in PAGE
+    assert "count from 1" not in PAGE and "counting from 1" not in PAGE
+    section = PAGE.split("## Positions count from 0, as in Python", 1)[1]
+    code = section.split("```python\n", 1)[1].split("```", 1)[0]
+    for piece in ("numbers[0]", "numbers[-1]", "table.get_row(0)", "get_cell_at(row=0"):
+        assert piece in code
+    shown = io.StringIO()
+    with contextlib.redirect_stdout(shown):
+        exec(compile(code, "zen counting example", "exec"), {"__name__": "__zen_page__"})
+    said = section.split("# Row [0]", 1)[1].split("\n", 1)[0]
+    assert "Row [0]" + said in shown.getvalue()
+    _check_count_from_0()
 
 
 HABITS = {
@@ -231,6 +266,7 @@ HABITS = {
     "`decimal.Decimal`": _check_python_inputs,
     '`result.get_cell_at("p-value")`': _check_one_row_cell,
     "`grid.shape`": _check_shape,
+    "Positions count from 0, as in Python": _check_count_from_0,
 }
 
 

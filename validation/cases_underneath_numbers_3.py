@@ -192,7 +192,7 @@ def cases(Case):
         closed("sdata.solve", "x^2 = 2 exactly: x = -sqrt(2) and sqrt(2)",
                """
                    found = sdata.solve("x**2 = 2", exactly=True)
-                   {"smaller": found.get_cell_at(row=1, column="x"), "bigger": found.get_cell_at(row=2, column="x")}
+                   {"smaller": found.get_cell_at(row=0, column="x"), "bigger": found.get_cell_at(row=1, column="x")}
                """, {"smaller": (-math.sqrt(2), 1e-15, CLOSED_FORM), "bigger": (math.sqrt(2), 1e-15, CLOSED_FORM)},
                """
                    import sympy as sp
@@ -257,7 +257,7 @@ def cases(Case):
                """
                    p = sdata.find_path_over_time("dN/dt = r * N * (1 - N / K)", at_start={"N": 10}, between=[0, 50],
                                                  known={"r": 0.3, "K": 1000}, time_step=0.5)
-                   {"at 10": p.get_cell_at(row=21, column="N"), "at 50": p.get_cell_at(row=101, column="N")}
+                   {"at 10": p.get_cell_at(row=20, column="N"), "at 50": p.get_cell_at(row=100, column="N")}
                """, {"at 10": (_logistic(10), 1e-3, CLOSED_FORM + ": K / (1 + (K - N0) / N0 exp(-r t)), within the "
                                "solver's tolerance"),
                      "at 50": (_logistic(50), 1e-3, CLOSED_FORM)},
@@ -285,7 +285,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
                  numbers.turn_into_running_area(time_step=1)
-                 {"after a year": numbers.get_number_at(13), "whole area": numbers.get_number_at("last")}
+                 {"after a year": numbers.get_number_at(12), "whole area": numbers.get_number_at("last")}
              """,
              parent="""
                  from scipy import integrate
@@ -302,7 +302,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
                  numbers.turn_into_running_area(time_step=1, test_method="simpson")
-                 {"after a year": numbers.get_number_at(13), "whole area": numbers.get_number_at("last")}
+                 {"after a year": numbers.get_number_at(12), "whole area": numbers.get_number_at("last")}
              """,
              parent="""
                  from scipy import integrate
@@ -345,7 +345,7 @@ def cases(Case):
              ours="""
                  c = sdata.number_list(data["drivers"].tolist()).find_coherence_with(data["DriversKilled"].tolist(),
                                                                                     time_step=1 / 12)
-                 {"rows": c.count_rows(), "at a year": c.get_cell_at(row=4, column="coherence"),
+                 {"rows": c.count_rows(), "at a year": c.get_cell_at(row=3, column="coherence"),
                   "average": c.get_column("coherence").find_average()}
              """,
              parent="""
@@ -359,7 +359,7 @@ def cases(Case):
              ours="""
                  numbers = sdata.number_list(data["level"].tolist())
                  numbers.take_cosine_transform()
-                 {"first": numbers.get_number_at(1), "second": numbers.get_number_at(2),
+                 {"first": numbers.get_number_at(0), "second": numbers.get_number_at(1),
                   "sum of squares": (numbers ** 2).find_total()}
              """,
              parent="""
@@ -375,8 +375,8 @@ def cases(Case):
         Case("grid.get_numbers_at_pairs", "AirPassengers as 12 years x 12 months: July of 1949, 1955 and 1960",
              "AirPassengers", "real data",
              ours=_code(AIR_GRID, """
-                 p = grid.get_numbers_at_pairs(rows=[1, 7, 12], columns=[7, 7, 7])
-                 {"1949": p.get_number_at(1), "1955": p.get_number_at(2), "1960": p.get_number_at(3)}
+                 p = grid.get_numbers_at_pairs(rows=[0, 6, 11], columns=[6, 6, 6])
+                 {"1949": p.get_number_at(0), "1955": p.get_number_at(1), "1960": p.get_number_at(2)}
              """),
              parent=_code(AIR_NUMPY, """
                  p = g[[0, 6, 11], [6, 6, 6]]
@@ -389,8 +389,8 @@ def cases(Case):
         Case("grid.get_numbers_from_each_row_at", "AirPassengers: June to August of every year, row by row",
              "AirPassengers", "real data",
              ours=_code(AIR_GRID, """
-                 summer = grid.get_numbers_from_each_row_at(columns=[[6, 7, 8]] * 12)
-                 {"total": summer.find_total(), "1960 August": summer.get_number_at(row=12, column=3)}
+                 summer = grid.get_numbers_from_each_row_at(columns=[[5, 6, 7]] * 12)
+                 {"total": summer.find_total(), "1960 August": summer.get_number_at(row=11, column=2)}
              """),
              parent=_code(AIR_NUMPY, """
                  s = np.take_along_axis(g, np.array([[5, 6, 7]] * 12), axis=1)
@@ -413,16 +413,16 @@ def cases(Case):
                  from scipy import ndimage
                  labels, n = ndimage.label(g > 400)
                  totals = ndimage.sum_labels(g, labels, np.arange(1, n + 1))
-                 centres = np.array(ndimage.center_of_mass(g > 400, labels, np.arange(1, n + 1))) + 1
+                 centres = np.array(ndimage.center_of_mass(g > 400, labels, np.arange(1, n + 1)))
                  {"patches": n, "cells": int((g > 400).sum()), "biggest total": totals.max(),
                   "centre rows": centres[:, 0].sum(), "centre columns": centres[:, 1].sum()}
-             """), parent_label="SciPy ndimage.label, sum_labels and center_of_mass (from 1)",
+             """), parent_label="SciPy ndimage.label, sum_labels and center_of_mass",
              parent_tolerance=1e-12),
         Case("grid.change_size_to", "AirPassengers' 12 x 12 grid made 24 x 24 (straight lines between cells)",
              "AirPassengers", "real data",
              ours=_code(AIR_GRID, """
                  grid.change_size_to(rows=24, columns=24)
-                 {"rows": grid.count_rows(), "total": grid.find_total(), "row 2 column 3": grid.get_number_at(row=2, column=3)}
+                 {"rows": grid.count_rows(), "total": grid.find_total(), "row 2 column 3": grid.get_number_at(row=1, column=2)}
              """),
              parent=_code(AIR_NUMPY, """
                  from scipy import ndimage
@@ -445,7 +445,7 @@ def cases(Case):
              ours=f"""
                  grid = sdata.number_grid(data[{IRIS}].corr().to_numpy().tolist())
                  grid.take_matrix_exp()
-                 {{"first": grid.get_number_at(row=1, column=1), "corner": grid.get_number_at(row=1, column=4),
+                 {{"first": grid.get_number_at(row=0, column=0), "corner": grid.get_number_at(row=0, column=3),
                   "total": grid.find_total()}}
              """,
              parent=f"""
@@ -484,8 +484,8 @@ def cases(Case):
              "meuse (sp)", "real data",
              ours="""
                  near = sdata.table(data).find_nearest_rows_to({"x": 179500, "y": 331500}, how_many=5)
-                 {"nearest": near.get_cell_at(row=1, column="distance"),
-                  "fifth": near.get_cell_at(row=5, column="distance"), "zinc of nearest": near.get_cell_at(row=1, column="zinc")}
+                 {"nearest": near.get_cell_at(row=0, column="distance"),
+                  "fifth": near.get_cell_at(row=4, column="distance"), "zinc of nearest": near.get_cell_at(row=0, column="zinc")}
              """,
              parent="""
                  from scipy.spatial import KDTree
@@ -504,19 +504,19 @@ def cases(Case):
                  first.keep_first_rows(5)
                  last.keep_last_rows(3)
                  d = first.find_distances_to_rows_of(last, using=["x", "y"])
-                 {"row 1 to 153": d.get_cell_at(row=1, column="1"), "row 5 to 155": d.get_cell_at(row=5, column="3"),
-                  "total": sum(d.get_column(c).find_total() for c in ["1", "2", "3"])}
+                 {"row 0 to 152": d.get_cell_at(row=0, column="0"), "row 4 to 154": d.get_cell_at(row=4, column="2"),
+                  "total": sum(d.get_column(c).find_total() for c in ["0", "1", "2"])}
              """,
              parent="""
                  from scipy.spatial import distance
                  xy = data[["x", "y"]].to_numpy(dtype=float)
                  d = distance.cdist(xy[:5], xy[-3:])
-                 {"row 1 to 153": d[0, 0], "row 5 to 155": d[4, 2], "total": d.sum()}
+                 {"row 0 to 152": d[0, 0], "row 4 to 154": d[4, 2], "total": d.sum()}
              """, parent_label="SciPy spatial.distance.cdist", parent_tolerance=1e-12,
              r="""
                  m <- as.matrix(dist(cbind(x, y)))
                  d <- m[1:5, (length(x) - 2):length(x)]
-                 list(`row 1 to 153` = d[1, 1], `row 5 to 155` = d[5, 3], total = sum(d))
+                 list(`row 0 to 152` = d[1, 1], `row 4 to 154` = d[5, 3], total = sum(d))  # R's rows count from 1
              """, r_tolerance=1e-12),
         Case("table.find_fence_around", "meuse: the shortest fence around the 155 soil samples (convex hull)",
              "meuse (sp)", "real data",

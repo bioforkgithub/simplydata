@@ -55,10 +55,10 @@ def test_values_are_the_same_inside_and_outside(fast, capsys):
     with sdata.hide_answer_lines():
         inside = (table.count_rows(for_each_group_in="class").as_pandas(),
                   table.find_average_of("marks", for_each_group_in="class").as_pandas(),
-                  table.find_average_of("marks"), table.get_row(3), table.count_rows())
+                  table.find_average_of("marks"), table.get_row(2), table.count_rows())
     outside = (table.count_rows(for_each_group_in="class").as_pandas(),
                table.find_average_of("marks", for_each_group_in="class").as_pandas(),
-               table.find_average_of("marks"), table.get_row(3), table.count_rows())
+               table.find_average_of("marks"), table.get_row(2), table.count_rows())
     pd.testing.assert_frame_equal(inside[0], outside[0])
     pd.testing.assert_frame_equal(inside[1], outside[1])
     assert inside[2:] == outside[2:]
@@ -77,7 +77,7 @@ def test_your_own_print_show_words_help_and_warnings_still_show(capsys):
     out = capsys.readouterr().out
     assert "MY OWN LINE" in out
     assert "Asha" in out  # the rows show_first_rows was asked to show
-    assert "table.get_row(3)" in out  # sdata.help
+    assert "table.get_row(2)" in out  # sdata.help
     assert "The table has" not in out
 
 
@@ -284,8 +284,8 @@ def test_an_empty_cell_note_of_one_row_still_shows_in_the_block(capsys):
     t = sdata.table(pd.DataFrame({"x": [1.0, None, 3.0]}))
     capsys.readouterr()
     with sdata.hide_answer_lines():
-        assert t.get_cell_at(row=2, column="x") is None
-    assert capsys.readouterr().out == 'Note: row 2, column "x" is empty.\n'
+        assert t.get_cell_at(row=1, column="x") is None
+    assert capsys.readouterr().out == 'Note: row 1, column "x" is empty.\n'
 
 
 class _RealOutput:

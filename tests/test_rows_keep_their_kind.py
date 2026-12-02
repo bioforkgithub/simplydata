@@ -1,7 +1,7 @@
 """Reading one row keeps each column's own kind: whole numbers stay whole numbers next to decimals.
 
 pandas df.iloc[2] puts a row into one kind (decimals) when every kept column holds numbers and one of them holds
-decimals, so table.get_row(3) gave {"hours": 7.6, "marks": 77.0, "height": 144.0}. Each cell is now read from its
+decimals, so table.get_row(2) gave {"hours": 7.6, "marks": 77.0, "height": 144.0}. Each cell is now read from its
 own column, as Polars df.row(2, named=True) does. Each test here fails on ff4326a for pandas tables."""
 
 import re
@@ -30,7 +30,7 @@ def _numbers_only(engine):
 
 def test_get_row_keeps_whole_numbers_whole(engine):
     table = _numbers_only(engine)
-    row = table.get_row(3)
+    row = table.get_row(2)
     frame = table.as_pandas()
     assert row == {"hours": float(frame["hours"].iloc[2]), "marks": int(frame["marks"].iloc[2]),
                    "height": int(frame["height"].iloc[2])}
@@ -44,9 +44,9 @@ def test_get_row_big_whole_numbers_stay_exact(engine):
     big = 2**53 + 1  # a decimal cannot hold it: as a decimal it becomes 2**53
     data = pd.DataFrame({"id": [big, big + 2], "weight": [1.5, 2.5]})
     table = make_table(data, fast=engine == "polars")
-    assert table.get_row(1) == {"id": big, "weight": 1.5}
-    assert type(table.get_row(2)["id"]) is int
-    assert table.get_cell_at(row=1, column="id") == big
+    assert table.get_row(0) == {"id": big, "weight": 1.5}
+    assert type(table.get_row(1)["id"]) is int
+    assert table.get_cell_at(row=0, column="id") == big
 
 
 def test_describe_columns_keeps_big_whole_numbers(engine, capsys):

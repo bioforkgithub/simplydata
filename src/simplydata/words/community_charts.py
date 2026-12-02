@@ -227,7 +227,7 @@ class CommunityChartWords:
         if len(x) < 3:
             raise SimplydataError(f".{word}() needs at least 3 rows without empty cells.")
         labels = ([str(v) for v in data[names][keep]] if names is not None
-                  else [str(i + 1) for i in np.flatnonzero(keep)])
+                  else [str(i) for i in np.flatnonzero(keep)])
         from scipy.cluster.hierarchy import cophenet
         from scipy.cluster.hierarchy import linkage as make_tree
         from scipy.spatial.distance import pdist

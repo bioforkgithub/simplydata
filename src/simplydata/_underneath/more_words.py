@@ -77,12 +77,13 @@ ENTRIES = [
             influence = OLSInfluence(fit)
             cooks, hat = np.asarray(influence.cooks_distance[0]), np.asarray(influence.hat_matrix_diag)
             above = [i for i in np.argsort(-cooks, kind="stable") if cooks[i] > 4 / len(df)]   # (1)
-            pd.DataFrame({"row": df.index.to_numpy()[above] + 1, "Cook's distance": cooks[above],
+            pd.DataFrame({"row": df.index.to_numpy()[above], "Cook's distance": cooks[above],
                           "leverage": hat[above]})
         """},
         compare="table",
         choices=("rows with a Cook's distance above 4 / (number of rows), a rule of thumb (Bollen & Jackman 1985), "
-                 "biggest first, numbered from 1 in the whole table (empty cells included).",),
+                 "biggest first, numbered from 0 in the whole table, as pandas' row labels (empty cells "
+                 "included).",),
         also="simplydata also prints the ten biggest with their values and studentised residual (rstudent), says "
              "which rows pull very strongly (Cook's distance above 1), and with grouped_by= checks whole groups "
              "(R lme4 influence()).",

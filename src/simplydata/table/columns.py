@@ -770,7 +770,7 @@ def _make_date(frame, key, inside):
         try:
             _dt.date(*row)
         except (ValueError, OverflowError):
-            raise SimplydataError(f"make_date() was given a date that does not exist (row {i + 1}: year {row[0]}, "
+            raise SimplydataError(f"make_date() was given a date that does not exist (row {i}: year {row[0]}, "
                                   f"month {row[1]}, day {row[2]}). The month is 1 to 12 and the day must be in that "
                                   "month.") from None
     values = data.select(pl.date(*parts).alias(key))[key]
@@ -1045,7 +1045,7 @@ BY_RUNNING_WINDOW_EXAMPLE = ('For example:\n  def my_range(values):\n      retur
 TEXT_PART_WAYS = (
     '  first_characters=3      the first 3 characters     table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)\n'
     "  last_characters=3       the last 3 characters\n"
-    "  characters=[2, 4]       characters 2 to 4 (counting from 1)\n"
+    "  characters=[1, 4]       characters 1, 2 and 3 (from 0, the end left out, as Python text[1:4])\n"
     '  before=" "              the text before the first " "\n'
     '  after=" "               the text after the first " "\n'
     r'  matches_pattern=r"\d+"          the first piece that fits a regular expression' "\n"
@@ -1514,7 +1514,7 @@ class ColumnWords:
             except Exception as error:
                 shown = ", ".join(f"{k}={_plain(v)}" for k, v in list(row.items())[:8])
                 raise SimplydataError(
-                    f"{fname} stopped at row {i + 1} ({shown}):\n  {type(error).__name__}: {error}\n"
+                    f"{fname} stopped at row {i} ({shown}):\n  {type(error).__name__}: {error}\n"
                     "An empty cell reaches the function as None. A function can check for it:\n"
                     '  if row["hours"] is None: return None'
                 ) from None
@@ -1528,10 +1528,10 @@ class ColumnWords:
             i = first["other"]
             raise SimplydataError(
                 f"{fname} should give back one number, text, True/False or date for each row, "
-                f"but for row {i + 1} it gave back a {type(values[i]).__name__}.\n{example}"
+                f"but for row {i} it gave back a {type(values[i]).__name__}.\n{example}"
             )
         if len(first) > 1:
-            mix = ", ".join(f"{kind} (row {i + 1})" for kind, i in first.items())
+            mix = ", ".join(f"{kind} (row {i})" for kind, i in first.items())
             raise SimplydataError(f"{fname} gave back a mix of kinds: {mix}. A column holds one kind of value.")
         values = [None if _value_kind(v) is None else v for v in values]
         if "number" in first and any(isinstance(v, float) for v in values):
@@ -1704,12 +1704,13 @@ class ColumnWords:
         rules=[("marks >= 80", "top"), ("marks >= 50", "pass")].
         into_equal_groups=4 makes 4 groups with about the same number of rows each (quarters): the
         cut points are the 25th, 50th and 75th percentiles, printed in the sentence. The groups are
-        1 (the smallest values) to 4, or the names in names=. As pandas pd.qcut(marks, 4) and Polars
+        0 (the smallest values) to 3, counted from 0 as pandas pd.qcut(marks, 4, labels=False) numbers them, or
+        the names in names=. As pandas pd.qcut(marks, 4) and Polars
         qcut(4); a value on a cut point goes into the lower group, as both do.
           table.add_group_column("quarter", from_column="marks", into_equal_groups=4)
         into_equal_steps=4 cuts the range of the values into 4 steps of the same width instead (pandas
         pd.cut(marks, 4), Polars cut with those edges): the edges are printed, and a value on an edge goes into the
-        lower group, as pandas does. The groups are 1 to 4, or the names in names=:
+        lower group, as pandas does. The groups are 0 to 3 (pandas labels=False), or the names in names=:
           table.add_group_column("band", from_column="marks", into_equal_steps=4)
         """
         step = "add_group_column"
@@ -1766,7 +1767,7 @@ class ColumnWords:
         return self._put_column(name, expr, f'add group column "{name}" from {from_column} (cut at {list(cut_at)})')
 
     def _equal_groups(self, name, from_column, n, names, same_width=False):
-        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 1..n or names=.
+        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 0..n-1 or names=.
         same_width=True: into_equal_steps=n, pandas pd.cut(x, n), steps of the same width."""
         step = "add_group_column"
         option = "into_equal_steps" if same_width else "into_equal_groups"
@@ -1787,7 +1788,7 @@ class ColumnWords:
         filled = int(len(values) - self._frame[from_column].null_count())
         if filled < n:
             raise SimplydataError(f'"{from_column}" has {filled} filled cells, too few for {n} groups.')
-        labels = list(names) if names is not None else list(range(1, n + 1))
+        labels = list(names) if names is not None else list(range(n))  # pandas labels=False: from 0
         # one parent for both engines: pandas qcut (Polars qcut makes empty groups where pandas refuses, and its
         # replacement bin_quantiles cuts at data values), so a Polars table gets the very same groups and cut points
         import pandas as pd
@@ -2362,7 +2363,7 @@ class ColumnWords:
         Choose one way:
           first_characters=3   the first 3 characters (letters, digits, spaces and signs)
           last_characters=3    the last 3 characters
-          characters=[2, 4]    characters 2 to 4, counting from 1
+          characters=[1, 4]    characters 1, 2 and 3: counting from 0 with the end left out, as Python text[1:4]
           before=" "           the text before the first " "
           after=" "            the text after the first " "
           matches_pattern=r"\\d+"       the first piece that fits a regular expression; with
@@ -2375,14 +2376,14 @@ class ColumnWords:
         gives one row for each piece:
           table.add_column_with_part_of_text("genes", from_column="note", matches_pattern=r"bla[A-Z]+\\d*",
                                              every_match=True)
-        position_of="an" gives where a piece of text starts, counting from 1, and an empty cell where it is not
-        found (pandas str.find, plus 1; capital letters matter):
+        position_of="an" gives where a piece of text starts, counting from 0 as in Python, and an empty cell where
+        it is not found (pandas str.find and Python str.find, which give -1 there; capital letters matter):
           table.add_column_with_part_of_text("where_an", from_column="name", position_of="an")
         from_json_path="site.name" gives one value out of JSON text in each cell (the field names joined with dots),
         as text, and an empty cell where there is no such value (Polars str.json_path_match("$.site.name"), on both
         engines):
           table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")
-        from_the_end=True with position_of= gives where the last one starts (pandas str.rfind, plus 1):
+        from_the_end=True with position_of= gives where the last one starts (pandas str.rfind):
           table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)
         """
         step = "add_column_with_part_of_text"
@@ -2428,14 +2429,23 @@ class ColumnWords:
             return self._finish(name, frame, f'add text part column "{name}" = {words}')
         if option == "characters":
             if (not isinstance(value, (list, tuple)) or len(value) != 2 or not all(_whole_number(v) for v in value)
-                    or value[0] < 1 or value[1] < value[0]):
+                    or ((value[0] < 0) == (value[1] < 0) and value[1] <= value[0])):  # [2, 1] keeps nothing: a slip
                 raise SimplydataError(
-                    "characters= needs two whole numbers: the first and the last character to keep, counting "
-                    "from 1. characters=[2, 4] keeps characters 2, 3 and 4."
+                    "characters= needs two whole numbers, as a Python slice text[start:stop]: the first character "
+                    "to keep, counting from 0, and the one after the last. characters=[1, 4] keeps characters 1, 2 "
+                    "and 3, as \"Ahmed\"[1:4] is \"hme\"; negative numbers count from the end, as [-3, ...] does "
+                    "in Python."
                 )
-            part = text.str.slice(int(value[0]) - 1, int(value[1]) - int(value[0]) + 1)
-            frame = self._frame.with_columns(_blank_to_empty(part).alias(name))
-            words = f"characters {value[0]} to {value[1]} of {from_column}"
+            start, stop = int(value[0]), int(value[1])
+            if start >= 0 and stop >= 0:
+                part = text.str.slice(start, max(stop - start, 0))
+                frame = self._frame.with_columns(_blank_to_empty(part).alias(name))
+            else:  # from the end of each text, as Python's own slice text[start:stop]
+                cells = [None if c is None else str(c)[start:stop] for c in self._frame[from_column].to_list()]
+                frame = self._frame.with_columns(nw.new_series(name, cells, nw.String,
+                                                               backend=self._frame.implementation))
+                frame = frame.with_columns(_blank_to_empty(nw.col(name)).alias(name))
+            words = f"characters [{start}:{stop}] of {from_column} (as Python text[{start}:{stop}])"
             return self._finish(name, frame, f'add text part column "{name}" = {words}')
         if option in ("before", "after"):
             if not isinstance(value, str) or value == "":
@@ -2468,15 +2478,15 @@ class ColumnWords:
         return self._finish(name, frame, f'add text part column "{name}" = {words}')
 
     def _text_position(self, name, from_column, piece, from_the_end=False):
-        """position_of="an": where the piece starts, counting from 1, or empty (pandas str.find + 1, on both engines:
-        it counts characters, where Polars str.find counts bytes). from_the_end=True (batch 32, S6): the last one
-        (pandas str.rfind + 1)."""
+        """position_of="an": where the piece starts, counting from 0 as in Python, or empty (pandas str.find, on both
+        engines: it counts characters, where Polars str.find counts bytes). from_the_end=True (batch 32, S6): the last
+        one (pandas str.rfind)."""
         if not isinstance(piece, str) or piece == "":
             raise SimplydataError('position_of= is a piece of text in quotes, such as position_of="an".')
         native = self._frame[from_column].to_pandas()
         # pandas str.find / str.rfind: -1 where it is not there
         found = native.str.rfind(piece) if from_the_end else native.str.find(piece)
-        values = (found + 1).where((found >= 0) & native.notna())
+        values = found.where((found >= 0) & native.notna())
         cells = [None if v != v else float(v) for v in values.to_numpy(dtype=float)]  # empty, not NaN, on Polars
         column = nw.new_series(name, cells, nw.Float64, backend=self._frame.implementation)
         frame = self._frame.with_columns(column)

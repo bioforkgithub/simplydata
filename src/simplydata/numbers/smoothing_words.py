@@ -45,7 +45,7 @@ class SmoothingNumberWords:
         numbers.remove_trend()
         test_method="straight line" (least squares, as R residuals(lm(x ~ seq_along(x)))) or "average" (takes
         away the average only). breaks=[200, 500] fits a separate straight line to each piece: a new
-        line starts after readings 200 and 500 (counting from 1). The pieces are fitted separately, so
+        line starts at positions 200 and 500 (counting from 0, as SciPy detrend bp=). The pieces are fitted separately, so
         the lines may jump at a break, as SciPy detrend (MATLAB and R pracma::detrend join them into one
         line). Undo with numbers.undo().
         """

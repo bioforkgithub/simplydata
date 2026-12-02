@@ -596,7 +596,7 @@ HELP_EXAMPLES = {
                                    'print(text.keep_rows_where("part", is_equal_to="title"))', "text_drawn"),
     "get_scales_drawn": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\n'
                                      'scales = chart.get_scales_drawn()\n'
-                                     'print(scales.get_cell_at(row=2, column="kind"))', "scales_drawn"),
+                                     'print(scales.get_cell_at(row=1, column="kind"))', "scales_drawn"),
     "get_size": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.set_size(width=17, height=12, unit="cm")\n'
                              'width, height = chart.get_size(unit="cm")', "get_size"),
     "undo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()', "undo"),
@@ -784,8 +784,8 @@ HELP_EXAMPLES = {
     "table.get_column_names": _tx("marks", "print(table.get_column_names())"),
     "table.get_column": _tx("marks", 'marks = table.get_column("marks")\nmarks.find_average()\nmarks.find_percentile(90)'),
     "table.describe_columns": _tx("marks", "table.describe_columns()"),
-    "table.get_row": _tx("marks", 'print(table.get_row(3))\nprint(table.get_row("last"))'),
-    "table.get_cell_at": _tx("marks", 'print(table.get_cell_at(row=3, column="marks"))\n'
+    "table.get_row": _tx("marks", 'print(table.get_row(2))\nprint(table.get_row("last"))'),
+    "table.get_cell_at": _tx("marks", 'print(table.get_cell_at(row=2, column="marks"))\n'
                                   'print(table.get_cell_at(row="last", column="name"))'),
     # choose columns
     "table.keep_columns": _tx("marks", 'table.keep_columns("name", "marks")\ntable.show_first_rows()\n'
@@ -794,9 +794,9 @@ HELP_EXAMPLES = {
                                        'table.show_first_rows()'),
     "table.remove_columns": _tx("marks", 'table.remove_columns("height")\nprint(table.get_column_names())\n'
                                          'table.remove_columns(of_kind="text")\nprint(table.get_column_names())'),
-    "table.keep_columns_by_position": _tx("marks", "table.keep_columns_by_position(1, to=3)\n"
+    "table.keep_columns_by_position": _tx("marks", "table.keep_columns_by_position(0, to=2)\n"
                                                    "table.show_first_rows()"),
-    "table.remove_columns_by_position": _tx("marks", "table.remove_columns_by_position(1)\n"
+    "table.remove_columns_by_position": _tx("marks", "table.remove_columns_by_position(0)\n"
                                                      "print(table.get_column_names())"),
     "table.rename_column": _tx("marks", 'table.rename_column("marks", to="score")\ntable.show_first_rows()'),
     "table.clean_column_names": _tx("fjord_stations", "table.clean_column_names()\ntable.show_first_rows()"),
@@ -810,10 +810,10 @@ HELP_EXAMPLES = {
                                           'table.keep_first_rows(2, for_each_group_in="subject")\ntable.show()'),
     "table.keep_last_rows": _tx("marks", "table.keep_last_rows(10)\nprint(table)"),
     "table.keep_rows_by_position": _tx("marks", "table.show_last_rows(3)\n"
-                                                "table.keep_rows_by_position(10, to=20)\n"
-                                                "table.keep_rows_by_position(1, step=2)\ntable.show()"),
-    "table.remove_rows_by_position": _tx("marks", "table.remove_rows_by_position([12, 40])\n"
-                                                  "table.remove_rows_by_position(1, step=2)\ntable.count_rows()"),
+                                                "table.keep_rows_by_position(9, to=19)\n"
+                                                "table.keep_rows_by_position(0, step=2)\ntable.show()"),
+    "table.remove_rows_by_position": _tx("marks", "table.remove_rows_by_position([11, 39])\n"
+                                                  "table.remove_rows_by_position(0, step=2)\ntable.count_rows()"),
     "table.reverse_rows": _tx("marks", "table.reverse_rows()\ntable.show_first_rows(3)"),
     "table.keep_random_rows": _tx("marks", "table.keep_random_rows(10, with_seed=1)\nprint(table)"),
     "table.remove_duplicate_rows": _tx("marks", 'table.remove_duplicate_rows(columns=["name"])\nprint(table)\n'
@@ -1522,7 +1522,7 @@ HELP_EXAMPLES = {
     "nums.show": _nx("numbers.show()"),
     "nums.show_first_numbers": _nx("numbers.show_first_numbers(3)"),
     "nums.show_last_numbers": _nx("numbers.show_last_numbers(2)"),
-    "nums.get_number_at": _nx('print(numbers.get_number_at(1))\nprint(numbers.get_number_at("last"))'),
+    "nums.get_number_at": _nx('print(numbers.get_number_at(0))\nprint(numbers.get_number_at("last"))'),
     "nums.count": _nx("print(numbers.count())"),
     "nums.count_empty_numbers": _nx("print(numbers.count_empty_numbers())", "[12, None, 9, None, 14]"),
     # numbers: maths in words
@@ -1549,7 +1549,7 @@ HELP_EXAMPLES = {
                                    "[12, None, 9, None, 14]"),
     "nums.sort": _nx("numbers.sort(biggest_first=True)\nnumbers.show()"),
     "nums.reverse": _nx("numbers.reverse()\nnumbers.show()"),
-    "nums.keep_numbers_by_position": _nx("numbers.keep_numbers_by_position(2, to=4)\nnumbers.show()"),
+    "nums.keep_numbers_by_position": _nx("numbers.keep_numbers_by_position(1, to=3)\nnumbers.show()"),
     "nums.remove_numbers_by_position": _nx('numbers.remove_numbers_by_position("last")\nnumbers.show()'),
     "nums.replace_each_number_that": _nx("numbers.replace_each_number_that(-999, with_value=None)\n"
                                 "numbers.replace_each_number_that(is_above=14, with_value=14)\nnumbers.show()",
@@ -1577,9 +1577,9 @@ HELP_EXAMPLES = {
     "grid.find_shape": _gx("print(grid.find_shape())"),
     "grid.show_first_rows": _gx("grid.show_first_rows(1)"),
     "grid.show_last_rows": _gx("grid.show_last_rows(1)"),
-    "grid.get_number_at": _gx("print(grid.get_number_at(row=1, column=2))"),
-    "grid.get_row": _gx("top = grid.get_row(1)\ntop.show()"),
-    "grid.get_column": _gx("left = grid.get_column(1)\nleft.show()"),
+    "grid.get_number_at": _gx("print(grid.get_number_at(row=0, column=1))"),
+    "grid.get_row": _gx("top = grid.get_row(0)\ntop.show()"),
+    "grid.get_column": _gx("left = grid.get_column(0)\nleft.show()"),
     "grid.get_all_numbers": _gx("numbers = grid.get_all_numbers()\nnumbers.show()"),
     "grid.swap_rows_and_columns": _gx("grid.swap_rows_and_columns()\nprint(grid)"),
     # NumPy + SciPy phase, batch 1: yes or no
@@ -1595,10 +1595,10 @@ HELP_EXAMPLES = {
     "nums.check_if_all_numbers": _nx("print(numbers.check_if_all_numbers(is_at_least=0))"),
     "nums.check_if_same_as": _nx("other = sdata.number_list([12, 15, 9, 20, 14.0001])\n"
                                  "print(numbers.check_if_same_as(other, within=0.001))"),
-    "grid.keep_rows_where": _gx("grid.keep_rows_where(column=3, is_above=0.5)\ngrid.keep_rows_where(column=1, is_above=5)\n"
+    "grid.keep_rows_where": _gx("grid.keep_rows_where(column=2, is_above=0.5)\ngrid.keep_rows_where(column=0, is_above=5)\n"
                                 "print(grid)"),
-    "grid.remove_rows_where": _gx("grid.remove_rows_where(column=1, is_empty=True)\n"
-                                  "grid.remove_rows_where(column=2, is_below=6)\nprint(grid)"),
+    "grid.remove_rows_where": _gx("grid.remove_rows_where(column=0, is_empty=True)\n"
+                                  "grid.remove_rows_where(column=1, is_below=6)\nprint(grid)"),
     # rounding, angles and positions
     "nums.round_down": _nx("numbers.round_down()\nnumbers.show()", "[2.7, -2.3, 0.5]"),
     "nums.round_up": _nx("numbers.round_up()\nnumbers.show()", "[2.1, -2.7, 0.5]"),
@@ -1634,23 +1634,23 @@ HELP_EXAMPLES = {
     "block.find_shape": _kx("print(block.find_shape())"),
     "block.count_directions": _kx("print(block.count_directions())"),
     "block.find_direction_names": _kx("print(block.find_direction_names())"),
-    "block.get_number_at": _kx("print(block.get_number_at(hour=1, row=2, column=3))"),
+    "block.get_number_at": _kx("print(block.get_number_at(hour=0, row=1, column=2))"),
     "block.find_average": _kx('wells = block.find_average(over="hour")\nprint(wells.find_shape())\n'
                               'print(block.find_average(in_each="row"))'),
-    "block.keep_by_position_in": _kx('block.keep_by_position_in("hour", [1, 3])\nprint(block.find_shape())'),
-    "block.remove_by_position_in": _kx('block.remove_by_position_in("hour", 24)\nprint(block.find_shape())'),
+    "block.keep_by_position_in": _kx('block.keep_by_position_in("hour", [0, 2])\nprint(block.find_shape())'),
+    "block.remove_by_position_in": _kx('block.remove_by_position_in("hour", 23)\nprint(block.find_shape())'),
     "block.keep_where": _lx('block.keep_where("east", is_between=[2, 5])\nprint(block.find_shape())'),
     "block.remove_where": _lx('block.remove_where("north", is_one_of=[0, 1])\nprint(block.find_shape())'),
     "block.change_shape_to": _kx('block.change_shape_to(one_row_per="hour")\nprint(block.find_shape())'),
-    "block.add_direction": _kx('block.add_direction("plate", at_position=1)\nprint(block.find_shape())'),
-    "block.remove_directions_of_size_one": _kx('block.add_direction("plate", at_position=1)\n'
+    "block.add_direction": _kx('block.add_direction("plate", at_position=0)\nprint(block.find_shape())'),
+    "block.remove_directions_of_size_one": _kx('block.add_direction("plate", at_position=0)\n'
                                                "block.remove_directions_of_size_one()"),
     "block.swap_directions": _kx('block.swap_directions("row", "column")\nprint(block.find_direction_names())'),
-    "block.move_direction": _kx('block.move_direction("column", to_position=1)\nprint(block.find_direction_names())'),
+    "block.move_direction": _kx('block.move_direction("column", to_position=0)\nprint(block.find_direction_names())'),
     "block.rotate": _kx("block.rotate(by_quarter_turns=1)\nprint(block.find_shape())"),
     "block.reverse": _kx('block.reverse(over="row")\nprint(block.find_shape())'),
     "block.move_round_by": _kx('block.move_round_by(3, over="hour")'),
-    "block.insert_numbers": _kx('block.insert_numbers(0, at_position=2, over="row")\nprint(block.find_shape())'),
+    "block.insert_numbers": _kx('block.insert_numbers(0, at_position=1, over="row")\nprint(block.find_shape())'),
     "block.repeat_each_number": _kx('block.repeat_each_number(3, over="hour")\nprint(block.find_shape())'),
     "block.repeat_whole_block": _kx('block.repeat_whole_block(2, over="hour")\nprint(block.find_shape())'),
     "block.add_numbers_from": _kx('other = sdata.number_block(of_shape=(6, 8, 12), filled_with=1, '
@@ -1727,11 +1727,11 @@ HELP_EXAMPLES = {
     "sdata.show_stretching_notes": textwrap.dedent("""\
         import simplydata as sdata
         sdata.show_stretching_notes()"""),
-    "grid.keep_rows_by_position": _bx("grid.keep_rows_by_position(2, to=3)\nprint(grid)"),
-    "grid.keep_columns_by_position": _bx("grid.keep_rows_by_position(2, to=3)\n"
-                                         "grid.keep_columns_by_position(1, to=3)\nprint(grid)"),
-    "grid.remove_rows_by_position": _bx("grid.remove_rows_by_position(1)\nprint(grid)"),
-    "grid.remove_columns_by_position": _bx("grid.remove_columns_by_position(1, step=2)\nprint(grid)"),
+    "grid.keep_rows_by_position": _bx("grid.keep_rows_by_position(1, to=2)\nprint(grid)"),
+    "grid.keep_columns_by_position": _bx("grid.keep_rows_by_position(1, to=2)\n"
+                                         "grid.keep_columns_by_position(0, to=2)\nprint(grid)"),
+    "grid.remove_rows_by_position": _bx("grid.remove_rows_by_position(0)\nprint(grid)"),
+    "grid.remove_columns_by_position": _bx("grid.remove_columns_by_position(0, step=2)\nprint(grid)"),
     "grid.replace_each_number_that": _gx("grid.replace_each_number_that(is_below=4, with_value=0)\nprint(grid)"),
     # numbers: undo and finish
     "nums.undo": _nx("numbers.add(5)\nnumbers.undo()\nnumbers.show()"),
@@ -1946,8 +1946,8 @@ HELP_EXAMPLES.update({
                                        "together = numbers.find_coherence_with(other, time_step=0.01)",
                                        "together.show_first_rows(5)"),
     "nums.take_cosine_transform": _nx("numbers.take_cosine_transform()\nnumbers.show()", "[1, 2, 3, 4]"),
-    "grid.get_numbers_at_pairs": _gx("grid.get_numbers_at_pairs(rows=[1, 2], columns=[3, 3])"),
-    "grid.get_numbers_from_each_row_at": _gx("grid.get_numbers_from_each_row_at(columns=[2, 1])"),
+    "grid.get_numbers_at_pairs": _gx("grid.get_numbers_at_pairs(rows=[0, 1], columns=[2, 2])"),
+    "grid.get_numbers_from_each_row_at": _gx("grid.get_numbers_from_each_row_at(columns=[1, 0])"),
     "grid.find_each_patch_that": _gx("patches = grid.find_each_patch_that(is_above=5)\nprint(patches)\n"
                                      'grid.find_each_patch_that(is_above=5, show=["biggest", "where biggest"])'),
     "grid.change_size_to": _gx("grid.change_size_to(rows=4, columns=6)\nprint(grid)"),
@@ -2048,7 +2048,7 @@ HELP_EXAMPLES.update({
                                             'grid.find_distance_to_nearest(is_above=0, test_method="city block")'),
     "grid.split_touching_patches": _lines("grid = sdata.number_grid([[1, 2, 9, 2, 1], [1, 3, 9, 3, 1], "
                                           "[1, 2, 9, 2, 1]])",
-                                          "patches = grid.split_touching_patches(starting_points=[[2, 1], [2, 5]])",
+                                          "patches = grid.split_touching_patches(starting_points=[[1, 0], [1, 4]])",
                                           "print(patches)"),
     "grid.move_and_stretch_by": _lines(_PICTURE, "grid.move_and_stretch_by(shift=[0, 1])", "print(grid)",
                                        "grid.undo()", "grid.move_and_stretch_by(matrix=[[1, 0.5], [0, 1]])",
@@ -2110,21 +2110,21 @@ HELP_EXAMPLES.update({
                                        "grid.find_staircase_form(reduced=True)",
                                        "grid.find_staircase_form(reduced=True, together_with=[1, 2])"),
     "grid.do_row_step": _lines("grid = sdata.number_grid([[2, 4], [1, 3]], exactly=True)",
-                               'grid.do_row_step("add", row=2, times="-1/2", of_row=1)',
-                               'grid.do_row_step("multiply", row=1, by="1/2")', 'grid.do_row_step("swap", rows=[1, 2])',
-                               "grid.undo()", 'grid.do_row_step("reorder", order=[2, 1])', "print(grid)"),
+                               'grid.do_row_step("add", row=1, times="-1/2", of_row=0)',
+                               'grid.do_row_step("multiply", row=0, by="1/2")', 'grid.do_row_step("swap", rows=[0, 1])',
+                               "grid.undo()", 'grid.do_row_step("reorder", order=[1, 0])', "print(grid)"),
     "grid.do_column_step": _lines("grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]])",
-                                  'grid.do_column_step("swap", columns=[1, 3])',
-                                  'grid.do_column_step("add", column=2, times=-2, of_column=1)', "print(grid)"),
+                                  'grid.do_column_step("swap", columns=[0, 2])',
+                                  'grid.do_column_step("add", column=1, times=-2, of_column=0)', "print(grid)"),
     "grid.find_fact": _lines("grid = sdata.number_grid([[1, 2], [3, 4]], exactly=True)",
                              'grid.find_fact("characteristic polynomial")', 'adjugate = grid.find_fact("adjugate")',
-                             "print(adjugate)", 'grid.find_fact("minor", row=1, column=2)',
+                             "print(adjugate)", 'grid.find_fact("minor", row=0, column=1)',
                              'formulas = sdata.number_grid([["x*y"], ["x + y"]], exactly=True)',
                              'formulas.find_fact("jacobian", letters=["x", "y"])'),
-    "grid.add_rows": _lines("grid = sdata.number_grid([[1, 2], [5, 6]])", "grid.add_rows([[3, 4]], before_row=2)",
+    "grid.add_rows": _lines("grid = sdata.number_grid([[1, 2], [5, 6]])", "grid.add_rows([[3, 4]], before_row=1)",
                             "print(grid)", "grid.add_rows([[7, 8]])"),
     "grid.add_columns": _lines("grid = sdata.number_grid([[1, 2], [3, 4]])",
-                               "grid.add_columns([[9, 9]], before_column=2)", "print(grid)"),
+                               "grid.add_columns([[9, 9]], before_column=1)", "print(grid)"),
     "sdata.list_ways_to_choose": _lines('ways = sdata.list_ways_to_choose(2, out_of=["A", "B", "C", "D"])',
                                         "ways.show()",
                                         'sdata.list_ways_to_choose(one_from_each=[["red", "blue"], ["S", "M"]])'),
@@ -4036,8 +4036,8 @@ LESSONS = [
             'To write such a file, save each table as a sheet: marks_2025.save("results.xlsx", in_sheet="2025"), then '
             'marks_2026.save("results.xlsx", in_sheet="2026") keeps the first sheet and adds the second. sheet= reads '
             'a sheet; in_sheet= saves one.',
-            "The row numbers on the left start at 1, the way people count: the last row of a table of 54 "
-            "rows is row 54. Lesson 10 uses these numbers to choose rows by their place.",
+            "The row numbers on the left start at 0, as in Python and pandas: the last row of a table of 54 "
+            "rows is row 53 (or -1). Lesson 10 uses these numbers to choose rows by their place.",
             'A folder works too: sdata.table("data/") reads every table file in it. A web address '
             'works like a file name: sdata.table("https://example.org/data.csv").',
             'Files written in another way: separator=";", decimal_mark="," (3,5 is three and a half), '
@@ -4130,22 +4130,22 @@ LESSONS = [
                                                                               "each subject: 6 rows."),
                 ("table.show()", "Show the whole (small) table."),
             ]),
-            ("Rows and columns can also be chosen by their place in the table. Positions count from 1, "
-             "the numbers table.show() prints, and both ends are included.", [
+            ("Rows and columns can also be chosen by their place in the table. Positions count from 0, as in "
+             "Python: the numbers table.show() prints. A run with to= includes both ends.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("marks"))', "Make a table of the marks."),
-                ("table.show_last_rows(3)", "The last three rows are numbered 52, 53 and 54: rows count "
-                                            "from 1."),
-                ("table.keep_rows_by_position(10, to=20)", "Keep rows 10 to 20. Both ends are included, so "
+                ("table.show_last_rows(3)", "The last three rows are numbered 51, 52 and 53: rows count "
+                                            "from 0, as in Python."),
+                ("table.keep_rows_by_position(9, to=19)", "Keep rows 9 to 19. Both ends are included, so "
                                                            "that is 11 rows."),
-                ("table.keep_rows_by_position(1, step=2)", "Of those, keep every 2nd row: the 1st, 3rd, 5th "
+                ("table.keep_rows_by_position(0, step=2)", "Of those, keep every 2nd row: the 1st, 3rd, 5th "
                                                            "... 6 rows."),
-                ("table.keep_columns_by_position(1, to=3)", "Keep the first three columns. It says which "
+                ("table.keep_columns_by_position(0, to=2)", "Keep the first three columns. It says which "
                                                             "columns they were."),
-                ("table.show()", "6 rows and 3 columns, numbered again from 1."),
+                ("table.show()", "6 rows and 3 columns, numbered again from 0."),
                 ("table.start_again()", "Back to the whole table."),
-                ('print(table.get_cell_at(row=3, column="marks"))', "One cell: the mark in row 3. get_cell_at only "
-                                                                "looks; the table does not change."),
+                ('print(table.get_cell_at(row=2, column="marks"))', "One cell: the mark in row 2, the third row. "
+                                                                "get_cell_at only looks; the table does not change."),
                 ("table.reverse_rows()", "Turn the table upside down: the last row comes first."),
                 ("table.show_first_rows(3)", "Rosa's marks are on top now."),
             ]),
@@ -4164,16 +4164,18 @@ LESSONS = [
             'Dates go in quotes as year-month-day: table.keep_rows_where("date > \'2026-03-01\'"), or '
             'table.keep_rows_where("date", is_after="2026-03-01").',
             "keep_rows_where chooses rows by their values, keep_rows_by_position by their place. Positions count "
-            "from 1 and both ends are included, so rows 10 to 20 are 11 rows. to=\"last\" goes to the end, "
-            "and a list such as [1, 5, 9] keeps those rows in that order.",
-            "Coming from pandas or NumPy, which count from 0 and leave out the end: df.iloc[9:20] is "
-            "table.keep_rows_by_position(10, to=20), df.iloc[::2] is keep_rows_by_position(1, step=2), "
-            "df.iloc[[0, 4]] is keep_rows_by_position([1, 5]), df.iloc[:, 0:3] is "
-            "keep_columns_by_position(1, to=3), df.loc[:, \"hours\":\"height\"] is "
+            "from 0, as in Python (0 is the first row, -1 the last), and a run with to= includes both ends, so "
+            "rows 10 to 20 are 11 rows. to=\"last\" goes to the end, and a list such as [0, 4, 8] keeps those "
+            "rows in that order.",
+            "Coming from pandas or NumPy: positions count from 0 there too, but a slice leaves out its end and to= "
+            "does not: df.iloc[9:20] is "
+            "table.keep_rows_by_position(9, to=19), df.iloc[::2] is keep_rows_by_position(0, step=2), "
+            "df.iloc[[0, 4]] is keep_rows_by_position([0, 4]), df.iloc[:, 0:3] is "
+            "keep_columns_by_position(0, to=2), df.loc[:, \"hours\":\"height\"] is "
             "keep_columns(\"hours\", to=\"height\"), df.select_dtypes(\"number\") is "
-            "keep_columns(of_kind=\"number\"), df.at[2, \"marks\"] is get_cell_at(row=3, column=\"marks\") and "
-            "df.iloc[::-1] is reverse_rows(). For numbers, a[2:8] is numbers.keep_numbers_by_position(3, to=8), "
-            "and for a grid, g[1:5, 0:3] is grid.keep_rows_by_position(2, to=5).keep_columns_by_position(1, to=3).",
+            "keep_columns(of_kind=\"number\"), df.iloc[2][\"marks\"] is get_cell_at(row=2, column=\"marks\") and "
+            "df.iloc[::-1] is reverse_rows(). For numbers, a[2:8] is numbers.keep_numbers_by_position(2, to=7), "
+            "and for a grid, g[1:5, 0:3] is grid.keep_rows_by_position(1, to=4).keep_columns_by_position(0, to=2).",
         ],
         task=[
             'In the marks table, keep only class "B" and sort by "hours". Who studied the longest?',
@@ -4181,8 +4183,8 @@ LESSONS = [
             'Keep 5 random rows with table.keep_random_rows(5, with_seed=1) and save them as "five.csv".',
             "With one written condition, keep the rows with marks below 50 or hours above 8. How many "
             "rows are there?",
-            "From memory, without looking back: start again, keep rows 5 to 9, then remove the last row. "
-            "How many rows are left, and whose name is in row 1 now?",
+            "From memory, without looking back: start again, keep rows 4 to 8, then remove the last row. "
+            "How many rows are left, and whose name is in row 0 now?",
         ],
         solutions=[
             (_sx("""\
@@ -4217,12 +4219,12 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
-                table.keep_rows_by_position(5, to=9)
+                table.keep_rows_by_position(4, to=8)
                 table.remove_rows_by_position("last")
                 table.count_rows()
-                print(table.get_cell_at(row=1, column="name"))"""),
-             "4 rows: rows 5 to 9 are 5 rows (both ends count), and one is removed. Row 1 is now Ben's "
-             "Science mark, which was row 5 before: positions are always of the table as it is now."),
+                print(table.get_cell_at(row=0, column="name"))"""),
+             "4 rows: rows 4 to 8 are 5 rows (both ends count), and one is removed. Row 0 is now Ben's "
+             "Science mark, which was row 4 before: positions are always of the table as it is now."),
         ],
         words=["table.keep_columns", "table.keep_rows_where", "table.sort_by", "table.show_steps", "table.undo",
                "table.start_again", "table.remove_rows_where", "table.remove_columns", "table.rename_column",
@@ -4664,11 +4666,12 @@ LESSONS = [
                 ('chart.draw_histogram(x="value", with_bins=12)', "Count how many heights fall in each range."),
                 ('chart.save("lesson13_heights.png")', "Save it. Can you see the bell shape?"),
             ]),
-            ("A grid holds numbers in rows and columns. Positions count from 1.", [
+            ("A grid holds numbers in rows and columns. Positions count from 0, as in Python.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ("grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])", "A grid with 2 rows and 3 columns: one "
                                                                   "list for each row."),
-                ("print(grid.get_number_at(row=1, column=2))", "The number in row 1, column 2: 5."),
+                ("print(grid.get_number_at(row=0, column=1))", "The number in row 0, column 1 (the first row, "
+                                                             "second column): 5. grid[0, 1] is the same."),
                 ('grid.find_total(in_each="row")', "The total of each row: 10 and 18."),
                 ('grid.find_average(in_each="column")', "The average of each column."),
                 ("grid.swap_rows_and_columns()", "Rows become columns (in maths: the transpose)."),
@@ -4686,8 +4689,8 @@ LESSONS = [
                 ("print(warm)", "No, no, no, yes, yes, yes."),
                 ("temps.count_numbers_that(is_above=10)", "How many are above 10: 3."),
                 ("temps.check_if_all_numbers(is_above=0)", "Yes: all six are above 0. It also gives back True."),
-                ("print(temps.find_where_biggest())", "The biggest is at position 6, counting from 1 (NumPy, "
-                                                      "which counts from 0, says index 5)."),
+                ("print(temps.find_where_biggest())", "The biggest is at position 5, counting from 0 as Python "
+                                                      "and NumPy do: temps[5] is 20.4."),
                 ("temps.round_down()", "Every temperature rounded down to a whole number: 4, 6, 9 ..."),
             ]),
             ("A block has more than two directions: a plate read every hour for a day.", [
@@ -4736,7 +4739,7 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ("grid = sdata.number_grid([[1, 8, 9, 2], [0, 7, 1, 1], [6, 0, 0, 9]])",
                  "A grid of 3 rows and 4 columns, like readings on a small map."),
-                ("grid.get_numbers_at_pairs(rows=[1, 2, 3], columns=[2, 2, 4])",
+                ("grid.get_numbers_at_pairs(rows=[0, 1, 2], columns=[1, 1, 3])",
                  "Three numbers, one at each pair of a row and a column: (1, 2), (2, 2) and (3, 4) give 8, 7 and "
                  "9. Not the rectangle of those rows and columns: the sentence says which words give that."),
                 ("grid.find_each_patch_that(is_above=5)",
@@ -5809,7 +5812,7 @@ LESSONS = [
                 ('table = sdata.table(sdata.get_example("school"))', "The school table."),
                 ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])',
                  "12 of the 180 rows have a Cook's distance above the rule of thumb 4 / 180 = 0.0222. The "
-                 "biggest, row 48 (0.0459), is far below 0.5, where the pictures draw the first dashed line: no "
+                 "biggest, row 47 (0.0459), is far below 0.5, where the pictures draw the first dashed line: no "
                  "row pulls strongly. The table itself does not change."),
             ]),
             ("Does a column help? compare_models fits the model with and without it, on the same rows, "
@@ -5912,7 +5915,7 @@ LESSONS = [
                 table.show_rows_that_pull_model("marks", using=["hours", "school"])
                 table.compare_models("marks", using=["hours", "school"], against=["hours", "school", "breakfast"])"""),
              "The pictures look fine, and no row comes near the Cook's distance lines (the largest is 0.0457, "
-             "row 97). Adding breakfast helps: F = 7.13, p = 0.008, and the AIC drops by 5.57."),
+             "row 96). Adding breakfast helps: F = 7.13, p = 0.008, and the AIC drops by 5.57."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("school"))
@@ -6585,7 +6588,7 @@ LESSONS = [
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("marks"))
                 table.explain("marks", using=["hours"], giving_outliers_less_weight=True)"""),
-             "Four rows get less weight: row 22 (weight 0.59), then rows 45, 11 and 42. The printout lists them "
+             "Four rows get less weight: row 21 (weight 0.59), then rows 44, 10 and 41. The printout lists them "
              "with the lowest weight first."),
             (_sx("""\
                 import simplydata as sdata
@@ -7588,7 +7591,7 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('samples = sdata.table(sdata.get_example("fjord_samples"))', "The 60 water samples."),
                 ('samples.add_row_number_column("number_at_station", for_each_group_in="station", '
-                 'sorted_by="sampled_local")', "1, 2, 3 ... for the samples of each station, in the order they "
+                 'sorted_by="sampled_local")', "0, 1, 2 ... for the samples of each station, in the order they "
                                                "were taken."),
                 ('samples.add_running_column("samples_so_far", from_column="sample_id", show="count", '
                  'sorted_by="sampled_local")', "A running count: how many samples had been taken by then."),

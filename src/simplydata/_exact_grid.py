@@ -62,7 +62,7 @@ def exact_grid(values):
     if max(len(values), width) > MAX_EXACT_CELLS:
         raise SimplydataError(f"An exact grid has up to {MAX_EXACT_CELLS} rows and {MAX_EXACT_CELLS} columns; this one "
                               f"is {len(values)} x {width}. Leave out exactly=True for a grid of decimals.")
-    matrix = sp.Matrix([[_cell(sp, v, i + 1, j + 1) for j, v in enumerate(r)] for i, r in enumerate(values)])
+    matrix = sp.Matrix([[_cell(sp, v, i, j) for j, v in enumerate(r)] for i, r in enumerate(values)])
     return ExactGrid(matrix)
 
 
@@ -297,7 +297,7 @@ class ExactGrid(ExactGridSteps):
         if not isinstance(right_side, (list, tuple)) or len(right_side) != n:
             raise SimplydataError(f"grid.solve_for() needs the right side: a list of {n} numbers or formula texts, "
                                   "such as grid.solve_for([5, 10]).")
-        b = sp.Matrix([_cell(sp, v, i + 1, 1) for i, v in enumerate(right_side)])
+        b = sp.Matrix([_cell(sp, v, i, 0) for i, v in enumerate(right_side)])
         if _run(self._matrix.det, what="SymPy det") == 0:
             raise SimplydataError(f"The {n} x {n} grid has determinant 0, so grid times x = right side has no single "
                                   "answer (SymPy det).")

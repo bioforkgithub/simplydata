@@ -168,7 +168,7 @@ def test_a_chart_word_in_a_working_order_still_works(tmp_path):
     (lambda n, g: n.keep_each_number_that(is_above=50).convolve_with([1, 2, 1]), "so .convolve_with() has nothing"),
     (lambda n, g: g.find_null_space().find_condition_number(), "The grid is empty (3 rows and 0 columns)"),
     (lambda n, g: g.find_null_space().change_size_to(rows=4, columns=6), "The grid is empty"),
-    (lambda n, g: g.find_null_space().get_numbers_at_pairs(rows=[1], columns=[1]), "The grid has no columns"),
+    (lambda n, g: g.find_null_space().get_numbers_at_pairs(rows=[0], columns=[0]), "The grid has no columns"),
     (lambda n, g: n.check_if_prime().find_percentile(90), "yes/no values"),
     (lambda n, g: g.turn_into_yes_or_no(is_above=20).round_to(2), "yes/no values"),
 ])
@@ -184,9 +184,10 @@ def test_empty_numbers_and_yes_no_values_stop_with_words(chain, said, capsys):
 def test_a_position_message_has_no_doubled_letters():
     grid = sdata.number_grid([[4, 1, 2], [1, 3, 0]])
     with pytest.raises(SimplydataError) as stop:
-        grid.get_numbers_at_pairs(rows=[1], columns=[7])
+        grid.get_numbers_at_pairs(rows=[0], columns=[6])
     said = str(stop.value)
-    assert said.startswith("columns= needs whole numbers from 1 to 3") and "3 columns)" in said
+    assert said.startswith("columns= needs whole numbers from 0 to 2 (positions count from 0, as in Python") and \
+        "3 columns)" in said
     assert "columns==" not in said and "columnss" not in said
 
 

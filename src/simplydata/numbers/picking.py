@@ -12,7 +12,7 @@ The names follow tables, with "numbers" in place of "rows", so they can be guess
 Conditions are the same as keep_rows_where (without the text ones), and empty values never
 match a condition except is_empty=True.
 
-Positions count from 1: numbers.get_number_at(1) is the first number.
+Positions count from 0, as in Python: numbers.get_number_at(0) is the first number, -1 the last.
 """
 
 from __future__ import annotations
@@ -196,29 +196,29 @@ class PickingWords(ReplacingWords):
         return self._change(what, new)
 
     def _check_position(self, step, position, option="position"):
-        example = f"{step}(1)" if option == "position" else f"{step}(row=1, column=2)"
+        example = f"{step}(0)" if option == "position" else f"{step}(row=0, column=1)"
         n = self._values.size if option == "position" else self._values.shape[0 if option == "row" else 1]
         if isinstance(position, str) and position.strip().lower() == "last" and n:
             return n - 1
-        if not isinstance(position, (int, np.integer)) or isinstance(position, bool) or not 1 <= position <= n:
+        if not isinstance(position, (int, np.integer)) or isinstance(position, bool) or not -n <= position < n:
             if n == 0:
                 raise SimplydataIndexError(f"There are no {option}s to pick from: these {self._noun} are empty.")
             # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
             whole = isinstance(position, (int, np.integer)) and not isinstance(position, bool)
             raise (SimplydataIndexError if whole else SimplydataTypeError)(
-                f"{option} needs a whole number from 1 to {n}, or \"last\": positions count from 1, so 1 is "
-                f"the first and {n} is the last." + self._example(example)
+                f"{option} needs a whole number from 0 to {n - 1} (or from -{n} to -1, from the end), or \"last\": "
+                f"positions count from 0, as in Python (0 is the first), so {n - 1} is the last (or -1)." + self._example(example)
             )
-        return int(position) - 1
+        return int(position) % n
 
     # ================================================================== looking
     @friendly
     def get_number_at(self, position=None):
-        """The number at a position, counting from 1: get_number_at(1) is the first number.
+        """The number at a position, counting from 0 as in Python: get_number_at(0) is the first number.
 
-        numbers.get_number_at(1)
-        Positions count from 1, the way people count and the way charts number the x axis.
-        get_number_at("last") is the last number.
+        numbers.get_number_at(0)
+        Positions count from 0, as in Python and NumPy a[0]; -1 is the last, as a[-1].
+        get_number_at("last") is the last number too.
         """
         return plain(self._values[self._check_position("get_number_at", position)])
 
@@ -270,11 +270,12 @@ class PickingWords(ReplacingWords):
 
     @friendly
     def keep_numbers_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Keep numbers by their position, counting from 1: a run, every n-th number, or a list.
+        """Keep numbers by their position, counting from 0 as in Python: a run, every n-th number, or a list.
 
-        numbers.keep_numbers_by_position(2, to=4)
-        Both ends are included. to="last" goes to the end; step=2 keeps every 2nd number; a list
-        such as [1, 4] keeps those numbers in that order. As NumPy a[1:4] (positions, not values:
+        numbers.keep_numbers_by_position(1, to=3)
+        Both ends are included, so (1, to=3) keeps 3 numbers, as NumPy a[1:4]. to="last" goes to the end;
+        step=2 keeps every 2nd number; -1 is the last; a list such as [0, 3] keeps those numbers in that
+        order (positions, not values:
         keep_each_number_that(is_between=[2, 4]) keeps the values from 2 to 4).
         """
         example = "numbers.keep_numbers_by_position(3, to=8)"
@@ -290,7 +291,7 @@ class PickingWords(ReplacingWords):
 
     @friendly
     def remove_numbers_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Remove numbers by their position, counting from 1: a run, every n-th number, or a list.
+        """Remove numbers by their position, counting from 0 as in Python: a run, every n-th number, or a list.
 
         numbers.remove_numbers_by_position("last")
         The opposite of keep_numbers_by_position, with the same positions. As NumPy np.delete(a, -1).
@@ -387,7 +388,7 @@ class PickingWords(ReplacingWords):
         numbers.remove_duplicate_numbers()
         show="positions" changes nothing and gives a table instead: each different number (smallest first), the
         position where it first comes and how many times it comes (NumPy unique_all). show="which number" gives, for
-        each number, which of those different numbers it is, counting from 1 (NumPy unique_inverse).
+        each number, which of those different numbers it is, counting from 0 (NumPy unique_inverse).
         """
         import pandas as pd
 
@@ -405,13 +406,13 @@ class PickingWords(ReplacingWords):
                                                       return_counts=True, equal_nan=True)
             if show == "positions":
                 print(f"{amount(found.size, 'different number')}, smallest first (empty last), with where each first "
-                      "comes (from 1) and how many times (NumPy unique_all, empty values counted once); the numbers do "
+                      "comes (from 0) and how many times (NumPy unique_all, empty values counted once); the numbers do "
                       "not change.")
-                return Table(pd.DataFrame({"number": found, "first position": first + 1,
+                return Table(pd.DataFrame({"number": found, "first position": first,
                                            "count": counts.astype(np.int64)}))
-            print(f"Which of the {amount(found.size, 'different number')} (smallest first, counting from 1) each "
+            print(f"Which of the {amount(found.size, 'different number')} (smallest first, counting from 0) each "
                   "number is (NumPy unique_inverse, empty values counted once); the numbers do not change.")
-            return self._wrap((inverse.ravel() + 1).astype(np.int64))
+            return self._wrap(inverse.ravel().astype(np.int64))
         mask = ~pd.Series(self._values).duplicated().to_numpy()
         return self._keep("remove duplicate numbers", mask, kept_word=False)
 
@@ -474,7 +475,7 @@ class PickingWords(ReplacingWords):
 
         then_by= other numbers (one for each) puts numbers that are the same in the order of those (NumPy lexsort).
         show="positions" changes nothing and gives new numbers instead: which number comes first, second ... in the
-        sorted order, by its position (from 1) in the list: the first is where the smallest number is (NumPy argsort,
+        sorted order, by its position (from 0) in the list: the first is where the smallest number is (NumPy argsort,
         stable; R order(x)).
         """
         from .numpy_list_words import SORT_SHOWS, sort_positions
@@ -494,8 +495,8 @@ class PickingWords(ReplacingWords):
             how = "NumPy lexsort, then_by= for the ties" if second is not None else "NumPy argsort, stable"
             if show == "positions":
                 print(f"Which number comes first, second ... in {'biggest' if biggest_first else 'smallest'}-first "
-                      f"order, by its position counting from 1 ({how}); the numbers do not change.")
-                return self._wrap((order + 1).astype(np.int64))
+                      f"order, by its position counting from 0 ({how}); the numbers do not change.")
+                return self._wrap(order.astype(np.int64))
             print(f"Sorted, {'biggest' if biggest_first else 'smallest'} first, ties in the order of then_by= ({how}).")
             return self._change("sort, then by other numbers", self._values[order])
         empty = self._empty_mask()

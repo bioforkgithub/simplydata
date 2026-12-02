@@ -54,7 +54,7 @@ def cases(Case):
                """
                    hp = sdata.number_list(data["hp"].tolist())
                    hp.work_on_bits("and", with_numbers=15)
-                   {"total": float(hp.find_total()), "first": float(hp.get_number_at(1))}
+                   {"total": float(hp.find_total()), "first": float(hp.get_number_at(0))}
                """,
                """
                    low = np.bitwise_and(data["hp"].to_numpy(), 15)

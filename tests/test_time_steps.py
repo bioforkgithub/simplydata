@@ -297,7 +297,7 @@ def test_remove_trend_matches_r(capsys):
     # R: residuals(lm(xx[1:200] ~ t[1:200]))[1]; residuals(lm(xx[201:1000] ~ t[201:1000]))[1]
     values = np.asarray(nums._values, dtype=float)
     assert [values[0], values[200]] == pytest.approx([-0.464384149253732, -0.0102555964419532], rel=1e-9)
-    assert "readings 1 to 200, 201 to 1000" in capsys.readouterr().out
+    assert "readings 0 to 199, 200 to 999" in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="breaks="):
         nums.remove_trend(breaks=[1])
 

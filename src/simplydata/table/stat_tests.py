@@ -2681,8 +2681,8 @@ class StatTestWords:
         given the table with the groups as its rows."""
         from scipy import stats
 
-        empty = [f"row {i + 1}" for i in np.flatnonzero(observed.sum(axis=1) == 0)] + \
-                [f"column {j + 1}" for j in np.flatnonzero(observed.sum(axis=0) == 0)]
+        empty = [f"row {i}" for i in np.flatnonzero(observed.sum(axis=1) == 0)] + \
+                [f"column {j}" for j in np.flatnonzero(observed.sum(axis=0) == 0)]
         if empty:
             raise SimplydataError(f"The table of counts has only zeros in {_list_words(empty)}, so an expected count "
                                   "is 0 and the test cannot be worked out (R chisq.test() gives NaN). Leave that "

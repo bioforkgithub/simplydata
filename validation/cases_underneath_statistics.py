@@ -52,8 +52,8 @@ def cases(Case):
              "real data",
              ours="""
                  r = sdata.table(data).compare_counts_to("gear")
-                 {"chi-square": r.get_cell_at(row=1, column="statistic"),
-                  "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -68,7 +68,7 @@ def cases(Case):
              "iris", "real data",
              ours="""
                  r = sdata.table(data).compare_shapes_of("Sepal.Length", for_each_group_in="Species")
-                 {"T": r.get_cell_at(row=1, column="statistic")}
+                 {"T": r.get_cell_at(row=0, column="statistic")}
              """,
              parent="""
                  from scipy import stats
@@ -80,7 +80,7 @@ def cases(Case):
              "Student's sleep data", "real data", option="two groups", ours_r=(),
              ours="""
                  r = sdata.table(data).compare_shapes_of("extra", for_each_group_in="group")
-                 {"D": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"D": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -95,7 +95,7 @@ def cases(Case):
              "real data",
              ours="""
                  r = sdata.table(data).check_if_random_order("level", sorted_by="year")
-                 {"z": r.get_cell_at(row=1, column="statistic"), "runs": r.get_cell_at(row=1, column="runs")}
+                 {"z": r.get_cell_at(row=0, column="statistic"), "runs": r.get_cell_at(row=0, column="runs")}
              """,
              parent="""
                  from statsmodels.sandbox.stats.runs import Runs
@@ -117,8 +117,8 @@ def cases(Case):
              "iris", "real data", ours_r=("cocor",),
              ours=_join(IRIS_TWO, """
                  r = t.compare_correlations("Sepal.Length", "Petal.Length", for_each_group_in="Species")
-                 {"r in setosa": r.get_cell_at(row=1, column="r in setosa"),
-                  "z": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"r in setosa": r.get_cell_at(row=0, column="r in setosa"),
+                  "z": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
              parent="""
                  from scipy import stats
@@ -136,9 +136,9 @@ def cases(Case):
                                        "deviation and count", "Student's sleep data", "real data", ours_r=("BSDA",),
              ours=_join(SLEEP_SUMMARY, """
                  r = sdata.compare_averages(averages=m, standard_deviations=s, counts=n)
-                 {"t": r.get_cell_at(row=1, column="statistic"),
-                  "degrees of freedom": r.get_cell_at(row=1, column="degrees of freedom"),
-                  "95 % CI low": r.get_cell_at(row=1, column="difference 95 % CI low")}
+                 {"t": r.get_cell_at(row=0, column="statistic"),
+                  "degrees of freedom": r.get_cell_at(row=0, column="degrees of freedom"),
+                  "95 % CI low": r.get_cell_at(row=0, column="difference 95 % CI low")}
              """),
              parent="""
                  from scipy import stats
@@ -155,8 +155,8 @@ def cases(Case):
              "real data",
              ours=_join(FLUTD_COUNTS, """
                  r = sdata.compare_counts([[events[0], cats[0] - events[0]], [events[1], cats[1] - events[1]]])
-                 {"chi-square": r.get_cell_at(row=1, column="statistic"),
-                  "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
              parent="""
                  from scipy import stats
@@ -173,9 +173,9 @@ def cases(Case):
              ours=_join(FLUTD_COUNTS, """
                  r = sdata.compare_risks(events=events, out_of=cats, names=data["food"].tolist(), against="other food")
                  r.keep_rows_where("measure", is_equal_to="risk ratio")
-                 {"risk ratio": r.get_cell_at(row=1, column="estimate"),
-                  "95 % CI low": r.get_cell_at(row=1, column="estimate 95 % CI low"),
-                  "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"risk ratio": r.get_cell_at(row=0, column="estimate"),
+                  "95 % CI low": r.get_cell_at(row=0, column="estimate 95 % CI low"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
              parent="""
                  from statsmodels.stats.contingency_tables import Table2x2
@@ -197,9 +197,9 @@ def cases(Case):
                  r = sdata.compare_rates(events=[int(first["x1i"]), int(first["x2i"])], time=[first["t1i"], first["t2i"]],
                                          names=["warfarin", "placebo"], against="placebo")
                  r.keep_rows_where("measure", is_equal_to="rate ratio")
-                 {"rate ratio": r.get_cell_at(row=1, column="estimate"),
-                  "95 % CI high": r.get_cell_at(row=1, column="estimate 95 % CI high"),
-                  "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"rate ratio": r.get_cell_at(row=0, column="estimate"),
+                  "95 % CI high": r.get_cell_at(row=0, column="estimate 95 % CI high"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from statsmodels.stats.rates import test_poisson_2indep
@@ -218,8 +218,8 @@ def cases(Case):
              ours="""
                  r = sdata.table(data).compare_to_truth("smoke", truth="low")
                  r.keep_rows_where("measure", is_equal_to="sensitivity")
-                 {"sensitivity": r.get_cell_at(row=1, column="estimate"),
-                  "95 % CI low": r.get_cell_at(row=1, column="estimate 95 % CI low")}
+                 {"sensitivity": r.get_cell_at(row=0, column="estimate"),
+                  "95 % CI low": r.get_cell_at(row=0, column="estimate 95 % CI low")}
              """,
              parent="""
                  from statsmodels.stats.proportion import proportion_confint
@@ -235,8 +235,8 @@ def cases(Case):
              option="a column of numbers", ours_r=("pROC",),
              ours="""
                  r = sdata.table(data).compare_to_truth("s100b", truth="outcome")
-                 {"AUC": r.get_cell_at(row=1, column="estimate"),
-                  "95 % CI low": r.get_cell_at(row=1, column="estimate 95 % CI low")}
+                 {"AUC": r.get_cell_at(row=0, column="estimate"),
+                  "95 % CI low": r.get_cell_at(row=0, column="estimate 95 % CI low")}
              """,
              r="""
                  r <- pROC::roc(outcome, s100b, levels = c("Good", "Poor"), direction = "<", quiet = TRUE)
@@ -249,8 +249,8 @@ def cases(Case):
              ours="""
                  r = sdata.table(data).compare_accuracy("lwt", "age", truth="low", positive_when="lower")
                  r.keep_rows_where("measure", is_equal_to="difference in AUC (lwt minus age)")
-                 {"difference": r.get_cell_at(row=1, column="estimate"), "z": r.get_cell_at(row=1, column="statistic"),
-                  "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"difference": r.get_cell_at(row=0, column="estimate"), "z": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              r="""
                  r1 <- pROC::roc(low, lwt, levels = c(0, 1), direction = ">", quiet = TRUE)
@@ -263,9 +263,9 @@ def cases(Case):
              ours=_join(BIRTHWT_COUNTS, """
                  r = sdata.compare_to_truth(found=tp, missed=fn, false_alarms=fp, correct_negatives=tn)
                  r.keep_rows_where("measure", is_one_of=["specificity", "positive likelihood ratio"])
-                 {"specificity": r.get_cell_at(row=1, column="estimate"),
-                  "positive likelihood ratio": r.get_cell_at(row=2, column="estimate"),
-                  "its 95 % CI low": r.get_cell_at(row=2, column="estimate 95 % CI low")}
+                 {"specificity": r.get_cell_at(row=0, column="estimate"),
+                  "positive likelihood ratio": r.get_cell_at(row=1, column="estimate"),
+                  "its 95 % CI low": r.get_cell_at(row=1, column="estimate 95 % CI low")}
              """),
              parent=_join(BIRTHWT_COUNTS, """
                  {"specificity": tn / (tn + fp), "positive likelihood ratio": (tp / (tp + fn)) / (fp / (fp + tn))}
@@ -282,7 +282,7 @@ def cases(Case):
              "wg93 (ca)", "real data",
              ours="""
                  r = sdata.table(data).agreement_between("A", "B")
-                 {"kappa": r.get_cell_at(row=1, column="estimate"), "z": r.get_cell_at(row=1, column="statistic")}
+                 {"kappa": r.get_cell_at(row=0, column="estimate"), "z": r.get_cell_at(row=0, column="statistic")}
              """,
              parent="""
                  from statsmodels.stats.inter_rater import cohens_kappa
@@ -299,8 +299,8 @@ def cases(Case):
              "creatinine (mcr)", "real data", option="columns of numbers", ours_r=("irr",),
              ours="""
                  r = sdata.table(data).agreement_between("serum", "plasma")
-                 {"ICC": r.get_cell_at(row=1, column="estimate"),
-                  "95 % CI low": r.get_cell_at(row=1, column="estimate 95 % CI low")}
+                 {"ICC": r.get_cell_at(row=0, column="estimate"),
+                  "95 % CI low": r.get_cell_at(row=0, column="estimate 95 % CI low")}
              """,
              r="""
                  i <- irr::icc(cbind(serum, plasma), model = "twoway", type = "agreement", unit = "single")
@@ -310,9 +310,9 @@ def cases(Case):
              "creatinine (mcr)", "real data", ours_r=("BlandAltmanLeh", "DescTools"),
              ours="""
                  r = sdata.table(data).limits_of_agreement("serum", "plasma")
-                 {"lower limit": r.get_cell_at(row=1, column="lower limit"),
-                  "upper limit": r.get_cell_at(row=1, column="upper limit"),
-                  "upper limit 95 % CI high": r.get_cell_at(row=1, column="upper limit 95 % CI high")}
+                 {"lower limit": r.get_cell_at(row=0, column="lower limit"),
+                  "upper limit": r.get_cell_at(row=0, column="upper limit"),
+                  "upper limit 95 % CI high": r.get_cell_at(row=0, column="upper limit 95 % CI high")}
              """,
              parent="""
                  d = (data["serum"] - data["plasma"]).to_numpy()
@@ -327,8 +327,8 @@ def cases(Case):
              "Holzinger & Swineford 1939 (lavaan)", "real data", ours_r=("psych",),
              ours="""
                  r = sdata.table(data).reliability_of(["x1", "x2", "x3"])
-                 {"alpha": r.get_cell_at(row=1, column="estimate"),
-                  "95 % CI low": r.get_cell_at(row=1, column="estimate 95 % CI low")}
+                 {"alpha": r.get_cell_at(row=0, column="estimate"),
+                  "95 % CI low": r.get_cell_at(row=0, column="estimate 95 % CI low")}
              """,
              parent="""
                  x = data[["x1", "x2", "x3"]].to_numpy()
@@ -345,10 +345,10 @@ def cases(Case):
              ours="""
                  drawn = sdata.chart(data).difference_dots(first="serum", second="plasma").get_numbers_drawn()
                  # rows 1 and 2 are the bands of the limits' intervals, then one line each: average, lower, upper limit
-                 average, lower = drawn.get_cell_at(row=3, column="y"), drawn.get_cell_at(row=5, column="y")
+                 average, lower = drawn.get_cell_at(row=2, column="y"), drawn.get_cell_at(row=4, column="y")
                  drawn.keep_rows_where("kind", is_equal_to="dot")
                  {"dots": drawn.get_column("y").count(), "average difference": average, "lower limit": lower,
-                  "first dot up": drawn.get_cell_at(row=1, column="y")}
+                  "first dot up": drawn.get_cell_at(row=0, column="y")}
              """,
              parent="""
                  d = (data["serum"] - data["plasma"]).to_numpy()
@@ -366,7 +366,7 @@ def cases(Case):
                  # the sum of (x - y)**2 over the measurements is n x**2 - 2 x (their total) + a number that does not
                  # change with x
                  r = sdata.find_where_smallest(f"{n}*x**2 - 2*{total!r}*x", between=[299, 301])
-                 {"mean": r.get_cell_at(row=1, column="x")}
+                 {"mean": r.get_cell_at(row=0, column="x")}
              """),
              published={"mean": (299.8524, 1e-8, "NIST certified")},
              parent="""
@@ -384,7 +384,7 @@ def cases(Case):
              "NIST Michelso", "published",
              ours=_join(MICHELSON_SUM, """
                  r = sdata.find_where_biggest(f"2*{total!r}*x - {n}*x**2", between=[299, 301])
-                 {"mean": r.get_cell_at(row=1, column="x")}
+                 {"mean": r.get_cell_at(row=0, column="x")}
              """),
              published={"mean": (299.8524, 1e-8, "NIST certified")},
              parent="""
@@ -402,7 +402,7 @@ def cases(Case):
              ours=_join(MICHELSON_SUM, """
                  # the sum of (x - y) over the measurements is n x minus their total
                  r = sdata.solve(f"{n}*x - {total!r} = 0", between=[299, 301])
-                 {"mean": r.get_cell_at(row=1, column="x"), "solutions": r.count_rows()}
+                 {"mean": r.get_cell_at(row=0, column="x"), "solutions": r.count_rows()}
              """),
              published={"mean": (299.8524, 1e-8, "NIST certified"), "solutions": (1.0, 0.0, "exact")},
              parent="""
@@ -419,7 +419,7 @@ def cases(Case):
              ours="""
                  r = sdata.table(data).find_values_at("level", at={"year": [1874, 1900.5, 1950.25]})
                  c = r.get_column("level")
-                 {"1900.5": c.get_number_at(2), "1950.25": c.get_number_at(3), "empty": c.count_empty_numbers()}
+                 {"1900.5": c.get_number_at(1), "1950.25": c.get_number_at(2), "empty": c.count_empty_numbers()}
              """,
              parent="""
                  x = np.interp([1874, 1900.5, 1950.25], data["year"], data["level"], left=np.nan)
@@ -434,7 +434,7 @@ def cases(Case):
              ours="""
                  r = sdata.table(data).make_map_of("Petal.Length", across=["Sepal.Length", "Sepal.Width"], steps=5)
                  c = r.get_column("Petal.Length")
-                 {"middle of the map": c.get_number_at(13), "places": r.count_rows(), "empty": c.count_empty_numbers()}
+                 {"middle of the map": c.get_number_at(12), "places": r.count_rows(), "empty": c.count_empty_numbers()}
              """,
              parent="""
                  from scipy import interpolate
@@ -452,8 +452,8 @@ def cases(Case):
              ours="""
                  r = sdata.table(data).compare_distributions_for("hp")
                  r.keep_rows_where("distribution", is_equal_to="lognormal")
-                 {"AIC": r.get_cell_at(row=1, column="AIC"),
-                  "Kolmogorov-Smirnov statistic": r.get_cell_at(row=1, column="Kolmogorov-Smirnov statistic")}
+                 {"AIC": r.get_cell_at(row=0, column="AIC"),
+                  "Kolmogorov-Smirnov statistic": r.get_cell_at(row=0, column="Kolmogorov-Smirnov statistic")}
              """,
              parent="""
                  from scipy import stats
@@ -474,7 +474,7 @@ def cases(Case):
              ours="""
                  fit = sdata.number_list(data["hp"].tolist()).fit_distribution("gamma")
                  t = fit.turn_into_table()
-                 {"shape": t.get_cell_at(row=1, column="shape"), "rate": t.get_cell_at(row=1, column="rate")}
+                 {"shape": t.get_cell_at(row=0, column="shape"), "rate": t.get_cell_at(row=0, column="rate")}
              """,
              parent="""
                  from scipy import stats
@@ -520,7 +520,7 @@ def cases(Case):
              "standard normal table", "published",
              ours="""
                  r = sdata.distribution("normal", average=0, standard_deviation=1).find_middle_range(95)
-                 {"low": r.get_number_at(1), "high": r.get_number_at(2)}
+                 {"low": r.get_number_at(0), "high": r.get_number_at(1)}
              """,
              published={"low": (-1.96, 0.005, "NIST/SEMATECH e-Handbook, table 1.3.6.7.1"),
                         "high": (1.96, 0.005, "NIST/SEMATECH e-Handbook, table 1.3.6.7.1")},
@@ -580,8 +580,8 @@ def cases(Case):
                                   "horsepower", "mtcars", "real data",
              ours=_join(HP_GAMMA, """
                  r = sdata.distribution("gamma", shape=shape, rate=rate).show_summary()
-                 {"skewness": r.get_cell_at(row=1, column="skewness"),
-                  "excess kurtosis": r.get_cell_at(row=1, column="excess kurtosis")}
+                 {"skewness": r.get_cell_at(row=0, column="skewness"),
+                  "excess kurtosis": r.get_cell_at(row=0, column="excess kurtosis")}
              """),
              parent=_join(HP_GAMMA, """
                  from scipy import stats
@@ -594,7 +594,7 @@ def cases(Case):
              ours=_join(MPG_NORMAL, """
                  numbers = sdata.distribution("normal", average=m, standard_deviation=s).make_random_numbers(
                      how_many=32, with_seed=1)
-                 {"first": numbers.get_number_at(1), "total": numbers.find_total()}
+                 {"first": numbers.get_number_at(0), "total": numbers.find_total()}
              """),
              parent=_join(MPG_NORMAL, """
                  from scipy import stats
@@ -607,7 +607,7 @@ def cases(Case):
              ours=_join(MPG_NORMAL, """
                  drawn = sdata.distribution("normal", average=m, standard_deviation=s).draw_chart().get_numbers_drawn()
                  points = drawn.get_column("x").count()
-                 {"first x": drawn.get_cell_at(row=1, column="x"), "last x": drawn.get_cell_at(row=points, column="x"),
+                 {"first x": drawn.get_cell_at(row=0, column="x"), "last x": drawn.get_cell_at(row=-1, column="x"),
                   "points": points, "highest": drawn.get_column("y").find_biggest()}
              """),
              parent=_join(MPG_NORMAL, """
@@ -623,8 +623,8 @@ def cases(Case):
              "real data",
              ours=_join(MPG_NORMAL, """
                  t = sdata.distribution("normal", average=m, standard_deviation=s).turn_into_table()
-                 {"average": t.get_cell_at(row=1, column="average"),
-                  "standard deviation": t.get_cell_at(row=1, column="standard deviation")}
+                 {"average": t.get_cell_at(row=0, column="average"),
+                  "standard deviation": t.get_cell_at(row=0, column="standard deviation")}
              """),
              parent="""
                  {"average": data["mpg"].mean(), "standard deviation": data["mpg"].std()}
@@ -637,9 +637,9 @@ def cases(Case):
                                                    "measurements", "iris", "real data",
              ours="""
                  r = sdata.table(data).find_principal_components_of()
-                 {"PC1 standard deviation": r.get_cell_at(row=1, column="standard deviation"),
-                  "PC1 share (%)": r.get_cell_at(row=1, column="spread explained (%)"),
-                  "PC1 weight of petal length": abs(r.get_cell_at(row=1, column="weight of Petal.Length"))}
+                 {"PC1 standard deviation": r.get_cell_at(row=0, column="standard deviation"),
+                  "PC1 share (%)": r.get_cell_at(row=0, column="spread explained (%)"),
+                  "PC1 weight of petal length": abs(r.get_cell_at(row=0, column="weight of Petal.Length"))}
              """,
              parent="""
                  x = data.select_dtypes("number")

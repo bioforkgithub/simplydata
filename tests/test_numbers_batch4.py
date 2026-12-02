@@ -193,7 +193,7 @@ def test_solve_for_one_letter_keeps_the_others(capsys):
     found = sdata.solve("p*V = n*R*T", for_letter="T", exactly=True)
     assert _listed(found, "T exactly") == [str(s[T]) for s in sp.solve([sp.Eq(p * V, n * R * T)], [T],
                                                                                     dict=True)] == ["V*p/(R*n)"]
-    assert found.get_cell_at(row=1, column="T") is None  # an empty decimal
+    assert found.get_cell_at(row=0, column="T") is None  # an empty decimal
     out = capsys.readouterr().out
     assert "T = V*p/(R*n)" in out and "stay letters" in out
     with pytest.raises(sdata.SimplydataError, match="not a letter of the equations"):
@@ -207,7 +207,7 @@ def test_solve_for_one_letter_keeps_the_others(capsys):
 def test_solve_for_letter_without_exactly_needs_the_others_known():
     found = sdata.solve("p*V = n*R*T", for_letter="T", known={"p": 101325, "V": 0.0224, "n": 1, "R": 8.314},
                         between=[0, 1000])
-    assert found.get_cell_at(row=1, column="T") == pytest.approx(101325 * 0.0224 / 8.314)
+    assert found.get_cell_at(row=0, column="T") == pytest.approx(101325 * 0.0224 / 8.314)
     with pytest.raises(sdata.SimplydataError, match="exactly=True"):
         sdata.solve("p*V = n*R*T", for_letter="T", between=[0, 1000])
 
@@ -237,13 +237,13 @@ def test_solve_rules_are_sympy_solveset_over_the_reals(capsys):
     assert _listed(closed, "from") == [-3.0] and _listed(closed, "includes from") == [True]
     several = sdata.solve(["x > 1", "x <= 3"], exactly=True)
     reduced = sp.reduce_inequalities([x > 1, x <= 3], x).as_set()
-    assert (several.get_cell_at(row=1, column="from"), several.get_cell_at(row=1, column="to")) == (
+    assert (several.get_cell_at(row=0, column="from"), several.get_cell_at(row=0, column="to")) == (
         float(reduced.start), float(reduced.end)) == (1.0, 3.0)
     assert "1 < x <= 3" in capsys.readouterr().out
     point = sdata.solve("x**2 <= 0", exactly=True)
     assert _listed(point, "from") == [0.0] == _listed(point, "to")
     never = sdata.solve("x**2 < 0", exactly=True)
-    assert "is never true" in capsys.readouterr().out and never.get_cell_at(row=1, column="from") is None
+    assert "is never true" in capsys.readouterr().out and never.get_cell_at(row=0, column="from") is None
     with pytest.raises(sdata.SimplydataError, match="not both at once"):
         sdata.solve(["x = 1", "x > 0"], exactly=True)
     with pytest.raises(sdata.SimplydataError, match="in one letter"):
@@ -259,7 +259,7 @@ def test_a_formula_means_formula_equals_zero(capsys):
     assert _listed(found, "x") == [-1.0, 1.0]
     assert "3*x**2 - 3 = 0 when x = -1 or x = 1" in capsys.readouterr().out
     numeric = sdata.solve(f.find_slope_formula(), between=[0, 3])
-    assert numeric.get_cell_at(row=1, column="x") == pytest.approx(1.0)
+    assert numeric.get_cell_at(row=0, column="x") == pytest.approx(1.0)
     k = sdata.formula("k**2 - 4", letters_are={"k": "positive"})
     assert _listed(sdata.solve(k, exactly=True), "k") == [2.0]  # the letter keeps what it is
     assert _listed(sdata.solve([sdata.formula("x + y - 3"), "x - y = 1"], exactly=True), "y") == [1.0]
@@ -369,7 +369,7 @@ def test_second_order_in_numbers_is_two_first_order_equations():
     assert np.allclose(path.get_column("x").as_numpy(), s.y[0], rtol=0, atol=1e-12)
     assert np.allclose(path.get_column("dx/dt").as_numpy(), s.y[1], rtol=0, atol=1e-12)
     w = math.sqrt(4 - 0.0625)
-    assert path.get_cell_at(row=21, column="x") == pytest.approx(
+    assert path.get_cell_at(row=20, column="x") == pytest.approx(
         math.exp(-2.5) * (math.cos(10 * w) + 0.25 / w * math.sin(10 * w)), abs=1e-4)
 
 
@@ -806,7 +806,7 @@ def test_review_14_wording(capsys):
     assert "complex number" in capsys.readouterr().out
     path = sdata.find_path_over_time("d2x/dt2 = -x", at_start={"x": 1, "dx/dt": 0}, between=[0, 10],
                                      stop_when="dx/dt > 0.5")
-    assert path.get_cell_at(row=path.count_rows(), column="dx/dt") == pytest.approx(0.5, abs=1e-6)
+    assert path.get_cell_at(row=path.count_rows() - 1, column="dx/dt") == pytest.approx(0.5, abs=1e-6)
     with pytest.raises(Exception, match="show_as_decimal") as info:
         sdata.formula("x").N()
     assert "find_value_at" in str(info.value)
@@ -1136,7 +1136,7 @@ def test_review2_h_a_sum_with_a_condition_works_in_the_other_words(tmp_path):
     sp, _ = _sp()
     geometric = sdata.find_sum_of_series("r**k", between=[0, "infinity"], for_letter="k")
     smallest = sdata.find_where_smallest(geometric, between=[-0.5, 0.5])
-    assert smallest.get_cell_at(row=1, column="smallest value") == pytest.approx(2 / 3, rel=1e-9)
+    assert smallest.get_cell_at(row=0, column="smallest value") == pytest.approx(2 / 3, rel=1e-9)
     assert sdata.find_area_under(geometric, between=[0, 0.5]) == pytest.approx(math.log(2), rel=1e-12)
     assert sdata.find_area_under(geometric, between=[0, 0.5], exactly=True)._expr == sp.log(2)
     chart = sdata.chart()
@@ -1395,7 +1395,7 @@ def test_review3_h_no_value_on_the_range_is_said(capsys):
         sdata.find_where_smallest("log(x)", between=[-3, -1])
     assert "infinite, at" not in capsys.readouterr().out
     smallest = sdata.find_where_smallest("x - log(x)", between=[-1, 3])  # a value on part of the range: found
-    assert smallest.get_cell_at(row=1, column="smallest value") == pytest.approx(1.0, rel=1e-9)
+    assert smallest.get_cell_at(row=0, column="smallest value") == pytest.approx(1.0, rel=1e-9)
 
 
 # ---- put_in: a letter with a kind takes a number, or one letter of that kind, never a free expression

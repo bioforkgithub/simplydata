@@ -17,7 +17,7 @@ def test_take_cube_root_is_numpy_cbrt_on_numbers_and_grids():
     nums = sdata.number_list(values)
     nums.take_cube_root()
     np.testing.assert_array_equal(nums.as_numpy(), np.cbrt(np.array(values, dtype=float)))
-    assert nums.get_number_at(2) == -2.0  # raise_to_power(1/3) would give an empty value here
+    assert nums.get_number_at(1) == -2.0  # raise_to_power(1/3) would give an empty value here
     grid = sdata.number_grid([[8, -27], [1, 64]])
     grid.take_cube_root()
     np.testing.assert_array_equal(grid.as_numpy(), np.cbrt(np.array([[8, -27], [1, 64]], dtype=float)))
@@ -51,25 +51,29 @@ def test_find_coherence_with_is_scipy_coherence():
         sdata.number_list(a).find_coherence_with(b[:10])
 
 
-def test_get_numbers_at_pairs_counts_from_1():
+def test_get_numbers_at_pairs_counts_from_0():
     g = np.array(PLATE)
-    found = sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[1, 2, 3], columns=[2, 2, 4])
+    found = sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[0, 1, 2], columns=[1, 1, 3])
     np.testing.assert_array_equal(found.as_numpy(), g[[0, 1, 2], [1, 1, 3]])
     with pytest.raises(sdata.SimplydataError, match="as many rows as columns"):
-        sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[1, 2], columns=[1])
-    with pytest.raises(sdata.SimplydataError, match="from 1 to 3"):
-        sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[0], columns=[1])
+        sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[0, 1], columns=[0])
+    with pytest.raises(sdata.SimplydataError, match="from 0 to 2"):
+        sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[3], columns=[0])
+    with pytest.raises(sdata.SimplydataError, match="from 0 to 2"):
+        sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[-4], columns=[0])
+    last = sdata.number_grid(PLATE).get_numbers_at_pairs(rows=[-1, 0], columns=[-1, 0])
+    np.testing.assert_array_equal(last.as_numpy(), g[[-1, 0], [-1, 0]])
 
 
 def test_get_numbers_from_each_row_at_is_take_along_axis():
     g = np.array(PLATE)
-    positions = [[4, 1], [2, 2], [1, 3]]
+    positions = [[3, 0], [1, 1], [0, 2]]
     found = sdata.number_grid(PLATE).get_numbers_from_each_row_at(columns=positions)
-    np.testing.assert_array_equal(found.as_numpy(), np.take_along_axis(g, np.array(positions) - 1, axis=1))
-    one = sdata.number_grid(PLATE).get_numbers_from_each_row_at(columns=[3, 2, 4])
+    np.testing.assert_array_equal(found.as_numpy(), np.take_along_axis(g, np.array(positions), axis=1))
+    one = sdata.number_grid(PLATE).get_numbers_from_each_row_at(columns=[2, 1, 3])
     np.testing.assert_array_equal(one.as_numpy(), [9, 7, 9])
     with pytest.raises(sdata.SimplydataError, match="each of the 3 rows"):
-        sdata.number_grid(PLATE).get_numbers_from_each_row_at(columns=[1, 2])
+        sdata.number_grid(PLATE).get_numbers_from_each_row_at(columns=[0, 1])
 
 
 @pytest.mark.parametrize("touching, connect", [("sides", 1), ("corners", 2)])
@@ -82,7 +86,7 @@ def test_find_each_patch_that_is_ndimage_label(touching, connect):
     np.testing.assert_array_equal(table["total"], ndimage.sum_labels(g, labels, index))
     np.testing.assert_allclose(table["average"], ndimage.mean(g, labels, index), rtol=1e-15)
     centres = np.array(ndimage.center_of_mass(g > 5, labels, index))
-    np.testing.assert_allclose(table[["centre row", "centre column"]].to_numpy(), centres + 1, rtol=1e-15)
+    np.testing.assert_allclose(table[["centre row", "centre column"]].to_numpy(), centres, rtol=1e-15)
     assert n == (3 if touching == "sides" else 2)
 
 

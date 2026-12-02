@@ -218,8 +218,8 @@ def test_find_best_pairing_is_scipy_linear_sum_assignment(capsys):
     costs = [[4, 1, 3], [2, 0, 5], [3, 2, 2]]
     frame = sdata.find_best_pairing(sdata.number_grid(costs)).as_pandas()
     rows, columns = optimize.linear_sum_assignment(np.array(costs))
-    assert list(frame["row"]) == [str(i + 1) for i in rows]
-    assert list(frame["column"]) == [str(j + 1) for j in columns]
+    assert list(frame["row"]) == [str(i) for i in rows]
+    assert list(frame["column"]) == [str(j) for j in columns]
     assert frame["cost"].sum() == np.array(costs)[rows, columns].sum() == 5
     assert "Total 5." in capsys.readouterr().out
     biggest = sdata.find_best_pairing(costs, aim_for="biggest total").as_pandas()
@@ -233,7 +233,7 @@ def test_find_best_pairing_takes_tables_rectangles_and_forbidden_pairs(capsys):
     assert list(frame["row"]) == ["Ann", "Bo"] and list(frame["column"]) == ["mow", "paint"]
     assert "1 column stays free" in capsys.readouterr().out
     frame = sdata.find_best_pairing([[1, None], [None, 1]]).as_pandas()
-    assert list(frame["column"]) == ["1", "2"]
+    assert list(frame["column"]) == ["0", "1"]
     with pytest.raises(SimplydataError, match="No pairing"):
         sdata.find_best_pairing([[1, None], [2, None]])
     with pytest.raises(SimplydataError, match="always solved exactly"):
@@ -247,7 +247,7 @@ def test_find_best_pairing_with_distances_is_scipy_quadratic_assignment(value, s
     frame = sdata.find_best_pairing(flows, with_distances=distances, test_method=value).as_pandas()
     options = {"rng": np.random.default_rng(1)} if scipy_name == "2opt" else {}
     theirs = optimize.quadratic_assignment(flows, distances, method=scipy_name, options=options)
-    assert list(frame["place"]) == [str(p + 1) for p in theirs.col_ind]
+    assert list(frame["place"]) == [str(p) for p in theirs.col_ind]
 
 
 # ---------------------------------------------------------------- batch 15: integrals
