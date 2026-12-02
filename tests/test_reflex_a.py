@@ -213,3 +213,45 @@ def test_count_different_values_in_takes_across_as_pandas_pivot_table_nunique(fa
     assert got["class"].tolist() == want.index.tolist()
     for c in want.columns:
         assert got[c].tolist() == want[c].tolist()
+
+
+# ---------------------------------------------------------------- rank 4: no column means every number column
+# owner's decision 2026-12-02 (rank 4): as find_average_of() and find_total_of() with no column
+_EVERY_COLUMN = [
+    ("find_median_of", (), lambda f: f.median()),
+    ("find_smallest_of", (), lambda f: f.min()),
+    ("find_biggest_of", (), lambda f: f.max()),
+    ("find_standard_deviation_of", (), lambda f: f.std()),
+    ("find_percentile_of", (90,), lambda f: f.quantile(0.9)),
+]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("word, args, pandas_way", _EVERY_COLUMN)
+def test_no_column_means_every_number_column_as_find_average_of(fast, word, args, pandas_way, capsys):
+    table = _marks(fast)
+    numbers = ["hours", "marks", "height"]
+    frame = table.as_pandas()
+    capsys.readouterr()
+    got = getattr(table, word)(*args).as_pandas()
+    said = capsys.readouterr().out
+    assert "No column named, so every number column is used: hours, marks, height." in said
+    assert list(got.columns) == numbers  # each column keeps its name, as find_average_of()
+    want = pandas_way(frame[numbers])
+    for name in numbers:
+        assert got[name].iloc[0] == pytest.approx(want[name], rel=1e-12)
+    grouped = getattr(table, word)(*args, for_each_group_in="class").as_pandas()
+    shape = table.find_average_of(for_each_group_in="class").as_pandas()
+    assert list(grouped.columns) == list(shape.columns) == ["class", *numbers]
+    want = pandas_way(frame.groupby("class")[numbers]).reset_index()
+    for name in numbers:
+        assert grouped[name].tolist() == pytest.approx(want[name].tolist(), rel=1e-12)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_percentile_with_no_column_takes_the_percent_by_name(fast):
+    table = _marks(fast)
+    with sdata.hide_answer_lines():
+        by_name = table.find_percentile_of(percent=90).as_pandas()
+        by_place = table.find_percentile_of(90).as_pandas()
+    assert by_name.equals(by_place)

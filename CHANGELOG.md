@@ -31,6 +31,9 @@ What a Python programmer guesses from one word now works on its sibling words to
   `find_average_of(interval=)` does (95 by default); the result columns follow it ("percent 90 % CI low").
 - `count_different_values_in(across=)` gives a cross table, one column per value of `across=`, as the other
   `find_` words do (pandas `pivot_table(aggfunc="nunique")`).
+- With no column, `find_median_of()`, `find_smallest_of()`, `find_biggest_of()`, `find_standard_deviation_of()`
+  and `find_percentile_of(90)` work on every number column, as `find_average_of()` and `find_total_of()` do (pandas
+  `df.median(numeric_only=True)` and so on); `for_each_group_in=` works too. Owner's decision 2026-12-02 (rank 4).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

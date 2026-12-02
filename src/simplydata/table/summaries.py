@@ -1804,7 +1804,8 @@ class SummaryWords:
         with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
         pivot_table(aggfunc="median", margins=True)).
         """
-        column, extra = self._plain_columns("find_median_of", column, extra, for_each_group_in, across)
+        column, extra = self._plain_columns("find_median_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
         for_each_group_in, every, across, interval, weights, weight_kind, with_totals = self._old_places(
             "find_median_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
             interval=interval, weights=weights, weight_kind=weight_kind, with_totals=with_totals)
@@ -1865,7 +1866,8 @@ class SummaryWords:
         table.find_smallest_of("temperature", for_each_group_in="city")
         across=, every= and with_totals= work as in find_average_of.
         """
-        column, extra = self._plain_columns("find_smallest_of", column, extra, for_each_group_in, across)
+        column, extra = self._plain_columns("find_smallest_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
         for_each_group_in, every, across, with_totals = self._old_places(
             "find_smallest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
             with_totals=with_totals)
@@ -1880,7 +1882,8 @@ class SummaryWords:
         table.find_biggest_of("temperature", for_each_group_in="city")
         across=, every= and with_totals= work as in find_average_of.
         """
-        column, extra = self._plain_columns("find_biggest_of", column, extra, for_each_group_in, across)
+        column, extra = self._plain_columns("find_biggest_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
         for_each_group_in, every, across, with_totals = self._old_places(
             "find_biggest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
             with_totals=with_totals)
@@ -1907,7 +1910,8 @@ class SummaryWords:
         with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
         pivot_table(aggfunc="std", margins=True)).
         """
-        column, extra = self._plain_columns("find_standard_deviation_of", column, extra, for_each_group_in, across)
+        column, extra = self._plain_columns("find_standard_deviation_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
         for_each_group_in, every, across, interval, weights, weight_kind, with_totals = self._old_places(
             "find_standard_deviation_of", column, extra, for_each_group_in=for_each_group_in, every=every,
             across=across, interval=interval, weights=weights, weight_kind=weight_kind, with_totals=with_totals)
@@ -1935,7 +1939,8 @@ class SummaryWords:
         table.find_percentile_of("marks", 90, for_each_group_in="class")
         find_percentile_of("marks", 50) is the median, 25 and 75 the quartiles. Between two
         numbers it uses the usual linear rule (R quantile(type = 7), NumPy and pandas
-        default). across= and every= work as in find_average_of.
+        default). across= and every= work as in find_average_of. With no column,
+        find_percentile_of(90) gives the percentile of every number column, as find_average_of().
         test_method= picks one of R's nine rules, by R's number or by name: 1 "inverted cdf",
         2 "averaged inverted cdf", 3 "closest observation", 4 "interpolated inverted cdf",
         5 "hazen", 6 "weibull" (as SPSS and Minitab), 7 "linear" (the default), 8
@@ -1961,10 +1966,12 @@ class SummaryWords:
         pivot_table(aggfunc=lambda v: v.quantile(0.9), margins=True)).
         """
         step = "find_percentile_of"
-        if column is None:
-            raise SimplydataError(f"{step}() needs the column first, then the percent.\n"
-                                  f'For example:  table.{step}("marks", 90, for_each_group_in="class")   (with sdata.get_example("marks"))')
+        if (percent is None and isinstance(column, (int, float)) and not isinstance(column, bool)
+                and column not in self._columns):
+            column, percent = None, column  # find_percentile_of(90): the percent of every number column
         number = _check_percent(step, percent)
+        if column is None:  # every number column, as find_average_of() (owner's decision 2026-12-02, rank 4)
+            column = _EveryNumberColumn(self._every_number_column(step, [for_each_group_in, across]))
         if self._survey_on():
             self._survey_only(step, locals(), ("column", "percent", "for_each_group_in", "number", "step"))
             return self._survey_summary(step, "quantile", column, for_each_group_in, percent=number,
