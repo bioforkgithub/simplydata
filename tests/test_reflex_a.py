@@ -104,3 +104,67 @@ def test_percentile_says_how_in_between_values_are_worked_out(fast, capsys):
     assert LINEAR_NOTE in capsys.readouterr().out
     table.get_column("marks").find_percentile(90)
     assert LINEAR_NOTE in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- rank 35: with_totals= on the other find_ words
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("word, extra, aggfunc", [
+    ("find_median_of", (), "median"), ("find_smallest_of", (), "min"), ("find_biggest_of", (), "max"),
+    ("find_standard_deviation_of", (), "std"), ("find_percentile_of", (90,), lambda v: v.quantile(0.9)),
+])
+def test_with_totals_works_with_across_as_on_find_average_of(fast, word, extra, aggfunc):
+    import pandas as pd
+
+    table = _marks(fast)
+    df = table.as_pandas()
+    with sdata.hide_answer_lines():
+        got = getattr(table, word)("marks", *extra, for_each_group_in="class", across="subject",
+                                   with_totals=True).as_pandas()
+    want = pd.pivot_table(df, values="marks", index="class", columns="subject", aggfunc=aggfunc, margins=True,
+                          margins_name="(total)")
+    assert list(got.columns) == ["class", *want.columns]
+    assert got["class"].tolist() == want.index.tolist()
+    for c in want.columns:
+        assert got[c].tolist() == pytest.approx(want[c].tolist(), rel=1e-12)
+
+
+# ---------------------------------------------------------------- rank 20: fit_line(for_each_group_in=)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_fit_line_for_each_group_is_lm_on_each_group(fast):
+    import statsmodels.formula.api as smf
+
+    table = _marks(fast)
+    df = table.as_pandas()
+    with sdata.hide_answer_lines():
+        got = table.fit_line(x="hours", y="marks", for_each_group_in="class").as_pandas()
+        whole = table.fit_line(x="hours", y="marks").as_pandas()
+    assert list(got.columns) == ["class", *whole.columns]
+    assert got["class"].tolist() == ["A", "B", "C"]
+    for i, (name, part) in enumerate(df.groupby("class")):
+        fit = smf.ols("marks ~ hours", data=part).fit()
+        low, high = fit.conf_int().loc["hours"]
+        assert got["slope"][i] == pytest.approx(fit.params["hours"], rel=1e-10)
+        assert got["intercept"][i] == pytest.approx(fit.params["Intercept"], rel=1e-10)
+        assert (got["slope 95 % CI low"][i], got["slope 95 % CI high"][i]) == pytest.approx((low, high), rel=1e-10)
+        assert got["p-value"][i] == pytest.approx(fit.pvalues["hours"], rel=1e-8)
+        assert got["R squared"][i] == pytest.approx(fit.rsquared, rel=1e-10)
+        assert got["rows"][i] == len(part)
+
+
+def test_fit_line_for_each_group_refuses_other_lines():
+    with pytest.raises(sdata.SimplydataError, match="for_each_group_in= works with the least-squares line"):
+        _marks().fit_line(x="hours", y="marks", for_each_group_in="class", test_method="theil-sen")
+
+
+# ---------------------------------------------------------------- rank 30: find_total_of(weights=)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_find_total_of_takes_weights_as_find_average_of(fast):
+    table = _marks(fast)
+    df = table.as_pandas()
+    with sdata.hide_answer_lines():
+        one = table.find_total_of("marks", weights="hours")
+        each = table.find_total_of("marks", weights="hours", for_each_group_in="class").as_pandas()
+    assert one == pytest.approx((df["marks"] * df["hours"]).sum(), rel=1e-12)
+    want = (df["marks"] * df["hours"]).groupby(df["class"]).sum()
+    assert list(each.columns) == ["class", "marks"]
+    assert each["marks"].tolist() == pytest.approx(want.tolist(), rel=1e-12)

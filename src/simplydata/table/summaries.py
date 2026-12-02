@@ -1099,7 +1099,8 @@ def _check_with_totals(step, with_totals, across, every, in_percent=False):
     if not with_totals:
         return
     example = (f'table.{step}(for_each_group_in="shop", across="fruit", with_totals=True)' if step == "count_rows" else
-               f'table.{step}("count", for_each_group_in="shop", across="fruit", with_totals=True)')
+               f'table.{step}("count", {"90, " if step == "find_percentile_of" else ""}for_each_group_in="shop", '
+               'across="fruit", with_totals=True)')
     if across is None:
         raise SimplydataError("with_totals=True adds a total row and a total column to a cross table, so it goes with "
                               f'across=.\nFor example:  {example}   (with sdata.get_example("fruit"))')
@@ -1373,7 +1374,7 @@ class SummaryWords:
         return result
 
     def _weighted(self, step, column, weights, for_each, every, across, interval, kind="frequency"):
-        """find_average_of / find_standard_deviation_of with weights=: statsmodels DescrStatsW (frequency weights) or
+        """find_average_of / find_total_of / find_standard_deviation_of with weights=: statsmodels DescrStatsW (frequency weights) or
         NumPy cov(aweights=) (analytic weights), as R weighted.mean() and Hmisc::wtd.var()."""
         import numpy as np
         from statsmodels.stats.weightstats import DescrStatsW
@@ -1405,7 +1406,9 @@ class SummaryWords:
             if np.any(w < 0):
                 raise SimplydataError(f'weights= cannot be below 0, but "{weights}" has {int(np.sum(w < 0))} '
                                       "negative values.")
-            if len(x) == 0 or w.sum() == 0:
+            if step == "find_total_of":  # the total of nothing is 0, as pandas sum() and R sum()
+                found[key] = float(DescrStatsW(x, weights=w).sum) if len(x) else 0.0
+            elif len(x) == 0 or w.sum() == 0:
                 found[key] = math.nan
             elif step == "find_average_of":
                 found[key] = float(DescrStatsW(x, weights=w).mean)
@@ -1415,6 +1418,8 @@ class SummaryWords:
                 found[key] = float(np.sqrt(np.cov(x, aweights=w, ddof=1))) if np.sum(w > 0) > 1 else math.nan
         if step == "find_average_of":
             said, how = "weighted average", "statsmodels DescrStatsW, as R weighted.mean(x, w)"
+        elif step == "find_total_of":
+            said, how = "weighted total", "each value times its weight, added up: statsmodels DescrStatsW.sum, as R sum(x * w)"
         elif kind == "frequency":
             said = "weighted standard deviation"
             how = ("frequency weights: each row counts as often as its weight; statsmodels DescrStatsW(ddof=1), as "
@@ -1781,9 +1786,9 @@ class SummaryWords:
             return self._summary_interval("find_average_of", column, for_each_group_in, every, across, interval)
         return self._summary("find_average_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
     def find_median_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, interval=None,
-                       weights=None, weight_kind="frequency"):
+                       weights=None, weight_kind="frequency", with_totals=False):
         """The middle number of a column once it is sorted; empty cells are skipped.
 
         table = sdata.get_example("marks")
@@ -1796,12 +1801,16 @@ class SummaryWords:
         "frequency" (the default; each row counts as often as its whole-number weight) or
         "analytic".
         Under a survey design (use_survey_design) it gives the population median (R survey).
+        with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
+        pivot_table(aggfunc="median", margins=True)).
         """
         column, extra = self._plain_columns("find_median_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
+        for_each_group_in, every, across, interval, weights, weight_kind, with_totals = self._old_places(
             "find_median_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
-            interval=interval, weights=weights, weight_kind=weight_kind)
+            interval=interval, weights=weights, weight_kind=weight_kind, with_totals=with_totals)
         del extra
+        if with_totals is not False and (weights is not None or interval is not None):
+            raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights= and interval=.")
         if self._survey_on():
             self._survey_only("find_median_of", locals(), ("column", "for_each_group_in"))
             return self._survey_summary("find_median_of", "quantile", column, for_each_group_in, percent=50,
@@ -1814,10 +1823,11 @@ class SummaryWords:
                                   'For example:  table.find_median_of("length", weights="n", weight_kind="analytic")')
         if interval is not None:
             return self._summary_interval("find_median_of", column, for_each_group_in, every, across, interval)
-        return self._summary("find_median_of", column, for_each_group_in, every, across)
+        return self._summary("find_median_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
-    def find_total_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
+    def find_total_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False,
+                      weights=None):
         """All the numbers in a column added up; empty cells are skipped.
 
         table = sdata.get_example("fruit")
@@ -1829,49 +1839,57 @@ class SummaryWords:
         pivot_table(aggfunc="sum", margins=True), except that rows with an empty group are kept, as
         "(empty)", and count in the totals):
         table.find_total_of("count", for_each_group_in="shop", across="fruit", with_totals=True)
+        weights="people" gives the weighted total: each value times its weight, added up (statsmodels
+        DescrStatsW(x, weights=w).sum, as R sum(x * w)).
         """
         column, extra = self._plain_columns("find_total_of", column, extra, for_each_group_in, across,
                                             every_column=True)
-        for_each_group_in, every, across, with_totals = self._old_places(
+        for_each_group_in, every, across, with_totals, weights = self._old_places(
             "find_total_of", column, extra, for_each_group_in=for_each_group_in, every=every,
-            across=across, with_totals=with_totals)
+            across=across, with_totals=with_totals, weights=weights)
         del extra
         if self._survey_on():
             self._survey_only("find_total_of", locals(), ("column", "for_each_group_in"))
             return self._survey_summary("find_total_of", "total", column, for_each_group_in, label="total")
+        if weights is not None:
+            if with_totals is not False:
+                raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights=.")
+            return self._weighted("find_total_of", column, weights, for_each_group_in, every, across, None)
         return self._summary("find_total_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_smallest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
+    def find_smallest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
         """The smallest number in a column; empty cells are skipped.
 
         table = sdata.get_example("weather")
         table.find_smallest_of("temperature", for_each_group_in="city")
-        across= and every= work as in find_average_of.
+        across=, every= and with_totals= work as in find_average_of.
         """
         column, extra = self._plain_columns("find_smallest_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across = self._old_places(
-            "find_smallest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
+        for_each_group_in, every, across, with_totals = self._old_places(
+            "find_smallest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
+            with_totals=with_totals)
         del extra
-        return self._summary("find_smallest_of", column, for_each_group_in, every, across)
+        return self._summary("find_smallest_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_biggest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
+    def find_biggest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
         """The biggest number in a column; empty cells are skipped.
 
         table = sdata.get_example("weather")
         table.find_biggest_of("temperature", for_each_group_in="city")
-        across= and every= work as in find_average_of.
+        across=, every= and with_totals= work as in find_average_of.
         """
         column, extra = self._plain_columns("find_biggest_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across = self._old_places(
-            "find_biggest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
+        for_each_group_in, every, across, with_totals = self._old_places(
+            "find_biggest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
+            with_totals=with_totals)
         del extra
-        return self._summary("find_biggest_of", column, for_each_group_in, every, across)
+        return self._summary("find_biggest_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
     def find_standard_deviation_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None,
-                                   interval=None, weights=None, weight_kind="frequency"):
+                                   interval=None, weights=None, weight_kind="frequency", with_totals=False):
         """How spread out the numbers are: the sample standard deviation (divide by n - 1).
 
         It is the same as pandas .std() and R sd(). Empty cells are skipped.
@@ -1886,12 +1904,16 @@ class SummaryWords:
         divide by the total weight minus 1, as R sqrt(Hmisc::wtd.var(x, w))); "analytic" reads
         it as how precise the row is, such as the number of values behind an average (NumPy
         cov(aweights=), as R sqrt(Hmisc::wtd.var(x, w, normwt = TRUE))).
+        with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
+        pivot_table(aggfunc="std", margins=True)).
         """
         column, extra = self._plain_columns("find_standard_deviation_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
+        for_each_group_in, every, across, interval, weights, weight_kind, with_totals = self._old_places(
             "find_standard_deviation_of", column, extra, for_each_group_in=for_each_group_in, every=every,
-            across=across, interval=interval, weights=weights, weight_kind=weight_kind)
+            across=across, interval=interval, weights=weights, weight_kind=weight_kind, with_totals=with_totals)
         del extra
+        if with_totals is not False and (weights is not None or interval is not None):
+            raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights= and interval=.")
         if weights is not None:
             return self._weighted("find_standard_deviation_of", column, weights, for_each_group_in, every, across, interval,
                                   weight_kind)
@@ -1901,11 +1923,12 @@ class SummaryWords:
                                   'weight_kind="analytic")')
         if interval is not None:
             return self._summary_interval("find_standard_deviation_of", column, for_each_group_in, every, across, interval)
-        return self._summary("find_standard_deviation_of", column, for_each_group_in, every, across)
+        return self._summary("find_standard_deviation_of", column, for_each_group_in, every, across,
+                             with_totals=with_totals)
 
-    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"})
+    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"}, others={"margins": "with_totals"})
     def find_percentile_of(self, column=None, percent=None, for_each_group_in=None, every=None, across=None, test_method=None,
-                           interval=None, weights=None, weight_kind="frequency"):
+                           interval=None, weights=None, weight_kind="frequency", with_totals=False):
         """The value below which a given percent of the numbers lie; empty cells are skipped.
 
         table = sdata.get_example("marks")
@@ -1934,6 +1957,8 @@ class SummaryWords:
         line between values, so with all weights 1 it is not the unweighted default.
         Under a survey design (table.use_survey_design) it gives the population percentile with
         Woodruff's interval, from R survey::svyquantile.
+        with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
+        pivot_table(aggfunc=lambda v: v.quantile(0.9), margins=True)).
         """
         step = "find_percentile_of"
         if column is None:
@@ -1946,6 +1971,9 @@ class SummaryWords:
                                         label=f"percentile {number:g}")
         share = number / 100
         rule = _percentile_rule(step, "linear" if test_method is None else test_method)
+        if with_totals is not False and (weights is not None or interval is not None or rule != "linear"):
+            raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights=, interval= and "
+                                  "test_method=.")
         if weights is not None:
             return self._weighted_percentile(step, column, number, weights, weight_kind, for_each_group_in, every,
                                              across, interval, rule, method_given=test_method is not None)
@@ -1960,7 +1988,8 @@ class SummaryWords:
         if rule == "linear":
             measure = (f"percentile {number:g}", lambda c: nw.col(c).quantile(share, interpolation="linear"),
                        f"{_ordinal(number)} percentile")
-            return self._summary(step, column, for_each_group_in, every, across, measure=measure)
+            return self._summary(step, column, for_each_group_in, every, across, measure=measure,
+                                 with_totals=with_totals)
         return self._percentile_by_rule(step, column, number, for_each_group_in, every, across, rule)
 
     def _weighted_percentile(self, step, column, number, weights, kind, for_each, every, across, interval, rule,

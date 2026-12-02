@@ -20,6 +20,13 @@ What a Python programmer guesses from one word now works on its sibling words to
   `table.explain("marks", using=["class", "subject"], table_of_tests="type 2")`.
 - `find_standard_deviation_of` and `numbers.find_standard_deviation` say they divide by n - 1 (NumPy `std()`
   divides by n); `find_percentile_of` and `numbers.find_percentile` say they use the linear rule between two values.
+- `with_totals=True` now works with `across=` on `find_median_of`, `find_smallest_of`, `find_biggest_of`,
+  `find_standard_deviation_of` and `find_percentile_of`, as on `find_average_of` (pandas
+  `pivot_table(margins=True)`).
+- `find_total_of(weights=)` gives the weighted total, each value times its weight added up (statsmodels
+  `DescrStatsW.sum`, as R `sum(x * w)`), as `find_average_of(weights=)` gives the weighted average.
+- `table.fit_line(for_each_group_in=)` fits the least-squares line of each group, one row per group, as
+  `fit_curve(for_each_group_in=)` does (R `lm()` on each group).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
