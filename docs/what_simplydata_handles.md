@@ -221,19 +221,19 @@ grid.find_total(for_each="row")
 
 ### Choosing parts
 
-Rows, columns and numbers by their place, counting from 1 the way the printed row numbers do,
+Rows, columns and numbers by their place, counting from 0 as in Python and the printed row numbers,
 with both ends included:
 
 ```python
 table = sdata.table(sdata.get_example("marks"))
-table.keep_rows_by_position(10, to=20)                                 # rows 10 to 20, both ends included
-table.keep_rows_by_position(1, step=2)                                 # every 2nd row
+table.keep_rows_by_position(9, to=19)                                 # rows 9 to 19, both ends included
+table.keep_rows_by_position(0, step=2)                                 # every 2nd row
 table.keep_columns("hours", to="height")                               # a run of columns by name
 table.keep_columns(of_kind="number")                                   # every number column
-table.get_cell_at(row=3, column="marks")                               # one cell
+table.get_cell_at(row=2, column="marks")                               # one cell
 table.replace_values_in("marks", is_above=90, with_value=90)
 grid = sdata.number_list(1, to=24).make_number_grid(columns=6)
-grid.keep_rows_by_position(2, to=3).keep_columns_by_position(1, to=3)  # a block
+grid.keep_rows_by_position(1, to=2).keep_columns_by_position(0, to=2)  # a block
 ```
 
 ### More statistics

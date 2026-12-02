@@ -28,8 +28,8 @@ are.
     (\code{find\_average\_of}, \code{find\_summary\_of}, \code{run\_sql} and the other
     \code{find\_} words) leave the table as it is: they say the answer and give back a new table with it,
     as in \code{averages = table.find\_average\_of("marks", for\_each\_group\_in="class")}.
-  \item \textbf{Rows are numbered from 1.} pandas \code{iloc} and Polars \code{row} count from 0.
-    In simplydata the first row is row 1, as people count.
+  \item \textbf{Rows are numbered from 0.} As pandas \code{iloc}, Polars \code{row} and Python count:
+    \code{table.get\_row(0)} is the first row and \code{get\_row(-1)} the last.
   \item \textbf{There is no row index.} A table is only its columns. Polars works the same way. Where
     pandas uses the index (to select, to sort, to line up two tables), simplydata uses a column.
   \item \textbf{Each word says what it did.} Most words print a sentence: how many rows were kept,
@@ -241,7 +241,8 @@ table.show()
 
 \textbf{In simplydata.} \code{keep\_rows\_where} keeps rows by a condition (or a written condition in
 quotes); \code{keep\_columns} keeps columns by name, by kind or by a part of the name;
-\code{keep\_rows\_by\_position} is \code{iloc} with rows from 1; \code{get\_cell\_at} is one cell.
+\code{keep\_rows\_by\_position} is \code{iloc} (rows from 0; a run with \code{to=} keeps both ends);
+\code{get\_cell\_at} is one cell.
 
 \begin{lstlisting}[style=py]
 table = sdata.get_example("marks")
@@ -249,13 +250,13 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.keep_rows_where("marks > 60 and class == 'A'")
 table.keep_columns("name", "class", "marks")
 table.show()
-table.get_cell_at(row=1, column="marks")
+table.get_cell_at(row=0, column="marks")
 \end{lstlisting}
 
 \begin{lstlisting}[style=py]
 weather = sdata.get_example("weather")
 weather.keep_columns(starts_with="wind")      # pandas df.filter(regex="^wind"), Polars pl.col("^wind.*$")
-weather.keep_rows_by_position(1, to=3)        # pandas iloc[0:3]
+weather.keep_rows_by_position(0, to=2)        # pandas iloc[0:3]
 weather.show()
 \end{lstlisting}
 
@@ -578,7 +579,7 @@ table, a dictionary (one row) or one value (a function per row is \code{add\_col
 table = sdata.get_example("marks")
 
 def best_subject(rows):
-    return rows.keep_biggest_rows(1, by="marks").get_cell_at(1, "subject")
+    return rows.keep_biggest_rows(1, by="marks").get_cell_at(0, "subject")
 
 best_table = table.run_on_each_group(best_subject, for_each_group_in="name")
 best_table.show_first_rows(3)

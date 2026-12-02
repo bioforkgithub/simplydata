@@ -248,8 +248,8 @@ columns, parts, turns, sums and products work too, with SymPy underneath.
 
 \begin{lstlisting}[style=py]
 grid = sdata.number_grid([[2, 4], [1, 3]], exactly=True)
-grid.do_row_step("add", row=2, times="-1/2", of_row=1)   # [[2, 4], [0, 1]]
-grid.do_row_step("multiply", row=1, by="1/2")            # [[1, 2], [0, 1]]
+grid.do_row_step("add", row=1, times="-1/2", of_row=0)   # [[2, 4], [0, 1]]
+grid.do_row_step("multiply", row=0, by="1/2")            # [[1, 2], [0, 1]]
 grid.find_staircase_form(reduced=True)                    # [[1, 0], [0, 1]]
 grid = sdata.number_grid([[1, 2], [3, 4]], exactly=True)
 grid.find_fact("characteristic polynomial")               # x**2 - 5*x - 2

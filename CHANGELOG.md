@@ -5,6 +5,28 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: every position counts from 0, as in Python (2026-12-01)
+
+Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent
+off-by-one errors where simplydata meets the Python around it. Tests: tests/test_count_from_0.py.
+
+- **Positions a word takes count from 0, and -1 is the last**: `table.get_row(0)` is the first row,
+  `table.get_cell_at(row=0, column="marks")`, `numbers.get_number_at(0)`, `grid.get_number_at(row=0, column=1)`,
+  the `_by_position` words, grid and block positions, `do_row_step`, `find_fact`, `add_rows(before_row=)`,
+  `insert_numbers(at_position=)`, `add_direction(at_position=0)`, `move_direction(to_position=)`, `rank=`,
+  `starting_points=`, `channel=` and the impulse `at=`. A run with `to=` still includes both ends, and
+  `to="last"` still goes to the end. Code written for counting from 1 now picks the next one: `get_row(1)` is the
+  second row.
+- **Positions a word gives back count from 0**, so they work straight away in Python: `find_where_biggest`,
+  `find_positions_where`, `find_each_peak_that`, `add_row_number_column` (0, 1, 2 ... as `enumerate`),
+  `add_run_number_column`, `position_of=`, the rows that messages and result tables name. `find_bin_of_each`
+  keeps NumPy `digitize`'s bin numbers, and `add_group_column(into_equal_groups=)` numbers groups from 0 as pandas
+  `qcut(labels=False)` does.
+- **Printed tables number their rows from 0**, as pandas does.
+- **Brackets**: `numbers[0]`, `numbers[-1]`, `numbers[1:3]`, `grid[0]`, `grid[0, 1]` and `grid[:, 2]` work as on a
+  Python list and a NumPy array. `table[...]` is pandas syntax and still stops, naming `table.get_row(0)`.
+- `add_column_with_part_of_text(characters=[1, 4])` is the Python slice `text[1:4]`.
+
 ### Changed: explain() gives one row per term again; the fit measures are show="how well it fits" (2026-12-01)
 
 Approved by Manish on 2026-12-01; reverses D2a of 2026-11-30 below. Tests: tests/test_explain_fit_table.py.
