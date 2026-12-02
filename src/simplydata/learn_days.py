@@ -492,7 +492,7 @@ UNITS = {
             ("Which word sorts with the biggest marks first?", 'table.sort_by("marks", biggest_first=True)'),
             ("You made a mistake in the last step. Which word takes it back?",
              "table.undo(); table.start_again() goes back to the start."),
-            ("Which word keeps rows 10 to 20, by their place in the table?", "table.keep_rows_by_position(10, to=20)"),
+            ("Which word keeps rows 10 to 20, by their place in the table?", "table.keep_rows_by_position(9, to=19)"),
             ("Which word lists every step you did to a table?", "table.show_steps()"),
         ],
         task=['Weather table: keep the city "Sunnyvale", keep only the columns month, temperature and rain, '
@@ -568,7 +568,7 @@ UNITS = {
             ("Which word gives the middle value of numbers?", "numbers.find_median()"),
             ("How do you make 100 random numbers with average 50 and standard deviation 10, the same every time?",
              "sdata.make_random_numbers(how_many=100, average=50, standard_deviation=10, with_seed=1)"),
-            ("How do you get the number in row 1, column 2 of a grid?", "grid.get_number_at(row=1, column=2)"),
+            ("How do you get the number in the first row, second column of a grid?", "grid.get_number_at(row=0, column=1)"),
         ],
         task=["Make 200 random heights with average 150 and standard deviation 8 (with_seed=1). What is their 90th "
               "percentile? Draw them as a histogram."],
