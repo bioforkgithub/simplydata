@@ -4698,6 +4698,9 @@ _REFLEX_NUMBERS = [
     ("numbers.remove_numbers_by_position(-2, to=-1) removes the last 2 numbers", "remove_last_numbers"),
     ("numbers.as_numpy() hands the numbers to NumPy, where .tolist() makes a Python list; list(numbers) "
      "makes one too", "as_list to_list"),
+    # reflex names #6 (Manish 2026-12-02): as the table's find_mode_of and find_range_of point
+    ("numbers.find_most_common()", "find_mode"),
+    ('numbers.find_summary(show=["range"])', "find_range"),
 ]
 
 OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA

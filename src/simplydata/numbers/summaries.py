@@ -182,6 +182,62 @@ class SummaryWords(SummaryCore):
         print(f"How many times each number appears ({len(items)} different): {listed}.")
         return Table(counts)
 
+    # reflex names #6 (approved by Manish 2026-12-02): the table words without "_of"/"_in", as find_average_of became
+    # find_average. Each runs the table word on the numbers as one column called "numbers", so the answer comes from
+    # the same parent (pandas value_counts, the summaries of find_summary_of, the bootstrap of find_interval_of).
+    def _as_column(self):
+        import pandas as pd
+
+        from ..table import Table
+
+        return Table(pd.DataFrame({"numbers": np.asarray(self._values, dtype=float)}))
+
+    @friendly
+    def find_most_common(self):
+        """The number that turns up most often (the mode); empty values are skipped.
+
+        numbers = sdata.number_list([3, 5, 5, 8])
+        numbers.find_most_common()      gives 5
+        When numbers are tied, the smallest is given and a note names the others, as
+        table.find_most_common_of("marks") does (pandas value_counts).
+        """
+        return self._as_column().find_most_common_of("numbers")
+
+    @friendly
+    def find_summary(self, show=None):
+        """Several measures of the numbers at once, as a table with one row.
+
+        numbers = sdata.number_list([3, 5, 5, 8])
+        numbers.find_summary()
+        numbers.find_summary(show=["average", "range", "count"])
+        show= takes the measures of table.find_summary_of(show=[...]) ("average", "median", "range", "standard
+        deviation", "percentile 25" ...); without it the usual ones.
+        """
+        return self._as_column().find_summary_of("numbers", show=show)
+
+    @friendly
+    def count_different_values(self):
+        """How many different numbers there are; empty values are not counted.
+
+        numbers = sdata.number_list([3, 5, 5, 8])
+        numbers.count_different_values()      gives 3
+        As table.count_different_values_in("marks") (pandas nunique()).
+        """
+        return self._as_column().count_different_values_in("numbers")
+
+    @friendly
+    def find_interval(self, summary="average", interval=95, test_method="bootstrap", resamples=9999, with_seed=1):
+        """A confidence interval for any summary of the numbers, from the bootstrap.
+
+        numbers = sdata.number_list([61, 55, 70, 48, 66, 59, 72, 63])
+        numbers.find_interval(summary="median", interval=95)
+        The same as table.find_interval_of("marks", "median"): summary= is the measure ("average", "median",
+        "standard deviation" ...), interval= the level, resamples= and with_seed= the bootstrap (SciPy
+        stats.bootstrap, BCa).
+        """
+        return self._as_column().find_interval_of("numbers", summary=summary, interval=interval,
+                                                  test_method=test_method, resamples=resamples, with_seed=with_seed)
+
 
 class GridSummaryWords(SummaryCore):
     """Summaries for a grid: one answer, or one per row or column with in_each=."""
