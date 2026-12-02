@@ -1490,8 +1490,8 @@ class RowWords:
               f"({groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
         return new
 
-    @friendly(others={"how_many": "n"})
-    def keep_first_rows(self: _Same, n=5, for_each_group_in=None) -> _Same:
+    @friendly(renamed={"n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
+    def keep_first_rows(self: _Same, how_many=5, for_each_group_in=None) -> _Same:
         """Keep only the first rows, of the whole table or of each group.
 
         table = sdata.get_example("marks")
@@ -1503,7 +1503,7 @@ class RowWords:
         The rows keep their order in the table.
         """
         example = "table.keep_first_rows(10)"
-        n = _check_count("keep_first_rows", n, example)
+        n = _check_count("keep_first_rows", how_many, example)
         keys = self._for_each("keep_first_rows", for_each_group_in, None,
                               'table.keep_first_rows(2, for_each_group_in="subject")')
         before = len(self._frame)
@@ -1514,8 +1514,8 @@ class RowWords:
         print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
         return self._change(f"keep the first {_rows(n)}", new)
 
-    @friendly(others={"how_many": "n"})
-    def keep_last_rows(self: _Same, n=5, for_each_group_in=None) -> _Same:
+    @friendly(renamed={"n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
+    def keep_last_rows(self: _Same, how_many=5, for_each_group_in=None) -> _Same:
         """Keep only the last rows, of the whole table or of each group.
 
         table = sdata.get_example("marks")
@@ -1525,7 +1525,7 @@ class RowWords:
           table.keep_last_rows(1, for_each_group_in="name")   each child's last row
         """
         example = "table.keep_last_rows(10)"
-        n = _check_count("keep_last_rows", n, example)
+        n = _check_count("keep_last_rows", how_many, example)
         keys = self._for_each("keep_last_rows", for_each_group_in, None,
                               'table.keep_last_rows(1, for_each_group_in="name")')
         before = len(self._frame)
@@ -1536,9 +1536,10 @@ class RowWords:
         print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
         return self._change(f"keep the last {_rows(n)}", new)
 
-    @friendly(renamed={"seed": "with_seed"}, others={"strata": "for_each_group_in", "by": "for_each_group_in",
-                                                     "frac": "percent", "fraction": "percent"})
-    def keep_random_rows(self: _Same, n=None, for_each_group_in=None, percent=None, with_seed=None) -> _Same:
+    @friendly(renamed={"seed": "with_seed", "n": "how_many"}, others={"strata": "for_each_group_in",
+                                                                    "by": "for_each_group_in", "frac": "percent",
+                                                                    "fraction": "percent"})
+    def keep_random_rows(self: _Same, how_many=None, for_each_group_in=None, percent=None, with_seed=None) -> _Same:
         """Keep some rows picked at random; give a seed to get the same rows every time.
 
         table = sdata.get_example("marks")
@@ -1552,6 +1553,7 @@ class RowWords:
         (a note says so).
         """
         step = "keep_random_rows"
+        n = how_many
         example = "table.keep_random_rows(10, with_seed=1)"
         percent_example = 'table.keep_random_rows(percent=10, for_each_group_in="class", with_seed=1)'
         if n is not None and percent is not None:
@@ -2867,8 +2869,8 @@ class RowWords:
                   "left out.")
         return self._change(f"keep the {_rows(n)} with the {word} {', '.join(names)}{each}", kept)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
-    def keep_biggest_rows(self: _Same, n=None, by=None, for_each_group_in=None) -> _Same:
+    @friendly(renamed={"for_each": "for_each_group_in", "n": "how_many"})
+    def keep_biggest_rows(self: _Same, how_many=None, by=None, for_each_group_in=None) -> _Same:
         """Keep the n rows with the biggest values in a column (also for each group).
 
         table = sdata.get_example("marks")
@@ -2878,10 +2880,10 @@ class RowWords:
         by= a list breaks ties with the next column, as sort_by does (pandas nlargest(3, columns=[...])):
           table.keep_biggest_rows(3, by=["marks", "hours"])
         """
-        return self._keep_extreme("keep_biggest_rows", n, by, for_each_group_in, biggest=True)
+        return self._keep_extreme("keep_biggest_rows", how_many, by, for_each_group_in, biggest=True)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
-    def keep_smallest_rows(self: _Same, n=None, by=None, for_each_group_in=None) -> _Same:
+    @friendly(renamed={"for_each": "for_each_group_in", "n": "how_many"})
+    def keep_smallest_rows(self: _Same, how_many=None, by=None, for_each_group_in=None) -> _Same:
         """Keep the n rows with the smallest values in a column (also for each group).
 
         table = sdata.get_example("marks")
@@ -2891,7 +2893,7 @@ class RowWords:
         by= a list breaks ties with the next column, as sort_by does (pandas nsmallest(3, columns=[...])):
           table.keep_smallest_rows(3, by=["marks", "hours"])
         """
-        return self._keep_extreme("keep_smallest_rows", n, by, for_each_group_in, biggest=False)
+        return self._keep_extreme("keep_smallest_rows", how_many, by, for_each_group_in, biggest=False)
 
     # ================================================================== outliers
     def _outliers(self, step: str, column, for_each, rule):

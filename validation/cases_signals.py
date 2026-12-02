@@ -137,7 +137,7 @@ def _cases(Case):
              SUNSPOTS, "published",
              ours=f"""
                  spectrum = {sun}.find_spectrum_of("sunspots", sorted_by="year")
-                 strongest = sdata.table(spectrum).keep_biggest_rows(n=1, by="power")
+                 strongest = sdata.table(spectrum).keep_biggest_rows(how_many=1, by="power")
                  {{"strongest cycle (years)": strongest.get_cell_at(row=0, column="repeats every"),
                   "power of the 11-year cycle": spectrum.get_cell_at(row=28, column="power"),
                   "total power": spectrum.get_column("power").find_total()}}

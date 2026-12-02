@@ -939,8 +939,8 @@ class BaseTable:
               "them.")
         return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
-    @friendly
-    def show_first_rows(self, rows=5, for_each_group_in=None):
+    @friendly(renamed={"rows": "how_many", "n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
+    def show_first_rows(self, how_many=5, for_each_group_in=None):
         """Show the first rows, numbered from 0 as in Python, and give them back as a new table. table.show_first_rows(5)
 
         As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
@@ -949,8 +949,8 @@ class BaseTable:
         keeps (pandas groupby().head()): table.show_first_rows(2, for_each_group_in="class")
         """
         if for_each_group_in is not None:
-            return self._show_rows_of_each_group("show_first_rows", rows, for_each_group_in)
-        part = self._frame.head(_how_many_rows("show_first_rows", rows))
+            return self._show_rows_of_each_group("show_first_rows", how_many, for_each_group_in)
+        part = self._frame.head(_how_many_rows("show_first_rows", how_many))
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown
 
         if repeat_of_shown(self, len(part) == len(self._frame)):  # the same rows, shown earlier on this line
@@ -959,8 +959,8 @@ class BaseTable:
             show(numbered(part, whole_from=self._frame))
         return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
-    @friendly
-    def show_last_rows(self, rows=5, for_each_group_in=None):
+    @friendly(renamed={"rows": "how_many", "n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
+    def show_last_rows(self, how_many=5, for_each_group_in=None):
         """Show the last rows, with their row numbers in the whole table. table.show_last_rows(5)
 
         The last 3 rows of a table of 54 rows are numbered 51, 52 and 53 (counting from 0, as in Python), the
@@ -969,8 +969,8 @@ class BaseTable:
         keeps (pandas groupby().tail()): table.show_last_rows(1, for_each_group_in="class")
         """
         if for_each_group_in is not None:
-            return self._show_rows_of_each_group("show_last_rows", rows, for_each_group_in)
-        part = self._frame.tail(_how_many_rows("show_last_rows", rows))
+            return self._show_rows_of_each_group("show_last_rows", how_many, for_each_group_in)
+        part = self._frame.tail(_how_many_rows("show_last_rows", how_many))
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # as pandas tail(): a new table (D8)
 
         if repeat_of_shown(self, len(part) == len(self._frame)):  # the same rows, shown earlier on this line

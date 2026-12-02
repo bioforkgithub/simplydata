@@ -79,7 +79,7 @@ ENTRIES += [
         code={"pandas": """
             import pandas as pd
             df = pd.read_csv("marks.csv")
-            # show_first_rows(rows=3)
+            # show_first_rows(how_many=3)
             first = df.head(3)               # (1)
             print(first)
         """},
@@ -755,7 +755,7 @@ ENTRIES += [
         code={"pandas": """
             import pandas as pd
             df = pd.read_csv("marks.csv")
-            # show_last_rows(rows=3)
+            # show_last_rows(how_many=3)
             last = df.tail(3)                # (1)
             print(last)
         """},
@@ -1020,13 +1020,13 @@ ENTRIES += [
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # keep_first_rows(n=10)
+                # keep_first_rows(how_many=10)
                 df.head(10)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
-                # keep_first_rows(n=10)
+                # keep_first_rows(how_many=10)
                 df.head(10)
             """,
         },
@@ -1044,13 +1044,13 @@ ENTRIES += [
             "pandas": """
                 import pandas as pd
                 df = pd.read_csv("marks.csv")
-                # keep_last_rows(n=10)
+                # keep_last_rows(how_many=10)
                 df.tail(10)
             """,
             "Polars": """
                 import polars as pl
                 df = pl.read_csv("marks.csv")
-                # keep_last_rows(n=10)
+                # keep_last_rows(how_many=10)
                 df.tail(10)
             """,
         },

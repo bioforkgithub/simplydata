@@ -807,7 +807,7 @@ ENTRIES = [
             import sys
             import numpy as np
             g = np.arange(1, 13).reshape(-1, 3)
-            # show_first_rows(rows=2)
+            # show_first_rows(how_many=2)
             print(np.array2string(g[:2], threshold=sys.maxsize, separator=", "))   # (1)
         """},
         compare="printed",
@@ -825,7 +825,7 @@ ENTRIES = [
             import sys
             import numpy as np
             g = np.arange(1, 13).reshape(-1, 3)
-            # show_last_rows(rows=2)
+            # show_last_rows(how_many=2)
             print(np.array2string(g[-2:], threshold=sys.maxsize, separator=", "))   # (1)
         """},
         compare="printed",
