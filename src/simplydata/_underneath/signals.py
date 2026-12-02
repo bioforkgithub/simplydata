@@ -196,7 +196,7 @@ ENTRIES = [
             """,
             "Python": """
                 import pandas as pd
-                pd.DataFrame({"piece": range(1, len(starts) + 1), "from": starts, "to": ends,
+                pd.DataFrame({"piece": range(1, len(starts) + 1), "from": starts - 1, "to": ends - 1,   # R from 1, Python from 0
                               "readings": ends - starts + 1, "average": average,
                               "standard deviation": spread})
             """,

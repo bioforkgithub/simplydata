@@ -306,7 +306,7 @@ class ForecastWords:
         table = sdata.get_example("river")
         table.find_change_points_in("nitrate", sorted_by="date", for_each_group_in="station")
         Splits the readings, in the order of sorted_by=, into pieces with their own average, and gives
-        back one row per piece: where it starts and ends, how many readings, its average (and its
+        back one row per piece: where it starts and ends (positions from 0 without sorted_by=), how many readings, its average (and its
         standard deviation). change="average" (R changepoint::cpt.mean, after dividing the readings by
         mad(diff(x)) / sqrt(2): simplydata's choice of noise size, because cpt.mean assumes noise with
         standard deviation 1 and changepoint itself does not scale) or "average and spread"
@@ -334,7 +334,7 @@ class ForecastWords:
                 last = [_time_value(raw[one.rows[e - 1]]) for e in ends]
                 before, after = "up to", "from"
             else:
-                first, last = [int(s) for s in starts], [int(e) for e in ends]
+                first, last = [int(s) - 1 for s in starts], [int(e) - 1 for e in ends]  # R counts from 1; Python from 0
                 before, after = "up to reading", "from reading"
             what = f'"{column}"' + (f" for {one.label}" if one.label else "")
             count = len(starts) - 1
