@@ -2875,6 +2875,15 @@ class StatTestWords:
             _no_interval(level, 'show="cells" gives the standardised residual of each cell, without intervals')
         alt, event_row = "two-sided", None
         if sided:
+            if test_method in EXACT_METHODS:
+                name = "Barnard's" if test_method == "barnard" else "Boschloo's"
+                _no_sides(sided, f"a one-sided {name} test is not available in simplydata yet (R Exact::exact.test() "
+                                 "has alternative=, but simplydata runs only the two-sided one). For a one-sided exact "
+                                 "test on a 2 x 2 table use Fisher's test: "
+                                 f'table.{step}("{column}", for_each_group_in="{for_each_group_in}", '
+                                 f'test_method="fisher", sides=1, higher="{_label(col_keys[-1])}"), or compare the '
+                                 f'risks: table.compare_risks("{column}", for_each_group_in="{for_each_group_in}", '
+                                 f'sides=1, higher="{_label(col_keys[-1])}")')
             if test_method != "fisher" or observed.shape != (2, 2) or p_value_by != "formula":
                 what = (f'test_method="{test_method}"' if test_method not in (None, "fisher") else
                         f"the chi-square test" if test_method is None else f"Fisher's test on a {observed.shape[0]} x "

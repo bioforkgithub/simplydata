@@ -1209,3 +1209,16 @@ def test_find_summary_of_groups_rows_group_first_then_column(fast):
                                                     rel=1e-12)
     assert joined["class"].tolist() == ["A", "A", "B", "B", "C", "C"]
     assert joined["column"].tolist() == ["name", "subject"] * 3
+
+
+@pytest.mark.parametrize("test_method, name", [("barnard", "Barnard's"), ("boschloo", "Boschloo's")])
+def test_compare_counts_of_one_sided_barnard_boschloo_says_not_available_yet(test_method, name):
+    """R Exact::exact.test() has alternative=, so the stop must not say the test looks either way."""
+    with pytest.raises(sdata.SimplydataError, match="cannot be used here") as stop:
+        _farms().compare_counts_of("resistant", for_each_group_in="farm", test_method=test_method, sides=1,
+                                   higher="b")
+    said = str(stop.value)
+    assert "either way" not in said
+    assert f"a one-sided {name} test is not available in simplydata yet" in said
+    assert 'table.compare_counts_of("resistant", for_each_group_in="farm", test_method="fisher", sides=1, higher="b")' in said
+    assert 'table.compare_risks("resistant", for_each_group_in="farm", sides=1, higher="b")' in said
