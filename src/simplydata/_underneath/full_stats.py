@@ -362,7 +362,7 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("marks")
             interval = table.find_interval_of("marks", "average", test_method="bayesian")
-            interval.get_cell_at(row=0, column="average of marks 95 % CI low")
+            interval.get_cell_at(row=0, column="marks 95 % CI low")
         """,
         code={"SciPy": """
             import pandas as pd

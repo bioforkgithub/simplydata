@@ -530,9 +530,9 @@ def cases(Case):
              "mtcars", "real data",
              ours="""
                  s = sdata.table(data).find_interval_of("mpg", "average")
-                 {"average": s.get_cell_at(row=0, column="average of mpg"),
-                  "low": s.get_cell_at(row=0, column="average of mpg 95 % CI low"),
-                  "high": s.get_cell_at(row=0, column="average of mpg 95 % CI high")}
+                 {"average": s.get_cell_at(row=0, column="mpg"),
+                  "low": s.get_cell_at(row=0, column="mpg 95 % CI low"),
+                  "high": s.get_cell_at(row=0, column="mpg 95 % CI high")}
              """,
              parent="""
                  from scipy import stats

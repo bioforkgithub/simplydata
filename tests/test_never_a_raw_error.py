@@ -89,10 +89,11 @@ def test_no_word_lets_a_raw_python_error_out(kind, no_windows):
 
 def test_a_missing_value_is_said_in_plain_words():
     table = _table()
-    with pytest.raises(SimplydataError) as found:
-        table.find_median_of()  # find_average_of() is now every number column (D9, approved 2026-11-30)
-    said = str(found.value)
-    assert said.startswith("find_median_of() needs the column as a column name in quotes")
+    # find_median_of() with no column is every number column, as find_average_of() (D9, approved 2026-11-30;
+    # owner's decision 2026-12-02, rank 4), so it no longer stops
+    medians = _quiet(lambda: table.find_median_of()).as_pandas()
+    averages = _quiet(lambda: table.find_average_of()).as_pandas()
+    assert list(medians.columns) == list(averages.columns) == ["hours", "marks", "height"]
     with pytest.raises(SimplydataError) as found:
         table.rename_column()
     assert "rename_column()" in str(found.value)
