@@ -107,7 +107,7 @@ def test_colour_scale_middle_with_between_is_two_slope(weather):
 
 
 def test_colour_scale_log(weather):
-    ctx = draw(rain_heatmap(weather).use_colour_scale(log=True))
+    ctx = draw(rain_heatmap(weather).use_colour_scale(log_scale=True))
     norm = mesh_of(ctx).norm
     assert isinstance(norm, mcolors.LogNorm)
     wide = ctx.store["heatmap_table"].to_numpy(dtype=float)
@@ -152,7 +152,7 @@ def test_colour_scale_on_surface_and_dots_3d(island, marks):
     ctx = draw(sdata.chart(island).draw_surface(x="east", y="north", z="height").use_colour_scale("cividis"))
     assert ctx.store["colour_bar"].mappable.get_cmap().name == "cividis"
     ctx = draw(sdata.chart(marks).draw_dots_3d(x="hours", y="height", z="marks", colour="marks")
-               .use_colour_scale("magma", log=True))
+               .use_colour_scale("magma", log_scale=True))
     assert isinstance(ctx.store["colour_bar"].mappable.norm, mcolors.LogNorm)
 
 
@@ -184,15 +184,15 @@ def test_colour_scale_unknown_name_says_did_you_mean():
 @pytest.mark.parametrize("call, message", [
     (lambda c: c.use_colour_scale("navy"), "at least two colours"),
     (lambda c: c.use_colour_scale("white", "nvy"), '"nvy" is not a colour'),
-    (lambda c: c.use_colour_scale(log=True, middle=0), "log=True and middle="),
+    (lambda c: c.use_colour_scale(log_scale=True, middle=0), "log_scale=True and middle="),
     (lambda c: c.use_colour_scale(between=[10, 0]), "low end must be smaller"),
     (lambda c: c.use_colour_scale(between=[0]), "two numbers in between="),
     (lambda c: c.use_colour_scale(steps=1), "steps="),
     (lambda c: c.use_colour_scale(steps=[0, 10, 5]), "going up"),
     (lambda c: c.use_colour_scale(steps=3, middle=0), "steps= and middle="),
     (lambda c: c.use_colour_scale(middle=50, between=[0, 30]), "should lie between"),
-    (lambda c: c.use_colour_scale(log=True, between=[0, 10]), "cannot show 0"),
-    (lambda c: c.use_colour_scale(log="yes"), "True or False"),
+    (lambda c: c.use_colour_scale(log_scale=True, between=[0, 10]), "cannot show 0"),
+    (lambda c: c.use_colour_scale(log_scale="yes"), "True or False"),
     (lambda c: c.use_colour_scale(3), "name of a colour scale"),
 ])
 def test_colour_scale_wrong_options(call, message):
@@ -203,7 +203,7 @@ def test_colour_scale_wrong_options(call, message):
 def test_colour_scale_log_with_zero_values_is_explained(island):
     chart = sdata.chart(island).draw_contour(x="east", y="north", z="height")
     with pytest.raises(SimplydataError, match="cannot colour zero or negative"):  # at the word (cross-talk C6)
-        chart.use_colour_scale(log=True)
+        chart.use_colour_scale(log_scale=True)
 
 
 def test_colour_scale_on_a_chart_without_number_colours_is_explained(marks):

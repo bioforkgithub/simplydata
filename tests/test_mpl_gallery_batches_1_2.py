@@ -245,21 +245,21 @@ def test_stretch_by_a_power(hill):
     chart.use_colour_scale("magma", stretch=2)
     assert _mesh(draw(chart).ax).norm.gamma == 2
     with pytest.raises(SimplydataError, match="stretch"):
-        sdata.chart(hill).use_colour_scale(stretch="square root", log=True)
+        sdata.chart(hill).use_colour_scale(stretch="square root", log_scale=True)
 
 
 def test_log_on_both_signs(hill):
     """Colormap normalizations SymLogNorm: linthresh=log_from, base 10; 0 in the middle of a two-sided map."""
     chart = sdata.chart(hill)
     chart.draw_heatmap(x="east", y="north", value="height")
-    chart.use_colour_scale(log="both signs", log_from=1)
+    chart.use_colour_scale(log_scale="both signs", log_from=1)
     norm = _mesh(draw(chart).ax).norm
     assert isinstance(norm, mcolors.SymLogNorm)
     assert norm.linthresh == 1 and norm.vmin == -norm.vmax
     own = mcolors.SymLogNorm(linthresh=1, vmin=norm.vmin, vmax=norm.vmax, base=10)
     values = hill["height"].to_numpy()
     assert np.allclose(norm(values), own(values))
-    chart.use_colour_scale(log="both signs")  # log_from found from the numbers
+    chart.use_colour_scale(log_scale="both signs")  # log_from found from the numbers
     assert _mesh(draw(chart).ax).norm.linthresh > 0
     with pytest.raises(SimplydataError, match="log_from"):
         sdata.chart(hill).use_colour_scale(log_from=1)

@@ -122,7 +122,7 @@ def share_one_scale(bars, step):
             raise SimplydataError(f'{step}(with_one_colour_bar=...) needs the same log="both signs" scale on every '
                                   f"chart, but the log starts at {shown} (chosen from each chart's own numbers when "
                                   "log_from= is not given), so one colour would mean other numbers on each chart.\n"
-                                  'Give every chart the same chart.use_colour_scale(log="both signs", log_from=...).')
+                                  'Give every chart the same chart.use_colour_scale(log_scale="both signs", log_from=...).')
     if isinstance(norms[0], mcolors.PowerNorm):  # stretch=: the same power on every chart
         powers = list(dict.fromkeys(float(n.gamma) for n in norms))
         if len(powers) > 1:
