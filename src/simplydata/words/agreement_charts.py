@@ -109,7 +109,7 @@ def _draw_trade_off(ctx, scores, truth, group, fixed, positive, positive_when, t
 
 
 # ---------------------------------------------------------------- difference_dots
-def _draw_difference_dots(ctx, first, second, transparency=None):
+def _draw_difference_dots(ctx, first, second, transparency=None, fixed=None):
     from statsmodels.graphics.agreement import mean_diff_plot
 
     from .._r import r_call
@@ -119,6 +119,8 @@ def _draw_difference_dots(ctx, first, second, transparency=None):
     rows = ctx.data[[x, y]].apply(pd.to_numeric, errors="coerce").dropna()
     a, b = rows[x].to_numpy(dtype=float), rows[y].to_numpy(dtype=float)
     kwds = {} if transparency is None else {"alpha": opacity(transparency)}
+    if fixed is not None:  # colour="red": the dots, through statsmodels mean_diff_plot(scatter_kwds=)
+        kwds["color"] = fixed
     # the dots and the average difference from statsmodels; its limits use the standard deviation with n in the
     # divisor, so sd_limit=0 leaves them out and the limits (n - 1, as R) and their intervals come from R
     with warnings.catch_warnings():  # mean_diff_plot calls tight_layout itself; simplydata lays out the page later
@@ -321,7 +323,7 @@ class AgreementChartWords:
                          thickness=thickness)
 
     @friendly(renamed={"x": "first", "y": "second"})
-    def draw_difference_dots(self: _Same, first=None, second=None, transparency=None) -> _Same:
+    def draw_difference_dots(self: _Same, first=None, second=None, transparency=None, colour=None) -> _Same:
         """Do two ways of measuring agree? The difference of each pair against its average (Bland-Altman).
         chart = sdata.chart(sdata.get_example("clinic"))
         chart.draw_difference_dots(first="device_a", second="device_b")
@@ -334,6 +336,7 @@ class AgreementChartWords:
         from statsmodels mean_diff_plot, the limits and their intervals from R
         BlandAltmanLeh::bland.altman.stats() (simplydata[r]), the same as
         table.limits_of_agreement(...).
+        colour="red" draws the dots in that colour (one colour; the lines stay grey).
         """
         from .._r import need_r
 
@@ -350,12 +353,16 @@ class AgreementChartWords:
             if not pd.api.types.is_numeric_dtype(self._data[c]):
                 raise SimplydataError(f'.draw_difference_dots() needs columns of numbers; "{c}" is not.')
         transparency = check_transparency("draw_difference_dots", transparency)
+        group, fixed = colour_role(self._data, colour)
+        if group is not None:
+            raise SimplydataError('colour= in .draw_difference_dots() is one colour, such as colour="red": each dot is '
+                                  "a pair of measurements, not a group.")
         need_r(("BlandAltmanLeh",), "The limits of agreement (R BlandAltmanLeh)",
                "statsmodels mean_diff_plot draws limits from the standard deviation with n in the divisor, which "
                "differ a little from R's")
         self._need_axes("draw_difference_dots")
         return self._add("draw_difference_dots", "draw", _draw_difference_dots, first=x, second=y,
-                         transparency=transparency)
+                         transparency=transparency, **({} if fixed is None else {"fixed": fixed}))
 
     @friendly(renamed={"ratios": "log_scale"})
     def draw_forest_plot(self: _Same, x="estimate", y=None, line_at=None, log_scale=None, colour=None, thickness=None, size=None,

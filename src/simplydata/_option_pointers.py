@@ -316,6 +316,9 @@ OPTION_POINTERS = {
     "vars": [(("draw_all_pairs",), ("columns",), 'columns=["sepal_length", "sepal_width"]')],
     "ax": [(_DRAW, (), "sdata.put_in_rows_and_columns(chart_1, chart_2) after drawing each chart on its own")],
     "transparent": [(("save",), ("see_through",), "see_through=True")],
+    # reflex sweep 2026-12-02: the colour of a hexagon is its count, so the word takes a colour scale, not one colour
+    "colour": [(("draw_hexagon_bins",), (), 'chart.use_colour_scale("blues"), a step of its own: the colour of each '
+                                            "hexagon shows how many dots it holds, so one colour cannot be given")],
     "vmin": [(("use_colour_scale",), ("between",), "between=[0, 1]")],
     "vmax": [(("use_colour_scale",), ("between",), "between=[0, 1]")],
 }

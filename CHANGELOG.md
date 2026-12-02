@@ -41,6 +41,10 @@ Tests: tests/test_reflex_b.py.
   statsmodels `get_prediction()` (the same as R `predict(lm(y ~ poly(x, 2, raw = TRUE)), interval = "confidence")`)
   and of R drc `predict(interval = "confidence")`. `fit_formula` and `fit_distribution` point to the table words with
   intervals instead, because R `predict()` of `nls()` and `MASS::fitdistr()` give no band.
+- **`colour="red"` on `draw_qq_dots`, `draw_lag_dots`, `draw_peak_dots`, `draw_difference_dots` and `draw_forecast`**:
+  one colour, as on the other `draw_` words (their groups keep coming from `for_each_group_in=`, `rows_back=` or the
+  lines before them). `draw_hexagon_bins(colour=)` points to `chart.use_colour_scale(...)`: a hexagon's colour is its
+  count.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

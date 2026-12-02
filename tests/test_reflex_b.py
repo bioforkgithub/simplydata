@@ -365,3 +365,55 @@ def test_fits_without_a_band_in_the_parent_say_so(make, said):
 
     with pytest.raises(SimplydataError, match=re.escape(said)):
         make()
+
+
+# ---------------------------------------------------------------- chart siblings alike: colour= one colour (R2)
+def _rgb(colour):
+    from matplotlib.colors import to_rgb
+
+    return to_rgb(colour)
+
+
+def _face(collection):
+    return tuple(collection.get_facecolor()[0][:3])
+
+
+def test_draw_qq_dots_take_one_colour():
+    ax = _panel(sdata.chart(sdata.get_example("school")).draw_qq_dots("marks", colour="red"))
+    assert _face(ax.collections[0]) == _rgb("red") and _rgb(ax.lines[0].get_color()) == _rgb("red")
+    ax = _panel(sdata.chart(sdata.get_example("school")).draw_qq_dots("marks", against="hours", colour="red"))
+    assert _face(ax.collections[0]) == _rgb("red")
+    with pytest.raises(SimplydataError, match='for_each_group_in="class"'):
+        sdata.chart(sdata.get_example("school")).draw_qq_dots("marks", colour="class")
+
+
+def test_draw_lag_and_peak_dots_take_one_colour():
+    ax = _panel(sdata.chart(sdata.get_example("school")).draw_lag_dots("marks", colour="red"))
+    assert _face(ax.collections[0]) == _rgb("red")
+    with pytest.raises(SimplydataError, match="each its own colour"):
+        sdata.chart(sdata.get_example("school")).draw_lag_dots("marks", rows_back=[1, 2], colour="red")
+    chart = sdata.chart(sdata.get_example("sensor")).draw_lines(x="time", y="signal")
+    ax = _panel(chart.draw_peak_dots(is_at_least=1, apart=0.05, colour="red"))
+    assert _face(ax.collections[-1]) == _rgb("red")
+
+
+def test_draw_forecast_takes_one_colour(needs_r, capsys):
+    table = sdata.table(sdata.get_example("visitors"))
+    table.keep_rows_where("museum", is_equal_to="Harbour Museum")
+    chart = sdata.chart(table.as_pandas()).draw_lines(x="month", y="visitors")
+    ax = _panel(chart.draw_forecast(steps_ahead=12, repeats_every="year", colour="red"))
+    assert _rgb(ax.lines[-1].get_color()) == _rgb("red") and _face(ax.collections[-1]) == _rgb("red")
+    capsys.readouterr()
+
+
+def test_draw_difference_dots_take_one_colour(needs_r):
+    chart = sdata.chart(sdata.get_example("clinic")).draw_difference_dots(first="device_a", second="device_b",
+                                                                           colour="red")
+    assert _face(_panel(chart).collections[0]) == _rgb("red")
+
+
+def test_draw_hexagon_bins_point_to_the_colour_scale():
+    import re
+
+    with pytest.raises(SimplydataError, match=re.escape('chart.use_colour_scale("blues")')):
+        sdata.chart(sdata.get_example("school")).draw_hexagon_bins(x="hours", y="marks", colour="red")

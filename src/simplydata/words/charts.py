@@ -2261,7 +2261,7 @@ def _draw_dots_3d(ctx, x, y, z, colour, transparency=None):
 QQ_SMALLEST = 3  # fewer values than this cannot show a shape
 
 
-def _draw_qq_two(ctx, x, y, transparency=None, thickness=None):
+def _draw_qq_two(ctx, x, y, transparency=None, thickness=None, fixed=None):
     """draw_qq_dots(column, against=): the two-sample Q-Q plot of R qqplot(x, y): both columns sorted (empty cells
     left out); when one has more values, it is read by straight lines (R approx(1:n, sorted, n = m)) at as many
     evenly spaced places as the other has. The dashed line y = x is where the dots lie when both follow the same
@@ -2277,7 +2277,7 @@ def _draw_qq_two(ctx, x, y, transparency=None, thickness=None):
     elif len(b) > len(a):
         b = np.interp(np.linspace(1, len(b), len(a)), np.arange(1, len(b) + 1), b)
     ax = ctx.ax
-    colour = default_colour(ctx.settings, None)
+    colour = default_colour(ctx.settings, fixed)
     dots = ax.scatter(a, b, color=colour, alpha=opacity(transparency) if transparency is not None else 1.0,
                       zorder=3)
     low, high = min(a.min(), b.min()), max(a.max(), b.max())
@@ -2289,7 +2289,7 @@ def _draw_qq_two(ctx, x, y, transparency=None, thickness=None):
     _remember(ctx, "qq_dots", table, {"x": n["x"], "y": n["y"], "colour": None})
 
 
-def _draw_qq_dots(ctx, x, colour, transparency=None, thickness=None, distribution="normal", said=None):
+def _draw_qq_dots(ctx, x, colour, transparency=None, thickness=None, distribution="normal", said=None, fixed=None):
     """scipy.stats.probplot: sorted values against normal quantiles at Filliben's positions,
     and the least-squares line through the dots. Another distribution= is fitted to each
     group first (maximum likelihood, see curves.qq_against) and its quantiles are used."""
@@ -2299,8 +2299,9 @@ def _draw_qq_dots(ctx, x, colour, transparency=None, thickness=None, distributio
     table, n = _frame(ctx, on_x=None, on_y=None, x=x, colour=colour)
     ax = ctx.ax
     found, too_few, fitted_labels = {}, [], []
-    groups = _groups(table, n["colour"])
-    colours = _group_colours(table, n["colour"], ctx, None)
+    groups = list(_groups(table, n["colour"]))
+    # colour="red": every group's dots and line in that one colour, as fit_line(colour="red")
+    colours = _group_colours(table, n["colour"], ctx, None) if fixed is None else [fixed] * len(groups)
     for (name, rows), c in zip(groups, colours):
         values = pd.to_numeric(rows[n["x"]], errors="coerce").dropna().to_numpy(dtype=float)
         if len(values) < QQ_SMALLEST:
@@ -2316,7 +2317,7 @@ def _draw_qq_dots(ctx, x, colour, transparency=None, thickness=None, distributio
         ax.scatter(theory, ordered, color=c, alpha=opacity(transparency), zorder=3,
                    label=None if name is None else str(name))
         ends = np.array([theory[0], theory[-1]])
-        line_colour = rcParams["text.color"] if name is None else c
+        line_colour = rcParams["text.color"] if name is None and fixed is None else c
         ax.plot(ends, intercept + slope * ends, color=line_colour, zorder=2.5,
                 linewidth=1.5 if thickness is None else thickness)
         found[name] = dict(theory=theory, ordered=ordered, slope=slope, intercept=intercept, r=r)
@@ -3920,7 +3921,7 @@ class ChartWords:
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def draw_qq_dots(self: _Same, column=None, for_each_group_in=None, transparency=None, thickness=None, distribution="normal",
-                     against=None) -> _Same:
+                     against=None, colour=None) -> _Same:
         """Dots that lie on a straight line when the values follow a normal (bell) curve.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_qq_dots("marks")
@@ -3938,8 +3939,15 @@ class ChartWords:
         qqplot(x, y) and statsmodels qqplot_2samples): both sorted, the longer one read at as many evenly spaced
         places as the shorter has (R approx()), with the line y = x where the two would lie if they followed the
         same distribution: chart.draw_qq_dots("marks", against="hours")
+        colour="red" draws the dots and their line in that colour (one colour; for_each_group_in= gives each group
+        its own): chart.draw_qq_dots("marks", colour="red")
         """
         transparency = check_transparency("draw_qq_dots", transparency)
+        group, fixed = colour_role(self._data, colour)
+        if group is not None:
+            raise SimplydataError('colour= in .draw_qq_dots() is one colour, such as colour="red". To give each group '
+                                  f'its own colour: chart.draw_qq_dots("{column}", for_each_group_in="{group}").')
+        more = {} if fixed is None else {"fixed": fixed}
         thickness = check_thickness("draw_qq_dots", thickness)
         if column is None:
             raise SimplydataError('.draw_qq_dots() needs a column of numbers, for example chart.draw_qq_dots("marks").')
@@ -3954,7 +3962,7 @@ class ChartWords:
             _check_numbers(self._data, "draw_qq_dots", column=column, against=against)
             self._need_axes("draw_qq_dots")
             return self._add("qq_dots", "draw", _draw_qq_two, x=column, y=against, transparency=transparency,
-                             thickness=thickness)
+                             thickness=thickness, **more)
         if for_each_group_in is not None and not (isinstance(for_each_group_in, str) or is_listlike(for_each_group_in)):
             raise SimplydataError(f'for_each_group_in= should be a column name, such as for_each_group_in="class", not {for_each_group_in!r}.')
         check(self._data, x=column, colour=for_each_group_in)
@@ -3964,7 +3972,7 @@ class ChartWords:
             raise SimplydataError('distribution= should be the name of a distribution, such as "normal" or "gamma".')
         distribution = distribution.strip().lower()
         return self._add("qq_dots", "draw", _draw_qq_dots, x=column, colour=for_each_group_in,
-                         transparency=transparency, thickness=thickness, distribution=distribution, said={})
+                         transparency=transparency, thickness=thickness, distribution=distribution, said={}, **more)
 
     @friendly
     def draw_cumulative_share(self: _Same, x=None, colour=None, transparency=None, thickness=None) -> _Same:
