@@ -36,6 +36,7 @@ difference's interval) and rates per 1000 (rate times 1000).
 from __future__ import annotations
 
 import math
+import warnings
 
 import narwhals as nw
 import numpy as np
@@ -307,11 +308,13 @@ def _mantel_haenszel(strata, group, against, level, rows):
         raise SimplydataError(f'allowing_for="{name}" needs at least 2 groups in "{name}" with rows of both '
                               f"{group} and {against}.")
     st = ct.StratifiedTable([t for _, t in used])
-    odds = float(st.oddsratio_pooled)
-    or_low, or_high = (float(v) for v in st.oddsratio_pooled_confint(alpha=alpha))
-    p = float(st.test_null_odds(correction=True).pvalue)
-    bd = float(st.test_equal_odds(adjust=False).pvalue)
-    rr = float(st.riskratio_pooled)
+    with warnings.catch_warnings():  # a group with an empty column divides by 0 inside statsmodels; said below
+        warnings.simplefilter("ignore", RuntimeWarning)
+        odds = float(st.oddsratio_pooled)
+        or_low, or_high = (float(v) for v in st.oddsratio_pooled_confint(alpha=alpha))
+        p = float(st.test_null_odds(correction=True).pvalue)
+        bd = float(st.test_equal_odds(adjust=False).pvalue)
+        rr = float(st.riskratio_pooled)
     crude_or = next(r["estimate"] for r in rows if r["measure"] == "odds ratio")
     crude_rr = next(r["estimate"] for r in rows if r["measure"] == "risk ratio")
     try:
@@ -324,11 +327,25 @@ def _mantel_haenszel(strata, group, against, level, rows):
         rr_low, rr_high = float(np.asarray(found["low"])[0]), float(np.asarray(found["high"])[0])
         rr_text = f"risk ratio {_num(rr)} ({ci} {_num(rr_low)} to {_num(rr_high)}"
         rr_note = ""
-    except RMissing:
-        rr_low = rr_high = math.nan
-        rr_text = f"risk ratio {_num(rr)} (the interval needs R"
-        rr_note = ('Note: the interval of the Mantel-Haenszel risk ratio comes from the R package epiR, which is not '
-                   'ready here; to add it: pip install "simplydata[r]", install R, then in R install.packages("epiR").')
+    except SimplydataError as error:
+        if isinstance(error, RMissing):
+            rr_low = rr_high = math.nan
+            rr_text = f"risk ratio {_num(rr)} (the interval needs R"
+            rr_note = ('Note: the interval of the Mantel-Haenszel risk ratio comes from the R package epiR, which is '
+                       'not ready here; to add it: pip install "simplydata[r]", install R, then in R '
+                       'install.packages("epiR").')
+        else:
+            empty = [key for key, t in used if t[:, 0].sum() == 0 or t[:, 1].sum() == 0]
+            if not empty:
+                raise
+            # R epiR stops on a group with no events (or the event in every row): no interval, never a raw R error
+            rr_low = rr_high = math.nan
+            rr_text = f"risk ratio {_num(rr)} (no interval"
+            first = f'"{empty[0]}"' if isinstance(empty[0], str) else _label(empty[0])
+            rr_note = (f"Note: R epiR could not work out the interval of the Mantel-Haenszel risk ratio: "
+                       f"{_list_words(chr(34) + _label(k) + chr(34) for k in empty)} in \"{name}\" has no events in "
+                       "either group (or the event in every row). To get the interval, leave it out first, for example "
+                       f'table.remove_rows_where("{name}", is_equal_to={first}).')
     print(f'Allowing for "{name}" (Mantel-Haenszel, {len(used)} groups): odds ratio {_num(odds)} ({ci} {_num(or_low)} '
           f"to {_num(or_high)}; {_num(crude_or)} without allowing for it), {rr_text}; {_num(crude_rr)} without).")
     print(_p_sentence(p, f'the risks were truly the same within each "{name}"', "a difference this big or bigger",
