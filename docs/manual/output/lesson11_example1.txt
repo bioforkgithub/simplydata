@@ -7,7 +7,7 @@ Empty cells in each column:
   marks    2
   height   0
 Total: 2 cells empty.
-Filled 2 cells in marks.
+Filled 2 cells in marks. The average used: 64.8269.
 Undone: fill empty cells in marks with the average
 Removed 2 of 54 rows where marks is empty. 52 rows left. The table was changed (table.undo() takes it back).
 simplydata table: 52 rows, 6 columns
