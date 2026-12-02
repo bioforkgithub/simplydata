@@ -193,3 +193,15 @@ def test_grid_summaries_point_over_to_in_each():
     grid = sdata.number_grid([[1, 2], [3, 4]])
     with pytest.raises(SimplydataError, match='In simplydata this is in_each="column"'):
         grid.find_average(over="rows")
+
+
+# ---------------------------------------------------------------- chart siblings alike: transparency= (R2)
+def test_draw_sticks_takes_transparency():
+    from matplotlib.figure import Figure
+
+    chart = sdata.chart(sdata.get_example("school")).draw_sticks(x="hours", y="marks", transparency=0.25)
+    fig = Figure()
+    ax = fig.add_subplot()
+    chart._draw_panel(fig, ax)
+    assert ax.collections[0].get_alpha() == pytest.approx(0.75)  # the sticks: matplotlib alpha = 1 - transparency
+    assert ax.lines[0].get_alpha() == pytest.approx(0.75)  # the dots on top

@@ -40,16 +40,16 @@ def _colours(ctx, frame, group, fixed=None):
     return [(level, frame[frame[group] == level], fixed or colour) for level, colour in zip(levels, colours)]
 
 
-def _sticks_on(ax, xs, ys, colour, thickness, label=None):
-    ax.vlines(xs, 0, ys, color=colour, linewidth=1.5 if thickness is None else thickness, zorder=2)
-    ax.plot(xs, ys, "o", color=colour, markersize=5, zorder=3, label=label)
+def _sticks_on(ax, xs, ys, colour, thickness, label=None, alpha=None):
+    ax.vlines(xs, 0, ys, color=colour, linewidth=1.5 if thickness is None else thickness, zorder=2, alpha=alpha)
+    ax.plot(xs, ys, "o", color=colour, markersize=5, zorder=3, label=label, alpha=alpha)
 
 
 def _remember(ctx, kind, table, x, y, colour=None):
     ctx.last = dict(kind=kind, table=table, x=x, y=y, colour=colour, row_order=None)
 
 
-def _draw_sticks(ctx, x, y, colour, thickness=None):
+def _draw_sticks(ctx, x, y, colour, thickness=None, transparency=None):
     from .charts import _frame as frame_for_chart
 
     group, fixed = colour_role(ctx.data, colour)
@@ -58,7 +58,7 @@ def _draw_sticks(ctx, x, y, colour, thickness=None):
     parts = _colours(ctx, table, n["colour"], fixed)
     for name, part, col in parts:
         _sticks_on(ax, part[n["x"]].to_numpy(), part[n["y"]].to_numpy(dtype=float), col, thickness,
-                   None if name is None else str(name))
+                   None if name is None else str(name), alpha=None if transparency is None else 1 - transparency)
     ax.axhline(0, color=rcParams["text.color"], linewidth=0.8, zorder=1)
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
@@ -277,22 +277,25 @@ class TimeChartWords:
         return column, sorted_by
 
     @friendly
-    def draw_sticks(self: _Same, x=None, y=None, colour=None, thickness=None) -> _Same:
+    def draw_sticks(self: _Same, x=None, y=None, colour=None, thickness=None, transparency=None) -> _Same:
         """A thin line from 0 up (or down) to each value, with a dot on top (a stem chart).
 
         chart = sdata.chart(sdata.get_example("weather"))
         chart.draw_sticks(x="month_number", y="rain", colour="city")
         Good for values at separate places, such as correlations for each number of rows back.
         colour="group" draws each group in its own colour. thickness=3 draws thicker sticks (normal is 1.5).
+        transparency=0.5 makes the sticks and dots half see-through (0 is solid), as the other draw_ words do.
         """
         thickness = check_thickness("draw_sticks", thickness)
+        transparency = check_transparency("draw_sticks", transparency)
         x, y = single_list(x, y)
         if x is None or y is None:
             raise SimplydataError('.draw_sticks() needs x= and y=, for example chart.draw_sticks(x="rows back", y="correlation").')
         group, _ = colour_role(self._data, colour)
         check(self._data, x=x, y=y, colour=group)
         self._need_axes("draw_sticks")
-        return self._add("draw_sticks", "draw", _draw_sticks, x=x, y=y, colour=colour, thickness=thickness)
+        return self._add("draw_sticks", "draw", _draw_sticks, x=x, y=y, colour=colour, thickness=thickness,
+                         transparency=transparency)
 
     @friendly(renamed={"y": "column", "x": "sorted_by"})
     def draw_autocorrelation_bars(self: _Same, column=None, sorted_by=None, rows_back=None, show="correlation",
