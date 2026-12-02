@@ -1229,7 +1229,8 @@ BASIS["table.reliability_of"] = _b(
 
 # ---- Fitting
 BASIS["table.fit_line"] = _b(
-    "Least squares (SciPy linregress); the 95 % interval of the slope from the t distribution with n - 2 "
+    "Least squares (SciPy linregress for the printed line; one result row per term, the intercept and the slope, "
+    "from statsmodels as fit_curve(of_degree=1)); the 95 % intervals from the t distribution with n - 2 "
     "degrees of freedom, as R confint(lm(...)).",
     "test_method=\"theil-sen\", \"siegel\", \"standardised major axis\", \"major axis\", \"deming\", "
     "\"passing-bablok\"; with_bends=; changes_at=.",
@@ -3559,7 +3560,7 @@ BASIS["add_second_y"] = _b(
 BASIS["animate"] = _b(
     "One picture for each value, smallest first, 0.8 seconds each, every picture with the axis ranges of the "
     "whole data; saved as .gif at 100 dots per inch.",
-    "seconds_per_frame=, keep=True.",
+    "seconds_per_frame=, build_up=True.",
     "Showing results: fixed ranges keep the bars and dots from jumping about, so the change between pictures is "
     "the change in the data.", (), "P5", "A column with fewer than 2 values is refused.", "starting value")
 

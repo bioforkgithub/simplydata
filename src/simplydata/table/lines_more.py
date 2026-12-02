@@ -185,7 +185,9 @@ class LinesMoreWords:
                   "the intervals are Passing and Bablok's own, from the ranks of the slopes (no standard errors).")
             if n < 30:
                 print(f"Note: Passing-Bablok intervals are wide and rough with fewer than 30 pairs (here {n}).")
-        return self._result_table(row)
+        from .fitting import line_term_rows
+
+        return self._rows_table(line_term_rows(x, row))
 
     def _theil_sen(self, x, y, xs, ys, method):
         from scipy import stats
@@ -224,7 +226,9 @@ class LinesMoreWords:
         else:
             print('Method: SciPy stats.siegelslopes(y, x, method="hierarchical"): for each point the median of its '
                   "slopes to the others, then the median of those; no interval and no p-value.")
-        return self._result_table(row)
+        from .fitting import line_term_rows
+
+        return self._rows_table(line_term_rows(x, row))
 
     # ------------------------------------------------------------------ fit_line(with_bends=)
     def _fit_line_bends(self, x, y, how_many):

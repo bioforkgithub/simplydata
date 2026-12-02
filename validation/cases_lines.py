@@ -379,8 +379,10 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "leaf lifespan against leaf mass per area: standardised major axis (log10)",
              "leaflife (smatr)", "real data", option='test_method="standardised major axis"', ours_r=("smatr",),
              ours="""
-                 r = sdata.table(data).fit_line(x="lma", y="longev", test_method="standardised major axis").as_pandas().iloc[0]
-                 {"slope": r["slope"], "intercept": r["intercept"], "slope 95 % CI low": r["slope 95 % CI low"]}
+                 r = sdata.table(data).fit_line(x="lma", y="longev", test_method="standardised major axis")
+                 r = r.as_pandas().set_index("term")
+                 {"slope": r.loc["lma", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                  "slope 95 % CI low": r.loc["lma", "95 % CI low"]}
              """,
              r="""
                  k <- smatr::sma(longev ~ lma)$coef[[1]]
@@ -391,8 +393,8 @@ def _cases(Case, data_dir):
              "creatinine (mcr)", "real data", option='test_method="deming", y_error_over_x_error=', ours_r=("mcr",),
              ours="""
                  r = sdata.table(data).fit_line(x="serum", y="plasma", test_method="deming",
-                                                y_error_over_x_error=4).as_pandas().iloc[0]
-                 {"slope": r["slope"], "slope standard error": r["slope standard error"]}
+                                                y_error_over_x_error=4).as_pandas().set_index("term")
+                 {"slope": r.loc["serum", "estimate"], "slope standard error": r.loc["serum", "standard error"]}
              """,
              r="""
                  m <- mcr::mcreg(serum, plasma, error.ratio = 1 / 4, method.reg = "Deming", method.ci = "analytical")
@@ -403,8 +405,10 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "creatinine in plasma against serum: Passing-Bablok line", "creatinine (mcr)",
              "real data", option='test_method="passing-bablok"', ours_r=("mcr",),
              ours="""
-                 r = sdata.table(data).fit_line(x="serum", y="plasma", test_method="passing-bablok").as_pandas().iloc[0]
-                 {"slope": r["slope"], "intercept": r["intercept"], "slope 95 % CI high": r["slope 95 % CI high"]}
+                 r = sdata.table(data).fit_line(x="serum", y="plasma", test_method="passing-bablok")
+                 r = r.as_pandas().set_index("term")
+                 {"slope": r.loc["serum", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                  "slope 95 % CI high": r.loc["serum", "95 % CI high"]}
              """,
              r="""
                  m <- mcr::mcreg(serum, plasma, method.reg = "PaBa", method.ci = "analytical")
@@ -413,8 +417,9 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "Anscombe's set 3 (one outlier): the Theil-Sen line", "Anscombe's quartet",
              "real data", option='test_method="theil-sen"',
              ours="""
-                 r = sdata.table(data).fit_line(x="x3", y="y3", test_method="theil-sen").as_pandas().iloc[0]
-                 {"slope": r["slope"], "intercept": r["intercept"], "slope 95 % CI low": r["slope 95 % CI low"]}
+                 r = sdata.table(data).fit_line(x="x3", y="y3", test_method="theil-sen").as_pandas().set_index("term")
+                 {"slope": r.loc["x3", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                  "slope 95 % CI low": r.loc["x3", "95 % CI low"]}
              """,
              parent="""
                  from scipy import stats

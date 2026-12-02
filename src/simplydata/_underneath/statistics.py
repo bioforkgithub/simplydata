@@ -51,14 +51,15 @@ ENTRIES = [
             # fit_line(x="hours", y="marks")
             fit = stats.linregress(df["hours"], df["marks"])
             t = stats.t.ppf(0.975, len(df) - 2)                 # (1)
-            {"slope": fit.slope, "intercept": fit.intercept,
-             "slope standard error": fit.stderr, "intercept standard error": fit.intercept_stderr,
-             "slope 95 % CI low": fit.slope - t * fit.stderr,
-             "R squared": fit.rvalue ** 2, "p-value": fit.pvalue}
+            {"hours": {"estimate": fit.slope, "standard error": fit.stderr,
+                       "95 % CI low": fit.slope - t * fit.stderr,
+                       "R squared": fit.rvalue ** 2, "p-value": fit.pvalue},
+             "(intercept)": {"estimate": fit.intercept, "standard error": fit.intercept_stderr}}
         """},
         compare="result",
-        fields=("slope", "intercept", "slope standard error", "intercept standard error", "slope 95 % CI low",
-                "R squared", "p-value"),
+        fields=(("hours", "estimate"), ("(intercept)", "estimate"), ("hours", "standard error"),
+                ("(intercept)", "standard error"), ("hours", "95 % CI low"), ("hours", "R squared"),
+                ("hours", "p-value")),
         tolerance=1e-9,
         choices=("the 95 % interval of the slope uses the t distribution with n - 2 degrees of freedom, as R's "
                  "confint(lm(...)).",),

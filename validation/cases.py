@@ -287,9 +287,10 @@ CASES = [
     # ---- fit_line: NIST Norris (certified to 15 digits) and Anscombe (1973)
     Case("table.fit_line", "straight line through 36 ozone calibration points", "NIST Norris", "published",
          ours="""
-             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().iloc[0]
-             {"slope": r["slope"], "intercept": r["intercept"], "slope standard error": r["slope standard error"],
-              "intercept standard error": r["intercept standard error"], "R squared": r["R squared"]}
+             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().set_index("term")
+             {"slope": r.loc["x", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+              "slope standard error": r.loc["x", "standard error"],
+              "intercept standard error": r.loc["(intercept)", "standard error"], "R squared": r.loc["x", "R squared"]}
          """,
          published={n: _cert("NIST Norris", n, "lre") for n in
                     ("slope", "intercept", "slope standard error", "intercept standard error", "R squared")},
@@ -307,9 +308,9 @@ CASES = [
     *[Case("table.fit_line", f"Anscombe's set {i}: the same line through four different patterns",
            "Anscombe's quartet", "published",
            ours=f"""
-               r = sdata.table(data).fit_line(x="x{i}", y="y{i}").as_pandas().iloc[0]
-               {{"slope": r["slope"], "intercept": r["intercept"], "slope standard error": r["slope standard error"],
-                "R squared": r["R squared"]}}
+               r = sdata.table(data).fit_line(x="x{i}", y="y{i}").as_pandas().set_index("term")
+               {{"slope": r.loc["x{i}", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                "slope standard error": r.loc["x{i}", "standard error"], "R squared": r.loc["x{i}", "R squared"]}}
            """,
            # Anscombe (1973) prints: y = 3 + 0.5 x, standard error of the slope 0.118, multiple R squared 0.667
            published={"slope": (0.5, 0.001, "Anscombe (1973)"),
@@ -523,8 +524,9 @@ CASES = [
     Case("table.fit_line", "points exactly on y = 2 x + 1", "made-up", "made-up",
          ours="""
              data = pd.DataFrame({"x": [1.0, 2, 3, 4], "y": [3.0, 5, 7, 9]})
-             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().iloc[0]
-             {"slope": r["slope"], "intercept": r["intercept"], "R squared": r["R squared"]}
+             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().set_index("term")
+             {"slope": r.loc["x", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+              "R squared": r.loc["x", "R squared"]}
          """,
          published={"slope": (2.0, 1e-12, "exact"), "intercept": (1.0, 1e-12, "exact"),
                     "R squared": (1.0, 1e-12, "exact")}),

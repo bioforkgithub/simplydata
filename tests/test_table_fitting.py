@@ -458,9 +458,9 @@ def test_high_degree_gets_a_note(capsys):
 def test_fit_curve_degree_one_is_the_straight_line(capsys):
     t = make_table(sdata.get_example("marks"))
     curve = rows(t.fit_curve(x="hours", y="marks", of_degree=1))
-    line = rows(t.fit_line(x="hours", y="marks"))[0]
-    assert curve[1]["estimate"] == pytest.approx(line["slope"], rel=1e-12)
-    assert curve[0]["standard error"] == pytest.approx(line["intercept standard error"], rel=1e-10)
+    line = rows(t.fit_line(x="hours", y="marks"))
+    assert curve[1]["estimate"] == pytest.approx(line[1]["estimate"], rel=1e-12)
+    assert curve[0]["standard error"] == pytest.approx(line[0]["standard error"], rel=1e-10)
 
 
 def test_fit_curve_core_is_steady_with_big_x():
@@ -488,11 +488,11 @@ def test_fit_curve_friendly_errors(call, message):
 # ---------------------------------------------------------------- fit_line and its old name
 def test_fit_line_is_the_main_name_and_fit_straight_line_still_works(engine, capsys):
     t = make(example_frame("marks"), engine)
-    line = rows(t.fit_line(x="hours", y="marks"))[0]
+    line = rows(t.fit_line(x="hours", y="marks"))[1]  # rows: (intercept), hours
     # R: lm(marks ~ hours, data = m)
-    assert line["slope"] == pytest.approx(5.20319382959493, rel=1e-12)
-    old = rows(t.fit_straight_line(x="hours", y="marks"))[0]
-    assert old["slope"] == line["slope"]
+    assert line["estimate"] == pytest.approx(5.20319382959493, rel=1e-12)
+    old = rows(t.fit_straight_line(x="hours", y="marks"))[1]
+    assert old["estimate"] == line["estimate"]
     out = capsys.readouterr().out
     assert 'Note: "fit_straight_line" is now called "fit_line". The old name will stop working' in out
     assert "fit_line" in t._word_names() and "fit_straight_line" not in t._word_names()

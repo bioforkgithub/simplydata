@@ -149,24 +149,24 @@ def test_theil_sen_and_siegel_are_scipy():
     from scipy import stats
 
     df = example_frame("marks")
-    t = sdata.table(df).fit_line(x="hours", y="marks", test_method="theil-sen").as_pandas().iloc[0]
+    t = sdata.table(df).fit_line(x="hours", y="marks", test_method="theil-sen").as_pandas().set_index("term")
     ref = stats.theilslopes(df["marks"], df["hours"], alpha=0.95, method="separate")
-    assert (t["slope"], t["intercept"], t["slope 95 % CI low"], t["slope 95 % CI high"]) == pytest.approx(
+    assert (t.loc["hours", "estimate"], t.loc["(intercept)", "estimate"], t.loc["hours", "95 % CI low"], t.loc["hours", "95 % CI high"]) == pytest.approx(
         (ref.slope, ref.intercept, ref.low_slope, ref.high_slope), rel=1e-12)
-    s = sdata.table(df).fit_line(x="hours", y="marks", test_method="siegel").as_pandas().iloc[0]
+    s = sdata.table(df).fit_line(x="hours", y="marks", test_method="siegel").as_pandas().set_index("term")
     ref = stats.siegelslopes(df["marks"], df["hours"], method="hierarchical")
-    assert (s["slope"], s["intercept"]) == pytest.approx((ref.slope, ref.intercept), rel=1e-12)
+    assert (s.loc["hours", "estimate"], s.loc["(intercept)", "estimate"]) == pytest.approx((ref.slope, ref.intercept), rel=1e-12)
 
 
 @pytest.mark.parametrize("method, r_method", [("standardised major axis", "SMA"), ("major axis", "MA"),
                                               ("reduced major axis", "SMA")])
 def test_major_axis_lines_are_smatr(needs_r, method, r_method):
     d = r("list(lma = log10(smatr::leaflife$lma), longev = log10(smatr::leaflife$longev))", ("smatr",))
-    out = sdata.table(pd.DataFrame(d)).fit_line(x="lma", y="longev", test_method=method).as_pandas().iloc[0]
+    out = sdata.table(pd.DataFrame(d)).fit_line(x="lma", y="longev", test_method=method).as_pandas().set_index("term")
     ref = r(f"f <- smatr::sma(longev ~ lma, data = data.frame(lma = lma, longev = longev), method = '{r_method}'); "
             "k <- f$coef[[1]]; list(i = k[1, 1], s = k[2, 1], lo = k[2, 2], hi = k[2, 3])", ("smatr",),
             lma=np.asarray(d["lma"]), longev=np.asarray(d["longev"]))
-    assert (out["slope"], out["intercept"], out["slope 95 % CI low"], out["slope 95 % CI high"]) == pytest.approx(
+    assert (out.loc["lma", "estimate"], out.loc["(intercept)", "estimate"], out.loc["lma", "95 % CI low"], out.loc["lma", "95 % CI high"]) == pytest.approx(
         (one(ref["s"]), one(ref["i"]), one(ref["lo"]), one(ref["hi"])), rel=1e-9)
 
 
@@ -176,27 +176,27 @@ def test_deming_error_ratio_is_y_over_x(needs_r, capsys):
     d = r("d <- na.omit(mcr::creatinine); list(x = d$serum.crea, y = d$plasma.crea)", ("mcr",))
     x, y = np.asarray(d["x"], dtype=float), np.asarray(d["y"], dtype=float)
     out = sdata.table(pd.DataFrame({"x": x, "y": y})).fit_line(x="x", y="y", test_method="deming",
-                                                              y_error_over_x_error=4).as_pandas().iloc[0]
+                                                              y_error_over_x_error=4).as_pandas().set_index("term")
     other = r("f <- deming::deming(y ~ x, xstd = rep(1, length(x)), ystd = rep(2, length(x))); "
               "list(s = unname(coef(f)[2]), i = unname(coef(f)[1]))", ("deming",), x=x, y=y)
-    assert out["slope"] == pytest.approx(one(other["s"]), rel=1e-6)
-    assert out["intercept"] == pytest.approx(one(other["i"]), abs=1e-5)  # deming() iterates to 1e-7
+    assert out.loc["x", "estimate"] == pytest.approx(one(other["s"]), rel=1e-6)
+    assert out.loc["(intercept)", "estimate"] == pytest.approx(one(other["i"]), abs=1e-5)  # deming() iterates to 1e-7
     mcr = r("m <- mcr::mcreg(x, y, error.ratio = 0.25, method.reg = 'Deming', method.ci = 'analytical'); "
             "list(s = m@para[2, 'EST'], lo = m@para[2, 'LCI'])", ("mcr",), x=x, y=y)
-    assert (out["slope"], out["slope 95 % CI low"]) == pytest.approx((one(mcr["s"]), one(mcr["lo"])), rel=1e-9)
+    assert (out.loc["x", "estimate"], out.loc["x", "95 % CI low"]) == pytest.approx((one(mcr["s"]), one(mcr["lo"])), rel=1e-9)
     assert "error.ratio = 0.250" in capsys.readouterr().out
     wrong = r("m <- mcr::mcreg(x, y, error.ratio = 4, method.reg = 'Deming', method.ci = 'analytical'); "
               "list(s = m@para[2, 'EST'])", ("mcr",), x=x, y=y)
-    assert out["slope"] != pytest.approx(one(wrong["s"]), rel=1e-4)  # passing 4 straight through would be wrong
+    assert out.loc["x", "estimate"] != pytest.approx(one(wrong["s"]), rel=1e-4)  # passing 4 straight through would be wrong
 
 
 def test_passing_bablok_is_mcr(needs_r):
     d = r("d <- na.omit(mcr::creatinine); list(x = d$serum.crea, y = d$plasma.crea)", ("mcr",))
-    out = sdata.table(pd.DataFrame(d)).fit_line(x="x", y="y", test_method="passing-bablok").as_pandas().iloc[0]
+    out = sdata.table(pd.DataFrame(d)).fit_line(x="x", y="y", test_method="passing-bablok").as_pandas().set_index("term")
     ref = r("m <- mcr::mcreg(x, y, method.reg = 'PaBa', method.ci = 'analytical'); "
             "list(s = m@para[2, 'EST'], i = m@para[1, 'EST'], lo = m@para[2, 'LCI'])", ("mcr",),
             x=np.asarray(d["x"]), y=np.asarray(d["y"]))
-    assert (out["slope"], out["intercept"], out["slope 95 % CI low"]) == pytest.approx(
+    assert (out.loc["x", "estimate"], out.loc["(intercept)", "estimate"], out.loc["x", "95 % CI low"]) == pytest.approx(
         (one(ref["s"]), one(ref["i"]), one(ref["lo"])), rel=1e-9)
 
 

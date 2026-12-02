@@ -44,6 +44,11 @@ def group(df, name, column="marks", by="class"):
     return df.loc[df[by] == name, column].to_numpy(float)
 
 
+def by_term(result):
+    """A result with one row per term, as {term: row}."""
+    return {r["term"]: r for r in result.as_pandas().to_dict("records")}
+
+
 def row(result):
     """The one-row result table as a plain dict."""
     frame = result._frame.to_pandas()
@@ -398,19 +403,20 @@ def test_fisher_on_a_bigger_table_uses_seeded_random_tables(marks, capsys):
 
 # ---------------------------------------------------------------- fit_straight_line
 def test_straight_line_matches_r_lm(marks, engine, capsys):
-    got = row(make(marks, engine).fit_straight_line(x="hours", y="marks"))
+    got = by_term(make(marks, engine).fit_straight_line(x="hours", y="marks"))
+    slope, intercept = got["hours"], got["(intercept)"]  # one row per term (reflex names #2)
     # R: fit <- lm(marks ~ hours, data = m); summary(fit)$coefficients; confint(fit)
-    assert got["slope"] == pytest.approx(5.20319382959493, rel=1e-12)
-    assert got["intercept"] == pytest.approx(37.16667586036332, rel=1e-12)
-    assert got["slope standard error"] == pytest.approx(0.482463745779896, rel=1e-10)
-    assert got["intercept standard error"] == pytest.approx(2.816614795937894, rel=1e-10)
-    assert got["statistic"] == pytest.approx(10.7846317471669, rel=1e-10)
-    assert got["p-value"] == pytest.approx(7.17654229238716e-15, rel=1e-6)
-    assert got["slope 95 % CI low"] == pytest.approx(4.23505949556761, rel=1e-10)
-    assert got["slope 95 % CI high"] == pytest.approx(6.17132816362226, rel=1e-10)
-    assert got["intercept 95 % CI low"] == pytest.approx(31.51472477900506, rel=1e-10)
-    assert got["R squared"] == pytest.approx(0.691043129867498, rel=1e-10)
-    assert got["rows"] == 54
+    assert slope["estimate"] == pytest.approx(5.20319382959493, rel=1e-12)
+    assert intercept["estimate"] == pytest.approx(37.16667586036332, rel=1e-12)
+    assert slope["standard error"] == pytest.approx(0.482463745779896, rel=1e-10)
+    assert intercept["standard error"] == pytest.approx(2.816614795937894, rel=1e-10)
+    assert slope["statistic"] == pytest.approx(10.7846317471669, rel=1e-10)
+    assert slope["p-value"] == pytest.approx(7.17654229238716e-15, rel=1e-6)
+    assert slope["95 % CI low"] == pytest.approx(4.23505949556761, rel=1e-10)
+    assert slope["95 % CI high"] == pytest.approx(6.17132816362226, rel=1e-10)
+    assert intercept["95 % CI low"] == pytest.approx(31.51472477900506, rel=1e-10)
+    assert slope["R squared"] == pytest.approx(0.691043129867498, rel=1e-10)
+    assert slope["rows"] == 54
     out = capsys.readouterr().out
     assert '"marks" goes up by 5.20 for each 1 more "hours" (95 % CI 4.24 to 6.17)' in out
     assert ("If there were truly no slope, a slope this steep or steeper would turn up in fewer than 1 in 1000 studies "
@@ -445,12 +451,12 @@ def test_fit_formula_default_start_works_on_the_example(engine):
 
 def test_fit_formula_straight_line_equals_fit_straight_line(marks, engine, capsys):
     t = make(marks, engine)
-    line = row(t.fit_straight_line(x="hours", y="marks"))
+    line = by_term(t.fit_straight_line(x="hours", y="marks"))
     curve = row(t.fit_formula("marks = a * hours + b"))
-    assert curve["a"] == pytest.approx(line["slope"], rel=1e-6)
-    assert curve["b"] == pytest.approx(line["intercept"], rel=1e-6)
-    assert curve["standard error of a"] == pytest.approx(line["slope standard error"], rel=1e-5)
-    assert curve["R squared"] == pytest.approx(line["R squared"], rel=1e-8)
+    assert curve["a"] == pytest.approx(line["hours"]["estimate"], rel=1e-6)
+    assert curve["b"] == pytest.approx(line["(intercept)"]["estimate"], rel=1e-6)
+    assert curve["standard error of a"] == pytest.approx(line["hours"]["standard error"], rel=1e-5)
+    assert curve["R squared"] == pytest.approx(line["hours"]["R squared"], rel=1e-8)
 
 
 def test_fit_formula_matches_scipy_curve_fit(marks):
