@@ -252,7 +252,8 @@ def test_check_if_same_as_and_show_differences_from(engine, capsys):
     t.show_differences_from(original)
     out = capsys.readouterr().out
     assert f"{len(cells)} cells differ, in {len(cells)} rows" in out
-    assert t.show_differences_from(changed) is None
+    nothing = t.show_differences_from(changed)  # owner decision 2026-12-02 (rank 63): an empty table, not None
+    assert nothing.as_pandas().empty and nothing.get_column_names() == ["row", "column", "this", "other"]
     assert "No cell differs" in capsys.readouterr().out
 
 

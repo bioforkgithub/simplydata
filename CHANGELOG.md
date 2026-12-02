@@ -45,6 +45,9 @@ Tests: tests/test_reflex_b.py.
   one colour, as on the other `draw_` words (their groups keep coming from `for_each_group_in=`, `rows_back=` or the
   lines before them). `draw_hexagon_bins(colour=)` points to `chart.use_colour_scale(...)`: a hexagon's colour is its
   count.
+- **`table.show_differences_from(other)` gives back the differing cells** as a table (row, column, this, other; every
+  cell, as pandas `compare()` gives them), and an empty table with those columns when no cell differs (owner
+  decision 2026-12-02). Tables that cannot be compared cell by cell still give back None.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

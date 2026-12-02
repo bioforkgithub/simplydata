@@ -417,3 +417,28 @@ def test_draw_hexagon_bins_point_to_the_colour_scale():
 
     with pytest.raises(SimplydataError, match=re.escape('chart.use_colour_scale("blues")')):
         sdata.chart(sdata.get_example("school")).draw_hexagon_bins(x="hours", y="marks", colour="red")
+
+
+# ---------------------------------------------------------------- owner decision 2026-12-02 (rank 63)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_show_differences_from_gives_back_the_differing_cells(fast, capsys):
+    import pandas as pd
+
+    school = sdata.get_example("school").as_pandas()
+    changed = school.copy()
+    changed.loc[changed["marks"] > 70, "marks"] = 70.0
+    changed.loc[0, "class"] = "purple"
+    table = sdata.table(changed, fast=fast)
+    got = table.show_differences_from(school)
+    printed = capsys.readouterr().out
+    found = changed.compare(school, result_names=("this", "other"))  # the parent: pandas compare
+    expected = [(int(row), column, found.at[row, (column, "this")], found.at[row, (column, "other")])
+                for row in found.index for column in ("class", "marks")
+                if (column, "this") in found.columns and pd.notna(found.at[row, (column, "this")])]
+    assert got.get_column_names() == ["row", "column", "this", "other"]
+    rows = got.as_pandas()
+    assert list(rows.itertuples(index=False, name=None)) == expected
+    assert f"{len(expected)} cells differ" in printed
+    same = sdata.table(school, fast=fast).show_differences_from(school)
+    assert same.get_column_names() == ["row", "column", "this", "other"] and len(same.as_pandas()) == 0
+    assert sdata.table(school, fast=fast).show_differences_from(school.head(3)) is None  # cannot be compared

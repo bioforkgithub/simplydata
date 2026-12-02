@@ -294,6 +294,11 @@ class MoreTableWordsThree:
         need the same columns and the same number of rows; when they differ, simplydata says how.
         Two empty cells count as the same. As pandas this.compare(other) (Polars tables go through
         pandas compare). The table does not change. check_if_same_as() only answers same or not.
+        Gives back the differing cells as a new table with the columns row, column, this and other (every one, also
+        when the printout shows only the first ones; an empty table with those columns when no cell differs), so
+        the list can be kept: changed = cleaned.show_differences_from(original).
+        When the tables cannot be compared cell by cell (other columns or another number of rows), it says how and
+        gives back None.
         """
         step = "show_differences_from"
         here, there, _ = self._two_pandas(other, step)
@@ -302,11 +307,13 @@ class MoreTableWordsThree:
             print(f"The tables cannot be compared cell by cell: {shape}")
             return None
         cells = self._cell_differences(here, there)
+        from .._shown_once import mark_shown  # owner decision 2026-12-02 (reflex rank 63): the list, as a table
+
         if not cells:
             print(f"No cell differs: both tables have the same {_rows(len(here))} and "
                   f"{counted(len(here.columns), 'column')}, "
                   "with the same values.")
-            return None
+            return mark_shown(self._differences_table(cells))
         import pandas as pd
 
         rows = len({c[0] for c in cells})
@@ -316,7 +323,32 @@ class MoreTableWordsThree:
         _show_native(shown.set_index("row"))
         if len(cells) > DIFFERENCES_SHOWN:
             print(f"Showing the first {DIFFERENCES_SHOWN} of {len(cells)}.")
-        return None
+        return mark_shown(self._differences_table(cells))
+
+    def _differences_table(self, cells):
+        """The cells of _cell_differences as a table on this table's engine: row, column, this, other, the values as
+        pandas compare() gives them. A Polars column cannot hold numbers and words together, so there this or
+        other is kept as Python objects (pl.Object) when the differing cells mix kinds."""
+        names = ["row", "column", "this", "other"]
+        values = {name: [cell[i] for cell in cells] for i, name in enumerate(names)}
+        if self._frame.implementation.is_polars():
+            import polars as pl
+
+            columns = []
+            for name, found in values.items():
+                kind = {"row": pl.Int64, "column": pl.String}.get(name)
+                try:
+                    columns.append(pl.Series(name, found, dtype=kind, strict=True))
+                except (TypeError, ValueError, pl.exceptions.PolarsError):
+                    columns.append(pl.Series(name, found, dtype=pl.Object))
+            native = pl.DataFrame(columns)
+        else:
+            import pandas as pd
+
+            native = pd.DataFrame(values, columns=names)
+            native["row"] = native["row"].astype("int64")
+            native["column"] = native["column"].astype(object)
+        return self._new_table(nw.from_native(native, eager_only=True))
 
     @friendly(others={"other_table": "other"})
     def check_if_same_as(self, other=None) -> bool:
