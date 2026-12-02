@@ -5,6 +5,10 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: two faults found by the re-measure (2026-12-02)
+- `sdata.table({"date": a_one_column_table, ...})` uses that table's column; the cells were `{'date': ...}`. A table with several columns stops and shows `get_column(...)`.
+- `use_scale_x("square root")` on an axis of words names its own word in the message, not the log scale.
+
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
 Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent
