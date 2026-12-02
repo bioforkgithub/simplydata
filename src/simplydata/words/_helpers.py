@@ -239,9 +239,9 @@ def default_colour(settings: dict | None = None, fixed=None):
 
 
 def single_list(x, y):
-    """chart.draw_lines([3, 5, 2]) means: these are the y values, x is 1, 2, 3 ..."""
+    """chart.draw_lines([3, 5, 2]) means: these are the y values, x is 0, 1, 2 ... (as matplotlib plot(y))"""
     if y is None and is_listlike(x):
-        return list(range(1, len(x) + 1)), x
+        return list(range(len(x))), x
     return x, y
 
 

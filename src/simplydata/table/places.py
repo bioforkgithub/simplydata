@@ -185,7 +185,7 @@ def _same_places(words, step, column, x, y, xs, ys, rows):
     """Two rows at the same place cannot be weighted by 1 / distance; say which, and how to average them."""
     pairs = {}
     for i, (a, b) in enumerate(zip(xs, ys)):
-        pairs.setdefault((a, b), []).append(int(rows[i]) + 1)
+        pairs.setdefault((a, b), []).append(int(rows[i]))
     same = [r for r in pairs.values() if len(r) > 1]
     if same:
         shown = "; ".join("rows " + ", ".join(str(r) for r in group) for group in same[:3])

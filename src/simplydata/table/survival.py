@@ -253,9 +253,9 @@ def check_entry(values, times, column: str, time: str, rows):
     entries = np.asarray(values, dtype=float)
     bad = np.flatnonzero(entries >= times)
     if len(bad):
-        shown = ", ".join(str(rows[i] + 1) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
+        shown = ", ".join(str(rows[i]) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
         raise SimplydataError(f'"{column}" (followed_from=) must be before "{time}" in every row; it is not in '
-                              f"{len(bad)} {'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 1).")
+                              f"{len(bad)} {'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 0).")
     return entries
 
 

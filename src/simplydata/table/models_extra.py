@@ -212,13 +212,13 @@ def fit_huber(X, y):
 
 
 def huber_lines(model, rows):
-    """The rows given less weight, by their row number in the whole table (from 1)."""
+    """The rows given less weight, by their row number in the whole table (from 0, as in Python)."""
     weights = model["fit"]["weights"]
     low = np.flatnonzero(weights < WEIGHT_BELOW - 1e-9)
     if not len(low):
         return ["No row was given less weight: no value is far from the model."]
     order = low[np.argsort(weights[low])]
-    shown = ", ".join(f"row {rows[i] + 1} (weight {weights[i]:.2f})" for i in order[:8])
+    shown = ", ".join(f"row {rows[i]} (weight {weights[i]:.2f})" for i in order[:8])
     more = f", and {len(order) - 8} more" if len(order) > 8 else ""
     return [f"Rows given less weight ({len(order)} of {len(weights)}; 1 is full weight): {shown}{more}."]
 

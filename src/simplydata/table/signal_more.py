@@ -153,7 +153,7 @@ class SignalMoreTableWords:
                                                                         for t in times],
                            **{k: v for k, v in columns.items() if k != "position"}}
             what = f'"{column}"' + (f" for {one.label}" if one.label else "")
-            where = (lambda p: f"{sorted_by} {one.shown_times[p]}") if raw is not None else (lambda p: f"row {p + 1}")
+            where = (lambda p: f"{sorted_by} {one.shown_times[p]}") if raw is not None else (lambda p: f"row {p}")
             print(peak_sentence(got, what, dips, at_least, at_most, apart, where))
             if groups:
                 columns = {", ".join(groups): [one.label] * len(got["positions"]), **columns}

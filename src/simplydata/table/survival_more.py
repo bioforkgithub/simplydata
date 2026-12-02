@@ -297,9 +297,9 @@ class SurvivalMoreWords:
         no_end = ~filled.any(axis=0) & ~np.isnan(start)
         if no_end.any():
             rows = np.flatnonzero(no_end)
-            shown = ", ".join(str(i + 1) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
+            shown = ", ".join(str(i) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
             raise SimplydataError(f"{len(rows)} {'row has' if len(rows) == 1 else 'rows have'} no end of follow-up "
-                                  f"(row {shown}, counting from 1): every end date is empty. Give until= (the end of "
+                                  f"(row {shown}, counting from 0): every end date is empty. Give until= (the end of "
                                   "the study, for example until=\"2024-12-31\").")
         first = np.where(filled, stacked, np.inf).argmin(axis=0)  # the end that came first (ties: the first listed)
         end = np.where(filled, stacked, np.inf).min(axis=0)
@@ -368,9 +368,9 @@ class SurvivalMoreWords:
         for name, values in ends:
             bad = np.flatnonzero(values < start)
             if len(bad):
-                shown = ", ".join(str(i + 1) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
+                shown = ", ".join(str(i) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
                 raise SimplydataError(f'{name} is before "{from_date}" in {len(bad)} '
-                                      f"{'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 1). Check "
+                                      f"{'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 0). Check "
                                       "those dates (or leave those rows out first): follow-up cannot end before it "
                                       "starts.")
 
@@ -401,9 +401,9 @@ class SurvivalMoreWords:
                   "scale(365.25)); other tools may count calendar months or years.")
         if prevalent.any():
             rows = np.flatnonzero(prevalent)
-            shown = ", ".join(str(i + 1) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
+            shown = ", ".join(str(i) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
             print(f'Note: {len(rows)} {"row" if len(rows) == 1 else "rows"} had "{event_date}" before "{from_date}" '
-                  f"(row {shown}, counting from 1): they had the event already when follow-up began (prevalent "
+                  f"(row {shown}, counting from 0): they had the event already when follow-up began (prevalent "
                   "cases), so their new cells are left empty.")
         missing = int((np.isnan(start)).sum())
         if missing:

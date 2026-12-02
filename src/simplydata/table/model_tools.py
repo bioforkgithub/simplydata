@@ -825,7 +825,7 @@ class ModelToolWords:
         for i in shown:
             values = ", ".join(f"{v} {self._cell_words(model['data'][v][i])}" for v in model["variables"])
             y = self._frame[column][int(positions[i])]
-            print(f"  row {positions[i] + 1}: {column} {self._cell_words(y)}, {values}: Cook's distance "
+            print(f"  row {positions[i]}: {column} {self._cell_words(y)}, {values}: Cook's distance "
                   f"{_num(cooks[i])}, leverage {_num(numbers['hat'][i])}, {residual_name} {_num(residuals[i])}")
         if len(order) > len(shown):
             print(f"  ... and {len(order) - len(shown)} more rows above {_num(limit)}.")
@@ -841,10 +841,10 @@ class ModelToolWords:
         how = "OLSInfluence" if lm else "GLMInfluence"
         what = "cooks.distance(), hatvalues() and rstudent()" if lm else \
             'cooks.distance(), hatvalues() and rstandard(type = "pearson")'
-        print(f"Method: statsmodels {how}, as R {what}. The row numbers count from 1 in the whole table; remove a "
+        print(f"Method: statsmodels {how}, as R {what}. The row numbers count from 0 in the whole table, as in Python; remove a "
               "row only for a reason (a mistake in the data), and say so.")
         print(f"Gives back a table of the {len(order)} row{'s' if len(order) != 1 else ''} found, the biggest first.")
-        data = {"row": [int(positions[i]) + 1 for i in order],
+        data = {"row": [int(positions[i]) for i in order],
                 "Cook's distance": [float(cooks[i]) for i in order],
                 "leverage": [float(numbers["hat"][i]) for i in order],
                 residual_name: [float(residuals[i]) for i in order]}

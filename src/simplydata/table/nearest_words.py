@@ -254,7 +254,7 @@ class NearestWords:
 
 def _labels(table, name, rows, step: str) -> list[str]:
     if name is None:
-        return [str(int(r) + 1) for r in rows]
+        return [str(int(r)) for r in rows]
     if not isinstance(name, str):
         raise SimplydataError(f"{step}() needs names= as a column name in quotes (or a list of two).")
     table._need_columns(name)

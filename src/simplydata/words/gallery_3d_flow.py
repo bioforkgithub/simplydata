@@ -193,7 +193,7 @@ def draw_on_walls(ctx, gx, gy, gz, colours, places, filled):
 # ====================================================================== triangles_from=
 def check_triangles_from(word, data, triangles_from):
     """triangles_from=["u", "v"]: join the points as they lie in those two columns; a table: these triangles (the
-    table from table.find_triangles_between_points, or three columns of row numbers from 1)."""
+    table from table.find_triangles_between_points, or three columns of row positions from 0)."""
     if triangles_from is None:
         return None
     if is_listlike(triangles_from) and not hasattr(triangles_from, "columns") and not hasattr(triangles_from, "_frame"):
@@ -217,18 +217,19 @@ def check_triangles_from(word, data, triangles_from):
         corners = list(frame.columns) if len(frame.columns) == 3 else []
     if not corners:
         raise SimplydataError(f'triangles_from= in .{word}() takes a table with the columns "corner 1", "corner 2" and '
-                              '"corner 3" (row numbers from 1), as table.find_triangles_between_points(...) gives, or '
+                              '"corner 3" (row positions from 0), as table.find_triangles_between_points(...) gives, or '
                               "a table of three such columns.")
     values = frame[corners].to_numpy(dtype=float)
     if not np.isfinite(values).all() or (values != np.round(values)).any():
-        raise SimplydataError(f"triangles_from= in .{word}(): the corners of each triangle are row numbers from 1, "
+        raise SimplydataError(f"triangles_from= in .{word}(): the corners of each triangle are row positions from 0, "
                               "whole numbers with no empty cells.")
-    values = values.astype(int) - 1
+    values = values.astype(int)
     if len(values) == 0:
         raise SimplydataError(f"triangles_from= in .{word}() has no triangles.")
     if values.min() < 0 or values.max() >= len(data):
-        raise SimplydataError(f"triangles_from= in .{word}(): the corners are row numbers from 1 to {len(data)} (the "
-                              f"rows of the chart's table), but they go from {values.min() + 1} to {values.max() + 1}.")
+        raise SimplydataError(f"triangles_from= in .{word}(): the corners are row positions from 0 to {len(data) - 1} "
+                              f"(the rows of the chart's table, counting from 0), but they go from {values.min()} to "
+                              f"{values.max()}.")
     return ("table", values)
 
 

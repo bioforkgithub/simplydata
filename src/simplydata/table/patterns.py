@@ -373,10 +373,10 @@ class PatternWords:
 
     def _numbers_table(self, named_values, keep, constants):
         """show="numbers" of the add_ words that draw rows on a map: one row per row used (its number in the whole
-        table, counting from 1), the coordinates, and each number that belongs to the whole map (stress, the share
+        table, counting from 0, as in Python), the coordinates, and each number that belongs to the whole map (stress, the share
         of each axis) repeated on every row. The table itself does not change."""
         rows = np.flatnonzero(keep)
-        data = {"row": [int(i) + 1 for i in rows]}
+        data = {"row": [int(i) for i in rows]}
         for name, values in named_values:
             data[name] = [float(v) for v in values]
         for name, value in constants:
@@ -751,7 +751,7 @@ class PatternWords:
                   "as chart.draw_cluster_tree).")
         print(f"Method: {how}." + (f' Added the column "{name}".' if show is None else ""))
         if show == "silhouette":
-            rows = np.flatnonzero(keep) + 1
+            rows = np.flatnonzero(keep)
             data = {"row": [int(r) for r in rows], name: [int(v) for v in labels],
                     "next best cluster": [int(v) for v in sil["neighbour"]],
                     "silhouette width": [float(v) for v in sil["width"]]}
@@ -774,7 +774,7 @@ class PatternWords:
                     f"To go on, {keep_fewer(PAIR_BYTES['tree fit'])}.")
         d = pdist(values, "euclidean") if plain else _distances(values, measure, "add_clusters")
         r, heights = cophenet(tree, d)
-        rows = np.flatnonzero(keep) + 1
+        rows = np.flatnonzero(keep)
         first, second = np.triu_indices(len(rows), k=1)  # the order of SciPy's condensed distances
         name = MEASURES[measure or "euclidean"]
         print(f"Cophenetic correlation {r:.3f} between the {name} distances and the heights at which the tree "
@@ -793,7 +793,7 @@ class PatternWords:
     # ------------------------------------------------------------------ distances
     def _labels(self, step, names, keep, example):
         if names is None:
-            return "row", [str(i) for i in np.flatnonzero(keep) + 1]
+            return "row", [str(i) for i in np.flatnonzero(keep)]
         if not isinstance(names, str):
             raise SimplydataError(f"{step}() needs names= as one column name in quotes.\nFor example, {example}")
         self._need_columns(names)

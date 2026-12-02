@@ -123,7 +123,7 @@ def _draw_trend_and_season(ctx, frame, x, y):
     panels = []
     for i, (column, title) in enumerate(names):
         inner = ax.inset_axes([0, 1 - (i + 1) * 0.25 + 0.02, 1, 0.21], sharex=panels[0] if panels else None)
-        xs = frame[x] if x is not None else np.arange(1, len(frame) + 1)
+        xs = frame[x] if x is not None else np.arange(len(frame))
         if i == 3:
             inner.vlines(xs, 0, frame[column].to_numpy(dtype=float), color=colour, linewidth=1)
             inner.axhline(0, color="grey", linewidth=0.8)
