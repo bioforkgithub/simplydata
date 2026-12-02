@@ -180,15 +180,17 @@ def test_a_loop_works_the_same_on_the_fast_engine():
 
 
 @pytest.mark.parametrize("make", [marks, fast_marks], ids=["pandas", "fast"])
-def test_dict_of_a_table_is_its_columns(make):
+def test_dict_of_a_table_refuses_to_guess_and_shows_both_readings(make):
     table = make()
-    columns = dict(table)
+    with pytest.raises(TypeError, match="could mean the columns or the rows") as caught:
+        dict(table)
+    assert "table.as_list()" in str(caught.value) and "table.get_column_names()" in str(caught.value)
+    with pytest.raises(TypeError, match="could mean the columns or the rows"):
+        {}.update(table)
+    columns = {name: list(table.get_column(name)) for name in table.get_column_names()}  # as the stop shows
     assert list(columns) == table.get_column_names()
     assert columns["marks"] == [row["marks"] for row in _every_row(table)]
-    assert columns["name"] == list(table.get_column("name"))
-    update = {}
-    update.update(table)
-    assert update == columns
+    assert table.as_list() == _every_row(table)
 
 
 def test_unpacking_a_table_still_says_how_to_take_its_columns():

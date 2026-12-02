@@ -63,7 +63,10 @@ def test_list_of_a_table_is_rows_even_after_a_keys_lookup_at_the_same_place():
             out.append(fn(t))
         except AttributeError:
             pass
-    assert out[0] == [{"name": "a", "marks": 1}, {"name": "b", "marks": 2}, {"name": "c", "marks": 3}]
+    # since 2026-12-02 table.keys is the stop of dict(table) (no bytecode reading): list() after it still gives rows
+    assert out[-1] == [{"name": "a", "marks": 1}, {"name": "b", "marks": 2}, {"name": "c", "marks": 3}]
+    with pytest.raises(TypeError, match="could mean the columns or the rows"):
+        out[0]()
 
 
 def test_two_to_the_63_is_not_turned_negative():
@@ -107,21 +110,29 @@ def _dict_in_a_function(t):
     return dict(t)
 
 
-def test_dict_of_a_table_in_a_function_a_comprehension_exec_and_a_trace():
-    assert _dict_in_a_function(three()) == COLUMNS
-    assert [dict(t) for t in [three()]] == [COLUMNS]
-    space = {"t": three()}
-    exec("got = dict(t)", space)
-    assert space["got"] == COLUMNS
+def test_dict_of_a_table_stops_the_same_way_in_a_function_a_comprehension_exec_and_a_trace():
+    # dict(table) could mean the columns or the rows: it stops (the Zen of Python, refuse to guess). Reading the
+    # caller's bytecode to give the columns failed silently on Python 3.11 under pytest's assertion rewriting
+    # ({'name': 'marks'}), so it is not done; the stop is the same everywhere
+    def stops(_):
+        return pytest.raises(TypeError, match="could mean the columns or the rows")
+    with stops(None):
+        _dict_in_a_function(three())
+    with stops(None):
+        [dict(t) for t in [three()]]
+    with stops(None):
+        exec("got = dict(t)", {"t": three()})
     old = sys.gettrace()
     sys.settrace(lambda *a: None)
     try:
-        assert dict(three()) == COLUMNS
+        with stops(None):
+            dict(three())
     finally:
         sys.settrace(old)
-    update = {}
-    update.update(three())
-    assert update == COLUMNS
+    with stops(None):
+        {}.update(three())
+    t = three()  # the columns, written out as the stop shows
+    assert {name: list(t.get_column(name)) for name in t.get_column_names()} == COLUMNS
 
 
 def test_a_loop_target_that_unpacks_a_table_stops_and_says_how():

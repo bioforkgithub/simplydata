@@ -159,7 +159,12 @@ def _check_rows_and_columns():
 
     table = sdata.get_example("marks")
     assert list(table)[0] == table.get_row(1) and [row for row in table] == list(table)
-    assert dict(table)["marks"] == list(table.get_column("marks"))
+    try:  # dict(table) could mean the columns or the rows: it stops and shows both (refuse to guess)
+        dict(table)
+    except TypeError as stop:
+        assert "could mean the columns or the rows" in str(stop)
+    else:
+        raise AssertionError("dict(table) should stop")
 
 
 def _check_equal():
