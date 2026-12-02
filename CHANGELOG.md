@@ -86,6 +86,14 @@ What a Python programmer guesses from one word now works on its sibling words to
   `sides=1, higher="b"` asks whether group b has the higher share of the event value with Fisher's exact test on a
   2 x 2 table (SciPy `fisher_exact(alternative=)`; rank 29). The chi-square, G and trend tests and `show="cells"`
   stop and say why. Owner's decisions 2026-12-02.
+- `explain(interval=90)` sets the level of the intervals of the usual models (least squares, the glm families,
+  mixed models, GEE, robust errors): Wald intervals at that level as statsmodels `conf_int(alpha=)` and R
+  `confint.default()`, `interval_by="profile"` from R `confint(level =)` and `interval_by="bootstrap"` from SciPy
+  `bootstrap(confidence_level=)`; the column names follow the level (`"90 % CI low"`). The other routes (mediation,
+  generalised least squares, `changes_at=`, `for_percentile=`, `matched_by=`, `curve_for=`, the other outcomes,
+  multiple imputation, Satterthwaite tests, `show="changes in chance"`, Bayesian) stop and say so (rank 19).
+  `explain(sides=1)` stops kindly: its parents test each effect both ways; it points to `compare_averages_of` and
+  `find_correlation_between`, which ask one-sided questions (rank 29). Owner's decisions 2026-12-02.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

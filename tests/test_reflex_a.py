@@ -997,3 +997,66 @@ def test_compare_counts_of_interval_is_r_effectsize_at_that_level(needs_r):
                   x=np.array([[8.0, 3.0], [2.0, 7.0]]))  # rows no, yes; columns a, b (sorted, as compare_counts_of)
     assert [got["effect size 90 % CI low"][0], got["effect size 90 % CI high"][0]] == pytest.approx(
         list(np.asarray(want, dtype=float)), rel=1e-9)
+
+
+def _school(fast=False):
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("school").as_pandas()
+    return sdata.table(frame, fast=fast), frame
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_explain_interval_is_statsmodels_conf_int_at_that_level(fast):
+    import numpy as np
+    import statsmodels.api as sm
+
+    table, frame = _school(fast)
+    with sdata.hide_answer_lines():
+        lm = table.explain("marks", using=["hours", "sleep"], interval=90).as_pandas()
+        logit = table.explain("passed", using=["hours"], outcome="yes or no", interval=90).as_pandas()
+    used = frame.dropna(subset=["marks", "hours", "sleep"])
+    X = sm.add_constant(used[["hours", "sleep"]].astype(float))
+    want = sm.OLS(used["marks"].astype(float), X).fit().conf_int(alpha=0.10).to_numpy()
+    assert "95 % CI low" not in lm.columns
+    assert np.allclose(lm[["90 % CI low", "90 % CI high"]].to_numpy(dtype=float)[:3], want, rtol=1e-10)
+    used = frame.dropna(subset=["passed", "hours"])
+    yes = (used["passed"].astype(str).str.lower().isin(["yes", "true", "1"])).astype(float)
+    fit = sm.GLM(yes, sm.add_constant(used[["hours"]].astype(float)), family=sm.families.Binomial()).fit()
+    ends = np.exp(fit.conf_int(alpha=0.10).to_numpy())
+    assert np.allclose(logit[["90 % CI low", "90 % CI high"]].to_numpy(dtype=float)[:2], ends, rtol=1e-6)
+
+
+def test_explain_interval_says_the_level(capsys):
+    table, _ = _school()
+    table.explain("marks", using=["hours"], interval=90)
+    assert "(90 % CI " in capsys.readouterr().out
+    with pytest.raises(sdata.SimplydataError, match="such as interval=95"):
+        table.explain("marks", using=["hours"], interval=0.9)
+
+
+@pytest.mark.parametrize("options, said", [
+    ({"interval": 90, "for_percentile": 50}, "for_percentile="),
+    ({"interval": 90, "curve_for": "hours"}, "curve_for="),
+    ({"sides": 1, "higher": "hours"}, "look either way"),
+])
+def test_explain_interval_and_sides_stop_kindly(options, said):
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="cannot be used here") as stop:
+        table.explain("marks", using=["hours"], **options)
+    assert said in str(stop.value)
+
+
+def test_explain_profile_interval_is_r_confint_at_that_level(needs_r):
+    import numpy as np
+
+    from simplydata._r import r_call
+
+    table, frame = _school()
+    with sdata.hide_answer_lines():
+        got = table.explain("days_absent", using=["hours"], outcome="counts", interval_by="profile",
+                            interval=90).as_pandas()
+    want = r_call("m <- stats::glm(y ~ x, family = stats::poisson); unname(as.matrix(suppressMessages("
+                  "stats::confint(m, level = 0.9))))", packages=(), y=frame["days_absent"].to_numpy(float),
+                  x=frame["hours"].to_numpy(float))
+    assert np.allclose(got[["90 % CI low", "90 % CI high"]].to_numpy(dtype=float)[:2],
+                       np.exp(np.asarray(want, dtype=float)), rtol=1e-6)
