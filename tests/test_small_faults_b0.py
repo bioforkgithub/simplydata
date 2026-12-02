@@ -34,3 +34,37 @@ def test_square_root_scale_on_words_names_its_own_word(tmp_path):
         chart.save(str(tmp_path / "c.png"))
     message = str(caught.value)
     assert 'use_scale_x("square root")' in message and "log" not in message.split("\n")[0]
+
+
+def _eta_from_effectsize(table, outcome, columns, test_type):
+    """effectsize::eta_squared(partial = TRUE) called directly in R on the same model, whichever column R gives."""
+    from simplydata._r import r_call
+
+    frame = table.as_pandas()
+    values = {"y": frame[outcome].to_numpy(dtype=float)}
+    for i, c in enumerate(columns):
+        values[f"g{i}"] = frame[c].astype(str).to_numpy()
+    code = (f"d <- data.frame({', '.join(values)}); "
+            f"m <- lm(y ~ {' + '.join(f'factor(g{i})' for i in range(len(columns)))}, data = d); "
+            f"e <- effectsize::eta_squared(car::Anova(m, type = {test_type}), partial = TRUE, verbose = FALSE); "
+            "as.numeric(e[[2]])")
+    return list(r_call(code, packages=("car", "effectsize"), _cite=False, **values))
+
+
+@pytest.mark.parametrize("test_type", ["type 2", "type 3"])
+def test_partial_eta_squared_with_one_column_comes_from_effectsize(needs_r, test_type):
+    # with one term R effectsize names its column Eta2, not Eta2_partial: explain() stopped with float(None)
+    marks = sdata.get_example("marks")
+    got = marks.explain("marks", using=["class"], table_of_tests=test_type).as_pandas()
+    row = got[got["term"] == f"class (test, {test_type})"].iloc[0]
+    expected = _eta_from_effectsize(marks, "marks", ["class"], 2 if test_type == "type 2" else 3)
+    assert len(expected) == 1
+    assert row["partial eta-squared"] == pytest.approx(expected[0], rel=1e-9)
+
+
+def test_partial_eta_squared_with_several_columns_still_comes_from_effectsize(needs_r):
+    marks = sdata.get_example("marks")
+    got = marks.explain("marks", using=["class", "subject"], table_of_tests="type 2").as_pandas()
+    expected = _eta_from_effectsize(marks, "marks", ["class", "subject"], 2)
+    etas = [got[got["term"] == f"{c} (test, type 2)"].iloc[0]["partial eta-squared"] for c in ("class", "subject")]
+    assert etas == pytest.approx(expected, rel=1e-9)
