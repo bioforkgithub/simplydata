@@ -1211,6 +1211,12 @@ class ColumnWords:
         from ._base import stable_sort  # the parent's own stable sort: pandas kind="stable", Polars maintain_order
 
         frame = stable_sort(self._frame, names, directions)
+        texts = (nw.String, nw.Categorical, nw.Enum)
+        said = [f"{n}, {'biggest first' if d else 'smallest first'}"
+                + ((" (Z to A)" if d else " (A to Z)") if self._frame.schema[n] in texts else "")
+                for n, d in zip(names, directions)]
+        # reflex sweep (2026-12-02): the order said out loud, as stable_sort gives it
+        print(f"Sorted by {'; then '.join(said)}. Empty cells go last; rows that tie keep their order.")
         if len(set(directions)) == 1:
             order = "biggest first" if directions[0] else "smallest first"
             return self._change(f"sort by {', '.join(map(str, names))} ({order})", frame)
@@ -1939,6 +1945,10 @@ class ColumnWords:
             print(f'"{name}" is each row\'s place by {from_column}{group} ({order}); rows that tie: {when_tied}.')
             more = (f", for each {', '.join(keys)}" if keys else "") + (
                 f", {when_tied}" if when_tied != "share the best place" else "")
+        else:  # reflex sweep (2026-12-02): the defaults said out loud, as pandas rank(method="min") gives them
+            end = "biggest" if biggest_first else "smallest"
+            print(f"\"{name}\" is each row's place by {from_column}: 1 is the {end}; "
+                  "rows that tie share the best place (1, 2, 2, 4); empty cells get no place.")
         return self._put_column(name, expr, f'add rank column "{name}" from {from_column} ({order}{more})')
 
     @friendly(renamed={"for_each": "for_each_group_in"})

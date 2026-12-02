@@ -5,6 +5,19 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: what a programmer expects from a sibling word (reflex sweep, letter b, 2026-12-02)
+
+Tests: tests/test_reflex_b.py.
+
+- **Names guessed from a sibling or an opposite point to the word**: `table.add_cumulative_column`,
+  `add_percent_column`, `add_percentile_column`, `remove_first_rows`, `remove_last_rows`, `join_columns`,
+  `chart.draw_scatter`, `set_limits_x`, `set_limits_y`, `numbers.remove_first_numbers`, `remove_last_numbers` and
+  `numbers.as_list` give "In simplydata this is ..." with code to copy.
+- **Defaults said out loud**: `sort_by` says the order and that empty cells go last; `add_rank_column` says that
+  place 1 is the biggest and how ties share; `fill_empty_cells_in(with_the="average")` (and `"median"`) says the
+  value used; `remove_duplicate_rows` says the first copy stayed; `keep_random_rows` and `keep_random_numbers`
+  say that the pick changes each run without `with_seed=`.
+
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
 Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent

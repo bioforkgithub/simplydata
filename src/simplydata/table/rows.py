@@ -1570,6 +1570,8 @@ class RowWords:
         seed = None if with_seed is None else int(with_seed)
         before = len(self._frame)
         said_seed = f" (seed {with_seed})" if with_seed is not None else ""
+        # reflex sweep (2026-12-02): without a seed the pick changes each run, said out loud
+        unseeded = "" if with_seed is not None else " Other rows each run; with_seed=1 picks the same rows every time."
         if for_each_group_in is None:
             if percent is not None:
                 # pandas sample(frac=) picks the rows, the same rule as with for_each_group_in= (rounded half to even)
@@ -1578,13 +1580,13 @@ class RowWords:
                 new = (self._frame.with_row_index("__simplydata_row").filter(nw.col("__simplydata_row").is_in(rows))
                        .drop("__simplydata_row"))
                 print(f"Kept {len(new)} of {_rows(before)} ({percent:g} %, rounded by pandas sample(frac=))."
-                      + changed_hint(before, len(new), self))
+                      + unseeded + changed_hint(before, len(new), self))
                 return self._change(f"keep {percent:g} % of the rows at random{said_seed}", new)
             if n > before:
                 print(f"The table has only {_rows(before)}, so all of them are kept.")
                 n = before
             new = self._frame.sample(n=n, seed=seed)  # pandas sample(random_state=) / Polars sample(seed=)
-            print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
+            print(f"Kept {len(new)} of {_rows(before)}." + unseeded + changed_hint(before, len(new), self))
             if seed is not None and self._engine == "Polars":  # owner's engine policy (c), cross-talk sweep 2026-12-01
                 print("Note: the fast engine (Polars) picks random rows with its own generator, so this seed keeps "
                       "other rows than on the normal engine (pandas); fast=False gives pandas' rows.")
@@ -1626,7 +1628,7 @@ class RowWords:
         label = ", ".join(f'"{g}"' for g in groups)
         if percent is None:
             print(f"Kept {n} random row{'s' * (n != 1)} from each group of {label} ({len(new)} of {_rows(before)}; "
-                  "pandas groupby().sample())." + changed_hint(before, len(new), self))
+                  "pandas groupby().sample())." + unseeded + changed_hint(before, len(new), self))
             if whole:
                 shown = ", ".join(_say_key(w) for w in whole[:6]) + (" ..." if len(whole) > 6 else "")
                 print(f"Note: {len(whole)} group{'s have' if len(whole) != 1 else ' has'} {n} row{'s' * (n != 1)} or "
@@ -1638,7 +1640,7 @@ class RowWords:
                               for k, v, n_rows in list(zip(sizes.index, got.to_numpy(), sizes.to_numpy()))[:8])
             print(f"Kept {percent:g} % of each group of {label}, rounded, at least 1 row each ({len(new)} of "
                   f"{_rows(before)}; pandas groupby().sample(frac=)): {parts}{' ...' if len(kept) > 8 else ''}."
-                  + changed_hint(before, len(new), self))
+                  + unseeded + changed_hint(before, len(new), self))
             if none:
                 print(f"Note: {len(none)} group{'s were' if len(none) != 1 else ' was'} too small for {percent:g} % to "
                       "give a row, so one row was picked from each.")
@@ -1677,7 +1679,8 @@ class RowWords:
         before = len(self._frame)
         new = self._frame.unique(subset=subset, keep=keep, maintain_order=True)
         print(f"Removed {before - len(new)} of {_rows(before)}. {_rows(len(new))} left."
-              + {"first": "", "last": " The last copy of each stayed.",
+              + {"first": " The first copy of each stayed." if len(new) < before else "",
+                 "last": " The last copy of each stayed.",
                  "none": " Every row that repeats was removed, the first copy too."}[keep]
                  + changed_hint(before, len(new), self))
         if subset is None and len(new) == before:
@@ -1906,7 +1909,10 @@ class RowWords:
         before = self._count(empty)
         new = self._frame.with_columns(new_col.alias(column))
         after = _count_in(new, _empty_in(new, column))
-        print(f"Filled {_cells(before - after)} in {column}."
+        # reflex sweep (2026-12-02): the value used, said out loud
+        used = (f" The {choice} used: {float(value):.6g}." if with_the is not None and choice in ("average", "median")
+                and before > after else "")
+        print(f"Filled {_cells(before - after)} in {column}.{used}"
               + (f" {_cells(after)} stayed empty (nothing to copy from"
                  + (f", or more than {at_most_in_a_row} in a row" if at_most_in_a_row is not None else "") + ")."
                  if after else ""))
