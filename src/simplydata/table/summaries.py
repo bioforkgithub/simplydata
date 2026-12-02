@@ -115,6 +115,16 @@ class _EveryNumberColumn(list):
     each column's name, as pandas df.mean(numeric_only=True) does."""
 
 
+def _group_first(n_columns, n_rows) -> list:
+    """The row order of find_summary_of(for_each_group_in=) with several columns: the rows come column by column, each
+    column's groups in the same sorted order (pandas groupby(sort=True), Polars sort(groups)); this order puts them
+    group by group, the columns in the order given, as the result's columns (groups, then "column")."""
+    per = n_rows // n_columns
+    if per * n_columns != n_rows:  # never: every column has the same groups; keep the order as it is
+        return list(range(n_rows))
+    return [c * per + g for g in range(per) for c in range(n_columns)]
+
+
 def _interval_names(measure, column, level, groups) -> list:
     """The columns of a summary with its interval. The value column keeps the column's name ("marks", "marks 95 % CI
     low", ...), with or without groups, as the other summaries do (owner's decisions D7 and rank 26, extended
@@ -3112,6 +3122,9 @@ class SummaryWords:
                         data[name].append(array_values[(key, name)])
                     else:
                         data[name].append(own_values.get((key, name)))
+        if groups and len(columns) > 1:  # rows ordered by group first, then column (owner's decision 2026-12-02)
+            order = _group_first(len(columns), len(data["column"]))
+            data = {k: [v[i] for i in order] for k, v in data.items()}
         result = nw.from_dict(data, backend=self._frame.implementation)
         float_names = [n for n in out_names if _is_array_measure(n)]
         # real-chains replay (row 34): a measure that is empty in every group (the standard deviation of one value)
@@ -3179,6 +3192,8 @@ class SummaryWords:
                 part = polars.select(joined)
             parts.append(part.with_columns(pl.lit(c).alias("column")).select(*groups, "column", "joined text"))
         result = pl.concat(parts)
+        if groups and len(columns) > 1:  # rows ordered by group first, then column (owner's decision 2026-12-02)
+            result = result[_group_first(len(columns), len(result))]
         if not frame.implementation.is_polars():
             result = result.to_pandas()
         table = self._new_table(nw.from_native(result, eager_only=True))

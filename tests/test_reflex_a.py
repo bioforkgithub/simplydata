@@ -1192,3 +1192,20 @@ def test_letters_and_survey_results_keep_the_column_name(needs_r):
         average = schools.find_average_of("score_2000")
     assert letters.get_column_names() == ["group", "letters", "marks", "count"]
     assert average.get_column_names()[0] == "score_2000"
+
+
+# ---------------------------------------------------------------- owner's decision 2026-12-02: group first, then column
+@pytest.mark.parametrize("fast", ENGINES)
+def test_find_summary_of_groups_rows_group_first_then_column(fast):
+    table = _marks(fast)
+    frame = table.as_pandas()
+    with sdata.hide_answer_lines():
+        got = table.find_summary_of(["marks", "hours"], for_each_group_in="class", show=["average", "count"]).as_pandas()
+        joined = table.find_summary_of(["name", "subject"], for_each_group_in="class", show=["joined text"]).as_pandas()
+    want = frame.groupby("class", sort=True)[["marks", "hours"]].mean()
+    assert got["class"].tolist() == ["A", "A", "B", "B", "C", "C"]
+    assert got["column"].tolist() == ["marks", "hours"] * 3
+    assert got["average"].tolist() == pytest.approx([want.loc[g, c] for g in "ABC" for c in ("marks", "hours")],
+                                                    rel=1e-12)
+    assert joined["class"].tolist() == ["A", "A", "B", "B", "C", "C"]
+    assert joined["column"].tolist() == ["name", "subject"] * 3

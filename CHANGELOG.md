@@ -83,6 +83,9 @@ What a Python programmer guesses from one word now works on its sibling words to
   `find_median_of`, `find_percentile_of` under `use_survey_design`) and `compare_each_pair_of(show="letters")` keep
   the column's own name for the value column: `"marks"`, `"marks 95 % CI low"`/`"high"` (was `"median of marks"`),
   as rank 26. Words that give several measures at once are unchanged. Owner's decision 2026-12-02 (rank 26 extended).
+- `find_summary_of([...], for_each_group_in=)` gives its rows group by group, the columns in the order given within
+  each group, as its columns read (groups, then `"column"`); the groups sorted as pandas `groupby(sort=True)` and
+  Polars `sort()`, also for `show=["joined text"]`. Owner's decision 2026-12-02.
 - `interval=90` sets the level of the intervals on `compare_averages_of`, `compare_average_to` and
   `compare_before_and_after` (as on `compare_risks`): the difference or average (SciPy `confidence_interval(confidence_level=)`; R `BSDA::z.test(conf.level =)`),
   the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent

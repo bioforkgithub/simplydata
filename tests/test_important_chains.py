@@ -968,7 +968,8 @@ def test_summary_of_several_columns_with_several_measures(engine):
     got = frame(start("school", engine).find_summary_of(["hours", "sleep"], show=["average", "count"],
                                                         for_each_group_in="class"))
     long = example("school").melt(id_vars=["class"], value_vars=["hours", "sleep"], var_name="column")
-    want = long.groupby(["column", "class"])["value"].agg(["mean", "count"]).reset_index() \
+    # rows group first, then column (owner, 2026-12-02); "hours" and "sleep" sort as they are given
+    want = long.groupby(["class", "column"])["value"].agg(["mean", "count"]).reset_index() \
         .rename(columns={"mean": "average"})
     want = want[["class", "column", "average", "count"]]  # group first (owner, 2026-12-02, rank 7)
     same_frame(got, want)
