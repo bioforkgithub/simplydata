@@ -11,6 +11,9 @@ working for one release and prints a one-line note with its new name.
 - `table.explain(..., using=["class"], table_of_tests="type 2")` with one column stopped with a raw `TypeError` when R was on: R effectsize names its column `Eta2` (not `Eta2_partial`) for one term; the value is now read from whichever column R gives.
 - A "column not found" stop suggests the column written with other capitals, spaces or underscores: "nmds 1" gives `Did you mean "NMDS1"?`.
 
+### Fixed: faults found by the exercise-book pilot (2026-12-02)
+- `table.find_total_of("sales", for_each_group_in="shop", every="month")` (and the other words with `every=`) on a table with a date column outside `for_each_group_in=` now names that column first, with code to copy: `for_each_group_in=["shop", "date"], every="month"`. The message led with `turn_into_dates("shop")`, as if "shop" held dates.
+
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
 Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent

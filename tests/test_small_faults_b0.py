@@ -77,3 +77,19 @@ def test_column_not_found_suggests_the_name_written_with_other_capitals_or_space
     with pytest.raises(SimplydataError) as caught:
         t.get_column(typed)
     assert 'Did you mean "NMDS1"?' in str(caught.value)
+
+
+# ---------------------------------------------------------------- exercise-book pilot (2026-12-02)
+@pytest.mark.parametrize("fast", [False, True], ids=["pandas", "fast"])
+def test_every_without_the_date_column_in_the_groups_shows_how_to_add_it(fast):
+    # every= groups a date column IN for_each_group_in= (the docstrings); the error said turn_into_dates("shop")
+    shop = sdata.table(sdata.get_example("shop").as_pandas(), fast=fast)
+    with pytest.raises(SimplydataError) as caught:
+        shop.find_total_of("sales", for_each_group_in="shop", every="month")
+    message = str(caught.value)
+    code = 'for_each_group_in=["shop", "date"], every="month"'
+    assert code in message
+    # the right way comes first; the text hint (kept, test_every_errors) is only an "if"
+    assert "turn_into_dates" not in message.split(code)[0]
+    shown = shop.find_total_of("sales", for_each_group_in=["shop", "date"], every="month")  # the code it shows works
+    assert len(shown) == 6
