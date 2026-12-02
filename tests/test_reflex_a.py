@@ -492,9 +492,9 @@ def test_most_common_of_a_list_of_mixed_kinds_stops_kindly():
 
 
 # ---------------------------------------------------------------- rank 16: a list to a one-column compare_ word
-# owner's decision 2026-12-02 (rank 16): stop kindly with one call per column, ready to copy
+# owner's decision 2026-12-02 (rank 16): stop kindly with one call per column, ready to copy (compare_spreads_of with
+# a list runs Box's M since the re-asked decision of the same day; its test is below)
 @pytest.mark.parametrize("word, args, groups", [
-    ("compare_spreads_of", (["marks", "hours"],), "class"),
     ("compare_each_pair_of", (["marks", "hours"],), "class"),
     ("compare_counts_of", (["subject", "class"],), "name"),
     ("compare_shape_to", (["marks", "hours"], "normal"), None),
@@ -1060,3 +1060,32 @@ def test_explain_profile_interval_is_r_confint_at_that_level(needs_r):
                   x=frame["hours"].to_numpy(float))
     assert np.allclose(got[["90 % CI low", "90 % CI high"]].to_numpy(dtype=float)[:2],
                        np.exp(np.asarray(want, dtype=float)), rtol=1e-6)
+
+
+# ---------------------------------------------------------------- rank 16 re-asked: Box's M
+# owner's decision 2026-12-02 (rank 16, re-asked): compare_spreads_of with a list runs statsmodels test_cov_oneway
+@pytest.mark.parametrize("fast", ENGINES)
+def test_compare_spreads_of_a_list_runs_box_m_from_statsmodels(fast, capsys):
+    import numpy as np
+    from statsmodels.stats.multivariate import test_cov_oneway
+
+    table, frame = _school(fast)
+    got = table.compare_spreads_of(["marks", "sleep"], for_each_group_in="breakfast").as_pandas()
+    said = capsys.readouterr().out
+    used = frame.dropna(subset=["marks", "sleep", "breakfast"])
+    parts = [used.loc[used["breakfast"] == g, ["marks", "sleep"]].to_numpy(float) for g in sorted(used["breakfast"].unique())]
+    want = test_cov_oneway([np.cov(p, rowvar=False, ddof=1) for p in parts], [len(p) for p in parts])
+    assert list(got.columns) == ["term", "statistic name", "statistic", "degrees of freedom 1", "degrees of freedom 2",
+                                 "p-value"]
+    assert got["statistic name"].tolist() == ["chi2", "F"]
+    assert got["statistic"].tolist() == pytest.approx([want.statistic_chi2, want.statistic_f], rel=1e-12)
+    assert got["p-value"].tolist() == pytest.approx([want.pvalue_chi2, want.pvalue_f], rel=1e-12)
+    assert got["degrees of freedom 1"].tolist() == pytest.approx([want.df_chi2, want.df_f[0]], rel=1e-12)
+    assert got["degrees of freedom 2"][1] == pytest.approx(want.df_f[1], rel=1e-12)
+    assert f"{len(frame) - len(used)} rows" in said and "very sensitive to data that are not normal" in said
+
+
+def test_compare_spreads_of_a_list_refuses_the_one_column_options():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="runs Box's M"):
+        table.compare_spreads_of(["marks", "sleep"], for_each_group_in="breakfast", test_method="bartlett")

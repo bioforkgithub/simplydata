@@ -1953,7 +1953,11 @@ class StatTestWords:
         test_method="o'brien": O'Brien's test, the one-way ANOVA of each value's O'Brien score, whose group
         averages are the group variances (SciPy obrientransform, then f_oneway).
         Empty cells are skipped. Prints the standard deviation of each group and the answer
-        in words; gives back a one-row table of results. compare_averages_of() uses Welch's
+        in words; gives back a one-row table of results.
+        A list of columns, compare_spreads_of(["marks", "hours"], for_each_group_in="breakfast"), runs
+        Box's M test of equal covariance matrices (statsmodels test_cov_oneway, as R heplots::boxM()); rows with an
+        empty cell in any listed column are left out with a note. Box's M is very sensitive to values that are not
+        bell-shaped. compare_averages_of() uses Welch's
         test by default, which does not need equal spreads.
         interval=90 sets the level of the interval of the ratio of the variances (95 by default), as on compare_risks;
         only test_method="f" has one (R var.test(conf.level =)), the other tests stop and say why.
@@ -1962,7 +1966,17 @@ class StatTestWords:
         "mood" (SciPy alternative=). Levene, Bartlett, Fligner-Killeen and O'Brien look either way and stop.
         """
         step = "compare_spreads_of"
-        self._one_column_at_a_time(step, column, for_each_group_in=for_each_group_in)
+        if isinstance(column, (list, tuple)):  # owner's decision 2026-12-02 (rank 16, re-asked): Box's M
+            given = [name for name, value, default in (
+                ("test_method=", _plain_name(test_method), "levene"), ("interval=", interval, 95), ("sides=", sides, 2),
+                ("higher=", higher, None), ("lower=", lower, None), ("alternative=", alternative, None))
+                if value != default]
+            if given:
+                raise SimplydataError(f"A list of columns runs Box's M (statsmodels test_cov_oneway), which has no other "
+                                      f"test, no interval and no one-sided form; leave out {_list_words(given)}.")
+            from .checking_more import box_m
+
+            return box_m(self, list(column), for_each_group_in)
         example = 'with sdata.get_example("marks"): table.compare_spreads_of("marks", for_each_group_in="class")'
         chosen = _plain_name(test_method)
         chosen = SPREAD_ALIASES.get(chosen, chosen)

@@ -1010,6 +1010,69 @@ def manova(words, columns, for_each):
     return _new_rows_table(words, rows)
 
 
+def box_m(words, columns, for_each):
+    """compare_spreads_of(["a", "b"], for_each_group_in="g"): Box's M test of equal covariance matrices, statsmodels
+    test_cov_oneway (owner's decision 2026-12-02, rank 16): each group's covariance matrix (ddof=1, as it asks) and
+    its number of rows go in; its chi-square and F results come back as they are."""
+    from statsmodels.stats.multivariate import test_cov_oneway
+
+    step = "compare_spreads_of"
+    example = ('with sdata.get_example("school"): table.compare_spreads_of(["marks", "hours"], '
+               'for_each_group_in="breakfast")')
+    if len(columns) < 2 or not all(isinstance(c, str) for c in columns) or len(set(columns)) < len(columns):
+        raise SimplydataError(f"A list in the first place compares the spreads of two or more different number columns "
+                              f"at once (Box's M).\nFor example, {example}")
+    if isinstance(for_each, (list, tuple)):
+        raise SimplydataError("Box's M with more than one group column is not in simplydata; give for_each_group_in= "
+                              "one group column.")
+    words._need_name(step, "for_each_group_in=", for_each, example)
+    words._need_columns(*columns, for_each)
+    if for_each in columns:
+        raise SimplydataError(f'"{for_each}" cannot be compared and also be for_each_group_in=.')
+    frame = words._frame
+    for c in columns:
+        if not frame.schema[c].is_numeric():
+            raise SimplydataError(f'compare_spreads_of() needs numbers in "{c}".')
+    Y = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in columns])
+    groups = frame[for_each].to_list()
+    empty = np.isnan(Y).any(axis=1) | np.array([g is None or (isinstance(g, float) and math.isnan(g)) for g in groups])
+    _skipped_note(int(empty.sum()), [*columns, for_each])
+    Y = Y[~empty]
+    groups = np.array([_label(g) for g, e in zip(groups, empty) if not e], dtype=object)
+    order = sorted(set(groups), key=_sort_key)
+    if len(order) < 2:
+        raise SimplydataError(f'"{for_each}" needs at least 2 groups.')
+    parts = [Y[groups == g] for g in order]
+    small = [g for g, part in zip(order, parts) if len(part) <= len(columns)]
+    if small:
+        raise SimplydataError(f'The group "{small[0]}" has {len(parts[order.index(small[0])])} rows for {len(columns)} '
+                              "columns; Box's M needs more rows than columns in every group.")
+    covariances = [np.cov(part, rowvar=False, ddof=1) for part in parts]
+    if any(np.linalg.matrix_rank(c) < len(columns) for c in covariances):
+        raise SimplydataError("In at least one group some of the columns can be made exactly from the others, so its "
+                              "spread cannot be measured in every direction. Leave one column out.")
+    result = test_cov_oneway(covariances, [len(part) for part in parts])
+    named = _list_words(_quoted(c) for c in columns)
+    print(f'Comparing the spreads of {named} together for each "{for_each}" ({len(Y)} rows, {len(order)} groups): Box\'s '
+          "M test, one test of whether the groups have the same covariance matrix (the spreads and the links between "
+          "the columns).")
+    print(f"  Box's M = {_num(result.statistic_base)}; chi-square approximation {_num(result.statistic_chi2)}, df = "
+          f"{_whole(result.df_chi2)}; F approximation {_num(result.statistic_f)}, df = {_whole(result.df_f[0])} and "
+          f"{_num(result.df_f[1])}; {_p_clause(float(result.pvalue_f), 'the groups truly had the same covariance matrix')}"
+          " (F approximation).")
+    print("Method: statsmodels test_cov_oneway() on the covariance matrix of each group (Box 1949); both of its "
+          "approximations are in the table that comes back (R heplots::boxM() reports the chi-square one).")
+    print("Note: Box's M is very sensitive to data that are not normal, so a small p-value may come from the shape of "
+          "the values rather than from the spreads.")
+    rows = [{"term": f"{for_each} (Box's M, chi-square approximation)", "statistic name": "chi2",
+             "statistic": float(result.statistic_chi2), "degrees of freedom 1": float(result.df_chi2),
+             "degrees of freedom 2": math.nan, "p-value": float(result.pvalue_chi2)},
+            {"term": f"{for_each} (Box's M, F approximation)", "statistic name": "F",
+             "statistic": float(result.statistic_f), "degrees of freedom 1": float(result.df_f[0]),
+             "degrees of freedom 2": float(result.df_f[1]), "p-value": float(result.pvalue_f)}]
+    return _new_rows_table(words, rows)
+
+
 # ---------------------------------------------------------------- the two new words
 class CheckingMoreWords:
     @friendly(renamed={"method": "test_method"})

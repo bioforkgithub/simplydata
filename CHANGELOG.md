@@ -58,8 +58,12 @@ What a Python programmer guesses from one word now works on its sibling words to
 - `find_most_common_of(["marks", "hours"])` and `find_percent_of_rows_where(["marks", "hours"], is_above=5)` take a list
   of columns and give one row per column (and group): the group columns, then `"column"`, then the measures named as
   in the one-column result (`"most common"` as in `find_summary_of`). Owner's decision 2026-12-02 (rank 15).
-- `compare_spreads_of`, `compare_each_pair_of`, `compare_counts_of` and `compare_shape_to` given a list of columns stop
+- `compare_each_pair_of`, `compare_counts_of` and `compare_shape_to` given a list of columns stop
   and show one call per column, ready to copy (they compare one column at a time). Owner's decision 2026-12-02 (rank 16).
+- `compare_spreads_of(["marks", "sleep"], for_each_group_in="breakfast")` runs Box's M test of equal covariance
+  matrices (statsmodels `test_cov_oneway`; its chi-square and F results, as the MANOVA result of `compare_averages_of`
+  is laid out); rows with an empty cell are left out with a note, and a note says Box's M is very sensitive to values
+  that are not bell-shaped. Owner's decision 2026-12-02 (rank 16, re-asked).
 - `interval=90` sets the level of the intervals on `compare_averages_of`, `compare_average_to` and
   `compare_before_and_after` (as on `compare_risks`): the difference or average (SciPy `confidence_interval(confidence_level=)`; R `BSDA::z.test(conf.level =)`),
   the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent
