@@ -1,5 +1,5 @@
 The total of "count" for each "shop": Corner shop 354, Market stall 457. The column "count" now holds the totals.
 simplydata table: 2 rows, 2 columns
            shop  count
-1   Corner shop    354
-2  Market stall    457
+0   Corner shop    354
+1  Market stall    457

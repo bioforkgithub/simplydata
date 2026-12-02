@@ -1,12 +1,12 @@
 simplydata table: 33 rows, 5 columns
-    day          shop   fruit  count  price
-1   Mon   Corner shop   apple     39   0.44
-2   Mon  Market stall  banana     22   0.23
-3   Mon  Market stall   grape     13   0.05
-4   Mon  Market stall    pear      6   0.41
-5   Tue   Corner shop   apple     39   0.44
-6   Tue   Corner shop  cherry     15   0.11
-7   Tue   Corner shop  orange     13   0.55
-8   Tue  Market stall   apple     47   0.36
-9   Tue  Market stall  banana     21   0.23
-10  Wed   Corner shop   apple     19   0.44
+   day          shop   fruit  count  price
+0  Mon   Corner shop   apple     39   0.44
+1  Mon  Market stall  banana     22   0.23
+2  Mon  Market stall   grape     13   0.05
+3  Mon  Market stall    pear      6   0.41
+4  Tue   Corner shop   apple     39   0.44
+5  Tue   Corner shop  cherry     15   0.11
+6  Tue   Corner shop  orange     13   0.55
+7  Tue  Market stall   apple     47   0.36
+8  Tue  Market stall  banana     21   0.23
+9  Wed   Corner shop   apple     19   0.44
