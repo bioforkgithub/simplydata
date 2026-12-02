@@ -727,12 +727,12 @@ BASIS["use_colours"] = _b(
 BASIS["use_colour_scale"] = _b(
     "viridis for numbers; with middle=, a blue-to-red scale (RdBu) with the same change of colour per unit on "
     "both sides.",
-    "Any named scale (cividis, magma, blues ...), your own colours, log=True, steps=, between=.",
+    "Any named scale (cividis, magma, blues ...), your own colours, log_scale=True, steps=, between=.",
     "Rainbow scales distort the data and fail with colour blindness; perceptually uniform scales such as viridis "
     "and cividis do not (Liu & Heer 2018; Nuñez et al. 2018; Crameri et al. 2020). Diverging scales belong to data "
     "with a meaningful middle (Harrower & Brewer 2003).",
     ("liu2018", "nunez2018", "crameri2020", "harrower2003"), "P2",
-    "log=True with values at or below 0 is refused; middle= with log= or steps= is refused; an unknown name is "
+    "log_scale=True with values at or below 0 is refused; middle= with log_scale= or steps= is refused; an unknown name is "
     "refused with a list of colour-blind-safe scales; a rainbow scale (jet, rainbow, hsv ...) gets a note (once).")
 BASIS["draw_interaction_lines"] = _b(
     "The average of each group joined by lines, with 95 % t intervals (as R t.test()), groups moved a little "
@@ -1051,7 +1051,7 @@ BASIS["table.compare_shapes_of"] = _b(
     "The k-sample Anderson-Darling test (Scholz & Stephens 1987) also works for two groups and is usually more "
     "powerful, especially in the tails; simplydata keeps Kolmogorov-Smirnov for two groups to match R.",
     ("massey1951", "scholz1987"), "P3", "Fewer than 99 shuffles are refused.", "convention")
-BASIS["table.check_if_random_order"] = _b(
+BASIS["table.check_random_order"] = _b(
     "The runs test about the median, without continuity correction (as R randtests::runs.test()); values equal "
     "to the median are dropped and counted.",
     "sorted_by= for the order.",
@@ -1127,7 +1127,7 @@ BASIS["sdata.compare_risks"] = _b(
     "As table.compare_risks.",
     "As table.compare_risks.",
     ("newcombe1998", "katz1978", "altman1998"), "P2", "As table.compare_risks.")
-BASIS["table.rate_of"] = _b(
+BASIS["table.find_rate_of"] = _b(
     "Events per 1000 units of time, with the exact Poisson interval (as R poisson.test()).",
     "per= another unit; interval= another level.",
     "The exact (Garwood) interval is valid even with few events (Garwood 1936). Per 1000 is simplydata's "
@@ -1187,7 +1187,7 @@ BASIS["draw_trade_off_curve"] = _b(
     ("delong1988", "youden1950", "perkins2006", "leeflang2008"), "P2", "Needs R pROC; the score must hold numbers.")
 
 # ---- Agreement and reliability
-BASIS["table.agreement_between"] = _b(
+BASIS["table.find_agreement_between"] = _b(
     "Number columns: the ICC for single raters, absolute agreement, two-way random (ICC(A,1), Shrout and "
     "Fleiss' ICC(2,1)), from R psych::ICC(). Categories: Cohen's kappa for two raters, Fleiss' kappa (a "
     "generalisation of Scott's pi) for more.",
@@ -1203,7 +1203,7 @@ BASIS["table.agreement_between"] = _b(
     "P1",
     "The ICC words (poor to excellent) use both ends of the interval (Koo & Li 2016); fewer than 2 complete rows "
     "are refused.")
-BASIS["table.limits_of_agreement"] = _b(
+BASIS["table.find_limits_of_agreement"] = _b(
     "Bland-Altman limits: the average difference plus and minus 1.96 standard deviations (n - 1), with "
     "intervals for the average and both limits; Lin's concordance as well.",
     "interval= another level.",
@@ -1215,10 +1215,10 @@ BASIS["draw_difference_dots"] = _b(
     "The Bland-Altman picture: differences against averages, with the limits (n - 1 standard deviation) and their "
     "95 % intervals shaded.",
     "There is no option for the limits.",
-    "As table.limits_of_agreement (Bland & Altman 1999). statsmodels' own limits divide by n, so they come "
+    "As table.find_limits_of_agreement (Bland & Altman 1999). statsmodels' own limits divide by n, so they come "
     "from R.",
     ("bland1986", "bland1999"), "P1", "Needs R; two different number columns.")
-BASIS["table.reliability_of"] = _b(
+BASIS["table.find_reliability_of"] = _b(
     "Cronbach's alpha (raw), with Feldt's interval and alpha with each item left out (R psych).",
     "interval= another level.",
     "Alpha with an interval is the usual report (Cronbach 1951; Feldt 1965); the printout says that alpha rises "
@@ -2967,7 +2967,7 @@ BASIS['table.compare_risks show="attributable fractions"'] = _b(
     ("rockhill1998",), "P5",
     "Two groups only; the printout says that the risks must come from a cohort or cross-sectional study and that "
     "the fractions are causal only if the exposure causes the events.", "convention")
-BASIS["table.rate_of standard_population="] = _b(
+BASIS["table.find_rate_of standard_population="] = _b(
     "Direct standardisation with R epiR::epi.directadj(): the rate each group would have with the standard "
     "population's make-up, with Fay & Feuer's gamma interval (the same numbers as epitools::ageadjust.direct()).",
     "standard_population=\"whole table\" (the pooled person-time) or a table of population sizes; "
@@ -2981,7 +2981,7 @@ BASIS["table.compare_rates standard_rates="] = _b(
     "Indirect standardisation with R epiR::epi.indirectadj(): the expected events from the standard rates (per per= "
     "units of time), observed / expected (SMR) with its exact Poisson interval, and the p-value of R "
     "poisson.test(observed, expected).",
-    "rate_of(..., standard_population=) for directly standardised rates.",
+    "find_rate_of(..., standard_population=) for directly standardised rates.",
     "The exact Poisson interval of the observed count, divided by the expected, is the standard interval of an SMR "
     "(Ulm 1990). Indirect standardisation needs only the group's total events, so it works where some bands of a "
     "group are small.",
@@ -3582,7 +3582,7 @@ BASIS["table.compare_to_truth a column of numbers"] = _b(
     "direction first keeps a score that works the wrong way round from looking good, as pROC's own guess would "
     "make it; Youden's index is the usual summary of a cut-off (Youden 1950).",
     ("delong1988", "youden1950"), "P5", "An AUC below 0.5 gets a note that suggests positive_when=.")
-BASIS["table.agreement_between columns of numbers"] = _b(
+BASIS["table.find_agreement_between columns of numbers"] = _b(
     "The intraclass correlation from R irr::icc(): two-way, absolute agreement, one rater (ICC(A,1), Shrout and "
     "Fleiss' ICC(2,1)).",
     "raters=\"these only\" or \"different per row\"; checking_for=\"consistency\"; of=\"average of raters\"; "
@@ -3711,62 +3711,62 @@ BASIS["sdata.system"] = _b(
     "numerator=/denominator=, poles=/zeros=/gain=, a=/b=/c=/d=; time_step= for a system in steps.",
     "Scaling the first coefficient to 1 gives every system one way to be written, so the same system always prints "
     "the same.", (), "P3", "An improper formula (top of higher power than the bottom) is refused.", "convention")
-BASIS["system.step_response"] = _b(
+BASIS["system.find_step_response"] = _b(
     "200 evenly spaced times from 0 to until= (SciPy chooses the end from the poles when until= is left out).",
     "until=, how_many=, time_points=.",
     "200 points draw a smooth curve for most systems; SciPy's own choice of end time follows the slowest pole.", (),
     "P5", "time_points= must start at 0 and be evenly spaced.", "starting value")
-BASIS["system.impulse_response"] = _b(
-    "200 evenly spaced times from 0 to until=, as step_response.", "until=, how_many=, time_points=.",
+BASIS["system.find_impulse_response"] = _b(
+    "200 evenly spaced times from 0 to until=, as find_step_response.", "until=, how_many=, time_points=.",
     "As system.step_response.", (), "P5", "As system.step_response.", "starting value")
-BASIS["system.response_to"] = _b(
+BASIS["system.find_response_to"] = _b(
     "The system starts at rest and each input holds until the next time (zero order hold, SciPy lsim(interp=False)); "
     "the times from the step the inputs remember.",
     "time_points=.",
     "A zero order hold is what a computer that reads and acts in steps does, and R control::lsim does the same; "
     "SciPy's own default joins the inputs by straight lines.", (), "P3",
     "Inputs whose time step differs from a system in steps are refused, with the line that fixes it.", "convention")
-BASIS["system.frequency_response"] = _b(
+BASIS["system.find_frequency_response"] = _b(
     "200 frequencies evenly spaced on a log scale, in radians per second (cycles per unit of time for a filter); the "
     "phase unwrapped.",
     "between=, how_many=, unit=\"cycles per second\".",
     "Radians per second is the unit of R control, SciPy and MATLAB; an unwrapped phase shows the delay growing "
     "instead of jumping by 360 degrees.", (), "P3", "Frequencies above what a system in steps can show are refused.",
     "convention")
-BASIS["system.poles"] = _b(
+BASIS["system.find_poles"] = _b(
     "Each pole with its distance from 0, damping ratio and natural frequency, as R control::damp.",
     "None.",
     "The damping ratio and natural frequency say how a pole moves the output; R control::damp's definitions are the "
     "textbook ones.", (), "P3", "", "convention")
-BASIS["system.is_stable"] = _b(
+BASIS["system.check_if_stable"] = _b(
     "Stable only when every pole lies strictly inside: a real part below 0 (inside the unit circle in steps).",
     "None.",
     "A pole on the edge gives an output that never settles, so it does not count as stable (bounded-input, "
     "bounded-output stability).", (), "P3", "", "convention")
-BASIS["system.steady_gain"] = _b(
+BASIS["system.find_steady_gain"] = _b(
     "The formula at s = 0 (z = 1 in steps), as R control::dcgain.", "None.",
     "Where the output settles for a constant input of 1 is the formula at zero frequency; simplydata says when the "
     "output never settles there.", (), "P3", "A pole at s = 0 gives a gain without limit, and a system that is not "
     "stable is named.", "convention")
-BASIS["system.in_steps"] = _b(
+BASIS["system.turn_into_steps"] = _b(
     "Zero order hold (the input stays constant between steps), as R control::c2d.",
     "test_method=\"bilinear\", \"forward difference\", \"backward difference\".",
     "The zero order hold matches what a computer that acts in steps does, and it is R control's and MATLAB's c2d "
     "default.", (), "P3", "A system already in steps is refused.", "convention")
-BASIS["system.then"] = _b(
-    "In series the formulas multiply, as R control::series.", "add() for side by side, with_feedback() for a loop.",
+BASIS["system.feed_into"] = _b(
+    "In series the formulas multiply, as R control::series.", "add() for side by side, add_feedback() for a loop.",
     "That is what joining two systems in series means; there is no other choice.", (), "P3",
     "Systems of different kinds (continuous and in steps) are refused.", "convention")
 BASIS["system.add"] = _b(
     "Side by side the formulas add over a common bottom, as R control::parallel.", "then() for in series.",
     "That is what joining two systems in parallel means.", (), "P3",
     "Systems of different kinds (continuous and in steps) are refused.", "convention")
-BASIS["system.with_feedback"] = _b(
+BASIS["system.add_feedback"] = _b(
     "Negative feedback through 1 (the output itself): G / (1 + G H) with H = 1, as R control::feedback.",
     "through= another system; sign=\"positive\".",
     "Negative unity feedback is the usual control loop and R control's default.", (), "P3",
     "Systems of different kinds are refused.", "convention")
-BASIS["system.table"] = _b(
+BASIS["system.turn_into_table"] = _b(
     "The transfer function: one row per power, highest first, the top padded with zeros.",
     "form=\"state space\" (SciPy tf2ss, as R control::tf2ss) or \"poles and zeros\".",
     "Highest power first is how SciPy, R control and MATLAB write the coefficients; padding puts the top and bottom "
@@ -3777,7 +3777,7 @@ BASIS["draw_lag_dots"] = _b(
     "rows_back= a number or a list (one colour each), transparency=.",
     "As R lag.plot: dots near the 1:1 line show values like the ones before them. One row back is R's default.", (),
     "P3", "rows_back= must be whole numbers of 1 or more.", "convention")
-BASIS["system.chart"] = _b(
+BASIS["system.draw_chart"] = _b(
     "The Bode chart: gain in decibels and the unwrapped phase in degrees against frequency on a log scale, 200 "
     "frequencies SciPy picks from the poles and zeros, in two panels.",
     "show=\"step\", \"impulse\", \"poles and zeros\", \"nyquist\"; between=, until=, unit=.",
@@ -3844,11 +3844,11 @@ BASIS["sdata.frequency_filter find_steepness_for="] = _b(
     "As numbers.keep_each_frequency_that(find_steepness_for=).", "steepness=.",
     "As numbers.keep_each_frequency_that(find_steepness_for=).", (), "P5",
     "As numbers.keep_each_frequency_that(find_steepness_for=).", "starting value")
-BASIS['system.table form="sections"'] = _b(
+BASIS['system.turn_into_table form="sections"'] = _b(
     "The filter's own sections for sdata.frequency_filter; SciPy tf2sos for any other system.",
     "form=\"transfer function\", \"state space\", \"poles and zeros\", \"partial fractions\".",
     "SciPy's own sections are more exact than sections made again from the formula.", (), "P3", "", "convention")
-BASIS['system.table form="partial fractions"'] = _b(
+BASIS['system.turn_into_table form="partial fractions"'] = _b(
     "SciPy residue (residuez for a system in steps), its default tolerance for repeated poles.",
     "sdata.system(residues=, poles=) adds them up again.",
     "SciPy's partial fractions, as R gsignal::residue.", (), "P3", "", "convention")
@@ -3857,7 +3857,7 @@ BASIS["system.move_poles_to"] = _b(
     "There is no other method here (SciPy's other method is for systems with one input too).",
     "SciPy's default method; R control::place gives other gains for the same request, with a warning, so it is not "
     "the reference.", (), "P3", "The number of poles must match; complex poles must come in pairs.", "convention")
-BASIS["system.frequency_response with_delay="] = _b(
+BASIS["system.find_frequency_response with_delay="] = _b(
     "SciPy group_delay in steps, times the time step.",
     "with_delay=False (the default).",
     "SciPy's group delay, as R gsignal::grpdelay (the same numbers, in steps).", (), "P3",
@@ -4855,10 +4855,11 @@ BASIS["nums.check_if_all_numbers"] = _b(
     "The same rule as every simplydata summary (empty values are skipped, with a note); NumPy's np.all would say "
     "False for any nan.", (), "P5", "One condition at a time.", "starting value")
 BASIS["nums.take_sin"] = _b(
-    "Angles in radians, as NumPy; degrees=True for degrees.",
-    "degrees=True; change_angles_to(\"degrees\") or (\"radians\") to change the numbers themselves.",
+    "Angles in radians, as NumPy; full_turn=360 (or \"degrees\") for degrees.",
+    "full_turn=360, or 24 for hours; change_angles_to(\"degrees\") or (\"radians\") to change the numbers themselves.",
     "Radians keep the printed NumPy line exactly the same as the word (owner decision 2026-11-25); the sentence "
-    "says which unit was used every time.", (), "P3", "degrees= is True or False.", "convention")
+    "says which unit was used every time.", (), "P3", "full_turn= is a number above 0, \"degrees\" or "
+    "\"radians\".", "convention")
 BASIS["nums.find_where_biggest"] = _b(
     "The position counted from 0, NumPy's own index; empty values skipped (np.nanargmax); on a tie, the first.",
     "over= for one position along a direction of a grid or block.",
@@ -4953,7 +4954,7 @@ BASIS["nums.make_random_picks"] = _b(
     "Putting back is NumPy's choice default and what a bootstrap sample needs. Chances that do not add up to 1 are "
     "refused rather than divided by their total, so no weight is changed silently (decision 5).", (), "P3",
     "Without putting back, at most as many picks as numbers.", "convention")
-BASIS["nums.take_log_odds"] = _b(
+BASIS["nums.turn_into_log_odds"] = _b(
     "0, 1 and numbers outside 0 to 1 become empty, with a note.",
     "replace_each_number_that first, to move 0 and 1 a little inside, if your field does that.",
     "SciPy gives -inf and inf for 0 and 1; simplydata's rule for a sum with no answer is an empty value and a note, "
@@ -5268,7 +5269,7 @@ BASIS["grid.check_if_grid_is within="] = _b(
     _SCIPY_OWN, (), "P5", "within= is a number of 0 or more.", "convention")
 BASIS["grid.find_angles_to"] = _b(
     "The angles in degrees, biggest first (SciPy subspace_angles' order).",
-    "in_radians=True keeps SciPy's radians.",
+    "full_turn=\"radians\" keeps SciPy's radians.",
     "Degrees are the everyday unit, as in grid.rotate(by_degrees=).", (), "P5",
     "Both grids need the same number of rows.", "starting value")
 BASIS["grid.break_down test_method=\"rq\""] = _b(
@@ -6992,25 +6993,25 @@ BASIS["use_colour_scale colour_for_empty_cells="] = _b(
     "A colour name matplotlib knows.", "convention")
 BASIS["use_colour_scale stretch="] = _b(
     "stretch=\"square root\" is the power 0.5 (matplotlib PowerNorm(gamma=0.5)); a number is that power.",
-    "log=True for a log scale; steps= for bands.",
+    "log_scale=True for a log scale; steps= for bands.",
     "Showing results: a power below 1 gives more colours to the small numbers when a few large ones would take "
-    "most of the scale; it cannot be joined with log=, middle= or steps=, which bend the scale their own way.",
-    (), "P5", "A power bigger than 0; not with log=, middle= or steps=.", "convention")
-BASIS["use_colour_scale log="] = _b(
-    "log=\"both signs\": a log scale on both sides of 0 (matplotlib SymLogNorm, base 10), straight between "
+    "most of the scale; it cannot be joined with log_scale=, middle= or steps=, which bend the scale their own way.",
+    (), "P5", "A power bigger than 0; not with log_scale=, middle= or steps=.", "convention")
+BASIS["use_colour_scale log_scale="] = _b(
+    "log_scale=\"both signs\": a log scale on both sides of 0 (matplotlib SymLogNorm, base 10), straight between "
     "-log_from and log_from, on the two-sided map \"blue to red\" going equally far below and above 0; without "
     "log_from= it starts at the smallest size above 0, rounded down to a power of 10, but never more than 6 powers "
     "of 10 below the biggest.",
-    "log=True for numbers all above 0; log_from= the size where the log part starts.",
+    "log_scale=True for numbers all above 0; log_from= the size where the log part starts.",
     "Showing results: numbers spanning several powers of 10 on both sides of 0 keep their sign in the colour; a "
     "log part longer than 6 powers of 10 would spend most colours on sizes too small to matter.", (), "P5",
     "Not with middle= or steps=.", "starting value")
 BASIS["use_colour_scale log_from="] = _b(
     "The size where the log part starts (matplotlib SymLogNorm linthresh=); the scale is straight between -log_from "
     "and log_from.",
-    "Leave it out: found from the numbers (log=\"both signs\").",
+    "Leave it out: found from the numbers (log_scale=\"both signs\").",
     "Showing results: the straight middle keeps the sizes near 0, where a log has no value, readable.", (), "P5",
-    "Only with log=\"both signs\"; a number bigger than 0.", "convention")
+    "Only with log_scale=\"both signs\"; a number bigger than 0.", "convention")
 BASIS["draw_heatmap transparency="] = _b(
     "transparency= a column: each cell as see-through as its value says, 0 solid and 1 gone (matplotlib alpha = 1 - "
     "the value).",

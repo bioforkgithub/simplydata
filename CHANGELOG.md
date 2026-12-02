@@ -58,6 +58,30 @@ print a one-line note with the new name. Tests: tests/test_reflex_names.py.
 - New `numbers.turn_into_z_scores()` (SciPy zscore(ddof=1), as R scale()) and `numbers.turn_into_ranks(biggest_first=,
   when_tied=)` (pandas rank), the numbers versions of `add_z_score_column` and `add_rank_column`; `undo()` works.
 - `distribution.find_middle_range(interval=95)`: interval= is the level, as everywhere else; percent= still works.
+- The system words start with a verb: `find_step_response`, `find_impulse_response`, `find_frequency_response`,
+  `find_response_to`, `find_poles`, `find_zeros`, `check_if_stable`, `find_steady_gain`, `turn_into_steps`,
+  `feed_into` (was `then`), `add_feedback` (was `with_feedback`), `turn_into_table` and `draw_chart`. The old names
+  still work, with a note; `add` and `move_poles_to` stay.
+- `table.check_random_order(...)` is the runs test's name again: `check_if_` words answer True or False, and the
+  runs test gives a table, as `check_steady_over_time`. `check_if_random_order` still works, with a note.
+- `numbers.take_sin`, `take_cos` and `take_tan` take `full_turn=` (360 or "degrees", "radians", 24 for hours ...),
+  as `draw_polar` and `find_average_direction_of`; `degrees=True` still works. `grid.find_angles_to` takes
+  `full_turn="radians"` (`in_radians=True` still works). The defaults are unchanged (radians for the take_ words,
+  degrees for find_angles_to).
+- `chart.use_colour_scale(..., log_scale=True)` (also `log_scale="both signs"`), as the other chart words; `log=`
+  still works.
+- `numbers.take_fourier_transform(inverse=True)` points to `sdata.find_inverse_fourier_transform(table)` (the
+  transform gives a table), and `sdata.find_inverse_cosine_transform` points to
+  `numbers.take_cosine_transform(inverse=True)`.
+- `find_rate_of`, `find_agreement_between`, `find_limits_of_agreement` and `find_reliability_of`: the noun words start
+  with find_, as their siblings; `rate_of`, `agreement_between`, `limits_of_agreement` and `reliability_of` still work.
+- New `redo()` on tables, charts, numbers, grids, blocks, formulas and exact grids: it puts back what the last
+  `undo()` took back, as in every editor. A new step after `undo()` leaves nothing to redo, and redo() says so.
+- `curve.find_slope_curve` and `curve.find_area_curve` point to `turn_into_slope_curve()` and `turn_into_area_curve()`;
+  `formula.turn_into_slope_formula` and `turn_into_area_formula` point to `find_slope_formula()` and
+  `find_area_formula()`.
+- `numbers.turn_into_log_odds()` is the new name of `take_log_odds()`, so it pairs with `turn_into_chances()`;
+  `take_log_odds` still works.
 
 ### Fixed: reflex sweep, part a (2026-12-02)
 

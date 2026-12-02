@@ -401,3 +401,205 @@ def test_14_find_middle_range_takes_interval_and_still_percent(capsys):
     assert got.tolist() == pytest.approx([stats.norm.ppf(0.05, 50, 10), stats.norm.isf(0.05, 50, 10)], rel=1e-12)
     old = distribution.find_middle_range(percent=90).as_numpy()
     assert old.tolist() == got.tolist() and "interval" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- 15. system words start with a verb
+def test_15_system_words_with_a_verb_give_scipys_numbers(capsys):
+    from scipy import signal
+
+    system = sdata.system("1 / (s**2 + 2*s + 5)")
+    got = _frame(system.find_step_response(time_points=[0.0, 0.5, 1.0, 1.5]))
+    _, want = signal.step(([1], [1, 2, 5]), T=[0.0, 0.5, 1.0, 1.5])
+    assert got["output"].tolist() == pytest.approx(want.tolist(), rel=1e-9, abs=1e-12)
+    assert system.check_if_stable() is True
+    assert system.find_steady_gain() == pytest.approx(0.2)
+    poles = _frame(system.find_poles())
+    assert len(poles) == 2
+    loop = system.feed_into(sdata.system("1 / s")).add_feedback()
+    assert _frame(loop.turn_into_table())["denominator"].tolist() == pytest.approx([1, 2, 5, 1])
+    assert system.turn_into_steps(time_step=0.1).draw_chart() is not None
+
+
+@pytest.mark.parametrize("old, new", [("step_response", "find_step_response"), ("poles", "find_poles"),
+                                      ("is_stable", "check_if_stable"), ("steady_gain", "find_steady_gain"),
+                                      ("table", "turn_into_table")])
+def test_15_old_system_names_still_work_with_a_note(old, new, capsys):
+    system = sdata.system("1 / (s**2 + 2*s + 5)")
+    before = getattr(system, old)()
+    assert f'"{new}"' in capsys.readouterr().out
+    after = getattr(system, new)()
+    if hasattr(before, "as_pandas"):
+        assert before.as_pandas().equals(after.as_pandas())
+    else:
+        assert before == after
+
+
+# ---------------------------------------------------------------- 16. check_random_order (check_if_ = True/False)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_16_check_random_order_is_the_runs_test_and_the_old_name_works(fast, capsys):
+    from statsmodels.sandbox.stats.runs import runstest_1samp
+
+    table = _school(fast)
+    got = _frame(table.check_random_order("marks")).iloc[0]
+    values = sdata.get_example("school").as_pandas()["marks"].to_numpy(float)
+    left = values[values != np.median(values)]  # values at the median are left out, as R randtests::runs.test()
+    z, p = runstest_1samp(left, cutoff=np.median(values), correction=False)
+    assert got["p-value"] == pytest.approx(p, rel=1e-9)
+    capsys.readouterr()
+    old = _frame(table.check_if_random_order("marks")).iloc[0]
+    assert old["p-value"] == got["p-value"] and '"check_random_order"' in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- 18. use_colour_scale(log_scale=)
+def test_18_use_colour_scale_takes_log_scale_and_still_log(capsys):
+    from matplotlib.colors import LogNorm
+
+    chart = _heatmap().use_colour_scale("viridis", log_scale=True)
+    assert any(isinstance(getattr(a, "norm", None), LogNorm) for a in chart._render().axes[0].get_children())
+    old = _heatmap().use_colour_scale("viridis", log=True)
+    assert any(isinstance(getattr(a, "norm", None), LogNorm) for a in old._render().axes[0].get_children())
+    assert "log_scale" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- 17. full_turn= for every angle option
+@pytest.mark.parametrize("word, func", [("take_sin", np.sin), ("take_cos", np.cos), ("take_tan", np.tan)])
+def test_17_take_trig_takes_full_turn_defaults_unchanged(word, func, capsys):
+    values = [0.0, 30, 45, 60]
+    got = getattr(sdata.number_list(values), word)(full_turn=360).as_numpy()
+    assert got.tolist() == pytest.approx(func(np.deg2rad(values)).tolist(), rel=1e-12, abs=1e-12)
+    assert getattr(sdata.number_list(values), word)(full_turn="degrees").as_numpy().tolist() == got.tolist()
+    hours = getattr(sdata.number_list([0.0, 6, 12]), word)(full_turn=24).as_numpy()
+    assert hours.tolist() == pytest.approx(func(np.array([0.0, 6, 12]) * 2 * np.pi / 24).tolist(), abs=1e-12)
+    plain = getattr(sdata.number_list(values), word)().as_numpy()  # radians, as NumPy, as before
+    assert plain.tolist() == pytest.approx(func(np.array(values)).tolist(), rel=1e-12)
+    capsys.readouterr()
+    old = getattr(sdata.number_list(values), word)(degrees=True).as_numpy()
+    assert old.tolist() == got.tolist() and "full_turn" in capsys.readouterr().out
+
+
+def test_17_find_angles_to_takes_full_turn(capsys):
+    from scipy import linalg
+
+    a = np.array([[1.0, 0], [0, 1], [0, 0]])
+    c = np.array([[1.0], [1], [1]])
+    want = linalg.subspace_angles(a, c)
+    assert sdata.number_grid(a).find_angles_to(sdata.number_grid(c)).as_numpy().tolist() == pytest.approx(
+        np.degrees(want).tolist())  # degrees, as before
+    got = sdata.number_grid(a).find_angles_to(sdata.number_grid(c), full_turn="radians").as_numpy()
+    assert got.tolist() == pytest.approx(want.tolist())
+    old = sdata.number_grid(a).find_angles_to(sdata.number_grid(c), in_radians=True).as_numpy()
+    assert old.tolist() == got.tolist()
+
+
+# ---------------------------------------------------------------- 19. the two ways back from a transform
+def test_19_fourier_inverse_option_points_to_the_sdata_word():
+    with pytest.raises(SimplydataError) as found:
+        sdata.number_list([1.0, 2, 3, 4]).take_fourier_transform(inverse=True)
+    said = str(found.value)
+    assert "sdata.find_inverse_fourier_transform(table)" in said and "take_cosine_transform(inverse=True)" in said
+
+
+def test_19_the_written_way_back_works(capsys):
+    numbers = sdata.number_list([1.0, 2, 3, 4, 3, 2])
+    back = sdata.find_inverse_fourier_transform(numbers.take_fourier_transform(show="all"))
+    assert back.as_numpy().tolist() == pytest.approx([1.0, 2, 3, 4, 3, 2])
+
+
+def test_19_find_inverse_cosine_transform_points_to_inverse_true():
+    with pytest.raises(MissingWordError, match="In simplydata this is") as found:
+        sdata.find_inverse_cosine_transform
+    assert "take_cosine_transform(inverse=True)" in str(found.value)
+
+
+# ---------------------------------------------------------------- 22. slope and area: a pointer from each spelling
+@pytest.mark.parametrize("typed, word", [("find_slope_curve", "turn_into_slope_curve()"),
+                                         ("find_area_curve", "turn_into_area_curve()")])
+def test_22_curve_pointers(typed, word):
+    curve = sdata.curve_through_points(x=[0, 5, 10, 20], y=[8.1, 7.9, 6.2, 5.0])
+    with pytest.raises(MissingWordError, match="In simplydata this is") as found:
+        getattr(curve, typed)
+    assert f"curve.{word}" in str(found.value)
+
+
+@pytest.mark.parametrize("typed, word", [("turn_into_slope_formula", "find_slope_formula()"),
+                                         ("turn_into_area_formula", "find_area_formula()")])
+def test_22_formula_pointers(typed, word):
+    pytest.importorskip("sympy")
+    with pytest.raises(MissingWordError, match="In simplydata this is") as found:
+        getattr(sdata.formula("x**2 + 3*x"), typed)
+    assert f"formula.{word}" in str(found.value)
+
+
+# ---------------------------------------------------------------- 20. find_ in front of the noun words
+@pytest.mark.parametrize("old, new", [("rate_of", "find_rate_of"), ("agreement_between", "find_agreement_between"),
+                                      ("limits_of_agreement", "find_limits_of_agreement"),
+                                      ("reliability_of", "find_reliability_of")])
+def test_20_old_noun_words_still_work_and_name_the_new_word(old, new, capsys):
+    table = _school(False)
+    assert callable(getattr(table, new))
+    assert getattr(table, old) == getattr(table, new)
+    assert f'"{new}"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_20_find_limits_of_agreement_is_bland_altman(fast, capsys):
+    import pandas as pd
+
+    data = pd.DataFrame({"a": [10.0, 12, 9, 15, 11, 14, 13, 10], "b": [11.0, 12, 10, 14, 12, 15, 12, 11]})
+    got = _frame(sdata.table(data, fast=fast).find_limits_of_agreement("a", "b"))
+    difference = data["a"] - data["b"]
+    assert got["average difference"][0] == pytest.approx(difference.mean(), rel=1e-12)
+
+
+# ---------------------------------------------------------------- 21. redo, the opposite of undo
+@pytest.mark.parametrize("fast", ENGINES)
+def test_21_table_redo_puts_the_undone_step_back(fast, capsys):
+    table = _school(fast)
+    table.keep_rows_where("marks > 60")
+    kept = _frame(table).copy()
+    table.undo()
+    assert len(_frame(table)) == len(sdata.get_example("school").as_pandas())
+    table.redo()
+    assert _frame(table).equals(kept)
+    table.redo()
+    assert "Nothing to redo" in capsys.readouterr().out
+
+
+def test_21_a_new_step_after_undo_leaves_nothing_to_redo(capsys):
+    table = _school(False)
+    table.keep_rows_where("marks > 60")
+    table.undo()
+    table.sort_by("marks")
+    capsys.readouterr()
+    table.redo()
+    assert "Nothing to redo" in capsys.readouterr().out
+
+
+def test_21_redo_on_numbers_chart_and_formula(capsys):
+    numbers = sdata.number_list([1.0, 2, 3])
+    numbers.add(5)
+    numbers.undo()
+    assert numbers.redo().as_numpy().tolist() == [6.0, 7, 8]
+    chart = _dots_chart().use_log_scale_y()
+    chart.undo()
+    assert _ax(chart.redo()).get_yscale() == "log"
+    pytest.importorskip("sympy")
+    formula = sdata.formula("(x + 1)**2")
+    formula.turn_into_sum()
+    expanded = str(formula)
+    formula.undo()
+    assert str(formula.redo()) == expanded
+
+
+# ---------------------------------------------------------------- 23. turn_into_log_odds pairs with turn_into_chances
+def test_23_turn_into_log_odds_is_scipy_logit_and_goes_back(capsys):
+    from scipy import special
+
+    values = [0.2, 0.5, 0.8]
+    numbers = sdata.number_list(values).turn_into_log_odds()
+    assert numbers.as_numpy().tolist() == pytest.approx(special.logit(values).tolist(), rel=1e-12)
+    assert numbers.turn_into_chances().as_numpy().tolist() == pytest.approx(values, rel=1e-12)
+    capsys.readouterr()
+    old = sdata.number_list(values).take_log_odds()
+    assert old.as_numpy().tolist() == pytest.approx(special.logit(values).tolist(), rel=1e-12)
+    assert '"turn_into_log_odds"' in capsys.readouterr().out

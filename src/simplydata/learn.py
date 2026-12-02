@@ -26,7 +26,7 @@ WIDTH = 78
 GROUPS = [
     ("Start, show and save", ["sdata.chart", "sdata.get_example", "show", "save", "get_numbers_drawn",
                               # charts phase, batch 1: reading a chart back, and a step back
-                              "get_text_drawn", "get_scales_drawn", "get_size", "undo",
+                              "get_text_drawn", "get_scales_drawn", "get_size", "undo", "redo",
                               # charts finishing (approved by Manish 2026-11-27): the door to matplotlib
                               "as_matplotlib",
                               # missing-pieces names (approved by Manish 2026-11-30, D1): a copy of a chart or page
@@ -162,15 +162,15 @@ GROUPS = [
                            "table.compare_average_to", "table.compare_counts_of", "table.compare_shape_to",
                            "table.add_adjusted_p_value_column", "table.compare_spreads_of", "table.compare_counts_to",
                            "table.compare_percent_to", "table.compare_matched_columns", "table.compare_shapes_of",
-                           "table.check_if_random_order", "table.compare_correlations", "sdata.compare_averages",
+                           "table.check_random_order", "table.compare_correlations", "sdata.compare_averages",
                            "sdata.compare_counts"]),
-    ("Risks and rates", ["table.compare_risks", "table.compare_rates", "table.rate_of", "sdata.compare_risks",
+    ("Risks and rates", ["table.compare_risks", "table.compare_rates", "table.find_rate_of", "sdata.compare_risks",
                          "sdata.compare_rates",
                          # S3d-2 (epidemiology and cause and effect): "more"
                          "table.compare_balanced_groups_of"]),
     ("Diagnostic tests", ["table.compare_to_truth", "table.compare_accuracy", "sdata.compare_to_truth",
                           "draw_trade_off_curve"]),
-    ("Agreement and reliability", ["table.agreement_between", "table.limits_of_agreement", "table.reliability_of",
+    ("Agreement and reliability", ["table.find_agreement_between", "table.find_limits_of_agreement", "table.find_reliability_of",
                                    "draw_difference_dots"]),
     ("Fitting", ["table.fit_line", "table.fit_curve", "table.fit_formula",
                 # S3a-2 (lines and curves): core, then "more"
@@ -186,7 +186,7 @@ GROUPS = [
     # f = sdata.formula("(x + 2)**2 - 4"), then f.turn_into_sum()
     ("Formulas and exact answers", ["sdata.formula", "f.make_simpler", "f.turn_into_sum", "f.turn_into_product",
                                     "f.find_slope_formula", "f.find_area_formula", "f.find_value_at", "f.put_in",
-                                    "f.show_as_latex", "f.find_limit_as", "f.find_taylor_series", "f.undo",
+                                    "f.show_as_latex", "f.find_limit_as", "f.find_taylor_series", "f.undo", "f.redo",
                                     # numbers phase, batch 4 (approved by Manish 2026-11-26)
                                     "f.show_as_decimal", "f.group_by_powers_of", "f.turn_into_partial_fractions",
                                     "f.as_sympy",
@@ -284,7 +284,7 @@ GROUPS = [
                              "table.run", "table.run_sql", "sdata.run_sql",
                              # missing-pieces names (approved by Manish 2026-11-30): pandas concat(axis=1), hstack
                              "table.add_columns_from"]),
-    ("Undo and finish", ["table.undo", "table.show_steps", "table.start_again", "table.save",
+    ("Undo and finish", ["table.undo", "table.redo", "table.show_steps", "table.start_again", "table.save",
                          "table.make_copy", "table.start_chart", "table.as_pandas", "table.as_polars",
                          "table.as_list"]),
     # Number words: "nums.name" is a step on numbers, "grid.name" a step on a grid of numbers.
@@ -362,7 +362,7 @@ GROUPS = [
                                             # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps
                                             "grid.find_staircase_form", "grid.do_row_step", "grid.do_column_step",
                                             "grid.find_fact", "grid.add_rows", "grid.add_columns"]),
-    ("Numbers: undo and finish", ["nums.undo", "nums.show_steps", "nums.start_again", "nums.turn_into_table", "nums.start_chart",
+    ("Numbers: undo and finish", ["nums.undo", "nums.redo", "nums.show_steps", "nums.start_again", "nums.turn_into_table", "nums.start_chart",
                                   "nums.save", "nums.as_numpy",
                                   # missing-pieces names (approved by Manish 2026-11-30, D1)
                                   "nums.make_copy"]),
@@ -394,18 +394,18 @@ GROUPS = [
     ("Blocks: labels, dates and places", ["block.get_labels_of", "block.add_labels_to", "block.find_values_at",
                                           "block.get_numbers_nearest_to", "block.turn_into_change_from_average",
                                           "block.smooth", "block.change_size_to", "grid.smooth"]),
-    ("Numbers: chances and random picks", ["nums.make_random_picks", "nums.take_log_odds", "nums.turn_into_chances",
+    ("Numbers: chances and random picks", ["nums.make_random_picks", "nums.turn_into_log_odds", "nums.turn_into_chances",
                                            "sdata.count_ways_to_choose", "sdata.count_ways_to_order",
                                            # families for 100 %, batch 26 (plan section 2.10): SymPy subsets,
                                            # variations and cartes
                                            "sdata.list_ways_to_choose", "sdata.list_ways_to_order"]),
-    # "system.name" is a step on a system: system = sdata.system("1 / (s**2 + 2*s + 5)"), then system.poles().
+    # "system.name" is a step on a system: system = sdata.system("1 / (s**2 + 2*s + 5)"), then system.find_poles().
     ("Waves and systems", ["nums.convolve_with", "nums.deconvolve_by", "nums.change_time_step", "sdata.make_wave",
-                           "sdata.make_window_shape", "sdata.system", "system.step_response", "system.impulse_response",
-                           "system.response_to",
-                           "system.frequency_response", "system.poles", "system.zeros", "system.is_stable",
-                           "system.steady_gain", "system.in_steps", "system.then", "system.add",
-                           "system.with_feedback", "system.table", "system.chart",
+                           "sdata.make_window_shape", "sdata.system", "system.find_step_response", "system.find_impulse_response",
+                           "system.find_response_to",
+                           "system.find_frequency_response", "system.find_poles", "system.find_zeros", "system.check_if_stable",
+                           "system.find_steady_gain", "system.turn_into_steps", "system.feed_into", "system.add",
+                           "system.add_feedback", "system.turn_into_table", "system.draw_chart",
                            # families for 100 %, batches 17-18 (approved by Manish 2026-11-28)
                            "system.move_poles_to"]),
     ("Help", ["sdata.show_all_words", "sdata.help", "sdata.show_lesson", "sdata.show_packages_used",
@@ -615,6 +615,8 @@ HELP_EXAMPLES = {
     "get_size": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.set_size(width=17, height=12, unit="cm")\n'
                              'width, height = chart.get_size(unit="cm")', "get_size"),
     "undo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()', "undo"),
+    "redo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()\nchart.redo()',
+                "redo"),
     # charts finishing: hand the chart to matplotlib for a job no word does, then save it with matplotlib
     "as_matplotlib": "\n".join([
         "import simplydata as sdata", 'marks = sdata.get_example("marks")', "chart = sdata.chart(marks)",
@@ -1129,8 +1131,8 @@ HELP_EXAMPLES = {
                                           'table.compare_matched_columns("Maths", "Science", "English")'),
     "table.compare_shapes_of": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
                                             'table.compare_shapes_of("marks", for_each_group_in="class")'),
-    "table.check_if_random_order": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
-                                                'table.check_if_random_order("marks")'),
+    "table.check_random_order": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
+                                                'table.check_random_order("marks")'),
     "sdata.compare_averages": textwrap.dedent("""\
         import simplydata as sdata
         sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])"""),
@@ -1143,7 +1145,7 @@ HELP_EXAMPLES = {
     "table.compare_risks": _tx("trial", 'table.compare_risks("died", for_each_group_in="treatment", against="usual care")'),
     "table.compare_rates": _tx("clinic", 'table.compare_rates("infections", time="patient_days", for_each_group_in="ward", '
                                          'against="ward A")'),
-    "table.rate_of": _tx("clinic", 'table.rate_of("infections", time="patient_days", for_each_group_in="ward")'),
+    "table.find_rate_of": _tx("clinic", 'table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")'),
     "table.compare_balanced_groups_of": _tx("job_training", 'table.compare_balanced_groups_of("re78", '
                                                             'for_each_group_in="treat", allowing_for=["age", "educ", '
                                                             '"race", "married", "nodegree", "re74", "re75"])'),
@@ -1155,10 +1157,10 @@ HELP_EXAMPLES = {
         sdata.compare_rates(events=[15, 30], time=[1200, 1100], names=["ward A", "ward B"])"""),
     "table.compare_to_truth": _tx("clinic", 'table.compare_to_truth("rapid_test", truth="infected")\n'
                                             'table.compare_to_truth("crp", truth="infected")'),
-    "table.agreement_between": _tx("clinic", 'table.agreement_between("nurse_rating", "doctor_rating")\n'
-                                             'table.agreement_between("device_a", "device_b")'),
-    "table.limits_of_agreement": _tx("clinic", 'table.limits_of_agreement("device_a", "device_b")'),
-    "table.reliability_of": _tx("clinic", 'table.reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])'),
+    "table.find_agreement_between": _tx("clinic", 'table.find_agreement_between("nurse_rating", "doctor_rating")\n'
+                                             'table.find_agreement_between("device_a", "device_b")'),
+    "table.find_limits_of_agreement": _tx("clinic", 'table.find_limits_of_agreement("device_a", "device_b")'),
+    "table.find_reliability_of": _tx("clinic", 'table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])'),
     "table.compare_accuracy": _tx("clinic", 'table.compare_accuracy("crp", "procalcitonin", truth="infected")'),
     "sdata.compare_to_truth": textwrap.dedent("""\
         import simplydata as sdata
@@ -1238,6 +1240,7 @@ HELP_EXAMPLES = {
                                                 "table.swap_rows_and_columns()\nprint(table)"),
     # undo and finish
     "table.undo": _tx("marks", 'table.keep_rows_where("marks", is_above=50)\ntable.undo()\nprint(table)'),
+    "table.redo": _tx("marks", 'table.keep_rows_where("marks", is_above=50)\ntable.undo()\ntable.redo()\nprint(table)'),
     "table.show_steps": _tx("marks", 'table.keep_rows_where("marks", is_above=50)\ntable.sort_by("marks")\ntable.show_steps()'),
     "table.start_again": _tx("marks", 'table.keep_rows_where("marks", is_above=50)\ntable.remove_columns("height")\n'
                                       "table.start_again()\nprint(table)"),
@@ -1401,7 +1404,7 @@ HELP_EXAMPLES = {
     "table.add_envelope_column": _tx("sensor", 'table.add_envelope_column("signal_envelope", from_column="signal", sorted_by="time")'),
     "sdata.frequency_filter": "\n".join(['import simplydata as sdata',
                                      'system = sdata.frequency_filter(keep_below=10, time_step=0.005)',
-                                     'system.frequency_response(between=[1, 90])',
+                                     'system.find_frequency_response(between=[1, 90])',
                                      'smallest = sdata.frequency_filter(keep_below=10, time_step=0.005, '
                                      'find_steepness_for={"loss_at": 20})',
                                      'analog = sdata.frequency_filter(keep_between=[1, 5], continuous_time=True)',
@@ -1416,24 +1419,24 @@ HELP_EXAMPLES = {
     "draw_spectrum_over_time": _ex("sensor", 'chart.draw_spectrum_over_time("signal", sorted_by="time", window=100)', "draw_spectrum_over_time"),
     "draw_peak_dots": _ex("sensor", 'chart.draw_lines(x="time", y="signal")\nchart.draw_peak_dots(is_at_least=1, apart=0.05)', "draw_peak_dots"),
     "sdata.system": "\n".join(['import simplydata as sdata', 'system = sdata.system("1 / (s**2 + 2*s + 5)")']),
-    "system.step_response": _system_x("system.step_response(until=10)"),
-    "system.impulse_response": _system_x("system.impulse_response(until=10)"),
-    "system.response_to": _system_x('system.response_to(sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400))'),
-    "system.frequency_response": _system_x("system.frequency_response(between=[0.1, 100])"),
-    "system.poles": _system_x("system.poles()"),
-    "system.zeros": _system_x("system.zeros()", formula="(s + 1) / (s**2 + 2*s + 5)"),
-    "system.is_stable": _system_x("system.is_stable()"),
-    "system.steady_gain": _system_x("system.steady_gain()"),
-    "system.in_steps": _system_x("system.in_steps(time_step=0.1)"),
-    "system.then": _system_x('system.then(sdata.system("1 / s"))'),
+    "system.find_step_response": _system_x("system.find_step_response(until=10)"),
+    "system.find_impulse_response": _system_x("system.find_impulse_response(until=10)"),
+    "system.find_response_to": _system_x('system.find_response_to(sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400))'),
+    "system.find_frequency_response": _system_x("system.find_frequency_response(between=[0.1, 100])"),
+    "system.find_poles": _system_x("system.find_poles()"),
+    "system.find_zeros": _system_x("system.find_zeros()", formula="(s + 1) / (s**2 + 2*s + 5)"),
+    "system.check_if_stable": _system_x("system.check_if_stable()"),
+    "system.find_steady_gain": _system_x("system.find_steady_gain()"),
+    "system.turn_into_steps": _system_x("system.turn_into_steps(time_step=0.1)"),
+    "system.feed_into": _system_x('system.feed_into(sdata.system("1 / s"))'),
     "system.add": _system_x('system.add(sdata.system("1 / (s + 3)"))'),
-    "system.with_feedback": _system_x("system.with_feedback()"),
-    "system.table": _system_x('system.table()\nsystem.table(form="state space")\n'
-                              'system.table(form="partial fractions")\n'
-                              'system.in_steps(time_step=0.1).table(form="sections")'),
-    "system.chart": _system_x('chart = system.chart()\nchart.save("bode.png")'),
+    "system.add_feedback": _system_x("system.add_feedback()"),
+    "system.turn_into_table": _system_x('system.turn_into_table()\nsystem.turn_into_table(form="state space")\n'
+                              'system.turn_into_table(form="partial fractions")\n'
+                              'system.turn_into_steps(time_step=0.1).turn_into_table(form="sections")'),
+    "system.draw_chart": _system_x('chart = system.draw_chart()\nchart.save("bode.png")'),
     # families for 100 %, batches 17-18 (approved by Manish 2026-11-28)
-    "system.move_poles_to": _system_x("faster = system.move_poles_to([-2, -3])\nfaster.step_response(until=5)"),
+    "system.move_poles_to": _system_x("faster = system.move_poles_to([-2, -3])\nfaster.find_step_response(until=5)"),
     "nums.find_phase_locking_to": _nx("numbers.find_phase_locking_to(period=0.1)\n"
                                       "numbers.find_phase_locking_to(period=[0.1, 0.2])",
                                       values="[0.01, 0.11, 0.205, 0.31, 0.4, 0.52]"),
@@ -1457,7 +1460,7 @@ HELP_EXAMPLES = {
     # S3b-3 (survival and person-time)
     "table.add_time_and_event_columns": _tx("admissions", 'table.add_time_and_event_columns(from_date="admitted", '
                                                       'to_date="discharged", event_date="first_esbl")\n'
-                                                      'table.rate_of("event", time="time", for_each_group_in="ward")'),
+                                                      'table.find_rate_of("event", time="time", for_each_group_in="ward")'),
     "table.find_risk_over_time": _tx("admissions", 'table.add_time_and_event_columns(from_date="admitted", '
                                                  'event_date="first_esbl", competing_with="discharged")\n'
                                                  'table.find_risk_over_time(time="time", event="event", '
@@ -1636,9 +1639,9 @@ HELP_EXAMPLES = {
     "nums.round_down": _nx("numbers.round_down()\nnumbers.show()", "[2.7, -2.3, 0.5]"),
     "nums.round_up": _nx("numbers.round_up()\nnumbers.show()", "[2.1, -2.7, 0.5]"),
     "nums.take_whole_part": _nx("numbers.take_whole_part()\nnumbers.show()", "[2.7, -2.7, 0.5]"),
-    "nums.take_sin": _nx("numbers.take_sin(degrees=True)\nnumbers.show()", "[0, 30, 90]"),
-    "nums.take_cos": _nx("numbers.take_cos(degrees=True)\nnumbers.show()", "[0, 60, 90]"),
-    "nums.take_tan": _nx("numbers.take_tan(degrees=True)\nnumbers.show()", "[0, 45, 60]"),
+    "nums.take_sin": _nx("numbers.take_sin(full_turn=360)\nnumbers.show()", "[0, 30, 90]"),
+    "nums.take_cos": _nx("numbers.take_cos(full_turn=360)\nnumbers.show()", "[0, 60, 90]"),
+    "nums.take_tan": _nx("numbers.take_tan(full_turn=360)\nnumbers.show()", "[0, 45, 60]"),
     "nums.change_angles_to": _nx('numbers.change_angles_to("degrees")\nnumbers.show()', "[0, 1.5708, 3.14159]"),
     "nums.find_where_biggest": _nx("print(numbers.find_where_biggest())"),
     "nums.find_where_smallest": _nx("print(numbers.find_where_smallest())"),
@@ -1745,7 +1748,7 @@ HELP_EXAMPLES = {
                                   "print(again.find_average())\n"
                                   "dice = sdata.number_list([1, 2, 3]).make_random_picks(how_many=10, "
                                   "with_chances=[0.5, 0.3, 0.2], with_seed=1)"),
-    "nums.take_log_odds": _nx("numbers.take_log_odds()\nnumbers.show()", "[0.1, 0.5, 0.8]"),
+    "nums.turn_into_log_odds": _nx("numbers.turn_into_log_odds()\nnumbers.show()", "[0.1, 0.5, 0.8]"),
     "nums.turn_into_chances": _nx("numbers.turn_into_chances()\nnumbers.show()", "[-2.2, 0, 1.386]"),
     "sdata.count_ways_to_choose": textwrap.dedent("""\
         import simplydata as sdata
@@ -1768,6 +1771,7 @@ HELP_EXAMPLES = {
     "grid.replace_each_number_that": _gx("grid.replace_each_number_that(is_below=4, with_value=0)\nprint(grid)"),
     # numbers: undo and finish
     "nums.undo": _nx("numbers.add(5)\nnumbers.undo()\nnumbers.show()"),
+    "nums.redo": _nx("numbers.add(5)\nnumbers.undo()\nnumbers.redo()\nnumbers.show()"),
     "nums.show_steps": _nx("numbers.add(5)\nnumbers.keep_each_number_that(is_above=15)\nnumbers.show_steps()"),
     "nums.start_again": _nx("numbers.add(5)\nnumbers.times(2)\nnumbers.start_again()\nnumbers.show()"),
     "nums.turn_into_table": _nx('table = numbers.turn_into_table(name="marks")\nprint(table)'),
@@ -1979,6 +1983,7 @@ HELP_EXAMPLES.update({
     "f.find_limit_as": _fx('formula.find_limit_as("x", goes_to=0)', "sin(x) / x"),
     "f.find_taylor_series": _fx("formula.find_taylor_series(around=0, up_to_power=4)", "exp(x)"),
     "f.undo": _fx("formula.turn_into_sum()\nformula.undo()"),
+    "f.redo": _fx("formula.turn_into_sum()\nformula.undo()\nformula.redo()"),
     "sdata.find_area_under": _lines('sdata.find_area_under("x**2", between=[0, 3])',
                                     'sdata.find_area_under("exp(-x**2)", between=[0, "infinity"])'),
     "sdata.find_volume_under": _lines('sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]})'),
@@ -2612,7 +2617,7 @@ def show_all_words() -> None:
     print('Distribution words are steps on a distribution: distribution = sdata.distribution("normal"), then '
           "distribution.find_chance_that_value(is_above=2).")
     print('System words are steps on a system: system = sdata.system("1 / (s**2 + 2*s + 5)"), then '
-          "system.step_response().")
+          "system.find_step_response().")
     print('Formula words are steps on a formula: formula = sdata.formula("(x + 2)**2 - 4"), then '
           "formula.turn_into_sum().")
     print("Curve words are steps on a curve: curve = sdata.curve_through_points(x=[0, 5, 10], y=[8, 7, 6]), then "
@@ -6033,7 +6038,7 @@ LESSONS = [
             ("Do a nurse and a doctor agree on how ill each patient looks?", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("clinic"))', "The clinic table."),
-                ('table.agreement_between("nurse_rating", "doctor_rating")',
+                ('table.find_agreement_between("nurse_rating", "doctor_rating")',
                  "They agree on 136 of 200 patients (68 %); by chance alone they would agree on about 34 %. "
                  "Cohen's kappa = 0.516: they agree about half of the way from chance to perfect."),
             ]),
@@ -6055,7 +6060,7 @@ LESSONS = [
             ("More, optional (needs R): do two blood-pressure devices agree?", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("clinic"))', "The clinic table."),
-                ('table.limits_of_agreement("device_a", "device_b")',
+                ('table.find_limits_of_agreement("device_a", "device_b")',
                  "Device A reads on average 2.18 lower, and 95 % of the differences lie between -11.7 and 7.33."),
                 ("chart = table.start_chart()", "Start a chart."),
                 ('chart.draw_difference_dots(first="device_a", second="device_b")',
@@ -6067,7 +6072,7 @@ LESSONS = [
              "together?", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('table = sdata.table(sdata.get_example("clinic"))', "The clinic table."),
-                ('table.reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])',
+                ('table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])',
                  "Cronbach's alpha = 0.865 (0.833 to 0.893); leaving out any one item lowers it."),
             ]),
             ("More, optional: risks allowing for a third column, and rates per patient-day.", [
@@ -6076,7 +6081,7 @@ LESSONS = [
                 ('table.compare_risks("infected", for_each_group_in="ward", allowing_for="age_group")',
                  "Mantel-Haenszel odds ratio 1.76 (0.911 to 3.40), about the same as 1.71 without allowing for "
                  "age (the interval of its risk ratio needs R epiR)."),
-                ('table.rate_of("infections", time="patient_days", for_each_group_in="ward")',
+                ('table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")',
                  "2.22 infections per 1000 patient-days in ward A and 10.0 in ward B, each with its exact "
                  "interval; compare_rates compares them."),
             ]),
@@ -6096,7 +6101,7 @@ LESSONS = [
             "Agreement is not correlation: two raters (or devices) can rise and fall together and still differ "
             "every time.",
             'More: compare_risks(..., show="attributable fractions") gives the share of the events that goes with the '
-            'exposure; rate_of(..., allowing_for="age_band", standard_population="whole table") gives age-standardised '
+            'exposure; find_rate_of(..., allowing_for="age_band", standard_population="whole table") gives age-standardised '
             'rates and compare_rates(..., allowing_for="age_band", standard_rates=...) observed / expected (SMR), '
             'with sdata.get_example("deaths_by_age"); compare_averages_of(..., matched_by="subject", period="period", '
             'same_within=[0.8, 1.25]) is the bioequivalence crossover (sdata.get_example("drug_levels")).',
@@ -6133,9 +6138,9 @@ LESSONS = [
                 chart.save("infected_ratios.png")"""),
              "Both intervals cross the line at 1, as the interval of the difference includes 0."),
         ],
-        words=["table.compare_risks", "draw_forest_plot", "table.compare_to_truth", "table.agreement_between",
-               "draw_trade_off_curve", "table.compare_accuracy", "table.limits_of_agreement", "draw_difference_dots",
-               "table.reliability_of", "table.rate_of"],
+        words=["table.compare_risks", "draw_forest_plot", "table.compare_to_truth", "table.find_agreement_between",
+               "draw_trade_off_curve", "table.compare_accuracy", "table.find_limits_of_agreement", "draw_difference_dots",
+               "table.find_reliability_of", "table.find_rate_of"],
     ),
     dict(
         title=TIME_SERIES_LESSON,
@@ -6463,10 +6468,10 @@ LESSONS = [
                 ("low_pass = sdata.frequency_filter(keep_below=10, time_step=0.005)",
                  "The filter of add_filtered_column(keep_below=10) as a system: it prints its formula and its "
                  "poles. All poles lie inside the unit circle, so it is stable: its output settles."),
-                ("low_pass.frequency_response(between=[1, 50])",
+                ("low_pass.find_frequency_response(between=[1, 50])",
                  "How much of each frequency gets through: all of 1 per second (gain 1), almost nothing of 50 "
                  "per second (gain 0.0006)."),
-                ("chart = low_pass.chart()", "The gain and the phase against frequency (a Bode chart)."),
+                ("chart = low_pass.draw_chart()", "The gain and the phase against frequency (a Bode chart)."),
                 ('chart.save("low_pass.png")', "Save it."),
             ]),
             ("A weight on a spring with a damper: push it with a force and it moves. Its output (the position) "
@@ -6476,15 +6481,15 @@ LESSONS = [
                 ('spring = sdata.system("1 / (s**2 + 0.8*s + 4)")',
                  "Poles -0.4 +/- 1.96i: stable, because every pole has a negative real part. A constant force "
                  "of 1 settles at 0.25. R: control::tf(1, c(1, 0.8, 4))."),
-                ("spring.poles()", "The table of poles: damping ratio 0.2 (lightly damped), natural frequency 2."),
-                ('chart = spring.chart(show="poles and zeros")',
+                ("spring.find_poles()", "The table of poles: damping ratio 0.2 (lightly damped), natural frequency 2."),
+                ('chart = spring.draw_chart(show="poles and zeros")',
                  "The poles as x on the plane of real and imaginary parts: both lie left of the line, so the "
                  "spring is stable."),
                 ('chart.save("spring_poles.png")', "Save it."),
-                ("spring.step_response(until=15)",
+                ("spring.find_step_response(until=15)",
                  "It overshoots by 52.6 % (peak 0.3815 at time 1.58), rises in 0.60 and settles within 2 % "
                  "after 9.9. R's control::step() gives the same response."),
-                ('chart = spring.chart(show="step", until=15)', "The step response as a chart."),
+                ('chart = spring.draw_chart(show="step", until=15)', "The step response as a chart."),
                 ('chart.save("spring_step.png")', "Save it."),
             ]),
             ("A controller measures the position, compares it with the target and pushes. This one pushes by 2 "
@@ -6492,10 +6497,10 @@ LESSONS = [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('spring = sdata.system("1 / (s**2 + 0.8*s + 4)")', "The spring."),
                 ('controller = sdata.system("2 * (s + 1) / s")', "The controller."),
-                ("loop = controller.then(spring).with_feedback()",
+                ("loop = controller.feed_into(spring).add_feedback()",
                  "The controller, then the spring, with the position fed back: (2*s + 2) / (s**3 + 0.8*s**2 + "
                  "6*s + 2), as R control::feedback()."),
-                ("loop.step_response(until=30)",
+                ("loop.find_step_response(until=30)",
                  "Now the position settles at the target, 1 (without the controller it settled at 0.25), with "
                  "only 1.5 % overshoot."),
             ]),
@@ -6504,23 +6509,23 @@ LESSONS = [
              "control and SciPy: 2 radians per second is 0.32 cycles per second.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('spring = sdata.system("1 / (s**2 + 0.8*s + 4)")', "The spring."),
-                ("spring.frequency_response(between=[0.1, 10])",
+                ("spring.find_frequency_response(between=[0.1, 10])",
                  "-12.02 decibels at 0.1 radians per second, -39.68 at 10; R's control::bode() gives the same."),
-                ("chart = spring.chart(between=[0.1, 10])",
+                ("chart = spring.draw_chart(between=[0.1, 10])",
                  "The Bode chart: a peak near 2 radians per second, where the spring rings."),
                 ('chart.save("spring_bode.png")', "Save it."),
                 ('controller = sdata.system("2 * (s + 1) / s")', "The controller."),
-                ("controller.then(spring).frequency_response()",
+                ("controller.feed_into(spring).find_frequency_response()",
                  "Before closing the loop: gain margin 18.06 decibels and phase margin 32.98 degrees. The loop "
                  "could take about 8 times the gain, or 33 degrees more delay, before it stopped settling."),
             ]),
-            ("More (if you want it): a computer reads and acts in steps. in_steps turns the system into one "
+            ("More (if you want it): a computer reads and acts in steps. turn_into_steps turns the system into one "
              "that works every 0.1 seconds.", [
                 ("import simplydata as sdata", "Load simplydata."),
                 ('spring = sdata.system("1 / (s**2 + 0.8*s + 4)")', "The spring."),
-                ("digital = spring.in_steps(time_step=0.1)",
+                ("digital = spring.turn_into_steps(time_step=0.1)",
                  "(0.00485317*z + 0.0047253) / (z**2 - 1.8848*z + 0.923116), as R control::c2d(sys, 0.1)."),
-                ("response = digital.step_response(until=15)",
+                ("response = digital.find_step_response(until=15)",
                  "Almost the same answer as before: overshoot 52.7 %, settling time 9.9."),
                 ("chart = response.start_chart()", "The response is a table, so it can be drawn like any other."),
                 ('chart.draw_lines(x="time", y="output", joined_by="steps")',
@@ -6548,25 +6553,25 @@ LESSONS = [
             (_sx("""\
                 import simplydata as sdata
                 spring = sdata.system("1 / (s**2 + 2*s + 4)")
-                spring.step_response(until=15)"""),
+                spring.find_step_response(until=15)"""),
              "Damping ratio 0.5 instead of 0.2: the overshoot drops to about 16 %."),
             (_sx("""\
                 import simplydata as sdata
                 spring = sdata.system("1 / (s**2 + 0.8*s + 4)")
-                loop = sdata.system("10").then(spring).with_feedback()
-                loop.step_response(until=30)"""),
+                loop = sdata.system("10").feed_into(spring).add_feedback()
+                loop.find_step_response(until=30)"""),
              "It settles at 0.714, not at 1: a push in proportion to the error always leaves some error. The "
              "part that adds up the error over time removes it."),
             (_sx("""\
                 import simplydata as sdata
                 spring = sdata.system("1 / (s**2 + 0.8*s + 4)")
-                loop = sdata.system("2 * (s + 1) / s").then(spring).with_feedback()
-                chart = loop.chart(show="poles and zeros")
+                loop = sdata.system("2 * (s + 1) / s").feed_into(spring).add_feedback()
+                chart = loop.draw_chart(show="poles and zeros")
                 chart.save("loop_poles.png")"""),
              "Three poles, all left of the imaginary axis (stable), and one zero at -1."),
         ],
-        words=["sdata.frequency_filter", "sdata.system", "system.poles", "system.chart", "system.step_response",
-               "system.then", "system.with_feedback", "system.frequency_response", "system.in_steps"],
+        words=["sdata.frequency_filter", "sdata.system", "system.find_poles", "system.draw_chart", "system.find_step_response",
+               "system.feed_into", "system.add_feedback", "system.find_frequency_response", "system.turn_into_steps"],
     ),
     dict(
         title=OUTLIERS_LESSON,
@@ -6790,7 +6795,7 @@ LESSONS = [
                  'event_date="first_esbl")',
                  'Adds "time" (days from admission to the first of first_esbl and discharged) and "event" (1 when '
                  "first_esbl came first): 22 of 300 patients, 2,338 patient-days in all."),
-                ('table.rate_of("event", time="time", for_each_group_in="ward")',
+                ('table.find_rate_of("event", time="time", for_each_group_in="ward")',
                  "New ESBL carriage per 1000 patient-days: 12.7 in intensive care and 6.46 in surgery. Say in words "
                  "what 12.7 per 1000 patient-days means for a ward with 20 patients for 50 days."),
             ]),
@@ -6824,7 +6829,7 @@ LESSONS = [
         ],
         notes=[
             "time= and event= of add_time_and_event_columns name the columns it makes; give the same names to "
-            "rate_of and the survival words next.",
+            "find_rate_of and the survival words next.",
             "A year here is 365.25 days and a month 30.4375 days (as R Epi and Stata); unit= chooses days, weeks, "
             "months or years.",
             "When another event can come first and stop the event (leaving hospital, death before relapse), use "
@@ -6850,7 +6855,7 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("admissions"))
                 table.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="first_esbl",
                                                  unit="weeks")
-                table.rate_of("event", time="time", for_each_group_in="ward", per=100)"""),
+                table.find_rate_of("event", time="time", for_each_group_in="ward", per=100)"""),
              "8.91 per 100 patient-weeks in intensive care and 4.52 in surgery: the same rates as per 1000 "
              "patient-days, in other units."),
             (_sx("""\
@@ -6879,7 +6884,7 @@ LESSONS = [
              "competing_with=. Gray's test: chi-square 8.10, p = 0.004; differences this big would turn up in about "
              "4 of 1000 studies if the wards truly had the same chance of ESBL."),
         ],
-        words=["table.add_time_and_event_columns", "table.rate_of", "table.find_survival_over_time",
+        words=["table.add_time_and_event_columns", "table.find_rate_of", "table.find_survival_over_time",
                "table.explain_survival", "table.find_risk_over_time", "draw_risk_curves", "table.compare_survival"],
     ),
     # S3b-1 (combining studies): lesson 30, found by title

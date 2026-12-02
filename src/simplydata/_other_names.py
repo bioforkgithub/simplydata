@@ -406,7 +406,7 @@ _TABLE = [
     ('table.compare_matched_columns("week_0", "week_4", "week_8")', "friedman friedman_test friedmanchisquare cochrans_q "
                                                            "quade_test"),
     ('table.compare_shapes_of("marks", for_each_group_in="class"), on one subject (one row per child)', "ks_2samp anderson_ksamp"),
-    ('table.check_if_random_order("marks")', "runs_test runstest_1samp"),
+    ('table.check_random_order("marks")', "runs_test runstest_1samp"),
     ('table.find_average_of("marks", weights="people"), or find_standard_deviation_of(..., weights=)',
      "weighted_mean wtd_mean wtd_var DescrStatsW"),
     ('table.fit_distribution_to("marks", "kernel density")', "gaussian_kde KDEUnivariate"),
@@ -431,14 +431,14 @@ _TABLE = [
      "mantel_haenszel nnt"),
     ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward")',
      "poisson_test rateratio rate_ratio test_poisson_2indep"),
-    ('table.rate_of("infections", time="patient_days")', "incidence_rate person_time"),
+    ('table.find_rate_of("infections", time="patient_days")', "incidence_rate person_time"),
     ('table.compare_to_truth("rapid_test", truth="infected"), or with a score column the ROC analysis',
      "epi_tests sensitivity specificity ppv npv likelihood_ratio roc roc_auc_score auc youden diagnostic"),
     ('table.compare_accuracy("crp", "procalcitonin", truth="infected")', "roc_test delong"),
-    ('table.agreement_between("nurse_rating", "doctor_rating")',
+    ('table.find_agreement_between("nurse_rating", "doctor_rating")',
      "cohen_kappa cohens_kappa kappa kappa2 intraclass kripp_alpha krippendorff ccc concordance"),
-    ('table.limits_of_agreement("device_a", "device_b")', "bland_altman_stats limits_agreement"),
-    ('table.reliability_of(["item_1", "item_2", "item_3"])', "cronbach_alpha cronbach alpha internal_consistency"),
+    ('table.find_limits_of_agreement("device_a", "device_b")', "bland_altman_stats limits_agreement"),
+    ('table.find_reliability_of(["item_1", "item_2", "item_3"])', "cronbach_alpha cronbach alpha internal_consistency"),
     ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")', "p_adjust multipletests fdr"),
     ('table.find_survival_over_time(time="days", event="died")', "survfit kaplan_meier"),
     ('table.compare_survival(time="days", event="died", for_each_group_in="treatment")', "survdiff logrank_test"),
@@ -604,7 +604,7 @@ _TABLE = [
      "mediation mediate mediation_analysis acme indirect_effect"),
     ('table.compare_risks("infected", for_each_group_in="ward", against="ward A", show="attributable fractions")',
      "attributable_fraction attributable_fractions paf population_attributable_fraction preventable_fraction"),
-    ('table.rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band", '
+    ('table.find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band", '
      'standard_population="whole table")',
      "ageadjust ageadjust_direct age_adjust age_standardise age_standardize direct_standardisation "
      "direct_standardization epi_directadj standardised_rate standardized_rate"),
@@ -958,7 +958,7 @@ _CHART_4 = [
     ('chart.draw_spectrum("signal", "vibration", sorted_by="time", show="cross power")', "csd"),
     ('chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")', "cohere"),
     ('chart.draw_lines(x="month_number", y="temperature", colour_changes_with="rain")', "LineCollection"),
-    ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(log="both signs", '
+    ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(log_scale="both signs", '
      "log_from=1)", "SymLogNorm"),
     ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(stretch="square root")',
      "PowerNorm"),
@@ -1078,7 +1078,7 @@ _NUMBERS = [
     ("numbers.keep_random_numbers(3, with_seed=1)", "sample"),
     # NumPy + SciPy phase, batch 2: NumPy's choice puts back by default, as make_random_picks does
     ("numbers.make_random_picks(how_many=40, with_seed=1)", "choice choices randsample datasample"),
-    ("numbers.take_log_odds()", "logit qlogis"),
+    ("numbers.turn_into_log_odds()", "logit qlogis"),
     ("numbers.turn_into_chances()", "expit sigmoid plogis logsig logistic"),
     ("numbers.count_each()", "value_counts tabulate"),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25): words on numbers, grids and blocks alike
@@ -1096,9 +1096,9 @@ _NUMBERS = [
     ("numbers.round_down()", "floor"),
     ("numbers.round_up()", "ceil ceiling"),
     ("numbers.take_whole_part()", "trunc fix modf"),
-    ("numbers.take_sin(degrees=True)", "sin sind"),
-    ("numbers.take_cos(degrees=True)", "cos cosd"),
-    ("numbers.take_tan(degrees=True)", "tan tand"),
+    ("numbers.take_sin(full_turn=360)", "sin sind"),
+    ("numbers.take_cos(full_turn=360)", "cos cosd"),
+    ("numbers.take_tan(full_turn=360)", "tan tand"),
     ('numbers.change_angles_to("degrees")', "deg2rad rad2deg degrees radians"),
     ("numbers.divide_by(7, rounding_down=True)", "floor_divide floordiv"),
     ("numbers.take_fourier_transform(with_zero_in_middle=True)", "fftshift ifftshift"),
@@ -1942,7 +1942,7 @@ _SPECIAL = [
     ("sdata.count_ways_to_choose(3, out_of=10)", "comb binom"),
     ("sdata.count_ways_to_order(3, out_of=10)", "perm"),
     ("sdata.count_ways_to_order(5, out_of=5) for 5! (every order of 5 things)", "factorial"),
-    ("numbers.take_log_odds()", "logit"),
+    ("numbers.turn_into_log_odds()", "logit"),
     ("numbers.turn_into_chances()", "expit"),
     ('sdata.formula("gamma(x)"), then formula.find_value_at(x=4.5): a formula can use gamma, lgamma, digamma, beta, '
      "erf, erfc and besselJ", "gamma gammaln loggamma digamma psi beta erf erfc"),
@@ -2019,8 +2019,8 @@ _SIGNAL_HAND_OVER = ("numbers.as_numpy() hands the numbers to NumPy (a grid too:
                      "signal call works")
 _SCIPY = [
     ("numbers.find_envelope()", "envelope"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.step_response() (impulse_response, response_to and '
-     "frequency_response for the others)", "step impulse lsim bode freqresp dstep dimpulse dlsim dbode"),
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.find_step_response() (find_impulse_response, find_response_to and '
+     "find_frequency_response for the others)", "step impulse lsim bode freqresp dstep dimpulse dlsim dbode"),
     ("grid.solve_for([4, 1, 2, 5], between=[0, None]) for answers of 0 or above, on a grid of 4 rows",
      "nnls lsqnonneg"),
     ("grid.solve_for([4, 1, 2, 5], between=[0, 1]) for answers between limits, on a grid of 4 rows", "lsq_linear"),
@@ -2043,37 +2043,37 @@ _SCIPY = [
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", find_steepness_for={"loss_at": 20}): '
      "the number of weights and the Kaiser window (SciPy kaiserord, which uses kaiser_beta)", "kaiserord kaiser_beta"),
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", how_many_weights=31), then '
-     "system.frequency_response() shows how much the filter removes at each frequency", "kaiser_atten"),
+     "system.find_frequency_response() shows how much the filter removes at each frequency", "kaiser_atten"),
     ("sdata.frequency_filter(keep_between=[1, 5], continuous_time=True): the analog (continuous) filter, which SciPy "
      "makes from its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, "
      "lp2bp, lp2bs)",
      "buttap cheb1ap cheb2ap ellipap besselap lp2lp lp2hp lp2bp lp2bs lp2lp_zpk lp2hp_zpk lp2bp_zpk lp2bs_zpk"),
-    ('sdata.system("1 / (s + 1)"), then system.in_steps(time_step=0.1, test_method="bilinear") (SciPy cont2discrete '
+    ('sdata.system("1 / (s + 1)"), then system.turn_into_steps(time_step=0.1, test_method="bilinear") (SciPy cont2discrete '
      "with the bilinear transform)", "bilinear bilinear_zpk"),
-    ('sdata.system("1 / (s + 1)"), then system.in_steps(time_step=0.1) (SciPy cont2discrete; zero order hold unless '
+    ('sdata.system("1 / (s + 1)"), then system.turn_into_steps(time_step=0.1) (SciPy cont2discrete; zero order hold unless '
      "test_method= says otherwise)", "cont2discrete"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.table(form="state space") (SciPy tf2ss)', "tf2ss"),
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.turn_into_table(form="state space") (SciPy tf2ss)', "tf2ss"),
     ("sdata.system(a=[[0, 1], [-5, -2]], b=[[0], [1]], c=[[1, 0]]) (SciPy ss2tf; d= is 0 when left out, and the "
      "matrices are checked to fit)", "ss2tf abcd_normalize"),
-    ('sdata.system(a=[[0, 1], [-5, -2]], b=[[0], [1]], c=[[1, 0]]), then system.table(form="poles and zeros")',
+    ('sdata.system(a=[[0, 1], [-5, -2]], b=[[0], [1]], c=[[1, 0]]), then system.turn_into_table(form="poles and zeros")',
      "ss2zpk"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.table(form="poles and zeros") (SciPy tf2zpk)', "tf2zpk"),
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.turn_into_table(form="poles and zeros") (SciPy tf2zpk)', "tf2zpk"),
     ("sdata.system(poles=[-1, -2], zeros=[0], gain=2) (SciPy zpk2tf)", "zpk2tf"),
-    ('sdata.system(poles=[-1, -2], zeros=[0], gain=2), then system.table(form="state space")', "zpk2ss"),
-    ('sdata.frequency_filter(keep_below=10, time_step=0.005), then system.table(form="sections") (for any system: '
+    ('sdata.system(poles=[-1, -2], zeros=[0], gain=2), then system.turn_into_table(form="state space")', "zpk2ss"),
+    ('sdata.frequency_filter(keep_below=10, time_step=0.005), then system.turn_into_table(form="sections") (for any system: '
      "SciPy tf2sos)", "tf2sos zpk2sos"),
     ("sdata.system(sections=[[1, 2, 1, 1, -0.5, 0.1]], time_step=0.01) (SciPy sos2tf), then "
-     'system.table(form="poles and zeros") for the poles and zeros', "sos2tf sos2zpk"),
+     'system.turn_into_table(form="poles and zeros") for the poles and zeros', "sos2tf sos2zpk"),
     ("sdata.system(numerator=[2, 4], denominator=[2, 4, 10]): the formula is written with the first number of the "
      "bottom 1 (SciPy normalize)", "normalize"),
-    ('sdata.system("(s + 1) / (s**2 + 3*s + 2)"), then system.table(form="partial fractions") (SciPy residue; '
+    ('sdata.system("(s + 1) / (s**2 + 3*s + 2)"), then system.turn_into_table(form="partial fractions") (SciPy residue; '
      "residuez for a system in steps)", "residue residuez"),
     ("sdata.system(residues=[0, 1], poles=[-1, -2]) (SciPy invres; invresz with time_step=)", "invres invresz"),
     ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.move_poles_to([-2, -3]) (SciPy place_poles)', "place_poles"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.frequency_response() (SciPy freqresp; freqz or sosfreqz in '
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.find_frequency_response() (SciPy freqresp; freqz or sosfreqz in '
      "steps; findfreqs picks the frequencies when between= is left out)",
      "freqs freqs_zpk freqz_zpk freqz_sos dfreqresp findfreqs"),
-    ("sdata.frequency_filter(keep_below=10, time_step=0.005), then system.frequency_response(with_delay=True) (SciPy "
+    ("sdata.frequency_filter(keep_below=10, time_step=0.005), then system.find_frequency_response(with_delay=True) (SciPy "
      "group_delay)", "group_delay"),
     ("numbers.take_fourier_transform(time_step=0.01, over_time=True) (SciPy ShortTimeFFT.stft; "
      "sdata.find_inverse_fourier_transform(table) gives the numbers back with ShortTimeFFT.istft)",
@@ -4200,7 +4200,7 @@ _SWEEP_TABLE = [
     ('table.compare_counts_of("passed", for_each_group_in="breakfast")', "chisq.test fisher.test"),
     ('table.find_correlation_between("hours", "marks")', "cor.test"),
     ('table.compare_spreads_of("marks", for_each_group_in="class")', "leveneTest var.test bartlett.test fligner.test"),
-    ('table.find_correlation_between("device_a", "device_b"), or table.agreement_between("device_a", "device_b", '
+    ('table.find_correlation_between("device_a", "device_b"), or table.find_agreement_between("device_a", "device_b", '
      'test_method="lin") for agreement', "CCC lin.test"),
     # mixed models, other models, imputation (R lme4, nlme, afex, nnet, MASS, mice)
     ('table.explain("marks", using=["hours"], grouped_by="school")', "lme mixedlm MixedLM lmer4"),
@@ -4211,7 +4211,7 @@ _SWEEP_TABLE = [
      "polr clm OrderedModel ologit"),
     ('table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")',
      "mice pool MICE MICEData"),
-    ('table.agreement_between("nurse_rating", "doctor_rating") for raters, or table.explain("marks", using=["hours"], '
+    ('table.find_agreement_between("nurse_rating", "doctor_rating") for raters, or table.explain("marks", using=["hours"], '
      'grouped_by="school"), which prints the intraclass correlation (ICC) of a mixed model', "ICC icc icc_mixed"),
     ('table.fit_line(x="device_a", y="device_b", test_method="deming"), or test_method="passing-bablok"',
      "deming mcreg passing_bablok PaBa"),
@@ -4247,11 +4247,11 @@ _SWEEP_TABLE = [
      "GPFoblq quartimin"),
     ('table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "speed": ["x7", "x8", "x9"]})',
      "fitMeasures parameterEstimates"),
-    ('table.reliability_of(["item_1", "item_2", "item_3"])', "scoreItems"),
+    ('table.find_reliability_of(["item_1", "item_2", "item_3"])', "scoreItems"),
     # R agreement, diagnostic tests, survival and planning names
-    ('table.agreement_between("nurse_rating", "doctor_rating")', "kappam.light"),
-    ('table.agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")', "kripp.alpha krippalpha"),
-    ('table.limits_of_agreement("device_a", "device_b")', "bland.altman.stats"),
+    ('table.find_agreement_between("nurse_rating", "doctor_rating")', "kappam.light"),
+    ('table.find_agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")', "kripp.alpha krippalpha"),
+    ('table.find_limits_of_agreement("device_a", "device_b")', "bland.altman.stats"),
     ('table.compare_to_truth("rapid_test", truth="infected")', "epi.tests"),
     ('table.compare_accuracy("crp", "procalcitonin", truth="infected")', "roc.test"),
     ('table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", allowing_for=["age"])',
@@ -4374,7 +4374,7 @@ _REAL_CHAINS_TABLE = [
 ]
 _REAL_CHAINS_CHART = [
     ('chart.draw_boxes(x="class", y="marks", drawn_as="boxes in boxes")', "boxenplot lvplot geom_lv"),
-    ('chart.draw_heatmap(x="shop", y="fruit", value="count").use_colour_scale("viridis", log=True)',
+    ('chart.draw_heatmap(x="shop", y="fruit", value="count").use_colour_scale("viridis", log_scale=True)',
      "LogNorm scale_fill_log10 scale_colour_log10 use_log_scale_colour log_colour"),
     ('chart.draw_qq_dots("marks", against="hours"): the values of one column against those of another',
      "qqplot_2samples"),
@@ -4483,7 +4483,7 @@ _STATSMODELS_TABLE = [
     ("numbers.take_square_root() takes the square root of numbers (NumPy sqrt; in a formula, sqrt(x)); the "
      "square-root link of a model (statsmodels sm.families.links.Sqrt()) is "
      'table.explain("days_absent", using=["hours"], outcome="counts", link="sqrt")', "sqrt"),
-    ('table.agreement_between("rater_1", "rater_2", "rater_3"): three or more columns of ratings, one for each '
+    ('table.find_agreement_between("rater_1", "rater_2", "rater_3"): three or more columns of ratings, one for each '
      "rater, give Fleiss' kappa (statsmodels fleiss_kappa); two columns give Cohen's kappa",
      "fleiss_kappa kappam_fleiss kappam.fleiss"),
     ('table.forecast("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum", '
@@ -4688,6 +4688,10 @@ _REFLEX_TABLE = [
     ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ") joins the text of '
      "columns into a new column", "join_columns combine_columns"),
 ]
+_REFLEX_NAMES_SDATA = [  # reflex names #19 (Manish 2026-12-02): the cosine transform goes back with inverse=True
+    ("numbers.take_cosine_transform(inverse=True), on the numbers the cosine transform gave (as SciPy idct)",
+     "find_inverse_cosine_transform"),
+]
 _REFLEX_NAMES_TABLE = [  # reflex names #9 (Manish 2026-12-02): removing a random part is keeping a random part
     ("table.keep_random_rows(10, with_seed=1) keeps 10 rows picked at random (the others go)", "remove_random_rows"),
 ]
@@ -4711,7 +4715,7 @@ _REFLEX_NUMBERS = [
 ]
 
 OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA
-                               + _STATSMODELS_SDATA),
+                               + _STATSMODELS_SDATA + _REFLEX_NAMES_SDATA),
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE),
