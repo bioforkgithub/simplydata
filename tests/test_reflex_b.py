@@ -496,3 +496,26 @@ def test_draw_count_bars_counts_by_default_and_checks_show():
         sdata.chart(fruit).draw_count_bars(x="fruit", show="density")
     with pytest.raises(SimplydataError, match='stacked="percent"'):
         sdata.chart(fruit).draw_count_bars(x="fruit", colour="shop", stacked=True, show="percent")
+
+
+# ---------------------------------------------------------------- owner decision 2026-12-02 (show="percent" whole table)
+@pytest.mark.parametrize("side_by_side", [False, True])
+def test_draw_histogram_percent_with_colour_is_of_the_whole_table(side_by_side):
+    import seaborn as sns
+    from matplotlib.figure import Figure
+
+    school = sdata.get_example("school").as_pandas()
+    ax = _panel(sdata.chart(school).draw_histogram(x="marks", colour="class", show="percent",
+                                                   side_by_side=side_by_side))
+    direct = Figure().add_subplot()
+    sns.histplot(data=school, x="marks", hue="class", stat="percent", common_norm=True, bins=10,
+                 multiple="dodge" if side_by_side else "layer", ax=direct)
+    assert _bar_heights(ax) == _bar_heights(direct)
+    assert abs(sum(_bar_heights(ax)) - 100) < 1e-6
+
+
+def test_draw_histogram_back_to_back_percent_is_of_the_whole_table():
+    school = sdata.get_example("school").as_pandas()
+    two = school[school["class"].isin(school["class"].dropna().unique()[:2])]
+    ax = _panel(sdata.chart(two).draw_histogram(x="marks", colour="class", back_to_back=True, show="percent"))
+    assert abs(sum(abs(h) for h in _bar_heights(ax)) - 100) < 1e-6

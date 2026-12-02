@@ -51,6 +51,11 @@ Tests: tests/test_reflex_b.py.
 - **`chart.draw_count_bars(x="fruit", show="percent")` draws percents instead of counts**, with the same `show=`
   option as `draw_histogram`: percent of the whole table (all bars together make 100 %, also with `colour=`), drawn by
   seaborn `countplot(stat="percent")`; the y axis says percent (owner decision 2026-12-02). Counts stay the default.
+- **Charts with colours and `show="percent"` now show shares of the whole table**: `draw_histogram(colour=...,
+  show="percent")` (also `side_by_side=True` and `back_to_back=True`) gives percents of all the rows, so all the
+  groups' bars together make 100 %, as seaborn `histplot(stat="percent")` with its default `common_norm=True` (owner
+  decision 2026-12-02). Before, each group made 100 % on its own. Without `colour=` nothing changes;
+  `show="density"` still works each group out on its own.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

@@ -7204,7 +7204,8 @@ BASIS["draw_histogram back_to_back="] = _b(
     "(NumPy histogram, as seaborn's common bins), the first group's bars upwards and the second's downwards from a "
     "line at 0, the y axis written without minus signs (a back-to-back histogram, the matplotlib gallery's "
     "bihistogram); the first group is the one listed first (numbers from small to big, words in the order they "
-    "appear). show=\"percent\" or \"density\" works each group out on its own.",
+    "appear). show=\"percent\" is percent of the whole table (both groups together make 100 %, as seaborn's "
+    "default); show=\"density\" works each group out on its own.",
     "back_to_back=False (normal): see-through histograms on top of each other; draw_violins(in_halves=True) for two "
     "groups as halves of a violin.",
     "Showing results: two distributions face each other on one scale without hiding each other.", (), "P5",

@@ -180,7 +180,7 @@ def test_back_to_back_percent_with_weights(numbered):
     rows = numbered[numbered["pair"] == 20]
     down, _ = np.histogram(rows["x"], bins=edges, weights=rows["weight"])
     heights = [p.get_height() for p in ctx.ax.containers[1].patches]
-    assert np.allclose(heights, -down / down.sum() * 100)
+    assert np.allclose(heights, -down / numbered["weight"].sum() * 100)  # percent of the whole table
 
 
 def test_back_to_back_refuses_what_cannot_work(numbered):

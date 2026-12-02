@@ -1208,14 +1208,17 @@ def _draw_back_to_back(ctx, table, n, bins, bin_width, show, transparency, thick
     colours = palette_for(rows, n["colour"], ctx.settings)
     before = list(ax.containers)
     drawn_before = set(ax.patches) | set(ax.collections)
-    for sign, name, colour in zip((1, -1), levels, colours):
+    parts = {}
+    for name in levels:
         part = rows[rows[n["colour"]] == name]
         weights = None if n["weights"] is None else part[n["weights"]].to_numpy(dtype=float)
-        counts, _ = np.histogram(part[n["x"]].to_numpy(dtype=float), bins=edges, weights=weights)
-        counts = counts.astype(float)
+        parts[name] = np.histogram(part[n["x"]].to_numpy(dtype=float), bins=edges, weights=weights)[0].astype(float)
+    whole = sum(counts.sum() for counts in parts.values())
+    for sign, name, colour in zip((1, -1), levels, colours):
+        counts = parts[name]
         total = counts.sum()
-        if show == "percent":  # each group's bars add up to 100 % (as side by side histograms)
-            counts = counts / total * 100 if total else counts
+        if show == "percent":  # percent of the whole table: both groups together make 100 % (owner decision 2026-12-02)
+            counts = counts / whole * 100 if whole else counts
         elif show == "density":  # each group's bars have an area of 1
             counts = counts / total / widths if total else counts
         ax.bar(edges[:-1], sign * counts, width=widths, align="edge", color=colour, label=str(name),
@@ -1255,10 +1258,11 @@ def _draw_histogram(ctx, x, bins, colour, show="count", stacked=False, steps=Fal
     else:
         kw["bins"] = 10 if bins is None else bins
     if n["colour"]:
-        # stacked: the stack adds up to all rows (100 % for percent); side by side, each
-        # group's bars add up to 100 % (or have an area of 1), so groups of different size compare
+        # show="percent": percent of the whole table, all groups together make 100 % (seaborn's default
+        # common_norm=True; owner decision 2026-12-02); stacked: the stack adds up to all rows; show="density"
+        # side by side or on top of each other: each group's bars have an area of 1, so groups of different size compare
         kw["multiple"] = "stack" if stacked else "dodge" if side_by_side else "layer"
-        kw["common_norm"] = bool(stacked) or out_of == "all rows"
+        kw["common_norm"] = bool(stacked) or out_of == "all rows" or show == "percent"
     if steps:
         kw.update(element="step", fill=False)
     if transparency is not None:
@@ -2926,10 +2930,11 @@ class ChartWords:
 
         with_bins= is how many bars (normally 10), or a list of where each bar starts and ends;
         bin_width=5 makes every bar 5 wide instead.
-        show= is what the height of a bar means: "count" (normal), "percent" (of the values)
+        show= is what the height of a bar means: "count" (normal), "percent" (of the whole table)
         or "density" (the bars have an area of 1, to compare with a density curve).
-        colour="class" draws one see-through histogram per group; with show="percent" or
-        "density" each group is worked out on its own. stacked=True piles the groups on top
+        colour="class" draws one see-through histogram per group; with show="percent" the percents are of the
+        whole table, so all the groups' bars together make 100 % (seaborn's default); with show="density" each
+        group is worked out on its own. stacked=True piles the groups on top
         of each other instead (then the whole stack makes 100 %).
         drawn_as="outline" draws only the outline, as steps; cumulative=True adds up from the left,
         so each bar counts the values up to its right edge.
@@ -2947,9 +2952,9 @@ class ChartWords:
         side_by_side=True with colour= puts the bars of the groups next to each other in each bin, instead of over
         each other (seaborn histplot(multiple="dodge")):
           chart.draw_histogram(x="flipper_length_mm", colour="sex", side_by_side=True)
-        out_of="all rows" with colour= and show="density" or "percent" works out every group out of all the rows,
-        so the groups' bars together have an area of 1 (or make 100 %) and a small group stays small (seaborn
-        common_norm=True); normally each group is worked out on its own:
+        out_of="all rows" with colour= and show="density" works out every group out of all the rows,
+        so the groups' bars together have an area of 1 and a small group stays small (seaborn
+        common_norm=True); normally each group is worked out on its own (show="percent" is always of all the rows):
           chart.draw_histogram(x="flipper_length_mm", colour="species", show="density", out_of="all rows")
         sideways=True lays the bars down, as draw_bars does: the values go up the y-axis and the counts along the
         x-axis (seaborn histplot(y=...)): chart.draw_histogram(x="marks", sideways=True)
