@@ -255,3 +255,19 @@ def test_7_show_colour_bar_and_hide_counts_on_colour_bar():
     usual = len(_heatmap()._render().axes)
     assert len(_heatmap().hide_colour_bar().show_colour_bar()._render().axes) == usual
     assert len(_heatmap().show_counts_on_colour_bar().hide_counts_on_colour_bar()._render().axes) == usual
+
+
+# ---------------------------------------------------------------- 8. use_scale_x("even"): back from a log scale
+@pytest.mark.parametrize("axis", ["x", "y"])
+@pytest.mark.parametrize("value", ["even", "linear"])
+def test_8_use_scale_even_goes_back_from_a_log_scale(axis, value, capsys):
+    chart = getattr(_dots_chart(), f"use_log_scale_{axis}")()
+    ax = _ax(getattr(chart, f"use_scale_{axis}")(value))
+    assert (ax.get_xscale() if axis == "x" else ax.get_yscale()) == "linear"  # matplotlib's name for it
+    if value == "linear":
+        assert '"even"' in capsys.readouterr().out
+
+
+def test_8_use_scale_even_after_another_scale():
+    ax = _ax(_dots_chart().use_scale_y("square root").use_scale_y("even"))
+    assert ax.get_yscale() == "linear"

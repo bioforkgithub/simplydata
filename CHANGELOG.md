@@ -40,6 +40,8 @@ print a one-line note with the new name. Tests: tests/test_reflex_names.py.
 - The chart show_/hide_ words come in pairs: new `show_frame()` (also `show_frame("top", "right")`, matplotlib
   spines set_visible(True)), `show_ticks_x()`, `show_ticks_y()`, `show_colour_bar()`, `hide_small_ticks_x()`,
   `hide_small_ticks_y()` and `hide_counts_on_colour_bar()`, so a word can be taken back without `undo()`.
+- `chart.use_scale_x("even")` (and `use_scale_y`) is the ordinary, evenly spaced scale: it takes back
+  `use_log_scale_x()` or another scale. "linear" (matplotlib's and ggplot's name) works too, with a note.
 
 ### Fixed: reflex sweep, part a (2026-12-02)
 

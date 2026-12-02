@@ -439,12 +439,23 @@ class ExtraChartWords:
 
     def _scale_word(self, axis, scale):
         word = f"use_scale_{axis}"
+        plain = " ".join(scale.strip().lower().split()) if isinstance(scale, str) else None
+        if plain in ("even", "linear"):  # reflex names #8 (Manish 2026-12-02): the way back to an evenly spaced scale
+            if plain == "linear":  # matplotlib's and ggplot's name
+                from .._errors import other_value_note
+
+                other_value_note("scale", "linear", "even")
+            self._remember_for_undo(word)
+            self._steps = [s for s in self._steps
+                           if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check", f"scale_{axis}")]
+            self._cache = None
+            return self
         if isinstance(scale, str) and " ".join(scale.strip().lower().split()) in OTHER_SCALES + (LEAVE_OUT_DATES,):
             scale = " ".join(scale.strip().lower().split())
         elif isinstance(scale, str) and scale.strip().lower() in ("log", "logarithmic"):
             raise SimplydataError(f"For a log scale, use chart.use_log_scale_{axis}() (and through_zero=True for "
                                   "a log scale that also shows 0 and numbers below it).")
-        self._check_choice(word, "scale", scale, OTHER_SCALES + (LEAVE_OUT_DATES,))
+        self._check_choice(word, "scale", scale, ("even",) + OTHER_SCALES + (LEAVE_OUT_DATES,))
         self._remember_for_undo(word)
         # one scale for an axis: this one replaces a log scale
         self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check")]
@@ -454,6 +465,9 @@ class ExtraChartWords:
     def use_scale_x(self: _Same, scale) -> _Same:
         """Another scale on the x-axis: "square root", "logit" or "asinh". chart.use_scale_x("square root")
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        "even" is the ordinary, evenly spaced scale: chart.use_scale_x("even") takes back a log scale or another
+        scale ("linear", matplotlib's name, works too).
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
@@ -467,6 +481,9 @@ class ExtraChartWords:
     def use_scale_y(self: _Same, scale) -> _Same:
         """Another scale on the y-axis: "square root", "logit" or "asinh". chart.use_scale_y("square root")
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        "even" is the ordinary, evenly spaced scale: chart.use_scale_y("even") takes back a log scale or another
+        scale ("linear", matplotlib's name, works too).
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
