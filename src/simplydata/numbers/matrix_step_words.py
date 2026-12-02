@@ -40,7 +40,7 @@ def _tiny_pivots(values, matrix) -> None:
     for row, column in enumerate(pivots):
         size = abs(float(form[row, column]))
         if 0 < size < ROUNDING_SIZE * scale:
-            print(f"Note: the step in column {column + 1} starts with only {size:.3g}, about the size of rounding in "
+            print(f"Note: the step in column {column} starts with only {size:.3g}, about the size of rounding in "
                   "decimals (below 1e-12 times the biggest number). The fractions keep it, so it counts as a step; "
                   "if the numbers were measured or rounded, it may be 0, and the rank smaller. "
                   "grid.round_to(with_decimals=...) first shows the staircase of the rounded numbers.")
@@ -122,15 +122,15 @@ class GridWords29:
 
     @friendly
     def do_row_step(self: _Same, name=None, rows=None, row=None, by=None, times=None, of_row=None, order=None) -> _Same:
-        """One row step (a row operation): swap, multiply, add or reorder. grid.do_row_step("swap", rows=[1, 2])
+        """One row step (a row operation): swap, multiply, add or reorder. grid.do_row_step("swap", rows=[0, 1])
 
-        name= "swap" (rows=[1, 2]: the two rows change places), "multiply" (row=2, by=0.5: every number of the row
-        times a number other than 0), "add" (row=3, times=-2, of_row=1: row 3 becomes row 3 plus -2 times row 1)
-        or "reorder" (order=[3, 1, 2]: the rows in a new order, every row once). These are the steps of Gaussian
-        elimination, done one at a time as on paper; find_staircase_form does them all. Rows count from 1. NumPy
+        name= "swap" (rows=[0, 1]: the first two rows change places), "multiply" (row=1, by=0.5: every number of the
+        row times a number other than 0), "add" (row=2, times=-2, of_row=0: row 2 becomes row 2 plus -2 times row 0)
+        or "reorder" (order=[2, 0, 1]: the rows in a new order, every row once). Rows count from 0, as in Python. These are the steps of Gaussian
+        elimination, done one at a time as on paper; find_staircase_form does them all. Rows count from 0. NumPy
         take, multiply and add; on an exact grid (sdata.number_grid(..., exactly=True)) SymPy elementary_row_op and
         permute_rows, where by= and times= may be fractions in quotes ("1/3"). The grid changes; undo with
-        grid.undo(). As MATLAB A([1 2], :) = A([2 1], :).
+        grid.undo(). As NumPy A[[0, 1]] = A[[1, 0]].
         """
         return self._number_step(0, name, {"rows": rows, "row": row, "by": by, "times": times, "of_row": of_row,
                                            "order": order})
@@ -138,11 +138,11 @@ class GridWords29:
     @friendly
     def do_column_step(self: _Same, name=None, columns=None, column=None, by=None, times=None, of_column=None,
                        order=None) -> _Same:
-        """One column step: swap, multiply, add or reorder. grid.do_column_step("swap", columns=[1, 2])
+        """One column step: swap, multiply, add or reorder. grid.do_column_step("swap", columns=[0, 1])
 
-        As do_row_step, on columns: name= "swap" (columns=[1, 2]), "multiply" (column=2, by=0.5), "add" (column=3,
-        times=-2, of_column=1: column 3 becomes column 3 plus -2 times column 1) or "reorder" (order=[3, 1, 2]).
-        Columns count from 1 at the left. NumPy take, multiply and add; on an exact grid SymPy elementary_col_op and
+        As do_row_step, on columns: name= "swap" (columns=[0, 1]), "multiply" (column=1, by=0.5), "add" (column=2,
+        times=-2, of_column=0: column 2 becomes column 2 plus -2 times column 0) or "reorder" (order=[2, 0, 1]).
+        Columns count from 0 at the left. NumPy take, multiply and add; on an exact grid SymPy elementary_col_op and
         permute_cols. The grid changes; undo with grid.undo().
         """
         return self._number_step(1, name, {"columns": columns, "column": column, "by": by, "times": times,
@@ -222,7 +222,7 @@ class GridWords29:
         """Put new rows into the grid, at the end or before a row. grid.add_rows([[3, 4]], before_row=2)
 
         rows= the new rows, each a list with one number for each column (or another grid). Without before_row= they
-        go at the end; before_row=2 puts them just before row 2 (rows count from 1). NumPy insert(axis=0); on an
+        go at the end; before_row=2 puts them just before row 2 (rows count from 0, as NumPy insert). NumPy insert(axis=0); on an
         exact grid SymPy row_insert. The grid changes; undo with grid.undo(). As R rbind(), MATLAB [A(1, :); new;
         A(2:end, :)]. table.add_rows_from joins the rows of two tables.
         """

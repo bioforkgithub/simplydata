@@ -384,7 +384,7 @@ class MoreNumberWords:
 
         with_value= a number, "empty" (None works too), or other numbers of the same size (each taken from its own
         place: NumPy copyto). NumPy np.where(land, value, numbers). at_positions= replaces the numbers at these
-        positions instead (from 1; on a grid, the table find_positions_where gives, or (row, column) pairs; NumPy
+        positions instead (from 0, as in Python; on a grid, the table find_positions_where gives, or (row, column) pairs; NumPy
         put). rules=[(cold, -1), (warm, 1)] gives each number the value of the first rule whose yes or no values say
         yes, and leaves the others as they are, or gives them with_value= (NumPy select).
         """
@@ -546,7 +546,7 @@ class MoreNumberWords:
             return True
         differ = int(np.count_nonzero(np.logical_not(close)))
         first = np.argwhere(np.logical_not(close))[0]
-        where = ", ".join(str(int(i) + 1) for i in first)
+        where = ", ".join(str(int(i)) for i in first)
         print(f"No: {differ} of {amount(a.size)} differ" + (f" by more than {say(within)}" if within is not None else "")
               + f"; the first at position {where}. NumPy: {call}")
         return False
@@ -564,13 +564,13 @@ class MoreNumberWords:
             index = np.unravel_index(flat, a.shape)
             value = plain(a[index])
             if a.ndim == 1:
-                print(f"The {word} number, {say(value)}, is at position {flat + 1} (NumPy index {flat}). "
+                print(f"The {word} number, {say(value)}, is at position {flat} (counting from 0, as in Python). "
                       f"NumPy: np.{func.__name__}({self._name})")
-                return flat + 1
-            where = ", ".join(f"{n} {int(i) + 1}" for n, i in zip(names, index))
-            print(f"The {word} number, {say(value)}, is at {where} (NumPy index {tuple(int(i) for i in index)}). "
+                return flat
+            where = ", ".join(f"{n} {int(i)}" for n, i in zip(names, index))
+            print(f"The {word} number, {say(value)}, is at {where} (counting from 0, as in Python). "
                   f"NumPy: np.unravel_index(np.{func.__name__}({self._name}), shape)")
-            return tuple(int(i) + 1 for i in index)
+            return tuple(int(i) for i in index)
         axes = self._reduce_axes(step, over, None)
         if len(axes) != 1:
             raise SimplydataError(f"over= names one direction for {step}().")
@@ -578,13 +578,13 @@ class MoreNumberWords:
             positions = func(a, axis=axes[0])
         except ValueError:
             raise SimplydataError(f"Some {self._say_axes(axes)} has only empty values, so it has no {word} number.") from None
-        print(f"The position (from 1) of the {word} number along {self._say_axes(axes)}, for each position of the "
-              f"other directions. NumPy: np.{func.__name__}({self._name}, axis={axes[0]}) + 1")
-        return self._after_reducing(np.asarray(positions) + 1, axes)
+        print(f"The position (from 0) of the {word} number along {self._say_axes(axes)}, for each position of the "
+              f"other directions. NumPy: np.{func.__name__}({self._name}, axis={axes[0]})")
+        return self._after_reducing(np.asarray(positions), axes)
 
     @friendly
     def find_where_biggest(self, over=None):
-        """Where the biggest number is, counting from 1 (NumPy argmax + 1). numbers.find_where_biggest()
+        """Where the biggest number is, counting from 0 as in Python (NumPy argmax). numbers.find_where_biggest()
 
         Numbers give its position; grids and blocks its position in every direction, said with names. over= gives
         one position for each position of the other directions: scores.find_where_biggest(over="class"). Empty values are skipped; on a tie, the first.
@@ -593,7 +593,7 @@ class MoreNumberWords:
 
     @friendly
     def find_where_smallest(self, over=None):
-        """Where the smallest number is, counting from 1 (NumPy argmin + 1). numbers.find_where_smallest()
+        """Where the smallest number is, counting from 0 as in Python (NumPy argmin). numbers.find_where_smallest()
 
         As find_where_biggest: a position for numbers, one in every direction for grids and blocks, over= for one
         position along a direction.

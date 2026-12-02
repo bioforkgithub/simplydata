@@ -330,15 +330,15 @@ def remove_trend(values, method="straight line", breaks=None, step_name="remove_
             breaks = [breaks]
         if not (isinstance(breaks, (list, tuple)) and breaks and all(
                 isinstance(b, (int, np.integer)) and not isinstance(b, bool) and 2 <= b <= n - 2 for b in breaks)):
-            raise SimplydataError(f"breaks= needs positions from 2 to {n - 2} (counting from 1), such as breaks=[200, "
-                                  "500]: a new straight line starts after each.")
+            raise SimplydataError(f"breaks= needs positions from 2 to {n - 2} (counting from 0, as in Python and SciPy "
+                                  "detrend bp=), such as breaks=[200, 500]: a new straight line starts at each.")
         breaks = sorted(set(int(b) for b in breaks))
     out = signal.detrend(x, type="linear" if chosen == "straight line" else "constant", bp=breaks or 0)
     if chosen == "average":
         return out, "took away the average", "x - mean(x)"
     if breaks:
-        pieces = [1] + [b + 1 for b in breaks]
-        ends = breaks + [n]
+        pieces = [0] + breaks
+        ends = [b - 1 for b in breaks] + [n - 1]
         words = ", ".join(f"{a} to {b}" for a, b in zip(pieces, ends))
         return (out, f"took away a separate least-squares straight line from each piece (readings {words}); the "
                      "lines may jump at a break (SciPy detrend; MATLAB and R pracma join them)",

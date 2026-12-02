@@ -900,7 +900,7 @@ class System:
             for name, m in (("A", a), ("B", b), ("C", c), ("D", d)):
                 for i in range(m.shape[0]):
                     for j in range(m.shape[1]):
-                        rows.append((name, i + 1, j + 1, float(m[i, j])))
+                        rows.append((name, i, j, float(m[i, j])))
             return self._result({"matrix": [r[0] for r in rows], "row": [r[1] for r in rows],
                                  "column": [r[2] for r in rows], "value": [r[3] for r in rows]})
         if self._sos is not None:

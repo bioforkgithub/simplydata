@@ -7,7 +7,7 @@ find_dot_product_with (dot), find_cross_product_with (cross), find_positions_whe
 find_size (linalg.vector_norm / matrix_norm). The new options of existing words (show="product" of
 turn_into_running_total, show="positions" and then_by= of sort, show= of remove_duplicate_numbers, spacing="log" of
 sdata.number_list, remove_jumps= of change_angles_to) call the helpers below. Every calculation is one NumPy call,
-named in the sentence the word prints; positions count from 1, as everywhere in simplydata.
+named in the sentence the word prints; positions count from 0, as in Python and everywhere in simplydata.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def running_product(values: np.ndarray) -> tuple[np.ndarray, str]:
 
 
 def sort_positions(values: np.ndarray, biggest_first: bool, then_by=None) -> np.ndarray:
-    """sort(show="positions"): NumPy argsort (stable) or lexsort with then_by=, empty values last; from 1."""
+    """sort(show="positions"): NumPy argsort (stable) or lexsort with then_by=, empty values last; from 0."""
     key = values.astype(float)
     empty = np.isnan(key)
     if then_by is None:
@@ -265,9 +265,11 @@ class NumPyListWords:
 
     @friendly
     def find_bin_of_each(self, edges=None, bins_include="left edge"):
-        """For each number, the bin it falls in, counting from 1. bins = numbers.find_bin_of_each(edges=[0, 10, 20, 50])
+        """For each number, the bin it falls in, numbered as NumPy digitize numbers them. bins = numbers.find_bin_of_each(edges=[0, 10, 20, 50])
 
-        Bin 1 is from the first edge to the second, and so on (NumPy digitize, as R findInterval). bins_include="left
+        Bin 1 is from the first edge to the second, and so on, exactly what NumPy digitize gives (as R findInterval):
+        a bin number is a label, not a position, because digitize keeps 0 for "below the first edge". As a position
+        in Python's counting from 0, bin 1 is counts[0] of count_in_bins. bins_include="left
         edge" puts a number on an edge in the bin that starts there; "right edge" in the bin that ends there. The
         outer edge on the other side belongs to the bin next to it, as in count_in_bins (R findInterval with
         rightmost.closed = TRUE). Numbers outside the edges, and empty ones, get an empty bin. Gives new numbers;
@@ -289,8 +291,8 @@ class NumPyListWords:
         outside = (index == 0) | (index == found.size) | np.isnan(values)
         out = np.where(outside, np.nan, index.astype(float))
         n_out = int(np.count_nonzero(outside & ~np.isnan(values)))
-        print(f"The bin of each of the {values.size} numbers among {found.size - 1} bins, counting from 1 (NumPy "
-              f"digitize, right={BIN_EDGES[bins_include]}, with the outer edge in the bin next to it)"
+        print(f"The bin of each of the {values.size} numbers among {found.size - 1} bins, numbered from 1 as NumPy "
+              f"digitize numbers them (right={BIN_EDGES[bins_include]}, with the outer edge in the bin next to it)"
               + (f"; {amount(n_out)} outside the edges {'has' if n_out == 1 else 'have'} an empty bin." if n_out
                  else "."))
         return self._wrap(out if np.isnan(out).any() else out.astype(np.int64))
@@ -396,11 +398,11 @@ class NumPySharedWords:
     def find_positions_where(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                              is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
                              is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN, show="positions"):
-        """The positions of the numbers that pass a test, from 1. positions = numbers.find_positions_where(is_above=30)
+        """The positions of the numbers that pass a test, from 0 as in Python. positions = numbers.find_positions_where(is_above=30)
 
         The same tests as count_numbers_that (is_above=, is_between=, is_one_of= ...; on yes or no values, the yes).
-        On numbers it gives the positions (NumPy flatnonzero, plus 1). On a grid, grid.find_positions_where(is_above=4)
-        gives a table with a row and a column for each (NumPy argwhere, plus 1), ready for
+        On numbers it gives the positions (NumPy flatnonzero). On a grid, grid.find_positions_where(is_above=4)
+        gives a table with a row and a column for each (NumPy argwhere), ready for
         grid.replace_numbers_where(at_positions=...); show="position in list" gives each one's position in the
         grid's numbers read row by row instead (NumPy flatnonzero). Nothing changes.
         """
@@ -418,15 +420,15 @@ class NumPySharedWords:
             raise choice_error("find_positions_where", "show", show, ["positions", "position in list"])
         cond, words = self._condition_from("find_positions_where", given)
         if cond.ndim == 1 or show == "position in list":
-            found = np.flatnonzero(cond) + 1
+            found = np.flatnonzero(cond)
             print(f"{amount(found.size, 'number')} {words.replace('are ', 'is ', 1) if found.size == 1 else words}, "
-                  f"at the positions {_show_numbers(found)} (NumPy flatnonzero, plus 1: positions count from 1)")
+                  f"at the positions {_show_numbers(found)} (NumPy flatnonzero: positions count from 0, as in Python)")
             from .numbers import Numbers
 
             return Numbers(found.astype(np.int64))
-        found = np.argwhere(cond) + 1
+        found = np.argwhere(cond)
         print(f"{amount(len(found), 'number')} {words.replace('are ', 'is ', 1) if len(found) == 1 else words}; "
-              "their row and column (NumPy argwhere, plus 1: rows and columns count from 1)")
+              "their row and column (NumPy argwhere: rows and columns count from 0, as in Python)")
         return Table(pd.DataFrame({"row": found[:, 0].astype(np.int64), "column": found[:, 1].astype(np.int64)}))
 
     @friendly

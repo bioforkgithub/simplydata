@@ -79,7 +79,7 @@ PARTS = {
               "P": "a symmetric grid with no negative eigenvalues (the stretch)"},
     "ldl": {"L": "a lower triangle with its rows in another order (row order puts it back)",
             "D": "a diagonal grid, with a 2 x 2 square where needed",
-            "row order": "the order of L's rows that makes it a lower triangle (positions from 1)"},
+            "row order": "the order of L's rows that makes it a lower triangle (positions from 0)"},
     "hessenberg": {"H": "zeros below the first diagonal under the main one",
                    "Q": "columns of length 1 at right angles"},
     "qz": {"AA": "almost an upper triangle, from the grid", "BB": "an upper triangle, from the other grid",
@@ -481,7 +481,7 @@ class SolvingWords:
             parts = {"U": u, "P": p}
         elif test_method == "ldl":
             low, d, order = linalg.ldl(values)
-            parts = {"L": low, "D": d, "row order": order + 1}
+            parts = {"L": low, "D": d, "row order": order}
         elif test_method == "hessenberg":
             h, q = linalg.hessenberg(values, calc_q=True)
             parts = {"H": h, "Q": q}
