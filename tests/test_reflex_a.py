@@ -688,3 +688,84 @@ def test_compare_before_and_after_interval_r_parts_at_that_level(needs_r):
                 packages=("exact2x2",))
     assert [mc["effect size 90 % CI low"][0], mc["effect size 90 % CI high"][0]] == pytest.approx(
         list(np.asarray(ci, dtype=float) * 100), rel=1e-9)
+
+
+def _maths_pairs(fast=False):
+    table, _ = _maths(fast)
+    frame = table.as_pandas()
+    return table, frame["hours"].to_numpy(float), frame["marks"].to_numpy(float)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("sides, alternative", [({}, "two-sided"), ({"sides": 1, "higher": "positive"}, "greater")])
+def test_find_correlation_between_interval_is_scipy_at_that_level(fast, sides, alternative, capsys):
+    from scipy import stats
+
+    table, hours, marks = _maths_pairs(fast)
+    got = table.find_correlation_between("hours", "marks", show="result table", interval=90, **sides).as_pandas()
+    want = stats.pearsonr(hours, marks, alternative=alternative).confidence_interval(confidence_level=0.90)
+    assert "95 % CI low" not in got.columns
+    assert got["90 % CI low"][0] == pytest.approx(want.low, rel=1e-12)
+    assert got["90 % CI high"][0] == pytest.approx(want.high, rel=1e-12)
+    assert "90 % CI)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_find_correlation_between_interval_and_interval_by_work_together(fast):
+    import numpy as np
+    from scipy import stats
+
+    table, hours, marks = _maths_pairs(fast)
+    with sdata.hide_answer_lines():
+        got = table.find_correlation_between("hours", "marks", show="result table", interval=90,
+                                             interval_by="bootstrap", resamples=999).as_pandas()
+    want = stats.bootstrap((hours, marks), lambda x, y, axis=-1: stats.pearsonr(x, y, axis=axis).statistic,
+                           n_resamples=999, confidence_level=0.90, method="BCa", paired=True, vectorized=True,
+                           rng=np.random.default_rng(1)).confidence_interval
+    assert got["interval from"][0] == "bootstrap (BCa)"
+    assert got["90 % CI low"][0] == pytest.approx(want.low, rel=1e-9)
+    assert got["90 % CI high"][0] == pytest.approx(want.high, rel=1e-9)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_find_correlation_between_interval_for_each_group(fast):
+    from scipy import stats
+
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("marks").as_pandas()
+        got = sdata.table(frame, fast=fast).find_correlation_between("hours", "marks", for_each_group_in="class",
+                                                                     interval=90).as_pandas()
+    for _, row in got.iterrows():
+        part = frame[frame["class"] == row["class"]]
+        want = stats.pearsonr(part["hours"], part["marks"]).confidence_interval(confidence_level=0.90)
+        assert [row["90 % CI low"], row["90 % CI high"]] == pytest.approx([want.low, want.high], rel=1e-12)
+
+
+@pytest.mark.parametrize("columns, options, said", [
+    (("hours", "marks", "height"), {}, "three or more columns"),
+    (("hours", "marks"), {"allowing_for": "height"}, "ppcor"),
+    (("hours", "marks"), {"show": "covariance"}, "DataFrame.cov()"),
+    (("hours", "marks"), {"test_method": "chatterjee xi"}, "chatterjee xi"),
+    (("hours", "marks"), {"test_method": "spearman", "sides": 1, "higher": "positive"}, "two-sided only"),
+])
+def test_find_correlation_between_interval_stops_kindly(columns, options, said):
+    table = _marks()
+    with pytest.raises(sdata.SimplydataError, match="interval=90 cannot be used here") as stop:
+        table.find_correlation_between(*columns, interval=90, **options)
+    assert said in str(stop.value)
+    with pytest.raises(sdata.SimplydataError, match="such as interval=95"):
+        table.find_correlation_between("hours", "marks", interval=0.95)
+
+
+def test_find_correlation_between_interval_r_parts_at_that_level(needs_r):
+    import numpy as np
+
+    from simplydata._r import r_call
+
+    table, hours, marks = _maths_pairs()
+    with sdata.hide_answer_lines():
+        got = table.find_correlation_between("hours", "marks", test_method="kendall", show="result table",
+                                             interval=90).as_pandas()
+    want = np.asarray(r_call("as.numeric(DescTools::KendallTauB(x, y, conf.level = 0.9))", packages=("DescTools",),
+                             x=hours, y=marks), dtype=float)
+    assert [got["90 % CI low"][0], got["90 % CI high"][0]] == pytest.approx(list(want[1:3]), rel=1e-9)

@@ -3341,7 +3341,7 @@ class SummaryWords:
     def find_correlation_between(self, *columns, test_method="pearson", show="r", sides=2, higher=None, lower=None,
                                  alternative=None, p_value_by="formula", interval_by=None, shuffles=9999, resamples=9999,
                                  with_seed=1, allowing_for=None, rows_back=None, sorted_by=None,
-                                 empty_cells="leave out", prior_width="medium", for_each_group_in=None):
+                                 empty_cells="leave out", prior_width="medium", for_each_group_in=None, interval=95):
         """How strongly columns of numbers go up or down together, from -1 to 1.
 
         table = sdata.get_example("marks")
@@ -3403,15 +3403,24 @@ class SummaryWords:
         for_each_group_in="class" (two columns) gives one row per group, the group column first, then the columns
         of show="result table" (SciPy pearsonr, spearmanr or kendalltau in each group, as R cor.test() on each
         group); a group with too few rows is left out with a note.
+        interval=90 sets the level of the interval of r (95 by default), as on compare_risks; interval_by= still
+        chooses how it is found, and the two work together. Pearson: SciPy pearsonr confidence_interval(
+        confidence_level=); Spearman and Kendall: R DescTools conf.level =; interval_by="bootstrap": SciPy bootstrap
+        confidence_level=; empty_cells="multiple imputation": R miceadds::micombine.cor(conf.level =). The column
+        names follow it ("90 % CI low"). Where there is no interval (three or more columns, allowing_for=, rows_back=,
+        show="covariance", the link measures, test_method="bayesian") interval= stops and says why.
         A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
+        from .stat_tests import _interval_level, _no_interval
+
+        level = _interval_level(step, interval, 'table.find_correlation_between("hours", "marks", interval=90)')
         if for_each_group_in is not None:
             return self._correlation_groups(step, columns, for_each_group_in, dict(
                 test_method=test_method, show=show, sides=sides, higher=higher, lower=lower, alternative=alternative,
                 p_value_by=p_value_by, interval_by=interval_by, shuffles=shuffles, resamples=resamples,
                 with_seed=with_seed, allowing_for=allowing_for, rows_back=rows_back, sorted_by=sorted_by,
-                empty_cells=empty_cells, prior_width=prior_width))
+                empty_cells=empty_cells, prior_width=prior_width, interval=interval))
         if isinstance(test_method, str) and test_method.strip().lower() in CORRELATION_METHODS + ("bayesian",):
             test_method = test_method.strip().lower()  # capitals do not matter, as in compare_spreads_of
         names = []
@@ -3435,7 +3444,8 @@ class SummaryWords:
                 ("lower=", lower, None), ("alternative=", alternative, None), ("p_value_by=", p_value_by, "formula"),
                 ("interval_by=", interval_by, None), ("shuffles=", shuffles, 9999), ("resamples=", resamples, 9999),
                 ("allowing_for=", allowing_for, None), ("rows_back=", rows_back, None),
-                ("sorted_by=", sorted_by, None), ("empty_cells=", empty_cells, "leave out")])
+                ("sorted_by=", sorted_by, None), ("empty_cells=", empty_cells, "leave out"),
+                ("interval=", interval, 95)])
         if rows_back is not None or sorted_by is not None:
             if rows_back is None:
                 raise SimplydataError(f"{step}() uses sorted_by= with rows_back= (the cross-correlation); "
@@ -3447,6 +3457,7 @@ class SummaryWords:
             if _plain_name(test_method) != "pearson" or _plain_name(show) != "r":
                 raise SimplydataError(f"{step}() with rows_back= gives the cross-correlation, which is "
                                       'Pearson\'s r (as R ccf()); leave out test_method= and show=.')
+            _no_interval(level, "the cross-correlation (as R ccf()) gives r for each shift, without intervals")
             return self._cross_correlation(step, names, rows_back, sorted_by)
         if isinstance(test_method, str) and test_method.strip().lower() in CORRELATION_ALIASES:
             test_method = CORRELATION_ALIASES[test_method.strip().lower()]
@@ -3464,7 +3475,7 @@ class SummaryWords:
                 raise SimplydataError("Give each column once.")
             from .imputation_more import correlation_imputed
 
-            found = correlation_imputed(self, step, names, _plain_name(test_method), with_seed)
+            found = correlation_imputed(self, step, names, _plain_name(test_method), with_seed, level)
             if found is not None:
                 return found
         shown = _plain_name(show)
@@ -3481,6 +3492,8 @@ class SummaryWords:
                                       "test_method=, sides=, higher=, p_value_by=, interval_by= and allowing_for=.\n"
                                       'For example:  table.find_correlation_between("hours", "marks", "height", '
                                       'show="covariance")')
+            _no_interval(level, 'show="covariance" gives the covariance table (pandas DataFrame.cov()), without '
+                                "intervals")
             return self._covariance_table(step, self._number_frame(step, names), names)
         if len(set(names)) < len(names):
             if len(names) == 2:
@@ -3528,18 +3541,27 @@ class SummaryWords:
             if alt != "two-sided" or p_value_by != "formula" or interval_by is not None:
                 raise SimplydataError("allowing_for= gives the two-sided partial correlation; leave out sides=, "
                                       "p_value_by= and interval_by=.")
+            _no_interval(level, "the partial correlation (R ppcor::pcor.test()) gives no interval")
             return self._partial_correlation(step, self._number_frame(step, names + [allowing_for]), names[0],
                                              names[1], allowing_for, test_method,
                                              result_table=shown == "result table")
         frame = self._number_frame(step, names)
         if test_method in LINK_METHODS:
+            _no_interval(level, f'test_method="{test_method}" gives the measure and a p-value (SciPy), without an '
+                                "interval")
             return self._link_measure(step, frame, names[0], names[1], test_method, with_seed)
         if test_method in ORDINAL_METHODS:
-            return self._ordinal_association(step, frame, names[0], names[1], test_method)
+            return self._ordinal_association(step, frame, names[0], names[1], test_method, level)
         if len(names) == 2:
+            if (test_method != "pearson" and alt != "two-sided" and interval_by is None):
+                _no_interval(level, f"the interval of {METHOD_NAMES[test_method]} (R DescTools) is two-sided only, so "
+                                    'a one-sided test has none; interval_by="bootstrap" gives one')
             return self._one_correlation(step, frame, names[0], names[1], test_method, alt, up,
                                          p_value_by=p_value_by, interval_by=interval_by, shuffles=shuffles,
-                                         resamples=resamples, seed=with_seed, result_table=shown == "result table")
+                                         resamples=resamples, seed=with_seed, result_table=shown == "result table",
+                                         level=level)
+        _no_interval(level, "a correlation table of three or more columns gives r and p-values, without intervals; "
+                            "give two columns for r with its interval")
         return self._correlation_table(step, frame, names, test_method, shown)
 
     def _correlation_groups(self, step, columns, for_each, options):
@@ -3675,7 +3697,7 @@ class SummaryWords:
 
     def _one_correlation(self, step, frame, column_a, column_b, method, alternative="two-sided", up=None,
                          p_value_by="formula", interval_by=None, shuffles=9999, resamples=9999, seed=1,
-                         result_table=False):
+                         result_table=False, level=95):
         how_p = []
         r, p, n = self._correlate(step, frame, column_a, column_b, method, alternative, notes=how_p,
                                   need_p=p_value_by != "shuffling")
@@ -3688,7 +3710,8 @@ class SummaryWords:
         extra, interval = [], ""
         low = high = math.nan
         if interval_by is None:
-            interval, note, low, high = self._correlation_interval(frame, column_a, column_b, method, alternative)
+            interval, note, low, high = self._correlation_interval(frame, column_a, column_b, method, alternative,
+                                                                   level)
             if note:
                 extra.append(note)
         if p_value_by != "shuffling":
@@ -3706,10 +3729,10 @@ class SummaryWords:
                 p = found["p"]
                 extra.append(f"The p-value comes from shuffling: {found['words']} (SciPy permutation_test).")
             if interval_by == "bootstrap":
-                low, high, words, note = bootstrap_interval((x, y), statistic, 95, "bca", resamples, seed,
+                low, high, words, note = bootstrap_interval((x, y), statistic, level, "bca", resamples, seed,
                                                             paired=True, vectorized=vectorized,
                                                             step="find_correlation_between")
-                interval = f"; values from {_num(low)} to {_num(high)} fit the data (95 % bootstrap CI)"
+                interval = f"; values from {_num(low)} to {_num(high)} fit the data ({level:g} % bootstrap CI)"
                 extra.append(f"The interval is a {words}.")
                 if note:
                     extra.append(note)
@@ -3738,7 +3761,7 @@ class SummaryWords:
             return ResultNumber(r, f'table.find_correlation_between("{column_a}", "{column_b}"{method_part})')
         tested = {"two-sided": "both directions", "greater": "positive only", "less": "negative only"}
         data = {"column 1": [column_a], "column 2": [column_b], "method": [name], "r": [float(r)],
-                "95 % CI low": [float(low)], "95 % CI high": [float(high)],
+                f"{level:g} % CI low": [float(low)], f"{level:g} % CI high": [float(high)],
                 "interval from": ["bootstrap (BCa)" if interval_by == "bootstrap" else
                                   ("formula" if not math.isnan(low) else "none")],
                 "p-value": [float(p)], "p-value from": ["shuffling" if p_value_by == "shuffling" else "formula"],
@@ -3747,7 +3770,7 @@ class SummaryWords:
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     @staticmethod
-    def _correlation_interval(frame, column_a, column_b, method, alternative):
+    def _correlation_interval(frame, column_a, column_b, method, alternative, level=95):
         """("; values from A to B fit the data (95 % CI)", note): Pearson from SciPy pearsonr; Spearman and Kendall
         from R DescTools (SpearmanRho: Fisher's z; KendallTauB: its asymptotic standard error); Somers' d and gamma
         from R DescTools (asymptotic)."""
@@ -3759,28 +3782,29 @@ class SummaryWords:
         pairs = frame.select(column_a, column_b).drop_nulls()
         x, y = (pairs[c].to_numpy().astype(float) for c in (column_a, column_b))
         if method == "pearson":
-            ci = stats.pearsonr(x, y, alternative=alternative).confidence_interval(0.95)
+            ci = stats.pearsonr(x, y, alternative=alternative).confidence_interval(level / 100)
             kind = "" if alternative == "two-sided" else "one-sided "
-            return (f"; values from {_interval_words(ci.low, ci.high)} fit the data ({kind}95 % CI)", "",
+            return (f"; values from {_interval_words(ci.low, ci.high)} fit the data ({kind}{level:g} % CI)", "",
                     float(ci.low), float(ci.high))
         if alternative != "two-sided":
             return "", "", math.nan, math.nan
-        code = {"spearman": "DescTools::SpearmanRho(x, y, conf.level = 0.95)",
-                "kendall": "DescTools::KendallTauB(x, y, conf.level = 0.95)",
-                "somers": 'DescTools::SomersDelta(x, y, direction = "column", conf.level = 0.95)',
-                "gamma": "DescTools::GoodmanKruskalGamma(x, y, conf.level = 0.95)"}[method]
+        code = {"spearman": "DescTools::SpearmanRho(x, y, conf.level = lv)",
+                "kendall": "DescTools::KendallTauB(x, y, conf.level = lv)",
+                "somers": 'DescTools::SomersDelta(x, y, direction = "column", conf.level = lv)',
+                "gamma": "DescTools::GoodmanKruskalGamma(x, y, conf.level = lv)"}[method]
         try:
             found = np.asarray(r_call(f"as.numeric({code})", packages=("DescTools",),
-                                      what=f"the 95 % interval of {METHOD_NAMES[method]} (R DescTools)", x=x, y=y),
+                                      what=f"the {level:g} % interval of {METHOD_NAMES[method]} (R DescTools)", x=x,
+                                      y=y, lv=level / 100),
                                dtype=float)
         except RMissing:
             if method in ("somers", "gamma"):
                 raise
-            return "", (f"Note: the 95 % interval of {METHOD_NAMES[method]} comes from the R package DescTools, which "
+            return "", (f"Note: the {level:g} % interval of {METHOD_NAMES[method]} comes from the R package DescTools, which "
                         'is not ready here; interval_by="bootstrap" gives a bootstrap interval in Python, or: pip install '
                         '"simplydata[r]", install R, then in R install.packages("DescTools").'), math.nan, math.nan
         how = "Fisher's z" if method == "spearman" else "asymptotic standard error"
-        return (f"; values from {_num(found[1])} to {_num(found[2])} fit the data (95 % CI, {how}, R DescTools)", "",
+        return (f"; values from {_num(found[1])} to {_num(found[2])} fit the data ({level:g} % CI, {how}, R DescTools)", "",
                 float(found[1]), float(found[2]))
 
     def _link_measure(self, step, frame, column_a, column_b, method, seed):
@@ -3836,7 +3860,7 @@ class SummaryWords:
         print(f"It measures {meaning}. Method: {how}; chosen with test_method=.")
         return value
 
-    def _ordinal_association(self, step, frame, column_a, column_b, method):
+    def _ordinal_association(self, step, frame, column_a, column_b, method, level=95):
         """Somers' d (of the second column given the first) or Goodman and Kruskal's gamma, with the 95 % interval
         from R DescTools (SciPy somersd gives the same d, but no interval; gamma has no Python function)."""
         pairs = frame.select(column_a, column_b).drop_nulls()
@@ -3848,10 +3872,10 @@ class SummaryWords:
         from .stat_tests import _num
 
         x, y = (pairs[c].to_numpy().astype(float) for c in (column_a, column_b))
-        code = ('DescTools::SomersDelta(x, y, direction = "column", conf.level = 0.95)' if method == "somers" else
-                "DescTools::GoodmanKruskalGamma(x, y, conf.level = 0.95)")
-        found = np.asarray(r_call(f"as.numeric({code})", packages=("DescTools",),
-                                  what=f"{METHOD_NAMES[method]} with its 95 % interval (R DescTools)",
+        code = ('DescTools::SomersDelta(x, y, direction = "column", conf.level = lv)' if method == "somers" else
+                "DescTools::GoodmanKruskalGamma(x, y, conf.level = lv)")
+        found = np.asarray(r_call(f"as.numeric({code})", packages=("DescTools",), lv=level / 100,
+                                  what=f"{METHOD_NAMES[method]} with its {level:g} % interval (R DescTools)",
                                   python_note="SciPy somersd gives Somers' d without an interval; Python has no gamma"
                                   if method == "somers" else "Python has no Goodman-Kruskal gamma", x=x, y=y),
                            dtype=float)
@@ -3863,7 +3887,7 @@ class SummaryWords:
         verdict = ("the interval leaves out 0, so the data show a link" if low > 0 or high < 0 else
                    "the interval includes 0, so the data cannot tell whether there is a link")
         print(f'{METHOD_NAMES[method]} between "{column_a}" and "{column_b}" = {_num(value)} ({len(x)} rows; values '
-              f"from {_num(low)} to {_num(high)} fit the data, 95 % CI): {verdict}.")
+              f"from {_num(low)} to {_num(high)} fit the data, {level:g} % CI): {verdict}.")
         r_name = 'SomersDelta(direction = "column")' if method == "somers" else "GoodmanKruskalGamma()"
         print(f"It is {meaning}. Method: R DescTools::{r_name}.")
         return value

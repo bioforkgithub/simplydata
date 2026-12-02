@@ -65,6 +65,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent
   (R `exact2x2::mcnemarExactDP(conf.level =)`); the column names follow the level. Tests whose parent gives
   no interval or fixes its level stop and say why. Default 95 unchanged. Owner's decision 2026-12-02 (rank 19).
+- `find_correlation_between(interval=90)` sets the level of the interval of r, also with `interval_by="bootstrap"`
+  (the two work together) and `for_each_group_in=`: SciPy `pearsonr(...).confidence_interval(confidence_level=)`, R
+  DescTools `conf.level =` (Spearman, Kendall, Somers' d, gamma), SciPy `bootstrap(confidence_level=)` and R
+  `miceadds::micombine.cor(conf.level =)`. Paths without an interval stop and say why. Owner's decision 2026-12-02 (rank 19).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
