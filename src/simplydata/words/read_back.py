@@ -123,6 +123,27 @@ class ReadBackWords:
 
     @friendly
     def undo(self: _Same) -> _Same:
+        """Take the last step back; redo() puts it back again. chart.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: chart.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_steps', '_settings'), lambda: ReadBackWords._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). chart.redo()
+
+        As in every editor: chart.undo() then chart.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_steps', '_settings'), "chart")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take the last step back. chart.undo()
 
         The last word you used on the chart is taken back, whatever it changed (a layer, a title, the style,

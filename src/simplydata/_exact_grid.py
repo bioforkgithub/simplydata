@@ -196,6 +196,27 @@ class ExactGrid(ExactGridSteps):
 
     @friendly
     def undo(self):
+        """Take the last step back; redo() puts it back again. grid.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: grid.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from ._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_matrix',), lambda: ExactGrid._undo_now(self))
+
+    @friendly
+    def redo(self):
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). grid.redo()
+
+        As in every editor: grid.undo() then grid.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from ._redo import redo
+
+        return redo(self, ('_matrix',), "exact grid")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take back the last step that changed the exact grid. grid.undo()"""
         if not self._history:
             raise SimplydataError("There is no step to undo.")

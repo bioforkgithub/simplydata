@@ -274,7 +274,7 @@ class BaseTable:
         "values_at": "find_values_at",
         "show_first": "show_first_rows", "show_last": "show_last_rows", "count_empty": "count_empty_cells_in",
         "remove_empty_rows": "remove_rows_with_empty_cells_in", "fill_empty": "fill_empty_cells_in",
-        "fit_straight_line": "fit_line", "compare_to_random_order": "check_if_random_order",
+        "fit_straight_line": "fit_line", "compare_to_random_order": "check_random_order",
         "column_names": "get_column_names", "column": "get_column", "row": "get_row", "cell_at": "get_cell_at",
         "keep_rows": "keep_rows_where", "remove_rows": "remove_rows_where",
         "count_empty_cells": "count_empty_cells_in",
@@ -291,7 +291,12 @@ class BaseTable:
         "chart": "start_chart", "compare_averages": "compare_averages_of",
         "compare_each_pair": "compare_each_pair_of", "compare_before_after": "compare_before_and_after",
         "compare_counts": "compare_counts_of", "compare_spreads": "compare_spreads_of",
-        "compare_shapes": "compare_shapes_of", "check_random_order": "check_if_random_order",
+        "compare_shapes": "compare_shapes_of",
+        # reflex names #16 (Manish 2026-12-02): check_if_ words answer True or False; the runs test gives a table
+        "check_if_random_order": "check_random_order",
+        # reflex names #20 (Manish 2026-12-02): the noun words start with find_, as their siblings
+        "rate_of": "find_rate_of", "agreement_between": "find_agreement_between",
+        "limits_of_agreement": "find_limits_of_agreement", "reliability_of": "find_reliability_of",
         "compare_matched": "compare_matched_columns", "model_averages_of": "find_model_averages_of",
         "check_model": "check_model_of", "show_rows_that_pull": "show_rows_that_pull_model",
         "principal_components_of": "find_principal_components_of",
@@ -386,6 +391,27 @@ class BaseTable:
     # ------------------------------------------------------------------ history words
     @friendly
     def undo(self: _Same) -> _Same:
+        """Take the last step back; redo() puts it back again. table.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: table.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_frame', '_line_run'), lambda: BaseTable._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). table.redo()
+
+        As in every editor: table.undo() then table.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_frame', '_line_run'), "table")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take back the last line of your code: every step it made on the table. table.undo()
 
         A chain such as table.keep_rows_where(...).sort_by(...) is one line, so one undo() takes back both steps

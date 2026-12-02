@@ -377,6 +377,8 @@ class BaseNumbers:
     _noun = "numbers"
     # Old names that still work for one release (with a note the first time): old -> new.
     _OLD_WORDS = {"count_empty": "count_empty_numbers", "done": "as_numpy",
+                  # reflex names #23 (Manish 2026-12-02): the pair turn_into_log_odds / turn_into_chances
+                  "take_log_odds": "turn_into_log_odds",
                   "number_at": "get_number_at", "power": "raise_to_power", "square_root": "take_square_root",
                   "absolute_value": "take_absolute_value", "log": "take_log", "exp": "take_exp",
                   "replace_numbers": "replace_each_number_that", "average": "find_average",
@@ -515,6 +517,27 @@ class BaseNumbers:
     # ------------------------------------------------------------------ history words
     @friendly
     def undo(self: _Same) -> _Same:
+        """Take the last step back; redo() puts it back again. numbers.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: numbers.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_values', '_time_step'), lambda: BaseNumbers._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). numbers.redo()
+
+        As in every editor: numbers.undo() then numbers.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_values', '_time_step'), "set of numbers")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take the last step back. numbers.undo()"""
         if not self._history:
             print(f"Nothing to undo: these {self._noun} have no steps yet.")

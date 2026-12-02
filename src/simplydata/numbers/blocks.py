@@ -105,7 +105,28 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def undo(self: _Same) -> _Same:
-        """Take the last step back; the directions come back with the numbers. block.undo()"""
+        """Take the last step back; redo() puts it back again. block.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: block.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), lambda: NumberBlock._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+
+        As in every editor: block.undo() then block.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), "block")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
+        """Take the last step back; the directions come back with the numbers."""
         if not self._history:
             print("Nothing to undo: this block has no steps yet.")
             return self
@@ -1540,7 +1561,28 @@ class FileBlock(NumberBlock):
 
     @friendly
     def undo(self: _Same) -> _Same:
-        """Take the last step back; the directions come back with the numbers. block.undo()"""
+        """Take the last step back; redo() puts it back again. block.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: block.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), lambda: FileBlock._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+
+        As in every editor: block.undo() then block.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), "block")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
+        """Take the last step back; the directions come back with the numbers."""
         if self._history and _is_xarray(self._history[-1][1]):
             what, before, _, (names, named, labels) = self._history.pop()
             object.__setattr__(self, "_lazy", before)
@@ -1550,7 +1592,7 @@ class FileBlock(NumberBlock):
             object.__setattr__(self, "_labels", dict(labels))
             print(f"Undone: {what}")
             return self
-        return NumberBlock.undo(self)
+        return NumberBlock._undo_now(self)
 
     @friendly
     def start_again(self: _Same) -> _Same:
