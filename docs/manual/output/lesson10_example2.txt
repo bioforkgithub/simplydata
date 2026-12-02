@@ -1,5 +1,6 @@
 Kept 9 of 36 rows where month_number is between 6 and 8 (both included). The table was changed (table.undo() takes it back).
 Removed 3 of 9 rows where city is "Frostby". 6 rows left. The table was changed (table.undo() takes it back).
+Renamed "temperature" to "temp".
 simplydata table: 6 rows, 5 columns
   month  month_number        city  temp  rain
 0   Jun             6   Sunnyvale  24.0    40

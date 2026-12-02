@@ -1,4 +1,5 @@
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Groups in "result": "below 60": 7 rows, "60 or more": 11 rows.
 Comparing how often each "result" turns up in each "class" (2 x 3 table, 18 rows): Cramer's V = 0.426 (unadjusted; 95 % CI 0 to 0.841; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE) with a two-sided interval; effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V, with a one-sided interval.
 If "result" and "class" were truly unrelated, differences this big or bigger would turn up in about 19 of 100 studies like this one (p = 0.195). This does not show that they are unrelated.
 Test: chi-square test of independence (chi-square = 3.27, df = 2), the usual test for counts.

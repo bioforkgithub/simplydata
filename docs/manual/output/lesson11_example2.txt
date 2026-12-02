@@ -1,3 +1,4 @@
+Removed extra spaces in "name": 2 cells changed.
 Replaced 1 cell in name.
 Note: 1 cell could not become numbers and is now empty, for example: "unknown"
 height is now numbers.
