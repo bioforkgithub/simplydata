@@ -250,7 +250,7 @@ def test_scipy_result_attributes():  # SciPy s03.06, s02.44, s11.14, s13.09
     for result, habit, said in [(smallest, "x", '"a" and "b" columns'), (smallest, "fun", '"smallest value" column'),
                                 (path, "t", '"time" column'), (path, "y", '"N" column'),
                                 (test, "pvalue", '"p-value" column'),
-                                (interval, "confidence_interval", '"median of x 95 % CI low"')]:
+                                (interval, "confidence_interval", '"x 95 % CI low"')]:
         with pytest.raises(MissingWordError) as info:
             getattr(result, habit)
         assert said in str(info.value), (habit, str(info.value))

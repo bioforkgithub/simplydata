@@ -1575,7 +1575,7 @@ ENTRIES += [
                 list(est = coef(m), se = survey::SE(m), low = ci[1], df = survey::degf(d))
             """,
             "Python": """
-                {"average of score_2000": est, "standard error": se, "average of score_2000 95 % CI low": low,
+                {"score_2000": est, "standard error": se, "score_2000 95 % CI low": low,
                  "degrees of freedom": df}
             """,
         },
@@ -1589,7 +1589,7 @@ ENTRIES += [
         """,
         r_packages=("survey",),
         compare="result",
-        fields=("average of score_2000", "standard error", "average of score_2000 95 % CI low", "degrees of freedom"),
+        fields=("score_2000", "standard error", "score_2000 95 % CI low", "degrees of freedom"),
         tolerance=1e-9,
         choices=("a stratum with only one cluster is centred at the overall average (survey.lonely.psu = \"adjust\"); "
                  "survey's own default stops with an error.",

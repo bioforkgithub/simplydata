@@ -3999,8 +3999,8 @@ LESSONS = [
                 ("table.show_first_rows()", "Show the first rows. With nothing in the brackets you "
                                             "get 5."),
                 ('table.count_each("fruit")', "For each fruit: in how many rows it comes up. It says "
-                                              "the answer in a sentence, and gives back a small table "
-                                              "that also has the percent of all the rows."),
+                                              "the answer in a sentence, and gives back a small table; "
+                                              "in_percent=True adds the percent of all the rows."),
                 ('table.count_each("shop")', "The same for each shop."),
             ]),
             ("sdata.table can read many files at once. Here we first save two small files, then "
@@ -4575,8 +4575,8 @@ LESSONS = [
             "real, and how big is it?",
             "Every summary skips empty cells and says how many it skipped. find_summary_of can also show "
             '"variance", "standard error", "confidence interval", "range" and "interquartile range".',
-            'More: find_percentile_of("price", 90, weights="count") and find_median_of(..., weights="count") count '
-            'each row as often as its weight (weight_kind="analytic" for sampling weights); '
+            'More: find_percentile_of("price", 90, weights="count") and find_median_of(..., weights="count") weigh '
+            'each row by its weight (NumPy\'s weighted rule; weight_kind="frequency" repeats each row instead); '
             'find_correlation_between("hours", "marks", "height", show="covariance") gives the covariances, the '
             "correlations with units.",
         ],

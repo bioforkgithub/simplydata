@@ -280,7 +280,9 @@ class SurveyWords:
         y = self._survey_values(column)
         found = survey_r.estimate(design, len(self._frame), what, y=y, g=g,
                                   q=None if percent is None else percent / 100)
-        name = f"{label} of {column}"
+        # the value column keeps the column's name (rank 26 extended, owner 2026-12-02), as without a survey design;
+        # a column with the name of one of this table's own columns keeps the long name
+        name = column if column not in ("standard error", "degrees of freedom") else f"{label} of {column}"
         data = {} if group is None else {group: found["grp"]}
         data.update({name: found["est"], "standard error": found["se"], f"{name} 95 % CI low": found["low"],
                      f"{name} 95 % CI high": found["high"], "degrees of freedom": [found["df"]] * len(found["est"])})

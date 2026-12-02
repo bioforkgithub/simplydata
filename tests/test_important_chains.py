@@ -669,7 +669,8 @@ COUNT_EACH = {"school": "class", "clinic": "age_group", "fruit": "fruit", "marks
     for n in COUNT_EACH for e in ENGINES])
 def test_count_each_then_sort_then_top_rows(name, engine):
     column = COUNT_EACH[name]
-    got = frame(start(name, engine).count_each(column).sort_by("count", biggest_first=True).keep_first_rows(3))
+    got = frame(start(name, engine).count_each(column, in_percent=True)  # owner, 2026-12-02, rank 11
+                .sort_by("count", biggest_first=True).keep_first_rows(3))
     counts = example(name)[column].value_counts()
     assert list(got.columns) == [column, "count", "percent"]
     assert got["count"].tolist() == counts.head(3).tolist()
@@ -694,23 +695,23 @@ def test_several_measures_per_group_then_sort_then_top_rows(name, engine):
     want = example(name).groupby(group)[value].agg(list(ALL_MEASURES.values()))
     want.columns = list(ALL_MEASURES)
     want = want.reset_index().sort_values("average", ascending=False, kind="stable").head(top)
-    assert list(got.columns) == ["column", group, *ALL_MEASURES]
+    assert list(got.columns) == [group, "column", *ALL_MEASURES]  # group first (owner, 2026-12-02, rank 7)
     assert set(got["column"]) == {value}
     same_frame(got.drop(columns="column"), want)
 
 
 @pytest.mark.parametrize("name, engine", [
     pytest.param(n, e, id=chain_id(n, f'count_different_values_in(per {TABLES[n]["group"]})',
-                                   'sort_by("different values", biggest_first)', e))
+                                   f'sort_by("{ {"marks": "name", "school": "pupil"}[n]}", biggest_first)', e))
     for n in ("marks", "school") for e in ENGINES])
 def test_count_different_values_per_group_then_sort(name, engine):
     group = TABLES[name]["group"]
     column = {"marks": "name", "school": "pupil"}[name]
     got = start(name, engine).count_different_values_in(column, for_each_group_in=group) \
-        .sort_by("different values", biggest_first=True)
-    want = example(name).groupby(group)[column].nunique().rename("different values").reset_index() \
-        .sort_values("different values", ascending=False, kind="stable")
-    same_summary(got, want, [group], "different values")
+        .sort_by(column, biggest_first=True)  # owner, 2026-12-02, rank 34: the count keeps the column's name
+    want = example(name).groupby(group)[column].nunique().reset_index() \
+        .sort_values(column, ascending=False, kind="stable")
+    same_summary(got, want, [group], column)
 
 
 # ================================================================ 10. a part of a date -> group -> summarise
@@ -967,8 +968,10 @@ def test_summary_of_several_columns_with_several_measures(engine):
     got = frame(start("school", engine).find_summary_of(["hours", "sleep"], show=["average", "count"],
                                                         for_each_group_in="class"))
     long = example("school").melt(id_vars=["class"], value_vars=["hours", "sleep"], var_name="column")
-    want = long.groupby(["column", "class"])["value"].agg(["mean", "count"]).reset_index() \
+    # rows group first, then column (owner, 2026-12-02); "hours" and "sleep" sort as they are given
+    want = long.groupby(["class", "column"])["value"].agg(["mean", "count"]).reset_index() \
         .rename(columns={"mean": "average"})
+    want = want[["class", "column", "average", "count"]]  # group first (owner, 2026-12-02, rank 7)
     same_frame(got, want)
 
 

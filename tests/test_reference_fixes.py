@@ -74,7 +74,7 @@ def test_a8_percentile_interval_is_thompsons_and_says_so(capsys):
     # 0.25, method = "exact") gives (4, 14): another pair of order statistics, both exact
     kept = np.array([v for v in ozone if v is not None], dtype=float)
     ci = stats.quantile_test(kept, q=11, p=0.25).confidence_interval(0.95)
-    assert (got["percentile 25 of Ozone 95 % CI low"], got["percentile 25 of Ozone 95 % CI high"]) == (ci.low, ci.high)
+    assert (got["Ozone 95 % CI low"], got["Ozone 95 % CI high"]) == (ci.low, ci.high)  # owner, 2026-12-02, rank 26
     assert (ci.low, ci.high) == (4, 16)
     out = capsys.readouterr().out
     assert "Thompson's interval" in out and 'DescTools::QuantileCI(method = "exact") picks another pair' in out

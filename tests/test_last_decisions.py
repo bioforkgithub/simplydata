@@ -55,7 +55,7 @@ def test_words_with_several_measures_keep_their_measure_names():
     table, _ = _school()
     summary = table.find_summary_of(["hours", "marks"], for_each_group_in="class", show=["average", "count"])
     interval = table.find_average_of("marks", for_each_group_in="class", interval=95)
-    assert "average of marks 95 % CI low" in interval.get_column_names()
+    assert "marks 95 % CI low" in interval.get_column_names()  # owner, 2026-12-02, rank 26
     assert summary.get_column_names() != ["class", "hours", "marks"]
 
 

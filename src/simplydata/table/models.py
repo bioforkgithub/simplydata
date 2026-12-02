@@ -125,6 +125,9 @@ ROWS_PER_EFFECT = 10
 OVERDISPERSION = 1.5
 COMMON_YES_SHARE = 0.10  # above this share of yes, the odds ratio note (S3a-L6)
 Z95 = 1.959963984540054
+# explain(interval=) on a path whose interval is not set by it (it keeps its parent's 95 % or has none)
+_EXPLAIN_LEVEL_FIXED = "interval= sets the level of the Wald, profile and bootstrap intervals of the usual models; {} " \
+                       "gives its intervals at 95 % here"
 YES_NO_PAIRS = (("yes", "no"), ("true", "false"), ("1", "0"), ("1.0", "0.0"), ("y", "n"))
 EXAMPLE = 'with sdata.get_example("school"): table.explain("marks", using=["hours", "breakfast"])'
 INTERCEPT = "(intercept)"
@@ -919,15 +922,18 @@ class ModelWords:
             satt = fit["satt"]
             return dict(beta=beta, se=se, stat=stat, p=satt["p"], low=satt["low"], high=satt["high"], name="t",
                         df=satt["df"])
+        level = model.get("level", 95)  # interval=: the same rule at that level (statsmodels conf_int(alpha=))
+        upper = 0.975 if level == 95 else 0.5 + level / 200
+        z = Z95 if level == 95 else float(stats.norm.ppf(upper))
         if kind == "lm" or (kind in ("quasipoisson", "gamma", "quasibinomial") and not fit.get("robust")):
             df = float(fit["df"])
             p = 2 * stats.t.sf(np.abs(stat), df)
-            q = float(stats.t.ppf(0.975, df)) if kind == "lm" else Z95  # quasi-Poisson: R confint.default()
+            q = float(stats.t.ppf(upper, df)) if kind == "lm" else z  # quasi-Poisson: R confint.default()
             low, high = beta - q * se, beta + q * se
             name, dfs = "t", np.full(len(beta), df)
         else:
             p = 2 * stats.norm.sf(np.abs(stat))
-            low, high = beta - Z95 * se, beta + Z95 * se
+            low, high = beta - z * se, beta + z * se
             name, dfs = "z", np.full(len(beta), math.nan)
         if fit.get("lr_p") is not None:  # p_value_by="likelihood ratio": R drop1(m, test = "LRT") where it gives one
             done = np.isfinite(fit["lr_p"])
@@ -1033,6 +1039,7 @@ class ModelWords:
         if model.get("thing") == "the chance of yes":
             effect = "risk ratio"
         ratio = effect != "effect" and not model.get("link")
+        ci = f'{model.get("level", 95):g} % CI'
         rows = []
         for j, label in enumerate(model["labels"]):
             if self._is_curve(model, j):  # with_knots=: the curve's own columns mean little; its whole test is below
@@ -1040,10 +1047,10 @@ class ModelWords:
             b, low, high = (float(coef["beta"][j]), float(coef["low"][j]), float(coef["high"][j]))
             row = {"term": label}
             if ratio:
-                row.update({effect: _exp(b), "95 % CI low": _exp(low), "95 % CI high": _exp(high),
+                row.update({effect: _exp(b), f"{ci} low": _exp(low), f"{ci} high": _exp(high),
                             f"log {effect}": b})
             else:
-                row.update({effect: b, "95 % CI low": low, "95 % CI high": high})
+                row.update({effect: b, f"{ci} low": low, f"{ci} high": high})
             row.update({"standard error": float(coef["se"][j]),
                         "statistic name": coef["name"] if isinstance(coef["name"], str) else str(coef["name"][j]),
                         "statistic": float(coef["stat"][j]), "degrees of freedom": float(coef["df"][j]),
@@ -1096,6 +1103,7 @@ class ModelWords:
         parts = model["parts_of"][j]
         words = _p_clause(p)
         spread = model.get("standardised") or {}
+        ci = f'{model.get("level", 95):g} % CI'
         if spread:  # show="standardised effects": each number column per standard deviation
             return ModelWords._standardised_sentence(model, j, beta, low, high, words)
         has_groups = any(model["kinds"][v] == "group" for v in model["variables"])
@@ -1114,7 +1122,7 @@ class ModelWords:
                 what += f' per 1 of "{model["time"]}"'
             return f"  intercept: {_num(_exp(beta))}, the {what} when every number column is 0{at_base}."
         if outcome == "numbers":
-            interval = f"95 % CI {_num(low)} to {_num(high)}"
+            interval = f"{ci} {_num(low)} to {_num(high)}"
             if len(parts) == 1 and parts[0][1] is None:
                 name = parts[0][0]
                 more = "more" if beta >= 0 else "less"
@@ -1136,7 +1144,7 @@ class ModelWords:
                      "identity": f'the expected "{column}"', "sqrt": "the square root of the expected count",
                      "inverse": f'1 / the expected "{column}"', "log": f'the log of the expected "{column}"'}[
                 model["link"]]
-            interval = f"95 % CI {_num(low)} to {_num(high)}"
+            interval = f"{ci} {_num(low)} to {_num(high)}"
             if len(parts) == 1 and parts[0][1] is None:
                 return (f'  {parts[0][0]}: each 1 more "{parts[0][0]}" changes {scale} by {_num(beta)} ({interval}); '
                         f"{words}.")
@@ -1144,7 +1152,7 @@ class ModelWords:
         if model.get("time"):
             thing = "the rate (count per time)"
         ratio = _exp(beta)
-        interval = f"95 % CI {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
         if len(parts) == 1 and parts[0][1] is None:
             name = parts[0][0]
             return f'  {name}: each 1 more "{name}" multiplies {thing} by {_num(ratio)} ({interval}); {words}.'
@@ -1179,15 +1187,16 @@ class ModelWords:
         else:
             who = f"{model['labels'][j]} (interaction, per standard deviation of each number column)"
         name = parts[0][0] if len(parts) == 1 and parts[0][1] is None else model["labels"][j]
+        ci = f'{model.get("level", 95):g} % CI'
         if numbers:
             more = "more" if beta >= 0 else "less"
             if len(parts) == 1 and parts[0][1] is not None:
                 way = "higher" if beta >= 0 else "lower"
-                return (f'  {who}: "{column}" is {_num(abs(beta))} standard deviations {way} (95 % CI {_num(low)} to '
+                return (f'  {who}: "{column}" is {_num(abs(beta))} standard deviations {way} ({ci} {_num(low)} to '
                         f"{_num(high)}); {words}.")
-            return (f'  {name}: {who} goes with {_num(abs(beta))} standard deviations {more} "{column}" (95 % CI '
+            return (f'  {name}: {who} goes with {_num(abs(beta))} standard deviations {more} "{column}" ({ci} '
                     f"{_num(low)} to {_num(high)}); {words}.")
-        interval = f"95 % CI {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
         return f"  {name}: {who} multiplies {thing} by {_num(_exp(beta))} ({interval}); {words}."
 
     def _print_terms(self, model, coef, rows_text):
@@ -1234,12 +1243,15 @@ class ModelWords:
         """The model's Method line with the intervals and tests that interval_by= and p_value_by= chose."""
         options = model.get("options") or {}
         interval = options.get("interval", "wald")
+        level = model.get("level", 95)
+        if level != 95:
+            line = line.replace("95 % intervals", f"{level:g} % intervals")
         if interval == "profile":
-            line = line.replace("Wald 95 % intervals", "profile-likelihood 95 % intervals (R confint())")
+            line = line.replace(f"Wald {level:g} % intervals", f"profile-likelihood {level:g} % intervals (R confint())")
         elif interval == "bootstrap":
-            line = line.replace("Wald 95 % intervals", "95 % bootstrap intervals (BCa)")
+            line = line.replace(f"Wald {level:g} % intervals", f"{level:g} % bootstrap intervals (BCa)")
             if model["kind"] in ("lm",):
-                line = line.rstrip(".") + "; 95 % bootstrap intervals (BCa)."
+                line = line.rstrip(".") + f"; {level:g} % bootstrap intervals (BCa)."
         if interval != "wald":  # the line names only what was used: no confint.default() beside other intervals
             line = line.replace("as R confint.default() and summary()", "as R summary()")
             line = line.replace(" as R confint.default()", "")
@@ -1773,7 +1785,7 @@ class ModelWords:
                 giving_outliers_less_weight=False, with_knots=None, interval_by="wald", resamples=None,
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
-                against=None):
+                against=None, interval=95, sides=2, higher=None, lower=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -1857,7 +1869,8 @@ class ModelWords:
         ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich kind (statsmodels cov_type=).
         empty_cells="multiple imputation"
         fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes
-        the random filling. Prints each effect with its 95 % confidence interval and p-value in
+        the random filling. Prints each effect with its 95 % confidence interval (interval=90 sets the level, see
+        below) and p-value in
         words, and how well the model fits: R squared (numbers), McFadden's pseudo R squared
         (yes or no, counts, groups; for yes or no also Nagelkerke's and Tjur's) or Nakagawa's R
         squared (grouped_by=, R performance, needs R), with AIC and BIC (R AIC(), BIC()). Gives back
@@ -1895,10 +1908,16 @@ class ModelWords:
           table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
         """
         from .models_extra import asks_for_fit_table
-
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
             given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}
             return self._fit_measures_table(self.explain(**given))
+        from .stat_tests import _interval_level, _no_interval, _no_sides, _side_given
+
+        level = _interval_level("explain", interval, 'table.explain("marks", using=["hours", "breakfast"], interval=90)')
+        _no_sides(_side_given(sides, higher, lower, None),
+                  "explain() fits a model (statsmodels, as R lm() and glm()) whose tests of each effect look either "
+                  "way; for one column at a time, compare_averages_of(..., sides=1, higher=) or "
+                  'find_correlation_between(..., sides=1, higher="positive") ask a one-sided question')
         if self._survey_on():
             self._survey_only("explain", locals(), ("column", "using", "outcome"))
             return self._survey_explain(column, using, outcome)
@@ -1919,7 +1938,8 @@ class ModelWords:
                 ("for_percentile=", for_percentile, None), ("changes_at=", changes_at, None),
                 ("spread_changes_with=", spread_changes_with, None),
                 ("neighbours_alike_in_order_of=", neighbours_alike_in_order_of, None), ("through=", through, None),
-                ("allowing_for=", allowing_for, None), ("against=", against, None)], light=False)
+                ("allowing_for=", allowing_for, None), ("against=", against, None), ("interval=", interval, 95)],
+                light=False)
             if isinstance(outcome, str):
                 outcome = OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome)
             return bayes_words.explain(self, column, using, outcome, grouped_by, bayes_words.check_seed(with_seed))
@@ -1931,6 +1951,7 @@ class ModelWords:
                                       'For example, table.explain("marks", using=["hours", "breakfast"])')
             from .mediation import explain_through
 
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("through= (the mediation analysis, R mediation::mediate())"))
             if isinstance(outcome, str):
                 outcome = OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome)
             if isinstance(with_seed, bool) or not isinstance(with_seed, int):
@@ -1958,6 +1979,7 @@ class ModelWords:
         if spread_changes_with is not None or neighbours_alike_in_order_of is not None:
             from .checking_more import explain_gls
 
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("generalised least squares (R nlme::gls())"))
             return explain_gls(self, column, using, spread_changes_with, neighbours_alike_in_order_of, [
                 ("outcome=", outcome, "numbers"), ("grouped_by=", grouped_by, None),
                 ("empty_cells=", empty_cells, "leave out"), ("time=", time, None), ("out_of=", out_of, None),
@@ -1976,6 +1998,7 @@ class ModelWords:
 
             if for_percentile is not None:
                 raise SimplydataError("changes_at= and for_percentile= cannot be used together yet.")
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("changes_at= (a change at a known point)"))
             return explain_changes(self, column, using, changes_at, dict(
                 outcome=outcome, grouped_by=grouped_by, empty_cells=empty_cells, with_seed=with_seed, time=time,
                 out_of=out_of, in_order=in_order, link=link, table_of_tests=table_of_tests, own_slope_for=own_slope_for,
@@ -1987,6 +2010,7 @@ class ModelWords:
         if for_percentile is not None:
             from .lines_more import explain_percentile, read_percentiles
 
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("for_percentile= (statsmodels QuantReg)"))
             return explain_percentile(self, column, using, outcome, read_percentiles(for_percentile), [
                 ("grouped_by=", grouped_by, None), ("empty_cells=", empty_cells, "leave out"), ("time=", time, None),
                 ("out_of=", out_of, None), ("link=", link, None), ("table_of_tests=", table_of_tests, None),
@@ -2043,12 +2067,14 @@ class ModelWords:
                 raise SimplydataError("table_of_tests= cannot be used with time=, out_of= or link= yet.")
         if matched_by is not None:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("matched_by= (conditional logistic regression)"))
             _skipped_note(int((~keep).sum()), names)
             return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep)
         if smooth_for is not None and options["knots"] is None:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             smooth = self._check_smooth(smooth_for, outcome, terms, kinds, raw, grouped_by, empty_cells, robust,
                                         table_of_tests, time, out_of, link, in_order, keep)
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("curve_for= (R mgcv::gam())"))
             _skipped_note(int((~keep).sum()), names)
             model = self._fit_model(step, column, outcome, None, terms, variables, raw, kinds, keep)
             return self._explain_gam(model, pieces, smooth)
@@ -2056,6 +2082,7 @@ class ModelWords:
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
                                       "yet.")
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f'outcome="{outcome}"'))
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             _skipped_note(int((~keep).sum()), names)
             return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, in_order,
@@ -2063,6 +2090,7 @@ class ModelWords:
         if in_order is not None:
             raise SimplydataError('in_order= gives the order of the groups for outcome="ordered groups".')
         if empty_cells == "multiple imputation":
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("multiple imputation (R mice pool())"))
             return self._explain_imputed(step, column, outcome, terms, pieces, variables, raw, missing, kinds, with_seed)
         keep = ~np.any([missing[nm] for nm in names], axis=0)
         _skipped_note(int((~keep).sum()), names)
@@ -2100,7 +2128,11 @@ class ModelWords:
             model["standardised"] = spread
         if options["show"] == "risk ratios":
             model["thing"] = "the chance of yes"
+        if "satt" in model["fit"]:
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("the Satterthwaite tests of a mixed model (R lmerTest)"))
+        model["level"] = level
         if options["show"] == "changes in chance":
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format('show="changes in chance" (R marginaleffects)'))
             return self._changes_in_chance(model)
         if robust:
             groups = None
@@ -2334,7 +2366,8 @@ class ModelWords:
         if options["interval"] == "bootstrap":
             from .models_extra import bootstrap_effects
 
-            fit["intervals"] = bootstrap_effects(model, self._refitter(model), options["resamples"], seed)
+            fit["intervals"] = bootstrap_effects(model, self._refitter(model), options["resamples"], seed,
+                                                 model.get("level", 95))
 
     @staticmethod
     def _refitter(model):
