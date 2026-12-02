@@ -311,7 +311,7 @@ def cases(Case):
         block_case("block.keep_by_position_in", "iris: the sepal and petal lengths only (measurements 1 and 3)",
                    'block.keep_by_position_in("measurement", [0, 2])', "x = np.take(a, [0, 2], axis=2)",
                    "x <- a[, , c(1, 3)]"),
-        block_case("block.remove_by_position_in", "iris: without versicolor (species 2)",
+        block_case("block.remove_by_position_in", "iris: without versicolor (species position 1, the second)",
                    'block.remove_by_position_in("species", 1)', "x = np.delete(a, [1], axis=0)", "x <- a[-2, , ]"),
         air_case("block.keep_where", "AirPassengers: the years 1950 to 1955, the range written backwards",
                  'block.keep_where("year", is_between=[1955, 1950])', "x = m[(years >= 1950) & (years <= 1955)]",

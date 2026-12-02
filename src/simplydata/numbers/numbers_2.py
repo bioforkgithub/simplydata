@@ -386,7 +386,7 @@ class BlockLabelWords:
             axis = self._axis("get_numbers_nearest_to", name, "direction")
             if name not in self._labels:
                 raise SimplydataError(f'{name} has no labels, only positions. By position:  '
-                                      f'{self._name}.keep_by_position_in("{name}", 1)')
+                                      f'{self._name}.keep_by_position_in("{name}", 0)')
             labels = pd.Index(self._labels[name])
             single = np.ndim(value) == 0
             asked = [value] if single else list(value)

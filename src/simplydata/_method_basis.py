@@ -6199,7 +6199,7 @@ BASIS["table.fit_curve always="] = _b(
 BASIS["sdata.find_best_pairing"] = _b(
     "The exact answer of the linear assignment problem: SciPy optimize.linear_sum_assignment (the shortest "
     "augmenting path of Crouse 2016), as R lpSolve::lp.assign(); rows and columns named 0, 1, 2 ... (or by the "
-    "table's names), not counted from 0.",
+    "table's names), by their positions from 0 as in Python.",
     "aim_for=\"biggest total\" for scores instead of costs; with_distances= for the quadratic assignment problem.",
     "The assignment problem has an exact answer that is quick to find, so no approximate method is needed; Crouse "
     "2016 describes the algorithm SciPy uses. Rows and columns without names are named by their positions from 0.",

@@ -25,7 +25,17 @@ off-by-one errors where simplydata meets the Python around it. Tests: tests/test
 - **Printed tables number their rows from 0**, as pandas does.
 - **Brackets**: `numbers[0]`, `numbers[-1]`, `numbers[1:3]`, `grid[0]`, `grid[0, 1]` and `grid[:, 2]` work as on a
   Python list and a NumPy array. `table[...]` is pandas syntax and still stops, naming `table.get_row(0)`.
-- `add_column_with_part_of_text(characters=[1, 4])` is the Python slice `text[1:4]`.
+- `add_column_with_part_of_text(characters=[1, 4])` is the Python slice `text[1:4]`; negative numbers count from the end, as in Python.
+- **Charts**: `chart.get_numbers_drawn()` numbers panels and layers from 0 (panel 0 is the first chart, layer 0 the
+  first thing drawn on it). In `get_text_drawn()` and `get_scales_drawn()` the panel column counts from 0 too, and a
+  row that belongs to the whole chart or page (a page title, a legend outside the charts) has an empty panel cell
+  instead of 0; the column holds whole numbers with empty cells (pandas `Int64`). Keep only those rows with
+  `keep_rows_where("panel", is_empty=True)`. `chart.draw_lines([3, 5, 2])` puts the first number at x = 0, as
+  matplotlib `plot(y)` does.
+- `keep_rows_by_position(-1, for_each_group_in=...)` keeps the last row of each group, as pandas
+  `groupby().nth(-1)`: negative positions count from the end of each group (also as a NumPy whole number, an array
+  or a range). `block.insert_numbers(at_position=-1)` and `make_wave(at=...)` take negative and NumPy whole
+  numbers, as NumPy does.
 
 ### Changed: explain() gives one row per term again; the fit measures are show="how well it fits" (2026-12-01)
 

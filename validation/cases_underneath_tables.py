@@ -112,7 +112,7 @@ def cases(Case):
                  t = data.drop(columns=["model"])
                  {"columns": t.shape[1], "total mpg": t["mpg"].sum()}
              """, parent_label="pandas drop(columns=)", parent_tolerance=1e-12),
-        Case("table.keep_columns_by_position", "columns 2 to 4 of mtcars (mpg, cyl, disp)", "mtcars", "real data",
+        Case("table.keep_columns_by_position", "the 2nd to 4th columns of mtcars (positions 1 to 3: mpg, cyl, disp)", "mtcars", "real data",
              ours="""
                  t = sdata.table(data).keep_columns_by_position(1, to=3)
                  {"columns": len(t.get_column_names()), "total disp": t.get_column("disp").find_total()}

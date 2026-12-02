@@ -2429,15 +2429,23 @@ class ColumnWords:
             return self._finish(name, frame, f'add text part column "{name}" = {words}')
         if option == "characters":
             if (not isinstance(value, (list, tuple)) or len(value) != 2 or not all(_whole_number(v) for v in value)
-                    or value[0] < 0 or value[1] <= value[0]):
+                    or ((value[0] < 0) == (value[1] < 0) and value[1] <= value[0])):  # [2, 1] keeps nothing: a slip
                 raise SimplydataError(
                     "characters= needs two whole numbers, as a Python slice text[start:stop]: the first character "
                     "to keep, counting from 0, and the one after the last. characters=[1, 4] keeps characters 1, 2 "
-                    "and 3, as \"Ahmed\"[1:4] is \"hme\"."
+                    "and 3, as \"Ahmed\"[1:4] is \"hme\"; negative numbers count from the end, as [-3, ...] does "
+                    "in Python."
                 )
-            part = text.str.slice(int(value[0]), int(value[1]) - int(value[0]))
-            frame = self._frame.with_columns(_blank_to_empty(part).alias(name))
-            words = f"characters {value[0]} to {int(value[1]) - 1} of {from_column} (Python [{value[0]}:{value[1]}])"
+            start, stop = int(value[0]), int(value[1])
+            if start >= 0 and stop >= 0:
+                part = text.str.slice(start, max(stop - start, 0))
+                frame = self._frame.with_columns(_blank_to_empty(part).alias(name))
+            else:  # from the end of each text, as Python's own slice text[start:stop]
+                cells = [None if c is None else str(c)[start:stop] for c in self._frame[from_column].to_list()]
+                frame = self._frame.with_columns(nw.new_series(name, cells, nw.String,
+                                                               backend=self._frame.implementation))
+                frame = frame.with_columns(_blank_to_empty(nw.col(name)).alias(name))
+            words = f"characters [{start}:{stop}] of {from_column} (as Python text[{start}:{stop}])"
             return self._finish(name, frame, f'add text part column "{name}" = {words}')
         if option in ("before", "after"):
             if not isinstance(value, str) or value == "":

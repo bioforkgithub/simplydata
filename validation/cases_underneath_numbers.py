@@ -336,7 +336,7 @@ def cases(Case):
                  kept <- chl[!is.na(chl)]
                  list(left = length(kept), total = sum(kept))
              """, r_tolerance=1e-12),
-        Case("nums.keep_numbers_by_position", "months 13 to 24 (1950) of AirPassengers", "AirPassengers", "real data",
+        Case("nums.keep_numbers_by_position", "the 13th to 24th months (1950) of AirPassengers (positions 12 to 23)", "AirPassengers", "real data",
              ours="""
                  numbers = sdata.number_list(data["passengers"].tolist())
                  numbers.keep_numbers_by_position(12, to=23)
@@ -582,7 +582,7 @@ def cases(Case):
              r=R_GRID + """
                  list(numbers = length(g[1, ]), total = sum(g[1, ]))
              """, r_tolerance=1e-12),
-        Case("grid.get_column", "the 150 iris petal lengths, column 3 of the grid", "iris", "real data",
+        Case("grid.get_column", "the 150 iris petal lengths, column 2 of the grid (the third)", "iris", "real data",
              ours=_grid("""
                  column = grid.get_column(2)
                  {"numbers": column.count(), "total": column.find_total()}
@@ -607,7 +607,7 @@ def cases(Case):
                  flat <- as.vector(t(g))
                  list(numbers = length(flat), total = sum(flat), fifth = flat[5])
              """, r_tolerance=1e-12),
-        Case("grid.keep_rows_by_position", "rows 51 to 100 of the iris grid: the versicolor flowers", "iris",
+        Case("grid.keep_rows_by_position", "the 51st to 100th rows of the iris grid (positions 50 to 99): the versicolor flowers", "iris",
              "real data",
              ours=_grid("""
                  grid.keep_rows_by_position(50, to=99)
@@ -620,7 +620,7 @@ def cases(Case):
              r=R_GRID + """
                  list(rows = nrow(g[51:100, ]), `total sepal length` = sum(g[51:100, 1]))
              """, r_tolerance=1e-12),
-        Case("grid.keep_columns_by_position", "columns 3 to 4 of the iris grid: the petals", "iris", "real data",
+        Case("grid.keep_columns_by_position", "the 3rd and 4th columns of the iris grid (positions 2 to 3): the petals", "iris", "real data",
              ours=_grid("""
                  grid.keep_columns_by_position(2, to=3)
                  {"columns": grid.count_columns(), "total": grid.find_total()}
@@ -645,7 +645,7 @@ def cases(Case):
              r=R_GRID + """
                  list(rows = nrow(g[-(1:50), ]), `total petal length` = sum(g[-(1:50), 3]))
              """, r_tolerance=1e-12),
-        Case("grid.remove_columns_by_position", "columns 1 and 3 (the lengths) removed from the iris grid", "iris",
+        Case("grid.remove_columns_by_position", "columns 0 and 2 (the lengths, the 1st and 3rd) removed from the iris grid", "iris",
              "real data",
              ours=_grid("""
                  grid.remove_columns_by_position(0, step=2)

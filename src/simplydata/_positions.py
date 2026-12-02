@@ -135,7 +135,7 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
         if index >= total and label != "to":
             raise SimplydataIndexError(
                 f"There is no {noun} {value}: positions count from 0, as in Python (0 is the first), so "
-                f"{total - 1} is the last {noun} (or -1)." + ex
+                f"{total - 1} is the last {noun} (or -1); the positions are 0 to {total - 1}, or -{total} to -1." + ex
             )
         return index
 

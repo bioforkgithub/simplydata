@@ -90,7 +90,7 @@ def _cases(Case):
                  {"first bmi": s["bmi"].iloc[0], "first empty row": int(s["bmi"].isna().to_numpy().argmax()),
                   "age of the first row": s["age"].iloc[0]}
              """, parent_label="pandas sort_values (stable)", parent_tolerance=0.0),
-        Case("table.keep_rows_by_position", "rows 10 to 20 of mtcars", "mtcars", "real data",
+        Case("table.keep_rows_by_position", "the 10th to 20th rows of mtcars (positions 9 to 19)", "mtcars", "real data",
              ours="""
                  mpg = sdata.table(data).keep_rows_by_position(9, to=19).get_column("mpg")
                  {"rows": mpg.count(), "total mpg": mpg.find_total()}

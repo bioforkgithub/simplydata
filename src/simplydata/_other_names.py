@@ -272,7 +272,7 @@ _TABLE = [
     ('table.replace_values_in("marks", is_above=100, with_value=100) or table.change_column("marks", value=0, '
      'in_rows_where="marks < 0") to replace values (pandas where and mask), or table.keep_rows_where("marks", '
      "is_above=50) to keep rows (SQL WHERE)", "where"),
-    ("table.keep_rows_by_position(9, to=19)", "iloc slice take gather_every nth"),
+    ("table.keep_rows_by_position(10, to=20)", "iloc slice take gather_every nth"),
     ("table.remove_rows_by_position([11, 39])", "drop_index"),
     ('table.get_cell_at(row=2, column="marks")', "at iat item get_value"),
     ('table.keep_columns(of_kind="number")', "select_dtypes"),

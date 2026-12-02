@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numbers as _nb
+
 import numpy as np
 
 from ._errors import SimplydataError, choice_error, friendly
@@ -45,9 +47,9 @@ def make_wave(shape="sine", frequency=1, time_step=None, how_many=None, high_sha
     step, words = read_time_step(time_step, sampling_rate, fs, None, "wave")
     t = np.arange(how_many) * step
     if shape == "impulse":
-        if isinstance(at, bool) or not isinstance(at, int) or not -how_many <= at < how_many:
+        if isinstance(at, (bool, np.bool_)) or not isinstance(at, _nb.Integral) or not -how_many <= at < how_many:
             raise SimplydataError(f"at= needs a position from 0 to {how_many - 1} (counting from 0, as in Python).")
-        values = signal.unit_impulse(how_many, at % how_many)
+        values = signal.unit_impulse(how_many, int(at) % how_many)
     elif shape == "maximum length sequence":
         bits = max(2, int(np.ceil(np.log2(how_many + 1))))
         if bits > 32:

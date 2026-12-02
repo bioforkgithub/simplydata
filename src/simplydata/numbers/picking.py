@@ -206,8 +206,8 @@ class PickingWords(ReplacingWords):
             # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
             whole = isinstance(position, (int, np.integer)) and not isinstance(position, bool)
             raise (SimplydataIndexError if whole else SimplydataTypeError)(
-                f"{option} needs a whole number from 0 to {n - 1}, or \"last\": positions count from 0, as in Python "
-                f"(0 is the first), so {n - 1} is the last (or -1)." + self._example(example)
+                f"{option} needs a whole number from 0 to {n - 1} (or from -{n} to -1, from the end), or \"last\": "
+                f"positions count from 0, as in Python (0 is the first), so {n - 1} is the last (or -1)." + self._example(example)
             )
         return int(position) % n
 

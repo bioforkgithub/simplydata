@@ -492,7 +492,7 @@ UNITS = {
             ("Which word sorts with the biggest marks first?", 'table.sort_by("marks", biggest_first=True)'),
             ("You made a mistake in the last step. Which word takes it back?",
              "table.undo(); table.start_again() goes back to the start."),
-            ("Which word keeps rows 10 to 20, by their place in the table?", "table.keep_rows_by_position(9, to=19)"),
+            ("Which word keeps rows 10 to 20, by their place in the table?", "table.keep_rows_by_position(10, to=20)"),
             ("Which word lists every step you did to a table?", "table.show_steps()"),
         ],
         task=['Weather table: keep the city "Sunnyvale", keep only the columns month, temperature and rain, '

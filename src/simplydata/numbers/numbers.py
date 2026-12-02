@@ -283,7 +283,8 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
             # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
             whole = isinstance(value, (int, np.integer)) and not isinstance(value, bool)
             raise (SimplydataIndexError if whole else SimplydataTypeError)(
-                f"{option}= needs a whole number from 0 to {n - 1}, or \"last\" (this grid has {amount(n, option)}); "
+                f"{option}= needs a whole number from 0 to {n - 1} (or from -{n} to -1, from the end), or \"last\" "
+                f"(this grid has {amount(n, option)}); "
                 f"positions count from 0, as in Python, so 0 is the first and {n - 1} (or -1) the last."
                 + self._example(example)
             )
