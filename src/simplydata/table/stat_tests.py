@@ -819,6 +819,8 @@ class StatTestWords:
         prior_width= sets: "medium" (0.707, the default), "wide" (1), "ultrawide" (1.414) or a number. The
         interval comes from 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
         """
+        if isinstance(test_method, str) and test_method.strip().lower() in AVERAGE_TESTS + ("bayesian",):
+            test_method = test_method.strip().lower()  # capitals do not matter, as in compare_spreads_of
         if not isinstance(with_picture, bool):
             raise SimplydataError("with_picture= takes True or False.")
         if with_picture and p_value_by != "shuffling":

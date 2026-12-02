@@ -5,6 +5,18 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: reflex sweep, part a (2026-12-02)
+
+What a Python programmer guesses from one word now works on its sibling words too. Tests: tests/test_reflex_a.py.
+
+- `test_method=` values are read without regard to capitals in `find_correlation_between` and
+  `compare_averages_of` (`test_method="Pearson"`, `test_method="ANOVA"`), as in `compare_spreads_of`.
+- Pointers for the `find_` names guessed by analogy: `find_minimum_of` and `find_maximum_of` point to
+  `find_smallest_of` and `find_biggest_of`; `find_first_of` and `find_last_of` to
+  `find_summary_of(show=["first"])` and `keep_first_rows(1, for_each_group_in=)`; `find_skewness_of`,
+  `find_kurtosis_of`, `find_standard_error_of`, `find_quartiles_of`, `find_interquartile_range_of` and
+  `find_coefficient_of_variation_of` to `find_summary_of(show=[...])`.
+
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
 Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent

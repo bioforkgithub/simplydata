@@ -4337,6 +4337,19 @@ _HABITS_TABLE = [
      "table.keep_columns(*sorted(table.get_column_names()))", "sort_columns"),
     ('table.compare_each_pair_of("marks", for_each_group_in="class") compares each pair of groups (R emmeans '
      "pairs()); sdata.draw_all_pairs(table) draws every pair of number columns (R pairs())", "pairs"),
+    # reflex sweep (2026-12-02): the names a programmer guesses by analogy with the find_ words
+    ('table.find_smallest_of("marks", for_each_group_in="class")', "find_minimum_of"),
+    ('table.find_biggest_of("marks", for_each_group_in="class")', "find_maximum_of"),
+    ('table.find_summary_of("marks", show=["first"], for_each_group_in="class") gives the first value in each group; '
+     'table.keep_first_rows(1, for_each_group_in="class") keeps the whole first row of each group', "find_first_of"),
+    ('table.find_summary_of("marks", show=["last"], for_each_group_in="class") gives the last value in each group; '
+     'table.keep_last_rows(1, for_each_group_in="class") keeps the whole last row of each group', "find_last_of"),
+    ('table.find_summary_of("marks", show=["skewness"])', "find_skewness_of"),
+    ('table.find_summary_of("marks", show=["kurtosis"])', "find_kurtosis_of"),
+    ('table.find_summary_of("marks", show=["standard error"])', "find_standard_error_of"),
+    ('table.find_summary_of("marks", show=["percentile 25", "median", "percentile 75"])', "find_quartiles_of"),
+    ('table.find_summary_of("marks", show=["interquartile range"])', "find_interquartile_range_of"),
+    ('table.find_summary_of("marks", show=["coefficient of variation"])', "find_coefficient_of_variation_of"),
 ]
 
 # real-chains names (approved by Manish 2026-11-30): the parent names of the jobs the real-chains replay found, each

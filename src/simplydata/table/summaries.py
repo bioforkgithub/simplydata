@@ -3137,6 +3137,8 @@ class SummaryWords:
         A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
+        if isinstance(test_method, str) and test_method.strip().lower() in CORRELATION_METHODS + ("bayesian",):
+            test_method = test_method.strip().lower()  # capitals do not matter, as in compare_spreads_of
         names = []
         for value in columns:
             names.extend(value if isinstance(value, (list, tuple)) else [value])
