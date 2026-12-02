@@ -5,7 +5,8 @@ these read the drawn matplotlib figure back and work nothing out again: the titl
 notes and tick words are matplotlib's Text artists; the ranges, scales and ticks are what the Axes keep
 (get_xlim, get_xscale, xaxis_inverted, the major tick locations and labels); a colour scale is the colour map and
 the limits of the drawn ScalarMappable (cmap.name, norm.vmin, norm.vmax, a TwoSlopeNorm's vcenter). The panels are
-numbered as get_numbers_drawn() numbers them (simplydata._numbers_drawn.numbered_panels), so the three tables
+numbered from 0 as get_numbers_drawn() numbers them (a row that belongs to the whole chart or page has an
+empty panel cell) (simplydata._numbers_drawn.numbered_panels), so the three tables
 can be read side by side.
 
 Where simplydata writes a piece of text itself (a note, a panel letter, a number on a bar, a name next to a dot,
@@ -208,8 +209,20 @@ def text_drawn(fig):
         if label:
             rows.append((_colour_bar_panel(bar, numbers), "colour bar label", label, ""))
     frame = pd.DataFrame(rows, columns=list(TEXT_COLUMNS))
-    frame["panel"] = frame["panel"].astype(int)
+    frame["panel"] = _panels_from_0(frame["panel"])
     return frame
+
+
+def _panel_from_0(panel):
+    """A panel number read from 1 (0: the whole chart or page) as the tables give it: from 0, or empty."""
+    return None if not panel else int(panel) - 1
+
+
+def _panels_from_0(column):
+    """The panel column counted from 0, as Python counts (owner's decision 2026-12-01); the whole chart: empty."""
+    import pandas as pd
+
+    return pd.array([_panel_from_0(p) for p in column], dtype="Int64")
 
 
 def _plural(n, one, many=None) -> str:
@@ -243,7 +256,7 @@ def text_summary(frame) -> str:
     ticks = int(parts.str.startswith("tick ").sum())
     if ticks:
         said.append(_plural(ticks, "tick word"))
-    charts = frame.loc[frame["panel"] > 0, "panel"].nunique()
+    charts = frame["panel"].dropna().nunique()
     where = _plural(max(charts, 1), "chart")
     return f"Read {_plural(len(frame), 'piece of text', 'pieces of text')} on {where}: {', '.join(said)}."
 
@@ -398,8 +411,8 @@ def scales_drawn(fig):
         same = frame[(frame["scale"] == row["scale"]) & (frame["panel"] != row["panel"])]
         same = same.loc[[_same_value(a, row["low"]) and _same_value(b, row["high"])
                          for a, b in zip(same["low"], same["high"])]]
-        frame.at[i, "shared with"] = ", ".join(str(p) for p in sorted(set(same["panel"])))
-    frame["panel"] = frame["panel"].astype(int)
+        frame.at[i, "shared with"] = ", ".join(str(_panel_from_0(p)) for p in sorted(set(same["panel"])) if p)
+    frame["panel"] = _panels_from_0(frame["panel"])
     frame["flipped"] = frame["flipped"].astype(bool)
     frame["middle"] = frame["middle"].astype(float)
     return frame
@@ -415,7 +428,7 @@ def scales_summary(frame) -> str:
     """One line: "Read 2 scales on 1 chart: x 0 to 12.5 (numbers), y 30 to 100 (numbers)."."""
     if len(frame) == 0:
         return "The chart has no scales yet: add a step such as chart.draw_dots(x=..., y=...)."
-    charts = max(frame["panel"].nunique(), 1)
+    charts = max(frame["panel"].dropna().nunique(), 1)
     several = charts > 1
     said = []
     for _, row in frame.iterrows():

@@ -341,10 +341,10 @@ def _cases_new_marks(Case):
             chart.draw_side_histograms(drawn_as="density")
         """, """
             drawn = chart.get_numbers_drawn()
-            top = drawn.keep_rows_where("panel", is_equal_to=2)
+            top = drawn.keep_rows_where("panel", is_equal_to=1)
             peak_top = top.get_column("high").find_biggest()
             drawn.undo()
-            right = drawn.keep_rows_where("panel", is_equal_to=3)
+            right = drawn.keep_rows_where("panel", is_equal_to=2)
             {"small charts": 2, "peak of the top curve": peak_top,
              "peak of the right curve": right.get_column("high").find_biggest()}
         """), _library(IRIS_SEABORN, """
@@ -654,10 +654,10 @@ def _cases_axes_and_look(Case):
             chart = sdata.chart(data).draw_bars(x="cyl", y="hp").break_between_y(130, 200)
         """, """
             bars = chart.get_numbers_drawn()
-            top = bars.keep_rows_where("panel", is_equal_to=1)
+            top = bars.keep_rows_where("panel", is_equal_to=0)
             eight = top.get_cell_at(row=0, column="y")
             bars.undo()
-            bottom = bars.keep_rows_where("panel", is_equal_to=2)
+            bottom = bars.keep_rows_where("panel", is_equal_to=1)
             panels = f["every_panel"]
             {"8 cylinders (top part)": eight, "4 cylinders (bottom part)": bottom.get_cell_at(row=0, column="y"),
              "top part from": panels[0][9][0], "bottom part to": panels[1][9][1], "parts": len(panels)}

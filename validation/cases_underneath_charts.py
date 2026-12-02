@@ -360,9 +360,9 @@ def cases(Case):
             {"small charts": len(f["insets"]), "corners of the top histogram": f["insets"][0][1][7][0][0],
              "height of the top histogram": float(f["insets"][0][1][7][0][1][:, 1].max())}
         """, "matplotlib inset_axes + hist", tolerance=1e-12, ours_read="""
-            # panel 1 is the chart of dots, panel 2 the histogram on top, panel 3 the one on the right
-            small_charts = drawn.get_column("panel").find_biggest() - 1
-            top = drawn.keep_rows_where("panel", is_equal_to=2)
+            # panel 0 is the chart of dots, panel 1 the histogram on top, panel 2 the one on the right
+            small_charts = drawn.get_column("panel").find_biggest()  # panels count from 0: the biggest is the count - 1
+            top = drawn.keep_rows_where("panel", is_equal_to=1)
             {"small charts": small_charts, "corners of the top histogram": top.count_rows(),
              "height of the top histogram": top.get_column("y").find_biggest()}
         """),
@@ -674,8 +674,8 @@ def cases(Case):
         """, "matplotlib inset_axes", r="""
             list(`dots in view` = sum(wt >= 2.5 & wt <= 3.5 & mpg >= 15 & mpg <= 25))
         """, tolerance=1e-12, r_tolerance=0.0, ours_read="""
-            # panel 2 is the zoom box
-            box = drawn.keep_rows_where("panel", is_equal_to=2)
+            # panel 1 is the zoom box
+            box = drawn.keep_rows_where("panel", is_equal_to=1)
             inside = box.keep_rows_where("x", is_between=[2.5, 3.5]).keep_rows_where("y", is_between=[15, 25])
             {"box from x": f["insets"][0][1][8][0], "box to x": f["insets"][0][1][8][1],
              "dots in view": inside.count_rows(), "box width (share of the chart)": f["insets"][0][0][2]}

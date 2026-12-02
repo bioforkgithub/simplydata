@@ -676,7 +676,7 @@ def cases(Case):
                  import math
                  chart = sdata.system("1 / (s**2 + 2*s + 5)").chart()
              """, """
-                 gain = drawn.keep_rows_where("panel", is_equal_to=1)   # panel 1 of a Bode chart is the gain, 2 the phase
+                 gain = drawn.keep_rows_where("panel", is_equal_to=0)   # panel 0 of a Bode chart is the gain, 1 the phase
                  w = gain.get_cell_at(row=0, column="x")
                  first = gain.get_cell_at(row=0, column="y")
                  exact = -10 * math.log10((5 - w ** 2) ** 2 + (2 * w) ** 2)   # 20 log10 |1 / (5 - w^2 + 2 i w)|
@@ -757,8 +757,8 @@ def cases(Case):
                  chart = t.start_chart().draw_lines(x="month", y="passengers").forecast(steps_ahead=12,
                                                                                        repeats_every="year")
              """, """
-                 # layer 2: the forecast line (layer 1 is the passengers, layer 3 the band); neither line has a name
-                 ahead = drawn.keep_rows_where("layer", is_equal_to=2)
+                 # layer 1: the forecast line (layer 0 is the passengers, layer 2 the band); neither line has a name
+                 ahead = drawn.keep_rows_where("layer", is_equal_to=1)
                  {"months drawn": ahead.count_rows(), "January 1961": ahead.get_cell_at(row=0, column="y"),
                   "December 1961": ahead.get_cell_at(row="last", column="y")}
              """)),
@@ -771,9 +771,9 @@ def cases(Case):
              ours=_join(AIR, _ours_drawn("""
                  chart = t.start_chart().trend_and_season(x="month", y="passengers", repeats_every="year")
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 # panel 2: the panels are drawn top to bottom as the column, its trend, its season and the rest
-                 trend = drawn.keep_rows_where("panel", is_equal_to=2)
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 # panel 1: the panels are drawn top to bottom as the column, its trend, its season and the rest
+                 trend = drawn.keep_rows_where("panel", is_equal_to=1)
                  {"panels": panels, "trend, January 1949": trend.get_cell_at(row=0, column="y"),
                   "trend, December 1960": trend.get_cell_at(row="last", column="y")}
              """)),

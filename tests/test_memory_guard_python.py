@@ -338,9 +338,9 @@ def test_distances_to_rows_of_are_the_same_as_before(fast):
     got = sdata.table(mine, fast=fast).find_distances_to_rows_of(sdata.table(theirs, fast=fast), using=["c0", "c1"],
                                                                  test_method="manhattan")
     square = cdist(mine.to_numpy(dtype=float), theirs.to_numpy(dtype=float), metric="cityblock")
-    expected = {"row": [str(i + 1) for i in range(20)]}
+    expected = {"row": [str(i) for i in range(20)]}
     for j in range(15):
-        expected[str(j + 1)] = [float(v) for v in square[:, j]]
+        expected[str(j)] = [float(v) for v in square[:, j]]
     _same_frames(got._frame.to_native(), nw.from_dict(expected, backend=pl if fast else pd).to_native())
 
 
@@ -355,7 +355,7 @@ def test_tree_fit_is_the_same_as_before(fast):
     d = pdist(x, "braycurtis")
     tree = scipy.cluster.hierarchy.linkage(d, method="average")
     _, heights = scipy.cluster.hierarchy.cophenet(tree, d)
-    rows = np.flatnonzero(keep) + 1
+    rows = np.flatnonzero(keep)
     first, second = np.triu_indices(len(rows), k=1)
     old = {"first row": [int(rows[i]) for i in first], "second row": [int(rows[j]) for j in second],
            "distance": [float(v) for v in d], "height in the tree": [float(v) for v in heights]}

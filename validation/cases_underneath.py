@@ -867,9 +867,9 @@ def _cases_batch_2(Case):
                  boxes = drawn.keep_rows_where("kind", is_equal_to="shape").count_different_values_in("layer")
                  drawn.undo()
                  # each box is 5 lines: two whiskers, two caps and the median, so layers 5 and 15 are the medians
-                 setosa = drawn.keep_rows_where("layer", is_equal_to=5).get_cell_at(row=0, column="y")
+                 setosa = drawn.keep_rows_where("layer", is_equal_to=4).get_cell_at(row=0, column="y")
                  drawn.undo()
-                 virginica = drawn.keep_rows_where("layer", is_equal_to=15).get_cell_at(row=0, column="y")
+                 virginica = drawn.keep_rows_where("layer", is_equal_to=14).get_cell_at(row=0, column="y")
                  {"boxes": boxes, "setosa median": setosa, "virginica median": virginica}
              """),
              parent=_library_chart("""
@@ -911,10 +911,10 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_violins(x="Species", y="Sepal.Length")
              """, """
-                 # each violin is a sideways band (layers 10, 11 and 12, after the 9 lines of the boxes inside): its
+                 # each violin is a sideways band (layers 9, 10 and 11, after the 9 lines of the boxes inside): its
                  # place along the sepal lengths is y, its width runs from low to high
                  tops = {}
-                 for name, layer in zip(["setosa", "versicolor", "virginica"], [10, 11, 12]):
+                 for name, layer in zip(["setosa", "versicolor", "virginica"], [9, 10, 11]):
                      tops[f"top of the {name} violin"] = drawn.keep_rows_where("layer", is_equal_to=layer).get_column(
                          "y").find_biggest()
                      drawn.undo()
@@ -957,8 +957,8 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_bars(x="cyl", y="mpg", error="standard deviation")
              """, """
-                 # layer 1 is the bars; layer 2 the error bar of the 4-cylinder bar, with its caps
-                 error = drawn.keep_rows_where("layer", is_equal_to=2).get_column("y")
+                 # layer 0 is the bars; layer 1 the error bar of the 4-cylinder bar, with its caps
+                 error = drawn.keep_rows_where("layer", is_equal_to=1).get_column("y")
                  {"top of the 4-cylinder bar": error.find_biggest(), "bottom of it": error.find_smallest()}
              """),
              parent=_library_chart("""
@@ -1018,10 +1018,10 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_qq_dots("y")
              """, """
-                 # layer 1 is the straight line (two points), layer 2 the dots from the smallest value up
+                 # layer 0 is the straight line (two points), layer 1 the dots from the smallest value up
                  x0, y0 = drawn.get_cell_at(row=0, column="x"), drawn.get_cell_at(row=0, column="y")
                  x1, y1 = drawn.get_cell_at(row=1, column="x"), drawn.get_cell_at(row=1, column="y")
-                 dots = drawn.keep_rows_where("layer", is_equal_to=2)
+                 dots = drawn.keep_rows_where("layer", is_equal_to=1)
                  {"dots": dots.count_rows(), "slope of the line": (y1 - y0) / (x1 - x0),
                   "smallest value": dots.get_cell_at(row=0, column="y")}
              """),
@@ -1197,10 +1197,10 @@ def _cases_batch_2(Case):
                  chart = sdata.chart(data).draw_dots(x="Sepal.Length", y="Petal.Length")
                  chart.draw_one_chart_for_each_group_in("Species")
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 first = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 first = drawn.keep_rows_where("panel", is_equal_to=0).count_rows()
                  drawn.undo()
-                 last = drawn.keep_rows_where("panel", is_equal_to=3).count_rows()
+                 last = drawn.keep_rows_where("panel", is_equal_to=2).count_rows()
                  {"panels": panels, "dots in the first": first, "dots in the last": last, "width (inches)": f["size"][0]}
              """, facts="the size of the figure"),
              published={"panels": (3, 0, "exact"), "dots in the first": (50, 0, "exact"),
@@ -1221,7 +1221,7 @@ def _cases_batch_2(Case):
                  b = sdata.chart(data).draw_boxes(x="cyl", y="mpg")
                  chart = sdata.put_side_by_side(a, b, same_y=True)
              """, """
-                 {"panels": drawn.get_column("panel").find_biggest(), "width (inches)": f["size"][0],
+                 {"panels": drawn.get_column("panel").find_biggest() + 1, "width (inches)": f["size"][0],
                   "top of the y axis": f["limits"][1][1], "4 cylinders": drawn.get_cell_at(row=0, column="y")}
              """, facts="the size of the figure and the range of an axis"),
              parent=_library_chart(f"""
@@ -1245,10 +1245,10 @@ def _cases_batch_2(Case):
                  b = sdata.chart(data).draw_histogram(x="Sepal.Length")
                  chart = sdata.put_one_above_other(a, b)
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 dots = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 dots = drawn.keep_rows_where("panel", is_equal_to=0).count_rows()
                  drawn.undo()
-                 bars = drawn.keep_rows_where("panel", is_equal_to=2).count_rows()
+                 bars = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
                  {"panels": panels, "height (inches)": f["size"][1], "dots": dots, "bars": bars}
              """, facts="the size of the figure"),
              parent=_library_chart("""
@@ -1267,8 +1267,8 @@ def _cases_batch_2(Case):
                  charts = [sdata.chart(data).draw_histogram(x=name) for name in names]
                  chart = sdata.put_in_rows_and_columns(*charts, per_row=2)
              """, """
-                 panels = drawn.get_column("panel").find_biggest()
-                 last = drawn.keep_rows_where("panel", is_equal_to=4).get_column("y").find_total()
+                 panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
+                 last = drawn.keep_rows_where("panel", is_equal_to=3).get_column("y").find_total()
                  {"panels": panels, "width (inches)": f["size"][0], "height (inches)": f["size"][1],
                   "flowers in the last histogram": last}
              """, facts="the size of the figure"),
@@ -1288,7 +1288,7 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.draw_all_pairs(data, colour="Species")
              """, """
-                 second = drawn.keep_rows_where("panel", is_equal_to=2).count_rows()
+                 second = drawn.keep_rows_where("panel", is_equal_to=1).count_rows()
                  drawn.undo()
                  with_dots = drawn.keep_rows_where("kind", is_equal_to="dot").count_different_values_in("panel")
                  {"panels and diagonal axes": f["panels"], "dots in the second panel": second,
@@ -1316,7 +1316,7 @@ def _cases_batch_2(Case):
              ours=_ours_drawn("""
                  chart = sdata.chart(data).draw_lines(x="cyl", y="mpg").add_second_y("hp", drawn_as="bars")
              """, """
-                 # a second y-axis belongs to the panel it is drawn on (panel 1); the bars are drawn only on it
+                 # a second y-axis belongs to the panel it is drawn on (panel 0); the bars are drawn only on it
                  bars = drawn.keep_rows_where("kind", is_equal_to="bar")
                  {"4 cylinders": bars.get_cell_at(row=0, column="y"), "6 cylinders": bars.get_cell_at(row=1, column="y"),
                   "8 cylinders": bars.get_cell_at(row=2, column="y")}

@@ -819,7 +819,7 @@ def _more_option_cases(Case):
             # which edges are long enough to carry their number depends on the size of the letters, so the numbers
             # written are checked against the heights of the edges, not counted
             written = chart.get_text_drawn().keep_rows_where("part", is_equal_to="note").as_list()
-            filled = bands.keep_rows_where("layer", is_equal_to=1)  # the bands; layer 2 holds their edges
+            filled = bands.keep_rows_where("layer", is_equal_to=0)  # the bands; layer 1 holds their edges
             {"bands": filled.count_different_values_in("value"), "some written": float(len(written) > 0),
              "each the height of an edge": float(all(any(abs(float(row["text"]) - h) < 1e-9 for h in heights)
                                                      for row in written))}

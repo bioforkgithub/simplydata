@@ -384,3 +384,37 @@ def test_messages_say_count_from_0(marks):
         marks.keep_rows_by_position(100)
     with pytest.raises(IndexError, match=r"count from 0, as in Python"):
         numbers().get_number_at(5)
+
+
+# ====================================================================== chart panels and layers
+def test_get_numbers_drawn_counts_panels_and_layers_from_0():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
+    chart.draw_one_chart_for_each_group_in("class")
+    drawn = quiet(chart.get_numbers_drawn).as_pandas()
+    assert sorted(set(drawn["panel"])) == [0, 1, 2]  # three panels: 0, 1, 2 as fig.axes[0], [1], [2]
+    assert set(drawn["layer"]) == {0}  # one layer on each panel, the first
+    one = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks").draw_lines(x="hours", y="marks")
+    drawn = quiet(one.get_numbers_drawn).as_pandas()
+    assert sorted(set(drawn["panel"])) == [0] and sorted(set(drawn["layer"])) == [0, 1]
+
+
+def test_read_back_tables_count_panels_from_0_and_leave_the_whole_page_empty():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    a = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks", colour="class")
+    b = sdata.chart(sdata.get_example("marks")).draw_dots(x="height", y="marks", colour="class")
+    page = quiet(sdata.put_side_by_side, a, b, with_one_legend=True)
+    text = quiet(page.get_text_drawn).as_pandas()
+    legend = text[text["part"] == "legend entry"]
+    assert len(legend) == 3 and legend["panel"].isna().all()  # the whole page: an empty panel cell, not 0
+    titled = text[text["part"].isin(["x label", "y label"])]
+    assert sorted(set(titled["panel"].dropna().astype(int))) == [0, 1]
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
+    chart.draw_one_chart_for_each_group_in("class")
+    scales = quiet(chart.get_scales_drawn).as_pandas()
+    first_y = scales[(scales["panel"] == 0) & (scales["scale"] == "y")]
+    assert first_y["shared with"].iloc[0] == "1, 2"

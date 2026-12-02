@@ -129,7 +129,7 @@ def _legend_and_axis_cases(Case):
             chart = sdata.chart(data).draw_lines(x="cyl", y="mpg")
             chart.add_second_y("hp")
             chart.add_third_y("wt", labelled="Weight (1000 lb)")
-            main = chart.get_numbers_drawn().keep_rows_where("panel", is_equal_to=1).as_list()
+            main = chart.get_numbers_drawn().keep_rows_where("panel", is_equal_to=0).as_list()
             # no simplydata word reads which y-axis a line belongs to, or where that axis sits, yet
             fig = chart._render()
             third = [ax for ax in fig.axes if ax.get_ylabel() == "Weight (1000 lb)"][0]

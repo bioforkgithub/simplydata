@@ -300,7 +300,7 @@ def test_numbers_drawn_on_a_page_and_on_parts(capsys):
     page = sdata.put_side_by_side(sdata.chart(marks).draw_bars(x="class", y="marks"),
                                   sdata.chart(marks).draw_dots(x="hours", y="marks"))
     drawn = page.get_numbers_drawn()
-    assert set(drawn.get_column("panel")) == {1, 2}
+    assert set(drawn.get_column("panel")) == {0, 1}
     pairs = sdata.draw_all_pairs(marks, columns=["hours", "marks"]).get_numbers_drawn()
     assert len(set(pairs.get_column("panel"))) == 4
     table = sdata.table(sdata.get_example("visitors"))
@@ -493,7 +493,7 @@ def test_survival_show_median_matches_r(needs_r, capsys):
                days=trial["days"].to_numpy(dtype=float), died=trial["died"].to_numpy(dtype=str),
                treatment=trial["treatment"].to_numpy(dtype=str))
     for name, median, low, high in zip(r["names"], r["median"], r["low"], r["high"]):
-        row = groups.index(str(name)) + 1
+        row = groups.index(str(name))
         for column, expected in (("median", median), ("95 % CI low", low), ("95 % CI high", high)):
             got = medians.get_cell_at(row=row, column=column)
             assert (got is None and np.isnan(expected)) or got == pytest.approx(float(expected), rel=1e-9)
@@ -520,7 +520,7 @@ def test_nmds_show_numbers_matches_vegan(needs_r, capsys):
     species = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
     numbers = sdata.table(meadow).add_nmds(columns=species, show="numbers")
     assert numbers.get_column_names() == ["row", "NMDS1", "NMDS2", "stress"]
-    assert list(numbers.get_column("row")) == list(range(1, len(meadow) + 1))
+    assert list(numbers.get_column("row")) == list(range(0, len(meadow)))
     stress = r_call("set.seed(1); f <- vegan::metaMDS(vegan::vegdist(x, method = 'bray'), k = 2, try = 20, "
                     "trymax = 100, autotransform = FALSE, trace = 0); f$stress", packages=("vegan",),
                     x=meadow[species].to_numpy(dtype=float))

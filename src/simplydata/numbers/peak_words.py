@@ -11,7 +11,7 @@ from .._time_axis import read_time_step
 
 
 def peak_columns(values, step, dips, at_least, at_most, apart, stands_out_by, wide_at_least, experts, step_name):
-    """(got, columns dict) for one series; positions count from 0, as in Python (SciPy find_peaks)."""
+    """(got, columns dict) for one series; positions count from 0, as in Python."""
     if dips and at_least is not None:
         raise SimplydataError("find_each_dip_that() takes is_at_most= (how low a dip must reach), not is_at_least=.")
     if not dips and at_most is not None:

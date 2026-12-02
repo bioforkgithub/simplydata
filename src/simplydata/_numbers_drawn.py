@@ -679,8 +679,8 @@ def numbers_drawn(fig):
                 read_y, y_kind = _axis_reader(main.yaxis)
         part = getattr(ax, "simplydata_break", None)
         if part is not None:
-            # break_between_y: each point is read once, on the part of the chart that shows it (panel 1 is the upper
-            # part, panel 2 the lower), with the layer number of the step that drew it
+            # break_between_y: each point is read once, on the part of the chart that shows it (panel 0 of the table is the upper
+            # part, panel 1 the lower), with the layer number of the step that drew it
             side, low, high = part
             found = [r for r in found if _on_part(r, side, low, high)]
         before = last_layer.get(panel, 0)
@@ -697,6 +697,10 @@ def numbers_drawn(fig):
                 r["y"] = read_y(r["y"])
         rows.extend(found)
     frame = pd.DataFrame(rows, columns=list(COLUMNS))
+    # panels and layers are counted from 1 while reading (0 means "no panel"); the table counts from 0, as Python
+    # does (owner's decision 2026-12-01): panel 0 is the first panel, layer 0 the first layer drawn on it
+    frame["panel"] = (frame["panel"] - 1).astype(int)
+    frame["layer"] = (frame["layer"] - 1).astype(int)
     for column in ("low", "high", "value"):
         frame[column] = frame[column].astype(float)
     for column in ("colour", "colour name"):

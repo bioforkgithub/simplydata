@@ -147,7 +147,7 @@ def test_trade_off_curve_gives_the_best_cut_off_as_a_number(needs_r, capsys):
     # the same cut-off, sensitivity and specificity as table.compare_to_truth's result table
     found = asah.compare_to_truth("s100b", truth="outcome", positive="Poor")
     measures = list(found.get_column("measure"))
-    cut = found.get_cell_at(row=measures.index("best cut-off (Youden's index)") + 1, column="estimate")
+    cut = found.get_cell_at(row=measures.index("best cut-off (Youden's index)"), column="estimate")
     assert cut == pytest.approx(best.get_cell_at(row=0, column="value"), rel=1e-12)
     capsys.readouterr()
 

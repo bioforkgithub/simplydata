@@ -67,9 +67,9 @@ def test_break_between_y_is_the_gallery_layout_two_panels_sharing_x():
     hand_bottom.set_ylim(hand_bottom.get_ylim()[0], 5)
     hand_top.set_ylim(50, hand_top.get_ylim()[1])
     ours = numbers_drawn(fig)[["panel", "kind", "x", "y", "low", "high"]]
-    # each bar is read once, on the part that shows its top (the upper part, panel 1)
+    # each bar is read once, on the part that shows its top (the upper part, panel 0)
     theirs = numbers_drawn(by_hand)[["panel", "kind", "x", "y", "low", "high"]]
-    pd.testing.assert_frame_equal(ours, theirs[theirs["panel"] == 1])
+    pd.testing.assert_frame_equal(ours, theirs[theirs["panel"] == 0])
     assert "say in the caption" in out
     assert not (numbers_drawn(fig)["kind"] == "dot").any()  # the slanted break marks are not data
 

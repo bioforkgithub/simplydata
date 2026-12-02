@@ -63,7 +63,7 @@ def test_a_second_y_axis_belongs_to_its_panel(capsys):
     chart = sdata.chart(sdata.get_example("weather")).draw_lines(x="month_number", y="temperature")
     chart.add_second_y("rain")
     drawn = chart.get_numbers_drawn()
-    assert set(drawn.get_column("panel")) == {1}
+    assert set(drawn.get_column("panel")) == {0}
     assert len(set(drawn.get_column("layer"))) == 2
 
 
@@ -190,8 +190,8 @@ def test_shared_ranges_on_split_charts(capsys):
     chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
     chart.draw_one_chart_for_each_group_in("class")
     scales = chart.get_scales_drawn()
-    first_y = _rows(_rows(scales, "panel", 1), "scale", "y")
-    assert first_y.get_cell_at(row=0, column="shared with") == "2, 3"
+    first_y = _rows(_rows(scales, "panel", 0), "scale", "y")
+    assert first_y.get_cell_at(row=0, column="shared with") == "1, 2"
 
 
 # ---------------------------------------------------------------- get_size

@@ -512,8 +512,8 @@ def _cases(Case):
         Case("draw_trend_and_season", "El Nino sea temperatures: the trend panel (season window 7)", ELNINO, "real data",
              ours="""
                  chart = sdata.table(data).start_chart().trend_and_season(x="month", y="temperature", repeats_every=12)
-                 trend = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=2)
-                 season = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=3)
+                 trend = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=1)
+                 season = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=2)
                  {"trend points": len(trend), "first trend": trend.get_cell_at(row=0, column="y"),
                   "total trend": trend.get_column("y").find_total(), "first season": season.get_cell_at(row=0, column="y")}
              """,
@@ -925,7 +925,7 @@ def _cases(Case):
              "real data", option='show="step"',
              ours=f"""
                  drawn = sdata.system({G}).chart(show="step", until=5).get_numbers_drawn()
-                 line = sdata.table(drawn).keep_rows_where("layer", is_equal_to=1)
+                 line = sdata.table(drawn).keep_rows_where("layer", is_equal_to=0)
                  {{"points": len(line), "highest point": line.get_column("y").find_biggest(),
                   "last point": line.get_cell_at(row=-1, column="y")}}
              """,

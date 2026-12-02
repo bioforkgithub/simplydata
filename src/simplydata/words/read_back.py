@@ -38,7 +38,7 @@ class ReadBackWords:
         (with chart.draw_dots(x="hours", y="marks", colour="class") on sdata.get_example("marks"))
 
         One row per piece of text, read back from what matplotlib drew:
-          panel   the chart number, as in get_numbers_drawn() (0: the whole chart or page)
+          panel   the chart number from 0, as in get_numbers_drawn() (empty: the whole chart or page)
           part    "title", "page title", "x label", "y label", "second y label", "z label", "legend title",
                   "legend entry", "colour bar label", "note", "caption", "panel letter", "tick x", "tick y",
                   "tick second y", "number on bar" or "name on dot"
@@ -62,7 +62,7 @@ class ReadBackWords:
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
         One row per chart and scale, read back from what matplotlib drew:
-          panel        the chart number, as in get_numbers_drawn()
+          panel        the chart number from 0, as in get_numbers_drawn()
           scale        "x", "y", "second y", "second x", "z" or "colour"
           name         the axis name (or the colour bar's)
           low, high    the ends of the range shown (dates on a date axis)
