@@ -175,8 +175,8 @@ def test_misra1a_trust_region_and_dogbox_reach_nist_digits(method, capsys):
     result = data.fit_formula("y = b1*(1-exp(-b2*x))", start={"b1": 250, "b2": 0.0005}, test_method=method)
     certified = {"b1": (2.3894212918e02, 2.7070075241e00), "b2": (5.5015643181e-04, 7.2668688436e-06)}
     for name, (estimate, error) in certified.items():
-        assert _lre(result.get_cell_at(row=0, column=name), estimate) >= 8
-        assert _lre(result.get_cell_at(row=0, column=f"standard error of {name}"), error) >= 8
+        assert _lre(result.get_cell_at(name, "estimate"), estimate) >= 8
+        assert _lre(result.get_cell_at(name, "standard error"), error) >= 8
     capsys.readouterr()
 
 
@@ -208,8 +208,8 @@ def test_lanczos1_standard_errors_stop_at_the_double_precision_limit(method, cap
     data = sdata.table({"y": LANCZOS1_Y, "x": list(x)})
     result = data.fit_formula("y = b1*exp(-b2*x) + b3*exp(-b4*x) + b5*exp(-b6*x)", start=start, test_method=method)
     for name, (estimate, error) in LANCZOS1.items():
-        assert _lre(result.get_cell_at(row=0, column=name), estimate) >= 10
-        assert _lre(result.get_cell_at(row=0, column=f"standard error of {name}"), error) >= 2.9
+        assert _lre(result.get_cell_at(name, "estimate"), estimate) >= 10
+        assert _lre(result.get_cell_at(name, "standard error"), error) >= 2.9
     # the package underneath, called with the options simplydata passes, gives the same numbers
     if method == "levenberg-marquardt":
         options = {"method": "lm", "maxfev": 20000, "xtol": 1e-12, "ftol": 1e-12}
@@ -219,8 +219,8 @@ def test_lanczos1_standard_errors_stop_at_the_double_precision_limit(method, cap
     found, cov = optimize.curve_fit(lambda x, b1, b2, b3, b4, b5, b6: b1 * np.exp(-b2 * x) + b3 * np.exp(-b4 * x)
                                     + b5 * np.exp(-b6 * x), x, y, p0=list(start.values()), **options)
     for name, value, error in zip(start, found, np.sqrt(np.diag(cov))):
-        assert result.get_cell_at(row=0, column=name) == pytest.approx(value, rel=1e-9)
-        assert result.get_cell_at(row=0, column=f"standard error of {name}") == pytest.approx(error, rel=1e-2)
+        assert result.get_cell_at(name, "estimate") == pytest.approx(value, rel=1e-9)
+        assert result.get_cell_at(name, "standard error") == pytest.approx(error, rel=1e-2)
     capsys.readouterr()
 
 

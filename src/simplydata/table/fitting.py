@@ -1038,9 +1038,10 @@ class FittingWords:
         fits each group on its own. test_method= lets an expert choose "levenberg-marquardt",
         "trust region" or "dogbox".
         Prints each value with its 95 % confidence interval, the residual standard error and
-        R squared (only a rough guide for a curve). Gives back one row (one per group) with
-        each value, its standard error, t, p-value and 95 % CI, the residual standard error,
-        degrees of freedom, R squared, AIC, rows, whether the fit converged, and a note: "converged" or
+        R squared (only a rough guide for a curve). Gives back one row per letter (and group), the columns of
+        fit_curve: "term" (the letter), "estimate", its standard error, t, degrees of freedom, p-value and 95 % CI;
+        then, the same on each row, R squared, the residual standard error, AIC, rows, whether the fit converged,
+        the method, the formula and a note: "converged" or
         "did not converge", followed by the warnings the fit printed (SciPy's and simplydata's). Residuals:
         add_predicted_column with the same formula, then add_column("y - predicted y").
         Rows with an empty cell are skipped.
@@ -1052,29 +1053,27 @@ class FittingWords:
                                                 example)
         rows = []
         num = st._num
-        for label, key, fit in fits:
-            row = {} if label is None else {for_each_group_in: key}
-            row.update({"test": "formula fit (nonlinear least squares)", "formula": parsed.text})
+        for label, key, fit in fits:  # one row per letter, the columns of fit_curve (reflex names #10, Manish
+            first = {} if label is None else {for_each_group_in: key}  # 2026-12-02); the fit's own columns repeat
             if isinstance(fit, str):
                 for name in parsed.names:
-                    row.update({name: math.nan, f"standard error of {name}": math.nan, f"t of {name}": math.nan,
-                                f"p-value of {name}": math.nan, f"95 % CI low of {name}": math.nan,
-                                f"95 % CI high of {name}": math.nan})
-                row.update({"residual standard error": math.nan, "degrees of freedom": math.nan,
-                            "R squared": math.nan, "AIC": math.nan, "rows": 0, "converged": "no",
-                            "method": "", "note": "not fitted: " + fit.strip().splitlines()[0]})
-                rows.append(row)
+                    rows.append({**first, "term": name, "estimate": math.nan, "standard error": math.nan,
+                                 "statistic name": "t", "statistic": math.nan, "degrees of freedom": math.nan,
+                                 "p-value": math.nan, "95 % CI low": math.nan, "95 % CI high": math.nan,
+                                 "R squared": math.nan, "residual standard error": math.nan, "AIC": math.nan,
+                                 "rows": 0, "converged": "no", "method": "", "formula": parsed.text,
+                                 "note": "not fitted: " + fit.strip().splitlines()[0]})
                 continue
             low, high = fit.intervals
             for j, name in enumerate(fit.names):
-                row.update({name: float(fit.values[j]), f"standard error of {name}": float(fit.standard_errors[j]),
-                            f"t of {name}": float(fit.t[j]), f"p-value of {name}": float(fit.p_values[j]),
-                            f"95 % CI low of {name}": float(low[j]), f"95 % CI high of {name}": float(high[j])})
-            row.update({"residual standard error": fit.sigma, "degrees of freedom": float(fit.df),
-                        "R squared": fit.r2, "AIC": fit.aic, "rows": fit.n,
-                        "converged": "yes" if fit.converged else "no", "method": fit.method_name,
-                        "note": _note_text(fit)})
-            rows.append(row)
+                rows.append({**first, "term": name, "estimate": float(fit.values[j]),
+                             "standard error": float(fit.standard_errors[j]), "statistic name": "t",
+                             "statistic": float(fit.t[j]), "degrees of freedom": float(fit.df),
+                             "p-value": float(fit.p_values[j]), "95 % CI low": float(low[j]),
+                             "95 % CI high": float(high[j]), "R squared": fit.r2,
+                             "residual standard error": fit.sigma, "AIC": fit.aic, "rows": fit.n,
+                             "converged": "yes" if fit.converged else "no", "method": fit.method_name,
+                             "formula": parsed.text, "note": _note_text(fit)})
 
         def values_text(fit):
             low, high = fit.intervals
@@ -1189,7 +1188,9 @@ class FittingWords:
                 'table.add_predicted_column("population = a * exp(b * (year - 2000))", using=fit)'
             )
         result = using._frame
-        missing = [k for k in parsed.names if k not in result.columns]
+        letters = (set(result["term"].to_list()) if "term" in result.columns and "estimate" in result.columns
+                   else set())
+        missing = [k for k in parsed.names if k not in letters]
         if missing:
             raise SimplydataError(f"using= has no column for {_st()._list_words(repr(k) for k in missing)}: give the "
                                   "result of fit_formula() with the same formula.")
@@ -1198,18 +1199,27 @@ class FittingWords:
             if texts and texts != {parsed.text}:
                 raise SimplydataError(f"using= is the fit of {sorted(texts)[0]!r}, not of {parsed.text!r}. "
                                       "Give the same formula as in the fit.")
-        records = result.rows(named=True)
+        records = result.rows(named=True)  # one row per letter (and group): term, estimate
         if for_each is None:
-            if len(records) != 1:
-                raise SimplydataError(f"using= has {len(records)} rows (one per group?). Say which column holds the "
-                                      "groups with for_each_group_in=.")
-            found = {None: {k: float(records[0][k]) for k in parsed.names}}
+            if len(records) != len(parsed.names):
+                raise SimplydataError(f"using= has {len(records)} rows, {len(records) // max(len(parsed.names), 1)} "
+                                      "fits (one per group?). Say which column holds the groups with "
+                                      "for_each_group_in=.")
+            found = {None: {r["term"]: float(r["estimate"]) for r in records}}
         else:
             if for_each not in result.columns:
                 raise SimplydataError(f'using= has no "{for_each}" column: give the fit_formula(..., '
                                       f'for_each_group_in="{for_each}") result.')
-            found = {r[for_each]: {k: float(r[k]) for k in parsed.names} for r in records
-                     if all(r[k] is not None and math.isfinite(float(r[k])) for k in parsed.names)}
-        rows = [r.get("rows") for r in records if r.get("rows") is not None]
+            by_group = {}
+            for r in records:
+                by_group.setdefault(r[for_each], {})[r["term"]] = r["estimate"]
+            found = {g: {k: float(v[k]) for k in parsed.names} for g, v in by_group.items()
+                     if all(v.get(k) is not None and math.isfinite(float(v[k])) for k in parsed.names)}
+        seen, rows = set(), []
+        for r in records:  # the rows of each fit once (each letter repeats them)
+            group = r.get(for_each) if for_each is not None else None
+            if group not in seen and r.get("rows") is not None:
+                seen.add(group)
+                rows.append(r["rows"])
         how = "values from using=" + (f", fitted to {int(sum(rows))} rows" if rows else "")
         return found, how

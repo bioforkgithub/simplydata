@@ -43,6 +43,27 @@ def rows(result):
         result.as_pandas().to_dict("records")
 
 
+class Fit(dict):
+    """fit_formula's result, one row per letter (reflex names #10): fit["a"] is the row of a, fit.row the first row
+    (the fit's own columns, the same on every row)."""
+
+    def __init__(self, records):
+        super().__init__((r["term"], r) for r in records)
+        self.row = records[0]
+
+
+def letters(result):
+    """The fit of a fit_formula() result without groups."""
+    return Fit(result.as_pandas().to_dict("records"))
+
+
+def letters_by_group(result, group):
+    """[Fit of each group] of a fit_formula(for_each_group_in=) result, in the order of the groups."""
+    records = result.as_pandas().to_dict("records")
+    order = list(dict.fromkeys(r[group] for r in records))
+    return [Fit([r for r in records if r[group] == g]) for g in order]
+
+
 def applia():
     g = example_frame("growth")
     return g[g["country"] == "Applia"].reset_index(drop=True)
@@ -72,29 +93,29 @@ R_GROWTH = {
 
 
 def check_growth_row(got, want):
-    assert got["a"] == pytest.approx(want["a"], rel=EST)
-    assert got["b"] == pytest.approx(want["b"], rel=EST)
-    assert got["standard error of a"] == pytest.approx(want["se_a"], rel=SE)
-    assert got["standard error of b"] == pytest.approx(want["se_b"], rel=SE)
-    assert got["t of a"] == pytest.approx(want["t_a"], rel=SE)
-    assert got["t of b"] == pytest.approx(want["t_b"], rel=SE)
-    assert got["p-value of a"] == pytest.approx(want["p_a"], rel=1e-3)
-    assert got["p-value of b"] == pytest.approx(want["p_b"], rel=1e-3)
-    assert got["95 % CI low of a"] == pytest.approx(want["low_a"], rel=EST)
-    assert got["95 % CI high of b"] == pytest.approx(want["high_b"], rel=EST)
-    assert got["residual standard error"] == pytest.approx(want["sigma"], rel=1e-7)
-    assert got["degrees of freedom"] == 11
-    assert got["AIC"] == pytest.approx(want["aic"], abs=1e-6)
-    assert got["rows"] == 13 and got["converged"] == "yes"
+    assert got["a"]["estimate"] == pytest.approx(want["a"], rel=EST)
+    assert got["b"]["estimate"] == pytest.approx(want["b"], rel=EST)
+    assert got["a"]["standard error"] == pytest.approx(want["se_a"], rel=SE)
+    assert got["b"]["standard error"] == pytest.approx(want["se_b"], rel=SE)
+    assert got["a"]["statistic"] == pytest.approx(want["t_a"], rel=SE)
+    assert got["b"]["statistic"] == pytest.approx(want["t_b"], rel=SE)
+    assert got["a"]["p-value"] == pytest.approx(want["p_a"], rel=1e-3)
+    assert got["b"]["p-value"] == pytest.approx(want["p_b"], rel=1e-3)
+    assert got["a"]["95 % CI low"] == pytest.approx(want["low_a"], rel=EST)
+    assert got["b"]["95 % CI high"] == pytest.approx(want["high_b"], rel=EST)
+    assert got.row["residual standard error"] == pytest.approx(want["sigma"], rel=1e-7)
+    assert got.row["degrees of freedom"] == 11
+    assert got.row["AIC"] == pytest.approx(want["aic"], abs=1e-6)
+    assert got.row["rows"] == 13 and got.row["converged"] == "yes"
 
 
 # ---------------------------------------------------------------- fit_formula
 def test_fit_formula_for_each_country_matches_r_nls(engine, capsys):
     result = make(example_frame("growth"), engine).fit_formula(GROWTH, for_each_group_in="country")
-    got = rows(result)
-    assert [r["country"] for r in got] == list(R_GROWTH)
-    for row in got:
-        check_growth_row(row, R_GROWTH[row["country"]])
+    got = letters_by_group(result, "country")  # one row per letter in each group (reflex names #10)
+    assert [fit.row["country"] for fit in got] == list(R_GROWTH)
+    for fit in got:
+        check_growth_row(fit, R_GROWTH[fit.row["country"]])
     out = capsys.readouterr().out
     assert f'Fitted "{GROWTH}" for each "country":' in out
     assert ("  Applia (13 rows): a = 12.0 (95 % CI 11.8 to 12.2), b = 0.0297 (95 % CI 0.0289 to 0.0306). "
@@ -108,13 +129,13 @@ def test_fit_formula_for_each_country_matches_r_nls(engine, capsys):
 def test_fit_formula_one_fit_matches_nlslm_from_the_same_start(engine, capsys):
     # every value starts at 1, as R: minpack.lm::nlsLM(population ~ a * exp(b * (year - 2000)), data = d,
     #   start = list(a = 1, b = 1)); coef(summary(fit)); AIC(fit)
-    got = rows(make(applia(), engine).fit_formula(GROWTH))[0]
-    assert got["a"] == pytest.approx(11.977118347280268, rel=1e-8)
-    assert got["b"] == pytest.approx(0.029736184895048149, rel=1e-8)
-    assert got["standard error of a"] == pytest.approx(0.078701858955756029, rel=1e-7)
-    assert got["standard error of b"] == pytest.approx(0.00039197989739835672, rel=1e-7)
-    assert got["AIC"] == pytest.approx(-3.969989543601212, abs=1e-8)
-    assert got["R squared"] == pytest.approx(0.998205, abs=1e-6)
+    got = letters(make(applia(), engine).fit_formula(GROWTH))
+    assert got["a"]["estimate"] == pytest.approx(11.977118347280268, rel=1e-8)
+    assert got["b"]["estimate"] == pytest.approx(0.029736184895048149, rel=1e-8)
+    assert got["a"]["standard error"] == pytest.approx(0.078701858955756029, rel=1e-7)
+    assert got["b"]["standard error"] == pytest.approx(0.00039197989739835672, rel=1e-7)
+    assert got.row["AIC"] == pytest.approx(-3.969989543601212, abs=1e-8)
+    assert got.row["R squared"] == pytest.approx(0.998205, abs=1e-6)
     out = capsys.readouterr().out
     assert (f'Fitted "{GROWTH}" to 13 rows: a = 12.0 (95 % CI 11.8 to 12.2), b = 0.0297 (95 % CI 0.0289 to '
             "0.0306). Residual standard error 0.179 on 11 degrees of freedom") in out
@@ -122,33 +143,33 @@ def test_fit_formula_one_fit_matches_nlslm_from_the_same_start(engine, capsys):
 
 def test_weighted_fit_matches_r_nls_weights(engine, capsys):
     data = applia().assign(w=lambda d: 1 / d["population"])
-    got = rows(make(data, engine).fit_formula(GROWTH, weights="w"))[0]
+    got = letters(make(data, engine).fit_formula(GROWTH, weights="w"))
     # R: nls(f, data = d, start = list(a = 10, b = 0.01), weights = 1 / population); summary; AIC
     #    (minpack.lm::nlsLM(..., weights = 1 / population) gives the same to 9 digits)
-    assert got["a"] == pytest.approx(11.961958831982569, rel=EST)
-    assert got["b"] == pytest.approx(0.029818122764469341, rel=EST)
-    assert got["standard error of a"] == pytest.approx(0.06618254543014179, rel=SE)
-    assert got["standard error of b"] == pytest.approx(0.00035647271288790277, rel=SE)
-    assert got["residual standard error"] == pytest.approx(0.039729918572425721, rel=1e-7)
-    assert got["AIC"] == pytest.approx(-6.2323880942658896, abs=1e-6)
-    assert got["95 % CI low of a"] == pytest.approx(11.816292033185869, rel=EST)
-    assert got["95 % CI high of b"] == pytest.approx(0.030602713908309258, rel=EST)
+    assert got["a"]["estimate"] == pytest.approx(11.961958831982569, rel=EST)
+    assert got["b"]["estimate"] == pytest.approx(0.029818122764469341, rel=EST)
+    assert got["a"]["standard error"] == pytest.approx(0.06618254543014179, rel=SE)
+    assert got["b"]["standard error"] == pytest.approx(0.00035647271288790277, rel=SE)
+    assert got.row["residual standard error"] == pytest.approx(0.039729918572425721, rel=1e-7)
+    assert got.row["AIC"] == pytest.approx(-6.2323880942658896, abs=1e-6)
+    assert got["a"]["95 % CI low"] == pytest.approx(11.816292033185869, rel=EST)
+    assert got["b"]["95 % CI high"] == pytest.approx(0.030602713908309258, rel=EST)
     out = capsys.readouterr().out
     assert "Method: weighted nonlinear least squares (trust region reflective), as R nls(weights = w);" in out
 
 
 def test_bounded_fit_at_its_limit_matches_r_port(engine, capsys):
     t = make(applia(), engine)
-    got = rows(t.fit_formula(GROWTH, start={"a": 10, "b": 0.01}, between={"a": [0, 100], "b": [0, 0.025]}))[0]
+    got = letters(t.fit_formula(GROWTH, start={"a": 10, "b": 0.01}, between={"a": [0, 100], "b": [0, 0.025]}))
     # R: nls(f, data = d, start = list(a = 10, b = 0.01), algorithm = "port", lower = c(0, 0),
     #        upper = c(100, 0.025)); summary(fit); sigma(fit); AIC(fit)
-    assert got["a"] == pytest.approx(12.849508139378134, rel=EST)
-    assert got["b"] == pytest.approx(0.025, rel=1e-12)
-    assert got["standard error of a"] == pytest.approx(0.3095781364755425535, rel=SE)
-    assert got["standard error of b"] == pytest.approx(0.0014707861476336314, rel=SE)
-    assert got["residual standard error"] == pytest.approx(0.68354082090978363, rel=1e-7)
-    assert got["AIC"] == pytest.approx(30.828507330163529, abs=1e-6)
-    assert got["method"] == "trust region reflective"
+    assert got["a"]["estimate"] == pytest.approx(12.849508139378134, rel=EST)
+    assert got["b"]["estimate"] == pytest.approx(0.025, rel=1e-12)
+    assert got["a"]["standard error"] == pytest.approx(0.3095781364755425535, rel=SE)
+    assert got["b"]["standard error"] == pytest.approx(0.0014707861476336314, rel=SE)
+    assert got.row["residual standard error"] == pytest.approx(0.68354082090978363, rel=1e-7)
+    assert got.row["AIC"] == pytest.approx(30.828507330163529, abs=1e-6)
+    assert got.row["method"] == "trust region reflective"
     out = capsys.readouterr().out
     assert ('Method: nonlinear least squares within the limits of between= (trust region reflective), as R '
             'nls(algorithm = "port", lower =, upper =);') in out
@@ -156,41 +177,41 @@ def test_bounded_fit_at_its_limit_matches_r_port(engine, capsys):
 
 
 def test_bounded_fit_with_room_equals_the_free_fit(engine, capsys):
-    got = rows(make(applia(), engine).fit_formula(GROWTH, between={"a": [0, 100], "b": [-1, 1]}))[0]
+    got = letters(make(applia(), engine).fit_formula(GROWTH, between={"a": [0, 100], "b": [-1, 1]}))
     # R: nls(..., algorithm = "port", lower = c(0, -1), upper = c(100, 1))
-    assert got["a"] == pytest.approx(11.977118351786306, rel=1e-8)
-    assert got["b"] == pytest.approx(0.029736184869825329, rel=1e-8)
-    assert got["standard error of b"] == pytest.approx(0.00039197989770340693, rel=SE)
+    assert got["a"]["estimate"] == pytest.approx(11.977118351786306, rel=1e-8)
+    assert got["b"]["estimate"] == pytest.approx(0.029736184869825329, rel=1e-8)
+    assert got["b"]["standard error"] == pytest.approx(0.00039197989770340693, rel=SE)
     assert "ended at its limit" not in capsys.readouterr().out
 
 
 def test_weighted_and_bounded_fit_matches_r_port(engine):
     data = applia().assign(w=lambda d: 1 / d["population"])
-    got = rows(make(data, engine).fit_formula(GROWTH, between={"b": [0, 0.025]}, weights="w",
-                                              start={"a": 10, "b": 0.01}))[0]
+    got = letters(make(data, engine).fit_formula(GROWTH, between={"b": [0, 0.025]}, weights="w",
+                                              start={"a": 10, "b": 0.01}))
     # R: nls(f, d, start = list(a = 10, b = 0.01), weights = 1 / population, algorithm = "port",
     #        lower = c(0, 0), upper = c(100, 0.025))
-    assert got["a"] == pytest.approx(12.750910579139045, rel=EST)
-    assert got["standard error of a"] == pytest.approx(0.2870503004953723, rel=SE)
-    assert got["standard error of b"] == pytest.approx(0.0014922310369434129, rel=SE)
-    assert got["residual standard error"] == pytest.approx(0.16753974614874628, rel=1e-7)
-    assert got["AIC"] == pytest.approx(31.184630330382518, abs=1e-6)
+    assert got["a"]["estimate"] == pytest.approx(12.750910579139045, rel=EST)
+    assert got["a"]["standard error"] == pytest.approx(0.2870503004953723, rel=SE)
+    assert got["b"]["standard error"] == pytest.approx(0.0014922310369434129, rel=SE)
+    assert got.row["residual standard error"] == pytest.approx(0.16753974614874628, rel=1e-7)
+    assert got.row["AIC"] == pytest.approx(31.184630330382518, abs=1e-6)
 
 
 def test_whole_range_search_finds_the_r_answer_without_start_values(engine, capsys):
     g = example_frame("growth")
     t = make(g[g["country"] == "Bananaland"].reset_index(drop=True), engine)
-    got = rows(t.fit_formula(GROWTH, between={"a": [0, 100], "b": [-1, 1]}, search="whole range"))[0]
+    got = letters(t.fit_formula(GROWTH, between={"a": [0, 100], "b": [-1, 1]}, search="whole range"))
     want = R_GROWTH["Bananaland"]  # R nls() from the good start a = 30, b = 0.01
-    assert got["a"] == pytest.approx(want["a"], rel=EST)
-    assert got["b"] == pytest.approx(want["b"], rel=EST)
-    assert got["standard error of b"] == pytest.approx(want["se_b"], rel=SE)
-    assert got["AIC"] == pytest.approx(want["aic"], abs=1e-6)
-    assert got["method"] == "differential evolution, then trust region reflective"
+    assert got["a"]["estimate"] == pytest.approx(want["a"], rel=EST)
+    assert got["b"]["estimate"] == pytest.approx(want["b"], rel=EST)
+    assert got["b"]["standard error"] == pytest.approx(want["se_b"], rel=SE)
+    assert got.row["AIC"] == pytest.approx(want["aic"], abs=1e-6)
+    assert got.row["method"] == "differential evolution, then trust region reflective"
     out = capsys.readouterr().out
     assert "Method: differential evolution over the whole range of between= (seed 1), then nonlinear least" in out
-    again = rows(t.fit_formula(GROWTH, between={"a": [0, 100], "b": [-1, 1]}, search="whole range"))[0]
-    assert again["a"] == got["a"]  # seeded: the same every time
+    again = letters(t.fit_formula(GROWTH, between={"a": [0, 100], "b": [-1, 1]}, search="whole range"))
+    assert again["a"]["estimate"] == got["a"]["estimate"]  # seeded: the same every time
 
 
 def test_whole_range_finds_what_a_bad_start_misses():
@@ -199,18 +220,18 @@ def test_whole_range_finds_what_a_bad_start_misses():
     x = np.linspace(0, 6, 40)
     data = pd.DataFrame({"x": x, "y": np.sin(3 * x)})
     t = make_table(data)
-    near = rows(t.fit_formula("y = sin(k * x)", start={"k": 1}))[0]["k"]
+    near = letters(t.fit_formula("y = sin(k * x)", start={"k": 1}))["k"]["estimate"]
     assert abs(near - 3) > 0.5
-    found = rows(t.fit_formula("y = sin(k * x)", between={"k": [0, 5]}, search="whole range"))[0]
-    assert found["k"] == pytest.approx(3, abs=1e-9)
+    found = letters(t.fit_formula("y = sin(k * x)", between={"k": [0, 5]}, search="whole range"))
+    assert found["k"]["estimate"] == pytest.approx(3, abs=1e-9)
 
 
 def test_method_choice_is_used_and_printed(capsys):
     t = make_table(applia())
-    got = rows(t.fit_formula(GROWTH, test_method="dogbox", between={"a": [0, 100], "b": [0, 1]}))[0]
-    assert got["a"] == pytest.approx(11.977118347280268, rel=EST) and got["method"] == "dogbox"
-    got = rows(t.fit_formula(GROWTH, test_method="trf"))[0]  # SciPy's own name is accepted
-    assert got["b"] == pytest.approx(0.029736184895048149, rel=EST)
+    got = letters(t.fit_formula(GROWTH, test_method="dogbox", between={"a": [0, 100], "b": [0, 1]}))
+    assert got["a"]["estimate"] == pytest.approx(11.977118347280268, rel=EST) and got.row["method"] == "dogbox"
+    got = letters(t.fit_formula(GROWTH, test_method="trf"))  # SciPy's own name is accepted
+    assert got["b"]["estimate"] == pytest.approx(0.029736184895048149, rel=EST)
     assert "(trust region reflective)" in capsys.readouterr().out
 
 
@@ -223,9 +244,10 @@ def test_a_group_that_cannot_be_fitted_gets_a_note_and_an_empty_row(capsys):
     g = example_frame("growth")
     small = pd.DataFrame({"year": [2000, 2002], "country": ["Tiny", "Tiny"], "population": [1.0, 1.1],
                           "forest": [1.0, 1.0]})
-    got = rows(make_table(pd.concat([g, small])).fit_formula(GROWTH, for_each_group_in="country"))
+    got = letters_by_group(make_table(pd.concat([g, small])).fit_formula(GROWTH, for_each_group_in="country"),
+                           "country")
     tiny = got[-1]
-    assert tiny["country"] == "Tiny" and math.isnan(tiny["a"]) and tiny["converged"] == "no"
+    assert tiny.row["country"] == "Tiny" and math.isnan(tiny["a"]["estimate"]) and tiny.row["converged"] == "no"
     check_growth_row(got[0], R_GROWTH["Applia"])
     assert 'Note: group "Tiny" was not fitted: fit_formula() needs more rows (2) than values to find (2).' in \
         capsys.readouterr().out
@@ -234,8 +256,8 @@ def test_a_group_that_cannot_be_fitted_gets_a_note_and_an_empty_row(capsys):
 def test_empty_cells_are_skipped_with_a_note(engine, capsys):
     data = applia()
     data.loc[3, "population"] = None
-    got = rows(make(data, engine).fit_formula(GROWTH))[0]
-    assert got["rows"] == 12
+    got = letters(make(data, engine).fit_formula(GROWTH))
+    assert got.row["rows"] == 12
     assert 'Note: 1 row with an empty cell in "population" or "year" was skipped.' in capsys.readouterr().out
 
 
@@ -280,10 +302,10 @@ def test_values_the_data_cannot_pin_down_get_a_note(capsys):
     # b and c only appear as b * c, so the data fix their product but not each one (R nls(): "singular
     # gradient"); simplydata gives the fit with a note instead of failing
     data = pd.DataFrame({"x": [1.0, 2, 3, 4, 5, 6, 7, 8], "y": [1.1, 2.0, 2.9, 4.2, 5.0, 5.9, 7.1, 8.0]})
-    got = rows(make_table(data).fit_formula("y = a + b * c * x"))[0]
-    assert got["b"] * got["c"] == pytest.approx(float(np.polyfit(data.x, data.y, 1)[0]), rel=1e-8)
+    got = letters(make_table(data).fit_formula("y = a + b * c * x"))
+    assert got["b"]["estimate"] * got["c"]["estimate"] == pytest.approx(float(np.polyfit(data.x, data.y, 1)[0]), rel=1e-8)
     assert "Note: the standard errors could not be worked out well" in capsys.readouterr().out
-    assert not math.isfinite(got["standard error of b"])
+    assert not math.isfinite(got["b"]["standard error"])
 
 
 def test_the_gradient_rank_check_does_not_depend_on_scipy_noticing():
@@ -305,11 +327,11 @@ def test_a_start_that_overflows_is_explained_before_the_search():
 
 def test_a_single_number_start_and_between_list_for_one_value(capsys):
     data = pd.DataFrame({"x": [1.0, 2, 3, 4, 5, 6], "y": [2.1, 3.9, 6.2, 7.8, 10.1, 12.2]})
-    one = rows(make_table(data).fit_formula("y = k * x", start=1.5))[0]
+    one = letters(make_table(data).fit_formula("y = k * x", start=1.5))
     # R: coef(lm(y ~ x - 1)) = sum(x * y) / sum(x^2)
-    assert one["k"] == pytest.approx(float((data.x * data.y).sum() / (data.x ** 2).sum()), rel=1e-10)
-    limited = rows(make_table(data).fit_formula("y = k * x", between=[0, 1.5]))[0]
-    assert limited["k"] == pytest.approx(1.5)
+    assert one["k"]["estimate"] == pytest.approx(float((data.x * data.y).sum() / (data.x ** 2).sum()), rel=1e-10)
+    limited = letters(make_table(data).fit_formula("y = k * x", between=[0, 1.5]))
+    assert limited["k"]["estimate"] == pytest.approx(1.5)
 
 
 # ---------------------------------------------------------------- fit_formula_core (used by chart.fit_formula)

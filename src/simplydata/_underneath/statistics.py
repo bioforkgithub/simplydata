@@ -370,13 +370,13 @@ ENTRIES += [
                 max_nfev=20000, xtol=1e-15, ftol=1e-15, gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
             se, df_left = np.sqrt(np.diag(cov)), len(rows) - 2
             t = stats.t.ppf(0.975, df_left)                                      # (3)
-            {"a": a, "b": b, "standard error of a": se[0], "standard error of b": se[1],
-             "95 % CI low of b": b - t * se[1], "95 % CI high of b": b + t * se[1],
-             "residual standard error": np.sqrt(np.sum((rows["population"] - f(rows["year"], a, b)) ** 2) / df_left)}
+            rse = np.sqrt(np.sum((rows["population"] - f(rows["year"], a, b)) ** 2) / df_left)
+            {"a": {"estimate": a, "standard error": se[0], "residual standard error": rse},
+             "b": {"estimate": b, "standard error": se[1], "95 % CI low": b - t * se[1], "95 % CI high": b + t * se[1]}}
         """},
         compare="result",
-        fields=("a", "b", "standard error of a", "standard error of b", "95 % CI low of b", "95 % CI high of b",
-                "residual standard error"),
+        fields=(("a", "estimate"), ("b", "estimate"), ("a", "standard error"), ("b", "standard error"),
+                ("b", "95 % CI low"), ("b", "95 % CI high"), ("a", "residual standard error")),
         tolerance=1e-7,
         choices=("names that are not columns (a, b) are the values to find, and each starts at 1 unless start= "
                  "says otherwise.",

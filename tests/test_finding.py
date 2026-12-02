@@ -154,7 +154,8 @@ def test_biggest_with_known_values(capsys):
 def test_biggest_with_a_fit_formula_table():
     marks = make_table(sdata.get_example("marks"))
     fit = marks.fit_formula("marks = a * hours + b")
-    a, b = row(fit)["a"], row(fit)["b"]
+    letters = fit.as_pandas().set_index("term")["estimate"]  # one row per letter (reflex names #10)
+    a, b = letters["a"], letters["b"]
     r = row(find_where_biggest("a * x + b - x**2", known=fit, between=[0, 50]))
     assert r["x"] == pytest.approx(a / 2, abs=1e-7)
     assert r["biggest value"] == pytest.approx(b + a ** 2 / 4, abs=1e-9)

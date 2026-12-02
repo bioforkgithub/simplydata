@@ -357,9 +357,11 @@ def _cases(Case, data_dir):
              "NIST Roszman1", "published",
              ours="""
                  r = sdata.table(data).fit_formula("y = b1 - b2 * x - arctan(b3 / (x - b4)) / pi",
-                                                   start={"b1": 0.1, "b2": -0.00001, "b3": 1000, "b4": -100}).as_pandas().iloc[0]
-                 {"b1": r["b1"], "b2": r["b2"], "b3": r["b3"], "b4": r["b4"],
-                  "residual sum of squares": r["residual standard error"] ** 2 * r["degrees of freedom"]}
+                                                   start={"b1": 0.1, "b2": -0.00001, "b3": 1000, "b4": -100})
+                 r = r.as_pandas().set_index("term")
+                 {"b1": r.loc["b1", "estimate"], "b2": r.loc["b2", "estimate"], "b3": r.loc["b3", "estimate"],
+                  "b4": r.loc["b4", "estimate"],
+                  "residual sum of squares": r["residual standard error"].iloc[0] ** 2 * r["degrees of freedom"].iloc[0]}
              """,
              published={n: cert("nist/Roszman1.dat", n) for n in ("b1", "b2", "b3", "b4", "residual sum of squares")},
              note="arctan is NumPy's arctan in the formula reader."),

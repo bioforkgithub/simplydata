@@ -432,41 +432,41 @@ def growth_applia(engine):
 
 def test_fit_formula_matches_r_nls(engine, capsys):
     t = growth_applia(engine)
-    got = row(t.fit_formula("population = a * exp(b * (year - 2000))", start={"a": 10, "b": 0.01}))
+    got = by_term(t.fit_formula("population = a * exp(b * (year - 2000))", start={"a": 10, "b": 0.01}))
     # R: nls(population ~ a * exp(b * (year - 2000)), data = subset(g, country == "Applia"),
     #        start = list(a = 10, b = 0.01))
-    assert got["a"] == pytest.approx(11.9771183381250896, rel=1e-6)
-    assert got["b"] == pytest.approx(0.0297361849443211, rel=1e-6)
-    assert got["standard error of a"] == pytest.approx(0.078701859505909202, rel=1e-4)
-    assert got["standard error of b"] == pytest.approx(0.000391979899616625, rel=1e-4)
-    assert got["rows"] == 13
+    assert got["a"]["estimate"] == pytest.approx(11.9771183381250896, rel=1e-6)
+    assert got["b"]["estimate"] == pytest.approx(0.0297361849443211, rel=1e-6)
+    assert got["a"]["standard error"] == pytest.approx(0.078701859505909202, rel=1e-4)
+    assert got["b"]["standard error"] == pytest.approx(0.000391979899616625, rel=1e-4)
+    assert got["a"]["rows"] == 13
     out = capsys.readouterr().out
     assert "Values found: a, b. Data: year." in out and "rough guide" in out
 
 
 def test_fit_formula_default_start_works_on_the_example(engine):
-    got = row(growth_applia(engine).fit_formula("population = a * exp(b * (year - 2000))"))
-    assert got["a"] == pytest.approx(11.9771183381250896, rel=1e-6)
+    got = by_term(growth_applia(engine).fit_formula("population = a * exp(b * (year - 2000))"))
+    assert got["a"]["estimate"] == pytest.approx(11.9771183381250896, rel=1e-6)
 
 
 def test_fit_formula_straight_line_equals_fit_straight_line(marks, engine, capsys):
     t = make(marks, engine)
     line = by_term(t.fit_straight_line(x="hours", y="marks"))
-    curve = row(t.fit_formula("marks = a * hours + b"))
-    assert curve["a"] == pytest.approx(line["hours"]["estimate"], rel=1e-6)
-    assert curve["b"] == pytest.approx(line["(intercept)"]["estimate"], rel=1e-6)
-    assert curve["standard error of a"] == pytest.approx(line["hours"]["standard error"], rel=1e-5)
-    assert curve["R squared"] == pytest.approx(line["hours"]["R squared"], rel=1e-8)
+    curve = by_term(t.fit_formula("marks = a * hours + b"))
+    assert curve["a"]["estimate"] == pytest.approx(line["hours"]["estimate"], rel=1e-6)
+    assert curve["b"]["estimate"] == pytest.approx(line["(intercept)"]["estimate"], rel=1e-6)
+    assert curve["a"]["standard error"] == pytest.approx(line["hours"]["standard error"], rel=1e-5)
+    assert curve["a"]["R squared"] == pytest.approx(line["hours"]["R squared"], rel=1e-8)
 
 
 def test_fit_formula_matches_scipy_curve_fit(marks):
     from scipy.optimize import curve_fit
 
-    got = row(make_table(marks).fit_formula("marks = top - k / hours", start={"top": 80, "k": 10}))
+    got = by_term(make_table(marks).fit_formula("marks = top - k / hours", start={"top": 80, "k": 10}))
     x, y = marks["hours"].to_numpy(float), marks["marks"].to_numpy(float)
     found, cov = curve_fit(lambda x, top, k: top - k / x, x, y, p0=[80, 10])
-    assert got["top"] == pytest.approx(found[0], rel=1e-6)
-    assert got["standard error of k"] == pytest.approx(math.sqrt(cov[1, 1]), rel=1e-4)
+    assert got["top"]["estimate"] == pytest.approx(found[0], rel=1e-6)
+    assert got["k"]["standard error"] == pytest.approx(math.sqrt(cov[1, 1]), rel=1e-4)
 
 
 @pytest.mark.parametrize("formula, message", [

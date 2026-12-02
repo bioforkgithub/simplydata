@@ -89,9 +89,10 @@ def test_a_fit_stopped_in_a_flat_region_does_not_say_converged(capsys):
     assert "the search may have stopped in a flat region" in out and 'search="whole range"' in out
     assert "the data do not pin down" not in out
     # from NIST's start 2 the fit reaches the certified values and says converged
-    good = frame_of(sdata.table(data).fit_formula("y = b1 * (1 - exp(-b2 * x))",
-                                                  start={"b1": 100, "b2": 0.75})).iloc[0]
-    assert good["converged"] == "yes" and lre(good["b1"], 2.1380940889e02) >= 6
+    good_fit = frame_of(sdata.table(data).fit_formula("y = b1 * (1 - exp(-b2 * x))",
+                                                      start={"b1": 100, "b2": 0.75})).set_index("term")
+    good = good_fit.iloc[0]  # the fit's own columns, the same on each letter's row (reflex names #10)
+    assert good["converged"] == "yes" and lre(good_fit.loc["b1", "estimate"], 2.1380940889e02) >= 6
     assert "flat region" not in capsys.readouterr().out
 
 
@@ -108,7 +109,8 @@ def test_a_fit_no_better_than_a_flat_line_gets_a_hint(capsys):
 def test_arctan_lets_roszman1_be_written(capsys):
     data, _ = read_nist("Roszman1.dat")
     got = frame_of(sdata.table(data).fit_formula("y = b1 - b2 * x - arctan(b3 / (x - b4)) / pi",
-                                                 start={"b1": 0.1, "b2": -0.00001, "b3": 1000, "b4": -100})).iloc[0]
+                                                 start={"b1": 0.1, "b2": -0.00001, "b3": 1000, "b4": -100}))
+    got = got.set_index("term")["estimate"]  # one row per letter (reflex names #10)
     certified = {"b1": 2.0196866396e-01, "b2": -6.1953516256e-06, "b3": 1.2044556708e03, "b4": -1.8134269537e02}
     for name, value in certified.items():
         assert lre(got[name], value) >= 6, name
@@ -118,8 +120,8 @@ def test_inverse_trigonometric_functions_and_r_names():
     x = np.linspace(-0.9, 0.9, 12)
     frame = pd.DataFrame({"x": x, "y1": 2 * np.arcsin(x), "y2": 3 * np.arccos(x), "y3": np.arctan2(x, 2.0)})
     t = sdata.table(frame)
-    assert frame_of(t.fit_formula("y1 = a * asin(x)"))["a"][0] == pytest.approx(2, rel=1e-8)
-    assert frame_of(t.fit_formula("y2 = a * arccos(x)"))["a"][0] == pytest.approx(3, rel=1e-8)
+    assert frame_of(t.fit_formula("y1 = a * asin(x)")).set_index("term").loc["a", "estimate"] == pytest.approx(2, rel=1e-8)
+    assert frame_of(t.fit_formula("y2 = a * arccos(x)")).set_index("term").loc["a", "estimate"] == pytest.approx(3, rel=1e-8)
     assert frame_of(t.fit_formula("y3 = arctan2(x, a)", start={"a": 1.5}))["a"][0] == pytest.approx(2, rel=1e-6)
     with pytest.raises(SimplydataError, match="arctan2\\(\\) was given 1 thing"):
         t.fit_formula("y3 = arctan2(a * x)")
