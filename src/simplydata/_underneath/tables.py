@@ -346,7 +346,7 @@ ENTRIES += [
                 df = pd.read_csv("marks.csv")
                 # find_summary_of("marks", for_each_group_in="class", show=[...])
                 out = df.groupby("class", dropna=False)["marks"].agg(["mean", "std", "count"])   # (1) (2)
-                out.reset_index().assign(column="marks")[["column", "class", "mean", "std", "count"]]
+                out.reset_index().assign(column="marks")[["class", "column", "mean", "std", "count"]]
             """,
             "Polars": """
                 import polars as pl
@@ -355,7 +355,7 @@ ENTRIES += [
                 m = pl.col("marks")
                 out = df.group_by("class").agg(m.mean().alias("mean"), m.std().alias("std"),   # (2)
                                                m.count().alias("count")).sort("class")         # (1)
-                out.select(pl.lit("marks").alias("column"), pl.all())
+                out.select("class", pl.lit("marks").alias("column"), "mean", "std", "count")
             """,
         },
         compare="table",
@@ -3167,7 +3167,7 @@ ENTRIES += [
                 # find_summary_of("level", show=["first", "biggest", "smallest", "last"], for_each_group_in="station")
                 found = df.groupby("station")["level"].agg(["first", "max", "min", "last"])   # (1)
                 found = found.rename(columns={"max": "biggest", "min": "smallest"}).reset_index()
-                found.insert(0, "column", "level")
+                found.insert(1, "column", "level")
                 found
             """,
             "Polars": """
@@ -3178,7 +3178,7 @@ ENTRIES += [
                 df.group_by("station", maintain_order=True).agg(
                     pl.lit("level").alias("column"), level.first().alias("first"),
                     level.max().alias("biggest"), level.min().alias("smallest"),
-                    level.last().alias("last")).select("column", "station", "first", "biggest", "smallest", "last")  # (1)
+                    level.last().alias("last")).select("station", "column", "first", "biggest", "smallest", "last")  # (1)
             """,
         },
         compare="table",

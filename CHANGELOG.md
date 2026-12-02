@@ -34,6 +34,8 @@ What a Python programmer guesses from one word now works on its sibling words to
 - With no column, `find_median_of()`, `find_smallest_of()`, `find_biggest_of()`, `find_standard_deviation_of()`
   and `find_percentile_of(90)` work on every number column, as `find_average_of()` and `find_total_of()` do (pandas
   `df.median(numeric_only=True)` and so on); `for_each_group_in=` works too. Owner's decision 2026-12-02 (rank 4).
+- `find_summary_of(for_each_group_in=)` puts the group column(s) first, then `"column"`, then the measures
+  (`["class", "column", "average", ...]`), as every grouped result. Owner's decision 2026-12-02 (rank 7).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

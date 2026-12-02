@@ -133,7 +133,7 @@ def test_summary_of_matches_pandas(engine, gappy, capsys):
                              show=["count", "average", "median", "total", "smallest", "biggest",
                                    "standard deviation", "variance", "standard error", "range",
                                    "interquartile range", "empty cells"]))
-    assert list(got.columns[:2]) == ["column", "class"]
+    assert list(got.columns[:2]) == ["class", "column"]  # group first (owner, 2026-12-02, rank 7)
     for column in ("marks", "hours"):
         part = got[got["column"] == column].reset_index(drop=True)
         groups = gappy.groupby("class", dropna=False, sort=True)[column]
@@ -179,7 +179,7 @@ def test_summary_of_own_measure_and_aliases(engine, marks, capsys):
         return values.max() - values.min()
 
     got = frame(t.find_summary_of("marks", for_each_group_in="class", show=["mean", "sd", spread, lambda v: len(v)]))
-    assert list(got.columns) == ["column", "class", "average", "standard deviation", "spread", "own measure"]
+    assert list(got.columns) == ["class", "column", "average", "standard deviation", "spread", "own measure"]
     want = marks.groupby("class")["marks"].agg(lambda s: s.max() - s.min())
     np.testing.assert_allclose(got["spread"], want.to_numpy())
     assert got["own measure"].tolist() == [12.0, 12.0]

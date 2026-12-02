@@ -255,3 +255,23 @@ def test_percentile_with_no_column_takes_the_percent_by_name(fast):
         by_name = table.find_percentile_of(percent=90).as_pandas()
         by_place = table.find_percentile_of(90).as_pandas()
     assert by_name.equals(by_place)
+
+
+# ---------------------------------------------------------------- rank 7: find_summary_of puts the group first
+# owner's decision 2026-12-02 (rank 7): the group column(s) first, then "column", then the measures, as every grouped
+# result (find_average_of(for_each_group_in=), pandas groupby().agg().reset_index())
+@pytest.mark.parametrize("fast", ENGINES)
+def test_find_summary_of_puts_the_group_column_first(fast):
+    table = _marks(fast)
+    with sdata.hide_answer_lines():
+        one = table.find_summary_of("marks", show=["average", "count"], for_each_group_in="class").as_pandas()
+        two = table.find_summary_of(["marks", "hours"], show=["average"],
+                                    for_each_group_in=["class", "subject"]).as_pandas()
+        joined = table.find_summary_of("name", show=["joined text"], for_each_group_in="class").as_pandas()
+    assert list(one.columns) == ["class", "column", "average", "count"]
+    assert list(two.columns) == ["class", "subject", "column", "average"]
+    assert list(joined.columns) == ["class", "column", "joined text"]
+    want = _marks().as_pandas().groupby("class")["marks"].agg(["mean", "count"]).reset_index()
+    assert one["class"].tolist() == want["class"].tolist()
+    assert one["average"].tolist() == pytest.approx(want["mean"].tolist(), rel=1e-12)
+    assert one["count"].tolist() == want["count"].tolist()

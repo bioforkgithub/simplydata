@@ -694,7 +694,7 @@ def test_several_measures_per_group_then_sort_then_top_rows(name, engine):
     want = example(name).groupby(group)[value].agg(list(ALL_MEASURES.values()))
     want.columns = list(ALL_MEASURES)
     want = want.reset_index().sort_values("average", ascending=False, kind="stable").head(top)
-    assert list(got.columns) == ["column", group, *ALL_MEASURES]
+    assert list(got.columns) == [group, "column", *ALL_MEASURES]  # group first (owner, 2026-12-02, rank 7)
     assert set(got["column"]) == {value}
     same_frame(got.drop(columns="column"), want)
 
@@ -969,6 +969,7 @@ def test_summary_of_several_columns_with_several_measures(engine):
     long = example("school").melt(id_vars=["class"], value_vars=["hours", "sleep"], var_name="column")
     want = long.groupby(["column", "class"])["value"].agg(["mean", "count"]).reset_index() \
         .rename(columns={"mean": "average"})
+    want = want[["class", "column", "average", "count"]]  # group first (owner, 2026-12-02, rank 7)
     same_frame(got, want)
 
 

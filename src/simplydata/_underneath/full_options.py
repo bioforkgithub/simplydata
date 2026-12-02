@@ -23,7 +23,7 @@ ENTRIES = [
                 # find_summary_of("rain", show=["product"], for_each_group_in="city")
                 found = df.groupby("city")["rain"].apply(lambda r: r.astype(float).prod())   # (1)
                 found = found.rename("product").reset_index()
-                found.insert(0, "column", "rain")
+                found.insert(1, "column", "rain")
                 found
             """,
             "Polars": """
@@ -32,7 +32,7 @@ ENTRIES = [
                 # find_summary_of("rain", show=["product"], for_each_group_in="city")
                 df.group_by("city").agg(pl.lit("rain").alias("column"),
                                         pl.col("rain").cast(pl.Float64).product().alias("product")).sort(
-                    "city").select("column", "city", "product")                              # (1)
+                    "city").select("city", "column", "product")                              # (1)
             """,
         },
         compare="table",
@@ -56,7 +56,7 @@ ENTRIES = [
                 # find_summary_of("rain", show=["entropy"], for_each_group_in="city")
                 df.group_by("city").agg(pl.lit("rain").alias("column"),
                                         pl.col("rain").drop_nulls().entropy().alias("entropy")).sort(
-                    "city").select("column", "city", "entropy")                              # (1)
+                    "city").select("city", "column", "entropy")                              # (1)
             """,
         },
         compare="table",
@@ -82,7 +82,7 @@ ENTRIES = [
                 # find_summary_of("name", show=["joined text"], separator=", ", for_each_group_in="class")
                 found = df.groupby("class")["name"].agg(lambda s: ", ".join(s.dropna().astype(str)))   # (1)
                 found = found.rename("joined text").reset_index()
-                found.insert(0, "column", "name")
+                found.insert(1, "column", "name")
                 found
             """,
             "Polars": """
@@ -91,7 +91,7 @@ ENTRIES = [
                 # find_summary_of("name", show=["joined text"], separator=", ", for_each_group_in="class")
                 df.group_by("class", maintain_order=True).agg(
                     pl.col("name").drop_nulls().str.join(", ").alias("joined text")).sort("class").select(
-                    pl.lit("name").alias("column"), "class", "joined text")                   # (1)
+                    "class", pl.lit("name").alias("column"), "joined text")                   # (1)
             """,
         },
         compare="table",

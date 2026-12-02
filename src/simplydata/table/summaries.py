@@ -2820,7 +2820,7 @@ class SummaryWords:
         arrays = [m for m in measures if _is_array_measure(m)]
         own = [m for m in measures if not isinstance(m, str)]
         problems: dict = {}  # (measure, why) -> [where]
-        data = {"column": [], **{g: [] for g in groups}}
+        data = {**{g: [] for g in groups}, "column": []}  # the group columns first, as every grouped result (rank 7)
         out_names, own_names = [], []
         for m in measures:
             if m == "confidence interval":
@@ -2939,7 +2939,7 @@ class SummaryWords:
                 part = polars.group_by(groups, maintain_order=True).agg(joined).sort(groups, nulls_last=True)
             else:
                 part = polars.select(joined)
-            parts.append(part.with_columns(pl.lit(c).alias("column")).select("column", *groups, "joined text"))
+            parts.append(part.with_columns(pl.lit(c).alias("column")).select(*groups, "column", "joined text"))
         result = pl.concat(parts)
         if not frame.implementation.is_polars():
             result = result.to_pandas()
