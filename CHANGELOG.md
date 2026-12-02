@@ -69,6 +69,15 @@ What a Python programmer guesses from one word now works on its sibling words to
   (the two work together) and `for_each_group_in=`: SciPy `pearsonr(...).confidence_interval(confidence_level=)`, R
   DescTools `conf.level =` (Spearman, Kendall, Somers' d, gamma), SciPy `bootstrap(confidence_level=)` and R
   `miceadds::micombine.cor(conf.level =)`. Paths without an interval stop and say why. Owner's decision 2026-12-02 (rank 19).
+- `compare_each_pair_of(interval=90)` sets the level of the intervals where the parent takes it: Welch's and the paired
+  t-tests, Tukey and Dunnett (SciPy), Games-Howell (R rstatix), Scheffe and LSD (R DescTools `conf.level =`), the
+  rank-biserial correlation (R effectsize) and Newcombe's interval (statsmodels `alpha=`); Dunn, Conover, Nemenyi, the
+  signed-rank pairs and `show="letters"` stop and say why. Owner's decision 2026-12-02 (rank 19).
+- `compare_each_pair_of(sides=1, higher=/lower=)` asks a one-sided question where the parent has one: with `against=`
+  (Dunnett, SciPy `dunnett(alternative=)`, name the control group: `lower="A"` means every other group higher than A)
+  and with exactly 2 groups (Welch's t-test or Mann-Whitney U, SciPy `alternative=`). Tukey, the R follow-up tests,
+  3 or more groups without `against=`, `matched_by=`, percents and letters stop and point to the word that asks it.
+  Owner's decision 2026-12-02 (rank 29).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

@@ -769,3 +769,133 @@ def test_find_correlation_between_interval_r_parts_at_that_level(needs_r):
     want = np.asarray(r_call("as.numeric(DescTools::KendallTauB(x, y, conf.level = 0.9))", packages=("DescTools",),
                              x=hours, y=marks), dtype=float)
     assert [got["90 % CI low"][0], got["90 % CI high"][0]] == pytest.approx(list(want[1:3]), rel=1e-9)
+
+
+def _maths_groups(fast=False):
+    table, _ = _maths(fast)
+    frame = table.as_pandas()
+    return table, {c: frame.loc[frame["class"] == c, "marks"].to_numpy(float) for c in ("A", "B", "C")}
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_compare_each_pair_of_interval_is_scipy_at_that_level(fast, capsys):
+    from scipy import stats
+
+    table, groups = _maths_groups(fast)
+    welch = table.compare_each_pair_of("marks", for_each_group_in="class", interval=90).as_pandas()
+    tukey = table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey",
+                                       interval=90).as_pandas()
+    assert "difference 95 % CI low" not in welch.columns and "difference 95 % CI low" not in tukey.columns
+    hsd = stats.tukey_hsd(*groups.values()).confidence_interval(confidence_level=0.90)
+    index = {"A": 0, "B": 1, "C": 2}
+    for w, t in zip(welch.itertuples(index=False), tukey.to_dict("records")):
+        g1, g2 = w[0], w[1]
+        want = stats.ttest_ind(groups[g1], groups[g2], equal_var=False).confidence_interval(confidence_level=0.90)
+        assert [welch.loc[(welch["group 1"] == g1) & (welch["group 2"] == g2), c].iloc[0]
+                for c in ("difference 90 % CI low", "difference 90 % CI high")] == pytest.approx(
+            [want.low, want.high], rel=1e-12)
+        i, j = index[t["group 1"]], index[t["group 2"]]
+        assert [t["difference 90 % CI low"], t["difference 90 % CI high"]] == pytest.approx(
+            [hsd.low[i, j], hsd.high[i, j]], rel=1e-12)
+    assert "(90 % CI " in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("side, alternative", [({"lower": "A"}, "greater"), ({"higher": "A"}, "less")])
+def test_compare_each_pair_of_dunnett_one_sided_is_scipy(fast, side, alternative):
+    import numpy as np
+    from scipy import stats
+
+    table, groups = _maths_groups(fast)
+    with sdata.hide_answer_lines():
+        got = table.compare_each_pair_of("marks", for_each_group_in="class", against="A", sides=1, interval=90,
+                                         **side).as_pandas()
+    want = stats.dunnett(groups["B"], groups["C"], control=groups["A"], alternative=alternative,
+                         rng=np.random.default_rng(1))
+    ci = want.confidence_interval(confidence_level=0.90)
+    assert got["p-value (adjusted)"].tolist() == pytest.approx(list(want.pvalue), rel=1e-12)
+    assert got["difference 90 % CI low"].tolist() == pytest.approx(list(ci.low), rel=1e-12)
+    assert got["difference 90 % CI high"].tolist() == pytest.approx(list(ci.high), rel=1e-12)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_compare_each_pair_of_two_groups_one_sided_is_scipy(fast):
+    from scipy import stats
+
+    table, (a, b) = _two_classes(fast)
+    with sdata.hide_answer_lines():
+        got = table.compare_each_pair_of("marks", for_each_group_in="class", sides=1, higher="B").as_pandas()
+    want = stats.ttest_ind(a, b, equal_var=False, alternative="less")
+    assert got["p-value"][0] == pytest.approx(want.pvalue, rel=1e-12)
+    assert got["p-value (Holm)"][0] == pytest.approx(want.pvalue, rel=1e-12)
+    assert got["difference 95 % CI low"][0] == float("-inf")
+    assert got["difference 95 % CI high"][0] == pytest.approx(want.confidence_interval(0.95).high, rel=1e-12)
+    assert got["sides"][0] == "one-sided: B higher"
+    x, y = [3.1, 4.7, 2.2, 5.9, 4.1], [6.3, 5.2, 7.8, 4.4, 6.9]  # no ties: SciPy's exact p-value is R's
+    with sdata.hide_answer_lines():
+        ranks = sdata.table({"g": ["A"] * 5 + ["B"] * 5, "y": x + y}, fast=fast).compare_each_pair_of(
+            "y", for_each_group_in="g", based_on="ranks", sides=1, higher="B").as_pandas()
+    assert ranks["sides"][0] == "one-sided: B higher"
+    assert ranks["p-value"][0] == pytest.approx(stats.mannwhitneyu(x, y, alternative="less", method="exact").pvalue,
+                                                rel=1e-12)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_compare_each_pair_of_percents_and_matched_interval(fast):
+    from statsmodels.stats.proportion import confint_proportions_2indep
+    from scipy import stats
+
+    farms = sdata.table({"farm": ["a"] * 10 + ["b"] * 10, "resistant": ["yes"] * 3 + ["no"] * 7 + ["yes"] * 7
+                         + ["no"] * 3}, fast=fast)
+    with sdata.hide_answer_lines():
+        got = farms.compare_each_pair_of("resistant", for_each_group_in="farm", based_on="percents", value="yes",
+                                         interval=90).as_pandas()
+    want = confint_proportions_2indep(3, 10, 7, 10, method="newcomb", compare="diff", alpha=0.10)
+    assert [got["difference 90 % CI low"][0], got["difference 90 % CI high"][0]] == pytest.approx(list(want), rel=1e-12)
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("marks").as_pandas()
+        paired = sdata.table(frame, fast=fast).compare_each_pair_of("marks", for_each_group_in="subject",
+                                                                    matched_by="name", interval=90).as_pandas()
+    wide = frame.pivot_table(index="name", columns="subject", values="marks")
+    row = paired.iloc[0]
+    want = stats.ttest_rel(wide[row["group 1"]], wide[row["group 2"]]).confidence_interval(confidence_level=0.90)
+    assert [row["difference 90 % CI low"], row["difference 90 % CI high"]] == pytest.approx([want.low, want.high],
+                                                                                            rel=1e-12)
+
+
+@pytest.mark.parametrize("options, said", [
+    ({"test_method": "tukey", "sides": 1, "lower": "A"}, "SciPy tukey_hsd"),
+    ({"sides": 1, "higher": "B"}, "with 3 groups"),
+    ({"test_method": "dunn", "interval": 90}, "Dunn's test"),
+    ({"show": "letters", "interval": 90}, 'show="letters"'),
+    ({"matched_by": "name", "for_each_group_in": "subject", "sides": 1, "higher": "Maths"},
+     "compare_before_and_after"),
+    ({"test_method": "games-howell", "sides": 1, "lower": "A"}, "against="),
+])
+def test_compare_each_pair_of_interval_and_sides_stop_kindly(options, said):
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("marks").as_pandas()
+    table = sdata.table(frame if "matched_by" in options else frame[frame["subject"] == "Maths"])
+    options = {"for_each_group_in": "class", **options}
+    with pytest.raises(sdata.SimplydataError, match="cannot be used here") as stop:
+        table.compare_each_pair_of("marks", **options)
+    assert said in str(stop.value)
+
+
+def test_compare_each_pair_of_interval_r_parts_at_that_level(needs_r):
+    import numpy as np
+    import pandas as pd
+
+    from simplydata._r import r_call
+
+    table, groups = _maths_groups()
+    with sdata.hide_answer_lines():
+        got = table.compare_each_pair_of("marks", for_each_group_in="class", test_method="games-howell",
+                                         interval=90).as_pandas()
+    y = np.concatenate(list(groups.values()))
+    g = np.repeat(np.array(list(groups), dtype=object), [len(v) for v in groups.values()])
+    want = r_call("r <- rstatix::games_howell_test(data.frame(y = y, g = factor(g)), y ~ g, conf.level = 0.9); "
+                  "list(low = -r$conf.high, high = -r$conf.low)", packages=("rstatix",), y=y, g=g)
+    assert got["difference 90 % CI low"].tolist() == pytest.approx(list(np.asarray(want["low"], dtype=float)), rel=1e-9)
+    assert got["difference 90 % CI high"].tolist() == pytest.approx(list(np.asarray(want["high"], dtype=float)),
+                                                                    rel=1e-9)
