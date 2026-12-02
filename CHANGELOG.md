@@ -76,6 +76,9 @@ What a Python programmer guesses from one word now works on its sibling words to
 - `count_different_values_in(["name", "subject"])` takes a list: one row per column (and group), the group columns,
   then `"column"`, then `"different values"`, each counted as the one-column call counts it (pandas `nunique()`,
   Polars `n_unique()`). Owner's decision 2026-12-02.
+- `count_each(columns=, in_order=)` (answers on a scale) says in its help and printout that the percents
+  (`"percent <answer>"`, `"percent in top two"`) come only with `in_percent=True`; without it the printout gives the
+  median answers and no percents. Owner's decision 2026-12-02.
 - `interval=90` sets the level of the intervals on `compare_averages_of`, `compare_average_to` and
   `compare_before_and_after` (as on `compare_risks`): the difference or average (SciPy `confidence_interval(confidence_level=)`; R `BSDA::z.test(conf.level =)`),
   the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent

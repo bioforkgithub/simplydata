@@ -2403,7 +2403,8 @@ class SummaryWords:
         is table.count_rows(for_each_group_in="class", across="passed").
         Answers on a scale (Likert items): columns= names the questions and in_order= the
         answers from the lowest to the highest; one row per question with the count of each answer
-        and the median answer (in_percent=True adds the percent of each answer and the percent in the top two):
+        and the median answer. The percents ("percent <answer>" and "percent in top two") come only with
+        in_percent=True, as everywhere in count_each:
         table = sdata.get_example("course_feedback")
         table.count_each(columns=["teaching", "pace"], in_order=["strongly disagree", "disagree",
         "neutral", "agree", "strongly agree"])
@@ -2484,21 +2485,23 @@ class SummaryWords:
         empty = int(found.pop("empty").sum())
         k = len(levels)
         print(f"Answers to {len(columns)} question{'s' * (len(columns) != 1)} on a scale of {k} ({levels[0]} to "
-              f"{levels[-1]}), counted by pandas; each percent is out of the answers given:")
+              f"{levels[-1]}), counted by pandas" + ("; each percent is out of the answers given:" if in_percent else
+                                                      ":"))
         for _, row in found.head(GROUPS_IN_SENTENCE).iterrows():
             share = row["percent in top two"]
-            print(f"  {row['question']}: {_say_number(share)} % in the top two ({levels[-2]} or {levels[-1]}), median "
-                  f"answer \"{row['median answer']}\" ({row['answers']} answers)")
+            top = f"{_say_number(share)} % in the top two ({levels[-2]} or {levels[-1]}), " if in_percent else ""
+            print(f"  {row['question']}: {top}median answer \"{row['median answer']}\" ({row['answers']} answers)")
         if len(found) > GROUPS_IN_SENTENCE:
             print(f"  ... and {len(found) - GROUPS_IN_SENTENCE} more in the table.")
         print("The median answer is a real answer (R quantile(type = 1)). simplydata gives no averages of answers: the "
               "steps between them need not be equal (Jamieson 2004). chart.draw_answer_bars() draws the same counts.")
         if empty:
             print(f"Note: {empty} empty cell{'s were' if empty != 1 else ' was'} not counted.")
-        if k == 3:
+        if k == 3 and in_percent:
             print(f"Note: with 3 answers the top two include the middle one (\"{levels[1]}\"); read the percent of "
                   f"\"{levels[2]}\" alone as well.")
         if not in_percent:  # counts only (owner's decision 2026-12-02, rank 11)
+            print('The table holds the counts; in_percent=True adds "percent <answer>" and "percent in top two".')
             found = found.drop(columns=[c for c in found.columns if c.startswith("percent ")])
         if self._frame.implementation.is_polars():
             import polars as pl

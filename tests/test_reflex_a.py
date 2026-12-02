@@ -1161,3 +1161,16 @@ def test_count_different_values_in_a_list_gives_one_row_per_column(fast):
         want = frame.groupby("class")[column].nunique()
         assert part["class"].tolist() == want.index.tolist()
         assert part["different values"].tolist() == want.tolist()
+
+
+# ---------------------------------------------------------------- owner's decision 2026-12-02: answers on a scale
+def test_count_each_answers_on_a_scale_say_percents_only_with_in_percent(capsys):
+    levels = ["strongly disagree", "disagree", "neutral", "agree", "strongly agree"]
+    table = sdata.table(sdata.get_example("course_feedback").as_pandas())
+    capsys.readouterr()
+    table.count_each(columns=["teaching"], in_order=levels)
+    counts = capsys.readouterr().out
+    table.count_each(columns=["teaching"], in_order=levels, in_percent=True)
+    percents = capsys.readouterr().out
+    assert "% in the top two" not in counts and 'in_percent=True adds "percent <answer>"' in counts
+    assert "% in the top two" in percents and "each percent is out of the answers given" in percents
