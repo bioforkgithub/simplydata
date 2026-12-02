@@ -889,8 +889,8 @@ def _cases_batch_2(Case):
                  chart = sdata.chart(data).draw_boxes(x="Species", y="Petal.Length")
                  chart.draw_all_dots(x="Species", y="Petal.Length")
              """, """
-                 # layers 18 to 20 are the dots of the three species (the boxes' far values, layers 6 and 12, are dots too)
-                 dots = drawn.keep_rows_where("layer", is_between=[18, 20]).get_column("y")
+                 # layers 17 to 19 are the dots of the three species (the boxes' far values, layers 5 and 11, are dots too)
+                 dots = drawn.keep_rows_where("layer", is_between=[17, 19]).get_column("y")
                  {"dots": dots.count(), "total of the values": dots.find_total(),
                   "dark grey dots": f["colours"][1].count("#333333ff")}
              """, facts="colours"),
