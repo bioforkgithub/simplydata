@@ -1442,10 +1442,13 @@ def _cases_batch_2(Case):
              published={"Vm": (212.7, 0.05, "Bates & Watts (1988)"), "K": (0.06412, 0.000005, "Bates & Watts (1988)")},
              parent="""
                  from scipy import optimize
+                 # trust region, simplydata's default since 2026-12-02 (NIST evidence), with its settings
                  (vm, k), cov = optimize.curve_fit(lambda c, vm, k: vm * c / (k + c), data["conc"], data["rate"],
-                                                   p0=[200, 0.1], method="lm", maxfev=20000, xtol=1e-12, ftol=1e-12)
+                                                   p0=[200, 0.1], method="trf", max_nfev=20000, xtol=1e-15,
+                                                   ftol=1e-15, gtol=1e-15, jac="3-point",
+                                                   diff_step=np.finfo(float).eps ** (1 / 3))
                  {"Vm": vm, "K": k, "standard error of K": np.sqrt(cov[1, 1])}
-             """, parent_label="SciPy curve_fit (Levenberg-Marquardt)", parent_tolerance=1e-7,
+             """, parent_label="SciPy curve_fit (trust region)", parent_tolerance=1e-7,
              r="""
                  m <- summary(nls(rate ~ Vm * conc / (K + conc), start = list(Vm = 200, K = 0.1), control = list(tol = 1e-8)))$coefficients
                  list(Vm = m["Vm", 1], K = m["K", 1], `standard error of K` = m["K", 2])
