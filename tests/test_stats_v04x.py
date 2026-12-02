@@ -440,8 +440,10 @@ def test_most_common_of(school, engine, capsys):
     assert ties.find_most_common_of("tree") == "ash"
     out = capsys.readouterr().out
     assert '"ash", "oak"' in out and "1 empty cell" in out
+    # a list now gives one row per column (owner, 2026-12-02, rank 15); a value that is not a name still stops
+    assert t.find_most_common_of(["marks"]).get_column_names()[:2] == ["column", "most common"]
     with pytest.raises(SimplydataError, match="one column name"):
-        t.find_most_common_of(["marks"])
+        t.find_most_common_of(3)
 
 
 # ================================================================ special functions in formulas

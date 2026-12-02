@@ -15,6 +15,128 @@ working for one release and prints a one-line note with its new name.
 - `table.find_total_of("sales", for_each_group_in="shop", every="month")` (and the other words with `every=`) on a table with a date column outside `for_each_group_in=` now names that column first, with code to copy: `for_each_group_in=["shop", "date"], every="month"`. The message led with `turn_into_dates("shop")`, as if "shop" held dates.
 - `rename_column`, `add_column`, `add_group_column(cut_at=...)`, `add_column_with_part_of_date`, `spread_into_columns` and `remove_extra_spaces_in` now say what they did in one short sentence, as their siblings do ("Renamed "marks" to "score".", "Added the column "half"; the table now has 7 columns.", "Replaced the column ..." when the name was taken). `with sdata.hide_answer_lines():` still hides them. `keep_columns` and `remove_columns` with plain names stay quiet (tests/test_table_positions.py asserts it).
 
+### Fixed: reflex sweep, part a (2026-12-02)
+
+What a Python programmer guesses from one word now works on its sibling words too. Tests: tests/test_reflex_a.py.
+
+- `test_method=` values are read without regard to capitals in `find_correlation_between` and
+  `compare_averages_of` (`test_method="Pearson"`, `test_method="ANOVA"`), as in `compare_spreads_of`.
+- Pointers for the `find_` names guessed by analogy: `find_minimum_of` and `find_maximum_of` point to
+  `find_smallest_of` and `find_biggest_of`; `find_first_of` and `find_last_of` to
+  `find_summary_of(show=["first"])` and `keep_first_rows(1, for_each_group_in=)`; `find_skewness_of`,
+  `find_kurtosis_of`, `find_standard_error_of`, `find_quartiles_of`, `find_interquartile_range_of` and
+  `find_coefficient_of_variation_of` to `find_summary_of(show=[...])`.
+- `compare_averages_of("marks", for_each_group_in=["class", "subject"])` now points to the two-way ANOVA:
+  `table.explain("marks", using=["class", "subject"], table_of_tests="type 2")`.
+- `find_standard_deviation_of` and `numbers.find_standard_deviation` say they divide by n - 1 (NumPy `std()`
+  divides by n); `find_percentile_of` and `numbers.find_percentile` say they use the linear rule between two values.
+- `with_totals=True` now works with `across=` on `find_median_of`, `find_smallest_of`, `find_biggest_of`,
+  `find_standard_deviation_of` and `find_percentile_of`, as on `find_average_of` (pandas
+  `pivot_table(margins=True)`).
+- `find_total_of(weights=)` gives the weighted total, each value times its weight added up (statsmodels
+  `DescrStatsW.sum`, as R `sum(x * w)`), as `find_average_of(weights=)` gives the weighted average.
+- `table.fit_line(for_each_group_in=)` fits the least-squares line of each group, one row per group, as
+  `fit_curve(for_each_group_in=)` does (R `lm()` on each group).
+- `find_percent_of_rows_where(interval=90)` sets the level of the interval of each percent, as
+  `find_average_of(interval=)` does (95 by default); the result columns follow it ("percent 90 % CI low").
+- `count_different_values_in(across=)` gives a cross table, one column per value of `across=`, as the other
+  `find_` words do (pandas `pivot_table(aggfunc="nunique")`).
+- With no column, `find_median_of()`, `find_smallest_of()`, `find_biggest_of()`, `find_standard_deviation_of()`
+  and `find_percentile_of(90)` work on every number column, as `find_average_of()` and `find_total_of()` do (pandas
+  `df.median(numeric_only=True)` and so on); `for_each_group_in=` works too. Owner's decision 2026-12-02 (rank 4).
+- `find_summary_of(for_each_group_in=)` puts the group column(s) first, then `"column"`, then the measures
+  (`["class", "column", "average", ...]`), as every grouped result. Owner's decision 2026-12-02 (rank 7).
+- Adding `interval=` to `find_average_of`, `find_median_of`, `find_percentile_of` or `find_standard_deviation_of`
+  no longer renames the value column: `"marks"`, `"marks 95 % CI low"`, `"marks 95 % CI high"` (the level follows
+  `interval=`), with or without `for_each_group_in=`, so the next word in a chain finds `"marks"`. Owner's decision
+  2026-12-02 (rank 26).
+- `count_different_values_in("name", for_each_group_in="class")` gives the count of each group under the
+  column's own name (`["class", "name"]`, was `"different values"`), as `find_average_of` keeps `"marks"` and pandas
+  `groupby()[column].nunique()`. Owner's decision 2026-12-02 (rank 34).
+- `count_each` gives the counts only; `in_percent=True` adds the percent column as before (and, for answers on a
+  scale, the percent of each answer and the percent in the top two). `count_each("fruit", for_each_group_in="shop")`
+  counts within each group, the group column first (pandas `groupby()[column].value_counts()`); with `in_percent=True`
+  each group adds up to 100. `interval=` goes with `in_percent=True`. Owner's decision 2026-12-02 (rank 11).
+- `find_median_of(weights=)` and `find_percentile_of(weights=)` take decimal weights without `weight_kind=`, as
+  `find_average_of` does: they are read as `weight_kind="analytic"` (NumPy `percentile(weights=, method="inverted_cdf")`,
+  as R `survey::svyquantile(qrule = "math")`), with a note; whole-number weights still repeat the rows, so their
+  answers are unchanged. Owner's decision 2026-12-02 (rank 31).
+- `find_correlation_between("hours", "marks", for_each_group_in="class")` gives one row per group, the group column
+  first, then the columns of `show="result table"` (SciPy `pearsonr`, `spearmanr` or `kendalltau` in each group, as R
+  `cor.test()` on each group); `sides=`, `p_value_by=` and `interval_by=` work as without groups; a group with too
+  few rows is left out with a note. Owner's decision 2026-12-02 (rank 36).
+- `find_most_common_of(["marks", "hours"])` and `find_percent_of_rows_where(["marks", "hours"], is_above=5)` take a list
+  of columns and give one row per column (and group): the group columns, then `"column"`, then the measures named as
+  in the one-column result (`"most common"` as in `find_summary_of`). Owner's decision 2026-12-02 (rank 15).
+- `compare_each_pair_of`, `compare_counts_of` and `compare_shape_to` given a list of columns stop
+  and show one call per column, ready to copy (they compare one column at a time). Owner's decision 2026-12-02 (rank 16).
+- `compare_spreads_of(["marks", "sleep"], for_each_group_in="breakfast")` runs Box's M test of equal covariance
+  matrices (statsmodels `test_cov_oneway`; its chi-square and F results, as the MANOVA result of `compare_averages_of`
+  is laid out); rows with an empty cell are left out with a note, and a note says Box's M is very sensitive to values
+  that are not bell-shaped; its "statistic name" says "chi-square" and "F", as everywhere else in simplydata.
+  Owner's decision 2026-12-02 (rank 16, re-asked).
+- `compare_average_to(["marks", "sleep"], [60, 8])` runs the one-sample Hotelling's T-squared test (statsmodels
+  `test_mvmean`): one number for each column; rows with an empty cell are left out with a note; `sides=` and the
+  one-column options stop kindly. Owner's decision 2026-12-02 (Hotelling T2).
+  The printout explains the field term in one line: "Hotelling's T-squared is the several-columns version of the
+  t-test's t." Owner's decision 2026-12-02 (keep the name, with the explanation).
+- `compare_counts_of(test_method="barnard"` or `"boschloo", sides=1)` now stops saying plainly that a one-sided
+  version is not available in simplydata yet (R `Exact::exact.test()` has `alternative=`), with copyable code for
+  the one-sided Fisher's test and `compare_risks(sides=1)`; before, it said wrongly that the test looks either way.
+- Weighted median and percentile now use one rule for all weights (NumPy inverted_cdf, as R survey); answers with
+  whole-number weights can differ slightly from 0.2. `find_median_of(weights=)` and `find_percentile_of(weights=)`
+  read every weight, whole or decimal, with NumPy `percentile(weights=, method="inverted_cdf")` (as R
+  `survey::svyquantile(qrule = "math")`), so weights of 2 and 2.0001 give nearly the same answer;
+  `weight_kind="frequency"`, chosen on purpose, still repeats each row as often as its whole-number weight (and
+  keeps `test_method=`). Owner's decision 2026-12-02 (one weighted rule).
+- `count_different_values_in(["name", "subject"])` takes a list: one row per column (and group), the group columns,
+  then `"column"`, then `"different values"`, each counted as the one-column call counts it (pandas `nunique()`,
+  Polars `n_unique()`). Owner's decision 2026-12-02.
+- `count_each(columns=, in_order=)` (answers on a scale) says in its help and printout that the percents
+  (`"percent <answer>"`, `"percent in top two"`) come only with `in_percent=True`; without it the printout gives the
+  median answers and no percents. Owner's decision 2026-12-02.
+- `find_interval_of("marks", "median")` without groups, the survey summaries (`find_average_of`, `find_total_of`,
+  `find_median_of`, `find_percentile_of` under `use_survey_design`) and `compare_each_pair_of(show="letters")` keep
+  the column's own name for the value column: `"marks"`, `"marks 95 % CI low"`/`"high"` (was `"median of marks"`),
+  as rank 26. Words that give several measures at once are unchanged. Owner's decision 2026-12-02 (rank 26 extended).
+- `find_summary_of([...], for_each_group_in=)` gives its rows group by group, the columns in the order given within
+  each group, as its columns read (groups, then `"column"`); the groups sorted as pandas `groupby(sort=True)` and
+  Polars `sort()`, also for `show=["joined text"]`. Owner's decision 2026-12-02.
+- `interval=90` sets the level of the intervals on `compare_averages_of`, `compare_average_to` and
+  `compare_before_and_after` (as on `compare_risks`): the difference or average (SciPy `confidence_interval(confidence_level=)`; R `BSDA::z.test(conf.level =)`),
+  the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent
+  (R `exact2x2::mcnemarExactDP(conf.level =)`); the column names follow the level. Tests whose parent gives
+  no interval or fixes its level stop and say why. Default 95 unchanged. Owner's decision 2026-12-02 (rank 19).
+- `find_correlation_between(interval=90)` sets the level of the interval of r, also with `interval_by="bootstrap"`
+  (the two work together) and `for_each_group_in=`: SciPy `pearsonr(...).confidence_interval(confidence_level=)`, R
+  DescTools `conf.level =` (Spearman, Kendall, Somers' d, gamma), SciPy `bootstrap(confidence_level=)` and R
+  `miceadds::micombine.cor(conf.level =)`. Paths without an interval stop and say why. Owner's decision 2026-12-02 (rank 19).
+- `compare_each_pair_of(interval=90)` sets the level of the intervals where the parent takes it: Welch's and the paired
+  t-tests, Tukey and Dunnett (SciPy), Games-Howell (R rstatix), Scheffe and LSD (R DescTools `conf.level =`), the
+  rank-biserial correlation (R effectsize) and Newcombe's interval (statsmodels `alpha=`); Dunn, Conover, Nemenyi, the
+  signed-rank pairs and `show="letters"` stop and say why. Owner's decision 2026-12-02 (rank 19).
+- `compare_each_pair_of(sides=1, higher=/lower=)` asks a one-sided question where the parent has one: with `against=`
+  (Dunnett, SciPy `dunnett(alternative=)`, name the control group: `lower="A"` means every other group higher than A)
+  and with exactly 2 groups (Welch's t-test or Mann-Whitney U, SciPy `alternative=`). Tukey, the R follow-up tests,
+  3 or more groups without `against=`, `matched_by=`, percents and letters stop and point to the word that asks it.
+  Owner's decision 2026-12-02 (rank 29).
+- `compare_spreads_of`: `interval=90` sets the level of the interval of the ratio of the variances (`test_method="f"`,
+  R `var.test(conf.level =)`; rank 19), and `sides=1, higher="B"` (B more spread out) asks a one-sided question with
+  `test_method="f"` (R `var.test(alternative =)`), `"ansari"` and `"mood"` (SciPy `alternative=`; rank 29). Levene,
+  Bartlett, Fligner-Killeen and O'Brien have neither and stop, saying which test has it. Owner's decisions 2026-12-02.
+- `compare_counts_of`: `interval=90` sets the level of the interval of Cramer's V (R effectsize `ci =`; rank 19), and
+  `sides=1, higher="b"` asks whether group b has the higher share of the event value with Fisher's exact test on a
+  2 x 2 table (SciPy `fisher_exact(alternative=)`; rank 29). The chi-square, G and trend tests and `show="cells"`
+  stop and say why. Owner's decisions 2026-12-02.
+- `explain(interval=90)` sets the level of the intervals of the usual models (least squares, the glm families,
+  mixed models, GEE, robust errors): Wald intervals at that level as statsmodels `conf_int(alpha=)` and R
+  `confint.default()`, `interval_by="profile"` from R `confint(level =)` and `interval_by="bootstrap"` from SciPy
+  `bootstrap(confidence_level=)`; the column names follow the level (`"90 % CI low"`). The other routes (mediation,
+  generalised least squares, `changes_at=`, `for_percentile=`, `matched_by=`, `curve_for=`, the other outcomes,
+  multiple imputation, Satterthwaite tests, `show="changes in chance"`, Bayesian) stop and say so (rank 19).
+  `explain(sides=1)` stops kindly: its parents test each effect both ways; it points to `compare_averages_of` and
+  `find_correlation_between`, which ask one-sided questions (rank 29). Owner's decisions 2026-12-02.
+
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
 Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent

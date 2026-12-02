@@ -617,6 +617,29 @@ def _curve_text(y, x, beta) -> str:
     return f"{y} = " + " ".join(parts)
 
 
+def _least_squares_row(step, x, y, xs, ys, where=""):
+    """The one-row result of the least-squares line through (xs, ys): SciPy linregress, as R lm(y ~ x)."""
+    from scipy import stats
+
+    if len(xs) < 3:
+        raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}"{where}.')
+    if np.ptp(xs) == 0:
+        raise SimplydataError(f'Every number in "{x}"{where} is the same, so no line can be fitted.')
+    fit = stats.linregress(xs, ys)
+    n = len(xs)
+    df = n - 2
+    tq = float(stats.t.ppf(0.975, df))
+    slope, intercept = float(fit.slope), float(fit.intercept)
+    se_s, se_i = float(fit.stderr), float(fit.intercept_stderr)
+    return {"test": "straight-line fit (least squares)", "what it compares": f'"{y}" against "{x}"',
+            "slope": slope, "slope 95 % CI low": slope - tq * se_s, "slope 95 % CI high": slope + tq * se_s,
+            "slope standard error": se_s, "intercept": intercept,
+            "intercept 95 % CI low": intercept - tq * se_i, "intercept 95 % CI high": intercept + tq * se_i,
+            "intercept standard error": se_i, "statistic name": "t",
+            "statistic": slope / se_s if se_s > 0 else math.inf, "degrees of freedom": float(df),
+            "p-value": float(fit.pvalue), "R squared": float(fit.rvalue) ** 2, "rows": n}
+
+
 # ---------------------------------------------------------------------------- the words
 class FittingWords:
     """fit_line, fit_curve, fit_formula (and the formula part of add_predicted_column)."""
@@ -661,9 +684,9 @@ class FittingWords:
         return [(st._label(k), k, {c: a[keys == k] for c, a in arrays.items()}) for k in order]
 
     # ------------------------------------------------------------------ fit_line
-    @friendly(renamed={"method": "test_method"})
+    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"})
     def fit_line(self, x=None, y=None, test_method="least squares", y_error_over_x_error=None, with_bends=None,
-                 changes_at=None):
+                 changes_at=None, for_each_group_in=None):
         """Fit the straight line y = slope * x + intercept that best follows the points.
 
         table = sdata.get_example("marks")
@@ -685,6 +708,8 @@ class FittingWords:
         with_bends=1 lets the line bend (1 to 3 times) where the data say (R
         segmented::segmented(), with Davies' test of "no bend at all"). changes_at=37 lets the
         line jump and change its slope at a point you know (an interrupted time series).
+        for_each_group_in="class" fits a least-squares line in each group on its own, as fit_curve() does: one row
+        per group (R lm(marks ~ hours) on each group).
         """
         if test_method is None:
             test_method = "least squares"
@@ -715,6 +740,11 @@ class FittingWords:
         self._need_name(step, "y=", y, example)
         if x == y:
             raise SimplydataError(f"{step}() needs two different columns, for example {example}.")
+        if for_each_group_in is not None:
+            if test_method != "least squares" or with_bends is not None or changes_at is not None:
+                raise SimplydataError("for_each_group_in= works with the least-squares line; leave out test_method=, "
+                                      "with_bends= and changes_at=.")
+            return self._fit_line_groups(x, y, for_each_group_in, example)
         if test_method != "least squares":
             return self._fit_line_other(x, y, test_method, 1.0 if y_error_over_x_error is None else
                                         float(y_error_over_x_error))
@@ -723,27 +753,8 @@ class FittingWords:
         if changes_at is not None:
             return self._fit_line_changes(x, y, changes_at)
         xs, ys = self._number_values(step, [x, y])
-        if len(xs) < 3:
-            raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}".')
-        if np.ptp(xs) == 0:
-            raise SimplydataError(f'Every number in "{x}" is the same, so no line can be fitted.')
-        from scipy import stats
-
-        fit = stats.linregress(xs, ys)
-        n = len(xs)
-        df = n - 2
-        tq = float(stats.t.ppf(0.975, df))
-        slope, intercept = float(fit.slope), float(fit.intercept)
-        se_s, se_i = float(fit.stderr), float(fit.intercept_stderr)
-        r2 = float(fit.rvalue) ** 2
-        p = float(fit.pvalue)
-        row = {"test": "straight-line fit (least squares)", "what it compares": f'"{y}" against "{x}"',
-               "slope": slope, "slope 95 % CI low": slope - tq * se_s, "slope 95 % CI high": slope + tq * se_s,
-               "slope standard error": se_s, "intercept": intercept,
-               "intercept 95 % CI low": intercept - tq * se_i, "intercept 95 % CI high": intercept + tq * se_i,
-               "intercept standard error": se_i, "statistic name": "t",
-               "statistic": slope / se_s if se_s > 0 else math.inf, "degrees of freedom": float(df),
-               "p-value": p, "R squared": r2, "rows": n}
+        row = _least_squares_row(step, x, y, xs, ys)
+        slope, intercept, r2, p, n = row["slope"], row["intercept"], row["R squared"], row["p-value"], row["rows"]
         direction = "up" if slope >= 0 else "down"
         num = st._num
         print(f'"{y}" goes {direction} by {num(abs(slope))} for each 1 more "{x}" (95 % CI '
@@ -915,6 +926,37 @@ class FittingWords:
         if of_degree >= WIGGLY_DEGREE:
             print('Note: high degrees wiggle between points; a smooth curve (find_values_at(..., smoothness="auto")) '
                   "or a formula (fit_formula) may describe the data better.")
+        return self._rows_table(rows)
+
+    def _fit_line_groups(self, x, y, for_each, example):
+        """fit_line(for_each_group_in=): the least-squares line of each group on its own (SciPy linregress, as R
+        lm(y ~ x) on each group), one row per group with the group column first, as fit_curve(for_each_group_in=)."""
+        st = _st()
+        step = "fit_line"
+        rows, failed = [], []
+        for label, key, arrays in self._fit_data(step, [x, y], for_each, None, example):
+            try:
+                row = _least_squares_row(step, x, y, arrays[x], arrays[y], f' in group "{label}"')
+            except SimplydataError as error:
+                failed.append((label, str(error).split("\n")[0]))
+                continue
+            rows.append({for_each: key, **row})
+        if not rows:
+            raise SimplydataError(f"{step}() could not fit a line in any group: {failed[0][1]}")
+        num = st._num
+        print(f'Straight lines of "{y}" against "{x}" for each "{for_each}" (each slope with its 95 % CI and '
+              "p-value in the table):")
+        for row in rows[:st.GROUPS_SHOWN]:
+            print(f'  {st._label(row[for_each])} ({row["rows"]} rows): {y} = {num(row["slope"])} * {x} + '
+                  f'{num(row["intercept"])}; slope 95 % CI {num(row["slope 95 % CI low"])} to '
+                  f'{num(row["slope 95 % CI high"])}, {st._p_shown(row["p-value"])}; '
+                  f'R squared = {row["R squared"]:.2f}.')
+        if len(rows) > st.GROUPS_SHOWN:
+            print(f"  ... and {len(rows) - st.GROUPS_SHOWN} more groups (the table has them all)")
+        print(f"Method: least squares in each group, as R lm({y} ~ {x}) on each group. A link does not show that one "
+              "thing causes the other.")
+        for label, problem in failed:
+            print(f'Note: group "{label}" was not fitted: {problem}')
         return self._rows_table(rows)
 
     # ------------------------------------------------------------------ fit_formula

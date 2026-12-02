@@ -1,4 +1,5 @@
 The 90th percentile of "marks" for each "class": A 86.3, B 78.2, C 73.2. The column "marks" now holds the 90th percentiles.
+Between two values it takes the point on a straight line between them (the linear rule of NumPy, pandas and R quantile(type = 7)).
 Summary of "marks" for each "class":
   A: median 74, skewness -0.33, coefficient of variation 0.19
   B: median 68.5, skewness -0.59, coefficient of variation 0.23

@@ -75,6 +75,23 @@ def _value_counts(frame, columns):
     return nw.from_native(native, eager_only=True)
 
 
+def _value_counts_by(frame, groups, columns):
+    """count_each(for_each_group_in=): each value (or combination) and its "count" within each group, the groups
+    sorted (an empty group last), biggest count first within a group and ties in the order they first appear, empty
+    cells a value of their own, from the table's own engine: pandas groupby(dropna=False)[column].value_counts(
+    dropna=False), or Polars group_by(maintain_order=True).len() then sort by the groups and the count
+    (maintain_order=True), which gives the same order."""
+    native = frame.to_native()
+    if frame.implementation.is_polars():
+        native = (native.group_by([*groups, *columns], maintain_order=True).len("count")
+                  .sort([*groups, "count"], descending=[False] * len(groups) + [True], nulls_last=True,
+                        maintain_order=True))
+    else:
+        picked = columns[0] if len(columns) == 1 else columns
+        native = native.groupby(groups, dropna=False, sort=True)[picked].value_counts(dropna=False).reset_index()
+    return nw.from_native(native, eager_only=True)
+
+
 # word -> (start of the result column name, narwhals calculation)
 _SUMMARIES = {
     "find_average_of": ("average", lambda c: nw.col(c).mean()),
@@ -98,12 +115,22 @@ class _EveryNumberColumn(list):
     each column's name, as pandas df.mean(numeric_only=True) does."""
 
 
+def _group_first(n_columns, n_rows) -> list:
+    """The row order of find_summary_of(for_each_group_in=) with several columns: the rows come column by column, each
+    column's groups in the same sorted order (pandas groupby(sort=True), Polars sort(groups)); this order puts them
+    group by group, the columns in the order given, as the result's columns (groups, then "column")."""
+    per = n_rows // n_columns
+    if per * n_columns != n_rows:  # never: every column has the same groups; keep the order as it is
+        return list(range(n_rows))
+    return [c * per + g for g in range(per) for c in range(n_columns)]
+
+
 def _interval_names(measure, column, level, groups) -> list:
-    """The columns of a summary with its interval. A group summary keeps the column's name ("marks", "marks 95 % CI
-    low", ...), as the other group summaries do (owner's decision D7), so the next word in a chain finds "marks"; the
-    summary of the whole column says what it is ("median of marks"). A column called "count" keeps the long name,
-    since the result has a "count" column of its own."""
-    name = column if groups and column != "count" else f"{measure} of {column}"
+    """The columns of a summary with its interval. The value column keeps the column's name ("marks", "marks 95 % CI
+    low", ...), with or without groups, as the other summaries do (owner's decisions D7 and rank 26, extended
+    2026-12-02), so the next word in a chain finds "marks". A column called "count" keeps the long name, since the
+    result has a "count" column of its own."""
+    name = column if column != "count" else f"{measure} of {column}"
     return [name, f"{name} {level:g} % CI low", f"{name} {level:g} % CI high", "count"]
 
 
@@ -534,24 +561,24 @@ def _percent_method(step: str, method):
     return name
 
 
-def _interval_words(method: str) -> str:
+def _interval_words(method: str, level: float = 95) -> str:
     """"exact 95 % confidence intervals" (the words used before interval_by= existed) or "95 % Wilson score intervals"."""
-    return "exact 95 % confidence intervals" if method == "exact" else f"95 % {PERCENT_METHODS[method][0]}s"
+    return f"exact {level:g} % confidence intervals" if method == "exact" else f"{level:g} % {PERCENT_METHODS[method][0]}s"
 
 
-def _share(hits: int, rows: int, method: str = "exact"):
-    """Percent and its 95 % interval, all from 0 to 100: Clopper-Pearson exact (R binom.test), or
-    Wilson / Agresti-Coull (statsmodels proportion_confint, as R DescTools::BinomCI())."""
+def _share(hits: int, rows: int, method: str = "exact", level: float = 95):
+    """Percent and its interval (95 % unless interval= says otherwise), all from 0 to 100: Clopper-Pearson exact (R
+    binom.test), or Wilson / Agresti-Coull (statsmodels proportion_confint, as R DescTools::BinomCI())."""
     if rows == 0:
         return (None, None, None)
     if method == "exact":
         from scipy import stats
 
-        low, high = stats.binomtest(hits, rows).proportion_ci(confidence_level=0.95, method="exact")
+        low, high = stats.binomtest(hits, rows).proportion_ci(confidence_level=level / 100, method="exact")
     else:
         from statsmodels.stats.proportion import proportion_confint
 
-        low, high = proportion_confint(hits, rows, alpha=0.05, method=PERCENT_METHODS[method][1])
+        low, high = proportion_confint(hits, rows, alpha=1 - level / 100, method=PERCENT_METHODS[method][1])
     return (hits * 100.0 / rows, float(low) * 100.0, float(high) * 100.0)
 
 
@@ -1099,12 +1126,27 @@ def _check_with_totals(step, with_totals, across, every, in_percent=False):
     if not with_totals:
         return
     example = (f'table.{step}(for_each_group_in="shop", across="fruit", with_totals=True)' if step == "count_rows" else
-               f'table.{step}("count", for_each_group_in="shop", across="fruit", with_totals=True)')
+               f'table.{step}("count", {"90, " if step == "find_percentile_of" else ""}for_each_group_in="shop", '
+               'across="fruit", with_totals=True)')
     if across is None:
         raise SimplydataError("with_totals=True adds a total row and a total column to a cross table, so it goes with "
                               f'across=.\nFor example:  {example}   (with sdata.get_example("fruit"))')
     if every is not None or in_percent:
         raise SimplydataError("with_totals=True does not go with every= or in_percent=True; leave one of them out.")
+
+
+# reflex sweep (R10): the default a word uses, said out loud in one short sentence after its answer
+DEFAULT_NOTES = {
+    "find_standard_deviation_of": "Divided by n - 1 (the sample standard deviation, as pandas .std() and R sd(); "
+                                  "NumPy std() divides by n).",
+    "find_percentile_of": "Between two values it takes the point on a straight line between them (the linear rule "
+                          "of NumPy, pandas and R quantile(type = 7)).",
+}
+
+
+def _default_note(step):
+    if step in DEFAULT_NOTES:
+        print(DEFAULT_NOTES[step])
 
 
 class SummaryWords:
@@ -1336,6 +1378,7 @@ class SummaryWords:
                   "of numbers.")
             self._say_cross(result, groups, labels, periods=periods)
             _period_note(periods)
+            _default_note(step)
             return result
         if groups is None:
             # find_average_of() with no column (every number column): each keeps its own name, as pandas
@@ -1347,6 +1390,7 @@ class SummaryWords:
                                  for c, v, n in zip(columns, (result.item(0, k) for k in range(len(columns))),
                                                     counts))  # each from its own column: no pandas row upcast
             print(sentence[0].upper() + sentence[1:] + ".")
+            _default_note(step)
             if isinstance(column, str):
                 return _plain(result.item())
             return self._new_table(result)
@@ -1363,10 +1407,11 @@ class SummaryWords:
             print(f"The {said} of {_names(columns)} for each {each}: a new table with {len(result)} rows. "
                   f"The columns {_names(columns)} now hold the {_plural(said)}.")
         _period_note(periods)
+        _default_note(step)
         return result
 
     def _weighted(self, step, column, weights, for_each, every, across, interval, kind="frequency"):
-        """find_average_of / find_standard_deviation_of with weights=: statsmodels DescrStatsW (frequency weights) or
+        """find_average_of / find_total_of / find_standard_deviation_of with weights=: statsmodels DescrStatsW (frequency weights) or
         NumPy cov(aweights=) (analytic weights), as R weighted.mean() and Hmisc::wtd.var()."""
         import numpy as np
         from statsmodels.stats.weightstats import DescrStatsW
@@ -1398,7 +1443,9 @@ class SummaryWords:
             if np.any(w < 0):
                 raise SimplydataError(f'weights= cannot be below 0, but "{weights}" has {int(np.sum(w < 0))} '
                                       "negative values.")
-            if len(x) == 0 or w.sum() == 0:
+            if step == "find_total_of":  # the total of nothing is 0, as pandas sum() and R sum()
+                found[key] = float(DescrStatsW(x, weights=w).sum) if len(x) else 0.0
+            elif len(x) == 0 or w.sum() == 0:
                 found[key] = math.nan
             elif step == "find_average_of":
                 found[key] = float(DescrStatsW(x, weights=w).mean)
@@ -1408,6 +1455,8 @@ class SummaryWords:
                 found[key] = float(np.sqrt(np.cov(x, aweights=w, ddof=1))) if np.sum(w > 0) > 1 else math.nan
         if step == "find_average_of":
             said, how = "weighted average", "statsmodels DescrStatsW, as R weighted.mean(x, w)"
+        elif step == "find_total_of":
+            said, how = "weighted total", "each value times its weight, added up: statsmodels DescrStatsW.sum, as R sum(x * w)"
         elif kind == "frequency":
             said = "weighted standard deviation"
             how = ("frequency weights: each row counts as often as its weight; statsmodels DescrStatsW(ddof=1), as "
@@ -1483,8 +1532,11 @@ class SummaryWords:
                     found = stats.quantile_test(x, q=value, p=p).confidence_interval(level / 100)
                     low, high = found.low, found.high
             rows.append(list(key) + [value, float(low), float(high), n])
-        names = [f"{start} of {column}", f"{start} of {column} {level:g} % CI low",
-                 f"{start} of {column} {level:g} % CI high", "count"]
+        # adding interval= never renames the value column (owner's decision 2026-12-02, rank 26): "marks", "marks 95 %
+        # CI low", "marks 95 % CI high", as without interval=; a column called "count" keeps the long name, since the
+        # result has a "count" column of its own
+        name = column if column != "count" else f"{start} of {column}"
+        names = [name, f"{name} {level:g} % CI low", f"{name} {level:g} % CI high", "count"]
         data = {name: [r[i] for r in rows] for i, name in enumerate(list(groups) + names)}
         table = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
         parts = []
@@ -1503,7 +1555,8 @@ class SummaryWords:
         where = f' for each {_each(groups)}' if groups else ""
         said = kind if share is None else f"{_ordinal(share * 100)} percentile"
         print(f'The {said} of "{column}"{where}, with the values that fit the data ({level:g} % confidence '
-              f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}.")
+              f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}."
+              f"{_holds_each(column, groups, said)}")
         print(f"Interval: {how}.")
         if any(math.isnan(r[-3]) or math.isnan(r[-2]) for r in rows):
             print("Note: an end of the interval is empty where there are too few values to reach that level.")
@@ -1774,9 +1827,9 @@ class SummaryWords:
             return self._summary_interval("find_average_of", column, for_each_group_in, every, across, interval)
         return self._summary("find_average_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
     def find_median_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, interval=None,
-                       weights=None, weight_kind="frequency"):
+                       weights=None, weight_kind="analytic", with_totals=False):
         """The middle number of a column once it is sorted; empty cells are skipped.
 
         table = sdata.get_example("marks")
@@ -1785,16 +1838,22 @@ class SummaryWords:
         interval=95 adds the 95 % confidence interval of each median: the exact interval from
         the order of the values (SciPy quantile_test, as R DescTools::MedianCI(method =
         "exact")); it gives back a table with the median, the interval and the count.
-        weights="n" gives the weighted median, with weight_kind= as in find_percentile_of:
-        "frequency" (the default; each row counts as often as its whole-number weight) or
-        "analytic".
+        weights="n" gives the weighted median, with weight_kind= as in find_percentile_of: the
+        default ("analytic") reads any weight, whole or decimal, with one rule, NumPy percentile(weights=,
+        method="inverted_cdf") (as R survey::svyquantile(qrule = "math")); weight_kind="frequency" repeats
+        each row as often as its whole-number weight.
         Under a survey design (use_survey_design) it gives the population median (R survey).
+        with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
+        pivot_table(aggfunc="median", margins=True)).
         """
-        column, extra = self._plain_columns("find_median_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
+        column, extra = self._plain_columns("find_median_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
+        for_each_group_in, every, across, interval, weights, weight_kind, with_totals = self._old_places(
             "find_median_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
-            interval=interval, weights=weights, weight_kind=weight_kind)
+            interval=interval, weights=weights, weight_kind=weight_kind, with_totals=with_totals)
         del extra
+        if with_totals is not False and (weights is not None or interval is not None):
+            raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights= and interval=.")
         if self._survey_on():
             self._survey_only("find_median_of", locals(), ("column", "for_each_group_in"))
             return self._survey_summary("find_median_of", "quantile", column, for_each_group_in, percent=50,
@@ -1802,15 +1861,16 @@ class SummaryWords:
         if weights is not None:
             return self._weighted_percentile("find_median_of", column, 50.0, weights, weight_kind, for_each_group_in,
                                              every, across, interval, "linear", said="median")
-        if weight_kind != "frequency":
+        if weight_kind != "analytic":
             raise SimplydataError("weight_kind= says how to read weights=, so it goes with weights=.\n"
-                                  'For example:  table.find_median_of("length", weights="n", weight_kind="analytic")')
+                                  'For example:  table.find_median_of("length", weights="n", weight_kind="frequency")')
         if interval is not None:
             return self._summary_interval("find_median_of", column, for_each_group_in, every, across, interval)
-        return self._summary("find_median_of", column, for_each_group_in, every, across)
+        return self._summary("find_median_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
-    def find_total_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
+    def find_total_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False,
+                      weights=None):
         """All the numbers in a column added up; empty cells are skipped.
 
         table = sdata.get_example("fruit")
@@ -1822,49 +1882,59 @@ class SummaryWords:
         pivot_table(aggfunc="sum", margins=True), except that rows with an empty group are kept, as
         "(empty)", and count in the totals):
         table.find_total_of("count", for_each_group_in="shop", across="fruit", with_totals=True)
+        weights="people" gives the weighted total: each value times its weight, added up (statsmodels
+        DescrStatsW(x, weights=w).sum, as R sum(x * w)).
         """
         column, extra = self._plain_columns("find_total_of", column, extra, for_each_group_in, across,
                                             every_column=True)
-        for_each_group_in, every, across, with_totals = self._old_places(
+        for_each_group_in, every, across, with_totals, weights = self._old_places(
             "find_total_of", column, extra, for_each_group_in=for_each_group_in, every=every,
-            across=across, with_totals=with_totals)
+            across=across, with_totals=with_totals, weights=weights)
         del extra
         if self._survey_on():
             self._survey_only("find_total_of", locals(), ("column", "for_each_group_in"))
             return self._survey_summary("find_total_of", "total", column, for_each_group_in, label="total")
+        if weights is not None:
+            if with_totals is not False:
+                raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights=.")
+            return self._weighted("find_total_of", column, weights, for_each_group_in, every, across, None)
         return self._summary("find_total_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_smallest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
+    def find_smallest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
         """The smallest number in a column; empty cells are skipped.
 
         table = sdata.get_example("weather")
         table.find_smallest_of("temperature", for_each_group_in="city")
-        across= and every= work as in find_average_of.
+        across=, every= and with_totals= work as in find_average_of.
         """
-        column, extra = self._plain_columns("find_smallest_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across = self._old_places(
-            "find_smallest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
+        column, extra = self._plain_columns("find_smallest_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
+        for_each_group_in, every, across, with_totals = self._old_places(
+            "find_smallest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
+            with_totals=with_totals)
         del extra
-        return self._summary("find_smallest_of", column, for_each_group_in, every, across)
+        return self._summary("find_smallest_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
-    def find_biggest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
+    def find_biggest_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None, with_totals=False):
         """The biggest number in a column; empty cells are skipped.
 
         table = sdata.get_example("weather")
         table.find_biggest_of("temperature", for_each_group_in="city")
-        across= and every= work as in find_average_of.
+        across=, every= and with_totals= work as in find_average_of.
         """
-        column, extra = self._plain_columns("find_biggest_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across = self._old_places(
-            "find_biggest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across)
+        column, extra = self._plain_columns("find_biggest_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
+        for_each_group_in, every, across, with_totals = self._old_places(
+            "find_biggest_of", column, extra, for_each_group_in=for_each_group_in, every=every, across=across,
+            with_totals=with_totals)
         del extra
-        return self._summary("find_biggest_of", column, for_each_group_in, every, across)
+        return self._summary("find_biggest_of", column, for_each_group_in, every, across, with_totals=with_totals)
 
-    @friendly(renamed={"for_each": "for_each_group_in"})
+    @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
     def find_standard_deviation_of(self, column=None, *extra, for_each_group_in=None, every=None, across=None,
-                                   interval=None, weights=None, weight_kind="frequency"):
+                                   interval=None, weights=None, weight_kind="frequency", with_totals=False):
         """How spread out the numbers are: the sample standard deviation (divide by n - 1).
 
         It is the same as pandas .std() and R sd(). Empty cells are skipped.
@@ -1879,12 +1949,17 @@ class SummaryWords:
         divide by the total weight minus 1, as R sqrt(Hmisc::wtd.var(x, w))); "analytic" reads
         it as how precise the row is, such as the number of values behind an average (NumPy
         cov(aweights=), as R sqrt(Hmisc::wtd.var(x, w, normwt = TRUE))).
+        with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
+        pivot_table(aggfunc="std", margins=True)).
         """
-        column, extra = self._plain_columns("find_standard_deviation_of", column, extra, for_each_group_in, across)
-        for_each_group_in, every, across, interval, weights, weight_kind = self._old_places(
+        column, extra = self._plain_columns("find_standard_deviation_of", column, extra, for_each_group_in, across,
+                                            every_column=True)
+        for_each_group_in, every, across, interval, weights, weight_kind, with_totals = self._old_places(
             "find_standard_deviation_of", column, extra, for_each_group_in=for_each_group_in, every=every,
-            across=across, interval=interval, weights=weights, weight_kind=weight_kind)
+            across=across, interval=interval, weights=weights, weight_kind=weight_kind, with_totals=with_totals)
         del extra
+        if with_totals is not False and (weights is not None or interval is not None):
+            raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights= and interval=.")
         if weights is not None:
             return self._weighted("find_standard_deviation_of", column, weights, for_each_group_in, every, across, interval,
                                   weight_kind)
@@ -1894,18 +1969,20 @@ class SummaryWords:
                                   'weight_kind="analytic")')
         if interval is not None:
             return self._summary_interval("find_standard_deviation_of", column, for_each_group_in, every, across, interval)
-        return self._summary("find_standard_deviation_of", column, for_each_group_in, every, across)
+        return self._summary("find_standard_deviation_of", column, for_each_group_in, every, across,
+                             with_totals=with_totals)
 
-    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"})
+    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"}, others={"margins": "with_totals"})
     def find_percentile_of(self, column=None, percent=None, for_each_group_in=None, every=None, across=None, test_method=None,
-                           interval=None, weights=None, weight_kind="frequency"):
+                           interval=None, weights=None, weight_kind="analytic", with_totals=False):
         """The value below which a given percent of the numbers lie; empty cells are skipped.
 
         table = sdata.get_example("marks")
         table.find_percentile_of("marks", 90, for_each_group_in="class")
         find_percentile_of("marks", 50) is the median, 25 and 75 the quartiles. Between two
         numbers it uses the usual linear rule (R quantile(type = 7), NumPy and pandas
-        default). across= and every= work as in find_average_of.
+        default). across= and every= work as in find_average_of. With no column,
+        find_percentile_of(90) gives the percentile of every number column, as find_average_of().
         test_method= picks one of R's nine rules, by R's number or by name: 1 "inverted cdf",
         2 "averaged inverted cdf", 3 "closest observation", 4 "interpolated inverted cdf",
         5 "hazen", 6 "weibull" (as SPSS and Minitab), 7 "linear" (the default), 8
@@ -1918,33 +1995,41 @@ class SummaryWords:
         values (the nearby pair whose coverage is closest above 95 %), so the ends can differ.
         Both are exact: each covers the percentile at least 95 % of the time. With few values an
         end can be empty.
-        weights="n" gives the weighted percentile. weight_kind="frequency" (the default) reads
-        each weight as how many times the row counts, so it needs whole numbers: the rows are
-        repeated and the usual test_method= is used (as R quantile(rep(x, w)) and Hmisc::wtd.quantile(x,
-        w)); weights of 1 change nothing. weight_kind="analytic" reads any weight of 0 or more,
-        such as a sampling weight: NumPy percentile(weights=, method="inverted_cdf"), the only
-        weighted rule NumPy has (as R survey::svyquantile(qrule = "math")); it is a step, not a
+        weights="n" gives the weighted percentile. The default, weight_kind="analytic", reads every
+        weight of 0 or more, whole or decimal, with one rule: NumPy percentile(weights=,
+        method="inverted_cdf"), the only weighted rule NumPy has (as R survey::svyquantile(qrule =
+        "math")), so the answer does not jump between weights of 2 and 2.0001; it is a step, not a
         line between values, so with all weights 1 it is not the unweighted default.
+        weight_kind="frequency" (chosen on purpose) reads whole-number weights as how many times the
+        row counts: the rows are repeated and the usual test_method= is used (as R quantile(rep(x, w))
+        and Hmisc::wtd.quantile(x, w)); weights of 1 then change nothing.
         Under a survey design (table.use_survey_design) it gives the population percentile with
         Woodruff's interval, from R survey::svyquantile.
+        with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
+        pivot_table(aggfunc=lambda v: v.quantile(0.9), margins=True)).
         """
         step = "find_percentile_of"
-        if column is None:
-            raise SimplydataError(f"{step}() needs the column first, then the percent.\n"
-                                  f'For example:  table.{step}("marks", 90, for_each_group_in="class")   (with sdata.get_example("marks"))')
+        if (percent is None and isinstance(column, (int, float)) and not isinstance(column, bool)
+                and column not in self._columns):
+            column, percent = None, column  # find_percentile_of(90): the percent of every number column
         number = _check_percent(step, percent)
+        if column is None:  # every number column, as find_average_of() (owner's decision 2026-12-02, rank 4)
+            column = _EveryNumberColumn(self._every_number_column(step, [for_each_group_in, across]))
         if self._survey_on():
             self._survey_only(step, locals(), ("column", "percent", "for_each_group_in", "number", "step"))
             return self._survey_summary(step, "quantile", column, for_each_group_in, percent=number,
                                         label=f"percentile {number:g}")
         share = number / 100
         rule = _percentile_rule(step, "linear" if test_method is None else test_method)
+        if with_totals is not False and (weights is not None or interval is not None or rule != "linear"):
+            raise SimplydataError("with_totals=True goes with a plain cross table; leave out weights=, interval= and "
+                                  "test_method=.")
         if weights is not None:
             return self._weighted_percentile(step, column, number, weights, weight_kind, for_each_group_in, every,
                                              across, interval, rule, method_given=test_method is not None)
-        if weight_kind != "frequency":
+        if weight_kind != "analytic":
             raise SimplydataError("weight_kind= says how to read weights=, so it goes with weights=.\n"
-                                  f'For example:  table.{step}("length", 90, weights="n", weight_kind="analytic")')
+                                  f'For example:  table.{step}("length", 90, weights="n", weight_kind="frequency")')
         if interval is not None:
             if rule != "linear":
                 raise SimplydataError("interval= gives the interval of the percentile itself, the same for every "
@@ -1953,7 +2038,8 @@ class SummaryWords:
         if rule == "linear":
             measure = (f"percentile {number:g}", lambda c: nw.col(c).quantile(share, interpolation="linear"),
                        f"{_ordinal(number)} percentile")
-            return self._summary(step, column, for_each_group_in, every, across, measure=measure)
+            return self._summary(step, column, for_each_group_in, every, across, measure=measure,
+                                 with_totals=with_totals)
         return self._percentile_by_rule(step, column, number, for_each_group_in, every, across, rule)
 
     def _weighted_percentile(self, step, column, number, weights, kind, for_each, every, across, interval, rule,
@@ -1973,11 +2059,6 @@ class SummaryWords:
             raise SimplydataError(f"weights= is the name of a column of weights, in quotes.\nFor example:  {example}")
         if weights == column:
             raise SimplydataError(f'weights= needs a column other than "{column}".')
-        if kind == "analytic" and method_given and rule != "inverted_cdf":
-            raise SimplydataError(
-                'With weight_kind="analytic" the rule is the weighted inverted CDF (NumPy percentile(weights=, '
-                'method="inverted_cdf")), the only rule NumPy has with weights, so test_method= cannot be changed. Leave '
-                'out test_method=, or use weight_kind="frequency" (whole-number weights) to keep test_method=.')
         groups = self._group_columns(step, for_each, [column, weights]) if for_each is not None else []
         frame = self._number_frame(step, [column, weights])
         both = frame.filter(~nw.col(column).is_null() & ~nw.col(weights).is_null())
@@ -1995,13 +2076,20 @@ class SummaryWords:
             raise SimplydataError(f'weights= needs ordinary numbers, but "{weights}" has '
                                   f"{int(np.sum(~np.isfinite(all_weights)))} infinite values. Fix or remove those rows "
                                   "first.")
+        # owner's decision 2026-12-02 (one weighted rule): every weight, whole or decimal, goes through NumPy's
+        # weighted inverted CDF unless weight_kind="frequency" is chosen, so 2 and 2.0001 give nearly the same answer
+        if kind == "analytic" and method_given and rule != "inverted_cdf":
+            raise SimplydataError(
+                'With weights the rule is the weighted inverted CDF (NumPy percentile(weights=, method="inverted_cdf")), '
+                "the only rule NumPy has with weights, so test_method= cannot be changed. Leave out test_method=, or "
+                'give weight_kind="frequency" (whole-number weights, each row repeated) to keep test_method=.')
         if kind == "frequency":
             odd = all_weights[all_weights != np.round(all_weights)]
             if len(odd):
                 raise SimplydataError(
                     "Frequency weights say how many times each row counts, so they must be whole numbers, but "
-                    f'"{weights}" has {_say_number(float(odd[0]))}. For weights such as sampling weights or '
-                    f'precisions use weight_kind="analytic".\nFor example:  {example[:-1]}, weight_kind="analytic")')
+                    f'"{weights}" has {_say_number(float(odd[0]))}. Leave out weight_kind= for weights such as '
+                    f"sampling weights or precisions (NumPy's weighted rule).\nFor example:  {example}")
             if all_weights.sum() > MAX_REPEATED_ROWS:
                 raise SimplydataError(
                     f'The frequency weights in "{weights}" add up to {int(all_weights.sum()):,} rows, more than '
@@ -2026,8 +2114,8 @@ class SummaryWords:
                    f"the rows repeated, as R quantile(rep(x, w), type = {r_type})"
                    + (" and Hmisc::wtd.quantile(x, w)" if rule == "linear" else ""))
         else:
-            how = ('analytic weights: NumPy percentile(weights=, method="inverted_cdf"), the weighted inverted CDF, as '
-                   'R survey::svyquantile(qrule = "math")')
+            how = ('NumPy percentile(weights=, method="inverted_cdf"), the weighted inverted CDF, one rule for every '
+                   'weight, as R survey::svyquantile(qrule = "math")')
         if not groups:
             value = found.get((), math.nan)
             print(f'The {said} of "{column}", weighted by "{weights}", is {_say_number(value)} ({how}).')
@@ -2074,38 +2162,21 @@ class SummaryWords:
         others. Without for_each_group_in= you get the value; with it a new table with, for each
         group, the most common value, how many rows have it, its percent of the group's
         filled cells, and how many values share the top count.
+        A list of columns (of one kind) gives one row per column (and group), a "column" column first after
+        the groups, as find_summary_of: table.find_most_common_of(["days_absent", "age"]).
         """
         for_each_group_in, every = self._old_places(
             "find_most_common_of", column, extra, for_each_group_in=for_each_group_in, every=every)
         del extra
         step = "find_most_common_of"
         example = 'table.find_most_common_of("days_absent", for_each_group_in="school")   (with sdata.get_example("school"))'
+        if isinstance(column, (list, tuple)) and column and all(isinstance(c, str) for c in column):
+            return self._most_common_of_each(step, list(column), for_each_group_in, every)
         if not isinstance(column, str):
             raise SimplydataError(f"{step}() needs one column name in quotes.\nFor example:  {example}")
         self._need_columns(column)
         groups = self._group_columns(step, for_each_group_in, [column]) if for_each_group_in is not None else []
-        frame = self._frame
-        empty = self._empty(column)
-        n_empty = int(frame.select(empty.cast(nw.Int64).sum()).item())
-        frame, periods = self._periods(step, frame, groups or None, every)
-        kept = frame.filter(~_empty_in(frame, column)) if n_empty else frame
-        if n_empty:
-            print(f'Note: {n_empty} empty cell{"" if n_empty == 1 else "s"} in "{column}" '
-                  f'{"was" if n_empty == 1 else "were"} skipped.')
-        values = [_plain(_as_datetime(v)) for v in kept[column].to_list()]
-        keys = [_key(r) for r in kept.select(groups).rows()] if groups else [()] * len(values)
-        by_group: dict = {}
-        for key, v in zip(keys, values):
-            counts = by_group.setdefault(key, {})
-            counts[v] = counts.get(v, 0) + 1
-        if not by_group:
-            raise SimplydataError(f'"{column}" has no values to count: every cell is empty.')
-        found = {}
-        for key, counts in by_group.items():
-            top = max(counts.values())
-            tied = sorted((v for v, c in counts.items() if c == top), key=_order)
-            found[key] = (tied, top, sum(counts.values()))
-        order = sorted(found, key=lambda k: tuple(_order(v) for v in k))
+        found, order, periods = self._most_common_found(step, column, groups, every)
         ties = []
         for key in order:
             tied, top, total = found[key]
@@ -2142,6 +2213,89 @@ class SummaryWords:
                   f"{' ...' if len(ties) > GROUPS_IN_SENTENCE else ''}; the table shows the first of them.")
         _period_note(periods)
         return result
+
+    def _most_common_of_each(self, step, columns, for_each_group_in, every):
+        """find_most_common_of([...]) (owner's decision 2026-12-02, rank 15): one row per column (and group), the
+        group columns, then "column", then "most common" (find_summary_of's name for the measure), "count", "percent"
+        and "values with that count", each column counted as on its own."""
+        self._need_columns(*columns)
+        if len(set(columns)) < len(columns):
+            raise SimplydataError("Give each column once.")
+        kinds = {self._kind_of(c) for c in columns}
+        if len(kinds) > 1:
+            raise SimplydataError(f"{step}() with a list of columns gives one column of most common values, so the "
+                                  f"columns must be of one kind (here {_names(columns)} hold different kinds). Find "
+                                  f"the text and the number columns in steps of their own, for example "
+                                  f'table.{step}("{columns[0]}").')
+        groups = self._group_columns(step, for_each_group_in, columns) if for_each_group_in is not None else []
+        clash = [g for g in groups if g in ("column", "most common", "count", "percent", "values with that count")]
+        if clash:
+            raise SimplydataError(f'A for_each_group_in= column has the name of a result column ("{clash[0]}"). '
+                                  "Rename it first.")
+        data = {**{g: [] for g in groups}, "column": [], "most common": [], "count": [], "percent": [],
+                "values with that count": []}
+        ties = []
+        for column in columns:
+            found, order, periods = self._most_common_found(step, column, groups, every)
+            for key in order:
+                tied, top, total = found[key]
+                for g, v in zip(groups, key):
+                    data[g].append(v)
+                data["column"].append(column)
+                data["most common"].append(tied[0])
+                data["count"].append(top)
+                data["percent"].append(top * 100.0 / total)
+                data["values with that count"].append(len(tied))
+                if len(tied) > 1:
+                    where = " / ".join([f'"{column}"'] + [_say_label(v, periods.get(g)) for g, v in zip(groups, key)])
+                    ties.append(f"{where} ({', '.join(_say_label(t) for t in tied[:6])}"
+                                f"{' ...' if len(tied) > 6 else ''})")
+        values = data["most common"]
+        if any(isinstance(v, float) for v in values) and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                                              for v in values):
+            data["most common"] = [float(v) for v in values]  # whole and decimal number columns: one number column
+        result = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+        result = self._new_table(result._frame.with_columns(nw.col("count").cast(nw.Int64),
+                                                             nw.col("values with that count").cast(nw.Int64)))
+        where = f" for each {_each(groups, periods)}" if groups else ""
+        print(f"The most common value of {_names(columns)}{where}: a new table with {counted(len(result), 'row')}, "
+              'one for each column, the column named in "column".')
+        for row in result._frame.rows(named=True)[:SUMMARY_LINES]:
+            label = " / ".join([f'"{row["column"]}"'] + [_say_label(row[g], periods.get(g)) for g in groups])
+            print(f'  {label}: "{_say_label(row["most common"])}", {row["count"]} times ({_say_percent(row["percent"])})')
+        if len(result) > SUMMARY_LINES:
+            print(f"  ... and {len(result) - SUMMARY_LINES} more rows (the new table has them all)")
+        if ties:
+            print(f"Note: more than one value is the most common in {', '.join(ties[:GROUPS_IN_SENTENCE])}"
+                  f"{' ...' if len(ties) > GROUPS_IN_SENTENCE else ''}; the table shows the first of them.")
+        _period_note(periods)
+        return result
+
+    def _most_common_found(self, step, column, groups, every):
+        """{group key: (tied values in order, top count, filled cells)}, the keys in order, and the periods."""
+        frame = self._frame
+        empty = self._empty(column)
+        n_empty = int(frame.select(empty.cast(nw.Int64).sum()).item())
+        frame, periods = self._periods(step, frame, groups or None, every)
+        kept = frame.filter(~_empty_in(frame, column)) if n_empty else frame
+        if n_empty:
+            print(f'Note: {n_empty} empty cell{"" if n_empty == 1 else "s"} in "{column}" '
+                  f'{"was" if n_empty == 1 else "were"} skipped.')
+        values = [_plain(_as_datetime(v)) for v in kept[column].to_list()]
+        keys = [_key(r) for r in kept.select(groups).rows()] if groups else [()] * len(values)
+        by_group: dict = {}
+        for key, v in zip(keys, values):
+            counts = by_group.setdefault(key, {})
+            counts[v] = counts.get(v, 0) + 1
+        if not by_group:
+            raise SimplydataError(f'"{column}" has no values to count: every cell is empty.')
+        found = {}
+        for key, counts in by_group.items():
+            top = max(counts.values())
+            tied = sorted((v for v, c in counts.items() if c == top), key=_order)
+            found[key] = (tied, top, sum(counts.values()))
+        order = sorted(found, key=lambda k: tuple(_order(v) for v in k))
+        return found, order, periods
 
     # ------------------------------------------------------------------ counting words
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
@@ -2216,55 +2370,89 @@ class SummaryWords:
         _period_note(periods)
         return result
 
-    def _count_combinations(self, columns):
+    def _count_combinations(self, columns, in_percent=False, groups=None):
         """count_each(["class", "passed"]) (missing-pieces names, item 8): pandas df.value_counts(columns,
-        dropna=False) with the percent of all rows; empty cells are a value of their own, as for one column."""
+        dropna=False), with the percent of all rows when in_percent=True; empty cells are a value of their own, as for
+        one column."""
         self._need_columns(*columns)
         clash = [c for c in columns if c in ("count", "percent")]
         if clash:
             raise SimplydataError(f'count_each() makes columns called "count" and "percent", so it cannot count a '
                                   f'column called "{clash[0]}". Rename it first.')
-        total = len(self._frame)
-        result = (
-            _value_counts(self._frame, columns)
-            .with_columns(nw.col("count").cast(nw.Int64))
-            .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
-        )
+        if groups:
+            return self._count_in_groups(columns, groups, in_percent)
+        result = _value_counts(self._frame, columns).with_columns(nw.col("count").cast(nw.Int64))
+        if in_percent:
+            result = result.with_columns((nw.col("count") * 100.0 / max(len(self._frame), 1)).round(1).alias("percent"))
         names = ", ".join(f'"{c}"' for c in columns)
         print(f"How many rows have each combination of {names} ({len(result)} combination"
               f"{'' if len(result) == 1 else 's'}): {_say_groups(result, columns, 'count')}.")
         return self._new_table(nw.maybe_reset_index(result))
 
-    @friendly
-    def count_each(self: _Same, column=None, interval=None, columns=None, in_order=None) -> _Same:
-        """Each different value in a column, how many times it appears, and its percent.
+    def _count_in_groups(self, columns, groups, in_percent):
+        """count_each(for_each_group_in=): the counts within each group, the group columns first (as every grouped
+        result); in_percent=True adds each value's percent of its group's rows, so each group adds up to 100 (pandas
+        value_counts(normalize=True) within each group)."""
+        result = _value_counts_by(self._frame, groups, columns).with_columns(nw.col("count").cast(nw.Int64))
+        if in_percent:
+            result = result.with_columns(
+                (nw.col("count") * 100.0 / nw.col("count").sum().over(*groups)).round(1).alias("percent"))
+        names = ", ".join(f'"{c}"' for c in columns)
+        print(f"How many rows have each {names} for each {_each(groups)} ({len(result)} rows), biggest count first "
+              f"within each group{'; each percent is out of the rows of its group' if in_percent else ''}.")
+        return self._new_table(nw.maybe_reset_index(result))
 
-        Biggest count first. Empty cells count as a value of their own, so the percents
-        are out of all rows. Percents are rounded to 1 decimal place.
+    @friendly
+    def count_each(self: _Same, column=None, interval=None, columns=None, in_order=None, in_percent=False,
+                   for_each_group_in=None) -> _Same:
+        """Each different value in a column and how many times it appears.
+
+        Biggest count first. Empty cells count as a value of their own.
         table = sdata.get_example("fruit")
         table.count_each("fruit")
-        interval=95 adds a 95 % interval to each percent that holds for all of them at once
-        (Sison and Glaz, statsmodels multinomial_proportions_confint, as R
+        in_percent=True adds the percent of each value, out of all rows, rounded to 1 decimal place:
+        table.count_each("fruit", in_percent=True)
+        for_each_group_in= counts within each group, the group column first (pandas
+        groupby()[column].value_counts()); with in_percent=True each group adds up to 100:
+        table.count_each("fruit", for_each_group_in="shop", in_percent=True)
+        interval=95 (with in_percent=True) adds a 95 % interval to each percent that holds for all of
+        them at once (Sison and Glaz, statsmodels multinomial_proportions_confint, as R
         DescTools::MultinomCI()).
         Several columns, count_each(["class", "passed"]), count each combination of their values, biggest count
         first (pandas df.value_counts(["class", "passed"]), Polars group_by().len()); the cross table of two columns
         is table.count_rows(for_each_group_in="class", across="passed").
         Answers on a scale (Likert items): columns= names the questions and in_order= the
-        answers from the lowest to the highest; one row per question with the count and percent
-        of each answer, the percent in the top two answers and the median answer:
+        answers from the lowest to the highest; one row per question with the count of each answer
+        and the median answer. The percents ("percent <answer>" and "percent in top two") come only with
+        in_percent=True, as everywhere in count_each:
         table = sdata.get_example("course_feedback")
         table.count_each(columns=["teaching", "pace"], in_order=["strongly disagree", "disagree",
         "neutral", "agree", "strongly agree"])
         """
+        if not isinstance(in_percent, bool):
+            raise SimplydataError("in_percent= should be True or False.\n"
+                                  'For example:  table.count_each("fruit", in_percent=True)   (with sdata.get_example("fruit"))')
+        if interval is not None and not in_percent:
+            # owner's decision 2026-12-02 (rank 11): count_each gives counts; interval= is the interval of the percents
+            said = f'"{column}"' if isinstance(column, str) else '"fruit"'
+            raise SimplydataError("interval= gives the interval of each percent, so it goes with in_percent=True.\n"
+                                  f"For example:  table.count_each({said}, in_percent=True, interval={interval!r})")
         if columns is not None or in_order is not None:
+            if interval is not None or for_each_group_in is not None:
+                raise SimplydataError("interval= and for_each_group_in= go with one column without in_order=; for "
+                                      "answers on a scale leave them out.")
+            return self._count_answers(columns if columns is not None else column, in_order, in_percent)
+        groups = None
+        if for_each_group_in is not None:
             if interval is not None:
-                raise SimplydataError("interval= goes with one column without in_order=; for answers on a scale "
-                                      "leave it out.")
-            return self._count_answers(columns if columns is not None else column, in_order)
+                raise SimplydataError("interval= goes with one column without for_each_group_in=; leave out one of "
+                                      "them.")
+            named = list(column) if isinstance(column, (list, tuple)) else [column] if isinstance(column, str) else []
+            groups = self._group_columns("count_each", for_each_group_in, named)
         if isinstance(column, (list, tuple)) and len(column) >= 2 and all(isinstance(c, str) for c in column):
             if interval is not None:
                 raise SimplydataError("interval= goes with one column; for combinations of columns leave it out.")
-            return self._count_combinations(list(column))
+            return self._count_combinations(list(column), in_percent, groups)
         if column is None:
             raise SimplydataError(
                 "count_each() needs one column name in quotes.\n"
@@ -2281,19 +2469,19 @@ class SummaryWords:
                 f'count_each() makes columns called "count" and "percent", so it cannot count a column called "{column}".\n'
                 f'Rename it first, for example table.rename_column("{column}", to="number").'
             )
+        if groups:
+            return self._count_in_groups([column], groups, in_percent)
         total = len(self._frame)
-        result = (
-            _value_counts(self._frame, [column])
-            .with_columns(nw.col("count").cast(nw.Int64))
-            .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
-        )
+        result = _value_counts(self._frame, [column]).with_columns(nw.col("count").cast(nw.Int64))
+        if in_percent:
+            result = result.with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
         kinds = len(result)
         print(f'How many rows have each "{column}" ({kinds} different value{"" if kinds == 1 else "s"}): '
               f"{_say_groups(result, [column], 'count')}.")
         if interval is not None:
             from statsmodels.stats.proportion import multinomial_proportions_confint
 
-            level = _check_percent("count_each", interval, "interval", 'table.count_each("fruit", interval=95)')
+            level = _check_percent("count_each", interval, "interval", 'table.count_each("fruit", in_percent=True, interval=95)')
             if not 50 <= level < 100 or kinds < 2:
                 raise SimplydataError("interval= is the level in percent, such as interval=95, and needs at least two "
                                       "different values.")
@@ -2307,7 +2495,7 @@ class SummaryWords:
                   "multinomial_proportions_confint, as R DescTools::MultinomCI()).")
         return self._new_table(nw.maybe_reset_index(result))
 
-    def _count_answers(self, columns, in_order):
+    def _count_answers(self, columns, in_order, in_percent=False):
         """count_each(columns=, in_order=): answers on a scale, one row per question (table/answers.py)."""
         from .answers import answer_table, check_answers
 
@@ -2317,20 +2505,24 @@ class SummaryWords:
         empty = int(found.pop("empty").sum())
         k = len(levels)
         print(f"Answers to {len(columns)} question{'s' * (len(columns) != 1)} on a scale of {k} ({levels[0]} to "
-              f"{levels[-1]}), counted by pandas; each percent is out of the answers given:")
+              f"{levels[-1]}), counted by pandas" + ("; each percent is out of the answers given:" if in_percent else
+                                                      ":"))
         for _, row in found.head(GROUPS_IN_SENTENCE).iterrows():
             share = row["percent in top two"]
-            print(f"  {row['question']}: {_say_number(share)} % in the top two ({levels[-2]} or {levels[-1]}), median "
-                  f"answer \"{row['median answer']}\" ({row['answers']} answers)")
+            top = f"{_say_number(share)} % in the top two ({levels[-2]} or {levels[-1]}), " if in_percent else ""
+            print(f"  {row['question']}: {top}median answer \"{row['median answer']}\" ({row['answers']} answers)")
         if len(found) > GROUPS_IN_SENTENCE:
             print(f"  ... and {len(found) - GROUPS_IN_SENTENCE} more in the table.")
         print("The median answer is a real answer (R quantile(type = 1)). simplydata gives no averages of answers: the "
               "steps between them need not be equal (Jamieson 2004). chart.draw_answer_bars() draws the same counts.")
         if empty:
             print(f"Note: {empty} empty cell{'s were' if empty != 1 else ' was'} not counted.")
-        if k == 3:
+        if k == 3 and in_percent:
             print(f"Note: with 3 answers the top two include the middle one (\"{levels[1]}\"); read the percent of "
                   f"\"{levels[2]}\" alone as well.")
+        if not in_percent:  # counts only (owner's decision 2026-12-02, rank 11)
+            print('The table holds the counts; in_percent=True adds "percent <answer>" and "percent in top two".')
+            found = found.drop(columns=[c for c in found.columns if c.startswith("percent ")])
         if self._frame.implementation.is_polars():
             import polars as pl
 
@@ -2338,18 +2530,27 @@ class SummaryWords:
         return self._new_table(nw.from_native(found, eager_only=True))
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def count_different_values_in(self, column=None, *extra, for_each_group_in=None, every=None):
+    def count_different_values_in(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
         """How many different values a column has, or how many in each group.
 
         table = sdata.get_example("marks")
         table.count_different_values_in("name", for_each_group_in="class")
         Empty cells are not counted (as pandas nunique()); a note says how many there were.
         Capital letters matter: "Apple" and "apple" are two values.
+        For each group, the count keeps the column's name ("name"), as find_average_of does.
+        across= gives a cross table, one column per subject, as in find_average_of (pandas
+        pivot_table(aggfunc="nunique"); a pair with no rows is empty):
+        table.count_different_values_in("name", for_each_group_in="class", across="subject")
+        A list of columns gives one row per column (and group): the group columns, then "column", then "different
+        values", each column counted as on its own: table.count_different_values_in(["name", "subject"]).
         """
-        for_each_group_in, every = self._old_places(
-            "count_different_values_in", column, extra, for_each_group_in=for_each_group_in, every=every)
+        for_each_group_in, every, across = self._old_places(
+            "count_different_values_in", column, extra, for_each_group_in=for_each_group_in, every=every,
+            across=across)
         del extra
         step = "count_different_values_in"
+        if isinstance(column, (list, tuple)) and column and all(isinstance(c, str) for c in column):
+            return self._different_values_of_each(step, list(column), for_each_group_in, every, across)
         if not isinstance(column, str):
             raise SimplydataError(
                 f"{step}() needs one column name in quotes.\n"
@@ -2357,6 +2558,8 @@ class SummaryWords:
             )
         self._need_columns(column)
         groups = self._group_columns(step, for_each_group_in, [column]) if for_each_group_in is not None else None
+        if across is not None:
+            self._check_across(step, across, groups, [column])
         empty = self._empty(column)
         frame = self._frame.with_columns(nw.when(~empty).then(nw.col(column)).alias("__value"),
                                          empty.cast(nw.Int64).alias("__empty"))
@@ -2371,14 +2574,79 @@ class SummaryWords:
             n = int(unique) - (1 if empties else 0)  # n_unique counts the empty value once
             print(f'"{column}" has {n} different value{"" if n == 1 else "s"}.')
             return n
+        if across is not None:
+            # n_unique counts the empty value once, so take 1 off where the cell has an empty value
+            import warnings
+
+            expr = nw.col("__value").n_unique() - nw.col("__empty").max()
+            with warnings.catch_warnings():  # narwhals: a two-part expression is slower on pandas, not wrong
+                warnings.filterwarnings("ignore", message="Found complex group-by expression")
+                result, labels = self._cross(frame, groups, across, expr, periods=periods)
+            print(f'Different values of "{column}" for each {_each(groups, periods)} (rows) and each "{across}" '
+                  f"(columns): a new table with {counted(len(result), 'row')} and {counted(len(labels), 'column')} "
+                  "of numbers.")
+            self._say_cross(result, groups, labels, periods=periods)
+            _period_note(periods)
+            return result
         summary = self._grouped(frame, groups, found)._frame
+        # the count keeps the column's own name, as find_average_of keeps "marks" and pandas
+        # groupby()[column].nunique() (owner's decision 2026-12-02, rank 34)
         summary = summary.with_columns(
             (nw.col("__unique") - nw.when(nw.col("__empties") > 0).then(1).otherwise(0)).cast(nw.Int64)
-            .alias("different values")).select(*groups, "different values")
+            .alias(column)).select(*groups, column)
         result = self._new_table(summary)
         print(f'Different values of "{column}" for each {_each(groups, periods)}: '
-              f"{_say_groups(summary, groups, 'different values', periods)}.")
+              f"{_say_groups(summary, groups, column, periods)}. The column \"{column}\" now holds the number of "
+              "different values in each group.")
         _period_note(periods)
+        return result
+
+    def _different_values_of_each(self, step, columns, for_each_group_in, every, across):
+        """count_different_values_in([...]) (owner's decision 2026-12-02): one row per column (and group), the group
+        columns, then "column", then "different values"; each count is the one-column call's own (pandas nunique(),
+        Polars n_unique(), through narwhals), as find_most_common_of with a list."""
+        import contextlib
+        import io
+
+        self._need_columns(*columns)
+        if len(set(columns)) < len(columns):
+            raise SimplydataError("Give each column once.")
+        if across is not None:
+            raise SimplydataError(f"across= gives a cross table of one column; with a list of columns, count one column "
+                                  f'at a time:  table.{step}("{columns[0]}", for_each_group_in=..., across="{across}")')
+        groups = self._group_columns(step, for_each_group_in, columns) if for_each_group_in is not None else []
+        clash = [g for g in groups if g in ("column", "different values")]
+        if clash:
+            raise SimplydataError(f'A for_each_group_in= column has the name of a result column ("{clash[0]}"). '
+                                  "Rename it first.")
+        data = {**{g: [] for g in groups}, "column": [], "different values": []}
+        notes = []
+        for column in columns:
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                found = self.count_different_values_in(column, for_each_group_in=for_each_group_in, every=every)
+            notes += [line for line in said.getvalue().splitlines() if line.startswith("Note:")]
+            if not groups:
+                data["column"].append(column)
+                data["different values"].append(int(found))
+                continue
+            for row in found._frame.rows(named=True):
+                for g in groups:
+                    data[g].append(row[g])
+                data["column"].append(column)
+                data["different values"].append(int(row[column]))
+        frame = nw.from_dict(data, backend=self._frame.implementation)
+        result = self._new_table(frame.with_columns(nw.col("different values").cast(nw.Int64)))
+        where = f" for each {_each(groups)}" if groups else ""
+        print(f"Different values of {_names(columns)}{where}: a new table with {counted(len(result), 'row')}, one for "
+              'each column, the column named in "column".')
+        for row in result._frame.rows(named=True)[:SUMMARY_LINES]:
+            label = " / ".join([f'"{row["column"]}"'] + [_say_label(row[g]) for g in groups])
+            print(f'  {label}: {row["different values"]}')
+        if len(result) > SUMMARY_LINES:
+            print(f"  ... and {len(result) - SUMMARY_LINES} more rows (the new table has them all)")
+        for note in notes:
+            print(note)
         return result
 
     # ------------------------------------------------------------------ percents
@@ -2389,7 +2657,8 @@ class SummaryWords:
     def find_percent_of_rows_where(self, column=None, *extra, for_each_group_in=None, every=None, is_above=_NOT_GIVEN, is_below=_NOT_GIVEN,
                                    is_at_least=_NOT_GIVEN, is_at_most=_NOT_GIVEN, is_equal_to=_NOT_GIVEN, is_not_equal_to=_NOT_GIVEN,
                                    is_between=_NOT_GIVEN, is_one_of=_NOT_GIVEN, contains=_NOT_GIVEN, starts_with=_NOT_GIVEN,
-                                   ends_with=_NOT_GIVEN, is_empty=_NOT_GIVEN, interval_by="exact", capitals_matter=True):
+                                   ends_with=_NOT_GIVEN, is_empty=_NOT_GIVEN, interval_by="exact", capitals_matter=True,
+                                   interval=95):
         """What percent of the rows meet a condition, or each group's share.
 
         table = sdata.get_example("marks")
@@ -2411,9 +2680,18 @@ class SummaryWords:
         survey's logit interval (R survey::svyciprop).
         capitals_matter=False makes the text words find "maths", "Maths" and "MATHS" alike:
         table.find_percent_of_rows_where("subject", is_equal_to="maths", capitals_matter=False)
+        interval=90 gives 90 % intervals instead of 95 %, as on find_average_of(interval=).
+        A list of columns with a condition gives one row per column (and group), a "column" column first after
+        the groups, as find_summary_of:
+        table.find_percent_of_rows_where(["marks", "hours"], is_above=5)
         """
         step = "find_percent_of_rows_where"
         method = _percent_method(step, interval_by)
+        level = _check_percent(step, interval, "interval",
+                               'table.find_percent_of_rows_where("marks", is_above=60, interval=90)')
+        if not 50 <= level < 100:
+            raise SimplydataError(f"interval= is the level of the interval in percent, such as interval=95 or 90 "
+                                  f"(it is {level:g}).")
         options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
                        not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, contains=contains,
                        starts_with=starts_with, ends_with=ends_with, is_empty=is_empty)
@@ -2436,7 +2714,10 @@ class SummaryWords:
             if self._survey_on():
                 raise SimplydataError("Under a survey design, each group's share of the population comes from "
                                       f'table.count_rows(for_each_group_in="{for_each_group_in}", in_percent=True).')
-            return self._percent_of_rows(step, for_each_group_in, every, method)
+            return self._percent_of_rows(step, for_each_group_in, every, method, level)
+        if isinstance(column, (list, tuple)) and column and all(isinstance(c, str) for c in column):
+            return self._percent_of_each(step, list(column), for_each_group_in, every, options, given,
+                                         capitals_matter, method, level)
         if not isinstance(column, str):
             raise SimplydataError(f"{step}() needs one column name in quotes.\nFor example:  {example}")
         self._need_columns(column)
@@ -2446,6 +2727,9 @@ class SummaryWords:
                 raise SimplydataError("Under a survey design, find_percent_of_rows_where needs a condition, like "
                                       f'is_equal_to="yes"; for shares of a total use table.find_total_of("{column}", '
                                       "for_each_group_in=...).")
+            if level != 95:
+                raise SimplydataError("interval= goes with a condition or with the groups' share of the rows; each "
+                                      "group's share of a column's total has no interval. Leave out interval=.")
             return self._percent_of_total(step, column, groups, every)
         if len(given) > 1:
             names = " and ".join(f"{c}=" for c in given)
@@ -2457,7 +2741,7 @@ class SummaryWords:
         cond, words = self._condition(step, column, options, (), capitals_matter)
         counted = nw.lit(True) if "is_empty" in given else ~self._empty(column)
         if self._survey_on():
-            if every is not None or interval_by != "exact":
+            if every is not None or interval_by != "exact" or level != 95:
                 raise SimplydataError("Under a survey design, find_percent_of_rows_where takes the column, one "
                                       "condition and for_each_group_in= (the interval is survey's logit interval).")
             flags = self._frame.select(cond.fill_null(False).cast(nw.Int64).alias("h"),
@@ -2473,12 +2757,12 @@ class SummaryWords:
                   f'{"was" if left_out == 1 else "were"} left out of the percent.')
         if groups is None:
             hits, rows = (int(v) for v in frame.select(*sums).row(0))
-            share, low, high = _share(hits, rows, method)
-            print(f'"{column}" {words} in {_say_percent(share)} of the rows ({hits} of {rows}; 95 % CI '
+            share, low, high = _share(hits, rows, method, level)
+            print(f'"{column}" {words} in {_say_percent(share)} of the rows ({hits} of {rows}; {level:g} % CI '
                   f"{_say_percent(low)} to {_say_percent(high)}, {PERCENT_METHODS[method][0]}).")
             return share
         summary = self._grouped(frame, groups, sums)._frame
-        result = self._with_shares(summary, "matching rows", "rows", method)
+        result = self._with_shares(summary, "matching rows", "rows", method, level)
         items = []
         for row in result._frame.select(*groups, "matching rows", "rows", "percent").rows():
             name = " / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row))
@@ -2487,29 +2771,77 @@ class SummaryWords:
         if len(items) > GROUPS_IN_SENTENCE:
             text += f" ... and {len(items) - GROUPS_IN_SENTENCE} more (the new table has them all)"
         print(f'Percent of rows where "{column}" {words}, for each {_each(groups, periods)}: {text}. '
-              f"(The new table has {_interval_words(method)}.)")
+              f"(The new table has {_interval_words(method, level)}.)")
         _period_note(periods)
         return result
 
-    def _with_shares(self, summary, hits: str, rows: str, method: str = "exact"):
-        """Add percent and its 95 % interval (Clopper-Pearson unless interval_by= says otherwise) to a small table of counts."""
+    def _percent_of_each(self, step, columns, for_each, every, options, given, capitals_matter, method, level):
+        """find_percent_of_rows_where([...], is_above=...) (owner's decision 2026-12-02, rank 15): one row per column
+        (and group), the group columns, then "column", then the columns of the one-column result ("matching rows",
+        "rows", "percent" and its interval), each column worked out as on its own."""
+        example = 'table.find_percent_of_rows_where(["marks", "hours"], is_above=5)   (with sdata.get_example("marks"))'
+        if len(given) != 1:
+            raise SimplydataError(f"{step}() with a list of columns needs one condition, like is_above=5.\n"
+                                  f"For example:  {example}")
+        if self._survey_on():
+            raise SimplydataError(f"Under a survey design, {step}() takes one column at a time.")
+        self._need_columns(*columns)
+        if len(set(columns)) < len(columns):
+            raise SimplydataError("Give each column once.")
+        groups = self._group_columns(step, for_each, columns) if for_each is not None else None
+        if groups and "column" in groups:
+            raise SimplydataError(f'{step}() makes a column called "column", so a for_each_group_in= column cannot '
+                                  "have that name.")
+        parts, lines, periods = [], [], {}
+        for column in columns:
+            cond, words = self._condition(step, column, options, (), capitals_matter)
+            counted = nw.lit(True) if "is_empty" in given else ~self._empty(column)
+            frame = self._frame.with_columns(cond.cast(nw.Int64).alias("__hit"),
+                                             counted.cast(nw.Int64).alias("__counted"))
+            frame, periods = self._periods(step, frame, groups, every)
+            sums = [nw.col("__hit").sum().alias("matching rows"), nw.col("__counted").sum().alias("rows")]
+            left_out = len(frame) - int(frame.select(nw.col("__counted").sum()).item())
+            if left_out:
+                print(f'Note: {left_out} row{"" if left_out == 1 else "s"} with an empty cell in "{column}" '
+                      f'{"was" if left_out == 1 else "were"} left out of the percent.')
+            summary = self._grouped(frame, groups, sums)._frame if groups else frame.select(*sums)
+            part = self._with_shares(summary, "matching rows", "rows", method, level)._frame
+            part = part.with_columns(nw.lit(column).alias("column"))
+            parts.append(part.select(*(groups or []), "column", *[c for c in part.columns
+                                                                  if c not in (groups or []) and c != "column"]))
+            if not groups:
+                row = part.rows(named=True)[0]
+                lines.append(f'  "{column}" {words} in {_say_percent(row["percent"])} of the rows '
+                             f'({row["matching rows"]} of {row["rows"]})')
+        result = self._new_table(nw.concat(parts, how="vertical"))
+        where = f" for each {_each(groups, periods)}" if groups else ""
+        print(f"The percent of rows where the condition holds, for {_names(columns)}{where} ({level:g} % CI, "
+              f'{PERCENT_METHODS[method][0]}): a new table with one row for each column, named in "column".')
+        for line in lines:
+            print(line)
+        _period_note(periods)
+        return result
+
+    def _with_shares(self, summary, hits: str, rows: str, method: str = "exact", level: float = 95):
+        """Add percent and its interval (95 % unless interval= says otherwise; Clopper-Pearson unless interval_by= says
+        otherwise) to a small table of counts."""
         summary = nw.maybe_reset_index(summary.with_columns(nw.col(hits).cast(nw.Int64), nw.col(rows).cast(nw.Int64)))
-        found = [_share(int(h), int(n), method) for h, n in summary.select(hits, rows).rows()]
+        found = [_share(int(h), int(n), method, level) for h, n in summary.select(hits, rows).rows()]
         backend = summary.implementation
         columns = [nw.new_series(name, [f[i] for f in found], nw.Float64, backend=backend)
-                   for i, name in enumerate(("percent", "percent 95 % CI low", "percent 95 % CI high"))]
+                   for i, name in enumerate(("percent", f"percent {level:g} % CI low", f"percent {level:g} % CI high"))]
         return self._new_table(summary.with_columns(*columns))
 
-    def _percent_of_rows(self, step, for_each, every, method="exact"):
+    def _percent_of_rows(self, step, for_each, every, method="exact", level=95):
         groups = self._group_columns(step, for_each)
         frame, periods = self._periods(step, self._frame, groups, every)
         summary = self._grouped(frame, groups, [nw.len().alias("count")])._frame
         summary = summary.with_columns(nw.lit(len(frame)).alias("__all"))
-        result = self._with_shares(summary, "count", "__all", method)
+        result = self._with_shares(summary, "count", "__all", method, level)
         result = self._new_table(result._frame.drop("__all"))
         print(f"Percent of all {len(frame)} rows in each {_each(groups, periods)}: "
               f"{_say_groups(result._frame, groups, 'percent', periods, _say_percent)}. "
-              f"(The new table has {_interval_words(method)}.)")
+              f"(The new table has {_interval_words(method, level)}.)")
         _period_note(periods)
         return result
 
@@ -2746,7 +3078,7 @@ class SummaryWords:
         arrays = [m for m in measures if _is_array_measure(m)]
         own = [m for m in measures if not isinstance(m, str)]
         problems: dict = {}  # (measure, why) -> [where]
-        data = {"column": [], **{g: [] for g in groups}}
+        data = {**{g: [] for g in groups}, "column": []}  # the group columns first, as every grouped result (rank 7)
         out_names, own_names = [], []
         for m in measures:
             if m == "confidence interval":
@@ -2800,6 +3132,9 @@ class SummaryWords:
                         data[name].append(array_values[(key, name)])
                     else:
                         data[name].append(own_values.get((key, name)))
+        if groups and len(columns) > 1:  # rows ordered by group first, then column (owner's decision 2026-12-02)
+            order = _group_first(len(columns), len(data["column"]))
+            data = {k: [v[i] for i in order] for k, v in data.items()}
         result = nw.from_dict(data, backend=self._frame.implementation)
         float_names = [n for n in out_names if _is_array_measure(n)]
         # real-chains replay (row 34): a measure that is empty in every group (the standard deviation of one value)
@@ -2865,8 +3200,10 @@ class SummaryWords:
                 part = polars.group_by(groups, maintain_order=True).agg(joined).sort(groups, nulls_last=True)
             else:
                 part = polars.select(joined)
-            parts.append(part.with_columns(pl.lit(c).alias("column")).select("column", *groups, "joined text"))
+            parts.append(part.with_columns(pl.lit(c).alias("column")).select(*groups, "column", "joined text"))
         result = pl.concat(parts)
+        if groups and len(columns) > 1:  # rows ordered by group first, then column (owner's decision 2026-12-02)
+            result = result[_group_first(len(columns), len(result))]
         if not frame.implementation.is_polars():
             result = result.to_pandas()
         table = self._new_table(nw.from_native(result, eager_only=True))
@@ -3080,12 +3417,12 @@ class SummaryWords:
 
     # ------------------------------------------------------------------ correlation
     @friendly(renamed={"method": "test_method", "bayesian": ("test_method", {True: "bayesian", False: None}),
-                       "seed": "with_seed"},
+                       "seed": "with_seed", "for_each": "for_each_group_in"},
               others={"rscale": "prior_width", "prior_scale": "prior_width"})
     def find_correlation_between(self, *columns, test_method="pearson", show="r", sides=2, higher=None, lower=None,
                                  alternative=None, p_value_by="formula", interval_by=None, shuffles=9999, resamples=9999,
                                  with_seed=1, allowing_for=None, rows_back=None, sorted_by=None,
-                                 empty_cells="leave out", prior_width="medium"):
+                                 empty_cells="leave out", prior_width="medium", for_each_group_in=None, interval=95):
         """How strongly columns of numbers go up or down together, from -1 to 1.
 
         table = sdata.get_example("marks")
@@ -3144,9 +3481,29 @@ class SummaryWords:
         correlation instead of a p-value: R BayesFactor::correlationBF() with a stretched beta prior
         whose width prior_width= sets ("medium" 1/3, the default; "wide" 0.577; "ultrawide" 1; or a
         number); 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
+        for_each_group_in="class" (two columns) gives one row per group, the group column first, then the columns
+        of show="result table" (SciPy pearsonr, spearmanr or kendalltau in each group, as R cor.test() on each
+        group); a group with too few rows is left out with a note.
+        interval=90 sets the level of the interval of r (95 by default), as on compare_risks; interval_by= still
+        chooses how it is found, and the two work together. Pearson: SciPy pearsonr confidence_interval(
+        confidence_level=); Spearman and Kendall: R DescTools conf.level =; interval_by="bootstrap": SciPy bootstrap
+        confidence_level=; empty_cells="multiple imputation": R miceadds::micombine.cor(conf.level =). The column
+        names follow it ("90 % CI low"). Where there is no interval (three or more columns, allowing_for=, rows_back=,
+        show="covariance", the link measures, test_method="bayesian") interval= stops and says why.
         A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
+        from .stat_tests import _interval_level, _no_interval
+
+        level = _interval_level(step, interval, 'table.find_correlation_between("hours", "marks", interval=90)')
+        if for_each_group_in is not None:
+            return self._correlation_groups(step, columns, for_each_group_in, dict(
+                test_method=test_method, show=show, sides=sides, higher=higher, lower=lower, alternative=alternative,
+                p_value_by=p_value_by, interval_by=interval_by, shuffles=shuffles, resamples=resamples,
+                with_seed=with_seed, allowing_for=allowing_for, rows_back=rows_back, sorted_by=sorted_by,
+                empty_cells=empty_cells, prior_width=prior_width, interval=interval))
+        if isinstance(test_method, str) and test_method.strip().lower() in CORRELATION_METHODS + ("bayesian",):
+            test_method = test_method.strip().lower()  # capitals do not matter, as in compare_spreads_of
         names = []
         for value in columns:
             names.extend(value if isinstance(value, (list, tuple)) else [value])
@@ -3168,7 +3525,8 @@ class SummaryWords:
                 ("lower=", lower, None), ("alternative=", alternative, None), ("p_value_by=", p_value_by, "formula"),
                 ("interval_by=", interval_by, None), ("shuffles=", shuffles, 9999), ("resamples=", resamples, 9999),
                 ("allowing_for=", allowing_for, None), ("rows_back=", rows_back, None),
-                ("sorted_by=", sorted_by, None), ("empty_cells=", empty_cells, "leave out")])
+                ("sorted_by=", sorted_by, None), ("empty_cells=", empty_cells, "leave out"),
+                ("interval=", interval, 95)])
         if rows_back is not None or sorted_by is not None:
             if rows_back is None:
                 raise SimplydataError(f"{step}() uses sorted_by= with rows_back= (the cross-correlation); "
@@ -3180,6 +3538,7 @@ class SummaryWords:
             if _plain_name(test_method) != "pearson" or _plain_name(show) != "r":
                 raise SimplydataError(f"{step}() with rows_back= gives the cross-correlation, which is "
                                       'Pearson\'s r (as R ccf()); leave out test_method= and show=.')
+            _no_interval(level, "the cross-correlation (as R ccf()) gives r for each shift, without intervals")
             return self._cross_correlation(step, names, rows_back, sorted_by)
         if isinstance(test_method, str) and test_method.strip().lower() in CORRELATION_ALIASES:
             test_method = CORRELATION_ALIASES[test_method.strip().lower()]
@@ -3197,7 +3556,7 @@ class SummaryWords:
                 raise SimplydataError("Give each column once.")
             from .imputation_more import correlation_imputed
 
-            found = correlation_imputed(self, step, names, _plain_name(test_method), with_seed)
+            found = correlation_imputed(self, step, names, _plain_name(test_method), with_seed, level)
             if found is not None:
                 return found
         shown = _plain_name(show)
@@ -3214,6 +3573,8 @@ class SummaryWords:
                                       "test_method=, sides=, higher=, p_value_by=, interval_by= and allowing_for=.\n"
                                       'For example:  table.find_correlation_between("hours", "marks", "height", '
                                       'show="covariance")')
+            _no_interval(level, 'show="covariance" gives the covariance table (pandas DataFrame.cov()), without '
+                                "intervals")
             return self._covariance_table(step, self._number_frame(step, names), names)
         if len(set(names)) < len(names):
             if len(names) == 2:
@@ -3261,19 +3622,94 @@ class SummaryWords:
             if alt != "two-sided" or p_value_by != "formula" or interval_by is not None:
                 raise SimplydataError("allowing_for= gives the two-sided partial correlation; leave out sides=, "
                                       "p_value_by= and interval_by=.")
+            _no_interval(level, "the partial correlation (R ppcor::pcor.test()) gives no interval")
             return self._partial_correlation(step, self._number_frame(step, names + [allowing_for]), names[0],
                                              names[1], allowing_for, test_method,
                                              result_table=shown == "result table")
         frame = self._number_frame(step, names)
         if test_method in LINK_METHODS:
+            _no_interval(level, f'test_method="{test_method}" gives the measure and a p-value (SciPy), without an '
+                                "interval")
             return self._link_measure(step, frame, names[0], names[1], test_method, with_seed)
         if test_method in ORDINAL_METHODS:
-            return self._ordinal_association(step, frame, names[0], names[1], test_method)
+            return self._ordinal_association(step, frame, names[0], names[1], test_method, level)
         if len(names) == 2:
+            if (test_method != "pearson" and alt != "two-sided" and interval_by is None):
+                _no_interval(level, f"the interval of {METHOD_NAMES[test_method]} (R DescTools) is two-sided only, so "
+                                    'a one-sided test has none; interval_by="bootstrap" gives one')
             return self._one_correlation(step, frame, names[0], names[1], test_method, alt, up,
                                          p_value_by=p_value_by, interval_by=interval_by, shuffles=shuffles,
-                                         resamples=resamples, seed=with_seed, result_table=shown == "result table")
+                                         resamples=resamples, seed=with_seed, result_table=shown == "result table",
+                                         level=level)
+        _no_interval(level, "a correlation table of three or more columns gives r and p-values, without intervals; "
+                            "give two columns for r with its interval")
         return self._correlation_table(step, frame, names, test_method, shown)
+
+    def _correlation_groups(self, step, columns, for_each, options):
+        """find_correlation_between(a, b, for_each_group_in=) (owner's decision 2026-12-02, rank 36): the result table
+        of each group from the same call as without groups (SciPy pearsonr / spearmanr / kendalltau, as R cor.test()
+        on each group), one row per group, the group column first, as fit_line(for_each_group_in=)."""
+        import contextlib
+        import io
+
+        from .stat_tests import _label
+
+        names = [n for value in columns for n in (value if isinstance(value, (list, tuple)) else [value])]
+        example = f'table.{step}("hours", "marks", for_each_group_in="class")   (with sdata.get_example("marks"))'
+        if len(names) != 2 or not all(isinstance(n, str) for n in names):
+            raise SimplydataError(f"for_each_group_in= works with two columns.\nFor example:  {example}")
+        method = options["test_method"]
+        method = method.strip().lower() if isinstance(method, str) else method
+        if method not in ("pearson", "spearman", "kendall") + tuple(k for k, v in CORRELATION_ALIASES.items()
+                                                                     if v in ("pearson", "spearman", "kendall")):
+            raise SimplydataError('for_each_group_in= goes with test_method="pearson", "spearman" or "kendall" (the '
+                                  "result table of each group); for the other measures take one group at a time "
+                                  'with keep_rows_where("class", is_equal_to="A").')
+        if _plain_name(options["show"]) not in ("r", "result table"):
+            raise SimplydataError('for_each_group_in= gives the result table of each group; leave out show=.')
+        others = [f"{k}=" for k, default in (("allowing_for", None), ("rows_back", None), ("sorted_by", None),
+                                              ("empty_cells", "leave out")) if options[k] != default]
+        if others:
+            raise SimplydataError(f"for_each_group_in= gives the plain correlation of each group; leave out "
+                                  f"{', '.join(others)}.")
+        groups = self._group_columns(step, for_each, names)
+        self._need_columns(*names)
+        frame = self._frame
+        keys = frame.select(groups).unique().sort(groups, nulls_last=True).rows()
+        rows, failed = [], []
+        for key in keys:
+            mask = None
+            for g, v in zip(groups, key):
+                part = nw.col(g).is_null() if v is None else nw.col(g) == v
+                mask = part if mask is None else mask & part
+            label = " / ".join(_label(v) for v in key)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    found = self._new_table(frame.filter(mask)).find_correlation_between(
+                        *names, **{**options, "show": "result table"})
+            except SimplydataError as error:
+                failed.append((label, str(error).split("\n")[0]))
+                continue
+            row = found._frame.rows(named=True)[0]
+            rows.append({**dict(zip(groups, key)), **row})
+        if not rows:
+            raise SimplydataError(f"{step}() could not work out the correlation in any group: {failed[0][1]}")
+        data = {name: [r[name] for r in rows] for name in rows[0]}
+        table = self._new_table(nw.from_dict(data, backend=frame.implementation))
+        print(f'The correlation between "{names[0]}" and "{names[1]}" for each {_each(groups)} ({rows[0]["method"]}; '
+              "each r with its interval and p-value in the table):")
+        low, high = [c for c in rows[0] if c.endswith("CI low")], [c for c in rows[0] if c.endswith("CI high")]
+        for r in rows[:GROUPS_IN_SENTENCE]:
+            ci = (f", {low[0][:-4]} {_say_number(r[low[0]])} to {_say_number(r[high[0]])}" if low and high
+                  and r[low[0]] is not None and not math.isnan(r[low[0]]) else "")
+            print(f'  {" / ".join(_label(r[g]) for g in groups)} ({r["rows"]} rows): r = {_say_number(r["r"])}'
+                  f'{ci}, {_p_shown(r["p-value"])}; {r["strength"]}.')
+        if len(rows) > GROUPS_IN_SENTENCE:
+            print(f"  ... and {len(rows) - GROUPS_IN_SENTENCE} more groups (the table has them all)")
+        for label, problem in failed:
+            print(f'Note: group "{label}" was left out: {problem}')
+        print("A correlation does not show that one thing causes the other.")
+        return table
 
     def _bayesian_correlation(self, step, names, prior_width, with_seed, given):
         """find_correlation_between(a, b, test_method="bayesian"): the Bayes factor and the posterior of the correlation, R
@@ -3342,7 +3778,7 @@ class SummaryWords:
 
     def _one_correlation(self, step, frame, column_a, column_b, method, alternative="two-sided", up=None,
                          p_value_by="formula", interval_by=None, shuffles=9999, resamples=9999, seed=1,
-                         result_table=False):
+                         result_table=False, level=95):
         how_p = []
         r, p, n = self._correlate(step, frame, column_a, column_b, method, alternative, notes=how_p,
                                   need_p=p_value_by != "shuffling")
@@ -3355,7 +3791,8 @@ class SummaryWords:
         extra, interval = [], ""
         low = high = math.nan
         if interval_by is None:
-            interval, note, low, high = self._correlation_interval(frame, column_a, column_b, method, alternative)
+            interval, note, low, high = self._correlation_interval(frame, column_a, column_b, method, alternative,
+                                                                   level)
             if note:
                 extra.append(note)
         if p_value_by != "shuffling":
@@ -3373,10 +3810,10 @@ class SummaryWords:
                 p = found["p"]
                 extra.append(f"The p-value comes from shuffling: {found['words']} (SciPy permutation_test).")
             if interval_by == "bootstrap":
-                low, high, words, note = bootstrap_interval((x, y), statistic, 95, "bca", resamples, seed,
+                low, high, words, note = bootstrap_interval((x, y), statistic, level, "bca", resamples, seed,
                                                             paired=True, vectorized=vectorized,
                                                             step="find_correlation_between")
-                interval = f"; values from {_num(low)} to {_num(high)} fit the data (95 % bootstrap CI)"
+                interval = f"; values from {_num(low)} to {_num(high)} fit the data ({level:g} % bootstrap CI)"
                 extra.append(f"The interval is a {words}.")
                 if note:
                     extra.append(note)
@@ -3405,7 +3842,7 @@ class SummaryWords:
             return ResultNumber(r, f'table.find_correlation_between("{column_a}", "{column_b}"{method_part})')
         tested = {"two-sided": "both directions", "greater": "positive only", "less": "negative only"}
         data = {"column 1": [column_a], "column 2": [column_b], "method": [name], "r": [float(r)],
-                "95 % CI low": [float(low)], "95 % CI high": [float(high)],
+                f"{level:g} % CI low": [float(low)], f"{level:g} % CI high": [float(high)],
                 "interval from": ["bootstrap (BCa)" if interval_by == "bootstrap" else
                                   ("formula" if not math.isnan(low) else "none")],
                 "p-value": [float(p)], "p-value from": ["shuffling" if p_value_by == "shuffling" else "formula"],
@@ -3414,7 +3851,7 @@ class SummaryWords:
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     @staticmethod
-    def _correlation_interval(frame, column_a, column_b, method, alternative):
+    def _correlation_interval(frame, column_a, column_b, method, alternative, level=95):
         """("; values from A to B fit the data (95 % CI)", note): Pearson from SciPy pearsonr; Spearman and Kendall
         from R DescTools (SpearmanRho: Fisher's z; KendallTauB: its asymptotic standard error); Somers' d and gamma
         from R DescTools (asymptotic)."""
@@ -3426,28 +3863,29 @@ class SummaryWords:
         pairs = frame.select(column_a, column_b).drop_nulls()
         x, y = (pairs[c].to_numpy().astype(float) for c in (column_a, column_b))
         if method == "pearson":
-            ci = stats.pearsonr(x, y, alternative=alternative).confidence_interval(0.95)
+            ci = stats.pearsonr(x, y, alternative=alternative).confidence_interval(level / 100)
             kind = "" if alternative == "two-sided" else "one-sided "
-            return (f"; values from {_interval_words(ci.low, ci.high)} fit the data ({kind}95 % CI)", "",
+            return (f"; values from {_interval_words(ci.low, ci.high)} fit the data ({kind}{level:g} % CI)", "",
                     float(ci.low), float(ci.high))
         if alternative != "two-sided":
             return "", "", math.nan, math.nan
-        code = {"spearman": "DescTools::SpearmanRho(x, y, conf.level = 0.95)",
-                "kendall": "DescTools::KendallTauB(x, y, conf.level = 0.95)",
-                "somers": 'DescTools::SomersDelta(x, y, direction = "column", conf.level = 0.95)',
-                "gamma": "DescTools::GoodmanKruskalGamma(x, y, conf.level = 0.95)"}[method]
+        code = {"spearman": "DescTools::SpearmanRho(x, y, conf.level = lv)",
+                "kendall": "DescTools::KendallTauB(x, y, conf.level = lv)",
+                "somers": 'DescTools::SomersDelta(x, y, direction = "column", conf.level = lv)',
+                "gamma": "DescTools::GoodmanKruskalGamma(x, y, conf.level = lv)"}[method]
         try:
             found = np.asarray(r_call(f"as.numeric({code})", packages=("DescTools",),
-                                      what=f"the 95 % interval of {METHOD_NAMES[method]} (R DescTools)", x=x, y=y),
+                                      what=f"the {level:g} % interval of {METHOD_NAMES[method]} (R DescTools)", x=x,
+                                      y=y, lv=level / 100),
                                dtype=float)
         except RMissing:
             if method in ("somers", "gamma"):
                 raise
-            return "", (f"Note: the 95 % interval of {METHOD_NAMES[method]} comes from the R package DescTools, which "
+            return "", (f"Note: the {level:g} % interval of {METHOD_NAMES[method]} comes from the R package DescTools, which "
                         'is not ready here; interval_by="bootstrap" gives a bootstrap interval in Python, or: pip install '
                         '"simplydata[r]", install R, then in R install.packages("DescTools").'), math.nan, math.nan
         how = "Fisher's z" if method == "spearman" else "asymptotic standard error"
-        return (f"; values from {_num(found[1])} to {_num(found[2])} fit the data (95 % CI, {how}, R DescTools)", "",
+        return (f"; values from {_num(found[1])} to {_num(found[2])} fit the data ({level:g} % CI, {how}, R DescTools)", "",
                 float(found[1]), float(found[2]))
 
     def _link_measure(self, step, frame, column_a, column_b, method, seed):
@@ -3503,7 +3941,7 @@ class SummaryWords:
         print(f"It measures {meaning}. Method: {how}; chosen with test_method=.")
         return value
 
-    def _ordinal_association(self, step, frame, column_a, column_b, method):
+    def _ordinal_association(self, step, frame, column_a, column_b, method, level=95):
         """Somers' d (of the second column given the first) or Goodman and Kruskal's gamma, with the 95 % interval
         from R DescTools (SciPy somersd gives the same d, but no interval; gamma has no Python function)."""
         pairs = frame.select(column_a, column_b).drop_nulls()
@@ -3515,10 +3953,10 @@ class SummaryWords:
         from .stat_tests import _num
 
         x, y = (pairs[c].to_numpy().astype(float) for c in (column_a, column_b))
-        code = ('DescTools::SomersDelta(x, y, direction = "column", conf.level = 0.95)' if method == "somers" else
-                "DescTools::GoodmanKruskalGamma(x, y, conf.level = 0.95)")
-        found = np.asarray(r_call(f"as.numeric({code})", packages=("DescTools",),
-                                  what=f"{METHOD_NAMES[method]} with its 95 % interval (R DescTools)",
+        code = ('DescTools::SomersDelta(x, y, direction = "column", conf.level = lv)' if method == "somers" else
+                "DescTools::GoodmanKruskalGamma(x, y, conf.level = lv)")
+        found = np.asarray(r_call(f"as.numeric({code})", packages=("DescTools",), lv=level / 100,
+                                  what=f"{METHOD_NAMES[method]} with its {level:g} % interval (R DescTools)",
                                   python_note="SciPy somersd gives Somers' d without an interval; Python has no gamma"
                                   if method == "somers" else "Python has no Goodman-Kruskal gamma", x=x, y=y),
                            dtype=float)
@@ -3530,7 +3968,7 @@ class SummaryWords:
         verdict = ("the interval leaves out 0, so the data show a link" if low > 0 or high < 0 else
                    "the interval includes 0, so the data cannot tell whether there is a link")
         print(f'{METHOD_NAMES[method]} between "{column_a}" and "{column_b}" = {_num(value)} ({len(x)} rows; values '
-              f"from {_num(low)} to {_num(high)} fit the data, 95 % CI): {verdict}.")
+              f"from {_num(low)} to {_num(high)} fit the data, {level:g} % CI): {verdict}.")
         r_name = 'SomersDelta(direction = "column")' if method == "somers" else "GoodmanKruskalGamma()"
         print(f"It is {meaning}. Method: R DescTools::{r_name}.")
         return value

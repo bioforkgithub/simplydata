@@ -6,4 +6,5 @@ Undone: add 1
 Kept 4 of 5 numbers.
 The average of the numbers is 15.25 (4 numbers).
 The standard deviation of the numbers is 3.4 (4 numbers).
+Divided by n - 1 (the sample standard deviation, as pandas .std() and R sd(); NumPy std() divides by n).
 1. keep numbers above 10

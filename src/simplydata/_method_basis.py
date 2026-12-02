@@ -839,9 +839,10 @@ BASIS["table.find_percent_of_rows_where"] = _b(
     ("clopper1934", "wilson1927", "agresti1998", "brown2001"), "P3", "Empty cells are counted and left out, with "
     "a note.", "convention")
 BASIS["table.count_each"] = _b(
-    "With interval=: Sison and Glaz's simultaneous intervals for all the shares at once (as R "
-    "DescTools::MultinomCI).",
-    "interval= sets the level.",
+    "The count of each value only (pandas value_counts()); in_percent=True adds the percents (within each group "
+    "with for_each_group_in=). With in_percent=True and interval=: Sison and Glaz's simultaneous intervals for all "
+    "the shares at once (as R DescTools::MultinomCI).",
+    "interval= sets the level; in_percent=True adds the percents.",
     "Separate intervals for each share would together cover less than 95 %; Sison & Glaz 1995 give intervals that "
     "cover all the shares together. May & Johnson 2000 found them good with many groups and small counts, and "
     "Goodman's intervals better with few groups and large counts.",
@@ -2834,18 +2835,20 @@ BASIS['table.fit_distribution_to distribution="generalised pareto"'] = _b(
 
 # ---- Small additions (S3c-4)
 BASIS["table.find_percentile_of weights="] = _b(
-    "Frequency weights (weight_kind=\"frequency\"): each row counts as often as its whole-number weight, the rows "
-    "repeated and the usual linear rule used, as R quantile(rep(x, w)) and Hmisc::wtd.quantile(normwt = FALSE).",
-    "weight_kind=\"analytic\" for sampling weights or precisions; test_method= as without weights.",
-    "Repeating the rows keeps the one rule of the unweighted word (Hyndman & Fan 1996, type 7), so weights of 1 change "
-    "nothing; NumPy's own weights= offers only the inverted CDF, a step, which gives another answer even with all "
-    "weights 1. No study fixes how frequency weights enter a sample quantile; this follows the packages named.",
+    "One rule for every weight, whole or decimal (owner's decision 2026-12-02): the weighted inverted CDF, NumPy "
+    "percentile(weights=, method=\"inverted_cdf\"), as R survey::svyquantile(qrule = \"math\"); weights of 2 and 2.0001 "
+    "give nearly the same answer.",
+    "weight_kind=\"frequency\": each row counts as often as its whole-number weight, the rows repeated and the usual "
+    "rule used (any test_method=), as R quantile(rep(x, w)) and Hmisc::wtd.quantile(normwt = FALSE).",
+    "One rule avoids a jump between whole and decimal weights. NumPy's weights= offers only the inverted CDF, a step, "
+    "which gives another answer than the unweighted linear rule even with all weights 1; repeating the rows "
+    "(weight_kind=\"frequency\") keeps the unweighted rule (Hyndman & Fan 1996, type 7).",
     ("hyndman1996",), "P3",
-    "Weights that are not whole numbers are refused (pointing to weight_kind=\"analytic\"), as are negative weights "
-    "and more than 10 million repeated rows; rows with an empty cell are skipped with a note.", "convention")
+    "With weight_kind=\"frequency\", weights that are not whole numbers are refused, as are more than 10 million "
+    "repeated rows; negative weights are refused; rows with an empty cell are skipped with a note.", "convention")
 BASIS['table.find_percentile_of weight_kind="analytic"'] = _b(
     "The weighted inverted CDF (NumPy percentile(weights=, method=\"inverted_cdf\")), the rule of R "
-    "survey::svyquantile(qrule = \"math\").",
+    "survey::svyquantile(qrule = \"math\"); the default for every weight.",
     "weight_kind=\"frequency\" (whole-number weights, any test_method=).",
     "For sampling weights the population quantile is read from the weighted distribution function (Lumley 2004, the "
     "survey package; Hyndman & Fan 1996, definition 1); it is the only rule NumPy offers with weights.",
@@ -2853,8 +2856,8 @@ BASIS['table.find_percentile_of weight_kind="analytic"'] = _b(
     "test_method= other than the inverted CDF is refused with analytic weights; NumPy older than 2.0 is refused.",
     "convention")
 BASIS["table.find_median_of weights="] = _b(
-    "As find_percentile_of(weights=) at 50 %: frequency weights repeat the rows.",
-    "weight_kind=\"analytic\".",
+    "As find_percentile_of(weights=) at 50 %: one rule for every weight, the weighted inverted CDF.",
+    "weight_kind=\"frequency\" (the rows repeated).",
     "As table.find_percentile_of weights=.", ("hyndman1996",), "P3", "As table.find_percentile_of weights=.",
     "convention")
 BASIS['table.find_correlation_between show="covariance"'] = _b(
@@ -3097,8 +3100,9 @@ BASIS['table.count_empty_cells_in show="patterns"'] = _b(
     ("vanbuuren2011",), "P5", "An empty cell is a missing value, NaN or text of only spaces, as everywhere in "
     "simplydata.")
 BASIS["table.count_each columns=, in_order="] = _b(
-    "For answers on a scale, the count and percent of each answer (of the answers given), the percent in the top "
-    "two answers and the median answer (the inverted CDF, R quantile(type = 1)); no averages.",
+    "For answers on a scale, the count of each answer and the median answer (the inverted CDF, R quantile(type = "
+    "1)); in_percent=True adds the percent of each answer (of the answers given) and the percent in the top two "
+    "answers; no averages.",
     "chart.draw_answer_bars() for the same counts as diverging bars.",
     "The steps between answers on a Likert scale need not be equal, so the median and the shares are the safe "
     "summaries (Jamieson 2004); averages of many items can work (Norman 2010), but simplydata leaves that choice to "
@@ -3109,7 +3113,7 @@ BASIS["table.count_each columns=, in_order="] = _b(
 BASIS["draw_answer_bars"] = _b(
     "Diverging stacked bars: the answers below the middle to the left of 0, those above it to the right, and the "
     "middle answer split across 0; two hues with grey in the middle.",
-    "table.count_each(columns=, in_order=) for the numbers.",
+    "table.count_each(columns=, in_order=, in_percent=True) for the numbers.",
     "Diverging bars centred on the middle answer make agreement and disagreement comparable across questions "
     "(Heiberger & Robbins 2014).", ("heiberger2014",), "P2",
     "As table.count_each(columns=, in_order=); with an even number of answers the bars meet at 0 between the middle "

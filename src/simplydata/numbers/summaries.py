@@ -48,6 +48,16 @@ SUMMARIES = {
 }
 
 
+def _default_note(step):
+    """Reflex sweep (R10): the default the word uses, said out loud after its answer, as the table words say it."""
+    from ..table.summaries import DEFAULT_NOTES
+
+    note = DEFAULT_NOTES.get({"standard_deviation": "find_standard_deviation_of",
+                              "percentile": "find_percentile_of"}.get(step))
+    if note:
+        print(note)
+
+
 def _ordinal(q: float) -> str:
     """90 -> "90th", 1 -> "1st", 2.5 -> "2.5th"."""
     text = say(q)
@@ -90,6 +100,7 @@ class SummaryCore:
             if len(answers) > IN_SENTENCE:
                 listed += f" ... and {len(answers) - IN_SENTENCE} more"
             print(f"{what[0].upper()}{what[1:]} of each {in_each}: {listed}.")
+            _default_note(step)
             return self._wrap(np.asarray(result))
         filled = values[~self._empty_mask()]
         if filled.size == 0:
@@ -104,6 +115,7 @@ class SummaryCore:
         self._note_skipped()
         answer = plain(_quiet(func, filled, **more))
         print(f"{what[0].upper()}{what[1:]} of the {self._noun} is {_say_number(answer)} ({amount(filled.size)}).")
+        _default_note(step)
         return answer
 
     def _check_percent(self, percent):

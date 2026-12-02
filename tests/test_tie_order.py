@@ -126,7 +126,7 @@ def test_count_each_ties_follow_pandas_value_counts(fast):
 def test_count_each_ties_with_empty_cells_follow_pandas_value_counts(fast):
     data = pd.DataFrame({"k": ["b", None, "c", "a", "b", None, "a", "c", "d"]})
     expected = data["k"].value_counts(dropna=False)
-    got = make_table(data, fast=fast).count_each("k")
+    got = make_table(data, fast=fast).count_each("k", in_percent=True)  # owner, 2026-12-02, rank 11
     values, counts = counted(got, "k")
     same_values(values, expected.index.tolist())
     assert counts == expected.tolist()
