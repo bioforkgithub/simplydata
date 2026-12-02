@@ -125,7 +125,10 @@ _SDATA = [
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.find_determinant()", "det"),
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.take_inverse()", "inv"),
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.find_eigenvalues()", "eig eigvals eigvalsh eigen eigenvals"),
-    ("sdata.number_list(0, to=10, how_many=50)", "linspace arange seq seq_len array"),
+    ("sdata.number_list(0, to=10, how_many=50)", "linspace seq seq_len array"),
+    # B1 fixes (cause A04): NumPy's arange counts in steps and leaves its end out; number_list includes to=
+    ("sdata.number_list(0, to=9): 0, 1 ... 9, as NumPy arange(10) (to= is included, so it is one less than "
+     "arange's end); sdata.number_list(0, to=8, step=2) counts in steps", "arange"),
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25)
     ('sdata.number_block("sst.nc", values="sst")',
      "open_dataset open_mfdataset open_dataarray Dataset nc_open ncvar_get rast read_stars ncread"),
@@ -136,9 +139,15 @@ _SDATA = [
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25)
     ("sdata.number_block(of_shape=(24, 8, 12), filled_with=0)",
      "ndarray tensor zeros_like ones_like full_like empty_like empty DataArray"),
-    ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack column_stack"),
+    ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack"),
+    # B1 fixes (cause A04): column_stack puts lists side by side as the columns of a grid
+    ("sdata.number_grid([a, b]).swap_rows_and_columns(): each list becomes a column, as NumPy column_stack((a, b))",
+     "column_stack"),
     ("sdata.stretch_to_same_shape(a, b)", "broadcast_arrays"),
-    ("sdata.number_grid(rows=2, columns=3, filled_with=0)", "zeros ones matrix full"),
+    ("sdata.number_grid(rows=2, columns=3, filled_with=0)", "zeros matrix"),
+    # B1 fixes (cause A04): ones and full were pointed to a grid of 0s
+    ("sdata.number_grid(rows=2, columns=3, filled_with=1)", "ones"),
+    ("sdata.number_grid(rows=2, columns=3, filled_with=7), as NumPy full((2, 3), 7)", "full"),
     ('sdata.chart(table), then chart.draw_lines(x="year", y="population")', "plot figure subplots ggplot"),
     ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child), on a table',
      "ttest ttest_ind t_test anova aov f_oneway"),
@@ -356,11 +365,11 @@ _TABLE = [
     ('table.find_model_averages_of("marks", for_each_group_in="school", using=["hours"])',
      "marginal_means_of adjusted_averages_of emmeans lsmeans marginal_means estimated_marginal_means"),
     ('table.check_model_of("marks", using=["hours", "breakfast"])',
-     "diagnostics model_diagnostics residual_plots plot_regress_exog"),
+     "diagnostics model_diagnostics residual_plots"),
     ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])',
      "show_influential_rows influence influence_measures cooks_distance outlier_test"),
     ('table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])',
-     "lrtest compare_lr_test compare_f_test anova_lm"),
+     "lrtest compare_lr_test compare_f_test"),
     ('table.explain("marks", using=["hours", "breakfast"], robust_errors=True)',
      "vcovHC sandwich coeftest robust_standard_errors heteroskedasticity_robust"),
     ('table.explain("price", using=["shop"], weights="count")', "wls weighted_least_squares var_weights"),
@@ -405,7 +414,7 @@ _TABLE = [
     ('table.find_correlation_between("hours", "marks", allowing_for="height"), on one subject (one row per child)', "pcor pcor_test partial_corr partial_cor"),
     ('table.find_correlation_between("hours", "marks", test_method="somers") or test_method="gamma", on one subject (one row per child)',
      "somersd SomersDelta GoodmanKruskalGamma goodman_kruskal_gamma"),
-    ('table.compare_average_to("marks", 60, test_method="z", standard_deviation=10), on one subject (one row per child)', "z_test ztest"),
+    ('table.compare_average_to("marks", 60, test_method="z", standard_deviation=10), on one subject (one row per child)', "z_test"),
     ('table.compare_counts_of("passed", for_each_group_in="age_group", test_method="trend", in_order=[...])',
      "prop_trend_test cochran_armitage"),
     ('table.compare_averages_of("marks", for_each_group_in="class", test_method="jonckheere", in_order=["A", "B", "C"]), on one subject (one row per child)',
@@ -427,7 +436,7 @@ _TABLE = [
      "epi_tests sensitivity specificity ppv npv likelihood_ratio roc roc_auc_score auc youden diagnostic"),
     ('table.compare_accuracy("crp", "procalcitonin", truth="infected")', "roc_test delong"),
     ('table.agreement_between("nurse_rating", "doctor_rating")',
-     "cohen_kappa cohens_kappa kappa kappa2 fleiss_kappa kappam_fleiss intraclass kripp_alpha krippendorff ccc concordance"),
+     "cohen_kappa cohens_kappa kappa kappa2 intraclass kripp_alpha krippendorff ccc concordance"),
     ('table.limits_of_agreement("device_a", "device_b")', "bland_altman_stats limits_agreement"),
     ('table.reliability_of(["item_1", "item_2", "item_3"])', "cronbach_alpha cronbach alpha internal_consistency"),
     ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")', "p_adjust multipletests fdr"),
@@ -464,7 +473,7 @@ _TABLE = [
     ('table.check_steady_over_time("signal", sorted_by="time")',
      "adfuller adf_test kpss kpss_test unit_root stationarity is_stationary compare_to_steady"),
     ('table.find_autocorrelation_of("signal", sorted_by="time")',
-     "acf pacf acovf autocorrelation autocorr partial_autocorrelation ljung_box Box.test"),
+     "acf acovf autocorrelation autocorr ljung_box Box.test"),
     ('table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year")',
      "stl STL decompose seasonal_decompose decomposition split_trend_and_season deseasonalise"),
     ('table.find_trend_of("visitors", sorted_by="month")',
@@ -476,7 +485,7 @@ _TABLE = [
      "rolling_smooth savgol smooth_column add_smooth_column"),
     ('table.forecast("visitors", sorted_by="month", repeats_every="year")',
      "predict_future naive snaive meanf rwf HoltWinters holt_winters ExponentialSmoothing exponential_smoothing "
-     "arima ARIMA SARIMAX"),
+     "arima ARIMA"),
     ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")',
      "accuracy forecast_accuracy mase backtest"),
     ('table.find_change_points_in("nitrate", sorted_by="date")',
@@ -494,7 +503,7 @@ _TABLE = [
     ('table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"])',
      "lasso glmnet cv.glmnet cv_glmnet elastic_net elasticnet LassoCV ElasticNetCV"),
     ('table.find_group_levels_of("marks", using=["hours"], grouped_by="school")', "ranef blup blups random_effects levels group_levels"),
-    ('table.explain("marks", using=["hours"], spread_changes_with="school")', "gls varIdent varPower corAR1 corCAR1 GLSAR"),
+    ('table.explain("marks", using=["hours"], spread_changes_with="school")', "gls varIdent varPower"),
     ('table.compare_models("marks", using=[["hours"], ["hours", "breakfast"]])', "aictab model.sel AICc aicc akaike_weights"),
     ('table.compare_models("marks", using=["hours"], check_on_left_out_rows=True)',
      "cv.glm cross_validation cross_validate k_fold kfold cross_val_score"),
@@ -771,7 +780,10 @@ _CHART = [
     ('chart.draw_bars(x="class", y="marks")', "barplot geom_bar geom_col bar"),
     ('chart.draw_bars(x="class", y="marks", sideways=True)', "barh"),
     ('chart.draw_histogram(x="marks")', "hist geom_histogram histplot"),
-    ('chart.draw_boxes(x="class", y="marks")', "boxplot geom_boxplot box"),
+    ('chart.draw_boxes(x="class", y="marks")', "boxplot geom_boxplot"),
+    # B1 fixes (cause A04): matplotlib's plt.box(False) takes the frame away; plotly's px.box draws boxes
+    ('chart.draw_boxes(x="class", y="marks") draws boxes of values (plotly px.box); matplotlib plt.box(False), '
+     "which takes the frame around the chart away, is chart.hide_frame()", "box"),
     ('chart.draw_violins(x="class", y="marks")', "violinplot geom_violin violin"),
     ('chart.draw_density(x="marks")', "kdeplot geom_density kde"),
     ('chart.draw_cumulative_share(x="marks")', "ecdfplot ecdf stat_ecdf"),
@@ -818,7 +830,7 @@ _CHART = [
     ('chart.use_colour_scale("magma")', "cmap colormap scale_fill_viridis_c"),
     ('chart.set_size(width=17, height=8, unit="cm")', "figsize set_size_inches"),
     ('chart.draw_sticks(x="rows back", y="correlation")', "stem stems stemplot lollipop"),
-    ('chart.draw_autocorrelation_bars("visitors", sorted_by="month")', "plot_acf plot_pacf acorr"),
+    ('chart.draw_autocorrelation_bars("visitors", sorted_by="month")', "plot_acf acorr"),
     ('chart.draw_cross_correlation_bars("signal", "vibration", sorted_by="time")', "plot_ccf xcorr"),
     ('chart.draw_lag_dots("visitors", sorted_by="month", rows_back=1)', "lag_plot lagplot"),
     ('chart.draw_trend_and_season(x="month", y="visitors", repeats_every="year")', "plot_stl plot_decompose"),
@@ -1041,8 +1053,11 @@ _CHART_4 = [
 # nums.<name> (numbers). Older ones (mean, sum, min ...) are in numbers/_base.py HINTS.
 _NUMBERS = [
     ('numbers.fit_distribution("gamma")', "fit fitdistr fitdist"),
+    # B1 fixes (cause A04): find_variance got "Did you mean .find_median()?"
+    ("numbers.find_standard_deviation() ** 2 for the variance (sample, n - 1, as R var())", "find_variance variance"),
     ("numbers.find_spectrum(time_step=0.01)", "fft_power spectral_density"),
-    ("numbers.find_autocorrelation(rows_back=10)", "acf pacf"),
+    ("numbers.find_autocorrelation(rows_back=10)", "acf"),
+    ('numbers.find_autocorrelation(rows_back=5, show="partial")', "pacf"),
     ('numbers.smooth(test_method="median", window=5)',
      "runmed medfilt median_filter savgol_filter sgolayfilt ewm ewma gaussian_filter1d whittaker_henderson wiener "
      "moving_average convolve1d"),
@@ -1139,7 +1154,7 @@ _BLOCKS = [
     ('block.remove_by_position_in("image", 40)', "delete drop_isel"),
     ("block.count_directions()", "ndim dim"),
     ("block.find_direction_names()", "dims dim_names"),
-    ("block.find_shape()", "shape size_of"),
+    ("block.find_shape()", "size_of"),  # block.shape is the size itself, as NumPy (2026-12-01)
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25)
     ('block.save("out.nc")', "to_netcdf"),
     ('block.find_average(in_each="month") for all Januaries together, or block.find_average(every="month") for each '
@@ -1404,7 +1419,10 @@ _NUMPY = [
     ('sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", skipping_dates=["2026-12-25", '
      '"2026-12-26"]): Monday to Friday without those dates (count_working_days and add_working_days take '
      "skipping_dates= too)", "busdaycalendar"),
-    ("numbers.find_average()", "mean average nanmean"),
+    ("numbers.find_average()", "mean nanmean"),
+    # B1 fixes (cause A04): np.average takes weights=, which numbers.find_average() has not
+    ('numbers.find_average(), as np.average(x); with weights, as np.average(x, weights=w), put both in a table: '
+     'table.find_average_of("marks", weights="people") (R weighted.mean())', "average"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
     ("numbers.find_smallest()", "min amin nanmin"),
@@ -1749,7 +1767,7 @@ _STATS = [
     ('table.compare_survival(time="days", event="died", for_each_group_in="treatment")', "logrank"),
     ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")', "false_discovery_control"),
     ('table.add_rank_column("rank", from_column="marks")', "rankdata"),
-    ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "kstest ks_1samp jarque_bera"),
+    ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "kstest ks_1samp"),
     ('chart.draw_cumulative_share(x="marks")', "ecdf"),
     # families for 100 %, batches 3-4 (approved by Manish 2026-11-28): the scipy.stats tests and summaries of plan
     # section 2.2, each to the word and the option value that runs it
@@ -4200,7 +4218,7 @@ _SWEEP_TABLE = [
     # statsmodels classes and formula names
     ('table.explain("marks", using=["hours", "breakfast"])', "OLS GLM dmatrices add_constant"),
     ('table.explain("passed", using=["hours"], outcome="yes or no")', "Logit Probit"),
-    ('table.explain("days_absent", using=["hours"], outcome="counts")', "Poisson NegativeBinomial"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts")', "Poisson"),
     ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
      "GEE"),
     ('table.explain("price", using=["shop"], weights="count")', "WLS"),
@@ -4214,8 +4232,8 @@ _SWEEP_TABLE = [
     ('table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"])', "fit_regularized"),
     ('table.find_survival_over_time(time="days", event="died")', "SurvfuncRight survfunc"),
     ('table.explain_survival(time="days", event="died", using=["age"])', "PHReg phreg cox.zph"),
-    ('table.compare_percent_to("passed", value="yes", percent=50)', "proportions_ztest proportion_confint "
-                                                                    "binom.test prop.test"),
+    ('table.compare_percent_to("passed", value="yes", percent=50)', "proportion_confint binom.test "
+                                                                    "prop.test"),
     ('table.compare_risks("died", for_each_group_in="treatment", against="usual care")',
      "Table2x2 epi.2by2 riskratio.wald"),
     ('table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ"])',
@@ -4231,7 +4249,7 @@ _SWEEP_TABLE = [
      "fitMeasures parameterEstimates"),
     ('table.reliability_of(["item_1", "item_2", "item_3"])', "scoreItems"),
     # R agreement, diagnostic tests, survival and planning names
-    ('table.agreement_between("nurse_rating", "doctor_rating")', "kappam.fleiss kappam.light"),
+    ('table.agreement_between("nurse_rating", "doctor_rating")', "kappam.light"),
     ('table.agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")', "kripp.alpha krippalpha"),
     ('table.limits_of_agreement("device_a", "device_b")', "bland.altman.stats"),
     ('table.compare_to_truth("rapid_test", truth="infected")', "epi.tests"),
@@ -4254,7 +4272,7 @@ _SWEEP_TABLE = [
     ('table.find_return_levels_of("sea_level", once_in=[10, 100])', "return.level gev gpd"),
     ('table.check_steady_over_time("signal", sorted_by="time")', "adf.test kpss.test PP.test ur.df ndiffs nsdiffs"),
     ('table.forecast("visitors", sorted_by="month", repeats_every="year")',
-     "Arima auto.arima ets tbats thetaf ses holt stlf get_forecast"),
+     "Arima auto.arima ses holt get_forecast"),
     ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")', "tsCV"),
     ('table.find_best_power_of("days")', "BoxCox.lambda"),
     ('table.find_change_points_in("nitrate", sorted_by="date")', "cpt.var cpt.np pettitt.test"),
@@ -4387,8 +4405,8 @@ _HABITS_SDATA = [
 
 _SWEEP_SDATA = [
     ('sdata.find_how_many_needed(effect_size=0.5, power=0.8)',
-     "pwr.t.test power.t.test pwr.anova.test pwr.r.test pwr.chisq.test pwr.2p.test cohen.ES ES.h TTestIndPower "
-     "TTestPower NormalIndPower FTestAnovaPower GofChisquarePower pwrss.t.2means"),
+     "pwr.t.test power.t.test pwr.anova.test pwr.r.test pwr.chisq.test cohen.ES TTestIndPower "
+     "TTestPower FTestAnovaPower GofChisquarePower pwrss.t.2means"),
     ("sdata.find_how_many_needed(effect_size=0.5, power=0.8, same_within=[-0.5, 0.5])", "power_t_TOST"),
     ('sdata.compare_counts(counts=[[20, 5], [12, 30]], test_method="barnard")', "exact.test"),
     ('sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)',
@@ -4406,6 +4424,226 @@ _SWEEP_CHART = [
     ('chart.draw_forest_plot(x="estimate", y="measure")', "forest"),
 ]
 
+# statsmodels deep check (2026-12-01): the pointers that led to a word doing another job, each now to the word and
+# option that does the parent's job (checked by running it: tests/test_statsmodels_fixes.py), or to an honest
+# hand-over where simplydata has no word for it
+_SM = "statsmodels (sm = statsmodels.api, smf = statsmodels.formula.api)"
+_SM_HAND_OVER = f"table.as_pandas() hands the table to pandas (df below), where {_SM} does it:"
+_STATSMODELS_TABLE = [
+    ('table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2") prints the ANOVA table of one '
+     'model, as statsmodels anova_lm(model, typ=2) (table_of_tests="type 3" as typ=3 with sum-to-zero coding, '
+     '"in order" as typ=1); two models compared, anova_lm(small, big), is table.compare_models("marks", '
+     'using=["hours"], against=["hours", "breakfast"])', "anova_lm"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts that vary a lot") fits negative binomial '
+     "regression, as statsmodels sm.NegativeBinomial and smf.negativebinomial (NB2); outcome=\"counts\" is Poisson "
+     "regression. The negative binomial GLM family and link with a fixed alpha are left to statsmodels: "
+     'table.as_pandas(), then smf.glm("days_absent ~ hours", data=df, '
+     "family=sm.families.NegativeBinomial(alpha=1.0)).fit()", "NegativeBinomial negativebinomial"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts") fits Poisson regression, as statsmodels '
+     'smf.poisson and sm.Poisson; the Poisson distribution itself is sdata.distribution("poisson", average=3)',
+     "poisson"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no") fits the binomial model, logistic regression, as '
+     "statsmodels sm.GLM(y, X, family=sm.families.Binomial()); the binomial distribution itself is "
+     'sdata.distribution("binomial", tries=10, chance=0.3)', "Binomial"),
+    ('table.explain("sea_level", using=["year"], neighbours_alike_in_order_of="year") fits a regression whose errors '
+     "are alike in time order, AR(1) (R nlme::gls() with corAR1, or corCAR1 when the gaps are uneven). statsmodels "
+     "sm.GLSAR(y, X, rho=1).iterative_fit() fits the same model by iterated least squares instead of REML, so its "
+     "numbers differ a little", "GLSAR glsar corAR1 corCAR1"),
+    ('table.compare_average_to("marks", 60) gives the statistic of statsmodels ztest(x1, value=60), made with the '
+     "sample's own standard deviation, and takes its p-value from the t curve (the one-sample t-test), the right "
+     "curve when the standard deviation is estimated; ztest takes it from the normal curve, so its p-value is a "
+     'little smaller. test_method="z" with standard_deviation=10 is the z-test with a known standard deviation. '
+     "For ztest's own p-value: table.as_pandas(), then "
+     'statsmodels.stats.weightstats.ztest(df["marks"], value=60)', "ztest"),
+    ('table.compare_percent_to("passed", value="yes", percent=50) tests one percent with the exact binomial test '
+     "(statsmodels binom_test), the safer test for small counts; statsmodels proportions_ztest, the normal "
+     "approximation, has no simplydata word. For it: table.as_pandas(), then "
+     "statsmodels.stats.proportion.proportions_ztest(count=78, nobs=180, value=0.5) (two groups: "
+     "count=[53, 25], nobs=[115, 65])", "proportions_ztest"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts", link="identity") uses the identity link '
+     "(statsmodels sm.families.links.Identity()); a grid with 1 on the diagonal is "
+     'sdata.number_grid(kind="identity", size=3) (NumPy identity, SymPy Identity)', "Identity identity"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts", link="log") uses the log link, the default '
+     "for counts (statsmodels sm.families.links.Log()); the log of numbers is numbers.take_log()", "Log log"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts", link="sqrt") uses the square-root link '
+     "(statsmodels sm.families.links.Sqrt())", "Sqrt"),
+    ("numbers.take_square_root() takes the square root of numbers (NumPy sqrt; in a formula, sqrt(x)); the "
+     "square-root link of a model (statsmodels sm.families.links.Sqrt()) is "
+     'table.explain("days_absent", using=["hours"], outcome="counts", link="sqrt")', "sqrt"),
+    ('table.agreement_between("rater_1", "rater_2", "rater_3"): three or more columns of ratings, one for each '
+     "rater, give Fleiss' kappa (statsmodels fleiss_kappa); two columns give Cohen's kappa",
+     "fleiss_kappa kappam_fleiss kappam.fleiss"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum", '
+     'test_method="arima", order=(1, 0, 0), seasonal_order=(0, 1, 1)) forecasts a column from its own past with '
+     "seasonal ARIMA (R arima(), the model of statsmodels SARIMAX without exog=); forecast takes no outside "
+     "columns, the X of SARIMAX. With outside columns: table.as_pandas(), then "
+     'sm.tsa.SARIMAX(df["visitors"], exog=df[["price"]], order=(1, 0, 0), seasonal_order=(0, 1, 1, 12)).fit()',
+     "SARIMAX"),
+    (f'{_SM_HAND_OVER} sm.graphics.plot_regress_exog(smf.ols("marks ~ hours + breakfast", data=df).fit(), '
+     '"hours") draws the four pictures of one column in a fitted model; simplydata has no word for it. '
+     'table.check_model_of("marks", using=["hours", "breakfast"]) draws the checking pictures of the whole model',
+     "plot_regress_exog"),
+    ('table.find_autocorrelation_of("sea_level", sorted_by="year", rows_back=5, show="partial") gives the partial '
+     'autocorrelation, as statsmodels pacf(x, nlags=5, method="ldb") and R pacf()',
+     "pacf partial_autocorrelation"),
+    (f"{_SM_HAND_OVER} R forecast's ets(), stlf() and thetaf() have their nearest statsmodels models, and "
+     "simplydata's forecast offers none of them (its test_method=\"exponential smoothing\" is R HoltWinters). ets(): "
+     'statsmodels.tsa.exponential_smoothing.ets.ETSModel(df["visitors"], error="add", trend="add", '
+     'seasonal="add", seasonal_periods=12).fit().forecast(12); stlf(): '
+     'statsmodels.tsa.forecasting.stl.STLForecast(df["visitors"], sm.tsa.ARIMA, '
+     'model_kwargs={"order": (1, 1, 0)}, period=12).fit().forecast(12); thetaf(): '
+     'statsmodels.tsa.forecasting.theta.ThetaModel(df["visitors"], period=12).fit().forecast(12) (one museum, with '
+     "the month as the index); tbats() has no statsmodels version (R forecast::tbats())", "ets stlf thetaf tbats"),
+    ('table.add_smoothed_column("smooth", from_column="sea_level", sorted_by="year", test_method="lowess", '
+     "smoothness=0.3) adds the LOWESS line as a column, as statsmodels lowess(y, x, frac=0.3, it=3, delta=0.01 * "
+     "the range of x) and R lowess(); chart.draw_smooth_line() draws it", "lowess"),
+]
+
+_STATSMODELS_STATS = [
+    ('table.compare_shape_to("marks", "normal", test_method="jarque-bera")', "jarque_bera"),
+]
+
+_STATSMODELS_SDATA = [
+    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15]) plans a study that compares two '
+     "percents (as R power.prop.test(); the power of that many from statsmodels power_proportions_2indep): 121 in "
+     "each group for 30 % against 15 %. NormalIndPower with Cohen's h (R pwr.2p.test()) works on the arcsine scale and gives a slightly "
+     "different number (119); for it: sm.stats.NormalIndPower().solve_power(effect_size="
+     "sm.stats.proportion_effectsize(0.30, 0.15), alpha=0.05, power=0.8)", "NormalIndPower pwr.2p.test ES.h"),
+]
+
+_STATSMODELS_CHART = [
+    ('chart.draw_autocorrelation_bars("sea_level", sorted_by="year", rows_back=5, show="partial")', "plot_pacf"),
+]
+
+# statsmodels deep check (2026-12-01): the names it judged fine to leave to statsmodels. No word: each hands over
+# with the exact statsmodels call
+_YES = 'I(passed == "yes") ~ hours'
+_STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names, call, what in [
+    ("QIF", 'sm.QIF(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"]).fit()',
+     "quadratic inference functions for grouped rows (the nearest simplydata model is GEE: explain(..., "
+     'grouped_by=, effects="for the whole population"))'),
+    ("BayesGaussMI", 'sm.BayesGaussMI(df[["marks", "hours", "sleep"]])',
+     "fills empty cells by Bayesian draws from a normal model (combine the fits with sm.MI(imp, sm.OLS, "
+     'formula="marks ~ hours + sleep").fit()); simplydata\'s explain(..., empty_cells="multiple imputation") uses '
+     "chained equations instead, as R mice"),
+    ("ConditionalMNLogit conditional_mnlogit",
+     'sm.ConditionalMNLogit(df["choice"], df[["price"]], groups=df["person"]).fit(), or '
+     'smf.conditional_mnlogit("choice ~ 0 + price", groups="person", data=df).fit()',
+     'a matched logit with more than two outcomes (two outcomes: explain(..., outcome="yes or no", matched_by=))'),
+    ("yule_walker", 'sm.regression.yule_walker(df["sea_level"], order=1)',
+     "the AR coefficients and the noise standard deviation by Yule-Walker"),
+    ("Cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
+     'the Cauchy link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+    ("cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
+     'the Cauchy link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog"); the '
+     'Cauchy distribution itself is sdata.distribution("cauchy", location=0, scale=1)'),
+    ("LogLog loglog",
+     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogLog())).fit()",
+     'the log-log link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+    ("LogC logc", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogC())).fit()",
+     'the log-complement link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+    ("InverseSquared inverse_squared",
+     'smf.glm("marks ~ hours", data=df, family=sm.families.InverseGaussian(link=sm.families.links.InverseSquared()))'
+     ".fit()",
+     'the inverse-squared link (explain(..., outcome="positive numbers", link=) offers "log", "inverse" and '
+     '"identity")'),
+    ("nbinom", 'smf.glm("days_absent ~ hours", data=df, family=sm.families.NegativeBinomial(alpha=1.0, '
+               "link=sm.families.links.NegativeBinomial(alpha=1.0))).fit()",
+     'the negative binomial link with a fixed alpha (explain(..., outcome="counts that vary a lot") fits negative '
+     "binomial regression and estimates alpha); the negative binomial distribution itself is "
+     'sdata.distribution("negative binomial", size=3, chance=0.4)'),
+    ("cov_nearest", 'sm.stats.cov_nearest(df[["marks", "hours", "sleep"]].cov().values)',
+     "the nearest covariance grid that is positive semi-definite"),
+    ("cov_nearest_factor_homog", 'sm.stats.cov_nearest_factor_homog(df[["marks", "hours", "sleep"]].cov().values, '
+                                 "rank=1)", "the nearest covariance grid made of one factor and an equal spread"),
+    ("corr_nearest", 'sm.stats.corr_nearest(df[["marks", "hours", "sleep"]].corr().values)',
+     "the nearest correlation grid that is positive semi-definite"),
+    ("corr_clipped", 'sm.stats.corr_clipped(df[["marks", "hours", "sleep"]].corr().values)',
+     "a correlation grid made positive semi-definite by clipping its eigenvalues"),
+    ("corr_nearest_factor", 'sm.stats.corr_nearest_factor(df[["marks", "hours", "sleep"]].corr().values, rank=1)',
+     "the nearest correlation grid made of one factor"),
+    ("corr_thresholded", 'sm.stats.corr_thresholded(df[["marks", "hours", "sleep"]].values, minabs=0.1)',
+     "the correlations of size 0.1 or more, as a sparse grid"),
+    ("corr_normal_scores", 'sm.stats.corr_normal_scores(df[["marks", "hours"]].values)',
+     "the correlation of normal scores (find_correlation_between offers Pearson, Spearman and Kendall)"),
+    ("corr_quadrant", 'sm.stats.corr_quadrant(df[["marks", "hours"]].values)', "the quadrant correlation"),
+    ("transform_corr_normal",
+     'sm.stats.transform_corr_normal(df[["marks", "hours"]].corr(method="spearman").values, method="spearman")',
+     "turns a Spearman, Kendall or quadrant correlation into the matching Pearson correlation of a normal shape"),
+    ("NullDistribution", 'sm.stats.NullDistribution(df["z"])',
+     "the null distribution of many z-scores, for local false discovery rates"),
+    ("local_fdr_correction", 'sm.stats.local_fdr_correction(df["p"].values)',
+     "local and tail false discovery rates of many p-values (add_adjusted_p_value_column adjusts p-values)"),
+    ("RegressionFDR", 'sm.stats.RegressionFDR(df["marks"], df[["hours", "sleep"]], '
+                      "statsmodels.stats.knockoff_regeffects.CorrelationEffects())",
+     "chooses columns with the knockoff filter, keeping the false discovery rate low"),
+    ("binom_test_reject_interval", "sm.stats.binom_test_reject_interval(0.5, 180)",
+     "the counts at which the binomial test of 50 % rejects, for planning (compare_percent_to tests one percent)"),
+    ("binom_tost_reject_interval", "sm.stats.binom_tost_reject_interval(0.4, 0.6, 180)",
+     "the counts at which the equivalence test of a percent between 40 % and 60 % rejects"),
+    ("confint_mvmean_fromstats", 'sm.stats.confint_mvmean_fromstats(df[["marks", "hours"]].mean().values, '
+                                 'df[["marks", "hours"]].cov().values, len(df))', "intervals for several averages at once"),
+    ("f2_to_wellek", "sm.stats.f2_to_wellek(0.05, 3)",
+     "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups"),
+    ("fstat_to_wellek", "sm.stats.fstat_to_wellek(2.5, 3, 60)",
+     "turns an F statistic into Wellek's effect size, for the equivalence test of several groups"),
+    ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)", "turns Wellek's effect size into Cohen's f squared"),
+    ("simulate_power_equivalence_oneway",
+     "sm.stats.simulate_power_equivalence_oneway(np.array([60, 61, 62]), np.array([60, 60, 60]), 0.5)",
+     "the power of the equivalence test of several groups, by simulation"),
+    ("pesaran_timmermann", 'sm.stats.pesaran_timmermann(df["actual"], df["predicted"])',
+     "tests whether forecasts get the direction of change right"),
+    ("ArmaProcess", "sm.tsa.ArmaProcess(ar=[1, -0.5], ma=[1]).generate_sample(nsample=100)",
+     "an ARMA process, its properties and simulated values"),
+    ("arma_generate_sample", "sm.tsa.arma_generate_sample(ar=[1, -0.5], ma=[1], nsample=100)",
+     "simulated values of an ARMA process"),
+    ("DynamicFactor", 'sm.tsa.DynamicFactor(df[["a", "b", "c"]], k_factors=1, factor_order=1).fit()',
+     "one hidden factor behind several series in time order (find_hidden_factors_behind is for rows that are "
+     "not in time order)"),
+    ("DynamicFactorMQ", 'sm.tsa.DynamicFactorMQ(df[["a", "b", "c"]], factors=1).fit()',
+     "hidden factors behind monthly and quarterly series"),
+    ("LocalProjections", 'sm.tsa.LocalProjections(df[["a", "b"]], lags=1, horizons=12).fit()',
+     "impulse responses by local projections"),
+    ("MarkovRegression", 'sm.tsa.MarkovRegression(df["visitors"], k_regimes=2).fit()',
+     "regime switching: the average jumps between two hidden states"),
+    ("MarkovAutoregression", 'sm.tsa.MarkovAutoregression(df["visitors"], k_regimes=2, order=1).fit()',
+     "regime switching with an AR(1) part"),
+    ("UnobservedComponents",
+     'sm.tsa.UnobservedComponents(df["visitors"], level="local linear trend", seasonal=12).fit()',
+     "a structural time-series model (add_trend_and_season splits trend and season with STL)"),
+    ("add_trend", 'sm.tsa.add_trend(df[["visitors"]], trend="ct")', "adds a constant column and a time-trend column"),
+    ("bds", 'sm.tsa.bds(df["visitors"], max_dim=2)', "the BDS test of independence, for nonlinear structure"),
+    ("breakvar_heteroskedasticity_test", 'sm.tsa.breakvar_heteroskedasticity_test(df["residual"])',
+     "tests whether the spread differs between the first and the last third of the residuals"),
+    ("hamilton_filter", 'sm.tsa.filters.hamilton_filter(df["visitors"], h=8, p=4)', "Hamilton's trend and cycle"),
+    ("lagmat", 'sm.tsa.lagmat(df["visitors"].values, maxlag=3)', "a grid of the values 1 to 3 rows back"),
+    ("lagmat2ds", 'sm.tsa.lagmat2ds(df[["visitors", "price"]].values, maxlag0=3)',
+     "a grid of several columns and their values 1 to 3 rows back"),
+    ("pacf_burg", 'sm.tsa.pacf_burg(df["sea_level"], nlags=5)',
+     'the partial autocorrelation by Burg\'s method (find_autocorrelation_of(..., show="partial") gives R\'s)'),
+    ("pacf_ols", 'sm.tsa.pacf_ols(df["sea_level"], nlags=5)',
+     'the partial autocorrelation by least squares (find_autocorrelation_of(..., show="partial") gives R\'s)'),
+    ("pccf", 'sm.tsa.pccf(df["signal"], df["vibration"], nlags=5)',
+     "the partial cross-correlation (find_correlation_between(..., rows_back=) gives the cross-correlation)"),
+    ("x13_arima_analysis", 'sm.tsa.x13_arima_analysis(df["visitors"])',
+     "seasonal adjustment by X-13ARIMA-SEATS, which needs the X-13 program of the US Census Bureau"),
+    ("x13_arima_select_order", 'sm.tsa.x13_arima_select_order(df["visitors"])',
+     "the ARIMA order X-13ARIMA-SEATS chooses, which needs the X-13 program of the US Census Bureau"),
+    ("HuberScale", 'sm.robust.scale.HuberScale()(df_resid, nobs, df["residual"])',
+     "Huber's scale of the residuals of a robust fit (explain(..., giving_outliers_less_weight=True) fits robust "
+     "regression)"),
+    ("hubers_scale", 'sm.robust.scale.hubers_scale(df_resid, nobs, df["residual"])',
+     "Huber's scale of the residuals of a robust fit"),
+    ("MScale", 'sm.robust.scale.MScale(sm.robust.norms.TukeyBiweight(c=1.547).rho, 0.199)(df["residual"])',
+     "an M-estimate of scale"),
+    ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]], var_type="c", '
+                          'reg_type="ll", censor_val=0).fit()', "kernel regression of a censored outcome"),
+    ("pdf_kernel_asym", 'sm.nonparametric.pdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
+     "a density with an asymmetric kernel, for values above 0 (draw_density draws the usual kernel density)"),
+    ("cdf_kernel_asym", 'sm.nonparametric.cdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
+     "the cumulative share with an asymmetric kernel, for values above 0"),
+]]
+
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,
 # made from its one name table (_maths_functions.py): numbers.take_function, work_on_bits, turn_into_yes_or_no(is_=),
 # sdata.find_zeros_of and sdata.find_area_points. A name a list above already points keeps that pointer.
@@ -4420,11 +4658,13 @@ def _maths_family() -> dict:
 
 _MATHS = _maths_family()
 
-OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA),
+OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA
+                               + _STATSMODELS_SDATA),
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
-                               + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE),
+                               + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
+                               + _STATSMODELS_HAND_OVERS),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
-                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART),
+                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
                "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),
@@ -4434,7 +4674,7 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                "linalg": _build(_LINALG),
                "random": _build(_RANDOM + _RANDOM_FINAL + _RANDOM_REVIEW),
                "fft": _build(_FFT + _FFT_FINAL),
-               "stats": _build(_STATS + _STATS_REVIEW), "special": _build(_SPECIAL + _MATHS["special"]),
+               "stats": _build(_STATS + _STATS_REVIEW + _STATSMODELS_STATS),"special": _build(_SPECIAL + _MATHS["special"]),
                "scipy": _build(_SCIPY + _SCIPY_FINAL + _SCIPY_REVIEW + _MATHS["scipy"]),
                "sympy": _build(_SYMPY + _SYMPY_FINAL + _MATHS["sympy"]),
                "so": _build(_SEABORN_OBJECTS + _SEABORN_OBJECTS_FINAL),

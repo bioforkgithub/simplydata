@@ -83,6 +83,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, column_error, friendly
+from .._errors import SimplydataTypeError, SimplydataValueError
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
 from .stat_tests import _label, _list_words, _num, _shape_notes, _skipped_note, _whole
 from .summaries import _p_clause
@@ -1388,11 +1389,23 @@ class ModelWords:
                 line += (f" The model as a whole (Wald F with robust errors = {_num(whole['stat'])}, df = {k} and "
                          f"{fit['df']}): {_p_clause(whole['p'], 'none of the columns truly mattered')}.")
             elif k > 0:
-                f = (r2 / k) / ((1 - r2) / fit["df"])
+                exact = 1 - r2 == 0  # NIST Wampler1/2: R squared is 1 to the last digit
+                if not exact:
+                    f = (r2 / k) / ((1 - r2) / fit["df"])
+                elif fit["rss"] > 0:  # statsmodels' F, mse_model / mse_resid (centred_tss - ssr): huge, not infinite
+                    w = np.ones(len(y)) if fit.get("weights") is None else np.asarray(fit["weights"], dtype=float)
+                    tss = float((w * (y - (w * y).sum() / w.sum()) ** 2).sum())
+                    f = ((tss - fit["rss"]) / k) / (fit["rss"] / fit["df"])
+                else:  # nothing left over at all: statsmodels gives an infinite F with p = 0
+                    f = math.inf
                 p = float(stats.f.sf(f, k, fit["df"]))
                 _measure(model, "model as a whole", f, **{"statistic name": "F", "statistic": float(f),
                                                           "degrees of freedom": float(k), "p-value": p})
                 line += f" The model as a whole (F = {_num(f)}, df = {k} and {fit['df']}): {_p_clause(p, 'none of the columns truly mattered')}."
+                if exact:
+                    line += (" The fit is exact: the model goes through every row (R squared is 1 to the last digit), "
+                             "so F is as big as the rounding allows (infinite when nothing at all is left over), "
+                             "as statsmodels gives it.")
             print(line)
         elif kind == "gee":
             groups = len(set(model["groups"].tolist()))
@@ -2602,7 +2615,7 @@ class ModelWords:
                 raise SimplydataError(f'curve_for="{name}" must be a column of using= on its own (not in an '
                                       "interaction).")
             if kinds[name] != "number":
-                raise SimplydataError(f'curve_for="{name}" needs a column of numbers; "{name}" holds groups.')
+                raise SimplydataTypeError(f'curve_for="{name}" needs a column of numbers; "{name}" holds groups.')
             found = len(set(raw[name][keep].tolist()))  # on the rows the model uses, as R mgcv counts them
             if found < 10:
                 raise SimplydataError(f'curve_for="{name}" needs at least 10 different values to draw a smooth '
@@ -3040,8 +3053,8 @@ class ModelWords:
             raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
         replaced = [name] if name in self._columns else []  # run again: replaced, as pandas df[name] = ... (chain sweep)
         if name in names:
-            raise SimplydataError(f'There is already a column called "{name}", and the model reads it. Choose another '
-                                  "name with name=.")
+            raise SimplydataValueError(f'There is already a column called "{name}", and the model reads it. Choose another '
+                                       "name with name=.")
         if show == "residuals":
             if interval is not None or for_new_rows:
                 raise SimplydataError('show="residuals" adds what is left over in each row; interval= and '

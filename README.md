@@ -10,6 +10,8 @@
 
 ***Easy to do, and you know why you're doing it.***
 
+If you know Python, you know simplydata: it follows [the Zen of Python](docs/zen_of_python.md).
+
 ## Documents: everything in one click
 
 | Document | What you find there |
@@ -20,6 +22,7 @@
 | **[The cheat sheet (PDF)](https://bioforkgithub.github.io/simplydata/simplydata_cheat_sheet.pdf)** | every word on learning cards, one card for each topic |
 | **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)** | the packages underneath, the tasks and the fields, in tables |
 | **[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md)** | every default, with the guideline or study behind it |
+| **[simplydata follows the Zen of Python](https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md)** | why simplydata feels like Python: the Zen of Python, the Python habits that work, and the two places where it chooses differently |
 | **[The reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md)** | every word checked against the package underneath and against R, on real data |
 
 All of them are made from the code, so they always match the newest version. The PDF links open on phones too.

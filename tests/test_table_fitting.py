@@ -100,7 +100,8 @@ def test_fit_formula_for_each_country_matches_r_nls(engine, capsys):
     assert ("  Applia (13 rows): a = 12.0 (95 % CI 11.8 to 12.2), b = 0.0297 (95 % CI 0.0289 to 0.0306). "
             "Residual standard error 0.179 on 11 degrees of freedom; R squared = 1.00 (only a rough guide") in out
     assert "  Dateland (13 rows): a = 44.7 (95 % CI 44.3 to 45.1), b = 0.00406 (95 % CI 0.00342 to 0.00470)" in out
-    assert ("Values found: a, b. Data: year. Method: nonlinear least squares (Levenberg-Marquardt), as R nls(); "
+    # trust region is the default since 2026-12-01 (Manish; NIST StRD 52 of 54 against 36 of 54 for Levenberg-Marquardt)
+    assert ("Values found: a, b. Data: year. Method: nonlinear least squares (trust region reflective), as R nls(); "
             "intervals are estimate +/- t x standard error (R confint() on nls profiles") in out
 
 
@@ -133,7 +134,7 @@ def test_weighted_fit_matches_r_nls_weights(engine, capsys):
     assert got["95 % CI low of a"] == pytest.approx(11.816292033185869, rel=EST)
     assert got["95 % CI high of b"] == pytest.approx(0.030602713908309258, rel=EST)
     out = capsys.readouterr().out
-    assert "Method: weighted nonlinear least squares (Levenberg-Marquardt), as R nls(weights = w);" in out
+    assert "Method: weighted nonlinear least squares (trust region reflective), as R nls(weights = w);" in out
 
 
 def test_bounded_fit_at_its_limit_matches_r_port(engine, capsys):
@@ -323,7 +324,7 @@ def test_fit_formula_core_works_on_plain_arrays():
     # R: predict(fit, newdata = data.frame(year = c(2030, 2001)))
     assert fit.predict({"year": np.array([2030.0, 2001.0])}) == pytest.approx(
         [29.226726235424668, 12.338620351991871], rel=1e-7)
-    assert fit.method_sentence.startswith("Method: nonlinear least squares (Levenberg-Marquardt), as R nls()")
+    assert fit.method_sentence.startswith("Method: nonlinear least squares (trust region reflective), as R nls()")
 
 
 # ---------------------------------------------------------------- add_predicted_column with a formula

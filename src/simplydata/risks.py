@@ -20,6 +20,7 @@ import math
 import numpy as np
 
 from ._errors import SimplydataError, friendly
+from ._errors import SimplydataValueError
 
 
 def _table():
@@ -93,8 +94,8 @@ def compare_risks(events=None, out_of=None, names=None, against=None, interval=9
     ev = _counts(step, "events=", events, example)
     tot = _counts(step, "out_of=", out_of, example)
     if len(ev) != len(tot) or len(ev) < 2:
-        raise SimplydataError(f"{step}() needs events= and out_of= of the same length, 2 or more groups.\n"
-                              f"For example, {example}")
+        raise SimplydataValueError(f"{step}() needs events= and out_of= of the same length, 2 or more groups.\n"
+                                   f"For example, {example}")
     if any(e > t or t == 0 for e, t in zip(ev, tot)):
         raise SimplydataError(f"Each of events= must be at most its out_of= (and out_of= above 0).\nFor example, {example}")
     level = _level(step, interval, example)
@@ -135,8 +136,8 @@ def compare_rates(events=None, time=None, names=None, against=None, per=1000, in
     ev = _counts(step, "events=", events, example)
     tm = _counts(step, "time=", time, example, whole=False, above_zero=True)
     if len(ev) != len(tm) or len(ev) < 2:
-        raise SimplydataError(f"{step}() needs events= and time= of the same length, 2 or more groups.\n"
-                              f"For example, {example}")
+        raise SimplydataValueError(f"{step}() needs events= and time= of the same length, 2 or more groups.\n"
+                                   f"For example, {example}")
     level = _level(step, interval, example)
     if isinstance(per, bool) or not isinstance(per, (int, float)) or per <= 0:
         raise SimplydataError(f"per= is the amount of time the rate is given for, such as per=1000.\nFor example, {example}")

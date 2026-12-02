@@ -18,6 +18,7 @@ import math
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 from .._time_axis import read_time_step
 from ._base import NOT_GIVEN, amount, is_number, say
 
@@ -237,8 +238,8 @@ class NumberWords3:
         y = np.asarray(to_array(other, "find_coherence_with()", "numbers.find_coherence_with([1, 2, 3])"),
                        dtype=float).ravel()
         if x.size != y.size:
-            raise SimplydataError(f"find_coherence_with() needs two recordings of the same length; these have "
-                                  f"{x.size} and {y.size} readings.")
+            raise SimplydataValueError(f"find_coherence_with() needs two recordings of the same length; these have "
+                                       f"{x.size} and {y.size} readings.")
         _no_empty(x, "find_coherence_with")
         _no_empty(y, "find_coherence_with")
         if x.size < 16:

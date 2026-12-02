@@ -37,6 +37,7 @@ import narwhals as nw
 from .. import _zone_clock
 from .._data import load_native
 from .._errors import SimplydataError, choice_error, column_error, friendly, suggest
+from .._errors import SimplydataTypeError
 
 # ---------------------------------------------------------------------------- formulas
 
@@ -1959,7 +1960,7 @@ class ColumnWords:
             raise SimplydataError(f"{step}() needs from_column= with one column name, for example\n{example}")
         self._need_columns(from_column)
         if not self._frame.schema[from_column].is_numeric():
-            raise SimplydataError(f'{step}() needs a column of numbers; "{from_column}" is not one.')
+            raise SimplydataTypeError(f'{step}() needs a column of numbers; "{from_column}" is not one.')
         keys = [for_each_group_in] if isinstance(for_each_group_in, str) else list(for_each_group_in or [])
         self._need_columns(*keys)
         values = self._frame[from_column].cast(nw.Float64).to_numpy().astype(float)

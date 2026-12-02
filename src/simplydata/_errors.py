@@ -7,6 +7,7 @@ Every message says what went wrong, guesses what was meant, and shows what is av
 from __future__ import annotations
 
 import contextlib
+import decimal
 import difflib
 import functools
 import inspect
@@ -15,6 +16,7 @@ import os
 import re
 import sys
 import threading
+from collections.abc import ItemsView, Iterator, KeysView, ValuesView
 from typing import Any, Callable, TypeVar, overload
 
 ISSUES_URL = "https://github.com/bioforkgithub/simplydata/issues"
@@ -36,7 +38,8 @@ class SimplydataError(Exception):
     """A problem explained in plain English."""
 
     def __str__(self) -> str:  # examples in the message are said as code that runs when copied (see below)
-        return copyable_examples(super().__str__())
+        # BaseException's own text: KeyError's str() would put the message in quotes (SimplydataKeyError below)
+        return copyable_examples(BaseException.__str__(self))
 
 
 class MissingWordError(SimplydataError, AttributeError):
@@ -44,6 +47,40 @@ class MissingWordError(SimplydataError, AttributeError):
 
     It is also an AttributeError so that Python tools such as hasattr() keep working.
     """
+
+
+# Python merge (Manish, 2026-12-01: "If you know Python, you know simplydata"): each friendly stop is also the
+# built-in exception a Python programmer would catch, as MissingWordError is an AttributeError. `except
+# SimplydataError` keeps catching all of them.
+class SimplydataKeyError(SimplydataError, KeyError):
+    """A name that is not there, such as a missing column or example: also a KeyError, as dict["missing"]."""
+
+
+class SimplydataFileNotFoundError(SimplydataError, FileNotFoundError):
+    """A file that is not there, or a folder to save into that is not there: also a FileNotFoundError, as open()."""
+
+
+class SimplydataIndexError(SimplydataError, IndexError):
+    """A position that is not there (row 999 of 54 rows): also an IndexError, as a list's [999]."""
+
+
+class SimplydataValueError(SimplydataError, ValueError):
+    """A value of the right kind that does not fit (a bad formula, rows of different lengths, a name already
+    used): also a ValueError, as float("abc")."""
+
+
+class SimplydataTypeError(SimplydataError, TypeError):
+    """A value of the wrong kind, or an option the word does not have: also a TypeError, as Python's own for a
+    wrong argument."""
+
+
+class SimplydataAttributeError(SimplydataError, AttributeError):
+    """Setting a word with = (table.x = 5): also an AttributeError, as for an attribute that cannot be set."""
+
+
+class PickingError(SimplydataTypeError):
+    """table[...], numbers[...], grid[...] and loops that cannot be given: a friendly error that is still the
+    TypeError Python tools expect (here, not in table/_base.py, so that numbers and grids give the same one)."""
 
 
 def suggest(word: str, options, n: int = 3, cutoff: float = 0.6) -> list[str]:
@@ -136,7 +173,7 @@ def copyable_examples(text: str) -> str:
     return "\n".join(part.rstrip() if part.strip() else part for part in out)
 
 
-def column_error(name, columns) -> SimplydataError:
+def column_error(name, columns) -> SimplydataKeyError:
     cols = [str(c) for c in columns]
     lines = [f'Column "{name}" not found.']
     # a result table that names its columns after a measure ("average of marks 95 % CI low", "marks average"):
@@ -156,7 +193,7 @@ def column_error(name, columns) -> SimplydataError:
     else:
         lines.append("There are no columns yet. Start from a table with data, for example "
                      'sdata.table("your_file.xlsx") or sdata.chart("your_file.xlsx").')
-    return SimplydataError("\n".join(lines))
+    return SimplydataKeyError("\n".join(lines))
 
 
 def missing_word_error(word: str, known) -> MissingWordError:
@@ -253,14 +290,14 @@ def missing_sdata_word(name: str, known) -> MissingWordError:
     return MissingWordError("\n".join(lines))
 
 
-def option_error(step: str, option: str, known) -> SimplydataError:
+def option_error(step: str, option: str, known) -> SimplydataTypeError:
     lines = [f".{step}() has no option called {option}=."]
     guesses = suggest(option, known)
     if guesses:
         lines.append("Did you mean " + " or ".join(f"{g}=" for g in guesses) + "?")
     if known:
         lines.append(f"Options for .{step}(): " + ", ".join(f"{k}=" for k in known))
-    return SimplydataError("\n".join(lines))
+    return SimplydataTypeError("\n".join(lines))
 
 
 # Values from pandas, NumPy or R that mean one of simplydata's values: the suggestion goes by meaning, not by
@@ -270,14 +307,14 @@ SAME_MEANING_VALUES = {"mean": "average", "avg": "average", "ffill": "value abov
                        "interpolate": "line between neighbours"}
 
 
-def choice_error(step: str, option: str, value, choices) -> SimplydataError:
+def choice_error(step: str, option: str, value, choices) -> SimplydataValueError:
     lines = [f'.{step}() does not know {option}="{value}".']
     meant = SAME_MEANING_VALUES.get(str(value).strip().lower())
     guesses = [meant] if meant in [str(c) for c in choices] else suggest(value, choices, n=1)
     if guesses:
         lines.append(f'Did you mean {option}="{guesses[0]}"?')
     lines.append("You can use: " + ", ".join(f'"{c}"' for c in choices))
-    return SimplydataError("\n".join(lines))
+    return SimplydataValueError("\n".join(lines))
 
 
 # ---------------------------------------------------------------- old names
@@ -339,6 +376,16 @@ def public_words(text: str) -> str:
         _CHART_WORDS_NOW = (pattern, found)
     pattern, found = _CHART_WORDS_NOW
     return pattern.sub(lambda m: f"{m.group(1)}{found[m.group(2)]}(", text)
+
+
+def _own_words_object(obj) -> bool:
+    """True for a table, numbers, a formula ... (an object with words of its own that is not a chart): its messages
+    keep its own word names, so table.forecast() is not said as the chart's .draw_forecast() (cause A04)."""
+    if obj is None or not hasattr(type(obj), "_word_names"):
+        return False
+    from ._core import BaseChart
+
+    return not isinstance(obj, BaseChart)
 
 
 def other_option_note(other: str, own: str) -> None:
@@ -734,6 +781,59 @@ def _call_error(func, sig, args, given) -> CallError:
     return CallError(f"The values in the brackets of .{name}() do not fit it.{example}")
 
 
+def plain_decimal(value: decimal.Decimal):
+    """A Decimal as a Python number: a whole one is an int (its digits kept: Decimal(10**17 + 1) is 10**17 + 1),
+    another a float; NaN or infinity is not a number to compare or count with, so it stops plainly."""
+    if not value.is_finite():
+        raise SimplydataValueError(f"{value!r} is not a number simplydata can use (a Decimal that is NaN or "
+                                   "infinite). Leave the value out, or give it as None for an empty cell.")
+    if value == value.to_integral_value():
+        return int(value)
+    return float(value)
+
+
+def _endless(value) -> bool:
+    """itertools.count(), cycle() and repeat() without times= never end: list() of them would fill the memory."""
+    import itertools
+    import operator
+
+    if isinstance(value, (itertools.count, itertools.cycle)):
+        return True
+    return isinstance(value, itertools.repeat) and operator.length_hint(value, -1) == -1
+
+
+def _python_value(value):
+    """A value as simplydata reads it (Python merge, 2026-12-01: "If you know Python, you know simplydata"):
+    a path (pathlib.Path, any os.PathLike) is its text, as open() reads it (os.fspath); a Decimal is a number
+    (plain_decimal: whole ones keep every digit); a one-time series of values (a generator, map(), csv.DictReader)
+    and a dict's keys(), values() or items() are a list, as list() makes them, but one that never ends
+    (itertools.count) stops. Everything else is left as it is."""
+    if isinstance(value, os.PathLike):
+        return os.fspath(value)
+    if isinstance(value, decimal.Decimal):
+        return plain_decimal(value)
+    if isinstance(value, (KeysView, ValuesView, ItemsView)) or (isinstance(value, Iterator)
+                                                                and not isinstance(value, io.IOBase)):
+        if _endless(value):
+            raise SimplydataValueError(
+                f"{type(value).__name__}() goes on for ever, so it cannot be turned into a list of values. Take as "
+                "many as you need first, for example list(itertools.islice(itertools.count(), 10)).")
+        return list(value)
+    return value
+
+
+def given_by_name() -> frozenset:
+    """The options the word now running was given by name (option=value), for a word that reads its first value
+    one way when it is given in its place and another way by name (get_cell_at)."""
+    names = getattr(_CALLS, "named", None)
+    return names[-1] if names else frozenset()
+
+
+def _table_in(args, kwargs, method: bool) -> bool:
+    """A table among the values a word was given (not the table the word belongs to)."""
+    return any(getattr(v, "_is_simplydata_table", False) for v in (*args[int(method):], *kwargs.values()))
+
+
 @overload
 def friendly(func: _Word, *, renamed: dict | None = None, others: dict | None = None,
              pointers: dict | None = None) -> _Word: ...
@@ -776,6 +876,8 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
+        args = tuple(_python_value(a) for a in args)  # Path, Decimal, generators and dict views (Python merge)
+        kwargs = {k: _python_value(v) for k, v in kwargs.items()}
         outer = not getattr(_CALLS, "depth", 0)
         fixed = {}
         try:
@@ -803,7 +905,7 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     new = COMMON_OTHERS[key]
                     other_option_note(key, new)
                     if new in kwargs or new in fixed:
-                        raise SimplydataError(f"Give {new}= only once ({key}= is another name for it).")
+                        raise SimplydataTypeError(f"Give {new}= only once ({key}= is another name for it).")
                     key = new
                 if key in renamed and key not in params:
                     new = renamed[key]
@@ -815,24 +917,24 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     else:
                         renamed_note(f"{key}=", f"{new}=")
                     if new in kwargs or new in fixed:
-                        raise SimplydataError(f"Give {new}= only once ({key}= is its old name).")
+                        raise SimplydataTypeError(f"Give {new}= only once ({key}= is its old name).")
                     key = new
                 elif key in others and key not in params:
                     new = others[key]
                     other_option_note(key, new)
                     if new in kwargs or new in fixed:
-                        raise SimplydataError(f"Give {new}= only once ({key}= is another name for it).")
+                        raise SimplydataTypeError(f"Give {new}= only once ({key}= is another name for it).")
                     key = new
                 if key in pointers and key not in params:
-                    raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another "
-                                          f"tool).\nIn simplydata this is {pointers[key]}.")
+                    raise SimplydataTypeError(f".{func.__name__}() has no option called {key}= (a name from another "
+                                              f"tool).\nIn simplydata this is {pointers[key]}.")
                 if key not in params and not takes_any:
                     from ._option_pointers import option_pointer  # pointer sweep: R's and other tools' option names
 
                     found = option_pointer(func.__name__, key, params)
                     if found is not None:
-                        raise SimplydataError(f".{func.__name__}() has no option called {key}= (a name from another "
-                                              f"tool).\n{found}")
+                        raise SimplydataTypeError(f".{func.__name__}() has no option called {key}= (a name from another "
+                                                  f"tool).\n{found}")
                     raise option_error(func.__name__, key, params)
                 fixed[key] = value
             if func.__name__ in _FORMULA_WORDS and args:  # habits batch: "marks ~ hours + C(class)" is read
@@ -870,6 +972,8 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
         if outer:  # each outer word call has its own number: the steps of one call belong to one line (undo)
             _CALLS.number = getattr(_CALLS, "number", 0) + 1
         _CALLS.depth = getattr(_CALLS, "depth", 0) + 1
+        named = _CALLS.__dict__.setdefault("named", [])
+        named.append(frozenset(fixed))
         try:
             result = func(*args, **fixed)
             fits = getattr(type(args[0]), "_check_fits_now", None) if outer and args else None
@@ -888,7 +992,7 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
             return result
         except SimplydataError as exc:
             said = exc.args[0] if exc.args and isinstance(exc.args[0], str) else None
-            if said is not None and "." in said:
+            if said is not None and "." in said and not _own_words_object(args[0] if args else None):
                 now = public_words(said)
                 if now != said:
                     exc.args = (now, *exc.args[1:])
@@ -904,9 +1008,16 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
             said = stop(args[0], func.__name__, exc) if stop is not None else None
             if said is not None:
                 raise SimplydataError(said) from None
+            if isinstance(exc, TypeError) and "unhashable type" in str(exc) and _table_in(args, fixed, "self" in sig.parameters):
+                # a table where names or values go (tables are unhashable, as lists are): say so, never raw
+                raise SimplydataTypeError(
+                    f".{func.__name__}() was given a table where it needs names or values. For one column's values "
+                    'give table.get_column("name"); for column names, give them in quotes, such as ["name", '
+                    '"marks"].') from None
             raise
         finally:
             _CALLS.depth -= 1
+            named.pop()
 
     wrapper._renamed_options = dict(renamed)
     wrapper._other_options = dict(others)

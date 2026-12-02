@@ -13,6 +13,8 @@ import codecs
 import csv
 import glob
 import dataclasses
+import datetime as _dt
+import decimal
 import io
 import keyword
 import math
@@ -28,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 from ._errors import SimplydataError, column_error, suggest
+from ._errors import SimplydataFileNotFoundError, SimplydataTypeError, SimplydataValueError
 
 BIG_FILE_BYTES = 100 * 1024 * 1024  # 100 MB: above this, fast mode is used automatically
 WEB_TIMEOUT_SECONDS = 30
@@ -122,7 +125,7 @@ def _polars_to_pandas(obj) -> pd.DataFrame:
     return obj.to_pandas()
 
 
-def _missing_file_error(path: Path) -> SimplydataError:
+def _missing_file_error(path: Path) -> SimplydataFileNotFoundError:
     lines = [f'File "{path}" not found.']
     folder = path.parent if str(path.parent) not in ("", ".") else Path(".")
     try:
@@ -133,7 +136,7 @@ def _missing_file_error(path: Path) -> SimplydataError:
     if guess:
         lines.append(f'Did you mean "{folder / guess[0]}"?')
     lines.append(f"simplydata is looking in: {Path(folder).resolve()}")
-    return SimplydataError("\n".join(lines))
+    return SimplydataFileNotFoundError("\n".join(lines))
 
 
 # ---------------------------------------------------------------- reading options
@@ -1639,16 +1642,17 @@ def load(source=None, sheet=None, fast: bool = False, options: dict | None = Non
         return _polars_to_pandas(source)
     if isinstance(source, dict):
         try:
-            return pd.DataFrame(source)
+            frame = pd.DataFrame(source)
         except ValueError:
-            raise SimplydataError(
+            raise SimplydataValueError(
                 "The lists in your table have different lengths.\n"
                 + ", ".join(f"{k}: {len(v)}" for k, v in source.items() if hasattr(v, "__len__"))
             ) from None
+        return _python_dates(frame)  # outside the try: only DataFrame's own ValueError means lengths
     if _is_records(source):
         found = _records(source, (options or {}).get("column_names"))
         if found is not None:
-            return found
+            return _python_dates(found)
     if isinstance(source, np.ndarray) and source.dtype.names:  # a NumPy record array: one column for each field
         return pd.DataFrame(source)
     if isinstance(source, (list, tuple, np.ndarray)):
@@ -1657,10 +1661,41 @@ def load(source=None, sheet=None, fast: bool = False, options: dict | None = Non
             return pd.DataFrame({"value": arr})
         if arr.ndim == 2:
             return pd.DataFrame(arr)
-    raise SimplydataError(
+    raise SimplydataTypeError(
         f"simplydata does not know how to use a {type(source).__name__}.\n"
         "Give it a file name, a table, or a list of numbers."
     )
+
+
+def _python_dates(frame: pd.DataFrame) -> pd.DataFrame:
+    """A column of Python dates (datetime.date) as pandas dates, as pandas reads dates from a file and as the
+    fast engine (Polars) keeps them: otherwise pandas keeps them as a column of mixed things, and is_after= and
+    is_before= could not compare them (Python merge, 2026-12-01)."""
+    for name in frame.columns:
+        column = frame[name]
+        if column.dtype != object:
+            continue
+        present = column.dropna()
+        if len(present) and all(isinstance(v, _dt.date) and not isinstance(v, _dt.datetime) for v in present):
+            try:
+                frame[name] = pd.to_datetime(column)
+            except (ValueError, OverflowError):  # a date pandas cannot hold (year 1): the column stays as it is
+                pass
+        elif len(present) and all(isinstance(v, decimal.Decimal) for v in present):
+            frame[name] = _decimal_column(column)
+    return frame
+
+
+def _decimal_column(column: pd.Series) -> pd.Series:
+    """A column of Decimals (a database NUMERIC column) as numbers, so the number words work on it: whole numbers
+    when every value is whole and fits NumPy's whole numbers, else decimals; NaN is an empty cell."""
+    values = [None if v is None or (isinstance(v, decimal.Decimal) and not v.is_finite()) or v != v else v
+              for v in column]
+    present = [v for v in values if v is not None]
+    if (len(present) == len(values) and all(v == v.to_integral_value() for v in present)
+            and all(-2**63 <= int(v) < 2**63 for v in present)):
+        return pd.Series([int(v) for v in present], index=column.index, dtype="int64")
+    return pd.Series([float("nan") if v is None else float(v) for v in values], index=column.index, dtype="float64")
 
 
 def _is_simplydata_numbers(obj) -> bool:
@@ -1722,7 +1757,7 @@ def frame_for(data: pd.DataFrame, **roles):
         if len(data.columns) and len(data) == n:
             table = data.copy()
         elif len(data.columns) and any(isinstance(v, str) for v in roles.values() if v is not None):
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f"Your list has {n} values but your table has {len(data)} rows.\n"
                 "Use column names, or lists of the same length as the table."
             )

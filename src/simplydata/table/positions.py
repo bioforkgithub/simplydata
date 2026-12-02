@@ -23,7 +23,8 @@ from .._typing import _Same
 
 import narwhals as nw
 
-from .._errors import SimplydataError, friendly, option_error
+from .._errors import (SimplydataError, SimplydataTypeError, SimplydataValueError, friendly, given_by_name,
+                       option_error)
 from .._positions import read_positions
 from ._base import whole_with_gaps
 from .columns import _plain_cell
@@ -236,8 +237,8 @@ class PositionWords:
         """
         example = 'table.get_row(3)   (with sdata.get_example("marks"))'
         if position is None:
-            raise SimplydataError('.get_row() needs which row, counting from 1, like table.get_row(3) or table.get_row("last").'
-                                  f"\nFor example:  {example}")
+            raise SimplydataTypeError('.get_row() needs which row, counting from 1, like table.get_row(3) or table.get_row("last").'
+                                      f"\nFor example:  {example}")
         i = self._one_row("row", position, example)
         # each cell read from its own column, so a whole-number column stays whole numbers (pandas df.iloc[2] puts
         # a row of numbers into one kind, decimals, when one of them is a decimal), also when it has empty cells
@@ -268,12 +269,26 @@ class PositionWords:
         result.get_cell_at("hours", "effect") on the result of table.explain(...), and fit.get_cell_at("R squared",
         "value") on table.explain(..., show="how well it fits") (pandas df.loc["hours", "effect"] with the first
         column as the index).
+        On a table of one row, such as the result of a test, the row may be left out: result.get_cell_at("p-value")
+        or result.get_cell_at(column="p-value") reads the only row.
         """
         example = 'table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))'
+        if (len(self._frame) == 1 and column is None and isinstance(row, str) and row in self._columns
+                and "row" not in given_by_name()):  # only one value in its place is read as the column, never row=
+            label = self._columns[0]
+            if label != row and row in [_plain_cell(v) for v in self._frame[label].to_list()]:
+                raise SimplydataValueError(  # "In the face of ambiguity, refuse the temptation to guess"
+                    f'"{row}" is both a column and the row named in the first column "{label}", so it can be read '
+                    "two ways:\n"
+                    f'  table.get_cell_at(column="{row}")          the "{row}" column of the only row\n'
+                    f'  table.get_cell_at("{row}", "<column>")     the row "{row}", in another column')
+            row, column = None, row  # result.get_cell_at("p-value"): the column of a one-row table
+        if len(self._frame) == 1 and row is None and column is not None:
+            row = 1  # one row to read: row= may be left out (Manish, 2026-12-01, Python merge)
         if row is None or column is None:
             missing = " and ".join(o for o, v in (("row=", row), ("column=", column)) if v is None)
-            raise SimplydataError(f".get_cell_at() needs {missing}: a row counting from 1 and a column name.\n"
-                                  f"For example:  {example}")
+            raise SimplydataTypeError(f".get_cell_at() needs {missing}: a row counting from 1 and a column name.\n"
+                                      f"For example:  {example}")
         if not isinstance(column, str):
             raise SimplydataError(
                 f'column= takes the column\'s name, like column="marks" (you gave {column!r}). '

@@ -74,8 +74,8 @@ def test_the_undo_reminder_is_said_once_per_line_and_names_both_ways_back(capsys
     table.keep_rows_where("marks", is_above=40).keep_first_rows(30).keep_last_rows(20)
     out = capsys.readouterr().out
     assert out.count("The table was changed") == 1
-    assert ("(The table was changed: table.undo() takes back this line, or start with table.make_copy() to keep the "
-            "original.)") in out.splitlines()[0]
+    assert ("(The table was changed: table.undo() takes back this line; to keep the original, start the chain with "
+            "table.make_copy().)") in out.splitlines()[0]
     table.keep_rows_where("marks", is_above=50)  # a single step on its own line keeps the short reminder
     assert capsys.readouterr().out.endswith("The table was changed (table.undo() takes it back).\n")
 

@@ -13,7 +13,7 @@ Every number comes from a package; nothing is calculated here but the arithmetic
   model) with two more columns, "after" (0 before, 1 from the change on) and the time since the change; the
   lag-1 autocorrelation of the leftovers by statsmodels acf().
 * fit_curve(of_kind="logistic growth" ...): the formula of R's self-starting model, fitted by the fit_formula
-  engine (SciPy least_squares, Levenberg-Marquardt, as R nls()); start values from R stats::getInitial() when R
+  engine (SciPy least_squares, trust region reflective, as R nls()); start values from R stats::getInitial() when R
   is there, else a search of the whole range (SciPy differential evolution, seed 1) within limits taken from
   the data. The least-squares answer is the same either way.
 * fit_dose_response: R drc::drm(), drc::ED(interval = "delta"), drc::EDcomp() and drc::noEffect().
@@ -481,7 +481,7 @@ class LinesMoreWords:
                 fit = fit_formula_core(parsed, data, list(data), start=start, weights=w, step="fit_curve",
                                        weights_name=weights_name)
                 return fit, (f"start values from R's self-starting model {model} (stats::getInitial()), then "
-                             f"Levenberg-Marquardt (SciPy least_squares), as R nls() would")
+                             f"trust region reflective (SciPy least_squares), as R nls() would")
             except SimplydataError:
                 pass  # R's start did not lead to a fit: search the whole range instead
         between = _search_limits(kind, xs, ys)

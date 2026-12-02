@@ -83,7 +83,9 @@ NUMS = {
     "find_peaks": "find_each_peak_that", "find_dips": "find_each_dip_that",
     "fourier_transform": "take_fourier_transform", "envelope": "find_envelope", "steps": "show_steps",
 }
-GRID = {"shape": "find_shape", "number_at": "get_number_at", "row": "get_row", "column": "get_column",
+# grid.shape is no longer an old name of find_shape (Manish, 2026-12-01, Python merge): it gives the size like
+# NumPy, a tuple that can still be called; this list asserted the old decision (tests/test_python_merge.py).
+GRID = {"number_at": "get_number_at", "row": "get_row", "column": "get_column",
         "numbers": "get_all_numbers", "replace_numbers": "replace_each_number_that", "steps": "show_steps",
         "average": "find_average", "total": "find_total", "table": "turn_into_table"}
 DIST = {

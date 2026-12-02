@@ -23,7 +23,8 @@ import sys
 
 import numpy as np
 
-from .._errors import SimplydataError, choice_error, friendly, option_error
+from .._errors import (SimplydataError, SimplydataIndexError, SimplydataTypeError, choice_error, friendly,
+                       option_error)
 from .._positions import read_positions
 from ._base import NOT_GIVEN, amount, check_seed, check_whole, is_number, plain, say, to_array
 
@@ -201,8 +202,10 @@ class PickingWords(ReplacingWords):
             return n - 1
         if not isinstance(position, (int, np.integer)) or isinstance(position, bool) or not 1 <= position <= n:
             if n == 0:
-                raise SimplydataError(f"There are no {option}s to pick from: these {self._noun} are empty.")
-            raise SimplydataError(
+                raise SimplydataIndexError(f"There are no {option}s to pick from: these {self._noun} are empty.")
+            # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
+            whole = isinstance(position, (int, np.integer)) and not isinstance(position, bool)
+            raise (SimplydataIndexError if whole else SimplydataTypeError)(
                 f"{option} needs a whole number from 1 to {n}, or \"last\": positions count from 1, so 1 is "
                 f"the first and {n} is the last." + self._example(example)
             )
@@ -223,8 +226,10 @@ class PickingWords(ReplacingWords):
     def show_first_numbers(self, how_many=5):
         """Show the first numbers and give them back as new numbers (as NumPy x[:5]). numbers.show_first_numbers(5)"""
         n = check_whole("show_first_numbers", "show_first_numbers()", how_many, "numbers.show_first_numbers(5)")
-        print(np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
-        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.size)
+              else np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[:n])))
 
@@ -233,8 +238,10 @@ class PickingWords(ReplacingWords):
         """Show the last numbers and give them back as new numbers (as NumPy x[-5:]). numbers.show_last_numbers(5)"""
         n = check_whole("show_last_numbers", "show_last_numbers()", how_many, "numbers.show_last_numbers(5)")
         last = np.array(self._values[self._values.size - min(n, self._values.size):])
-        print(np.array2string(last, threshold=sys.maxsize, separator=", "))
-        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.size)
+              else np.array2string(last, threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(last))
 

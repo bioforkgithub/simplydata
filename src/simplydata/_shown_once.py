@@ -41,7 +41,34 @@ def mark_shown(result):
     frame = _your_frame()
     if frame is not None:
         object.__setattr__(result, "_shown_on_line", id(frame))
+        object.__setattr__(result, "_shown_at", _place_of(frame))
     return result
+
+
+def _place_of(frame):
+    """(which statement of your code, the instruction) of the call running in frame, or None."""
+    from .table._same_line import _place
+
+    try:
+        return _place(frame)
+    except Exception:  # noqa: BLE001 - not known: the result is shown as usual
+        return None
+
+
+def repeat_of_shown(obj, whole: bool) -> bool:
+    """True when a show word would show again, whole, what a show_ word showed earlier in the same line of your code:
+    table.show_first_rows(5).show() (chain sweep 2026-12-01, cause F06). The word then says "(shown above)" instead.
+    A later line, or the same line run again in a loop, shows it as usual."""
+    shown = obj.__dict__.get("_shown_at")
+    if not whole or shown is None:
+        return False
+    frame = _your_frame()
+    now = _place_of(frame) if frame is not None else None
+    del frame
+    return now is not None and now[0] == shown[0] and now[1] > shown[1]
+
+
+SHOWN_ABOVE = "(shown above)"
 
 
 def _printing_the_result(frame) -> bool:

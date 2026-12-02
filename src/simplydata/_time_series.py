@@ -53,8 +53,10 @@ def autocorrelation(values, rows_back=None, show="correlation", band="white nois
                               'white-noise band.')
     x = np.asarray(values, dtype=float)
     n = len(x)
-    if n < 4:
-        raise SimplydataError(f"{step_name}() needs at least 4 readings; there are {n}.")
+    if n < 2:  # statsmodels acf works from 2 readings (rows back up to n - 1), as R acf(); NIST NumAcc1 has 3
+        raise SimplydataError(f"{step_name}() needs at least 2 readings; there are {n}.")
+    if show == "partial" and n < 4:  # statsmodels pacf needs rows back below half the readings
+        raise SimplydataError(f'show="partial" needs at least 4 readings; there are {n}.')
     if np.ptp(x) == 0:
         raise SimplydataError(f"{step_name}() needs readings that change; every value is the same.")
     k = read_rows_back(rows_back, n, step_name)

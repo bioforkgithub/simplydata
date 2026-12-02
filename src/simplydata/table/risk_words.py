@@ -36,6 +36,7 @@ difference's interval) and rates per 1000 (rate times 1000).
 from __future__ import annotations
 
 import math
+import warnings
 
 import narwhals as nw
 import numpy as np
@@ -307,11 +308,13 @@ def _mantel_haenszel(strata, group, against, level, rows):
         raise SimplydataError(f'allowing_for="{name}" needs at least 2 groups in "{name}" with rows of both '
                               f"{group} and {against}.")
     st = ct.StratifiedTable([t for _, t in used])
-    odds = float(st.oddsratio_pooled)
-    or_low, or_high = (float(v) for v in st.oddsratio_pooled_confint(alpha=alpha))
-    p = float(st.test_null_odds(correction=True).pvalue)
-    bd = float(st.test_equal_odds(adjust=False).pvalue)
-    rr = float(st.riskratio_pooled)
+    with warnings.catch_warnings():  # a group with an empty column divides by 0 inside statsmodels; said below
+        warnings.simplefilter("ignore", RuntimeWarning)
+        odds = float(st.oddsratio_pooled)
+        or_low, or_high = (float(v) for v in st.oddsratio_pooled_confint(alpha=alpha))
+        p = float(st.test_null_odds(correction=True).pvalue)
+        bd = float(st.test_equal_odds(adjust=False).pvalue)
+        rr = float(st.riskratio_pooled)
     crude_or = next(r["estimate"] for r in rows if r["measure"] == "odds ratio")
     crude_rr = next(r["estimate"] for r in rows if r["measure"] == "risk ratio")
     try:
@@ -324,20 +327,38 @@ def _mantel_haenszel(strata, group, against, level, rows):
         rr_low, rr_high = float(np.asarray(found["low"])[0]), float(np.asarray(found["high"])[0])
         rr_text = f"risk ratio {_num(rr)} ({ci} {_num(rr_low)} to {_num(rr_high)}"
         rr_note = ""
-    except RMissing:
-        rr_low = rr_high = math.nan
-        rr_text = f"risk ratio {_num(rr)} (the interval needs R"
-        rr_note = ('Note: the interval of the Mantel-Haenszel risk ratio comes from the R package epiR, which is not '
-                   'ready here; to add it: pip install "simplydata[r]", install R, then in R install.packages("epiR").')
+    except SimplydataError as error:
+        if isinstance(error, RMissing):
+            rr_low = rr_high = math.nan
+            rr_text = f"risk ratio {_num(rr)} (the interval needs R"
+            rr_note = ('Note: the interval of the Mantel-Haenszel risk ratio comes from the R package epiR, which is '
+                       'not ready here; to add it: pip install "simplydata[r]", install R, then in R '
+                       'install.packages("epiR").')
+        else:
+            empty = [key for key, t in used if t[:, 0].sum() == 0 or t[:, 1].sum() == 0]
+            if not empty:
+                raise
+            # R epiR stops on a group with no events (or the event in every row): no interval, never a raw R error
+            rr_low = rr_high = math.nan
+            rr_text = f"risk ratio {_num(rr)} (no interval"
+            first = f'"{empty[0]}"' if isinstance(empty[0], str) else _label(empty[0])
+            rr_note = (f"Note: R epiR could not work out the interval of the Mantel-Haenszel risk ratio: "
+                       f"{_list_words(chr(34) + _label(k) + chr(34) for k in empty)} in \"{name}\" has no events in "
+                       "either group (or the event in every row). To get the interval, leave it out first, for example "
+                       f'table.remove_rows_where("{name}", is_equal_to={first}).')
     print(f'Allowing for "{name}" (Mantel-Haenszel, {len(used)} groups): odds ratio {_num(odds)} ({ci} {_num(or_low)} '
           f"to {_num(or_high)}; {_num(crude_or)} without allowing for it), {rr_text}; {_num(crude_rr)} without).")
     print(_p_sentence(p, f'the risks were truly the same within each "{name}"', "a difference this big or bigger",
                       "that the risks are the same"))
-    same = bd >= 0.05
-    print(f'The odds ratio is {"about the same in every" if same else "different between the groups of"} "{name}" '
-          f"(Breslow-Day test, p = {_num(bd)})" + (": report each group's odds ratio." if not same else ".")
-          + " Method: statsmodels StratifiedTable, the test with continuity correction as R mantelhaen.test(), "
-            "Breslow-Day as R DescTools::BreslowDayTest(), the risk ratio as R epiR::epi.2by2().")
+    method_line = (" Method: statsmodels StratifiedTable, the test with continuity correction as R mantelhaen.test(), "
+                   "Breslow-Day as R DescTools::BreslowDayTest(), the risk ratio as R epiR::epi.2by2().")
+    if math.isnan(bd):  # statsmodels gives nan and R DescTools::BreslowDayTest() stops: never a verdict
+        print(_breslow_day_not_done(name, used) + method_line)
+    else:
+        same = bd >= 0.05
+        print(f'The odds ratio is {"about the same in every" if same else "different between the groups of"} "{name}" '
+              f"(Breslow-Day test, p = {_num(bd)})" + (": report each group's odds ratio." if not same else ".")
+              + method_line)
     if rr_note:
         print(rr_note)
     method = "Mantel-Haenszel (statsmodels StratifiedTable, as R mantelhaen.test())"
@@ -350,6 +371,26 @@ def _mantel_haenszel(strata, group, against, level, rows):
         {"measure": f"same odds ratio in each {name} (Breslow-Day)", "group": group, "against": against,
          "estimate": None, "p-value": bd, "method": "Breslow-Day test (statsmodels, as R DescTools::BreslowDayTest())"},
     ]
+
+
+def _breslow_day_not_done(name, used):
+    """The sentence when the Breslow-Day p-value is nan: the test could not be done, why, and what to do."""
+    # a group with no events, or with the event in every row, gives an expected count of 0 (statsmodels divides by it)
+    empty = [(key, "no events in either group" if t[:, 0].sum() == 0 else "the event in every row")
+             for key, t in used if t[:, 0].sum() == 0 or t[:, 1].sum() == 0]
+    empty = empty or [(key, "a count of 0 in its table") for key, t in used if (t == 0).any()]
+    if not empty:
+        return (f'Whether the odds ratio is the same in every group of "{name}" could not be tested: the Breslow-Day '
+                "test gave no p-value. This says nothing either way about the odds ratios; the Mantel-Haenszel "
+                "numbers above still stand.")
+    where = _list_words(f'"{_label(k)}" has {why}' for k, why in empty)
+    key = empty[0][0]
+    first = f'"{key}"' if isinstance(key, str) else _label(key)
+    return (f'Whether the odds ratio is the same in every group of "{name}" could not be tested (Breslow-Day test): '
+            f"{where}, so its table has an empty cell and the test cannot be worked out. This says nothing either "
+            "way about the odds ratios; the Mantel-Haenszel numbers above still stand. To run the test, leave that "
+            f'group out first, for example table.remove_rows_where("{name}", is_equal_to={first}), and run '
+            "compare_risks again.")
 
 
 def _say_margin(same_within, low, high, scale):

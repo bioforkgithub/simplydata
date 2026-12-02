@@ -17,6 +17,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, friendly
+from .._errors import SimplydataTypeError
 
 # the words that use the survey design while it is on
 SURVEY_WORDS = ("find_average_of", "find_total_of", "find_median_of", "find_percentile_of",
@@ -181,8 +182,8 @@ class SurveyWords:
             values = self._frame[name].to_numpy()
             if option in ("weights", "population_sizes"):
                 if not self._frame.schema[name].is_numeric():
-                    raise SimplydataError(f'{option}= needs a column of numbers; "{name}" holds text.\nFor example:  '
-                                          + EXAMPLE)
+                    raise SimplydataTypeError(f'{option}= needs a column of numbers; "{name}" holds text.\nFor example:  '
+                                              + EXAMPLE)
                 values = values.astype(float)
                 if not np.all(np.isfinite(values)) or (values <= 0).any():
                     raise SimplydataError(f'{option}= needs numbers above 0; "{name}" has 0, a negative number or an '

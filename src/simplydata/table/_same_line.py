@@ -200,10 +200,21 @@ def result_used_by_next_word() -> bool:
     except Exception:  # noqa: BLE001
         return False
     if tree is None or line is None:
-        return False
+        return _next_instruction_reads_attribute(code, lasti)  # no source (exec, python -c): the bytecode tells
     return any(isinstance(node, ast.Attribute) and isinstance(node.value, ast.Call)
                and (node.value.lineno, node.value.end_lineno, node.value.col_offset, node.value.end_col_offset)
                == (line, end_line, col, end_col) for node in ast.walk(tree))
+
+
+def _next_instruction_reads_attribute(code, lasti: int) -> bool:
+    """True when the instruction after the running call reads an attribute of its result (table.word(...).next):
+    Python's own bytecode (LOAD_ATTR, or LOAD_METHOD before Python 3.12), for code whose source cannot be read."""
+    import dis
+
+    for found in dis.get_instructions(code):
+        if found.offset > lasti:
+            return found.opname in ("LOAD_ATTR", "LOAD_METHOD")
+    return False
 
 
 _SAID_ON_LINE = {"key": None, "lasti": -1, "call": 0, "notes": set()}  # the notes said on the line now running

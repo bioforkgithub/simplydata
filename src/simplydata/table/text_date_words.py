@@ -25,6 +25,7 @@ from pathlib import Path
 import narwhals as nw
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataFileNotFoundError
 from .._typing import _Same
 
 # fill_text_to_length_in(at=): the place of the filling, and the pandas str.pad(side=) of each
@@ -703,7 +704,7 @@ def save_hdf5(frame, path, in_table):
                               'in_table="samples".')
     target = Path(path)
     if target.parent and not target.parent.exists():
-        raise SimplydataError(f'The folder "{target.parent}" does not exist. Create it first.')
+        raise SimplydataFileNotFoundError(f'The folder "{target.parent}" does not exist. Create it first.')
     there = []
     if target.exists():
         with pd.HDFStore(str(target), mode="r") as store:  # pandas HDFStore: the tables already inside

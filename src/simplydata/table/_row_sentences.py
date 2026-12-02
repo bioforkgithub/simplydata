@@ -23,9 +23,11 @@ import re
 from .conditions import _CONTAINS, _ConditionReader, _count_in, _empty_in, _is_number, _kind, _say
 
 UNDO_HINT = "The table was changed (table.undo() takes it back)."
-# said once per line of code that runs several words (owner's refinement of D3, 2026-11-30)
-UNDO_HINT_LINE = ("(The table was changed: table.undo() takes back this line, or start with table.make_copy() to keep "
-                  "the original.)")
+# said once per line of code when a chain changed the table it started from (owner's refinement of D3, 2026-11-30,
+# and decision D1, 2026-12-01: words keep changing the table in place, and the note names both ways to keep the
+# original, with code to copy)
+UNDO_HINT_LINE = ("(The table was changed: table.undo() takes back this line; to keep the original, start the chain "
+                  "with table.make_copy().)")
 
 _OPS = {ast.Gt: "is above", ast.Lt: "is below", ast.GtE: "is at least", ast.LtE: "is at most", ast.Eq: "is",
         ast.NotEq: "is not", ast.In: "is one of", ast.NotIn: "is not one of"}

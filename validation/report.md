@@ -1,6 +1,6 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-01. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-02. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
@@ -524,9 +524,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -660,10 +660,10 @@ Note: car::powerTransform maximises the same likelihood with another optimiser (
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 72.4622374345916 | 72.462237576 | at least 6 digits (LRE 8.7) | pass |
-| b2 | NIST certified | 2.61807684336174 | 2.6180768402 | at least 6 digits (LRE 8.9) | pass |
-| b3 | NIST certified | 0.0673592003257281 | 0.067359200066 | at least 6 digits (LRE 8.4) | pass |
-| residual sum of squares | NIST certified | 8.05652293381126 | 8.0565229338 | at least 6 digits (LRE 11.9) | pass |
+| b1 | NIST certified | 72.4622375757272 | 72.462237576 | at least 6 digits (LRE 11.4) | pass |
+| b2 | NIST certified | 2.61807684020193 | 2.6180768402 | at least 6 digits (LRE 12.1) | pass |
+| b3 | NIST certified | 0.0673592000657664 | 0.067359200066 | at least 6 digits (LRE 11.5) | pass |
+| residual sum of squares | NIST certified | 8.05652293381127 | 8.0565229338 | at least 6 digits (LRE 11.9) | pass |
 
 Note: NIST writes the curve as b1 / (1 + exp(b2 - b3 x)): b1 is Asym, b2 is xmid / scal and b3 is 1 / scal of R's SSlogis.
 
@@ -673,9 +673,9 @@ Note: NIST writes the curve as b1 / (1 + exp(b2 - b3 x)): b1 is Asym, b2 is xmid
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 238.942128882798 | 238.94212918 | at least 6 digits (LRE 8.9) | pass |
-| b2 | NIST certified | 0.000550156432601245 | 0.00055015643181 | at least 6 digits (LRE 8.8) | pass |
-| residual sum of squares | NIST certified | 0.1245513889444 | 0.12455138894 | at least 6 digits (LRE 10.5) | pass |
+| b1 | NIST certified | 238.942129159378 | 238.94212918 | at least 6 digits (LRE 10.1) | pass |
+| b2 | NIST certified | 0.00055015643185816 | 0.00055015643181 | at least 6 digits (LRE 10.1) | pass |
+| residual sum of squares | NIST certified | 0.12455138894439 | 0.12455138894 | at least 6 digits (LRE 10.5) | pass |
 
 Note: NIST writes the curve as b1 (1 - exp(-b2 x)): b1 is Asym and b2 is exp(lrc) of R's SSasympOrig.
 
@@ -683,9 +683,9 @@ Note: NIST writes the curve as b1 (1 - exp(-b2 x)): b1 is Asym and b2 is exp(lrc
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 213.809411675878 | 213.80940889 | at least 6 digits (LRE 7.9) | pass |
-| b2 | NIST certified | 0.547237453159843 | 0.54723748542 | at least 6 digits (LRE 7.2) | pass |
-| residual sum of squares | NIST certified | 1168.00887655557 | 1168.0088766 | at least 6 digits (LRE 10.4) | pass |
+| b1 | NIST certified | 213.809409008409 | 213.80940889 | at least 6 digits (LRE 9.3) | pass |
+| b2 | NIST certified | 0.547237484050054 | 0.54723748542 | at least 6 digits (LRE 8.6) | pass |
+| residual sum of squares | NIST certified | 1168.00887655555 | 1168.0088766 | at least 6 digits (LRE 10.4) | pass |
 
 Note: NIST writes the curve as b1 (1 - exp(-b2 x)): b1 is Asym and b2 is exp(lrc) of R's SSasympOrig.
 
@@ -821,11 +821,11 @@ Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exac
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 0.201968663359997 | 0.20196866396 | at least 6 digits (LRE 8.5) | pass |
-| b2 | NIST certified | -6.19535143127122e-06 | -6.1953516256e-06 | at least 6 digits (LRE 7.5) | pass |
-| b3 | NIST certified | 1204.45567009957 | 1204.4556708 | at least 6 digits (LRE 9.2) | pass |
-| b4 | NIST certified | -181.342697724813 | -181.34269537 | at least 6 digits (LRE 7.9) | pass |
-| residual sum of squares | NIST certified | 0.000494848473309689 | 0.00049484847331 | at least 6 digits (LRE 12.2) | pass |
+| b1 | NIST certified | 0.201968660463479 | 0.20196866396 | at least 6 digits (LRE 7.8) | pass |
+| b2 | NIST certified | -6.19535109014974e-06 | -6.1953516256e-06 | at least 6 digits (LRE 7.1) | pass |
+| b3 | NIST certified | 1204.4556849908 | 1204.4556708 | at least 6 digits (LRE 7.9) | pass |
+| b4 | NIST certified | -181.342703101142 | -181.34269537 | at least 6 digits (LRE 7.4) | pass |
+| residual sum of squares | NIST certified | 0.000494848473309687 | 0.00049484847331 | at least 6 digits (LRE 12.2) | pass |
 
 Note: arctan is NumPy's arctan in the formula reader.
 
@@ -833,14 +833,14 @@ Note: arctan is NumPy's arctan in the formula reader.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Vm | Bates & Watts (1988) | 212.683742080229 | 212.7 | within 0.05 (printed rounding) | pass |
-| K | Bates & Watts (1988) | 0.0641212799902884 | 0.06412 | within 5e-06 (printed rounding) | pass |
-| Vm | SciPy curve_fit (Levenberg-Marquardt) | 212.683742080229 | 212.683742080229 | relative 1e-07 | pass |
-| K | SciPy curve_fit (Levenberg-Marquardt) | 0.0641212799902884 | 0.0641212799902884 | relative 1e-07 | pass |
-| standard error of K | SciPy curve_fit (Levenberg-Marquardt) | 0.00828094786209176 | 0.00828094786209176 | relative 1e-07 | pass |
-| Vm | R | 212.683742080229 | 212.683743233544 | relative 1e-06 | pass |
-| K | R | 0.0641212799902884 | 0.0641212817850238 | relative 1e-06 | pass |
-| standard error of K | R | 0.00828094786209176 | 0.00828094957102507 | relative 1e-06 | pass |
+| Vm | Bates & Watts (1988) | 212.68374313303 | 212.7 | within 0.05 (printed rounding) | pass |
+| K | Bates & Watts (1988) | 0.0641212816667231 | 0.06412 | within 5e-06 (printed rounding) | pass |
+| Vm | SciPy curve_fit (trust region) | 212.68374313303 | 212.68374313303 | relative 1e-07 | pass |
+| K | SciPy curve_fit (trust region) | 0.0641212816667231 | 0.0641212816667231 | relative 1e-07 | pass |
+| standard error of K | SciPy curve_fit (trust region) | 0.00828094949704612 | 0.00828094949704612 | relative 1e-07 | pass |
+| Vm | R | 212.68374313303 | 212.683743233544 | relative 1e-06 | pass |
+| K | R | 0.0641212816667231 | 0.0641212817850238 | relative 1e-06 | pass |
+| standard error of K | R | 0.00828094949704612 | 0.00828094957102507 | relative 1e-06 | pass |
 
 ### `table.fit_curve of_kind="michaelis-menten"`
 
@@ -848,10 +848,10 @@ Note: arctan is NumPy's arctan in the formula reader.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Vm | Bates & Watts (1988) | 212.683742750122 | 212.7 | within 0.05 (printed rounding) | pass |
-| K | Bates & Watts (1988) | 0.0641212810909031 | 0.06412 | within 5e-06 (printed rounding) | pass |
-| Vm | R | 212.683742750122 | 212.683707477025 | relative 1e-05 | pass |
-| K | R | 0.0641212810909031 | 0.0641212261151318 | relative 1e-05 | pass |
+| Vm | Bates & Watts (1988) | 212.683743139373 | 212.7 | within 0.05 (printed rounding) | pass |
+| K | Bates & Watts (1988) | 0.0641212816766538 | 0.06412 | within 5e-06 (printed rounding) | pass |
+| Vm | R | 212.683743139373 | 212.683707477025 | relative 1e-05 | pass |
+| K | R | 0.0641212816766538 | 0.0641212261151318 | relative 1e-05 | pass |
 
 Note: R nls() stops at a relative offset of 1e-5, so it agrees to about 1e-5.
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528411228029 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735967076645 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774413666558 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192995674748 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877074126479 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215851253705 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208822690941 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549786385965 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246158496524 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527936169711 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736069183374 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774316651783 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193015189776 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877154327308 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215859292291 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208508252163 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.46854977178044 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246182636168 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -3904,10 +3904,10 @@ Note: Shown as a still picture, an animated chart is its last frame.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| curve at the highest concentration | SciPy curve_fit | 200.968851192381 | 200.968851192381 | relative 1e-07 | pass |
-| curve at the lowest | SciPy curve_fit | 50.5659785739787 | 50.5659785739787 | relative 1e-07 | pass |
-| curve at the highest concentration | R | 200.968851192381 | 200.968851972334 | relative 1e-06 | pass |
-| curve at the lowest | R | 50.5659785739787 | 50.5659777693516 | relative 1e-06 | pass |
+| curve at the highest concentration | SciPy curve_fit | 200.968851897779 | 200.968851192381 | relative 1e-07 | pass |
+| curve at the lowest | SciPy curve_fit | 50.5659778165657 | 50.5659785739787 | relative 1e-07 | pass |
+| curve at the highest concentration | R | 200.968851897779 | 200.968851972334 | relative 1e-06 | pass |
+| curve at the lowest | R | 50.5659778165657 | 50.5659777693516 | relative 1e-06 | pass |
 
 ### `table.find_trend_of`
 
@@ -8760,9 +8760,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -61239,7 +61239,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `animate` (2): 0.8 seconds for each picture (seconds_per_frame=), saved as a .gif at 100 dots per inch.
 - `animate` (3): one picture for each value, smallest first (month names in calendar order); keep=True keeps the values before it in each picture.
 - `fit_formula` (1): every value to find starts at 1 unless start= says otherwise.
-- `fit_formula` (2): Levenberg-Marquardt, as R nls(), with tight stopping rules; between= limits switch to SciPy's trust region method.
+- `fit_formula` (2): trust region reflective (SciPy least_squares method="trf") with tight stopping rules; test_method="levenberg-marquardt" gives SciPy's method="lm".
 - `draw_area` (1): several rows at the same x are averaged, as in draw_lines(): here the 3 cities of each month.
 - `draw_area` (2): the space under the line is filled down to 0 in the same colour, see-through (alpha 0.35), so areas of several groups show through each other.
 - `draw_pie` (1): one slice per label, the total of its values, in the order the labels first appear (without values= each slice counts the rows).
@@ -61506,7 +61506,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.add_nmds` (2): at least 20 random starts, and more (up to 100) until the best map has been found twice.
 - `table.add_nmds` (3): the counts are used as they are (autotransform = FALSE); vegan's own default may take square roots first, which changes the map without saying so.
 - `table.fit_formula` (1): names that are not columns (a, b) are the values to find, and each starts at 1 unless start= says otherwise.
-- `table.fit_formula` (2): Levenberg-Marquardt with tight stopping rules, as R nls(); between= limits switch to SciPy's trust region method (method="trf").
+- `table.fit_formula` (2): trust region reflective (SciPy least_squares method="trf") with tight stopping rules; test_method="levenberg-marquardt" gives SciPy's method="lm".
 - `table.fit_formula` (3): each interval is the value plus and minus t (n - 2 degrees of freedom here) standard errors; R's confint() on nls profiles the likelihood and can differ a little.
 - `table.compare_matched_columns` (1): the bootstrap interval of Kendall's W uses R's own random numbers after set.seed(1), so it is the same every time.
 - `table.compare_matched_columns` (2): Kendall's W: how alike the rows rank the columns, from 0 (no common order) to 1 (every row the same), with a two-sided 95 % interval.

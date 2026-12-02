@@ -348,6 +348,7 @@ REFERENCES: dict[str, Reference] = {
     "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82:645-647.", doi="10.1080/01621459.1987.10478478"),
     "aickin1996": _ref("Aickin & Gensler 1996", "Aickin M, Gensler H (1996). Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods. American Journal of Public Health 86:726-728.", doi="10.2105/AJPH.86.5.726"),
     "linnet1993": _ref("Linnet 1993", "Linnet K (1993). Evaluation of regression procedures for methods comparison studies. Clinical Chemistry 39:424-432.", doi="10.1093/clinchem/39.3.424"),
+    "nist_strd": _ref("NIST StRD", "National Institute of Standards and Technology. Statistical Reference Datasets: Nonlinear Regression (27 problems with certified values and two starting points each).", url="https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml"),
     "bates1988": _ref("Bates & Watts 1988", "Bates DM, Watts DG (1988). Nonlinear Regression Analysis and Its Applications. Wiley Series in Probability and Statistics.", doi="10.1002/9780470316757"),
     "koenker2005": _ref("Koenker 2005", "Koenker R (2005). Quantile Regression. Cambridge University Press.", doi="10.1017/CBO9780511754098"),
     "hendricks1992": _ref("Hendricks & Koenker 1992", "Hendricks W, Koenker R (1992). Hierarchical Spline Models for Conditional Quantiles and the Demand for Electricity. Journal of the American Statistical Association 87:58-68.", doi="10.1080/01621459.1992.10475175"),
@@ -656,15 +657,20 @@ BASIS["fit_curve"] = _b(
     "Degree 2 is the smallest curve that bends once. No study fixes the degree: it is a starting value, and "
     "table.fit_curve warns from degree 4, where polynomials wiggle at the ends.",
     (), "P5", "Needs at least degree + 1 different x.", "starting value")
+# fit_formula's default (Manish, 2026-12-01): the NIST StRD comparison, reproducible (review 2026-12-02)
+_TRUST_REGION_NIST = ("On the 27 NIST StRD nonlinear problems from both NIST starts (54 fits), trust region gave at "
+                      "least 6 correct digits (LRE >= 6) in all 54 for the estimates and in 52 for the estimates, "
+                      "standard errors and residual SD together; Levenberg-Marquardt in 45 and 36 (simplydata's own "
+                      "comparison, 2026-12-02), so trust region is the default.")
 BASIS["fit_formula"] = _b(
-    "Nonlinear least squares by Levenberg-Marquardt (as minpack.lm::nlsLM(); R nls()'s Gauss-Newton gives the same "
-    "estimates when both converge), with Wald t intervals for each value, as summary(nls).",
-    "As table.fit_formula: test_method=, search=\"whole range\", between=.",
-    "Least squares is what R nls() fits. The Wald intervals rest on a straight-line approximation; for strongly "
-    "curved models Bates & Watts 1988 prefer profile-likelihood intervals, which R confint() gives and simplydata "
-    "does not yet offer.",
-    ("bates1988",), "P3", "The left side must be the y of the dots, and only x may appear on the right.",
-    "convention")
+    "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\"), with Wald t "
+    "intervals for each value, as summary(nls).",
+    "As table.fit_formula: test_method=\"levenberg-marquardt\" or \"dogbox\", search=\"whole range\", between=.",
+    "Least squares is what R nls() fits. " + _TRUST_REGION_NIST + " The Wald "
+    "intervals rest on a straight-line approximation; for strongly curved models Bates & Watts 1988 prefer "
+    "profile-likelihood intervals, which R confint() gives and simplydata does not yet offer.",
+    ("nist_strd", "bates1988"), "P2", "The left side must be the y of the dots, and only x may appear on the right.",
+    "published")
 BASIS["fit_distribution"] = _b(
     "The normal distribution fitted by maximum likelihood (as R MASS::fitdistr()), scaled to the histogram.",
     "distribution= any name of sdata.distribution.",
@@ -1287,21 +1293,21 @@ BASIS["table.fit_curve of_kind=\"logistic growth\""] = _b(
     "Bates 2000; Bates & Watts 1988); the least-squares answer is the same either way.",
     ("pinheiro2000", "bates1988"), "P3", "Refused with a hint when the fit does not settle.", "convention")
 BASIS["table.fit_formula"] = _b(
-    "Nonlinear least squares by Levenberg-Marquardt (as minpack.lm::nlsLM(); R nls() uses Gauss-Newton and gives "
-    "the same estimates when both converge), start values 1 (or the middle of between=), Wald t intervals as "
-    "summary(nls); AIC as R logLik.nls.",
-    "test_method=\"trust region\" or \"dogbox\"; search=\"whole range\" (differential evolution first); start=, "
+    "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\"), start values 1 (or "
+    "the middle of between=), Wald t intervals as summary(nls); AIC as R logLik.nls.",
+    "test_method=\"levenberg-marquardt\" (as minpack.lm::nlsLM(); R nls() uses Gauss-Newton and gives the same "
+    "estimates when both converge) or \"dogbox\"; search=\"whole range\" (differential evolution first); start=, "
     "between=.",
-    "Least squares is what R nls() fits. The Wald intervals rest on a straight-line approximation; Bates & Watts "
-    "1988 show they can be poor for strongly curved models and prefer profile-likelihood intervals (R confint()), "
-    "which simplydata does not yet offer.",
-    ("bates1988",), "P3",
+    "Least squares is what R nls() fits. " + _TRUST_REGION_NIST + " The Wald intervals rest on a straight-line "
+    "approximation; Bates & Watts 1988 show they can be poor for strongly curved models and prefer "
+    "profile-likelihood intervals (R confint()), which simplydata does not yet offer.",
+    ("nist_strd", "bates1988"), "P2",
     "Levenberg-Marquardt with limits, impossible start values and a search that does not settle are refused; values "
     "the data do "
     "not pin down get infinite standard errors, a note and converged \"no\" (R nls() stops there); with R squared "
     "near 0 as well, the note says the search may have stopped in a flat region and suggests other start values or "
     "search=\"whole range\"; R squared below 0.01 alone gets the same hint; a value at its limit gets a note.",
-    "convention")
+    "published")
 BASIS["table.fit_dose_response"] = _b(
     "The 4-parameter log-logistic curve (drc's LL.4), with the ED50 and its delta-method interval.",
     "of_kind=\"3 parameter log-logistic\", \"5 parameter log-logistic\", \"weibull\"; doses_for_effect=.",

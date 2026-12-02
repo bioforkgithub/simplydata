@@ -107,7 +107,11 @@ def say(result, low, high, unit_words, names, method, if_far):
     lo95, hi95 = result["ci95"]
     span = f"{low:g} to {high:g}"
     within = f"{high:g}" if low == -high else span
-    if result["p"] < 0.05:
+    if np.isnan(result["p"]):  # statsmodels gives nan (every value in a group the same): never a verdict from it
+        verdict = "the data cannot tell"
+        answer = ("but the test cannot be worked out with these numbers (its p-value is NaN, for example when every "
+                  "value in a group is the same), so it gives no answer about the margin")
+    elif result["p"] < 0.05:
         verdict = "the same within the margin"
         answer = f"so {names} are the same within {within} {unit_words}".rstrip()
     elif lo95 > 0 or hi95 < 0:

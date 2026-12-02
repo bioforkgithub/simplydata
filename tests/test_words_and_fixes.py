@@ -504,8 +504,10 @@ def test_fit_formula_note_says_converged_and_the_warnings(capsys):
     data = _nist_data("Misra1a")
     good = data.fit_formula("y = b1*(1-exp(-b2*x))", start={"b1": 250, "b2": 0.0005})
     assert good.get_cell_at(row=1, column="note") == "converged"
-    # NIST BoxBOD from its far start 1: the search stops in a flat region (FINDINGS A2), and the note says so
-    bad = _nist_data("BoxBOD").fit_formula("y = b1*(1-exp(-b2*x))", start={"b1": 1, "b2": 1})
+    # NIST BoxBOD from its far start 1: Levenberg-Marquardt stops in a flat region (FINDINGS A2), and the note says so
+    # (trust region, the default since 2026-12-01, reaches the certified values from there)
+    bad = _nist_data("BoxBOD").fit_formula("y = b1*(1-exp(-b2*x))", start={"b1": 1, "b2": 1},
+                                           test_method="levenberg-marquardt")
     note = bad.get_cell_at(row=1, column="note")
     assert note.startswith("did not converge; ") and "flat region" in note
     capsys.readouterr()

@@ -18,8 +18,10 @@ statsmodels or R (through simplydata[r]); simplydata only checks the input and w
   version 2), with a p-value from shuffling the group labels (shuffles=9999, with_seed=1).
 * check_if_random_order("marks"): the runs test. Each value is above or below the median; a
   random order gives a usual number of runs (unbroken stretches on one side). Values equal to
-  the median are left out, as R randtests::runs.test() does (printed); then statsmodels
-  runstest_1samp(correction=False) gives R's numbers.
+  the median are left out, as R randtests::runs.test() does (printed), and the normal approximation has no
+  continuity correction, as R (counted with statsmodels' Runs). statsmodels runstest_1samp(x, cutoff="median")
+  differs: it counts values equal to the median as below it, and corrects for continuity below 50 values. Its
+  numbers equal R's only on the values left: runstest_1samp(x_left, cutoff=median, correction=False).
 """
 
 from __future__ import annotations
@@ -411,9 +413,12 @@ class MoreTestWords:
         table.check_if_random_order("weight", sorted_by="date")
         The runs test: each value is above or below the median, and a run is an unbroken
         stretch on one side. Too few runs means values clump together (a trend or waves); too
-        many means they flip back and forth. Values equal to the median are left out, as R
-        randtests::runs.test() does (printed). statsmodels runstest_1samp(correction=False),
-        the same numbers as R. Empty cells are skipped. Gives back a one-row table.
+        many means they flip back and forth. Values equal to the median are left out and there is no
+        continuity correction, as R randtests::runs.test() (printed). statsmodels
+        runstest_1samp(x, cutoff="median") counts values equal to the median as below it and corrects for
+        continuity below 50 values, so with such values its numbers differ; on the values left,
+        runstest_1samp(x_left, cutoff=median, correction=False) gives R's. Empty cells are skipped. Gives back a
+        one-row table.
         """
         step = "check_if_random_order"
         example = 'table.check_if_random_order("marks")'
@@ -442,7 +447,8 @@ class MoreTestWords:
         from statsmodels.sandbox.stats.runs import Runs
 
         runs = Runs((x > median).astype(int))
-        z, p = (float(v) for v in runs.runs_test(correction=False))
+        with np.errstate(invalid="ignore", divide="ignore"):  # too few values: statsmodels' z is 0 / 0 (NaN), said below
+            z, p = (float(v) for v in runs.runs_test(correction=False))
         n_runs, above = int(runs.n_runs), int((x > median).sum())
         order = "table order" if sorted_by is None else f'order of "{sorted_by}"'
         row = {"test": "runs test", "what it compares": f'the order of "{column}" ({order}) with a random order',
@@ -452,6 +458,8 @@ class MoreTestWords:
         lean = ("fewer runs than a random order usually gives: values on one side of the median tend to come "
                 "together" if z < 0 else "more runs than a random order usually gives: values tend to flip from "
                 "one side of the median to the other")
+        if math.isnan(z):
+            lean = "too few values for the runs test to compare with a random order"
         print(f'"{column}" in {order}: {n_runs} runs above and below the median ({_num(median)}) among {len(x)} '
               f"values, {lean}.")
         print(_p_sentence(p, "the order were truly random", "a number of runs this far from the usual or further",
@@ -460,5 +468,7 @@ class MoreTestWords:
         if left_out:
             dropped = (f" {left_out} value{' was' if left_out == 1 else 's were'} equal to the median and left out, "
                        "as R does.")
-        print(f"Test: runs test (z = {_num(z)}), as R randtests::runs.test() and statsmodels runstest_1samp().{dropped}")
+        print(f"Test: runs test (z = {_num(z)}), as R randtests::runs.test(): values equal to the median left out, no "
+              'continuity correction. statsmodels runstest_1samp(x, cutoff="median") counts them as below the median '
+              f"and corrects below 50 values, so its numbers can differ.{dropped}")
         return self._result_table(row)

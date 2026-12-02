@@ -50,6 +50,7 @@ import numpy as np
 
 from .. import _zone_clock
 from .._errors import _NOTED, SimplydataError, choice_error, friendly
+from .._errors import SimplydataTypeError
 from .._memory_guard import keep_fewer, need_memory
 from .._stats import _plain_name
 from ._base import counted
@@ -90,6 +91,27 @@ def _holds(column, said: str) -> str:
     decision D7, as pandas groupby()["marks"].mean() and Polars group_by().agg(pl.col("marks").mean())), and the
     sentence says what its values are now."""
     return f'The column "{column}" now holds the {_plural(said)}.'
+
+
+class _EveryNumberColumn(list):
+    """The columns of find_average_of() written with no column (every number column, D9): marked, so the result keeps
+    each column's name, as pandas df.mean(numeric_only=True) does."""
+
+
+def _interval_names(measure, column, level, groups) -> list:
+    """The columns of a summary with its interval. A group summary keeps the column's name ("marks", "marks 95 % CI
+    low", ...), as the other group summaries do (owner's decision D7), so the next word in a chain finds "marks"; the
+    summary of the whole column says what it is ("median of marks"). A column called "count" keeps the long name,
+    since the result has a "count" column of its own."""
+    name = column if groups and column != "count" else f"{measure} of {column}"
+    return [name, f"{name} {level:g} % CI low", f"{name} {level:g} % CI high", "count"]
+
+
+def _holds_each(column, groups, measure) -> str:
+    """' The column "marks" now holds the median of each group.' (D7), or "" when the name was not kept."""
+    if not groups or column == "count":
+        return ""
+    return f' The column "{column}" now holds the {measure} of each group.'
 
 
 def _plural(said: str) -> str:
@@ -184,6 +206,9 @@ BIN_MEASURES = ("running count", "share of values")  # only with in_bins_of=
 # "first" and "last": the first and last filled value in the order of the rows (pandas groupby().first() / last(),
 # which skip empty cells; Polars drop_nulls().first() / last()); not a NumPy measure, not one of _measure_values
 FIRST_LAST = ("first", "last")
+# the measures find_summary_of also takes on text and date columns, as pandas agg("count" / "first" / "last" / "min" /
+# "max") does (smallest and biggest: the first and last in sorted order, A to Z, earliest to latest)
+ANY_KIND = ("count", "empty cells", "first", "last", "smallest", "biggest")
 MEASURE_ALIASES = {"mean": "average", "sum": "total", "sd": "standard deviation", "se": "standard error",
                    "ci": "confidence interval", "iqr": "interquartile range", "geometric average": "geometric mean",
                    "gmean": "geometric mean", "skew": "skewness", "cv": "coefficient of variation",
@@ -1102,7 +1127,7 @@ class SummaryWords:
                 what = "no numbers"
             numbers = [c for c, d in schema.items() if d.is_numeric()]
             hint = f"Columns with numbers: {', '.join(numbers)}" if numbers else "This table has no columns of numbers."
-            raise SimplydataError(
+            raise SimplydataTypeError(
                 f'{step} needs a column of numbers; "{name}" has {what}.\n'
                 f"{hint}\n"
                 f'For example, with sdata.get_example("marks"): table.{step}("marks")'
@@ -1278,6 +1303,7 @@ class SummaryWords:
         """measure=(start of the column name, calculation, words for sentences) for words not in _SUMMARIES."""
         start, make = _SUMMARIES[step] if measure is None else measure[:2]
         said = start if measure is None else measure[2]
+        every_column = isinstance(column, _EveryNumberColumn)
         columns = _as_list(step, "the column", column)
         _check_with_totals(step, with_totals, across, every)
         groups = self._group_columns(step, for_each, columns) if for_each is not None else None
@@ -1291,7 +1317,6 @@ class SummaryWords:
                 )
         frame = self._number_frame(step, columns)
         frame, periods = self._periods(step, frame, groups, every)
-        exprs = [make(c).alias(f"{start} of {c}") for c in columns]
         if across is not None:
             result, labels = self._cross(frame, groups, across, make(columns[0]), periods=periods,
                                          with_totals=with_totals)
@@ -1303,7 +1328,9 @@ class SummaryWords:
             _period_note(periods)
             return result
         if groups is None:
-            result = frame.select(*exprs)
+            # find_average_of() with no column (every number column): each keeps its own name, as pandas
+            # df.mean(numeric_only=True) gives one value under each column's name and as the group summaries do (D7)
+            result = frame.select(*[make(c).alias(c if every_column else f"{start} of {c}") for c in columns])
             self._note_empty(frame, columns)
             counts = frame.select(nw.col(c).count().alias(c) for c in columns).row(0)
             sentence = "; ".join(f'the {said} of "{c}" is {_say_number(v)} ({n} values)'
@@ -1540,15 +1567,15 @@ class SummaryWords:
                           f'{" / ".join(_say_label(v) for v in key) or "the column"} (SciPy says the resampled '
                           'summaries take too few different values); try test_method="percentile bootstrap".')
             rows.append(list(key) + [value, low, high, len(x)])
-        names = [f"{label} of {column}", f"{label} of {column} {level:g} % CI low",
-                 f"{label} of {column} {level:g} % CI high", "count"]
+        names = _interval_names(label, column, level, groups)
         data = {name: [r[i] for r in rows] for i, name in enumerate(list(groups) + names)}
         parts = [(" / ".join(_say_label(v) for v in r[:len(groups)]) + ": " if groups else "")
                  + f"{_say_number(r[-4])} ({_say_number(r[-3])} to {_say_number(r[-2])})".replace("(empty to empty)", "(no interval)")
                  for r in rows[:GROUPS_IN_SENTENCE]]
         where = f" for each {_each(groups)}" if groups else ""
         print(f'The {label} of "{column}"{where}, with the values that fit the data ({level:g} % bootstrap '
-              f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}.")
+              f"interval): {'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}."
+              f"{_holds_each(column, groups, label)}")
         print(f"Interval: {words}; SciPy stats.bootstrap.")
         for note in sorted(notes - {""}):
             print(note)
@@ -1573,15 +1600,15 @@ class SummaryWords:
                 raise SimplydataError(f"{step}() needs at least 2 different numbers in each group.")
             found = stats.bayes_mvs(x, alpha=level / 100)[BAYES_SUMMARIES[label]]
             rows.append(list(key) + [float(found.statistic), float(found.minmax[0]), float(found.minmax[1]), len(x)])
-        names = [f"{label} of {column}", f"{label} of {column} {level:g} % CI low",
-                 f"{label} of {column} {level:g} % CI high", "count"]
+        names = _interval_names(label, column, level, groups)
         data = {name: [r[i] for r in rows] for i, name in enumerate(list(groups) + names)}
         parts = [(" / ".join(_say_label(v) for v in r[:len(groups)]) + ": " if groups else "")
                  + f"{_say_number(r[-4])} ({_say_number(r[-3])} to {_say_number(r[-2])})"
                  for r in rows[:GROUPS_IN_SENTENCE]]
         where = f" for each {_each(groups)}" if groups else ""
         print(f'The {label} of "{column}"{where}, with its {level:g} % Bayesian credible interval: '
-              f"{'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}.")
+              f"{'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}."
+              f"{_holds_each(column, groups, label)}")
         print("Interval: Bayesian, with the uninformative (Jeffreys) prior, so it needs no resampling; the number is "
               "the posterior mean (SciPy bayes_mvs, Oliphant 2006; the same as SciPy mvsdist). The average's interval "
               "is the usual t interval.")
@@ -1640,7 +1667,7 @@ class SummaryWords:
         stops with both readings (D2). With every_column=True and no column at all, every number column is used
         (pandas numeric_only=True), the group columns left out. Gives back (column, extra)."""
         if column is None and not extra and every_column:
-            return self._every_number_column(step, [for_each_group_in, across]), ()
+            return _EveryNumberColumn(self._every_number_column(step, [for_each_group_in, across])), ()
         if not isinstance(column, str) or not extra or not all(isinstance(e, str) and e in self._columns for e in extra):
             return column, extra
         names = [column, *extra]
@@ -2687,7 +2714,20 @@ class SummaryWords:
                 'find_summary_of() makes a column called "column", so a for_each_group_in= column cannot have that name.\n'
                 'Rename it first, for example table.rename_column("column", to="group").'
             )
-        frame = self._number_frame(step, columns)
+        self._need_columns(*columns)
+        others = [c for c in columns if not self._frame.schema[c].is_numeric()]
+        if others and all(isinstance(m, str) and m in ANY_KIND for m in measures):
+            # text and date columns take count, first, last, smallest and biggest, as pandas agg() does
+            if len({str(self._frame.schema[c]) for c in columns}) > 1 and any(m not in ("count", "empty cells")
+                                                                             for m in measures):
+                raise SimplydataError(
+                    f"{step}() gives first, last, smallest and biggest of one kind of column at a time (here "
+                    f"{_names(columns)} hold different kinds). Summarise the text or date columns in a step of their "
+                    f'own, for example table.{step}("{others[0]}", show={measures!r}).')
+            frame = self._number_frame(step, [c for c in columns if c not in others])
+        else:
+            others = []
+            frame = self._number_frame(step, columns)
         frame, periods = self._periods(step, frame, groups or None, every)
         frame = frame.with_columns(nw.col(c).is_null().cast(nw.Int64).alias(f"__empty {i}")
                                    for i, c in enumerate(columns))
@@ -2716,10 +2756,13 @@ class SummaryWords:
             data[name] = []
         for i, c in enumerate(columns):
             col = nw.col(c)
-            raw = {"n": col.count(), "mean": col.mean(), "median": col.median(), "sum": col.sum(), "min": col.min(),
-                   "max": col.max(), "sd": col.std(ddof=1), "var": col.var(ddof=1),
-                   "q1": col.quantile(0.25, interpolation="linear"), "q3": col.quantile(0.75, interpolation="linear"),
-                   "empty": nw.col(f"__empty {i}").sum()}
+            if c in others:  # a text or date column: only what pandas agg() takes there
+                raw = {"n": col.count(), "min": col.min(), "max": col.max(), "empty": nw.col(f"__empty {i}").sum()}
+            else:
+                raw = {"n": col.count(), "mean": col.mean(), "median": col.median(), "sum": col.sum(),
+                       "min": col.min(), "max": col.max(), "sd": col.std(ddof=1), "var": col.var(ddof=1),
+                       "q1": col.quantile(0.25, interpolation="linear"),
+                       "q3": col.quantile(0.75, interpolation="linear"), "empty": nw.col(f"__empty {i}").sum()}
             exprs = [e.alias(f"__{k}") for k, e in raw.items()]
             if groups:
                 agg = frame.group_by(groups, drop_null_keys=False).agg(*exprs).sort(groups, nulls_last=True)
@@ -2734,7 +2777,12 @@ class SummaryWords:
                 data["column"].append(c)
                 for g, v in zip(groups, key):
                     data[g].append(v)
-                values = _measure_values(names, {k: _plain(row[f"__{k}"]) for k in raw})
+                if c in others:
+                    got = {k: _plain(row[f"__{k}"]) for k in raw}
+                    values = {k: v for k, v in (("count", int(got["n"] or 0)), ("empty cells", int(got["empty"] or 0)),
+                                                ("smallest", got["min"]), ("biggest", got["max"])) if k in names}
+                else:
+                    values = _measure_values(names, {k: _plain(row[f"__{k}"]) for k in raw})
                 for name in out_names:
                     if name in values:
                         data[name].append(values[name])

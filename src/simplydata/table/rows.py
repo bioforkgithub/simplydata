@@ -28,6 +28,7 @@ import numpy as np
 
 from .. import _zone_clock
 from .._errors import _NOTED, SimplydataError, choice_error, friendly, suggest
+from .._errors import SimplydataTypeError, SimplydataValueError
 from .._memory_guard import need_memory
 from ._base import numbered, numbered_at
 from ._base import show as _show_native
@@ -258,8 +259,9 @@ def _say_key(key) -> str:
 
 
 def _check_count(step: str, n, example: str) -> int:
-    if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 0:
-        raise SimplydataError(f".{step}() needs a whole number of rows, like 5." + _example(example))
+    if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 0:  # Python merge: -1 is a ValueError,
+        kind = SimplydataValueError if isinstance(n, numbers.Integral) and not isinstance(n, bool) else SimplydataTypeError
+        raise kind(f".{step}() needs a whole number of rows, like 5." + _example(example))  # "a" a TypeError
     return int(n)
 
 
@@ -566,7 +568,7 @@ class RowWords:
                     f'"{column}" is a number column, so write the number without quotes: '
                     f"{_is(option)}={value.strip()}" + _example(example)
                 )
-            raise SimplydataError(
+            raise SimplydataTypeError(
                 f'{_is(option)}= needs a number here, because "{column}" is a number column '
                 f"(you gave {_say(value)})." + _example(example)
             )
@@ -629,7 +631,7 @@ class RowWords:
                 f'like is_above=50 or is_equal_to="A".' + _example(example)
             )
         if column is None:
-            raise SimplydataError(f".{step}() needs a column name first." + _example(example))
+            raise SimplydataTypeError(f".{step}() needs a column name first." + _example(example))
         self._need_one_column(step, column, example)
         given = {k: v for k, v in options.items() if v is not _NOT_GIVEN}
         if not given:
@@ -769,8 +771,9 @@ class RowWords:
                 low, high = sorted(self._value_for(option, column, v, example) for v in value)
                 cond, words = (col >= low) & (col <= high), f"is between {_say(low)} and {_say(high)}"
         elif option == "one_of":
-            if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple, set)):
-                raise SimplydataError(
+            # a list, tuple, set or range (Python merge: any collection of values; one-time series become lists)
+            if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple, set, frozenset, range)):
+                raise SimplydataTypeError(
                     "is_one_of= needs a list in square brackets. For a single value use is_equal_to=."
                     + _example(f'table.{step}("subject", is_one_of=["Maths", "Science"])')
                 )
@@ -987,7 +990,11 @@ class RowWords:
                 raise SimplydataError(f"count_empty_cells_in() takes a column name in quotes, or a list of them (you "
                                       f"gave {columns!r}). For example table.count_empty_cells_in(\"sales\"), or "
                                       "table.count_empty_cells_in() for every column.")
-            names = list(dict.fromkeys([columns] if isinstance(columns, str) else _as_list(columns)))
+            names = [columns] if isinstance(columns, str) else _as_list(columns)
+            if not all(isinstance(name, str) for name in names):  # never a raw "unhashable type" from fromkeys
+                raise SimplydataTypeError("count_empty_cells_in() takes column names in quotes, such as "
+                                          'table.count_empty_cells_in(["sales", "price"]).')
+            names = list(dict.fromkeys(names))
             if not names:
                 raise SimplydataError("count_empty_cells_in() got an empty list of columns. Name a column, for "
                                       'example table.count_empty_cells_in("sales"), or write '
@@ -1065,7 +1072,15 @@ class RowWords:
         verb = step.split("_")[0]
         example = f'table.{step}("height")' if verb == "remove" else f'table.{step}("name", "marks")'
         run_example = f'table.{step}("temperature", to="wind_speed")'
-        names = list(dict.fromkeys(_as_list(names)))
+        names = _as_list(names)
+        bad = next((n for n in names if not isinstance(n, str)), None)  # before dict.fromkeys: a table, a set or a
+        if bad is not None:  # dict is unhashable and would stop with a raw TypeError
+            hint = (f" For columns by their place use table.{verb}_columns_by_position({bad!r})."
+                    if isinstance(bad, int) and not isinstance(bad, bool) else "")
+            shown = "a table" if getattr(bad, "_is_simplydata_table", False) else repr(bad)
+            raise SimplydataTypeError(f".{step}() needs column names in quotes (you gave {shown}).{hint}"
+                                      + _example(example))
+        names = list(dict.fromkeys(names))
         ways = {"names": bool(names), "of_kind=": kind is not None, "starts_with=": starts_with is not None,
                 "ends_with=": ends_with is not None, "contains=": contains is not None,
                 "matches_pattern=": pattern is not None}
@@ -1233,7 +1248,7 @@ class RowWords:
         if to == old:
             raise SimplydataError(f'The column is already called "{old}".')
         if to in self._columns:
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f'There is already a column called "{to}". Pick another name, or remove that column first.'
                 + _example(example)
             )
@@ -2713,6 +2728,11 @@ class RowWords:
                 f"or rows=[3, 5, 9] (counting from 1), not {rows!r}." + _example(example))
         if rows is not None:
             rows = int(rows)
+        from .._shown_once import SHOWN_ABOVE, repeat_of_shown
+
+        if repeat_of_shown(self, with_decimals is None and (rows is None or rows >= total)):
+            print(SHOWN_ABOVE)  # table.show_first_rows(5).show(): the same rows, shown earlier on this line
+            return None
         part = self._frame.head(SHOW_LIMIT if rows is None else rows)
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
             _show_native(numbered(rounded(part), whole_from=self._frame))

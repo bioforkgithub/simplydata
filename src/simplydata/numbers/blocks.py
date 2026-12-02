@@ -30,7 +30,7 @@ import numpy as np
 from .._errors import SimplydataError, choice_error, friendly, suggest
 from .._positions import read_positions
 from ._base import (HISTORY_LIMIT, BaseNumbers, amount, calculate, check_whole, is_number, note_empty, plain, say,
-                    to_array)
+                    Shape, to_array)
 from ._directions import (SETTINGS, check_names, default_names, line_up, numpy_shape, plural, say_shape, say_size,
                           xarray_or_none)
 from .maths import MathsWords
@@ -63,7 +63,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     _OTHER_KIND = "block"
     _OLD_WORDS: dict = {}  # blocks were never released, so they have no old names
     _HINTS = {"reshape": "change_shape_to", "flatten": "get_all_numbers", "ravel": "get_all_numbers",
-              "shape": "find_shape", "ndim": "count_directions", "transpose": "swap_directions",
+              "ndim": "count_directions", "transpose": "swap_directions",
               "T": "swap_directions", "squeeze": "remove_directions_of_size_one", "expand_dims": "add_direction",
               "flip": "reverse", "roll": "move_round_by", "rot90": "rotate", "insert": "insert_numbers",
               "repeat": "repeat_each_number", "tile": "repeat_whole_block", "concatenate": "add_numbers_from",
@@ -236,6 +236,12 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """The size of each direction, in words and as NumPy's shape: (24, 8, 12). block.find_shape()"""
         print(f"{self._shape_words()} (NumPy shape {numpy_shape(self._values.shape)}).")
         return tuple(int(n) for n in self._values.shape)
+
+    @property
+    def shape(self):
+        """The size of each direction as NumPy gives it, such as (24, 8, 12): block.shape (Python merge,
+        2026-12-01); a block still in its file is not read for it. block.shape() works too."""
+        return Shape(int(n) for n in (self._shape() if hasattr(type(self), "_shape") else self._values.shape))
 
     @friendly
     def count_directions(self):

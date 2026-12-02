@@ -579,8 +579,9 @@ def test_brackets_point_to_the_words(marks, key, first_line):
 def test_brackets_error_is_still_a_type_error(marks):
     with pytest.raises(TypeError):
         marks["marks"]
-    with pytest.raises(TypeError, match="table.get_row"):
-        list(marks)
+    # list(table) stopped here until 2026-12-01; the Python merge decision (Manish) gives each row as a dict, as
+    # get_row gives it (tests/test_python_merge.py), so this line asserted the old decision
+    assert list(marks)[0] == marks.get_row(1)
 
 
 def test_column_after_a_dot_points_to_column_and_keep_rows(marks):

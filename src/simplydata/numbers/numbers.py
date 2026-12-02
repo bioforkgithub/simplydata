@@ -17,6 +17,7 @@ import sys
 import numpy as np
 
 from .._errors import SimplydataError, friendly, option_error
+from .._errors import SimplydataFileNotFoundError, SimplydataIndexError, SimplydataTypeError
 from .._positions import read_positions
 from ._base import BaseNumbers, amount, check_seed, check_whole, is_number, plain, to_array
 from .distribution_words import DistributionNumberWords
@@ -31,7 +32,7 @@ from .peak_words import PeakNumberWords
 from .summaries import GridSummaryWords, SummaryWords
 from .more_number_words import MoreNumberWords, _short
 from .numbers_2 import ChanceWords, RandomPickWords, SmoothOverWords  # NumPy + SciPy phase, batch 2
-from ._base import NOT_GIVEN
+from ._base import NOT_GIVEN, Shape
 from .numbers_3 import GridWords3, NumberWords3, SharedWords3
 from .numbers_4 import GridWords4
 from .solving_words import SolvingWords  # numbers finishing: solve_for and break_down (P41)
@@ -69,6 +70,12 @@ class Numbers(RandomPickWords, ChanceWords, MoreNumberWords, PickingWords, Maths
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError('name= needs a column name in quotes, like numbers.turn_into_table(name="marks").')
         return pd.DataFrame({name: self._values})
+
+    @property
+    def shape(self):
+        """The size as NumPy gives it for a list of numbers, (how many,): numbers.shape (Python merge, 2026-12-02,
+        as grid.shape); len(numbers) is the same number. numbers.shape() works too."""
+        return Shape((int(self._values.size),))
 
     def _picking_help(self) -> str:
         return (
@@ -143,7 +150,8 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
     _name = "grid"
     _noun = "grid"
     _OLD_WORDS = {**BaseNumbers._OLD_WORDS, "show_first": "show_first_rows", "show_last": "show_last_rows",
-                  "shape": "find_shape", "row": "get_row", "column": "get_column", "numbers": "get_all_numbers",}
+                  "row": "get_row", "column": "get_column", "numbers": "get_all_numbers",}
+    # grid.shape is no longer an old name: it gives the size like NumPy, Shape below (Manish, 2026-12-01)
     # Names people may try on a grid -> the grid word (they never run).
     _HINTS = {"keep_rows": "keep_rows_by_position", "remove_rows": "remove_rows_by_position",
               "keep_columns": "keep_columns_by_position", "remove_columns": "remove_columns_by_position",
@@ -236,12 +244,20 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """How many rows and columns, as (rows, columns). grid.find_shape()"""
         return tuple(int(n) for n in self._values.shape)
 
+    @property
+    def shape(self):
+        """The size as NumPy gives it, (rows, columns): grid.shape (Python merge, 2026-12-01). grid.shape() works
+        too."""
+        return Shape(int(n) for n in self._values.shape)
+
     @friendly
     def show_first_rows(self, rows=5):
         """Show the first rows and give them back as a new grid (as NumPy grid[:5]). grid.show_first_rows(5)"""
         n = check_whole("show_first_rows", "show_first_rows()", rows, "grid.show_first_rows(5)")
-        print(np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
-        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.shape[0])
+              else np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[:n])))
 
@@ -250,8 +266,10 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         """Show the last rows and give them back as a new grid (as NumPy grid[-5:]). grid.show_last_rows(5)"""
         n = check_whole("show_last_rows", "show_last_rows()", rows, "grid.show_last_rows(5)")
         size = self._values.shape[0]
-        print(np.array2string(self._values[size - min(n, size):], threshold=sys.maxsize, separator=", "))
-        from .._shown_once import mark_shown  # decision D8: the show_ words give back what they show
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= size)
+              else np.array2string(self._values[size - min(n, size):], threshold=sys.maxsize, separator=", "))
 
         return mark_shown(self._like(np.array(self._values[size - min(n, size):])))
 
@@ -261,7 +279,9 @@ class NumberGrid(ImageWords, MatrixWords, SmoothOverWords, ChanceWords, MoreNumb
         if isinstance(value, str) and value.strip().lower() == "last" and n:
             return n - 1
         if not isinstance(value, (int, np.integer)) or isinstance(value, bool) or not 1 <= value <= n:
-            raise SimplydataError(
+            # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
+            whole = isinstance(value, (int, np.integer)) and not isinstance(value, bool)
+            raise (SimplydataIndexError if whole else SimplydataTypeError)(
                 f"{option}= needs a whole number from 1 to {n}, or \"last\" (this grid has {amount(n, option)}); "
                 f"positions count from 1, so 1 is the first and {n} is the last." + self._example(example)
             )
@@ -504,7 +524,7 @@ def number_list(*values, to=None, step=None, how_many=None, channel=None, empty_
             )
         arr = to_array(values[0], "sdata.number_list()", _NUMBERS_EXAMPLE)
         if arr.ndim != 1:
-            raise SimplydataError(
+            raise SimplydataTypeError(
                 "sdata.number_list() makes one list of numbers. For rows and columns, use "
                 "sdata.number_grid([[1, 2], [3, 4]])."
             )
@@ -635,7 +655,7 @@ def _read_wav(file_name, channel=None):
     try:
         rate, data = wavfile.read(file_name)
     except FileNotFoundError:
-        raise SimplydataError(f'There is no file called "{file_name}".') from None
+        raise SimplydataFileNotFoundError(f'There is no file called "{file_name}".') from None
     except ValueError as error:
         raise SimplydataError(f'"{file_name}" could not be read as a .wav file ({error}).') from None
     channels = 1 if data.ndim == 1 else data.shape[1]

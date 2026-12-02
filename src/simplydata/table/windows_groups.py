@@ -27,6 +27,7 @@ import numbers
 import narwhals as nw
 
 from .._errors import SimplydataError, answer_lines_hidden, friendly
+from .._errors import SimplydataValueError
 from .._typing import _Same
 
 # add_rolling_column(weights="exponential", show=): the summaries pandas ewm() and Polars ewm_* give
@@ -210,7 +211,7 @@ def running_across(table, name, across, show, step):
     made = [f"{name}_{c}" for c in across]
     taken = [m for m in made if m in table._frame.columns]
     if taken:
-        raise SimplydataError(f'"{taken[0]}" is already a column; give another name.')
+        raise SimplydataValueError(f'"{taken[0]}" is already a column; give another name.')
     import numpy as np
 
     native = table._frame.to_pandas()[list(across)]
