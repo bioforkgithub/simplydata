@@ -1424,15 +1424,18 @@ class Distribution:
                   f"{_shown_list(_answer(v) for v in values)} ({self._with_r(code)}).")
         return self._give(values, many)
 
-    @friendly
-    def find_middle_range(self, percent=95):
-        """The range that holds the middle percent of the distribution, as Numbers [low, high].
+    @friendly(renamed={"percent": "interval"})  # reflex names #14 (Manish 2026-12-02): interval= is the level everywhere
+    def find_middle_range(self, interval=95):
+        """The range that holds the middle interval % of the distribution, as Numbers [low, high].
 
         distribution.find_middle_range(95)   (R c(qnorm(0.025, mean = 50, sd = 10), qnorm(0.025, mean = 50, sd = 10,
         lower.tail = FALSE)))
-        The top end is the value with (100 - percent) / 2 % above it (SciPy isf), so it keeps its digits near 100 %.
+        The top end is the value with (100 - interval) / 2 % above it (SciPy isf), so it keeps its digits near 100 %.
+        interval= is the level, as everywhere in simplydata (find_middle_range(interval=90)); its old name percent=
+        still works for one release.
         """
         example = "distribution.find_middle_range(95)"
+        percent = interval
         if not _is_number(percent) or not 0 < percent < 100:
             raise SimplydataError(f"find_middle_range() needs a percent above 0 and below 100.\nFor example:  {example}")
         # each end has (100 - percent) / 2 % outside it. The top end is asked of SciPy as the value with that tail

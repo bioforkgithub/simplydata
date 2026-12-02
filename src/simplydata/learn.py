@@ -323,7 +323,9 @@ GROUPS = [
                             "nums.find_standard_deviation", "nums.find_percentile", "nums.count_each",
                             # reflex names #6 (approved by Manish 2026-12-02): the table words without "_of"
                             "nums.find_most_common", "nums.find_summary", "nums.count_different_values",
-                            "nums.find_interval"]),
+                            "nums.find_interval",
+                            # reflex names #12 and #13 (approved by Manish 2026-12-02)
+                            "nums.find_correlation_with", "nums.turn_into_z_scores", "nums.turn_into_ranks"]),
     ("Grids of numbers", ["sdata.number_grid", "nums.make_number_grid", "grid.count_rows", "grid.count_columns",
                           "grid.find_shape", "grid.show_first_rows", "grid.show_last_rows", "grid.get_number_at",
                           "grid.get_row", "grid.get_column", "grid.get_all_numbers", "grid.keep_rows_by_position",
@@ -1588,6 +1590,10 @@ HELP_EXAMPLES = {
     "nums.find_most_common": _nx("numbers.find_most_common()", "[3, 5, 3, 8, 5, 3]"),
     "nums.find_summary": _nx('numbers.find_summary(show=["average", "range", "count"])', "[3, 5, 3, 8, 5, 3]"),
     "nums.count_different_values": _nx("numbers.count_different_values()", "[3, 5, 3, 8, 5, 3]"),
+    "nums.find_correlation_with": _nx("numbers.find_correlation_with(sdata.number_list([50, 55, 61, 70, 68]))",
+                                      "[1, 2, 3, 4, 5]"),
+    "nums.turn_into_z_scores": _nx("numbers.turn_into_z_scores()\nnumbers.show()"),
+    "nums.turn_into_ranks": _nx("numbers.turn_into_ranks()\nnumbers.show()"),
     "nums.find_interval": _nx('numbers.find_interval(summary="median", interval=95)',
                               "[61, 55, 70, 48, 66, 59, 72, 63]"),
     # grids of numbers

@@ -1345,7 +1345,7 @@ ENTRIES += [
             import numpy as np
             from scipy import stats
             dist = stats.norm(loc=50, scale=10)
-            # find_middle_range(percent=95)
+            # find_middle_range(interval=95)
             tail = (1 - 0.95) / 2                                  # (1)
             high = 1 - tail
             np.array([dist.ppf(tail), dist.isf(1 - high)])       # a share above 0.5 goes through isf()

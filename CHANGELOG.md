@@ -53,6 +53,11 @@ print a one-line note with the new name. Tests: tests/test_reflex_names.py.
 - `chart.write_small_title_under_title("...")`: a smaller line between the title and the chart (a subtitle, as
   ggplot2 labs(subtitle=)); `write_subtitle` points to it. `chart.hide_title()` takes the title away, also one a
   draw_ word wrote by itself; `write_title_on_top()` brings one back.
+- New `numbers.find_correlation_with(other_numbers, test_method=, show=)`, the numbers version of
+  `table.find_correlation_between` (SciPy pearsonr, spearmanr, kendalltau), the numbers paired by position.
+- New `numbers.turn_into_z_scores()` (SciPy zscore(ddof=1), as R scale()) and `numbers.turn_into_ranks(biggest_first=,
+  when_tied=)` (pandas rank), the numbers versions of `add_z_score_column` and `add_rank_column`; `undo()` works.
+- `distribution.find_middle_range(interval=95)`: interval= is the level, as everywhere else; percent= still works.
 
 ### Fixed: reflex sweep, part a (2026-12-02)
 

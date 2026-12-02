@@ -353,3 +353,51 @@ def test_11_write_subtitle_points_to_the_word():
     with pytest.raises(MissingWordError, match="In simplydata this is") as found:
         _dots_chart().write_subtitle
     assert "write_small_title_under_title(" in str(found.value)
+
+
+# ---------------------------------------------------------------- 12. numbers.find_correlation_with
+@pytest.mark.parametrize("test_method, parent", [("pearson", "pearsonr"), ("spearman", "spearmanr"),
+                                                 ("kendall", "kendalltau")])
+def test_12_numbers_find_correlation_with_is_scipy(test_method, parent, capsys):
+    from scipy import stats
+
+    x, y = [1.0, 2, 3, 4, 5, 6], [50.0, 55, 61, 70, 68, 75]
+    got = sdata.number_list(x).find_correlation_with(sdata.number_list(y), test_method=test_method)
+    assert float(got) == pytest.approx(getattr(stats, parent)(x, y)[0], rel=1e-12)
+
+
+def test_12_find_correlation_with_needs_the_same_length():
+    with pytest.raises(SimplydataError, match="same length"):
+        sdata.number_list([1, 2, 3]).find_correlation_with([1, 2])
+
+
+# ---------------------------------------------------------------- 13. numbers.turn_into_z_scores, turn_into_ranks
+def test_13_turn_into_z_scores_is_scipy_zscore(capsys):
+    from scipy import stats
+
+    values = [3.0, 5, 8, 5, 2, 9]
+    got = sdata.number_list(values).turn_into_z_scores()
+    assert got.as_numpy().tolist() == pytest.approx(stats.zscore(values, ddof=1).tolist(), rel=1e-12)
+    assert got.undo().as_numpy().tolist() == values
+
+
+@pytest.mark.parametrize("when_tied, method", [("share the best place", "min"), ("share the average place", "average"),
+                                               ("no gaps", "dense"), ("in table order", "first")])
+def test_13_turn_into_ranks_is_pandas_rank(when_tied, method, capsys):
+    import pandas as pd
+
+    values = [3.0, 5, 8, 5, 2, 9]
+    got = sdata.number_list(values).turn_into_ranks(when_tied=when_tied)
+    want = pd.Series(values).rank(method=method, ascending=False)
+    assert got.as_numpy().tolist() == pytest.approx(want.tolist())
+
+
+# ---------------------------------------------------------------- 14. find_middle_range(interval=)
+def test_14_find_middle_range_takes_interval_and_still_percent(capsys):
+    from scipy import stats
+
+    distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+    got = distribution.find_middle_range(interval=90).as_numpy()
+    assert got.tolist() == pytest.approx([stats.norm.ppf(0.05, 50, 10), stats.norm.isf(0.05, 50, 10)], rel=1e-12)
+    old = distribution.find_middle_range(percent=90).as_numpy()
+    assert old.tolist() == got.tolist() and "interval" in capsys.readouterr().out
