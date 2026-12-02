@@ -2835,18 +2835,20 @@ BASIS['table.fit_distribution_to distribution="generalised pareto"'] = _b(
 
 # ---- Small additions (S3c-4)
 BASIS["table.find_percentile_of weights="] = _b(
-    "Frequency weights (weight_kind=\"frequency\"): each row counts as often as its whole-number weight, the rows "
-    "repeated and the usual linear rule used, as R quantile(rep(x, w)) and Hmisc::wtd.quantile(normwt = FALSE).",
-    "weight_kind=\"analytic\" for sampling weights or precisions; test_method= as without weights.",
-    "Repeating the rows keeps the one rule of the unweighted word (Hyndman & Fan 1996, type 7), so weights of 1 change "
-    "nothing; NumPy's own weights= offers only the inverted CDF, a step, which gives another answer even with all "
-    "weights 1. No study fixes how frequency weights enter a sample quantile; this follows the packages named.",
+    "One rule for every weight, whole or decimal (owner's decision 2026-12-02): the weighted inverted CDF, NumPy "
+    "percentile(weights=, method=\"inverted_cdf\"), as R survey::svyquantile(qrule = \"math\"); weights of 2 and 2.0001 "
+    "give nearly the same answer.",
+    "weight_kind=\"frequency\": each row counts as often as its whole-number weight, the rows repeated and the usual "
+    "rule used (any test_method=), as R quantile(rep(x, w)) and Hmisc::wtd.quantile(normwt = FALSE).",
+    "One rule avoids a jump between whole and decimal weights. NumPy's weights= offers only the inverted CDF, a step, "
+    "which gives another answer than the unweighted linear rule even with all weights 1; repeating the rows "
+    "(weight_kind=\"frequency\") keeps the unweighted rule (Hyndman & Fan 1996, type 7).",
     ("hyndman1996",), "P3",
-    "Weights that are not whole numbers are refused (pointing to weight_kind=\"analytic\"), as are negative weights "
-    "and more than 10 million repeated rows; rows with an empty cell are skipped with a note.", "convention")
+    "With weight_kind=\"frequency\", weights that are not whole numbers are refused, as are more than 10 million "
+    "repeated rows; negative weights are refused; rows with an empty cell are skipped with a note.", "convention")
 BASIS['table.find_percentile_of weight_kind="analytic"'] = _b(
     "The weighted inverted CDF (NumPy percentile(weights=, method=\"inverted_cdf\")), the rule of R "
-    "survey::svyquantile(qrule = \"math\").",
+    "survey::svyquantile(qrule = \"math\"); the default for every weight.",
     "weight_kind=\"frequency\" (whole-number weights, any test_method=).",
     "For sampling weights the population quantile is read from the weighted distribution function (Lumley 2004, the "
     "survey package; Hyndman & Fan 1996, definition 1); it is the only rule NumPy offers with weights.",
@@ -2854,8 +2856,8 @@ BASIS['table.find_percentile_of weight_kind="analytic"'] = _b(
     "test_method= other than the inverted CDF is refused with analytic weights; NumPy older than 2.0 is refused.",
     "convention")
 BASIS["table.find_median_of weights="] = _b(
-    "As find_percentile_of(weights=) at 50 %: frequency weights repeat the rows.",
-    "weight_kind=\"analytic\".",
+    "As find_percentile_of(weights=) at 50 %: one rule for every weight, the weighted inverted CDF.",
+    "weight_kind=\"frequency\" (the rows repeated).",
     "As table.find_percentile_of weights=.", ("hyndman1996",), "P3", "As table.find_percentile_of weights=.",
     "convention")
 BASIS['table.find_correlation_between show="covariance"'] = _b(

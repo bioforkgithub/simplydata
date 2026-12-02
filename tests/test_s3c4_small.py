@@ -48,15 +48,16 @@ def test_frequency_weights_repeat_the_rows(capsys):
     t = sdata.table(WEIGHTED)
     rows = np.repeat(WEIGHTED["length"], WEIGHTED["n"])
     for percent in (10, 50, 90):
-        assert t.find_percentile_of("length", percent, weights="n") == pytest.approx(np.percentile(rows, percent))
-    assert t.find_median_of("length", weights="n") == pytest.approx(np.median(rows))
+        assert t.find_percentile_of("length", percent, weights="n", weight_kind="frequency") == pytest.approx(
+            np.percentile(rows, percent))
+    assert t.find_median_of("length", weights="n", weight_kind="frequency") == pytest.approx(np.median(rows))
     out = capsys.readouterr().out
     assert "frequency weights" in out and "quantile(rep(x, w)" in out
 
 
 def test_the_design_values_of_frequency_weights():
     t = sdata.table(WEIGHTED)  # R quantile(rep(x, w)) and Hmisc::wtd.quantile(x, w) give 2.1, 3.1 and 9.4
-    got = [t.find_percentile_of("length", p, weights="n") for p in (10, 50, 90)]
+    got = [t.find_percentile_of("length", p, weights="n", weight_kind="frequency") for p in (10, 50, 90)]
     assert got == pytest.approx([2.1, 3.1, 9.4])
 
 
@@ -64,13 +65,14 @@ def test_weights_of_one_change_nothing():
     frame = pd.DataFrame({"x": [1.0, 2, 3, 4, 10], "one": 1})
     t = sdata.table(frame)
     for percent in (5, 30, 50, 77):
-        assert t.find_percentile_of("x", percent, weights="one") == pytest.approx(np.percentile(frame["x"], percent))
+        assert t.find_percentile_of("x", percent, weights="one", weight_kind="frequency") == pytest.approx(
+            np.percentile(frame["x"], percent))
 
 
 def test_frequency_weights_keep_method():
     t = sdata.table(WEIGHTED)
     rows = np.repeat(WEIGHTED["length"], WEIGHTED["n"])
-    assert t.find_percentile_of("length", 30, weights="n", test_method=6) == pytest.approx(
+    assert t.find_percentile_of("length", 30, weights="n", weight_kind="frequency", test_method=6) == pytest.approx(
         np.percentile(rows, 30, method="weibull"))
 
 
@@ -91,8 +93,8 @@ def test_analytic_weights_are_numpys_weighted_inverted_cdf(capsys):
 
 def test_weighted_percentile_for_each_group():
     result = sdata.table(WEIGHTED).find_percentile_of("length", 90, weights="n", for_each_group_in="site").as_pandas()
-    for site, rows in WEIGHTED.groupby("site"):
-        expected = np.percentile(np.repeat(rows["length"], rows["n"]), 90)
+    for site, rows in WEIGHTED.groupby("site"):  # one weighted rule (owner's decision 2026-12-02): NumPy's inverted CDF
+        expected = np.percentile(rows["length"], 90, weights=rows["n"], method="inverted_cdf")
         assert result.loc[result["site"] == site, "length"].item() == pytest.approx(expected)  # D7: keeps its name
 
 
@@ -101,13 +103,13 @@ def test_weighted_percentile_skips_empty_cells(capsys):
     frame.loc[0, "n"] = np.nan
     got = sdata.table(frame).find_percentile_of("length", 50, weights="n")
     kept = frame.dropna()
-    assert got == pytest.approx(np.percentile(np.repeat(kept["length"], kept["n"].astype(int)), 50))
+    assert got == pytest.approx(np.percentile(kept["length"], 50, weights=kept["n"], method="inverted_cdf"))
     assert "1 row with an empty cell" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("options, words", [
     (dict(weights="n", weight_kind="analytic", test_method=8), "test_method= cannot be changed"),
-    (dict(weight_kind="analytic"), "goes with weights="),
+    (dict(weight_kind="frequency"), "goes with weights="),
     (dict(weights="n", interval=95), "do not go together"),
     (dict(weights="length"), "column other than"),
     (dict(weights="n", weight_kind="precision"), "weight_kind"),

@@ -67,6 +67,12 @@ What a Python programmer guesses from one word now works on its sibling words to
 - `compare_average_to(["marks", "sleep"], [60, 8])` runs the one-sample Hotelling's T-squared test (statsmodels
   `test_mvmean`): one number for each column; rows with an empty cell are left out with a note; `sides=` and the
   one-column options stop kindly. Owner's decision 2026-12-02 (Hotelling T2).
+- Weighted median and percentile now use one rule for all weights (NumPy inverted_cdf, as R survey); answers with
+  whole-number weights can differ slightly from 0.2. `find_median_of(weights=)` and `find_percentile_of(weights=)`
+  read every weight, whole or decimal, with NumPy `percentile(weights=, method="inverted_cdf")` (as R
+  `survey::svyquantile(qrule = "math")`), so weights of 2 and 2.0001 give nearly the same answer;
+  `weight_kind="frequency"`, chosen on purpose, still repeats each row as often as its whole-number weight (and
+  keeps `test_method=`). Owner's decision 2026-12-02 (one weighted rule).
 - `interval=90` sets the level of the intervals on `compare_averages_of`, `compare_average_to` and
   `compare_before_and_after` (as on `compare_risks`): the difference or average (SciPy `confidence_interval(confidence_level=)`; R `BSDA::z.test(conf.level =)`),
   the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent

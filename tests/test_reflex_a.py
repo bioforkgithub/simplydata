@@ -392,14 +392,14 @@ def test_decimal_weights_are_taken_by_median_and_percentile(fast, capsys):
     x, w, n = frame["length"].to_numpy(), frame["w"].to_numpy(), frame["n"].to_numpy()
     want = float(np.percentile(x, 90, weights=w, method="inverted_cdf"))
     assert table.find_percentile_of("length", 90, weights="w") == pytest.approx(want, rel=1e-12)
-    assert "decimal weights" in capsys.readouterr().out
+    assert "one rule for every weight" in capsys.readouterr().out  # since the one-rule decision (was: a note)
     assert table.find_median_of("length", weights="w") == pytest.approx(
         float(np.percentile(x, 50, weights=w, method="inverted_cdf")), rel=1e-12)
     assert table.find_median_of("length", weights="w") == table.find_median_of("length", weights="w",
                                                                                  weight_kind="analytic")
-    # whole numbers: the rows repeated, as before
+    # whole numbers: the same rule since the owner's decision of 2026-12-02 (one weighted rule)
     assert table.find_percentile_of("length", 90, weights="n") == pytest.approx(
-        float(np.percentile(np.repeat(x, n), 90)), rel=1e-12)
+        float(np.percentile(x, 90, weights=n, method="inverted_cdf")), rel=1e-12)
     grouped = table.find_median_of("length", weights="w", for_each_group_in="site").as_pandas()
     for site, part in frame.groupby("site"):
         assert grouped.loc[grouped["site"] == site, "length"].item() == pytest.approx(
@@ -1121,3 +1121,25 @@ def test_compare_average_to_a_list_stops_kindly(value, options, said):
     with pytest.raises(sdata.SimplydataError) as stop:
         table.compare_average_to(["marks", "sleep"], value, **options)
     assert said in str(stop.value)
+
+
+# ---------------------------------------------------------------- owner's decision 2026-12-02: one weighted rule
+@pytest.mark.parametrize("fast", ENGINES)
+def test_weights_of_2_and_2_0001_give_nearly_the_same_median_and_percentile(fast):
+    import numpy as np
+    import pandas as pd
+
+    frame = pd.DataFrame({"x": [1.0, 4.0, 2.0, 8.0, 5.0, 3.0], "w": [2.0, 1.0, 2.0, 1.0, 1.0, 2.0]})
+    close = frame.assign(w=frame["w"].where(frame["w"] != 2.0, 2.0001))
+    with sdata.hide_answer_lines():
+        whole, nearly = sdata.table(frame, fast=fast), sdata.table(close, fast=fast)
+        assert whole.find_median_of("x", weights="w") == pytest.approx(nearly.find_median_of("x", weights="w"))
+        assert whole.find_percentile_of("x", 30, weights="w") == pytest.approx(
+            nearly.find_percentile_of("x", 30, weights="w"))
+        assert whole.find_median_of("x", weights="w") == pytest.approx(
+            float(np.percentile(frame["x"], 50, weights=frame["w"], method="inverted_cdf")), rel=1e-12)
+        # weight_kind="frequency", chosen on purpose, still repeats the rows
+        assert whole.find_median_of("x", weights="w", weight_kind="frequency") == pytest.approx(
+            float(np.median(np.repeat(frame["x"], frame["w"].astype(int)))), rel=1e-12)
+    with pytest.raises(sdata.SimplydataError, match="must be whole numbers"):
+        nearly.find_median_of("x", weights="w", weight_kind="frequency")

@@ -4575,8 +4575,8 @@ LESSONS = [
             "real, and how big is it?",
             "Every summary skips empty cells and says how many it skipped. find_summary_of can also show "
             '"variance", "standard error", "confidence interval", "range" and "interquartile range".',
-            'More: find_percentile_of("price", 90, weights="count") and find_median_of(..., weights="count") count '
-            'each row as often as its weight (weight_kind="analytic" for sampling weights); '
+            'More: find_percentile_of("price", 90, weights="count") and find_median_of(..., weights="count") weigh '
+            'each row by its weight (NumPy\'s weighted rule; weight_kind="frequency" repeats each row instead); '
             'find_correlation_between("hours", "marks", "height", show="covariance") gives the covariances, the '
             "correlations with units.",
         ],
