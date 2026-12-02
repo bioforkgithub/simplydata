@@ -229,8 +229,8 @@ class SummaryWords(SummaryCore):
     def find_correlation_with(self, other_numbers=None, test_method="pearson", show="r"):
         """How strongly these numbers and other numbers go up or down together, from -1 to 1.
 
-        hours = sdata.number_list([1, 2, 3, 4, 5])
-        hours.find_correlation_with(sdata.number_list([50, 55, 61, 70, 68]))
+        numbers = sdata.number_list([1, 2, 3, 4, 5])
+        numbers.find_correlation_with(sdata.number_list([50, 55, 61, 70, 68]))
         The numbers version of table.find_correlation_between (reflex names #12, approved by Manish 2026-12-02):
         the same test_method= ("pearson", "spearman", "kendall") and show= ("r", "result table"), and the same
         parents (SciPy pearsonr, spearmanr, kendalltau). The two lists are paired by position, so they need the same

@@ -1408,7 +1408,7 @@ HELP_EXAMPLES = {
                                      'smallest = sdata.frequency_filter(keep_below=10, time_step=0.005, '
                                      'find_steepness_for={"loss_at": 20})',
                                      'analog = sdata.frequency_filter(keep_between=[1, 5], continuous_time=True)',
-                                     'analog.table(form="poles and zeros")']),
+                                     'analog.turn_into_table(form="poles and zeros")']),
     "draw_sticks": _ex("weather", 'chart.draw_sticks(x="month_number", y="rain", colour="city")', "draw_sticks"),
     "draw_autocorrelation_bars": "\n".join(['import simplydata as sdata', 'table = sdata.table(sdata.get_example("visitors"))', 'table.keep_rows_where("museum", is_equal_to="Harbour Museum")', 'chart = table.start_chart()', 'chart.draw_autocorrelation_bars("visitors", sorted_by="month")', 'chart.save("autocorrelation_bars.png")']),
     "draw_cross_correlation_bars": _ex("sensor", 'chart.draw_cross_correlation_bars("signal", "vibration", sorted_by="time", rows_back=20)', "draw_cross_correlation_bars"),

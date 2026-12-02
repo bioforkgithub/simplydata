@@ -180,14 +180,14 @@ def test_margins_match_r(capsys, needs_control):
 
 
 def test_poles_zeros_stability_gain(s1, capsys):
-    got = frame(s1.poles())
+    got = frame(s1.find_poles())
     # R: control::pole(s1); control::damp(s1)$zeta, $omegan
     assert sorted(got["imaginary part"]) == pytest.approx([-2, 2])
     assert got["real part"].tolist() == pytest.approx([-1, -1])
     assert got["distance from 0"].tolist() == pytest.approx([5 ** 0.5] * 2, rel=1e-12)  # R: Mod(control::pole(s1))
     assert got["damping ratio"].tolist() == pytest.approx([0.447213595499958] * 2, rel=1e-12)
     assert got["natural frequency"].tolist() == pytest.approx([5 ** 0.5] * 2, rel=1e-12)
-    assert len(frame(s1.zeros())) == 0
+    assert len(frame(s1.find_zeros())) == 0
     assert s1.check_if_stable() is True
     assert s1.find_steady_gain() == pytest.approx(0.2)  # R: control::dcgain(s1)
     assert sdata.system("1 / (s - 1)").check_if_stable() is False
@@ -221,7 +221,7 @@ def test_in_steps_matches_r(s1, capsys):
 def test_joining_systems_matches_r(s1, capsys):
     other = sdata.system("(s + 1) / (s + 3)")
     assert s1.add_feedback()._den == pytest.approx([1, 2, 6])  # R: control::feedback(s1, 1)$den
-    joined = s1.then(other)  # R: control::series(s1, tf(c(1, 1), c(1, 3)))
+    joined = s1.feed_into(other)  # R: control::series(s1, tf(c(1, 1), c(1, 3)))
     assert joined._num == pytest.approx([1, 1]) and joined._den == pytest.approx([1, 5, 11, 15])
     both = s1.add(sdata.system("(s + 1) / (s**2 + 3*s + 2)"))
     # R by hand (control::parallel fails when the orders differ): pracma::polyadd(polymul(...), ...)
@@ -232,19 +232,19 @@ def test_joining_systems_matches_r(s1, capsys):
     assert s1.add_feedback(other=2)._den == pytest.approx([1, 2, 7])  # the spelling before the name review
     assert "Side by side, outputs added (in parallel)" in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="same kind"):
-        s1.then(s1.turn_into_steps(time_step=0.1))
+        s1.feed_into(s1.turn_into_steps(time_step=0.1))
 
 
 def test_tables_of_a_system(s1):
-    tf = frame(s1.table())
+    tf = frame(s1.turn_into_table())
     assert tf["power of s"].tolist() == [2, 1, 0] and tf["denominator"].tolist() == [1, 2, 5]
     assert tf["numerator"].tolist() == [0, 0, 1]
-    ss = frame(s1.table(form="state space"))
+    ss = frame(s1.turn_into_table(form="state space"))
     # R: control::tf2ss(s1): A = [-2 -5; 1 0], B = [1; 0], C = [0 1]
     assert ss[ss["matrix"] == "A"]["value"].tolist() == pytest.approx([-2, -5, 1, 0])
     assert ss[ss["matrix"] == "B"]["value"].tolist() == pytest.approx([1, 0])
     assert ss[ss["matrix"] == "C"]["value"].tolist() == pytest.approx([0, 1])
-    pz = frame(s1.table(form="poles and zeros"))
+    pz = frame(s1.turn_into_table(form="poles and zeros"))
     assert pz["kind"].tolist() == ["pole", "pole", "gain"]
     assert pz["real part"].tolist() == pytest.approx([-1, -1, 1])
     assert sorted(pz["imaginary part"]) == pytest.approx([-2, 0, 2])
@@ -263,7 +263,7 @@ def test_system_in_steps_matches_r(capsys):
     assert got["phase (degrees)"].tolist() == pytest.approx([-5.71333635003828, -46.4198445563431,
                                                              -113.144914437539], rel=1e-10)
     # R: Mod(log(0.9 + 0i) / 0.1) (as control::damp for a system in steps)
-    assert frame(d.poles())["natural frequency"].tolist() == pytest.approx([1.05360515657826], rel=1e-12)
+    assert frame(d.find_poles())["natural frequency"].tolist() == pytest.approx([1.05360515657826], rel=1e-12)
     with pytest.raises(SimplydataError, match="highest frequency"):
         d.find_frequency_response(between=[1, 100])
 
@@ -294,31 +294,31 @@ def test_system_charts(s1, tmp_path):
     import matplotlib
 
     matplotlib.use("Agg")
-    bode = s1.chart(between=[0.1, 10])
+    bode = s1.draw_chart(between=[0.1, 10])
     fig = bode._render()
     axes = [ax for sub in fig.subfigs for ax in sub.axes]
     assert len(axes) == 2 and axes[0].get_xscale() == "log"
-    step = s1.chart(show="step", until=6)
+    step = s1.draw_chart(show="step", until=6)
     line = step._render().axes[0].get_lines()[0]
     assert line.get_xdata()[-1] == pytest.approx(6)
     assert line.get_ydata()[-1] == pytest.approx(frame(s1.find_step_response(until=6))["output"].iloc[-1])
-    pz = s1.chart(show="poles and zeros")._render().axes[0]
+    pz = s1.draw_chart(show="poles and zeros")._render().axes[0]
     offsets = pz.collections[0].get_offsets()
     assert sorted(offsets[:, 1]) == pytest.approx([-2, 2])
     assert pz.get_xlabel() == "real part" and pz.get_ylabel() == "imaginary part"
-    nyquist = s1.chart(show="nyquist")._render().axes[0]
+    nyquist = s1.draw_chart(show="nyquist")._render().axes[0]
     assert nyquist.get_lines()[0].get_xdata()[0] == pytest.approx(0.2, rel=1e-3)
-    s1.chart(show="impulse").save(str(tmp_path / "impulse.png"))
+    s1.draw_chart(show="impulse").save(str(tmp_path / "impulse.png"))
     s1.turn_into_steps(time_step=0.1).draw_chart(show="pole-zero").save(str(tmp_path / "pz.png"))  # accepted spelling
-    s1.chart(unit="cycles per second")._render()
+    s1.draw_chart(unit="cycles per second")._render()
     with pytest.raises(SimplydataError, match="show"):
-        s1.chart(show="sideways")
+        s1.draw_chart(show="sideways")
     with pytest.raises(SimplydataError, match='between= goes with show="bode"'):
-        s1.chart(show="step", between=[0.1, 10])
+        s1.draw_chart(show="step", between=[0.1, 10])
     with pytest.raises(SimplydataError, match="until= goes with"):
-        s1.chart(show="nyquist", until=5)
+        s1.draw_chart(show="nyquist", until=5)
     with pytest.raises(SimplydataError, match="unit= goes with"):
-        s1.chart(show="poles and zeros", unit="hertz")
+        s1.draw_chart(show="poles and zeros", unit="hertz")
 
 
 def test_other_names_on_a_system(s1):
