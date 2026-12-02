@@ -569,19 +569,19 @@ ENTRIES += [
              "group. " + SENTENCE,
     ),
     Entry(
-        word="table.check_if_random_order",
+        word="table.check_random_order",
         data="growth",
         ours="""
             table = sdata.get_example("growth")
             table.keep_rows_where("country", is_equal_to="Applia")
-            table.check_if_random_order("forest")
+            table.check_random_order("forest")
         """,
         code={"statsmodels": """
             import pandas as pd
             import numpy as np
             from statsmodels.sandbox.stats.runs import Runs
             df = pd.read_csv("growth.csv")
-            # check_if_random_order("forest"), Applia's 13 rows in table order
+            # check_random_order("forest"), Applia's 13 rows in table order
             x = df.loc[df["country"] == "Applia", "forest"].dropna().to_numpy(dtype=float)
             middle = np.median(x)
             above = x[x != middle] > middle                       # (1)
@@ -904,13 +904,13 @@ ENTRIES += [
              "give the predictive values by Bayes' rule, without intervals.",
     ),
     Entry(
-        word="table.agreement_between",
+        word="table.find_agreement_between",
         data="made-up",
         ours="""
             ratings = {"nurse": ["mild", "mild", "moderate", "moderate", "severe", "severe", "mild", "moderate"],
                        "doctor": ["mild", "moderate", "moderate", "moderate", "moderate", "moderate", "mild", "mild"]}
             table = sdata.table(ratings)
-            table.agreement_between("nurse", "doctor")
+            table.find_agreement_between("nurse", "doctor")
         """,
         code={"statsmodels": """
             import numpy as np
@@ -918,7 +918,7 @@ ENTRIES += [
             from statsmodels.stats.inter_rater import cohens_kappa
             nurse = pd.Series(["mild", "mild", "moderate", "moderate", "severe", "severe", "mild", "moderate"])
             doctor = pd.Series(["mild", "moderate", "moderate", "moderate", "moderate", "moderate", "mild", "mild"])
-            # agreement_between("nurse", "doctor"): the doctor never says "severe"
+            # find_agreement_between("nurse", "doctor"): the doctor never says "severe"
             seen = sorted(set(nurse) | set(doctor))
             counts = pd.crosstab(nurse, doctor).reindex(index=seen, columns=seen, fill_value=0).to_numpy()  # (1)
             res = cohens_kappa(counts, wt=None)                                   # (2)
@@ -938,16 +938,16 @@ ENTRIES += [
              "would give, and says that agreement is not correlation.",
     ),
     Entry(
-        word="table.agreement_between",
+        word="table.find_agreement_between",
         option="columns of numbers",
         data="clinic",
         ours="""
             table = sdata.get_example("clinic")
-            table.agreement_between("device_a", "device_b")
+            table.find_agreement_between("device_a", "device_b")
         """,
         code={
             "R": """
-                # agreement_between("device_a", "device_b")
+                # find_agreement_between("device_a", "device_b")
                 i <- irr::icc(cbind(a, b), model = "twoway", type = "agreement",     # (1)
                               unit = "single")                                       # (2)
                 list(value = i$value, low = i$lbound, high = i$ubound, f = i$Fvalue, p = i$p.value)
@@ -971,15 +971,15 @@ ENTRIES += [
              "the form is always named. test_method=\"lin\" gives Lin's concordance correlation (R DescTools::CCC()).",
     ),
     Entry(
-        word="table.limits_of_agreement",
+        word="table.find_limits_of_agreement",
         data="clinic",
         ours="""
             table = sdata.get_example("clinic")
-            table.limits_of_agreement("device_a", "device_b")
+            table.find_limits_of_agreement("device_a", "device_b")
         """,
         code={
             "R": """
-                # limits_of_agreement("device_a", "device_b")
+                # find_limits_of_agreement("device_a", "device_b")
                 s <- BlandAltmanLeh::bland.altman.stats(a, b, conf.int = 0.95)       # (1)
                 k <- DescTools::CCC(a, b, conf.level = 0.95)$rho.c                    # (2)
                 list(mean = s$mean.diffs, lower = s$lower.limit, upper = s$upper.limit,
@@ -1008,15 +1008,15 @@ ENTRIES += [
              "close enough is a question for the field. chart.draw_difference_dots() draws it.",
     ),
     Entry(
-        word="table.reliability_of",
+        word="table.find_reliability_of",
         data="clinic",
         ours="""
             table = sdata.get_example("clinic")
-            table.reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
+            table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
         """,
         code={
             "R": """
-                # reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
+                # find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
                 # x: the five item columns, one row per person
                 a <- psych::alpha(as.data.frame(x), check.keys = FALSE)               # (1)
                 f <- psych::alpha.ci(a$total$raw_alpha, n.obs = nrow(x), n.var = ncol(x),
@@ -1077,7 +1077,7 @@ ENTRIES += [
         compare="chart",
         check=("dots", "lines", "labels"),
         choices=("the limits of agreement come from R, with the standard deviation on n - 1, as "
-                 "table.limits_of_agreement() gives them.",
+                 "table.find_limits_of_agreement() gives them.",
                  "statsmodels draws the dots and the average difference; sd_limit=0 leaves out its own limits, whose "
                  "standard deviation uses n."),
         python_note="statsmodels mean_diff_plot draws the dots, but its limits use n in the standard deviation and "

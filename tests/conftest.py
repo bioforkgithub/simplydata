@@ -371,7 +371,7 @@ R_ENTRY_POINTS = {
     ("table/accuracy_words.py", "roc_engine"), ("table/accuracy_words.py", "compare_accuracy"),
     ("table/risk_words.py", "_prop_test_one_sided"), ("table/agreement_words.py", "_icc"),
     ("table/agreement_words.py", "_krippendorff"), ("table/agreement_words.py", "_ccc"),
-    ("table/agreement_words.py", "limits_of_agreement"), ("table/agreement_words.py", "reliability_of"),
+    ("table/agreement_words.py", "find_limits_of_agreement"), ("table/agreement_words.py", "find_reliability_of"),
     ("words/agreement_charts.py", "_roc_points"), ("words/agreement_charts.py", "draw_trade_off_curve"),
     ("words/agreement_charts.py", "_draw_difference_dots"), ("words/agreement_charts.py", "draw_difference_dots"),
     ("table/stat_tests.py", "_z_test"), ("table/stat_tests.py", "_trend_test"), ("table/stat_tests.py", "_counts_engine"),

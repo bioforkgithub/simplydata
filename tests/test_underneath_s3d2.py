@@ -11,7 +11,7 @@ from simplydata._underneath import UNDERNEATH, Entry, causal
 from simplydata._underneath.check import check_entry
 
 KEYS = ["table.compare_balanced_groups_of", 'table.compare_balanced_groups_of test_method="matching"',
-        'table.compare_risks show="attributable fractions"', "table.rate_of standard_population=",
+        'table.compare_risks show="attributable fractions"', "table.find_rate_of standard_population=",
         "table.compare_rates standard_rates=", "table.explain through=", "table.compare_averages_of period=",
         'table.find_correlation_between empty_cells="multiple imputation"']
 

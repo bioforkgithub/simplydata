@@ -220,7 +220,7 @@ class SurvivalMoreWords:
         "days", "weeks", "months" or "years") and "event": 1 when event_date= came first (on or before the
         others), else 0. An empty to_date= or event_date= means the row was still followed, up to until=.
         time= and event= name the new columns (here they name columns to be made, not columns that are there);
-        give the same names to rate_of, find_survival_over_time and explain_survival next.
+        give the same names to find_rate_of, find_survival_over_time and explain_survival next.
         A week is 7 days, a month 30.4375 days and a year 365.25 days (as R Epi cal.yr() and Stata
         stset scale(365.25)). Rows whose event_date= is before from_date= had the event already (prevalent
         cases): their new cells stay empty, and the note names them.

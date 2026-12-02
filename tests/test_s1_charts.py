@@ -127,7 +127,7 @@ def test_forest_plot_says_which_level_it_drew(capsys):
 
 
 def test_forest_plot_of_rates_and_shift():
-    rates = sdata.table(sdata.get_example("clinic")).rate_of("infections", time="patient_days", for_each_group_in="ward")
+    rates = sdata.table(sdata.get_example("clinic")).find_rate_of("infections", time="patient_days", for_each_group_in="ward")
     chart = rates.start_chart()
     chart.draw_forest_plot(x="rate", y="group")
     dots = next(ln for ln in chart._render().axes[0].lines if ln.get_marker() == "o")

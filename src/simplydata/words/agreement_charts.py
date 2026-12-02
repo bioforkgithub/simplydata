@@ -334,13 +334,13 @@ class AgreementChartWords:
         chart.draw_difference_dots(first="device_a", second="device_b")
 
         One dot per row: along, the average of the two measurements; up, first minus second. The
-        names are those of table.limits_of_agreement(first, second). The solid
+        names are those of table.find_limits_of_agreement(first, second). The solid
         line is the average difference (does one read higher?), the dashed lines the limits of
         agreement, within which 95 % of the differences lie (average plus and minus 1.96
         standard deviations), each with its 95 % interval shaded. The dots and the average come
         from statsmodels mean_diff_plot, the limits and their intervals from R
         BlandAltmanLeh::bland.altman.stats() (simplydata[r]), the same as
-        table.limits_of_agreement(...).
+        table.find_limits_of_agreement(...).
         colour="red" draws the dots in that colour (one colour; the lines stay grey).
         """
         from .._r import need_r

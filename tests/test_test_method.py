@@ -29,7 +29,7 @@ TEST_METHOD_WORDS = [
     "table.compare_averages_of", "table.compare_each_pair_of", "table.compare_before_and_after",
     "table.compare_average_to", "table.compare_counts_of", "table.compare_shape_to",
     "table.add_adjusted_p_value_column", "table.compare_spreads_of", "table.compare_matched_columns",
-    "sdata.compare_averages", "sdata.compare_counts", "table.compare_balanced_groups_of", "table.agreement_between",
+    "sdata.compare_averages", "sdata.compare_counts", "table.compare_balanced_groups_of", "table.find_agreement_between",
     "table.fit_line", "table.fit_formula", "table.find_best_power_of", "sdata.find_where_smallest",
     "sdata.find_where_biggest", "sdata.solve", "table.explain", "table.check_model_of",
     "table.find_columns_that_predict", "table.add_clusters", "table.compare_profiles_of",
