@@ -34,6 +34,9 @@ Tests: tests/test_reflex_b.py.
 - **`chart.draw_sticks(transparency=0.5)`** makes the sticks and their dots see-through, as the other `draw_` words do.
 - **`sideways=True` on `draw_boxes`, `draw_violins` and `draw_histogram`** lays them down, as on `draw_bars`:
   seaborn's own boxes, violins and histogram bars, drawn with `orient="h"` (histplot `y=`).
+- **`transparency=` on `draw_curve`, `draw_smooth_line`, `draw_event_lines`, `draw_forest_plot`, `draw_funnel_plot`,
+  `fit_line`, `fit_curve`, `fit_formula`, `fit_distribution` and `fit_dose_response`**, as on the other `draw_` words
+  (matplotlib alpha = 1 - transparency on the lines, curves and marks they draw).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

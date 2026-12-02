@@ -257,3 +257,53 @@ def test_draw_histogram_lies_down_with_sideways():
     assert ax.get_xlabel() == "count" and ax.get_ylabel() == "marks"
     with pytest.raises(SimplydataError, match="sideways=True lays the bars of one column down"):
         sdata.chart(school).draw_histogram(x="marks", y="hours", sideways=True)
+
+
+# ---------------------------------------------------------------- chart siblings alike: transparency= on the rest (R2)
+def _dots():
+    return sdata.chart(sdata.get_example("school")).draw_dots(x="hours", y="marks")
+
+
+def _results():
+    import pandas as pd
+
+    return pd.DataFrame({"study": ["A", "B", "C", "all"], "estimate": [0.2, 0.5, -0.1, 0.25],
+                         "estimate 95 % CI low": [-0.1, 0.1, -0.5, 0.05], "estimate 95 % CI high": [0.5, 0.9, 0.3, 0.45],
+                         "standard error": [0.15, 0.2, 0.2, 0.1], "row kind": ["study", "study", "study", "combined"]})
+
+
+@pytest.mark.parametrize("name, make", [
+    ("fit_line", lambda: _dots().fit_line(transparency=0.25)),
+    ("fit_curve", lambda: _dots().fit_curve(transparency=0.25)),
+    ("fit_formula", lambda: _dots().fit_formula("marks = a + b * hours", transparency=0.25)),
+    ("draw_smooth_line", lambda: _dots().draw_smooth_line(transparency=0.25)),
+    ("draw_smooth_line spline", lambda: _dots().draw_smooth_line(test_method="spline", smoothness=0.5,
+                                                                 transparency=0.25)),
+    ("draw_curve", lambda: sdata.chart(sdata.get_example("school")).draw_curve("y = x ** 2", between=[0, 3],
+                                                                               transparency=0.25)),
+    ("fit_distribution", lambda: sdata.chart(sdata.get_example("school")).draw_histogram(x="marks", show="density")
+     .fit_distribution("normal", transparency=0.25)),
+])
+def test_fitted_lines_and_curves_take_transparency(name, make):
+    ax = _panel(make())
+    assert ax.lines and ax.lines[-1].get_alpha() == pytest.approx(0.75)  # matplotlib alpha = 1 - transparency
+
+
+def test_event_lines_forest_and_funnel_take_transparency():
+    import pandas as pd
+
+    ax = _panel(sdata.chart(sdata.get_example("school")).draw_event_lines(x="hours", transparency=0.25))
+    assert ax.collections[0].get_alpha() == pytest.approx(0.75)
+    plain = _results().drop(columns="row kind")
+    ax = _panel(sdata.chart(plain).draw_forest_plot(x="estimate", y="study", transparency=0.25))
+    assert ax.lines[0].get_alpha() == pytest.approx(0.75)  # the dots of the results
+    assert all(c.get_alpha() == pytest.approx(0.75) for c in ax.collections)  # their interval lines
+    ax = _panel(sdata.chart(pd.DataFrame(_results())).draw_funnel_plot(transparency=0.25))
+    assert ax.collections[0].get_alpha() == pytest.approx(0.75)  # the studies
+
+
+@pytest.mark.parametrize("word", ["fit_line", "fit_curve", "fit_formula", "fit_distribution", "fit_dose_response",
+                                  "draw_smooth_line"])
+def test_fit_words_check_transparency_as_the_draw_words(word):
+    with pytest.raises(SimplydataError, match=r"transparency= in \.%s\(\) should be a number from 0" % word):
+        getattr(_dots(), word)(transparency=2)

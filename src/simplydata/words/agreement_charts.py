@@ -177,7 +177,7 @@ COMBINED = ("combined", "combined in subgroup")
 
 
 def _draw_forest(ctx, x, y, low, high, level, line_at, ratios, colour=None, thickness=None, others=(),
-                 line_given=False, size=None):
+                 line_given=False, size=None, transparency=None):
     ax = ctx.ax
     kinds = KIND in ctx.data.columns
     extra = [c for c in ([KIND] if kinds else []) + ([size] if size else []) if c not in (y, x, low, high)]
@@ -193,27 +193,30 @@ def _draw_forest(ctx, x, y, low, high, level, line_at, ratios, colour=None, thic
     hi = pd.to_numeric(rows[high], errors="coerce").to_numpy(dtype=float)
     where = np.arange(len(rows))[::-1]  # the first row at the top, as in a table
     c = default_colour(ctx.settings, colour)
+    alpha = opacity(transparency)  # transparency=: the results, not the line of no effect
     if not kinds and size is None:
         ax.errorbar(est, where, xerr=[est - np.where(np.isnan(lo), est, lo), np.where(np.isnan(hi), est, hi) - est],
-                    fmt="o", color=c, ecolor=c, capsize=3, elinewidth=thickness or 1.5, markersize=6)
+                    fmt="o", color=c, ecolor=c, capsize=3, elinewidth=thickness or 1.5, markersize=6, alpha=alpha)
     else:
         kind = rows[KIND].to_numpy(dtype=object) if kinds else np.array(["study"] * len(rows), dtype=object)
         study = kind == "study"
         both = ~np.isnan(lo) & ~np.isnan(hi)
-        ax.hlines(where[study & both], lo[study & both], hi[study & both], color=c, linewidth=thickness or 1.5)
+        ax.hlines(where[study & both], lo[study & both], hi[study & both], color=c, linewidth=thickness or 1.5,
+                  alpha=alpha)
         if size is not None:
             weight = pd.to_numeric(rows[size], errors="coerce").to_numpy(dtype=float)
             biggest = np.nanmax(weight[study]) if np.any(study & ~np.isnan(weight)) else 1.0
             area = np.where(np.isnan(weight), 20.0, 20.0 + 180.0 * weight / biggest)  # [D] marker size only
         else:
             area = np.full(len(rows), 40.0)
-        ax.scatter(est[study], where[study], s=area[study], marker="s" if kinds else "o", color=c, zorder=3)
+        ax.scatter(est[study], where[study], s=area[study], marker="s" if kinds else "o", color=c, zorder=3,
+                   alpha=alpha)
         for i in np.flatnonzero(np.isin(kind, COMBINED) & both):
             ax.fill([lo[i], est[i], hi[i], est[i]], [where[i], where[i] + 0.3, where[i], where[i] - 0.3], color=c,
-                    zorder=3)
+                    zorder=3, alpha=alpha)
         for i in np.flatnonzero((kind == "prediction interval") & both):
             ax.plot([lo[i], hi[i]], [where[i], where[i]], color=c, linewidth=1, linestyle="-", marker="|",
-                    markersize=8)
+                    markersize=8, alpha=alpha)
     ax.axvline(line_at, color="grey", linestyle="--", linewidth=1)
     ax.set_yticks(where)
     ax.set_yticklabels([str(v) for v in rows[y]])
@@ -236,7 +239,7 @@ def _plain_log_axis(ax):
     ax.xaxis.set_minor_formatter(ticker.FormatStrFormatter("%g"))
 
 
-def _draw_funnel(ctx, x, y, centre, on_log, ratios, colour=None):
+def _draw_funnel(ctx, x, y, centre, on_log, ratios, colour=None, transparency=None):
     from scipy import stats
 
     ax = ctx.ax
@@ -244,7 +247,7 @@ def _draw_funnel(ctx, x, y, centre, on_log, ratios, colour=None):
     est = rows[x].to_numpy(dtype=float)
     se = rows[y].to_numpy(dtype=float)
     c = default_colour(ctx.settings, colour)
-    ax.scatter(est, se, color=c, s=30, zorder=3)
+    ax.scatter(est, se, color=c, s=30, zorder=3, alpha=opacity(transparency))  # transparency=: the studies
     top = float(np.max(se))
     # the pseudo 95 % limits: SciPy's 95 % interval around the combined effect (lognorm when the effects were combined
     # on the log scale); drawn on the axis of the same scale they are straight lines, so the ends are enough
@@ -355,7 +358,8 @@ class AgreementChartWords:
                          transparency=transparency)
 
     @friendly(renamed={"ratios": "log_scale"})
-    def draw_forest_plot(self: _Same, x="estimate", y=None, line_at=None, log_scale=None, colour=None, thickness=None, size=None) -> _Same:
+    def draw_forest_plot(self: _Same, x="estimate", y=None, line_at=None, log_scale=None, colour=None, thickness=None, size=None,
+                         transparency=None) -> _Same:
         """Many results with their intervals, one line each (a forest plot).
         chart.draw_forest_plot(x="difference", y="group 1")   (on a result table, such as compare_each_pair_of's)
 
@@ -368,6 +372,7 @@ class AgreementChartWords:
         On the result of table.combine_studies (it has a "row kind" column) the studies are squares, the
         combined effects diamonds and the prediction interval a thin line: chart.draw_forest_plot(x="estimate",
         y="study", size="weight %") sizes each square by the study's weight (size= as on draw_dots).
+        transparency=0.5 makes the results half see-through (0 is solid), as the other draw_ words do.
         """
         example = 'chart.draw_forest_plot(x="estimate", y="measure")'
         if not isinstance(x, str) or not isinstance(y, str):
@@ -416,13 +421,16 @@ class AgreementChartWords:
         if isinstance(line_at, bool) or not isinstance(line_at, (int, float)):
             raise SimplydataError("line_at= needs a number, such as line_at=0 or line_at=1.")
         thickness = check_thickness("draw_forest_plot", thickness)
+        transparency = check_transparency("draw_forest_plot", transparency)
         self._need_axes("draw_forest_plot")
         return self._add("draw_forest_plot", "draw", _draw_forest, x=x, y=y, low=low, high=high, level=level,
                          line_at=float(line_at), ratios=ratios, colour=colour, thickness=thickness,
-                         others=others, line_given=line_given, size=size)
+                         others=others, line_given=line_given, size=size,
+                         **({} if transparency is None else {"transparency": transparency}))
 
     @friendly(renamed={"color": "colour"})
-    def draw_funnel_plot(self: _Same, x="estimate", y="standard error", log_scale=None, colour=None) -> _Same:
+    def draw_funnel_plot(self: _Same, x="estimate", y="standard error", log_scale=None, colour=None,
+                         transparency=None) -> _Same:
         """A funnel plot: each study's effect against its standard error, to look for small-study effects.
 
         chart.draw_funnel_plot(x="estimate", y="standard error")   (on the result of table.combine_studies)
@@ -433,8 +441,10 @@ class AgreementChartWords:
         studies and chance are others. Ratios are drawn on a log scale (log_scale= chooses). The
         tests are in combine_studies' printout (Peters' or Egger's test, and trim and fill), from
         10 studies. Other names: funnel, funnel_plot, draw_funnel (R metafor funnel()).
+        transparency=0.5 makes the dots of the studies half see-through (0 is solid), as the other draw_ words do.
         """
         example = 'chart.draw_funnel_plot(x="estimate", y="standard error")'
+        transparency = check_transparency("draw_funnel_plot", transparency)
         data = self._data
         if KIND in data.columns and (data[KIND] == "meta-regression").any():
             raise SimplydataError(".draw_funnel_plot() needs one combined effect; a meta-regression (using=) has none. "
@@ -468,4 +478,4 @@ class AgreementChartWords:
               "corner suggest small-study effects, which are not proof of publication bias.")
         self._need_axes("draw_funnel_plot")
         return self._add("draw_funnel_plot", "draw", _draw_funnel, x=x, y=y, centre=centre, on_log=on_log, ratios=ratios,
-                         colour=colour)
+                         colour=colour, **({} if transparency is None else {"transparency": transparency}))
