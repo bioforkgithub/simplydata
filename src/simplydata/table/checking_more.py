@@ -1003,11 +1003,45 @@ def manova(words, columns, for_each):
           "table.add_adjusted_p_value_column() on the p-values.")
     if p >= 0.05:
         print("A large p-value does not show that there is no difference, only that the data cannot tell.")
-    rows = [{"term": f"{for_each} ({stats_names[name]})", "statistic name": name, "statistic": float(table.loc[name, "Value"]),
-             "F": float(table.loc[name, "F Value"]), "degrees of freedom 1": float(table.loc[name, "Num DF"]),
-             "degrees of freedom 2": float(table.loc[name, "Den DF"]), "p-value": float(table.loc[name, "Pr > F"])}
+    eta = _manova_eta(safe, Y, groups, order)
+    if eta is None:
+        print("Note: the effect size (partial eta-squared from Pillai's trace) needs R (pip install \"simplydata[r]\" "
+              "and R with the effectsize package); the test above does not.")
+    else:
+        print(f"Effect size: partial eta-squared {_num(eta)} from Pillai's trace, the share of the differences in all "
+              "the columns together that the groups explain (R effectsize::eta_squared() on the manova).")
+    print('"approximate F" is the F that the p-value comes from (each statistic turned into an F, as R prints '
+          '"approx F").')
+    # the one-column test's columns (reflex names #3, approved by Manish 2026-12-02); four rows, Pillai first
+    what = f'{named} together in each "{for_each}" ({", ".join(order)})'
+    rows = [{"test": "MANOVA", "what it compares": what, "statistic name": name,
+             "statistic": float(table.loc[name, "Value"]), "approximate F": float(table.loc[name, "F Value"]),
+             "degrees of freedom 1": float(table.loc[name, "Num DF"]),
+             "degrees of freedom 2": float(table.loc[name, "Den DF"]), "p-value": float(table.loc[name, "Pr > F"]),
+             "effect size name": "share of the differences in all the columns explained by the groups (partial "
+                                 "eta-squared from Pillai's trace)" if name == "Pillai's trace" else None,
+             "effect size": (math.nan if eta is None else eta) if name == "Pillai's trace" else math.nan}
             for name in ("Pillai's trace", "Wilks' lambda", "Hotelling-Lawley trace", "Roy's greatest root")]
     return _new_rows_table(words, rows)
+
+
+def _manova_eta(safe, Y, groups, order):
+    """Partial eta-squared of a MANOVA from Pillai's trace: R effectsize::eta_squared() on stats::manova() itself;
+    None without R."""
+    from .._r import RMissing, r_call
+
+    values = {name: Y[:, i] for i, name in enumerate(safe.values())}
+    values["g"] = np.array(groups, dtype=object)
+    values["lv"] = np.array(order, dtype=object)
+    code = (f"d <- data.frame({', '.join(safe.values())}, g = factor(g, levels = lv)); "
+            f"m <- stats::manova(cbind({', '.join(safe.values())}) ~ g, data = d); "
+            "e <- effectsize::eta_squared(m, partial = TRUE, verbose = FALSE); list(eta = e$Eta2_partial)")
+    try:
+        out = r_call(code, packages=("effectsize",), what="Partial eta-squared (R effectsize::eta_squared())",
+                     python_note="statsmodels has no eta-squared for a MANOVA", **values)
+    except RMissing:
+        return None
+    return float(np.atleast_1d(out["eta"])[0])
 
 
 def box_m(words, columns, for_each):

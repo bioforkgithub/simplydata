@@ -378,7 +378,7 @@ def test_manova_matches_r_summary_manova(needs_r, capsys):
               g=iris["Species"].to_numpy(object))
     first = result.as_pandas().iloc[0]
     assert first["statistic"] == pytest.approx(float(found["pillai"][0]), rel=1e-10)
-    assert first["F"] == pytest.approx(float(found["f"][0]), rel=1e-10)
+    assert first["approximate F"] == pytest.approx(float(found["f"][0]), rel=1e-10)
     assert first["degrees of freedom 2"] == float(found["df2"][0])
     assert "Pillai's trace" in printed
 
