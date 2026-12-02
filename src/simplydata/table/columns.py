@@ -1693,7 +1693,7 @@ class ColumnWords:
 
     @friendly(others={"q": "into_equal_groups"})
     def add_group_column(self: _Same, name=None, from_column=None, cut_at=None, names=None, rules=None, otherwise=None,
-                         into_equal_groups=None, into_equal_steps=None) -> _Same:
+                         into_equal_groups=None, into_equal_steps=None, for_each_group_in=None) -> _Same:
         """Add a column that puts each row into a group, like turning marks into grades.
 
         Two ways. With numbers: cut_at= says where one group ends and the next begins; names=
@@ -1718,20 +1718,30 @@ class ColumnWords:
         pd.cut(marks, 4), Polars cut with those edges): the edges are printed, and a value on an edge goes into the
         lower group, as pandas does. The groups are 0 to 3 (pandas labels=False), or the names in names=:
           table.add_group_column("band", from_column="marks", into_equal_steps=4)
+        for_each_group_in= makes the equal groups (or steps) inside each group, as the other add_ words do (pandas
+        df.groupby("subject")["marks"].transform(lambda s: pd.qcut(s, 4, labels=False))):
+          table.add_group_column("quarter", from_column="marks", into_equal_groups=4, for_each_group_in="subject")
         """
         step = "add_group_column"
+        if for_each_group_in is not None and into_equal_groups is None and into_equal_steps is None:
+            raise SimplydataError("for_each_group_in= goes with into_equal_groups= or into_equal_steps=, which cut each "
+                                  "group on its own; cut_at= and rules= are the same in every group.\nFor example: "
+                                  'table.add_group_column("quarter", from_column="marks", into_equal_groups=4, '
+                                  'for_each_group_in="subject")   (with sdata.get_example("marks"))')
         if into_equal_steps is not None:
             if into_equal_groups is not None or rules is not None or cut_at is not None or otherwise is not None:
                 raise SimplydataError("into_equal_steps= makes its own cut points, so leave out into_equal_groups=, "
                                       "cut_at=, rules= and otherwise=.\nFor example: table.add_group_column(\"band\", "
                                       "from_column=\"marks\", into_equal_steps=4)   (with sdata.get_example(\"marks\"))")
-            return self._equal_groups(name, from_column, into_equal_steps, names, same_width=True)
+            return self._equal_groups(name, from_column, into_equal_steps, names, same_width=True,
+                                      for_each_group_in=for_each_group_in)
         if into_equal_groups is not None:
             if rules is not None or cut_at is not None or otherwise is not None:
                 raise SimplydataError("into_equal_groups= makes its own cut points, so leave out cut_at=, rules= and "
                                       "otherwise=.\nFor example: table.add_group_column(\"quarter\", from_column="
                                       "\"marks\", into_equal_groups=4)   (with sdata.get_example(\"marks\"))")
-            return self._equal_groups(name, from_column, into_equal_groups, names)
+            return self._equal_groups(name, from_column, into_equal_groups, names,
+                                      for_each_group_in=for_each_group_in)
         example = ('For example: table.add_group_column("grade", from_column="marks", '
                    'cut_at=[40, 60, 80], names=["D", "C", "B", "A"])   (with sdata.get_example("marks"))')
         self._check_new_name(name, step)
@@ -1772,9 +1782,11 @@ class ColumnWords:
         expr = nw.when(~col.is_null()).then(expr)
         return self._put_column(name, expr, f'add group column "{name}" from {from_column} (cut at {list(cut_at)})')
 
-    def _equal_groups(self, name, from_column, n, names, same_width=False):
+    def _equal_groups(self, name, from_column, n, names, same_width=False, for_each_group_in=None):
         """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 0..n-1 or names=.
-        same_width=True: into_equal_steps=n, pandas pd.cut(x, n), steps of the same width."""
+        same_width=True: into_equal_steps=n, pandas pd.cut(x, n), steps of the same width.
+        for_each_group_in= (reflex sweep, 2026-12-02): the same cut inside each group, as pandas
+        df.groupby(keys)[column].transform(lambda s: pd.qcut(s, n, labels=False))."""
         step = "add_group_column"
         option = "into_equal_steps" if same_width else "into_equal_groups"
         example = (f'For example: table.add_group_column("{"band" if same_width else "quarter"}", from_column="marks", '
@@ -1784,50 +1796,52 @@ class ColumnWords:
             raise SimplydataError(f"{option}= needs from_column= with one column name.\n{example}")
         self._need_columns(from_column)
         self._need_numbers(from_column, step=step)
+        keys = self._group_keys(for_each_group_in, example)
+        if from_column in keys:
+            raise SimplydataError(f'"{from_column}" is the column to cut, so it cannot also make the groups.')
         if isinstance(n, bool) or not isinstance(n, int) or n < 2:
             raise SimplydataError(f"{option}= is how many groups to make: a whole number, 2 or more.\n{example}")
         if names is not None and (not isinstance(names, (list, tuple)) or len(names) != n
                                   or not all(isinstance(v, str) for v in names)):
             raise SimplydataError(f"names= needs {n} group names in quotes, one for each group, smallest values "
                                   f"first.\n{example}")
-        values = self._frame[from_column].to_native()
-        filled = int(len(values) - self._frame[from_column].null_count())
-        if filled < n:
-            raise SimplydataError(f'"{from_column}" has {filled} filled cells, too few for {n} groups.')
         labels = list(names) if names is not None else list(range(n))  # pandas labels=False: from 0
         # one parent for both engines: pandas qcut (Polars qcut makes empty groups where pandas refuses, and its
         # replacement bin_quantiles cuts at data values), so a Polars table gets the very same groups and cut points
         import pandas as pd
 
         series = self._frame[from_column].to_pandas().astype("float64")
-        if same_width:  # pandas pd.cut(marks, 4): 4 steps of the same width over the range
-            if series.dropna().nunique() < 2:
-                raise SimplydataError(f'"{from_column}" has one value only, so it has no range to cut into steps.')
-            found, edges = pd.cut(series, n, labels=labels, retbins=True)
-            values = [None if pd.isna(v) else (int(v) if names is None else str(v)) for v in found.astype(object)]
-            if self._frame.implementation.is_polars():
-                import polars as pl
 
-                groups = pl.Series(name, values, dtype=pl.Int64 if names is None else pl.String)
-            else:
-                groups = pd.Series(values, name=name, dtype="Int64" if names is None else object)
-                if names is None and not groups.isna().any():
-                    groups = groups.astype("int64")
-            frame = self._frame.with_columns(nw.from_native(groups, series_only=True).alias(name))
-            low, high = float(series.min()), float(series.max())
-            shown = ", ".join(f"{float(c):g}" for c in edges[1:-1])
-            print(f'"{name}" puts each row into one of {n} steps of the same width ({(high - low) / n:g}) from '
-                  f'{low:g} to {high:g} of "{from_column}", cut at {shown} (a value on a cut point goes into the lower '
-                  "group; pandas pd.cut, which also widens the range by 0.1 % so the smallest value is inside).")
-            return self._finish(name, frame, f'add group column "{name}" from {from_column} ({n} equal steps)')
-        try:
-            found, edges = pd.qcut(series, n, labels=labels, retbins=True)  # pandas pd.qcut(marks, 4)
-        except ValueError as error:  # duplicate edges: the parent's refusal, said in words below
-            raise SimplydataError(
-                f'"{from_column}" has too many equal values to cut it into {n} groups of about equal size (two cut '
-                f"points would be the same value). Make fewer groups, such as into_equal_groups={max(2, n - 1)}, or "
-                f"give cut_at= yourself.\n({str(error).splitlines()[0]})") from None
-        cuts = list(edges[1:-1])
+        def cut(part, where=""):
+            """pandas pd.cut / pd.qcut of one part of the column: (the group of each row, the cut points)."""
+            filled = int(part.notna().sum())
+            if filled < n:
+                raise SimplydataError(f'"{from_column}"{where} has {filled} filled cells, too few for {n} groups.')
+            if same_width:  # pandas pd.cut(marks, 4): 4 steps of the same width over the range
+                if part.dropna().nunique() < 2:
+                    raise SimplydataError(f'"{from_column}"{where} has one value only, so it has no range to cut into '
+                                          "steps.")
+                return pd.cut(part, n, labels=labels, retbins=True)
+            try:
+                return pd.qcut(part, n, labels=labels, retbins=True)  # pandas pd.qcut(marks, 4)
+            except ValueError as error:  # duplicate edges: the parent's refusal, said in words below
+                raise SimplydataError(
+                    f'"{from_column}"{where} has too many equal values to cut it into {n} groups of about equal size '
+                    f"(two cut points would be the same value). Make fewer groups, such as into_equal_groups="
+                    f"{max(2, n - 1)}, or give cut_at= yourself.\n({str(error).splitlines()[0]})") from None
+
+        if keys:
+            found = pd.Series([None] * len(series), dtype=object)
+            per_group = []
+            parts = self._frame.select(*keys).to_pandas().reset_index(drop=True)
+            for key, rows in parts.groupby(keys, sort=False, dropna=False).indices.items():
+                key = key if isinstance(key, tuple) else (key,)
+                said = ", ".join("(empty)" if pd.isna(k) else str(k) for k in key)
+                got, edges = cut(series.iloc[rows].reset_index(drop=True), f" in the group {said}")
+                found.iloc[rows] = got.astype(object).to_numpy()
+                per_group.append((said, edges))
+        else:
+            found, edges = cut(series)
         values = [None if pd.isna(v) else (int(v) if names is None else str(v)) for v in found.astype(object)]
         if self._frame.implementation.is_polars():
             import polars as pl
@@ -1838,10 +1852,29 @@ class ColumnWords:
             if names is None and not groups.isna().any():
                 groups = groups.astype("int64")
         frame = self._frame.with_columns(nw.from_native(groups, series_only=True).alias(name))
-        shown = ", ".join(f"{float(c):g}" for c in cuts)
-        print(f'"{name}" puts each row into one of {n} groups with about the same number of rows, by "{from_column}", '
-              f"cut at {shown} (a value on a cut point goes into the lower group).")
-        return self._finish(name, frame, f'add group column "{name}" from {from_column} ({n} equal groups)')
+        what = f"{n} equal steps" if same_width else f"{n} equal groups"
+        if keys:
+            label = ", ".join(keys)
+            kind = "steps of the same width" if same_width else "groups with about the same number of rows"
+            parent = "pd.cut" if same_width else "pd.qcut"
+            print(f'"{name}" puts each row into one of {n} {kind} by "{from_column}", within each group of {label} '
+                  f"(pandas groupby().transform({parent}); a value on a cut point goes into the lower group). The cut "
+                  "points:")
+            for said, edges in per_group[:10]:
+                print(f"  {said}: " + ", ".join(f"{float(c):g}" for c in edges[1:-1]))
+            if len(per_group) > 10:
+                print(f"  ... and {len(per_group) - 10} more groups")
+            return self._finish(name, frame, f'add group column "{name}" from {from_column} ({what} in each {label})')
+        shown = ", ".join(f"{float(c):g}" for c in edges[1:-1])
+        if same_width:
+            low, high = float(series.min()), float(series.max())
+            print(f'"{name}" puts each row into one of {n} steps of the same width ({(high - low) / n:g}) from '
+                  f'{low:g} to {high:g} of "{from_column}", cut at {shown} (a value on a cut point goes into the lower '
+                  "group; pandas pd.cut, which also widens the range by 0.1 % so the smallest value is inside).")
+        else:
+            print(f'"{name}" puts each row into one of {n} groups with about the same number of rows, by '
+                  f'"{from_column}", cut at {shown} (a value on a cut point goes into the lower group).')
+        return self._finish(name, frame, f'add group column "{name}" from {from_column} ({what})')
 
     def _group_by_rules(self, name, rules, otherwise):
         example = ('For example: table.add_group_column("result", rules={"marks >= 80": "top", "marks >= 50": "pass"}, '

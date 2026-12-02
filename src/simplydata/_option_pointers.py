@@ -197,6 +197,10 @@ OPTION_POINTERS = {
                                                          "lowess frac=0.3)")],
     # ---------------------------------------------------------------- NumPy and SciPy
     "axis": [(None, ("in_each",), 'in_each="column" (NumPy axis=0) or in_each="row" (axis=1)')],
+    # reflex sweep (2026-12-02): block summaries take over= a named direction; a grid's rows and columns are in_each=
+    "over": [(("find_average", "find_median", "find_total", "find_smallest", "find_biggest",
+               "find_standard_deviation", "find_percentile"), ("in_each",),
+              'in_each="column" for one answer per column (NumPy axis=0) or in_each="row" for one per row (axis=1)')],
     "delimiter": [(None, ("separator",), 'separator=";"')],
     "sep": [(None, ("separator",), 'separator=";"')],
     "comments": [(None, ("skip_lines_starting_with",), 'skip_lines_starting_with="#"')],

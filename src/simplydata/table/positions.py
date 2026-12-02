@@ -132,17 +132,20 @@ class PositionWords:
             after_hint="to turn the table upside down use table.reverse_rows()", other_hint=self._row_hint,
         )
 
-    def _keep_positions_in_groups(self, positions, to, step_size, for_each):
-        """keep_rows_by_position(..., for_each_group_in=): the positions counted inside each group."""
-        word = "keep_rows_by_position"
-        example = 'table.keep_rows_by_position([0, 2], for_each_group_in="name")   (with sdata.get_example("marks"))'
-        keys = self._for_each(word, for_each, None, 'table.keep_rows_by_position([0, 2], for_each_group_in="name")')
+    def _keep_positions_in_groups(self, positions, to, step_size, for_each, remove=False):
+        """keep_rows_by_position(..., for_each_group_in=): the positions counted inside each group. remove=True is
+        remove_rows_by_position(..., for_each_group_in=) (reflex sweep, 2026-12-02): the other rows stay, as pandas
+        df.drop(df.groupby(...).nth([...]).index)."""
+        word = "remove_rows_by_position" if remove else "keep_rows_by_position"
+        verb = "Removed" if remove else "Kept"
+        example = f'table.{word}([0, 2], for_each_group_in="name")   (with sdata.get_example("marks"))'
+        keys = self._for_each(word, for_each, None, f'table.{word}([0, 2], for_each_group_in="name")')
         given = _flat_positions(positions)
         if any(isinstance(p, str) and p.strip().lower() == "last" for p in given):
             raise SimplydataError('"last" differs from group to group. For the last row of each group write '
-                                  'table.keep_rows_by_position(-1, for_each_group_in="name") or '
-                                  'table.keep_last_rows(1, for_each_group_in="name"); to="last" goes to the end of '
-                                  "each group.\nFor example:  " + example)
+                                  f'table.{word}(-1, for_each_group_in="name")'
+                                  + ("" if remove else ' or table.keep_last_rows(1, for_each_group_in="name")')
+                                  + '; to="last" goes to the end of each group.\nFor example:  ' + example)
         place = self._place_in_group(keys)
         largest = int(place.max()) + 1 if len(place) else 0
         picked = read_positions(
@@ -158,18 +161,31 @@ class PositionWords:
             front = place.to_numpy()
             sizes = front + back + 1
             chosen = {int(s): _positions_in_group(given, positions, to, step_size, int(s)) for s in set(sizes.tolist())}
-            keep = np.array([int(p) in chosen[int(s)] for p, s in zip(front, sizes)], dtype=bool)
+            keep = np.array([(int(p) in chosen[int(s)]) != remove for p, s in zip(front, sizes)], dtype=bool)
             new = self._frame.filter(nw.new_series("_keep_", keep, nw.Boolean, backend=self._frame.implementation))
+            self._not_every_row(word, new, example)
             said = _said_positions(positions, to, step_size)
-            print(f"Kept {said} of each group of {label}, negative positions counted from the end of each group as "
-                  f"pandas groupby().nth() does ({len(new)} of {_rows(len(self._frame))}; {groups} "
+            print(f"{verb} {said} of each group of {label}, negative positions counted from the end of each group as "
+                  f"pandas groupby().nth() does ({self._of_rows(new, remove)}; {groups} "
                   f"group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
-            return self._change(f"keep {said} of each group of {', '.join(keys)}", new)
+            return self._change(f"{'remove' if remove else 'keep'} {said} of each group of {', '.join(keys)}", new)
         wanted = [int(i) for i in (picked.indices if isinstance(picked.indices, range) else picked.array())]
-        new = self._frame.with_columns(place).filter(nw.col(place.name).is_in(wanted)).drop(place.name)
-        print(f"Kept {picked.words()} of each group of {label} ({len(new)} of {_rows(len(self._frame))}; "
+        chosen = nw.col(place.name).is_in(wanted)
+        new = self._frame.with_columns(place).filter(~chosen if remove else chosen).drop(place.name)
+        self._not_every_row(word, new, example)
+        print(f"{verb} {picked.words()} of each group of {label} ({self._of_rows(new, remove)}; "
               f"{groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
-        return self._change(f"keep {picked.short_words()} of each group of {', '.join(keys)}", new)
+        return self._change(f"{'remove' if remove else 'keep'} {picked.short_words()} of each group of "
+                            f"{', '.join(keys)}", new)
+
+    def _not_every_row(self, word, new, example):
+        if word.startswith("remove") and not len(new) and len(self._frame):
+            raise SimplydataError("That would remove every row. Keep at least one.\nFor example:  " + example)
+
+    def _of_rows(self, new, remove) -> str:
+        """"5 of 54 rows" kept, or removed."""
+        total = len(self._frame)
+        return f"{total - len(new) if remove else len(new)} of {_rows(total)}"
 
     def _columns_picked(self, step: str, positions, to, step_size, example: str):
         return read_positions(
@@ -212,16 +228,22 @@ class PositionWords:
         return self._change(f"keep {picked.short_words()}", new)
 
     @friendly
-    def remove_rows_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
+    def remove_rows_by_position(self: _Same, positions=None, to=None, step=None, for_each_group_in=None,
+                                **conditions) -> _Same:
         """Remove rows by their position, counting from 0 as in Python: a run, every n-th row, or a list.
 
         table = sdata.get_example("marks")
         table.remove_rows_by_position([12, 40])
         The opposite of keep_rows_by_position, with the same positions: remove_rows_by_position(0)
         removes the first row (a second header read as data), (1, step=2) every 2nd row.
+        for_each_group_in= counts the positions inside each group, as keep_rows_by_position does, and removes
+        those rows (pandas df.drop(df.groupby("name").nth(0).index)):
+          table.remove_rows_by_position(0, for_each_group_in="name")   each child's first row goes
         """
         example = 'table.remove_rows_by_position([12, 40])   (with sdata.get_example("marks"))'
         self._no_conditions("remove_rows_by_position", positions, conditions)
+        if for_each_group_in is not None:
+            return self._keep_positions_in_groups(positions, to, step, for_each_group_in, remove=True)
         picked = self._rows_picked("remove_rows_by_position", positions, to, step, example)
         total = len(self._frame)
         if len(picked) == total:

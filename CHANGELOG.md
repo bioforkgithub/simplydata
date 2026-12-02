@@ -21,6 +21,16 @@ Tests: tests/test_reflex_b.py.
   goes on.
 - **`numbers.take_function(order=1)` with an option but no function name stops** with an example, instead of
   printing the list of functions and leaving the option unused.
+- **`for_each_group_in=` where the siblings take it**: `show_first_rows` and `show_last_rows` show (and give back)
+  the rows `keep_first_rows` / `keep_last_rows` keep in each group (pandas `groupby().head()` / `tail()`);
+  `remove_rows_by_position` removes the positions counted inside each group, the opposite of
+  `keep_rows_by_position(for_each_group_in=)`; `add_group_column(into_equal_groups=` or `into_equal_steps=)` cuts
+  each group on its own (pandas `groupby().transform(pd.qcut)` / `pd.cut`).
+- **`grid.find_average(over=...)`** (and the other grid summaries) point to `in_each="column"` or `in_each="row"`.
+- **A list where one column was taken**: `keep_biggest_rows` and `keep_smallest_rows` take `by=["marks", "hours"]`,
+  the next column breaking ties (pandas `nlargest(n, columns=[...])` / `nsmallest`);
+  `show_rows_with_outliers` and `remove_rows_with_outliers` take a list of columns, a row counting when any of them
+  is an outlier, each column judged on its own limits.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

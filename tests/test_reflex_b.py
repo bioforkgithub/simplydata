@@ -108,3 +108,88 @@ def test_take_function_with_an_option_and_no_name_stops():
     with pytest.raises(SimplydataError, match="zzz_not_an_option=") as found:
         _numbers().take_function(zzz_not_an_option=1)
     assert 'numbers.take_function("bessel J", order=1)' in str(found.value)
+
+
+# ---------------------------------------------------------------- siblings alike: for_each_group_in= (R2)
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("word, keep, parent", [("show_first_rows", "keep_first_rows", "head"),
+                                                ("show_last_rows", "keep_last_rows", "tail")])
+def test_show_first_and_last_rows_take_for_each_group_in(fast, word, keep, parent, capsys):
+    table = _school(fast)
+    shown = getattr(table, word)(2, for_each_group_in="class")
+    df = table.as_pandas()
+    expected = getattr(df.groupby("class", sort=False, dropna=False), parent)(2)  # pandas groupby().head(2)
+    assert shown.as_pandas().reset_index(drop=True).equals(expected.reset_index(drop=True))
+    assert str(expected.index[0]) in capsys.readouterr().out  # each row shown with its place in the whole table
+    assert len(table) == 180  # the table itself does not change
+    kept = getattr(_school(fast), keep)(2, for_each_group_in="class")
+    assert kept.as_pandas().equals(shown.as_pandas())
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_remove_rows_by_position_takes_for_each_group_in(fast):
+    table = _school(fast)
+    df = table.as_pandas()
+    expected = df.drop(df.groupby("class", sort=False, dropna=False).nth([0, -1]).index).reset_index(drop=True)
+    table.remove_rows_by_position([0, -1], for_each_group_in="class")
+    assert table.as_pandas().equals(expected)
+    table = _school(fast)
+    expected = df.drop(df.groupby("class", sort=False, dropna=False).nth([1, 2]).index).reset_index(drop=True)
+    table.remove_rows_by_position(1, to=2, for_each_group_in="class")
+    assert table.as_pandas().equals(expected)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("option, parent", [("into_equal_groups", "qcut"), ("into_equal_steps", "cut")])
+def test_add_group_column_takes_for_each_group_in(fast, option, parent):
+    import pandas as pd
+
+    table = _school(fast)
+    df = table.as_pandas()
+    expected = df.groupby("class")["marks"].transform(lambda s: getattr(pd, parent)(s, 3, labels=False))
+    table.add_group_column("g", from_column="marks", for_each_group_in="class", **{option: 3})
+    assert table.as_pandas()["g"].tolist() == expected.astype(int).tolist()
+    with pytest.raises(SimplydataError, match="into_equal_groups="):
+        _school(fast).add_group_column("g", from_column="marks", cut_at=[50], names=["low", "high"],
+                                       for_each_group_in="class")
+
+
+# ---------------------------------------------------------------- one or many: a list where the siblings take one (R4)
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("word, parent", [("keep_biggest_rows", "nlargest"), ("keep_smallest_rows", "nsmallest")])
+def test_keep_biggest_and_smallest_rows_take_a_list_for_ties(fast, word, parent):
+    import pandas as pd
+
+    table = _school(fast)
+    df = table.as_pandas()
+    expected = getattr(df, parent)(7, columns=["marks", "hours"], keep="first").reset_index(drop=True)
+    getattr(table, word)(7, by=["marks", "hours"])
+    assert table.as_pandas().equals(expected)
+    grouped = _school(fast)
+    getattr(grouped, word)(2, by=["marks", "hours"], for_each_group_in="class")
+    expected = pd.concat([getattr(part, parent)(2, columns=["marks", "hours"], keep="first")
+                          for _, part in df.groupby("class")]).reset_index(drop=True)
+    assert grouped.as_pandas().equals(expected)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_rows_with_outliers_take_a_list_of_columns(fast):
+    def outliers(values):  # Tukey's rule, quartiles as NumPy and pandas quantile() give them
+        q1, q3 = values.quantile(0.25), values.quantile(0.75)
+        return (values < q1 - 1.5 * (q3 - q1)) | (values > q3 + 1.5 * (q3 - q1))
+
+    table = _school(fast)
+    df = table.as_pandas()
+    flagged = outliers(df["marks"]) | outliers(df["days_absent"])
+    assert flagged.any() and not outliers(df["marks"]).equals(flagged)
+    shown = table.show_rows_with_outliers(["marks", "days_absent"])
+    assert shown.as_pandas().equals(df[flagged].reset_index(drop=True))
+    table.remove_rows_with_outliers(["marks", "days_absent"])
+    assert table.as_pandas().equals(df[~flagged].reset_index(drop=True))
+
+
+# ---------------------------------------------------------------- a sibling's option points to this word's own (R2)
+def test_grid_summaries_point_over_to_in_each():
+    grid = sdata.number_grid([[1, 2], [3, 4]])
+    with pytest.raises(SimplydataError, match='In simplydata this is in_each="column"'):
+        grid.find_average(over="rows")
