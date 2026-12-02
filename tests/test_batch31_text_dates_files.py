@@ -368,10 +368,10 @@ def test_renamed_options_give_the_same_answer_with_a_note(capsys):
                                       [[0, 1], [1, 0]], other_first=True).as_numpy())
     old_filter = sdata.frequency_filter(keep_below=3, analog=True)
     new_filter = sdata.frequency_filter(keep_below=3, continuous_time=True)
-    pd.testing.assert_frame_equal(old_filter.poles().as_pandas(), new_filter.poles().as_pandas())
+    pd.testing.assert_frame_equal(old_filter.find_poles().as_pandas(), new_filter.find_poles().as_pandas())
     found_old = sdata.frequency_filter(keep_below=10, time_step=0.005, find_order_for={"loss_at": 20})
     found_new = sdata.frequency_filter(keep_below=10, time_step=0.005, find_steepness_for={"loss_at": 20})
-    pd.testing.assert_frame_equal(found_old.poles().as_pandas(), found_new.poles().as_pandas())
+    pd.testing.assert_frame_equal(found_old.find_poles().as_pandas(), found_new.find_poles().as_pandas())
     curve = sdata.curve_through_points(x=[0, 5, 10, 20], y=[8.1, 7.9, 6.2, 5.0])
     assert curve.show_pieces(basis="bernstein").get_column_names() == \
         curve.show_pieces(written_as="bernstein").get_column_names()

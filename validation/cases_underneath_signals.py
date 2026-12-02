@@ -368,7 +368,7 @@ def cases(Case):
              "closed form (no data)", "closed form",
              ours="""
                  f = sdata.frequency_filter(keep_below=10, time_step=0.005)
-                 t, g = f.table(), f.frequency_response(between=[10, 20], how_many=2)
+                 t, g = f.turn_into_table(), f.find_frequency_response(between=[10, 20], how_many=2)
                  {"b0": t.get_cell_at(row=0, column="numerator"), "a1": t.get_cell_at(row=1, column="denominator"),
                   "a4": t.get_cell_at(row=4, column="denominator"), "gain at 10": g.get_cell_at(row=0, column="gain"),
                   "numerator total / denominator total": t.get_column("numerator").find_total()
@@ -526,16 +526,16 @@ def cases(Case):
         # ---- systems: no data, closed forms and R control
         Case("sdata.system", "2 / (2 s^2 + 4 s + 10) is written as 1 / (s^2 + 2 s + 5)", "closed form (no data)", "closed form",
              ours="""
-                 t = sdata.system("2 / (2*s**2 + 4*s + 10)").table()
+                 t = sdata.system("2 / (2*s**2 + 4*s + 10)").turn_into_table()
                  {"top": t.get_cell_at(row=2, column="numerator"), "s": t.get_cell_at(row=1, column="denominator"),
                   "constant": t.get_cell_at(row=2, column="denominator")}
              """,
              published={"top": (1.0, 1e-15, CLOSED_FORM), "s": (2.0, 1e-15, CLOSED_FORM),
                         "constant": (5.0, 1e-15, CLOSED_FORM)}),
-        Case("system.step_response", "1 / (s^2 + 2 s + 5): the step response against its closed form",
+        Case("system.find_step_response", "1 / (s^2 + 2 s + 5): the step response against its closed form",
              "closed form (no data)", "closed form",
              ours="""
-                 r = sdata.system("1 / (s**2 + 2*s + 5)").step_response(until=10)
+                 r = sdata.system("1 / (s**2 + 2*s + 5)").find_step_response(until=10)
                  {"at time 10 / 199 x 31": r.get_cell_at(row=31, column="output"),
                   "at time 10": r.get_cell_at(row=199, column="output")}
              """,
@@ -548,10 +548,10 @@ def cases(Case):
                  {"at time 10 / 199 x 31": y[31], "at time 10": y[199]}
              """, parent_label="SciPy signal.step", parent_tolerance=1e-12,
              note="SciPy's step response solves the system numerically, so it agrees with the formula to about 1e-8."),
-        Case("system.impulse_response", "1 / (s^2 + 2 s + 5): the impulse response against its closed form",
+        Case("system.find_impulse_response", "1 / (s^2 + 2 s + 5): the impulse response against its closed form",
              "closed form (no data)", "closed form",
              ours="""
-                 r = sdata.system("1 / (s**2 + 2*s + 5)").impulse_response(until=10)
+                 r = sdata.system("1 / (s**2 + 2*s + 5)").find_impulse_response(until=10)
                  {"at time 10 / 199 x 31": r.get_cell_at(row=31, column="output"),
                   "at time 10": r.get_cell_at(row=199, column="output")}
              """,
@@ -563,10 +563,10 @@ def cases(Case):
                  t, y = signal.impulse(signal.lti([1], [1, 2, 5]), T=np.linspace(0, 10, 200))
                  {"at time 10 / 199 x 31": y[31], "at time 10": y[199]}
              """, parent_label="SciPy signal.impulse", parent_tolerance=1e-12),
-        Case("system.response_to", "a first-order lag 1 / (5 s + 1) fed the level of Lake Huron, year by year",
+        Case("system.find_response_to", "a first-order lag 1 / (5 s + 1) fed the level of Lake Huron, year by year",
              "Lake Huron", "real data",
              ours="""
-                 r = sdata.system("1 / (5*s + 1)").response_to(sdata.number_list(data["level"]),
+                 r = sdata.system("1 / (5*s + 1)").find_response_to(sdata.number_list(data["level"]),
                                                              time_points=sdata.number_list(data["year"]))
                  {"output after 1 year": r.get_cell_at(row=1, column="output"),
                   "output in 1972": r.get_cell_at(row=97, column="output")}
@@ -584,9 +584,9 @@ def cases(Case):
              """, r_tolerance=1e-9,
              note="With each input held for a year, the lag is exactly y[t] = a y[t - 1] + (1 - a) x[t - 1], "
                   "a = exp(-1 / 5)."),
-        Case("system.frequency_response", "1 / (s^2 + 2 s + 5) at 1 radian per second", "closed form (no data)", "closed form",
+        Case("system.find_frequency_response", "1 / (s^2 + 2 s + 5) at 1 radian per second", "closed form (no data)", "closed form",
              ours="""
-                 r = sdata.system("1 / (s**2 + 2*s + 5)").frequency_response(between=[1, 10], how_many=2)
+                 r = sdata.system("1 / (s**2 + 2*s + 5)").find_frequency_response(between=[1, 10], how_many=2)
                  {"gain at 1": r.get_cell_at(row=0, column="gain"),
                   "phase at 1": r.get_cell_at(row=0, column="phase (degrees)")}
              """,
@@ -596,9 +596,9 @@ def cases(Case):
                  h <- 1 / complex(real = 5 - 1, imaginary = 2)
                  list(`gain at 1` = Mod(h), `phase at 1` = Arg(h) * 180 / pi)
              """, r_tolerance=1e-12),
-        Case("system.poles", "1 / (s^2 + 2 s + 5): poles -1 +/- 2i", "closed form (no data)", "closed form",
+        Case("system.find_poles", "1 / (s^2 + 2 s + 5): poles -1 +/- 2i", "closed form (no data)", "closed form",
              ours="""
-                 r = sdata.system("1 / (s**2 + 2*s + 5)").poles()
+                 r = sdata.system("1 / (s**2 + 2*s + 5)").find_poles()
                  {"real part": r.get_cell_at(row=0, column="real part"),
                   "damping ratio": r.get_cell_at(row=0, column="damping ratio"),
                   "natural frequency": r.get_cell_at(row=0, column="natural frequency")}
@@ -609,31 +609,31 @@ def cases(Case):
                  p <- polyroot(c(5, 2, 1))[1]
                  list(`real part` = Re(p), `damping ratio` = -Re(p) / Mod(p), `natural frequency` = Mod(p))
              """, r_tolerance=1e-12),
-        Case("system.zeros", "(s + 1) / (s^2 + 2 s + 5): one zero at -1", "closed form (no data)", "closed form",
+        Case("system.find_zeros", "(s + 1) / (s^2 + 2 s + 5): one zero at -1", "closed form (no data)", "closed form",
              ours="""
-                 r = sdata.system("(s + 1) / (s**2 + 2*s + 5)").zeros()
+                 r = sdata.system("(s + 1) / (s**2 + 2*s + 5)").find_zeros()
                  {"zeros": r.count_rows(), "real part": r.get_cell_at(row=0, column="real part")}
              """,
              published={"zeros": (1, 0, CLOSED_FORM), "real part": (-1.0, 1e-12, CLOSED_FORM)}),
-        Case("system.is_stable", "1 / (s^2 + 4) rings for ever: poles on the axis are not stable", "closed form (no data)",
+        Case("system.check_if_stable", "1 / (s^2 + 4) rings for ever: poles on the axis are not stable", "closed form (no data)",
              "closed form",
              ours="""
-                 {"stable (1 = yes)": int(sdata.system("1 / (s**2 + 4)").is_stable()),
-                  "1 / (s + 1) stable": int(sdata.system("1 / (s + 1)").is_stable())}
+                 {"stable (1 = yes)": int(sdata.system("1 / (s**2 + 4)").check_if_stable()),
+                  "1 / (s + 1) stable": int(sdata.system("1 / (s + 1)").check_if_stable())}
              """,
              published={"stable (1 = yes)": (0, 0, CLOSED_FORM + ": poles +/- 2i"),
                         "1 / (s + 1) stable": (1, 0, CLOSED_FORM + ": pole -1")}),
-        Case("system.steady_gain", "1 / (s^2 + 2 s + 5) settles at 0.2", "closed form (no data)", "closed form",
+        Case("system.find_steady_gain", "1 / (s^2 + 2 s + 5) settles at 0.2", "closed form (no data)", "closed form",
              ours="""
-                 {"steady gain": sdata.system("1 / (s**2 + 2*s + 5)").steady_gain()}
+                 {"steady gain": sdata.system("1 / (s**2 + 2*s + 5)").find_steady_gain()}
              """,
              published={"steady gain": (0.2, 1e-15, CLOSED_FORM + ": 1 / 5")},
              r="""
                  list(`steady gain` = control::dcgain(control::tf(1, c(1, 2, 5))))
              """, r_packages=("control",), r_tolerance=1e-12),
-        Case("system.in_steps", "1 / (s + 1) in steps of 0.1 (zero order hold)", "closed form (no data)", "closed form",
+        Case("system.turn_into_steps", "1 / (s + 1) in steps of 0.1 (zero order hold)", "closed form (no data)", "closed form",
              ours="""
-                 t = sdata.system("1 / (s + 1)").in_steps(time_step=0.1).table()
+                 t = sdata.system("1 / (s + 1)").turn_into_steps(time_step=0.1).turn_into_table()
                  {"top": t.get_cell_at(row=1, column="numerator"), "pole": -t.get_cell_at(row=1, column="denominator")}
              """,
              published={"top": (0.09516258196404048, 1e-12, CLOSED_FORM + ": 1 - exp(-0.1)"),
@@ -642,39 +642,39 @@ def cases(Case):
                  d <- control::c2d(control::tf(1, c(1, 1)), 0.1)
                  list(top = d$num[length(d$num)], pole = -d$den[2])
              """, r_packages=("control",), r_tolerance=1e-9),
-        Case("system.then", "1 / (s + 1), then 1 / (s + 2): 1 / (s^2 + 3 s + 2)", "closed form (no data)", "closed form",
+        Case("system.feed_into", "1 / (s + 1), then 1 / (s + 2): 1 / (s^2 + 3 s + 2)", "closed form (no data)", "closed form",
              ours="""
-                 t = sdata.system("1 / (s + 1)").then(sdata.system("1 / (s + 2)")).table()
+                 t = sdata.system("1 / (s + 1)").feed_into(sdata.system("1 / (s + 2)")).turn_into_table()
                  {"s": t.get_cell_at(row=1, column="denominator"), "constant": t.get_cell_at(row=2, column="denominator")}
              """,
              published={"s": (3.0, 1e-15, CLOSED_FORM), "constant": (2.0, 1e-15, CLOSED_FORM)}),
         Case("system.add", "1 / (s + 1) and 1 / (s + 2) side by side: (2 s + 3) / (s^2 + 3 s + 2)", "closed form (no data)",
              "closed form",
              ours="""
-                 t = sdata.system("1 / (s + 1)").add(sdata.system("1 / (s + 2)")).table()
+                 t = sdata.system("1 / (s + 1)").add(sdata.system("1 / (s + 2)")).turn_into_table()
                  {"top s": t.get_cell_at(row=1, column="numerator"),
                   "top constant": t.get_cell_at(row=2, column="numerator")}
              """,
              published={"top s": (2.0, 1e-15, CLOSED_FORM), "top constant": (3.0, 1e-15, CLOSED_FORM)}),
-        Case("system.with_feedback", "1 / (s^2 + 2 s + 5) in a loop: 1 / (s^2 + 2 s + 6)", "closed form (no data)", "closed form",
+        Case("system.add_feedback", "1 / (s^2 + 2 s + 5) in a loop: 1 / (s^2 + 2 s + 6)", "closed form (no data)", "closed form",
              ours="""
-                 t = sdata.system("1 / (s**2 + 2*s + 5)").with_feedback().table()
+                 t = sdata.system("1 / (s**2 + 2*s + 5)").add_feedback().turn_into_table()
                  {"constant": t.get_cell_at(row=2, column="denominator")}
              """,
              published={"constant": (6.0, 1e-15, CLOSED_FORM)}),
-        Case("system.table", "(s + 1) / (s^2 + 2 s + 5) as numbers, and in state space", "closed form (no data)", "closed form",
+        Case("system.turn_into_table", "(s + 1) / (s^2 + 2 s + 5) as numbers, and in state space", "closed form (no data)", "closed form",
              ours="""
                  system = sdata.system("(s + 1) / (s**2 + 2*s + 5)")
-                 t = system.table()
-                 ss = system.table(form="state space")
+                 t = system.turn_into_table()
+                 ss = system.turn_into_table(form="state space")
                  {"top s^2": t.get_cell_at(row=0, column="numerator"), "rows of A, B, C, D": ss.count_rows()}
              """,
              published={"top s^2": (0.0, 0, CLOSED_FORM), "rows of A, B, C, D": (9, 0, "4 + 2 + 2 + 1 numbers")}),
-        Case("system.chart", "the Bode chart of 1 / (s^2 + 2 s + 5): its first gain is SciPy's", "closed form (no data)",
+        Case("system.draw_chart", "the Bode chart of 1 / (s^2 + 2 s + 5): its first gain is SciPy's", "closed form (no data)",
              "closed form",
              ours=_ours_drawn("""
                  import math
-                 chart = sdata.system("1 / (s**2 + 2*s + 5)").chart()
+                 chart = sdata.system("1 / (s**2 + 2*s + 5)").draw_chart()
              """, """
                  gain = drawn.keep_rows_where("panel", is_equal_to=0)   # panel 0 of a Bode chart is the gain, 1 the phase
                  w = gain.get_cell_at(row=0, column="x")

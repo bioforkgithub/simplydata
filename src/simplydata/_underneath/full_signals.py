@@ -114,7 +114,7 @@ ENTRIES = [
         word="sdata.frequency_filter", option="continuous_time=",
         ours="""
             system = sdata.frequency_filter(keep_between=[1, 5], continuous_time=True)
-            system.table()
+            system.turn_into_table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
@@ -140,7 +140,7 @@ ENTRIES = [
         ours="""
             system = sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="elliptic",
                                             find_steepness_for={"loss_at": 20})
-            system.table()
+            system.turn_into_table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
@@ -157,16 +157,16 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- systems
     Entry(
-        word="system.table", option='form="sections"',
+        word="system.turn_into_table", option='form="sections"',
         ours="""
             system = sdata.frequency_filter(keep_below=10, time_step=0.005)
-            system.table(form="sections")
+            system.turn_into_table(form="sections")
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
             sos = signal.butter(4, 10, output="sos", fs=200)
-            # table(form="sections")
+            # turn_into_table(form="sections")
             names = ["numerator 1", "numerator 2", "numerator 3", "denominator 1", "denominator 2", "denominator 3"]
             pd.DataFrame({"section": [1, 2], **dict(zip(names, sos.T))})   # (1)
         """},
@@ -176,15 +176,15 @@ ENTRIES = [
         also="sdata.system(sections=..., time_step=...) makes a system from such rows (SciPy sos2tf).",
     ),
     Entry(
-        word="system.table", option='form="partial fractions"',
+        word="system.turn_into_table", option='form="partial fractions"',
         ours="""
             system = sdata.system("(s + 3) / (s**2 + 3*s + 2)")
-            system.table(form="partial fractions")
+            system.turn_into_table(form="partial fractions")
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
-            # table(form="partial fractions")
+            # turn_into_table(form="partial fractions")
             r, p, k = signal.residue([1, 3], [1, 3, 2])   # (1)
             pd.DataFrame({"kind": ["fraction"] * 2, "residue (real part)": r.real,
                           "residue (imaginary part)": r.imag, "pole (real part)": p.real,
@@ -199,7 +199,7 @@ ENTRIES = [
         word="sdata.system", option="sections=",
         ours="""
             system = sdata.system(sections=[[1, 2, 1, 1, -0.5, 0.1], [1, 0, -1, 1, 0.2, 0.3]], time_step=0.01)
-            system.table()
+            system.turn_into_table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
@@ -215,7 +215,7 @@ ENTRIES = [
         word="sdata.system", option="residues=",
         ours="""
             system = sdata.system(residues=[-1, 2], poles=[-1, -2])
-            system.table()
+            system.turn_into_table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
@@ -232,7 +232,7 @@ ENTRIES = [
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
             faster = system.move_poles_to([-2, -3])
-            faster.table()
+            faster.turn_into_table()
         """,
         code={"SciPy": """
             import pandas as pd
@@ -245,17 +245,17 @@ ENTRIES = [
         """},
         compare="table", tolerance=1e-10,
         choices=("the state space of SciPy tf2ss (controller form); the gains are in the order of its state, as "
-                 "system.table(form=\"state space\") shows it.",
+                 "system.turn_into_table(form=\"state space\") shows it.",
                  "SciPy place_poles (Tits and Yang's method) finds the gains K of the feedback u = r - K x; R "
                  "control::place gives other gains here (it warns that its poles are more than 10 % off), so it is "
                  "not compared.",),
         also="simplydata also prints the gains and the poles it reached.",
     ),
     Entry(
-        word="system.frequency_response", option="with_delay=",
+        word="system.find_frequency_response", option="with_delay=",
         ours="""
             system = sdata.frequency_filter(keep_below=10, time_step=0.005)
-            result = system.frequency_response(between=[1, 50], how_many=4, with_delay=True)
+            result = system.find_frequency_response(between=[1, 50], how_many=4, with_delay=True)
             result.get_column("delay")
         """,
         code={"SciPy": """
@@ -263,14 +263,14 @@ ENTRIES = [
             from scipy import signal
             b, a = signal.sos2tf(signal.butter(4, 10, output="sos", fs=200))
             f = np.logspace(0, np.log10(50), 4)
-            # frequency_response(between=[1, 50], how_many=4, with_delay=True)
+            # find_frequency_response(between=[1, 50], how_many=4, with_delay=True)
             signal.group_delay((b, a), w=f, fs=200)[1] * 0.005   # (1)
         """},
         compare="value", tolerance=1e-8,
         choices=("SciPy gives the delay in steps; times the time step 0.005 it is in seconds (as R "
                  "gsignal::grpdelay, also in steps).",),
         also="The delay is for systems in steps (SciPy group_delay); a continuous system is refused with a pointer to "
-             "system.in_steps().",
+             "system.turn_into_steps().",
     ),
     # ---------------------------------------------------------------- spectra
     Entry(
