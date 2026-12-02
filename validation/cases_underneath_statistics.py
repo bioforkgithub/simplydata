@@ -91,10 +91,10 @@ def cases(Case):
                  t <- suppressWarnings(ks.test(extra[group == "drug 1"], extra[group == "drug 2"]))
                  list(D = unname(t$statistic), `p-value` = t$p.value)
              """, r_tolerance=1e-12),
-        Case("table.check_if_random_order", "Lake Huron: do the yearly levels come in a random order?", "Lake Huron",
+        Case("table.check_random_order", "Lake Huron: do the yearly levels come in a random order?", "Lake Huron",
              "real data",
              ours="""
-                 r = sdata.table(data).check_if_random_order("level", sorted_by="year")
+                 r = sdata.table(data).check_random_order("level", sorted_by="year")
                  {"z": r.get_cell_at(row=0, column="statistic"), "runs": r.get_cell_at(row=0, column="runs")}
              """,
              parent="""
@@ -278,10 +278,10 @@ def cases(Case):
                  list(`positive likelihood ratio` = d$est[k], `its 95 % CI low` = d$lower[k])
              """, r_packages=("epiR",), r_tolerance=1e-9),
         # ---------------------------------------------------------------- agreement and reliability
-        Case("table.agreement_between", "wg93: how alike do the same people answer questions A and B?",
+        Case("table.find_agreement_between", "wg93: how alike do the same people answer questions A and B?",
              "wg93 (ca)", "real data",
              ours="""
-                 r = sdata.table(data).agreement_between("A", "B")
+                 r = sdata.table(data).find_agreement_between("A", "B")
                  {"kappa": r.get_cell_at(row=0, column="estimate"), "z": r.get_cell_at(row=0, column="statistic")}
              """,
              parent="""
@@ -295,10 +295,10 @@ def cases(Case):
                  k <- irr::kappa2(data.frame(A, B))
                  list(kappa = k$value)
              """, r_packages=("irr",), r_tolerance=1e-12),
-        Case("table.agreement_between", "creatinine: serum and plasma measurements of the same samples (ICC)",
+        Case("table.find_agreement_between", "creatinine: serum and plasma measurements of the same samples (ICC)",
              "creatinine (mcr)", "real data", option="columns of numbers", ours_r=("irr",),
              ours="""
-                 r = sdata.table(data).agreement_between("serum", "plasma")
+                 r = sdata.table(data).find_agreement_between("serum", "plasma")
                  {"ICC": r.get_cell_at(row=0, column="estimate"),
                   "95 % CI low": r.get_cell_at(row=0, column="estimate 95 % CI low")}
              """,
@@ -306,10 +306,10 @@ def cases(Case):
                  i <- irr::icc(cbind(serum, plasma), model = "twoway", type = "agreement", unit = "single")
                  list(ICC = i$value, `95 % CI low` = i$lbound)
              """, r_packages=("irr",), r_tolerance=1e-12),
-        Case("table.limits_of_agreement", "creatinine: serum minus plasma, the Bland-Altman limits",
+        Case("table.find_limits_of_agreement", "creatinine: serum minus plasma, the Bland-Altman limits",
              "creatinine (mcr)", "real data", ours_r=("BlandAltmanLeh", "DescTools"),
              ours="""
-                 r = sdata.table(data).limits_of_agreement("serum", "plasma")
+                 r = sdata.table(data).find_limits_of_agreement("serum", "plasma")
                  {"lower limit": r.get_cell_at(row=0, column="lower limit"),
                   "upper limit": r.get_cell_at(row=0, column="upper limit"),
                   "upper limit 95 % CI high": r.get_cell_at(row=0, column="upper limit 95 % CI high")}
@@ -323,10 +323,10 @@ def cases(Case):
                  list(`lower limit` = s$lower.limit, `upper limit` = s$upper.limit,
                       `upper limit 95 % CI high` = unname(s$CI.lines[6]))
              """, r_packages=("BlandAltmanLeh",), r_tolerance=1e-12),
-        Case("table.reliability_of", "Holzinger & Swineford: Cronbach's alpha of the three visual tests",
+        Case("table.find_reliability_of", "Holzinger & Swineford: Cronbach's alpha of the three visual tests",
              "Holzinger & Swineford 1939 (lavaan)", "real data", ours_r=("psych",),
              ours="""
-                 r = sdata.table(data).reliability_of(["x1", "x2", "x3"])
+                 r = sdata.table(data).find_reliability_of(["x1", "x2", "x3"])
                  {"alpha": r.get_cell_at(row=0, column="estimate"),
                   "95 % CI low": r.get_cell_at(row=0, column="estimate 95 % CI low")}
              """,

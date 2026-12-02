@@ -57,7 +57,9 @@ TABLE = {
     "compare_averages": "compare_averages_of", "compare_each_pair": "compare_each_pair_of",
     "compare_before_after": "compare_before_and_after", "compare_counts": "compare_counts_of",
     "compare_spreads": "compare_spreads_of", "compare_shapes": "compare_shapes_of",
-    "check_random_order": "check_if_random_order", "compare_matched": "compare_matched_columns",
+    # check_random_order is the word again (reflex names #16, Manish 2026-12-02): check_if_ words answer True or
+    # False, so this list now holds the other direction
+    "check_if_random_order": "check_random_order", "compare_matched": "compare_matched_columns",
     "model_averages_of": "find_model_averages_of", "check_model": "check_model_of",
     "show_rows_that_pull": "show_rows_that_pull_model", "principal_components_of": "find_principal_components_of",
     "distances_between_rows": "find_distances_between_rows", "compare_profiles": "compare_profiles_of",
@@ -398,11 +400,11 @@ def test_grid_summaries_take_in_each(capsys):
 def test_agreement_between_takes_checking_for(capsys):
     import inspect
 
-    params = inspect.signature(sdata.Table.agreement_between).parameters
+    params = inspect.signature(sdata.Table.find_agreement_between).parameters
     assert "checking_for" in params and "kind" not in params
-    assert sdata.Table.agreement_between._renamed_options["kind"] == "checking_for"
+    assert sdata.Table.find_agreement_between._renamed_options["kind"] == "checking_for"
     with pytest.raises(sdata.SimplydataError, match='checking_for='):
-        sdata.table(pd.DataFrame({"a": [1.0, 2, 3, 4], "b": [1.0, 2, 4, 4]})).agreement_between(
+        sdata.table(pd.DataFrame({"a": [1.0, 2, 3, 4], "b": [1.0, 2, 4, 4]})).find_agreement_between(
             "a", "b", checking_for="same")
 
 

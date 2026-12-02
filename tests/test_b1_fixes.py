@@ -162,11 +162,11 @@ def test_find_summary_of_still_refuses_an_average_of_text():
 
 
 # ---------------------------------------------------------------- 2. raw warnings become notes (cause F05)
-def test_check_if_random_order_on_three_values_gives_no_raw_numpy_warning(capsys):
+def test_check_random_order_on_three_values_gives_no_raw_numpy_warning(capsys):
     table = _quiet(sdata.get_example("marks").find_average_of, "marks", for_each_group_in="class")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        table.check_if_random_order("marks")
+        table.check_random_order("marks")
     assert not [w for w in caught if issubclass(w.category, RuntimeWarning)]
     assert "too few values" in capsys.readouterr().out
 

@@ -203,11 +203,11 @@ def test_add_missing_combinations_uses_the_parent_stable_sort(monkeypatch, fast)
 
 
 @pytest.mark.parametrize("fast", [False, True])
-def test_check_if_random_order_sorted_by_uses_the_parent_stable_sort(monkeypatch, fast):
+def test_check_random_order_sorted_by_uses_the_parent_stable_sort(monkeypatch, fast):
     data = pd.DataFrame({"x": [5.0, 1.0, 4.0, 2.0, 6.0, 3.0, 7.0, 0.5], "day": [1, 1, 2, 2, 3, 3, 4, 4]})
     t = make_table(data, fast=fast)
     seen = calls_of(monkeypatch, fast)
-    t.check_if_random_order("x", sorted_by="day")
+    t.check_random_order("x", sorted_by="day")
     assert stable(seen, fast)
 
 
