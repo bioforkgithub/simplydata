@@ -55,6 +55,9 @@ What a Python programmer guesses from one word now works on its sibling words to
   first, then the columns of `show="result table"` (SciPy `pearsonr`, `spearmanr` or `kendalltau` in each group, as R
   `cor.test()` on each group); `sides=`, `p_value_by=` and `interval_by=` work as without groups; a group with too
   few rows is left out with a note. Owner's decision 2026-12-02 (rank 36).
+- `find_most_common_of(["marks", "hours"])` and `find_percent_of_rows_where(["marks", "hours"], is_above=5)` take a list
+  of columns and give one row per column (and group): the group columns, then `"column"`, then the measures named as
+  in the one-column result (`"most common"` as in `find_summary_of`). Owner's decision 2026-12-02 (rank 15).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

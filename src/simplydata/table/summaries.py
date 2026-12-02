@@ -2141,38 +2141,21 @@ class SummaryWords:
         others. Without for_each_group_in= you get the value; with it a new table with, for each
         group, the most common value, how many rows have it, its percent of the group's
         filled cells, and how many values share the top count.
+        A list of columns (of one kind) gives one row per column (and group), a "column" column first after
+        the groups, as find_summary_of: table.find_most_common_of(["days_absent", "age"]).
         """
         for_each_group_in, every = self._old_places(
             "find_most_common_of", column, extra, for_each_group_in=for_each_group_in, every=every)
         del extra
         step = "find_most_common_of"
         example = 'table.find_most_common_of("days_absent", for_each_group_in="school")   (with sdata.get_example("school"))'
+        if isinstance(column, (list, tuple)) and column and all(isinstance(c, str) for c in column):
+            return self._most_common_of_each(step, list(column), for_each_group_in, every)
         if not isinstance(column, str):
             raise SimplydataError(f"{step}() needs one column name in quotes.\nFor example:  {example}")
         self._need_columns(column)
         groups = self._group_columns(step, for_each_group_in, [column]) if for_each_group_in is not None else []
-        frame = self._frame
-        empty = self._empty(column)
-        n_empty = int(frame.select(empty.cast(nw.Int64).sum()).item())
-        frame, periods = self._periods(step, frame, groups or None, every)
-        kept = frame.filter(~_empty_in(frame, column)) if n_empty else frame
-        if n_empty:
-            print(f'Note: {n_empty} empty cell{"" if n_empty == 1 else "s"} in "{column}" '
-                  f'{"was" if n_empty == 1 else "were"} skipped.')
-        values = [_plain(_as_datetime(v)) for v in kept[column].to_list()]
-        keys = [_key(r) for r in kept.select(groups).rows()] if groups else [()] * len(values)
-        by_group: dict = {}
-        for key, v in zip(keys, values):
-            counts = by_group.setdefault(key, {})
-            counts[v] = counts.get(v, 0) + 1
-        if not by_group:
-            raise SimplydataError(f'"{column}" has no values to count: every cell is empty.')
-        found = {}
-        for key, counts in by_group.items():
-            top = max(counts.values())
-            tied = sorted((v for v, c in counts.items() if c == top), key=_order)
-            found[key] = (tied, top, sum(counts.values()))
-        order = sorted(found, key=lambda k: tuple(_order(v) for v in k))
+        found, order, periods = self._most_common_found(step, column, groups, every)
         ties = []
         for key in order:
             tied, top, total = found[key]
@@ -2209,6 +2192,89 @@ class SummaryWords:
                   f"{' ...' if len(ties) > GROUPS_IN_SENTENCE else ''}; the table shows the first of them.")
         _period_note(periods)
         return result
+
+    def _most_common_of_each(self, step, columns, for_each_group_in, every):
+        """find_most_common_of([...]) (owner's decision 2026-12-02, rank 15): one row per column (and group), the
+        group columns, then "column", then "most common" (find_summary_of's name for the measure), "count", "percent"
+        and "values with that count", each column counted as on its own."""
+        self._need_columns(*columns)
+        if len(set(columns)) < len(columns):
+            raise SimplydataError("Give each column once.")
+        kinds = {self._kind_of(c) for c in columns}
+        if len(kinds) > 1:
+            raise SimplydataError(f"{step}() with a list of columns gives one column of most common values, so the "
+                                  f"columns must be of one kind (here {_names(columns)} hold different kinds). Find "
+                                  f"the text and the number columns in steps of their own, for example "
+                                  f'table.{step}("{columns[0]}").')
+        groups = self._group_columns(step, for_each_group_in, columns) if for_each_group_in is not None else []
+        clash = [g for g in groups if g in ("column", "most common", "count", "percent", "values with that count")]
+        if clash:
+            raise SimplydataError(f'A for_each_group_in= column has the name of a result column ("{clash[0]}"). '
+                                  "Rename it first.")
+        data = {**{g: [] for g in groups}, "column": [], "most common": [], "count": [], "percent": [],
+                "values with that count": []}
+        ties = []
+        for column in columns:
+            found, order, periods = self._most_common_found(step, column, groups, every)
+            for key in order:
+                tied, top, total = found[key]
+                for g, v in zip(groups, key):
+                    data[g].append(v)
+                data["column"].append(column)
+                data["most common"].append(tied[0])
+                data["count"].append(top)
+                data["percent"].append(top * 100.0 / total)
+                data["values with that count"].append(len(tied))
+                if len(tied) > 1:
+                    where = " / ".join([f'"{column}"'] + [_say_label(v, periods.get(g)) for g, v in zip(groups, key)])
+                    ties.append(f"{where} ({', '.join(_say_label(t) for t in tied[:6])}"
+                                f"{' ...' if len(tied) > 6 else ''})")
+        values = data["most common"]
+        if any(isinstance(v, float) for v in values) and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                                              for v in values):
+            data["most common"] = [float(v) for v in values]  # whole and decimal number columns: one number column
+        result = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+        result = self._new_table(result._frame.with_columns(nw.col("count").cast(nw.Int64),
+                                                             nw.col("values with that count").cast(nw.Int64)))
+        where = f" for each {_each(groups, periods)}" if groups else ""
+        print(f"The most common value of {_names(columns)}{where}: a new table with {counted(len(result), 'row')}, "
+              'one for each column, the column named in "column".')
+        for row in result._frame.rows(named=True)[:SUMMARY_LINES]:
+            label = " / ".join([f'"{row["column"]}"'] + [_say_label(row[g], periods.get(g)) for g in groups])
+            print(f'  {label}: "{_say_label(row["most common"])}", {row["count"]} times ({_say_percent(row["percent"])})')
+        if len(result) > SUMMARY_LINES:
+            print(f"  ... and {len(result) - SUMMARY_LINES} more rows (the new table has them all)")
+        if ties:
+            print(f"Note: more than one value is the most common in {', '.join(ties[:GROUPS_IN_SENTENCE])}"
+                  f"{' ...' if len(ties) > GROUPS_IN_SENTENCE else ''}; the table shows the first of them.")
+        _period_note(periods)
+        return result
+
+    def _most_common_found(self, step, column, groups, every):
+        """{group key: (tied values in order, top count, filled cells)}, the keys in order, and the periods."""
+        frame = self._frame
+        empty = self._empty(column)
+        n_empty = int(frame.select(empty.cast(nw.Int64).sum()).item())
+        frame, periods = self._periods(step, frame, groups or None, every)
+        kept = frame.filter(~_empty_in(frame, column)) if n_empty else frame
+        if n_empty:
+            print(f'Note: {n_empty} empty cell{"" if n_empty == 1 else "s"} in "{column}" '
+                  f'{"was" if n_empty == 1 else "were"} skipped.')
+        values = [_plain(_as_datetime(v)) for v in kept[column].to_list()]
+        keys = [_key(r) for r in kept.select(groups).rows()] if groups else [()] * len(values)
+        by_group: dict = {}
+        for key, v in zip(keys, values):
+            counts = by_group.setdefault(key, {})
+            counts[v] = counts.get(v, 0) + 1
+        if not by_group:
+            raise SimplydataError(f'"{column}" has no values to count: every cell is empty.')
+        found = {}
+        for key, counts in by_group.items():
+            top = max(counts.values())
+            tied = sorted((v for v, c in counts.items() if c == top), key=_order)
+            found[key] = (tied, top, sum(counts.values()))
+        order = sorted(found, key=lambda k: tuple(_order(v) for v in k))
+        return found, order, periods
 
     # ------------------------------------------------------------------ counting words
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"margins": "with_totals"})
@@ -2539,6 +2605,9 @@ class SummaryWords:
         capitals_matter=False makes the text words find "maths", "Maths" and "MATHS" alike:
         table.find_percent_of_rows_where("subject", is_equal_to="maths", capitals_matter=False)
         interval=90 gives 90 % intervals instead of 95 %, as on find_average_of(interval=).
+        A list of columns with a condition gives one row per column (and group), a "column" column first after
+        the groups, as find_summary_of:
+        table.find_percent_of_rows_where(["marks", "hours"], is_above=5)
         """
         step = "find_percent_of_rows_where"
         method = _percent_method(step, interval_by)
@@ -2570,6 +2639,9 @@ class SummaryWords:
                 raise SimplydataError("Under a survey design, each group's share of the population comes from "
                                       f'table.count_rows(for_each_group_in="{for_each_group_in}", in_percent=True).')
             return self._percent_of_rows(step, for_each_group_in, every, method, level)
+        if isinstance(column, (list, tuple)) and column and all(isinstance(c, str) for c in column):
+            return self._percent_of_each(step, list(column), for_each_group_in, every, options, given,
+                                         capitals_matter, method, level)
         if not isinstance(column, str):
             raise SimplydataError(f"{step}() needs one column name in quotes.\nFor example:  {example}")
         self._need_columns(column)
@@ -2624,6 +2696,53 @@ class SummaryWords:
             text += f" ... and {len(items) - GROUPS_IN_SENTENCE} more (the new table has them all)"
         print(f'Percent of rows where "{column}" {words}, for each {_each(groups, periods)}: {text}. '
               f"(The new table has {_interval_words(method, level)}.)")
+        _period_note(periods)
+        return result
+
+    def _percent_of_each(self, step, columns, for_each, every, options, given, capitals_matter, method, level):
+        """find_percent_of_rows_where([...], is_above=...) (owner's decision 2026-12-02, rank 15): one row per column
+        (and group), the group columns, then "column", then the columns of the one-column result ("matching rows",
+        "rows", "percent" and its interval), each column worked out as on its own."""
+        example = 'table.find_percent_of_rows_where(["marks", "hours"], is_above=5)   (with sdata.get_example("marks"))'
+        if len(given) != 1:
+            raise SimplydataError(f"{step}() with a list of columns needs one condition, like is_above=5.\n"
+                                  f"For example:  {example}")
+        if self._survey_on():
+            raise SimplydataError(f"Under a survey design, {step}() takes one column at a time.")
+        self._need_columns(*columns)
+        if len(set(columns)) < len(columns):
+            raise SimplydataError("Give each column once.")
+        groups = self._group_columns(step, for_each, columns) if for_each is not None else None
+        if groups and "column" in groups:
+            raise SimplydataError(f'{step}() makes a column called "column", so a for_each_group_in= column cannot '
+                                  "have that name.")
+        parts, lines, periods = [], [], {}
+        for column in columns:
+            cond, words = self._condition(step, column, options, (), capitals_matter)
+            counted = nw.lit(True) if "is_empty" in given else ~self._empty(column)
+            frame = self._frame.with_columns(cond.cast(nw.Int64).alias("__hit"),
+                                             counted.cast(nw.Int64).alias("__counted"))
+            frame, periods = self._periods(step, frame, groups, every)
+            sums = [nw.col("__hit").sum().alias("matching rows"), nw.col("__counted").sum().alias("rows")]
+            left_out = len(frame) - int(frame.select(nw.col("__counted").sum()).item())
+            if left_out:
+                print(f'Note: {left_out} row{"" if left_out == 1 else "s"} with an empty cell in "{column}" '
+                      f'{"was" if left_out == 1 else "were"} left out of the percent.')
+            summary = self._grouped(frame, groups, sums)._frame if groups else frame.select(*sums)
+            part = self._with_shares(summary, "matching rows", "rows", method, level)._frame
+            part = part.with_columns(nw.lit(column).alias("column"))
+            parts.append(part.select(*(groups or []), "column", *[c for c in part.columns
+                                                                  if c not in (groups or []) and c != "column"]))
+            if not groups:
+                row = part.rows(named=True)[0]
+                lines.append(f'  "{column}" {words} in {_say_percent(row["percent"])} of the rows '
+                             f'({row["matching rows"]} of {row["rows"]})')
+        result = self._new_table(nw.concat(parts, how="vertical"))
+        where = f" for each {_each(groups, periods)}" if groups else ""
+        print(f"The percent of rows where the condition holds, for {_names(columns)}{where} ({level:g} % CI, "
+              f'{PERCENT_METHODS[method][0]}): a new table with one row for each column, named in "column".')
+        for line in lines:
+            print(line)
         _period_note(periods)
         return result
 

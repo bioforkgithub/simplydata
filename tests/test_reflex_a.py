@@ -441,3 +441,51 @@ def test_correlation_for_each_group_is_scipy_on_each_group(fast, method, capsys)
         if method != "spearman":
             assert row["p-value"] == pytest.approx(found.pvalue, rel=1e-6)
         assert row["rows"] == len(part)
+
+
+# ---------------------------------------------------------------- rank 15: a list of columns, one row per column
+# owner's decision 2026-12-02 (rank 15): a "column" column first (after the groups), the measures named as in the
+# one-column result or find_summary_of; each row as the one-column call gives it
+@pytest.mark.parametrize("fast", ENGINES)
+def test_most_common_of_a_list_gives_one_row_per_column(fast):
+    table = _marks(fast)
+    with sdata.hide_answer_lines():
+        got = table.find_most_common_of(["marks", "hours"]).as_pandas()
+        grouped = table.find_most_common_of(["marks", "hours"], for_each_group_in="class").as_pandas()
+        alone = {c: table.find_most_common_of(c) for c in ("marks", "hours")}
+        alone_grouped = {c: table.find_most_common_of(c, for_each_group_in="class").as_pandas()
+                         for c in ("marks", "hours")}
+    assert list(got.columns) == ["column", "most common", "count", "percent", "values with that count"]
+    assert got["column"].tolist() == ["marks", "hours"]
+    assert got["most common"].tolist() == [alone["marks"], alone["hours"]]
+    assert list(grouped.columns) == ["class", "column", "most common", "count", "percent", "values with that count"]
+    for c in ("marks", "hours"):
+        part = grouped[grouped["column"] == c].reset_index(drop=True)
+        one = alone_grouped[c]
+        assert part["class"].tolist() == one["class"].tolist()
+        assert part["most common"].tolist() == one[f"most common {c}"].tolist()
+        assert part["count"].tolist() == one["count"].tolist()
+        assert part["percent"].tolist() == pytest.approx(one["percent"].tolist())
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_percent_of_rows_where_a_list_gives_one_row_per_column(fast):
+    table = _marks(fast)
+    with sdata.hide_answer_lines():
+        got = table.find_percent_of_rows_where(["marks", "hours"], is_above=5).as_pandas()
+        grouped = table.find_percent_of_rows_where(["marks", "hours"], is_above=5, for_each_group_in="class").as_pandas()
+        alone = {c: table.find_percent_of_rows_where(c, is_above=5, for_each_group_in="class").as_pandas()
+                 for c in ("marks", "hours")}
+        whole = {c: table.find_percent_of_rows_where(c, is_above=5) for c in ("marks", "hours")}
+    assert list(got.columns) == ["column", "matching rows", "rows", "percent", "percent 95 % CI low",
+                                 "percent 95 % CI high"]
+    assert got["percent"].tolist() == pytest.approx([whole["marks"], whole["hours"]], rel=1e-12)
+    assert list(grouped.columns) == ["class", "column", *alone["marks"].columns[1:]]
+    for c in ("marks", "hours"):
+        part = grouped[grouped["column"] == c].drop(columns="column").reset_index(drop=True)
+        assert part.equals(alone[c]) or part.astype(object).equals(alone[c].astype(object))
+
+
+def test_most_common_of_a_list_of_mixed_kinds_stops_kindly():
+    with pytest.raises(sdata.SimplydataError, match="of one kind"):
+        _marks().find_most_common_of(["marks", "class"])
