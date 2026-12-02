@@ -43,11 +43,13 @@ R_PAIR_TESTS = {
 }
 
 _R_CODE = {
-    "games-howell": ('r <- rstatix::games_howell_test(data.frame(y = y, g = factor(g, levels = lv)), y ~ g); '
+    "games-howell": ('r <- rstatix::games_howell_test(data.frame(y = y, g = factor(g, levels = lv)), y ~ g, '
+                     "conf.level = level); "
                      "list(d = -r$estimate, low = -r$conf.high, high = -r$conf.low, p = r$p.adj)", ("rstatix",)),
-    "scheffe": ("r <- DescTools::ScheffeTest(stats::aov(y ~ factor(g, levels = lv)))[[1]]; "
+    "scheffe": ("r <- DescTools::ScheffeTest(stats::aov(y ~ factor(g, levels = lv)), conf.level = level)[[1]]; "
                 'list(d = -r[, "diff"], low = -r[, "upr.ci"], high = -r[, "lwr.ci"], p = r[, "pval"])', ("DescTools",)),
-    "lsd": ('r <- DescTools::PostHocTest(stats::aov(y ~ factor(g, levels = lv)), method = "lsd")[[1]]; '
+    "lsd": ('r <- DescTools::PostHocTest(stats::aov(y ~ factor(g, levels = lv)), method = "lsd", '
+            'conf.level = level)[[1]]; '
             'list(d = -r[, "diff"], low = -r[, "upr.ci"], high = -r[, "lwr.ci"], p = r[, "pval"])', ("DescTools",)),
     # FSA lists the comparisons in its own order ("1 - 2", "1 - 3", "2 - 3", "1 - 4", ...), not combn()'s, so
     # the groups go in as their numbers 1, 2, ... and each row is matched back to its pair by its name.
@@ -62,7 +64,7 @@ _R_CODE = {
 }
 
 
-def r_pairs(test, groups):
+def r_pairs(test, groups, level=95):
     """[{group 1, group 2, ...}] for a test of R_PAIR_TESTS, pairs in R's combn() order."""
     from .._r import r_call
 
@@ -74,7 +76,7 @@ def r_pairs(test, groups):
     found = r_call(code, packages=packages, what=f"{title} (R {r_name})",
                    python_note=("without R, leave out test_method= for Welch's t-tests (or Mann-Whitney U with "
                                 'based_on="ranks") with Holm\'s correction, or use test_method="tukey"'),
-                   y=y.astype(float), g=g, lv=np.array(names, dtype=object))
+                   y=y.astype(float), g=g, lv=np.array(names, dtype=object), level=level / 100)
     pairs = [(i, j) for i in range(len(names)) for j in range(i + 1, len(names))]
     if test == "conover":
         # lower triangle of R's matrix, column by column: (2, 1), (3, 1), ..., (3, 2), ... -> pairs (1, 2), (1, 3), (2, 3)
@@ -95,8 +97,8 @@ def r_pairs(test, groups):
         row = {"group 1": n1, "group 2": n2, "test": title}
         if based_on == "averages":
             row.update({"difference": float(np.asarray(found["d"])[k]),
-                        "difference 95 % CI low": float(np.asarray(found["low"])[k]),
-                        "difference 95 % CI high": float(np.asarray(found["high"])[k]),
+                        f"difference {level:g} % CI low": float(np.asarray(found["low"])[k]),
+                        f"difference {level:g} % CI high": float(np.asarray(found["high"])[k]),
                         "p-value (adjusted)" if test != "lsd" else "p-value": float(np.asarray(found["p"])[k])})
         elif test == "dunn":
             z, p_raw, p = dunn[(i, j)]
@@ -110,7 +112,7 @@ def r_pairs(test, groups):
     return rows
 
 
-def dunnett_pairs(groups, against, seed):
+def dunnett_pairs(groups, against, seed, level=95, alternative="two-sided"):
     """[{group, against, difference, CI, p}] Dunnett's test of every group against one, SciPy stats.dunnett."""
     from scipy import stats
 
@@ -121,13 +123,15 @@ def dunnett_pairs(groups, against, seed):
         raise choice_error("compare_each_pair_of", "against", against, names)
     control = dict(groups)[against]
     others = [(n, v) for n, v in groups if n != against]
-    result = stats.dunnett(*[v for _, v in others], control=control, rng=np.random.default_rng(seed))
-    interval = result.confidence_interval(0.95)
+    result = stats.dunnett(*[v for _, v in others], control=control, alternative=alternative,
+                           rng=np.random.default_rng(seed))
+    interval = result.confidence_interval(level / 100)
     rows = []
     for k, (n, v) in enumerate(others):
         rows.append({"group 1": n, "group 2": against, "test": "Dunnett's test",
                      "difference": float(v.mean() - control.mean()),
-                     "difference 95 % CI low": float(interval.low[k]), "difference 95 % CI high": float(interval.high[k]),
+                     f"difference {level:g} % CI low": float(interval.low[k]),
+                     f"difference {level:g} % CI high": float(interval.high[k]),
                      "statistic name": "t", "statistic": float(result.statistic[k]),
                      "p-value (adjusted)": float(result.pvalue[k]), "count in group 1": len(v),
                      "count in group 2": len(control)})

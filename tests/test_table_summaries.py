@@ -209,7 +209,7 @@ def test_count_rows(engine, gappy, capsys):
 def test_count_each(engine, gappy):
     t = make(gappy, engine)
     before = snapshot(t)
-    got = t.count_each("subject")._done()
+    got = t.count_each("subject", in_percent=True)._done()  # owner, 2026-12-02, rank 11
     if engine == "polars":
         got = got.to_pandas()
     assert list(got.columns) == ["subject", "count", "percent"]
@@ -218,7 +218,7 @@ def test_count_each(engine, gappy):
     assert got["count"].tolist() == expected.tolist() == [5, 4]
     assert got["percent"].tolist() == [55.6, 44.4]
     # empty cells are a value of their own, and ties keep the order they first appear (pandas value_counts)
-    cls = t.count_each("class")._done()
+    cls = t.count_each("class", in_percent=True)._done()
     if engine == "polars":
         cls = cls.to_pandas()
     assert cls["class"].tolist()[:3] == ["A", "B", "C"] and pd.isna(cls["class"].iloc[3])

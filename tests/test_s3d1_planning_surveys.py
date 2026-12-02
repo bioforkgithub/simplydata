@@ -110,7 +110,7 @@ def test_patterns_count_blank_text_as_empty_and_refuse_other_values():
 # ---------------------------------------------------------------- W06: answers on a scale (no R)
 def test_answer_counts_percents_top_two_and_median():
     df = example_frame("course_feedback")
-    found = sdata.table(df).count_each(columns=QUESTIONS, in_order=LEVELS).as_pandas()
+    found = sdata.table(df).count_each(columns=QUESTIONS, in_order=LEVELS, in_percent=True).as_pandas()  # owner, 2026-12-02, rank 11
     assert found["question"].tolist() == QUESTIONS
     for _, row in found.iterrows():
         x = df[row["question"]].dropna()
@@ -139,7 +139,7 @@ def test_the_median_answer_matches_r_quantile_type_1_and_the_old_count_each_stil
     t = sdata.table(pd.DataFrame({"q": ["no", "no", "maybe", "yes"]}))
     found = t.count_each(columns=["q"], in_order=["no", "maybe", "yes"]).as_pandas()
     assert found["median answer"][0] == "no"  # quantile(c(1, 1, 2, 3), 0.5, type = 1) is 1
-    out = sdata.table(sdata.get_example("fruit")).count_each("fruit").as_pandas()
+    out = sdata.table(sdata.get_example("fruit")).count_each("fruit", in_percent=True).as_pandas()  # owner, 2026-12-02, rank 11
     assert list(out.columns) == ["fruit", "count", "percent"]
 
 
@@ -267,15 +267,15 @@ def _api():
 def test_survey_average_and_total_are_lumleys_numbers(needs_r):
     t = _schools()
     mean = t.find_average_of("score_2000").as_pandas().iloc[0]
-    assert mean["average of score_2000"] == pytest.approx(662.287363, abs=5e-6)
+    assert mean["score_2000"] == pytest.approx(662.287363, abs=5e-6)
     assert mean["standard error"] == pytest.approx(9.408941, abs=5e-6)  # Lumley 2010, the survey help: 662.29 (9.41)
     total = t.find_total_of("pupils").as_pandas().iloc[0]
-    assert total["total of pupils"] == pytest.approx(3687178, abs=1)
+    assert total["pupils"] == pytest.approx(3687178, abs=1)
     assert total["standard error"] == pytest.approx(114642, abs=1)
     found = _r(API_R + "m <- survey::svymean(~api00, d); ci <- confint(m, df = survey::degf(d)); "
                        "list(low = ci[1], high = ci[2])", ("survey",), **_api())
-    assert mean["average of score_2000 95 % CI low"] == pytest.approx(float(found["low"][0]), rel=1e-10)
-    assert mean["average of score_2000 95 % CI high"] == pytest.approx(float(found["high"][0]), rel=1e-10)
+    assert mean["score_2000 95 % CI low"] == pytest.approx(float(found["low"][0]), rel=1e-10)
+    assert mean["score_2000 95 % CI high"] == pytest.approx(float(found["high"][0]), rel=1e-10)
     assert mean["degrees of freedom"] == 197
 
 
@@ -284,13 +284,13 @@ def test_survey_groups_quantiles_and_percents_match_r(needs_r):
     by = t.find_average_of("score_2000", for_each_group_in="award").as_pandas()
     found = _r(API_R + "m <- survey::svyby(~api00, ~awards, d, survey::svymean); list(est = coef(m), se = survey::SE(m))",
                ("survey",), **_api())
-    assert by["average of score_2000"].tolist() == pytest.approx(list(found["est"]), rel=1e-10)
+    assert by["score_2000"].tolist() == pytest.approx(list(found["est"]), rel=1e-10)
     assert by["standard error"].tolist() == pytest.approx(list(found["se"]), rel=1e-10)
     med = t.find_median_of("score_2000").as_pandas().iloc[0]
     q = _r(API_R + 'q <- survey::svyquantile(~api00, d, quantiles = 0.5, qrule = "math", ci = TRUE, '
                    "df = survey::degf(d))$api00; list(q = q[1, 1], low = q[1, 2], high = q[1, 3])", ("survey",), **_api())
-    assert (med["median of score_2000"], med["median of score_2000 95 % CI low"],
-            med["median of score_2000 95 % CI high"]) == pytest.approx((float(q["q"][0]), float(q["low"][0]),
+    assert (med["score_2000"], med["score_2000 95 % CI low"],
+            med["score_2000 95 % CI high"]) == pytest.approx((float(q["q"][0]), float(q["low"][0]),
                                                                          float(q["high"][0])))
     pct = t.find_percent_of_rows_where("met_target", is_equal_to="yes").as_pandas().iloc[0]
     p = _r(API_R + 'p <- survey::svyciprop(~sch, d, method = "logit"); list(est = coef(p), ci = attr(p, "ci"))',
@@ -320,7 +320,7 @@ def test_a_cluster_design_matches_lumleys_numbers(needs_r):
     t = sdata.table(df)
     t.use_survey_design(weights="pw", clusters="dnum", population_sizes="fpc")
     mean = t.find_average_of("api00").as_pandas().iloc[0]
-    assert mean["average of api00"] == pytest.approx(644.17, abs=0.005)  # Lumley 2010: 644.17 (23.54)
+    assert mean["api00"] == pytest.approx(644.17, abs=0.005)  # Lumley 2010: 644.17 (23.54)
     assert mean["standard error"] == pytest.approx(23.54, abs=0.005)
     assert mean["degrees of freedom"] == 14
 
@@ -389,7 +389,7 @@ def test_sorting_or_reversing_a_survey_table_keeps_each_weight_with_its_row(need
     t = _schools()
     t.sort_by("score_2000")
     t.reverse_rows()
-    assert t.find_average_of("score_2000").as_pandas().iloc[0]["average of score_2000"] == pytest.approx(
+    assert t.find_average_of("score_2000").as_pandas().iloc[0]["score_2000"] == pytest.approx(
         662.287363, abs=5e-6)
 
 

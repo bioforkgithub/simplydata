@@ -36,21 +36,22 @@ ENTRIES = [
         data="fruit",
         ours="""
             table = sdata.get_example("fruit")
-            table.find_percentile_of("price", 90, weights="count")
+            table.find_percentile_of("price", 90, weights="count", weight_kind="frequency")
         """,
         code={"NumPy": """
             import numpy as np
             import pandas as pd
             df = pd.read_csv("fruit.csv")
-            # find_percentile_of("price", 90, weights="count")
+            # find_percentile_of("price", 90, weights="count", weight_kind="frequency")
             rows = np.repeat(df["price"].to_numpy(), df["count"].to_numpy())   # (1)
             np.percentile(rows, 90)                                           # (2)
         """},
         compare="value", tolerance=1e-12,
-        choices=("frequency weights: each row repeated as often as its weight, so weights of 1 change nothing (as R "
-                 "quantile(rep(x, w)) and Hmisc::wtd.quantile).",
+        choices=("weight_kind=\"frequency\" (chosen on purpose): each row repeated as often as its weight, so weights of "
+                 "1 change nothing (as R quantile(rep(x, w)) and Hmisc::wtd.quantile).",
                  "the linear rule (R type 7), the same test_method= as without weights."),
-        also="simplydata also refuses weights that are not whole numbers (and points to weight_kind=\"analytic\"), "
+        also="Without weight_kind= every weight, whole or decimal, goes through NumPy's weighted inverted CDF (the "
+             "entry below). With weight_kind=\"frequency\" simplydata refuses weights that are not whole numbers, "
              "negative weights and more than 10 million repeated rows, and skips rows with an empty cell, with a note.",
     ),
     Entry(
@@ -70,7 +71,7 @@ ENTRIES = [
         """},
         compare="value", tolerance=1e-12,
         choices=("the weighted inverted CDF, the only NumPy rule with weights (as R survey::svyquantile(qrule = "
-                 "\"math\")): a step, not a line between values.",),
+                 "\"math\")): a step, not a line between values. It is also the default, without weight_kind=.",),
         also="simplydata also refuses test_method= with analytic weights (no other rule takes weights) and NumPy older "
              "than 2.0.",
     ),
@@ -79,19 +80,19 @@ ENTRIES = [
         data="fruit",
         ours="""
             table = sdata.get_example("fruit")
-            table.find_median_of("price", weights="count")
+            table.find_median_of("price", weights="count", weight_kind="frequency")
         """,
         code={"NumPy": """
             import numpy as np
             import pandas as pd
             df = pd.read_csv("fruit.csv")
-            # find_median_of("price", weights="count")
+            # find_median_of("price", weights="count", weight_kind="frequency")
             rows = np.repeat(df["price"].to_numpy(), df["count"].to_numpy())   # (1)
             np.median(rows)
         """},
         compare="value", tolerance=1e-12,
-        choices=("frequency weights: each row repeated as often as its weight (weight_kind=\"analytic\" gives the "
-                 "weighted inverted CDF instead).",),
+        choices=("weight_kind=\"frequency\": each row repeated as often as its weight (without weight_kind= every "
+                 "weight goes through the weighted inverted CDF instead).",),
         also="As find_percentile_of(weights=).",
     ),
     # ------------------------------------------------------------------ A25: covariance matrix

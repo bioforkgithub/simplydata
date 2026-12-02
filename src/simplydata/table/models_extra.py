@@ -328,7 +328,7 @@ def lr_p_values(model, refit):
 
 
 # ---------------------------------------------------------------------------- bootstrap intervals
-def bootstrap_effects(model, refit, resamples, seed):
+def bootstrap_effects(model, refit, resamples, seed, level=95):
     """BCa 95 % intervals of every effect from SciPy stats.bootstrap: the rows are drawn again whole (with
     replacement) resamples times, and refit(rows) fits the same statsmodels model to them. Small and medium tables
     go to SciPy in one batch (bit for bit as without batch=); big ones in batches of about 256 MB (the same draws;
@@ -353,7 +353,7 @@ def bootstrap_effects(model, refit, resamples, seed):
             warnings.simplefilter("ignore")
             with np.errstate(all="ignore"):
                 result = stats.bootstrap((np.arange(n),), statistic, n_resamples=int(resamples),
-                                         confidence_level=0.95, method="BCa", vectorized=False,
+                                         confidence_level=level / 100, method="BCa", vectorized=False,
                                          batch=batch, rng=np.random.default_rng(int(seed)))
     except LostColumns as lost:
         X = model["X"]

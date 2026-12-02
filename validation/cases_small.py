@@ -97,8 +97,8 @@ def _cases(Case):
              "Quetelet's chest sizes", "real data",
              ours="""
                  t = sdata.table(data)
-                 {"10th percentile": t.find_percentile_of("chest", 10, weights="count"),
-                  "90th percentile": t.find_percentile_of("chest", 90, weights="count")}
+                 {"10th percentile": t.find_percentile_of("chest", 10, weights="count", weight_kind="frequency"),
+                  "90th percentile": t.find_percentile_of("chest", 90, weights="count", weight_kind="frequency")}
              """,
              parent="""
                  import numpy as np
@@ -133,7 +133,7 @@ def _cases(Case):
         Case("table.find_median_of", "weights=: Quetelet's chest sizes, the median girth from counts",
              "Quetelet's chest sizes", "real data",
              ours="""
-                 {"median": sdata.table(data).find_median_of("chest", weights="count")}
+                 {"median": sdata.table(data).find_median_of("chest", weights="count", weight_kind="frequency")}
              """,
              parent="""
                  import numpy as np

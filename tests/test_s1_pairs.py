@@ -116,7 +116,7 @@ def test_letters_marks(marks, capsys, needs_r):
     # R: r <- pairwise.t.test(m$marks, m$class, pool.sd = FALSE, p.adjust.method = "holm");
     #    multcompView::multcompLetters(<symmetric matrix of r$p.value>, threshold = 0.05)$Letters: a ab b
     assert got["letters"].tolist() == ["a", "ab", "b"]
-    assert got["average of marks"].tolist() == pytest.approx([71.8333333333, 64.2777777778, 58.6111111111], rel=1e-9)
+    assert got["marks"].tolist() == pytest.approx([71.8333333333, 64.2777777778, 58.6111111111], rel=1e-9)
     assert "Letters: A a, B ab and C b" in capsys.readouterr().out
     # R: TukeyHSD(aov(marks ~ class, m)) p adj 0.2598, 0.0204, 0.4637 -> a ab b
     assert frame(marks.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey", show="letters"))[

@@ -423,10 +423,11 @@ def profile_intervals(model):
     else:
         code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[kind]}); "
         packages = ()
-    code += "unname(as.matrix(suppressMessages(stats::confint(m, level = 0.95))))"
+    code += "unname(as.matrix(suppressMessages(stats::confint(m, level = lv))))"
     out = r_call(code, packages=packages, source="stats::confint",
                  what="Profile-likelihood intervals (R stats::confint() of a glm)",
-                 python_note="statsmodels gives Wald intervals only (the default interval_by=\"wald\")", **values)
+                 python_note="statsmodels gives Wald intervals only (the default interval_by=\"wald\")",
+                 lv=model.get("level", 95) / 100, **values)
     k = model["X"].shape[1]
     out = np.asarray(out, dtype=float).reshape(k, 2)
     return out[:, 0], out[:, 1]
