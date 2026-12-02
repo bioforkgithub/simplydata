@@ -218,12 +218,13 @@ def test_line_method_refusals():
 # ---------------------------------------------------------------------------- fit_line(with_bends=)
 def test_bends_are_r_segmented(needs_r, capsys):
     d = r("data(stagnant, package = 'segmented'); list(x = stagnant$x, y = stagnant$y)", ("segmented",))
-    out = sdata.table(pd.DataFrame(d)).fit_line(x="x", y="y", with_bends=1).as_pandas().iloc[0]
+    out = sdata.table(pd.DataFrame(d)).fit_line(x="x", y="y", with_bends=1).as_pandas().set_index("term")
     ref = r("data(stagnant, package = 'segmented'); o <- lm(y ~ x, data = stagnant); "
             "s <- segmented::segmented(o, seg.Z = ~ x, npsi = 1, control = segmented::seg.control(seed = 1)); sl <- segmented::slope(s, digits = 15)$x; "
             "list(psi = s$psi[1, 'Est.'], s1 = sl[1, 1], s2 = sl[2, 1], p = segmented::davies.test(o, seg.Z = ~ x)$p.value)",
             ("segmented",))
-    assert (out["bend 1"], out["slope 1"], out["slope 2"], out["Davies p-value"]) == pytest.approx(
+    assert (out.loc["bend 1", "estimate"], out.loc["slope 1", "estimate"], out.loc["slope 2", "estimate"],
+            out["Davies p-value"].iloc[0]) == pytest.approx(
         (one(ref["psi"]), one(ref["s1"]), one(ref["s2"]), one(ref["p"])), rel=1e-6)
     printed = capsys.readouterr().out
     assert "bends at" in printed and "Davies' test" in printed and "if the line truly had no bend" in printed.lower()
@@ -245,11 +246,12 @@ def test_line_that_changes_at_a_point_is_statsmodels_ols(capsys):
     month = np.arange(1.0, 61.0)
     cases = 50 + 0.4 * month - 8 * (month >= 37) - 0.3 * np.clip(month - 37, 0, None) + rng.normal(0, 1, 60)
     df = pd.DataFrame({"month": month, "cases": cases})
-    out = sdata.table(df).fit_line(x="month", y="cases", changes_at=37).as_pandas().iloc[0]
+    out = sdata.table(df).fit_line(x="month", y="cases", changes_at=37).as_pandas().set_index("term")
     df["after"] = (df["month"] >= 37).astype(float)
     df["since"] = df["after"] * (df["month"] - 37)
     ref = smf.ols("cases ~ month + after + since", df).fit()
-    assert (out["level change"], out["slope change"], out["level change p-value"]) == pytest.approx(
+    assert (out.loc["level change", "estimate"], out.loc["slope change", "estimate"],
+            out.loc["level change", "p-value"]) == pytest.approx(
         (ref.params["after"], ref.params["since"], ref.pvalues["after"]), rel=1e-9)
     assert "Lag-1 autocorrelation" in capsys.readouterr().out
     exp = sdata.table(df[["month", "cases"]]).explain("cases", using=["month"], changes_at={"month": 37}).as_pandas()
@@ -265,10 +267,10 @@ def test_explain_changes_at_with_dates_keeps_the_time_trend(capsys):
     after = (dates >= "2023-01-01").astype(float)
     cases = 40 + 0.5 * month - 8 * after + rng.normal(0, 1, 60)
     df = pd.DataFrame({"date": dates, "cases": cases})
-    line = sdata.table(df).fit_line(x="date", y="cases", changes_at="2023-01-01").as_pandas().iloc[0]
+    line = sdata.table(df).fit_line(x="date", y="cases", changes_at="2023-01-01").as_pandas().set_index("term")
     exp = sdata.table(df).explain("cases", using=["date"], changes_at={"date": "2023-01-01"}).as_pandas()
     jump = exp.set_index("term").loc["after date 2023-01-01", "estimate"]
-    assert jump == pytest.approx(line["level change"], rel=1e-9)
+    assert jump == pytest.approx(line.loc["level change", "estimate"], rel=1e-9)
     assert jump == pytest.approx(-8, abs=1.5)
     printed = capsys.readouterr().out
     assert '"date in days since 2020-01-01"' in printed

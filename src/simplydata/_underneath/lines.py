@@ -273,13 +273,15 @@ OPTION_ENTRIES = [
                      davies = segmented::davies.test(o, seg.Z = ~ hour)$p.value)   # (2)
             """,
             "Python": """
-                {"bend 1": bend, "slope 1": before, "slope 2": after, "Davies p-value": davies}
+                {"bend 1": {"estimate": bend}, "slope 1": {"estimate": before}, "slope 2": {"estimate": after},
+                 "(intercept)": {"Davies p-value": davies}}
             """,
         },
         r_inputs=FLASK_A,
         r_packages=("segmented",),
         compare="result",
-        fields=("bend 1", "slope 1", "slope 2", "Davies p-value"),
+        fields=(("bend 1", "estimate"), ("slope 1", "estimate"), ("slope 2", "estimate"),
+                ("(intercept)", "Davies p-value")),
         tolerance=1e-9,
         choices=("a continuous line: it bends, it does not jump (segmented's model); seed 1 fixes segmented's "
                  "random restarts.",
@@ -306,11 +308,11 @@ OPTION_ENTRIES = [
             df = df.assign(after=(df["hour"] >= 10) * 1.0)               # (1)
             df = df.assign(since=df["after"] * (df["hour"] - 10))
             fit = smf.ols("density ~ hour + after + since", df).fit()
-            {"level change": fit.params["after"], "slope change": fit.params["since"],
-             "level change p-value": fit.pvalues["after"]}
+            {"level change": {"estimate": fit.params["after"], "p-value": fit.pvalues["after"]},
+             "slope change": {"estimate": fit.params["since"]}}
         """},
         compare="result",
-        fields=("level change", "slope change", "level change p-value"),
+        fields=(("level change", "estimate"), ("slope change", "estimate"), ("level change", "p-value")),
         choices=("the change starts at the point itself: rows at 10 or later count as after.",),
         also="simplydata also prints the lag-1 autocorrelation of the leftovers (statsmodels acf), which an "
              "interrupted time series must check (Bernal et al. 2017). " + SENTENCE,

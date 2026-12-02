@@ -21,8 +21,10 @@ print a one-line note with the new name. Tests: tests/test_reflex_names.py.
   "95 % CI high", "R squared", "rows"), as `fit_curve(of_degree=1)` (statsmodels, so the intercept now has its t and
   p-value too); before it gave one wide row ("slope", "slope 95 % CI low", "intercept" ...). The other lines
   (test_method="theil-sen", "siegel", "standardised major axis", "major axis", "deming", "passing-bablok") give the
-  same shape, with what their parent gives; with `for_each_group_in=` there are two rows per group. `with_bends=` and
-  `changes_at=` still give one row. The printed sentences are unchanged.
+  same shape, with what their parent gives; with `for_each_group_in=` there are two rows per group. `with_bends=`
+  gives one row per term too ("(intercept)", "bend 1", "slope 1", "slope 2" ..., with "Davies p-value" on each row),
+  and `changes_at=` the rows "(intercept)", "slope before", "level change", "slope change" and "slope after" (owner
+  decision 2026-12-02). The printed sentences are unchanged.
 - `table.compare_averages_of([...], for_each_group_in=)` (a MANOVA) gives the one-column test's columns: "test"
   ("MANOVA"), "what it compares", "statistic name" (Pillai's trace, Wilks' lambda, Hotelling-Lawley trace, Roy's
   greatest root, the four rows of statsmodels), "statistic", **"approximate F"** (the F that the p-value comes from;

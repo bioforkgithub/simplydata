@@ -603,3 +603,32 @@ def test_23_turn_into_log_odds_is_scipy_logit_and_goes_back(capsys):
     old = sdata.number_list(values).take_log_odds()
     assert old.as_numpy().tolist() == pytest.approx(special.logit(values).tolist(), rel=1e-12)
     assert '"turn_into_log_odds"' in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- 2 (extended): with_bends= and changes_at=, one row per term
+def test_2_changes_at_gives_one_row_per_term_with_statsmodels_numbers(capsys):
+    import pandas as pd
+    import statsmodels.formula.api as smf
+
+    rng = np.random.default_rng(3)
+    month = np.arange(1.0, 61.0)
+    cases = 50 + 0.4 * month - 8 * (month >= 37) - 0.3 * np.clip(month - 37, 0, None) + rng.normal(0, 1, 60)
+    df = pd.DataFrame({"month": month, "cases": cases})
+    got = _frame(sdata.table(df).fit_line(x="month", y="cases", changes_at=37)).set_index("term")
+    assert got.index.tolist() == ["(intercept)", "slope before", "level change", "slope change", "slope after"]
+    df["after"] = (df["month"] >= 37).astype(float)
+    df["since"] = df["after"] * (df["month"] - 37)
+    ref = smf.ols("cases ~ month + after + since", df).fit()
+    assert got["estimate"].tolist()[:4] == pytest.approx(ref.params.tolist(), rel=1e-9)
+    assert got["statistic"].tolist()[:4] == pytest.approx(ref.tvalues.tolist(), rel=1e-9)
+    assert got.loc["slope after", "estimate"] == pytest.approx(ref.params["month"] + ref.params["since"], rel=1e-9)
+
+
+def test_2_with_bends_gives_one_row_per_term(needs_r, capsys):
+    import pandas as pd
+
+    x = np.arange(0.0, 40.0)
+    y = np.where(x < 20, 1 + 0.5 * x, 11 - 0.2 * (x - 20)) + np.sin(x) * 0.05
+    got = _frame(sdata.table(pd.DataFrame({"x": x, "y": y})).fit_line(x="x", y="y", with_bends=1))
+    assert got["term"].tolist() == ["(intercept)", "bend 1", "slope 1", "slope 2"]
+    assert "Davies p-value" in got.columns and "estimate" in got.columns

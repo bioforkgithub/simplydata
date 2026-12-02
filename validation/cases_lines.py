@@ -438,9 +438,9 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "Bacon and Watts's stagnant band: a line with one bend", "stagnant (segmented)",
              "real data", option="with_bends=", ours_r=("segmented",),
              ours="""
-                 r = sdata.table(data).fit_line(x="x", y="y", with_bends=1).as_pandas().iloc[0]
-                 {"bend 1": r["bend 1"], "slope 1": r["slope 1"], "slope 2": r["slope 2"],
-                  "Davies p-value": r["Davies p-value"]}
+                 r = sdata.table(data).fit_line(x="x", y="y", with_bends=1).as_pandas().set_index("term")
+                 {"bend 1": r.loc["bend 1", "estimate"], "slope 1": r.loc["slope 1", "estimate"],
+                  "slope 2": r.loc["slope 2", "estimate"], "Davies p-value": r["Davies p-value"].iloc[0]}
              """,
              r="""
                  o <- lm(y ~ x)
@@ -454,9 +454,9 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "drivers killed or seriously injured: the line changes at the seat-belt law",
              "Seatbelts", "real data", option="changes_at=",
              ours="""
-                 r = sdata.table(data).fit_line(x="month", y="drivers", changes_at=170).as_pandas().iloc[0]
-                 {"level change": r["level change"], "slope change": r["slope change"],
-                  "level change standard error": r["level change standard error"]}
+                 r = sdata.table(data).fit_line(x="month", y="drivers", changes_at=170).as_pandas().set_index("term")
+                 {"level change": r.loc["level change", "estimate"], "slope change": r.loc["slope change", "estimate"],
+                  "level change standard error": r.loc["level change", "standard error"]}
              """,
              parent="""
                  import statsmodels.formula.api as smf

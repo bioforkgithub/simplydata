@@ -732,7 +732,8 @@ class FittingWords:
         of the differences in y that the line explains. Rows with an empty cell in x or y
         are skipped. A link does not show that x causes y. Gives back one row per term ("(intercept)" and x) with
         its estimate, standard error, t, p-value and 95 % confidence interval, R squared and rows, the same columns
-        as fit_curve(of_degree=1); with_bends= and changes_at= give one row.
+        as fit_curve(of_degree=1); with_bends= gives the rows "(intercept)", "bend 1", "slope 1", "slope 2" ... and
+        changes_at= the rows "(intercept)", "slope before", "level change", "slope change" and "slope after".
         The same line as chart.fit_line(); its old name fit_straight_line still works.
         For a curve use fit_curve(), for any formula fit_formula().
         test_method= (experts) other lines, each answering its own question: "theil-sen" or
