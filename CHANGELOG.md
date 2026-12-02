@@ -27,6 +27,8 @@ What a Python programmer guesses from one word now works on its sibling words to
   `DescrStatsW.sum`, as R `sum(x * w)`), as `find_average_of(weights=)` gives the weighted average.
 - `table.fit_line(for_each_group_in=)` fits the least-squares line of each group, one row per group, as
   `fit_curve(for_each_group_in=)` does (R `lm()` on each group).
+- `find_percent_of_rows_where(interval=90)` sets the level of the interval of each percent, as
+  `find_average_of(interval=)` does (95 by default); the result columns follow it ("percent 90 % CI low").
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

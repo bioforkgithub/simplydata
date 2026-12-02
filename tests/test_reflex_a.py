@@ -168,3 +168,31 @@ def test_find_total_of_takes_weights_as_find_average_of(fast):
     want = (df["marks"] * df["hours"]).groupby(df["class"]).sum()
     assert list(each.columns) == ["class", "marks"]
     assert each["marks"].tolist() == pytest.approx(want.tolist(), rel=1e-12)
+
+
+# ---------------------------------------------------------------- rank 51: find_percent_of_rows_where(interval=)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_percent_of_rows_takes_the_interval_level(fast, capsys):
+    from scipy import stats
+    from statsmodels.stats.proportion import proportion_confint
+
+    table = _marks(fast)
+    df = table.as_pandas()
+    capsys.readouterr()
+    hits, rows = int((df["marks"] > 60).sum()), len(df)
+    assert table.find_percent_of_rows_where("marks", is_above=60, interval=90) == pytest.approx(hits * 100 / rows)
+    ci = stats.binomtest(hits, rows).proportion_ci(confidence_level=0.90, method="exact")
+    assert f"90 % CI {ci.low * 100:.1f} % to {ci.high * 100:.1f} %" in capsys.readouterr().out
+    with sdata.hide_answer_lines():
+        got = table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class", interval=90,
+                                               interval_by="wilson").as_pandas()
+    assert list(got.columns) == ["class", "matching rows", "rows", "percent", "percent 90 % CI low",
+                                 "percent 90 % CI high"]
+    for i, (_, part) in enumerate(df.groupby("class")):
+        low, high = proportion_confint(int((part["marks"] > 60).sum()), len(part), alpha=0.10, method="wilson")
+        assert (got["percent 90 % CI low"][i], got["percent 90 % CI high"][i]) == pytest.approx((low * 100, high * 100))
+
+
+def test_percent_of_a_total_refuses_an_interval_level():
+    with pytest.raises(sdata.SimplydataError, match="Leave out interval="):
+        _marks().find_percent_of_rows_where("marks", for_each_group_in="class", interval=90)

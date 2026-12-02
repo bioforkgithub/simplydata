@@ -534,24 +534,24 @@ def _percent_method(step: str, method):
     return name
 
 
-def _interval_words(method: str) -> str:
+def _interval_words(method: str, level: float = 95) -> str:
     """"exact 95 % confidence intervals" (the words used before interval_by= existed) or "95 % Wilson score intervals"."""
-    return "exact 95 % confidence intervals" if method == "exact" else f"95 % {PERCENT_METHODS[method][0]}s"
+    return f"exact {level:g} % confidence intervals" if method == "exact" else f"{level:g} % {PERCENT_METHODS[method][0]}s"
 
 
-def _share(hits: int, rows: int, method: str = "exact"):
-    """Percent and its 95 % interval, all from 0 to 100: Clopper-Pearson exact (R binom.test), or
-    Wilson / Agresti-Coull (statsmodels proportion_confint, as R DescTools::BinomCI())."""
+def _share(hits: int, rows: int, method: str = "exact", level: float = 95):
+    """Percent and its interval (95 % unless interval= says otherwise), all from 0 to 100: Clopper-Pearson exact (R
+    binom.test), or Wilson / Agresti-Coull (statsmodels proportion_confint, as R DescTools::BinomCI())."""
     if rows == 0:
         return (None, None, None)
     if method == "exact":
         from scipy import stats
 
-        low, high = stats.binomtest(hits, rows).proportion_ci(confidence_level=0.95, method="exact")
+        low, high = stats.binomtest(hits, rows).proportion_ci(confidence_level=level / 100, method="exact")
     else:
         from statsmodels.stats.proportion import proportion_confint
 
-        low, high = proportion_confint(hits, rows, alpha=0.05, method=PERCENT_METHODS[method][1])
+        low, high = proportion_confint(hits, rows, alpha=1 - level / 100, method=PERCENT_METHODS[method][1])
     return (hits * 100.0 / rows, float(low) * 100.0, float(high) * 100.0)
 
 
@@ -2425,7 +2425,8 @@ class SummaryWords:
     def find_percent_of_rows_where(self, column=None, *extra, for_each_group_in=None, every=None, is_above=_NOT_GIVEN, is_below=_NOT_GIVEN,
                                    is_at_least=_NOT_GIVEN, is_at_most=_NOT_GIVEN, is_equal_to=_NOT_GIVEN, is_not_equal_to=_NOT_GIVEN,
                                    is_between=_NOT_GIVEN, is_one_of=_NOT_GIVEN, contains=_NOT_GIVEN, starts_with=_NOT_GIVEN,
-                                   ends_with=_NOT_GIVEN, is_empty=_NOT_GIVEN, interval_by="exact", capitals_matter=True):
+                                   ends_with=_NOT_GIVEN, is_empty=_NOT_GIVEN, interval_by="exact", capitals_matter=True,
+                                   interval=95):
         """What percent of the rows meet a condition, or each group's share.
 
         table = sdata.get_example("marks")
@@ -2447,9 +2448,15 @@ class SummaryWords:
         survey's logit interval (R survey::svyciprop).
         capitals_matter=False makes the text words find "maths", "Maths" and "MATHS" alike:
         table.find_percent_of_rows_where("subject", is_equal_to="maths", capitals_matter=False)
+        interval=90 gives 90 % intervals instead of 95 %, as on find_average_of(interval=).
         """
         step = "find_percent_of_rows_where"
         method = _percent_method(step, interval_by)
+        level = _check_percent(step, interval, "interval",
+                               'table.find_percent_of_rows_where("marks", is_above=60, interval=90)')
+        if not 50 <= level < 100:
+            raise SimplydataError(f"interval= is the level of the interval in percent, such as interval=95 or 90 "
+                                  f"(it is {level:g}).")
         options = dict(above=is_above, below=is_below, at_least=is_at_least, at_most=is_at_most, equal_to=is_equal_to,
                        not_equal_to=is_not_equal_to, between=is_between, one_of=is_one_of, contains=contains,
                        starts_with=starts_with, ends_with=ends_with, is_empty=is_empty)
@@ -2472,7 +2479,7 @@ class SummaryWords:
             if self._survey_on():
                 raise SimplydataError("Under a survey design, each group's share of the population comes from "
                                       f'table.count_rows(for_each_group_in="{for_each_group_in}", in_percent=True).')
-            return self._percent_of_rows(step, for_each_group_in, every, method)
+            return self._percent_of_rows(step, for_each_group_in, every, method, level)
         if not isinstance(column, str):
             raise SimplydataError(f"{step}() needs one column name in quotes.\nFor example:  {example}")
         self._need_columns(column)
@@ -2482,6 +2489,9 @@ class SummaryWords:
                 raise SimplydataError("Under a survey design, find_percent_of_rows_where needs a condition, like "
                                       f'is_equal_to="yes"; for shares of a total use table.find_total_of("{column}", '
                                       "for_each_group_in=...).")
+            if level != 95:
+                raise SimplydataError("interval= goes with a condition or with the groups' share of the rows; each "
+                                      "group's share of a column's total has no interval. Leave out interval=.")
             return self._percent_of_total(step, column, groups, every)
         if len(given) > 1:
             names = " and ".join(f"{c}=" for c in given)
@@ -2493,7 +2503,7 @@ class SummaryWords:
         cond, words = self._condition(step, column, options, (), capitals_matter)
         counted = nw.lit(True) if "is_empty" in given else ~self._empty(column)
         if self._survey_on():
-            if every is not None or interval_by != "exact":
+            if every is not None or interval_by != "exact" or level != 95:
                 raise SimplydataError("Under a survey design, find_percent_of_rows_where takes the column, one "
                                       "condition and for_each_group_in= (the interval is survey's logit interval).")
             flags = self._frame.select(cond.fill_null(False).cast(nw.Int64).alias("h"),
@@ -2509,12 +2519,12 @@ class SummaryWords:
                   f'{"was" if left_out == 1 else "were"} left out of the percent.')
         if groups is None:
             hits, rows = (int(v) for v in frame.select(*sums).row(0))
-            share, low, high = _share(hits, rows, method)
-            print(f'"{column}" {words} in {_say_percent(share)} of the rows ({hits} of {rows}; 95 % CI '
+            share, low, high = _share(hits, rows, method, level)
+            print(f'"{column}" {words} in {_say_percent(share)} of the rows ({hits} of {rows}; {level:g} % CI '
                   f"{_say_percent(low)} to {_say_percent(high)}, {PERCENT_METHODS[method][0]}).")
             return share
         summary = self._grouped(frame, groups, sums)._frame
-        result = self._with_shares(summary, "matching rows", "rows", method)
+        result = self._with_shares(summary, "matching rows", "rows", method, level)
         items = []
         for row in result._frame.select(*groups, "matching rows", "rows", "percent").rows():
             name = " / ".join(_say_label(v, periods.get(g)) for g, v in zip(groups, row))
@@ -2523,29 +2533,30 @@ class SummaryWords:
         if len(items) > GROUPS_IN_SENTENCE:
             text += f" ... and {len(items) - GROUPS_IN_SENTENCE} more (the new table has them all)"
         print(f'Percent of rows where "{column}" {words}, for each {_each(groups, periods)}: {text}. '
-              f"(The new table has {_interval_words(method)}.)")
+              f"(The new table has {_interval_words(method, level)}.)")
         _period_note(periods)
         return result
 
-    def _with_shares(self, summary, hits: str, rows: str, method: str = "exact"):
-        """Add percent and its 95 % interval (Clopper-Pearson unless interval_by= says otherwise) to a small table of counts."""
+    def _with_shares(self, summary, hits: str, rows: str, method: str = "exact", level: float = 95):
+        """Add percent and its interval (95 % unless interval= says otherwise; Clopper-Pearson unless interval_by= says
+        otherwise) to a small table of counts."""
         summary = nw.maybe_reset_index(summary.with_columns(nw.col(hits).cast(nw.Int64), nw.col(rows).cast(nw.Int64)))
-        found = [_share(int(h), int(n), method) for h, n in summary.select(hits, rows).rows()]
+        found = [_share(int(h), int(n), method, level) for h, n in summary.select(hits, rows).rows()]
         backend = summary.implementation
         columns = [nw.new_series(name, [f[i] for f in found], nw.Float64, backend=backend)
-                   for i, name in enumerate(("percent", "percent 95 % CI low", "percent 95 % CI high"))]
+                   for i, name in enumerate(("percent", f"percent {level:g} % CI low", f"percent {level:g} % CI high"))]
         return self._new_table(summary.with_columns(*columns))
 
-    def _percent_of_rows(self, step, for_each, every, method="exact"):
+    def _percent_of_rows(self, step, for_each, every, method="exact", level=95):
         groups = self._group_columns(step, for_each)
         frame, periods = self._periods(step, self._frame, groups, every)
         summary = self._grouped(frame, groups, [nw.len().alias("count")])._frame
         summary = summary.with_columns(nw.lit(len(frame)).alias("__all"))
-        result = self._with_shares(summary, "count", "__all", method)
+        result = self._with_shares(summary, "count", "__all", method, level)
         result = self._new_table(result._frame.drop("__all"))
         print(f"Percent of all {len(frame)} rows in each {_each(groups, periods)}: "
               f"{_say_groups(result._frame, groups, 'percent', periods, _say_percent)}. "
-              f"(The new table has {_interval_words(method)}.)")
+              f"(The new table has {_interval_words(method, level)}.)")
         _period_note(periods)
         return result
 
