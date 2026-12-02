@@ -600,7 +600,11 @@ def fit_curve_core(x, y, degree, weights=None) -> dict:
         return {"beta": np.asarray(raw.effect).ravel(), "se": np.asarray(raw.sd).ravel(),
                 "t": np.asarray(raw.tvalue).ravel(), "p": np.asarray(raw.pvalue).ravel(), "low": low, "high": high,
                 "df": int(result.df_resid), "r2": float(result.rsquared), "adjusted": float(result.rsquared_adj),
-                "n": len(y), "sigma": math.sqrt(result.scale), "fitted": np.asarray(result.fittedvalues)}
+                "n": len(y), "sigma": math.sqrt(result.scale), "fitted": np.asarray(result.fittedvalues),
+                # the 95 % confidence band of the curve at new x (statsmodels get_prediction on the same design)
+                "band": lambda at: result.get_prediction(np.vander(polyutils.mapdomain(np.asarray(at, dtype=float),
+                                                                                       domain, window),
+                                                                   degree + 1, increasing=True)).conf_int(alpha=0.05)}
 
 
 def _curve_text(y, x, beta) -> str:

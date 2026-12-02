@@ -129,7 +129,7 @@ def poly_fit(x, y, degree: int) -> dict:
     from ..table.fitting import fit_curve_core
 
     fit = fit_curve_core(x, y, degree)
-    return dict(coefs=fit["beta"][::-1], r2=fit["r2"], n=fit["n"])
+    return dict(coefs=fit["beta"][::-1], r2=fit["r2"], n=fit["n"], band=fit["band"], df=fit["df"])
 
 
 def lowess(x, y, frac: float = 2 / 3, iterations: int = 3, delta: float = 0.0):
@@ -554,6 +554,9 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
         elif how == "curve":
             fit = poly_fit(xv, yv, degree)
             ax.plot(xs, np.polyval(fit["coefs"], xs), color=col, zorder=3, linewidth=thickness, alpha=alpha)
+            if band and fit["df"] > 0:  # as fit_line: the 95 % band of statsmodels get_prediction(), shaded
+                low, high = fit["band"](xs).T
+                ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
             coefs, r2 = fit["coefs"], fit["r2"]
         elif how == "spline":
             from ..table.between import smoothing_spline
@@ -579,9 +582,9 @@ def _draw_fit_line(ctx, band, show_equation, colour, thickness=None, one_line_fo
               all_rows=one_line_for_all, transparency=transparency)
 
 
-def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None, transparency=None):
+def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None, transparency=None, band=False):
     _draw_fit(ctx, "fit_curve", "curve", colour, show_equation, degree=degree, thickness=thickness,
-              transparency=transparency)
+              transparency=transparency, band=band)
 
 
 def _draw_smooth_line(ctx, colour, thickness=None, method="lowess", smoothness="auto", window=5, ends=None,
@@ -634,7 +637,7 @@ def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False, transparency
                               + (" in at least one colour group." if group else "."))
 
 
-def _draw_dose_response(ctx, kind, colour, thickness=None, transparency=None):
+def _draw_dose_response(ctx, kind, colour, thickness=None, transparency=None, band=False):
     """R drc::drm() through each colour group's dots, drawn over 300 doses from the smallest to the largest
     (spaced evenly on a log scale, plus dose 0 when there is one); the ED50 and its interval in the legend."""
     from ..table.lines_r import dose_response_curve
@@ -654,7 +657,10 @@ def _draw_dose_response(ctx, kind, colour, thickness=None, transparency=None):
         xs = np.geomspace(positive.min(), xv.max(), 300) if len(positive) else np.linspace(0, xv.max(), 300)
         if np.any(xv == 0):
             xs = np.concatenate([[0.0], xs])
-        got = dose_response_curve(xv, yv, kind, xs)
+        got = dose_response_curve(xv, yv, kind, xs, band=band)
+        if band:  # as fit_line: the 95 % band, here from R drc predict(interval = "confidence"), shaded
+            low, high = (np.asarray(got[k], dtype=float) for k in ("band_low", "band_high"))
+            ctx.ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
         ed = (float(np.atleast_1d(got[k])[0]) for k in ("ed50", "ed50_low", "ed50_high"))
         est, low, high = ed
         label = f"ED50 {_num(est)} ({_ci(low, high)})"
@@ -1037,14 +1043,19 @@ class StatsWords:
 
     @friendly(renamed={"degree": "of_degree"})
     def fit_curve(self: _Same, of_degree=2, show_equation=False, colour=None, thickness=None,
-                  transparency=None) -> _Same:
+                  transparency=None, with_confidence_band=False) -> _Same:
         """A curve that fits the dots best. chart.fit_curve(of_degree=2)
 
         of_degree=2 is a curve with one bend (x²), of_degree=3 can bend twice (x³), and so on.
         show_equation=True writes the equation and R² on the chart.
         thickness=3 draws a thicker curve (normal is 2).
         transparency=0.5 makes the curve half see-through (0 is solid), as the draw_ words do.
+        with_confidence_band=True shades the 95 % confidence band of the curve, as fit_line does (statsmodels
+        get_prediction(), the same band as R predict(lm(y ~ poly(x, 2, raw = TRUE)), interval = "confidence")).
         """
+        if not isinstance(with_confidence_band, bool):
+            raise SimplydataError("with_confidence_band= in .fit_curve() should be True or False, not "
+                                  f"{with_confidence_band!r}.")
         thickness = check_thickness("fit_curve", thickness)
         transparency = check_transparency("fit_curve", transparency)
         if isinstance(of_degree, bool) or not isinstance(of_degree, (int, np.integer)) or not 1 <= of_degree <= 10:
@@ -1056,10 +1067,12 @@ class StatsWords:
         self._check_layer_now("fit_curve", {"dots"})
         return self._add("fit_curve", "extra", _draw_fit_curve, degree=int(of_degree),
                          show_equation=bool(show_equation), colour=colour, thickness=thickness,
-                         **({} if transparency is None else {"transparency": transparency}))
+                         **({} if transparency is None else {"transparency": transparency}),
+                         **({"band": True} if with_confidence_band else {}))
 
     @friendly
-    def fit_dose_response(self: _Same, of_kind=None, colour=None, thickness=None, transparency=None) -> _Same:
+    def fit_dose_response(self: _Same, of_kind=None, colour=None, thickness=None, transparency=None,
+                          with_confidence_band=False) -> _Same:
         """A dose-response curve through the dots, with its ED50 in the legend. chart.fit_dose_response()
 
         The same curve as table.fit_dose_response(): a 4 parameter log-logistic curve by R
@@ -1069,8 +1082,14 @@ class StatsWords:
         for_each_group_in=) fits all groups in one model, so its intervals can differ a little).
         Add .use_log_scale_x() for a log dose axis (dots at dose 0 then fall off the axis).
         transparency=0.5 makes the curve half see-through (0 is solid), as the draw_ words do.
+        with_confidence_band=True shades the 95 % confidence band of the curve, as fit_line does (R drc
+        predict(interval = "confidence")).
         """
         from ..table.lines_more import read_dose_kind
+
+        if not isinstance(with_confidence_band, bool):
+            raise SimplydataError("with_confidence_band= in .fit_dose_response() should be True or False, not "
+                                  f"{with_confidence_band!r}.")
 
         kind = read_dose_kind(of_kind, "numbers")
         thickness = check_thickness("fit_dose_response", thickness)
@@ -1078,7 +1097,8 @@ class StatsWords:
         _fixed_colour("fit_dose_response", colour)
         self._check_layer_now("fit_dose_response", {"dots"})
         return self._add("fit_dose_response", "extra", _draw_dose_response, kind=kind, colour=colour,
-                         thickness=thickness, **({} if transparency is None else {"transparency": transparency}))
+                         thickness=thickness, **({} if transparency is None else {"transparency": transparency}),
+                         **({"band": True} if with_confidence_band else {}))
 
     @friendly(renamed={"method": "test_method", "degree": "of_degree"})
     def draw_smooth_line(self: _Same, colour=None, thickness=None, test_method="lowess", smoothness="auto", window=5, ends=None,

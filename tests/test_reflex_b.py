@@ -307,3 +307,61 @@ def test_event_lines_forest_and_funnel_take_transparency():
 def test_fit_words_check_transparency_as_the_draw_words(word):
     with pytest.raises(SimplydataError, match=r"transparency= in \.%s\(\) should be a number from 0" % word):
         getattr(_dots(), word)(transparency=2)
+
+
+# ---------------------------------------------------------------- chart siblings alike: with_confidence_band= (R2)
+def _band(ax):
+    import numpy as np
+
+    path = ax.collections[-1].get_paths()[0].vertices  # fill_between: along the top edge and back along the bottom
+    return np.asarray(path)
+
+
+def test_fit_curve_shades_the_band_statsmodels_gives():
+    import numpy as np
+    from statsmodels.regression.linear_model import OLS
+
+    school = sdata.get_example("school").as_pandas()
+    ax = _panel(_dots().fit_curve(of_degree=2, with_confidence_band=True))
+    x, y = school["hours"].to_numpy(float), school["marks"].to_numpy(float)
+    xs = np.linspace(x.min(), x.max(), 200)
+    # the parent on the raw powers, as R predict(lm(marks ~ poly(hours, 2, raw = TRUE)), interval = "confidence")
+    band = OLS(y, np.vander(x, 3, increasing=True)).fit().get_prediction(np.vander(xs, 3, increasing=True)).conf_int()
+    drawn = _band(ax)
+    for low, high in zip(band[::40, 0], band[::40, 1]):
+        assert np.isclose(drawn[:, 1], low, rtol=1e-9).any() and np.isclose(drawn[:, 1], high, rtol=1e-9).any()
+    assert drawn[:, 1].min() == pytest.approx(band[:, 0].min(), rel=1e-9)
+    assert drawn[:, 1].max() == pytest.approx(band[:, 1].max(), rel=1e-9)
+
+
+def test_fit_dose_response_shades_the_band_drc_gives(needs_r):
+    import numpy as np
+    import pandas as pd
+
+    from simplydata._r import r_call
+
+    d = r_call('e <- new.env(); utils::data("ryegrass", package = "drc", envir = e); '
+               "list(conc = e$ryegrass$conc, rootl = e$ryegrass$rootl)", packages=("drc",))
+    data = pd.DataFrame({"conc": np.asarray(d["conc"], dtype=float), "root_length": np.asarray(d["rootl"], dtype=float)})
+    chart = sdata.chart(data).draw_dots(x="conc", y="root_length").fit_dose_response(with_confidence_band=True)
+    drawn = _band(_panel(chart))
+    at = np.array([0.0, 1.0, 3.0, 10.0, 30.0])
+    parent = r_call("m <- drc::drm(y ~ x, data = data.frame(x = x, y = y), fct = drc::LL.4()); "
+                    "b <- stats::predict(m, newdata = data.frame(x = at), interval = 'confidence'); "
+                    "list(low = unname(b[, 2]), high = unname(b[, 3]))", packages=("drc",),
+                    x=data["conc"].to_numpy(), y=data["root_length"].to_numpy(), at=at)
+    assert np.isclose(drawn[0, 1], np.asarray(parent["low"])[0], rtol=1e-4) or \
+        np.isclose(drawn[0, 1], np.asarray(parent["high"])[0], rtol=1e-4)  # at dose 0, the first x drawn
+    assert drawn[:, 1].max() == pytest.approx(float(np.max(parent["high"])), rel=1e-4)
+
+
+@pytest.mark.parametrize("make, said", [
+    (lambda: _dots().fit_formula("marks = a + b * hours", with_confidence_band=True), "R predict() of nls() gives none"),
+    (lambda: sdata.chart(sdata.get_example("school")).draw_histogram(x="marks", show="density")
+     .fit_distribution("normal", with_confidence_band=True), "R MASS::fitdistr() gives none"),
+])
+def test_fits_without_a_band_in_the_parent_say_so(make, said):
+    import re
+
+    with pytest.raises(SimplydataError, match=re.escape(said)):
+        make()

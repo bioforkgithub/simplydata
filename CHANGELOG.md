@@ -37,6 +37,10 @@ Tests: tests/test_reflex_b.py.
 - **`transparency=` on `draw_curve`, `draw_smooth_line`, `draw_event_lines`, `draw_forest_plot`, `draw_funnel_plot`,
   `fit_line`, `fit_curve`, `fit_formula`, `fit_distribution` and `fit_dose_response`**, as on the other `draw_` words
   (matplotlib alpha = 1 - transparency on the lines, curves and marks they draw).
+- **`with_confidence_band=True` on `fit_curve` and `fit_dose_response`**, as on `fit_line`: the 95 % band of
+  statsmodels `get_prediction()` (the same as R `predict(lm(y ~ poly(x, 2, raw = TRUE)), interval = "confidence")`)
+  and of R drc `predict(interval = "confidence")`. `fit_formula` and `fit_distribution` point to the table words with
+  intervals instead, because R `predict()` of `nls()` and `MASS::fitdistr()` give no band.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

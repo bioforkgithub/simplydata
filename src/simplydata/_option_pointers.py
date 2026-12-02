@@ -304,6 +304,13 @@ OPTION_POINTERS = {
     "sort": [(("draw_lines",), ("in_row_order",), "in_row_order=True: the line joins the rows in table order")],
     "lowess": [(("fit_line",), (), "chart.draw_smooth_line(), a word of its own")],
     "ci": [(("fit_line",), ("with_confidence_band",), "with_confidence_band=False (the default: no band)")],
+    # reflex sweep 2026-12-02: fit_line, fit_curve and fit_dose_response shade a band; these fits get none from R
+    "with_confidence_band": [
+        (("fit_formula",), (), "table.fit_formula(...), which prints a 95 % interval for each value found; no band "
+                               "is drawn round the curve, because R predict() of nls() gives none (fit_line, "
+                               "fit_curve and fit_dose_response draw one)"),
+        (("fit_distribution",), (), "table.fit_distribution_to(...), which gives each value found with its standard "
+                                    "error; no band is drawn round the curve, because R MASS::fitdistr() gives none")],
     "x_vars": [(("draw_all_pairs",), ("columns",), 'columns=["total_bill", "size", "tip"]')],
     "y_vars": [(("draw_all_pairs",), ("columns",), 'columns=["total_bill", "size", "tip"]')],
     "vars": [(("draw_all_pairs",), ("columns",), 'columns=["sepal_length", "sepal_width"]')],
