@@ -387,6 +387,24 @@ def _interval_words(low: float, high: float) -> str:
     return f"{_num(low)} to {_num(high)}"
 
 
+def _interval_level(step, interval, example):
+    """interval= as on compare_risks, compare_rates and find_interval_of: a level in percent from 50 to below 100
+    (interval=0.95 is refused, it is a share)."""
+    from .risk_words import _level
+
+    return _level(step, interval, example)
+
+
+SAME_WITHIN_LEVEL = ("same_within= is judged by the interval that goes with its 5 % tests: 90 % for two one-sided "
+                     "tests, one-sided 95 % for non-inferiority (as R TOSTER)")
+
+
+def _no_interval(level, why):
+    """interval= on a path whose parent gives no interval, or fixes its level: a kind stop that says why."""
+    if level != 95:
+        raise SimplydataError(f"interval={level:g} cannot be used here: {why}. Leave out interval=.")
+
+
 def _welch_anova(groups):
     """Welch's one-way ANOVA (Welch 1951), as R oneway.test(var.equal = FALSE).
 
@@ -438,7 +456,7 @@ def _mann_whitney(a, b, alternative="two-sided"):
     return u, float(np.asarray(found["p"])[0]), "exact p-value given the tied values, from R wilcox.test()"
 
 
-def _hodges_lehmann(a, b, exact, alternative="two-sided"):
+def _hodges_lehmann(a, b, exact, alternative="two-sided", level=95):
     """The Hodges-Lehmann shift (first minus second) and its interval, from R wilcox.test(conf.int = TRUE) with the
     same exact/approximate choice as the test (Python has no function for this interval). With tied values and an
     exact p-value this is R 4.6's exact interval (Bauer 1972) given the ties, as R's default gives it."""
@@ -446,13 +464,14 @@ def _hodges_lehmann(a, b, exact, alternative="two-sided"):
 
     side = {"two-sided": "two.sided", "greater": "greater", "less": "less"}[alternative]
     try:
-        found = r_call("w <- stats::wilcox.test(a, b, conf.int = TRUE, exact = ex, correct = TRUE, alternative = side); "
-                       "list(value = unname(w$estimate), ci = as.numeric(w$conf.int))", packages=(),
+        found = r_call("w <- stats::wilcox.test(a, b, conf.int = TRUE, conf.level = lv, exact = ex, correct = TRUE, "
+                       "alternative = side); list(value = unname(w$estimate), ci = as.numeric(w$conf.int))", packages=(),
                        what="the Hodges-Lehmann shift with its interval (R wilcox.test(conf.int = TRUE))",
-                       a=np.asarray(a, dtype=float), b=np.asarray(b, dtype=float), ex=bool(exact), side=side)
+                       a=np.asarray(a, dtype=float), b=np.asarray(b, dtype=float), ex=bool(exact), side=side,
+                       lv=level / 100)
     except RMissing:
         return {"value": math.nan, "low": math.nan, "high": math.nan,
-                "note": ("Note: the Hodges-Lehmann shift with its 95 % CI comes from R (wilcox.test(conf.int = TRUE)), "
+                "note": (f"Note: the Hodges-Lehmann shift with its {level:g} % CI comes from R (wilcox.test(conf.int = TRUE)), "
                          'which is not ready here; to add it: pip install "simplydata[r]" and install R.')}
     low, high = (float(v) for v in np.asarray(found["ci"], dtype=float))
     return {"value": float(np.asarray(found["value"])[0]), "low": low, "high": high, "note": ""}
@@ -771,7 +790,8 @@ class StatTestWords:
     def compare_averages_of(self, column=None, for_each_group_in=None, based_on="averages", test_method=None, sides=2, higher=None,
                             lower=None, alternative=None, p_value_by="formula", shuffles=9999, with_seed=1,
                             same_within=None, not_lower=None, not_higher=None, in_order=None, matched_by=None,
-                            grouped_by=None, period=None, against=None, prior_width="medium", with_picture=False):
+                            grouped_by=None, period=None, against=None, prior_width="medium", with_picture=False,
+                            interval=95):
         """Are the averages of the groups really different?
 
         table = sdata.get_example("marks")
@@ -841,7 +861,15 @@ class StatTestWords:
         instead of a p-value: R BayesFactor::ttestBF() with the JZS prior (Rouder et al. 2009), whose width
         prior_width= sets: "medium" (0.707, the default), "wide" (1), "ultrawide" (1.414) or a number. The
         interval comes from 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
+        interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the
+        difference (SciPy confidence_interval(confidence_level=)), of the effect size (R effectsize ci =) and of the
+        Hodges-Lehmann shift (R wilcox.test(conf.level =)); the column names follow it ("difference 90 % CI low").
+        Tests whose parent gives no interval or fixes its level (Brunner-Munzel, Alexander-Govern, Mood's median,
+        Jonckheere, the equivalence and crossover tests ...) stop and say why.
         """
+        level = _interval_level("compare_averages_of", interval,
+                                'table.compare_averages_of("marks", for_each_group_in="class", interval=90)')
+        ci = f"{level:g} % CI"
         if isinstance(test_method, str) and test_method.strip().lower() in AVERAGE_TESTS + ("bayesian",):
             test_method = test_method.strip().lower()  # capitals do not matter, as in compare_spreads_of
         if not isinstance(with_picture, bool):
@@ -864,7 +892,7 @@ class StatTestWords:
                 ("same_within=", same_within, None), ("not_lower=", not_lower, None),
                 ("not_higher=", not_higher, None), ("in_order=", in_order, None), ("matched_by=", matched_by, None),
                 ("grouped_by=", grouped_by, None), ("period=", period, None),
-                ("against=", against, None)])
+                ("against=", against, None), ("interval=", interval, 95)])
             if isinstance(column, (list, tuple)):
                 raise SimplydataError("test_method=\"bayesian\" compares one column between two groups; give one column.")
             seed = bayes_words.check_seed(with_seed)
@@ -889,6 +917,8 @@ class StatTestWords:
                 if value != default]
             if given:
                 raise SimplydataError(f"period= gives the 2 x 2 crossover analysis; leave out {_list_words(given)}.")
+            _no_interval(level, "the 2 x 2 crossover gives the 90 % interval of the ratio, the level the "
+                                "bioequivalence rule (EMA) sets and same_within= is judged by")
             if matched_by is None:
                 raise SimplydataError("period= is for a crossover, where each subject has every formulation: give "
                                       'matched_by= the subject column.\nFor example, table.compare_averages_of("auc", '
@@ -915,6 +945,8 @@ class StatTestWords:
             if given:
                 what = "grouped_by= (a nested ANOVA)" if grouped_by is not None else "a list of columns (a MANOVA)"
                 raise SimplydataError(f"{_list_words(given)} cannot be used with {what}.")
+            _no_interval(level, "the nested ANOVA (R aov() with Error()) and the MANOVA (statsmodels) give a p-value, "
+                                "not an interval")
             if isinstance(column, (list, tuple)):
                 if grouped_by is not None:
                     raise SimplydataError("A list of columns (a MANOVA) cannot be used with grouped_by= yet.")
@@ -931,6 +963,7 @@ class StatTestWords:
                 raise SimplydataError("matched_by= runs a repeated-measures ANOVA, which looks for any difference; "
                                       "leave out sides=, higher=, lower=, p_value_by=, same_within=, not_lower=, "
                                       "not_higher= and in_order=.")
+            _no_interval(level, "the repeated-measures ANOVA (R afex::aov_ez()) gives a p-value, not an interval")
             return self._repeated_averages(column, for_each_group_in, matched_by)
         example = 'with sdata.get_example("marks"): table.compare_averages_of("marks", for_each_group_in="class")'
         self._check_based_on(step, based_on)
@@ -953,6 +986,8 @@ class StatTestWords:
         if test_method == "jonckheere" or in_order is not None:
             if test_method != "jonckheere":
                 raise SimplydataError('in_order= gives the order of the groups for a trend test: test_method="jonckheere".')
+            _no_interval(level, "the Jonckheere-Terpstra trend test (statsmodels jonckheere_terpstra) gives a p-value, "
+                                "not an interval")
             return self._jonckheere(step, column, for_each_group_in, groups, in_order)
         if (sides != 2 or higher is not None or lower is not None or alternative not in (None, "two-sided")) \
                 and k != 2:
@@ -987,6 +1022,7 @@ class StatTestWords:
             if k != 2 or test_method not in ("welch",) or p_value_by != "formula":
                 raise SimplydataError("same_within= compares the averages of 2 groups (Welch); leave out test_method=, "
                                       "based_on= and p_value_by=.")
+            _no_interval(level, SAME_WITHIN_LEVEL)
             (n1, a), (n2, b) = groups
             return self._same_within(step, "two groups", (a, b), same_within, up, n1, n2, "Welch",
                                      "TOSTER::t_TOST()", {f"count in {n1}": len(a), f"count in {n2}": len(b),
@@ -997,7 +1033,8 @@ class StatTestWords:
                                   "groups, Welch's ANOVA or the one-way ANOVA for 3 or more); leave it out here.")
         found = None
         if test_method in MORE_AVERAGE_TESTS:
-            return self._more_average_test(column, for_each_group_in, groups, test_method, alt, up, side_words, if_none)
+            return self._more_average_test(column, for_each_group_in, groups, test_method, alt, up, side_words, if_none,
+                                           level)
         arrays = [g[1] for g in groups]
         what = f'the average of "{column}" in each "{for_each_group_in}" ({", ".join(names)})'
         row = {"test": None, "what it compares": what}
@@ -1017,9 +1054,9 @@ class StatTestWords:
         if test_method in ("welch", "student"):
             a, b = arrays
             result = stats.ttest_ind(a, b, equal_var=(test_method == "student"), alternative=alt)
-            low, high = result.confidence_interval(0.95)
+            low, high = result.confidence_interval(level / 100)
             t, p, df = float(result.statistic), float(result.pvalue), float(result.df)
-            es = effect_size("hedges_g", a=a, b=b)
+            es = effect_size("hedges_g", level, a=a, b=b)
             g = es["value"]
             diff = means[0] - means[1]
             name = "Welch's t-test" if test_method == "welch" else "Student's t-test"
@@ -1029,14 +1066,14 @@ class StatTestWords:
             )
             row.update({"test": name, "statistic name": "t", "statistic": t, "degrees of freedom": df,
                         "p-value": p, "effect size name": "difference in standard deviations (Hedges' g)",
-                        "effect size": float(g), "effect size 95 % CI low": es["low"],
-                        "effect size 95 % CI high": es["high"], "difference": diff,
-                        "difference 95 % CI low": float(low), "difference 95 % CI high": float(high)})
+                        "effect size": float(g), f"effect size {ci} low": es["low"],
+                        f"effect size {ci} high": es["high"], "difference": diff,
+                        f"difference {ci} low": float(low), f"difference {ci} high": float(high)})
             direction = "higher" if diff > 0 else "lower"
             first = (f'The average "{column}" is {_num(means[0])} in {names[0]} and {_num(means[1])} in {names[1]}: '
-                     f"{names[0]} is {_num(abs(diff))} {direction} ({'' if up is None else 'one-sided '}95 % CI of "
+                     f"{names[0]} is {_num(abs(diff))} {direction} ({'' if up is None else 'one-sided '}{ci} of "
                      f"the difference {_interval_words(low, high)}"
-                     + ("" if es["note"] else f"; Hedges' g = {_num(g)}{interval_text(es['low'], es['high'])}, a "
+                     + ("" if es["note"] else f"; Hedges' g = {_num(g)}{interval_text(es['low'], es['high'], level)}, a "
                         f"difference of {_num(abs(g))} standard deviations")
                      + ").")
             second = f"Test: {name} (t = {_num(t)}, df = {_whole(df)}), {why}."
@@ -1063,19 +1100,19 @@ class StatTestWords:
                 df1, df2 = k - 1.0, float(sum(len(v) for v in arrays) - k)
                 name = "one-way ANOVA"
                 why = "chosen with test_method=; it assumes the groups have the same spread"
-            es = effect_size("omega_squared", y=np.concatenate(arrays),
+            es = effect_size("omega_squared", level, y=np.concatenate(arrays),
                              g=np.repeat(np.array(names, dtype=object), [len(v) for v in arrays]))
             omega = es["value"]
             row.update({"test": name, "statistic name": "F", "statistic": f, "degrees of freedom 1": df1,
                         "degrees of freedom 2": df2, "p-value": p,
                         "effect size name": "share of the differences explained by the groups (omega-squared)",
-                        "effect size": omega, "effect size 95 % CI low": es["low"], "effect size 95 % CI high": es["high"]})
+                        "effect size": omega, f"effect size {ci} low": es["low"], f"effect size {ci} high": es["high"]})
             averages = _list_words(f"{_num(m)} in {n}" for n, m in zip(names, means))
             first = f'The average "{column}" is {averages}.'
             p_line = _p_sentence(p, *ALIKE)
             if not es["note"]:
                 share = f"about {_percent(omega)}" if omega > 0 else "about 0 % (R effectsize reads a value below 0 as 0)"
-                first += (f" Omega-squared = {_num(omega)}{interval_text(es['low'], es['high'])}: the groups explain "
+                first += (f" Omega-squared = {_num(omega)}{interval_text(es['low'], es['high'], level)}: the groups explain "
                           f'{share} of the differences in "{column}".')
             second = f"Test: {name} (F = {_num(f)}, df = {_whole(df1)} and {_whole(df2)}), {why}."
             if p_value_by == "shuffling":  # real-chains replay (2026-11-30): the permutation F test, 3 or more groups
@@ -1100,24 +1137,25 @@ class StatTestWords:
         elif test_method == "mann-whitney":
             a, b = arrays
             u, p, how = _mann_whitney(a, b, alt)
-            es = effect_size("rank_biserial", a=a, b=b)
+            es = effect_size("rank_biserial", level, a=a, b=b)
             r = es["value"]
             medians = [float(np.median(v)) for v in arrays]
             row.update({"test": "Mann-Whitney U test", "statistic name": "U", "statistic": u, "p-value": p,
                         "effect size name": "how far one group's values lie above the other's, -1 to 1 "
                                             "(rank-biserial correlation)",
-                        "effect size": r, "effect size 95 % CI low": es["low"], "effect size 95 % CI high": es["high"]})
+                        "effect size": r, f"effect size {ci} low": es["low"], f"effect size {ci} high": es["high"]})
             half = len(a) * len(b) / 2  # U above half of its largest value: the first group tends to be higher
             lean = f"the values in {names[0]} tend to be higher" if u > half else (
                 f"the values in {names[0]} tend to be lower" if u < half else "neither group tends to be higher")
-            size = "" if es["note"] else f" (rank-biserial correlation = {_num(r)}{interval_text(es['low'], es['high'])})"
-            shift = _hodges_lehmann(a, b, how.startswith("exact"), alt)
-            row.update({"shift": shift["value"], "shift 95 % CI low": shift["low"],
-                        "shift 95 % CI high": shift["high"],
+            size = ("" if es["note"] else
+                    f" (rank-biserial correlation = {_num(r)}{interval_text(es['low'], es['high'], level)})")
+            shift = _hodges_lehmann(a, b, how.startswith("exact"), alt, level)
+            row.update({"shift": shift["value"], f"shift {ci} low": shift["low"],
+                        f"shift {ci} high": shift["high"],
                         "method": "shift: Hodges-Lehmann estimate and interval (R wilcox.test(conf.int = TRUE))"})
             moved = "" if shift["note"] else (
                 f'; the typical shift from {names[1]} to {names[0]} (Hodges-Lehmann) is {_num(shift["value"])}, '
-                f"values from {_interval_words(shift['low'], shift['high'])} fit the data (95 % CI)")
+                f"values from {_interval_words(shift['low'], shift['high'])} fit the data ({ci})")
             first = (f'The median "{column}" is {_num(medians[0])} in {names[0]} and {_num(medians[1])} in {names[1]}: '
                      f"{lean}{size}{moved}.")
             p_line = _p_sentence(p, if_none)
@@ -1127,7 +1165,7 @@ class StatTestWords:
         else:
             result = stats.kruskal(*arrays)
             h, p = float(result.statistic), float(result.pvalue)
-            es = effect_size("rank_epsilon_squared", y=np.concatenate(arrays),
+            es = effect_size("rank_epsilon_squared", level, y=np.concatenate(arrays),
                              g=np.repeat(np.array(names, dtype=object), [len(v) for v in arrays]))
             eps = es["value"]
             medians = [float(np.median(v)) for v in arrays]
@@ -1135,12 +1173,12 @@ class StatTestWords:
                         "degrees of freedom": float(k - 1), "p-value": p,
                         "effect size name": "share of the rank differences explained by the groups "
                                             "(rank epsilon-squared)",
-                        "effect size": eps, "effect size 95 % CI low": es["low"], "effect size 95 % CI high": es["high"]})
+                        "effect size": eps, f"effect size {ci} low": es["low"], f"effect size {ci} high": es["high"]})
             first = f'The median "{column}" is {_list_words(f"{_num(m)} in {n}" for n, m in zip(names, medians))}.'
             p_line = _p_sentence(p, *ALIKE)
             if not es["note"]:
-                ci = interval_text(es["low"], es["high"]).replace("95 % CI", "95 % bootstrap CI, R seed 1,")
-                first += (f" Epsilon-squared = {_num(eps)}{ci}: the groups explain "
+                boot = interval_text(es["low"], es["high"], level).replace(ci, f"{level:g} % bootstrap CI, R seed 1,")
+                first += (f" Epsilon-squared = {_num(eps)}{boot}: the groups explain "
                           f"about {_percent(eps)} of the differences in the ranks.")
             notes = [es["note"]] if es["note"] else []
             second = (f"Test: Kruskal-Wallis test (H = {_num(h)}, df = {k - 1}), which compares ranks rather than "
@@ -1199,7 +1237,7 @@ class StatTestWords:
             row[f"count in {g}"] = len(v)
         return self._result_table(row)
 
-    def _more_average_test(self, column, for_each, groups, test, alt, up, side_words, if_none):
+    def _more_average_test(self, column, for_each, groups, test, alt, up, side_words, if_none, level=95):
         """compare_averages(test_method="yuen" | "brunner-munzel" | "alexander-govern" | "median" | "wilcoxon rank
         sum" | "baumgartner-weiss-schindler"): SciPy, as R."""
         from scipy import stats
@@ -1209,22 +1247,29 @@ class StatTestWords:
         if up is not None and test in ("alexander-govern", "median"):
             raise SimplydataError(f'test_method="{test}" looks for any difference, so it has no one direction; leave out '
                                   "sides= and higher=.")
+        if test != "yuen":
+            parent = {"brunner-munzel": "SciPy brunnermunzel", "alexander-govern": "SciPy alexandergovern",
+                      "median": "SciPy median_test", "wilcoxon rank sum": "SciPy ranksums",
+                      "baumgartner-weiss-schindler": "SciPy bws_test"}[test]
+            _no_interval(level, f'test_method="{test}" gives a p-value, not an interval ({parent}); test_method="yuen", '
+                                '"welch", "student" and "mann-whitney" give intervals')
+        ci = f"{level:g} % CI"
         row = {"test": None, "what it compares": f'"{column}" in each "{for_each}" ({", ".join(names)})'}
         if test == "yuen":
             a, b = arrays
             result = stats.ttest_ind(a, b, trim=0.2, equal_var=False, alternative=alt)
-            low, high = result.confidence_interval(0.95)
+            low, high = result.confidence_interval(level / 100)
             t, p, df = float(result.statistic), float(result.pvalue), float(result.df)
             trimmed = [float(stats.trim_mean(v, 0.2)) for v in arrays]
             diff = trimmed[0] - trimmed[1]
             row.update({"test": "Yuen's test (20 % trimmed averages)", "statistic name": "t", "statistic": t,
                         "degrees of freedom": df, "p-value": p, "difference": diff,
-                        "difference 95 % CI low": float(low), "difference 95 % CI high": float(high)})
+                        f"difference {ci} low": float(low), f"difference {ci} high": float(high)})
             for n, m in zip(names, trimmed):
                 row[f"trimmed average in {n}"] = m
             first = (f'The 20 % trimmed average "{column}" is {_num(trimmed[0])} in {names[0]} and {_num(trimmed[1])} in '
                      f"{names[1]}: {names[0]} is {_num(abs(diff))} {'higher' if diff > 0 else 'lower'} "
-                     f"({'' if up is None else 'one-sided '}95 % CI of the difference {_interval_words(low, high)}).")
+                     f"({'' if up is None else 'one-sided '}{ci} of the difference {_interval_words(low, high)}).")
             p_line = _p_sentence(p, if_none)
             second = (f"Test: Yuen's test (t = {_num(t)}, df = {_whole(df)}), which leaves out the lowest and highest "
                       "20 % of each group, so a few extreme values matter less; as R WRS2::yuen(tr = 0.2).")

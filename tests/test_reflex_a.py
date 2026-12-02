@@ -508,3 +508,72 @@ def test_a_list_to_a_one_column_compare_word_shows_one_call_per_column(word, arg
     rest = (', "normal"' if word == "compare_shape_to" else "") + (f', for_each_group_in="{groups}"' if groups else "")
     for column in args[0]:
         assert f'table.{word}("{column}"{rest})' in said
+
+
+# ---------------------------------------------------------------- rank 19: interval= sets the level of the intervals
+# owner's decision 2026-12-02 (rank 19): interval= (as on compare_risks) where the parent call takes the level; the
+# interval always comes from the parent at that level, never rescaled; paths without one stop kindly
+def _two_classes(fast=False):
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("marks").as_pandas()
+    frame = frame[(frame["subject"] == "Maths") & (frame["class"] != "C")].reset_index(drop=True)
+    groups = [frame.loc[frame["class"] == c, "marks"].to_numpy(float) for c in ("A", "B")]
+    return sdata.table(frame, fast=fast), groups
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("test_method, trim", [("welch", 0), ("student", 0), ("yuen", 0.2)])
+@pytest.mark.parametrize("sides, alternative", [({}, "two-sided"), ({"sides": 1, "higher": "A"}, "greater")])
+def test_compare_averages_of_interval_is_scipy_at_that_level(fast, test_method, trim, sides, alternative):
+    from scipy import stats
+
+    table, (a, b) = _two_classes(fast)
+    with sdata.hide_answer_lines():
+        got = table.compare_averages_of("marks", for_each_group_in="class", test_method=test_method, interval=90,
+                                        **sides).as_pandas()
+    want = stats.ttest_ind(a, b, equal_var=test_method == "student", trim=trim,
+                           alternative=alternative).confidence_interval(confidence_level=0.90)
+    assert "difference 95 % CI low" not in got.columns
+    assert got["difference 90 % CI low"][0] == pytest.approx(want.low, rel=1e-12)
+    assert got["difference 90 % CI high"][0] == pytest.approx(want.high, rel=1e-12)
+
+
+def test_compare_averages_of_interval_says_the_level_and_refuses_a_share(capsys):
+    table, _ = _two_classes()
+    table.compare_averages_of("marks", for_each_group_in="class", interval=90)
+    assert "(90 % CI of the difference" in capsys.readouterr().out
+    with pytest.raises(sdata.SimplydataError, match="such as interval=95"):
+        table.compare_averages_of("marks", for_each_group_in="class", interval=0.95)
+
+
+@pytest.mark.parametrize("options, said", [
+    ({"test_method": "brunner-munzel"}, "SciPy brunnermunzel"),
+    ({"test_method": "median"}, "SciPy median_test"),
+    ({"same_within": 5}, "90 % for two one-sided tests"),
+    ({"test_method": "jonckheere", "in_order": ["A", "B"]}, "jonckheere_terpstra"),
+])
+def test_compare_averages_of_interval_stops_kindly_where_the_parent_has_no_level(options, said):
+    table, _ = _two_classes()
+    with pytest.raises(sdata.SimplydataError, match="interval=90 cannot be used here") as stop:
+        table.compare_averages_of("marks", for_each_group_in="class", interval=90, **options)
+    assert said in str(stop.value)
+
+
+def test_compare_averages_of_interval_r_parts_at_that_level(needs_r_4_6):
+    import numpy as np
+
+    from simplydata._r import r_call
+
+    table, (a, b) = _two_classes()
+    with sdata.hide_answer_lines():
+        welch = table.compare_averages_of("marks", for_each_group_in="class", interval=90).as_pandas()
+        ranks = table.compare_averages_of("marks", for_each_group_in="class", based_on="ranks",
+                                          interval=90).as_pandas()
+    g = r_call("as.numeric(effectsize::hedges_g(a, b, ci = 0.9)[c('CI_low', 'CI_high')])", packages=("effectsize",),
+               a=a, b=b)
+    assert [welch["effect size 90 % CI low"][0], welch["effect size 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(g, dtype=float)), rel=1e-9)
+    shift = r_call("as.numeric(stats::wilcox.test(a, b, conf.int = TRUE, conf.level = 0.9, exact = TRUE, "
+                   "correct = TRUE)$conf.int)", packages=(), a=a, b=b)
+    assert [ranks["shift 90 % CI low"][0], ranks["shift 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(shift, dtype=float)), rel=1e-9)

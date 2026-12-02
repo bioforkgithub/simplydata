@@ -60,6 +60,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   in the one-column result (`"most common"` as in `find_summary_of`). Owner's decision 2026-12-02 (rank 15).
 - `compare_spreads_of`, `compare_each_pair_of`, `compare_counts_of` and `compare_shape_to` given a list of columns stop
   and show one call per column, ready to copy (they compare one column at a time). Owner's decision 2026-12-02 (rank 16).
+- `interval=90` sets the level of the intervals on `compare_averages_of` (as on `compare_risks`): the difference
+  (Welch, Student, Yuen: SciPy `confidence_interval(confidence_level=)`), the effect sizes (R effectsize `ci =`) and the
+  Hodges-Lehmann shift (R `wilcox.test(conf.level =)`); the column names follow the level. Tests whose parent gives
+  no interval or fixes its level stop and say why. Default 95 unchanged. Owner's decision 2026-12-02 (rank 19).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

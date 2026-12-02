@@ -36,42 +36,44 @@ _R = {
 }
 
 
-def effect_size(kind: str, **values) -> dict:
-    """{value, low, high, note}: R effectsize's estimate and two-sided 95 % interval.
+def effect_size(kind: str, level=95, **values) -> dict:
+    """{value, low, high, note}: R effectsize's estimate and two-sided interval at level % (95 by default; R
+    effectsize's own ci = level / 100, never rescaled here).
 
     note is "" when R gave the answer, otherwise a one-line note saying how to add it (value,
     low and high are then NaN)."""
     from .._r import RMissing, r_call
 
     expression, column, name = _R[kind]
+    expression = expression.replace("ci = 0.95", f"ci = {level / 100!r}")
     code = f"es <- as.data.frame({expression}); list(value = es[[{column!r}]], low = es$CI_low, high = es$CI_high)"
     try:
-        found = r_call(code, packages=("effectsize",), what=f"{name} with its 95 % interval (R effectsize)",
+        found = r_call(code, packages=("effectsize",), what=f"{name} with its {level:g} % interval (R effectsize)",
                        **values)
     except RMissing:
-        return {"value": math.nan, "low": math.nan, "high": math.nan, "note": missing_note(name)}
+        return {"value": math.nan, "low": math.nan, "high": math.nan, "note": missing_note(name, level=level)}
     return {"value": float(np.asarray(found["value"])[0]), "low": float(np.asarray(found["low"])[0]),
             "high": float(np.asarray(found["high"])[0]), "note": ""}
 
 
-def interval_only(kind: str, **values) -> dict:
+def interval_only(kind: str, level=95, **values) -> dict:
     """R effectsize's interval for an effect size whose value comes from Python."""
-    found = effect_size(kind, **values)
-    note = missing_note(_R[kind][2], interval_only=True) if found["note"] else ""
+    found = effect_size(kind, level, **values)
+    note = missing_note(_R[kind][2], interval_only=True, level=level) if found["note"] else ""
     return {"low": found["low"], "high": found["high"], "note": note}
 
 
-def missing_note(name: str, interval_only: bool = False) -> str:
-    what = f"the 95 % CI of {name} comes" if interval_only else f"{name} and its 95 % CI come"
+def missing_note(name: str, interval_only: bool = False, level=95) -> str:
+    what = f"the {level:g} % CI of {name} comes" if interval_only else f"{name} and its {level:g} % CI come"
     return (f"Note: {what} from the R package effectsize, which is not ready here; to add "
             f'{"it" if interval_only else "them"}: pip install "simplydata[r]", install R, then in R '
             'install.packages("effectsize").')
 
 
-def interval_text(low: float, high: float) -> str:
+def interval_text(low: float, high: float, level=95) -> str:
     """" (95 % CI 0.10 to 1.13)", or "" when there is no interval."""
     from .stat_tests import _num
 
     if math.isnan(low) or math.isnan(high):
         return ""
-    return f" (95 % CI {_num(low)} to {_num(high)})"
+    return f" ({level:g} % CI {_num(low)} to {_num(high)})"
