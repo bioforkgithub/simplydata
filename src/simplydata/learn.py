@@ -52,7 +52,10 @@ GROUPS = [
                            "shade_between_y",
                            # matplotlib gallery batch 2 (approved by Manish 2026-11-29)
                            "shade_where"]),
-    ("Words on the chart", ["write_title_on_top", "write_caption_at_bottom", "label_x", "label_y", "write_note",
+    ("Words on the chart", ["write_title_on_top",
+                            # reflex names #11 (approved by Manish 2026-12-02)
+                            "write_small_title_under_title", "hide_title",
+                            "write_caption_at_bottom", "label_x", "label_y", "write_note",
                             "write_numbers_on_bars", "write_names_on_dots", "use_font_size", "use_font",
                             "write_letter",
                             # matplotlib gallery batch 2 (approved by Manish 2026-11-29)
@@ -84,11 +87,16 @@ GROUPS = [
     ("Frame, ticks and shape", ["hide_frame", "hide_ticks_x", "hide_ticks_y", "show_small_ticks_x",
                                 "show_small_ticks_y", "use_true_shape", "make_square",
                                 # matplotlib gallery batch 3 (approved by Manish 2026-11-29)
-                                "put_axes_through_zero", "use_frame_colour"]),
+                                "put_axes_through_zero", "use_frame_colour",
+                                # reflex names #7 (approved by Manish 2026-12-02): the opposites
+                                "show_frame", "show_ticks_x", "show_ticks_y", "hide_small_ticks_x",
+                                "hide_small_ticks_y"]),
     ("Colour bar", ["put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left", "hide_colour_bar",
                     "put_ticks_colour_bar",
                     # matplotlib gallery batch 1 (approved by Manish 2026-11-29)
-                    "put_colour_bar_inside", "show_counts_on_colour_bar"]),
+                    "put_colour_bar_inside", "show_counts_on_colour_bar",
+                    # reflex names #7 (approved by Manish 2026-12-02): the opposites
+                    "show_colour_bar", "hide_counts_on_colour_bar"]),
     ("3D charts", ["draw_lines_3d", "label_z", "set_range_z", "put_ticks_z", "look_from",
                    # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
                    "draw_contour_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_flow_arrows_3d", "use_log_scale_z"]),
@@ -117,7 +125,9 @@ GROUPS = [
                      "table.reverse_rows", "table.keep_random_rows", "table.remove_duplicate_rows",
                      "table.repeat_each_row_by", "table.keep_biggest_rows", "table.keep_smallest_rows", "table.show_rows_with_outliers",
                      "table.remove_rows_with_outliers", "table.show_duplicate_rows", "table.keep_groups_where",
-                     "table.remove_groups_where"]),
+                     "table.remove_groups_where",
+                     # reflex names #9 (approved by Manish 2026-12-02): the opposites of keep_biggest/smallest_rows
+                     "table.remove_biggest_rows", "table.remove_smallest_rows"]),
     ("Empty cells", ["table.count_empty_cells_in", "table.remove_rows_with_empty_cells_in",
                      "table.fill_empty_cells_in", "table.add_is_empty_column", "table.remove_rows_that_are_all_empty",
                      "table.remove_columns_that_are_all_empty",
@@ -310,7 +320,10 @@ GROUPS = [
                                         "nums.keep_numbers_also_in", "nums.remove_numbers_also_in",
                                         "nums.keep_numbers_in_only_one", "nums.join_numbers_with"]),
     ("Numbers: summaries", ["nums.find_average", "nums.find_median", "nums.find_total", "nums.find_smallest", "nums.find_biggest",
-                            "nums.find_standard_deviation", "nums.find_percentile", "nums.count_each"]),
+                            "nums.find_standard_deviation", "nums.find_percentile", "nums.count_each",
+                            # reflex names #6 (approved by Manish 2026-12-02): the table words without "_of"
+                            "nums.find_most_common", "nums.find_summary", "nums.count_different_values",
+                            "nums.find_interval"]),
     ("Grids of numbers", ["sdata.number_grid", "nums.make_number_grid", "grid.count_rows", "grid.count_columns",
                           "grid.find_shape", "grid.show_first_rows", "grid.show_last_rows", "grid.get_number_at",
                           "grid.get_row", "grid.get_column", "grid.get_all_numbers", "grid.keep_rows_by_position",
@@ -677,7 +690,13 @@ HELP_EXAMPLES = {
                                        "write_names_at_end_of_lines"),
     # words on the chart
     "write_title_on_top": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.write_title_on_top("Marks in each class")', "write_title_on_top"),
-    "write_caption_at_bottom": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.write_caption_at_bottom("Made-up data from sdata.get_example")', "write_caption_at_bottom"),
+    "write_small_title_under_title": _ex("marks", 'chart.draw_bars(x="class", y="marks")\n'
+                                         'chart.write_title_on_top("Marks")\n'
+                                         'chart.write_small_title_under_title("Class 2A, 2026")',
+                                         "write_small_title_under_title"),
+    "hide_title": _ex("marks", 'chart.draw_bars(x="class", y="marks")\nchart.write_title_on_top("Marks")\n'
+                      "chart.hide_title()", "hide_title"),
+    "write_caption_at_bottom": _ex("marks",'chart.draw_bars(x="class", y="marks")\nchart.write_caption_at_bottom("Made-up data from sdata.get_example")', "write_caption_at_bottom"),
     "label_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.label_x("Hours of study")', "label_x"),
     "label_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.label_y("Marks (out of 100)")', "label_y"),
     "write_note": _ex("growth", 'chart.draw_lines(x="year", y="population", colour="country")\nchart.write_note("Cherria grows fastest", x=2020, y=12, with_arrow=True)', "write_note"),
@@ -833,6 +852,9 @@ HELP_EXAMPLES = {
                                            'table = sdata.table({"answer": ["yes", "no"], "count": [12, 5]})',
                                            'table.repeat_each_row_by("count")', 'print(table)']),
     "table.keep_biggest_rows": _tx("marks", 'table.keep_biggest_rows(3, by="marks", for_each_group_in="subject")\ntable.show()'),
+    "table.remove_biggest_rows": _tx("marks", 'table.remove_biggest_rows(2, by="marks")\ntable.show()'),
+    "table.remove_smallest_rows": _tx("marks", 'table.remove_smallest_rows(2, by="marks", for_each_group_in="subject")'
+                                               "\ntable.show()"),
     "table.keep_smallest_rows": _tx("marks", 'table.keep_smallest_rows(3, by="marks", for_each_group_in="subject")\ntable.show()'),
     "table.show_rows_with_outliers": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
                                                   'table.show_rows_with_outliers("marks", for_each_group_in="class")'),
@@ -1563,6 +1585,11 @@ HELP_EXAMPLES = {
     "nums.find_standard_deviation": _nx("numbers.find_standard_deviation()"),
     "nums.find_percentile": _nx("numbers.find_percentile(90)"),
     "nums.count_each": _nx("numbers.count_each()", "[3, 5, 3, 8, 5, 3]"),
+    "nums.find_most_common": _nx("numbers.find_most_common()", "[3, 5, 3, 8, 5, 3]"),
+    "nums.find_summary": _nx('numbers.find_summary(show=["average", "range", "count"])', "[3, 5, 3, 8, 5, 3]"),
+    "nums.count_different_values": _nx("numbers.count_different_values()", "[3, 5, 3, 8, 5, 3]"),
+    "nums.find_interval": _nx('numbers.find_interval(summary="median", interval=95)',
+                              "[61, 55, 70, 48, 66, 59, 72, 63]"),
     # grids of numbers
     "sdata.number_grid": textwrap.dedent("""\
         import simplydata as sdata
@@ -1832,6 +1859,21 @@ HELP_EXAMPLES.update({
                        'chart.add_third_y("wind_speed", labelled="Wind (m/s)")', "add_third_y"),
     "hide_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_x()', "hide_ticks_x"),
     "hide_ticks_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_y()', "hide_ticks_y"),
+    "show_frame": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_frame()\nchart.show_frame()',
+                      "show_frame"),
+    "show_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_x()\nchart.show_ticks_x()',
+                        "show_ticks_x"),
+    "show_ticks_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_y()\nchart.show_ticks_y()',
+                        "show_ticks_y"),
+    "hide_small_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.show_small_ticks_x()\n'
+                              "chart.hide_small_ticks_x()", "hide_small_ticks_x"),
+    "hide_small_ticks_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.show_small_ticks_y()\n'
+                              "chart.hide_small_ticks_y()", "hide_small_ticks_y"),
+    "show_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
+                           "chart.hide_colour_bar()\nchart.show_colour_bar()", "show_colour_bar"),
+    "hide_counts_on_colour_bar": _ex("weather", 'chart.draw_heatmap(x="month", y="city", value="rain")\n'
+                                     "chart.show_counts_on_colour_bar()\nchart.hide_counts_on_colour_bar()",
+                                     "hide_counts_on_colour_bar"),
     "show_small_ticks_x": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.show_small_ticks_x()',
                               "show_small_ticks_x"),
     "show_small_ticks_y": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.show_small_ticks_y()',

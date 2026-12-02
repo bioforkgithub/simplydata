@@ -4688,6 +4688,13 @@ _REFLEX_TABLE = [
     ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ") joins the text of '
      "columns into a new column", "join_columns combine_columns"),
 ]
+_REFLEX_NAMES_TABLE = [  # reflex names #9 (Manish 2026-12-02): removing a random part is keeping a random part
+    ("table.keep_random_rows(10, with_seed=1) keeps 10 rows picked at random (the others go)", "remove_random_rows"),
+]
+_REFLEX_NAMES_CHART = [  # reflex names #11 (Manish 2026-12-02)
+    ('chart.write_small_title_under_title("Class 2A, 2026"), under chart.write_title_on_top("Marks")',
+     "write_subtitle subtitle add_subtitle set_subtitle"),
+]
 _REFLEX_CHART = [
     ('chart.draw_dots(x="hours", y="marks")', "draw_scatter draw_scatter_plot"),
     ("chart.set_range_x(0, 10)", "set_limits_x set_limit_x"),
@@ -4707,9 +4714,10 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _STATSMODELS_SDATA),
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
-                               + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE),
+                               + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
-                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART),
+                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
+                               + _REFLEX_NAMES_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
                "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),

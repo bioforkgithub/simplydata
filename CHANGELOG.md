@@ -42,6 +42,17 @@ print a one-line note with the new name. Tests: tests/test_reflex_names.py.
   `hide_small_ticks_y()` and `hide_counts_on_colour_bar()`, so a word can be taken back without `undo()`.
 - `chart.use_scale_x("even")` (and `use_scale_y`) is the ordinary, evenly spaced scale: it takes back
   `use_log_scale_x()` or another scale. "linear" (matplotlib's and ggplot's name) works too, with a note.
+- `table.remove_biggest_rows(how_many, by=)` and `table.remove_smallest_rows(how_many, by=)` (with
+  `for_each_group_in=`), the opposites of `keep_biggest_rows` and `keep_smallest_rows`: the rows those words keep go,
+  the rest keep their order. `remove_random_rows` points to `keep_random_rows`.
+- `table.fit_formula()` gives one row per letter, the columns of fit_curve: "term" (the letter), "estimate",
+  "standard error", "statistic name" ("t"), "statistic", "degrees of freedom", "p-value", "95 % CI low",
+  "95 % CI high", then the fit's own columns on each row ("R squared", "residual standard error", "AIC", "rows",
+  "converged", "method", "formula", "note"). Before it gave one wide row ("a", "standard error of a", "t of a" ...).
+  `add_predicted_column(..., using=fit)` and `known=fit` read the new shape.
+- `chart.write_small_title_under_title("...")`: a smaller line between the title and the chart (a subtitle, as
+  ggplot2 labs(subtitle=)); `write_subtitle` points to it. `chart.hide_title()` takes the title away, also one a
+  draw_ word wrote by itself; `write_title_on_top()` brings one back.
 
 ### Fixed: reflex sweep, part a (2026-12-02)
 

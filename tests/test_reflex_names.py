@@ -271,3 +271,85 @@ def test_8_use_scale_even_goes_back_from_a_log_scale(axis, value, capsys):
 def test_8_use_scale_even_after_another_scale():
     ax = _ax(_dots_chart().use_scale_y("square root").use_scale_y("even"))
     assert ax.get_yscale() == "linear"
+
+
+# ---------------------------------------------------------------- 9. remove_biggest_rows, remove_smallest_rows
+@pytest.mark.parametrize("fast", ENGINES)
+def test_9_remove_biggest_and_smallest_rows_leave_the_others_as_pandas(fast, capsys):
+    df = sdata.get_example("school").as_pandas()
+    got = _frame(_school(fast).remove_biggest_rows(5, by="marks")).reset_index(drop=True)
+    want = df.drop(df.nlargest(5, "marks", keep="first").index).reset_index(drop=True)
+    assert got.equals(want)
+    got = _frame(_school(fast).remove_smallest_rows(2, by="marks", for_each_group_in="breakfast"))
+    gone = df.groupby("breakfast", group_keys=False).apply(lambda g: g.nsmallest(2, "marks", keep="first")).index
+    assert got.reset_index(drop=True).equals(df.drop(gone).reset_index(drop=True))
+
+
+def test_9_remove_random_rows_points_to_keep_random_rows():
+    with pytest.raises(MissingWordError, match="In simplydata this is") as found:
+        _school(False).remove_random_rows
+    assert "keep_random_rows(" in str(found.value)
+
+
+# ---------------------------------------------------------------- 10. fit_formula: one row per letter
+@pytest.mark.parametrize("fast", ENGINES)
+def test_10_fit_formula_gives_one_row_per_letter_with_fit_curves_columns(fast, capsys):
+    from scipy import optimize
+
+    growth = sdata.get_example("growth").as_pandas()
+    applia = growth[growth["country"] == "Applia"].reset_index(drop=True)
+    got = _frame(sdata.table(applia, fast=fast).fit_formula("population = a * exp(b * (year - 2000))"))
+    assert got["term"].tolist() == ["a", "b"] and "standard error of a" not in got.columns
+    for column in ("estimate", "standard error", "statistic name", "statistic", "p-value", "95 % CI low",
+                   "95 % CI high", "R squared", "AIC", "rows", "converged", "method", "note"):
+        assert column in got.columns
+    found, cov = optimize.curve_fit(lambda year, a, b: a * np.exp(b * (year - 2000)), applia["year"],
+                                    applia["population"], p0=[1, 1], method="trf", max_nfev=20000, xtol=1e-15,
+                                    ftol=1e-15, gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
+    assert got["estimate"].tolist() == pytest.approx(list(found), rel=1e-7)
+    assert got["standard error"].tolist() == pytest.approx(list(np.sqrt(np.diag(cov))), rel=1e-6)
+
+
+def test_10_the_fit_still_chains_into_add_predicted_column_and_known(capsys):
+    table = sdata.get_example("growth")
+    fit = table.fit_formula("population = a * exp(b * (year - 2000))", for_each_group_in="country")
+    table.add_predicted_column("population = a * exp(b * (year - 2000))", using=fit, for_each_group_in="country")
+    assert "predicted population" in table.get_column_names()
+    marks = sdata.get_example("marks")
+    line = marks.fit_formula("marks = a * hours + b")
+    found = sdata.find_where_biggest("a * x + b - x**2", known=line, between=[0, 50])
+    a = line.get_cell_at("a", "estimate")
+    assert found.get_cell_at(row=0, column="x") == pytest.approx(a / 2, abs=1e-7)
+
+
+# ---------------------------------------------------------------- 11. write_small_title_under_title, hide_title
+def _texts(fig):
+    return [t.get_text() for t in fig.findobj(lambda a: hasattr(a, "get_text")) if t.get_text()]
+
+
+def test_11_small_title_goes_between_the_title_and_the_chart():
+    chart = _dots_chart().write_title_on_top("Marks").write_small_title_under_title("Class 2A, 2026")
+    fig = chart._render()
+    ax = fig.axes[0]
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    FigureCanvasAgg(fig).draw()
+    renderer = fig.canvas.get_renderer()
+    small = [a for a in ax.texts if a.get_text() == "Class 2A, 2026"][0]
+    title = ax.title.get_window_extent(renderer)
+    line = small.get_window_extent(renderer)
+    top_of_axes = ax.get_window_extent(renderer).y1
+    assert title.y0 >= line.y1 - 1 and line.y0 >= top_of_axes - 1  # title above the line, the line above the chart
+
+
+def test_11_hide_title_takes_the_title_away_and_write_title_brings_it_back():
+    fig = _dots_chart().write_title_on_top("Marks").hide_title()._render()
+    assert "Marks" not in _texts(fig)
+    fig = _dots_chart().hide_title().write_title_on_top("Marks")._render()
+    assert fig.axes[0].get_title() == "Marks"
+
+
+def test_11_write_subtitle_points_to_the_word():
+    with pytest.raises(MissingWordError, match="In simplydata this is") as found:
+        _dots_chart().write_subtitle
+    assert "write_small_title_under_title(" in str(found.value)

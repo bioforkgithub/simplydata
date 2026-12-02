@@ -189,6 +189,14 @@ UNDERNEATH = {
     # matplotlib gallery batches 1-2 (approved by Manish 2026-11-29)
     "put_colour_bar_inside": "matplotlib (Axes.inset_axes, Figure.colorbar(cax=))",
     "show_counts_on_colour_bar": "matplotlib (Axes.barh in the colour bar's axes, each bar coloured by the colour map)",
+    # reflex names #7 (approved by Manish 2026-12-02): the opposites take the other word's step away
+    "show_frame": "matplotlib (the frame as drawn by default; with sides, Spine.set_visible(True))",
+    "show_ticks_x": "matplotlib (the ticks and numbers as drawn by default: no Axes.tick_params change)",
+    "show_ticks_y": "matplotlib (the ticks and numbers as drawn by default: no Axes.tick_params change)",
+    "hide_small_ticks_x": "matplotlib (no Axis.minorticks_on: the default, no small ticks)",
+    "hide_small_ticks_y": "matplotlib (no Axis.minorticks_on: the default, no small ticks)",
+    "show_colour_bar": "matplotlib (Figure.colorbar, as drawn by default)",
+    "hide_counts_on_colour_bar": "matplotlib (the colour bar without the Axes.barh histogram, as drawn by default)",
     "shade_where": "matplotlib (Axes.fill_between(where=, transform=Axes.get_xaxis_transform()))",
     "write_names_at_end_of_lines": "matplotlib (Axes.annotate at the last point of each line; the legend removed)",
     "draw_lines_3d": "matplotlib (Axes3D.plot)",
