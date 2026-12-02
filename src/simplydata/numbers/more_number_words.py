@@ -182,34 +182,58 @@ class MoreNumberWords:
         return self._whole("take_whole_part", np.trunc, "take the whole part")
 
     # ------------------------------------------------------------------ angles (decision 5: radians, as NumPy)
-    def _trig(self, func, degrees):
-        if not isinstance(degrees, bool):
-            raise SimplydataError(f"degrees= needs True or False (no quotes).{self._example(f'take_{func.__name__}(degrees=True)')}")
+    def _trig(self, func, full_turn):
+        """full_turn= (reflex names #17, approved by Manish 2026-12-02): how big a full turn of the numbers is,
+        "radians" (2 x pi, NumPy's own, the default), "degrees" (360) or a number such as 24 for hours."""
+        from ..table.places import full_turn_of
+
+        word = f"take_{func.__name__}"
+        turn = full_turn_of(word, full_turn, f"numbers.{word}(full_turn=360)")
         values = self._values.astype(float)
+        radians = np.isclose(turn, 2 * np.pi)
         with np.errstate(all="ignore"):
-            new = func(np.deg2rad(values)) if degrees else func(values)
-        unit = "degrees" if degrees else "radians (degrees=True for degrees)"
-        call = f"np.{func.__name__}(np.deg2rad({self._name}))" if degrees else f"np.{func.__name__}({self._name})"
+            if radians:
+                new = func(values)
+            elif turn == 360:
+                new = func(np.deg2rad(values))
+            else:
+                new = func(values * (2 * np.pi / turn))
+        if radians:
+            unit, call = 'radians (full_turn="degrees" or 360 for degrees)', f"np.{func.__name__}({self._name})"
+        elif turn == 360:
+            unit, call = "degrees", f"np.{func.__name__}(np.deg2rad({self._name}))"
+        else:
+            unit, call = f"a full turn of {turn:g}", f"np.{func.__name__}({self._name} * 2 * np.pi / {turn:g})"
         print(f"The {func.__name__} of every number; angles in {unit}. NumPy: {call}")
-        return self._change(f"take {func.__name__}" + (" (degrees)" if degrees else ""), new)
+        return self._change(f"take {func.__name__}" + ("" if radians else f" (full turn {turn:g})"), new)
 
-    @friendly
-    def take_sin(self: _Same, degrees=False) -> _Same:
-        """The sine of every number; angles in radians, as NumPy, or degrees=True. numbers.take_sin(degrees=True)"""
-        return self._trig(np.sin, degrees)
+    @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
+    def take_sin(self: _Same, full_turn="radians") -> _Same:
+        """The sine of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
+        numbers.take_sin(full_turn=360)
 
-    @friendly
-    def take_cos(self: _Same, degrees=False) -> _Same:
-        """The cosine of every number; angles in radians, as NumPy, or degrees=True. numbers.take_cos(degrees=True)"""
-        return self._trig(np.cos, degrees)
+        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
+        spelling degrees=True still works for one release."""
+        return self._trig(np.sin, full_turn)
 
-    @friendly
-    def take_tan(self: _Same, degrees=False) -> _Same:
-        """The tangent of every number; angles in radians, as NumPy, or degrees=True. numbers.take_tan(degrees=True)
+    @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
+    def take_cos(self: _Same, full_turn="radians") -> _Same:
+        """The cosine of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
+        numbers.take_cos(full_turn=360)
 
-        At 90 degrees the tangent has no finite value; NumPy gives a very big number there.
+        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
+        spelling degrees=True still works for one release."""
+        return self._trig(np.cos, full_turn)
+
+    @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
+    def take_tan(self: _Same, full_turn="radians") -> _Same:
+        """The tangent of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
+        numbers.take_tan(full_turn=360)
+
+        At 90 degrees the tangent has no finite value; NumPy gives a very big number there. full_turn= is how big a
+        full turn of the numbers is, as on draw_polar; its old spelling degrees=True still works for one release.
         """
-        return self._trig(np.tan, degrees)
+        return self._trig(np.tan, full_turn)
 
     @friendly
     def change_angles_to(self: _Same, unit=None, remove_jumps=False) -> _Same:
