@@ -56,7 +56,7 @@ def test_explain_has_exactly_one_row_per_term_like_statsmodels_params(kind, engi
     df = _frame("school")
     if kind == "least squares":
         result = _start(df, engine).explain("marks", using=["hours", "breakfast"])
-        fit, effect = smf.ols("marks ~ hours + breakfast", df).fit(), "effect"
+        fit, effect = smf.ols("marks ~ hours + breakfast", df).fit(), "estimate"
         want = fit.params
     elif kind == "logistic":
         result = _start(df, engine).explain("passed", using=["hours", "breakfast"], outcome="yes or no")
@@ -182,7 +182,7 @@ def test_other_names_of_the_fit_table_say_did_you_mean(other):
 def test_a_fit_measure_asked_of_the_effects_table_points_to_the_fit_table(capsys):
     result = sdata.get_example("school").explain("marks", using=["hours"])
     with pytest.raises(SimplydataError) as info:
-        result.get_cell_at("R squared", "effect")
+        result.get_cell_at("R squared", "estimate")
     assert 'table.explain(..., show="how well it fits").get_cell_at("R squared", "value")' in str(info.value)
 
 

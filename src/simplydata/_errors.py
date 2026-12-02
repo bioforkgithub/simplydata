@@ -182,7 +182,12 @@ def column_error(name, columns) -> SimplydataKeyError:
                and (re.fullmatch(rf".+ of {re.escape(name)}( \d.*)?", c)
                     or (c.startswith(f"{name} ") and c[len(name) + 1:].startswith(_MEASURE_WORDS)))]
     guess = suggest(name, cols, n=1)
-    if holding:
+    renamed = (name.replace("effect", "estimate", 1) if isinstance(name, str) and name.startswith("effect")
+               and not name.startswith("effect size") else None)
+    if renamed in cols:  # model results call the plain number "estimate" since 2026-12-02 (reflex names #1)
+        lines.append(f'The column "{name}" is now called "{renamed}", the number for each term in every model '
+                     "result.")
+    elif holding:
         listed = ", ".join(f'"{c}"' for c in holding[:4])
         lines.append(f'The values of "{name}" are in {listed} (a summary names its result columns this way); '
                      f'table.rename_column("{holding[0]}", to="{name}") gives that column the name "{name}".')

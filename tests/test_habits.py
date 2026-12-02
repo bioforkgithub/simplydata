@@ -216,9 +216,9 @@ def model():
 
 
 @pytest.mark.parametrize("habit, column", [
-    ("params", '"effect" column'), ("pvalues", '"p-value" column'), ("bse", '"standard error" column'),
+    ("params", '"estimate" column'), ("pvalues", '"p-value" column'), ("bse", '"standard error" column'),
     ("conf_int", '"95 % CI low" and "95 % CI high" columns'), ("tvalues", '"statistic" column'),
-    ("fixef", '"effect" column'), ("confint", '"95 % CI low" and "95 % CI high" columns'),
+    ("fixef", '"estimate" column'), ("confint", '"95 % CI low" and "95 % CI high" columns'),
 ])
 def test_model_result_attributes_point_to_the_column(model, habit, column):  # sm m01.11-15, R 12-l.12
     with pytest.raises(MissingWordError) as info:

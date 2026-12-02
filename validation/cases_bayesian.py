@@ -171,9 +171,9 @@ def _cases(Case):
              "mtcars", "real data",
              ours="""
                  r = sdata.table(data).explain("mpg", using=["wt", "hp"], test_method="bayesian").as_pandas().set_index("term")
-                 {"wt": r.loc["wt", "effect"], "wt 95 % low": r.loc["wt", "95 % credible interval low"],
-                  "wt 95 % high": r.loc["wt", "95 % credible interval high"], "hp": r.loc["hp", "effect"],
-                  "sigma": r.loc["spread around the model (sigma)", "effect"], "wt R-hat": r.loc["wt", "R-hat"]}
+                 {"wt": r.loc["wt", "estimate"], "wt 95 % low": r.loc["wt", "95 % credible interval low"],
+                  "wt 95 % high": r.loc["wt", "95 % credible interval high"], "hp": r.loc["hp", "estimate"],
+                  "sigma": r.loc["spread around the model (sigma)", "estimate"], "wt R-hat": r.loc["wt", "R-hat"]}
              """,
              r="""
                  m <- rstanarm::stan_glm(mpg ~ wt + hp, data = data.frame(mpg, wt, hp), chains = 4, iter = 2000,
@@ -190,9 +190,9 @@ def _cases(Case):
              ours="""
                  r = sdata.table(data).explain("Reaction", using=["Days"], grouped_by="Subject",
                                                test_method="bayesian").as_pandas().set_index("term")
-                 {"Days": r.loc["Days", "effect"], "Days 95 % low": r.loc["Days", "95 % credible interval low"],
+                 {"Days": r.loc["Days", "estimate"], "Days 95 % low": r.loc["Days", "95 % credible interval low"],
                   "Days 95 % high": r.loc["Days", "95 % credible interval high"],
-                  "intercept": r.loc["(intercept)", "effect"]}
+                  "intercept": r.loc["(intercept)", "estimate"]}
              """,
              r="""
                  m <- rstanarm::stan_glmer(Reaction ~ Days + (1 | Subject), data = data.frame(Reaction, Days, Subject),

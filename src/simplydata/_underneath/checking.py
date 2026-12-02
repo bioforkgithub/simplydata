@@ -44,13 +44,13 @@ ENTRIES = [
                 list(hours = b[2])
             """,
             "Python": """
-                {"effect": hours}
+                {"estimate": hours}
             """,
         },
         r_inputs=SCHOOL,
         r_packages=("glmnet",),
         compare="result",
-        fields=("effect",),
+        fields=("estimate",),
         tolerance=1e-9,
         choices=("the random split into 10 parts is made in R itself (with_seed=1 is set.seed(1)), so R's own random "
                  "numbers give the same parts.",
@@ -148,13 +148,13 @@ OPTION_ENTRIES = [
                 list(effect = t[2, 1], se = t[2, 2], p = t[2, 4])
             """,
             "Python": """
-                {"effect": effect, "standard error": se, "p-value": p}
+                {"estimate": effect, "standard error": se, "p-value": p}
             """,
         },
         r_inputs=SCHOOL.replace('"breakfast", "sleep"', '"school"'),
         r_packages=("nlme",),
         compare="result",
-        fields=("effect", "standard error", "p-value"),
+        fields=("estimate", "standard error", "p-value"),
         tolerance=1e-9,
         choices=("REML, nlme's default, for the effects.",
                  "a group column gives each group its own spread (varIdent); a number column would give a spread "
@@ -185,7 +185,7 @@ OPTION_ENTRIES = [
                 list(effect = coef(m)[2], se = sqrt(vcov(m)[2, 2]))
             """,
             "Python": """
-                {"effect": effect, "standard error": se}
+                {"estimate": effect, "standard error": se}
             """,
         },
         r_inputs="""
@@ -194,7 +194,7 @@ OPTION_ENTRIES = [
         """,
         r_packages=("nlme",),
         compare="result",
-        fields=("effect", "standard error"),
+        fields=("estimate", "standard error"),
         tolerance=1e-9,
         choices=("evenly spaced values give the AR(1) correlation (corAR1), each step one step apart; uneven gaps "
                  "give corCAR1, which allows for the size of each gap.",),

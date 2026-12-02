@@ -393,10 +393,10 @@ OPTION_ENTRIES = [
             df = df.assign(after=(df["hour"] >= 10) * 1.0)               # (1)
             df = df.assign(since=df["after"] * (df["hour"] - 10))
             fit = smf.ols("density ~ hour + after + since", df).fit()
-            {"effect": fit.params["after"], "standard error": fit.bse["after"], "p-value": fit.pvalues["after"]}
+            {"estimate": fit.params["after"], "standard error": fit.bse["after"], "p-value": fit.pvalues["after"]}
         """},
         compare="result",
-        fields=("effect", "standard error", "p-value"),
+        fields=("estimate", "standard error", "p-value"),
         choices=("the change starts at the point itself: rows at 10 or later count as after.",),
         also="simplydata also works for counts (outcome=\"counts\", time=) and prints the lag-1 autocorrelation "
              "of the leftovers. " + SENTENCE,

@@ -28,8 +28,8 @@ def test_smooth_curve_for_numbers_matches_mgcv(school, capsys, needs_r):
     #    p.table: (Intercept) 46.41599316760981 (SE 1.07290222893301); breakfastyes 3.20974982461081
     #    (SE 1.34233936586278, p 1.78438689028329e-02); s.table: s(hours) edf 1.00040658566988, F 113.169207155025;
     #    r.sq 0.396685484745066, dev.expl 0.403427799435268; AIC 1292.49397851561, BIC 1305.26840198472
-    assert got["(intercept)"]["effect"] == pytest.approx(46.41599316760981, rel=1e-6)
-    assert got["breakfast (yes)"]["effect"] == pytest.approx(3.20974982461081, rel=1e-5)
+    assert got["(intercept)"]["estimate"] == pytest.approx(46.41599316760981, rel=1e-6)
+    assert got["breakfast (yes)"]["estimate"] == pytest.approx(3.20974982461081, rel=1e-5)
     assert got["breakfast (yes)"]["standard error"] == pytest.approx(1.34233936586278, rel=1e-5)
     assert got["breakfast (yes)"]["p-value"] == pytest.approx(1.78438689028329e-02, rel=1e-4)
     assert got["s(hours)"]["effective degrees of freedom"] == pytest.approx(1.00040658566988, rel=1e-4)

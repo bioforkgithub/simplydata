@@ -350,8 +350,8 @@ class PositionWords:
         row=range(3, 6) gives the cells of rows 3, 4 and 5, and row=[3, 5, 9] those rows in that order (counting
         from 0): sdata.number_list for a column of numbers, else a plain list (as pandas df["marks"].iloc[3:6]).
         row= a name picks the row whose first column holds that name, as the terms of a result table:
-        result.get_cell_at("hours", "effect") on the result of table.explain(...), and fit.get_cell_at("R squared",
-        "value") on table.explain(..., show="how well it fits") (pandas df.loc["hours", "effect"] with the first
+        result.get_cell_at("hours", "estimate") on the result of table.explain(...), and fit.get_cell_at("R squared",
+        "value") on table.explain(..., show="how well it fits") (pandas df.loc["hours", "estimate"] with the first
         column as the index).
         On a table of one row, such as the result of a test, the row may be left out: result.get_cell_at("p-value")
         or result.get_cell_at(column="p-value") reads the only row.

@@ -278,8 +278,8 @@ def test_r_factors_keep_rs_levels_so_explain_takes_rs_baseline(needs_r, capsys):
     assert 'tension "M" against "L"' in out and 'tension "H" against "L"' in out
     terms = list(result.get_column("term"))
     middle, high = terms.index("tension (M)"), terms.index("tension (H)")
-    assert result.get_cell_at(row=middle, column="effect") == pytest.approx(float(r[1]), rel=1e-12)
-    assert result.get_cell_at(row=high, column="effect") == pytest.approx(float(r[2]), rel=1e-12)
+    assert result.get_cell_at(row=middle, column="estimate") == pytest.approx(float(r[1]), rel=1e-12)
+    assert result.get_cell_at(row=high, column="estimate") == pytest.approx(float(r[2]), rel=1e-12)
     capsys.readouterr()
 
 

@@ -394,7 +394,7 @@ def test_get_cell_at_still_needs_the_row_on_a_table_of_several_rows():
 
 def test_get_cell_at_by_row_label_keeps_its_meaning():
     result = sdata.get_example("school").explain("marks", using=["hours"])
-    assert result.get_cell_at("hours", "effect") == result.get_cell_at(row=1, column="effect")
+    assert result.get_cell_at("hours", "estimate") == result.get_cell_at(row=1, column="estimate")
 
 
 # ---------------------------------------------------------------- 4. trust region is the default for fit_formula

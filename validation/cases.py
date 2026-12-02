@@ -549,7 +549,7 @@ CASES = [
 
 # ---------------------------------------------------------------- S3a-1: explain() grows (one case per option)
 def _rows(result, part=None):
-    """The rows of explain()'s result table by their term (and part, for the two-part models): r["hours"]["effect"].
+    """The rows of explain()'s result table by their term (and part, for the two-part models): r["hours"]["estimate"].
     The cases run with it as _rows."""
     frame = result.as_pandas()
     if part is not None:
@@ -563,8 +563,8 @@ CASES += [
          ours="""
              r = _rows(sdata.table(data.assign(w=1 / data["sd"] ** 2)).explain("progeny", using=["parent"],
                                                                                          weights="w"))
-             {"slope": r["parent"]["effect"], "slope standard error": r["parent"]["standard error"],
-              "intercept": r["(intercept)"]["effect"]}
+             {"slope": r["parent"]["estimate"], "slope standard error": r["parent"]["standard error"],
+              "intercept": r["(intercept)"]["estimate"]}
          """,
          parent="""
              import statsmodels.api as sm
@@ -667,8 +667,8 @@ CASES += [
          ours="""
              r = _rows(sdata.table(data).explain("stack_loss", using=["air_flow", "water_temp", "acid_conc"],
                                                          giving_outliers_less_weight=True))
-             {"air flow": r["air_flow"]["effect"], "water temperature": r["water_temp"]["effect"],
-              "acid concentration": r["acid_conc"]["effect"], "intercept": r["(intercept)"]["effect"],
+             {"air flow": r["air_flow"]["estimate"], "water temperature": r["water_temp"]["estimate"],
+              "acid concentration": r["acid_conc"]["estimate"], "intercept": r["(intercept)"]["estimate"],
               "air flow standard error": r["air_flow"]["standard error"]}
          """,
          parent="""
@@ -691,7 +691,7 @@ CASES += [
          "real data", option="with_knots=",
          ours="""
              r = _rows(sdata.table(data).explain("y", using=["x"], curve_for="x", with_knots=3))
-             {"F of the whole curve": r["x (whole curve)"]["statistic"], "intercept": r["(intercept)"]["effect"]}
+             {"F of the whole curve": r["x (whole curve)"]["statistic"], "intercept": r["(intercept)"]["estimate"]}
          """,
          parent="""
              import statsmodels.api as sm
@@ -711,7 +711,7 @@ CASES += [
          option='show="standardised effects"',
          ours="""
              r = _rows(sdata.table(data).explain("mpg", using=["wt", "hp", "am"], show="standardised effects"))
-             {"weight": r["wt"]["effect"], "horsepower": r["hp"]["effect"], "gearbox": r["am"]["effect"],
+             {"weight": r["wt"]["estimate"], "horsepower": r["hp"]["estimate"], "gearbox": r["am"]["estimate"],
               "weight 95 % CI low": r["wt"]["95 % CI low"]}
          """,
          parent="""

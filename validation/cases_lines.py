@@ -346,7 +346,7 @@ def _cases(Case, data_dir):
              "NIST Longley", "published",
              ours="""
                  r = sdata.table(data).explain("y", using=["x1", "x2", "x3", "x4", "x5", "x6"])
-                 {**{f"b{j}": v for j, v in enumerate(r.get_column("effect"))},
+                 {**{f"b{j}": v for j, v in enumerate(r.get_column("estimate"))},
                   **{f"b{j} standard error": v for j, v in enumerate(r.get_column("standard error"))}}
              """,
              published={n: (v, "lre", "NIST certified")

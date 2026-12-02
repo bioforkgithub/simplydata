@@ -5,6 +5,17 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
+
+Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
+print a one-line note with the new name. Tests: tests/test_reflex_names.py.
+
+- Every model result calls the plain number for each term **"estimate"**, as fit_curve, combine_studies and
+  draw_forest_plot already did: `explain` (also its Bayesian, lasso and check_model_of rows) gave "effect", and
+  "effect (logit scale)" is now "estimate (logit scale)". "odds ratio", "rate ratio", "risk ratio" and "ratio of
+  averages" stay, because they say what the number is; the printed sentences still say "effect". Asking for the old
+  column ("effect") says its new name. `chart.draw_forest_plot()` now reads the "95 % CI low" and "95 % CI high"
+  columns next to the estimate, so `sdata.chart(table.explain(...)).draw_forest_plot(y="term")` works.
 ### Fixed: reflex sweep, part a (2026-12-02)
 
 What a Python programmer guesses from one word now works on its sibling words too. Tests: tests/test_reflex_a.py.

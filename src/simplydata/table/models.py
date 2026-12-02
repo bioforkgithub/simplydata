@@ -1029,16 +1029,16 @@ class ModelWords:
 
     @staticmethod
     def _effect_name(outcome):
-        return RATIO_WORDS.get(outcome, "effect")
+        return RATIO_WORDS.get(outcome, "estimate")  # the plain number is "estimate" in every model result
 
     def _term_table(self, model, coef, tests, extra=None, more_rows=()):
         """The result table: one row per model column, then one per whole-column test."""
         effect = self._effect_name(model["outcome"])
         if model.get("link"):
-            effect = f"effect ({model['link']} scale)"
+            effect = f"estimate ({model['link']} scale)"
         if model.get("thing") == "the chance of yes":
             effect = "risk ratio"
-        ratio = effect != "effect" and not model.get("link")
+        ratio = effect != "estimate" and not model.get("link")
         ci = f'{model.get("level", 95):g} % CI'
         rows = []
         for j, label in enumerate(model["labels"]):

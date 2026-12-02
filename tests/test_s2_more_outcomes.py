@@ -127,8 +127,8 @@ def test_probit_link_matches_r(capsys):
                                                            outcome="yes or no", link="probit"))
     out = capsys.readouterr().out
     # R: glm(y ~ hours + breakfast, data = s, family = binomial(link = "probit")); AIC 205.170654676779
-    check(got["hours"], {"effect (probit scale)": 0.301691204944371, "standard error": 0.049647106403719}, rel=1e-5)
-    check(got["(intercept)"], {"effect (probit scale)": -1.83120076540911, "standard error": 0.30768829939729},
+    check(got["hours"], {"estimate (probit scale)": 0.301691204944371, "standard error": 0.049647106403719}, rel=1e-5)
+    check(got["(intercept)"], {"estimate (probit scale)": -1.83120076540911, "standard error": 0.30768829939729},
           rel=1e-5)
     assert 'binomial(link = "probit")' in out and "changes the probit of yes by 0.302" in out
     assert "Each effect (probit scale) below" in out and "AIC 205, BIC" in out

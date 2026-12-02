@@ -153,6 +153,11 @@ def _all_interval_columns(columns, x):
         m = pattern.match(str(c))
         if m and f"{x} {m.group(1)} % CI high" in columns:
             found.append((c, f"{x} {m.group(1)} % CI high", f"{m.group(1)} %"))
+    if not found and x in columns:  # explain's result: "estimate", "95 % CI low", "95 % CI high" side by side
+        at = list(columns).index(x)
+        m = re.match(r"^(\d+(?:\.\d+)?) % CI low$", str(columns[at + 1])) if at + 1 < len(columns) else None
+        if m and f"{m.group(1)} % CI high" in columns:
+            found.append((columns[at + 1], f"{m.group(1)} % CI high", f"{m.group(1)} %"))
     return found
 
 

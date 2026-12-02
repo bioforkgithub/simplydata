@@ -253,7 +253,7 @@ def test_line_that_changes_at_a_point_is_statsmodels_ols(capsys):
         (ref.params["after"], ref.params["since"], ref.pvalues["after"]), rel=1e-9)
     assert "Lag-1 autocorrelation" in capsys.readouterr().out
     exp = sdata.table(df[["month", "cases"]]).explain("cases", using=["month"], changes_at={"month": 37}).as_pandas()
-    assert exp.set_index("term").loc["after month 37", "effect"] == pytest.approx(ref.params["after"], rel=1e-9)
+    assert exp.set_index("term").loc["after month 37", "estimate"] == pytest.approx(ref.params["after"], rel=1e-9)
 
 
 def test_explain_changes_at_with_dates_keeps_the_time_trend(capsys):
@@ -267,7 +267,7 @@ def test_explain_changes_at_with_dates_keeps_the_time_trend(capsys):
     df = pd.DataFrame({"date": dates, "cases": cases})
     line = sdata.table(df).fit_line(x="date", y="cases", changes_at="2023-01-01").as_pandas().iloc[0]
     exp = sdata.table(df).explain("cases", using=["date"], changes_at={"date": "2023-01-01"}).as_pandas()
-    jump = exp.set_index("term").loc["after date 2023-01-01", "effect"]
+    jump = exp.set_index("term").loc["after date 2023-01-01", "estimate"]
     assert jump == pytest.approx(line["level change"], rel=1e-9)
     assert jump == pytest.approx(-8, abs=1.5)
     printed = capsys.readouterr().out
