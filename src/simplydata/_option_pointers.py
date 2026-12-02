@@ -307,8 +307,7 @@ OPTION_POINTERS = {
     # reflex sweep 2026-12-02: fit_line, fit_curve and fit_dose_response shade a band; these fits get none from R
     "with_confidence_band": [
         (("fit_formula",), (), "table.fit_formula(...), which prints a 95 % interval for each value found; no band "
-                               "is drawn round the curve, because R predict() of nls() gives none (fit_line, "
-                               "fit_curve and fit_dose_response draw one)"),
+                               "is drawn round the curve, because R predict() of nls() gives none"),
         (("fit_distribution",), (), "table.fit_distribution_to(...), which gives each value found with its standard "
                                     "error; no band is drawn round the curve, because R MASS::fitdistr() gives none")],
     "x_vars": [(("draw_all_pairs",), ("columns",), 'columns=["total_bill", "size", "tip"]')],
@@ -321,6 +320,14 @@ OPTION_POINTERS = {
                                             "hexagon shows how many dots it holds, so one colour cannot be given")],
     "vmin": [(("use_colour_scale",), ("between",), "between=[0, 1]")],
     "vmax": [(("use_colour_scale",), ("between",), "between=[0, 1]")],
+}
+
+
+# Options that are not from another tool but belong to sibling simplydata words: the error names those words, with
+# the code to copy, in place of "(a name from another tool)".
+SIBLING_OPTIONS = {
+    "with_confidence_band": "chart.fit_line(with_confidence_band=True), chart.fit_curve(with_confidence_band=True) "
+                            "and chart.fit_dose_response(with_confidence_band=True)",
 }
 
 

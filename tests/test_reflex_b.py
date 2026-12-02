@@ -367,6 +367,25 @@ def test_fits_without_a_band_in_the_parent_say_so(make, said):
         make()
 
 
+def test_a_sibling_option_is_said_to_be_a_simplydata_option():
+    """with_confidence_band= is an option of fit_line, fit_curve and fit_dose_response, not a name from another tool:
+    the error says so with the code to copy; a real other-tool name (ci= on fit_line) keeps its own wording."""
+    import re
+
+    for make in (lambda: _dots().fit_formula("marks = a + b * hours", with_confidence_band=True),
+                 lambda: sdata.chart(sdata.get_example("school")).draw_histogram(x="marks", show="density")
+                 .fit_distribution("normal", with_confidence_band=True)):
+        with pytest.raises(SimplydataError) as error:
+            make()
+        said = str(error.value)
+        assert "a name from another tool" not in said
+        assert "an option of other simplydata words" in said
+        for word in ("fit_line", "fit_curve", "fit_dose_response"):
+            assert f"chart.{word}(with_confidence_band=True)" in said
+    with pytest.raises(SimplydataError, match=re.escape("(a name from another tool)")):
+        _dots().fit_line(ci=95)
+
+
 # ---------------------------------------------------------------- chart siblings alike: colour= one colour (R2)
 def _rgb(colour):
     from matplotlib.colors import to_rgb
