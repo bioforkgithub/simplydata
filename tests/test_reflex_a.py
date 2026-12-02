@@ -373,3 +373,34 @@ def test_count_each_answers_on_a_scale_give_counts_unless_in_percent():
     assert not [c for c in counts.columns if c.startswith("percent")]
     assert "percent in top two" in both.columns and "percent agree" in both.columns
     assert counts.columns.tolist() == [c for c in both.columns if not c.startswith("percent")]
+
+
+# ---------------------------------------------------------------- rank 31: decimal weights everywhere
+# owner's decision 2026-12-02 (rank 31): find_median_of / find_percentile_of take decimal weights without
+# weight_kind=, as find_average_of; whole-number weights give exactly what they gave before (the rows repeated)
+_WEIGHTED = {"length": [1.2, 2.1, 3.1, 5.0, 9.4, 2.2, 7.7], "n": [1, 3, 2, 1, 2, 1, 1],
+             "w": [0.5, 1.2, 3.0, 1.0, 2.0, 1.0, 1.0], "site": list("aabbaab")}
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_decimal_weights_are_taken_by_median_and_percentile(fast, capsys):
+    import numpy as np
+    import pandas as pd
+
+    frame = pd.DataFrame(_WEIGHTED)
+    table = sdata.table(frame, fast=fast)
+    x, w, n = frame["length"].to_numpy(), frame["w"].to_numpy(), frame["n"].to_numpy()
+    want = float(np.percentile(x, 90, weights=w, method="inverted_cdf"))
+    assert table.find_percentile_of("length", 90, weights="w") == pytest.approx(want, rel=1e-12)
+    assert "decimal weights" in capsys.readouterr().out
+    assert table.find_median_of("length", weights="w") == pytest.approx(
+        float(np.percentile(x, 50, weights=w, method="inverted_cdf")), rel=1e-12)
+    assert table.find_median_of("length", weights="w") == table.find_median_of("length", weights="w",
+                                                                                 weight_kind="analytic")
+    # whole numbers: the rows repeated, as before
+    assert table.find_percentile_of("length", 90, weights="n") == pytest.approx(
+        float(np.percentile(np.repeat(x, n), 90)), rel=1e-12)
+    grouped = table.find_median_of("length", weights="w", for_each_group_in="site").as_pandas()
+    for site, part in frame.groupby("site"):
+        assert grouped.loc[grouped["site"] == site, "length"].item() == pytest.approx(
+            float(np.percentile(part["length"], 50, weights=part["w"], method="inverted_cdf")), rel=1e-12)

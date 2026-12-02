@@ -47,6 +47,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   scale, the percent of each answer and the percent in the top two). `count_each("fruit", for_each_group_in="shop")`
   counts within each group, the group column first (pandas `groupby()[column].value_counts()`); with `in_percent=True`
   each group adds up to 100. `interval=` goes with `in_percent=True`. Owner's decision 2026-12-02 (rank 11).
+- `find_median_of(weights=)` and `find_percentile_of(weights=)` take decimal weights without `weight_kind=`, as
+  `find_average_of` does: they are read as `weight_kind="analytic"` (NumPy `percentile(weights=, method="inverted_cdf")`,
+  as R `survey::svyquantile(qrule = "math")`), with a note; whole-number weights still repeat the rows, so their
+  answers are unchanged. Owner's decision 2026-12-02 (rank 31).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

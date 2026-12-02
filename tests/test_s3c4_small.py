@@ -106,7 +106,6 @@ def test_weighted_percentile_skips_empty_cells(capsys):
 
 
 @pytest.mark.parametrize("options, words", [
-    (dict(weights="w"), "whole numbers"),
     (dict(weights="n", weight_kind="analytic", test_method=8), "test_method= cannot be changed"),
     (dict(weight_kind="analytic"), "goes with weights="),
     (dict(weights="n", interval=95), "do not go together"),

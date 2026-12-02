@@ -1819,8 +1819,8 @@ class SummaryWords:
         the order of the values (SciPy quantile_test, as R DescTools::MedianCI(method =
         "exact")); it gives back a table with the median, the interval and the count.
         weights="n" gives the weighted median, with weight_kind= as in find_percentile_of:
-        "frequency" (the default; each row counts as often as its whole-number weight) or
-        "analytic".
+        "frequency" (the default; each row counts as often as its whole-number weight; decimal
+        weights are read as "analytic") or "analytic".
         Under a survey design (use_survey_design) it gives the population median (R survey).
         with_totals=True adds a "(total)" row and column to a cross table, as in find_average_of (pandas
         pivot_table(aggfunc="median", margins=True)).
@@ -1975,9 +1975,10 @@ class SummaryWords:
         Both are exact: each covers the percentile at least 95 % of the time. With few values an
         end can be empty.
         weights="n" gives the weighted percentile. weight_kind="frequency" (the default) reads
-        each weight as how many times the row counts, so it needs whole numbers: the rows are
-        repeated and the usual test_method= is used (as R quantile(rep(x, w)) and Hmisc::wtd.quantile(x,
-        w)); weights of 1 change nothing. weight_kind="analytic" reads any weight of 0 or more,
+        whole-number weights as how many times the row counts: the rows are repeated and the usual
+        test_method= is used (as R quantile(rep(x, w)) and Hmisc::wtd.quantile(x, w)); weights of 1
+        change nothing. Decimal weights cannot repeat a row, so they are read as weight_kind="analytic"
+        (a note says so). weight_kind="analytic" reads any weight of 0 or more,
         such as a sampling weight: NumPy percentile(weights=, method="inverted_cdf"), the only
         weighted rule NumPy has (as R survey::svyquantile(qrule = "math")); it is a step, not a
         line between values, so with all weights 1 it is not the unweighted default.
@@ -2037,11 +2038,6 @@ class SummaryWords:
             raise SimplydataError(f"weights= is the name of a column of weights, in quotes.\nFor example:  {example}")
         if weights == column:
             raise SimplydataError(f'weights= needs a column other than "{column}".')
-        if kind == "analytic" and method_given and rule != "inverted_cdf":
-            raise SimplydataError(
-                'With weight_kind="analytic" the rule is the weighted inverted CDF (NumPy percentile(weights=, '
-                'method="inverted_cdf")), the only rule NumPy has with weights, so test_method= cannot be changed. Leave '
-                'out test_method=, or use weight_kind="frequency" (whole-number weights) to keep test_method=.')
         groups = self._group_columns(step, for_each, [column, weights]) if for_each is not None else []
         frame = self._number_frame(step, [column, weights])
         both = frame.filter(~nw.col(column).is_null() & ~nw.col(weights).is_null())
@@ -2059,13 +2055,20 @@ class SummaryWords:
             raise SimplydataError(f'weights= needs ordinary numbers, but "{weights}" has '
                                   f"{int(np.sum(~np.isfinite(all_weights)))} infinite values. Fix or remove those rows "
                                   "first.")
+        decimals = kind == "frequency" and bool(np.any(all_weights != np.round(all_weights)))
+        if decimals:
+            # owner's decision 2026-12-02 (rank 31): decimal weights are taken, as find_average_of takes them; rows
+            # cannot be repeated a decimal number of times, so they are read as weight_kind="analytic" (NumPy's
+            # weighted percentile); whole-number weights still repeat the rows, as before
+            kind = "analytic"
+            print(f'Note: "{weights}" has decimal weights, so each row counts in proportion to its weight (the '
+                  'weighted inverted CDF, as weight_kind="analytic"); whole-number weights repeat the rows instead.')
+        if kind == "analytic" and method_given and rule != "inverted_cdf":
+            raise SimplydataError(
+                'With weight_kind="analytic" or decimal weights the rule is the weighted inverted CDF (NumPy '
+                'percentile(weights=, method="inverted_cdf")), the only rule NumPy has with weights, so test_method= '
+                'cannot be changed. Leave out test_method=, or use whole-number weights to keep test_method=.')
         if kind == "frequency":
-            odd = all_weights[all_weights != np.round(all_weights)]
-            if len(odd):
-                raise SimplydataError(
-                    "Frequency weights say how many times each row counts, so they must be whole numbers, but "
-                    f'"{weights}" has {_say_number(float(odd[0]))}. For weights such as sampling weights or '
-                    f'precisions use weight_kind="analytic".\nFor example:  {example[:-1]}, weight_kind="analytic")')
             if all_weights.sum() > MAX_REPEATED_ROWS:
                 raise SimplydataError(
                     f'The frequency weights in "{weights}" add up to {int(all_weights.sum()):,} rows, more than '
