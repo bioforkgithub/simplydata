@@ -374,7 +374,7 @@ def _draw_empty_cells(ctx, columns):
 
 # ---------------------------------------------------------------- bars
 def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=None, hatched=False,
-               pattern_colour=None, say_average=False, interval=None):
+               pattern_colour=None, say_average=False, interval=None, stat="count"):
     group, fixed = colour_role(ctx.data, colour)
     how = SHOW[show]
     table, n = _frame(ctx, on_x="y" if sideways else "x", on_y="x" if sideways else "y",
@@ -422,6 +422,8 @@ def _draw_bars(ctx, x, y, colour, show, error, stacked, sideways, transparency=N
             kw["color"] = default_colour(ctx.settings, fixed)
         if how == "count":
             kw.update(y=n["x"]) if sideways else kw.update(x=n["x"])
+            if stat != "count":  # show="percent": percent of the whole table, as seaborn countplot(stat="percent")
+                kw["stat"] = stat
             sns.countplot(**kw)
         else:
             if sideways:
@@ -3310,7 +3312,8 @@ class ChartWords:
 
 
     @friendly
-    def draw_count_bars(self: _Same, x=None, colour=None, sideways=False, transparency=None, stacked=False) -> _Same:
+    def draw_count_bars(self: _Same, x=None, colour=None, sideways=False, transparency=None, stacked=False,
+                        show="count") -> _Same:
         """Bars that count how many rows each group has.
         chart = sdata.chart(sdata.get_example("fruit"))
         chart.draw_count_bars(x="fruit", colour="shop")
@@ -3320,10 +3323,21 @@ class ChartWords:
         stacked=True puts the groups of colour= on top of each other; stacked="percent" makes each stack 100 %, so
         the bars show shares (as draw_bars; ggplot2 position = "fill", seaborn histplot(multiple="fill")):
           chart.draw_count_bars(x="fruit", colour="shop", stacked="percent")
+        show="percent" draws percents instead of counts, of the whole table: all the bars together make 100 %, also
+        with colour= (seaborn countplot(stat="percent")): chart.draw_count_bars(x="fruit", show="percent")
         In the order of the table, as seaborn countplot; .order_x(biggest_first=True) puts the commonest first.
         """
         transparency = check_transparency("draw_count_bars", transparency)
         self._yes_no("draw_count_bars", sideways=sideways)
+        if show == "density":
+            raise SimplydataError('.draw_count_bars() counts groups, which have no width, so show="density" does not go '
+                                  'with it (seaborn countplot has no density). Use show="count" or show="percent", '
+                                  'for example chart.draw_count_bars(x="fruit", show="percent").')
+        self._check_choice("draw_count_bars", "show", show, ("count", "percent"))
+        if show == "percent" and stacked is not False:
+            raise SimplydataError('.draw_count_bars() takes show="percent" (percent of the whole table) or stacked=, not '
+                                  'both. For each stack to make 100 %, write chart.draw_count_bars(x="fruit", '
+                                  'colour="shop", stacked="percent").')
         if stacked not in (True, False, "percent") or (stacked is not False and colour is None):
             raise SimplydataError('stacked= is True, False or "percent", and it stacks the groups of colour=, for example '
                                   'chart.draw_count_bars(x="fruit", colour="shop", stacked="percent").')
@@ -3332,8 +3346,9 @@ class ChartWords:
         group, _ = colour_role(self._data, colour)
         check(self._data, x=x, colour=group)
         self._need_axes("draw_count_bars")
+        extra = {"stat": "percent"} if show == "percent" else {}
         return self._add("count_bars", "draw", _draw_bars, x=x, y=None, colour=colour, show="count",
-                         error=None, stacked=stacked, sideways=sideways, transparency=transparency)
+                         error=None, stacked=stacked, sideways=sideways, transparency=transparency, **extra)
 
     @friendly
     def draw_all_dots(self: _Same, x=None, y=None, colour=None, transparency=None, move_layer_by=None) -> _Same:

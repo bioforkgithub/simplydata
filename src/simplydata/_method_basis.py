@@ -3950,7 +3950,7 @@ BASIS["draw_curve"] = _b(
     "the histogram, and a note says how.", (), "P5", "", "starting value")
 BASIS["draw_count_bars"] = _b(
     "One bar per group counting its rows, in simplydata's exact colours.",
-    "colour= to split the bars, sideways=True, transparency=.",
+    "colour= to split the bars, sideways=True, transparency=, show=\"percent\" (of the whole table).",
     "Showing results: exact colours keep the legend and the bars the same shade.", (), "P5", "", "convention")
 BASIS["draw_cumulative_share"] = _b(
     "Each group's share of values at or below each x, from 0 to 1, with the y-axis named in words.",

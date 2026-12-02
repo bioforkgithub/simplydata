@@ -48,6 +48,9 @@ Tests: tests/test_reflex_b.py.
 - **`table.show_differences_from(other)` gives back the differing cells** as a table (row, column, this, other; every
   cell, as pandas `compare()` gives them), and an empty table with those columns when no cell differs (owner
   decision 2026-12-02). Tables that cannot be compared cell by cell still give back None.
+- **`chart.draw_count_bars(x="fruit", show="percent")` draws percents instead of counts**, with the same `show=`
+  option as `draw_histogram`: percent of the whole table (all bars together make 100 %, also with `colour=`), drawn by
+  seaborn `countplot(stat="percent")`; the y axis says percent (owner decision 2026-12-02). Counts stay the default.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

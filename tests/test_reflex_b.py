@@ -461,3 +461,38 @@ def test_show_differences_from_gives_back_the_differing_cells(fast, capsys):
     same = sdata.table(school, fast=fast).show_differences_from(school)
     assert same.get_column_names() == ["row", "column", "this", "other"] and len(same.as_pandas()) == 0
     assert sdata.table(school, fast=fast).show_differences_from(school.head(3)) is None  # cannot be compared
+
+
+# ---------------------------------------------------------------- owner decision 2026-12-02 (rank 47)
+def _bar_heights(ax, sideways=False):
+    return [round(float(p.get_width() if sideways else p.get_height()), 9) for p in ax.patches]
+
+
+@pytest.mark.parametrize("colour, sideways", [(None, False), ("shop", False), (None, True)])
+def test_draw_count_bars_show_percent_is_seaborn_countplot_stat_percent(colour, sideways):
+    import seaborn as sns
+    from matplotlib.figure import Figure
+
+    fruit = sdata.get_example("fruit").as_pandas()
+    ax = _panel(sdata.chart(fruit).draw_count_bars(x="fruit", colour=colour, sideways=sideways, show="percent"))
+    direct = Figure().add_subplot()
+    sns.countplot(data=fruit, **{("y" if sideways else "x"): "fruit"}, hue=colour, stat="percent", ax=direct)
+    assert _bar_heights(ax, sideways) == _bar_heights(direct, sideways)
+    assert abs(sum(_bar_heights(ax, sideways)) - 100) < 1e-6  # percent of the whole table
+    assert (ax.get_xlabel() if sideways else ax.get_ylabel()) == "percent"
+
+
+def test_draw_count_bars_counts_by_default_and_checks_show():
+    import seaborn as sns
+    from matplotlib.figure import Figure
+
+    fruit = sdata.get_example("fruit").as_pandas()
+    direct = Figure().add_subplot()
+    sns.countplot(data=fruit, x="fruit", ax=direct)
+    assert _bar_heights(_panel(sdata.chart(fruit).draw_count_bars(x="fruit"))) == _bar_heights(direct)
+    with pytest.raises(SimplydataError, match="show"):
+        sdata.chart(fruit).draw_count_bars(x="fruit", show="share")
+    with pytest.raises(SimplydataError, match="density"):
+        sdata.chart(fruit).draw_count_bars(x="fruit", show="density")
+    with pytest.raises(SimplydataError, match='stacked="percent"'):
+        sdata.chart(fruit).draw_count_bars(x="fruit", colour="shop", stacked=True, show="percent")
