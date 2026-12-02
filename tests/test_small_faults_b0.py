@@ -68,3 +68,12 @@ def test_partial_eta_squared_with_several_columns_still_comes_from_effectsize(ne
     expected = _eta_from_effectsize(marks, "marks", ["class", "subject"], 2)
     etas = [got[got["term"] == f"{c} (test, type 2)"].iloc[0]["partial eta-squared"] for c in ("class", "subject")]
     assert etas == pytest.approx(expected, rel=1e-9)
+
+
+@pytest.mark.parametrize("fast", [False, True], ids=["pandas", "fast"])
+@pytest.mark.parametrize("typed", ["nmds 1", "nmds_1", "Nmds1"])
+def test_column_not_found_suggests_the_name_written_with_other_capitals_or_spaces(fast, typed):
+    t = sdata.table({"NMDS1": [0.1, 0.2], "NMDS2": [0.3, 0.4], "site": ["a", "b"]}, fast=fast)
+    with pytest.raises(SimplydataError) as caught:
+        t.get_column(typed)
+    assert 'Did you mean "NMDS1"?' in str(caught.value)

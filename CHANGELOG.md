@@ -5,10 +5,11 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
-### Fixed: two faults found by the re-measure (2026-12-02)
+### Fixed: faults found by the re-measure (2026-12-02)
 - `sdata.table({"date": a_one_column_table, ...})` uses that table's column; the cells were `{'date': ...}`. A table with several columns stops and shows `get_column(...)`.
 - `use_scale_x("square root")` on an axis of words names its own word in the message, not the log scale.
 - `table.explain(..., using=["class"], table_of_tests="type 2")` with one column stopped with a raw `TypeError` when R was on: R effectsize names its column `Eta2` (not `Eta2_partial`) for one term; the value is now read from whichever column R gives.
+- A "column not found" stop suggests the column written with other capitals, spaces or underscores: "nmds 1" gives `Did you mean "NMDS1"?`.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
