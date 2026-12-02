@@ -1222,3 +1222,10 @@ def test_compare_counts_of_one_sided_barnard_boschloo_says_not_available_yet(tes
     assert f"a one-sided {name} test is not available in simplydata yet" in said
     assert 'table.compare_counts_of("resistant", for_each_group_in="farm", test_method="fisher", sides=1, higher="b")' in said
     assert 'table.compare_risks("resistant", for_each_group_in="farm", sides=1, higher="b")' in said
+
+
+def test_compare_average_to_a_list_explains_hotelling_in_one_line(capsys):
+    """Owner's decision 2026-12-02: the field term is kept, with one plain line in the printout."""
+    table, _ = _school()
+    table.compare_average_to(["marks", "sleep"], [60, 8])
+    assert "Hotelling's T-squared is the several-columns version of the t-test's t." in capsys.readouterr().out

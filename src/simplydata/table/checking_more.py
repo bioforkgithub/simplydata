@@ -1119,6 +1119,7 @@ def hotelling_one(words, columns, values):
           f"{against}.")
     print(f"  Hotelling's T-squared = {_num(t2)}, F = {_num(f)}, df = {_whole(d1)} and {_whole(d2)}; "
           f"{_p_clause(p, 'the averages were truly the numbers given')}.")
+    print("Hotelling's T-squared is the several-columns version of the t-test's t.")
     print("Method: the one-sample Hotelling's T-squared test, statsmodels test_mvmean(), one test for all the columns "
           "at once (as R DescTools::HotellingsT2Test()). It looks for a difference in any direction.")
     if p >= 0.05:

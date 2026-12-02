@@ -68,6 +68,8 @@ What a Python programmer guesses from one word now works on its sibling words to
 - `compare_average_to(["marks", "sleep"], [60, 8])` runs the one-sample Hotelling's T-squared test (statsmodels
   `test_mvmean`): one number for each column; rows with an empty cell are left out with a note; `sides=` and the
   one-column options stop kindly. Owner's decision 2026-12-02 (Hotelling T2).
+  The printout explains the field term in one line: "Hotelling's T-squared is the several-columns version of the
+  t-test's t." Owner's decision 2026-12-02 (keep the name, with the explanation).
 - `compare_counts_of(test_method="barnard"` or `"boschloo", sides=1)` now stops saying plainly that a one-sided
   version is not available in simplydata yet (R `Exact::exact.test()` has `alternative=`), with copyable code for
   the one-sided Fisher's test and `compare_risks(sides=1)`; before, it said wrongly that the test looks either way.
