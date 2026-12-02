@@ -63,7 +63,8 @@ What a Python programmer guesses from one word now works on its sibling words to
 - `compare_spreads_of(["marks", "sleep"], for_each_group_in="breakfast")` runs Box's M test of equal covariance
   matrices (statsmodels `test_cov_oneway`; its chi-square and F results, as the MANOVA result of `compare_averages_of`
   is laid out); rows with an empty cell are left out with a note, and a note says Box's M is very sensitive to values
-  that are not bell-shaped. Owner's decision 2026-12-02 (rank 16, re-asked).
+  that are not bell-shaped; its "statistic name" says "chi-square" and "F", as everywhere else in simplydata.
+  Owner's decision 2026-12-02 (rank 16, re-asked).
 - `compare_average_to(["marks", "sleep"], [60, 8])` runs the one-sample Hotelling's T-squared test (statsmodels
   `test_mvmean`): one number for each column; rows with an empty cell are left out with a note; `sides=` and the
   one-column options stop kindly. Owner's decision 2026-12-02 (Hotelling T2).

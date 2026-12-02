@@ -1077,7 +1077,7 @@ def test_compare_spreads_of_a_list_runs_box_m_from_statsmodels(fast, capsys):
     want = test_cov_oneway([np.cov(p, rowvar=False, ddof=1) for p in parts], [len(p) for p in parts])
     assert list(got.columns) == ["term", "statistic name", "statistic", "degrees of freedom 1", "degrees of freedom 2",
                                  "p-value"]
-    assert got["statistic name"].tolist() == ["chi2", "F"]
+    assert got["statistic name"].tolist() == ["chi-square", "F"]  # not statsmodels "chi2"
     assert got["statistic"].tolist() == pytest.approx([want.statistic_chi2, want.statistic_f], rel=1e-12)
     assert got["p-value"].tolist() == pytest.approx([want.pvalue_chi2, want.pvalue_f], rel=1e-12)
     assert got["degrees of freedom 1"].tolist() == pytest.approx([want.df_chi2, want.df_f[0]], rel=1e-12)

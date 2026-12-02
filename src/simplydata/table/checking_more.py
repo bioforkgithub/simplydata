@@ -1064,7 +1064,7 @@ def box_m(words, columns, for_each):
           "approximations are in the table that comes back (R heplots::boxM() reports the chi-square one).")
     print("Note: Box's M is very sensitive to data that are not normal, so a small p-value may come from the shape of "
           "the values rather than from the spreads.")
-    rows = [{"term": f"{for_each} (Box's M, chi-square approximation)", "statistic name": "chi2",
+    rows = [{"term": f"{for_each} (Box's M, chi-square approximation)", "statistic name": "chi-square",
              "statistic": float(result.statistic_chi2), "degrees of freedom 1": float(result.df_chi2),
              "degrees of freedom 2": math.nan, "p-value": float(result.pvalue_chi2)},
             {"term": f"{for_each} (Box's M, F approximation)", "statistic name": "F",
