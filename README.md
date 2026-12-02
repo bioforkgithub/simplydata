@@ -12,6 +12,12 @@
 
 If you know Python, you know simplydata: it follows [the Zen of Python](docs/zen_of_python.md).
 
+> **If simplydata has helped you**, whether it saved you time, made a hard analysis feel simple, or helped you learn
+> something new, please give it a star. It takes one click and costs nothing, and every star helps another person
+> find a library that could help them too. Thank you for being part of it.
+>
+> ⭐ **[Give simplydata a star on GitHub](https://github.com/bioforkgithub/simplydata)**
+
 ## Documents: everything in one click
 
 | Document | What you find there |
