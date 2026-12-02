@@ -41,6 +41,7 @@ import numpy as np
 
 from .._errors import MissingWordError, SimplydataError, friendly, old_word, other_name_error, suggest
 from .._errors import PickingError, SimplydataAttributeError, SimplydataTypeError, SimplydataValueError
+from .._errors import _endless, plain_decimal
 
 HISTORY_LIMIT = 30  # how many steps undo() can take back
 
@@ -150,9 +151,21 @@ def _too_big(values, step: str) -> SimplydataError:
                 if isinstance(v, int) and not -2**63 <= v < 2**63), None)
     shown = f" ({big:.3g})" if big is not None else ""
     return SimplydataValueError(
-        f"{step} holds whole numbers up to about 9.2 billion billion (9.2e18, NumPy's int64); one is bigger{shown}. "
+        f"{step} holds whole numbers from about -9.2e18 to 9.2e18 (NumPy's int64); one is beyond that{shown}. "
         f"Write it as a decimal number, such as {float(big) if big is not None else 1e30!r}, to keep it as a decimal "
         "(about 16 digits are kept).")
+
+
+def _beyond_int64(values, depth: int = 0):
+    """A Python whole number in a list (or a list of rows) that NumPy's whole numbers (int64) cannot hold, or None."""
+    if isinstance(values, (list, tuple)) and depth < 3:
+        for value in values:
+            found = _beyond_int64(value, depth + 1)
+            if found is not None:
+                return found
+    elif isinstance(values, int) and not isinstance(values, bool) and not -2**63 <= values < 2**63:
+        return values
+    return None
 
 
 def to_array(values, step: str, example: str) -> np.ndarray:
@@ -164,6 +177,9 @@ def to_array(values, step: str, example: str) -> np.ndarray:
         return values._values.copy()
     if isinstance(values, (range, set, frozenset, KeysView, ValuesView, ItemsView)) or (
             isinstance(values, Iterator) and not isinstance(values, io.IOBase)):
+        if _endless(values):
+            raise SimplydataValueError(f"{step} was given {type(values).__name__}(), which goes on for ever. Take as "
+                                       "many as you need first, for example list(itertools.islice(values, 10)).")
         values = list(values)  # Python merge: any collection of numbers, as list() takes it
     if _is_polars(values) or _is_pandas(values):
         if hasattr(values, "collect"):  # Polars LazyFrame
@@ -171,6 +187,9 @@ def to_array(values, step: str, example: str) -> np.ndarray:
         values = values.to_numpy()
     if isinstance(values, (str, bytes)) or is_number(values) or isinstance(values, (bool, np.bool_, dict)):
         raise SimplydataTypeError(f"{step} needs a list of numbers in square brackets.\nFor example:  {example}")
+    big = _beyond_int64(values)
+    if big is not None:  # NumPy would make 2**63 an unsigned number and wrap it round when made whole: stop first
+        raise _too_big([big], step)
     try:
         arr = np.asarray(values)
     except OverflowError:
@@ -181,6 +200,8 @@ def to_array(values, step: str, example: str) -> np.ndarray:
             f"For example:  {example}"
         ) from None
     kind = arr.dtype.kind
+    if kind == "u" and arr.size and int(arr.max()) >= 2**63:  # NumPy unsigned whole numbers beyond int64
+        raise _too_big([int(arr.max())], step)
     if kind in "iu":
         return arr.astype(np.int64)
     if kind == "f":
@@ -199,8 +220,8 @@ def to_array(values, step: str, example: str) -> np.ndarray:
         for item in arr.ravel():
             if isinstance(item, (str, bytes, bool, np.bool_, np.str_)):
                 raise _bad_item(item, step, example)
-            if isinstance(item, decimal.Decimal):  # Python merge: a Decimal is a number (as float() reads it)
-                item = float(item)
+            if isinstance(item, decimal.Decimal):  # Python merge: a Decimal is a number; a whole one keeps its digits
+                item = plain_decimal(item)
             if is_number(item):
                 whole = whole and isinstance(item, _nb.Integral)
                 flat.append(item)
@@ -341,7 +362,10 @@ class Shape(tuple):
     """grid.shape and block.shape: the size as NumPy gives it, a tuple such as (3, 4) (Python merge, 2026-12-01).
     It can still be called, so grid.shape() from older code gives the same tuple."""
 
-    def __call__(self):
+    def __call__(self, *args, **kwargs):
+        if args or kwargs:
+            raise SimplydataTypeError("shape is the size, such as (3, 4); it takes nothing in its brackets: write "
+                                      "grid.shape, or grid.shape() as older code did.")
         return self
 
 

@@ -104,6 +104,8 @@ def special_grid(kind, values=None, rows=None, columns=None, size=None, first_co
         try:
             rows = [[np.atleast_2d(to_array(g, "of=", "of=[[a, b], [c, d]]")) for g in row] for row in of]
             return np.block(rows), how
+        except SimplydataError:
+            raise  # to_array's own stop (text among the numbers ...), which is also a ValueError
         except ValueError as error:
             raise SimplydataError(f"The grids of of= do not fit together ({error}).") from None
     if kind == "block diagonal":

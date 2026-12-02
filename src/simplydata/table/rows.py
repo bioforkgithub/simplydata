@@ -990,7 +990,11 @@ class RowWords:
                 raise SimplydataError(f"count_empty_cells_in() takes a column name in quotes, or a list of them (you "
                                       f"gave {columns!r}). For example table.count_empty_cells_in(\"sales\"), or "
                                       "table.count_empty_cells_in() for every column.")
-            names = list(dict.fromkeys([columns] if isinstance(columns, str) else _as_list(columns)))
+            names = [columns] if isinstance(columns, str) else _as_list(columns)
+            if not all(isinstance(name, str) for name in names):  # never a raw "unhashable type" from fromkeys
+                raise SimplydataTypeError("count_empty_cells_in() takes column names in quotes, such as "
+                                          'table.count_empty_cells_in(["sales", "price"]).')
+            names = list(dict.fromkeys(names))
             if not names:
                 raise SimplydataError("count_empty_cells_in() got an empty list of columns. Name a column, for "
                                       'example table.count_empty_cells_in("sales"), or write '
@@ -1068,7 +1072,15 @@ class RowWords:
         verb = step.split("_")[0]
         example = f'table.{step}("height")' if verb == "remove" else f'table.{step}("name", "marks")'
         run_example = f'table.{step}("temperature", to="wind_speed")'
-        names = list(dict.fromkeys(_as_list(names)))
+        names = _as_list(names)
+        bad = next((n for n in names if not isinstance(n, str)), None)  # before dict.fromkeys: a table, a set or a
+        if bad is not None:  # dict is unhashable and would stop with a raw TypeError
+            hint = (f" For columns by their place use table.{verb}_columns_by_position({bad!r})."
+                    if isinstance(bad, int) and not isinstance(bad, bool) else "")
+            shown = "a table" if getattr(bad, "_is_simplydata_table", False) else repr(bad)
+            raise SimplydataTypeError(f".{step}() needs column names in quotes (you gave {shown}).{hint}"
+                                      + _example(example))
+        names = list(dict.fromkeys(names))
         ways = {"names": bool(names), "of_kind=": kind is not None, "starts_with=": starts_with is not None,
                 "ends_with=": ends_with is not None, "contains=": contains is not None,
                 "matches_pattern=": pattern is not None}

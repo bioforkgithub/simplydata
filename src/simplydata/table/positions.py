@@ -23,7 +23,8 @@ from .._typing import _Same
 
 import narwhals as nw
 
-from .._errors import SimplydataError, SimplydataTypeError, friendly, option_error
+from .._errors import (SimplydataError, SimplydataTypeError, SimplydataValueError, friendly, given_by_name,
+                       option_error)
 from .._positions import read_positions
 from ._base import whole_with_gaps
 from .columns import _plain_cell
@@ -272,7 +273,15 @@ class PositionWords:
         or result.get_cell_at(column="p-value") reads the only row.
         """
         example = 'table.get_cell_at(row=3, column="marks")   (with sdata.get_example("marks"))'
-        if len(self._frame) == 1 and column is None and isinstance(row, str) and row in self._columns:
+        if (len(self._frame) == 1 and column is None and isinstance(row, str) and row in self._columns
+                and "row" not in given_by_name()):  # only one value in its place is read as the column, never row=
+            label = self._columns[0]
+            if label != row and row in [_plain_cell(v) for v in self._frame[label].to_list()]:
+                raise SimplydataValueError(  # "In the face of ambiguity, refuse the temptation to guess"
+                    f'"{row}" is both a column and the row named in the first column "{label}", so it can be read '
+                    "two ways:\n"
+                    f'  table.get_cell_at(column="{row}")          the "{row}" column of the only row\n'
+                    f'  table.get_cell_at("{row}", "<column>")     the row "{row}", in another column')
             row, column = None, row  # result.get_cell_at("p-value"): the column of a one-row table
         if len(self._frame) == 1 and row is None and column is not None:
             row = 1  # one row to read: row= may be left out (Manish, 2026-12-01, Python merge)

@@ -263,12 +263,53 @@ def _unpacking(frame) -> bool:
     return 0 <= frame.f_lasti < len(code) and dis.opname[code[frame.f_lasti]] in ("UNPACK_SEQUENCE", "UNPACK_EX")
 
 
-def _looked_for_keys(frame) -> bool:
-    """True when Python looked for table.keys at this very instruction before going through the table: dict(table)
-    and a_dict.update(table) do that (a table has no keys word, so they read (column, values) pairs instead)."""
+def _place(frame, table) -> tuple:
+    return id(frame), frame.f_code, frame.f_lasti, id(table)
+
+
+def _calling(frame) -> bool:
+    """True when the instruction running in frame is a call (dict(table) looks for keys inside its call)."""
+    import dis
+
+    code = frame.f_code.co_code
+    return 0 <= frame.f_lasti < len(code) and dis.opname[code[frame.f_lasti]].startswith(("CALL", "PRECALL"))
+
+
+def _calls_dict(frame):
+    """Whether the call running in frame calls dict(...) or a dict's .update(...): True, False, or None when Python
+    gives no positions to tell (3.10). The callable is the load that starts where the call starts (its position)."""
+    import builtins
+    import dis
+
+    found = [i for i in dis.get_instructions(frame.f_code) if i.offset <= frame.f_lasti]
+    if not found or found[-1].offset != frame.f_lasti or getattr(found[-1], "positions", None) is None:
+        return None
+    call = found[-1].positions
+    if call.lineno is None:
+        return None
+    loads = [i for i in found[:-1] if i.opname.startswith("LOAD") and i.positions and i.positions.lineno == call.lineno
+             and i.positions.col_offset == call.col_offset and i.positions.end_col_offset < call.end_col_offset]
+    if not loads:
+        return False
+    load = loads[-1]
+    if load.opname in ("LOAD_ATTR", "LOAD_METHOD"):
+        return load.argval == "update"
+    if load.argval != "dict":
+        return False
+    where = (frame.f_locals, frame.f_globals, vars(builtins))
+    return next((space[load.argval] for space in where if load.argval in space), None) is dict
+
+
+def _looked_for_keys(frame, table) -> bool:
+    """True when Python looked for table.keys at this very instruction, for this table, before going through it,
+    and the call there is dict(...) or .update(...): dict(table) and a_dict.update(table) do that (a table has no
+    keys word, so they read (column, values) pairs instead). Anything else (list(table) after a keys lookup that
+    was not dict's, review 2026-12-02) gives the rows."""
     place = getattr(_KEYS_LOOKED_FOR, "place", None)
     _KEYS_LOOKED_FOR.place = None
-    return place == (id(frame), frame.f_code, frame.f_lasti)
+    if place != _place(frame, table):
+        return False
+    return _calls_dict(frame) is not False
 
 
 class BaseTable:
@@ -1016,8 +1057,13 @@ class BaseTable:
                 return same if symbol == "==" else not same
             raise SimplydataTypeError(f"table {symbol} other has no meaning for two tables: compare columns instead, "
                                       f'for example  table.get_column("marks") {symbol} other.get_column("marks")')
-        from ..numbers._base import is_number
+        from ..numbers._base import _is_pandas, _is_polars, is_number
 
+        if (_is_pandas(other) or _is_polars(other)) and hasattr(other, "columns"):
+            raise SimplydataTypeError(
+                f"table {symbol} a pandas or Polars table does not compare them (pandas would compare every cell).\n"
+                "Are the two tables the same?   table.check_if_same_as(other)   (it takes the pandas or Polars "
+                "table as it is)\nOr make it a simplydata table first:   other = sdata.table(df)")
         if is_number(other) or (isinstance(other, str) and symbol in ("==", "!=")) or isinstance(other, (list, tuple)):
             schema = self._frame.schema
             wanted = [n for n in self._columns if schema[n].is_numeric() == (not isinstance(other, str))]
@@ -1057,12 +1103,14 @@ class BaseTable:
     __hash__ = None
 
     def _same_as(self, other) -> bool:
-        """table == other: the answer check_if_same_as gives, without its sentence."""
-        import contextlib
-        import io
+        """table == other: the answer check_if_same_as gives (pandas and Polars equals, and the same kinds of
+        columns), worked out without its sentence."""
+        there = self._other_frame(other, "check_if_same_as")
+        return bool(self._frame.to_native().equals(there.to_native())) and self._frame.schema == there.schema
 
-        with contextlib.redirect_stdout(io.StringIO()):
-            return bool(self.check_if_same_as(other))
+    # pandas compares a list-like with every cell; a table is not one: pandas leaves == and the other symbols to the
+    # table (pandas' __pandas_priority__), which stops kindly (review 2026-12-02)
+    __pandas_priority__ = 5000
 
     def _arithmetic_stop(self, symbol):
         """table + other, - * / ** and -table: never a raw TypeError (chain sweep 2026-11-30, Python merge
@@ -1156,9 +1204,9 @@ class BaseTable:
             raise PickingError(
                 "A word gives back one table, so a, b = ... does not split it into values: take each column with "
                 f"table.get_column(...) (its columns: {', '.join(columns)}).\n"
-                "To look at one row write table.get_row(3) (rows count from 1); a loop, for row in table, gives "
-                "each row as a dict.")
-        if _looked_for_keys(caller):  # dict(table): {column: list of values}, as dict() reads a dict of columns
+                "For the rows, each as a dict:  first, second = list(table)   or   for row in table: ...\n"
+                "To look at one row write table.get_row(3) (rows count from 1).")
+        if _looked_for_keys(caller, self):  # dict(table): {column: list of values}, as dict() reads a dict of columns
             rows = self._rows_as_dicts()
             return iter([(name, [row[name] for row in rows]) for name in self._columns])
         return iter(self._rows_for_python())
@@ -1233,7 +1281,7 @@ class BaseTable:
             raise AttributeError(name)
         if name == "keys":  # dict(table) looks for keys first, then goes through the table (__iter__)
             caller = sys._getframe(1)
-            _KEYS_LOOKED_FOR.place = (id(caller), caller.f_code, caller.f_lasti)
+            _KEYS_LOOKED_FOR.place = _place(caller, self) if _calling(caller) else None
         if name in self._OLD_WORDS:
             return old_word(self, name, self._OLD_WORDS)
         frame = self.__dict__.get("_frame")

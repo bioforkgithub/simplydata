@@ -1384,15 +1384,15 @@ class Formula(_AlgebraWords, _CalculusWords):
         raise SimplydataAttributeError("A formula is changed with its words, such as formula.make_simpler(); "
                                        "formula.undo() takes a step back.")
 
-    # Python merge (2026-12-01): two formulas are equal when their text is (formula("x+1") == formula("x+1")),
-    # and a formula hashes by its text, so equal formulas are one key in a dict or a set
+    # Python merge (2026-12-01): two formulas are equal when their text is (formula("x+1") == formula("x+1")).
+    # A formula changes in place (make_simpler), so, equal by value, it is unhashable, as a list or a table
+    # (review 2026-12-02: a hash by the text was lost from a set once the text changed)
     def __eq__(self, other):
         if isinstance(other, Formula):
             return str(self) == str(other)
         return NotImplemented
 
-    def __hash__(self):
-        return hash(str(self))
+    __hash__ = None
 
     @classmethod
     def _word_names(cls) -> list[str]:

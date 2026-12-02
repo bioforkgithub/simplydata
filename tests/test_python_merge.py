@@ -358,11 +358,12 @@ def test_table_equality_is_check_if_same_as_and_tables_are_unhashable(capsys):
         {table}
 
 
-def test_formulas_compare_equal_and_hash_by_their_text():
+def test_formulas_compare_equal_by_their_text_and_are_unhashable_as_they_change_in_place():
     first, second = sdata.formula("x + 1"), sdata.formula("x+1")
-    assert first == second and hash(first) == hash(second)
-    assert len({first, second}) == 1
+    assert first == second
     assert sdata.formula("x + 2") != first
+    with pytest.raises(TypeError):  # equal by value and changed in place (make_simpler): unhashable, as a list
+        hash(first)
 
 
 # ---------------------------------------------------------------- 3. get_cell_at without row= on a one-row table

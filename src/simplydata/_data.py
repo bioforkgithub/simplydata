@@ -14,6 +14,7 @@ import csv
 import glob
 import dataclasses
 import datetime as _dt
+import decimal
 import io
 import keyword
 import math
@@ -1641,12 +1642,13 @@ def load(source=None, sheet=None, fast: bool = False, options: dict | None = Non
         return _polars_to_pandas(source)
     if isinstance(source, dict):
         try:
-            return _python_dates(pd.DataFrame(source))
+            frame = pd.DataFrame(source)
         except ValueError:
             raise SimplydataValueError(
                 "The lists in your table have different lengths.\n"
                 + ", ".join(f"{k}: {len(v)}" for k, v in source.items() if hasattr(v, "__len__"))
             ) from None
+        return _python_dates(frame)  # outside the try: only DataFrame's own ValueError means lengths
     if _is_records(source):
         found = _records(source, (options or {}).get("column_names"))
         if found is not None:
@@ -1675,8 +1677,25 @@ def _python_dates(frame: pd.DataFrame) -> pd.DataFrame:
             continue
         present = column.dropna()
         if len(present) and all(isinstance(v, _dt.date) and not isinstance(v, _dt.datetime) for v in present):
-            frame[name] = pd.to_datetime(column)
+            try:
+                frame[name] = pd.to_datetime(column)
+            except (ValueError, OverflowError):  # a date pandas cannot hold (year 1): the column stays as it is
+                pass
+        elif len(present) and all(isinstance(v, decimal.Decimal) for v in present):
+            frame[name] = _decimal_column(column)
     return frame
+
+
+def _decimal_column(column: pd.Series) -> pd.Series:
+    """A column of Decimals (a database NUMERIC column) as numbers, so the number words work on it: whole numbers
+    when every value is whole and fits NumPy's whole numbers, else decimals; NaN is an empty cell."""
+    values = [None if v is None or (isinstance(v, decimal.Decimal) and not v.is_finite()) or v != v else v
+              for v in column]
+    present = [v for v in values if v is not None]
+    if (len(present) == len(values) and all(v == v.to_integral_value() for v in present)
+            and all(-2**63 <= int(v) < 2**63 for v in present)):
+        return pd.Series([int(v) for v in present], index=column.index, dtype="int64")
+    return pd.Series([float("nan") if v is None else float(v) for v in values], index=column.index, dtype="float64")
 
 
 def _is_simplydata_numbers(obj) -> bool:

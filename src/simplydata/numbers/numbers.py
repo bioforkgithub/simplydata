@@ -71,6 +71,12 @@ class Numbers(RandomPickWords, ChanceWords, MoreNumberWords, PickingWords, Maths
             raise SimplydataError('name= needs a column name in quotes, like numbers.turn_into_table(name="marks").')
         return pd.DataFrame({name: self._values})
 
+    @property
+    def shape(self):
+        """The size as NumPy gives it for a list of numbers, (how many,): numbers.shape (Python merge, 2026-12-02,
+        as grid.shape); len(numbers) is the same number. numbers.shape() works too."""
+        return Shape((int(self._values.size),))
+
     def _picking_help(self) -> str:
         return (
             "Numbers are picked with words, and positions count from 1:\n"

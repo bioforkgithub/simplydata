@@ -781,19 +781,57 @@ def _call_error(func, sig, args, given) -> CallError:
     return CallError(f"The values in the brackets of .{name}() do not fit it.{example}")
 
 
+def plain_decimal(value: decimal.Decimal):
+    """A Decimal as a Python number: a whole one is an int (its digits kept: Decimal(10**17 + 1) is 10**17 + 1),
+    another a float; NaN or infinity is not a number to compare or count with, so it stops plainly."""
+    if not value.is_finite():
+        raise SimplydataValueError(f"{value!r} is not a number simplydata can use (a Decimal that is NaN or "
+                                   "infinite). Leave the value out, or give it as None for an empty cell.")
+    if value == value.to_integral_value():
+        return int(value)
+    return float(value)
+
+
+def _endless(value) -> bool:
+    """itertools.count(), cycle() and repeat() without times= never end: list() of them would fill the memory."""
+    import itertools
+    import operator
+
+    if isinstance(value, (itertools.count, itertools.cycle)):
+        return True
+    return isinstance(value, itertools.repeat) and operator.length_hint(value, -1) == -1
+
+
 def _python_value(value):
     """A value as simplydata reads it (Python merge, 2026-12-01: "If you know Python, you know simplydata"):
     a path (pathlib.Path, any os.PathLike) is its text, as open() reads it (os.fspath); a Decimal is a number
-    (float); a one-time series of values (a generator, map(), csv.DictReader) and a dict's keys(), values() or
-    items() are a list, as list() makes them. Everything else is left as it is."""
+    (plain_decimal: whole ones keep every digit); a one-time series of values (a generator, map(), csv.DictReader)
+    and a dict's keys(), values() or items() are a list, as list() makes them, but one that never ends
+    (itertools.count) stops. Everything else is left as it is."""
     if isinstance(value, os.PathLike):
         return os.fspath(value)
     if isinstance(value, decimal.Decimal):
-        return float(value)
+        return plain_decimal(value)
     if isinstance(value, (KeysView, ValuesView, ItemsView)) or (isinstance(value, Iterator)
                                                                 and not isinstance(value, io.IOBase)):
+        if _endless(value):
+            raise SimplydataValueError(
+                f"{type(value).__name__}() goes on for ever, so it cannot be turned into a list of values. Take as "
+                "many as you need first, for example list(itertools.islice(itertools.count(), 10)).")
         return list(value)
     return value
+
+
+def given_by_name() -> frozenset:
+    """The options the word now running was given by name (option=value), for a word that reads its first value
+    one way when it is given in its place and another way by name (get_cell_at)."""
+    names = getattr(_CALLS, "named", None)
+    return names[-1] if names else frozenset()
+
+
+def _table_in(args, kwargs, method: bool) -> bool:
+    """A table among the values a word was given (not the table the word belongs to)."""
+    return any(getattr(v, "_is_simplydata_table", False) for v in (*args[int(method):], *kwargs.values()))
 
 
 @overload
@@ -934,6 +972,8 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
         if outer:  # each outer word call has its own number: the steps of one call belong to one line (undo)
             _CALLS.number = getattr(_CALLS, "number", 0) + 1
         _CALLS.depth = getattr(_CALLS, "depth", 0) + 1
+        named = _CALLS.__dict__.setdefault("named", [])
+        named.append(frozenset(fixed))
         try:
             result = func(*args, **fixed)
             fits = getattr(type(args[0]), "_check_fits_now", None) if outer and args else None
@@ -968,9 +1008,16 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
             said = stop(args[0], func.__name__, exc) if stop is not None else None
             if said is not None:
                 raise SimplydataError(said) from None
+            if isinstance(exc, TypeError) and "unhashable type" in str(exc) and _table_in(args, fixed, "self" in sig.parameters):
+                # a table where names or values go (tables are unhashable, as lists are): say so, never raw
+                raise SimplydataTypeError(
+                    f".{func.__name__}() was given a table where it needs names or values. For one column's values "
+                    'give table.get_column("name"); for column names, give them in quotes, such as ["name", '
+                    '"marks"].') from None
             raise
         finally:
             _CALLS.depth -= 1
+            named.pop()
 
     wrapper._renamed_options = dict(renamed)
     wrapper._other_options = dict(others)
