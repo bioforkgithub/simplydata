@@ -404,3 +404,40 @@ def test_decimal_weights_are_taken_by_median_and_percentile(fast, capsys):
     for site, part in frame.groupby("site"):
         assert grouped.loc[grouped["site"] == site, "length"].item() == pytest.approx(
             float(np.percentile(part["length"], 50, weights=part["w"], method="inverted_cdf")), rel=1e-12)
+
+
+# ---------------------------------------------------------------- rank 36: correlation for each group
+# owner's decision 2026-12-02 (rank 36): one row per group, the group column first, then the columns of
+# show="result table"; each group's numbers from SciPy as without groups; a group too small is left out with a note
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("method", ["pearson", "spearman", "kendall"])
+def test_correlation_for_each_group_is_scipy_on_each_group(fast, method, capsys):
+    import pandas as pd
+    from scipy import stats
+
+    maths = _marks().as_pandas()
+    maths = maths[maths["subject"] == "Maths"]
+    tiny = pd.DataFrame({"class": ["D", "D"], "hours": [1.0, 2.0], "marks": [3.0, 5.0]})
+    frame = pd.concat([maths[["class", "hours", "marks"]], tiny], ignore_index=True)
+    table = sdata.table(frame, fast=fast)
+    capsys.readouterr()
+    got = table.find_correlation_between("hours", "marks", test_method=method, for_each_group_in="class").as_pandas()
+    said = capsys.readouterr().out
+    one = sdata.table(maths[["class", "hours", "marks"]], fast=fast)
+    with sdata.hide_answer_lines():
+        plain = one.find_correlation_between("hours", "marks", test_method=method, show="result table").as_pandas()
+    assert list(got.columns) == ["class", *plain.columns]
+    assert got["class"].tolist() == ["A", "B", "C"]
+    assert 'group "D" was left out' in said
+    call = {"pearson": stats.pearsonr, "spearman": stats.spearmanr, "kendall": stats.kendalltau}[method]
+    for _, row in got.iterrows():
+        part = maths[maths["class"] == row["class"]]
+        found = call(part["hours"], part["marks"])
+        assert row["r"] == pytest.approx(found.statistic, rel=1e-9)
+        with sdata.hide_answer_lines():  # the p-value as without groups (Spearman's from R cor.test() when R is on)
+            alone = sdata.table(part[["hours", "marks"]], fast=fast).find_correlation_between(
+                "hours", "marks", test_method=method, show="result table").as_pandas()
+        assert row["p-value"] == pytest.approx(alone["p-value"][0], rel=1e-12)
+        if method != "spearman":
+            assert row["p-value"] == pytest.approx(found.pvalue, rel=1e-6)
+        assert row["rows"] == len(part)

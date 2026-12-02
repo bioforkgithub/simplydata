@@ -3217,12 +3217,12 @@ class SummaryWords:
 
     # ------------------------------------------------------------------ correlation
     @friendly(renamed={"method": "test_method", "bayesian": ("test_method", {True: "bayesian", False: None}),
-                       "seed": "with_seed"},
+                       "seed": "with_seed", "for_each": "for_each_group_in"},
               others={"rscale": "prior_width", "prior_scale": "prior_width"})
     def find_correlation_between(self, *columns, test_method="pearson", show="r", sides=2, higher=None, lower=None,
                                  alternative=None, p_value_by="formula", interval_by=None, shuffles=9999, resamples=9999,
                                  with_seed=1, allowing_for=None, rows_back=None, sorted_by=None,
-                                 empty_cells="leave out", prior_width="medium"):
+                                 empty_cells="leave out", prior_width="medium", for_each_group_in=None):
         """How strongly columns of numbers go up or down together, from -1 to 1.
 
         table = sdata.get_example("marks")
@@ -3281,9 +3281,18 @@ class SummaryWords:
         correlation instead of a p-value: R BayesFactor::correlationBF() with a stretched beta prior
         whose width prior_width= sets ("medium" 1/3, the default; "wide" 0.577; "ultrawide" 1; or a
         number); 10,000 posterior draws (with_seed=1). Needs R (BayesFactor).
+        for_each_group_in="class" (two columns) gives one row per group, the group column first, then the columns
+        of show="result table" (SciPy pearsonr, spearmanr or kendalltau in each group, as R cor.test() on each
+        group); a group with too few rows is left out with a note.
         A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
+        if for_each_group_in is not None:
+            return self._correlation_groups(step, columns, for_each_group_in, dict(
+                test_method=test_method, show=show, sides=sides, higher=higher, lower=lower, alternative=alternative,
+                p_value_by=p_value_by, interval_by=interval_by, shuffles=shuffles, resamples=resamples,
+                with_seed=with_seed, allowing_for=allowing_for, rows_back=rows_back, sorted_by=sorted_by,
+                empty_cells=empty_cells, prior_width=prior_width))
         if isinstance(test_method, str) and test_method.strip().lower() in CORRELATION_METHODS + ("bayesian",):
             test_method = test_method.strip().lower()  # capitals do not matter, as in compare_spreads_of
         names = []
@@ -3413,6 +3422,72 @@ class SummaryWords:
                                          p_value_by=p_value_by, interval_by=interval_by, shuffles=shuffles,
                                          resamples=resamples, seed=with_seed, result_table=shown == "result table")
         return self._correlation_table(step, frame, names, test_method, shown)
+
+    def _correlation_groups(self, step, columns, for_each, options):
+        """find_correlation_between(a, b, for_each_group_in=) (owner's decision 2026-12-02, rank 36): the result table
+        of each group from the same call as without groups (SciPy pearsonr / spearmanr / kendalltau, as R cor.test()
+        on each group), one row per group, the group column first, as fit_line(for_each_group_in=)."""
+        import contextlib
+        import io
+
+        from .stat_tests import _label
+
+        names = [n for value in columns for n in (value if isinstance(value, (list, tuple)) else [value])]
+        example = f'table.{step}("hours", "marks", for_each_group_in="class")   (with sdata.get_example("marks"))'
+        if len(names) != 2 or not all(isinstance(n, str) for n in names):
+            raise SimplydataError(f"for_each_group_in= works with two columns.\nFor example:  {example}")
+        method = options["test_method"]
+        method = method.strip().lower() if isinstance(method, str) else method
+        if method not in ("pearson", "spearman", "kendall") + tuple(k for k, v in CORRELATION_ALIASES.items()
+                                                                     if v in ("pearson", "spearman", "kendall")):
+            raise SimplydataError('for_each_group_in= goes with test_method="pearson", "spearman" or "kendall" (the '
+                                  "result table of each group); for the other measures take one group at a time "
+                                  'with keep_rows_where("class", is_equal_to="A").')
+        if _plain_name(options["show"]) not in ("r", "result table"):
+            raise SimplydataError('for_each_group_in= gives the result table of each group; leave out show=.')
+        others = [f"{k}=" for k, default in (("allowing_for", None), ("rows_back", None), ("sorted_by", None),
+                                              ("empty_cells", "leave out")) if options[k] != default]
+        if others:
+            raise SimplydataError(f"for_each_group_in= gives the plain correlation of each group; leave out "
+                                  f"{', '.join(others)}.")
+        groups = self._group_columns(step, for_each, names)
+        self._need_columns(*names)
+        frame = self._frame
+        keys = frame.select(groups).unique().sort(groups, nulls_last=True).rows()
+        rows, failed = [], []
+        for key in keys:
+            mask = None
+            for g, v in zip(groups, key):
+                part = nw.col(g).is_null() if v is None else nw.col(g) == v
+                mask = part if mask is None else mask & part
+            label = " / ".join(_label(v) for v in key)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    found = self._new_table(frame.filter(mask)).find_correlation_between(
+                        *names, **{**options, "show": "result table"})
+            except SimplydataError as error:
+                failed.append((label, str(error).split("\n")[0]))
+                continue
+            row = found._frame.rows(named=True)[0]
+            rows.append({**dict(zip(groups, key)), **row})
+        if not rows:
+            raise SimplydataError(f"{step}() could not work out the correlation in any group: {failed[0][1]}")
+        data = {name: [r[name] for r in rows] for name in rows[0]}
+        table = self._new_table(nw.from_dict(data, backend=frame.implementation))
+        print(f'The correlation between "{names[0]}" and "{names[1]}" for each {_each(groups)} ({rows[0]["method"]}; '
+              "each r with its interval and p-value in the table):")
+        low, high = [c for c in rows[0] if c.endswith("CI low")], [c for c in rows[0] if c.endswith("CI high")]
+        for r in rows[:GROUPS_IN_SENTENCE]:
+            ci = (f", {low[0][:-4]} {_say_number(r[low[0]])} to {_say_number(r[high[0]])}" if low and high
+                  and r[low[0]] is not None and not math.isnan(r[low[0]]) else "")
+            print(f'  {" / ".join(_label(r[g]) for g in groups)} ({r["rows"]} rows): r = {_say_number(r["r"])}'
+                  f'{ci}, {_p_shown(r["p-value"])}; {r["strength"]}.')
+        if len(rows) > GROUPS_IN_SENTENCE:
+            print(f"  ... and {len(rows) - GROUPS_IN_SENTENCE} more groups (the table has them all)")
+        for label, problem in failed:
+            print(f'Note: group "{label}" was left out: {problem}')
+        print("A correlation does not show that one thing causes the other.")
+        return table
 
     def _bayesian_correlation(self, step, names, prior_width, with_seed, given):
         """find_correlation_between(a, b, test_method="bayesian"): the Bayes factor and the posterior of the correlation, R

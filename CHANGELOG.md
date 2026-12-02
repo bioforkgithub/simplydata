@@ -51,6 +51,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   `find_average_of` does: they are read as `weight_kind="analytic"` (NumPy `percentile(weights=, method="inverted_cdf")`,
   as R `survey::svyquantile(qrule = "math")`), with a note; whole-number weights still repeat the rows, so their
   answers are unchanged. Owner's decision 2026-12-02 (rank 31).
+- `find_correlation_between("hours", "marks", for_each_group_in="class")` gives one row per group, the group column
+  first, then the columns of `show="result table"` (SciPy `pearsonr`, `spearmanr` or `kendalltau` in each group, as R
+  `cor.test()` on each group); `sides=`, `p_value_by=` and `interval_by=` work as without groups; a group with too
+  few rows is left out with a note. Owner's decision 2026-12-02 (rank 36).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
