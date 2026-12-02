@@ -58,7 +58,7 @@ def test_the_find_pointers_run():
     table = _marks()
     with sdata.hide_answer_lines():
         first = table.find_summary_of("marks", show=["first"], for_each_group_in="class")
-        assert first.get_column_names() == ["column", "class", "first"]
+        assert first.get_column_names() == ["class", "column", "first"]  # group first (owner, 2026-12-02, rank 7)
         table.find_summary_of("marks", show=["percentile 25", "median", "percentile 75", "skewness", "kurtosis",
                                              "standard error", "interquartile range", "coefficient of variation"])
         assert len(table.keep_first_rows(1, for_each_group_in="class")) == 3
