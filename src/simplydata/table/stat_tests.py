@@ -1698,8 +1698,11 @@ class StatTestWords:
         letters, p_name = pair_letters(names, rows)
         medians = "difference in medians" in rows[0]
         word = "median" if medians else "average"
+        # the value column keeps the column's name (rank 26 extended, owner 2026-12-02), unless that is a name of
+        # this table's own columns
+        value = column if column not in ("group", "letters", "count") else f"{word} of {column}"
         table = {"group": names, "letters": [letters[n] for n in names],
-                 f"{word} of {column}": [float(np.median(v) if medians else v.mean()) for _, v in groups],
+                 value: [float(np.median(v) if medians else v.mean()) for _, v in groups],
                  "count": [len(v) for _, v in groups]}
         shown = _list_words(f"{n} {letters[n]}" for n in names)
         print(f"Letters: {shown}. Groups that share a letter could not be told apart: the {p_name} between them is "

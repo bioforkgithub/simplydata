@@ -1174,3 +1174,21 @@ def test_count_each_answers_on_a_scale_say_percents_only_with_in_percent(capsys)
     percents = capsys.readouterr().out
     assert "% in the top two" not in counts and 'in_percent=True adds "percent <answer>"' in counts
     assert "% in the top two" in percents and "each percent is out of the answers given" in percents
+
+
+# ---------------------------------------------------------------- rank 26 extended (owner, 2026-12-02)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_find_interval_of_without_groups_keeps_the_column_name(fast):
+    with sdata.hide_answer_lines():
+        got = _marks(fast).find_interval_of("marks", "median", resamples=999)
+    assert got.get_column_names() == ["marks", "marks 95 % CI low", "marks 95 % CI high", "count"]
+
+
+def test_letters_and_survey_results_keep_the_column_name(needs_r):
+    with sdata.hide_answer_lines():
+        letters = _marks().compare_each_pair_of("marks", for_each_group_in="class", show="letters")
+        schools = sdata.get_example("sampled_schools")
+        schools.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")
+        average = schools.find_average_of("score_2000")
+    assert letters.get_column_names() == ["group", "letters", "marks", "count"]
+    assert average.get_column_names()[0] == "score_2000"

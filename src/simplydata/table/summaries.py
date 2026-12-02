@@ -116,11 +116,11 @@ class _EveryNumberColumn(list):
 
 
 def _interval_names(measure, column, level, groups) -> list:
-    """The columns of a summary with its interval. A group summary keeps the column's name ("marks", "marks 95 % CI
-    low", ...), as the other group summaries do (owner's decision D7), so the next word in a chain finds "marks"; the
-    summary of the whole column says what it is ("median of marks"). A column called "count" keeps the long name,
-    since the result has a "count" column of its own."""
-    name = column if groups and column != "count" else f"{measure} of {column}"
+    """The columns of a summary with its interval. The value column keeps the column's name ("marks", "marks 95 % CI
+    low", ...), with or without groups, as the other summaries do (owner's decisions D7 and rank 26, extended
+    2026-12-02), so the next word in a chain finds "marks". A column called "count" keeps the long name, since the
+    result has a "count" column of its own."""
+    name = column if column != "count" else f"{measure} of {column}"
     return [name, f"{name} {level:g} % CI low", f"{name} {level:g} % CI high", "count"]
 
 

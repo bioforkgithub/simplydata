@@ -1821,8 +1821,8 @@ ENTRIES += [
             x = df["marks"].dropna().to_numpy(dtype=float)
             ci = stats.bootstrap((x,), np.mean, n_resamples=9999, method="BCa",            # (1) (2)
                                  vectorized=False, rng=np.random.default_rng(1)).confidence_interval   # (3)
-            pd.DataFrame({"average of marks": [x.mean()], "average of marks 95 % CI low": [ci.low],
-                          "average of marks 95 % CI high": [ci.high], "count": [len(x)]})
+            pd.DataFrame({"marks": [x.mean()], "marks 95 % CI low": [ci.low],
+                          "marks 95 % CI high": [ci.high], "count": [len(x)]})
         """},
         compare="table",
         tolerance=1e-12,

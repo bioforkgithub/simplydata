@@ -114,8 +114,9 @@ def test_find_interval_of_bayesian_for_each_group_keeps_the_column_name():
 
 
 def test_find_interval_of_without_groups_still_says_what_the_value_is():
+    # the value column keeps the column's name without groups too (rank 26 extended, owner 2026-12-02)
     interval = _quiet(_maths().find_interval_of, "marks", "median", resamples=999)
-    assert interval.get_column_names()[0] == "median of marks"
+    assert interval.get_column_names()[0] == "marks"
 
 
 def test_find_average_of_every_number_column_keeps_each_column_name_as_pandas_mean():

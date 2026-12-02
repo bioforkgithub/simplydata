@@ -267,8 +267,8 @@ def _cases(Case):
         _survey_case(Case, "table.find_average_of", "the stratified api sample: the mean API 2000 (Lumley 2010)",
                      _join(OURS_STRAT, """
                          r = t.find_average_of("api00").as_pandas().iloc[0]
-                         {"mean": r["average of api00"], "standard error": r["standard error"],
-                          "95 % CI low": r["average of api00 95 % CI low"]}
+                         {"mean": r["api00"], "standard error": r["standard error"],
+                          "95 % CI low": r["api00 95 % CI low"]}
                      """),
                      {"mean": (662.29, 0.005, LUMLEY), "standard error": (9.4089, 0.00005, LUMLEY)},
                      STRAT_R + "m <- survey::svymean(~api00, d); ci <- confint(m, df = survey::degf(d)); "
@@ -278,7 +278,7 @@ def _cases(Case):
                          t = sdata.table(data)
                          t.use_survey_design(weights="pw", clusters="dnum", population_sizes="fpc")
                          r = t.find_average_of("api00").as_pandas().iloc[0]
-                         {"mean": r["average of api00"], "standard error": r["standard error"],
+                         {"mean": r["api00"], "standard error": r["standard error"],
                           "degrees of freedom": r["degrees of freedom"]}
                      """,
                      {"mean": (644.17, 0.005, LUMLEY), "standard error": (23.542, 0.0005, LUMLEY),
@@ -289,8 +289,8 @@ def _cases(Case):
         _survey_case(Case, "table.find_total_of", "the stratified api sample: the total enrolment (Lumley 2010)",
                      _join(OURS_STRAT, """
                          r = t.find_total_of("enroll").as_pandas().iloc[0]
-                         {"total": r["total of enroll"], "standard error": r["standard error"],
-                          "95 % CI high": r["total of enroll 95 % CI high"]}
+                         {"total": r["enroll"], "standard error": r["standard error"],
+                          "95 % CI high": r["enroll 95 % CI high"]}
                      """),
                      {"total": (3687178.0, 0.5, LUMLEY), "standard error": (114642.0, 0.5, LUMLEY)},
                      STRAT_R + "m <- survey::svytotal(~enroll, d); ci <- confint(m, df = survey::degf(d)); "
@@ -298,8 +298,8 @@ def _cases(Case):
         _survey_case(Case, "table.find_median_of", "the stratified api sample: the median API 2000 and Woodruff's interval",
                      _join(OURS_STRAT, """
                          r = t.find_median_of("api00").as_pandas().iloc[0]
-                         {"median": r["median of api00"], "95 % CI low": r["median of api00 95 % CI low"],
-                          "95 % CI high": r["median of api00 95 % CI high"], "standard error": r["standard error"]}
+                         {"median": r["api00"], "95 % CI low": r["api00 95 % CI low"],
+                          "95 % CI high": r["api00 95 % CI high"], "standard error": r["standard error"]}
                      """), None,
                      STRAT_R + 'q <- survey::svyquantile(~api00, d, quantiles = 0.5, qrule = "math", ci = TRUE, '
                                "df = survey::degf(d))$api00; list(median = q[1, 1], `95 % CI low` = q[1, 2], "
@@ -307,7 +307,7 @@ def _cases(Case):
         _survey_case(Case, "table.find_percentile_of", "the stratified api sample: the 90th percentile of API 2000",
                      _join(OURS_STRAT, """
                          r = t.find_percentile_of("api00", 90).as_pandas().iloc[0]
-                         {"percentile 90": r["percentile 90 of api00"], "95 % CI low": r["percentile 90 of api00 95 % CI low"]}
+                         {"percentile 90": r["api00"], "95 % CI low": r["api00 95 % CI low"]}
                      """), None,
                      STRAT_R + 'q <- survey::svyquantile(~api00, d, quantiles = 0.9, qrule = "math", ci = TRUE, '
                                "df = survey::degf(d))$api00; list(`percentile 90` = q[1, 1], `95 % CI low` = q[1, 2])"),

@@ -60,16 +60,17 @@ def test_percentiles_and_weighted_summaries_keep_the_name_too(capsys):
 
 
 def test_a_summary_with_several_measures_points_to_the_column_that_holds_the_values():
-    # find_average_of(interval=) now keeps "marks" (owner, 2026-12-02, rank 26), so the chain goes on; the pointer is
-    # checked on find_interval_of with no groups, which still names its value column after the measure
+    # find_average_of(interval=) and find_interval_of now keep "marks" (owner, 2026-12-02, rank 26 and its extension),
+    # so the chain goes on; the pointer is checked on the share of the total, which names its column "total of marks"
     interval = quiet(marks().find_average_of, "marks", for_each_group_in="class", interval=95)
     quiet(interval.sort_by, "marks")
-    interval = quiet(marks().find_interval_of, "marks", "average", resamples=99)
+    quiet(quiet(marks().find_interval_of, "marks", "average", resamples=99).sort_by, "marks")
+    shares = quiet(marks().find_percent_of_rows_where, "marks", for_each_group_in="class")
     with pytest.raises(SimplydataError) as stop:
-        interval.sort_by("marks")
+        shares.sort_by("marks")
     said = str(stop.value)
-    assert 'The values of "marks" are in "average of marks"' in said
-    assert 'rename_column("average of marks", to="marks")' in said
+    assert 'The values of "marks" are in "total of marks"' in said
+    assert 'rename_column("total of marks", to="marks")' in said
 
 
 # ---------------------------------------------------------------- 2. undo: once per line, and undo takes the line back

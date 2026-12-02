@@ -67,16 +67,16 @@ def test_interval_of(marks, capsys):
     got = frame(marks.find_interval_of("marks", "average"))
     # R: set.seed(1); boot.ci(boot(m$marks, function(v, i) mean(v[i]), R = 20000), type = "bca")
     #    and t.test(m$marks)$conf.int 61.2 to 68.6: the bootstrap interval is near both
-    assert got["average of marks"][0] == pytest.approx(64.9074074074, rel=1e-10)
-    assert got["average of marks 95 % CI low"][0] == pytest.approx(60.9, abs=0.6)
-    assert got["average of marks 95 % CI high"][0] == pytest.approx(68.6, abs=0.6)
+    assert got["marks"][0] == pytest.approx(64.9074074074, rel=1e-10)
+    assert got["marks 95 % CI low"][0] == pytest.approx(60.9, abs=0.6)
+    assert got["marks 95 % CI high"][0] == pytest.approx(68.6, abs=0.6)
     again = frame(marks.find_interval_of("marks", "average"))
     assert again.equals(got)
     assert "9999 times (seed 1)" in capsys.readouterr().out
     got = frame(marks.find_interval_of("marks", "median", for_each_group_in="class", test_method="percentile bootstrap"))
     assert got["count"].tolist() == [18, 18, 18]
     got = frame(marks.find_interval_of("marks", lambda v: v.max() - v.min()))
-    assert got.columns[0] == "<lambda> of marks"
+    assert got.columns[0] == "marks"
 
 
 def test_interval_errors(marks):

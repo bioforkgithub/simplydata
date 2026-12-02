@@ -169,9 +169,9 @@ def test_reverse_percentile_bootstrap(engine, capsys):
     # the reverse percentile interval is 2 x median minus the percentile interval, reversed
     # (R: boot.ci(type = "basic") is 2 * t0 - the percentile ends)
     perc = t.find_interval_of("marks", "median", test_method="percentile bootstrap")._frame.to_pandas()
-    median = new["median of marks"][0]
-    assert new["median of marks 95 % CI low"][0] == pytest.approx(2 * median - perc["median of marks 95 % CI high"][0])
-    assert new["median of marks 95 % CI high"][0] == pytest.approx(2 * median - perc["median of marks 95 % CI low"][0])
+    median = new["marks"][0]
+    assert new["marks 95 % CI low"][0] == pytest.approx(2 * median - perc["marks 95 % CI high"][0])
+    assert new["marks 95 % CI high"][0] == pytest.approx(2 * median - perc["marks 95 % CI low"][0])
     capsys.readouterr()
     old = t.find_interval_of("marks", "median", test_method="basic bootstrap")._frame.to_pandas()
     assert old.equals(new)
