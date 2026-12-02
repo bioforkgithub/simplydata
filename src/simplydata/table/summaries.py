@@ -2374,16 +2374,20 @@ class SummaryWords:
         return self._new_table(nw.from_native(found, eager_only=True))
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def count_different_values_in(self, column=None, *extra, for_each_group_in=None, every=None):
+    def count_different_values_in(self, column=None, *extra, for_each_group_in=None, every=None, across=None):
         """How many different values a column has, or how many in each group.
 
         table = sdata.get_example("marks")
         table.count_different_values_in("name", for_each_group_in="class")
         Empty cells are not counted (as pandas nunique()); a note says how many there were.
         Capital letters matter: "Apple" and "apple" are two values.
+        across= gives a cross table, one column per subject, as in find_average_of (pandas
+        pivot_table(aggfunc="nunique"); a pair with no rows is empty):
+        table.count_different_values_in("name", for_each_group_in="class", across="subject")
         """
-        for_each_group_in, every = self._old_places(
-            "count_different_values_in", column, extra, for_each_group_in=for_each_group_in, every=every)
+        for_each_group_in, every, across = self._old_places(
+            "count_different_values_in", column, extra, for_each_group_in=for_each_group_in, every=every,
+            across=across)
         del extra
         step = "count_different_values_in"
         if not isinstance(column, str):
@@ -2393,6 +2397,8 @@ class SummaryWords:
             )
         self._need_columns(column)
         groups = self._group_columns(step, for_each_group_in, [column]) if for_each_group_in is not None else None
+        if across is not None:
+            self._check_across(step, across, groups, [column])
         empty = self._empty(column)
         frame = self._frame.with_columns(nw.when(~empty).then(nw.col(column)).alias("__value"),
                                          empty.cast(nw.Int64).alias("__empty"))
@@ -2407,6 +2413,20 @@ class SummaryWords:
             n = int(unique) - (1 if empties else 0)  # n_unique counts the empty value once
             print(f'"{column}" has {n} different value{"" if n == 1 else "s"}.')
             return n
+        if across is not None:
+            # n_unique counts the empty value once, so take 1 off where the cell has an empty value
+            import warnings
+
+            expr = nw.col("__value").n_unique() - nw.col("__empty").max()
+            with warnings.catch_warnings():  # narwhals: a two-part expression is slower on pandas, not wrong
+                warnings.filterwarnings("ignore", message="Found complex group-by expression")
+                result, labels = self._cross(frame, groups, across, expr, periods=periods)
+            print(f'Different values of "{column}" for each {_each(groups, periods)} (rows) and each "{across}" '
+                  f"(columns): a new table with {counted(len(result), 'row')} and {counted(len(labels), 'column')} "
+                  "of numbers.")
+            self._say_cross(result, groups, labels, periods=periods)
+            _period_note(periods)
+            return result
         summary = self._grouped(frame, groups, found)._frame
         summary = summary.with_columns(
             (nw.col("__unique") - nw.when(nw.col("__empties") > 0).then(1).otherwise(0)).cast(nw.Int64)

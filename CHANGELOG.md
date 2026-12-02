@@ -29,6 +29,8 @@ What a Python programmer guesses from one word now works on its sibling words to
   `fit_curve(for_each_group_in=)` does (R `lm()` on each group).
 - `find_percent_of_rows_where(interval=90)` sets the level of the interval of each percent, as
   `find_average_of(interval=)` does (95 by default); the result columns follow it ("percent 90 % CI low").
+- `count_different_values_in(across=)` gives a cross table, one column per value of `across=`, as the other
+  `find_` words do (pandas `pivot_table(aggfunc="nunique")`).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

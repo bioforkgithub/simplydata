@@ -196,3 +196,20 @@ def test_percent_of_rows_takes_the_interval_level(fast, capsys):
 def test_percent_of_a_total_refuses_an_interval_level():
     with pytest.raises(sdata.SimplydataError, match="Leave out interval="):
         _marks().find_percent_of_rows_where("marks", for_each_group_in="class", interval=90)
+
+
+# ---------------------------------------------------------------- rank 48: count_different_values_in(across=)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_count_different_values_in_takes_across_as_pandas_pivot_table_nunique(fast):
+    import pandas as pd
+
+    base = _marks().as_pandas()
+    base.loc[[0, 5], "name"] = None  # an empty cell is not counted, as pandas nunique()
+    with sdata.hide_answer_lines():
+        table = sdata.table(base, fast=fast)
+        got = table.count_different_values_in("name", for_each_group_in="class", across="subject").as_pandas()
+    want = pd.pivot_table(base, values="name", index="class", columns="subject", aggfunc="nunique")
+    assert list(got.columns) == ["class", *want.columns]
+    assert got["class"].tolist() == want.index.tolist()
+    for c in want.columns:
+        assert got[c].tolist() == want[c].tolist()
