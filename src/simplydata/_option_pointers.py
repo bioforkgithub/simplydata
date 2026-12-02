@@ -145,11 +145,11 @@ OPTION_POINTERS = {
                                                       "(R pROC levels =)")],
     "direction": [(("compare_to_truth",), ("positive_when",), 'positive_when="above" or "below" the cut-off (R pROC '
                                                               'direction = "<")')],
-    "group1": [(("limits_of_agreement",), ("first", "second"), 'first="meter_a", second="meter_b"')],
-    "group2": [(("limits_of_agreement",), ("first", "second"), 'first="meter_a", second="meter_b"')],
-    "model": [(("agreement_between",), ("raters",), 'raters="a sample" (R irr model = "twoway") or "different per '
+    "group1": [(("find_limits_of_agreement",), ("first", "second"), 'first="meter_a", second="meter_b"')],
+    "group2": [(("find_limits_of_agreement",), ("first", "second"), 'first="meter_a", second="meter_b"')],
+    "model": [(("find_agreement_between",), ("raters",), 'raters="a sample" (R irr model = "twoway") or "different per '
                                                     'row" ("oneway")')],
-    "type": [(("agreement_between",), ("checking_for",), 'checking_for="consistency" (R irr type = "consistency")'),
+    "type": [(("find_agreement_between",), ("checking_for",), 'checking_for="consistency" (R irr type = "consistency")'),
              (_POWER, ("for_test",), 'for_test="compare_before_and_after" (type = "paired") or "compare_average_to" '
                                      '(type = "one.sample")'),
              (("remove_trend",), ("test_method",), 'test_method="straight line" (SciPy type="linear") or "average" '
@@ -253,7 +253,7 @@ OPTION_POINTERS = {
                   'stacked="percent" for position="fill" (each stack makes 100 %), stacked=True for "stack"')],
     "fill": [(("draw_density",), ("filled",), "filled=True: the area under each curve is coloured")],
     "norm": [(("take_cosine_transform",), (), "nothing: the transform is always orthonormal (SciPy norm=\"ortho\")"),
-             (("use_colour_scale", "draw_heatmap"), (), 'chart.use_colour_scale("viridis", log=True) for '
+             (("use_colour_scale", "draw_heatmap"), (), 'chart.use_colour_scale("viridis", log_scale=True) for '
                                                          "norm=LogNorm(), a step after the drawing word")],
     "cov_type": [(("explain",), ("robust_errors",),
                   'robust_errors=True for cov_type="HC3" (or robust_errors="HC0" ... "HC3"), and robust_errors="school" '
@@ -311,6 +311,12 @@ OPTION_POINTERS = {
                                "is drawn round the curve, because R predict() of nls() gives none"),
         (("fit_distribution",), (), "table.fit_distribution_to(...), which gives each value found with its standard "
                                     "error; no band is drawn round the curve, because R MASS::fitdistr() gives none")],
+    # reflex names #19 (approved by Manish 2026-12-02): the Fourier transform gives a table (real and imaginary
+    # parts), so its way back starts from that table; the cosine transform gives numbers, so inverse=True chains
+    "inverse": [(("take_fourier_transform",), (),
+                 "sdata.find_inverse_fourier_transform(table): the transform gave a table (real and imaginary parts), "
+                 "so the way back starts from that table, for example\n  table = numbers.take_fourier_transform("
+                 "show=\"all\")\n  back = sdata.find_inverse_fourier_transform(table)")],
     "x_vars": [(("draw_all_pairs",), ("columns",), 'columns=["total_bill", "size", "tip"]')],
     "y_vars": [(("draw_all_pairs",), ("columns",), 'columns=["total_bill", "size", "tip"]')],
     "vars": [(("draw_all_pairs",), ("columns",), 'columns=["sepal_length", "sepal_width"]')],
@@ -327,6 +333,7 @@ OPTION_POINTERS = {
 # Options that are not from another tool but belong to sibling simplydata words: the error names those words, with
 # the code to copy, in place of "(a name from another tool)".
 SIBLING_OPTIONS = {
+    "inverse": "numbers.take_cosine_transform(inverse=True) and grid.take_cosine_transform(inverse=True)",
     "with_confidence_band": "chart.fit_line(with_confidence_band=True), chart.fit_curve(with_confidence_band=True) "
                             "and chart.fit_dose_response(with_confidence_band=True)",
 }

@@ -78,7 +78,10 @@ WORDS = ("make_simpler", "turn_into_sum", "turn_into_product", "find_slope_formu
          "find_period", "find_fourier_series", "find_residue_at", "list_terms", "find_hessian", "find_wronskian",
          "show_as_code", "show_as_tree")
 # names from SymPy, MATLAB and R -> the formula word (they never run)
-HINTS = {"simplify": "make_simpler()", "expand": "turn_into_sum() (multiplied out)",
+HINTS = {"turn_into_slope_formula": "find_slope_formula()", "turn_into_area_formula": "find_area_formula()",
+         # reflex names #22 (Manish 2026-12-02): on a formula turn_into_ is the same formula written another way, so
+         # the slope, a new formula, is found
+         "simplify": "make_simpler()", "expand": "turn_into_sum() (multiplied out)",
          "factor": "turn_into_product()", "factorise": "turn_into_product()", "factorize": "turn_into_product()",
          "diff": 'find_slope_formula(for_letter="x")', "derivative": "find_slope_formula()",
          "Derivative": "find_slope_formula()", "deriv": "find_slope_formula()", "D": "find_slope_formula()",
@@ -1625,6 +1628,27 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     @friendly
     def undo(self):
+        """Take the last step back; redo() puts it back again. formula.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: formula.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from ._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_expr',), lambda: Formula._undo_now(self))
+
+    @friendly
+    def redo(self):
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). formula.redo()
+
+        As in every editor: formula.undo() then formula.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from ._redo import redo
+
+        return redo(self, ('_expr',), "formula")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take the last change of the formula back. formula.undo()"""
         if not self._history:
             print("Nothing to undo: this formula has not changed.")
