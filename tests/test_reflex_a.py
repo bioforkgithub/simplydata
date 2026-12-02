@@ -313,3 +313,63 @@ def test_count_different_values_in_keeps_the_column_name(fast, capsys):
     with sdata.hide_answer_lines():
         chained = table.count_different_values_in("name", for_each_group_in="class").sort_by("name")
     assert chained.as_pandas()["name"].tolist() == sorted(want["name"].tolist())
+
+
+# ---------------------------------------------------------------- rank 11: count_each gives the counts
+# owner's decision 2026-12-02 (rank 11): "count should give count"; in_percent=True adds the percent (within each
+# group with for_each_group_in=), interval= goes with in_percent=True
+def _fruit(fast=False):
+    with sdata.hide_answer_lines():
+        return sdata.table(sdata.get_example("fruit").as_pandas(), fast=fast)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_count_each_gives_the_counts_and_in_percent_adds_the_percent(fast):
+    table = _fruit(fast)
+    frame = table.as_pandas()
+    with sdata.hide_answer_lines():
+        counts = table.count_each("fruit").as_pandas()
+        both = table.count_each("fruit", in_percent=True).as_pandas()
+        pairs = table.count_each(["shop", "fruit"]).as_pandas()
+    want = frame["fruit"].value_counts(dropna=False)
+    assert list(counts.columns) == ["fruit", "count"]
+    assert counts["fruit"].tolist() == want.index.tolist() and counts["count"].tolist() == want.tolist()
+    assert list(both.columns) == ["fruit", "count", "percent"]
+    assert both["percent"].tolist() == (want * 100 / len(frame)).round(1).tolist()
+    assert list(pairs.columns) == ["shop", "fruit", "count"]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_count_each_for_each_group_is_pandas_groupby_value_counts(fast):
+    table = _fruit(fast)
+    frame = table.as_pandas()
+    with sdata.hide_answer_lines():
+        counts = table.count_each("fruit", for_each_group_in="shop").as_pandas()
+        shares = table.count_each("fruit", for_each_group_in="shop", in_percent=True).as_pandas()
+    want = frame.groupby("shop", dropna=False)["fruit"].value_counts(dropna=False).reset_index()
+    assert list(counts.columns) == ["shop", "fruit", "count"]
+    assert counts["shop"].tolist() == want["shop"].tolist()
+    assert counts["fruit"].tolist() == want["fruit"].tolist()
+    assert counts["count"].tolist() == want["count"].tolist()
+    share = frame.groupby("shop", dropna=False)["fruit"].value_counts(dropna=False, normalize=True).reset_index()
+    assert list(shares.columns) == ["shop", "fruit", "count", "percent"]
+    assert shares["percent"].tolist() == pytest.approx((share["proportion"] * 100).round(1).tolist())
+    for _, part in shares.groupby("shop"):
+        assert part["percent"].sum() == pytest.approx(100, abs=0.2)
+
+
+def test_count_each_interval_needs_in_percent():
+    with pytest.raises(sdata.SimplydataError) as stop:
+        _fruit().count_each("fruit", interval=95)
+    assert 'table.count_each("fruit", in_percent=True, interval=95)' in str(stop.value)
+
+
+def test_count_each_answers_on_a_scale_give_counts_unless_in_percent():
+    levels = ["strongly disagree", "disagree", "neutral", "agree", "strongly agree"]
+    with sdata.hide_answer_lines():
+        table = sdata.table(sdata.get_example("course_feedback").as_pandas())
+        counts = table.count_each(columns=["teaching"], in_order=levels).as_pandas()
+        both = table.count_each(columns=["teaching"], in_order=levels, in_percent=True).as_pandas()
+    assert not [c for c in counts.columns if c.startswith("percent")]
+    assert "percent in top two" in both.columns and "percent agree" in both.columns
+    assert counts.columns.tolist() == [c for c in both.columns if not c.startswith("percent")]

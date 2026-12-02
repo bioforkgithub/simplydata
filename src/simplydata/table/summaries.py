@@ -75,6 +75,23 @@ def _value_counts(frame, columns):
     return nw.from_native(native, eager_only=True)
 
 
+def _value_counts_by(frame, groups, columns):
+    """count_each(for_each_group_in=): each value (or combination) and its "count" within each group, the groups
+    sorted (an empty group last), biggest count first within a group and ties in the order they first appear, empty
+    cells a value of their own, from the table's own engine: pandas groupby(dropna=False)[column].value_counts(
+    dropna=False), or Polars group_by(maintain_order=True).len() then sort by the groups and the count
+    (maintain_order=True), which gives the same order."""
+    native = frame.to_native()
+    if frame.implementation.is_polars():
+        native = (native.group_by([*groups, *columns], maintain_order=True).len("count")
+                  .sort([*groups, "count"], descending=[False] * len(groups) + [True], nulls_last=True,
+                        maintain_order=True))
+    else:
+        picked = columns[0] if len(columns) == 1 else columns
+        native = native.groupby(groups, dropna=False, sort=True)[picked].value_counts(dropna=False).reset_index()
+    return nw.from_native(native, eager_only=True)
+
+
 # word -> (start of the result column name, narwhals calculation)
 _SUMMARIES = {
     "find_average_of": ("average", lambda c: nw.col(c).mean()),
@@ -2263,55 +2280,88 @@ class SummaryWords:
         _period_note(periods)
         return result
 
-    def _count_combinations(self, columns):
+    def _count_combinations(self, columns, in_percent=False, groups=None):
         """count_each(["class", "passed"]) (missing-pieces names, item 8): pandas df.value_counts(columns,
-        dropna=False) with the percent of all rows; empty cells are a value of their own, as for one column."""
+        dropna=False), with the percent of all rows when in_percent=True; empty cells are a value of their own, as for
+        one column."""
         self._need_columns(*columns)
         clash = [c for c in columns if c in ("count", "percent")]
         if clash:
             raise SimplydataError(f'count_each() makes columns called "count" and "percent", so it cannot count a '
                                   f'column called "{clash[0]}". Rename it first.')
-        total = len(self._frame)
-        result = (
-            _value_counts(self._frame, columns)
-            .with_columns(nw.col("count").cast(nw.Int64))
-            .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
-        )
+        if groups:
+            return self._count_in_groups(columns, groups, in_percent)
+        result = _value_counts(self._frame, columns).with_columns(nw.col("count").cast(nw.Int64))
+        if in_percent:
+            result = result.with_columns((nw.col("count") * 100.0 / max(len(self._frame), 1)).round(1).alias("percent"))
         names = ", ".join(f'"{c}"' for c in columns)
         print(f"How many rows have each combination of {names} ({len(result)} combination"
               f"{'' if len(result) == 1 else 's'}): {_say_groups(result, columns, 'count')}.")
         return self._new_table(nw.maybe_reset_index(result))
 
-    @friendly
-    def count_each(self: _Same, column=None, interval=None, columns=None, in_order=None) -> _Same:
-        """Each different value in a column, how many times it appears, and its percent.
+    def _count_in_groups(self, columns, groups, in_percent):
+        """count_each(for_each_group_in=): the counts within each group, the group columns first (as every grouped
+        result); in_percent=True adds each value's percent of its group's rows, so each group adds up to 100 (pandas
+        value_counts(normalize=True) within each group)."""
+        result = _value_counts_by(self._frame, groups, columns).with_columns(nw.col("count").cast(nw.Int64))
+        if in_percent:
+            result = result.with_columns(
+                (nw.col("count") * 100.0 / nw.col("count").sum().over(*groups)).round(1).alias("percent"))
+        names = ", ".join(f'"{c}"' for c in columns)
+        print(f"How many rows have each {names} for each {_each(groups)} ({len(result)} rows), biggest count first "
+              f"within each group{'; each percent is out of the rows of its group' if in_percent else ''}.")
+        return self._new_table(nw.maybe_reset_index(result))
 
-        Biggest count first. Empty cells count as a value of their own, so the percents
-        are out of all rows. Percents are rounded to 1 decimal place.
+    @friendly
+    def count_each(self: _Same, column=None, interval=None, columns=None, in_order=None, in_percent=False,
+                   for_each_group_in=None) -> _Same:
+        """Each different value in a column and how many times it appears.
+
+        Biggest count first. Empty cells count as a value of their own.
         table = sdata.get_example("fruit")
         table.count_each("fruit")
-        interval=95 adds a 95 % interval to each percent that holds for all of them at once
-        (Sison and Glaz, statsmodels multinomial_proportions_confint, as R
+        in_percent=True adds the percent of each value, out of all rows, rounded to 1 decimal place:
+        table.count_each("fruit", in_percent=True)
+        for_each_group_in= counts within each group, the group column first (pandas
+        groupby()[column].value_counts()); with in_percent=True each group adds up to 100:
+        table.count_each("fruit", for_each_group_in="shop", in_percent=True)
+        interval=95 (with in_percent=True) adds a 95 % interval to each percent that holds for all of
+        them at once (Sison and Glaz, statsmodels multinomial_proportions_confint, as R
         DescTools::MultinomCI()).
         Several columns, count_each(["class", "passed"]), count each combination of their values, biggest count
         first (pandas df.value_counts(["class", "passed"]), Polars group_by().len()); the cross table of two columns
         is table.count_rows(for_each_group_in="class", across="passed").
         Answers on a scale (Likert items): columns= names the questions and in_order= the
-        answers from the lowest to the highest; one row per question with the count and percent
-        of each answer, the percent in the top two answers and the median answer:
+        answers from the lowest to the highest; one row per question with the count of each answer
+        and the median answer (in_percent=True adds the percent of each answer and the percent in the top two):
         table = sdata.get_example("course_feedback")
         table.count_each(columns=["teaching", "pace"], in_order=["strongly disagree", "disagree",
         "neutral", "agree", "strongly agree"])
         """
+        if not isinstance(in_percent, bool):
+            raise SimplydataError("in_percent= should be True or False.\n"
+                                  'For example:  table.count_each("fruit", in_percent=True)   (with sdata.get_example("fruit"))')
+        if interval is not None and not in_percent:
+            # owner's decision 2026-12-02 (rank 11): count_each gives counts; interval= is the interval of the percents
+            said = f'"{column}"' if isinstance(column, str) else '"fruit"'
+            raise SimplydataError("interval= gives the interval of each percent, so it goes with in_percent=True.\n"
+                                  f"For example:  table.count_each({said}, in_percent=True, interval={interval!r})")
         if columns is not None or in_order is not None:
+            if interval is not None or for_each_group_in is not None:
+                raise SimplydataError("interval= and for_each_group_in= go with one column without in_order=; for "
+                                      "answers on a scale leave them out.")
+            return self._count_answers(columns if columns is not None else column, in_order, in_percent)
+        groups = None
+        if for_each_group_in is not None:
             if interval is not None:
-                raise SimplydataError("interval= goes with one column without in_order=; for answers on a scale "
-                                      "leave it out.")
-            return self._count_answers(columns if columns is not None else column, in_order)
+                raise SimplydataError("interval= goes with one column without for_each_group_in=; leave out one of "
+                                      "them.")
+            named = list(column) if isinstance(column, (list, tuple)) else [column] if isinstance(column, str) else []
+            groups = self._group_columns("count_each", for_each_group_in, named)
         if isinstance(column, (list, tuple)) and len(column) >= 2 and all(isinstance(c, str) for c in column):
             if interval is not None:
                 raise SimplydataError("interval= goes with one column; for combinations of columns leave it out.")
-            return self._count_combinations(list(column))
+            return self._count_combinations(list(column), in_percent, groups)
         if column is None:
             raise SimplydataError(
                 "count_each() needs one column name in quotes.\n"
@@ -2328,12 +2378,12 @@ class SummaryWords:
                 f'count_each() makes columns called "count" and "percent", so it cannot count a column called "{column}".\n'
                 f'Rename it first, for example table.rename_column("{column}", to="number").'
             )
+        if groups:
+            return self._count_in_groups([column], groups, in_percent)
         total = len(self._frame)
-        result = (
-            _value_counts(self._frame, [column])
-            .with_columns(nw.col("count").cast(nw.Int64))
-            .with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
-        )
+        result = _value_counts(self._frame, [column]).with_columns(nw.col("count").cast(nw.Int64))
+        if in_percent:
+            result = result.with_columns((nw.col("count") * 100.0 / max(total, 1)).round(1).alias("percent"))
         kinds = len(result)
         print(f'How many rows have each "{column}" ({kinds} different value{"" if kinds == 1 else "s"}): '
               f"{_say_groups(result, [column], 'count')}.")
@@ -2354,7 +2404,7 @@ class SummaryWords:
                   "multinomial_proportions_confint, as R DescTools::MultinomCI()).")
         return self._new_table(nw.maybe_reset_index(result))
 
-    def _count_answers(self, columns, in_order):
+    def _count_answers(self, columns, in_order, in_percent=False):
         """count_each(columns=, in_order=): answers on a scale, one row per question (table/answers.py)."""
         from .answers import answer_table, check_answers
 
@@ -2378,6 +2428,8 @@ class SummaryWords:
         if k == 3:
             print(f"Note: with 3 answers the top two include the middle one (\"{levels[1]}\"); read the percent of "
                   f"\"{levels[2]}\" alone as well.")
+        if not in_percent:  # counts only (owner's decision 2026-12-02, rank 11)
+            found = found.drop(columns=[c for c in found.columns if c.startswith("percent ")])
         if self._frame.implementation.is_polars():
             import polars as pl
 

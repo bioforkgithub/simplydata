@@ -302,7 +302,7 @@ ENTRIES = [
         ours=f"""
             table = sdata.get_example("course_feedback")
             table.count_each(columns={QUESTIONS},
-                             in_order={LEVELS})
+                             in_order={LEVELS}, in_percent=True)
         """,
         code={"pandas and NumPy": f"""
             import numpy as np

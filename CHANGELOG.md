@@ -43,6 +43,10 @@ What a Python programmer guesses from one word now works on its sibling words to
 - `count_different_values_in("name", for_each_group_in="class")` gives the count of each group under the
   column's own name (`["class", "name"]`, was `"different values"`), as `find_average_of` keeps `"marks"` and pandas
   `groupby()[column].nunique()`. Owner's decision 2026-12-02 (rank 34).
+- `count_each` gives the counts only; `in_percent=True` adds the percent column as before (and, for answers on a
+  scale, the percent of each answer and the percent in the top two). `count_each("fruit", for_each_group_in="shop")`
+  counts within each group, the group column first (pandas `groupby()[column].value_counts()`); with `in_percent=True`
+  each group adds up to 100. `interval=` goes with `in_percent=True`. Owner's decision 2026-12-02 (rank 11).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

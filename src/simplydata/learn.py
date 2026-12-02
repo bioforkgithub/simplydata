@@ -3999,8 +3999,8 @@ LESSONS = [
                 ("table.show_first_rows()", "Show the first rows. With nothing in the brackets you "
                                             "get 5."),
                 ('table.count_each("fruit")', "For each fruit: in how many rows it comes up. It says "
-                                              "the answer in a sentence, and gives back a small table "
-                                              "that also has the percent of all the rows."),
+                                              "the answer in a sentence, and gives back a small table; "
+                                              "in_percent=True adds the percent of all the rows."),
                 ('table.count_each("shop")', "The same for each shop."),
             ]),
             ("sdata.table can read many files at once. Here we first save two small files, then "

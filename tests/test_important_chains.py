@@ -669,7 +669,8 @@ COUNT_EACH = {"school": "class", "clinic": "age_group", "fruit": "fruit", "marks
     for n in COUNT_EACH for e in ENGINES])
 def test_count_each_then_sort_then_top_rows(name, engine):
     column = COUNT_EACH[name]
-    got = frame(start(name, engine).count_each(column).sort_by("count", biggest_first=True).keep_first_rows(3))
+    got = frame(start(name, engine).count_each(column, in_percent=True)  # owner, 2026-12-02, rank 11
+                .sort_by("count", biggest_first=True).keep_first_rows(3))
     counts = example(name)[column].value_counts()
     assert list(got.columns) == [column, "count", "percent"]
     assert got["count"].tolist() == counts.head(3).tolist()

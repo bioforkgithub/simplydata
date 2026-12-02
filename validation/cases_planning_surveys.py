@@ -227,7 +227,7 @@ def _cases(Case):
         Case("table.count_each", "columns=, in_order=: the professional challenges survey, all 565 answers",
              "professional challenges (HH)", "published",
              ours=_join(PROF, f"""
-                 r = sdata.table(rows).count_each(columns=["all"], in_order={LEVELS}).as_pandas().iloc[0]
+                 r = sdata.table(rows).count_each(columns=["all"], in_order={LEVELS}, in_percent=True).as_pandas().iloc[0]
                  {{"agree": float(r["agree"]), "strongly agree": float(r["strongly_agree"]),
                   "percent in top two": float(r["percent in top two"]), "percent no opinion": float(r["percent no_opinion"])}}
              """),

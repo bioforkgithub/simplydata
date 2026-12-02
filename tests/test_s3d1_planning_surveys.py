@@ -110,7 +110,7 @@ def test_patterns_count_blank_text_as_empty_and_refuse_other_values():
 # ---------------------------------------------------------------- W06: answers on a scale (no R)
 def test_answer_counts_percents_top_two_and_median():
     df = example_frame("course_feedback")
-    found = sdata.table(df).count_each(columns=QUESTIONS, in_order=LEVELS).as_pandas()
+    found = sdata.table(df).count_each(columns=QUESTIONS, in_order=LEVELS, in_percent=True).as_pandas()  # owner, 2026-12-02, rank 11
     assert found["question"].tolist() == QUESTIONS
     for _, row in found.iterrows():
         x = df[row["question"]].dropna()
@@ -139,7 +139,7 @@ def test_the_median_answer_matches_r_quantile_type_1_and_the_old_count_each_stil
     t = sdata.table(pd.DataFrame({"q": ["no", "no", "maybe", "yes"]}))
     found = t.count_each(columns=["q"], in_order=["no", "maybe", "yes"]).as_pandas()
     assert found["median answer"][0] == "no"  # quantile(c(1, 1, 2, 3), 0.5, type = 1) is 1
-    out = sdata.table(sdata.get_example("fruit")).count_each("fruit").as_pandas()
+    out = sdata.table(sdata.get_example("fruit")).count_each("fruit", in_percent=True).as_pandas()  # owner, 2026-12-02, rank 11
     assert list(out.columns) == ["fruit", "count", "percent"]
 
 

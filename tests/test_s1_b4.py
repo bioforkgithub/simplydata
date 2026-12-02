@@ -32,7 +32,7 @@ def make(engine, data):
 
 
 def test_count_each_interval(engine, capsys):
-    got = make(engine, example_frame("fruit")).count_each("fruit", interval=95)._frame.to_pandas().set_index("fruit")
+    got = make(engine, example_frame("fruit")).count_each("fruit", in_percent=True, interval=95)._frame.to_pandas().set_index("fruit")
     # R: DescTools::MultinomCI(table): apple 0.1212121212121 to 0.447361627938; pear 0 to 0.265543446120
     assert got.loc["apple", "percent 95 % CI low"] == pytest.approx(12.12121212121, rel=1e-9)
     assert got.loc["apple", "percent 95 % CI high"] == pytest.approx(44.7361627938, rel=1e-9)

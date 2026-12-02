@@ -839,9 +839,10 @@ BASIS["table.find_percent_of_rows_where"] = _b(
     ("clopper1934", "wilson1927", "agresti1998", "brown2001"), "P3", "Empty cells are counted and left out, with "
     "a note.", "convention")
 BASIS["table.count_each"] = _b(
-    "With interval=: Sison and Glaz's simultaneous intervals for all the shares at once (as R "
-    "DescTools::MultinomCI).",
-    "interval= sets the level.",
+    "The count of each value only (pandas value_counts()); in_percent=True adds the percents (within each group "
+    "with for_each_group_in=). With in_percent=True and interval=: Sison and Glaz's simultaneous intervals for all "
+    "the shares at once (as R DescTools::MultinomCI).",
+    "interval= sets the level; in_percent=True adds the percents.",
     "Separate intervals for each share would together cover less than 95 %; Sison & Glaz 1995 give intervals that "
     "cover all the shares together. May & Johnson 2000 found them good with many groups and small counts, and "
     "Goodman's intervals better with few groups and large counts.",
@@ -3097,8 +3098,9 @@ BASIS['table.count_empty_cells_in show="patterns"'] = _b(
     ("vanbuuren2011",), "P5", "An empty cell is a missing value, NaN or text of only spaces, as everywhere in "
     "simplydata.")
 BASIS["table.count_each columns=, in_order="] = _b(
-    "For answers on a scale, the count and percent of each answer (of the answers given), the percent in the top "
-    "two answers and the median answer (the inverted CDF, R quantile(type = 1)); no averages.",
+    "For answers on a scale, the count of each answer and the median answer (the inverted CDF, R quantile(type = "
+    "1)); in_percent=True adds the percent of each answer (of the answers given) and the percent in the top two "
+    "answers; no averages.",
     "chart.draw_answer_bars() for the same counts as diverging bars.",
     "The steps between answers on a Likert scale need not be equal, so the median and the shares are the safe "
     "summaries (Jamieson 2004); averages of many items can work (Norman 2010), but simplydata leaves that choice to "
@@ -3109,7 +3111,7 @@ BASIS["table.count_each columns=, in_order="] = _b(
 BASIS["draw_answer_bars"] = _b(
     "Diverging stacked bars: the answers below the middle to the left of 0, those above it to the right, and the "
     "middle answer split across 0; two hues with grey in the middle.",
-    "table.count_each(columns=, in_order=) for the numbers.",
+    "table.count_each(columns=, in_order=, in_percent=True) for the numbers.",
     "Diverging bars centred on the middle answer make agreement and disagreement comparable across questions "
     "(Heiberger & Robbins 2014).", ("heiberger2014",), "P2",
     "As table.count_each(columns=, in_order=); with an even number of answers the bars meet at 0 between the middle "
