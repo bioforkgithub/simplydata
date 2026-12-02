@@ -2895,6 +2895,56 @@ class RowWords:
         """
         return self._keep_extreme("keep_smallest_rows", how_many, by, for_each_group_in, biggest=False)
 
+    @friendly(renamed={"n": "how_many"})  # reflex names #9 (approved by Manish 2026-12-02): keep_'s opposite
+    def remove_biggest_rows(self: _Same, how_many=None, by=None, for_each_group_in=None) -> _Same:
+        """Remove the rows with the biggest values in a column (also for each group): the opposite of
+        keep_biggest_rows, which keeps exactly those rows.
+
+        table = sdata.get_example("marks")
+        table.remove_biggest_rows(2, by="marks")
+        The rest keep their order in the table. Ties at the cut and by= a list work as in keep_biggest_rows (the rows
+        higher up in the table count first); rows with an empty cell in by= are never removed.
+        """
+        return self._remove_extreme("remove_biggest_rows", how_many, by, for_each_group_in, biggest=True)
+
+    @friendly(renamed={"n": "how_many"})
+    def remove_smallest_rows(self: _Same, how_many=None, by=None, for_each_group_in=None) -> _Same:
+        """Remove the rows with the smallest values in a column (also for each group): the opposite of
+        keep_smallest_rows, which keeps exactly those rows.
+
+        table = sdata.get_example("marks")
+        table.remove_smallest_rows(2, by="marks", for_each_group_in="subject")
+        The rest keep their order in the table. Ties at the cut and by= a list work as in keep_smallest_rows;
+        rows with an empty cell in by= are never removed.
+        """
+        return self._remove_extreme("remove_smallest_rows", how_many, by, for_each_group_in, biggest=False)
+
+    def _remove_extreme(self, step, n, by, for_each, biggest: bool):
+        """The rows keep_biggest_rows / keep_smallest_rows would keep (the same pandas / Polars rank), left out."""
+        import contextlib
+        import io
+
+        word = "biggest" if biggest else "smallest"
+        example = f'table.{step}(3, by="marks", for_each_group_in="subject")'
+        if n is None:
+            raise SimplydataError(f".{step}() needs how many rows to remove, like 3." + _example(example))
+        row = _NEW + "place"
+        numbered = self._new_table(self._frame.with_row_index(row))
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                chosen = numbered._keep_extreme(step, n, by, for_each, biggest)
+            except SimplydataError as error:
+                raise SimplydataError(str(error).replace("rows to keep", "rows to remove")) from None
+        gone = set(chosen._frame[row].to_list())
+        frame = self._frame.with_row_index(row)
+        left = frame.filter(~nw.col(row).is_in(sorted(gone))).drop(row)
+        before = len(self._frame)
+        names = ", ".join(by) if isinstance(by, (list, tuple)) else by
+        each = f" for each {', '.join([for_each] if isinstance(for_each, str) else for_each)}" if for_each else ""
+        print(f"Removed the {_rows(len(gone))} with the {word} {names}{each}: {len(left)} of {_rows(before)} left."
+              + changed_hint(before, len(left), self))
+        return self._change(f"remove the {_rows(n)} with the {word} {names}{each}", left)
+
     # ================================================================== outliers
     def _outliers(self, step: str, column, for_each, rule):
         """Print the rule and its limits; give the table with an outlier column (_NEW) and the helper names."""
