@@ -4,4 +4,5 @@ If there were truly no slope, a slope this steep or steeper would turn up in few
 Line: marks = 6.16 * hours + 30.3, by least squares over 18 rows. A link does not show that one thing causes the other.
 Note: the distances from the line don't look bell-shaped (Shapiro-Wilk p = 0.011); the p-value and confidence intervals may be off.
 Curve: marks = 23.0 + 10.2 * hours - 0.420 * hours**2 (each with its 95 % CI in the table); R squared = 0.80, adjusted 0.77.
+Residual standard error 7.73 on 15 degrees of freedom (R sigma()).
 Method: least squares on powers of hours, as R lm(marks ~ poly(hours, 2, raw = TRUE)).
