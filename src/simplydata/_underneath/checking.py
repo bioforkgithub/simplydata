@@ -421,10 +421,10 @@ OPTION_ENTRIES = [
             # compare_averages_of(["marks", "hours"], for_each_group_in="class")
             test = MANOVA.from_formula("marks + hours ~ C(Q('class'))", data=df).mv_test()
             row = test.results["C(Q('class'))"]["stat"].loc["Pillai's trace"]   # (1)
-            {"statistic": row["Value"], "F": row["F Value"], "p-value": row["Pr > F"]}
+            {"statistic": row["Value"], "approximate F": row["F Value"], "p-value": row["Pr > F"]}
         """},
         compare="result",
-        fields=("statistic", "F", "p-value"),
+        fields=("statistic", "approximate F", "p-value"),
         tolerance=1e-9,
         choices=("Pillai's trace first, the one R summary(manova()) prints by default and the safest when groups "
                  "differ in size or spread.",),

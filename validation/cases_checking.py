@@ -334,7 +334,7 @@ def _cases(Case):
              ours="""
                  r = sdata.table(data).compare_averages_of(["Sepal.Length", "Petal.Length"],
                                                            for_each_group_in="Species").as_pandas()
-                 {"Pillai": r["statistic"].iloc[0], "F": r["F"].iloc[0], "Wilks": r["statistic"].iloc[1]}
+                 {"Pillai": r["statistic"].iloc[0], "F": r["approximate F"].iloc[0], "Wilks": r["statistic"].iloc[1]}
              """,
              parent="""
                  from statsmodels.multivariate.manova import MANOVA
