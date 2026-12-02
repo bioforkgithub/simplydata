@@ -289,7 +289,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
                 continue
             if not isinstance(value, _nb.Integral) or isinstance(value, bool) or not -size <= value < size:
                 raise SimplydataError(
-                    f"{name} needs a whole number from 0 to {size - 1}, or \"last\"; positions count from 0, as in "
+                    f"{name} needs a whole number from 0 to {size - 1} (or from -{size} to -1), or \"last\"; positions count from 0, as in "
                     f"Python (-1 is the last).\nFor example:  {example}")
             index.append(int(value) % size)
         return plain(self._values[tuple(index)])
@@ -311,7 +311,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         index = pd.MultiIndex.from_product([range(n) for n in self._values.shape], names=self._names)
         frame = pd.DataFrame({"value": self._values.ravel()}, index=index).reset_index()
         for name, labels in self._labels.items():
-            frame[name] = np.asarray(labels)[frame[name].to_numpy() - 1]
+            frame[name] = np.asarray(labels)[frame[name].to_numpy()]  # the positions count from 0
         return Table(frame)
 
     @friendly
@@ -338,7 +338,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         raise SimplydataError(
             f"A chart is drawn from one, two or three directions, and this block has {self._values.ndim} "
             f"({self._shape_words()}). Keep one page first:  "
-            f'block.keep_by_position_in("{self._names[0]}", 1).remove_directions_of_size_one().start_chart()')
+            f'block.keep_by_position_in("{self._names[0]}", 0).remove_directions_of_size_one().start_chart()')
 
     # ------------------------------------------------------------------ lining up and sums
     def _other_parts(self, other, step: str):
@@ -936,7 +936,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     def insert_numbers(self: _Same, values=None, at_position=None, over=None) -> _Same:
         """Put new numbers in before a position along a direction (NumPy insert). block.insert_numbers(0, at_position=2, over="row")
 
-        at_position counts from 0, as in Python (NumPy insert); the size itself adds them at the end. The numbers are one number, or one
+        at_position counts from 0, as in Python (NumPy insert); the size itself adds them at the end, and -1 puts them
+        before the last. The numbers are one number, or one
         for each position of the other directions.
         """
         example = f'{self._name}.insert_numbers(0, at_position=2, over="{self._names[0]}")'
@@ -944,9 +945,9 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             raise SimplydataError(f"insert_numbers() needs over=, the direction to insert along.\nFor example:  {example}")
         axis = 0 if over is None else self._axis("insert_numbers", over)
         size = self._values.shape[axis]
-        if not isinstance(at_position, _nb.Integral) or isinstance(at_position, bool) or not 0 <= at_position <= size:
+        if not isinstance(at_position, _nb.Integral) or isinstance(at_position, bool) or not -size <= at_position <= size:
             raise SimplydataError(f"at_position= needs a whole number from 0 to {size} (counting from 0; {size} adds at "
-                                  f"the end).\nFor example:  {example}")
+                                  f"the end; -1 puts them before the last, as NumPy insert).\nFor example:  {example}")
         if values is None:
             raise SimplydataError(f"insert_numbers() needs the numbers to put in.\nFor example:  {example}")
         new_values = np.asarray(values) if is_number(values) else to_array(values, ".insert_numbers()", example)
@@ -1002,7 +1003,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         if name not in self._labels:
             raise SimplydataError(
                 f'{name} has no labels (only positions), so {step}() has nothing to compare. By position:  '
-                f'{self._name}.keep_by_position_in("{name}", 1, to=3)')
+                f'{self._name}.keep_by_position_in("{name}", 0, to=2)')
         given = [x for x in (is_between, is_one_of) if x is not None]
         if len(given) != 1:
             raise SimplydataError(f'.{step}() needs is_between=[low, high] or is_one_of=[...].\nFor example:  '

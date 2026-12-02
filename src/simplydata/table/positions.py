@@ -19,6 +19,10 @@ SettingWithCopy surprises; undo() takes each step back.
 
 from __future__ import annotations
 
+import numbers as _nb
+
+import numpy as np
+
 from ._row_sentences import changed_hint
 from .._typing import _Same
 
@@ -37,6 +41,48 @@ from .rows import COLUMN_OPTIONS, CONDITIONS
 def _is(key: str) -> str:
     """The condition option as it is written now: above -> is_above (the old names still work)."""
     return key if key.startswith("is_") or key in ("contains", "starts_with", "ends_with") else f"is_{key}"
+
+def _flat_positions(positions) -> list:
+    """The positions given, as a flat list (a NumPy array, a range, a list or one position)."""
+    if isinstance(positions, np.ndarray):
+        return list(positions.ravel())
+    if isinstance(positions, (list, tuple, range)):
+        return list(positions)
+    return [positions]
+
+
+def _negative(value) -> bool:
+    return isinstance(value, _nb.Integral) and not isinstance(value, (bool, np.bool_)) and value < 0
+
+
+def _positions_in_group(given, positions, to, step, size: int) -> set:
+    """The places (from 0) that the positions pick in a group of this size, negative ones from its end, as pandas
+    groupby().nth() picks them: a position past either end picks nothing; a run is cut at the ends, as a slice."""
+    if isinstance(positions, (list, tuple, range, np.ndarray)) or (to is None and step is None):
+        found = set()
+        for v in given:
+            i = int(v) + size if int(v) < 0 else int(v)
+            if 0 <= i < size:
+                found.add(i)
+        return found
+    start = int(positions)
+    start = max(start + size, 0) if start < 0 else start
+    if to is None or (isinstance(to, str) and to.strip().lower() == "last"):
+        end = size - 1
+    else:
+        end = int(to) + size if int(to) < 0 else int(to)
+    return set(range(start, min(end, size - 1) + 1, int(step) if step else 1))
+
+
+def _said_positions(positions, to, step) -> str:
+    shown = list(positions) if isinstance(positions, (range, np.ndarray)) else positions
+    if isinstance(shown, list):
+        shown = [int(v) for v in shown]
+    words = f"the rows at {shown}" if isinstance(shown, (list, tuple)) else f"row {int(positions)}"
+    if to is not None:
+        words = f"rows {int(positions)} to {to if isinstance(to, str) else int(to)}"
+    return words + (f", every {int(step)}" if step else "")
+
 
 def _columns_word(n: int) -> str:
     return f"{n} column" if n == 1 else f"{n} columns"
@@ -91,10 +137,10 @@ class PositionWords:
         word = "keep_rows_by_position"
         example = 'table.keep_rows_by_position([0, 2], for_each_group_in="name")   (with sdata.get_example("marks"))'
         keys = self._for_each(word, for_each, None, 'table.keep_rows_by_position([0, 2], for_each_group_in="name")')
-        given = positions if isinstance(positions, (list, tuple)) else [positions]
-        if any(isinstance(p, str) and p.strip().lower() == "last" for p in given) or any(
-                isinstance(p, int) and not isinstance(p, bool) and p < 0 for p in [*given, to]):
-            raise SimplydataError('"last" and -1 differ from group to group. For the last row of each group write '
+        given = _flat_positions(positions)
+        if any(isinstance(p, str) and p.strip().lower() == "last" for p in given):
+            raise SimplydataError('"last" differs from group to group. For the last row of each group write '
+                                  'table.keep_rows_by_position(-1, for_each_group_in="name") or '
                                   'table.keep_last_rows(1, for_each_group_in="name"); to="last" goes to the end of '
                                   "each group.\nFor example:  " + example)
         place = self._place_in_group(keys)
@@ -103,10 +149,24 @@ class PositionWords:
             word, positions, to, step_size, largest, noun="row", count_noun="rows", owner="The biggest group has",
             example=example, last_hint='table.keep_last_rows(3, for_each_group_in="name")', other_hint=self._row_hint,
         )
-        wanted = [int(i) for i in (picked.indices if isinstance(picked.indices, range) else picked.array())]
-        new = self._frame.with_columns(place).filter(nw.col(place.name).is_in(wanted)).drop(place.name)
         groups = len(self._frame.select(keys).unique())
         label = ", ".join(f'"{k}"' for k in keys)
+        if any(_negative(p) for p in [*given, to]):
+            # negative positions count from the end of EACH group, as pandas groupby().nth(-1) does (a NumPy whole
+            # number, an array or a range too), never from the end of the biggest group
+            back = self._place_in_group(keys, from_end=True).to_numpy()
+            front = place.to_numpy()
+            sizes = front + back + 1
+            chosen = {int(s): _positions_in_group(given, positions, to, step_size, int(s)) for s in set(sizes.tolist())}
+            keep = np.array([int(p) in chosen[int(s)] for p, s in zip(front, sizes)], dtype=bool)
+            new = self._frame.filter(nw.new_series("_keep_", keep, nw.Boolean, backend=self._frame.implementation))
+            said = _said_positions(positions, to, step_size)
+            print(f"Kept {said} of each group of {label}, negative positions counted from the end of each group as "
+                  f"pandas groupby().nth() does ({len(new)} of {_rows(len(self._frame))}; {groups} "
+                  f"group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
+            return self._change(f"keep {said} of each group of {', '.join(keys)}", new)
+        wanted = [int(i) for i in (picked.indices if isinstance(picked.indices, range) else picked.array())]
+        new = self._frame.with_columns(place).filter(nw.col(place.name).is_in(wanted)).drop(place.name)
         print(f"Kept {picked.words()} of each group of {label} ({len(new)} of {_rows(len(self._frame))}; "
               f"{groups} group{'s' if groups != 1 else ''})." + changed_hint(len(self._frame), len(new), self))
         return self._change(f"keep {picked.short_words()} of each group of {', '.join(keys)}", new)
