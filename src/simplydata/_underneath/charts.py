@@ -1276,7 +1276,7 @@ ENTRIES += [
         check=("lines", "dots"),
         tolerance=1e-7,
         choices=("every value to find starts at 1 unless start= says otherwise.",
-                 "trust region reflective (SciPy least_squares, as R nls(algorithm = \"port\")) with tight "
+                 "trust region reflective (SciPy least_squares method=\"trf\") with tight "
                  "stopping rules; test_method=\"levenberg-marquardt\" gives SciPy's method=\"lm\".",),
         also="Each colour group gets its own curve, over the range of its own dots, and the values found are "
              "printed once with their 95 % intervals. The curves agree to 7 digits: the search stops at a "

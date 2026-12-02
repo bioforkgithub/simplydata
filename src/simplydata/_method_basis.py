@@ -657,12 +657,16 @@ BASIS["fit_curve"] = _b(
     "Degree 2 is the smallest curve that bends once. No study fixes the degree: it is a starting value, and "
     "table.fit_curve warns from degree 4, where polynomials wiggle at the ends.",
     (), "P5", "Needs at least degree + 1 different x.", "starting value")
+# fit_formula's default (Manish, 2026-12-01): the NIST StRD comparison, reproducible (review 2026-12-02)
+_TRUST_REGION_NIST = ("On the 27 NIST StRD nonlinear problems from both NIST starts (54 fits), trust region gave at "
+                      "least 6 correct digits (LRE >= 6) in all 54 for the estimates and in 52 for the estimates, "
+                      "standard errors and residual SD together; Levenberg-Marquardt in 45 and 36 (simplydata's own "
+                      "comparison, 2026-12-02), so trust region is the default.")
 BASIS["fit_formula"] = _b(
-    "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\", as R "
-    "nls(algorithm = \"port\")), with Wald t intervals for each value, as summary(nls).",
+    "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\"), with Wald t "
+    "intervals for each value, as summary(nls).",
     "As table.fit_formula: test_method=\"levenberg-marquardt\" or \"dogbox\", search=\"whole range\", between=.",
-    "Least squares is what R nls() fits. On the NIST StRD nonlinear problems trust region gave at least 6 correct "
-    "digits in 52 of 54 fits and Levenberg-Marquardt in 36 of 54, so trust region is the default. The Wald "
+    "Least squares is what R nls() fits. " + _TRUST_REGION_NIST + " The Wald "
     "intervals rest on a straight-line approximation; for strongly curved models Bates & Watts 1988 prefer "
     "profile-likelihood intervals, which R confint() gives and simplydata does not yet offer.",
     ("nist_strd", "bates1988"), "P2", "The left side must be the y of the dots, and only x may appear on the right.",
@@ -1289,15 +1293,12 @@ BASIS["table.fit_curve of_kind=\"logistic growth\""] = _b(
     "Bates 2000; Bates & Watts 1988); the least-squares answer is the same either way.",
     ("pinheiro2000", "bates1988"), "P3", "Refused with a hint when the fit does not settle.", "convention")
 BASIS["table.fit_formula"] = _b(
-    "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\", as R "
-    "nls(algorithm = \"port\")), start values 1 (or the middle of between=), Wald t intervals as summary(nls); "
-    "AIC as R logLik.nls.",
+    "Nonlinear least squares by trust region reflective (SciPy least_squares method \"trf\"), start values 1 (or "
+    "the middle of between=), Wald t intervals as summary(nls); AIC as R logLik.nls.",
     "test_method=\"levenberg-marquardt\" (as minpack.lm::nlsLM(); R nls() uses Gauss-Newton and gives the same "
     "estimates when both converge) or \"dogbox\"; search=\"whole range\" (differential evolution first); start=, "
     "between=.",
-    "Least squares is what R nls() fits. On the 27 NIST StRD nonlinear problems from both NIST starts, trust region "
-    "gave at least 6 correct digits (LRE >= 6) in 52 of 54 fits and Levenberg-Marquardt in 36 of 54 (simplydata's "
-    "own comparison, 2026-12-01), so trust region is the default. The Wald intervals rest on a straight-line "
+    "Least squares is what R nls() fits. " + _TRUST_REGION_NIST + " The Wald intervals rest on a straight-line "
     "approximation; Bates & Watts 1988 show they can be poor for strongly curved models and prefer "
     "profile-likelihood intervals (R confint()), which simplydata does not yet offer.",
     ("nist_strd", "bates1988"), "P2",

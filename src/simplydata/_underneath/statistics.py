@@ -379,7 +379,7 @@ ENTRIES += [
         tolerance=1e-7,
         choices=("names that are not columns (a, b) are the values to find, and each starts at 1 unless start= "
                  "says otherwise.",
-                 "trust region reflective (SciPy method=\"trf\", as R nls(algorithm = \"port\")) with tight "
+                 "trust region reflective (SciPy least_squares method=\"trf\") with tight "
                  "stopping rules; test_method=\"levenberg-marquardt\" gives SciPy's method=\"lm\".",
                  "each interval is the value plus and minus t (n - 2 degrees of freedom here) standard errors; R's "
                  "confint() on nls profiles the likelihood and can differ a little.",),
