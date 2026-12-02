@@ -409,8 +409,10 @@ def test_count_different_values_matches_nunique(engine, gappy, capsys):
     assert frame(t.count_different_values_in("marks", for_each_group_in="subject"))["marks"].tolist() == [2, 5]
     assert gappy.groupby("subject")["marks"].nunique().tolist() == [2, 5]
     unchanged(t, before)
+    # a list gives one row per column since the owner's decision of 2026-12-02; a value that is not a name still stops
+    assert frame(t.count_different_values_in(["name"]))["different values"].tolist() == [6]
     with pytest.raises(SimplydataError, match="one column name"):
-        t.count_different_values_in(["name"])
+        t.count_different_values_in(5)
 
 
 # ================================================================ correlation tables

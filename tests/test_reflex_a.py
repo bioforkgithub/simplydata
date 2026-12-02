@@ -1143,3 +1143,21 @@ def test_weights_of_2_and_2_0001_give_nearly_the_same_median_and_percentile(fast
             float(np.median(np.repeat(frame["x"], frame["w"].astype(int)))), rel=1e-12)
     with pytest.raises(sdata.SimplydataError, match="must be whole numbers"):
         nearly.find_median_of("x", weights="w", weight_kind="frequency")
+
+
+# ---------------------------------------------------------------- owner's decision 2026-12-02: count_different_values_in
+@pytest.mark.parametrize("fast", ENGINES)
+def test_count_different_values_in_a_list_gives_one_row_per_column(fast):
+    table = _marks(fast)
+    frame = table.as_pandas()
+    with sdata.hide_answer_lines():
+        whole = table.count_different_values_in(["name", "subject"]).as_pandas()
+        grouped = table.count_different_values_in(["name", "subject"], for_each_group_in="class").as_pandas()
+    assert list(whole.columns) == ["column", "different values"]
+    assert whole["different values"].tolist() == [frame["name"].nunique(), frame["subject"].nunique()]
+    assert list(grouped.columns) == ["class", "column", "different values"]
+    for column in ("name", "subject"):
+        part = grouped[grouped["column"] == column]
+        want = frame.groupby("class")[column].nunique()
+        assert part["class"].tolist() == want.index.tolist()
+        assert part["different values"].tolist() == want.tolist()

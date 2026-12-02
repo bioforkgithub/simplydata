@@ -2518,12 +2518,16 @@ class SummaryWords:
         across= gives a cross table, one column per subject, as in find_average_of (pandas
         pivot_table(aggfunc="nunique"); a pair with no rows is empty):
         table.count_different_values_in("name", for_each_group_in="class", across="subject")
+        A list of columns gives one row per column (and group): the group columns, then "column", then "different
+        values", each column counted as on its own: table.count_different_values_in(["name", "subject"]).
         """
         for_each_group_in, every, across = self._old_places(
             "count_different_values_in", column, extra, for_each_group_in=for_each_group_in, every=every,
             across=across)
         del extra
         step = "count_different_values_in"
+        if isinstance(column, (list, tuple)) and column and all(isinstance(c, str) for c in column):
+            return self._different_values_of_each(step, list(column), for_each_group_in, every, across)
         if not isinstance(column, str):
             raise SimplydataError(
                 f"{step}() needs one column name in quotes.\n"
@@ -2572,6 +2576,54 @@ class SummaryWords:
               f"{_say_groups(summary, groups, column, periods)}. The column \"{column}\" now holds the number of "
               "different values in each group.")
         _period_note(periods)
+        return result
+
+    def _different_values_of_each(self, step, columns, for_each_group_in, every, across):
+        """count_different_values_in([...]) (owner's decision 2026-12-02): one row per column (and group), the group
+        columns, then "column", then "different values"; each count is the one-column call's own (pandas nunique(),
+        Polars n_unique(), through narwhals), as find_most_common_of with a list."""
+        import contextlib
+        import io
+
+        self._need_columns(*columns)
+        if len(set(columns)) < len(columns):
+            raise SimplydataError("Give each column once.")
+        if across is not None:
+            raise SimplydataError(f"across= gives a cross table of one column; with a list of columns, count one column "
+                                  f'at a time:  table.{step}("{columns[0]}", for_each_group_in=..., across="{across}")')
+        groups = self._group_columns(step, for_each_group_in, columns) if for_each_group_in is not None else []
+        clash = [g for g in groups if g in ("column", "different values")]
+        if clash:
+            raise SimplydataError(f'A for_each_group_in= column has the name of a result column ("{clash[0]}"). '
+                                  "Rename it first.")
+        data = {**{g: [] for g in groups}, "column": [], "different values": []}
+        notes = []
+        for column in columns:
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                found = self.count_different_values_in(column, for_each_group_in=for_each_group_in, every=every)
+            notes += [line for line in said.getvalue().splitlines() if line.startswith("Note:")]
+            if not groups:
+                data["column"].append(column)
+                data["different values"].append(int(found))
+                continue
+            for row in found._frame.rows(named=True):
+                for g in groups:
+                    data[g].append(row[g])
+                data["column"].append(column)
+                data["different values"].append(int(row[column]))
+        frame = nw.from_dict(data, backend=self._frame.implementation)
+        result = self._new_table(frame.with_columns(nw.col("different values").cast(nw.Int64)))
+        where = f" for each {_each(groups)}" if groups else ""
+        print(f"Different values of {_names(columns)}{where}: a new table with {counted(len(result), 'row')}, one for "
+              'each column, the column named in "column".')
+        for row in result._frame.rows(named=True)[:SUMMARY_LINES]:
+            label = " / ".join([f'"{row["column"]}"'] + [_say_label(row[g]) for g in groups])
+            print(f'  {label}: {row["different values"]}')
+        if len(result) > SUMMARY_LINES:
+            print(f"  ... and {len(result) - SUMMARY_LINES} more rows (the new table has them all)")
+        for note in notes:
+            print(note)
         return result
 
     # ------------------------------------------------------------------ percents
