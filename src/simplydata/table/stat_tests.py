@@ -2095,7 +2095,7 @@ class StatTestWords:
             return ("yes/no" if values and values <= {0, 1} and len(values) == 2 else "numbers"), kept
         return ("yes/no" if len(values) <= 2 else "categories"), kept
 
-    def _paired_counts(self, step, before, after, kind, kept, p_value_by, side_given):
+    def _paired_counts(self, step, before, after, kind, kept, p_value_by, side_given, level=95):
         """compare_before_and_after on yes/no columns (McNemar) or categories (Bowker), as R mcnemar.test()."""
         from statsmodels.stats.contingency_tables import SquareTable, mcnemar
 
@@ -2122,7 +2122,9 @@ class StatTestWords:
         for b_, a_ in zip(b_values, a_values):
             tab[index[b_], index[a_]] += 1
         if kind == "yes/no":
-            return self._mcnemar(step, before, after, tab, _label(levels[0]), n, p_value_by == "exact", mcnemar)
+            return self._mcnemar(step, before, after, tab, _label(levels[0]), n, p_value_by == "exact", mcnemar, level)
+        _no_interval(level, "Bowker's test of symmetry (statsmodels SquareTable.symmetry()) gives a p-value, not an "
+                            "interval")
         if p_value_by == "exact":
             raise SimplydataError('p_value_by="exact" works for yes/no columns (McNemar); for 3 or more categories '
                                   "leave it out (Bowker's test).")
@@ -2151,7 +2153,7 @@ class StatTestWords:
               f"{len(levels)} categories; as R mcnemar.test() on the {len(levels)} x {len(levels)} table.")
         return self._result_table(row)
 
-    def _mcnemar(self, step, before, after, tab, yes_label, n, exact, mcnemar):
+    def _mcnemar(self, step, before, after, tab, yes_label, n, exact, mcnemar, level=95):
         """McNemar's test (statsmodels mcnemar with R's defaults) and the difference in percents (R exact2x2)."""
         from .._r import RMissing, r_call
 
@@ -2165,24 +2167,24 @@ class StatTestWords:
                "p-value": p, "rows": n, f"{yes_label} in {before}": yes_before, f"{yes_label} in {after}": yes_after,
                "changed from yes to no": down, "changed from no to yes": up}
         try:
-            found = r_call("r <- exact2x2::mcnemarExactDP(x = x, m = m, n = n); list(d = unname(r$estimate[3]), "
-                           "ci = unname(r$conf.int))", packages=("exact2x2",),
-                           what="the difference in percents with its 95 % interval (R exact2x2::mcnemarExactDP())",
-                           x=up, m=up + down, n=n)
+            found = r_call("r <- exact2x2::mcnemarExactDP(x = x, m = m, n = n, conf.level = lv); "
+                           "list(d = unname(r$estimate[3]), ci = unname(r$conf.int))", packages=("exact2x2",),
+                           what=f"the difference in percents with its {level:g} % interval (R exact2x2::mcnemarExactDP())",
+                           x=up, m=up + down, n=n, lv=level / 100)
             d = float(np.asarray(found["d"])[0])
             low, high = (float(v) for v in np.asarray(found["ci"]))
             note = ""
         except RMissing:
             d = low = high = math.nan
-            note = ("Note: the difference in percents and its 95 % CI come from the R package exact2x2 "
+            note = (f"Note: the difference in percents and its {level:g} % CI come from the R package exact2x2 "
                     '(mcnemarExactDP), which is not ready here; to add them: pip install "simplydata[r]", install R, '
                     'then in R install.packages("exact2x2").')
         row.update({"effect size name": "difference in percent yes, after minus before", "effect size": d * 100,
-                    "effect size 95 % CI low": low * 100, "effect size 95 % CI high": high * 100})
+                    f"effect size {level:g} % CI low": low * 100, f"effect size {level:g} % CI high": high * 100})
         first = (f'"{yes_label}": {yes_before} of {n} in "{before}" and {yes_after} of {n} in "{after}". {down} rows '
                  f'changed from "{yes_label}" to the other value, and {up} the other way.')
         if not note:
-            first += (f" The percent changed by {d * 100:+.1f} percentage points (95 % CI {low * 100:.1f} to "
+            first += (f" The percent changed by {d * 100:+.1f} percentage points ({level:g} % CI {low * 100:.1f} to "
                       f"{high * 100:.1f}).")
         print(first)
         print(_p_sentence(p, "there were truly no change", "a split of the changes this uneven or more",
@@ -2231,7 +2233,7 @@ class StatTestWords:
     def compare_before_and_after(self, before=None, after=None, based_on="averages", sides=2, higher=None, lower=None,
                                  alternative=None, test_method=None, p_value_by="formula", shuffles=9999, with_seed=1,
                                  same_within=None, not_lower=None, not_higher=None, 
-                                 prior_width="medium"):
+                                 prior_width="medium", interval=95):
         """Did the values really change from one column to the other, row by row?
 
         table = sdata.get_example("marks")
@@ -2265,8 +2267,14 @@ class StatTestWords:
         instead of a p-value: R BayesFactor::ttestBF(after, before, paired = TRUE) with the JZS prior,
         prior_width= "medium" (0.707, the default), "wide", "ultrawide" or a number; 10,000 posterior draws
         (with_seed=1). Needs R (BayesFactor).
+        interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the average
+        change (SciPy confidence_interval(confidence_level=)), of the effect size (R effectsize ci =) and of the
+        change in percent for yes/no columns (R exact2x2::mcnemarExactDP(conf.level =)); the column names follow it.
+        The sign test, Bowker's test, same_within= and test_method="bayesian" stop and say why.
         """
         step = "compare_before_and_after"
+        level = _interval_level(step, interval, 'table.compare_before_and_after("before", "after", interval=90)')
+        ci = f"{level:g} % CI"
         example = 'table.compare_before_and_after("before", "after")'
         self._need_name(step, "before", before, example)
         self._need_name(step, "after", after, example)
@@ -2281,7 +2289,7 @@ class StatTestWords:
                 ("lower=", lower, None), ("alternative=", alternative, None),
                 ("p_value_by=", p_value_by, "formula"), ("shuffles=", shuffles, 9999),
                 ("same_within=", same_within, None), ("not_lower=", not_lower, None),
-                ("not_higher=", not_higher, None)])
+                ("not_higher=", not_higher, None), ("interval=", interval, 95)])
             seed = bayes_words.check_seed(with_seed)
             width = bayes_r.width_value(prior_width)
             self._need_columns(before, after)
@@ -2307,12 +2315,14 @@ class StatTestWords:
                 raise SimplydataError(f'test_method="{test_method}" is for columns of numbers; "{before}" and "{after}" are {kind} '
                                       "columns, so they choose the test (leave out test_method=).")
             side_given = sides != 2 or higher is not None or lower is not None or alternative not in (None, "two-sided")
-            return self._paired_counts(step, before, after, kind, kept, p_value_by, side_given)
+            return self._paired_counts(step, before, after, kind, kept, p_value_by, side_given, level)
         if p_value_by == "exact":
             raise SimplydataError('p_value_by="exact" is for yes/no columns (McNemar\'s exact test). For numbers, the '
                                   'Wilcoxon test (based_on="ranks") is already exact for small groups.')
         if test_method is not None:
             self._check_choice(step, "test_method", test_method, ("sign", "bayesian"))
+            _no_interval(level, 'the sign test (statsmodels sign_test) gives a p-value, not an interval; leave out '
+                                'test_method= for the paired t-test, or use based_on="ranks"')
             return self._sign_test(step, before, after, sides, higher, lower, alternative)
         b, a = self._number_values(step, [before, after])
         if len(a) < 2:
@@ -2325,22 +2335,23 @@ class StatTestWords:
         if same_within is not None:
             if based_on != "averages" or p_value_by != "formula":
                 raise SimplydataError("same_within= works on the average change; leave out based_on= and p_value_by=.")
+            _no_interval(level, SAME_WITHIN_LEVEL)
             names = {"after": f'"{after}"', "before": f'"{before}"'}
             return self._same_within(step, "paired", (a, b), same_within, None if up is None else names[up],
                                      names["after"], names["before"], "paired", "TOSTER::t_TOST(paired = TRUE)",
                                      {"rows": len(changes)}, claim)
-        row, r = self._one_sample(step, changes, "change", 0.0, based_on, what, "the changes", alt)
+        row, r = self._one_sample(step, changes, "change", 0.0, based_on, what, "the changes", alt, level)
         mean_change = float(changes.mean())
         if based_on == "averages":
             direction = "higher" if mean_change > 0 else "lower"
             row.update({"test": "paired t-test", "statistic name": "t", "statistic": r["t"],
                         "degrees of freedom": r["df"], "p-value": r["p"],
                         "effect size name": "average change in standard deviations of the changes (Cohen's d_z)",
-                        "effect size": r["d"], "effect size 95 % CI low": r["d_low"],
-                        "effect size 95 % CI high": r["d_high"], "average change": mean_change,
-                        "average change 95 % CI low": r["low"], "average change 95 % CI high": r["high"]})
+                        "effect size": r["d"], f"effect size {ci} low": r["d_low"],
+                        f"effect size {ci} high": r["d_high"], "average change": mean_change,
+                        f"average change {ci} low": r["low"], f"average change {ci} high": r["high"]})
             first = (f'On average "{after}" is {_num(abs(mean_change))} {direction} than "{before}" '
-                     f"({'' if up is None else 'one-sided '}95 % CI of the average change "
+                     f"({'' if up is None else 'one-sided '}{ci} of the average change "
                      f"{_interval_words(r['low'], r['high'])}"
                      + (f"; Cohen's d_z = {_num(r['d'])}{r['d_text']}" if r["have_d"] else "")
                      + ").")
@@ -2360,8 +2371,8 @@ class StatTestWords:
                         "p-value": r["p"],
                         "effect size name": "how far the changes lean up rather than down, -1 to 1 "
                                             "(matched-pairs rank-biserial correlation)",
-                        "effect size": r["r"], "effect size 95 % CI low": r["r_low"],
-                        "effect size 95 % CI high": r["r_high"], "median change": median_change})
+                        "effect size": r["r"], f"effect size {ci} low": r["r_low"],
+                        f"effect size {ci} high": r["r_high"], "median change": median_change})
             size = f" (rank-biserial correlation = {_num(r['r'])}{r['r_text']})" if r["have_r"] else ""
             first = (f'The median change from "{before}" to "{after}" is {_num(median_change)}; the changes lean '
                      f"{r['lean']}{size}.")

@@ -627,3 +627,64 @@ def test_compare_average_to_interval_r_parts_at_that_level(needs_r):
                   packages=("BSDA",), x=values)
     assert [z["average 90 % CI low"][0], z["average 90 % CI high"][0]] == pytest.approx(
         list(np.asarray(want, dtype=float)), rel=1e-9)
+
+
+def _wide_marks(fast=False):
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("marks").as_pandas()
+    wide = frame.pivot_table(index="name", columns="subject", values="marks").reset_index()
+    return sdata.table(wide, fast=fast), wide["Maths"].to_numpy(float), wide["Science"].to_numpy(float)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("sides, alternative", [({}, "two-sided"), ({"sides": 1, "higher": "after"}, "greater")])
+def test_compare_before_and_after_interval_is_scipy_at_that_level(fast, sides, alternative, capsys):
+    from scipy import stats
+
+    table, before, after = _wide_marks(fast)
+    got = table.compare_before_and_after("Maths", "Science", interval=90, **sides).as_pandas()
+    want = stats.ttest_rel(after, before, alternative=alternative).confidence_interval(confidence_level=0.90)
+    assert "average change 95 % CI low" not in got.columns
+    assert got["average change 90 % CI low"][0] == pytest.approx(want.low, rel=1e-12)
+    assert got["average change 90 % CI high"][0] == pytest.approx(want.high, rel=1e-12)
+    assert "90 % CI of the average change" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("options, said", [
+    ({"test_method": "sign"}, "statsmodels sign_test"),
+    ({"same_within": 5}, "90 % for two one-sided tests"),
+])
+def test_compare_before_and_after_interval_stops_kindly(options, said):
+    table, _, _ = _wide_marks()
+    with pytest.raises(sdata.SimplydataError, match="interval=90 cannot be used here") as stop:
+        table.compare_before_and_after("Maths", "Science", interval=90, **options)
+    assert said in str(stop.value)
+
+
+def test_compare_before_and_after_interval_stops_kindly_for_bowker():
+    table = sdata.table({"before": ["mild", "moderate", "severe", "mild", "moderate", "severe", "mild", "severe"],
+                         "after": ["moderate", "severe", "mild", "severe", "mild", "moderate", "mild", "mild"]})
+    with pytest.raises(sdata.SimplydataError, match="Bowker's test of symmetry"):
+        table.compare_before_and_after("before", "after", interval=90)
+
+
+def test_compare_before_and_after_interval_r_parts_at_that_level(needs_r):
+    import numpy as np
+
+    from simplydata._r import r_call
+
+    table, before, after = _wide_marks()
+    with sdata.hide_answer_lines():
+        got = table.compare_before_and_after("Maths", "Science", interval=90).as_pandas()
+    d = r_call("as.numeric(effectsize::cohens_d(x, mu = 0, ci = 0.9)[c('CI_low', 'CI_high')])",
+               packages=("effectsize",), x=after - before)
+    assert [got["effect size 90 % CI low"][0], got["effect size 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(d, dtype=float)), rel=1e-9)
+    yes_no = sdata.table({"before": ["yes"] * 6 + ["no"] * 10, "after": ["yes", "no", "no", "no", "yes", "no"]
+                          + ["yes"] * 6 + ["no"] * 4})
+    with sdata.hide_answer_lines():
+        mc = yes_no.compare_before_and_after("before", "after", interval=90).as_pandas()
+    ci = r_call("as.numeric(exact2x2::mcnemarExactDP(x = 6, m = 10, n = 16, conf.level = 0.9)$conf.int)",
+                packages=("exact2x2",))
+    assert [mc["effect size 90 % CI low"][0], mc["effect size 90 % CI high"][0]] == pytest.approx(
+        list(np.asarray(ci, dtype=float) * 100), rel=1e-9)
