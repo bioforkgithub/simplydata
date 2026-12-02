@@ -13,6 +13,7 @@ working for one release and prints a one-line note with its new name.
 
 ### Fixed: faults found by the exercise-book pilot (2026-12-02)
 - `table.find_total_of("sales", for_each_group_in="shop", every="month")` (and the other words with `every=`) on a table with a date column outside `for_each_group_in=` now names that column first, with code to copy: `for_each_group_in=["shop", "date"], every="month"`. The message led with `turn_into_dates("shop")`, as if "shop" held dates.
+- `rename_column`, `add_column`, `add_group_column(cut_at=...)`, `add_column_with_part_of_date`, `spread_into_columns` and `remove_extra_spaces_in` now say what they did in one short sentence, as their siblings do ("Renamed "marks" to "score".", "Added the column "half"; the table now has 7 columns.", "Replaced the column ..." when the name was taken). `with sdata.hide_answer_lines():` still hides them. `keep_columns` and `remove_columns` with plain names stay quiet (tests/test_table_positions.py asserts it).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

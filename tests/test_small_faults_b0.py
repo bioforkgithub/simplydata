@@ -93,3 +93,55 @@ def test_every_without_the_date_column_in_the_groups_shows_how_to_add_it(fast):
     assert "turn_into_dates" not in message.split(code)[0]
     shown = shop.find_total_of("sales", for_each_group_in=["shop", "date"], every="month")  # the code it shows works
     assert len(shown) == 6
+
+
+def _on(name, fast):
+    return sdata.table(sdata.get_example(name).as_pandas(), fast=fast)
+
+
+SAYS_WHAT_IT_DID = [
+    ("marks", lambda t: t.rename_column("marks", to="score"), 'Renamed "marks" to "score".\n'),
+    ("marks", lambda t: t.add_column("half", from_column="marks", divide_by=2),
+     'Added the column "half"; the table now has 7 columns.\n'),
+    ("marks", lambda t: t.add_column("marks", from_column="marks", divide_by=2), 'Replaced the column "marks".\n'),
+    ("marks", lambda t: t.add_group_column("grade", from_column="marks", cut_at=[40, 60, 80],
+                                           names=["D", "C", "B", "A"]),
+     'Groups in "grade": "D": 3 rows, "C": 18 rows, "B": 25 rows, "A": 8 rows.\n'),
+    ("shop", lambda t: t.add_column_with_part_of_date("weekday", from_column="date", part="weekday name"),
+     'Added the column "weekday" (part="weekday name" of "date"); the table now has 5 columns.\n'),
+    ("weather", lambda t: t.keep_columns("month", "city", "temperature")
+     .spread_into_columns(names_from="city", values_from="temperature"), None),
+    ("marks", lambda t: t.remove_extra_spaces_in("name"), 'Removed extra spaces in "name": 0 cells changed.\n'),
+]
+
+
+@pytest.mark.parametrize("fast", [False, True], ids=["pandas", "fast"])
+@pytest.mark.parametrize("example, step, said", SAYS_WHAT_IT_DID, ids=range(len(SAYS_WHAT_IT_DID)))
+def test_words_that_change_the_table_say_what_they_did(fast, example, step, said, capsys):
+    # docs/zen_of_python.md: each step says what it did, as keep_rows_where, sort_by and fill_empty_cells_in do
+    table = _on(example, fast)
+    capsys.readouterr()
+    step(table)
+    out = capsys.readouterr().out
+    if said is None:
+        assert out.strip(), "the step printed nothing"
+    else:
+        assert out == said
+    with sdata.hide_answer_lines():  # the quiet block still hides the new sentences
+        step(_on(example, fast))
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("fast", [False, True], ids=["pandas", "fast"])
+def test_spread_and_remove_extra_spaces_count_what_they_changed(fast, capsys):
+    weather = _on("weather", fast).keep_columns("month", "city", "temperature")
+    capsys.readouterr()
+    weather.spread_into_columns(names_from="city", values_from="temperature")
+    out = capsys.readouterr().out
+    assert out.startswith('Spread "city" into 3 new columns, filled from "temperature": the table now has 12 rows '
+                          "and 4 columns.")
+    assert weather.get_column_names()[0] == "month" and len(weather) == 12
+    t = sdata.table({"name": ["  Asha", "Ben  Lee", "Chen", None]}, fast=fast)
+    t.remove_extra_spaces_in("name")
+    assert capsys.readouterr().out == 'Removed extra spaces in "name": 2 cells changed.\n'
+    assert t.get_column("name") == ["Asha", "Ben Lee", "Chen", None]
