@@ -16,6 +16,31 @@ print a one-line note with the new name. Tests: tests/test_reflex_names.py.
   averages" stay, because they say what the number is; the printed sentences still say "effect". Asking for the old
   column ("effect") says its new name. `chart.draw_forest_plot()` now reads the "95 % CI low" and "95 % CI high"
   columns next to the estimate, so `sdata.chart(table.explain(...)).draw_forest_plot(y="term")` works.
+- `table.fit_line()` gives one row per term, "(intercept)" and the x column, with fit_curve's columns ("term",
+  "estimate", "standard error", "statistic name", "statistic", "degrees of freedom", "p-value", "95 % CI low",
+  "95 % CI high", "R squared", "rows"), as `fit_curve(of_degree=1)` (statsmodels, so the intercept now has its t and
+  p-value too); before it gave one wide row ("slope", "slope 95 % CI low", "intercept" ...). The other lines
+  (test_method="theil-sen", "siegel", "standardised major axis", "major axis", "deming", "passing-bablok") give the
+  same shape, with what their parent gives; with `for_each_group_in=` there are two rows per group. `with_bends=` and
+  `changes_at=` still give one row. The printed sentences are unchanged.
+- `table.compare_averages_of([...], for_each_group_in=)` (a MANOVA) gives the one-column test's columns: "test"
+  ("MANOVA"), "what it compares", "statistic name" (Pillai's trace, Wilks' lambda, Hotelling-Lawley trace, Roy's
+  greatest root, the four rows of statsmodels), "statistic", **"approximate F"** (the F that the p-value comes from;
+  it was "F"), "degrees of freedom 1", "degrees of freedom 2", "p-value", "effect size name" and "effect size"
+  (partial eta-squared from Pillai's trace, R effectsize::eta_squared() on stats::manova(); empty with a note
+  without R). The "term" column, which only repeated the statistic name, is gone.
+- `chart.animate(over=, build_up=True)` is the new name of `keep=True` (each picture keeps the values before it), so
+  that keep= always means "which ones stay". keep= still works.
+- **how_many=** on every "how many rows" word: `keep_first_rows`, `keep_last_rows`, `keep_random_rows`,
+  `keep_biggest_rows`, `keep_smallest_rows`, `show_first_rows` and `show_last_rows` (tables and grids), as
+  `keep_first_numbers(how_many=)`. n= and rows= still work; a number without a name works as before.
+- New on numbers: `numbers.find_most_common()`, `numbers.find_summary(show=)`, `numbers.count_different_values()`
+  and `numbers.find_interval(summary=, interval=)`, the table words without "_of"/"_in" (as find_average_of became
+  find_average), with the same parents. `numbers.find_mode` and `numbers.find_range` point to them.
+- The chart show_/hide_ words come in pairs: new `show_frame()` (also `show_frame("top", "right")`, matplotlib
+  spines set_visible(True)), `show_ticks_x()`, `show_ticks_y()`, `show_colour_bar()`, `hide_small_ticks_x()`,
+  `hide_small_ticks_y()` and `hide_counts_on_colour_bar()`, so a word can be taken back without `undo()`.
+
 ### Fixed: reflex sweep, part a (2026-12-02)
 
 What a Python programmer guesses from one word now works on its sibling words too. Tests: tests/test_reflex_a.py.
