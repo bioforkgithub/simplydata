@@ -147,6 +147,67 @@ def _check_help_dir():
     assert "find_average" in dir(_numbers())
 
 
+def _check_in_table():
+    import simplydata as sdata
+
+    table = sdata.get_example("marks")
+    assert "marks" in table and "markz" not in table
+
+
+def _check_rows_and_columns():
+    import simplydata as sdata
+
+    table = sdata.get_example("marks")
+    assert list(table)[0] == table.get_row(1) and [row for row in table] == list(table)
+    assert dict(table)["marks"] == list(table.get_column("marks"))
+
+
+def _check_equal():
+    import simplydata as sdata
+
+    assert sdata.get_example("marks") == sdata.get_example("marks")
+    assert sdata.formula("x + 1") == sdata.formula("x+1")
+
+
+def _check_builtin_errors():
+    import simplydata as sdata
+
+    table = sdata.get_example("marks")
+    for call, kind in ((lambda: table.get_column("markz"), KeyError), (lambda: sdata.formula("x +* 2"), ValueError),
+                       (lambda: sdata.table(42), TypeError), (lambda: sdata.table("no_such_file.csv"), FileNotFoundError),
+                       (lambda: table.get_row(999), IndexError)):
+        with pytest.raises(kind) as caught:
+            call()
+        assert isinstance(caught.value, sdata.SimplydataError)
+
+
+def _check_python_inputs():
+    import decimal
+
+    import simplydata as sdata
+
+    days = sdata.table({"day": [datetime.date(2026, 1, 1), datetime.date(2026, 3, 1)], "rain": [4, 0]})
+    assert len(days.keep_rows_where("day", is_after=datetime.date(2026, 2, 1))) == 1
+    assert list(sdata.number_list([decimal.Decimal("1.5"), decimal.Decimal(2)])) == [1.5, 2]
+    assert list(sdata.number_list(x * x for x in range(3))) == [0, 1, 4]
+
+
+def _check_one_row_cell():
+    import simplydata as sdata
+
+    result = sdata.get_example("marks").compare_averages_of("marks", for_each_group_in="class")
+    assert result.get_cell_at("p-value") == result.get_cell_at(row=1, column="p-value")
+
+
+def _check_shape():
+    import numpy as np
+
+    import simplydata as sdata
+
+    grid = sdata.number_grid([[1, 2, 3], [4, 5, 6]])
+    assert grid.shape == (2, 3) == np.asarray(grid).shape
+
+
 HABITS = {
     "`len()` counts": _check_len,
     "`for x in numbers:`": _check_for,
@@ -158,12 +219,36 @@ HABITS = {
     "`datetime.datetime`": _check_datetime,
     "`float()`, `round()` and f-strings": _check_plain_number,
     "`help()` and `dir()`": _check_help_dir,
+    '`"marks" in table`': _check_in_table,
+    "`dict(table)`": _check_rows_and_columns,
+    "`formula == formula`": _check_equal,
+    "`except KeyError`": _check_builtin_errors,
+    "`decimal.Decimal`": _check_python_inputs,
+    '`result.get_cell_at("p-value")`': _check_one_row_cell,
+    "`grid.shape`": _check_shape,
 }
 
 
 def _habit_lines():
+    """Each habit, with the lines that continue it (indented) joined on."""
     section = PAGE.split("## Python habits that work in simplydata", 1)[1].split("```", 1)[0]
-    return [line for line in section.splitlines() if line.startswith("- ")]
+    lines = []
+    for line in section.splitlines():
+        if line.startswith("- "):
+            lines.append(line)
+        elif line.startswith("  ") and lines:
+            lines[-1] += " " + line.strip()
+    return lines
+
+
+def test_the_first_printed_line_on_the_page_is_what_the_word_prints(quiet_place):
+    import simplydata as sdata
+
+    said = PAGE.split("# prints: ", 1)[1].split("\n", 1)[0]
+    shown = io.StringIO()
+    with contextlib.redirect_stdout(shown):
+        sdata.get_example("marks").keep_rows_where("subject", is_equal_to="Maths")
+    assert shown.getvalue().splitlines()[0] == said
 
 
 def test_every_habit_on_the_page_has_a_check():

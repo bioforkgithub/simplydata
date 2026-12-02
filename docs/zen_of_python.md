@@ -192,6 +192,17 @@ Each habit below works today, and the test runs each one.
 - Python's `datetime.datetime` values go into a table as dates, so the date words work on them.
 - A single answer is a plain Python number, so `float()`, `round()` and f-strings work on it.
 - `help()` and `dir()` work on tables, on numbers and on each word.
+- `"marks" in table` asks whether the table has that column, as `in` on a dict asks about its keys.
+- `for row in table` and `list(table)` give each row as a dict (as `table.get_row` gives it), and `dict(table)`
+  gives each column as a list.
+- `table == other` gives one True or False (the answer of `table.check_if_same_as(other)`), and `formula == formula`
+  compares their text.
+- `except KeyError`, `ValueError`, `TypeError`, `FileNotFoundError` and `IndexError` catch simplydata's stops: a
+  missing column is a `KeyError`, a missing file a `FileNotFoundError`, a row that is not there an `IndexError`
+  (each is also a `sdata.SimplydataError`).
+- `datetime.date` values, `decimal.Decimal` numbers and generators work as input.
+- `result.get_cell_at("p-value")` reads the only row of a one-row result, such as a test's, without `row=`.
+- `grid.shape` gives the size as NumPy does, such as `(2, 3)`.
 
 ```python
 import array
@@ -228,6 +239,19 @@ print(f"The average is {average:.1f}")     # The average is 64.9
 
 help(table.find_average_of)
 print("find_average_of" in dir(table))     # True
+
+print("marks" in table)                    # True
+first = list(table)[0]                     # {'name': 'Asha', 'class': 'A', ...}
+columns = dict(table)                      # {'name': [...], 'class': [...], ...}
+print(table == sdata.table(Path("marks.csv")))   # True
+try:
+    table.get_column("markz")
+except KeyError as problem:
+    print(problem)                         # Column "markz" not found. Did you mean "marks"? ...
+
+result = table.compare_averages_of("marks", for_each_group_in="class")
+print(result.get_cell_at("p-value"))
+print(sdata.number_grid([[1, 2, 3], [4, 5, 6]]).shape)   # (2, 3)
 ```
 
 ## Where simplydata chooses differently, on purpose
