@@ -1021,10 +1021,10 @@ class ExactGridSteps:
 
     @friendly
     def add_rows(self, rows=None, before_row=None):
-        """Put new rows into the exact grid; at the end, or before_row=. grid.add_rows([[3, 4]], before_row=2)"""
+        """Put new rows into the exact grid; at the end, or before_row=. grid.add_rows([[3, 4]], before_row=1)"""
         return self._insert(rows, before_row, 0)
 
     @friendly
     def add_columns(self, columns=None, before_column=None):
-        """Put new columns (each list one column) into the exact grid. grid.add_columns([[9, 9]], before_column=2)"""
+        """Put new columns (each list one column) into the exact grid. grid.add_columns([[9, 9]], before_column=1)"""
         return self._insert(columns, before_column, 1)

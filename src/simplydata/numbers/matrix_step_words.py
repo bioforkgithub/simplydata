@@ -219,10 +219,10 @@ class GridWords29:
 
     @friendly
     def add_rows(self: _Same, rows=None, before_row=None) -> _Same:
-        """Put new rows into the grid, at the end or before a row. grid.add_rows([[3, 4]], before_row=2)
+        """Put new rows into the grid, at the end or before a row. grid.add_rows([[3, 4]], before_row=1)
 
         rows= the new rows, each a list with one number for each column (or another grid). Without before_row= they
-        go at the end; before_row=2 puts them just before row 2 (rows count from 0, as NumPy insert). NumPy insert(axis=0); on an
+        go at the end; before_row=1 puts them just before row 1, the second (rows count from 0, as NumPy insert). NumPy insert(axis=0); on an
         exact grid SymPy row_insert. The grid changes; undo with grid.undo(). As R rbind(), MATLAB [A(1, :); new;
         A(2:end, :)]. table.add_rows_from joins the rows of two tables.
         """
@@ -230,11 +230,11 @@ class GridWords29:
 
     @friendly
     def add_columns(self: _Same, columns=None, before_column=None) -> _Same:
-        """Put new columns into the grid, at the right or before a column. grid.add_columns([[9, 9]], before_column=2)
+        """Put new columns into the grid, at the right or before a column. grid.add_columns([[9, 9]], before_column=1)
 
         columns= the new columns, each a list with one number for each row, from the top down (or another grid,
-        whose columns go in). Without before_column= they go at the right; before_column=2 puts them just before
-        column 2. NumPy insert(axis=1); on an exact grid SymPy col_insert. The grid changes; undo with grid.undo().
+        whose columns go in). Without before_column= they go at the right; before_column=1 puts them just before
+        column 1, the second. NumPy insert(axis=1); on an exact grid SymPy col_insert. The grid changes; undo with grid.undo().
         As R cbind().
         """
         return self._insert_numbers(columns, before_column, 1)

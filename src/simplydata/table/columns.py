@@ -1704,12 +1704,13 @@ class ColumnWords:
         rules=[("marks >= 80", "top"), ("marks >= 50", "pass")].
         into_equal_groups=4 makes 4 groups with about the same number of rows each (quarters): the
         cut points are the 25th, 50th and 75th percentiles, printed in the sentence. The groups are
-        1 (the smallest values) to 4, or the names in names=. As pandas pd.qcut(marks, 4) and Polars
+        0 (the smallest values) to 3, counted from 0 as pandas pd.qcut(marks, 4, labels=False) numbers them, or
+        the names in names=. As pandas pd.qcut(marks, 4) and Polars
         qcut(4); a value on a cut point goes into the lower group, as both do.
           table.add_group_column("quarter", from_column="marks", into_equal_groups=4)
         into_equal_steps=4 cuts the range of the values into 4 steps of the same width instead (pandas
         pd.cut(marks, 4), Polars cut with those edges): the edges are printed, and a value on an edge goes into the
-        lower group, as pandas does. The groups are 1 to 4, or the names in names=:
+        lower group, as pandas does. The groups are 0 to 3 (pandas labels=False), or the names in names=:
           table.add_group_column("band", from_column="marks", into_equal_steps=4)
         """
         step = "add_group_column"
@@ -1766,7 +1767,7 @@ class ColumnWords:
         return self._put_column(name, expr, f'add group column "{name}" from {from_column} (cut at {list(cut_at)})')
 
     def _equal_groups(self, name, from_column, n, names, same_width=False):
-        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 1..n or names=.
+        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 0..n-1 or names=.
         same_width=True: into_equal_steps=n, pandas pd.cut(x, n), steps of the same width."""
         step = "add_group_column"
         option = "into_equal_steps" if same_width else "into_equal_groups"
@@ -1787,7 +1788,7 @@ class ColumnWords:
         filled = int(len(values) - self._frame[from_column].null_count())
         if filled < n:
             raise SimplydataError(f'"{from_column}" has {filled} filled cells, too few for {n} groups.')
-        labels = list(names) if names is not None else list(range(1, n + 1))
+        labels = list(names) if names is not None else list(range(n))  # pandas labels=False: from 0
         # one parent for both engines: pandas qcut (Polars qcut makes empty groups where pandas refuses, and its
         # replacement bin_quantiles cuts at data values), so a Polars table gets the very same groups and cut points
         import pandas as pd

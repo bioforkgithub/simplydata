@@ -3256,10 +3256,10 @@ BASIS["table.check_model_of test_method=\"bayesian\""] = _b(
 
 # ---- Phase U1: the starting, table and number words that got an underneath entry (data handling, not methods)
 BASIS["table.show_first_rows"] = _b(
-    "Rows numbered from 1, the way people count; only the display changes.",
-    "as_pandas() gives the table with pandas' own row labels (from 0).",
-    "Showing data, not a statistical method: numbering from 1 matches the row numbers the other position words "
-    "use (keep_rows_by_position, remove_rows_by_position).", (), "P5", "", "convention")
+    "Rows numbered from 0, as Python and pandas count; only the display changes.",
+    "as_pandas() gives the table with pandas' own row labels (also from 0).",
+    "Showing data, not a statistical method: numbering from 0 matches the positions the position words take "
+    "(keep_rows_by_position, remove_rows_by_position) and Python's own counting.", (), "P5", "", "convention")
 BASIS["table.describe_columns"] = _b(
     "Number columns get smallest, biggest and average; text columns the number of different values; empty cells "
     "(also blank text) are counted and left out; numbers are shown rounded to 2 decimals.",
@@ -3272,9 +3272,10 @@ BASIS["table.sort_by"] = _b(
     "Data preparation, not a statistical method: a stable sort makes the result the same every time, and empty "
     "cells last keeps them out of the way, as R order() does by default.", (), "P3", "", "convention")
 BASIS["table.keep_rows_by_position"] = _b(
-    "Positions counted from 1, both ends kept.",
+    "Positions counted from 0, as in Python; a run with to= keeps both ends; -1 is the last row.",
     "step= for every n-th row, a list for chosen rows, to=\"last\".",
-    "Data preparation: counting from 1 with both ends kept is how people (and R) say \"rows 10 to 20\".", (),
+    "Data preparation: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01). A run keeps both ends because \"rows 10 to 20\" means both, and to=\"last\" "
+    "goes to the end.", (),
     "P5", "", "convention")
 BASIS["table.fill_empty_cells_in"] = _b(
     "Fill with the value asked for: the average or median of the filled cells, the value above or below, or a "
@@ -3651,7 +3652,7 @@ BASIS["dist.turn_into_table"] = _b(
 # ---- Phase U3, batch 7: time series, cycles, waves and systems
 BASIS["nums.find_each_dip_that"] = _b(
     "Every local minimum: SciPy signal.find_peaks on minus the numbers (as R pracma::findpeaks(-x) for dips without "
-    "flat bottoms); positions from 1, widths halfway down each dip.",
+    "flat bottoms); positions from 0, as SciPy gives them, widths halfway down each dip.",
     "is_at_most=, apart=, stands_out_by=, wide_at_least=, time_step=.",
     "A dip is a peak turned upside down, so the same neutral start as find_each_peak_that: no threshold unless you "
     "give one. These are SciPy's definitions.", (), "P3", "", "convention")
@@ -4045,9 +4046,10 @@ BASIS["nums.show_last_numbers"] = _b(
     "Showing results: the same look as show(); 0 shows none.", (), "P5", "how_many= must be a whole number.",
     "starting value")
 BASIS["nums.get_number_at"] = _b(
-    "Positions count from 1; \"last\" is the last number.", "None: Python's [ ] is not used on simplydata numbers.",
-    "People count from 1, and so do charts' x axes and R; counting from 0 is a frequent beginner's error.", (), "P5",
-    "A position outside 1 to the count stops with a message that gives the count.", "convention")
+    "Positions count from 0, as in Python; -1 and \"last\" are the last number.",
+    "numbers[0], numbers[-1] and numbers[1:3] work as on a Python list.",
+    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5",
+    "A position outside -count to count - 1 stops with an IndexError that gives the count.", "convention")
 BASIS["nums.count"] = _b(
     "How many places there are, empty values included.",
     "count() minus count_empty_numbers() for the filled ones.",
@@ -4097,11 +4099,11 @@ BASIS["nums.remove_duplicate_numbers"] = _b(
     "The same as pandas duplicated(keep=\"first\"): the order of the list is kept, where np.unique sorts.", (),
     "P3", "", "convention")
 BASIS["nums.keep_numbers_by_position"] = _b(
-    "Positions count from 1 and both ends are kept.", "to=, step= or a list of positions.",
-    "People count from 1 and say \"2 to 4\" for three numbers, as R's 2:4 does.", (), "P5",
+    "Positions count from 0, as in Python, and a run with to= keeps both ends.", "to=, step= or a list of positions.",
+    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01). A run keeps both ends because people say \"2 to 4\" for three numbers.", (), "P5",
     "Positions outside the list stop with a message; to= past the end is cut, with a note.", "convention")
 BASIS["nums.remove_numbers_by_position"] = _b(
-    "Positions count from 1 and both ends go.", "to=, step=, a list of positions or \"last\".",
+    "Positions count from 0, as in Python, and both ends of a run go.", "to=, step=, a list of positions or \"last\".",
     "The same positions as keep_numbers_by_position.", (), "P5", "Removing every number is refused.",
     "convention")
 BASIS["nums.replace_each_number_that"] = _b(
@@ -4151,33 +4153,34 @@ BASIS["grid.show_last_rows"] = _b(
     "The last 5 rows, with commas, none hidden.", "rows= any whole number.",
     "Showing results: the same look as show().", (), "P5", "rows= must be a whole number.", "starting value")
 BASIS["grid.get_number_at"] = _b(
-    "Rows and columns count from 1; \"last\" is the last one.", "None: Python's [ ] is not used on grids.",
-    "As numbers.get_number_at: people count from 1, and so does R.", (), "P5",
+    "Rows and columns count from 0, as in Python and NumPy; -1 and \"last\" are the last one.",
+    "grid[0, 1] works as NumPy's indexing.",
+    "As numbers.get_number_at: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5",
     "A row or column outside the grid stops with a message.", "convention")
 BASIS["grid.get_row"] = _b(
-    "Rows count from 1; the row comes back as new numbers (a copy).", "\"last\" for the bottom row.",
+    "Rows count from 0, as in Python; the row comes back as new numbers (a copy).", "-1 or \"last\" for the bottom row.",
     "As numbers.get_number_at; a copy means a later step on the row never changes the grid.", (), "P5",
     "A row outside the grid stops with a message.", "convention")
 BASIS["grid.get_column"] = _b(
-    "Columns count from 1 at the left; the column comes back as new numbers (a copy).",
+    "Columns count from 0 at the left, as in Python; the column comes back as new numbers (a copy).",
     "\"last\" for the right-hand column.",
     "As grid.get_row.", (), "P5", "A column outside the grid stops with a message.", "convention")
 BASIS["grid.get_all_numbers"] = _b(
     "Row by row (NumPy's order \"C\").", "swap_rows_and_columns() first for column by column.",
     "The same order as make_number_grid fills, so the two undo each other.", (), "P3", "", "convention")
 BASIS["grid.keep_rows_by_position"] = _b(
-    "Rows count from 1 and both ends are kept; the result stays a grid.", "to=, step= or a list of rows.",
+    "Rows count from 0 and a run keeps both ends; the result stays a grid.", "to=, step= or a list of rows.",
     "As numbers.keep_numbers_by_position.", (), "P5", "Value conditions are refused: rows are chosen by place.",
     "convention")
 BASIS["grid.keep_columns_by_position"] = _b(
-    "Columns count from 1 at the left and both ends are kept.", "to=, step= or a list of columns.",
+    "Columns count from 0 at the left and a run keeps both ends.", "to=, step= or a list of columns.",
     "As numbers.keep_numbers_by_position.", (), "P5", "Value conditions are refused: columns are chosen by place.",
     "convention")
 BASIS["grid.remove_rows_by_position"] = _b(
-    "Rows count from 1.", "to=, step= or a list of rows.", "As grid.keep_rows_by_position.", (), "P5",
+    "Rows count from 0.", "to=, step= or a list of rows.", "As grid.keep_rows_by_position.", (), "P5",
     "Removing every row is refused.", "convention")
 BASIS["grid.remove_columns_by_position"] = _b(
-    "Columns count from 1 at the left.", "to=, step= or a list of columns.", "As grid.keep_columns_by_position.",
+    "Columns count from 0 at the left.", "to=, step= or a list of columns.", "As grid.keep_columns_by_position.",
     (), "P5", "Removing every column is refused.", "convention")
 BASIS["grid.replace_each_number_that"] = _b(
     "Numbers are changed where they are, so the grid keeps its rows and columns; an empty value matches no "
@@ -4191,8 +4194,8 @@ BASIS["nums.turn_into_table"] = _b(
     "A plain name that says what the column holds when nothing else is known.", (), "P5",
     "name= must be text.", "starting value")
 BASIS["nums.start_chart"] = _b(
-    "The numbers become a table with one column called \"value\" (a grid: columns \"1\", \"2\" ... and rows "
-    "numbered from 1).", "turn_into_table(name=) first, then sdata.chart(), for another column name.",
+    "The numbers become a table with one column called \"value\" (a grid: columns \"0\", \"1\" ... and rows "
+    "numbered from 0, as pandas DataFrame(grid)).", "turn_into_table(name=) first, then sdata.chart(), for another column name.",
     "The chart words name columns, so the numbers need a column name; the same as turn_into_table().", (), "P5",
     "", "starting value")
 BASIS["nums.save"] = _b(
@@ -4207,32 +4210,32 @@ BASIS["nums.as_numpy"] = _b(
     "convention")
 # ---- Phase U3, batch 3: table words
 BASIS["table.show_last_rows"] = _b(
-    "Each row numbered with its place in the whole table, counted from 1; only the display changes.",
+    "Each row numbered with its place in the whole table, counted from 0 as in Python; only the display changes.",
     "show_first_rows(), show(rows=).",
     "Showing data, not a statistical method: the numbers are the ones keep_rows_by_position() and "
     "remove_rows_by_position() take.", (), "P5", "", "convention")
 BASIS["table.show"] = _b(
-    "Every row and column (up to 1,000 rows), numbered from 1.",
+    "Every row and column (up to 1,000 rows), numbered from 0.",
     "rows= for the first rows only.",
     "Showing data: pandas hides the middle of a long table behind \"...\"; a beginner who asks to see the table "
     "wants to see it. The limit keeps a huge table from flooding the screen, and a line says how to see more.",
     (), "P5", "A table of more than 1,000 rows shows its first 1,000 and says so.", "starting value")
 BASIS["table.get_row"] = _b(
-    "Rows counted from 1; empty cells become None, the same on both engines.",
+    "Rows counted from 0, as in Python; empty cells become None, the same on both engines.",
     "get_row(\"last\").",
-    "Data handling: counting from 1 matches the other position words, and None is Python's own word for "
+    "Data handling: counting from 0 is Python's own counting, and None is Python's own word for "
     "nothing, where pandas would give nan.", (), "P5", "", "convention")
 BASIS["table.get_cell_at"] = _b(
-    "Rows counted from 1, the column by name; an empty cell gives None with a note.",
+    "Rows counted from 0, as in Python, the column by name; an empty cell gives None with a note.",
     "row=\"last\".",
-    "Data handling: counting from 1 matches the other position words.", (), "P5", "", "convention")
+    "Data handling: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5", "", "convention")
 BASIS["table.keep_columns_by_position"] = _b(
-    "Columns counted from 1 at the left, both ends kept.",
+    "Columns counted from 0 at the left, as in Python; a run keeps both ends.",
     "\"last\", step=, a list of positions.",
-    "Data preparation: \"columns 1 to 3\" means three columns, as people (and R) say it.", (), "P5",
+    "Data preparation: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01). \"columns 0 to 2\" means three columns.", (), "P5",
     "simplydata names the columns it kept.", "convention")
 BASIS["table.remove_columns_by_position"] = _b(
-    "Columns counted from 1 at the left, both ends removed.",
+    "Columns counted from 0 at the left, both ends of a run removed.",
     "\"last\", step=, a list of positions.",
     "Data preparation: the same counting as keep_columns_by_position().", (), "P5",
     "Removing every column is refused; the removed columns are named.", "convention")
@@ -4243,7 +4246,7 @@ BASIS["table.remove_rows_where"] = _b(
     "it; pandas behaves so, and Polars is made to agree.", (), "P3",
     "The sentence says how many rows were removed.", "convention")
 BASIS["table.remove_rows_by_position"] = _b(
-    "Rows counted from 1; a run keeps both ends.",
+    "Rows counted from 0, as in Python; a run keeps both ends.",
     "step=, to=, a list of positions.",
     "Data preparation: the numbers are the ones show_first_rows() and show_rows_with_outliers() print.", (),
     "P5", "Removing every row is refused.", "convention")
@@ -4473,7 +4476,7 @@ BASIS["table.remove_columns_that_are_all_empty"] = _b(
     "A table whose every cell is empty is refused; the sentence names the columns that went.", "convention")
 BASIS["table.show_duplicate_rows"] = _b(
     "Every copy is shown, the first one too (pandas duplicated(keep=False), Polars is_duplicated()), with its row "
-    "number counted from 1; two empty cells count as the same; the table does not change.",
+    "number counted from 0; two empty cells count as the same; the table does not change.",
     "columns= to compare only some columns; remove_duplicate_rows(keep=) to remove them.",
     "Data preparation: looking at the repeats before removing them shows whether they are true repeats (pasted "
     "twice) or different measurements that share a key.", (), "P5",
@@ -4507,10 +4510,10 @@ BASIS["table.add_running_column"] = _b(
     "leaves the cell empty; simplydata treats every show= the same way.", (), "P5",
     "Number columns only (any column for count).", "convention")
 BASIS["table.add_row_number_column"] = _b(
-    "Numbers start at 1, as table.show() counts, in the order of sorted_by=, while the rows keep their place (pandas "
-    "cumcount() + 1, Polars int_range(1, len + 1).over()).",
+    "Numbers start at 0, as Python's enumerate and table.show() count, in the order of sorted_by=, while the rows "
+    "keep their place (pandas cumcount(), Polars int_range(0, len).over()).",
     "for_each_group_in= to start again in each group.",
-    "Learners count from 1, and every position word of simplydata counts from 1.", (), "P5", "", "convention")
+    "Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5", "", "convention")
 BASIS["table.keep_groups_where"] = _b(
     "Whole groups stay or go, in their places; empty cells are left out of each summary; a group whose summary "
     "cannot be worked out is left out (pandas groupby().filter(), Polars filter(... .over())).",
@@ -4607,10 +4610,10 @@ BASIS["table.add_column counted_in="] = _b(
     "Data preparation: the same rule as the whole days simplydata already counts, so a unit never changes how the "
     "count is cut.", (), "P5", "Two date columns only.", "convention")
 BASIS["table.add_group_column into_equal_groups="] = _b(
-    "Groups numbered 1 (the smallest values) to n, cut at the percentiles of the data (pandas qcut, Polars qcut); a "
+    "Groups numbered 0 (the smallest values) to n - 1 (pandas labels=False), cut at the percentiles of the data (pandas qcut, Polars qcut); a "
     "value on a cut goes into the lower group; the cut points are printed.",
     "names= for names of your own; cut_at= for cut points of your own.",
-    "Learners count from 1, as every position word of simplydata does (pandas labels=False counts from 0).", (),
+    "Groups count from 0, as pandas qcut(labels=False) and every position in simplydata do.", (),
     "P5", "Too many equal values for n groups is refused with a plain sentence.", "convention")
 BASIS["table.turn_into_text written_like="] = _b(
     "An example date is turned into strftime codes by a fixed table of its parts: the four-digit year, the number "
@@ -4852,10 +4855,10 @@ BASIS["nums.take_sin"] = _b(
     "Radians keep the printed NumPy line exactly the same as the word (owner decision 2026-11-25); the sentence "
     "says which unit was used every time.", (), "P3", "degrees= is True or False.", "convention")
 BASIS["nums.find_where_biggest"] = _b(
-    "The position counted from 1 (NumPy's index plus 1); empty values skipped (np.nanargmax); on a tie, the first.",
+    "The position counted from 0, NumPy's own index; empty values skipped (np.nanargmax); on a tie, the first.",
     "over= for one position along a direction of a grid or block.",
-    "Positions count from 1 everywhere in simplydata (approved 2026-11-14); the sentence gives the NumPy index too, "
-    "so the bridge to NumPy is exact.", (), "P5", "All-empty numbers are refused.", "convention")
+    "Positions count from 0 everywhere in simplydata, as in Python and NumPy (owner's decision 2026-12-01), so "
+    "numbers[position] is the number found.", (), "P5", "All-empty numbers are refused.", "convention")
 BASIS["block.find_average"] = _b(
     "over= names the directions that go and in_each= the ones kept; empty values are skipped (np.nanmean).",
     "over=[...] for several; no option for one number for the whole block.",
@@ -5047,18 +5050,18 @@ BASIS["nums.take_cosine_transform"] = _b(
     "sum of squares, so the sizes can be compared with the numbers.", ("ahmed1974",), "P3",
     "Empty values are refused.", "published")
 BASIS["grid.get_numbers_at_pairs"] = _b(
-    "Positions count from 1, as everywhere in simplydata; 1 is taken off for NumPy's indexing.",
+    "Positions count from 0, as everywhere in simplydata and in NumPy's indexing.",
     "keep_rows_by_position then keep_columns_by_position for the rectangle of the rows and columns.",
-    "One way of counting in every word; the sentence gives NumPy's own positions too.", (), "P5",
+    "One way of counting in every word, the same as NumPy's.", (), "P5",
     "Whole numbers inside the grid, as many rows as columns.", "convention")
 BASIS["grid.get_numbers_from_each_row_at"] = _b(
-    "Positions count from 1, as everywhere in simplydata; 1 is taken off for NumPy's take_along_axis.",
+    "Positions count from 0, as everywhere in simplydata and in NumPy's take_along_axis.",
     "A list (one position for each row) or a grid (several).",
     "One way of counting in every word.", (), "P5", "Whole numbers inside the grid, one row of positions for each "
     "row.", "convention")
 BASIS["grid.find_each_patch_that"] = _b(
     "Cells that share a side touch (SciPy ndimage.label's own default); the centre of a patch counts each cell the "
-    "same, from 1.",
+    "same, from 0.",
     "touching=\"corners\" lets a shared corner count too.",
     "Side-touching (4-connectivity) is the default of SciPy label and of image analysis; an unweighted centre is "
     "where the patch lies, whatever its values.", (), "P3", "Empty cells are never in a patch.", "convention")
@@ -5227,7 +5230,7 @@ BASIS["grid.break_down"] = _b(
 BASIS["grid.break_down test_method="] = _b(
     "Each method is SciPy linalg's own call with its own defaults: lu gives grid = P L U, cholesky the upper triangle "
     "(as R chol() and MATLAB chol), schur the real form; qr is the short (economic) form, as R qr(); ldl's row order "
-    "counts from 1, as every position in simplydata.",
+    "counts from 0, as every position in simplydata and SciPy.",
     "Without test_method=: the singular value decomposition.",
     "SciPy's defaults are LAPACK's (Anderson et al. 1999), which R and MATLAB also call, so the parts agree with "
     "theirs up to the signs of columns where a decomposition leaves them free.", ("anderson1999",), "P3",
@@ -5236,7 +5239,7 @@ BASIS["grid.break_down test_method="] = _b(
 
 # ---- Families for 100 %, batches 19-21 (approved by Manish 2026-11-28, plan sections 2.8 and 2.9): matrices of
 # scipy.linalg, grids as pictures (SciPy ndimage, scipy.signal's 2-D names) and points (SciPy spatial). Each choice is
-# SciPy's own default or a plain reading of positions from 1; no study fixes them, so they are conventions.
+# SciPy's own default or a plain reading of positions from 0; no study fixes them, so they are conventions.
 _SCIPY_OWN = ("SciPy's own default, so the numbers agree with SciPy (and with R and MATLAB, which call the same "
               "routines).")
 BASIS["grid.take_matrix_function power="] = _b(
@@ -5302,9 +5305,10 @@ BASIS["grid.smooth test_method=\"smallest\""] = _b(
     "Without over=: a square window (minimum_filter).", _SCIPY_OWN, (), "P3", "An odd window of at least 3 cells.",
     "convention")
 BASIS["grid.smooth test_method=\"rank\""] = _b(
-    "rank= counts from 1 in the sorted window (SciPy's rank from 0).",
+    "rank= counts from 0 in the sorted window, as SciPy's rank does; -1 is the biggest.",
     "test_method=\"percentile\" with percentile= for a share of the window.",
-    "Positions count from 1 everywhere in simplydata.", (), "P5", "rank= from 1 to the number of cells in the window.",
+    "Positions count from 0 everywhere in simplydata, as in Python and SciPy.", (), "P5",
+    "rank= from 0 to the number of cells in the window minus 1 (or negative, from the end).",
     "starting value")
 BASIS["grid.smooth test_method=\"fourier gaussian\""] = _b(
     "The smoothing is done in the frequencies (NumPy fft2, then the real part of ifft2), so the picture wraps round "
@@ -5340,7 +5344,7 @@ BASIS["grid.change_patch_shapes how=\"grow\" on numbers"] = _b(
     "by= cells by SciPy iterate_structure, as the footprint of grey_dilation and the others.",
     "A condition (is_above= ...) works on patches instead.", _SCIPY_OWN, (), "P3", "No empty cells.", "convention")
 BASIS["grid.find_each_patch_that show="] = _b(
-    "Positions count from 1; the standard deviation and variance have n in the bottom (SciPy ndimage, as NumPy).",
+    "Positions count from 0; the standard deviation and variance have n in the bottom (SciPy ndimage, as NumPy).",
     "table.find_summary_of on the cells of one patch for the sample standard deviation.", _SCIPY_OWN, (), "P5",
     "show= values from the list; bins= with \"counts in bins\" only.", "convention")
 BASIS["grid.find_distance_to_nearest"] = _b(
@@ -5349,7 +5353,7 @@ BASIS["grid.find_distance_to_nearest"] = _b(
     "test_method=\"city block\", \"chessboard\" or \"brute force\"; cell_size= for cells that are not squares of size "
     "1.", _SCIPY_OWN, (), "P3", "At least one cell meets the condition.", "convention")
 BASIS["grid.split_touching_patches"] = _b(
-    "Each starting point (from 1) gets its own patch number, in the order given; the neighbours touch by their sides.",
+    "Each starting point (positions from 0) gets its own patch number, in the order given; the neighbours touch by their sides.",
     "touching=\"corners\".", "SciPy watershed_ift with the markers in the order given.", (), "P5",
     "Whole numbers from 0 to 65535 (grey levels).", "starting value")
 BASIS["grid.move_and_stretch_by"] = _b(
@@ -5358,8 +5362,8 @@ BASIS["grid.move_and_stretch_by"] = _b(
     "Straight lines never overshoot the numbers; empty cells say plainly where the old grid ended (as grid.rotate).",
     (), "P5", "matrix= is a 2 x 2 grid; no empty cells.", "starting value")
 BASIS["grid.move_and_stretch_by formulas="] = _b(
-    "The formulas' row and column count from 1, as every position in simplydata.",
-    "matrix= and shift= for straight-line moves.", "Positions count from 1 everywhere in simplydata.", (), "P5",
+    "The formulas' row and column count from 0, as every position in simplydata and SciPy.",
+    "matrix= and shift= for straight-line moves.", "Positions count from 0 everywhere in simplydata, as in Python.", (), "P5",
     "Formulas of row and column only.", "starting value")
 BASIS["grid.move_and_stretch_by test_method=\"fourier\""] = _b(
     "shift= says where each new cell takes its number from, as for matrix= (SciPy affine_transform's offset), so "
@@ -5367,12 +5371,12 @@ BASIS["grid.move_and_stretch_by test_method=\"fourier\""] = _b(
     "test_method=\"linear\" without wrapping round.", "One meaning of shift= for every test_method=.", (), "P5",
     "shift= alone.", "starting value")
 BASIS["table.find_triangles_between_points"] = _b(
-    "The Delaunay triangles of SciPy spatial.Delaunay (Qhull); the corners are the table's rows, counted from 1.",
+    "The Delaunay triangles of SciPy spatial.Delaunay (Qhull); the corners are the table's rows, counted from 0.",
     "containing= gives the triangle that holds each of some points.", _SCIPY_OWN, (), "P3",
     "At least 3 points not on one straight line; rows with an empty cell are left out.", "convention")
 BASIS["table.find_triangles_between_points containing="] = _b(
-    "The triangle numbers count from 1; a point outside every triangle is empty.",
-    "Without containing=: every triangle.", "Positions count from 1 everywhere in simplydata.", (), "P5",
+    "The triangle numbers count from 0, as SciPy's find_simplex; a point outside every triangle is empty.",
+    "Without containing=: every triangle.", "Positions count from 0 everywhere in simplydata, as in Python.", (), "P5",
     "As many numbers for x as for y.", "starting value")
 BASIS["table.find_regions_around_points"] = _b(
     "A region that reaches out without end is open and has no area; a closed region is convex, so SciPy ConvexHull "
@@ -5445,13 +5449,13 @@ BASIS["table.check_if_sorted_by"] = _b(
     "named.", (), "P3", "biggest_first= is True or False; groups in their own order are read in that order.",
     "convention")
 BASIS["table.add_run_number_column"] = _b(
-    "The number goes up by one each time the value changes, counted from 1 within each group (Polars rle_id() plus "
-    "1); empty cells next to each other are one run, as Polars counts them; the runs follow sorted_by=, but the rows "
+    "The number goes up by one each time the value changes, counted from 0 within each group (Polars rle_id()"
+    "); empty cells next to each other are one run, as Polars counts them; the runs follow sorted_by=, but the rows "
     "keep their place in the table.",
     "Without for_each_group_in= the whole table is one run of numbers; count_rows(for_each_group_in=[group, name]) "
     "then gives the length of each run (Polars rle()).",
-    "Data handling: counting from 1 matches every position in simplydata; the runs are Polars rle_id()'s and pandas "
-    "(s != s.shift()).cumsum()'s.", (), "P3", "", "convention")
+    "Data handling: counting from 0 matches every position in simplydata and Python; the runs are Polars "
+    "rle_id()'s and pandas (s != s.shift()).cumsum() - 1.", (), "P3", "", "convention")
 BASIS["table.turn_into_title_case"] = _b(
     "Each word starts with a capital and its other letters become small; a new word starts after anything that is "
     "not a letter (\"o'neil\" becomes \"O'Neil\"), pandas str.title() on both engines.",
@@ -5513,11 +5517,11 @@ BASIS["table.add_column_with_part_of_text every_match="] = _b(
     "\";\" is simplydata's own starting value.", (), "P5",
     "Goes with matches_pattern=; no capturing brackets ( ) in the pattern.", "starting value")
 BASIS["table.add_column_with_part_of_text position_of="] = _b(
-    "Where the piece starts, counted from 1, and an empty cell where it is not found (pandas str.find plus 1, which "
-    "gives -1); characters are counted on both engines (Polars str.find counts bytes).",
+    "Where the piece starts, counted from 0 as Python's str.find, and an empty cell where it is not found (pandas "
+    "str.find gives -1 there); characters are counted on both engines (Polars str.find counts bytes).",
     "There is no other way to count here; capital letters matter.",
-    "Data handling: counting from 1 matches every position in simplydata, and an empty cell cannot be mistaken for "
-    "a position.", (), "P5", "A piece of text in quotes, not empty.", "convention")
+    "Data handling: counting from 0 matches every position in simplydata and Python, and an empty cell cannot be "
+    "mistaken for a position (-1 would be read as the last).", (), "P5", "A piece of text in quotes, not empty.", "convention")
 BASIS['table.add_column_with_part_of_date part="is month start"'] = _b(
     "True on the first day of a month, worked out by Polars on both engines; an empty date gives an empty cell "
     "(pandas dt.is_month_start gives False).",
@@ -5989,7 +5993,7 @@ BASIS["dist.take_function"] = _b(
 BASIS['dist.take_function "order statistic"'] = _b(
     "rank=1 is the smallest of out_of= values drawn (SciPy stats.order_statistic's r= and n=).",
     "rank=out_of for the biggest.",
-    "Positions count from 1 everywhere in simplydata, as SciPy's r= also does.", (), "P5",
+    "rank= is the order statistic's rank as SciPy's r= counts it (1 the smallest): a rank, not a position.", (), "P5",
     "Whole numbers with 1 <= rank <= out_of.", "convention")
 BASIS["sdata.find_parameter_that_gives"] = _b(
     "The one parameter left out is found with scipy.special's inverse function for it (stdtridf, bdtri, "
@@ -6194,11 +6198,11 @@ BASIS["table.fit_curve always="] = _b(
 # ---- find_best_pairing
 BASIS["sdata.find_best_pairing"] = _b(
     "The exact answer of the linear assignment problem: SciPy optimize.linear_sum_assignment (the shortest "
-    "augmenting path of Crouse 2016), as R lpSolve::lp.assign(); rows and columns named 1, 2, 3 ... (or by the "
+    "augmenting path of Crouse 2016), as R lpSolve::lp.assign(); rows and columns named 0, 1, 2 ... (or by the "
     "table's names), not counted from 0.",
     "aim_for=\"biggest total\" for scores instead of costs; with_distances= for the quadratic assignment problem.",
     "The assignment problem has an exact answer that is quick to find, so no approximate method is needed; Crouse "
-    "2016 describes the algorithm SciPy uses. Positions count from 1 everywhere in simplydata.",
+    "2016 describes the algorithm SciPy uses. Rows and columns without names are named by their positions from 0.",
     ("crouse2016",), "P3",
     "Empty cells are pairs that are not allowed, and a grid where they leave no full pairing is refused; infinite "
     "numbers are refused; rows or columns left free are said; test_method= is refused without with_distances=.",
@@ -6613,13 +6617,13 @@ BASIS["grid.break_down test_method=\"two diagonals\""] = _b(
 BASIS["grid.add_rows"] = _b(
     "Without before_row=, the new rows go at the end (NumPy insert at the last position; SymPy row_insert on an "
     "exact grid); whole numbers become decimals when a decimal comes in.",
-    "before_row=2 puts them just before row 2.",
+    "before_row=1 puts them just before row 1, the second.",
     "Adding at the end is what R rbind() does; NumPy insert would cut a decimal put into whole numbers, so the grid "
     "takes a type that holds both.", (), "P5", "Each new row has one cell for each column.", "starting value")
 BASIS["grid.add_columns"] = _b(
     "Without before_column=, the new columns go at the right; each inner list is one column, from the top down "
     "(another grid gives its columns).",
-    "before_column=2 puts them just before column 2.",
+    "before_column=1 puts them just before column 1, the second (counting from 0).",
     "Adding at the right is what R cbind() does; a list per column matches how a column is read.", (), "P5",
     "Each new column has one cell for each row.", "starting value")
 
