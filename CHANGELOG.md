@@ -40,6 +40,9 @@ What a Python programmer guesses from one word now works on its sibling words to
   no longer renames the value column: `"marks"`, `"marks 95 % CI low"`, `"marks 95 % CI high"` (the level follows
   `interval=`), with or without `for_each_group_in=`, so the next word in a chain finds `"marks"`. Owner's decision
   2026-12-02 (rank 26).
+- `count_different_values_in("name", for_each_group_in="class")` gives the count of each group under the
+  column's own name (`["class", "name"]`, was `"different values"`), as `find_average_of` keeps `"marks"` and pandas
+  `groupby()[column].nunique()`. Owner's decision 2026-12-02 (rank 34).
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

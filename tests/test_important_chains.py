@@ -701,16 +701,16 @@ def test_several_measures_per_group_then_sort_then_top_rows(name, engine):
 
 @pytest.mark.parametrize("name, engine", [
     pytest.param(n, e, id=chain_id(n, f'count_different_values_in(per {TABLES[n]["group"]})',
-                                   'sort_by("different values", biggest_first)', e))
+                                   f'sort_by("{ {"marks": "name", "school": "pupil"}[n]}", biggest_first)', e))
     for n in ("marks", "school") for e in ENGINES])
 def test_count_different_values_per_group_then_sort(name, engine):
     group = TABLES[name]["group"]
     column = {"marks": "name", "school": "pupil"}[name]
     got = start(name, engine).count_different_values_in(column, for_each_group_in=group) \
-        .sort_by("different values", biggest_first=True)
-    want = example(name).groupby(group)[column].nunique().rename("different values").reset_index() \
-        .sort_values("different values", ascending=False, kind="stable")
-    same_summary(got, want, [group], "different values")
+        .sort_by(column, biggest_first=True)  # owner, 2026-12-02, rank 34: the count keeps the column's name
+    want = example(name).groupby(group)[column].nunique().reset_index() \
+        .sort_values(column, ascending=False, kind="stable")
+    same_summary(got, want, [group], column)
 
 
 # ================================================================ 10. a part of a date -> group -> summarise

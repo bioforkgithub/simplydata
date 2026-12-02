@@ -296,3 +296,20 @@ def test_interval_keeps_the_plain_column_name(fast, word, args, pandas_way):
     assert list(whole.columns) == ["marks", "marks 90 % CI low", "marks 90 % CI high", "count"]
     assert grouped["marks"].tolist() == pytest.approx(pandas_way(frame.groupby("class")["marks"]).tolist(), rel=1e-12)
     assert whole["marks"][0] == pytest.approx(pandas_way(frame["marks"]), rel=1e-12)
+
+
+# ---------------------------------------------------------------- rank 34: count_different_values_in keeps the name
+# owner's decision 2026-12-02 (rank 34): the count of each group is under the column's own name, as find_average_of
+# keeps "marks" and pandas groupby()[column].nunique().reset_index()
+@pytest.mark.parametrize("fast", ENGINES)
+def test_count_different_values_in_keeps_the_column_name(fast, capsys):
+    table = _marks(fast)
+    capsys.readouterr()
+    got = table.count_different_values_in("name", for_each_group_in="class").as_pandas()
+    assert 'The column "name" now holds the number of different values in each group.' in capsys.readouterr().out
+    want = _marks().as_pandas().groupby("class")["name"].nunique().reset_index()
+    assert list(got.columns) == list(want.columns) == ["class", "name"]
+    assert got["name"].tolist() == want["name"].tolist()
+    with sdata.hide_answer_lines():
+        chained = table.count_different_values_in("name", for_each_group_in="class").sort_by("name")
+    assert chained.as_pandas()["name"].tolist() == sorted(want["name"].tolist())

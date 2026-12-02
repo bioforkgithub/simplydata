@@ -256,7 +256,7 @@ def test_every_on_other_words(engine, daily):
     summary = frame(t.find_summary_of("sold", for_each_group_in="date", every="month", show=["median"])).dropna(subset=["date"])
     np.testing.assert_allclose(summary["median"], kept.groupby(months)["sold"].median())
     different = frame(t.count_different_values_in("sold", for_each_group_in="date", every="month")).dropna()
-    assert different["different values"].tolist() == kept.groupby(months)["sold"].nunique().tolist()
+    assert different["sold"].tolist() == kept.groupby(months)["sold"].nunique().tolist()  # owner, 2026-12-02, rank 34
     share = frame(t.find_percent_of_rows_where("sold", is_above=25, for_each_group_in="date", every="month")).dropna()
     np.testing.assert_allclose(share["percent"], kept.groupby(months)["sold"].apply(lambda s: (s > 25).mean() * 100))
 
@@ -404,9 +404,9 @@ def test_count_different_values_matches_nunique(engine, gappy, capsys):
     assert out.splitlines() == ['Note: 2 empty cells in "name" were not counted.', '"name" has 6 different values.']
     got = frame(t.count_different_values_in("name", for_each_group_in="class"))
     want = cleaned.groupby(gappy["class"], dropna=False).nunique()
-    assert got["different values"].tolist() == [2, 1, 1, 1, 1] == [want["A"], want["B"], want["C"], want["D"],
+    assert got["name"].tolist() == [2, 1, 1, 1, 1] == [want["A"], want["B"], want["C"], want["D"],
                                                                     want[np.nan]]
-    assert frame(t.count_different_values_in("marks", for_each_group_in="subject"))["different values"].tolist() == [2, 5]
+    assert frame(t.count_different_values_in("marks", for_each_group_in="subject"))["marks"].tolist() == [2, 5]
     assert gappy.groupby("subject")["marks"].nunique().tolist() == [2, 5]
     unchanged(t, before)
     with pytest.raises(SimplydataError, match="one column name"):

@@ -2392,6 +2392,7 @@ class SummaryWords:
         table.count_different_values_in("name", for_each_group_in="class")
         Empty cells are not counted (as pandas nunique()); a note says how many there were.
         Capital letters matter: "Apple" and "apple" are two values.
+        For each group, the count keeps the column's name ("name"), as find_average_of does.
         across= gives a cross table, one column per subject, as in find_average_of (pandas
         pivot_table(aggfunc="nunique"); a pair with no rows is empty):
         table.count_different_values_in("name", for_each_group_in="class", across="subject")
@@ -2439,12 +2440,15 @@ class SummaryWords:
             _period_note(periods)
             return result
         summary = self._grouped(frame, groups, found)._frame
+        # the count keeps the column's own name, as find_average_of keeps "marks" and pandas
+        # groupby()[column].nunique() (owner's decision 2026-12-02, rank 34)
         summary = summary.with_columns(
             (nw.col("__unique") - nw.when(nw.col("__empties") > 0).then(1).otherwise(0)).cast(nw.Int64)
-            .alias("different values")).select(*groups, "different values")
+            .alias(column)).select(*groups, column)
         result = self._new_table(summary)
         print(f'Different values of "{column}" for each {_each(groups, periods)}: '
-              f"{_say_groups(summary, groups, 'different values', periods)}.")
+              f"{_say_groups(summary, groups, column, periods)}. The column \"{column}\" now holds the number of "
+              "different values in each group.")
         _period_note(periods)
         return result
 

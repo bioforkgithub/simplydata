@@ -1768,7 +1768,6 @@ ENTRIES += [
             """,
         },
         compare="table",
-        names={"different values": "sleep"},
         choices=("empty cells are not counted as a value (pandas' nunique() leaves them out; Polars' n_unique() "
                  "would count the empty value once); a note says how many there were (19).",
                  "one row for each school, the schools sorted A to Z.",),
