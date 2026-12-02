@@ -169,13 +169,13 @@ class FullWords:
             elif answer:
                 print(f'Yes: every value {what} meets "{phrase}" ({total} {values}).')
             else:
-                first = index.filter(nw.col("__hits") < nw.col("__counted"))["__row"].item(0) + 1
+                first = index.filter(nw.col("__hits") < nw.col("__counted"))["__row"].item(0)
                 print(f'No: {total - hits} of the {total} {values} {what} do not meet "{phrase}" (the first in row '
                       f"{first}).")
         else:
             answer = hits > 0
             if answer:
-                first = index.filter(nw.col("__hits") > 0)["__row"].item(0) + 1
+                first = index.filter(nw.col("__hits") > 0)["__row"].item(0)
                 print(f'Yes: {hits} of the {total} {values} {what} meet "{phrase}" (the first in row {first}).')
             else:
                 print(f'No: none of the {total} {values} {what} meets "{phrase}".')
@@ -282,7 +282,7 @@ class FullWords:
         at = int(positions["__row"].item(0))
         here = positions[column].item(0)
         before_value = frame.filter(nw.col("__row") < at)[column].to_list()[-1]
-        print(f'No: the rows are not in order of "{column}", {order}: row {at + 1} '
+        print(f'No: the rows are not in order of "{column}", {order}: row {at} '
               f"({_say_value(here)}) comes after {_say_value(before_value)}.")
         return False
 
@@ -297,9 +297,9 @@ class FullWords:
         table.add_run_number_column("spell", from_column="level_band", for_each_group_in="station", sorted_by="date")
         (each spell of low or high water at each station)
         A run is a stretch of rows in a row with the same value; the number goes up by one each time the value
-        changes, as Polars rle_id() (plus 1, to count from 1) and pandas (s != s.shift()).cumsum(). Empty cells
+        changes, from 0 as Polars rle_id() and pandas (s != s.shift()).cumsum() - 1 count. Empty cells
         next to each other are one run (as Polars counts them). sorted_by= works in the order of a column such as
-        a date (the rows keep their place); for_each_group_in= starts again at 1 in each group. Then
+        a date (the rows keep their place); for_each_group_in= starts again at 0 in each group. Then
         table.count_rows(for_each_group_in=["station", "spell"]) gives the length of each run (Polars rle()).
         """
         step = "add_run_number_column"
@@ -312,7 +312,7 @@ class FullWords:
             import polars as pl
 
             polars = frame.to_polars()
-            ids = pl.col(from_column).rle_id() + 1  # Polars rle_id(): 0, 0, 1, 2, 2 ... counted from 1 here
+            ids = pl.col(from_column).rle_id()  # Polars rle_id(): 0, 0, 1, 2, 2 ..., counted from 0 as in Python
             polars = polars.with_columns((ids.over(keys) if keys else ids).cast(pl.Int64).alias(name))
             column = polars[name]
             if not frame.implementation.is_polars():
@@ -321,7 +321,7 @@ class FullWords:
             return frame.with_columns(nw.from_native(column, series_only=True).alias(name))
 
         group, how = self._order_words(keys, order)
-        print(f'Each "{name}" numbers the runs of the same {from_column} from 1{group}, {how}: the number goes up '
+        print(f'Each "{name}" numbers the runs of the same {from_column} from 0{group}, {how}: the number goes up '
               "each time the value changes.")
         return self._row_after_row(name, keys, order, make,
                                    f'add run number column "{name}" = runs of {from_column}{group}')

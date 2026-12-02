@@ -2245,7 +2245,7 @@ class RowWords:
             print(f'Every filled cell of "{column}" is a number: turn_into_numbers("{column}") changes no value '
                   "into an empty cell. The table is unchanged.")
             return self
-        rows = [int(r) + 1 for r in problems["__row"].to_list()]
+        rows = [int(r) for r in problems["__row"].to_list()]
         texts = [str(v) for v in problems[column].to_list()]
         different = list(dict.fromkeys(texts))
         print(f'{len(rows)} filled cell{"" if len(rows) == 1 else "s"} of "{column}" '
@@ -2702,9 +2702,9 @@ class RowWords:
         table = sdata.get_example("marks")
         table.show()   table.show(rows=10)   table.show(rows=range(3, 6))
         A table with more than 1,000 rows shows its first 1,000; choose another number with rows=.
-        rows=range(3, 6) shows rows 3, 4 and 5, and rows=[3, 5, 9] those rows in that order, counting from 1 (as
-        df.iloc[2:5] in pandas). Each row can be listed once, as in keep_rows_by_position(). Rows are numbered from
-        1, the numbers keep_rows_by_position() takes. The table does not change; show() only shows (as print() and
+        rows=range(3, 6) shows rows 3, 4 and 5, and rows=[3, 5, 9] those rows in that order, counting from 0 (as
+        df.iloc[3:6] in pandas). Each row can be listed once, as in keep_rows_by_position(). Rows are numbered from
+        0, as in Python, the numbers keep_rows_by_position() takes. The table does not change; show() only shows (as print() and
         Polars show() do) and gives back nothing.
         with_decimals=1 shows the decimal numbers rounded to 1 decimal place, for the eye only: the table keeps every
         digit (pandas df.style.format(precision=1); table.round_numbers_in(...) rounds the table itself):
@@ -2715,7 +2715,7 @@ class RowWords:
         example = "table.show(rows=10) or table.show(rows=range(3, 6))"
         total = len(self._frame)
         rounded = self._rounded_for_show(with_decimals)
-        if isinstance(rows, (list, tuple, range)):  # which rows, counting from 1 (as keep_rows_by_position)
+        if isinstance(rows, (list, tuple, range)):  # which rows, counting from 0 (as keep_rows_by_position)
             picked = self._rows_picked("show", rows, None, None, f'{example}   (with sdata.get_example("marks"))')
             positions = [int(i) for i in picked.array()]
             with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
@@ -2725,7 +2725,7 @@ class RowWords:
         if rows is not None and (isinstance(rows, bool) or not isinstance(rows, numbers.Integral) or rows < 0):
             raise SimplydataError(
                 f"rows= needs a whole number of rows: how many rows to show from the top, like rows=10, or which rows, like rows=range(3, 6) "
-                f"or rows=[3, 5, 9] (counting from 1), not {rows!r}." + _example(example))
+                f"or rows=[3, 5, 9] (counting from 0), not {rows!r}." + _example(example))
         if rows is not None:
             rows = int(rows)
         from .._shown_once import SHOWN_ABOVE, repeat_of_shown
@@ -2984,7 +2984,7 @@ class RowWords:
         farthest from the average), "dixon" (outliers::dixon.test(), 3 to 30 values) or "rosner"
         (EnvStats::rosnerTest(), up to 3 outliers), each at the 5 % level, group by group.
         Empty cells are never outliers. Each row is shown with its number in the whole table
-        (counting from 1), so remove_rows_by_position() can follow.
+        (counting from 0, as in Python), so remove_rows_by_position() can follow.
         """
         frame, helpers, _ = self._outliers("show_rows_with_outliers", column, for_each_group_in, test_method)
         place = _NEW + "place"
@@ -2995,7 +2995,7 @@ class RowWords:
         if len(found):
             _show_native(numbered_at(nw.maybe_reset_index(found), positions))
             print("The numbers on the left are the rows' places in the whole table, so "
-                  f"table.remove_rows_by_position({_list_code(p + 1 for p in positions)}) would remove them.")
+                  f"table.remove_rows_by_position({_list_code(p for p in positions)}) would remove them.")
         from .._shown_once import mark_shown  # decision D8: the rows shown, as a new table (pandas df[mask])
 
         return mark_shown(self._new_table(nw.maybe_reset_index(found)))

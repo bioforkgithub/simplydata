@@ -198,10 +198,11 @@ def _as_they_are(values, index):
 
 
 def numbered(part, first: int = 0, whole_from=None):
-    """Rows of a table ready to show, numbered from 1 the way people count (display only).
+    """Rows of a table ready to show, numbered with their positions from 0, as in Python and pandas (display only).
 
     part is a narwhals frame of rows taken from a table; first is the position (from 0) of its
-    first row in the whole table, so the last 3 rows of a 54-row table are shown as 52, 53, 54.
+    first row in the whole table, so the last 3 rows of a 54-row table are shown as 51, 52, 53,
+    the positions get_row() and keep_rows_by_position() take.
     The stored table is never changed: pandas tables keep the index 0, 1, 2 ... (as_pandas() gives
     it, as pandas users expect), and Polars tables, which have no row labels, are shown
     through pandas with the same numbers.
@@ -213,7 +214,7 @@ def numbered(part, first: int = 0, whole_from=None):
         shown = native.copy(deep=False)
     else:
         shown = part.to_pandas()
-    shown.index = pd.RangeIndex(first + 1, first + 1 + len(shown))
+    shown.index = pd.RangeIndex(first, first + len(shown))
     return _whole_shown(shown, whole_from)
 
 
@@ -222,7 +223,7 @@ def numbered_at(part, positions, whole_from=None):
     import pandas as pd
 
     shown = numbered(part, whole_from=whole_from)
-    shown.index = pd.Index([int(p) + 1 for p in positions])
+    shown.index = pd.Index([int(p) for p in positions])
     return shown
 
 
@@ -971,7 +972,7 @@ class BaseTable:
 
     @friendly
     def show_first_rows(self, rows=5):
-        """Show the first rows, numbered from 1, and give them back as a new table. table.show_first_rows(5)
+        """Show the first rows, numbered from 0 as in Python, and give them back as a new table. table.show_first_rows(5)
 
         As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
         not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
@@ -989,8 +990,8 @@ class BaseTable:
     def show_last_rows(self, rows=5):
         """Show the last rows, with their row numbers in the whole table. table.show_last_rows(5)
 
-        The last 3 rows of a table of 54 rows are numbered 52, 53 and 54, the numbers that
-        table.keep_rows_by_position(52, to=54) takes.
+        The last 3 rows of a table of 54 rows are numbered 51, 52 and 53 (counting from 0, as in Python), the
+        positions that table.keep_rows_by_position(51, to=53) takes.
         """
         part = self._frame.tail(_how_many_rows("show_last_rows", rows))
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # as pandas tail(): a new table (D8)
@@ -1030,7 +1031,7 @@ class BaseTable:
         display_unless_just_shown(self)
 
     def _repr_html_(self):
-        """The table in Jupyter and VS Code, with rows numbered from 1 (as everywhere in simplydata)."""
+        """The table in Jupyter and VS Code, with rows numbered from 0 (as in Python, pandas and everywhere in simplydata)."""
         import pandas as pd
 
         total = len(self._frame)
@@ -1205,7 +1206,7 @@ class BaseTable:
                 "A word gives back one table, so a, b = ... does not split it into values: take each column with "
                 f"table.get_column(...) (its columns: {', '.join(columns)}).\n"
                 "For the rows, each as a dict:  first, second = list(table)   or   for row in table: ...\n"
-                "To look at one row write table.get_row(3) (rows count from 1).")
+                "To look at one row write table.get_row(3) (rows count from 0, as in Python).")
         if _looked_for_keys(caller, self):  # dict(table): {column: list of values}, as dict() reads a dict of columns
             rows = self._rows_as_dicts()
             return iter([(name, [row[name] for row in rows]) for name in self._columns])
@@ -1225,26 +1226,27 @@ class BaseTable:
         elif isinstance(key, (list, tuple)) and key and all(isinstance(k, str) for k in key):
             lines.append("To keep these columns write table.keep_columns("
                          + ", ".join(f'"{k}"' for k in key) + ").")
-        elif isinstance(key, int) and not isinstance(key, bool) and key >= 0:
-            lines.append(f"In Python [{key}] is row {key + 1} counting from 1: table.get_row({key + 1}) shows it.")
-        elif isinstance(key, int) and key == -1:
-            lines.append('In Python [-1] is the last row: table.get_row("last") shows it.')
+        elif isinstance(key, int) and not isinstance(key, bool):
+            lines.append(f"Row [{key}] is table.get_row({key}): positions count from 0, as in Python (0 is the first, "
+                         "-1 the last).")
         elif isinstance(key, slice) and key.step in (None, 1) and all(
                 v is None or (isinstance(v, int) and not isinstance(v, bool) and v >= 0) for v in (key.start, key.stop)):
-            first = (key.start or 0) + 1
-            last = "last" if key.stop is None else key.stop
+            first = key.start or 0
+            last = "last" if key.stop is None else key.stop - 1
             if last == "last" or last >= first:
                 shown = '"last"' if last == "last" else last
-                lines.append(f"In Python [{_slice_text(key)}] means rows {first} to {last} counting from 1: "
+                lines.append(f"Rows [{_slice_text(key)}] are rows {first} to {last}, both included: "
                              f"table.keep_rows_by_position({first}, to={shown}).")
         lines.append(
-            'Parts of a table are chosen with words, and positions count from 1:\n'
+            'Parts of a table are chosen with words (table[...] is pandas syntax), and positions count from 0, as in '
+            'Python (0 is the first):\n'
+            '    table.get_row(0)                              the first row, as a dict\n'
             '    table.get_column("marks")                     one column, as numbers\n'
             '    table.keep_columns("name", "marks")       some columns\n'
             '    table.keep_rows_where("marks > 50")             rows that meet a condition\n'
-            '    table.keep_rows_by_position(10, to=20)    rows 10 to 20\n'
-            '    table.get_cell_at(row=3, column="marks")      one cell\n'
-            "Python's [ ] counts from 0, so simplydata does not use it. For a pandas table, use table.as_pandas()."
+            '    table.keep_rows_by_position(10, to=20)    rows 10 to 20, both included\n'
+            '    table.get_cell_at(row=0, column="marks")      one cell\n'
+            "For a pandas table, use table.as_pandas()."
         )
         return "\n".join(lines)
 

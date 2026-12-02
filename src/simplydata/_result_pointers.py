@@ -137,4 +137,4 @@ def result_attribute_error(columns, name: str) -> MissingWordError | None:
     plural = "columns" if len(found) > 1 else "column"
     gets = " and ".join(f'result.get_column("{c}")' for c in found[:2])
     return MissingWordError(f"{head}; {what}: its {named} {plural}.\nWrite {gets}, or for one value "
-                            f'result.get_cell_at(row=1, column="{found[0]}").')
+                            f'result.get_cell_at(row=0, column="{found[0]}").')
