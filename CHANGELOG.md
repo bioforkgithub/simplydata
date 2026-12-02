@@ -127,6 +127,58 @@ What a Python programmer guesses from one word now works on its sibling words to
   `explain(sides=1)` stops kindly: its parents test each effect both ways; it points to `compare_averages_of` and
   `find_correlation_between`, which ask one-sided questions (rank 29). Owner's decisions 2026-12-02.
 
+### Fixed: what a programmer expects from a sibling word (reflex sweep, letter b, 2026-12-02)
+
+Tests: tests/test_reflex_b.py.
+
+- **Names guessed from a sibling or an opposite point to the word**: `table.add_cumulative_column`,
+  `add_percent_column`, `add_percentile_column`, `remove_first_rows`, `remove_last_rows`, `join_columns`,
+  `chart.draw_scatter`, `set_limits_x`, `set_limits_y`, `numbers.remove_first_numbers`, `remove_last_numbers` and
+  `numbers.as_list` give "In simplydata this is ..." with code to copy.
+- **Defaults said out loud**: `sort_by` says the order and that empty cells go last; `add_rank_column` says that
+  place 1 is the biggest and how ties share; `fill_empty_cells_in(with_the="average")` (and `"median"`) says the
+  value used; `remove_duplicate_rows` says the first copy stayed; `keep_random_rows` and `keep_random_numbers`
+  say that the pick changes each run without `with_seed=`.
+- **`numbers.show_as_fraction()` gives back the numbers**, unchanged, as `show_first_numbers()` does, so a chain
+  goes on.
+- **`numbers.take_function(order=1)` with an option but no function name stops** with an example, instead of
+  printing the list of functions and leaving the option unused.
+- **`for_each_group_in=` where the siblings take it**: `show_first_rows` and `show_last_rows` show (and give back)
+  the rows `keep_first_rows` / `keep_last_rows` keep in each group (pandas `groupby().head()` / `tail()`);
+  `remove_rows_by_position` removes the positions counted inside each group, the opposite of
+  `keep_rows_by_position(for_each_group_in=)`; `add_group_column(into_equal_groups=` or `into_equal_steps=)` cuts
+  each group on its own (pandas `groupby().transform(pd.qcut)` / `pd.cut`).
+- **`grid.find_average(over=...)`** (and the other grid summaries) point to `in_each="column"` or `in_each="row"`.
+- **A list where one column was taken**: `keep_biggest_rows` and `keep_smallest_rows` take `by=["marks", "hours"]`,
+  the next column breaking ties (pandas `nlargest(n, columns=[...])` / `nsmallest`);
+  `show_rows_with_outliers` and `remove_rows_with_outliers` take a list of columns, a row counting when any of them
+  is an outlier, each column judged on its own limits.
+- **`chart.draw_sticks(transparency=0.5)`** makes the sticks and their dots see-through, as the other `draw_` words do.
+- **`sideways=True` on `draw_boxes`, `draw_violins` and `draw_histogram`** lays them down, as on `draw_bars`:
+  seaborn's own boxes, violins and histogram bars, drawn with `orient="h"` (histplot `y=`).
+- **`transparency=` on `draw_curve`, `draw_smooth_line`, `draw_event_lines`, `draw_forest_plot`, `draw_funnel_plot`,
+  `fit_line`, `fit_curve`, `fit_formula`, `fit_distribution` and `fit_dose_response`**, as on the other `draw_` words
+  (matplotlib alpha = 1 - transparency on the lines, curves and marks they draw).
+- **`with_confidence_band=True` on `fit_curve` and `fit_dose_response`**, as on `fit_line`: the 95 % band of
+  statsmodels `get_prediction()` (the same as R `predict(lm(y ~ poly(x, 2, raw = TRUE)), interval = "confidence")`)
+  and of R drc `predict(interval = "confidence")`. `fit_formula` and `fit_distribution` point to the table words with
+  intervals instead, because R `predict()` of `nls()` and `MASS::fitdistr()` give no band.
+- **`colour="red"` on `draw_qq_dots`, `draw_lag_dots`, `draw_peak_dots`, `draw_difference_dots` and `draw_forecast`**:
+  one colour, as on the other `draw_` words (their groups keep coming from `for_each_group_in=`, `rows_back=` or the
+  lines before them). `draw_hexagon_bins(colour=)` points to `chart.use_colour_scale(...)`: a hexagon's colour is its
+  count.
+- **`table.show_differences_from(other)` gives back the differing cells** as a table (row, column, this, other; every
+  cell, as pandas `compare()` gives them), and an empty table with those columns when no cell differs (owner
+  decision 2026-12-02). Tables that cannot be compared cell by cell still give back None.
+- **`chart.draw_count_bars(x="fruit", show="percent")` draws percents instead of counts**, with the same `show=`
+  option as `draw_histogram`: percent of the whole table (all bars together make 100 %, also with `colour=`), drawn by
+  seaborn `countplot(stat="percent")`; the y axis says percent (owner decision 2026-12-02). Counts stay the default.
+- **Charts with colours and `show="percent"` now show shares of the whole table**: `draw_histogram(colour=...,
+  show="percent")` (also `side_by_side=True` and `back_to_back=True`) gives percents of all the rows, so all the
+  groups' bars together make 100 %, as seaborn `histplot(stat="percent")` with its default `common_norm=True` (owner
+  decision 2026-12-02). Before, each group made 100 % on its own. Without `colour=` nothing changes;
+  `show="density"` still works each group out on its own.
+
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 
 Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent
