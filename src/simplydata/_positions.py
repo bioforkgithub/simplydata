@@ -107,7 +107,9 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
 
     def wrong(value, what=None):
         shown = repr(value)
-        lines = [f"{(what or noun).capitalize()} positions are whole numbers from 0 to {total - 1}, counting from 0 "
+        said = (what or noun).capitalize()
+        named = "Positions" if said == "Position" else f"{said} positions"
+        lines = [f"{named} are whole numbers from 0 to {total - 1}, counting from 0 "
                  f"as in Python (0 is the first, -1 the last), or \"last\" (you gave {shown})."]
         extra = other_hint(value) if other_hint else None
         if extra:

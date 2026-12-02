@@ -378,7 +378,7 @@ def test_a25_dunn_holm_has_the_running_maximum_as_r(needs_r, capsys):
         reference[(str(a), str(b))] = reference[(str(b), str(a))] = p
     table = sdata.table(result)
     assert len(table) == 15
-    for row in range(1, 16):
+    for row in range(0, 15):
         pair = (table.get_cell_at(row=row, column="group 1"), table.get_cell_at(row=row, column="group 2"))
         assert table.get_cell_at(row=row, column="p-value (adjusted)") == pytest.approx(reference[pair], rel=1e-9), pair
     bf = sdata.table(result).keep_rows_where("group 1", is_equal_to="B").keep_rows_where("group 2", is_equal_to="F")
