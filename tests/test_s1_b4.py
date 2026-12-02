@@ -40,7 +40,8 @@ def test_count_each_interval(engine, capsys):
     assert "Sison and Glaz" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("rule, flagged", [("grubbs", [10]), ("dixon", [10]), ("rosner", [10, 11])])
+# positions count from 0 (2026-12-01): 25.6 is X[9] and 3.0 is X[10]
+@pytest.mark.parametrize("rule, flagged", [("grubbs", [9]), ("dixon", [9]), ("rosner", [9, 10])])
 def test_outlier_tests(engine, needs_r, capsys, rule, flagged):
     t = make(engine, pd.DataFrame({"v": X}))
     t.show_rows_with_outliers("v", test_method=rule)

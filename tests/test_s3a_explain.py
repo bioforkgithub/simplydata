@@ -257,7 +257,8 @@ def test_huber_matches_statsmodels_rlm(capsys):
     for j, label in enumerate(["(intercept)", "air_flow", "water_temp", "acid_conc"]):
         assert got[label]["effect"] == pytest.approx(fit.params[j], rel=1e-9)
         assert got[label]["standard error"] == pytest.approx(fit.bse[j], rel=1e-9)
-    assert "row 21 (weight 0.37)" in out and "row 4 (weight 0.50)" in out and "MASS::rlm(" in out
+    # rows count from 0 (2026-12-01): the 21st and 4th rows, as statsmodels RLM weights[20] and weights[3]
+    assert "row 20 (weight 0.37)" in out and "row 3 (weight 0.50)" in out and "MASS::rlm(" in out
     assert "Huber" in out and "show_rows_that_pull_model" in out
 
 
