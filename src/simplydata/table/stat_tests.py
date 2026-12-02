@@ -715,6 +715,14 @@ class StatTestWords:
     def _groups(self, step: str, column, for_each, example: str):
         """[(group name, values)] sorted by group; empty cells skipped with a note."""
         self._need_name(step, "the column", column, example)
+        if (step == "compare_averages_of" and isinstance(column, str) and isinstance(for_each, (list, tuple))
+                and len(for_each) > 1 and all(isinstance(g, str) for g in for_each)):
+            # reflex sweep: two group columns at once is a two-way ANOVA, which explain() gives (R car::Anova)
+            names = ", ".join(f'"{g}"' for g in for_each)
+            raise SimplydataError(
+                f"{step}() compares the groups of one for_each_group_in= column. For several group columns at "
+                f"once (a two-way ANOVA), explain() takes them all and table_of_tests= gives one test for each:\n"
+                f'  table.explain("{column}", using=[{names}], table_of_tests="type 2")')
         self._need_name(step, "for_each_group_in=", for_each, example)
         self._need_columns(column, for_each)
         if column == for_each:

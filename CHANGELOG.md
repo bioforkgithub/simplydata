@@ -16,6 +16,10 @@ What a Python programmer guesses from one word now works on its sibling words to
   `find_summary_of(show=["first"])` and `keep_first_rows(1, for_each_group_in=)`; `find_skewness_of`,
   `find_kurtosis_of`, `find_standard_error_of`, `find_quartiles_of`, `find_interquartile_range_of` and
   `find_coefficient_of_variation_of` to `find_summary_of(show=[...])`.
+- `compare_averages_of("marks", for_each_group_in=["class", "subject"])` now points to the two-way ANOVA:
+  `table.explain("marks", using=["class", "subject"], table_of_tests="type 2")`.
+- `find_standard_deviation_of` and `numbers.find_standard_deviation` say they divide by n - 1 (NumPy `std()`
+  divides by n); `find_percentile_of` and `numbers.find_percentile` say they use the linear rule between two values.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

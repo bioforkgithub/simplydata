@@ -1107,6 +1107,20 @@ def _check_with_totals(step, with_totals, across, every, in_percent=False):
         raise SimplydataError("with_totals=True does not go with every= or in_percent=True; leave one of them out.")
 
 
+# reflex sweep (R10): the default a word uses, said out loud in one short sentence after its answer
+DEFAULT_NOTES = {
+    "find_standard_deviation_of": "Divided by n - 1 (the sample standard deviation, as pandas .std() and R sd(); "
+                                  "NumPy std() divides by n).",
+    "find_percentile_of": "Between two values it takes the point on a straight line between them (the linear rule "
+                          "of NumPy, pandas and R quantile(type = 7)).",
+}
+
+
+def _default_note(step):
+    if step in DEFAULT_NOTES:
+        print(DEFAULT_NOTES[step])
+
+
 class SummaryWords:
     # ------------------------------------------------------------------ helpers
     def _number_frame(self, step: str, columns: list[str]):
@@ -1326,6 +1340,7 @@ class SummaryWords:
                   "of numbers.")
             self._say_cross(result, groups, labels, periods=periods)
             _period_note(periods)
+            _default_note(step)
             return result
         if groups is None:
             # find_average_of() with no column (every number column): each keeps its own name, as pandas
@@ -1337,6 +1352,7 @@ class SummaryWords:
                                  for c, v, n in zip(columns, (result.item(0, k) for k in range(len(columns))),
                                                     counts))  # each from its own column: no pandas row upcast
             print(sentence[0].upper() + sentence[1:] + ".")
+            _default_note(step)
             if isinstance(column, str):
                 return _plain(result.item())
             return self._new_table(result)
@@ -1353,6 +1369,7 @@ class SummaryWords:
             print(f"The {said} of {_names(columns)} for each {each}: a new table with {len(result)} rows. "
                   f"The columns {_names(columns)} now hold the {_plural(said)}.")
         _period_note(periods)
+        _default_note(step)
         return result
 
     def _weighted(self, step, column, weights, for_each, every, across, interval, kind="frequency"):

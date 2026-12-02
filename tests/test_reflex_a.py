@@ -62,3 +62,45 @@ def test_the_find_pointers_run():
         table.find_summary_of("marks", show=["percentile 25", "median", "percentile 75", "skewness", "kurtosis",
                                              "standard error", "interquartile range", "coefficient of variation"])
         assert len(table.keep_first_rows(1, for_each_group_in="class")) == 3
+
+
+# ---------------------------------------------------------------- rank 12: two group columns point to explain()
+def test_compare_averages_of_two_group_columns_points_to_explain():
+    table = _marks()
+    with pytest.raises(sdata.SimplydataError) as info:
+        table.compare_averages_of("marks", for_each_group_in=["class", "subject"])
+    said = str(info.value)
+    pointed = 'table.explain("marks", using=["class", "subject"], table_of_tests="type 2")'
+    assert pointed in said, said
+    with sdata.hide_answer_lines():
+        result = table.explain("marks", using=["class", "subject"], table_of_tests="type 2")
+    assert len(result) > 0
+
+
+# ---------------------------------------------------------------- ranks 25, 67: the default said out loud
+SD_NOTE = "Divided by n - 1 (the sample standard deviation"
+LINEAR_NOTE = "the linear rule of NumPy, pandas and R quantile(type = 7)"
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_standard_deviation_says_it_divides_by_n_minus_1(fast, capsys):
+    table = _marks(fast)
+    capsys.readouterr()
+    got = table.find_standard_deviation_of("marks")
+    assert got == pytest.approx(table.as_pandas()["marks"].std(ddof=1))
+    assert SD_NOTE in capsys.readouterr().out
+    table.find_standard_deviation_of("marks", for_each_group_in="class")
+    assert SD_NOTE in capsys.readouterr().out
+    table.get_column("marks").find_standard_deviation()
+    assert SD_NOTE in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_percentile_says_how_in_between_values_are_worked_out(fast, capsys):
+    table = _marks(fast)
+    capsys.readouterr()
+    got = table.find_percentile_of("marks", 90)
+    assert got == pytest.approx(table.as_pandas()["marks"].quantile(0.9))
+    assert LINEAR_NOTE in capsys.readouterr().out
+    table.get_column("marks").find_percentile(90)
+    assert LINEAR_NOTE in capsys.readouterr().out
