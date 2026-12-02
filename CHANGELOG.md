@@ -17,6 +17,10 @@ Tests: tests/test_reflex_b.py.
   place 1 is the biggest and how ties share; `fill_empty_cells_in(with_the="average")` (and `"median"`) says the
   value used; `remove_duplicate_rows` says the first copy stayed; `keep_random_rows` and `keep_random_numbers`
   say that the pick changes each run without `with_seed=`.
+- **`numbers.show_as_fraction()` gives back the numbers**, unchanged, as `show_first_numbers()` does, so a chain
+  goes on.
+- **`numbers.take_function(order=1)` with an option but no function name stops** with an example, instead of
+  printing the list of functions and leaving the option unused.
 
 ### Changed: every position counts from 0, as in Python (2026-12-01)
 

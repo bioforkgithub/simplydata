@@ -94,3 +94,17 @@ def test_keep_random_rows_says_the_rows_change_without_a_seed(fast, capsys):
 def test_keep_random_numbers_says_the_numbers_change_without_a_seed(capsys):
     _numbers().keep_random_numbers(3)
     assert "with_seed=1 picks the same numbers" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- show_ words give back what they show (R1, D8)
+def test_show_as_fraction_gives_back_the_numbers_unchanged():
+    numbers = sdata.number_list([0.5, 0.25])
+    shown = numbers.show_as_fraction()
+    assert shown is not numbers and shown.as_numpy().tolist() == [0.5, 0.25]
+
+
+# ---------------------------------------------------------------- an option is never silently left unused (R8)
+def test_take_function_with_an_option_and_no_name_stops():
+    with pytest.raises(SimplydataError, match="zzz_not_an_option=") as found:
+        _numbers().take_function(zzz_not_an_option=1)
+    assert 'numbers.take_function("bessel J", order=1)' in str(found.value)
