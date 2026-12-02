@@ -325,8 +325,8 @@ def test_animate_gif_frames(marks, tmp_path):
     assert duration == 500
 
 
-def test_animate_keep_builds_up(marks):
-    chart = sdata.chart(marks).draw_dots(x="height", y="marks").animate(over="test", keep=True)
+def test_animate_build_up_builds_up(marks):
+    chart = sdata.chart(marks).draw_dots(x="height", y="marks").animate(over="test", build_up=True)
     frames = list(chart._frames())
     assert [len(t) for _, t in frames] == [8, 16, 24]
     chart2 = sdata.chart(marks).draw_dots(x="height", y="marks").animate(over="test")

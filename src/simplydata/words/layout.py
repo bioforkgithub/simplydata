@@ -351,14 +351,15 @@ class LayoutWords:
                              y_between=spans["y"], where=where)
 
     # ------------------------------------------------------------ animation
-    @friendly
-    def animate(self: _Same, over, seconds_per_frame=0.8, keep=False) -> _Same:
+    @friendly(renamed={"keep": "build_up"})  # reflex names #4 (Manish 2026-12-02): keep= means "which ones stay"
+    def animate(self: _Same, over, seconds_per_frame=0.8, build_up=False) -> _Same:
         """A moving chart with one picture for each value of a column.
 
         chart = sdata.chart(sdata.get_example("growth"))
         chart.animate(over="year")
         chart.save("growth.gif")
-        keep=True builds the chart up: each picture also keeps the values before it.
+        build_up=True builds the chart up: each picture also keeps the values before it (its old name keep= still
+        works for one release).
         """
         data = self._data
         if data is None or len(data.columns) == 0:
@@ -368,10 +369,10 @@ class LayoutWords:
         if isinstance(seconds_per_frame, bool) or not isinstance(seconds_per_frame, numbers.Real) \
                 or seconds_per_frame <= 0:
             raise SimplydataError(f"seconds_per_frame= should be a number bigger than 0, such as 0.8, not {seconds_per_frame!r}.")
-        _check_bool("animate", "keep", keep)
+        _check_bool("animate", "build_up", build_up)
         if data[over].nunique(dropna=True) < 2:
             raise SimplydataError(f'Column "{over}" has fewer than 2 different values, so there is nothing to animate.')
-        return self._set(animate=dict(over=over, seconds=float(seconds_per_frame), keep=keep))
+        return self._set(animate=dict(over=over, seconds=float(seconds_per_frame), keep=build_up))
 
     def _frames(self):
         anim = self._settings["animate"]
