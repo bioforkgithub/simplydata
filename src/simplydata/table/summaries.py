@@ -2471,7 +2471,7 @@ class SummaryWords:
         if interval is not None:
             from statsmodels.stats.proportion import multinomial_proportions_confint
 
-            level = _check_percent("count_each", interval, "interval", 'table.count_each("fruit", interval=95)')
+            level = _check_percent("count_each", interval, "interval", 'table.count_each("fruit", in_percent=True, interval=95)')
             if not 50 <= level < 100 or kinds < 2:
                 raise SimplydataError("interval= is the level in percent, such as interval=95, and needs at least two "
                                       "different values.")
