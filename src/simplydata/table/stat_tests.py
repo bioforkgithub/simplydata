@@ -2560,12 +2560,34 @@ class StatTestWords:
         p-value is the share of those averages as far from 60 as the average found. with_picture=True gives back a
         chart of those averages instead of the result table, the p-value area in its own colour:
           table.compare_average_to("marks", 60, p_value_by="bootstrap", with_picture=True)
+        A list of columns with a list of numbers, one for each, compare_average_to(["marks", "hours"], [60, 5]), runs
+        the one-sample Hotelling's T-squared test (statsmodels test_mvmean): are the averages, together, those numbers?
+        Rows with an empty cell in any listed column are left out with a note. It looks in any direction (no sides=).
         interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the average
         (SciPy confidence_interval(confidence_level=); R BSDA::z.test(conf.level =) for the z-test) and of the effect
         size (R effectsize ci =); the column names follow it ("average 90 % CI low"). same_within= and
         test_method="bayesian" stop and say why.
         """
         step = "compare_average_to"
+        if isinstance(column, (list, tuple)):  # owner's decision 2026-12-02: the one-sample Hotelling's T-squared
+            if _side_given(sides, higher, lower, alternative):
+                raise SimplydataError("sides=1 cannot be used here: Hotelling's T-squared (statsmodels test_mvmean) "
+                                      "compares the averages of all the columns at once, in any direction; there is no "
+                                      "one-sided form. Compare one column at a time for a one-sided question: "
+                                      f'table.compare_average_to("{column[0]}", 60, sides=1, higher="average").')
+            given = [name for name, val, default in (
+                ("based_on=", based_on, "averages"), ("same_within=", same_within, None),
+                ("not_lower=", not_lower, None), ("not_higher=", not_higher, None),
+                ("test_method=", test_method, None), ("standard_deviation=", standard_deviation, None),
+                ("prior_width=", prior_width, "medium"), ("with_seed=", with_seed, 1),
+                ("p_value_by=", p_value_by, "formula"), ("resamples=", resamples, 9999),
+                ("with_picture=", with_picture, False), ("interval=", interval, 95)) if val != default]
+            if given:
+                raise SimplydataError(f"A list of columns runs Hotelling's T-squared (statsmodels test_mvmean), which "
+                                      f"gives a p-value and no interval; leave out {_list_words(given)}.")
+            from .checking_more import hotelling_one
+
+            return hotelling_one(self, list(column), value)
         level = _interval_level(step, interval, 'table.compare_average_to("marks", 60, interval=90)')
         ci = f"{level:g} % CI"
         self._check_choice(step, "p_value_by", p_value_by, ("formula", "bootstrap"))

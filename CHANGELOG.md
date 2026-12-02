@@ -64,6 +64,9 @@ What a Python programmer guesses from one word now works on its sibling words to
   matrices (statsmodels `test_cov_oneway`; its chi-square and F results, as the MANOVA result of `compare_averages_of`
   is laid out); rows with an empty cell are left out with a note, and a note says Box's M is very sensitive to values
   that are not bell-shaped. Owner's decision 2026-12-02 (rank 16, re-asked).
+- `compare_average_to(["marks", "sleep"], [60, 8])` runs the one-sample Hotelling's T-squared test (statsmodels
+  `test_mvmean`): one number for each column; rows with an empty cell are left out with a note; `sides=` and the
+  one-column options stop kindly. Owner's decision 2026-12-02 (Hotelling T2).
 - `interval=90` sets the level of the intervals on `compare_averages_of`, `compare_average_to` and
   `compare_before_and_after` (as on `compare_risks`): the difference or average (SciPy `confidence_interval(confidence_level=)`; R `BSDA::z.test(conf.level =)`),
   the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent

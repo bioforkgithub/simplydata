@@ -1089,3 +1089,35 @@ def test_compare_spreads_of_a_list_refuses_the_one_column_options():
     table, _ = _school()
     with pytest.raises(sdata.SimplydataError, match="runs Box's M"):
         table.compare_spreads_of(["marks", "sleep"], for_each_group_in="breakfast", test_method="bartlett")
+
+
+# ---------------------------------------------------------------- owner's decision 2026-12-02: Hotelling's T-squared
+@pytest.mark.parametrize("fast", ENGINES)
+def test_compare_average_to_a_list_runs_hotelling_from_statsmodels(fast, capsys):
+    from statsmodels.stats.multivariate import test_mvmean
+
+    table, frame = _school(fast)
+    got = table.compare_average_to(["marks", "sleep"], [60, 8]).as_pandas()
+    said = capsys.readouterr().out
+    used = frame.dropna(subset=["marks", "sleep"])
+    want = test_mvmean(used[["marks", "sleep"]].to_numpy(float), [60.0, 8.0])
+    assert got["statistic name"][0] == "Hotelling's T-squared"
+    assert got["statistic"][0] == pytest.approx(want.t2, rel=1e-12)
+    assert got["F"][0] == pytest.approx(want.statistic, rel=1e-12)
+    assert got["p-value"][0] == pytest.approx(want.pvalue, rel=1e-12)
+    assert [got["degrees of freedom 1"][0], got["degrees of freedom 2"][0]] == list(want.df)
+    assert got["rows"][0] == len(used)
+    assert f"{len(frame) - len(used)} rows" in said
+
+
+@pytest.mark.parametrize("value, options, said", [
+    ([60], {}, 'table.compare_average_to(["marks", "sleep"], [60, 60])'),
+    (60, {}, "give a list of 2 numbers"),
+    ([60, 8], {"sides": 1, "higher": "average"}, "no one-sided form"),
+    ([60, 8], {"interval": 90}, "leave out interval="),
+])
+def test_compare_average_to_a_list_stops_kindly(value, options, said):
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError) as stop:
+        table.compare_average_to(["marks", "sleep"], value, **options)
+    assert said in str(stop.value)

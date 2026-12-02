@@ -1073,6 +1073,66 @@ def box_m(words, columns, for_each):
     return _new_rows_table(words, rows)
 
 
+def hotelling_one(words, columns, values):
+    """compare_average_to(["a", "b"], [60, 5]): the one-sample Hotelling's T-squared test, statsmodels test_mvmean
+    (owner's decision 2026-12-02): are the averages of the columns, together, the numbers given?"""
+    from statsmodels.stats.multivariate import test_mvmean
+
+    from .stat_tests import _is_number
+
+    step = "compare_average_to"
+    shown_columns = ", ".join(f'"{c}"' for c in columns) if all(isinstance(c, str) for c in columns) else "..."
+    example = f"table.{step}([{shown_columns}], [" + ", ".join(["60"] * max(len(columns), 2)) + "])"
+    if len(columns) < 2 or not all(isinstance(c, str) for c in columns) or len(set(columns)) < len(columns):
+        raise SimplydataError("A list in the first place compares the averages of two or more different number columns "
+                              "at once with a number for each (Hotelling's T-squared).\nFor example, "
+                              'table.compare_average_to(["marks", "hours"], [60, 5])')
+    if isinstance(values, (str, bytes)) or not hasattr(values, "__iter__"):
+        raise SimplydataError(f"With a list of {len(columns)} columns, give a list of {len(columns)} numbers, one for each "
+                              f"column, in the same order:\n  {example}")
+    values = list(values)
+    if len(values) != len(columns) or not all(_is_number(v) and math.isfinite(v) for v in values):
+        raise SimplydataError(f"The list of numbers needs one number for each of the {len(columns)} columns, in the same "
+                              f"order (it has {len(values)} values):\n  {example}")
+    words._need_columns(*columns)
+    frame = words._frame
+    for c in columns:
+        if not frame.schema[c].is_numeric():
+            raise SimplydataError(f'compare_average_to() needs numbers in "{c}".')
+    Y = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in columns])
+    empty = np.isnan(Y).any(axis=1)
+    _skipped_note(int(empty.sum()), list(columns))
+    Y = Y[~empty]
+    if len(Y) <= len(columns):
+        raise SimplydataError(f"Hotelling's T-squared needs more rows than columns; there are {len(Y)} rows with a number "
+                              f"in every one of the {len(columns)} columns.")
+    if np.linalg.matrix_rank(Y - Y.mean(axis=0)) < len(columns):
+        raise SimplydataError("Some of the columns can be made exactly from the others (the same thing measured twice), "
+                              "so they cannot be compared together. Leave one out.")
+    numbers = [float(v) for v in values]
+    result = test_mvmean(Y, numbers)
+    t2, f, p = float(result.t2), float(result.statistic), float(result.pvalue)
+    d1, d2 = (float(d) for d in result.df)
+    named = _list_words(_quoted(c) for c in columns)
+    against = _list_words(f'{_num(m)} in "{c}" (against {v:g})' for c, m, v in zip(columns, Y.mean(axis=0), numbers))
+    print(f"Comparing the averages of {named} together with the numbers given ({len(Y)} rows): the averages are "
+          f"{against}.")
+    print(f"  Hotelling's T-squared = {_num(t2)}, F = {_num(f)}, df = {_whole(d1)} and {_whole(d2)}; "
+          f"{_p_clause(p, 'the averages were truly the numbers given')}.")
+    print("Method: the one-sample Hotelling's T-squared test, statsmodels test_mvmean(), one test for all the columns "
+          "at once (as R DescTools::HotellingsT2Test()). It looks for a difference in any direction.")
+    if p >= 0.05:
+        print("A large p-value does not show that the averages are the numbers given, only that the data cannot tell.")
+    row = {"test": "one-sample Hotelling's T-squared test",
+           "what it compares": f"the averages of {named} against " + ", ".join(f"{v:g}" for v in numbers),
+           "statistic name": "Hotelling's T-squared", "statistic": t2, "F": f, "degrees of freedom 1": d1,
+           "degrees of freedom 2": d2, "p-value": p}
+    for c, m in zip(columns, Y.mean(axis=0)):
+        row[f"average of {c}"] = float(m)  # [D] the averages compared, for the reader
+    row["rows"] = len(Y)
+    return _new_rows_table(words, [row])
+
+
 # ---------------------------------------------------------------- the two new words
 class CheckingMoreWords:
     @friendly(renamed={"method": "test_method"})
