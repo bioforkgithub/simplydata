@@ -60,6 +60,10 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   its end joined to its start (R mgcv `s(x, bs = "cc")`, J2), with its ends one cycle apart starting half the smallest
   gap between the values before the first value (`knots = list(x = c(0.5, 12.5))` for months 1 to 12, as mgcv
   documents; owner decision 2026-12-03). The printout says the ends.
+- `table.compare_counts_to("days_absent", expected=fit)` with `fit = table.fit_distribution_to("days_absent",
+  "poisson")`: the counts against a distribution of counts, one cell per value that turns up (the first and last
+  holding the tails), with the degrees of freedom reduced by the fitted parameters (SciPy `chisquare(ddof=)`; the same
+  as R `fitdistrplus::gofstat(chisqbreaks =)`; owner decision 2026-12-03).
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

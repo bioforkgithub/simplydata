@@ -3211,6 +3211,10 @@ class StatTestWords:
         test_method= chooses another statistic of the Cressie-Read family (SciPy power_divergence): "g" (the
         G-test, from the log-likelihood ratio, as R DescTools::GTest()), "freeman-tukey", "neyman", "modified g"
         or "cressie-read" (lambda 2/3, the one Cressie and Read recommend); "chi-square" is Pearson's (the default).
+        expected= also takes a distribution of counts, such as fit = table.fit_distribution_to("days_absent",
+        "poisson"), then table.compare_counts_to("days_absent", expected=fit): one cell for each value that turns up
+        (the first and last holding the tails), and the degrees of freedom reduced by the parameters fitted (SciPy
+        chisquare(ddof=), as R fitdistrplus::gofstat()).
         """
         step = "compare_counts_to"
         chosen = test_method.strip().lower() if isinstance(test_method, str) else test_method
@@ -3219,6 +3223,10 @@ class StatTestWords:
         example = ('with sdata.get_example("school"): '
                    'table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})')
         values = self._filled_values(step, column, example)
+        from ..distributions import Distribution
+
+        if isinstance(expected, Distribution):  # statsmodels batch 1 (owner decision 2026-12-03, 1.7)
+            return self._counts_to_distribution(step, column, values, expected, chosen)
         counts: dict = {}
         for v in values:
             counts[v] = counts.get(v, 0) + 1
@@ -3291,6 +3299,68 @@ class StatTestWords:
             else:
                 note += "Merge small groups, or collect more data."
             print(note)
+        return self._result_table(row)
+
+    def _counts_to_distribution(self, step, column, values, dist, chosen):
+        """compare_counts_to(column, expected=fit): the counts of each value against a distribution of counts, with
+        the degrees of freedom reduced by the parameters fitted (SciPy chisquare / power_divergence with ddof=, owner
+        decision 2026-12-03, 1.7). The cells are the values that turn up, as the word shows them; each value's
+        expected count holds the chance of it and of the values just below it that do not turn up, the first cell
+        everything at or below it and the last everything above the value before it (R fitdistrplus::gofstat with
+        chisqbreaks = every value but the last)."""
+        from scipy import stats
+
+        if not dist.is_discrete:
+            raise SimplydataError(f"{step}() compares counts of values with a distribution of counts (Poisson, "
+                                  f"negative binomial ...); {dist.label} is a smooth distribution: "
+                                  'compare_shape_to("column", fit) compares a column with it.')
+        numbers = np.asarray([v for v in values if isinstance(v, (int, float, np.integer, np.floating))
+                              and not isinstance(v, bool)], dtype=float)
+        if len(numbers) != len(values) or not np.all(numbers == np.round(numbers)):
+            raise SimplydataError(f'expected= with a distribution of counts needs whole numbers in "{column}".')
+        cells, observed = np.unique(numbers, return_counts=True)
+        if len(cells) < 2:
+            raise SimplydataError(f'{step}() needs at least 2 different values in "{column}".')
+        info = getattr(dist, "_fit_info", None) or {}
+        fitted = len(info.get("free", ()))
+        df = len(cells) - 1 - fitted
+        if df < 1:
+            raise SimplydataError(f'"{column}" has {len(cells)} different values and {fitted} parameter'
+                                  f"{'' if fitted == 1 else 's'} were fitted, which leaves no degrees of freedom for "
+                                  "the test.")
+        n = int(observed.sum())
+        ends = np.concatenate([[0.0], np.asarray(dist._cdf(cells[:-1]), dtype=float), [1.0]])
+        expected_counts = n * np.diff(ends)
+        if chosen == "chi-square":
+            result = stats.chisquare(observed.astype(float), expected_counts, ddof=fitted)
+        else:
+            result = stats.power_divergence(observed.astype(float), expected_counts, ddof=fitted,
+                                            lambda_=COUNTS_TO_TESTS[chosen][1])
+        stat, p = float(result.statistic), float(result.pvalue)
+        title, stat_name = COUNTS_TO_TESTS[chosen][0], COUNTS_TO_TESTS[chosen][2]
+        what = f'how often each "{column}" turns up, against {dist.label}'
+        row = {"test": title, "what it compares": what, "statistic name": stat_name, "statistic": stat,
+               "degrees of freedom": float(df), "p-value": p, "rows": n,
+               "smallest expected count": float(expected_counts.min())}
+        for label, o, e in zip(cells, observed, expected_counts):
+            row[f"count of {_say_label(int(label))}"] = int(o)
+            row[f"expected count of {_say_label(int(label))}"] = float(e)
+        items = [f"{_say_label(int(k))} {o} (expected {_num(e)})"
+                 for k, o, e in zip(cells, observed, expected_counts)]
+        shown = ", ".join(items[:GROUPS_SHOWN]) + (" ..." if len(items) > GROUPS_SHOWN else "")
+        print(f'Counts of "{column}" ({n} rows): {shown}.')
+        print(_p_sentence(p, "the values came from this distribution",
+                          "differences this big or bigger from the expected counts", "that they come from it"))
+        fitted_words = (f"{fitted} fitted parameter{'' if fitted == 1 else 's'}, so df = {len(cells)} cells - 1 - "
+                        f"{fitted} = {df}" if fitted else f"df = {len(cells)} cells - 1 = {df} (nothing fitted)")
+        print(f"Test: {title} ({stat_name} = {_num(stat)}, {fitted_words}; SciPy "
+              f"{'chisquare' if chosen == 'chi-square' else 'power_divergence'}(ddof={fitted})). One cell for each "
+              "value that turns up: the first holds the chance of that value or less, the last of anything above the "
+              "value before it, and each other cell the values above the one before it, as R fitdistrplus::gofstat("
+              "chisqbreaks =) cuts them.")
+        low = int((expected_counts < 5).sum())
+        if low:
+            print(f"Note: {low} of the {len(cells)} expected counts are below 5, so the chi-square p-value may be off.")
         return self._result_table(row)
 
     @staticmethod

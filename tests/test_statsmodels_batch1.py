@@ -554,3 +554,48 @@ def test_1_6_repeats_every_needs_curve_for_and_a_cycle_longer_than_the_values():
         table.explain("marks", using=["hours"], repeats_every=12)
     with pytest.raises(sdata.SimplydataError, match="more than one cycle"):
         table.explain("marks", using=["hours"], curve_for="hours", repeats_every=2)
+
+
+# ---------------------------------------------------------------- 1.7 counts against a fitted distribution
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_7_counts_against_a_fitted_poisson_drop_a_degree_of_freedom(fast, capsys):
+    from scipy import stats
+
+    table, frame = _school(fast)
+    with sdata.hide_answer_lines():
+        fit = table.fit_distribution_to("days_absent", "poisson")
+    got = table.compare_counts_to("days_absent", expected=fit).as_pandas()
+    x = frame["days_absent"].dropna().to_numpy(float)
+    cells, observed = np.unique(x, return_counts=True)
+    ends = np.concatenate([[0.0], stats.poisson.cdf(cells[:-1], x.mean()), [1.0]])
+    want = stats.chisquare(observed, len(x) * np.diff(ends), ddof=1)
+    assert got["statistic"][0] == pytest.approx(want.statistic, rel=1e-9)
+    assert got["p-value"][0] == pytest.approx(want.pvalue, rel=1e-9)
+    assert got["degrees of freedom"][0] == len(cells) - 2
+    assert "1 fitted parameter" in capsys.readouterr().out
+
+
+def test_1_7_counts_against_a_fitted_poisson_equal_r_fitdistrplus_gofstat():
+    from simplydata._r import r_call, r_ready
+
+    if not r_ready(("fitdistrplus",)):  # fitdistrplus is not in the CI list of R packages
+        pytest.skip("needs R with fitdistrplus")
+    table, frame = _school()
+    with sdata.hide_answer_lines():
+        fit = table.fit_distribution_to("days_absent", "poisson")
+        got = table.compare_counts_to("days_absent", expected=fit).as_pandas()
+    x = frame["days_absent"].dropna().to_numpy(float)
+    r = np.asarray(r_call("f <- fitdistrplus::fitdist(x, 'pois'); v <- sort(unique(x)); "
+                          "g <- fitdistrplus::gofstat(f, chisqbreaks = v[-length(v)]); "
+                          "c(g$chisq, g$chisqdf, g$chisqpvalue)", packages=("fitdistrplus",), x=x), dtype=float)
+    assert got["statistic"][0] == pytest.approx(r[0], rel=1e-6)
+    assert got["degrees of freedom"][0] == r[1]
+    assert got["p-value"][0] == pytest.approx(r[2], rel=1e-6)
+
+
+def test_1_7_a_smooth_distribution_is_refused():
+    table, _ = _school()
+    with sdata.hide_answer_lines():
+        fit = table.fit_distribution_to("hours", "normal")
+    with pytest.raises(sdata.SimplydataError, match="distribution of counts"):
+        table.compare_counts_to("days_absent", expected=fit)

@@ -4544,6 +4544,9 @@ _STATSMODELS_BATCH_1_TABLE = [
     ('table.find_likely_values_below_limit_of("arsenic", flagged_in=flag_column) runs statsmodels impute_ros '
      "(regression on order statistics, as R NADA::ros()); flag_column is the name of the True/False column that is "
      "True for the values below the limit", "impute_ros ros"),
+    ('table.compare_counts_to("days_absent", expected=table.fit_distribution_to("days_absent", "poisson")) compares '
+     "the counts with a fitted distribution, the degrees of freedom reduced by the fitted parameters (as statsmodels "
+     "gof_chisquare_discrete, R fitdistrplus::gofstat())", "gof_chisquare_discrete gofstat"),
 ]
 
 _STATSMODELS_STATS = [
