@@ -292,3 +292,17 @@ def test_4_ordered_groups_without_in_order_end_with_a_call_that_runs(extra):
     assert _call_in(stop.value) == ('table.explain("grade", using=["hours"], outcome="ordered groups", '
                                     f'in_order=["high", "low", "middle"]{grouped})')
     _runs(stop.value, table)
+
+
+# ================================================================ 5. nominal GEE stays refused, with what to use
+def test_5_groups_with_gee_also_gives_the_multinomial_model_that_runs():
+    table = sdata.table(ORDINAL)
+    with pytest.raises(SimplydataError, match="statsmodels NominalGEE") as stop:
+        table.explain("grade", using=["hours"], outcome="groups", grouped_by="class", **POP)
+    assert _call_in(stop.value) == 'table.explain("grade", using=["hours"], outcome="groups")'
+    assert 'robust_errors= does not go with outcome="groups"' in str(stop.value)
+    got = _runs(stop.value, table).as_pandas()
+    assert set(got["group"]) == {"low", "middle"}
+    # the first call of the message (ordinal GEE) runs too
+    first = str(stop.value).split("For example, ")[1].split("\n")[0]
+    _quiet(lambda: eval(first, {"table": table}))

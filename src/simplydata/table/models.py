@@ -1036,7 +1036,12 @@ class ModelWords:
                 "geepack's koch data they come out less than half the size they should be), so simplydata does not "
                 "give them; and there is no mixed model for groups. When the groups have an order, outcome=\"ordered "
                 'groups" with effects="for the whole population" works (statsmodels OrdinalGEE): give the order, lowest first, in in_order=. Without grouped_by=, '
-                'outcome="groups" is the multinomial model (statsmodels MNLogit).' + example)
+                'outcome="groups" is the multinomial model (statsmodels MNLogit).' + example
+                # follow-ups 2026-12-03 (7.4 stays refused): the other way, for groups without an order
+                + '\nFor groups without an order, the multinomial model without grouped_by= (statsmodels MNLogit) '
+                "takes every row as independent: robust_errors= does not go with outcome=\"groups\", so its standard "
+                f'errors do not allow for the "{grouped_by}" groups and may be too small when rows of a group are '
+                "alike.\nFor example, " + _call_example(column, using, outcome="groups"))
         if not population:
             raise SimplydataError(
                 'outcome="ordered groups" with grouped_by= is fitted as GEE (statsmodels OrdinalGEE), effects for the '
