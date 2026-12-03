@@ -1484,7 +1484,7 @@ ENTRIES = [
         code={"statsmodels": """
             from statsmodels.stats.power import NormalIndPower
             # find_chance_of_finding(for_test="compare_averages", effect_size=0.4, sides=1, test_method="z", ...)
-            power = NormalIndPower().power(0.4, 40, 0.05, ratio=1.0, alternative="larger")   # (1)
+            power = NormalIndPower().solve_power(effect_size=0.4, nobs1=40, alpha=0.05, ratio=1.0, alternative="larger")   # (1)
             {"power": float(power)}
         """},
         compare="result", fields=("power",), tolerance=1e-12,
