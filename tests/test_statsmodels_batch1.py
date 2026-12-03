@@ -475,3 +475,51 @@ def test_1_7_powerdiscrepancy_points_to_cressie_read_which_equals_it(capsys):
     want = powerdiscrepancy(counts, counts.sum() * np.array([0.4, 0.6]), lambd=2 / 3)
     assert got.as_pandas()["statistic"][0] == pytest.approx(float(np.ravel(want[0])[0]), rel=1e-12)
     assert got.as_pandas()["p-value"][0] == pytest.approx(float(np.ravel(want[1])[0]), rel=1e-12)
+
+
+# ---------------------------------------------------------------- 1.1 values below a detection limit (ROS)
+ARSENIC = [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3, 2.0, 6.1, 12.0, 3.3, 8.8]
+BELOW = [True, True, True, False, True, False, False, True, False, False, False, False, False, False, False]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_1_likely_values_below_limit_are_statsmodels_impute_ros_as_it_returns_them(fast, capsys):
+    from statsmodels.imputation.ros import impute_ros
+
+    table = sdata.table({"arsenic": ARSENIC, "below_limit": BELOW}, fast=fast)
+    got = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit").as_pandas()
+    want = impute_ros(np.array(ARSENIC), np.array(BELOW))
+    assert list(got.columns) == ["arsenic"]
+    assert got["arsenic"].tolist() == pytest.approx(list(want), rel=1e-12)  # statsmodels' own order, not the rows'
+    assert "not put back into rows" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_1_too_few_measured_values_use_half_the_limit_as_statsmodels(fast, capsys):
+    from statsmodels.imputation.ros import impute_ros
+
+    values, flags = [2.0, 2.0, 2.0, 5.0, 2.0], [True, True, True, False, True]
+    table = sdata.table({"x": values, "f": flags}, fast=fast)
+    got = table.find_likely_values_below_limit_of("x", flagged_in="f").as_pandas()
+    assert got["x"].tolist() == pytest.approx(list(impute_ros(np.array(values), np.array(flags))), rel=1e-12)
+    assert "half its limit" in capsys.readouterr().out
+
+
+def test_1_1_the_values_equal_r_nada_ros_as_a_set():
+    from simplydata._r import r_call, r_ready
+
+    if not r_ready(("NADA",)):  # NADA is archived on CRAN and is not in the CI list of R packages
+        pytest.skip("needs R with NADA (archived on CRAN)")
+    table = sdata.table({"arsenic": ARSENIC, "below_limit": BELOW})
+    with sdata.hide_answer_lines():
+        got = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit").as_pandas()
+    r = np.asarray(r_call("as.data.frame(NADA::ros(x, c))$modeled", packages=("NADA",), x=np.array(ARSENIC),
+                          c=np.array(BELOW)), dtype=float)
+    # NADA orders the values below one limit differently; the set of values is the same
+    assert sorted(got["arsenic"].tolist()) == pytest.approx(sorted(r), rel=1e-9)
+
+
+def test_1_1_flagged_in_needs_a_true_false_column():
+    table = sdata.table({"arsenic": ARSENIC, "below_limit": ["yes" if b else "no" for b in BELOW]})
+    with pytest.raises(sdata.SimplydataError, match="needs a True/False column"):
+        table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")

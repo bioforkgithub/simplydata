@@ -51,6 +51,11 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   package the word already runs; owner's judgement J3), with "statistic name", "statistic" and "p-value".
 - `sdata.help("powerdiscrepancy")` points to `compare_counts_to(..., test_method="cressie-read")`, the same statistic
   (statsmodels `powerdiscrepancy`, SciPy `power_divergence`).
+- New word `table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")`: likely values for the
+  readings reported only as below a detection limit (regression on order statistics, statsmodels `impute_ros` with
+  its defaults, the same values as R `NADA::ros()`). `flagged_in=` is the True/False column that is True for them.
+  It gives back statsmodels' own result, a one-column table in statsmodels' order; the values are not put back into
+  rows (owner decision 2026-12-03, replacing the proposal's fill_values_below_limit_in).
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

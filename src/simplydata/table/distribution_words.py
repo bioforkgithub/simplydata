@@ -293,3 +293,76 @@ class DistributionTableWords:
         print("A difference below 2 is too small to choose between them. Method: maximum likelihood for each, "
               "ranked by AIC, as R fitdistrplus::gofstat().")
         return self._distribution_rows_table(rows)
+
+    # ------------------------------------------------------------------ values below a detection limit
+    @friendly
+    def find_likely_values_below_limit_of(self: _Same, column=None, flagged_in=None) -> _Same:
+        """Likely values for the readings reported only as "below the limit" (regression on order statistics, ROS).
+
+        table = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],
+                             "below_limit": [True, True, True, False, True, False, False, True, False, False]})
+        table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
+        Values reported as below a detection limit (<LOD, n.d.) hold the limit itself in the column, and
+        flagged_in= is a True/False column that is True for them. The measured values are fitted on a normal
+        probability plot of their logs, and each value below a limit gets a likely value from that line
+        (Helsel 2005): statsmodels impute_ros with its defaults, as R NADA::ros(). With fewer than 2 measured
+        values or more than 80 % below a limit, statsmodels uses half the limit instead, and the printout says
+        so. A value below a limit that is higher than every measured value is left out by statsmodels.
+        Gives back statsmodels' own result: a new table with one column of the values, in the order statsmodels
+        gives them (the values below a limit first, then the measured ones, each part from small to large; in
+        the order of the rows when it uses half the limit). The values are not put back into the rows of the table, because ROS gives likely values for
+        the set, not for each row. Use them for averages, spreads and tests: for example
+        sdata.table(...).find_average_of("arsenic").
+        """
+        import pandas as pd
+        from statsmodels.imputation.ros import impute_ros
+
+        step = "find_likely_values_below_limit_of"
+        example = 'table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")'
+        for name, what in ((column, "the column"), (flagged_in, "flagged_in=")):
+            if not isinstance(name, str):
+                raise SimplydataError(f"{step}() needs {what} as a name in quotes.\nFor example:  {example}")
+        if column == flagged_in:
+            raise SimplydataError("flagged_in= is another column: the True/False column that is True for the values "
+                                  f"below the limit.\nFor example:  {example}")
+        self._need_columns(column, flagged_in)
+        frame = self._number_frame(step, [column]).drop_nulls(subset=[column, flagged_in])
+        skipped = len(self._frame) - len(frame)
+        if skipped:
+            print(f"Note: {skipped} row{'' if skipped == 1 else 's'} with an empty cell in \"{column}\" or "
+                  f"\"{flagged_in}\" {'was' if skipped == 1 else 'were'} skipped.")
+        flags = frame[flagged_in].to_list()
+        if not all(isinstance(f, (bool, np.bool_)) for f in flags):
+            raise SimplydataError(f'flagged_in= needs a True/False column; "{flagged_in}" holds other values. Make '
+                                  f'one first, for example table.add_column("{flagged_in}_flag", ...) with True for '
+                                  "the values below the limit.")
+        values = frame[column].cast(nw.Float64).to_numpy().astype(float)
+        below = np.asarray(flags, dtype=bool)
+        if (values <= 0).any():
+            raise SimplydataError(f'"{column}" needs values above 0: ROS works on their logs (a limit of 0 or a '
+                                  "negative reading cannot be logged).")
+        n, k = len(values), int(below.sum())
+        if k == 0:
+            raise SimplydataError(f'No value of "{column}" is flagged as below the limit in "{flagged_in}", so there '
+                                  "is nothing to estimate.")
+        found = impute_ros(pd.Series(values), pd.Series(below), as_array=False)
+        dropped = n - len(found)
+        substitution = (n - k) < 2 or k / n > 0.8  # statsmodels' own rule (min_uncensored=2, max_fraction_censored)
+        print(f'Likely values for the {k} of {n} values of "{column}" flagged as below the limit in "{flagged_in}".')
+        if substitution:
+            print(f"With {n - k} measured value{'' if n - k == 1 else 's'} ({round(100 * k / n)} % below a limit), statsmodels "
+                  "does not fit a line: each value below a limit becomes half its limit (its "
+                  "substitution_fraction=0.5).")
+        else:
+            print("Method: regression on order statistics (Helsel 2005), statsmodels impute_ros with its defaults: "
+                  "the logs of the measured values fitted against their normal plotting positions (Hirsch-Stedinger), "
+                  "and each value below a limit read from that line, as R NADA::ros().")
+        if dropped:
+            print(f"Note: statsmodels left out {dropped} value{'' if dropped == 1 else 's'} below a limit that is "
+                  "higher than every measured value.")
+        order = ("in the order of the rows" if substitution else
+                 "the values below a limit first, then the measured ones, each part from small to large")
+        print(f"The values come back as statsmodels gives them ({order}), not put back into rows: ROS gives likely "
+              "values for the set, for averages, spreads and tests.")
+        out = nw.from_dict({column: np.asarray(found["final"], dtype=float)}, backend=self._frame.implementation)
+        return self._new_table(out)

@@ -4541,6 +4541,9 @@ _STATSMODELS_BATCH_1_TABLE = [
     ('table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4}, test_method="cressie-read") is the '
      "Cressie-Read power divergence of statsmodels powerdiscrepancy (SciPy power_divergence, lambda 2/3)",
      "powerdiscrepancy"),
+    ('table.find_likely_values_below_limit_of("arsenic", flagged_in=flag_column) runs statsmodels impute_ros '
+     "(regression on order statistics, as R NADA::ros()); flag_column is the name of the True/False column that is "
+     "True for the values below the limit", "impute_ros ros"),
 ]
 
 _STATSMODELS_STATS = [
