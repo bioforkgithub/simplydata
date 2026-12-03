@@ -122,9 +122,15 @@ EFFECTS = ("for the average group", "for the whole population")
 EFFECT_SPELLINGS = {"average group": "for the average group", "mixed": "for the average group",
                     "whole population": "for the whole population", "population": "for the whole population",
                     "gee": "for the whole population"}
-WITHIN_GROUPS = {"alike": "exchangeable", "in time order": "ar1", "independent": "independence"}
+WITHIN_GROUPS = {"alike": "exchangeable", "in time order": "ar1", "independent": "independence",
+                 # statsmodels batch 7 (approved by Manish 2026-12-03, 7.1 and 7.2): statsmodels Unstructured and
+                 # Stationary, the rows of each group in table order
+                 "each pair its own": "unstructured", "by gap in time": "stationary"}
 WITHIN_SPELLINGS = {"exchangeable": "alike", "ar1": "in time order", "ar-1": "in time order",
-                    "independence": "independent"}
+                    "independence": "independent", "unstructured": "each pair its own",
+                    "stationary": "by gap in time"}
+# the structures fitted by statsmodels only (statsmodels batch 7): not R geepack, so not with out_of=
+STATSMODELS_ONLY_STRUCTURES = ("unstructured", "stationary", "nested")
 IMPUTATIONS = 20  # filled-in tables for multiple imputation
 PMM_DONORS = 5  # as R mice() predictive mean matching
 BURN_IN, BETWEEN = 10, 3  # imputation cycles before the first filled-in table, and between tables
@@ -537,25 +543,58 @@ def _variance_parts(out, slopes):
     return {"variances": [float(v) for v in variances], "correlations": correlations}
 
 
-def _gee(X, y, groups, outcome, corr, exposure=None, link=None):
+def _gee(X, y, groups, outcome, corr, exposure=None, link=None, rows_back=None, inner=None):
     """Effects for the whole population: statsmodels GEE with a robust (sandwich) covariance, the
     scale without a degrees-of-freedom correction (ddof_scale=0), as R geepack::geeglm(). exposure= is
-    the time (R offset(log(time))); link= "probit" or "cloglog" for yes or no."""
+    the time (R offset(log(time))); link= "probit" or "cloglog" for yes or no.
+
+    statsmodels batch 7 (approved by Manish 2026-12-03): corr="unstructured" is statsmodels Unstructured with time=
+    the position of each row in its group (0, 1, 2 ... in table order), "stationary" Stationary(max_lag=rows_back,
+    grid=True) (the gap between rows counted in table order) and "nested" Nested() with dep_data= the inner groups."""
     import statsmodels.api as sm
 
     links = {"probit": sm.families.links.Probit, "cloglog": sm.families.links.CLogLog}
     family = {"numbers": sm.families.Gaussian(),
               "yes or no": sm.families.Binomial(links[link]()) if link else sm.families.Binomial(),
               "counts": sm.families.Poisson()}[outcome]
-    structure = sm.cov_struct.Exchangeable() if corr == "exchangeable" else sm.cov_struct.Independence()
+    extra = {}
+    if corr == "unstructured":
+        structure = sm.cov_struct.Unstructured()
+        extra["time"] = _positions(groups)
+    elif corr == "stationary":
+        structure = sm.cov_struct.Stationary(max_lag=rows_back, grid=True)
+    elif corr == "nested":
+        structure = sm.cov_struct.Nested()
+        extra["dep_data"] = np.asarray([_label(v) for v in inner], dtype=object)
+    else:
+        structure = sm.cov_struct.Exchangeable() if corr == "exchangeable" else sm.cov_struct.Independence()
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        result = sm.GEE(y, X, groups=groups, family=family, cov_struct=structure, exposure=exposure).fit(
+        result = sm.GEE(y, X, groups=groups, family=family, cov_struct=structure, exposure=exposure, **extra).fit(
             maxiter=200, ctol=1e-10, ddof_scale=0)
     alpha = float(np.atleast_1d(structure.dep_params)[0]) if corr == "exchangeable" else 0.0
-    return {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_robust),
-            "fitted": np.asarray(result.fittedvalues), "alpha": alpha, "scale": float(result.scale),
-            "trouble": any("converge" in str(w.message).lower() for w in caught)}
+    out = {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_robust),
+           "fitted": np.asarray(result.fittedvalues), "alpha": alpha, "scale": float(result.scale),
+           "trouble": any("converge" in str(w.message).lower() for w in caught)}
+    if corr == "unstructured":
+        out["pairs"] = np.asarray(structure.dep_params, dtype=float)  # the q x q working correlations
+    elif corr == "stationary":
+        out["gaps"] = np.asarray(structure.dep_params, dtype=float)[1:]  # gap 1 .. rows_back (gap 0 is 1)
+    elif corr == "nested":
+        parts = np.asarray(structure.vcomp_coeff, dtype=float)  # as statsmodels Nested.summary(): groups, inner
+        out.update(between=float(parts[0]), inner=float(parts[1]), within=float(result.scale - parts.sum()))
+    return out
+
+
+def _positions(groups):
+    """The position of each row in its group (0, 1, 2 ...), the rows in table order: statsmodels Unstructured's
+    time=."""
+    seen = {}
+    positions = np.empty(len(groups), dtype=np.int64)
+    for i, g in enumerate(groups.tolist()):
+        positions[i] = seen.get(g, 0)
+        seen[g] = positions[i] + 1
+    return positions
 
 
 # ---------------------------------------------------------------------------- the words
@@ -603,7 +642,9 @@ class ModelWords:
             if grouped_by == column or grouped_by in variables:
                 raise SimplydataError(f'"{grouped_by}" cannot be the grouped_by= column and also be explained or '
                                       "be in using=.")
-            if outcome not in ("numbers", "yes or no", "counts"):
+            # statsmodels batch 7, 7.4: explain() fits ordered groups with GEE (checked in _check_ordinal_gee)
+            ordinal = step == "explain" and outcome in ("ordered groups", "groups")
+            if outcome not in ("numbers", "yes or no", "counts") and not ordinal:
                 raise SimplydataError(
                     f'grouped_by= works with outcome="numbers", "yes or no" or "counts", not "{outcome}". For counts '
                     'that vary more than Poisson allows, use outcome="counts": the groups take up some of that '
@@ -741,7 +782,8 @@ class ModelWords:
                         "alpha": float(np.atleast_1d(out["alpha"])[0]),
                         "scale": float(np.atleast_1d(out["scale"])[0]) if grouping["outcome"] == "numbers" else 1.0,
                         "trouble": False}
-            return _gee(X, y, groups, grouping["outcome"], grouping["corr"], exposure=exposure, link=link)
+            return _gee(X, y, groups, grouping["outcome"], grouping["corr"], exposure=exposure, link=link,
+                        rows_back=grouping.get("rows_back"), inner=grouping.get("inner_groups"))
         if kind == "mixed" and grouping.get("inner"):
             return _nested_mixed(X, y, groups, grouping["inner_groups"])
         if kind == "mixed" and (grouping.get("slope_cols") or grouping.get("satterthwaite")
@@ -929,6 +971,8 @@ class ModelWords:
                                                       dtype=object)
             grouping.update(model=model, outcome=outcome, tested=self._tested_terms(terms, owner))
             model["grouping"] = {key: value for key, value in grouping.items() if key != "model"}
+            if kind == "gee" and grouping["corr"] in STATSMODELS_ONLY_STRUCTURES:
+                self._check_gee_structure(model, grouping, grouped_by)
         if kind in ("mixed", "glmm"):
             self._check_group_sizes(grouped_by, groups, grouping.get("inner"), grouping.get("inner_groups"), n)
             if grouping.get("crossed_groups") is not None:
@@ -938,6 +982,78 @@ class ModelWords:
         model["fit"] = self._fit_one(kind, X, y, groups, family="binomial" if outcome == "yes or no" else "poisson",
                                      exposure=exposure, trials=trials, link=link, grouping=grouping, weights=weights)
         return model
+
+    def _check_ordinal_gee(self, column, using, outcome, grouped_by, inner, grouping, in_order):
+        """statsmodels batch 7, 7.4: outcome="ordered groups" with grouped_by= and effects="for the whole population"
+        is statsmodels OrdinalGEE; the rest of the combinations stop here, each with a call that works."""
+        population = grouping.get("effects") == EFFECTS[1]
+        if in_order is None and outcome == "groups":  # the order to fill in: the groups as found, sorted
+            found = [v for v in self._frame[column].unique().to_list() if not _missing(v)]
+            if found and all(isinstance(v, str) for v in found):
+                in_order = sorted(found)
+        ordered = dict(outcome="ordered groups", in_order=in_order)
+        example = "\nFor example, " + _call_example(column, using, **ordered, grouped_by=grouped_by,
+                                                    effects="for the whole population")
+        if outcome == "groups":
+            raise SimplydataError(
+                'outcome="groups" with grouped_by= cannot be fitted yet. Its GEE, statsmodels NominalGEE, leaves the '
+                "links between the groups out of the derivative it solves and builds its standard errors from (on R "
+                "geepack's koch data they come out less than half the size they should be), so simplydata does not "
+                "give them; and there is no mixed model for groups. When the groups have an order, outcome=\"ordered "
+                'groups" with effects="for the whole population" works (statsmodels OrdinalGEE): give the order, lowest first, in in_order=. Without grouped_by=, '
+                'outcome="groups" is the multinomial model (statsmodels MNLogit).' + example)
+        if not population:
+            raise SimplydataError(
+                'outcome="ordered groups" with grouped_by= is fitted as GEE (statsmodels OrdinalGEE), effects for the '
+                'whole population: add effects="for the whole population" (there is no mixed model for ordered '
+                "groups yet)." + example)
+        if inner is not None:
+            raise SimplydataError(
+                'outcome="ordered groups" with GEE takes one column in grouped_by= (statsmodels OrdinalGEE has no '
+                "groups inside groups)." + "\nFor example, " + _call_example(column, using, **ordered,
+                                                                             grouped_by=grouped_by,
+                                                                             effects="for the whole population"))
+        if grouping["corr"] not in ("exchangeable", "independence"):
+            raise SimplydataError(
+                'outcome="ordered groups" with GEE takes within_groups="alike" (the default: one odds ratio for every '
+                'pair of rows in a group, statsmodels GlobalOddsRatio) or "independent" (statsmodels '
+                "OrdinalIndependence)." + example)
+
+    @staticmethod
+    def _check_gee_structure(model, grouping, grouped_by):
+        """statsmodels batch 7: the GEE structures statsmodels fits on its own (each pair its own, by gap in time,
+        groups inside groups). Checks out_of= (R geepack's cbind(yes, no), which has none of them), rows_back= against
+        the longest group, and the memory the pairs of rows of each group need (the size guard)."""
+        from .._memory_guard import need_memory
+
+        corr, groups = grouping["corr"], model["groups"]
+        sizes = np.unique(groups.astype(str), return_counts=True)[1]
+        longest = int(sizes.max())
+        within = {"unstructured": "each pair its own", "stationary": "by gap in time"}.get(corr)
+        options = dict(grouped_by=[grouped_by, grouping.get("inner")] if corr == "nested" else grouped_by,
+                       effects="for the whole population", within_groups=within)
+        if corr == "stationary":
+            options["rows_back"] = grouping["rows_back"]
+        if model.get("out_of") is not None:
+            what = f'within_groups="{within}"' if within else "groups inside groups (a list in grouped_by=)"
+            raise SimplydataError(
+                f"out_of= with GEE runs R geepack::geeglm(cbind(yes, no) ~ ...), which has no {what}; statsmodels "
+                "fits it from one row per try. Turn the counts into one row per try first, or leave out_of= out.\n"
+                "For example, " + _call_example(model["column"], model["variables"], outcome="yes or no", **options))
+        if corr == "stationary" and grouping["rows_back"] >= longest:
+            raise SimplydataError(
+                f'rows_back={grouping["rows_back"]} with within_groups="by gap in time": the longest group in '
+                f'"{grouped_by}" has {longest} rows, so the longest gap between two of its rows is {longest - 1}; '
+                f"rows_back= is 1 to {longest - 1} here.\nFor example, "
+                + _call_example(model["column"], model["variables"],
+                                outcome=None if model["outcome"] == "numbers" else model["outcome"],
+                                **dict(options, rows_back=1)))
+        # each group's pairs of rows (statsmodels keeps an n x n matrix for every group of Nested, and the q x q
+        # correlations of Unstructured): 8 bytes a pair, three copies
+        pairs = float((sizes.astype(float) ** 2).sum()) if corr == "nested" else float(longest) ** 2
+        need_memory("explain", 24 * pairs, f"the working correlations of the pairs of rows in each group of "
+                                           f'"{grouped_by}" (the longest has {longest} rows)',
+                    'Use within_groups="alike" (one correlation for every pair), which needs no pairs kept.')
 
     @staticmethod
     def _check_group_sizes(grouped_by, groups, inner, inner_groups, n):
@@ -1465,14 +1581,35 @@ class ModelWords:
                 family = f'{family}(link = "{model["link"]}")'
             words = {"exchangeable": 'rows in the same group alike ("exchangeable")',
                      "ar1": 'neighbouring rows in a group more alike than distant ones ("AR-1", rows in table order)',
-                     "independence": 'rows treated as independent ("independence")'}[corr]
-            how = "R geepack itself" if corr == "ar1" or model.get("out_of") else "statsmodels GEE"
+                     "independence": 'rows treated as independent ("independence")'}.get(corr)
             yes = f"; {model['yes_words']}" if model["yes_words"] else ""
-            gee_offset = f" + offset(log({_r_name(model['time'])}))" if model.get("time") else ""
-            print(f'Method: generalised estimating equations (GEE) for effects for the whole population, with the '
-                  f'rows grouped by "{grouped_by}" and {words}, as R geepack::geeglm({formula}{gee_offset}, id = '
-                  f"{_r_name(grouped_by)}, family = {family}, corstr = \"{corr}\") ({how}){yes}. Robust "
-                  "(sandwich) standard errors, Wald 95 % intervals and z-tests.")
+            if corr in STATSMODELS_ONLY_STRUCTURES:  # statsmodels batch 7: statsmodels' own structures
+                lag = grouping.get("rows_back")
+                words, call = {
+                    "unstructured": ('each pair of positions in a group with its own correlation ("unstructured", '
+                                     "the rows of each group in table order: 1st, 2nd, 3rd ...)",
+                                     "Unstructured(), time= the position of each row in its group"),
+                    "stationary": (f"rows of a group alike by how many rows apart they are, each gap up to {lag} "
+                                   f"row{'s' if lag != 1 else ''} with its own correlation and rows further apart "
+                                   'not alike ("stationary", rows in table order)',
+                                   f"Stationary(max_lag={lag}, grid=True)"),
+                    "nested": (f'rows of the same "{grouped_by}" alike and rows of the same "{grouping.get("inner")}" '
+                               'inside it more alike ("nested")',
+                               f'Nested(), dep_data= "{grouping.get("inner")}"')}[corr]
+                print(f"Method: generalised estimating equations (GEE) for effects for the whole population, with the "
+                      f'rows grouped by "{grouped_by}" and {words}: statsmodels GEE(family={family}, cov_struct='
+                      f"{call}){yes}. Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.")
+                if corr == "unstructured":
+                    print('R geepack::geeglm(corstr = "unstructured") gives slightly different numbers: it scales '
+                          "every pair by one variance for all positions, statsmodels by the variance of each "
+                          "position.")
+            else:
+                how = "R geepack itself" if corr == "ar1" or model.get("out_of") else "statsmodels GEE"
+                gee_offset = f" + offset(log({_r_name(model['time'])}))" if model.get("time") else ""
+                print(f'Method: generalised estimating equations (GEE) for effects for the whole population, with the '
+                      f'rows grouped by "{grouped_by}" and {words}, as R geepack::geeglm({formula}{gee_offset}, id = '
+                      f"{_r_name(grouped_by)}, family = {family}, corstr = \"{corr}\") ({how}){yes}. Robust "
+                      "(sandwich) standard errors, Wald 95 % intervals and z-tests.")
         else:
             random, own = self._random_words(model, grouped_by)
             by_r = " in R" if fit.get("by_r") else ""
@@ -1531,7 +1668,45 @@ class ModelWords:
             groups = len(set(model["groups"].tolist()))
             corr = model["grouping"]["corr"]
             line = f'{groups} groups in "{grouped_by}".'
-            if corr != "independence":
+            if corr == "unstructured":  # statsmodels batch 7, 7.1: one correlation per pair of positions
+                pairs = fit["pairs"]
+                said = []
+                for a, b in itertools.combinations(range(pairs.shape[0]), 2):
+                    _measure(model, f"working correlation, rows {a + 1} and {b + 1}", pairs[a, b])
+                    said.append(f"{a + 1} and {b + 1}: {_num(pairs[a, b])}")
+                upper = pairs[np.triu_indices(pairs.shape[0], 1)]
+                if len(said) <= 15:
+                    line += f" Working correlation between the rows of a group, by position: {'; '.join(said)}."
+                else:
+                    line += (f" Working correlations between the {len(said)} pairs of positions in a group: from "
+                             f"{_num(upper.min())} to {_num(upper.max())} (each one in show=\"how well it fits\").")
+            elif corr == "stationary":  # 7.2: one correlation per gap
+                said = []
+                for gap, value in enumerate(fit["gaps"], start=1):
+                    _measure(model, f"working correlation, {gap} row{'s' if gap != 1 else ''} apart", value)
+                    said.append(f"{gap} row{'s' if gap != 1 else ''} apart {_num(value)}")
+                line += (f" Working correlation between rows of a group, by gap: {'; '.join(said)}; further apart "
+                         "0.")
+                longest = int(np.unique(model["groups"].astype(str), return_counts=True)[1].max())
+                band = np.zeros(longest)
+                band[0], band[1:len(fit["gaps"]) + 1] = 1.0, fit["gaps"][:longest - 1]
+                from scipy.linalg import toeplitz
+
+                # the longest group's working correlation matrix (its size was guarded before the fit)
+                if np.linalg.eigvalsh(toeplitz(band)).min() < 0:  # statsmodels does not check it; the fit wanders
+                    fit = dict(fit, gap_trouble=True)
+            elif corr == "nested":  # 7.3: statsmodels Nested's variance parts, as its summary() gives them
+                inner = model["grouping"]["inner"]
+                count = len(set(zip(model["groups"].tolist(), model["grouping"]["inner_groups"].tolist())))
+                for name, value in (("variance between groups", fit["between"]),
+                                    ("variance between inner groups", fit["inner"]),
+                                    ("variance within groups", fit["within"])):
+                    _measure(model, name, value)
+                line = (f'{groups} groups in "{grouped_by}" and {count} groups of "{inner}" inside them. Working '
+                        f"variance between them {_num(fit['between'])}, between the \"{inner}\" groups inside them "
+                        f"{_num(fit['inner'])}, and within {_num(fit['within'])} (statsmodels Nested, estimated from "
+                        "the rows' Pearson residuals).")
+            elif corr != "independence":
                 _measure(model, "working correlation", fit["alpha"])
                 line += f" Working correlation between rows of a group: {_num(fit['alpha'])}."
             if model["outcome"] == "numbers":
@@ -1541,6 +1716,11 @@ class ModelWords:
             if groups < 20:
                 print(f"Note: only {groups} groups; robust standard errors need many groups (at least 20 or so) and "
                       "may be too small with fewer.")
+            if fit.get("gap_trouble"):
+                print("Note: these correlations by gap, with 0 beyond rows_back=, do not make a valid correlation "
+                      "matrix for the longest group (it has a negative eigenvalue), so the fit can wander. A larger "
+                      'rows_back=, or within_groups="in time order" (neighbours more alike than distant rows), fits '
+                      "rows that stay alike over longer gaps.")
             if fit.get("trouble"):
                 print("Note: statsmodels warned that the fit did not settle fully; check the results.")
         elif kind == "glmm":
@@ -1984,6 +2164,14 @@ class ModelWords:
         GEE instead (statsmodels, as R geepack::geeglm()): effects averaged over all groups, with
         within_groups="alike" (the default), "in time order" (rows in table order, R geepack) or
         "independent"; GEE takes time=, out_of= (R geepack) and link= for yes or no too.
+        within_groups="each pair its own" gives each pair of positions in a group its own correlation
+        (statsmodels Unstructured; "unstructured" works too), "by gap in time" one correlation for each
+        gap between rows up to rows_back= rows (1 unless given; statsmodels Stationary; "stationary"
+        works too); the rows of each group are taken in table order. grouped_by=["school", "class"]
+        with effects="for the whole population" is GEE with classes inside schools (statsmodels
+        Nested). outcome="ordered groups" with grouped_by= and effects="for the whole population" is
+        ordinal GEE (statsmodels OrdinalGEE): within_groups="alike" one odds ratio for every pair of
+        rows in a group (GlobalOddsRatio), "independent" OrdinalIndependence.
         curve_for="hours" lets "hours" follow a curve instead of a straight line (a generalised
         additive model with a smooth term s(hours), R mgcv::gam(marks ~ s(hours) + ..., method =
         "REML")). robust_errors=True (experts) gives robust standard errors (sandwich, HC3, as R
@@ -2289,12 +2477,26 @@ class ModelWords:
         # allow rows of the same school to be alike (cluster-robust); "HC0" ... "HC3" are the sandwich kinds
         robust_how = self._robust_how(robust)
         robust = bool(robust)
-        if rows_back is not None and robust_how[0] not in ("HAC", "hac-panel"):
+        within_text = within_groups.strip().lower() if isinstance(within_groups, str) else within_groups
+        by_gap = WITHIN_SPELLINGS.get(within_text, within_text) == "by gap in time"
+        if rows_back is not None and robust_how[0] not in ("HAC", "hac-panel") and not by_gap:
             raise SimplydataError('rows_back= on explain() goes with robust_errors="in time order" (how many rows back '
                                   'the errors may be alike), for example table.explain("sales", using=["price"], '
-                                  'robust_errors="in time order", rows_back=4), or with sorted_by= (the past rows of '
+                                  'robust_errors="in time order", rows_back=4), with sorted_by= (the past rows of '
                                   'each column, an ARDL model), for example table.explain("signal", '
-                                  'using=["vibration"], sorted_by="time", rows_back=2).')
+                                  'using=["vibration"], sorted_by="time", rows_back=2), or with within_groups="by gap '
+                                  'in time" (GEE: the longest gap between rows of a group that has its own '
+                                  'correlation), for example table.explain("marks", using=["hours"], '
+                                  'grouped_by="school", effects="for the whole population", within_groups="by gap in '
+                                  'time", rows_back=2).')
+        if rows_back is not None and by_gap and (isinstance(rows_back, bool) or not isinstance(rows_back, int)
+                                                 or rows_back < 1):
+            raise SimplydataError(f'rows_back= with within_groups="by gap in time" is the longest gap, in rows, that '
+                                  f"has its own correlation: a whole number of 1 or more, not {rows_back!r} (with no gap "
+                                  'at all, within_groups="independent").\nFor example, '
+                                  + _call_example(column, using, grouped_by=grouped_by,
+                                                  effects="for the whole population", within_groups="by gap in time",
+                                                  rows_back=1))
         if rows_back is not None and (isinstance(rows_back, bool) or not isinstance(rows_back, int) or rows_back < 0):
             raise SimplydataError(f"rows_back= is a whole number of rows, 0 or more, such as rows_back=4; not "
                                   f"{rows_back!r}.")
@@ -2309,7 +2511,8 @@ class ModelWords:
                                      crossed_with, zero_part_using, with_seed)
         if options["likelihood_ratio"]:
             p_value_by = "wald"
-        grouped_by, inner = self._read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, table_of_tests)
+        grouped_by, inner = self._read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, table_of_tests,
+                                              column=column, using=using)
         terms, pieces, variables, raw, missing, kinds = self._model_parts(
             step, column, using, outcome, grouped_by, empty_cells, time=time, out_of=out_of,
             extra=options["columns"])
@@ -2326,7 +2529,18 @@ class ModelWords:
                 names.append(group_column)
         self._check_link(step, outcome, link, grouped_by, empty_cells)
         grouping = self._check_grouping(step, outcome, grouped_by, own_slope_for, p_value_by, effects, within_groups,
-                                        variables, kinds)
+                                        variables, kinds, column=column)
+        if grouping.get("corr") == "stationary":  # statsmodels batch 7, 7.2: statsmodels Stationary(max_lag=1) unless
+            grouping["rows_back"] = 1 if rows_back is None else rows_back  # rows_back= says the longest gap
+        if inner is not None and grouping.get("effects") == EFFECTS[1]:  # statsmodels batch 7, 7.3: GEE, Nested
+            if grouping["corr"] != "exchangeable":
+                raise SimplydataError(
+                    f'Groups inside groups (grouped_by=["{grouped_by}", "{inner}"]) with GEE take statsmodels\' Nested '
+                    f'structure: rows of the same "{grouped_by}" alike, and rows of the same "{inner}" inside it more '
+                    "alike. within_groups= has no other choice here; leave it out.\nFor example, "
+                    + _call_example(column, using, outcome=None if outcome == "numbers" else outcome,
+                                    grouped_by=[grouped_by, inner], effects="for the whole population"))
+            grouping = dict(grouping, corr="nested")
         self._check_robust(robust, outcome, grouped_by, empty_cells, table_of_tests)
         if table_of_tests is not None and smooth_for is None:  # all of test_type='s checks before anything is printed
             from .anova_tables import read_test_type
@@ -2371,6 +2585,20 @@ class ModelWords:
                     "sandwich for a GLM (asked for HC1, HC2 or HC3 it gives the HC0 numbers), so simplydata gives HC0.\n"
                     "For example, " + _call_example(column, using, outcome=outcome, link=link, robust_errors=True))
         if outcome in MORE_OUTCOMES:
+            if grouped_by is not None and outcome in ("ordered groups", "groups") and empty_cells == "leave out":
+                # statsmodels batch 7 (approved by Manish 2026-12-03, 7.4): ordinal GEE
+                self._check_ordinal_gee(column, using, outcome, grouped_by, inner, grouping, in_order)
+                _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f'outcome="{outcome}" with GEE'))
+                keep = ~np.any([missing[nm] for nm in names], axis=0)
+                _skipped_note(int((~keep).sum()), names)
+                model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
+                model["groups"] = np.array([_label(g) for g in raw[grouped_by][keep]], dtype=object)
+                if len(set(model["groups"].tolist())) < 2:
+                    raise SimplydataError(f'grouped_by="{grouped_by}" needs at least 2 groups.')
+                model.update(gee=grouping["corr"], grouped_by=grouped_by)
+                from .models_more import explain_more
+
+                return explain_more(self, step, column, outcome, pieces, model)
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
                                       "yet.")
@@ -2405,7 +2633,7 @@ class ModelWords:
             numbers = [v for v in variables if kinds[v] == "number"]
             raw, spread = standardise(raw, keep, numbers + ([column] if outcome == "numbers" else []))
         if inner is not None:
-            grouping = {"inner": inner}
+            grouping = dict(grouping, inner=inner) if grouping.get("corr") == "nested" else {"inner": inner}
         if crossed_with is not None:
             grouping = dict(grouping or {}, crossed=crossed_with)
             grouping.setdefault("effects", EFFECTS[0])
@@ -2893,8 +3121,10 @@ class ModelWords:
         return self._term_table(model, coef, tests)
 
     @staticmethod
-    def _read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, test_type):
-        """grouped_by=["school", "class"]: classes inside schools, (1 | school/class). Gives (outer, inner)."""
+    def _read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, test_type, column=None,
+                     using=None):
+        """grouped_by=["school", "class"]: classes inside schools, (1 | school/class), or with effects="for the whole
+        population" statsmodels GEE with the Nested structure (statsmodels batch 7, 7.3). Gives (outer, inner)."""
         if not isinstance(grouped_by, (list, tuple)):
             return grouped_by, None
         if len(grouped_by) == 1:
@@ -2902,11 +3132,15 @@ class ModelWords:
         if len(grouped_by) != 2 or not all(isinstance(g, str) for g in grouped_by) or grouped_by[0] == grouped_by[1]:
             raise SimplydataError('grouped_by= takes one column, or two for groups inside groups, the outer one first: '
                                   'grouped_by=["school", "class"] (classes inside schools).')
+        text = str(effects).strip().lower() if isinstance(effects, str) else effects
         if own_slope_for is not None or str(p_value_by).lower() not in ("wald", "wald z", "z") or \
-                str(effects).lower() not in ("for the average group", "average group", "mixed") or robust or \
-                test_type is not None:
-            raise SimplydataError("Groups inside groups (a list in grouped_by=) work with the plain mixed model for "
-                                  "now: leave out own_slope_for=, p_value_by=, effects=, robust_errors= and table_of_tests=.")
+                EFFECT_SPELLINGS.get(text, text) not in EFFECTS or robust or test_type is not None:
+            example = ""
+            if column is not None:
+                example = "\nFor example, " + _call_example(column, using, grouped_by=list(grouped_by))
+            raise SimplydataError("Groups inside groups (a list in grouped_by=) work with the plain mixed model and "
+                                  'with GEE (effects="for the whole population") for now: leave out own_slope_for=, '
+                                  "p_value_by=, robust_errors= and table_of_tests=." + example)
         return grouped_by[0], grouped_by[1]
 
     def _inner_column(self, inner):
@@ -2916,7 +3150,7 @@ class ModelWords:
 
     @staticmethod
     def _check_grouping(step, outcome, grouped_by, own_slope_for, p_value_by, effects, within_groups, variables,
-                        kinds):
+                        kinds, column="marks"):
         """Check own_slope_for=, p_value_by=, effects= and within_groups=; a dict for the fit (empty: the usual)."""
         text = str(p_value_by).strip().lower() if isinstance(p_value_by, str) else p_value_by
         if text not in P_VALUE_BY:
@@ -2931,8 +3165,11 @@ class ModelWords:
         text = str(within_groups).strip().lower() if isinstance(within_groups, str) else within_groups
         within = WITHIN_SPELLINGS.get(text, text)
         if within not in WITHIN_GROUPS:
-            raise SimplydataError(f'within_groups= is "alike" (the default), "in time order" or "independent", not '
-                                  f"{within_groups!r}.")
+            raise SimplydataError(f'within_groups= is "alike" (the default), "in time order", "independent", "each '
+                                  f'pair its own" or "by gap in time", not {within_groups!r}.\nFor example, '
+                                  + _call_example(column, variables or None, grouped_by=grouped_by or "school",
+                                                  effects="for the whole population",
+                                                  within_groups="each pair its own"))
         slopes = [own_slope_for] if isinstance(own_slope_for, str) else own_slope_for
         given = [name for name, used in (("own_slope_for=", slopes is not None),
                                          ('p_value_by="satterthwaite"', p_value_by != "wald"),
