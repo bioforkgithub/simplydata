@@ -5,6 +5,7 @@ Each test compares the word with its parent package (statsmodels) called directl
 model (glm, statmod::tweedie, VGAM; skipped where those R packages are not installed), on both engines where a table
 is involved. Each test failed on statsmodels-batch3 523d320 (the word refused the call or gave another answer) and
 passes after its job."""
+import re
 import warnings
 
 import numpy as np
@@ -295,11 +296,16 @@ def test_4_3_negative_binomial_link_equals_r_vgam(needs_vgam):
     assert list(got["standard error"]) == pytest.approx(list(np.asarray(r["se"])), rel=1e-4)
 
 
-@pytest.mark.parametrize("extra", [dict(grouped_by="school"), dict(robust_errors=True),
-                                   dict(interval_by="profile")])
-def test_4_3_new_links_say_what_they_cannot_be_used_with(extra):
+# coordinator's decision 2026-12-03: robust_errors= now works with these links (statsmodels GLM cov_type="HC0" or
+# "cluster", checked against statsmodels in tests/test_statsmodels_batch6.py); grouped_by= and interval_by="profile"
+# stay refused, each with its own reason
+@pytest.mark.parametrize("extra, said", [
+    (dict(grouped_by="school"), 'link="cauchit" cannot be used with grouped_by= yet'),
+    (dict(interval_by="profile"), 'link="cauchit" cannot be used with interval_by="profile": the parent, statsmodels '
+                                  "GLM, gives Wald intervals only")])
+def test_4_3_new_links_say_what_they_cannot_be_used_with(extra, said):
     table, _ = _example("school")
-    with pytest.raises(SimplydataError, match='link="cauchit" cannot be used with grouped_by='):
+    with pytest.raises(SimplydataError, match=re.escape(said)):
         table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit", **extra)
 
 
