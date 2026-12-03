@@ -11,9 +11,9 @@ Approximate: the names counted on 2026-11-21, the code per task on 2026-11-23.
 
 | | With the packages underneath | With simplydata |
 |---|---|---|
-| Names to learn | about 10,650 functions: about 5,460 in the Python packages (SciPy about 1,750, pandas 850, Polars 815, matplotlib 745, NumPy 660, statsmodels 545, seaborn 100; each package's public API) and about 5,190 in the R packages, with R's `stats` (R `getNamespaceExports`; before the community packages were added) | 1429 names: 751 commands and 678 options, about 92 % fewer |
+| Names to learn | about 10,650 functions: about 5,460 in the Python packages (SciPy about 1,750, pandas 850, Polars 815, matplotlib 745, NumPy 660, statsmodels 545, seaborn 100; each package's public API) and about 5,190 in the R packages, with R's `stats` (R `getNamespaceExports`; before the community packages were added) | 1431 names: 751 commands and 680 options, about 92 % fewer |
 | Packages and languages | 101 packages run by simplydata (14 Python, 87 R), plus 15 R ones that only check its answers, in Python and R | 1 package, in basic Python |
-| Code per task | 7292 lines and 6646 function calls in the 1306 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3346 lines and 3693 calls (median 2 lines a task), about 54 % fewer lines; recount with `python validation/count_reduction.py` |
+| Code per task | 7752 lines and 7149 function calls in the 1380 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3518 lines and 3851 calls (median 2 lines a task), about 55 % fewer lines; recount with `python validation/count_reduction.py` |
 | Choosing the method | you choose, from the package's documentation | the recommended default, with its published basis: see [How simplydata chooses methods](how_simplydata_chooses.md) (you can also choose the method you want) |
 
 ## Packages underneath
@@ -95,6 +95,7 @@ so you never need them:
 | gsignal, signal, pracma, control | the filter, envelope, peak and system answers that `frequency_filter`, `find_envelope`, `find_each_peak_that` and the `system` words are checked against (Octave-style `butter` and `hilbert`, `findpeaks`, and transfer functions; signal's `remez`, `blackman` and `filtfilt` for the FIR filters of `keep_each_frequency_that` and `add_filtered_column`) |
 | Matrix | the matrix exponential (`Matrix::expm`) that `grid.take_matrix_exp()` is checked against |
 | nleqslv, lpSolve, cubature | Broyden's method for a set of equations (`nleqslv`), the linear assignment problem (`lp.assign`) and adaptive cubature (`hcubature`) that the new `sdata.solve(test_method=)` values, `sdata.find_best_pairing` and `find_area_under(test_method="cubature")` are checked against |
+| fitdistrplus, statmod, VGAM | the chi-square of counts against a fitted Poisson (`fitdistrplus::gofstat`) that `compare_counts_to(expected=)` is checked against, the Tweedie model (`statmod::tweedie`) of `explain(outcome="positive numbers or zero")`, and the generalised Poisson, truncated and negative binomial link models (`VGAM::vglm`) of `explain`'s new count outcomes and `link="negative binomial"` |
 | AER, alr4, HH, mediation | published data the reliability study reads from the installed package instead of storing a copy (NMES 1988, Galton's sweet peas, Heiberger & Robbins's survey counts, the JOBS II records; see [DATA_LICENSES.md](../DATA_LICENSES.md)) |
 
 Many printouts also name the R function that gives the same answer ("as R zoo::na.spline"); those are pointers for
