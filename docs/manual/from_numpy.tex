@@ -547,8 +547,8 @@ ways to choose (SciPy's \code{scipy.special}). In the guide:
 
 \textbf{In simplydata.} A formula can use \code{gamma}, \code{lgamma}, \code{digamma}, \code{beta},
 \code{erf}, \code{erfc} and \code{besselJ}. \code{sdata.count\_ways\_to\_choose} is \code{comb} and
-\code{sdata.count\_ways\_to\_order} is \code{perm}; \code{take\_log\_odds} and \code{turn\_into\_chances}
-are \code{logit} and \code{expit}. Every other function of \code{scipy.special} is a name of
+\code{sdata.count\_ways\_to\_order} is \code{perm}; \code{turn\_into\_log\_odds} and
+\code{turn\_into\_chances} are \code{logit} and \code{expit}. Every other function of \code{scipy.special} is a name of
 \code{numbers.take\_function} (see ``Maths on every number''), and the same names work in a formula with
 \code{\_} for spaces, such as \code{bessel\_j(1, x)}. \code{sdata.find\_zeros\_of("bessel J")} gives the zeros
 (\code{jn\_zeros} and its kin), and \code{sdata.polynomial("legendre", degree=3)} makes the polynomials of
@@ -559,7 +559,7 @@ formula = sdata.formula("gamma(x)")
 formula.find_value_at(x=4.5)
 sdata.count_ways_to_choose(3, out_of=10)                 # 120
 chances = sdata.number_list([0.1, 0.5, 0.9])
-chances.take_log_odds()
+chances.turn_into_log_odds()
 sdata.find_zeros_of("bessel J", how_many=3)
 formula = sdata.polynomial("legendre", degree=3)
 formula.find_value_at(x=0.5)
