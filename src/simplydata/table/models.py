@@ -129,6 +129,14 @@ WITHIN_GROUPS = {"alike": "exchangeable", "in time order": "ar1", "independent":
 WITHIN_SPELLINGS = {"exchangeable": "alike", "ar1": "in time order", "ar-1": "in time order",
                     "independence": "independent", "unstructured": "each pair its own",
                     "stationary": "by gap in time"}
+
+
+def _other_effects(effects) -> bool:
+    """effects= given as anything but the default (a mixed model), in any of its spellings."""
+    text = effects.strip().lower() if isinstance(effects, str) else effects
+    return EFFECT_SPELLINGS.get(text, text) != EFFECTS[0]
+
+
 # the structures fitted by statsmodels only (statsmodels batch 7): not R geepack, so not with out_of=
 STATSMODELS_ONLY_STRUCTURES = ("unstructured", "stationary", "nested")
 IMPUTATIONS = 20  # filled-in tables for multiple imputation
@@ -592,6 +600,7 @@ def _gee(X, y, groups, outcome, corr, exposure=None, link=None, rows_back=None, 
     alpha = float(np.atleast_1d(structure.dep_params)[0]) if corr == "exchangeable" else 0.0
     out = {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_robust),
            "fitted": np.asarray(result.fittedvalues), "alpha": alpha, "scale": float(result.scale),
+           "pearson": np.asarray(result.resid_pearson),  # check_model_of(effects=), as R geepack plot.geeglm()
            "trouble": any("converge" in str(w.message).lower() for w in caught)}
     if corr == "unstructured":
         out["pairs"] = np.asarray(structure.dep_params, dtype=float)  # the q x q working correlations
@@ -3801,7 +3810,7 @@ class ModelWords:
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_predicted_column(self: _Same, column=None, using=None, outcome="numbers", name=None, grouped_by=None,
                              start=None, between=None, weights=None, for_each_group_in=None, interval=None, for_new_rows=False,
-                             show=None) -> _Same:
+                             show=None, effects="for the average group") -> _Same:
         """Add a column with the value the model predicts for each row.
 
         table = sdata.get_example("school")
@@ -3809,7 +3818,10 @@ class ModelWords:
         The same model as explain() with the same options: outcome="numbers" gives the fitted
         value (R fitted(lm(...))), outcome="yes or no" the chance of yes from 0 to 1 and
         outcome="counts" the expected count (R fitted(glm(...))). With grouped_by= the
-        prediction includes each group's own level (R fitted(lmer(...))). Rows with an empty
+        prediction includes each group's own level (R fitted(lmer(...))); with grouped_by= and
+        effects="for the whole population" (GEE, as explain()) it is the average for the whole
+        population, without group levels (statsmodels GEE fittedvalues, within_groups="alike", as R
+        fitted(geepack::geeglm(corstr = "exchangeable"))). Rows with an empty
         cell in a column used stay empty. Undo with table.undo().
         interval=95 adds two more columns, "predicted marks 95 % CI low" and "... high", the ends
         of the 95 % confidence interval of the predicted average (R predict(interval = "confidence"); for yes/no and counts the
@@ -3842,7 +3854,7 @@ class ModelWords:
                                       "result, give the columns instead: table.add_predicted_column(\"marks\", "
                                       'using=["hours"], show="residuals").')
             return self._predict_from_result(column, using, name, interval, for_new_rows, outcome, grouped_by,
-                                             start, between, weights, for_each_group_in)
+                                             start, between, weights, for_each_group_in, effects)
         if hasattr(using, "_frame") and isinstance(column, str) and "=" not in column:
             raise SimplydataError("using= takes the columns of the model, a fit_formula() result, or an explain() "
                                   "result of a model with one kind of fit (least squares or a generalised linear "
@@ -3854,9 +3866,9 @@ class ModelWords:
             if interval is not None or for_new_rows:
                 raise SimplydataError("interval= and for_new_rows= are for a model from explain(); for a formula, "
                                       "table.fit_formula() prints the uncertainty of its values.")
-            if outcome != "numbers" or grouped_by is not None:
-                raise SimplydataError("outcome= and grouped_by= are for a model from explain(); a formula is fitted "
-                                      "by nonlinear least squares, as table.fit_formula().")
+            if outcome != "numbers" or grouped_by is not None or _other_effects(effects):
+                raise SimplydataError("outcome=, grouped_by= and effects= are for a model from explain(); a formula is "
+                                      "fitted by nonlinear least squares, as table.fit_formula().")
             return self._add_formula_column(column, using, name, start, between, weights, for_each_group_in)
         given = [k for k, v in (("start", start), ("between", between), ("weights", weights),
                                 ("for_each", for_each_group_in)) if v is not None]
@@ -3887,13 +3899,16 @@ class ModelWords:
                                       "for_new_rows= are for the predicted values. Leave them out.")
             if name == f"predicted {column}":
                 name = f"residual of {column}"
+        # effects= as on explain() (follow-ups 2026-12-03): the mixed model, or GEE for the whole population
+        grouping = self._check_grouping(step, outcome, grouped_by, None, "wald", effects, "alike", variables, kinds,
+                                        column=column) or None
         level = self._interval_level(interval, for_new_rows, outcome, grouped_by)
         # "predicted marks 95 % CI low", or "... 95 % prediction low" for one new row: the house pattern "<thing> 95 % CI low"
         kind = "prediction" if for_new_rows else "CI"
         ends = [f"{name} {level * 100:g} % {kind} {end}" for end in ("low", "high")] if level else []
         replaced += [end for end in ends if end in self._columns]
         keep = ~np.any([missing[nm] for nm in names], axis=0)
-        model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep)
+        model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep, grouping=grouping)
         columns = [model["fit"]["fitted"]]
         if show == "residuals":  # what is left over: the value minus the fitted value (statsmodels res.resid)
             observed = np.asarray(model["y"], dtype=float)
@@ -3915,7 +3930,8 @@ class ModelWords:
         how = {"lm": "least squares", "binomial": "logistic regression", "poisson": "Poisson regression",
                "quasipoisson": "quasi-Poisson regression", "mixed": "linear mixed model",
                "negbin": "negative binomial regression", "gamma": "Gamma regression",
-               "glmm": "generalised linear mixed model"}[model["kind"]]
+               "glmm": "generalised linear mixed model",
+               "gee": "GEE, effects for the whole population (statsmodels GEE, as R geepack::geeglm())"}[model["kind"]]
         empty = len(keep) - model["n"]
         yes = f"; {model['yes_words']}" if model["yes_words"] else ""
         if show == "residuals":
@@ -3951,15 +3967,15 @@ class ModelWords:
                               "values.")
 
     def _predict_from_result(self, column, result, name, interval, for_new_rows, outcome, grouped_by, start, between,
-                             weights, for_each_group_in):
+                             weights, for_each_group_in, effects=EFFECTS[0]):
         """add_predicted_column(using=<explain result>): the model of that result, on the rows of this table
         (statsmodels res.predict(new) and get_prediction(new), R predict(m, newdata))."""
         step = "add_predicted_column"
         model = result._explained
         given = [k for k, v in (("outcome", outcome != "numbers"), ("grouped_by", grouped_by is not None),
                                 ("start", start is not None), ("between", between is not None),
-                                ("weights", weights is not None), ("for_each_group_in", for_each_group_in is not None))
-                 if v]
+                                ("weights", weights is not None), ("for_each_group_in", for_each_group_in is not None),
+                                ("effects", _other_effects(effects))) if v]
         if given:
             raise SimplydataError(f"using= an explain() result takes the model as it was fitted, so "
                                   f"{', '.join(k + '=' for k in given)} cannot change it here.")

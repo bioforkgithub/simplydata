@@ -167,3 +167,77 @@ def test_2_compare_percent_to_interval_equals_r(needs_r):
 def test_2_compare_percent_to_interval_with_same_within_says_why():
     with pytest.raises(SimplydataError, match="same_within= is judged by the interval that goes with its 5 % tests"):
         sdata.get_example("school").compare_percent_to("passed", value="yes", percent=50, same_within=10, interval=90)
+
+
+# ================================================================ 3. effects= on the model words
+def _gee_parent(column, outcome):
+    """statsmodels GEE as explain() fits it (exchangeable), column ~ feed + organic in farms."""
+    import statsmodels.api as sm
+
+    return B7._parent(PANEL, column, outcome, sm.cov_struct.Exchangeable())[0]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("outcome, column", [("numbers", "growth"), ("yes or no", "sick"), ("counts", "eggs")])
+def test_3_add_predicted_column_for_the_whole_population_is_statsmodels_gee(fast, outcome, column):
+    table = sdata.table(PANEL, fast=fast)
+    got = _quiet(lambda: table.add_predicted_column(column, using=["feed", "organic"], outcome=outcome,
+                                                    grouped_by="farm", **POP)).as_pandas()
+    parent = _gee_parent(column, outcome)
+    assert got[f"predicted {column}"].tolist() == pytest.approx(np.asarray(parent.fittedvalues).tolist(), rel=1e-9)
+    left = _quiet(lambda: table.add_predicted_column(column, using=["feed", "organic"], outcome=outcome,
+                                                     grouped_by="farm", show="residuals", **POP)).as_pandas()
+    assert left[f"residual of {column}"].tolist() == pytest.approx(np.asarray(parent.resid_response).tolist(),
+                                                                   rel=1e-9, abs=1e-12)
+
+
+def test_3_add_predicted_column_effects_refusals_are_explains():
+    table = sdata.table(PANEL)
+    with pytest.raises(SimplydataError, match="goes with grouped_by="):
+        table.add_predicted_column("growth", using=["feed"], **POP)
+    with pytest.raises(SimplydataError, match=r'effects= is "for the average group" \(the default, a mixed model\)'):
+        table.add_predicted_column("growth", using=["feed"], grouped_by="farm", effects="everyone")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_check_model_of_for_the_whole_population_is_geepacks_picture(fast, capsys):
+    page = sdata.table(PANEL, fast=fast).check_model_of("sick", using=["feed", "organic"], outcome="yes or no",
+                                                       grouped_by="farm", **POP)
+    parent = _gee_parent("sick", "yes or no")
+    assert page._check_numbers["fitted"].tolist() == pytest.approx(np.asarray(parent.fittedvalues).tolist(),
+                                                                   rel=1e-9)
+    assert page._check_numbers["residual"].tolist() == pytest.approx(np.asarray(parent.resid_pearson).tolist(),
+                                                                     rel=1e-9)
+    said = _said(capsys)
+    assert "Pearson residuals against fitted values" in said and "R geepack plot.geeglm()" in said
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("outcome, column", [("numbers", "growth"), ("counts", "eggs")])
+def test_3_compare_models_for_the_whole_population_is_statsmodels_score_test(fast, outcome, column, capsys):
+    import statsmodels.api as sm
+
+    got = sdata.table(PANEL, fast=fast).compare_models(column, using=["feed"], against=["feed", "organic"],
+                                                      outcome=outcome, grouped_by="farm", **POP).as_pandas()
+    family = {"numbers": sm.families.Gaussian, "counts": sm.families.Poisson}[outcome]
+    small = sm.GEE(B7._endog(PANEL, column, outcome), B7._x(PANEL, ["feed"]), groups=PANEL["farm"].to_numpy(),
+                   family=family(), cov_struct=sm.cov_struct.Exchangeable()).fit(maxiter=200, ctol=1e-10,
+                                                                                ddof_scale=0)
+    big = sm.GEE(B7._endog(PANEL, column, outcome), B7._x(PANEL, ["feed", "organic"]),
+                 groups=PANEL["farm"].to_numpy(), family=family(), cov_struct=sm.cov_struct.Exchangeable())
+    want = big.compare_score_test(small)
+    test = got.iloc[-1]
+    assert test["statistic"] == pytest.approx(want["statistic"], rel=1e-9)
+    assert test["degrees of freedom"] == want["df"]
+    assert test["p-value"] == pytest.approx(want["p-value"], rel=1e-9)
+    said = _said(capsys)
+    assert "GEE has no likelihood, so there is no AIC or BIC" in said and "compare_score_test()" in said
+
+
+def test_3_compare_models_for_the_whole_population_without_nesting_gives_a_call_that_runs():
+    table = sdata.table(PANEL)
+    with pytest.raises(SimplydataError, match="needs one model inside the other") as stop:
+        table.compare_models("growth", using=["feed"], against=["organic"], grouped_by="farm", **POP)
+    assert _call_in(stop.value) == ('table.compare_models("growth", using=["feed"], against=["feed", "organic"], '
+                                    'grouped_by="farm", effects="for the whole population")')
+    assert "test: the bigger model against the smaller" in _runs(stop.value, table).as_pandas()["term"].tolist()
