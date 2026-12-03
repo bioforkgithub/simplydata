@@ -16,6 +16,7 @@ import pandas as pd
 R_DATA_SM1 = {
     "LifeCycleSavings (R datasets)": ((), "d <- datasets::LifeCycleSavings; list(sr = d$sr, pop15 = d$pop15, "
                                           "pop75 = d$pop75, dpi = d$dpi, ddpi = d$ddpi)"),
+    "InsectSprays (R datasets)": ((), "d <- datasets::InsectSprays; list(count = d$count)"),
 }
 SMOKERS = """
     rows = [{"group": str(g), "smoker": "yes"} for g, s in zip(data["group"], data["smokers"]) for _ in range(s)]
@@ -37,6 +38,12 @@ def _datasets(Dataset):
                 "cancor() help example (datasets::LifeCycleSavings).",
                 "Published 1980 (facts); R's datasets copy is GPL-2 | GPL-3. Not stored here: read from R.",
                 "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LifeCycleSavings.html"),
+        Dataset("InsectSprays (R datasets)", "",
+                "the counts of insects in 72 agricultural experimental units treated with six insecticides",
+                "Beall, G. (1942). The transformation of data from entomological field experiments. Biometrika 32, "
+                "243-262; R's datasets::InsectSprays.",
+                "Published 1942 (facts); R's datasets copy is GPL-2 | GPL-3. Not stored here: read from R.",
+                "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/InsectSprays.html"),
     ]
 
 
@@ -254,6 +261,48 @@ def _cases(Case):
              """, r_packages=("forecast",), r_tolerance=1e-9, ours_r=("forecast",),
              note="R forecast::dm.test() is the parent (owner's judgement J3); statsmodels diebold_mariano_test is "
                   "the same test."),
+        # 1.6 cyclic curve (owner decision 2026-12-03)
+        Case("table.explain", "repeats_every=: drivers killed each month on UK roads, a curve over the month of the "
+                              "year whose December joins its January", "Seatbelts", "real data",
+             option="repeats_every=", ours_r=("mgcv",),
+             ours="""
+                 r = sdata.table(data).explain("DriversKilled", using=["month_of_year"], curve_for="month_of_year",
+                                               repeats_every=12).as_pandas().set_index("term")
+                 {"intercept": r.loc["(intercept)", "estimate"],
+                  "edf": r.loc["s(month_of_year)", "effective degrees of freedom"],
+                  "F": r.loc["s(month_of_year)", "statistic"]}
+             """,
+             r="""
+                 m <- mgcv::gam(DriversKilled ~ s(month_of_year, bs = "cc"), knots = list(month_of_year = c(0.5, 12.5)),
+                                method = "REML")
+                 s <- summary(m)
+                 list(intercept = s$p.table[1, 1], edf = s$s.table[1, 1], F = s$s.table[1, 3])
+             """, r_packages=("mgcv",), r_tolerance=1e-8,
+             note="mgcv documents knots = list(x = c(0.5, 12.5)) for months 1 to 12; the word sets those ends itself."),
+        # 1.7 counts against a fitted distribution (owner decision 2026-12-03)
+        Case("table.compare_counts_to", "expected=a fitted Poisson: the counts of insects in 72 units",
+             "InsectSprays (R datasets)", "real data", option="expected=a fitted distribution",
+             ours="""
+                 t = sdata.table(data)
+                 fit = t.fit_distribution_to("count", "poisson")
+                 r = t.compare_counts_to("count", expected=fit).as_pandas()
+                 {"chi-square": r["statistic"][0], "df": r["degrees of freedom"][0], "p-value": r["p-value"][0]}
+             """,
+             parent="""
+                 from scipy import stats
+                 x = data["count"].to_numpy(float)
+                 cells, observed = np.unique(x, return_counts=True)
+                 ends = np.concatenate([[0.0], stats.poisson.cdf(cells[:-1], x.mean()), [1.0]])
+                 c = stats.chisquare(observed, len(x) * np.diff(ends), ddof=1)
+                 {"chi-square": c.statistic, "df": float(len(cells) - 2), "p-value": c.pvalue}
+             """, parent_label="SciPy chisquare(ddof=1)",
+             r="""
+                 f <- fitdistrplus::fitdist(count, "pois")
+                 v <- sort(unique(count))
+                 g <- fitdistrplus::gofstat(f, chisqbreaks = v[-length(v)])
+                 list(`chi-square` = g$chisq, df = g$chisqdf, `p-value` = g$chisqpvalue)
+             """, r_packages=("fitdistrplus",), r_tolerance=1e-6,
+             note="fitdistrplus is read only where it is installed (not in the CI list of R packages)."),
     ]
 
 
