@@ -237,6 +237,27 @@ tests/test_statsmodels_checks.py.
 - The "leave out ..." refusals of the new routes (kernel smoothing, explain with sorted_by= and rows_back=, a list
   to explain, split_gap_between=, the outcomes of batch 4, compare_average_to with a list, two lists of columns,
   forecast with a list, add_rolling_column(show="slope")) end with a call to copy, written with your own columns.
+- `add_smoothed_column(..., test_method="kernel", smoothness=5)`: smoothness= is the bandwidth, statsmodels
+  `KernelReg(bw=[5])`, in the units of sorted_by=, as on the kernel density; the printout says it. Before, it was
+  refused.
+- `explain(..., interval=90)` and `robust_errors=` on the outcomes of batch 4 ("positive numbers or zero", "positive
+  numbers with a long tail", "counts with any spread", `spread_power=` on "counts that vary a lot", "counts above
+  zero", "counts above zero that vary a lot", "counts with many zeros and any spread"): the intervals at that level
+  (statsmodels `conf_int(alpha=)`), `robust_errors=True` statsmodels' sandwich for these models (`cov_type="HC0"`; asked
+  for HC1 to HC3 it gives the same numbers, so those stop and say so) and `robust_errors="school"` cluster-robust
+  errors (`cov_type="cluster"`). Newey-West and two-way errors stay least squares only, and say so.
+- `explain(["marks", "hours"], using=["sleep"], interval=90)`: the intervals of statsmodels MultivariateLS at that
+  level; robust_errors= stops and says that MultivariateLS has no sandwich errors.
+- `find_correlation_between(..., show="covariance", giving_outliers_less_weight="M")` says that statsmodels CovM works
+  with its own default method="S", so on some data "M" and "S" give the same covariances.
+- `explain(..., outcome="numbers with a log link")` (and other spellings asking for a log link on numbers) points to
+  `outcome="positive numbers"`, the Gamma GLM with a log link, with a call to copy, and to statsmodels' Gaussian GLM
+  with a log link for the exact model; before, the did-you-mean offered the inverse Gaussian.
+- `find_correlation_between("hours", "sleep", test_method="normal scores" | "signs around median",
+  for_each_group_in="class")`: statsmodels corr_normal_scores or corr_quadrant on each group's rows, one row per group
+  ("class", "column 1", "column 2", "method", "r", "rows").
+- `check_steady_over_time(["price_a", "price_b"], sorted_by="day", for_each_group_in="region")`: the Engle-Granger
+  test (statsmodels coint) for each group, one row per group with the group column first, as the one-column form.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

@@ -217,10 +217,13 @@ class TimeStepWords:
                 new_rows.append(row)
         return new_rows, counts, shown_every
 
-    def _kernel_smoothed_column(self, step_name, name, from_column, sorted_by, for_each_group_in, others):
+    def _kernel_smoothed_column(self, step_name, name, from_column, sorted_by, for_each_group_in, others,
+                                smoothness=None):
         """add_smoothed_column(test_method="kernel", sorted_by="x"): statsmodels KernelReg (local linear, reg_type="ll",
         its default, and its default bandwidth by least-squares cross-validation, bw="cv_ls"). Each row gets the fitted
-        value at its own "x"; each group of for_each_group_in= is fitted on its own (statsmodels batch 5, 5.5)."""
+        value at its own "x"; each group of for_each_group_in= is fitted on its own (statsmodels batch 5, 5.5).
+        smoothness= is the bandwidth itself, KernelReg(bw=[smoothness]), in the units of sorted_by=, as on the kernel
+        density of fit_distribution_to (coordinator's decision 2026-12-03, the siblings' option)."""
         import warnings
 
         from statsmodels.nonparametric.kernel_regression import KernelReg
@@ -231,13 +234,21 @@ class TimeStepWords:
         if given:
             mine = (f'table.add_smoothed_column("{name}", from_column="{from_column}", test_method="kernel", '
                     f'sorted_by="{sorted_by}")' if isinstance(sorted_by, str) else example)
-            raise SimplydataError(f'test_method="kernel" takes from_column=, sorted_by= and for_each_group_in=; leave '
+            raise SimplydataError(f'test_method="kernel" takes from_column=, sorted_by=, smoothness= and '
+                                  f'for_each_group_in=; leave '
                                   f"out {', '.join(given)}.\nFor example:  {mine}")
         if not isinstance(sorted_by, str):
             raise SimplydataError('test_method="kernel" smooths "from_column" against the numbers of sorted_by= (its x): '
                                   f"give sorted_by= a number column.\nFor example:  {example}")
         if sorted_by == from_column:
             raise SimplydataError(f'"{sorted_by}" cannot be both sorted_by= and the column to smooth.')
+        if smoothness is not None and (isinstance(smoothness, bool) or not isinstance(smoothness, (int, float))
+                                       or not np.isfinite(smoothness) or smoothness <= 0):
+            raise SimplydataError(f'smoothness= with test_method="kernel" is the bandwidth (how far the weights of '
+                                  f'each row reach, in the units of "{sorted_by}"; bigger is smoother): a number above '
+                                  f"0, not {smoothness!r}.\nFor example:  table.add_smoothed_column(\"{name}\", "
+                                  f'from_column="{from_column}", test_method="kernel", sorted_by="{sorted_by}", '
+                                  "smoothness=5)")
         self._need_columns(from_column, sorted_by)
         frame = self._frame
         for column in (from_column, sorted_by):
@@ -262,7 +273,8 @@ class TimeStepWords:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 with np.errstate(all="ignore"):
-                    model = KernelReg(y[rows], x[rows], var_type="c")
+                    model = (KernelReg(y[rows], x[rows], var_type="c") if smoothness is None else
+                             KernelReg(y[rows], x[rows], var_type="c", bw=[float(smoothness)]))
                     fitted = model.fit(data_predict=x[rows])[0]
             filled[rows] = np.asarray(fitted, dtype=float)
             bandwidths.append(float(np.atleast_1d(model.bw)[0]))
@@ -272,10 +284,16 @@ class TimeStepWords:
         print(f'Smoothed "{from_column}" against "{sorted_by}" by kernel regression (a weighted average of nearby '
               f'values, nearer counting more: a local straight line, statsmodels reg_type="ll"){each}. Added '
               f'"{name}"{replaced}.')
-        print(f"Method: statsmodels KernelReg, Gaussian kernel, the bandwidth chosen by least-squares cross-validation "
-              f'(bw="cv_ls", its default): {shown_bw} (in the units of "{sorted_by}"; R np::npreg() does the same job). '
-              "A very large bandwidth means the cross-validation preferred one straight line through all the rows.")
-        if any(b <= 0 for b in bandwidths):
+        if smoothness is not None:
+            print(f"Method: statsmodels KernelReg, Gaussian kernel, the bandwidth given (smoothness={smoothness}, "
+                  f'statsmodels bw=[{float(smoothness):g}]): {shown_bw} in the units of "{sorted_by}" (R np::npreg(bws =) '
+                  "does the same job). Leave out smoothness= to let cross-validation choose it.")
+        else:
+            print(f"Method: statsmodels KernelReg, Gaussian kernel, the bandwidth chosen by least-squares cross-validation "
+                  f'(bw="cv_ls", its default): {shown_bw} (in the units of "{sorted_by}"; R np::npreg() does the same '
+                  "job). A very large bandwidth means the cross-validation preferred one straight line through all the "
+                  "rows; smoothness= sets the bandwidth yourself.")
+        if smoothness is None and any(b <= 0 for b in bandwidths):
             print("Note: statsmodels' cross-validation gave a bandwidth of 0 or below, which means it found no smoothing "
                   "better than following the values; the column is close to the values themselves.")
         base = nw.maybe_reset_index(self._frame)
@@ -302,7 +320,8 @@ class TimeStepWords:
         robustness steps); interval=95 adds two more columns, the ends of its 95 % confidence band.
         test_method="kernel" is kernel regression, a field term: a weighted average of nearby values, nearer counting
         more (statsmodels KernelReg: a local straight line with a Gaussian kernel, the bandwidth chosen by
-        cross-validation). sorted_by= is its x, any number column, with repeats allowed and uneven steps:
+        cross-validation, or smoothness= the bandwidth itself in the units of sorted_by=). sorted_by= is its x, any
+        number column, with repeats allowed and uneven steps:
           table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age")
         """
         from .. import _smoothing
@@ -320,10 +339,11 @@ class TimeStepWords:
                 raise SimplydataError(f'"{name}" is the column to smooth; give the new column another name.')
             others = [("window=", window != 5), ("ends=", ends is not None), ("weights=", weights is not None),
                       ("of_degree=", of_degree is not None), ("newest_weight=", newest_weight is not None),
-                      ("width=", width is not None), ("smoothness=", smoothness is not None),
+                      ("width=", width is not None),
                       ("alpha=", alpha is not None), ("span=", span is not None), ("half_life=", half_life is not None),
                       ("com=", com is not None), ("interval=", interval is not None)]
-            return self._kernel_smoothed_column(step_name, name, from_column, sorted_by, for_each_group_in, others)
+            return self._kernel_smoothed_column(step_name, name, from_column, sorted_by, for_each_group_in, others,
+                                                smoothness)
         try:
             chosen = _smoothing.read_method(test_method, step_name)
         except SimplydataError:

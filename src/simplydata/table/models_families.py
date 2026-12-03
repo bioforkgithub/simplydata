@@ -52,9 +52,12 @@ NB_P = "counts that vary a lot"  # with a spread_power= other than its default 2
 FAMILY_LINKS = {TWEEDIE: ("log",), LONG_TAIL: ("log", "inverse squared", "inverse", "identity")}
 TWEEDIE_POWER = 1.5
 # the options of explain() each of these takes besides column=, using= and outcome=
+# interval= and robust_errors= on each (coordinator's decision 2026-12-03): statsmodels conf_int(alpha=) and
+# fit(cov_type="HC0" | "cluster"), the sandwiches statsmodels has for these models
 FAMILY_OPTIONS = {TWEEDIE: ("link", "spread_power"), LONG_TAIL: ("link",), ANY_SPREAD: ("time",),
                   ABOVE_ZERO: ("time",), ABOVE_ZERO_A_LOT: ("time",),
                   ZEROS_ANY_SPREAD: ("time", "zero_part_using"), NB_P: ("time", "spread_power")}
+FAMILY_OPTIONS = {k: v + ("interval", "robust_errors") for k, v in FAMILY_OPTIONS.items()}
 # not "counts above zero that vary a lot": statsmodels 0.15 TruncatedLFNegativeBinomialP gives NaN for any p but 2
 SPREAD_POWER_OUTCOMES = (NB_P, TWEEDIE)
 MNLOGIT_SET_LIMIT = 8  # rows a set for ConditionalMNLogit: it goes through all n! orderings of each set
@@ -145,7 +148,23 @@ def _quietly(fit):
             return fit()
 
 
-def _fit_glm(X, y, outcome, link, power):
+def _cov(robust):
+    """The statsmodels fit options of robust_errors= on these models: {} (the usual errors), cov_type="HC0", or
+    cov_type="cluster" with the group codes."""
+    if not robust:
+        return {}
+    kind, codes = robust["kind"], robust.get("codes")
+    return {"cov_type": "cluster", "cov_kwds": {"groups": codes}} if kind == "cluster" else {"cov_type": "HC0"}
+
+
+def _z(level):
+    """The normal quantile of a two-sided interval at level percent, as statsmodels conf_int(alpha=) uses it."""
+    from scipy import stats
+
+    return Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
+
+
+def _fit_glm(X, y, outcome, link, power, robust=None):
     import statsmodels.api as sm
 
     links = sm.families.links
@@ -156,7 +175,7 @@ def _fit_glm(X, y, outcome, link, power):
               sm.families.InverseGaussian(link=made))
     try:
         result = _quietly(lambda: sm.GLM(y, X, family=family).fit(method="IRLS", tol=1e-10, maxiter=100,
-                                                                  scale="X2"))
+                                                                  scale="X2", **_cov(robust)))
     except (ValueError, np.linalg.LinAlgError):
         result = None
     if result is None or not result.converged or not np.all(np.isfinite(result.params)) or \
@@ -169,11 +188,13 @@ def _fit_glm(X, y, outcome, link, power):
     return result
 
 
-def _fit_discrete(make):
-    """A statsmodels count model, fitted as the other count models of explain(): BFGS, then Newton from there."""
+def _fit_discrete(make, robust=None):
+    """A statsmodels count model, fitted as the other count models of explain(): BFGS, then Newton from there (with
+    robust_errors=, the Newton fit carries statsmodels cov_type=)."""
     model = make()
     first = _quietly(lambda: model.fit(method="bfgs", maxiter=5000, gtol=1e-10, disp=0))
-    result = _quietly(lambda: model.fit(start_params=first.params, method="newton", maxiter=200, disp=0))
+    result = _quietly(lambda: model.fit(start_params=first.params, method="newton", maxiter=200, disp=0,
+                                        **_cov(robust)))
     good = bool(result.mle_retvals.get("converged", False)) and np.all(np.isfinite(result.params)) and \
         np.all(np.isfinite(result.bse))
     if not good:
@@ -197,17 +218,18 @@ def _scale_words(link, column):
             "identity": f'the expected "{column}"'}[link]
 
 
-def _sentence(model, j, b, se, p, thing, link=None, column=None):
-    """One effect in words, its 95 % interval and p-value (p from z, or from t for the GLM families)."""
-    low, high = b - Z95 * se, b + Z95 * se
+def _sentence(model, j, b, se, p, thing, link=None, column=None, level=95):
+    """One effect in words, its interval (95 % unless interval=) and p-value (p from z, or from t for the GLM
+    families)."""
+    low, high = b - _z(level) * se, b + _z(level) * se
     who, numeric = _who(model, j)
     clause = _p_clause(p, "it truly made no difference")
     if link is not None:
-        interval = f"95 % CI {_num(low)} to {_num(high)}"
+        interval = f"{level:g} % CI {_num(low)} to {_num(high)}"
         scale = _scale_words(link, column)
         return f"  {who}{'' if numeric else ':'} changes {scale} by {_num(b)} ({interval}); {clause}."
     ratio, low, high = (math.exp(min(v, 709)) for v in (b, low, high))
-    interval = f"95 % CI {_num(low)} to {_num(high)}"
+    interval = f"{level:g} % CI {_num(low)} to {_num(high)}"
     if numeric:
         return f"  {who} multiplies {thing} by {_num(ratio)} ({interval}); {clause}."
     if numeric is False:
@@ -223,11 +245,12 @@ def _effect_name(link, effect):
     return f"estimate ({'power ' + format(link, 'g') if isinstance(link, float) else link} scale)"
 
 
-def _rows(model, beta, se, effect, link, df=None, start=0, extra=None):
+def _rows(model, beta, se, effect, link, df=None, start=0, extra=None, level=95):
     """The result rows, as explain()'s other outcomes give them: one per term, with its interval and test."""
     from scipy import stats
 
     rows = []
+    z, low_name, high_name = _z(level), f"{level:g} % CI low", f"{level:g} % CI high"
     for j in range(start, len(model["labels"])):
         b, s = float(beta[j - start]), float(se[j - start])
         statistic = b / s if s > 0 else math.nan
@@ -236,10 +259,10 @@ def _rows(model, beta, se, effect, link, df=None, start=0, extra=None):
         row["term"] = model["labels"][j]
         name = _effect_name(link, effect)
         if link is None:
-            row.update({name: math.exp(b) if b < 709 else math.inf, "95 % CI low": math.exp(min(b - Z95 * s, 709)),
-                        "95 % CI high": math.exp(min(b + Z95 * s, 709)), f"log {name}": b})
+            row.update({name: math.exp(b) if b < 709 else math.inf, low_name: math.exp(min(b - z * s, 709)),
+                        high_name: math.exp(min(b + z * s, 709)), f"log {name}": b})
         else:
-            row.update({name: b, "95 % CI low": b - Z95 * s, "95 % CI high": b + Z95 * s})
+            row.update({name: b, low_name: b - z * s, high_name: b + z * s})
         row.update({"standard error": s, "statistic name": "t" if df is not None else "z", "statistic": statistic,
                     "degrees of freedom": float(df) if df is not None else math.nan, "p-value": p})
         rows.append(row)
@@ -253,10 +276,23 @@ def _p_values(beta, se, df=None):
     return 2 * (stats.t.sf(np.abs(z), df) if df is not None else stats.norm.sf(np.abs(z)))
 
 
-def _print_block(model, beta, se, thing, link=None, df=None, column=None, start=0):
+def _print_block(model, beta, se, thing, link=None, df=None, column=None, start=0, level=95):
     p = _p_values(beta, se, df)
     for j in range(max(start, 1), len(model["labels"])):
-        print(_sentence(model, j, beta[j - start], se[j - start], p[j - start], thing, link, column))
+        print(_sentence(model, j, beta[j - start], se[j - start], p[j - start], thing, link, column, level))
+
+
+def _robust_line(robust, name):
+    """What explain() says of robust_errors= on these models (statsmodels cov_type=, its own sandwich)."""
+    if not robust:
+        return ""
+    if robust["kind"] == "cluster":
+        return (f' Instead of the usual standard errors: errors that allow rows of the same "{robust["column"]}" to '
+                f'be alike ({robust["groups"]} groups; statsmodels {name}.fit(cov_type="cluster"), the sandwich with '
+                "its small-sample correction). The effects themselves do not change.")
+    return (f' Instead of the usual standard errors: robust (sandwich) errors, statsmodels {name}.fit(cov_type="HC0"), '
+            "the sandwich statsmodels has for maximum-likelihood models (asked for HC1, HC2 or HC3 it gives these "
+            "same numbers). The effects themselves do not change.")
 
 
 # ---------------------------------------------------------------------------- explain()
@@ -268,17 +304,19 @@ def explain_family(model, outcome, formula, variables, column):
     X, y, n = model["X"], model["y"], model["n"]
     exposure, time = options.get("exposure"), options.get("time")
     k = X.shape[1]
+    robust, level = options.get("robust"), options.get("level", 95)
+    wald = f"Wald {level:g} % intervals"
     offset = f", offset = log({time})" if time else ""
     per_time = f' (with time="{time}": the count per 1 of "{time}")' if time else ""
     if outcome in (TWEEDIE, LONG_TAIL):
         link, power = options.get("link"), options.get("power")
-        result = _fit_glm(X, y, outcome, link, power)
+        result = _fit_glm(X, y, outcome, link, power, robust)
         beta, se, df = np.asarray(result.params), np.asarray(result.bse), n - k
         zeros = f", {int((y == 0).sum())} of them 0" if outcome == TWEEDIE else ""
         what = "ratio of averages" if link is None else f"effect ({_effect_name(link, 'estimate')[10:-1]})"
         print(f'Explaining "{column}" from {variables} ({n} rows{zeros}). Each {what} below holds the other columns '
               "fixed:")
-        _print_block(model, beta, se, f'the expected "{column}"', link, df, column)
+        _print_block(model, beta, se, f'the expected "{column}"', link, df, column, level=level)
         dispersion = float(result.scale)
         if outcome == TWEEDIE:
             r_link = "0" if link is None else f"{link:g}"
@@ -289,7 +327,7 @@ def explain_family(model, outcome, formula, variables, column):
             print(f"Method: Tweedie regression with {how} for amounts that are often exactly 0, otherwise positive, as "
                   f"R glm({formula}, family = statmod::tweedie(var.power = {power:g}, link.power = {r_link})) "
                   f"(statsmodels GLM, family Tweedie(var_power={power:g})): dispersion {_num(dispersion)} (Pearson); "
-                  "t-tests as R summary(), Wald 95 % intervals as R confint.default().")
+                  f"t-tests as R summary(), {wald} as R confint.default(level =)." + _robust_line(robust, "GLM"))
             print(f"How well it fits: deviance {_num(float(result.deviance))} on {df} degrees of freedom. A Tweedie "
                   "model's likelihood has no closed form, so R glm() gives no AIC for it (NA) and none is printed.")
         else:
@@ -303,10 +341,11 @@ def explain_family(model, outcome, formula, variables, column):
             print(f"Method: inverse Gaussian regression with {how}, for positive numbers with a longer tail than "
                   f'Gamma (outcome="positive numbers"), as R glm({formula}, family = inverse.gaussian(link = '
                   f'"{R_LINK[link or "log"]}")) (statsmodels GLM, family InverseGaussian): dispersion '
-                  f"{_num(dispersion)} (Pearson); t-tests as R summary(), Wald 95 % intervals as R confint.default().")
+                  f"{_num(dispersion)} (Pearson); t-tests as R summary(), {wald} as R confint.default(level =)."
+                  + _robust_line(robust, "GLM"))
             print(fit_line(fit, method="the log-likelihood with the dispersion taken as deviance / n (one more value), "
                                       "as R logLik()"))
-        return _rows(model, beta, se, "ratio of averages", link, df)
+        return _rows(model, beta, se, "ratio of averages", link, df, level=level)
     from statsmodels.discrete import count_model, discrete_model, truncated_model
 
     power = options.get("power")
@@ -314,7 +353,7 @@ def explain_family(model, outcome, formula, variables, column):
         zero_model = model.get("zero_model") or model
         Z = zero_model["X"]
         result = _fit_discrete(lambda: count_model.ZeroInflatedGeneralizedPoisson(
-            y, X, exog_infl=Z, exposure=exposure, inflation="logit", p=1))
+            y, X, exog_infl=Z, exposure=exposure, inflation="logit", p=1), robust)
         params, bse = np.asarray(result.params), np.asarray(result.bse)
         m = Z.shape[1]
         zero_beta, zero_se = params[:m], bse[:m]
@@ -326,24 +365,26 @@ def explain_family(model, outcome, formula, variables, column):
               "two parts:")
         print(f"How many, where it can happen (the count part{per_time}; each rate ratio holds the other columns "
               "fixed):")
-        _print_block(model, beta, se, f'the rate (the count per 1 of "{time}")' if time else "the expected count")
+        _print_block(model, beta, se, f'the rate (the count per 1 of "{time}")' if time else "the expected count",
+                     level=level)
         print(f"Extra zeros (the zero part, from {zero_names}; odds of being an extra zero):")
-        _print_block(zero_model, zero_beta, zero_se, "the odds of an extra zero")
+        _print_block(zero_model, zero_beta, zero_se, "the odds of an extra zero", level=level)
         print(_alpha_line(alpha, None))
         same = "" if model.get("zero_model") is not None else " (the same columns in both parts)"
         zero_formula = (" | " + " + ".join(model["zero_pieces"])) if model.get("zero_model") is not None else ""
         print(f"Method: zero-inflated generalised Poisson regression ({formula}{zero_formula}{same}), statsmodels "
               f"ZeroInflatedGeneralizedPoisson(p=1, inflation=\"logit\"{', exposure=' + time if time else ''}): the "
               'generalised Poisson of outcome="counts with any spread" with a logistic extra-zeros part '
-              "(statsmodels' own default is p=2). Wald 95 % intervals and z-tests.")
+              f"(statsmodels' own default is p=2). {wald} and z-tests." + _robust_line(robust,
+                                                                                "ZeroInflatedGeneralizedPoisson"))
         print(fit_line({"aic": float(result.aic), "bic": float(result.bic), "pseudo": float(result.prsquared)},
                        "mcfadden"))
         from .models_more import _rows as part_rows
 
-        return (part_rows(model, beta, se, "ratio", 0, {"part": "count"})
-                + part_rows(zero_model, zero_beta, zero_se, "ratio", 0, {"part": "extra zeros"}))
+        return (part_rows(model, beta, se, "ratio", 0, {"part": "count"}, level)
+                + part_rows(zero_model, zero_beta, zero_se, "ratio", 0, {"part": "extra zeros"}, level))
     if outcome == ANY_SPREAD:
-        result = _fit_discrete(lambda: discrete_model.GeneralizedPoisson(y, X, p=1, exposure=exposure))
+        result = _fit_discrete(lambda: discrete_model.GeneralizedPoisson(y, X, p=1, exposure=exposure), robust)
         method = (f"generalised Poisson regression, statsmodels GeneralizedPoisson(p=1{', exposure=' + time if time else ''}) "
                   f"for {formula}{offset}: the spread is the average times (1 + alpha) squared, so the counts may "
                   "vary less than Poisson allows (alpha below 0) or more (above 0); the same estimates as R "
@@ -351,7 +392,7 @@ def explain_family(model, outcome, formula, variables, column):
                   "a little")
         thing = "the expected count"
     elif outcome == NB_P:
-        result = _fit_discrete(lambda: discrete_model.NegativeBinomialP(y, X, p=power, exposure=exposure))
+        result = _fit_discrete(lambda: discrete_model.NegativeBinomialP(y, X, p=power, exposure=exposure), robust)
         named = " (NB1)" if power == 1 else ""
         method = (f"negative binomial regression with spread_power={power:g}{named}, statsmodels "
                   f"NegativeBinomialP(p={power:g}{', exposure=' + time if time else ''}) for {formula}{offset}: the "
@@ -360,13 +401,14 @@ def explain_family(model, outcome, formula, variables, column):
         thing = "the expected count"
     else:
         if outcome == ABOVE_ZERO:
-            result = _fit_discrete(lambda: truncated_model.TruncatedLFPoisson(y, X, exposure=exposure, truncation=0))
+            result = _fit_discrete(lambda: truncated_model.TruncatedLFPoisson(y, X, exposure=exposure, truncation=0),
+                                   robust)
             method = (f"zero-truncated Poisson regression, statsmodels TruncatedLFPoisson(truncation=0"
                       f"{', exposure=' + time if time else ''}) for {formula}{offset}, as R VGAM::vglm(family = "
                       "pospoisson)")
         else:
             result = _fit_discrete(lambda: truncated_model.TruncatedLFNegativeBinomialP(
-                y, X, exposure=exposure, truncation=0, p=2))
+                y, X, exposure=exposure, truncation=0, p=2), robust)
             method = (f"zero-truncated negative binomial regression, statsmodels TruncatedLFNegativeBinomialP("
                       f"truncation=0, p=2{', exposure=' + time if time else ''}) for {formula}{offset}; the same "
                       "estimates as R VGAM::vglm(family = posnegbinomial), whose standard errors use the expected "
@@ -378,14 +420,15 @@ def explain_family(model, outcome, formula, variables, column):
     beta, se = params[:k], bse[:k]
     print(f'Explaining "{column}" from {variables} ({n} rows{per_time}). Each rate ratio below holds the other '
           "columns fixed:")
-    _print_block(model, beta, se, thing)
+    _print_block(model, beta, se, thing, level=level)
     if len(params) > k:
         print(_alpha_line(float(params[-1]), None if outcome == ANY_SPREAD else 2.0 if outcome == ABOVE_ZERO_A_LOT
                           else power))
-    print(f"Method: {method}. Wald 95 % intervals and z-tests.")
+    name = type(result.model).__name__
+    print(f"Method: {method}. {wald} and z-tests." + _robust_line(robust, name))
     print(fit_line({"aic": float(result.aic), "bic": float(result.bic), "pseudo": float(result.prsquared)},
                    "mcfadden"))
-    return _rows(model, beta, se, "rate ratio", None)
+    return _rows(model, beta, se, "rate ratio", None, level=level)
 
 
 def _alpha_line(alpha, power):

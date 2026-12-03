@@ -577,6 +577,20 @@ class ModelWords:
         and the columns of zero_part_using= (which may also be in using=)."""
         self._need_name(step, "the column to explain", column, EXAMPLE)
         self._need_columns(column)
+        if isinstance(outcome, str) and outcome not in OUTCOMES and "log" in outcome.lower() \
+                and "number" in outcome.lower():
+            # coordinator's decision 2026-12-03: a log link on numbers has no route of its own; the nearest model
+            # explain() fits is the Gamma GLM with a log link, and the exact one is statsmodels' (a hand-over)
+            using_shown = (f"using={list(using)!r}" if isinstance(using, (list, tuple)) else
+                           f"using={using!r}").replace("'", '"')
+            raise SimplydataError(
+                f'.{step}() does not know outcome="{outcome}": it has no normal (Gaussian) model with a log link. '
+                f'For positive numbers, outcome="positive numbers" fits a log link (a Gamma GLM: each effect '
+                f'multiplies the average, as R glm(family = Gamma(link = "log"))):\n'
+                f'  table.explain("{column}", {using_shown}, outcome="positive numbers")\n'
+                "The normal model with a log link itself is statsmodels': table.as_pandas() hands the table to "
+                f'pandas (df), then smf.glm("{column} ~ ...", data=df, family=sm.families.Gaussian('
+                "sm.families.links.Log())).fit(), as R glm(family = gaussian(link = \"log\")).")
         self._check_choice(step, "outcome", outcome, OUTCOMES)
         self._check_choice(step, "empty_cells", empty_cells, EMPTY_CELLS)
         terms, pieces = _read_using(step, using, self._columns)
@@ -2051,7 +2065,10 @@ class ModelWords:
         that vary a lot": zero-truncated Poisson and negative binomial (statsmodels TruncatedLFPoisson,
         TruncatedLFNegativeBinomialP), for counts that cannot be 0. outcome="counts with many zeros and any spread":
         zero-inflated generalised Poisson (statsmodels ZeroInflatedGeneralizedPoisson), with zero_part_using=. These
-        take using=, time= (the counts) and the options named; each says which it takes:
+        take using=, time= (the counts) and the options named; each says which it takes. interval=90 sets the level
+        of their intervals (statsmodels conf_int(alpha=)); robust_errors=True gives statsmodels' sandwich for these
+        models, cov_type="HC0", and robust_errors="school" errors that allow rows of the same school to be alike
+        (cov_type="cluster"):
           table = sdata.get_example("school")
           table.explain("days_absent", using=["hours"], outcome="counts with any spread")
         link= (experts) also takes "cauchit", "log-log" and "log of one minus" for yes or no (statsmodels links
@@ -2086,12 +2103,20 @@ class ModelWords:
             import inspect
 
             options = dict(locals())
+            alone = ("self", "column", "using", "split_gap_between") + (("interval",) if split_gap_between is None
+                                                                         else ())
             given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
-                     if name not in ("self", "column", "using", "split_gap_between")
-                     and options[name] is not p.default and options[name] != p.default]
+                     if name not in alone and options[name] is not p.default and options[name] != p.default]
             what = ("split_gap_between= splits the gap between two groups (statsmodels OaxacaBlinder)"
                     if split_gap_between is not None else
                     "A list of columns to explain fits a multivariate linear model (statsmodels MultivariateLS)")
+            if given and split_gap_between is None and "robust_errors=" in given:
+                raise SimplydataError(f"{what} from using= and interval=: statsmodels MultivariateLS has no robust "
+                                      "(sandwich) errors (its fit() takes no cov_type=), so leave out "
+                                      f"{', '.join(given)}.\nFor example, " + _call_example(column, using))
+            if given and split_gap_between is None:
+                raise SimplydataError(f"{what} from using= and interval= alone; leave out {', '.join(given)}.\n"
+                                      "For example, " + _call_example(column, using))
             if given:
                 raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.\nFor example, "
                                       + _call_example(column, using, split_gap_between=split_gap_between))
@@ -2104,7 +2129,10 @@ class ModelWords:
                 return explain_gap(self, column, using, split_gap_between)
             from .checking_more import explain_together
 
-            return explain_together(self, list(column), using)
+            from .stat_tests import _interval_level
+
+            level = _interval_level("explain", interval, 'table.explain(["marks", "hours"], using=["sleep"], interval=90)')
+            return explain_together(self, list(column), using, level)
         from .models_families import FAMILY_OPTIONS, route
 
         family = route(OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome) if isinstance(outcome, str) else outcome,
@@ -2121,7 +2149,8 @@ class ModelWords:
                 raise SimplydataError(f'outcome="{family}"{" with spread_power=" if family == "counts that vary a lot" else ""} '
                                       f"takes {takes}; leave out {', '.join(given)}.\nFor example, "
                                       + _call_example(column, using, outcome=outcome, spread_power=spread_power))
-            return self._explain_family(family, column, using, link, spread_power, time, zero_part_using)
+            return self._explain_family(family, column, using, link, spread_power, time, zero_part_using, interval,
+                                        robust_errors)
         from .models_extra import asks_for_fit_table
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
             given = {k: v for k, v in locals().items()
@@ -3228,15 +3257,22 @@ class ModelWords:
             model["zero_pieces"] = zero_pieces
         return explain_more(self, step, column, outcome, pieces, model)
 
-    def _explain_family(self, outcome, column, using, link, spread_power, time, zero_part_using):
-        """The GLM families and count models of statsmodels batch 4 (table/models_families.py)."""
+    def _explain_family(self, outcome, column, using, link, spread_power, time, zero_part_using, interval=95,
+                        robust_errors=False):
+        """The GLM families and count models of statsmodels batch 4 (table/models_families.py). interval= and
+        robust_errors= (coordinator's decision 2026-12-03): statsmodels conf_int(alpha=) and fit(cov_type=), "HC0"
+        (True) or "cluster" (a column), the sandwiches statsmodels has for these maximum-likelihood models."""
         from .models_families import LONG_TAIL, TWEEDIE, read_link, read_power
+        from .stat_tests import _interval_level
 
         step = "explain"
         self._need_statsmodels()
         options = {"link": read_link(outcome, link) if outcome in (TWEEDIE, LONG_TAIL) else None,
-                   "power": read_power(outcome, spread_power), "spread": spread_power, "time": time}
-        extra = []
+                   "power": read_power(outcome, spread_power), "spread": spread_power, "time": time,
+                   "level": _interval_level(step, interval, f'table.explain("{column}", using=..., outcome="{outcome}", '
+                                                            "interval=90)")}
+        cluster = self._family_robust(outcome, robust_errors, options)
+        extra = [("robust_errors=", cluster)] if cluster is not None else []
         if zero_part_using is not None:
             zero_terms, _ = _read_using(step, zero_part_using, self._columns)
             extra = [("zero_part_using=", name) for name in dict.fromkeys(n for term in zero_terms for n in term)]
@@ -3246,6 +3282,13 @@ class ModelWords:
         names += [v for _, v in extra if v not in names]
         keep = ~np.any([missing[nm] for nm in names], axis=0)
         _skipped_note(int((~keep).sum()), names)
+        if cluster is not None:
+            groups = raw[cluster][keep].astype(str)
+            codes = np.unique(groups, return_inverse=True)[1]
+            if len(set(codes.tolist())) < 2:
+                raise SimplydataError(f'robust_errors="{cluster}" needs at least 2 groups in "{cluster}"; the rows used '
+                                      f"have {len(set(codes.tolist()))}.")
+            options["robust"].update(codes=codes, groups=len(set(codes.tolist())))
         if time is not None:
             if kinds[time] != "number":
                 raise SimplydataError(f'time= needs "{time}" to hold numbers (the time each row was followed).')
@@ -3255,6 +3298,37 @@ class ModelWords:
                                       f"{int((options['exposure'] <= 0).sum())} are 0 or below.")
         return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, None,
                                   {"zero_part_using": zero_part_using, "family": options})
+
+    def _family_robust(self, outcome, robust_errors, options):
+        """robust_errors= on the batch 4 models: True or "HC0" is statsmodels cov_type="HC0", a column cov_type=
+        "cluster" (gives back that column, whose empty cells then leave the rows out). statsmodels has no other
+        sandwich for these maximum-likelihood models, so the rest stop and say so."""
+        options["robust"] = None
+        if robust_errors is False or robust_errors is None:
+            return None
+        names = {"positive numbers or zero": "GLM (Tweedie)", "positive numbers with a long tail": "GLM "
+                 "(InverseGaussian)", "counts with any spread": "GeneralizedPoisson", "counts above zero":
+                 "TruncatedLFPoisson", "counts above zero that vary a lot": "TruncatedLFNegativeBinomialP",
+                 "counts with many zeros and any spread": "ZeroInflatedGeneralizedPoisson"}
+        parent = names.get(outcome, "NegativeBinomialP")
+        example = f'robust_errors=True (cov_type="HC0") or a column such as robust_errors="school" (cov_type="cluster")'
+        if robust_errors is True or (isinstance(robust_errors, str) and robust_errors.strip().upper() == "HC0"):
+            options["robust"] = {"kind": "HC0"}
+            return None
+        if isinstance(robust_errors, str) and robust_errors.strip().upper() in ROBUST_KINDS:
+            raise SimplydataError(f'robust_errors="{robust_errors}": statsmodels {parent} has only the HC0 sandwich '
+                                  "(asked for HC1, HC2 or HC3 it gives the HC0 numbers), so simplydata gives HC0: "
+                                  f"{example}.")
+        if isinstance(robust_errors, str) and robust_errors in self._columns:
+            options["robust"] = {"kind": "cluster", "column": robust_errors}
+            return robust_errors
+        if isinstance(robust_errors, (list, tuple)) or (isinstance(robust_errors, str)
+                                                         and robust_errors.strip().lower() in IN_TIME_ORDER):
+            raise SimplydataError(f"robust_errors={robust_errors!r} (Newey-West, or two kinds at once) is the least-squares "
+                                  f'sandwich of outcome="numbers" (statsmodels OLS); for statsmodels {parent} '
+                                  f"simplydata gives the sandwiches statsmodels fits it with: {example}.")
+        self._robust_how(robust_errors)  # the usual message for anything else
+        raise SimplydataError(f"robust_errors= is {example}; not {robust_errors!r}.")
 
     def _more_model(self, step, column, outcome, terms, variables, raw, kinds, keep, in_order):
         """The rows and model matrix of an ordered-groups, groups, shares or many-zeros model (not fitted)."""

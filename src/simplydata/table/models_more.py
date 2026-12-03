@@ -209,17 +209,19 @@ def _sentence(model, j, b, se, thing):
     return text, p, ratio, low, high
 
 
-def _rows(model, beta, se, effect, start, extra):
-    """Result rows for terms start..; extra holds fixed columns (part, group)."""
+def _rows(model, beta, se, effect, start, extra, level=95):
+    """Result rows for terms start..; extra holds fixed columns (part, group). level= is interval= (95 unless given:
+    the batch 4 count models take it)."""
     from scipy import stats
 
+    q = Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
     rows = []
     for j in range(start, len(model["labels"])):
         b, s = float(beta[j - start] if start else beta[j]), float(se[j - start] if start else se[j])
         z = b / s if s > 0 else math.nan
         row = dict(extra)
-        row.update({"term": model["labels"][j], effect: _exp(b), "95 % CI low": _exp(b - Z95 * s),
-                    "95 % CI high": _exp(b + Z95 * s), f"log {effect}": b, "standard error": s,
+        row.update({"term": model["labels"][j], effect: _exp(b), f"{level:g} % CI low": _exp(b - q * s),
+                    f"{level:g} % CI high": _exp(b + q * s), f"log {effect}": b, "standard error": s,
                     "statistic name": "z", "statistic": z, "p-value": float(2 * stats.norm.sf(abs(z)))})
         rows.append(row)
     return rows

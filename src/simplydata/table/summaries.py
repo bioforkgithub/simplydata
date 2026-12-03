@@ -3764,6 +3764,8 @@ class SummaryWords:
             raise SimplydataError(f"for_each_group_in= works with two columns.\nFor example:  {example}")
         method = options["test_method"]
         method = method.strip().lower() if isinstance(method, str) else method
+        if CORRELATION_ALIASES.get(method, method) in STATSMODELS_MEASURES:
+            return self._measure_groups(step, names, for_each, CORRELATION_ALIASES.get(method, method), options)
         if method not in ("pearson", "spearman", "kendall") + tuple(k for k, v in CORRELATION_ALIASES.items()
                                                                      if v in ("pearson", "spearman", "kendall")):
             raise SimplydataError('for_each_group_in= goes with test_method="pearson", "spearman" or "kendall" (the '
@@ -3813,6 +3815,60 @@ class SummaryWords:
         for label, problem in failed:
             print(f'Note: group "{label}" was left out: {problem}')
         print("A correlation does not show that one thing causes the other.")
+        return table
+
+    def _measure_groups(self, step, names, for_each, method, options):
+        """find_correlation_between(a, b, test_method="normal scores" | "signs around median", for_each_group_in=)
+        (coordinator's decision 2026-12-03): statsmodels corr_normal_scores or corr_quadrant on each group's rows, as
+        the call without groups gives it, one row per group with the group column first, as the sibling methods give
+        their groups; the measure has no p-value or interval, so the table has none."""
+        import contextlib
+        import io
+
+        from .stat_tests import _label, _num
+
+        if _plain_name(options["show"]) not in ("r", "result table"):
+            raise SimplydataError('for_each_group_in= gives the measure of each group; leave out show=.')
+        others = [f"{k}=" for k, default in (("allowing_for", None), ("rows_back", None), ("sorted_by", None),
+                                              ("empty_cells", "leave out")) if options[k] != default]
+        if others:
+            raise SimplydataError(f"for_each_group_in= gives the measure of each group; leave out {', '.join(others)}.")
+        groups = self._group_columns(step, for_each, names)
+        self._need_columns(*names)
+        frame = self._frame
+        keys = frame.select(groups).unique().sort(groups, nulls_last=True).rows()
+        rows, failed = [], []
+        for key in keys:
+            mask = None
+            for g, v in zip(groups, key):
+                part = nw.col(g).is_null() if v is None else nw.col(g) == v
+                mask = part if mask is None else mask & part
+            part_frame = frame.filter(mask)
+            label = " / ".join(_label(v) for v in key)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    value = self._new_table(part_frame).find_correlation_between(*names, **{**options, "show": "r"})
+            except SimplydataError as error:
+                failed.append((label, str(error).split("\n")[0]))
+                continue
+            used = len(part_frame.select(*names).drop_nulls())
+            rows.append({**dict(zip(groups, key)), "column 1": names[0], "column 2": names[1],
+                         "method": METHOD_NAMES[method], "r": float(value), "rows": used})
+        if not rows:
+            raise SimplydataError(f"{step}() could not work out {METHOD_NAMES[method]} in any group: {failed[0][1]}")
+        data = {name: [r[name] for r in rows] for name in rows[0]}
+        table = self._new_table(nw.from_dict(data, backend=frame.implementation))
+        parent = "corr_normal_scores" if method == "normal scores" else "corr_quadrant"
+        print(f'{METHOD_NAMES[method][0].upper()}{METHOD_NAMES[method][1:]} between "{names[0]}" and "{names[1]}" '
+              f"for each {_each(groups)}:")
+        for r in rows[:GROUPS_IN_SENTENCE]:
+            print(f'  {" / ".join(_label(r[g]) for g in groups)} ({r["rows"]} rows): {_num(r["r"])}')
+        if len(rows) > GROUPS_IN_SENTENCE:
+            print(f"  ... and {len(rows) - GROUPS_IN_SENTENCE} more groups (the table has them all)")
+        for label, problem in failed:
+            print(f'Note: group "{label}" was left out: {problem}')
+        print(f"Method: statsmodels {parent} on the rows of each group, as without groups; it gives no p-value or "
+              "interval. A correlation does not show that one thing causes the other.")
         return table
 
     def _bayesian_correlation(self, step, names, prior_width, with_seed, given):
@@ -4217,6 +4273,9 @@ class SummaryWords:
         print(f"Method: statsmodels robust.covariance.{name}() with its own defaults"
               + (" (h = (n + columns + 1) // 2 rows, then reweighted)" if chosen == "MCD" else "")
               + f", as R {r_code}.")
+        if chosen == "M":  # coordinator's decision 2026-12-03: say the parent's default out loud
+            print('Note: statsmodels CovM() works with its own default method="S" (the S-estimator\'s weights), so on '
+                  'some data "M" gives the same covariances as "S" (statsmodels CovDetS).')
         if gaps:
             print(f"Note: {gaps} row{'' if gaps == 1 else 's'} with an empty cell in at least one of these columns "
                   f"{'was' if gaps == 1 else 'were'} left out.")

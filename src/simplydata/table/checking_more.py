@@ -1312,7 +1312,7 @@ def canonical_correlation(words, first, second):
     return _new_rows_table(words, rows)
 
 
-def explain_together(words, columns, using):
+def explain_together(words, columns, using, level=95):
     """explain(["a", "b"], using=[...]): a multivariate linear model, statsmodels MultivariateLS (statsmodels batch 1,
     approved by Manish 2026-12-03, 1.13). The model columns are explain()'s own (R model.matrix() with treatment
     contrasts); the effects of each column explained come from MultivariateLS (the same numbers as one least-squares
@@ -1358,7 +1358,7 @@ def explain_together(words, columns, using):
     fit = MultivariateLS(pd.DataFrame(Y, columns=list(columns)), pd.DataFrame(X, columns=labels)).fit()
     params, bse = np.asarray(fit.params), np.asarray(fit.bse)
     tvalues, pvalues = np.asarray(fit.tvalues), np.asarray(fit.pvalues)
-    ends = np.asarray(fit.conf_int(), dtype=float)  # one row per (column explained, term), lower and upper
+    ends = np.asarray(fit.conf_int(alpha=1 - level / 100), dtype=float)  # per (column, term): lower and upper
     low, high = (ends[:, k].reshape(len(columns), X.shape[1]).T for k in (0, 1))
     identity = np.eye(X.shape[1])
     term_names = [" : ".join(term) for term in terms]
@@ -1367,7 +1367,7 @@ def explain_together(words, columns, using):
     for i, c in enumerate(columns):
         for j, label in enumerate(labels):
             rows.append({"column": c, "term": label, "estimate": float(params[j, i]),
-                         "95 % CI low": float(low[j, i]), "95 % CI high": float(high[j, i]),
+                         f"{level:g} % CI low": float(low[j, i]), f"{level:g} % CI high": float(high[j, i]),
                          "standard error": float(bse[j, i]), "statistic name": "t", "statistic": float(tvalues[j, i]),
                          "degrees of freedom": float(fit.df_resid), "p-value": float(pvalues[j, i])})
     together = " and ".join(columns)
@@ -1384,7 +1384,8 @@ def explain_together(words, columns, using):
                      "statistic": value, "degrees of freedom": df1, "p-value": p})
     print("Method: statsmodels MultivariateLS, with Pillai's trace of each term from its mv_test(), each term tested "
           "with all the other terms in the model (as R car::Manova(lm(cbind(...) ~ ...)) when there is no "
-          "interaction); 95 % intervals and t-tests for each effect.")
+          f"interaction); {level:g} % intervals (its conf_int(alpha={1 - level / 100:g})) and t-tests for each "
+          "effect.")
     keys = list(dict.fromkeys(k for r in rows for k in r))
     data_out = {k: [r.get(k, math.nan) for r in rows] for k in keys}
     return words._new_table(nw.from_dict(data_out, backend=words._frame.implementation))
