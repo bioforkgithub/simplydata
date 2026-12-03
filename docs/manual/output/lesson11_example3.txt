@@ -1,3 +1,5 @@
+Added the column "marks_per_hour"; the table now has 7 columns.
+Groups in "grade": "D": 3 rows, "C": 18 rows, "B": 25 rows, "A": 8 rows.
    name class  subject  hours  marks  height  marks_per_hour grade
 0  Asha     A    Maths    6.3     61     144        9.682540     B
 1  Asha     A  Science    3.8     66     144       17.368421     B

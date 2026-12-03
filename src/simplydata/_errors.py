@@ -181,7 +181,9 @@ def column_error(name, columns) -> SimplydataKeyError:
     holding = [c for c in cols if isinstance(name, str) and name and c != name
                and (re.fullmatch(rf".+ of {re.escape(name)}( \d.*)?", c)
                     or (c.startswith(f"{name} ") and c[len(name) + 1:].startswith(_MEASURE_WORDS)))]
-    guess = suggest(name, cols, n=1)
+    # the same name written with other capitals, spaces or underscores ("nmds 1" for NMDS1) is the first guess
+    plain = re.sub(r"[\s_]", "", str(name)).lower()
+    guess = [c for c in cols if re.sub(r"[\s_]", "", c).lower() == plain][:1] or suggest(name, cols, n=1)
     renamed = (name.replace("effect", "estimate", 1) if isinstance(name, str) and name.startswith("effect")
                and not name.startswith("effect size") else None)
     if renamed in cols:  # model results call the plain number "estimate" since 2026-12-02 (reflex names #1)

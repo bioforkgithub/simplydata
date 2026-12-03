@@ -96,7 +96,7 @@ def _set_log(ctx, axis, through_zero=False):
         plain_log_ticks(ctx.ax.xaxis if axis == "x" else ctx.ax.yaxis)
 
 
-def _values_on(ctx, axis):
+def _values_on(ctx, axis, step=None):
     """The values that sit on this axis, with a name for the message."""
     ax, last = ctx.ax, ctx.last
     bars = [c for c in ax.containers if isinstance(c, mpl.container.BarContainer)]
@@ -117,8 +117,8 @@ def _values_on(ctx, axis):
     values = table[col]
     if not pd.api.types.is_numeric_dtype(values) or pd.api.types.is_bool_dtype(values):
         raise SimplydataError(
-            f'.log_scale_{axis}() needs numbers, but "{col}" on the {axis}-axis holds words or groups.\n'
-            "Use the log scale on the axis that shows numbers."
+            f'{step or f".log_scale_{axis}()"} needs numbers, but "{col}" on the {axis}-axis holds words or groups.\n'
+            f"Use {'the log scale' if step is None else 'this scale'} on the axis that shows numbers."
         )
     return values.to_numpy(dtype=float), col
 

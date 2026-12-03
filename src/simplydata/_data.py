@@ -1620,6 +1620,27 @@ def _read_web(url, sheet, fast, keep_fast, options):
 
 
 # ---------------------------------------------------------------- anything into a table
+def _tables_as_columns(source: dict) -> dict:
+    """{"date": a one-column table, ...}: the table's column is the column (a table loops as rows of dicts, so pandas
+    would otherwise fill the cells with {'date': ...}). A table with several columns stops: it is not one column."""
+    if not any(getattr(v, "_is_simplydata_table", False) for v in source.values()):
+        return source
+    out = {}
+    for name, value in source.items():
+        if getattr(value, "_is_simplydata_table", False):
+            frame = load(value)
+            if frame.shape[1] != 1:
+                shown = ", ".join(f'"{c}"' for c in list(frame.columns)[:5])
+                first = frame.columns[0] if frame.shape[1] else "column"
+                raise SimplydataValueError(
+                    f'The table given for column "{name}" has {frame.shape[1]} columns ({shown}), so it is not one '
+                    f"column. Give one of its columns, for example:\n"
+                    f'  sdata.table({{"{name}": that_table.get_column("{first}"), ...}})')
+            value = frame.iloc[:, 0].reset_index(drop=True)
+        out[name] = value
+    return out
+
+
 def load(source=None, sheet=None, fast: bool = False, options: dict | None = None) -> pd.DataFrame:
     """Turn anything a beginner might give us into a pandas table.
 
@@ -1641,6 +1662,7 @@ def load(source=None, sheet=None, fast: bool = False, options: dict | None = Non
     if _is_polars(source):
         return _polars_to_pandas(source)
     if isinstance(source, dict):
+        source = _tables_as_columns(source)
         try:
             frame = pd.DataFrame(source)
         except ValueError:

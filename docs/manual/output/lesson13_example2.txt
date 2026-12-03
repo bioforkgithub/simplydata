@@ -1,2 +1,3 @@
 The median of the numbers is 150.02 (200 numbers).
 The 90th percentile of the numbers is 157.2 (200 numbers).
+Between two values it takes the point on a straight line between them (the linear rule of NumPy, pandas and R quantile(type = 7)).

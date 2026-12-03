@@ -422,7 +422,7 @@ _TABLE = [
     ('table.compare_matched_columns("week_0", "week_4", "week_8", test_method="page")', "page_trend_test page_test"),
     ('table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", based_on="ranks")',
      "pairwise_wilcox_test pairwise_t_test"),
-    ('table.count_each("fruit", interval=95)', "MultinomCI multinomial_proportions_confint"),
+    ('table.count_each("fruit", in_percent=True, interval=95)', "MultinomCI multinomial_proportions_confint"),
     ('table.show_rows_with_outliers("marks", test_method="grubbs"), on one subject (one row per child)', "grubbs_test dixon_test rosnerTest rosner_test"),
     ('table.compare_counts_of("result", for_each_group_in="class")', "chi2_contingency chisq_test fisher_exact"),
     ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "shapiro shapiro_test normaltest"),

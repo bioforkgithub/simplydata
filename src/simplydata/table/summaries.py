@@ -1243,6 +1243,16 @@ class SummaryWords:
             text = [g for g in groups if schema[g] == nw.String]
             hint = (f'If {_names(text)} holds dates written as text, make them dates first: '
                     f'table.turn_into_dates("{text[0]}").\n' if text else "")
+            others = [c for c, d in schema.items() if (d == nw.Date or d == nw.Datetime) and not c.startswith("_")]
+            if others:  # the table has a date column outside for_each_group_in=: name it first, with code to copy
+                listed = ", ".join(f'"{g}"' for g in [*groups, others[0]])
+                said = f'"{every}"' if isinstance(every, str) else repr(every)
+                more = f" (other columns with dates: {', '.join(others[1:])})" if len(others) > 1 else ""
+                raise SimplydataError(
+                    f"every= groups the dates of a column in for_each_group_in= into periods, but none of the "
+                    f"for_each_group_in= columns ({kinds}) holds dates. Add the column of dates to them{more}:\n"
+                    f"  for_each_group_in=[{listed}], every={said}\n{hint}".rstrip("\n")
+                )
             raise SimplydataError(
                 f"every= groups dates into periods, but none of the for_each_group_in= columns ({kinds}) holds dates.\n"
                 f"{hint}For example:  {EVERY_EXAMPLE}"
@@ -2471,7 +2481,7 @@ class SummaryWords:
         if interval is not None:
             from statsmodels.stats.proportion import multinomial_proportions_confint
 
-            level = _check_percent("count_each", interval, "interval", 'table.count_each("fruit", interval=95)')
+            level = _check_percent("count_each", interval, "interval", 'table.count_each("fruit", in_percent=True, interval=95)')
             if not 50 <= level < 100 or kinds < 2:
                 raise SimplydataError("interval= is the level in percent, such as interval=95, and needs at least two "
                                       "different values.")

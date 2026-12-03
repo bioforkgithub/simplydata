@@ -860,6 +860,18 @@ def _rows_word(n):
     return f"{n} row" if n == 1 else f"{n} rows"
 
 
+def _say_groups_in(frame, name, labels):
+    """'Groups in "grade": D: 3 rows, C: 10 rows ...' for add_group_column (rules= and cut_at=)."""
+    counts = []
+    for label in dict.fromkeys(labels):
+        n = int(frame.select((nw.col(name) == label).fill_null(False).cast(nw.Int64).sum()).item() or 0)
+        counts.append(f"{_plain(label)}: {_rows_word(n)}")
+    unmatched = frame[name].null_count()
+    if unmatched:
+        counts.append(f"no group (empty): {_rows_word(unmatched)}")
+    print(f'Groups in "{name}": ' + ", ".join(counts) + ".")
+
+
 def _ordinal(p) -> str:
     p = float(p)
     text = f"{p:g}"
@@ -1622,11 +1634,21 @@ class ColumnWords:
           table.add_column("per_hour", by_running=per_hour)
         """
         self._check_new_name(name, "add_column")
+        had = name in self._columns
         frame, words = self._work_out(
             "add_column", name, formula, by_adding, by_subtracting, by_multiplying, by_dividing, by_joining_text,
             separator, by_running, for_each_group_in, from_column, plus, minus, times, divide_by, value,
             counted_in=counted_in, every=every)
-        return self._finish(name, frame, f'add column "{name}" = {words}')
+        self._finish(name, frame, f'add column "{name}" = {words}')
+        return self._say_new_column(name, had)
+
+    def _say_new_column(self, name, had, detail=""):
+        """The sentence of a word that adds a column: each step says what it did (exercise-book pilot, 2026-12-02)."""
+        if had:
+            print(f'Replaced the column "{name}"{detail}.')
+        else:
+            print(f'Added the column "{name}"{detail}; the table now has {len(self._columns)} columns.')
+        return self
 
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"units": "counted_in"})
     def change_column(
@@ -1780,6 +1802,7 @@ class ColumnWords:
         for cut, label in reversed(list(zip(cut_at, names[:-1]))):
             expr = nw.when(col < cut).then(nw.lit(label)).otherwise(expr)
         expr = nw.when(~col.is_null()).then(expr)
+        _say_groups_in(self._frame.with_columns(expr.alias(name)), name, names)
         return self._put_column(name, expr, f'add group column "{name}" from {from_column} (cut at {list(cut_at)})')
 
     def _equal_groups(self, name, from_column, n, names, same_width=False, for_each_group_in=None):
@@ -1913,14 +1936,7 @@ class ColumnWords:
             result = (nw.when(cond).then(nw.lit(label)) if result is None
                       else nw.when(cond).then(nw.lit(label)).otherwise(result))
         frame = self._frame.with_columns(result.alias(name))
-        counts = []
-        for label in dict.fromkeys(labels):
-            n = int(frame.select((nw.col(name) == label).fill_null(False).cast(nw.Int64).sum()).item() or 0)
-            counts.append(f"{_plain(label)}: {_rows_word(n)}")
-        unmatched = frame[name].null_count()
-        if unmatched:
-            counts.append(f"no group (empty): {_rows_word(unmatched)}")
-        print(f'Groups in "{name}": ' + ", ".join(counts) + ".")
+        _say_groups_in(frame, name, labels)
         # rows where a rule could not be checked (an empty cell) before an earlier rule matched
         met, unknown = nw.lit(False), nw.lit(False)
         for true, false in conditions:
@@ -2072,6 +2088,11 @@ class ColumnWords:
         A column with a time zone is read on its own clock by Polars, on a pandas table too: local
         clock times before 1970 follow the main world time-zone data (IANA), the same on every computer.
         """
+        had = isinstance(name, str) and name in self._columns
+        self._part_of_date(name, from_column, part)
+        return self._say_new_column(name, had, f' (part="{part}" of "{from_column}")')
+
+    def _part_of_date(self, name, from_column, part):
         step = "add_column_with_part_of_date"
         example = ('For example: table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")'
                    '   (with sdata.get_example("shop"))')
@@ -3434,6 +3455,9 @@ class ColumnWords:
         frame = frame.rename({c: str(c) for c in frame.columns if not isinstance(c, str)})
         if frame.implementation.is_pandas_like():  # remove the leftover name pandas puts on the columns
             frame = nw.from_native(frame.to_native().rename_axis(columns=None), eager_only=True)
+        made = len(frame.columns) - len(index)
+        print(f'Spread "{names_from}" into {made} new column{"" if made == 1 else "s"}, filled from "{values_from}": '
+              f"the table now has {_rows_word(len(frame))} and {len(frame.columns)} columns.")
         if show is None:
             self._staircase_note(frame, index, names_from, values_from)
         else:

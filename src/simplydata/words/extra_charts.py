@@ -179,7 +179,7 @@ def _set_other_scale(ctx, axis, scale):
         return _leave_out_missing_dates(ctx, axis)
     ax = ctx.ax
     axis_obj = ax.xaxis if axis == "x" else ax.yaxis
-    values, name = _values_on(ctx, axis)
+    values, name = _values_on(ctx, axis, step=f'.use_scale_{axis}("{scale}")')
     if values is not None:
         values = values[~np.isnan(values)]
         if scale == "square root" and (values < 0).any():

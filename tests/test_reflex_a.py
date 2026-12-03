@@ -1231,3 +1231,15 @@ def test_compare_average_to_a_list_explains_hotelling_in_one_line(capsys):
     table, _ = _school()
     table.compare_average_to(["marks", "sleep"], [60, 8])
     assert "Hotelling's T-squared is the several-columns version of the t-test's t." in capsys.readouterr().out
+
+
+def test_box_m_and_hotelling_stop_kindly_when_a_column_repeats_another():
+    # the repeat is found by statsmodels itself (no own rank check): a column made exactly from another stops plainly
+    import numpy as np
+    rng = np.random.default_rng(1)
+    a = rng.normal(size=40)
+    t = sdata.table({"a": a, "b": 2 * a + 1, "g": ["x", "y"] * 20})
+    with pytest.raises(sdata.SimplydataError, match="made exactly from the others"):
+        t.compare_spreads_of(["a", "b"], for_each_group_in="g")
+    with pytest.raises(sdata.SimplydataError, match="made exactly from the others"):
+        t.compare_average_to(["a", "b"], [0, 1])
