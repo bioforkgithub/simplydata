@@ -343,7 +343,8 @@ def test_2_1_to_2_7_equal_r_lmtest(needs_r):
 
 
 def test_2_6_harvey_collier_equals_r_lmtest_harvtest_on_the_school_table(needs_r):
-    # (on the one-column Northgate model statsmodels and R lmtest give different Harvey-Collier numbers; the word
+    # (on the one-column Northgate model they differ: statsmodels starts its t-test at index 3 of the recursive
+    # residuals, R at index k = 2; see test_the_differences_from_r_lmtest_are_statsmodels_own_settings. The word
     # gives statsmodels', its parent's)
     from simplydata._r import r_call
 
@@ -434,3 +435,65 @@ def test_in_time_order_with_weight_0_rows_is_refused():
                          "w": [1, 1, 0, 1, 2, 1, 1, 1]})
     with pytest.raises(SimplydataError, match="rows with weight 0"):
         table.explain("y", using=["x"], weights="w", robust_errors="in time order")
+
+
+# ---------------------------------------------------------------- where statsmodels and R lmtest differ, and why
+def test_the_differences_from_r_lmtest_are_statsmodels_own_settings(needs_r):
+    """The word gives statsmodels' numbers (its one parent). R lmtest differs in three settings, each shown here:
+    Harvey-Collier: statsmodels' t-test always starts at index 3 of the recursive residuals, R at index k (the
+    number of model values), so with k = 2 statsmodels leaves out the first one; Rainbow: statsmodels' middle half
+    starts at row ceil(n / 4) + 1, R raintest's at the ceiling of the first quartile of 1..n; Goldfeld-Quandt:
+    statsmodels takes the p-value with the two degrees of freedom swapped, which matters when n is odd."""
+    import statsmodels.api as sm
+    from scipy import stats
+    from simplydata._r import r_call
+    from statsmodels.stats import diagnostic as d
+
+    table, frame = _northgate()
+    with sdata.hide_answer_lines():
+        got = table.check_model_of("sales", using=["customers"], sorted_by="date", show="numbers").as_pandas()
+    _, y, X = _ols(frame, "sales", ["customers"])
+    n, k = X.shape
+    fit = sm.OLS(y, X).fit()
+    low = int(np.ceil(0.25 * n))
+    r = r_call("m <- lm(y ~ x); g <- lmtest::gqtest(m); list(hc = unname(lmtest::harvtest(m)$statistic), "
+               "rain = unname(lmtest::raintest(m)$statistic), "
+               "rain_sm = unname(lmtest::raintest(m, center = c)$statistic), gq = unname(g$statistic), "
+               "gqp = g$p.value, df = unname(g$parameter))", packages=("lmtest",), y=y, x=X[:, 1],
+               c=0.25 + (low - 0.5) / (n - 1))
+    r = {key: np.asarray(v, dtype=float) for key, v in r.items()}
+    # Harvey-Collier: R's value is the t-test from index k; the word's (statsmodels') from index 3
+    recursive = d.recursive_olsresiduals(fit)[3]
+    assert r["hc"][0] == pytest.approx(abs(stats.ttest_1samp(recursive[k:], 0).statistic), rel=1e-9)
+    assert _row(got, "Harvey-Collier test (t)")["value"] == pytest.approx(
+        stats.ttest_1samp(recursive[3:], 0).statistic, rel=1e-10)
+    assert abs(_row(got, "Harvey-Collier test (t)")["value"]) != pytest.approx(r["hc"][0], rel=1e-3)
+    # Rainbow: R with statsmodels' middle half gives the word's number (for these 83 rows both start at row 22, so
+    # R's default agrees too; for the school table's 161 rows and stackloss's 21 they start one row apart)
+    assert _row(got, "Rainbow test (F)")["value"] == pytest.approx(r["rain_sm"][0], rel=1e-9)
+    # Goldfeld-Quandt: the same F; R's p-value is the F distribution with statsmodels' degrees of freedom swapped
+    row = _row(got, "Goldfeld-Quandt test (F)")
+    assert row["value"] == pytest.approx(r["gq"][0], rel=1e-9)
+    assert r["gqp"][0] == pytest.approx(stats.f.sf(row["value"], r["df"][0], r["df"][1]), rel=1e-9)
+    assert row["p-value"] == pytest.approx(stats.f.sf(row["value"], r["df"][1], r["df"][0]), rel=1e-9)
+    assert row["p-value"] != pytest.approx(r["gqp"][0], rel=1e-4)
+
+
+def test_rainbow_differs_from_r_only_by_where_the_middle_half_starts(needs_r):
+    import statsmodels.api as sm
+    from simplydata._r import r_call
+    from statsmodels.stats import diagnostic as d
+
+    table, frame = _example("school")
+    with sdata.hide_answer_lines():
+        got = table.check_model_of("marks", using=["hours", "sleep"], show="numbers").as_pandas()
+    _, y, X = _ols(frame, "marks", ["hours", "sleep"])
+    n, low = len(y), int(np.ceil(0.25 * len(y)))
+    r = r_call("m <- lm(y ~ a + b); c(unname(lmtest::raintest(m)$statistic), "
+               "unname(lmtest::raintest(m, center = cc)$statistic))", packages=("lmtest",), y=y, a=X[:, 1],
+               b=X[:, 2], cc=0.25 + (low - 0.5) / (n - 1))
+    r = np.asarray(r, dtype=float)
+    value = _row(got, "Rainbow test (F)")["value"]
+    assert value == pytest.approx(d.linear_rainbow(sm.OLS(y, X).fit())[0], rel=1e-12)  # the parent's number
+    assert value == pytest.approx(r[1], rel=1e-9)  # R with statsmodels' start
+    assert value != pytest.approx(r[0], rel=1e-3)  # R's default start, one row earlier
