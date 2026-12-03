@@ -148,8 +148,11 @@ SHAPE_TESTS = {
     # families for 100 %, batches 3-4 (approved by Manish 2026-11-28): the two halves of D'Agostino-Pearson
     "skewness": ("D'Agostino skewness test", "z", "moments::agostino.test()", 8),
     "kurtosis": ("Anscombe-Glynn kurtosis test", "z", "moments::anscombe.test()", 5),
+    # statsmodels batch 1 (approved by Manish 2026-12-03, 1.4): Anderson-Darling for the normal shape, statsmodels
+    # normal_ad (the average and standard deviation from the data); R nortest::ad.test() needs 8 values or more
+    "anderson-darling": ("Anderson-Darling test", "A2", "nortest::ad.test()", 8),
 }
-NORMAL_TESTS = ("shapiro-wilk", "lilliefors", "dagostino", "jarque-bera", "skewness", "kurtosis")
+NORMAL_TESTS = ("shapiro-wilk", "lilliefors", "dagostino", "jarque-bera", "skewness", "kurtosis", "anderson-darling")
 FIXED_SHAPE_TESTS = ("kolmogorov-smirnov", "cramer-von-mises")
 # compare_counts_to(test_method=): families for 100 %, batches 3-4 (approved by Manish 2026-11-28), SciPy
 # power_divergence: name -> (test in sentences, SciPy lambda_, statistic name)
@@ -171,7 +174,9 @@ SHAPE_TEST_ALIASES = {"shapiro": "shapiro-wilk", "shapiro wilk": "shapiro-wilk",
                       "kolmogorov smirnov": "kolmogorov-smirnov", "cvm": "cramer-von-mises",
                       "cramer von mises": "cramer-von-mises", "cramer-von mises": "cramer-von-mises",
                       "skewtest": "skewness", "skew": "skewness", "agostino": "skewness",
-                      "kurtosistest": "kurtosis", "anscombe-glynn": "kurtosis", "anscombe": "kurtosis"}
+                      "kurtosistest": "kurtosis", "anscombe-glynn": "kurtosis", "anscombe": "kurtosis",
+                      "anderson darling": "anderson-darling", "anderson": "anderson-darling", "ad": "anderson-darling",
+                      "normal_ad": "anderson-darling", "ad.test": "anderson-darling"}
 # add_adjusted_p_value_column: method -> (name in sentences, R p.adjust name)
 ADJUST_METHODS = {
     "holm": ("Holm", "holm"),
@@ -3392,6 +3397,11 @@ class StatTestWords:
             with warnings.catch_warnings():  # SciPy warns below 20 values; R moments::anscombe.test gives the same z
                 warnings.simplefilter("ignore")
                 result = stats.kurtosistest(v)
+        elif test == "anderson-darling":
+            from statsmodels.stats.diagnostic import normal_ad
+
+            statistic, p = normal_ad(v)
+            return float(statistic), float(p)
         elif test == "lilliefors":
             from .._r import r_call
 
@@ -3431,8 +3441,9 @@ class StatTestWords:
         "dagostino" (D'Agostino-Pearson, from skewness and kurtosis, SciPy normaltest, as R
         fBasics::dagoTest()), "jarque-bera" (SciPy jarque_bera, as R tseries::jarque.bera.test()),
         "skewness" (D'Agostino's test of the skewness alone, 8 values or more, SciPy skewtest, as R
-        moments::agostino.test()) or "kurtosis" (the Anscombe-Glynn test of the kurtosis alone, SciPy kurtosistest,
-        as R moments::anscombe.test()).
+        moments::agostino.test()), "kurtosis" (the Anscombe-Glynn test of the kurtosis alone, SciPy kurtosistest,
+        as R moments::anscombe.test()) or "anderson-darling" (the Anderson-Darling test with the average and
+        standard deviation taken from the data, 8 values or more, statsmodels normal_ad, as R nortest::ad.test()).
 
         A distribution with fixed numbers can be the shape too:
         table.compare_shape_to("marks", sdata.distribution("normal", average=60, standard_deviation=15))

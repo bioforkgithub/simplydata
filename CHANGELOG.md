@@ -5,6 +5,15 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: statsmodels batch 1, approved by Manish on 2026-12-03
+
+One-job tasks of statsmodels that had no simplydata word (design_evidence_private/statsmodels_names_2026-12-02.md,
+batch 1). Each result comes from the package named. Tests: tests/test_statsmodels_batch1.py.
+
+- `table.compare_shape_to("marks", "normal", test_method="anderson-darling")`: the Anderson-Darling test of a bell
+  shape with the average and standard deviation taken from the data (statsmodels `normal_ad`, as R
+  `nortest::ad.test()`), for 8 values or more. "anderson" and "ad" are accepted.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
