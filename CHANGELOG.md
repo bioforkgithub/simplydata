@@ -5,6 +5,16 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: faults found by the re-measure (2026-12-02)
+- `sdata.table({"date": a_one_column_table, ...})` uses that table's column; the cells were `{'date': ...}`. A table with several columns stops and shows `get_column(...)`.
+- `use_scale_x("square root")` on an axis of words names its own word in the message, not the log scale.
+- `table.explain(..., using=["class"], table_of_tests="type 2")` with one column stopped with a raw `TypeError` when R was on: R effectsize names its column `Eta2` (not `Eta2_partial`) for one term; the value is now read from whichever column R gives.
+- A "column not found" stop suggests the column written with other capitals, spaces or underscores: "nmds 1" gives `Did you mean "NMDS1"?`.
+
+### Fixed: faults found by the exercise-book pilot (2026-12-02)
+- `table.find_total_of("sales", for_each_group_in="shop", every="month")` (and the other words with `every=`) on a table with a date column outside `for_each_group_in=` now names that column first, with code to copy: `for_each_group_in=["shop", "date"], every="month"`. The message led with `turn_into_dates("shop")`, as if "shop" held dates.
+- `rename_column`, `add_column`, `add_group_column(cut_at=...)`, `add_column_with_part_of_date`, `spread_into_columns` and `remove_extra_spaces_in` now say what they did in one short sentence, as their siblings do ("Renamed "marks" to "score".", "Added the column "half"; the table now has 7 columns.", "Replaced the column ..." when the name was taken). `with sdata.hide_answer_lines():` still hides them. `keep_columns` and `remove_columns` with plain names stay quiet (tests/test_table_positions.py asserts it).
+
 ### Fixed: what a programmer expects from a sibling word (reflex sweep, letter b, 2026-12-02)
 
 Tests: tests/test_reflex_b.py.

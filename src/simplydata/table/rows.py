@@ -1252,6 +1252,7 @@ class RowWords:
                 f'There is already a column called "{to}". Pick another name, or remove that column first.'
                 + _example(example)
             )
+        print(f'Renamed "{old}" to "{to}".')
         return self._change(f'rename column "{old}" to "{to}"', self._frame.rename({old: to}))
 
     # ================================================================== choosing rows
@@ -2436,10 +2437,13 @@ class RowWords:
         if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
             given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
             return self._each_column("remove_extra_spaces_in", column, given)
-        return self._text_step(
-            "remove_extra_spaces_in", column, f"remove extra spaces in {column}",
-            lambda t: t.str.replace_all(r"\s+", " ", literal=False).str.strip_chars(),
-        )
+        text = self._need_text("remove_extra_spaces_in", column, 'table.remove_extra_spaces_in("name")')
+        before = self._frame.select(text.alias(column))[column]
+        new = self._frame.with_columns(
+            text.str.replace_all(r"\s+", " ", literal=False).str.strip_chars().alias(column))
+        changed = int(((new[column] != before) & ~before.is_null()).fill_null(False).sum())  # an empty cell stays
+        print(f'Removed extra spaces in "{column}": {_cells(changed)} changed.')
+        return self._change(f"remove extra spaces in {column}", new)
 
     @friendly(renamed={"above": "is_above", "below": "is_below", "at_least": "is_at_least", "at_most": "is_at_most",
                        "equal_to": "is_equal_to", "not_equal_to": "is_not_equal_to", "between": "is_between",

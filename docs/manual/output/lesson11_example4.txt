@@ -1,3 +1,6 @@
+Spread "subject" into 3 new columns, filled from "marks": the table now has 18 rows and 5 columns.
+Added the column "total"; the table now has 6 columns.
+Added the column "average"; the table now has 7 columns.
 "place" is each row's place by total: 1 is the biggest; rows that tie share the best place (1, 2, 2, 4); empty cells get no place.
 Sorted by place, smallest first. Empty cells go last; rows that tie keep their order.
      name class  Maths  Science  English  total    average  place

@@ -181,7 +181,9 @@ def column_error(name, columns) -> SimplydataKeyError:
     holding = [c for c in cols if isinstance(name, str) and name and c != name
                and (re.fullmatch(rf".+ of {re.escape(name)}( \d.*)?", c)
                     or (c.startswith(f"{name} ") and c[len(name) + 1:].startswith(_MEASURE_WORDS)))]
-    guess = suggest(name, cols, n=1)
+    # the same name written with other capitals, spaces or underscores ("nmds 1" for NMDS1) is the first guess
+    plain = re.sub(r"[\s_]", "", str(name)).lower()
+    guess = [c for c in cols if re.sub(r"[\s_]", "", c).lower() == plain][:1] or suggest(name, cols, n=1)
     if holding:
         listed = ", ".join(f'"{c}"' for c in holding[:4])
         lines.append(f'The values of "{name}" are in {listed} (a summary names its result columns this way); '
