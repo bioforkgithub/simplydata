@@ -110,9 +110,9 @@ def test_1_8_corr_rank_points_to_spearman(capsys):
 
 def test_1_8_the_two_measures_have_no_interval_or_one_sided_test():
     table, _ = _school()
-    with pytest.raises(sdata.SimplydataError):
+    with pytest.raises(sdata.SimplydataError, match=r"gives the measure \(statsmodels\), without an interval"):
         table.find_correlation_between("hours", "sleep", test_method="normal scores", interval=90)
-    with pytest.raises(sdata.SimplydataError):
+    with pytest.raises(sdata.SimplydataError, match="gives the measure of two columns on its own"):
         table.find_correlation_between("hours", "sleep", test_method="signs around median", sides=1, higher="positive")
 
 
@@ -455,15 +455,11 @@ def test_1_10_two_methods_add_the_diebold_mariano_row_from_r_forecast(fast, need
     assert test_row["statistic"].iloc[0] == pytest.approx(r[0], rel=1e-9)
     assert test_row["p-value"].iloc[0] == pytest.approx(r[1], rel=1e-9)
     assert "Diebold-Mariano test" in capsys.readouterr().out
-
-
-def test_1_10_three_methods_add_no_test_row(needs_r):
+    # three methods: no test row (the test compares two)
     with sdata.hide_answer_lines():
-        visitors = sdata.get_example("visitors").as_pandas()
-        table = sdata.table(visitors[visitors["museum"] == "Harbour Museum"].reset_index(drop=True))
-        got = table.compare_forecasts_for("visitors", sorted_by="month",
-                                          test_method=["average", "last value", "straight on"]).as_pandas()
-    assert len(got) == 3 and not got["method"].str.contains("Diebold").any()
+        three = table.compare_forecasts_for("visitors", sorted_by="month",
+                                            test_method=["average", "last value", "straight on"]).as_pandas()
+    assert len(three) == 3 and not three["method"].str.contains("Diebold").any()
 
 
 # ---------------------------------------------------------------- 1.7 (the pointer part): powerdiscrepancy
