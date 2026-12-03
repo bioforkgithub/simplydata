@@ -169,6 +169,17 @@ def test_gee_checks(farms):
                       own_slope_for="feed")
     with pytest.raises(SimplydataError, match='effects= is "for the average group"'):
         farms.explain("growth", using=["feed"], grouped_by="farm", effects="marginal")
+    # statsmodels batch 7 (approved by Manish 2026-12-03, 7.1): "unstructured" is now a spelling of "each pair its
+    # own" (statsmodels Unstructured, checked in test_statsmodels_batch7.py); a value that is no structure still stops
     with pytest.raises(SimplydataError, match='within_groups= is "alike"'):
         farms.explain("growth", using=["feed"], grouped_by="farm", effects="for the whole population",
-                      within_groups="unstructured")
+                      within_groups="free")
+    import statsmodels.api as sm
+
+    got = farms.explain("growth", using=["feed"], grouped_by="farm", effects="for the whole population",
+                        within_groups="unstructured").as_pandas()
+    parent = sm.GEE(FARMS["growth"], sm.add_constant(FARMS[["feed"]]), groups=FARMS["farm"],
+                    cov_struct=sm.cov_struct.Unstructured(),
+                    time=FARMS.groupby("farm").cumcount().to_numpy()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
+    assert list(got["estimate"]) == pytest.approx(list(parent.params), rel=1e-9)
+    assert list(got["standard error"]) == pytest.approx(list(parent.bse), rel=1e-9)
