@@ -152,3 +152,61 @@ def test_1_9_rows_back_list_refuses_repeats_and_rows_ahead(fast):
 def test_1_9_add_lag_points_to_the_word(capsys):
     sdata.help("add_lag")
     assert "rows_back=[1, 2, 3]" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- 1.5 two-sample runs test
+def _two_groups(fast=False):
+    rng = np.random.default_rng(5)
+    values = np.round(np.concatenate([rng.normal(10, 1, 14), rng.normal(10, 3, 16)]), 6)
+    groups = ["calm"] * 14 + ["windy"] * 16
+    return sdata.table({"value": values, "day": groups}, fast=fast), values[:14], values[14:]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("spelling", ["runs", "Wald-Wolfowitz"])
+def test_1_5_compare_shapes_of_runs_is_statsmodels_runstest_2samp(fast, spelling, capsys):
+    from statsmodels.sandbox.stats.runs import runstest_2samp
+
+    table, a, b = _two_groups(fast)
+    got = table.compare_shapes_of("value", for_each_group_in="day", test_method=spelling).as_pandas()
+    want = runstest_2samp(a, b)
+    assert got["test"][0] == "Wald-Wolfowitz runs test" and got["statistic name"][0] == "z"
+    assert got["statistic"][0] == pytest.approx(want[0], rel=1e-13)
+    assert got["p-value"][0] == pytest.approx(want[1], rel=1e-13)
+    assert "ties detected" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_5_runs_with_tied_values_is_statsmodels_too(fast, capsys):
+    import contextlib
+    import io
+
+    from statsmodels.sandbox.stats.runs import runstest_2samp
+
+    table, frame = _school(fast)
+    got = table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs").as_pandas()
+    used = frame.dropna(subset=["marks", "breakfast"])
+    with contextlib.redirect_stdout(io.StringIO()):
+        want = runstest_2samp(used.loc[used["breakfast"] == "no", "marks"].to_numpy(float),
+                              used.loc[used["breakfast"] == "yes", "marks"].to_numpy(float))
+    assert got["statistic"][0] == pytest.approx(want[0], rel=1e-13)
+    assert got["p-value"][0] == pytest.approx(want[1], rel=1e-13)
+    assert "keeps the larger p-value" in capsys.readouterr().out
+
+
+def test_1_5_runs_without_ties_equals_r_desctools(needs_r):
+    from simplydata._r import r_call
+
+    table, a, b = _two_groups()
+    with sdata.hide_answer_lines():
+        got = table.compare_shapes_of("value", for_each_group_in="day", test_method="runs").as_pandas()
+    r = np.asarray(r_call("r <- DescTools::RunsTest(a, b, exact = FALSE, correct = TRUE); c(r$statistic, r$p.value)",
+                          packages=("DescTools",), a=a, b=b), dtype=float)
+    assert got["statistic"][0] == pytest.approx(r[0], rel=1e-9)
+    assert got["p-value"][0] == pytest.approx(r[1], rel=1e-9)
+
+
+def test_1_5_runs_compares_two_groups():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="compares 2 groups"):
+        table.compare_shapes_of("marks", for_each_group_in="class", test_method="runs")

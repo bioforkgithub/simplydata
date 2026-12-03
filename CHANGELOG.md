@@ -24,6 +24,9 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   for each number, "sales_back_1", "sales_back_2" and "sales_back_3" (named as `add_running_column(across=)` names its
   columns), each the pandas or Polars shift that one call gives (the values of statsmodels `lagmat` and `add_lag`).
   The help of `lagmat`, `lagmat2ds` and `add_trend` names the word, and `add_lag` points to it.
+- `table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs")`: the Wald-Wolfowitz runs test
+  of two groups (statsmodels `runstest_2samp` with its defaults; "wald-wolfowitz" accepted). Its "ties detected" print
+  is kept out; the printout says that with tied values statsmodels keeps the larger of its two p-values.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

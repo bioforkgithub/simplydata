@@ -4522,6 +4522,8 @@ _STATSMODELS_BATCH_1_TABLE = [
      "add_lag"),
     ('table.find_correlation_between("marks", "hours", test_method="spearman") is the rank correlation of '
      "statsmodels corr_rank (SciPy spearmanr)", "corr_rank"),
+    ('table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs") runs statsmodels '
+     "runstest_2samp, the Wald-Wolfowitz runs test of two groups", "runstest_2samp"),
 ]
 
 _STATSMODELS_STATS = [
