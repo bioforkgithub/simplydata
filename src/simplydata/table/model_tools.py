@@ -37,6 +37,11 @@ from .stat_tests import _label, _num, _skipped_note, _whole
 from .summaries import _p_clause, _p_shown
 
 HELP_NONE = "the extra columns truly did not help"  # compare_models: the p-value sentence (W2)
+# compare_models(test_method=) for models where neither holds all the columns of the other (statsmodels batch 2, 2.10):
+# value -> (name in sentences, statistic name, statsmodels function)
+NON_NESTED = {"j": ("J test", "t", "compare_j"), "cox": ("Cox test", "z", "compare_cox"),
+              "combined model": ("Combined-model test", "F", "compare_encompassing")}
+NON_NESTED_SPELLINGS = {"j test": "j", "encompassing": "combined model"}
 
 # every outcome of explain(); emmeans follows each of their models
 AVERAGE_OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot",
@@ -522,7 +527,7 @@ class ModelToolWords:
     # ------------------------------------------------------------------ check_model_of
     @friendly(renamed={"bayesian": ("test_method", {True: "bayesian", False: None}), "seed": "with_seed"})
     def check_model_of(self, column=None, using=None, outcome="numbers", grouped_by=None, test_method=None, show=None,
-                       with_seed=1):
+                       with_seed=1, sorted_by=None, rows_back=None):
         """Four pictures to check a model from explain(), as R plot(lm(...)).
 
         table = sdata.get_example("school")
@@ -552,8 +557,28 @@ class ModelToolWords:
         or no) and the rows with a Cook's distance above 0.5; with test_method="bayesian", R-hat and the
         effective draws of each parameter, the divergent transitions and the posterior predictive check
         (the data against the median and 90 % range of the made-up sets, from R).
+        For outcome="numbers" it also runs further tests of the model (statsmodels.stats.diagnostic, as R lmtest):
+        the Durbin-Watson statistic (are next-door residuals alike?), the Goldfeld-Quandt test (is the spread
+        bigger in the second half?), White's specification test (is the form or spread wrong?) and four tests of
+        a straight line (RESET, Harvey-Collier, Rainbow and a Lagrange multiplier test), on the rows in table
+        order. sorted_by="week" takes the rows in that order and adds the tests that need time order: Breusch-
+        Godfrey and a Lagrange multiplier test (are residuals some rows apart alike?), ARCH (does the spread come
+        in bursts?), the OLS-CUSUM and Hansen's tests (do the effects stay the same over time?), and a recursive
+        CUSUM picture; rows_back=4 sets how many rows back they look (statsmodels' defaults without it). The
+        printout names only the tests that flag a problem; show="numbers" gives every one as a row:
+          table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=4, show="numbers")
         """
         step = "check_model_of"
+        if rows_back is not None and sorted_by is None:
+            raise SimplydataError('rows_back= on check_model_of() goes with sorted_by= (the tests that look some rows '
+                                  'back need the time order), for example table.check_model_of("sales", '
+                                  'using=["customers"], sorted_by="date", rows_back=4).')
+        if rows_back is not None and (isinstance(rows_back, bool) or not isinstance(rows_back, int) or rows_back < 1):
+            raise SimplydataError(f"rows_back= is a whole number of rows, 1 or more, such as rows_back=4; not "
+                                  f"{rows_back!r}.")
+        if sorted_by is not None and (test_method is not None or grouped_by is not None or outcome != "numbers"):
+            raise SimplydataError('sorted_by= on check_model_of() adds the tests of time order for a least-squares '
+                                  'model: outcome="numbers", without grouped_by= or test_method=.')
         wants = self._check_bayesian(step, test_method)
         if test_method is not None and not wants:
             self._check_choice(step, "test_method", test_method, ("bayesian",))
@@ -581,16 +606,60 @@ class ModelToolWords:
         if grouped_by is not None:
             return self._check_mixed_pictures(model, pieces, grouped_by)
         numbers = self._influence(model, self._statsmodels_fit(model))
-        page = self._check_pictures(model, pieces, numbers)
+        ordered = None
+        if sorted_by is not None:  # statsmodels batch 2 (2.0 to 2.7): the rows in sorted_by= order
+            from .checking_more import model_order
+
+            ordered = model_order(self, model, sorted_by) + (sorted_by, rows_back)
+        page = self._check_pictures(model, pieces, numbers, ordered)
         if show != "numbers":
             return page
         return self._check_numbers_table(page._check_numbers)
+
+    @staticmethod
+    def _non_nested_tests(first, second, value):
+        """compare_models(test_method=) for non-nested models: statsmodels compare_j, compare_cox or
+        compare_encompassing, run both ways as R lmtest jtest(), coxtest() and encomptest() give them (statsmodels
+        batch 2, 2.10). The first row asks whether the against= model adds to the using= model (the using= model
+        is right if not), the second the other way round."""
+        from statsmodels.regression.linear_model import OLS
+        from statsmodels.stats import diagnostic
+
+        name, statistic_name, function = NON_NESTED[value]
+        using = OLS(first["y"], first["X"]).fit()
+        against = OLS(second["y"], second["X"]).fit()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            if value == "j":  # statsmodels compare_j(x, z) adds the fitted values of x to the model z
+                found = [diagnostic.compare_j(against, using, result_object=True)[:2] + (math.nan,),
+                         diagnostic.compare_j(using, against, result_object=True)[:2] + (math.nan,)]
+            elif value == "cox":  # statsmodels compare_cox(x, z) asks whether the model x is right
+                found = [diagnostic.compare_cox(using, against, result_object=True)[:2] + (math.nan,),
+                         diagnostic.compare_cox(against, using, result_object=True)[:2] + (math.nan,)]
+            else:  # one row per model: "x" is the using= model against the model with both sets of columns
+                frame = diagnostic.compare_encompassing(using, against)
+                found = [tuple(float(v) for v in frame.iloc[i, :3]) for i in range(2)]
+        rows = []
+        for (statistic, p, df), (one, other) in zip(found, (("against=", "using="), ("using=", "against="))):
+            question = f"does the {one} model add to the {other} model?"
+            p, statistic = float(p), float(statistic)
+            shown = f"{statistic_name} = {_num(statistic)}" + (f", df = {_whole(df)}" if not math.isnan(df) else "")
+            print(f"{name}: {question} ({shown}): "
+                  f"{_p_clause(p, f'the {other} model were enough')}.")
+            rows.append({"term": f"{name}: {question}", "statistic name": statistic_name, "statistic": statistic,
+                         "degrees of freedom": float(df), "p-value": p})
+        r_name = {"j": "jtest", "cox": "coxtest"}.get(value, "encomptest")
+        print(f"Method: statsmodels {function}, both ways, as R lmtest::{r_name}(). If both p-values are small, "
+              "neither model is enough; if neither is, the data cannot choose between them.")
+        return rows
 
     def _check_numbers_table(self, found):
         """check_model_of(..., show="numbers"): the numbers the check printed, as a table (the pictures are left
         out). One row per number: the variance inflation factors, the tests of equal spread (least squares), the
         Brier score and the Hosmer-Lemeshow test (yes or no), and the count of rows with a Cook's distance above
-        0.5. Every number is the one printed, from the same statsmodels or R call."""
+        0.5; then the further tests of a least-squares model (statsmodels batch 2: Durbin-Watson, Goldfeld-Quandt,
+        White's specification test, the tests of a straight line, and with sorted_by= the tests of time order).
+        Every number is the one printed, from the same statsmodels or R call."""
         rows = []
 
         def add(check, term, value, df=math.nan, p=math.nan):
@@ -608,12 +677,20 @@ class ModelToolWords:
         if "brier" in found:
             add("Brier score", "", found["brier"])
         add("rows with a Cook's distance above 0.5", "", int(np.sum(np.asarray(found["cooks"]) > 0.5)))
+        # statsmodels batch 2 (approved 2026-12-03, 2.0 to 2.7): the further tests of a least-squares model
+        further = (found.get("further") or {}).get("rows", [])
+        for check, value, df, p, _ in further:
+            add(check, "", value, df, p)
+        if further:
+            print("What the further checks ask:")
+            for check, _, _, _, meaning in further:
+                print(f"  {check}: {meaning}")
         print(f'Gives back the {len(rows)} numbers of the check as a table (show="numbers"); leave out show= for the '
               "pictures.")
         frame = nw.from_dict({k: [r[k] for r in rows] for k in rows[0]}, backend=self._frame.implementation)
         return self._new_table(frame)
 
-    def _check_pictures(self, model, pieces, numbers):
+    def _check_pictures(self, model, pieces, numbers, ordered=None):
         import pandas as pd
 
         from ..chart import chart as make_chart
@@ -645,13 +722,22 @@ class ModelToolWords:
             d = d.set_range_y(-reach, reach)
         d = d.write_title_on_top("Residuals against leverage")
         column = model["column"]
-        count = "five" if model["kind"] == "binomial" else "four"
+        timed = ordered is not None
+        count = "five" if model["kind"] == "binomial" or timed else "four"
         print(f'Checking the model of "{column}" ({n} rows) in {count} pictures, as R plot({model_call(model, pieces)}):')
         print("  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;")
         print("  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;")
         print("  3. scale-location: a flat line means the spread is the same everywhere;")
         print("  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull "
               "the model strongly.")
+        further = None
+        if model["kind"] == "lm":  # statsmodels batch 2 (2.0 to 2.7)
+            from .checking_more import regression_checks
+
+            further = regression_checks(model, ordered[0] if timed else None, ordered[3] if timed else None)
+            if timed and further["cusum"] is not None:
+                print(f'  5. recursive CUSUM (rows in "{ordered[2]}" order): the line should stay between the 95 % '
+                      "bounds when the effects stay the same over time (statsmodels recursive_olsresiduals).")
         strong = int(np.sum(numbers["cooks"] > 0.5))
         if strong:
             print(f"Note: {strong} row{'s have' if strong != 1 else ' has'} a Cook's distance above 0.5; "
@@ -667,6 +753,12 @@ class ModelToolWords:
         charts, more = [a, b, c, d], {}
         if model["kind"] == "lm":
             more = spread_tests(model, numbers)
+            from .checking_more import cusum_chart, print_regression_checks
+
+            print_regression_checks(further, ordered[2] if timed else None)
+            more["further"] = further
+            if timed and further["cusum"] is not None:
+                charts.append(cusum_chart(further, ordered[2], ordered[1]))
         elif model["kind"] == "binomial":
             picture, more = calibration(model)
             charts.append(picture)
@@ -937,7 +1029,7 @@ class ModelToolWords:
 
     @friendly
     def compare_models(self, column=None, using=None, against=None, outcome="numbers", grouped_by=None,
-                       in_order=None, check_on_left_out_rows=False, with_seed=1):
+                       in_order=None, check_on_left_out_rows=False, with_seed=1, test_method=None):
         """Does a bigger model explain the column better than a smaller one?
 
         table = sdata.get_example("school")
@@ -956,6 +1048,12 @@ class ModelToolWords:
         AICcmodavg::aictab(). check_on_left_out_rows=True checks each model on rows it did not see:
         the rows are split into 10 parts at random (with_seed=1), each left out once and predicted
         by a model fitted to the rest, R boot::cv.glm(K = 10) (needs R).
+        When neither model holds every column of the other (non-nested models), test_method= tests them
+        (outcome="numbers"): "j" (the Davidson-MacKinnon J test, statsmodels compare_j), "cox" (the Cox test,
+        compare_cox) or "combined model" (does a model with the columns of both do better? statsmodels
+        compare_encompassing), each as R lmtest jtest(), coxtest() and encomptest(). Each test is run both ways:
+        does the against= model add to the using= model, and does the using= model add to the against= model.
+          table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j")
         """
         from scipy import stats
         import statsmodels.tools.eval_measures as measures
@@ -966,6 +1064,17 @@ class ModelToolWords:
         self._check_kind(step, outcome, AVERAGE_OUTCOMES)
         # S3a-3 (checking and comparing): several models (AICc) and checks on left-out rows (checking_more.py)
         many = isinstance(using, (list, tuple)) and bool(using) and all(isinstance(u, (list, tuple)) for u in using)
+        if test_method is not None:
+            if not isinstance(test_method, str):
+                raise SimplydataError(f'test_method= on compare_models() is one of "j", "cox" or "combined model", '
+                                      f"not {test_method!r}.")
+            test_method = NON_NESTED_SPELLINGS.get(test_method.strip().lower(), test_method.strip().lower())
+            self._check_choice(step, "test_method", test_method, tuple(NON_NESTED))
+            if many or check_on_left_out_rows is not False or grouped_by is not None or outcome != "numbers":
+                raise SimplydataError('test_method= tests two non-nested models of outcome="numbers" (least squares), '
+                                      "given as using= and against=, without grouped_by= or check_on_left_out_rows=. "
+                                      'For example, table.compare_models("marks", using=["hours"], against=["sleep"], '
+                                      'test_method="j")')
         if many or check_on_left_out_rows is not False:
             from .checking_more import compare_many
 
@@ -1037,9 +1146,21 @@ class ModelToolWords:
             print("Quasi-Poisson has no likelihood, so there is no AIC or BIC (as R); the F test below compares the "
                   "models.")
         aic_words = "AIC and BIC as R AIC() and BIC()" if models[0][2] is not None else "no AIC (as R)"
+        if not nested and test_method is not None:
+            rows += self._non_nested_tests(models[0][0], models[1][0], test_method)
+            print(f"Method: both models fitted as {model_call(models[0][0], models[0][1], grouped_by)} and the other; "
+                  f"{aic_words}.")
+            return self._rows_table(rows)
+        if test_method is not None:
+            raise SimplydataError("test_method= tests models where neither holds every column of the other; here one "
+                                  "model holds every column of the other, so leave out test_method= for the F test "
+                                  "or likelihood-ratio test of the extra columns.")
         if not nested:
             print("Note: neither model holds every column of the other, so there is no test between them; compare "
                   "their AIC (smaller is better).")
+            if outcome == "numbers" and grouped_by is None:
+                print('To test them, test_method="j" (J test), "cox" (Cox test) or "combined model" (a model with '
+                      "the columns of both): statsmodels, as R lmtest.")
             print(f"Method: both models fitted as {model_call(models[0][0], models[0][1], grouped_by)} and the other; "
                   f"{aic_words}.")
             return self._rows_table(rows)

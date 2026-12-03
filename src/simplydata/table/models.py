@@ -84,6 +84,7 @@ import numpy as np
 
 from .._errors import SimplydataError, column_error, friendly
 from .._errors import SimplydataTypeError, SimplydataValueError
+from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
 from .stat_tests import _label, _list_words, _num, _shape_notes, _skipped_note, _whole
 from .summaries import _p_clause
@@ -92,7 +93,8 @@ OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts 
 COUNT_OUTCOMES = ("counts", "counts (overdispersed)", "counts that vary a lot")
 OUTCOMES = OUTCOMES + ("yes or no (overdispersed)", "ordered groups", "groups", "shares", "counts with many zeros",
                        "counts with many zeros that vary a lot", "counts in two steps",
-                       "counts in two steps that vary a lot")
+                       "counts in two steps that vary a lot") + FAMILY_OUTCOMES
+COUNT_OUTCOMES = COUNT_OUTCOMES + FAMILY_COUNTS  # time= (statsmodels batch 4: exposure= of the count models)
 # marks a column of a natural spline (with_knots=) in the parts of a model column
 CURVE = "\x00curve"
 # outcomes only explain() fits (not add_predicted_column)
@@ -101,8 +103,12 @@ OUTCOME_SPELLINGS = {"hurdle": "counts in two steps", "hurdle that vary a lot": 
                      "two steps": "counts in two steps", "quasibinomial": "yes or no (overdispersed)",
                      "quasi-binomial": "yes or no (overdispersed)"}
 # link=: the first link of each outcome is the default (R's default for that family)
-LINKS = {"yes or no": ("logit", "probit", "cloglog"), "counts": ("log", "identity", "sqrt"),
-         "positive numbers": ("log", "inverse", "identity")}
+LINKS = {"yes or no": ("logit", "probit", "cloglog", "cauchit", "log-log", "log of one minus"),
+         "counts": ("log", "identity", "sqrt"), "positive numbers": ("log", "inverse", "identity"),
+         "counts that vary a lot": ("log", "negative binomial")}
+# the links of statsmodels batch 4 (4.3, approved by Manish 2026-12-03): statsmodels links.Cauchy, LogLog, LogC and
+# NegativeBinomial; fitted by statsmodels only (not with grouped_by=, robust_errors= or interval_by="profile")
+BATCH4_LINKS = ("cauchit", "log-log", "log of one minus", "negative binomial")
 EMPTY_CELLS = ("leave out", "multiple imputation")
 # options for grouped_by=: p-values of a mixed model, the kind of effects, the correlation within groups (GEE)
 P_VALUE_BY = {"wald": "wald", "wald z": "wald", "z": "wald", "satterthwaite": "satterthwaite",
@@ -110,6 +116,8 @@ P_VALUE_BY = {"wald": "wald", "wald z": "wald", "z": "wald", "satterthwaite": "s
               "likelihood-ratio": "likelihood ratio", "lr": "likelihood ratio", "lrt": "likelihood ratio"}
 # robust_errors= kinds of sandwich errors (statsmodels cov_type=, R sandwich::vcovHC(type = )); True is "HC3"
 ROBUST_KINDS = ("HC0", "HC1", "HC2", "HC3")
+# robust_errors="in time order" (statsmodels batch 2, 2.8): Newey-West errors; the same phrase as within_groups=
+IN_TIME_ORDER = ("in time order", "newey-west", "newey west", "hac")
 EFFECTS = ("for the average group", "for the whole population")
 EFFECT_SPELLINGS = {"average group": "for the average group", "mixed": "for the average group",
                     "whole population": "for the whole population", "population": "for the whole population",
@@ -311,6 +319,31 @@ def _measure(model, name, value, **test):
 
 
 # ---------------------------------------------------------------------------- the fits
+# statsmodels batch 5 (approved by Manish 2026-12-03, 5.2): the values of explain(giving_outliers_less_weight=)
+LESS_WEIGHT_VALUES = {"M": "Huber's M-estimation (statsmodels RLM, as R MASS::rlm())",
+                      "S": "the S-estimator (statsmodels RLMDetS)", "MM": "the MM-estimator (statsmodels RLMDetSMM)"}
+
+
+def read_less_weight(value):
+    """giving_outliers_less_weight= on explain(): False, True (the same as "M"), or the field values "M", "S" and "MM"
+    (any capitals). Gives back False or "M", "S" or "MM"."""
+    if value is False or value is None:
+        return False
+    if value is True:
+        return "M"
+    if isinstance(value, str) and value.strip().upper() in LESS_WEIGHT_VALUES:
+        return value.strip().upper()
+    if isinstance(value, str) and value.strip().upper() == "MCD":
+        raise SimplydataError('giving_outliers_less_weight="MCD" is the minimum covariance determinant, a robust '
+                              'covariance table: table.find_correlation_between("x1", "x2", "x3", show="covariance", '
+                              'giving_outliers_less_weight="MCD"). For a robust model, "S" or "MM" also resist outliers '
+                              'in the using= columns: table.explain("marks", using=["hours"], '
+                              'giving_outliers_less_weight="MM").')
+    listed = "; ".join(f'"{k}" {v}' for k, v in LESS_WEIGHT_VALUES.items())
+    raise SimplydataError(f'giving_outliers_less_weight= is True (the same as "M"), False, or one of the robust '
+                          f"estimators: {listed}; not {value!r}.")
+
+
 def _least_squares(X, y, weights=None):
     """Least squares (R lm()) with statsmodels OLS, or WLS with precision weights (R lm(weights =)): beta,
     unscaled covariance, fitted values, RSS (weighted), log-likelihood (as R logLik()).
@@ -352,13 +385,16 @@ def _glm(X, y, kind, scale=None, exposure=None, trials=None, alpha=None, link=No
 
     links = sm.families.links
     chosen = {"probit": links.Probit, "cloglog": links.CLogLog, "identity": links.Identity, "sqrt": links.Sqrt,
-              "inverse": links.InversePower, "log": links.Log, "logit": links.Logit}.get(link)
+              "inverse": links.InversePower, "log": links.Log, "logit": links.Logit, "cauchit": links.Cauchy,
+              "log-log": links.LogLog, "log of one minus": links.LogC}.get(link)
     if kind == "binomial":
         family = sm.families.Binomial(link=chosen()) if chosen else sm.families.Binomial()
     elif kind == "gamma" and chosen:
         family = sm.families.Gamma(link=chosen())
     elif kind == "poisson" and chosen:
         family = sm.families.Poisson(link=chosen())
+    elif kind == "negbin" and link == "negative binomial":  # the link needs the alpha too (statsmodels)
+        family = sm.families.NegativeBinomial(alpha=alpha, link=links.NegativeBinomial(alpha=alpha))
     elif kind == "negbin":
         family = sm.families.NegativeBinomial(alpha=alpha)
     elif kind == "gamma":
@@ -523,6 +559,16 @@ def _gee(X, y, groups, outcome, corr, exposure=None, link=None):
 
 
 # ---------------------------------------------------------------------------- the words
+def _call_example(column, using, **options):
+    """table.explain(...) written with the user's own column, using= and the options given (None left out), for the
+    "leave out ..." refusals of explain's statsmodels routes: the call without the options that do not go."""
+    parts = [repr(list(column)) if isinstance(column, (list, tuple)) else f'"{column}"']
+    if using is not None:
+        parts.append(f"using={list(using)!r}" if isinstance(using, (list, tuple)) else f"using={using!r}")
+    parts += [f"{name}={value!r}" for name, value in options.items() if value is not None]
+    return "table.explain(" + ", ".join(parts).replace("'", '"') + ")"
+
+
 class ModelWords:
     # ------------------------------------------------------------------ gathering the data
     def _model_parts(self, step, column, using, outcome, grouped_by, empty_cells, time=None, out_of=None, extra=()):
@@ -531,6 +577,20 @@ class ModelWords:
         and the columns of zero_part_using= (which may also be in using=)."""
         self._need_name(step, "the column to explain", column, EXAMPLE)
         self._need_columns(column)
+        if isinstance(outcome, str) and outcome not in OUTCOMES and "log" in outcome.lower() \
+                and "number" in outcome.lower():
+            # coordinator's decision 2026-12-03: a log link on numbers has no route of its own; the nearest model
+            # explain() fits is the Gamma GLM with a log link, and the exact one is statsmodels' (a hand-over)
+            using_shown = (f"using={list(using)!r}" if isinstance(using, (list, tuple)) else
+                           f"using={using!r}").replace("'", '"')
+            raise SimplydataError(
+                f'.{step}() does not know outcome="{outcome}": it has no normal (Gaussian) model with a log link. '
+                f'For positive numbers, outcome="positive numbers" fits a log link (a Gamma GLM: each effect '
+                f'multiplies the average, as R glm(family = Gamma(link = "log"))):\n'
+                f'  table.explain("{column}", {using_shown}, outcome="positive numbers")\n'
+                "The normal model with a log link itself is statsmodels': table.as_pandas() hands the table to "
+                f'pandas (df), then smf.glm("{column} ~ ...", data=df, family=sm.families.Gaussian('
+                "sm.families.links.Log())).fit(), as R glm(family = gaussian(link = \"log\")).")
         self._check_choice(step, "outcome", outcome, OUTCOMES)
         self._check_choice(step, "empty_cells", empty_cells, EMPTY_CELLS)
         terms, pieces = _read_using(step, using, self._columns)
@@ -659,10 +719,10 @@ class ModelWords:
     def _fit_one(kind, X, y, groups=None, family="binomial", exposure=None, trials=None, link=None, grouping=None,
                  weights=None, method=None):
         grouping = grouping or {}
-        if kind == "rlm":
-            from .models_extra import fit_huber
+        if kind in ("rlm", "rlm-s", "rlm-mm"):
+            from .models_extra import fit_robust
 
-            return fit_huber(X, y)
+            return fit_robust(X, y, kind)
         if kind in ("riskratio", "logbinomial"):
             from .models_extra import fit_risk_ratios
 
@@ -751,8 +811,18 @@ class ModelWords:
         endog, var_weights, glm_trials = y, weights, trials
         if kind == "quasibinomial":  # the shares, with the tries as weights: R's Pearson dispersion (see models_extra)
             endog, var_weights, glm_trials = y / trials, trials, None
-        result = _glm(X, endog, family, scale="X2" if kind in ("quasipoisson", "gamma", "quasibinomial") else None,
-                      exposure=exposure, trials=glm_trials, alpha=alpha, link=link, var_weights=var_weights)
+        try:
+            result = _glm(X, endog, family, scale="X2" if kind in ("quasipoisson", "gamma", "quasibinomial") else None,
+                          exposure=exposure, trials=glm_trials, alpha=alpha, link=link, var_weights=var_weights)
+        except ValueError:  # statsmodels' IRLS left the range of the link (NaN in its working values)
+            if link not in BATCH4_LINKS:
+                raise
+            result = None
+        if link in BATCH4_LINKS and (result is None or not result.converged or not np.isfinite(result.llf)):
+            raise SimplydataError(f'statsmodels GLM could not fit link="{link}" to these rows: its steps left the range '
+                                  "the link allows (some expected values fall outside it, and statsmodels warns that "
+                                  "this link does not respect the range of the family). The outcome's default link "
+                                  "fits them.")
         df = len(y) - X.shape[1]
         out = {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_params()),
                "fitted": np.asarray(result.fittedvalues), "deviance": float(result.deviance),
@@ -768,8 +838,10 @@ class ModelWords:
         if kind == "negbin":  # as R glm.nb: the log-likelihood and AIC count theta as one more value
             # the model with no columns refitted with its own theta, as R glm.nb(y ~ 1) for McFadden's R squared
             null = _negative_binomial(np.ones((len(y), 1)), y, exposure)[1]
-            out.update(alpha=alpha, theta=1 / alpha, loglik=float(full.llf), llnull=float(null.llf),
-                       aic=float(-2 * full.llf + 2 * (X.shape[1] + 1)))
+            # link="negative binomial": the GLM's own log-likelihood at that alpha (the log-link fit gave the alpha)
+            llf = float(result.llf) if link == "negative binomial" else float(full.llf)
+            out.update(alpha=alpha, theta=1 / alpha, loglik=llf, llnull=float(null.llf),
+                       aic=float(-2 * llf + 2 * (X.shape[1] + 1)))
         out.update(exposure=exposure, trials=trials if kind != "quasibinomial" else None, link=link)
         return out
 
@@ -996,7 +1068,7 @@ class ModelWords:
                     out.append(dict(term=label, name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k)),
                                     test="Wald chi-square test (robust errors)"))
                 continue
-            if kind in ("mixed", "glmm", "gee", "rlm"):
+            if kind in ("mixed", "glmm", "gee", "rlm", "rlm-s", "rlm-mm"):
                 b = fit["beta"][columns]
                 chi = float(b @ np.linalg.solve(fit["cov"][np.ix_(columns, columns)], b))
                 out.append(dict(term=label, name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k)),
@@ -1142,8 +1214,11 @@ class ModelWords:
         if model.get("link"):  # another link than the default: effects add on that scale
             scale = {"probit": "the probit of yes", "cloglog": "the complementary log-log of yes",
                      "identity": f'the expected "{column}"', "sqrt": "the square root of the expected count",
-                     "inverse": f'1 / the expected "{column}"', "log": f'the log of the expected "{column}"'}[
-                model["link"]]
+                     "inverse": f'1 / the expected "{column}"', "log": f'the log of the expected "{column}"',
+                     "cauchit": "the cauchit (the Cauchy quantile) of the chance of yes",
+                     "log-log": "the log-log of the chance of yes",
+                     "log of one minus": "the log of one minus the chance of yes (the log of the chance of no)",
+                     "negative binomial": "the negative binomial link of the expected count"}[model["link"]]
             interval = f"{ci} {_num(low)} to {_num(high)}"
             if len(parts) == 1 and parts[0][1] is None:
                 return (f'  {parts[0][0]}: each 1 more "{parts[0][0]}" changes {scale} by {_num(beta)} ({interval}); '
@@ -1204,7 +1279,8 @@ class ModelWords:
                 "quasipoisson": "rate ratio", "negbin": "rate ratio", "gamma": "ratio of averages",
                 "glmm": "odds ratio" if model["outcome"] == "yes or no" else "rate ratio",
                 "gee": RATIO_WORDS.get(model["outcome"], "effect"), "quasibinomial": "odds ratio",
-                "rlm": "effect", "riskratio": "risk ratio", "logbinomial": "risk ratio"}[model["kind"]]
+                "rlm": "effect", "rlm-s": "effect", "rlm-mm": "effect", "riskratio": "risk ratio",
+                "logbinomial": "risk ratio"}[model["kind"]]
         if model.get("link"):
             what = f"effect ({model['link']} scale)"
         if model.get("standardised"):
@@ -1296,6 +1372,18 @@ class ModelWords:
             formula += f", weights = {_r_name(weights_name)}"
         if kind == "lm":
             print(f"Method: linear model by least squares, as R lm({formula}).")
+        elif kind in ("rlm-s", "rlm-mm"):
+            # statsmodels batch 5 (approved by Manish 2026-12-03, 5.2)
+            which = ("the S-estimator (statsmodels RLMDetS: Tukey's biweight, breakdown point 0.5, deterministic "
+                     "starts on subsets of max(n / 2 + 1, columns + 1) rows)" if kind == "rlm-s" else
+                     "the MM-estimator (statsmodels RLMDetSMM: that S fit first, then an M-step with Tukey's biweight "
+                     "at 95 % efficiency, the scale kept from the S fit)")
+            r_method = ', method = "S"' if kind == "rlm-s" else ""
+            print(f"Method: robust regression by {which}, as R robustbase::lmrob({formula}{r_method}): rows far from the "
+                  "model are given less weight, and up to half of the rows may be outliers, in the column explained or "
+                  "in the using= columns. R lmrob finds its S start from random subsets, statsmodels from fixed ones, so "
+                  "the two agree to about 3 digits; R's standard errors come from another formula (a sandwich), "
+                  "statsmodels' from Huber's H1. Wald 95 % intervals and z-tests.")
         elif kind == "rlm":
             print(f"Method: robust regression by M-estimation with Huber's weights (k = 1.345, the scale by the median "
                   f"absolute deviation), as R MASS::rlm({formula}) (statsmodels RLM): rows far from the model are "
@@ -1317,6 +1405,15 @@ class ModelWords:
                   "standard errors widened for yes counts that vary more than the binomial allows (dispersion "
                   f"{_num(fit['dispersion'])}); {model['yes_words']}. t-tests as R summary(), Wald 95 % intervals as "
                   "R confint.default().")
+        elif kind == "binomial" and model.get("link") == "log-log":
+            print(f"Method: log-log regression, statsmodels GLM(family=Binomial(link=LogLog())); R's binomial() has no "
+                  f'log-log link: it equals R glm(I(1 - y) ~ ..., family = binomial(link = "cloglog")) (the chance '
+                  f"of no) with the sign of every effect turned round; {model['yes_words']}. "
+                  "Wald 95 % intervals and z-tests.")
+        elif kind == "binomial" and model.get("link") == "log of one minus":
+            print(f"Method: regression on the log of one minus the chance of yes, statsmodels "
+                  f"GLM(family=Binomial(link=LogC())); in R this is glm(I(1 - y) ~ ..., family = binomial(link = "
+                  f'"log")), the log of the chance of no; {model["yes_words"]}. Wald 95 % intervals and z-tests.')
         elif kind == "binomial":
             family_text = f'binomial(link = "{model["link"]}")' if model.get("link") else "binomial"
             print(f"Method: {'logistic' if not model.get('link') else model['link']} regression, as R glm({formula}, "
@@ -1327,6 +1424,13 @@ class ModelWords:
             print(f"Method: Poisson regression, as R glm({formula}, family = {family_text}{offset}). Wald 95 % intervals "
                   "and "
                   "z-tests, as R confint.default() and summary().")
+        elif kind == "negbin" and model.get("link") == "negative binomial":
+            print(f"Method: negative binomial regression with the negative binomial link, log(alpha mu / (1 + alpha "
+                  f"mu)), statsmodels GLM(family=NegativeBinomial(alpha), link=links.NegativeBinomial(alpha)){offset}. "
+                  f"The link needs a fixed alpha: alpha = {_num(fit['alpha'])} (theta = {_num(fit['theta'])}) is the one "
+                  "statsmodels NegativeBinomial finds with the usual log link (as R MASS::glm.nb()); the same as R "
+                  'VGAM::vglm(family = negbinomial.size(size = theta, lmu = "nbcanlink")). Wald 95 % intervals and '
+                  "z-tests.")
         elif kind == "negbin":
             print(f"Method: negative binomial regression for counts that vary more than Poisson allows, as R "
                   f"MASS::glm.nb({formula}{offset}) (theta = {_num(fit['theta'])} by maximum likelihood; statsmodels). "
@@ -1380,6 +1484,10 @@ class ModelWords:
             _measure(model, "scale", fit["scale"])
             print(f"Scale (the typical distance of a row from the model, by the median absolute deviation): "
                   f"{_num(fit['scale'])}.")
+        elif kind in ("rlm-s", "rlm-mm"):
+            _measure(model, "scale", fit["scale"])
+            print(f"Scale (the typical distance of a row from the model, the S-estimator's scale as statsmodels gives "
+                  f"it): {_num(fit['scale'])}.")
         elif kind == "riskratio":
             whole = fit.get("robust_whole")
             if k > 0 and whole:
@@ -1548,8 +1656,11 @@ class ModelWords:
         if fit.get("robust") and kind != "riskratio":
             sandwich, column, groups = fit.get("robust_how", ("HC3", None, None))
             tests_words = "t-tests" if kind == "lm" else "z-tests"
-            if sandwich == "cluster":
-                how = ("statsmodels OLS(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
+            if sandwich in ("HAC", "two-way", "hac-panel"):
+                for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag")):
+                    print(line)
+            elif sandwich == "cluster":
+                how = (f"statsmodels {_ls_name(fit)}(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
                 print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be alike '
                       f"(cluster-robust, {groups} groups), as R sandwich::vcovCL(m, cluster = ~{column}) with "
                       f"lmtest::coeftest() and coefci() ({how}): {tests_words} and 95 % intervals. The effects "
@@ -1558,7 +1669,7 @@ class ModelWords:
                     print(f"Note: only {groups} groups in \"{column}\"; cluster-robust errors need many groups (at least "
                           "20 or so) and can be too small with fewer.")
             else:
-                how = f"statsmodels OLS(cov_type=\"{sandwich}\")" if kind == "lm" else "R sandwich itself"
+                how = f"statsmodels {_ls_name(fit)}(cov_type=\"{sandwich}\")" if kind == "lm" else "R sandwich itself"
                 print(f"Instead of the usual standard errors: robust ones (sandwich, {sandwich}), as R "
                       f"sandwich::vcovHC(m, type = \"{sandwich}\") with lmtest::coeftest() and coefci() ({how}): "
                       f"{tests_words} and 95 % intervals that stay right when the spread is not the same everywhere. "
@@ -1590,7 +1701,7 @@ class ModelWords:
             return "Quasi-Poisson has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
         if kind == "quasibinomial":
             return "Quasi-binomial has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
-        if kind == "rlm":
+        if kind in ("rlm", "rlm-s", "rlm-mm"):
             return "How well it fits: robust regression has no likelihood or R squared to compare (as R MASS::rlm())."
         if kind == "riskratio":
             return ("How well it fits: the Poisson model is used only to find risk ratios; it is not a model of the "
@@ -1786,7 +1897,7 @@ class ModelWords:
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
                 against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None,
-                repeats_every=None):
+                repeats_every=None, rows_back=None, sorted_by=None, spread_power=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -1837,6 +1948,9 @@ class ModelWords:
         giving_outliers_less_weight=True: robust regression (Huber's M-estimation, R MASS::rlm();
         statsmodels RLM), so a few outliers in the column explained pull the effects less. Not the
         same as robust_errors=True, which keeps the effects and only changes their standard errors.
+        For experts, the field term of the robust estimator: giving_outliers_less_weight="M" is the same as True;
+        "S" the S-estimator (statsmodels RLMDetS) and "MM" the MM-estimator (statsmodels RLMDetSMM, as R
+        robustbase::lmrob()), which also resist unusual values in the using= columns, up to half of the rows.
         curve_for="hours" with with_knots=3: "hours" follows a natural cubic spline whose pieces join
         at 3 knots, the points where the pieces of the curve join (R splines::ns(hours, df = 4); patsy
         cr()); the printout gives the test of the whole curve, which asks whether "hours" matters at all
@@ -1872,6 +1986,17 @@ class ModelWords:
         robust_errors="school" (a column) gives errors that allow rows of the same school to be alike
         (cluster-robust: statsmodels cov_type="cluster" with groups= the school, R sandwich::vcovCL(m, cluster =
         ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich kind (statsmodels cov_type=).
+        robust_errors="in time order" (outcome="numbers") gives errors that allow rows near each other in table order
+        to be alike (Newey-West, statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE,
+        adjust = FALSE)); rows_back=4 sets how many rows back they may be alike, and without it Newey and West's
+        rule floor(4 (n / 100) ^ (2 / 9)) is used and printed. Sort the table first (table.sort_by("week")) when
+        its rows are not in time order. A list combines two: robust_errors=["firm", "year"] allows rows of the same
+        firm and rows of the same year to be alike (two-way clusters, statsmodels cov_type="cluster" with both
+        columns, as R sandwich::vcovCL(m, cluster = ~firm + year)); robust_errors=["firm", "in time order"] allows
+        rows of the same firm near each other in table order to be alike (Newey-West within each firm, statsmodels
+        cov_type="hac-panel"); the rows of each firm must then come together in the table. With weights= every kind
+        of robust_errors= is the sandwich of the weighted model (statsmodels WLS(weights=).fit(cov_type=) for
+        least squares, R sandwich of glm(weights =) for the other outcomes).
         empty_cells="multiple imputation"
         fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes
         the random filling. Prints each effect with its 95 % confidence interval (interval=90 sets the level, see
@@ -1921,24 +2046,80 @@ class ModelWords:
         group with the higher average first). It gives back the rows "gap", "explained part" and "part not
         explained", and takes using= and no other option:
           table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
+        sorted_by="time" with rows_back=2 explains a column from its own last 2 rows and the using= columns now and in
+        their last 2 rows, the rows taken in time order (an autoregressive distributed lag model, statsmodels ARDL,
+        a constant and least squares); rows_back="automatic" lets statsmodels ardl_select_order choose the rows back
+        by AIC. show="long run" gives the error-correction form instead (statsmodels UECM): the long-run relation
+        and the bounds test of whether there is a long-run link. It takes using= and no other option:
+          table = sdata.get_example("sensor")
+          table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)
+        GLM families and count models (statsmodels): outcome="positive numbers or zero" is Tweedie regression for
+        amounts that are often exactly 0, otherwise positive (catch, biomass, claims; statsmodels GLM Tweedie, as R
+        glm(family = statmod::tweedie(var.power = 1.5, link.power = 0))), spread_power=1.5 by default (between 1 and
+        2), link= a number for a power link (link=1/3). outcome="positive numbers with a long tail": inverse Gaussian
+        regression (a longer tail than Gamma's "positive numbers"; statsmodels InverseGaussian, R
+        glm(family = inverse.gaussian(link = "log"))), link="inverse squared", "inverse" or "identity".
+        outcome="counts with any spread": generalised Poisson (statsmodels GeneralizedPoisson), for counts that vary
+        less, or more, than Poisson allows. outcome="counts that vary a lot" with spread_power=1 is NB1 (statsmodels
+        NegativeBinomialP(p=1); spread_power=2 is the default). outcome="counts above zero" and "counts above zero
+        that vary a lot": zero-truncated Poisson and negative binomial (statsmodels TruncatedLFPoisson,
+        TruncatedLFNegativeBinomialP), for counts that cannot be 0. outcome="counts with many zeros and any spread":
+        zero-inflated generalised Poisson (statsmodels ZeroInflatedGeneralizedPoisson), with zero_part_using=. These
+        take using=, time= (the counts) and the options named; each says which it takes. interval=90 sets the level
+        of their intervals (statsmodels conf_int(alpha=)); robust_errors=True gives statsmodels' sandwich for these
+        models, cov_type="HC0", and robust_errors="school" errors that allow rows of the same school to be alike
+        (cov_type="cluster"):
+          table = sdata.get_example("school")
+          table.explain("days_absent", using=["hours"], outcome="counts with any spread")
+        link= (experts) also takes "cauchit", "log-log" and "log of one minus" for yes or no (statsmodels links
+        Cauchy, LogLog, LogC) and "negative binomial" for counts that vary a lot. matched_by="set" also works with
+        outcome="counts" (conditional Poisson, statsmodels ConditionalPoisson) and outcome="groups" (conditional
+        multinomial logit, statsmodels ConditionalMNLogit).
         """
         if repeats_every is not None and (curve_for is None or with_knots is not None):
             raise SimplydataError('repeats_every= makes the curve of curve_for= join its end to its start (a cyclic '
                                   'curve); give it with curve_for= and without with_knots=, for example '
                                   'table.explain("deaths", using=["month"], curve_for="month", repeats_every=12).')
+        if sorted_by is not None:  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.6): ARDL and UECM
+            import inspect
+
+            options = dict(locals())
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in ("self", "column", "using", "sorted_by", "rows_back", "show")
+                     and options[name] is not p.default and options[name] != p.default]
+            if given:
+                raise SimplydataError("sorted_by= with rows_back= explains a column from the past of itself and of the "
+                                      f"using= columns (statsmodels ARDL); leave out {', '.join(given)}.\n"
+                                      f"For example, {_call_example(column, using, sorted_by=sorted_by, rows_back=rows_back)}")
+            if rows_back is None:
+                raise SimplydataError("sorted_by= puts the rows in time order for rows_back=, the rows back of each "
+                                      'column; give both, for example table.explain("signal", using=["vibration"], '
+                                      'sorted_by="time", rows_back=2).')
+            from .checking_more import explain_over_time
+
+            return explain_over_time(self, column, using, sorted_by, rows_back, show)
         if isinstance(column, (list, tuple)) or split_gap_between is not None:
             # statsmodels batch 1 (approved by Manish 2026-12-03): 1.13 a list explained together, 1.2 the gap split
             import inspect
 
             options = dict(locals())
+            alone = ("self", "column", "using", "split_gap_between") + (("interval",) if split_gap_between is None
+                                                                         else ())
             given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
-                     if name not in ("self", "column", "using", "split_gap_between")
-                     and options[name] is not p.default and options[name] != p.default]
+                     if name not in alone and options[name] is not p.default and options[name] != p.default]
             what = ("split_gap_between= splits the gap between two groups (statsmodels OaxacaBlinder)"
                     if split_gap_between is not None else
                     "A list of columns to explain fits a multivariate linear model (statsmodels MultivariateLS)")
+            if given and split_gap_between is None and "robust_errors=" in given:
+                raise SimplydataError(f"{what} from using= and interval=: statsmodels MultivariateLS has no robust "
+                                      "(sandwich) errors (its fit() takes no cov_type=), so leave out "
+                                      f"{', '.join(given)}.\nFor example, " + _call_example(column, using))
+            if given and split_gap_between is None:
+                raise SimplydataError(f"{what} from using= and interval= alone; leave out {', '.join(given)}.\n"
+                                      "For example, " + _call_example(column, using))
             if given:
-                raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.")
+                raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.\nFor example, "
+                                      + _call_example(column, using, split_gap_between=split_gap_between))
             if split_gap_between is not None:
                 if isinstance(column, (list, tuple)):
                     raise SimplydataError("split_gap_between= splits the gap in the average of one column; give one "
@@ -1948,10 +2129,32 @@ class ModelWords:
                 return explain_gap(self, column, using, split_gap_between)
             from .checking_more import explain_together
 
-            return explain_together(self, list(column), using)
+            from .stat_tests import _interval_level
+
+            level = _interval_level("explain", interval, 'table.explain(["marks", "hours"], using=["sleep"], interval=90)')
+            return explain_together(self, list(column), using, level)
+        from .models_families import FAMILY_OPTIONS, route
+
+        family = route(OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome) if isinstance(outcome, str) else outcome,
+                       spread_power)
+        if family is not None:  # statsmodels batch 4 (approved by Manish 2026-12-03): GLM families and count models
+            import inspect
+
+            options = dict(locals())
+            allowed = ("self", "column", "using", "outcome") + FAMILY_OPTIONS[family]
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in allowed and options[name] is not p.default and options[name] != p.default]
+            if given:
+                takes = _list_words(["using="] + [f"{name}=" for name in FAMILY_OPTIONS[family]])
+                raise SimplydataError(f'outcome="{family}"{" with spread_power=" if family == "counts that vary a lot" else ""} '
+                                      f"takes {takes}; leave out {', '.join(given)}.\nFor example, "
+                                      + _call_example(column, using, outcome=outcome, spread_power=spread_power))
+            return self._explain_family(family, column, using, link, spread_power, time, zero_part_using, interval,
+                                        robust_errors)
         from .models_extra import asks_for_fit_table
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
-            given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}
+            given = {k: v for k, v in locals().items()
+                     if k not in ("self", "show", "asks_for_fit_table", "FAMILY_OPTIONS", "route", "family")}
             return self._fit_measures_table(self.explain(**given))
         from .stat_tests import _interval_level, _no_interval, _no_sides, _side_given
 
@@ -2067,6 +2270,15 @@ class ModelWords:
         # allow rows of the same school to be alike (cluster-robust); "HC0" ... "HC3" are the sandwich kinds
         robust_how = self._robust_how(robust)
         robust = bool(robust)
+        if rows_back is not None and robust_how[0] not in ("HAC", "hac-panel"):
+            raise SimplydataError('rows_back= on explain() goes with robust_errors="in time order" (how many rows back '
+                                  'the errors may be alike), for example table.explain("sales", using=["price"], '
+                                  'robust_errors="in time order", rows_back=4), or with sorted_by= (the past rows of '
+                                  'each column, an ARDL model), for example table.explain("signal", '
+                                  'using=["vibration"], sorted_by="time", rows_back=2).')
+        if rows_back is not None and (isinstance(rows_back, bool) or not isinstance(rows_back, int) or rows_back < 0):
+            raise SimplydataError(f"rows_back= is a whole number of rows, 0 or more, such as rows_back=4; not "
+                                  f"{rows_back!r}.")
         if isinstance(with_seed, bool) or not isinstance(with_seed, int):
             raise SimplydataError("with_seed= is a whole number that fixes the random filling-in or resampling, for "
                                   "example with_seed=1.")
@@ -2088,9 +2300,11 @@ class ModelWords:
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         names += [v for v in (time, out_of, inner) if v is not None]
         names += [v for _, v in options["columns"] if v not in names]
-        if robust_how[0] == "cluster" and robust_how[1] not in names:  # a row without its school is left out
-            missing[robust_how[1]] = np.asarray(self._frame[robust_how[1]].is_null().to_numpy(), dtype=bool)
-            names.append(robust_how[1])
+        for group_column in ([robust_how[1]] if robust_how[0] == "cluster" else
+                             list(robust_how[1]) if robust_how[0] in ("two-way", "hac-panel") else []):
+            if group_column not in names:  # a row without its school is left out
+                missing[group_column] = np.asarray(self._frame[group_column].is_null().to_numpy(), dtype=bool)
+                names.append(group_column)
         self._check_link(step, outcome, link, grouped_by, empty_cells)
         grouping = self._check_grouping(step, outcome, grouped_by, own_slope_for, p_value_by, effects, within_groups,
                                         variables, kinds)
@@ -2111,7 +2325,8 @@ class ModelWords:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("matched_by= (conditional logistic regression)"))
             _skipped_note(int((~keep).sum()), names)
-            return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep)
+            return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep,
+                                         outcome)
         if smooth_for is not None and options["knots"] is None:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             smooth = self._check_smooth(smooth_for, outcome, terms, kinds, raw, grouped_by, empty_cells, robust,
@@ -2122,6 +2337,10 @@ class ModelWords:
             if repeats_every is not None:  # statsmodels batch 1 (owner decision 2026-12-03, 1.6): a cyclic curve
                 model["cyclic"] = self._cyclic_ends(smooth, repeats_every, model)
             return self._explain_gam(model, pieces, smooth)
+        if robust_how[0] in ("HAC", "two-way", "hac-panel") and outcome != "numbers":
+            # statsmodels batch 2 (approved 2026-12-03, 2.8 and 2.9): statsmodels OLS or WLS cov_type=, least squares
+            raise SimplydataError(f"robust_errors={robust_errors!r} works with outcome=\"numbers\" (statsmodels OLS) "
+                                  "for now; robust_errors=True or a column works with the other outcomes.")
         if outcome in MORE_OUTCOMES:
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
@@ -2168,6 +2387,10 @@ class ModelWords:
                                 grouping=dict(grouping or {}, knot_values=knot_values) if knot_values else grouping,
                                 weights=w, splines=splines, kind=options["kind"])
         model["options"] = dict(options, weights_name=weights, zero_weights=zero, seed=with_seed, test_type=table_of_tests)
+        if zero and robust_how[0] in ("HAC", "hac-panel"):
+            raise SimplydataError(f'robust_errors={robust_errors!r} takes the rows in table order, and the {zero} rows '
+                                  "with weight 0 would be left out of that order (R keeps them, with no weight). "
+                                  "Remove those rows first, for example with table.remove_rows_where(...).")
         if options["show"] == "standardised effects":
             model["standardised"] = spread
         if options["show"] == "risk ratios":
@@ -2182,7 +2405,10 @@ class ModelWords:
             groups = None
             if robust_how[0] == "cluster":
                 groups = np.asarray(self._frame[robust_how[1]].to_list(), dtype=object)[keep]
-            self._make_robust(model, robust_how, groups)
+            elif robust_how[0] in ("two-way", "hac-panel"):
+                groups = np.column_stack([np.asarray(self._frame[c].to_list(), dtype=object)[keep]
+                                          for c in robust_how[1]])
+            self._make_robust(model, robust_how, groups, rows_back)
         self._after_fit(model, options, with_seed)
         if table_of_tests is not None:
             from .anova_tables import need_r_for
@@ -2218,8 +2444,7 @@ class ModelWords:
                                'table.explain("passed", using=["hours"], outcome="yes or no", interval_by="profile")')
         likelihood_ratio = isinstance(p_value_by, str) and p_value_by.strip().lower() in LR_SPELLINGS
         knots = check_knots(with_knots, curve_for)
-        if not isinstance(less_weight, bool):
-            raise SimplydataError(f"giving_outliers_less_weight= is True or False, not {less_weight!r}.")
+        less_weight = read_less_weight(less_weight)
         multiple = empty_cells != "leave out"
         nested = isinstance(grouped_by, (list, tuple)) and len(grouped_by) > 1
         basic = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot",
@@ -2301,21 +2526,22 @@ class ModelWords:
             if outcome not in basic or outcome == "counts that vary a lot":
                 refuse(f'weights= works with outcome="numbers", "yes or no", "counts", "counts (overdispersed)" and '
                        f'"positive numbers", not "{outcome}" yet.')
-            if multiple or (curve_for is not None and knots is None) or test_type is not None or robust or \
+            # robust_errors= with weights= (2026-12-03): the sandwich of the weighted fit, statsmodels WLS for
+            # least squares and R sandwich of glm(weights =) for the GLMs (_make_robust)
+            if multiple or (curve_for is not None and knots is None) or test_type is not None or \
                     less_weight or matched_by is not None or interval == "profile":
                 refuse("weights= cannot be used with multiple imputation, curve_for= (without with_knots=), "
-                       "table_of_tests=, robust_errors=, giving_outliers_less_weight=, matched_by= or "
+                       "table_of_tests=, giving_outliers_less_weight=, matched_by= or "
                        'interval_by="profile" yet.')
         # ---- giving_outliers_less_weight=
         if less_weight:
             if outcome != "numbers":
-                refuse(f'giving_outliers_less_weight=True is for outcome="numbers" (Huber\'s robust regression), not '
-                       f'"{outcome}".')
+                refuse(f'giving_outliers_less_weight= is for outcome="numbers" (robust regression), not "{outcome}".')
             if grouped_by is not None or multiple or curve_for is not None or robust or test_type is not None or \
                     show is not None or interval == "profile" or likelihood_ratio or matched_by is not None:
-                refuse("giving_outliers_less_weight=True cannot be used with grouped_by=, multiple imputation, "
+                refuse("giving_outliers_less_weight= cannot be used with grouped_by=, multiple imputation, "
                        "curve_for=, robust_errors=, table_of_tests=, show=, interval_by=\"profile\" or p_value_by= yet.")
-            kind = "rlm"
+            kind = {"M": "rlm", "S": "rlm-s", "MM": "rlm-mm"}[less_weight]
         # ---- with_knots=
         if knots is not None:
             if outcome not in basic:
@@ -2357,11 +2583,17 @@ class ModelWords:
             if multiple or curve_for is not None or robust or test_type is not None:
                 refuse('p_value_by="likelihood ratio" cannot be used with multiple imputation, curve_for=, '
                        "robust_errors= or table_of_tests= yet.")
+        # ---- the links of statsmodels batch 4 (4.3)
+        if link in BATCH4_LINKS and (grouped_by is not None or robust or interval == "profile"):
+            refuse(f'link="{link}" cannot be used with grouped_by=, robust_errors= or interval_by="profile" yet: those '
+                   "refit the model in R or by GEE, which do not take this link here.")
         # ---- matched_by=
         if matched_by is not None:
-            if outcome != "yes or no":
+            if outcome not in ("yes or no", "counts", "groups"):
                 refuse('matched_by= (rows matched in sets, as in a matched case-control study) goes with outcome="yes '
-                       'or no": table.explain("case", using=["smoking"], outcome="yes or no", matched_by="set").')
+                       'or no" (conditional logistic regression), "counts" (conditional Poisson) or "groups" '
+                       '(conditional multinomial logit): table.explain("case", using=["smoking"], outcome="yes or no", '
+                       'matched_by="set").')
             if grouped_by is not None or weights is not None or out_of is not None or time is not None or \
                     link is not None or show is not None or robust or test_type is not None or curve_for is not None \
                     or interval != "wald" or likelihood_ratio or multiple:
@@ -2432,10 +2664,10 @@ class ModelWords:
                 raise LostColumns(lost, labels)
             if kind == "lm":
                 return _least_squares(X[rows], y[rows], pick(w, rows))[0]
-            if kind == "rlm":
-                from .models_extra import fit_huber
+            if kind in ("rlm", "rlm-s", "rlm-mm"):
+                from .models_extra import fit_robust
 
-                return fit_huber(X[rows], y[rows])["beta"]
+                return fit_robust(X[rows], y[rows], kind)["beta"]
             if kind == "riskratio":
                 return _glm(X[rows], y[rows], "poisson").params
             if kind == "quasibinomial":
@@ -2490,7 +2722,7 @@ class ModelWords:
                          "column's whole test above is a likelihood-ratio test; a column inside an interaction is "
                          "not tested alone).")
             lines.append(line)
-        if model["kind"] == "rlm":
+        if model["kind"] in ("rlm", "rlm-s", "rlm-mm"):
             rows = np.flatnonzero(model["keep"])
             lines += extra.huber_lines(model, rows)
         if model.get("splines"):
@@ -2502,26 +2734,51 @@ class ModelWords:
                          "chart.draw_dots(...) with chart.draw_smooth_line().")
         return lines
 
-    def _explain_matched(self, step, column, matched_by, terms, pieces, variables, raw, kinds, keep):
-        """Conditional logistic regression for matched sets (statsmodels ConditionalLogit, R survival::clogit())."""
+    def _explain_matched(self, step, column, matched_by, terms, pieces, variables, raw, kinds, keep,
+                         outcome="yes or no"):
+        """Conditional logistic regression for matched sets (statsmodels ConditionalLogit, R survival::clogit()); with
+        outcome="counts" or "groups" conditional Poisson or multinomial logit (statsmodels batch 4, 4.8)."""
         from scipy import stats
 
         from .models_extra import constant_within_sets, fit_conditional_logit, informative_sets
+        from .models_families import useful_sets
 
         self._need_statsmodels()
-        y_all, yes_words = self._outcome_values(column, "yes or no", raw[column][keep], kinds[column])
         sets_all = np.array([_label(s) for s in raw[matched_by][keep]], dtype=object)
-        useful = informative_sets(y_all, sets_all)
+        groups_of_outcome = None
+        if outcome == "yes or no":
+            y_all, yes_words = self._outcome_values(column, "yes or no", raw[column][keep], kinds[column])
+            useful = informative_sets(y_all, sets_all)
+            why, who = "have no yes or no no", "R clogit() does"
+        else:
+            if outcome == "counts":
+                y_all, yes_words = self._outcome_values(column, "counts", raw[column][keep], kinds[column])
+            else:
+                from .models_more import outcome_codes
+
+                y_all, groups_of_outcome = outcome_codes(column, "groups", raw[column][keep], kinds[column], None)
+                yes_words = None
+            useful = useful_sets(y_all, sets_all)
+            why = f'have the same "{column}" in every row'
+            who = f"statsmodels Conditional{'Poisson' if outcome == 'counts' else 'MNLogit'} does"
         dropped_sets = len(set(sets_all.tolist())) - len(set(sets_all[useful].tolist()))
         if dropped_sets:
-            print(f'Note: {dropped_sets} sets of "{matched_by}" have no yes or no no, so they say nothing about the '
-                  f"effects and were left out ({int((~useful).sum())} rows), as R clogit() does.")
+            print(f'Note: {dropped_sets} sets of "{matched_by}" {why}, so they say nothing about the '
+                  f"effects and were left out ({int((~useful).sum())} rows), as {who}.")
         rows = np.flatnonzero(keep)[useful]
         keep = np.zeros(len(keep), dtype=bool)
         keep[rows] = True
         y, sets = y_all[useful], sets_all[useful]
+        if groups_of_outcome is not None:  # the groups left after the sets that say nothing, coded 0, 1, ... again
+            present = sorted(set(y.tolist()))
+            groups_of_outcome = [groups_of_outcome[int(c)] for c in present]
+            y = np.array([present.index(c) for c in y.tolist()], dtype=float)
+            if len(present) < 3:
+                raise SimplydataError(f'matched_by= with outcome="groups" needs 3 or more groups of "{column}" in the '
+                                      "sets that say something; for 2 groups use outcome=\"yes or no\".")
         if not len(y) or len(set(sets.tolist())) < 2:
-            raise SimplydataError(f'matched_by="{matched_by}" needs at least 2 sets with both a yes and a no.')
+            need = "both a yes and a no" if outcome == "yes or no" else f'more than one "{column}"'
+            raise SimplydataError(f'matched_by="{matched_by}" needs at least 2 sets with {need}.')
         data = {name: raw[name][keep] for name in variables}
         levels = {}
         for name in variables:
@@ -2542,6 +2799,13 @@ class ModelWords:
                                   "allows for it).")
         if np.linalg.matrix_rank(X) < X.shape[1]:
             raise SimplydataError(self._rank_problem(np.column_stack([np.ones(len(y)), X]), [INTERCEPT] + labels))
+        if outcome != "yes or no":
+            from .models_families import explain_matched
+
+            model = dict(kind="conditional", X=X, y=y, sets=sets, labels=labels, owner=owner, parts_of=parts_of,
+                         terms=terms, levels=levels, kinds=kinds, n=len(y), yes_words=None, groups=None, keep=keep,
+                         outcome=outcome, variables=variables, column=column, data=data)
+            return explain_matched(self, model, matched_by, pieces, outcome, groups_of_outcome)
         fit = fit_conditional_logit(X, y, sets)
         model = dict(kind="clogit", X=X, y=y, labels=labels, owner=owner, parts_of=parts_of, terms=terms, levels=levels,
                      kinds=kinds, n=len(y), yes_words=yes_words, groups=None, keep=keep, outcome="yes or no",
@@ -2849,38 +3113,60 @@ class ModelWords:
         groups= that column and R sandwich::vcovCL(m, cluster = ~column)."""
         if robust is False or robust is True or robust is None:
             return ("HC3", None) if robust else (None, None)
+        if isinstance(robust, (list, tuple)):
+            return self._robust_pair(list(robust))
         if isinstance(robust, str):
             if robust.strip().upper() in ROBUST_KINDS:
                 return robust.strip().upper(), None
+            if robust.strip().lower() in IN_TIME_ORDER and robust not in self._columns:
+                return "HAC", None
             if robust in self._columns:
                 return "cluster", robust
             raise SimplydataError(f'robust_errors= is True or False, a column whose rows may be alike (such as '
-                                  f'robust_errors="school": cluster-robust errors), or one of '
+                                  f'robust_errors="school": cluster-robust errors), "in time order" (Newey-West), a '
+                                  f'list such as ["firm", "year"], or one of '
                                   f'{_list_words(repr(k) for k in ROBUST_KINDS)}; "{robust}" is not a column of the '
                                   f"table. Columns: {', '.join(map(str, self._columns))}.")
-        raise SimplydataError(f"robust_errors= is True or False, or a column name such as robust_errors=\"school\", "
-                              f"not {robust!r}.")
+        raise SimplydataError(f"robust_errors= is True or False, a column name such as robust_errors=\"school\", "
+                              f"\"in time order\" or a list of two such as [\"firm\", \"year\"]; not {robust!r}.")
 
-    def _make_robust(self, model, how=("HC3", None), groups=None):
+    def _robust_pair(self, items):
+        """robust_errors=["firm", "year"] (two-way clusters) or ["firm", "in time order"] (Newey-West within each
+        firm): statsmodels batch 2 (approved 2026-12-03, 2.9). Each item keeps its meaning: a column = cluster."""
+        example = 'robust_errors=["firm", "year"] or robust_errors=["firm", "in time order"]'
+        if len(items) != 2 or not all(isinstance(i, str) for i in items):
+            raise SimplydataError(f"robust_errors= takes a list of two: two columns, or a column and \"in time order\", "
+                                  f"such as {example}; not {items!r}.")
+        timed = [i for i in items if i.strip().lower() in IN_TIME_ORDER and i not in self._columns]
+        columns = [i for i in items if i not in timed]
+        for name in columns:
+            if name not in self._columns:
+                raise SimplydataError(f'robust_errors= names "{name}", which is not a column of the table. Columns: '
+                                      f"{', '.join(map(str, self._columns))}. For example, {example}.")
+        if len(timed) == 2 or (len(columns) == 2 and columns[0] == columns[1]):
+            raise SimplydataError(f"robust_errors= takes two different items, such as {example}; not {items!r}.")
+        return ("hac-panel", (columns[0],)) if timed else ("two-way", (columns[0], columns[1]))
+
+    def _make_robust(self, model, how=("HC3", None), groups=None, rows_back=None):
         """Robust (sandwich) standard errors in place of the usual ones. Least squares: statsmodels OLS(cov_type=)
         ("HC3" by default; "cluster" with groups=, which is R sandwich::vcovCL(m, cluster = ~school, type = "HC1")).
         GLMs: R sandwich itself (vcovHC(type = ) or vcovCL(cluster = )), since statsmodels' GLM gives HC0 when HC3
         is asked for."""
         fit = model["fit"]
         kind, column = how
+        if kind in ("HAC", "two-way", "hac-panel"):
+            return self._make_time_robust(model, kind, column, groups, rows_back)
         if kind == "cluster":
             found = len(set(groups.tolist()))
             if found < 2:
                 raise SimplydataError(f'robust_errors="{column}" needs at least 2 groups in "{column}"; the rows used '
                                       f"have {found}.")
         if model["kind"] == "lm":
-            from statsmodels.regression.linear_model import OLS
-
             if kind == "cluster":
                 codes = np.unique(groups.astype(str), return_inverse=True)[1]
-                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
+                result = _least_squares_model(model).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
             else:
-                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type=kind)
+                result = _least_squares_model(model).fit(method="qr", cov_type=kind)
             fit["cov"] = np.asarray(result.cov_params())
         else:
             from .models_r import robust_cov
@@ -2890,13 +3176,52 @@ class ModelWords:
         fit["robust_how"] = (kind, column, None if groups is None else len(set(groups.tolist())))
 
     @staticmethod
+    def _make_time_robust(model, kind, columns, groups, rows_back):
+        """statsmodels batch 2 (approved 2026-12-03): robust_errors="in time order" (2.8, statsmodels OLS
+        cov_type="HAC", Bartlett weights, no small-sample correction: R sandwich::NeweyWest(prewhite = FALSE, adjust =
+        FALSE)), ["a", "b"] (2.9, cov_type="cluster" with both columns, statsmodels cov_cluster_2groups: R
+        sandwich::vcovCL(cluster = ~a + b)) and ["a", "in time order"] (2.9, cov_type="hac-panel", cov_nw_panel)."""
+        fit, n = model["fit"], model["n"]
+        lag = rows_back
+        if kind != "two-way" and lag is None:
+            # the default of statsmodels sandwich_covariance.S_hac_simple (Newey and West 1994)
+            lag = int(np.floor(4 * (n / 100.0) ** (2.0 / 9.0)))
+        found = None
+        if kind == "HAC":
+            result = _least_squares_model(model).fit(method="qr", cov_type="HAC", cov_kwds={"maxlags": lag})
+        else:
+            codes = np.column_stack([np.unique(groups[:, j].astype(str), return_inverse=True)[1]
+                                     for j in range(groups.shape[1])])
+            found = [len(set(codes[:, j].tolist())) for j in range(codes.shape[1])]
+            for name, count in zip(columns, found):
+                if count < 2:
+                    raise SimplydataError(f'robust_errors= needs at least 2 groups in "{name}"; the rows used have '
+                                          f"{count}.")
+            if kind == "two-way":
+                result = _least_squares_model(model).fit(method="qr", cov_type="cluster",
+                                                         cov_kwds={"groups": codes})
+            else:
+                code = codes[:, 0]
+                if int(np.sum(code[1:] != code[:-1])) + 1 != found[0]:
+                    raise SimplydataError(f'robust_errors=["{columns[0]}", "in time order"] needs the rows of each '
+                                          f'"{columns[0]}" together, in time order; sort the table first, for example '
+                                          f'table.sort_by("{columns[0]}", "week") with your time column.')
+                result = _least_squares_model(model).fit(method="qr", cov_type="hac-panel",
+                                                         cov_kwds={"groups": code, "maxlags": lag})
+        fit["cov"] = np.asarray(result.cov_params())
+        fit["robust"] = True
+        fit["robust_how"] = (kind, columns, found)
+        fit["robust_lag"] = (lag, rows_back is None)
+
+    @staticmethod
     def _check_link(step, outcome, link, grouped_by, empty_cells):
         if link is None:
             return
         allowed = LINKS.get(outcome)
         if not allowed:
-            raise SimplydataError(f'link= works with outcome="yes or no", "counts" or "positive numbers", not '
-                                  f'"{outcome}".')
+            raise SimplydataError(f'link= works with outcome="yes or no", "counts", "counts that vary a lot", '
+                                  f'"positive numbers", "positive numbers with a long tail" or "positive numbers or '
+                                  f'zero", not "{outcome}".')
         if link not in allowed:
             raise SimplydataError(f'link= for outcome="{outcome}" is one of {_list_words(repr(a) for a in allowed)} '
                                   f'("{allowed[0]}" is the default), not {link!r}.')
@@ -2911,6 +3236,7 @@ class ModelWords:
         from .models_more import explain_more
 
         model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
+        model["family"] = (options or {}).get("family")
         zero = (options or {}).get("zero_part_using")
         if zero is not None:
             zero_terms, zero_pieces = _read_using(step, zero, self._columns)
@@ -2930,6 +3256,79 @@ class ModelWords:
                                        variables=zero_variables, kinds=kinds)
             model["zero_pieces"] = zero_pieces
         return explain_more(self, step, column, outcome, pieces, model)
+
+    def _explain_family(self, outcome, column, using, link, spread_power, time, zero_part_using, interval=95,
+                        robust_errors=False):
+        """The GLM families and count models of statsmodels batch 4 (table/models_families.py). interval= and
+        robust_errors= (coordinator's decision 2026-12-03): statsmodels conf_int(alpha=) and fit(cov_type=), "HC0"
+        (True) or "cluster" (a column), the sandwiches statsmodels has for these maximum-likelihood models."""
+        from .models_families import LONG_TAIL, TWEEDIE, read_link, read_power
+        from .stat_tests import _interval_level
+
+        step = "explain"
+        self._need_statsmodels()
+        options = {"link": read_link(outcome, link) if outcome in (TWEEDIE, LONG_TAIL) else None,
+                   "power": read_power(outcome, spread_power), "spread": spread_power, "time": time,
+                   "level": _interval_level(step, interval, f'table.explain("{column}", using=..., outcome="{outcome}", '
+                                                            "interval=90)")}
+        cluster = self._family_robust(outcome, robust_errors, options)
+        extra = [("robust_errors=", cluster)] if cluster is not None else []
+        if zero_part_using is not None:
+            zero_terms, _ = _read_using(step, zero_part_using, self._columns)
+            extra = [("zero_part_using=", name) for name in dict.fromkeys(n for term in zero_terms for n in term)]
+        terms, pieces, variables, raw, missing, kinds = self._model_parts(step, column, using, outcome, None,
+                                                                          "leave out", time=time, extra=extra)
+        names = [column] + variables + ([time] if time is not None else [])
+        names += [v for _, v in extra if v not in names]
+        keep = ~np.any([missing[nm] for nm in names], axis=0)
+        _skipped_note(int((~keep).sum()), names)
+        if cluster is not None:
+            groups = raw[cluster][keep].astype(str)
+            codes = np.unique(groups, return_inverse=True)[1]
+            if len(set(codes.tolist())) < 2:
+                raise SimplydataError(f'robust_errors="{cluster}" needs at least 2 groups in "{cluster}"; the rows used '
+                                      f"have {len(set(codes.tolist()))}.")
+            options["robust"].update(codes=codes, groups=len(set(codes.tolist())))
+        if time is not None:
+            if kinds[time] != "number":
+                raise SimplydataError(f'time= needs "{time}" to hold numbers (the time each row was followed).')
+            options["exposure"] = raw[time][keep].astype(float)
+            if np.any(options["exposure"] <= 0):
+                raise SimplydataError(f'time= needs times above 0 in "{time}"; '
+                                      f"{int((options['exposure'] <= 0).sum())} are 0 or below.")
+        return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, None,
+                                  {"zero_part_using": zero_part_using, "family": options})
+
+    def _family_robust(self, outcome, robust_errors, options):
+        """robust_errors= on the batch 4 models: True or "HC0" is statsmodels cov_type="HC0", a column cov_type=
+        "cluster" (gives back that column, whose empty cells then leave the rows out). statsmodels has no other
+        sandwich for these maximum-likelihood models, so the rest stop and say so."""
+        options["robust"] = None
+        if robust_errors is False or robust_errors is None:
+            return None
+        names = {"positive numbers or zero": "GLM (Tweedie)", "positive numbers with a long tail": "GLM "
+                 "(InverseGaussian)", "counts with any spread": "GeneralizedPoisson", "counts above zero":
+                 "TruncatedLFPoisson", "counts above zero that vary a lot": "TruncatedLFNegativeBinomialP",
+                 "counts with many zeros and any spread": "ZeroInflatedGeneralizedPoisson"}
+        parent = names.get(outcome, "NegativeBinomialP")
+        example = f'robust_errors=True (cov_type="HC0") or a column such as robust_errors="school" (cov_type="cluster")'
+        if robust_errors is True or (isinstance(robust_errors, str) and robust_errors.strip().upper() == "HC0"):
+            options["robust"] = {"kind": "HC0"}
+            return None
+        if isinstance(robust_errors, str) and robust_errors.strip().upper() in ROBUST_KINDS:
+            raise SimplydataError(f'robust_errors="{robust_errors}": statsmodels {parent} has only the HC0 sandwich '
+                                  "(asked for HC1, HC2 or HC3 it gives the HC0 numbers), so simplydata gives HC0: "
+                                  f"{example}.")
+        if isinstance(robust_errors, str) and robust_errors in self._columns:
+            options["robust"] = {"kind": "cluster", "column": robust_errors}
+            return robust_errors
+        if isinstance(robust_errors, (list, tuple)) or (isinstance(robust_errors, str)
+                                                         and robust_errors.strip().lower() in IN_TIME_ORDER):
+            raise SimplydataError(f"robust_errors={robust_errors!r} (Newey-West, or two kinds at once) is the least-squares "
+                                  f'sandwich of outcome="numbers" (statsmodels OLS); for statsmodels {parent} '
+                                  f"simplydata gives the sandwiches statsmodels fits it with: {example}.")
+        self._robust_how(robust_errors)  # the usual message for anything else
+        raise SimplydataError(f"robust_errors= is {example}; not {robust_errors!r}.")
 
     def _more_model(self, step, column, outcome, terms, variables, raw, kinds, keep, in_order):
         """The rows and model matrix of an ordered-groups, groups, shares or many-zeros model (not fitted)."""
@@ -3349,3 +3748,47 @@ class ModelWords:
         frame = self._statsmodels_fit(model).get_prediction(model["X"]).summary_frame(alpha=1 - level)
         which = "obs" if for_new_rows else "mean"
         return [np.asarray(frame[f"{which}_ci_lower"]), np.asarray(frame[f"{which}_ci_upper"])]
+
+
+def _time_robust_lines(kind, columns, groups, lag):
+    """What explain() prints for robust_errors="in time order" and the lists (statsmodels batch 2, 2.8 and 2.9)."""
+    rows, rule = lag if lag else (None, False)
+    said = (f"{rows} rows back (rows_back= not given: Newey and West's rule floor(4 (n / 100) ^ (2 / 9)), "
+            "statsmodels' default)" if rule else f"{rows} rows back (rows_back={rows})")
+    same = "t-tests and 95 % intervals. The effects themselves do not change."
+    if kind == "HAC":
+        return [f"Instead of the usual standard errors: errors that allow rows near each other in table order to be "
+                f"alike, up to {said} (Newey-West, statsmodels OLS(cov_type=\"HAC\"), as R sandwich::NeweyWest(m, "
+                f"lag = {rows}, prewhite = FALSE, adjust = FALSE) with lmtest::coeftest()): {same}",
+                "The rows are taken in table order: sort the table by time first if it is not."]
+    few = _few_groups(columns, groups)
+    if kind == "two-way":
+        a, b = columns
+        return [f'Instead of the usual standard errors: errors that allow rows of the same "{a}" ({groups[0]} groups) '
+                f'and rows of the same "{b}" ({groups[1]} groups) to be alike (two-way clusters, statsmodels '
+                f'OLS(cov_type="cluster") with both columns, as R sandwich::vcovCL(m, cluster = ~{a} + {b})): {same}'] + few
+    return [f'Instead of the usual standard errors: errors that allow rows of the same "{columns[0]}" '
+            f"({groups[0]} groups) near each other in table order to be alike, up to {said} (Newey-West within each "
+            f'group, statsmodels OLS(cov_type="hac-panel")): {same}'] + few
+
+
+def _few_groups(columns, groups):
+    """The note of robust_errors="school" for few groups, for each column of a list on robust_errors=."""
+    return [f'Note: only {count} groups in "{name}"; cluster-robust errors need many groups (at least 20 or so) and '
+            "can be too small with fewer." for name, count in zip(columns, groups) if count < 20]
+
+
+def _least_squares_model(model):
+    """The statsmodels model of a least-squares fit for its robust errors: OLS, or WLS with the precision weights
+    of weights= (R lm(weights =), whose sandwich errors statsmodels WLS(...).fit(cov_type=) gives)."""
+    from statsmodels.regression.linear_model import OLS, WLS
+
+    weights = model["fit"].get("weights")
+    if weights is None:
+        return OLS(model["y"], model["X"])
+    return WLS(model["y"], model["X"], weights=np.asarray(weights, dtype=float))
+
+
+def _ls_name(fit):
+    """OLS, or WLS when weights= was given: the statsmodels model the robust errors came from."""
+    return "OLS" if fit.get("weights") is None else "WLS"

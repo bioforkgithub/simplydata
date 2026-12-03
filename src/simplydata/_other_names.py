@@ -380,7 +380,7 @@ _TABLE = [
     ('table.explain("case", using=["smoker"], outcome="yes or no", matched_by="pair")',
      "clogit conditional_logit ConditionalLogit"),
     ('table.explain("marks", using=["hours"], giving_outliers_less_weight=True)',
-     "rlm RLM huber robust_regression lmrob"),
+     "rlm RLM huber robust_regression"),
     ('table.explain("marks", using=["hours", "breakfast"], show="standardised effects")',
      "standardize_parameters standardise_parameters lm_beta standardized_coefficients"),
     ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours", with_knots=3)',
@@ -4451,7 +4451,7 @@ _STATSMODELS_TABLE = [
      "regression, as statsmodels sm.NegativeBinomial and smf.negativebinomial (NB2); outcome=\"counts\" is Poisson "
      "regression. The negative binomial GLM family and link with a fixed alpha are left to statsmodels: "
      'table.as_pandas(), then smf.glm("days_absent ~ hours", data=df, '
-     "family=sm.families.NegativeBinomial(alpha=1.0)).fit()", "NegativeBinomial negativebinomial"),
+     "family=sm.families.NegativeBinomial(alpha=1.0)).fit()", "NegativeBinomial negativebinomial glm.nb"),
     ('table.explain("days_absent", using=["hours"], outcome="counts") fits Poisson regression, as statsmodels '
      'smf.poisson and sm.Poisson; the Poisson distribution itself is sdata.distribution("poisson", average=3)',
      "poisson"),
@@ -4486,12 +4486,6 @@ _STATSMODELS_TABLE = [
     ('table.find_agreement_between("rater_1", "rater_2", "rater_3"): three or more columns of ratings, one for each '
      "rater, give Fleiss' kappa (statsmodels fleiss_kappa); two columns give Cohen's kappa",
      "fleiss_kappa kappam_fleiss kappam.fleiss"),
-    ('table.forecast("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum", '
-     'test_method="arima", order=(1, 0, 0), seasonal_order=(0, 1, 1)) forecasts a column from its own past with '
-     "seasonal ARIMA (R arima(), the model of statsmodels SARIMAX without exog=); forecast takes no outside "
-     "columns, the X of SARIMAX. With outside columns: table.as_pandas(), then "
-     'sm.tsa.SARIMAX(df["visitors"], exog=df[["price"]], order=(1, 0, 0), seasonal_order=(0, 1, 1, 12)).fit()',
-     "SARIMAX"),
     (f'{_SM_HAND_OVER} sm.graphics.plot_regress_exog(smf.ols("marks ~ hours + breakfast", data=df).fit(), '
      '"hours") draws the four pictures of one column in a fitted model; simplydata has no word for it. '
      'table.check_model_of("marks", using=["hours", "breakfast"]) draws the checking pictures of the whole model',
@@ -4499,14 +4493,11 @@ _STATSMODELS_TABLE = [
     ('table.find_autocorrelation_of("sea_level", sorted_by="year", rows_back=5, show="partial") gives the partial '
      'autocorrelation, as statsmodels pacf(x, nlags=5, method="ldb") and R pacf()',
      "pacf partial_autocorrelation"),
-    (f"{_SM_HAND_OVER} R forecast's ets(), stlf() and thetaf() have their nearest statsmodels models, and "
-     "simplydata's forecast offers none of them (its test_method=\"exponential smoothing\" is R HoltWinters). ets(): "
-     'statsmodels.tsa.exponential_smoothing.ets.ETSModel(df["visitors"], error="add", trend="add", '
-     'seasonal="add", seasonal_periods=12).fit().forecast(12); stlf(): '
-     'statsmodels.tsa.forecasting.stl.STLForecast(df["visitors"], sm.tsa.ARIMA, '
-     'model_kwargs={"order": (1, 1, 0)}, period=12).fit().forecast(12); thetaf(): '
+    (f"{_SM_HAND_OVER} R forecast's thetaf() has its nearest statsmodels model, and simplydata's forecast does not "
+     "offer it (its ets() and stlf() are table.forecast(..., trend=\"automatic\", season=\"automatic\") and "
+     'test_method="season removed first"). thetaf(): '
      'statsmodels.tsa.forecasting.theta.ThetaModel(df["visitors"], period=12).fit().forecast(12) (one museum, with '
-     "the month as the index); tbats() has no statsmodels version (R forecast::tbats())", "ets stlf thetaf tbats"),
+     "the month as the index); tbats() has no statsmodels version (R forecast::tbats())", "thetaf tbats"),
     ('table.add_smoothed_column("smooth", from_column="sea_level", sorted_by="year", test_method="lowess", '
      "smoothness=0.3) adds the LOWESS line as a column, as statsmodels lowess(y, x, frac=0.3, it=3, delta=0.01 * "
      "the range of x) and R lowess(); chart.draw_smooth_line() draws it", "lowess"),
@@ -4514,12 +4505,12 @@ _STATSMODELS_TABLE = [
 # statsmodels batch 1 (approved by Manish 2026-12-03): the one-job tasks now done by a word
 _STATSMODELS_BATCH_1_TABLE = [
     ('table.compare_shape_to("marks", "normal", test_method="anderson-darling") runs statsmodels normal_ad (as R '
-     "nortest::ad.test())", "normal_ad"),
+     "nortest::ad.test())", "normal_ad ad.test"),
     ('table.add_adjusted_p_value_column(test_method="two-stage") runs statsmodels fdrcorrection_twostage(method='
      '"bky"), the two-stage false discovery rate', "fdrcorrection_twostage"),
     ('table.add_previous_value_column("sales_back", from_column="sales", rows_back=[1, 2, 3]) adds the values 1, 2 '
      'and 3 rows back as "sales_back_1", "sales_back_2" and "sales_back_3" (the values of statsmodels add_lag)',
-     "add_lag"),
+     "add_lag add_lag_column add_lag_columns add_lagged_column add_lagged_columns"),
     ('table.find_correlation_between("marks", "hours", test_method="spearman") is the rank correlation of '
      "statsmodels corr_rank (SciPy spearmanr)", "corr_rank"),
     ('table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs") runs statsmodels '
@@ -4528,9 +4519,9 @@ _STATSMODELS_BATCH_1_TABLE = [
      'against="red") runs statsmodels proportions_chisquare_pairscontrol (each percent against the control group, '
      "Holm's correction)", "proportions_chisquare_pairscontrol"),
     ('table.check_steady_over_time(["signal", "vibration"], sorted_by="time") runs statsmodels coint, the '
-     "Engle-Granger test of whether columns wander together", "coint"),
+     "Engle-Granger test of whether columns wander together", "coint check_cointegration_of"),
     ('table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"]) gives the canonical correlation '
-     "of the two sets of columns (statsmodels CanCorr, as R cancor())", "CanCorr cancor"),
+     "of the two sets of columns (statsmodels CanCorr, as R cancor())", "CanCorr cancor find_canonical_correlation_between"),
     ('table.explain(["marks", "hours"], using=["sleep", "class"]) explains the columns together (statsmodels '
      "MultivariateLS, with Pillai's trace of each term)", "MultivariateLS"),
     ('table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast") splits the gap between two '
@@ -4547,6 +4538,135 @@ _STATSMODELS_BATCH_1_TABLE = [
     ('table.compare_counts_to("days_absent", expected=table.fit_distribution_to("days_absent", "poisson")) compares '
      "the counts with a fitted distribution, the degrees of freedom reduced by the fitted parameters (as statsmodels "
      "gof_chisquare_discrete, R fitdistrplus::gofstat())", "gof_chisquare_discrete gofstat"),
+]
+
+# statsmodels batch 2 (approved by Manish 2026-12-03): regression checks, robust errors, non-nested models
+_STATSMODELS_BATCH_2_TABLE = [
+    ('table.explain("sales", using=["customers"], robust_errors="in time order") gives Newey-West errors that allow '
+     "rows near each other in table order to be alike (statsmodels cov_type=\"HAC\", R sandwich::NeweyWest); "
+     "rows_back= sets the lag", "cov_hac NeweyWest newey_west hac"),
+    ('table.explain("sales", using=["customers"], robust_errors=["shop", "in time order"]) gives Newey-West errors '
+     'within each shop (statsmodels cov_type="hac-panel")', "cov_nw_panel"),
+    ('table.explain("forest", using=["population"], robust_errors=["country", "year"]) gives two-way cluster-robust '
+     "errors (statsmodels cov_type=\"cluster\" with two columns, R sandwich::vcovCL(cluster = ~country + year))",
+     "cov_cluster_2groups"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j") runs the J test of two '
+     "non-nested models both ways (statsmodels compare_j, R lmtest::jtest())", "compare_j jtest"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="cox") runs the Cox test of two '
+     "non-nested models both ways (statsmodels compare_cox, R lmtest::coxtest())", "compare_cox coxtest"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="combined model") tests each '
+     "model against one with the columns of both (statsmodels compare_encompassing, R lmtest::encomptest())",
+     "compare_encompassing encomptest"),
+    ('table.check_model_of("marks", using=["hours", "sleep"], show="numbers") gives the Durbin-Watson statistic, the '
+     "Goldfeld-Quandt test, White's specification test and the RESET, Harvey-Collier, Rainbow and Lagrange "
+     "multiplier tests of a straight line as rows (statsmodels.stats.diagnostic, as R lmtest)",
+     "durbin_watson dwtest het_goldfeldquandt gqtest spec_white linear_reset resettest linear_harvey_collier "
+     "harvtest linear_rainbow raintest linear_lm"),
+    ('table.check_model_of("signal", using=["vibration"], sorted_by="time", rows_back=4, show="numbers") adds the '
+     "tests of time order: Breusch-Godfrey, ARCH, the OLS-CUSUM and Hansen's tests, and a recursive CUSUM picture",
+     "acorr_breusch_godfrey bgtest acorr_lm het_arch ArchTest breaks_cusumolsresid breaks_hansen "
+     "recursive_olsresiduals"),
+]
+
+# statsmodels batch 5 (approved by Manish 2026-12-03): robust, multivariate and kernel methods
+_STATSMODELS_BATCH_5_TABLE = [
+    ('table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True) gives a '
+     "robust covariance table, the minimum covariance determinant (statsmodels CovDetMCD, as R "
+     'robustbase::covMcd()); giving_outliers_less_weight="S", "MM" or "M" gives statsmodels CovDetS, CovDetMM or CovM',
+     "CovDetMCD CovDetS CovDetMM CovM covMcd CovMcd CovSest CovMMest MinCovDet find_robust_covariance_of"),
+    ('table.explain("marks", using=["hours"], giving_outliers_less_weight="MM") fits the MM-estimator, robust '
+     'regression that also resists unusual values in the using= columns (statsmodels RLMDetSMM, as R '
+     'robustbase::lmrob()); giving_outliers_less_weight="S" fits the S-estimator (statsmodels RLMDetS)',
+     "RLMDetS RLMDetSMM lmrob"),
+    ('table.find_summary_of("marks", show=["huber scale"]) gives Huber' "'s proposal 2 scale, a spread that gives "
+     "values far out less weight (statsmodels robust.scale.huber(), as R MASS::hubers())", "hubers find_huber_scale_of"),
+    ('table.fit_distribution_to(["east", "north"], "kernel density") gives the kernel density of the columns together '
+     "(statsmodels KDEMultivariate); smoothness= sets the bandwidths", "KDEMultivariate npudens fit_kernel_density_to"),
+    ('table.fit_distribution_to("marks", "kernel density", given="hours") gives the density of "marks" for each value '
+     'of "hours" (statsmodels KDEMultivariateConditional)', "KDEMultivariateConditional npcdens"),
+    ('table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") adds the '
+     "kernel regression of days on age, a weighted average of nearby values, nearer counting more (statsmodels "
+     "KernelReg, local linear, the bandwidth by cross-validation)", "KernelReg npreg"),
+    ('table.compare_spreads_of(["x1", "x2", "x3"], against="no links") tests whether the columns have no links (a '
+     'diagonal covariance matrix, statsmodels test_cov_diagonal, as R psych::cortest.bartlett()); against="same spread '
+     'and no links" (test_cov_spherical), against=[["x1", "x2"], ["x3"]] (test_cov_blockdiagonal) or against= a grid '
+     "(test_cov)", "test_cov test_cov_diagonal test_cov_spherical test_cov_blockdiagonal cortest.bartlett mauchly.test"),
+    ('table.compare_average_to(["marks", "hours"], [60, 5]) gives the interval of each average with Hotelling' "'s "
+     "test (statsmodels confint_mvmean, as R t.test() for each column)", "confint_mvmean"),
+]
+
+# statsmodels batch 4 (approved by Manish 2026-12-03): GLM families, links and count models
+_STATSMODELS_BATCH_4_TABLE = [
+    ('table.explain("re78", using=["treat"], outcome="positive numbers or zero") fits Tweedie regression for amounts '
+     "that are often exactly 0, otherwise positive (statsmodels GLM family Tweedie(var_power=1.5), as R "
+     "statmod::tweedie); spread_power=1.3 sets the power", "Tweedie tweedie"),
+    ('table.explain("marks", using=["hours"], outcome="positive numbers with a long tail") fits inverse Gaussian '
+     'regression with a log link (statsmodels GLM family InverseGaussian, as R glm(family = inverse.gaussian(link = '
+     '"log"))); link="inverse squared" is the default link of statsmodels and R for this family', "InverseGaussian inverse.gaussian"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts with any spread") fits generalised Poisson '
+     "regression, for counts that vary less or more than Poisson allows (statsmodels GeneralizedPoisson(p=1))",
+     "GeneralizedPoisson genpoisson1"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", spread_power=1) fits NB1 '
+     "(statsmodels NegativeBinomialP(p=1)); spread_power= is the p of NegativeBinomialP, 2 (NB2) by default",
+     "NegativeBinomialP"),
+    ('table.explain("count", using=["price"], outcome="counts above zero") fits zero-truncated Poisson regression, for '
+     "counts that cannot be 0 (statsmodels TruncatedLFPoisson, as R VGAM pospoisson)", "TruncatedLFPoisson pospoisson"),
+    ('table.explain("count", using=["price"], outcome="counts above zero that vary a lot") fits zero-truncated '
+     "negative binomial regression (statsmodels TruncatedLFNegativeBinomialP, as R VGAM posnegbinomial)",
+     "TruncatedLFNegativeBinomialP posnegbinomial"),
+    ('table.explain("thistle", using=["grazed"], outcome="counts with many zeros and any spread") fits zero-inflated '
+     "generalised Poisson regression (statsmodels ZeroInflatedGeneralizedPoisson); zero_part_using= gives the "
+     "extra-zeros part its own columns", "ZeroInflatedGeneralizedPoisson"),
+    ('table.explain("deaths", using=["age_band"], outcome="counts", matched_by="county") fits conditional Poisson '
+     "regression, each set compared only with itself (statsmodels ConditionalPoisson; the same effects as R "
+     "glm(family = poisson) with one level per set)", "ConditionalPoisson"),
+    ('table.explain("re78", using=["treat"], outcome="positive numbers or zero", link=1/3) uses a power link, the '
+     "expected value to the power 1/3 (statsmodels links.Power(power=1/3), as R statmod::tweedie(link.power = 1/3))",
+     "Power"),
+]
+
+# statsmodels batch 3 (approved by Manish 2026-12-03): time-series models
+_STATSMODELS_BATCH_3_TABLE = [
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="one break") runs the Zivot-Andrews test, '
+     "an ADF test that allows one jump (statsmodels zivot_andrews, as R urca::ur.za())", "zivot_andrews ur.za"),
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="range") runs the range unit-root test '
+     "(statsmodels range_unit_root_test)", "range_unit_root_test"),
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne") runs the Leybourne-McCabe '
+     "test (statsmodels leybourne)", "leybourne"),
+    ('table.add_rolling_column("beta", from_column="signal", with_column="vibration", window=50, show="slope") gives '
+     'the slope in each window of rows (statsmodels RollingOLS); weight_of_each_row="w" weighs the rows (RollingWLS)',
+     "RollingOLS RollingWLS"),
+    ('table.add_running_column("beta", from_column="signal", with_column="vibration", show="slope") gives the slope '
+     "of the rows so far (statsmodels RecursiveLS)", "RecursiveLS"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic", '
+     'for_each_group_in="museum") lets R forecast::ets choose the form of exponential smoothing by AICc (the job of '
+     "statsmodels ETSModel)", "ets ETSModel"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", test_method="season removed first", '
+     'for_each_group_in="museum") takes the season out first, forecasts the rest and puts the season back (R '
+     "forecast::stlf(), the job of statsmodels STLForecast)", "stlf STLForecast"),
+    ('table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"], '
+     "check_on_last=12) lets outside columns help an ARIMA forecast (R forecast::Arima(xreg =), the model of "
+     "statsmodels SARIMAX(exog=)); without check_on_last= the steps forecast are the last rows, whose column is "
+     "empty and whose using= columns are filled", "SARIMAX"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2) forecasts the columns together, a vector '
+     "autoregression (statsmodels VAR)", "VAR"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", order=(1, 0, 1)) forecasts the columns together with '
+     "past values and past errors (statsmodels VARMAX)", "VARMAX"),
+    ('table.forecast(["temperature", "oxygen"], sorted_by="time_utc", rows_back=2, wander_together=True) fits the '
+     "error-correction model of columns that wander together (statsmodels VECM, the links counted by "
+     "select_coint_rank)", "VECM select_coint_rank coint_johansen ca.jo"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, show="what helps predict") runs the '
+     "Granger tests: does the past of one column help predict another? (statsmodels grangercausalitytests, as R "
+     "lmtest::grangertest())", "grangercausalitytests grangertest"),
+    ('table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2) explains a column from its own '
+     "past and the past of the using= columns, an autoregressive distributed lag model (statsmodels ARDL); "
+     'rows_back="automatic" chooses the rows back by AIC (statsmodels ardl_select_order)', "ARDL ardl_select_order"),
+    ('table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="long run") gives the '
+     "error-correction form: the long-run relation and the bounds test (statsmodels UECM)", "UECM bounds_test"),
+    (f'{_SM_HAND_OVER} sm.tsa.SVAR(df[["signal", "vibration"]], svar_type="A", A=A).fit(maxlags=2) fits a structural '
+     "VAR, whose restrictions (the grid A of which links are fixed at 0 or estimated) are an expert's choice; "
+     'simplydata has no word for it. table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2) fits the '
+     "VAR itself", "SVAR"),
 ]
 
 _STATSMODELS_STATS = [
@@ -4579,29 +4699,32 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("ConditionalMNLogit conditional_mnlogit",
      'sm.ConditionalMNLogit(df["choice"], df[["price"]], groups=df["person"]).fit(), or '
      'smf.conditional_mnlogit("choice ~ 0 + price", groups="person", data=df).fit()',
-     'a matched logit with more than two outcomes (two outcomes: explain(..., outcome="yes or no", matched_by=))'),
+     'a matched logit with more than two outcomes; the word explain(..., outcome="groups", matched_by=) fits it '
+     "(statsmodels batch 4; two outcomes: outcome=\"yes or no\")"),
     ("yule_walker", 'sm.regression.yule_walker(df["sea_level"], order=1)',
      "the AR coefficients and the noise standard deviation by Yule-Walker"),
     ("Cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
-     'the Cauchy link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+     'the Cauchy link; the word explain(..., outcome="yes or no", link="cauchit") fits it (statsmodels batch 4)'),
     ("cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
-     'the Cauchy link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog"); the '
-     'Cauchy distribution itself is sdata.distribution("cauchy", location=0, scale=1)'),
+     'the Cauchy link; the word explain(..., outcome="yes or no", link="cauchit") fits it (statsmodels batch 4); '
+     'the Cauchy distribution itself is sdata.distribution("cauchy", location=0, scale=1)'),
     ("LogLog loglog",
      f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogLog())).fit()",
-     'the log-log link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+     'the log-log link; the word explain(..., outcome="yes or no", link="log-log") fits it (statsmodels batch 4)'),
     ("LogC logc", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogC())).fit()",
-     'the log-complement link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+     'the log-complement link; the word explain(..., outcome="yes or no", link="log of one minus") fits it '
+     "(statsmodels batch 4)"),
     ("InverseSquared inverse_squared",
      'smf.glm("marks ~ hours", data=df, family=sm.families.InverseGaussian(link=sm.families.links.InverseSquared()))'
      ".fit()",
-     'the inverse-squared link (explain(..., outcome="positive numbers", link=) offers "log", "inverse" and '
-     '"identity")'),
+     'the inverse-squared link; the word explain(..., outcome="positive numbers with a long tail", link="inverse '
+     'squared") fits it with the inverse Gaussian family (statsmodels batch 4; the Gamma family of statsmodels takes no '
+     "inverse-squared link)"),
     ("nbinom", 'smf.glm("days_absent ~ hours", data=df, family=sm.families.NegativeBinomial(alpha=1.0, '
                "link=sm.families.links.NegativeBinomial(alpha=1.0))).fit()",
-     'the negative binomial link with a fixed alpha (explain(..., outcome="counts that vary a lot") fits negative '
-     "binomial regression and estimates alpha); the negative binomial distribution itself is "
-     'sdata.distribution("negative binomial", size=3, chance=0.4)'),
+     'the negative binomial link with a fixed alpha; the word explain(..., outcome="counts that vary a lot", '
+     'link="negative binomial") fits it with the alpha of the log-link fit (statsmodels batch 4); the negative '
+     'binomial distribution itself is sdata.distribution("negative binomial", size=3, chance=0.4)'),
     ("cov_nearest", 'sm.stats.cov_nearest(df[["marks", "hours", "sleep"]].cov().values)',
      "the nearest covariance grid that is positive semi-definite"),
     ("cov_nearest_factor_homog", 'sm.stats.cov_nearest_factor_homog(df[["marks", "hours", "sleep"]].cov().values, '
@@ -4635,7 +4758,9 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("binom_tost_reject_interval", "sm.stats.binom_tost_reject_interval(0.4, 0.6, 180)",
      "the counts at which the equivalence test of a percent between 40 % and 60 % rejects"),
     ("confint_mvmean_fromstats", 'sm.stats.confint_mvmean_fromstats(df[["marks", "hours"]].mean().values, '
-                                 'df[["marks", "hours"]].cov().values, len(df))', "intervals for several averages at once"),
+                                 'df[["marks", "hours"]].cov().values, len(df))',
+     "intervals for several averages at once, from the averages and covariances alone; from the rows, the word "
+     'table.compare_average_to(["marks", "hours"], [60, 5]) gives them (statsmodels batch 5)'),
     ("f2_to_wellek", "sm.stats.f2_to_wellek(0.05, 3)",
      "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups"),
     ("fstat_to_wellek", "sm.stats.fstat_to_wellek(2.5, 3, 60)",
@@ -4689,17 +4814,26 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "the ARIMA order X-13ARIMA-SEATS chooses, which needs the X-13 program of the US Census Bureau"),
     ("HuberScale", 'sm.robust.scale.HuberScale()(df_resid, nobs, df["residual"])',
      "Huber's scale of the residuals of a robust fit (explain(..., giving_outliers_less_weight=True) fits robust "
-     "regression)"),
+     'regression); for a column of numbers the word find_summary_of(..., show=["huber scale"]) gives Huber' "'s "
+     "scale (statsmodels batch 5)"),
     ("hubers_scale", 'sm.robust.scale.hubers_scale(df_resid, nobs, df["residual"])',
-     "Huber's scale of the residuals of a robust fit"),
+     "Huber's scale of the residuals of a robust fit; for a column of numbers the word find_summary_of(..., "
+     'show=["huber scale"]) gives it (statsmodels batch 5)'),
     ("MScale", 'sm.robust.scale.MScale(sm.robust.norms.TukeyBiweight(c=1.547).rho, 0.199)(df["residual"])',
      "an M-estimate of scale"),
-    ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]], var_type="c", '
-                          'reg_type="ll", censor_val=0).fit()', "kernel regression of a censored outcome"),
+    ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]].assign(died=df["died"] == '
+                          '"yes").astype(float), var_type="cu", reg_type="ll", censor_val=0).fit()',
+     "kernel regression of a censored outcome; statsmodels 0.15 needs two or more x columns here (with one it stops), "
+     'so the call gives it "age" and "died" (for one x column without censoring, the word '
+     'table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") runs '
+     "statsmodels KernelReg)"),
     ("pdf_kernel_asym", 'sm.nonparametric.pdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
-     "a density with an asymmetric kernel, for values above 0 (draw_density draws the usual kernel density)"),
+     "a density with an asymmetric kernel, for values above 0; the word table.fit_distribution_to(\"days\", "
+     '"kernel density", window_shape="gamma", smoothness=20) gives it with the gamma kernel (statsmodels batch 5)'),
     ("cdf_kernel_asym", 'sm.nonparametric.cdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
-     "the cumulative share with an asymmetric kernel, for values above 0"),
+     "the cumulative share with an asymmetric kernel, for values above 0; the word "
+     'table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20) gives it with the gamma '
+     "kernel (find_chance_that_value; statsmodels batch 5)"),
 ]]
 
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,
@@ -4764,7 +4898,9 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
-                               + _STATSMODELS_BATCH_1_TABLE),
+                               + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
+                               + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE
+                               + _STATSMODELS_BATCH_5_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),

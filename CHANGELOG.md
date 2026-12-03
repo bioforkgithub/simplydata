@@ -94,6 +94,200 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   holding the tails), with the degrees of freedom reduced by the fitted parameters (SciPy `chisquare(ddof=)`; the same
   as R `fitdistrplus::gofstat(chisqbreaks =)`; owner decision 2026-12-03).
 
+### Added: statsmodels batch 2, approved by Manish on 2026-12-03
+
+Regression checks, robust errors and non-nested models (design_evidence_private/statsmodels_names_2026-12-02.md,
+batch 2). Each result comes from statsmodels. Tests: tests/test_statsmodels_batch2.py.
+
+- `table.explain("sales", using=["customers"], robust_errors="in time order", rows_back=4)`: Newey-West standard
+  errors that allow rows near each other in table order to be alike (statsmodels `cov_type="HAC"`, as R
+  `sandwich::NeweyWest(m, lag = 4, prewhite = FALSE, adjust = FALSE)`). Without rows_back= the lag is Newey and
+  West's rule floor(4 (n / 100) ^ (2 / 9)), and the printout says so. "newey-west" and "hac" are accepted.
+  Least squares only for now (outcome="numbers", no weights=).
+- `robust_errors=["firm", "year"]`: two-way cluster-robust errors (statsmodels `cov_type="cluster"` with both
+  columns, as R `sandwich::vcovCL(m, cluster = ~firm + year)`); `robust_errors=["firm", "in time order"]`:
+  Newey-West errors within each firm (statsmodels `cov_type="hac-panel"`), for a table with the rows of each firm
+  together.
+- `robust_errors=` now works with `weights=` (it was refused): every kind is the sandwich of the weighted model,
+  statsmodels `WLS(weights=).fit(cov_type=)` for least squares (as R `sandwich::vcovHC(lm(..., weights = w))`,
+  `vcovCL` and `NeweyWest`) and R sandwich of `glm(weights = w)` for the other outcomes. "in time order" with rows
+  of weight 0 is refused, since those rows would drop out of the time order.
+- `table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j")`: tests two models when
+  neither holds every column of the other, both ways (does the against= model add to the using= model, and the
+  other way round): "j" (statsmodels `compare_j`), "cox" (`compare_cox`) or "combined model" (`compare_encompassing`),
+  as R `lmtest::jtest()`, `coxtest()` and `encomptest()`. "j test" and "encompassing" are accepted. Without
+  test_method=, two such models print a note naming these tests.
+- `table.check_model_of("marks", using=["hours", "sleep"], show="numbers")` has more rows for a least-squares
+  model: the Durbin-Watson statistic, the Goldfeld-Quandt test, White's specification test and four tests of a
+  straight line (RESET, Harvey-Collier, Rainbow, Lagrange multiplier), on the rows in table order
+  (statsmodels.stats.diagnostic, as R lmtest). New options `sorted_by=` and `rows_back=`: with sorted_by="week"
+  the rows are taken in that order and the tests of time order are added (Breusch-Godfrey, a Lagrange multiplier
+  test of the residuals' own lags, ARCH, the OLS-CUSUM and Hansen's tests), with a recursive CUSUM picture.
+  The picture printout names only the tests that flag a problem (p below 0.05); show="numbers" gives every one,
+  with a line on what each asks. **Check your code:** show="numbers" now gives more rows than before (12 instead
+  of 5 for `check_model_of("marks", using=["hours", "sleep"])` on the school table); the earlier rows are
+  unchanged and come first.
+
+### Added: statsmodels batch 3, approved by Manish on 2026-12-03
+
+Time-series models (design_evidence_private/statsmodels_names_2026-12-02.md, batch 3). Each result comes from the
+package named: R forecast for the one-column forecast jobs (owner's judgement J6), statsmodels for the rest. Tests:
+tests/test_statsmodels_batch3.py.
+
+- `table.check_steady_over_time("signal", sorted_by="time", test_method="one break")`: the Zivot-Andrews test, an ADF
+  test that allows one jump (statsmodels `zivot_andrews`, regression "c", or "ct" with `around="straight line"`; the
+  printout says where the jump is; "zivot-andrews" accepted). `test_method="range"`: the range unit-root test
+  (statsmodels `range_unit_root_test`; `around="level"` only; "range unit root" accepted); `test_method="leybourne"`:
+  the Leybourne-McCabe test, a KPSS-type test that starts from "steady" (statsmodels `leybourne`). Each gives one row
+  in the columns of the ADF and KPSS rows, with no R. A p-value at the end of its table reads "below" or "above".
+- `table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")`: the slope
+  of the straight line in each window of rows (statsmodels `RollingOLS` with a constant; a window with an empty cell
+  gives an empty cell); `weight_of_each_row="volume"` weighs each row (statsmodels `RollingWLS`).
+  `table.add_running_column(..., show="slope")` gives the slope of the rows so far (statsmodels `RecursiveLS`; the
+  first rows, its diffuse start, stay empty).
+- `table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic")`: R
+  `forecast::ets` chooses the form of exponential smoothing by AICc (added or multiplied errors, trend and season);
+  the printout names the form, such as ETS(A,A,A), and it is the "method" of each row. One "automatic" keeps the
+  other part as given (`trend=True, season="automatic"` is ets model "ZAZ").
+- `table.forecast(..., test_method="season removed first")`: STL takes the season out (s.window = 7, as
+  add_trend_and_season), ets forecasts the rest and the season is put back (R `forecast::stlf()`); it needs
+  `repeats_every=` and is one of the methods of `compare_forecasts_for` too. "stlf" accepted.
+- `table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"])`: outside
+  columns help the ARIMA forecast (R `forecast::Arima(xreg =)`, or `auto.arima(xreg =)` with `order="automatic"`;
+  the model of statsmodels `SARIMAX(exog=)`). The steps forecast are the last rows, whose column is empty and whose
+  using= columns are filled; with `check_on_last=12` the last 12 filled rows are checked. The SARIMAX pointer now
+  names it.
+- `table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2)`: a list of columns is forecast together,
+  each from the past of all of them (statsmodels `VAR`; `rows_back="automatic"` is `fit(ic="aic")`); `order=(1, 0, 1)`
+  fits statsmodels `VARMAX`; `wander_together=True` fits statsmodels `VECM` with the number of links from
+  `select_coint_rank` (Johansen's trace test), and refuses columns that do not wander together;
+  `show="what helps predict"` gives the Granger F test of each ordered pair (statsmodels `grangercausalitytests`).
+  One row per column and step, with "column" first; `show="model"` gives the estimates. `sdata.help("SVAR")` hands over
+  to statsmodels (structural restrictions are an expert's choice, J8).
+- `table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)`: a column explained from its own last
+  rows and the using= columns now and in their last rows, the rows in time order (an autoregressive distributed lag
+  model, statsmodels `ARDL` with a constant); `rows_back="automatic"` is statsmodels `ardl_select_order(ic="aic")`.
+  `show="long run"` gives the error-correction form (statsmodels `UECM`): the long-run relation (`ci_params`) and the
+  bounds test of a long-run link (`bounds_test(case=3)`), its p-value if every column is steady and if every column
+  wanders. Before, `rows_back=` went only with `robust_errors="in time order"`.
+
+### Added: statsmodels batch 4, approved by Manish on 2026-12-03
+
+GLM families, links and count models (design_evidence_private/statsmodels_names_2026-12-02.md, batch 4). Each
+result comes from statsmodels, checked against R where R has the same model. Tests: tests/test_statsmodels_batch4.py.
+
+- `table.explain("re78", using=["treat"], outcome="positive numbers or zero")`: Tweedie regression for amounts that
+  are often exactly 0, otherwise positive (catch, biomass, claims): statsmodels GLM with family `Tweedie(var_power=1.5)`
+  and a log link, as R `glm(family = statmod::tweedie(var.power = 1.5, link.power = 0))`. The new option
+  `spread_power=` sets the power (above 1 and below 2; the printout names it); `link=1/3` gives a power link
+  (statsmodels `links.Power`). No AIC is printed: R glm gives NA for a Tweedie model.
+- `outcome="positive numbers with a long tail"`: inverse Gaussian regression (statsmodels `InverseGaussian`), a longer
+  tail than Gamma's `"positive numbers"`, with a log link as that sibling has; `link="inverse squared"` (the default
+  of statsmodels and R for this family), `"inverse"` or `"identity"`. AIC and BIC as R `logLik()` of the glm.
+- `link=` takes `"cauchit"`, `"log-log"` and `"log of one minus"` with `outcome="yes or no"` (statsmodels
+  `links.Cauchy`, `LogLog`, `LogC`; R `binomial("cauchit")`, and `cloglog` or `log` on the chance of no), and
+  `"negative binomial"` with `outcome="counts that vary a lot"` (statsmodels `links.NegativeBinomial`, with the alpha
+  that the usual log-link fit finds, as R VGAM `negbinomial.size(lmu = "nbcanlink")`). A fit that leaves the range of
+  its link stops with a message instead of an answer. These links do not go with grouped_by=, robust_errors= or
+  interval_by="profile" yet.
+- `outcome="counts with any spread"`: generalised Poisson regression for counts that vary less, or more, than Poisson
+  allows (statsmodels `GeneralizedPoisson(p=1)`; the same estimates as R VGAM `genpoisson1`).
+- `outcome="counts that vary a lot", spread_power=1`: NB1 (statsmodels `NegativeBinomialP(p=1)`); any other power is
+  statsmodels' p, and `spread_power=2` is the usual negative binomial (R `MASS::glm.nb()`).
+- `outcome="counts above zero"` and `"counts above zero that vary a lot"`: zero-truncated Poisson and negative
+  binomial regression for counts that cannot be 0 (statsmodels `TruncatedLFPoisson`, `TruncatedLFNegativeBinomialP`;
+  R VGAM `pospoisson`, `posnegbinomial`).
+- `outcome="counts with many zeros and any spread"`: zero-inflated generalised Poisson regression (statsmodels
+  `ZeroInflatedGeneralizedPoisson(p=1)`, the generalised Poisson above with an extra-zeros part), with
+  `zero_part_using=`.
+- `matched_by=` also works with `outcome="counts"` (conditional Poisson, statsmodels `ConditionalPoisson`; the same
+  effects as R `glm(family = poisson)` with one level per set) and `outcome="groups"` (conditional multinomial logit,
+  statsmodels `ConditionalMNLogit`, for sets of up to 8 rows: it goes through every ordering of a set's rows).
+- `sdata.help()` for Tweedie, InverseGaussian, GeneralizedPoisson, NegativeBinomialP, the truncated and zero-inflated
+  generalised models, ConditionalPoisson and Power names the word; the hand-overs for the Cauchy, LogLog, LogC,
+  InverseSquared and nbinom links and ConditionalMNLogit name the word that fits them now.
+
+### Added: statsmodels batch 5, approved by Manish on 2026-12-03
+
+Robust, multivariate and kernel methods (design_evidence_private/statsmodels_names_2026-12-02.md, batch 5). Each
+result comes from statsmodels, checked against R where R has the same method. Tests: tests/test_statsmodels_batch5.py.
+
+- `table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True)`: a robust
+  covariance table that a few outliers pull less, the minimum covariance determinant (statsmodels `CovDetMCD`, its own
+  defaults, reweighted). It has the shape of R `robustbase::covMcd(nsamp = "deterministic")`; its size differs by one
+  factor (statsmodels corrects for the rows left out with the chi-square share, R with the share kept). For experts,
+  the field terms `"MCD"` (the same as True), `"S"` (`CovDetS`), `"MM"` (`CovDetMM`) and `"M"` (`CovM`, which stops
+  with a message when it does not settle from its own start).
+- `table.explain("marks", using=["hours"], giving_outliers_less_weight="MM")`: the MM-estimator, robust regression that
+  also resists unusual values in the using= columns (statsmodels `RLMDetSMM`, as R `robustbase::lmrob()`, which starts
+  from random subsets: the effects agree to about 3 digits); `"S"` the S-estimator (`RLMDetS`, with the subset size
+  that `RLMDetSMM` uses); `"M"` is the same as True (Huber, as before).
+- `table.find_summary_of("marks", show=["huber scale"])`: Huber's proposal 2 scale (statsmodels
+  `robust.scale.huber()`, as R `MASS::hubers()$s`); it works in `find_interval_of(summary=)` too.
+- `table.fit_distribution_to(["east", "north"], "kernel density")`: the kernel density of the columns together
+  (statsmodels `KDEMultivariate`, normal-reference bandwidths, its default); `given="hours"` gives the density for each
+  value of hours (statsmodels `KDEMultivariateConditional`, with the same bandwidth rule). These answer
+  `find_density_at({"east": 4, "north": 7})` and `find_chance_that_value(is_at_most={...})`; the words that need one
+  column (percentiles, the average ...) say so. `smoothness=` sets the bandwidths, also for one column (SciPy
+  `gaussian_kde` with that bandwidth, as R `density(x, bw =)`).
+- `window_shape="gamma"` with `smoothness=` on a one-column kernel density: Chen's gamma kernel for values of 0 or
+  more, which puts no density below 0 (statsmodels `pdf_kernel_asym` and `cdf_kernel_asym`).
+- `table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age")`: kernel
+  regression, a weighted average of nearby values, nearer counting more (statsmodels `KernelReg`: local linear, the
+  bandwidth by least-squares cross-validation, its defaults), for any number column as x, with repeats allowed.
+- `table.compare_spreads_of(["x1", "x2", "x3"], against="no links")` (no groups): a test of the covariance matrix of
+  the columns, statsmodels `test_cov_diagonal` (as R `psych::cortest.bartlett()`); `against="same spread and no links"`
+  (`test_cov_spherical`, the statistic of R `mauchly.test()`, whose p-value adds Box's second-order term),
+  `against=[["x1", "x2"], ["x3"]]` (no links between those blocks, `test_cov_blockdiagonal`) and `against=` a grid
+  (that covariance matrix, `test_cov`).
+- `table.compare_average_to(["marks", "hours"], [60, 5])` adds the interval of each average to Hotelling's test
+  ("average of marks 95 % CI low" and "high", statsmodels `confint_mvmean`, as R `t.test()`), and takes `interval=`.
+- `sdata.help()` for CovDetMCD, CovDetS, CovDetMM, CovM, RLMDetS, RLMDetSMM, lmrob, hubers, KDEMultivariate,
+  KDEMultivariateConditional, KernelReg, the test_cov tests and confint_mvmean names the word; the hand-overs for
+  HuberScale, hubers_scale, pdf_kernel_asym, cdf_kernel_asym and confint_mvmean_fromstats name the word that does the
+  job from a table.
+- Not added: `censored_by=` with `test_method="kernel"` (statsmodels `KernelCensoredReg`), because statsmodels 0.15's
+  KernelCensoredReg stops with an error when there is one x column, the only case of add_smoothed_column.
+
+### Fixed: the owner's four checks on the statsmodels words of batches 1-5 (2026-12-03)
+
+Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
+tests/test_statsmodels_checks.py.
+
+- `sdata.help("KernelCensoredReg")` wrote a call with one x column, which statsmodels 0.15 stops on; the call now
+  gives it two ("age" and "died") and runs, and the pointer says that one x column without censoring is
+  `add_smoothed_column(..., test_method="kernel")`.
+- `table.add_previous_value_column("next", from_column="visitors", rows_ahead=[1, 2])`: a list of rows ahead gives
+  one column for each number, "next_1" and "next_2", as its opposite `rows_back=[1, 2]` does (pandas and Polars
+  shift(-k)); before, a list was refused.
+- R names lead to the word: `ad.test`, `glm.nb`, `ca.jo` and `mauchly.test`; so do the words a programmer guesses
+  for the new jobs (`fit_kernel_density_to`, `add_lagged_column`, `add_lag_columns`, `check_cointegration_of`,
+  `find_huber_scale_of`, `find_robust_covariance_of`, `find_canonical_correlation_between`).
+- The "leave out ..." refusals of the new routes (kernel smoothing, explain with sorted_by= and rows_back=, a list
+  to explain, split_gap_between=, the outcomes of batch 4, compare_average_to with a list, two lists of columns,
+  forecast with a list, add_rolling_column(show="slope")) end with a call to copy, written with your own columns.
+- `add_smoothed_column(..., test_method="kernel", smoothness=5)`: smoothness= is the bandwidth, statsmodels
+  `KernelReg(bw=[5])`, in the units of sorted_by=, as on the kernel density; the printout says it. Before, it was
+  refused.
+- `explain(..., interval=90)` and `robust_errors=` on the outcomes of batch 4 ("positive numbers or zero", "positive
+  numbers with a long tail", "counts with any spread", `spread_power=` on "counts that vary a lot", "counts above
+  zero", "counts above zero that vary a lot", "counts with many zeros and any spread"): the intervals at that level
+  (statsmodels `conf_int(alpha=)`), `robust_errors=True` statsmodels' sandwich for these models (`cov_type="HC0"`; asked
+  for HC1 to HC3 it gives the same numbers, so those stop and say so) and `robust_errors="school"` cluster-robust
+  errors (`cov_type="cluster"`). Newey-West and two-way errors stay least squares only, and say so.
+- `explain(["marks", "hours"], using=["sleep"], interval=90)`: the intervals of statsmodels MultivariateLS at that
+  level; robust_errors= stops and says that MultivariateLS has no sandwich errors.
+- `find_correlation_between(..., show="covariance", giving_outliers_less_weight="M")` says that statsmodels CovM works
+  with its own default method="S", so on some data "M" and "S" give the same covariances.
+- `explain(..., outcome="numbers with a log link")` (and other spellings asking for a log link on numbers) points to
+  `outcome="positive numbers"`, the Gamma GLM with a log link, with a call to copy, and to statsmodels' Gaussian GLM
+  with a log link for the exact model; before, the did-you-mean offered the inverse Gaussian.
+- `find_correlation_between("hours", "sleep", test_method="normal scores" | "signs around median",
+  for_each_group_in="class")`: statsmodels corr_normal_scores or corr_quadrant on each group's rows, one row per group
+  ("class", "column 1", "column 2", "method", "r", "rows").
+- `check_steady_over_time(["price_a", "price_b"], sorted_by="day", for_each_group_in="region")`: the Engle-Granger
+  test (statsmodels coint) for each group, one row per group with the group column first, as the one-column form.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and

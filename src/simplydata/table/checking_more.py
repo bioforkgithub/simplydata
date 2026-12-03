@@ -1107,7 +1107,99 @@ def box_m(words, columns, for_each):
     return _new_rows_table(words, rows)
 
 
-def hotelling_one(words, columns, values):
+# statsmodels batch 5 (approved by Manish 2026-12-03, 5.6): compare_spreads_of(["a", "b", "c"], against=...) without
+# groups, the one-sample tests of statsmodels.stats.multivariate on the covariance matrix of the columns
+COVARIANCE_NULLS = {"no links": ("test_cov_diagonal", "no links between the columns (a diagonal covariance matrix)"),
+                    "same spread and no links": ("test_cov_spherical", "the same spread in every column and no links "
+                                                                       "between them (a spherical covariance matrix)")}
+
+
+def covariance_test(words, columns, against):
+    """compare_spreads_of(columns, against=): statsmodels test_cov_diagonal ("no links"), test_cov_spherical ("same
+    spread and no links"), test_cov_blockdiagonal (a list of lists of columns: no links between the blocks) or test_cov
+    (a grid: the covariance matrix given). The covariance matrix of the rows with a number in every column (ddof=1, as
+    each test asks) and the number of rows go in; the chi-square result comes back as it is."""
+    from statsmodels.stats import multivariate as mv
+
+    from ..numbers.numbers import NumberGrid
+
+    step = "compare_spreads_of"
+    example = ('with sdata.get_example("ability_tests"): table.compare_spreads_of(["x1", "x2", "x3"], '
+               'against="no links")')
+    if len(columns) < 2 or not all(isinstance(c, str) for c in columns) or len(set(columns)) < len(columns):
+        raise SimplydataError("A list in the first place compares the spreads of two or more different number columns "
+                              f"at once.\nFor example, {example}")
+    order = list(columns)
+    if isinstance(against, str):
+        chosen = against.strip().lower()
+        if chosen not in COVARIANCE_NULLS:
+            listed = "; ".join(f'"{k}" ({v[1]})' for k, v in COVARIANCE_NULLS.items())
+            raise SimplydataError(f'against= is what the covariance matrix is compared with: {listed}; a list of lists '
+                                  "of columns (no links between those blocks); or a grid of numbers (that covariance "
+                                  f"matrix). Not {against!r}.\nFor example, {example}")
+        parent, said = COVARIANCE_NULLS[chosen]
+        blocks, null = None, None
+    elif isinstance(against, NumberGrid):
+        parent, said = "test_cov", "the covariance matrix given"
+        null = np.asarray(against._values, dtype=float)
+        if null.shape != (len(columns), len(columns)) or not np.all(np.isfinite(null)):
+            raise SimplydataError(f"against= a grid gives the covariance matrix to compare with: {len(columns)} rows and "
+                                  f"{len(columns)} columns of numbers, in the order of the columns listed (it has "
+                                  f"{' x '.join(str(s) for s in null.shape)}).")
+        blocks = None
+    elif isinstance(against, (list, tuple)) and against and all(isinstance(b, (list, tuple)) for b in against):
+        blocks = [list(b) for b in against]
+        flat = [c for b in blocks for c in b]
+        if sorted(flat, key=str) != sorted(columns, key=str) or len(blocks) < 2 or any(not b for b in blocks):
+            raise SimplydataError("against= a list of lists splits the columns into blocks with no links between them: "
+                                  "two or more blocks that hold each listed column once, for example "
+                                  'compare_spreads_of(["x1", "x2", "x3"], against=[["x1", "x2"], ["x3"]]).')
+        parent, said = "test_cov_blockdiagonal", "no links between the blocks " + " and ".join(
+            "(" + ", ".join(f'"{c}"' for c in b) + ")" for b in blocks)
+        order, null = flat, None
+    else:
+        raise SimplydataError('against= is "no links", "same spread and no links", a list of lists of columns or a grid '
+                              f"of numbers, not {against!r}.\nFor example, {example}")
+    words._need_columns(*order)
+    frame = words._frame
+    for c in order:
+        if not frame.schema[c].is_numeric():
+            raise SimplydataError(f'{step}() needs numbers in "{c}".')
+    Y = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in order])
+    empty = np.isnan(Y).any(axis=1)
+    _skipped_note(int(empty.sum()), order)
+    Y = Y[~empty]
+    if len(Y) <= len(order):
+        raise SimplydataError(f"A test of the covariance matrix of {len(order)} columns needs more rows than columns; "
+                              f"there are {len(Y)} rows with a number in every column.")
+    cov = np.cov(Y, rowvar=False, ddof=1)
+    with np.errstate(all="ignore"):
+        if parent == "test_cov":
+            result = mv.test_cov(cov, len(Y), null)
+        elif parent == "test_cov_blockdiagonal":
+            result = mv.test_cov_blockdiagonal(cov, len(Y), [len(b) for b in blocks])
+        else:
+            result = getattr(mv, parent)(cov, len(Y))
+    statistic, p = float(result.statistic), float(result.pvalue)
+    if not (math.isfinite(statistic) and math.isfinite(p)):
+        raise SimplydataError("statsmodels found no answer: some of the columns can be made exactly from the others "
+                              "(the same thing measured twice), or the grid given cannot be a covariance matrix. Leave "
+                              "one column out, or check the grid.")
+    named = _list_words(_quoted(c) for c in order)
+    print(f"Comparing the covariance matrix of {named} ({len(Y)} rows) with {said}: chi-square = {_num(statistic)}, "
+          f"df = {_whole(result.df)}; {_p_clause(p, 'it truly was so')}.")
+    print(f"Method: statsmodels {parent}() on the covariance matrix of the columns (n - 1), a chi-square "
+          "approximation" + (" (the same test as R psych::cortest.bartlett(), Bartlett's test of sphericity of the "
+                             "correlation matrix)" if parent == "test_cov_diagonal" else
+                             " (R stats::mauchly.test() gives the same statistic as Mauchly's W, with a p-value that "
+                             "adds Box's second-order term)" if parent == "test_cov_spherical" else "") + ".")
+    print("Note: these tests assume bell-shaped values; a small p-value may come from the shape of the values too.")
+    row = {"term": f"against {said}", "statistic name": "chi-square", "statistic": statistic,
+           "degrees of freedom 1": float(result.df), "degrees of freedom 2": math.nan, "p-value": p}
+    return _new_rows_table(words, [row])
+
+
+def hotelling_one(words, columns, values, level=95):
     """compare_average_to(["a", "b"], [60, 5]): the one-sample Hotelling's T-squared test, statsmodels test_mvmean
     (owner's decision 2026-12-02): are the averages of the columns, together, the numbers given?"""
     from statsmodels.stats.multivariate import test_mvmean
@@ -1145,6 +1237,11 @@ def hotelling_one(words, columns, values):
                               "so they cannot be compared together. Leave one out.")
     numbers = [float(v) for v in values]
     result = test_mvmean(Y, numbers)
+    # statsmodels batch 5 (approved by Manish 2026-12-03, 5.6): the interval of each average, statsmodels
+    # confint_mvmean (pointwise, its default; Johnson and Wichern (5-21), the t-interval of each average)
+    from statsmodels.stats.multivariate import confint_mvmean
+
+    lows, highs, _ = confint_mvmean(Y, alpha=1 - level / 100)
     t2, f, p = float(result.t2), float(result.statistic), float(result.pvalue)
     d1, d2 = (float(d) for d in result.df)
     named = _list_words(_quoted(c) for c in columns)
@@ -1156,14 +1253,19 @@ def hotelling_one(words, columns, values):
     print("Hotelling's T-squared is the several-columns version of the t-test's t.")
     print("Method: the one-sample Hotelling's T-squared test, statsmodels test_mvmean(), one test for all the columns "
           "at once (as R DescTools::HotellingsT2Test()). It looks for a difference in any direction.")
+    print(f"The {level:g} % interval of each average: "
+          + _list_words(f'"{c}" {_num(lo)} to {_num(hi)}' for c, lo, hi in zip(columns, lows, highs))
+          + " (statsmodels confint_mvmean(), each on its own, as R t.test(); not a joint region).")
     if p >= 0.05:
         print("A large p-value does not show that the averages are the numbers given, only that the data cannot tell.")
     row = {"test": "one-sample Hotelling's T-squared test",
            "what it compares": f"the averages of {named} against " + ", ".join(f"{v:g}" for v in numbers),
            "statistic name": "Hotelling's T-squared", "statistic": t2, "F": f, "degrees of freedom 1": d1,
            "degrees of freedom 2": d2, "p-value": p}
-    for c, m in zip(columns, Y.mean(axis=0)):
+    for c, m, lo, hi in zip(columns, Y.mean(axis=0), lows, highs):
         row[f"average of {c}"] = float(m)  # [D] the averages compared, for the reader
+        row[f"average of {c} {level:g} % CI low"] = float(lo)
+        row[f"average of {c} {level:g} % CI high"] = float(hi)
     row["rows"] = len(Y)
     return _new_rows_table(words, [row])
 
@@ -1210,7 +1312,7 @@ def canonical_correlation(words, first, second):
     return _new_rows_table(words, rows)
 
 
-def explain_together(words, columns, using):
+def explain_together(words, columns, using, level=95):
     """explain(["a", "b"], using=[...]): a multivariate linear model, statsmodels MultivariateLS (statsmodels batch 1,
     approved by Manish 2026-12-03, 1.13). The model columns are explain()'s own (R model.matrix() with treatment
     contrasts); the effects of each column explained come from MultivariateLS (the same numbers as one least-squares
@@ -1256,7 +1358,7 @@ def explain_together(words, columns, using):
     fit = MultivariateLS(pd.DataFrame(Y, columns=list(columns)), pd.DataFrame(X, columns=labels)).fit()
     params, bse = np.asarray(fit.params), np.asarray(fit.bse)
     tvalues, pvalues = np.asarray(fit.tvalues), np.asarray(fit.pvalues)
-    ends = np.asarray(fit.conf_int(), dtype=float)  # one row per (column explained, term), lower and upper
+    ends = np.asarray(fit.conf_int(alpha=1 - level / 100), dtype=float)  # per (column, term): lower and upper
     low, high = (ends[:, k].reshape(len(columns), X.shape[1]).T for k in (0, 1))
     identity = np.eye(X.shape[1])
     term_names = [" : ".join(term) for term in terms]
@@ -1265,7 +1367,7 @@ def explain_together(words, columns, using):
     for i, c in enumerate(columns):
         for j, label in enumerate(labels):
             rows.append({"column": c, "term": label, "estimate": float(params[j, i]),
-                         "95 % CI low": float(low[j, i]), "95 % CI high": float(high[j, i]),
+                         f"{level:g} % CI low": float(low[j, i]), f"{level:g} % CI high": float(high[j, i]),
                          "standard error": float(bse[j, i]), "statistic name": "t", "statistic": float(tvalues[j, i]),
                          "degrees of freedom": float(fit.df_resid), "p-value": float(pvalues[j, i])})
     together = " and ".join(columns)
@@ -1282,7 +1384,8 @@ def explain_together(words, columns, using):
                      "statistic": value, "degrees of freedom": df1, "p-value": p})
     print("Method: statsmodels MultivariateLS, with Pillai's trace of each term from its mv_test(), each term tested "
           "with all the other terms in the model (as R car::Manova(lm(cbind(...) ~ ...)) when there is no "
-          "interaction); 95 % intervals and t-tests for each effect.")
+          f"interaction); {level:g} % intervals (its conf_int(alpha={1 - level / 100:g})) and t-tests for each "
+          "effect.")
     keys = list(dict.fromkeys(k for r in rows for k in r))
     data_out = {k: [r.get(k, math.nan) for r in rows] for k in keys}
     return words._new_table(nw.from_dict(data_out, backend=words._frame.implementation))
@@ -1529,3 +1632,285 @@ class CheckingMoreWords:
             row["note"] = LEVELS_WARNING
             rows.append(row)
         return _new_rows_table(self, rows)
+
+
+# statsmodels batch 2 (approved by Manish 2026-12-03, 2.0 to 2.7): the tests of a least-squares model that become
+# rows of check_model_of(show="numbers"). Each row: (check, value, df, p-value, meaning). The tests that need time
+# order run only with sorted_by=. Every number is the statsmodels function's own (statsmodels.stats.diagnostic).
+def model_order(table, model, sorted_by):
+    """The rows of the model in sorted_by= order (numbers or dates; no empty cell and no two rows alike, as the
+    other sorted_by= words). Gives back (positions in the model's rows, the sorted values)."""
+    if not isinstance(sorted_by, str):
+        raise SimplydataError("check_model_of() needs sorted_by= as one column name in quotes, for example "
+                              'table.check_model_of("sales", using=["price"], sorted_by="week").')
+    table._need_columns(sorted_by)
+    dtype = table._frame.schema[sorted_by]
+    if not (dtype.is_numeric() or dtype.is_temporal()):
+        raise SimplydataError(f'sorted_by="{sorted_by}" should hold numbers or dates (make dates first: '
+                              f'table.turn_into_dates("{sorted_by}")).')
+    missing = np.asarray(table._frame[sorted_by].is_null().to_numpy(), dtype=bool)[model["keep"]]
+    if missing.any():
+        raise SimplydataError(f'"{sorted_by}" has empty cells in the rows of the model, so the order of those rows is '
+                              "not known. Fill or remove them first.")
+    raw = table._frame[sorted_by].to_numpy()[model["keep"]]
+    values = np.asarray(raw, dtype="datetime64[ns]" if dtype.is_temporal() else float)
+    order = np.argsort(values, kind="stable")
+    keys = values[order].astype("int64") if dtype.is_temporal() else values[order]
+    if (np.diff(keys) == 0).any():
+        raise SimplydataError(f'Some rows have the same "{sorted_by}", so the order is not clear. Summarise them '
+                              "first, for example with table.find_average_of(..., for_each_group_in=...).")
+    return order, raw[order]
+
+
+def regression_checks(model, order=None, rows_back=None):
+    """Durbin-Watson, Goldfeld-Quandt, White's specification test and the tests of a straight line, always; with an
+    order (sorted_by=) also Breusch-Godfrey, the residuals' own lags, ARCH, the OLS-CUSUM and Hansen's tests, and
+    the recursive CUSUM for the picture. Rows in table order unless order is given."""
+    import warnings
+
+    from statsmodels.regression.linear_model import OLS
+    from statsmodels.stats import diagnostic
+    from statsmodels.stats.stattools import durbin_watson
+
+    timed = order is not None
+    positions = order if timed else np.arange(model["n"])
+    y = np.asarray(model["y"], dtype=float)[positions]
+    X = np.asarray(model["X"], dtype=float)[positions]
+    fit = OLS(y, X).fit()
+    resid = np.asarray(fit.resid)
+    rows, left_out, nan = [], [], math.nan
+    lag = rows_back
+
+    def run(name, job):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                rows.append((name,) + job())
+        except (ValueError, IndexError, ZeroDivisionError, np.linalg.LinAlgError):
+            left_out.append(name)
+
+    run("Durbin-Watson statistic", lambda: (float(durbin_watson(resid)), nan, nan,
+                                            "are next-door residuals alike? (2 means not at all, towards 0 alike, "
+                                            "towards 4 opposite; no p-value)"))
+    if timed:
+        def breusch_godfrey():
+            lm, p, _, _, store = diagnostic.acorr_breusch_godfrey(fit, nlags=lag, store=True)
+            return float(lm), float(store.usedlag), float(p), (
+                f"are residuals up to {store.usedlag} rows apart alike?")
+
+        def own_lags():
+            lm, p, _, _, store = diagnostic.acorr_lm(resid, nlags=lag, store=True)
+            return float(lm), float(store.usedlag), float(p), (
+                f"the same question from the residuals' own {store.usedlag} earlier values alone")
+
+        run("Breusch-Godfrey test (chi-square)", breusch_godfrey)
+        run("Lagrange multiplier test for autocorrelation (chi-square)", own_lags)
+
+    def goldfeld_quandt():
+        f, p, _, store = diagnostic.het_goldfeldquandt(y, X, store=True)
+        return float(f), float(store.df_fval[0]), float(p), "is the spread bigger in the second half of the rows?"
+
+    run("Goldfeld-Quandt test (F)", goldfeld_quandt)
+    if timed:
+        def arch():
+            lm, p, _, _, store = diagnostic.het_arch(resid, nlags=lag, store=True)
+            return float(lm), float(store.usedlag), float(p), "does the spread come in bursts over time?"
+
+        run("ARCH test (chi-square)", arch)
+
+    def white():
+        statistic, p, df = diagnostic.spec_white(resid, X)
+        return float(statistic), float(df), float(p), "is the model's form or spread wrong?"
+
+    def reset():
+        found = diagnostic.linear_reset(fit, power=3, use_f=True)  # as R lmtest::resettest() (type = "fitted")
+        return float(np.squeeze(found.fvalue)), float(found.df_num), float(found.pvalue), (
+            "does a straight line fit? (adds the squares and cubes of the fitted values)")
+
+    def harvey_collier():
+        found = diagnostic.linear_harvey_collier(fit)
+        return float(found.statistic), float(getattr(found, "df", nan)), float(found.pvalue), (
+            "does a straight line fit? (the recursive residuals should average 0)")
+
+    def rainbow():
+        f, p = diagnostic.linear_rainbow(fit)
+        return float(f), nan, float(p), "does a straight line fit? (the middle half of the rows against all of them)"
+
+    def linear_lm():
+        lm, p, _ = diagnostic.linear_lm(resid, X)
+        return float(lm), nan, float(p), "does a straight line fit? (adds the squares of the columns)"
+
+    run("White's specification test (chi-square)", white)
+    run("RESET test (F)", reset)
+    run("Harvey-Collier test (t)", harvey_collier)
+    run("Rainbow test (F)", rainbow)
+    run("Lagrange multiplier test of linearity (chi-square)", linear_lm)
+    cusum = None
+    if timed:
+        def ols_cusum():
+            statistic, p, _ = diagnostic.breaks_cusumolsresid(resid, ddof=X.shape[1])
+            return float(statistic), nan, float(p), "do the effects stay the same over time?"
+
+        def hansen():
+            statistic, _ = diagnostic.breaks_hansen(fit)
+            return float(statistic), float(X.shape[1] + 1), nan, (
+                "do the effects and the spread stay the same over time? (statsmodels gives no p-value; compare with "
+                "Hansen's 1992 table for this many values)")
+
+        run("OLS-CUSUM test (sup |B|)", ols_cusum)
+        run("Hansen's test (L)", hansen)
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                found = diagnostic.recursive_olsresiduals(fit)
+            # rcusum starts one row before rcusumci (at the first row the start fits exactly)
+            cusum = dict(cusum=np.asarray(found[5])[1:], bounds=np.asarray(found[6]), skip=X.shape[1])
+        except (ValueError, np.linalg.LinAlgError):
+            left_out.append("recursive CUSUM")
+    return dict(rows=rows, left_out=left_out, cusum=cusum)
+
+
+def print_regression_checks(found, sorted_by):
+    """Under the pictures: only the further checks that flag a problem (p below 0.05) are named."""
+    rows = found["rows"]
+    flagged = [r for r in rows if not math.isnan(r[3]) and r[3] < 0.05]
+    order = f'rows in "{sorted_by}" order' if sorted_by else "rows in table order; sorted_by= adds the tests of time order"
+    if flagged:
+        print(f"Further checks ({order}) that flag a problem (p below 0.05); show=\"numbers\" gives all {len(rows)}:")
+        for check, value, _, p, meaning in flagged:
+            print(f"  {check}: {meaning} {_p_clause(p, 'all were fine')}.")
+    else:
+        print(f"None of the {len(rows)} further checks ({order}) flags a problem (p below 0.05); show=\"numbers\" "
+              "gives them, with the Durbin-Watson statistic.")
+    if found["left_out"]:
+        print(f"Note: {_list_words(found['left_out'])} left out: too few rows for {'it' if len(found['left_out']) == 1 else 'them'}.")
+    print("Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, "
+          "linear_harvey_collier, linear_rainbow, linear_lm" + (", acorr_breusch_godfrey, acorr_lm, het_arch, "
+                                                                "breaks_cusumolsresid, breaks_hansen and "
+                                                                "recursive_olsresiduals)" if sorted_by else ")")
+          + "; R lmtest gives the same numbers for most of them.")
+
+
+def cusum_chart(found, sorted_by, times):
+    """The recursive CUSUM picture: the line should stay between the 95 % bounds (statsmodels
+    recursive_olsresiduals)."""
+    import pandas as pd
+
+    from ..chart import chart as make_chart
+
+    data = found["cusum"]
+    x = list(times[data["skip"]:])
+    count = len(data["cusum"])
+    frame = pd.DataFrame({sorted_by: x * 3,
+                          "recursive CUSUM": np.concatenate([data["cusum"], data["bounds"][0], data["bounds"][1]]),
+                          "line": ["CUSUM"] * count + ["lower 95 % bound"] * count + ["upper 95 % bound"] * count})
+    return (make_chart(frame).draw_lines(x=sorted_by, y="recursive CUSUM", colour="line")
+            .write_title_on_top("Recursive CUSUM"))
+
+
+def _ardl_search_limit(n):
+    """statsmodels' own largest rows back when it chooses (VAR.fit, adfuller): round(12 (n / 100) ^ (1 / 4))."""
+    return int(round(12 * (n / 100.0) ** 0.25))
+
+
+def explain_over_time(words, column, using, sorted_by, rows_back, show):
+    """explain(column, using=, sorted_by=, rows_back=): the autoregressive distributed lag model, statsmodels
+    ARDL(column, rows_back, using, rows_back) with its defaults (a constant), the rows in sorted_by order
+    (statsmodels batch 3, approved by Manish 2026-12-03, 3.6). rows_back="automatic": ardl_select_order(ic="aic"),
+    up to statsmodels' own round(12 (n / 100) ^ (1 / 4)) rows back. show="long run": the error-correction form,
+    statsmodels UECM of the same orders, its long-run relation (ci_params) and the bounds test (case 3: a constant,
+    no trend)."""
+    import pandas as pd
+    from statsmodels.tsa.api import ARDL, UECM
+    from statsmodels.tsa.ardl import ardl_select_order
+
+    from .._time_axis import need_filled, need_regular, series_of
+
+    example = 'table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)'
+    if show not in (None, "long run"):
+        raise SimplydataError('With sorted_by= and rows_back=, show= is "long run" (the error-correction form and the '
+                              f'bounds test), or left out.\nFor example:  {example[:-1]}, show="long run")')
+    using = [using] if isinstance(using, str) else list(using) if isinstance(using, (list, tuple)) else None
+    if not using or not all(isinstance(c, str) for c in using) or column in using:
+        raise SimplydataError(f"using= names the other columns whose past helps explain {column}.\nFor example:  "
+                              f"{example}")
+    if isinstance(rows_back, str) and rows_back.strip().lower() in ("automatic", "auto"):
+        rows_back = "automatic"
+    elif isinstance(rows_back, bool) or not isinstance(rows_back, (int, np.integer)) or rows_back < 1:
+        raise SimplydataError('rows_back= is a whole number of rows (at least 1), or "automatic" (chosen by AIC).\n'
+                              f"For example:  {example}")
+    blocks = {}
+    for name in [column, *using]:
+        one = series_of(words, name, sorted_by, None, "explain", example)[0]
+        need_filled(one, name, "explain", sorted_by)
+        need_regular(one, "explain", sorted_by)
+        blocks[name] = np.asarray(one.values, dtype=float)
+    frame = pd.DataFrame(blocks)
+    y, x = frame[column], frame[using]
+    n = len(frame)
+    if rows_back == "automatic":
+        limit = _ardl_search_limit(n)
+        found = ardl_select_order(y, limit, x, limit, ic="aic")
+        model = found.model
+        lags = max(found.ar_lags) if found.ar_lags else 0
+        orders = {c: max(found.dl_lags[c]) if found.dl_lags.get(c) else None for c in using}
+        print(f"AIC chose {lags} rows back of {_quoted(column)} and "
+              + ", ".join(f"{o} of {_quoted(c)}" if o is not None else f"none of {_quoted(c)}"
+                          for c, o in orders.items())
+              + f" (statsmodels ardl_select_order(ic=\"aic\"), up to {limit} rows back).")
+    else:
+        lags, orders = int(rows_back), {c: int(rows_back) for c in using}
+        model = ARDL(y, lags, x, orders)
+    if show == "long run":
+        if lags < 1:
+            raise SimplydataError(f'show="long run" needs at least 1 row back of {_quoted(column)}.')
+        try:
+            fit = UECM.from_ardl(model).fit()  # statsmodels' own error-correction form of the same ARDL model
+        except ValueError as said:
+            raise SimplydataError(f'show="long run" needs each column at least 1 row back; statsmodels UECM says: '
+                                  f"{said}") from None
+        params, bse, pvalues = fit.ci_params, fit.ci_bse, fit.ci_pvalues
+        ends = fit.ci_conf_int()
+        rows = []
+        for term in params.index:
+            rows.append({"term": f"{term} (long-run relation)", "estimate": float(params[term]),
+                         "95 % CI low": float(ends.loc[term].iloc[0]), "95 % CI high": float(ends.loc[term].iloc[1]),
+                         "standard error": float(bse[term]), "statistic name": None, "statistic": math.nan,
+                         "degrees of freedom": math.nan, "p-value": float(pvalues[term])})
+        bounds = fit.bounds_test(case=3)
+        for which, p in (("if every column is steady", bounds.pvalue["lower"]),
+                         ("if every column wanders", bounds.pvalue["upper"])):
+            rows.append({"term": f"bounds test, {which}", "estimate": math.nan, "95 % CI low": math.nan,
+                         "95 % CI high": math.nan, "standard error": math.nan, "statistic name": "F",
+                         "statistic": float(bounds.statistic), "degrees of freedom": math.nan, "p-value": float(p)})
+        effects = ", ".join(f"{_num(-float(params[c]))} for each 1 of {_quoted(c)}" for c in using)
+        print(f"In the long run {_quoted(column)} moves by {effects} (statsmodels UECM ci_params: the relation "
+              f"{column} + ({_num(float(params[using[0]]))}) {using[0]}{' + ...' if len(using) > 1 else ''} + "
+              f"({_num(float(params['const']))}) stays steady, so each effect is minus its number in the table).")
+        lower, upper = (float(bounds.pvalue[k]) for k in ("lower", "upper"))
+        print(f"Bounds test of a long-run link (Pesaran, Shin and Smith): F = {_num(float(bounds.statistic))}, "
+              f"{_p_shown(lower)} if every column is steady and {_p_shown(upper)} if every column wanders; "
+              + ("a small p-value in both says there is a long-run link." if upper < 0.05 else
+                 "no clear long-run link in both cases." if lower >= 0.05 else
+                 "the answer depends on whether the columns wander."))
+        print("Method: statsmodels UECM (the error-correction form of the ARDL model, the same rows back) with its "
+              "long-run relation ci_params, ci_bse and ci_pvalues, and bounds_test(case=3) (a constant, no trend).")
+    else:
+        fit = model.fit()
+        ends = fit.conf_int()
+        rows = [{"term": str(term), "estimate": float(fit.params[term]), "95 % CI low": float(ends.loc[term, 0]),
+                 "95 % CI high": float(ends.loc[term, 1]), "standard error": float(fit.bse[term]),
+                 "statistic name": "t", "statistic": float(fit.tvalues[term]), "degrees of freedom": float(fit.df_resid),
+                 "p-value": float(fit.pvalues[term])} for term in fit.params.index]
+        print(f"Explaining {_quoted(column)} from its own last {lags} rows and "
+              + ", ".join(f"{_quoted(c)} now and its last {o} rows" if o is not None else f"not {_quoted(c)}"
+                          for c, o in orders.items())
+              + f", in order of {sorted_by} ({int(fit.nobs)} rows used): an autoregressive distributed lag model. "
+              "Each term is named as statsmodels names it: signal.L1 is signal one row back.".replace(
+                  "signal.L1 is signal", f"{column}.L1 is {column}"))
+        order_words = list(orders.values()) if len(orders) > 1 else orders[using[0]]
+        print(f"Method: statsmodels ARDL({column}, {lags}, {', '.join(using)}, {order_words}) with a constant, least "
+              "squares; 95 % intervals and t-tests for each effect. show=\"long run\" gives the long-run effects.")
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    return words._new_table(nw.from_dict({k: [r.get(k) for r in rows] for k in keys},
+                                         backend=words._frame.implementation))

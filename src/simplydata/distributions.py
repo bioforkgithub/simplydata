@@ -2083,11 +2083,11 @@ class KernelDensity(Distribution):
     """The kernel density of some numbers: a smooth curve made of a small bell curve (a Gaussian kernel) on
     each value, as R density(x). table.fit_distribution_to("marks", "kernel density")"""
 
-    def __init__(self, values, column=None, backend=None):
+    def __init__(self, values, column=None, backend=None, bandwidth=None):
         from statsmodels.nonparametric.bandwidths import bw_silverman
 
         x = np.asarray(values, dtype=float)
-        bandwidth = float(bw_silverman(x))
+        bandwidth = float(bw_silverman(x)) if bandwidth is None else float(bandwidth)  # smoothness= (statsmodels batch 5)
         kde = _st().gaussian_kde(x, bw_method=bandwidth / float(np.std(x, ddof=1)))
         object.__setattr__(self, "_family", "kernel density")
         object.__setattr__(self, "_params", {"bandwidth": bandwidth})
@@ -2141,7 +2141,13 @@ class KernelDensity(Distribution):
         return self._table(row)
 
 
-def _fit_kernel(values, say=False, column=None, backend=None):
+def _fit_kernel(values, say=False, column=None, backend=None, smoothness=None, window_shape=None):
+    """The kernel density of one column. smoothness= a number is the bandwidth (statsmodels batch 5, 5.3); window_shape=
+    "gamma" (5.4) gives the gamma kernel of statsmodels pdf_kernel_asym, for values of 0 or more."""
+    if window_shape is not None:
+        from ._kernel_densities import fit_gamma_kernel
+
+        return fit_gamma_kernel(values, smoothness, window_shape, say=say, column=column, backend=backend)
     x = np.asarray(values, dtype=float).ravel()
     x = x[~np.isnan(x)]
     what = f'"{column}"' if column else "the numbers"
@@ -2151,28 +2157,43 @@ def _fit_kernel(values, say=False, column=None, backend=None):
         raise SimplydataError(f"{what[0].upper()}{what[1:]} has infinite values, which no density can follow.")
     if np.ptp(x) == 0:
         raise SimplydataError(f"Every value of {what} is the same, so there is no spread to follow.")
-    dist = KernelDensity(x, column=column, backend=backend)
+    if smoothness is not None:
+        from ._kernel_densities import read_bandwidths
+
+        smoothness = read_bandwidths(smoothness, 1, "table.fit_distribution_to(\"marks\", \"kernel density\", "
+                                                   "smoothness=4)")[0]
+    dist = KernelDensity(x, column=column, backend=backend, bandwidth=smoothness)
     if say:
         bandwidth = _say(dist._params["bandwidth"])
         print(f"The kernel density of {what} ({len(x)} values): a smooth curve with a small bell curve on each value "
               f"(Gaussian kernel), bandwidth {bandwidth}. Ask it chances and percentiles like any distribution.")
-        print(f"Method: SciPy gaussian_kde with Silverman's rule of thumb for the bandwidth (statsmodels "
-              f"bw_silverman: 0.9 x the smaller of the standard deviation and the IQR / 1.349, x n^(-1/5)), as R "
-              f"density(x), whose bw.nrd0 divides the IQR by 1.34; R: density(x, bw = {bandwidth}).")
+        if smoothness is None:
+            print(f"Method: SciPy gaussian_kde with Silverman's rule of thumb for the bandwidth (statsmodels "
+                  f"bw_silverman: 0.9 x the smaller of the standard deviation and the IQR / 1.349, x n^(-1/5)), as R "
+                  f"density(x), whose bw.nrd0 divides the IQR by 1.34; R: density(x, bw = {bandwidth}).")
+        else:
+            print(f"Method: SciPy gaussian_kde with the bandwidth given (smoothness={bandwidth}, the standard deviation "
+                  f"of each small bell curve), as R density(x, bw = {bandwidth}).")
     return dist
 
 
-def fit(values, name="normal", fixed=None, say=False, column=None, backend=None) -> Distribution:
+def fit(values, name="normal", fixed=None, say=False, column=None, backend=None, smoothness=None,
+        window_shape=None) -> Distribution:
     """Fit a distribution to numbers by maximum likelihood; gives back the fitted Distribution.
 
     For other parts of simplydata (chart.fit_distribution) and for the table and numbers
     words. say=True prints the two sentences that table.fit_distribution_to prints.
-    name="kernel density" gives the kernel density instead (no fit by maximum likelihood).
+    name="kernel density" gives the kernel density instead (no fit by maximum likelihood); smoothness= and window_shape=
+    (statsmodels batch 5) go with it.
     """
     if _is_kernel(name):
         if fixed is not None:
             raise SimplydataError("fixed= holds a parameter of a fitted distribution; a kernel density has none.")
-        return _fit_kernel(values, say=say, column=column, backend=backend)
+        return _fit_kernel(values, say=say, column=column, backend=backend, smoothness=smoothness,
+                           window_shape=window_shape)
+    if smoothness is not None or window_shape is not None:
+        raise SimplydataError('smoothness= and window_shape= shape a kernel density, so they go with "kernel density": '
+                              'table.fit_distribution_to("marks", "kernel density", smoothness=4).')
     family = _find_family(name, "fit_distribution")
     if isinstance(family, Distribution):
         family = family._family

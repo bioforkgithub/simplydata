@@ -321,15 +321,19 @@ def test_fleiss_kappa_points_to_three_or_more_raters(name, capsys):
     assert frame(result).iloc[0]["estimate"] == pytest.approx(fleiss_kappa(aggregate_raters(raters.values)[0]), rel=1e-9)
 
 
-def test_sarimax_says_forecast_takes_no_outside_columns(capsys):
+def test_sarimax_points_to_forecast_with_outside_columns(capsys):
+    # statsmodels batch 3 (approved by Manish 2026-12-03, 3.3): forecast takes outside columns now, using= (the exog=
+    # of SARIMAX); before, the pointer said "forecast takes no outside columns" and handed over to sm.tsa.SARIMAX
     text = said("SARIMAX", capsys)
-    assert "forecast takes no outside columns" in text and "sm.tsa.SARIMAX(" in text and "exog=" in text, text
+    assert "forecast takes no outside columns" not in text, text
+    assert text.split("In simplydata this is ")[1].startswith("table.forecast("), text
+    assert 'using=["vibration"]' in text and "SARIMAX(exog=)" in text, text
 
 
-def test_sarimax_pointer_runs_the_seasonal_arima(needs_r):
-    result, _ = run(calls(pointer("table", "SARIMAX"))[0], sdata.get_example("visitors"))
+def test_sarimax_pointer_runs_the_arima_with_an_outside_column(needs_r):
+    result, _ = run(calls(pointer("table", "SARIMAX"))[0], sdata.get_example("sensor"))
     got = frame(result)
-    assert set(got["method"]) == {"arima"} and got["forecast"].notna().all()
+    assert set(got["method"]) == {"arima"} and got["forecast"].notna().all() and len(got) == 12
 
 
 def test_plot_regress_exog_hands_over_to_statsmodels(capsys):
@@ -367,20 +371,30 @@ def test_pacf_names_point_to_the_partial_autocorrelation(capsys):
     assert 'show="partial"' in said("plot_pacf", capsys)
 
 
-@pytest.mark.parametrize("name", ["ets", "stlf", "thetaf", "tbats"])
+@pytest.mark.parametrize("name", ["thetaf", "tbats"])
 def test_r_forecast_names_never_claim_forecast_offers_them(name, capsys):
     text = said(name, capsys)
-    assert "simplydata's forecast offers none of them" in text and "tbats() has no statsmodels version" in text, text
+    assert "simplydata's forecast does not offer it" in text and "tbats() has no statsmodels version" in text, text
     assert not text.split("In simplydata this is ")[1].startswith("table.forecast("), text
+
+
+@pytest.mark.parametrize("name, option", [("ets", 'trend="automatic", season="automatic"'),
+                                          ("stlf", 'test_method="season removed first"')])
+def test_ets_and_stlf_point_to_the_forecast_that_runs_them(name, option, capsys):
+    # statsmodels batch 3 (approved by Manish 2026-12-03, 3.1 and 3.2): forecast runs R forecast::ets and stlf now;
+    # before, their pointer handed over to statsmodels ETSModel and STLForecast
+    text = said(name, capsys)
+    assert text.split("In simplydata this is ")[1].startswith("table.forecast("), text
+    assert option in text and f"forecast::{name}" in text, text
 
 
 def test_r_forecast_hand_over_calls_run():
     df = sdata.get_example("visitors").as_pandas()
     df = df[df.museum == df.museum.iloc[0]].assign(month=lambda d: pd.to_datetime(d.month)).set_index("month")
     df.index.freq = "MS"
-    written = pointer("table", "ets")
+    written = pointer("table", "thetaf")
     found = re.findall(r"(statsmodels\.tsa\.[\w.]+\(.*?\)\.fit\(\)\.forecast\(12\))", written)
-    assert len(found) == 3, found
+    assert len(found) == 1, found  # ThetaModel; ets() and stlf() are table.forecast now (statsmodels batch 3)
     scope = {"statsmodels": importlib.import_module("statsmodels"), "sm": sm, "df": df}
     for module in ("statsmodels.tsa.exponential_smoothing.ets", "statsmodels.tsa.forecasting.stl",
                    "statsmodels.tsa.forecasting.theta", "statsmodels.tsa.arima.model"):

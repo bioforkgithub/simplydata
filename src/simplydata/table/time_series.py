@@ -37,8 +37,13 @@ EXAMPLE = 'table.check_steady_over_time("signal", sorted_by="time")'
 AROUND = {"level": "Level", "straight line": "Trend"}
 QUESTION = {"level": "one level", "straight line": "a straight line"}
 GROUPS_NOTED = 5  # find_trend_of: notes on correlated readings for at most this many groups
-TESTS = ("both", "adf", "kpss")
-TEST_ALIASES = {"augmented dickey-fuller": "adf", "dickey-fuller": "adf", "adf.test": "adf", "kpss.test": "kpss"}
+TESTS = ("both", "adf", "kpss", "one break", "range", "leybourne")
+TEST_ALIASES = {"augmented dickey-fuller": "adf", "dickey-fuller": "adf", "adf.test": "adf", "kpss.test": "kpss",
+                # statsmodels batch 3 (approved by Manish 2026-12-03, 3.5): the field names are accepted, not taught
+                "with one break": "one break", "zivot-andrews": "one break", "zivot andrews": "one break",
+                "zivot_andrews": "one break", "range unit root": "range", "range_unit_root_test": "range",
+                "rur": "range"}
+STATSMODELS_TESTS = ("one break", "range", "leybourne")  # statsmodels batch 3: run in statsmodels, no R
 
 _R_CODE = """
 caught <- character(0)
@@ -84,6 +89,93 @@ def _p_bounded(p, flag) -> str:
     if flag == "above":
         return f"p above {p:g}"
     return _p_shown(p)
+
+
+ZA_REGRESSION = {"level": "c", "straight line": "ct"}
+STATSMODELS_SAYS = {
+    "one break": 'Zivot-Andrews test, statsmodels zivot_andrews(x, regression="{regression}") with its defaults (rows back '
+                 "chosen by AIC, the break searched over the middle 70 % of the readings): an augmented Dickey-Fuller "
+                 'test that allows one jump (regression="c": in the level; "ct": in the level and the slope) at the place '
+                 "that speaks most for steadiness; p-value read from Zivot and Andrews' simulated table",
+    "range": "range unit-root test, statsmodels range_unit_root_test(x): it counts how often a reading is a new "
+             "highest or lowest so far (Aparicio, Escribano and Sipols 2006), with no rows back; a column that wanders "
+             "keeps setting new records. The p-value is read from their table, which only holds 0.01, 0.025, 0.05, "
+             "0.10, 0.90 and 0.95",
+    "leybourne": 'Leybourne-McCabe test, statsmodels leybourne(x, regression="{regression}") with its defaults (the '
+                 "rows back of its ARIMA chosen by AIC): a KPSS-type test that starts from \"steady\" and allows the "
+                 "readings to depend on earlier ones; p-value read from the simulated table",
+}
+STATSMODELS_TEST_NAMES = {"one break": "Zivot-Andrews (one break)", "range": "range unit-root",
+                          "leybourne": "Leybourne-McCabe"}
+
+
+def _edge(p, percents):
+    """'below' or 'above' when a p-value read from a table by np.interp sits at the end of that table (the true
+    p-value lies past it), else 'exact'."""
+    low, high = float(np.min(percents)) / 100.0, float(np.max(percents)) / 100.0
+    return "below" if p <= low else "above" if p >= high else "exact"
+
+
+def _statsmodels_steady(one, column, test, around, sorted_by, frame):
+    """check_steady_over_time(test_method="one break" | "range" | "leybourne"): statsmodels zivot_andrews,
+    range_unit_root_test and leybourne with their defaults (statsmodels batch 3, 3.5). One result row, in the columns
+    of the ADF and KPSS rows."""
+    import warnings
+
+    x = np.asarray(one.values, dtype=float)
+    regression = ZA_REGRESSION[around]
+    where = ""
+    if test == "one break":
+        from statsmodels.tsa.stattools import zivot_andrews
+        from statsmodels.tsa.stattools._stattools import ZivotAndrewsUnitRoot
+
+        statistic, p, _, lags, place = zivot_andrews(x, regression=regression)
+        flag = _edge(p, ZivotAndrewsUnitRoot()._za_critical_values[regression][:, 0])
+        steady, starts = p < 0.05, "it wanders (unit root)"
+        if sorted_by is not None:
+            raw = frame[sorted_by].to_numpy()
+            where = f" The break is placed at {sorted_by} {_shown_value(raw[one.rows[int(place)]])}."
+        else:
+            where = f" The break is placed at reading {int(place)} (counting from 0)."
+    elif test == "range":
+        from statsmodels.tsa.stattools import range_unit_root_test
+
+        with warnings.catch_warnings():  # its table-edge warning is turned into "p-value is" below
+            warnings.simplefilter("ignore")
+            statistic, p, _ = range_unit_root_test(x, result_object=False)
+        # the table holds the lower-tail chances 0.01 ... 0.95: at 0.01 the statistic lies below the 1 % value (p
+        # smaller), at 0.95 above the 95 % value (p larger); statsmodels' own warning text names the two ends the other
+        # way round
+        flag = "below" if p <= 0.01 else "above" if p >= 0.95 else "exact"
+        lags, steady, starts = math.nan, p < 0.05, "it wanders (unit root)"
+    else:
+        from statsmodels.tsa import _leybourne
+        from statsmodels.tsa.stattools import leybourne
+
+        statistic, p, lags, _ = leybourne(x, regression=regression)
+        flag = _edge(p, getattr(_leybourne, regression)[:, 0])
+        steady, starts = p >= 0.05, f"steady around {QUESTION[around]}"
+    what = f'"{column}"' + (f" for {one.label}" if one.label else "")
+    name = STATSMODELS_TEST_NAMES[test].replace(" (one break)", "")
+    if test == "leybourne":
+        reading = "wanders" if not steady else "could well be steady"
+        print(f"{what} {reading} ({name}, {_p_bounded(p, flag)}).")
+    else:
+        reading = "steady" if steady else "could easily wander"
+        said = "looks steady" if steady else f"may wander: the {name} test cannot show it is steady"
+        print(f"{what} {said} ({name}, {_p_bounded(p, flag)}).{where if test == 'one break' else ''}")
+    return {"test": STATSMODELS_TEST_NAMES[test], "starting assumption": starts, "question": f"steady around {QUESTION[around]}?",
+            "statistic": float(statistic), "rows back": float(lags), "p-value": float(p), "p-value is": flag,
+            "reading": reading}
+
+
+def _shown_value(value):
+    import pandas as pd
+
+    if isinstance(value, (np.datetime64, pd.Timestamp)):
+        stamp = pd.Timestamp(value)
+        return stamp.strftime("%Y-%m-%d") if stamp == stamp.normalize() else str(stamp)
+    return str(value.item() if hasattr(value, "item") else value)
 
 
 class TimeSeriesWords:
@@ -174,20 +266,32 @@ class TimeSeriesWords:
         columns that each wander, wander together (cointegration): the Engle-Granger test of statsmodels
         coint(first column, the others, trend="c"; around="straight line" gives trend="ct"), which starts from
         "they wander apart", so a small p-value says they wander together (MacKinnon's p-value). It needs no R.
+        for_each_group_in= tests each group on its own rows, one row per group.
+        Three more tests run in statsmodels, with no R: test_method="one break" (Zivot-Andrews, statsmodels
+        zivot_andrews: an ADF test that allows one jump, in the level, or with around="straight line" in the level
+        and the slope; the printout says where the jump is), "range" (the range unit-root test, statsmodels
+        range_unit_root_test: a column that wanders keeps setting new highs and lows; around="level" only) and
+        "leybourne" (Leybourne-McCabe, statsmodels leybourne: a KPSS-type test that starts from "steady" and allows
+        the readings to depend on earlier ones). Each gives one row, in the same columns.
         """
         step_name = "check_steady_over_time"
         if isinstance(column, (list, tuple)):  # statsmodels batch 1 (approved by Manish 2026-12-03, 1.14)
-            if test_method != "both" or for_each_group_in is not None:
+            if test_method != "both":
                 raise SimplydataError("A list of columns runs the Engle-Granger test of whether they wander together "
-                                      "(statsmodels coint), one test for the whole table; leave out test_method= and "
-                                      "for_each_group_in=.")
-            return self._wander_together(step_name, list(column), sorted_by, around)
+                                      "(statsmodels coint), one test for the whole table or for each group of "
+                                      "for_each_group_in=; leave out test_method=.\nFor example, "
+                                      'table.check_steady_over_time(["price_a", "price_b"], sorted_by="day")')
+            return self._wander_together(step_name, list(column), sorted_by, around, for_each_group_in)
         self._need_name(step_name, "the column", column, EXAMPLE)
         if around not in AROUND:
             raise choice_error(step_name, "around", around, list(AROUND))
         test = TEST_ALIASES.get(test_method.strip().lower(), test_method.strip().lower()) if isinstance(test_method, str) else test_method
         if test not in TESTS:
             raise choice_error(step_name, "test_method", test_method, list(TESTS))
+        if test == "range" and around != "level":
+            raise SimplydataError('test_method="range" (the range unit-root test, statsmodels range_unit_root_test) has '
+                                  "no straight-line form: it counts the new highs and lows. Leave out around=, or use "
+                                  'test_method="one break" or "leybourne" with around="straight line".')
         series = series_of(self, column, sorted_by, for_each_group_in, step_name, EXAMPLE)
         groups = self._group_columns(step_name, for_each_group_in, [column]) if for_each_group_in is not None else []
         from .._r import r_call
@@ -204,6 +308,10 @@ class TimeSeriesWords:
                 raise SimplydataError(f'{step_name}() needs readings that change: every value of "{column}"{where} is '
                                       "the same, so there is no wandering to test (the column is as steady as it "
                                       "can be).")
+            if test in STATSMODELS_TESTS:  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.5)
+                row = _statsmodels_steady(one, column, test, around, sorted_by, self._frame)
+                rows.append({**({", ".join(groups): one.label} if groups else {}), **row})
+                continue
             run_adf = test in ("both", "adf")
             out = r_call(_R_CODE.replace("NULL_KIND", f'"{AROUND[around]}"').replace("RUN_ADF",
                                                                                      "TRUE" if run_adf else "FALSE"),
@@ -257,6 +365,11 @@ class TimeSeriesWords:
                     "statistic": float(got[f"{kind}_stat"]), "rows back": float(got[f"{kind}_lag"]),
                     "p-value": float(got[f"{kind}_p"]), "p-value is": got[f"{kind}_flag"], "reading": reading})
                 rows.append(row)
+        if test in STATSMODELS_TESTS:
+            print(f"Question: does it stay steady around {QUESTION[around]}?")
+            print("Method: " + STATSMODELS_SAYS[test].format(regression=ZA_REGRESSION[around]) + " (run in statsmodels).")
+            data = {key: [r[key] for r in rows] for key in rows[0]}
+            return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
         null = f'"{AROUND[around]}"'
         print(f"Question: does it stay steady around {QUESTION[around]}?" + (" Both tests ask it." if test == "both"
                                                                               else ""))
@@ -276,31 +389,65 @@ class TimeSeriesWords:
         data = {key: [r[key] for r in rows] for key in rows[0]}
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
-    def _wander_together(self, step_name, columns, sorted_by, around):
+    def _wander_together(self, step_name, columns, sorted_by, around, for_each_group_in=None):
         """check_steady_over_time([a, b, ...]): the Engle-Granger cointegration test, statsmodels coint with its
         defaults (autolag="aic"), the first column on the others; trend="c" around a level, "ct" around a straight
-        line (statsmodels batch 1, 1.14)."""
-        import warnings
-
-        from statsmodels.tsa.stattools import coint
-
+        line (statsmodels batch 1, 1.14). for_each_group_in= runs it on each group's rows, as the one-column form
+        does, one row per group with the group column first (coordinator's decision 2026-12-03)."""
         example = 'table.check_steady_over_time(["price_a", "price_b"], sorted_by="day")'
         if len(columns) < 2 or not all(isinstance(c, str) for c in columns) or len(set(columns)) < len(columns):
             raise SimplydataError("A list in the first place asks whether two or more different columns wander "
                                   f"together.\nFor example, {example}")
         if around not in AROUND:
             raise choice_error(step_name, "around", around, list(AROUND))
-        values = []
-        for c in columns:
-            one = series_of(self, c, sorted_by, None, step_name, example)[0]
-            need_filled(one, c, step_name, sorted_by)
-            if sorted_by is not None:
-                need_regular(one, step_name, sorted_by)
-            values.append(np.asarray(one.values, dtype=float))
-        if len(values[0]) < 10:
-            raise SimplydataError(f"{step_name}() needs at least 10 readings; there are {len(values[0])}.")
+        groups = (self._group_columns(step_name, for_each_group_in, list(columns)) if for_each_group_in is not None
+                  else [])
+        each = [series_of(self, c, sorted_by, for_each_group_in, step_name, example) for c in columns]
         trend = {"level": "c", "straight line": "ct"}[around]
+        named = ", ".join(f'"{c}"' for c in columns[:-1]) + f' and "{columns[-1]}"'
+        line = "one level" if around == "level" else "a straight line"
+        rows = []
+        for parts in zip(*each):
+            values = []
+            for c, one in zip(columns, parts):
+                need_filled(one, c, step_name, sorted_by)
+                if sorted_by is not None:
+                    need_regular(one, step_name, sorted_by)
+                values.append(np.asarray(one.values, dtype=float))
+            label = parts[0].label
+            where = f" for {label}" if label else ""
+            if len(values[0]) < 10:
+                raise SimplydataError(f"{step_name}() needs at least 10 readings{where}; there are {len(values[0])}.")
+            statistic, p = self._engle_granger(values, trend)
+            together = p < 0.05
+            if together:
+                print(f"{named}{where} wander together: each may wander, but the gap between them (around {line}) "
+                      f"stays steady (Engle-Granger, {_p_shown(p)}).")
+            else:
+                print(f"{named}{where} may wander apart: the test cannot show that they wander together "
+                      f"(Engle-Granger, {_p_shown(p)}).")
+            row = {", ".join(groups): label} if groups else {}
+            row.update({"test": "Engle-Granger", "starting assumption": "they wander apart (no cointegration)",
+                        "question": f"wander together around {QUESTION[around]}?", "statistic": statistic,
+                        "rows back": math.nan, "p-value": p, "p-value is": "exact",
+                        "reading": "wander together" if together else "may wander apart"})
+            rows.append(row)
+        print(f'Method: Engle-Granger test, statsmodels coint("{columns[0]}", the others, trend="{trend}"): the first '
+              "column is fitted on the others, and the augmented Dickey-Fuller test (rows back chosen by AIC, not "
+              "reported by coint) asks whether what is left wanders; the p-value is MacKinnon's (2010). It starts "
+              "from \"they wander apart\", so a small p-value says they wander together. Each column should wander "
+              "on its own (check each one first)." + (f" Each {', '.join(groups)} is tested on its own rows."
+                                                      if groups else ""))
+        return self._new_table(nw.from_dict({k: [r[k] for r in rows] for k in rows[0]},
+                                            backend=self._frame.implementation))
+
+    @staticmethod
+    def _engle_granger(values, trend):
+        """statsmodels coint(first, the others, trend=): (statistic, p-value)."""
+        import warnings
+
         from statsmodels.tools.sm_exceptions import CollinearityWarning
+        from statsmodels.tsa.stattools import coint
 
         with warnings.catch_warnings():
             warnings.simplefilter("error", category=CollinearityWarning)
@@ -309,26 +456,7 @@ class TimeSeriesWords:
             except CollinearityWarning as said:  # statsmodels warns when a column is a straight-line copy of the others
                 raise SimplydataError(f"statsmodels coint stopped: {said}. One column is (almost) an exact straight-"
                                       "line copy of the others, so there is nothing to test.") from None
-        statistic, p = float(found[0]), float(found[1])
-        together = p < 0.05
-        named = ", ".join(f'"{c}"' for c in columns[:-1]) + f' and "{columns[-1]}"'
-        line = "one level" if around == "level" else "a straight line"
-        if together:
-            print(f"{named} wander together: each may wander, but the gap between them (around {line}) stays steady "
-                  f"(Engle-Granger, {_p_shown(p)}).")
-        else:
-            print(f"{named} may wander apart: the test cannot show that they wander together (Engle-Granger, "
-                  f"{_p_shown(p)}).")
-        print(f'Method: Engle-Granger test, statsmodels coint("{columns[0]}", the others, trend="{trend}"): the first '
-              "column is fitted on the others, and the augmented Dickey-Fuller test (rows back chosen by AIC, not "
-              "reported by coint) asks whether what is left wanders; the p-value is MacKinnon's (2010). It starts "
-              "from \"they wander apart\", so a small p-value says they wander together. Each column should wander "
-              "on its own (check each one first).")
-        row = {"test": "Engle-Granger", "starting assumption": "they wander apart (no cointegration)",
-               "question": f"wander together around {QUESTION[around]}?", "statistic": statistic,
-               "rows back": math.nan, "p-value": p, "p-value is": "exact",
-               "reading": "wander together" if together else "may wander apart"}
-        return self._new_table(nw.from_dict({k: [v] for k, v in row.items()}, backend=self._frame.implementation))
+        return float(found[0]), float(found[1])
 
     # ------------------------------------------------------------------ trend and season
     @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"})

@@ -257,7 +257,9 @@ OPTION_POINTERS = {
                                                          "norm=LogNorm(), a step after the drawing word")],
     "cov_type": [(("explain",), ("robust_errors",),
                   'robust_errors=True for cov_type="HC3" (or robust_errors="HC0" ... "HC3"), and robust_errors="school" '
-                  'for cov_type="cluster" with groups= the school column')],
+                  'for cov_type="cluster" with groups= the school column; robust_errors="in time order" for cov_type="HAC" '
+                  '(rows_back= for maxlags), ["firm", "year"] for two-way clusters and ["firm", "in time order"] for '
+                  'cov_type="hac-panel"')],
     "cluster": [(("explain",), ("robust_errors",), 'robust_errors="school": errors that allow rows of the same school '
                                                    "to be alike (R vcovCL(cluster = ~school))")],
     "y2": [(("draw_qq_dots",), ("against",), 'against="other_column": the values of one column against another '

@@ -1116,13 +1116,28 @@ def test_compare_average_to_a_list_runs_hotelling_from_statsmodels(fast, capsys)
     ([60], {}, 'table.compare_average_to(["marks", "sleep"], [60, 60])'),
     (60, {}, "give a list of 2 numbers"),
     ([60, 8], {"sides": 1, "higher": "average"}, "no one-sided form"),
-    ([60, 8], {"interval": 90}, "leave out interval="),
+    # statsmodels batch 5 (approved 2026-12-03, 5.6): interval= is taken now (confint_mvmean); a one-column option that
+    # stays refused takes its place, and the next test checks interval=90 as strictly
+    ([60, 8], {"based_on": "ranks"}, "leave out based_on="),
 ])
 def test_compare_average_to_a_list_stops_kindly(value, options, said):
     table, _ = _school()
     with pytest.raises(sdata.SimplydataError) as stop:
         table.compare_average_to(["marks", "sleep"], value, **options)
     assert said in str(stop.value)
+
+
+def test_compare_average_to_a_list_takes_interval_for_the_interval_of_each_average():
+    """statsmodels batch 5 (5.6): interval=90 gives the 90 % interval of each average, statsmodels confint_mvmean."""
+    from statsmodels.stats.multivariate import confint_mvmean
+
+    table, frame = _school()
+    got = table.compare_average_to(["marks", "sleep"], [60, 8], interval=90).as_pandas()
+    low, high, _ = confint_mvmean(frame[["marks", "sleep"]].dropna().to_numpy(float), alpha=0.1)
+    assert [got["average of marks 90 % CI low"][0], got["average of sleep 90 % CI low"][0]] == pytest.approx(
+        list(low), rel=1e-12)
+    assert [got["average of marks 90 % CI high"][0], got["average of sleep 90 % CI high"][0]] == pytest.approx(
+        list(high), rel=1e-12)
 
 
 # ---------------------------------------------------------------- owner's decision 2026-12-02: one weighted rule

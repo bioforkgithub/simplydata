@@ -856,6 +856,19 @@ def _whole_number(value):
     return isinstance(value, numbers.Integral) and not isinstance(value, bool)
 
 
+def _slope_example(name, from_column, with_column, window):
+    """add_rolling_column(show="slope") written with the user's own columns, for its "leave out ..." refusal."""
+    parts = [f'"{name}"' if isinstance(name, str) else '"slope"']
+    if isinstance(from_column, (list, tuple)):
+        parts.append("from_column=[" + ", ".join(f'"{c}"' for c in from_column) + "]")
+    else:
+        parts.append(f'from_column="{from_column}"')
+        if isinstance(with_column, str):
+            parts.append(f'with_column="{with_column}"')
+    parts.append(f"window={window}" if _whole_number(window) and window >= 2 else "window=60")
+    return "table.add_rolling_column(" + ", ".join(parts) + ', show="slope")'
+
+
 def _rows_word(n):
     return f"{n} row" if n == 1 else f"{n} rows"
 
@@ -922,6 +935,52 @@ def _roll_with_pandas(frame, keys, columns, kind, window, offset, order, show, c
         else:
             values = getattr(rolled[columns[0]], ROLLING_PANDAS[show])()
         out[rows] = np.asarray(values, dtype=float)
+    return out
+
+
+def _slope_with_statsmodels(frame, keys, columns, window, weights=None):
+    """show="slope" (statsmodels batch 3, approved by Manish 2026-12-03, 3.7): the slope of columns[0] on columns[1]
+    with a constant, group by group, the frame being in calculation order. window= a whole number: statsmodels
+    RollingOLS(y, add_constant(x), window) (RollingWLS(weights=) with weight_of_each_row=) on each stretch of filled rows,
+    so a window with an empty cell gives an empty cell, as the other rolling summaries; window=None (add_running_column): statsmodels
+    RecursiveLS(y, add_constant(x)) on the filled rows so far, its recursive_coefficients.filtered, from the first row
+    statsmodels itself reports (nobs_diffuse: before it the slope rests on its diffuse start)."""
+    import numpy as np
+    import statsmodels.api as sm
+    from statsmodels.regression.rolling import RollingOLS, RollingWLS
+
+    positions = list(frame.groupby(keys, sort=False, dropna=False).indices.values()) if keys else [np.arange(len(frame))]
+    out = np.full(len(frame), np.nan)
+    for rows in positions:
+        part = frame.iloc[rows]
+        y = part[columns[0]].to_numpy(dtype=float, na_value=np.nan)
+        x = part[columns[1]].to_numpy(dtype=float, na_value=np.nan)
+        filled = ~(np.isnan(y) | np.isnan(x))
+        if window is not None:
+            w = None if weights is None else part[weights].to_numpy(dtype=float, na_value=np.nan)
+            if w is not None:
+                filled &= ~np.isnan(w)
+            # each stretch of filled rows on its own, so no window holds an empty cell (statsmodels' missing="skip"
+            # leaves the oldest row of a window out of its check)
+            edges = np.flatnonzero(np.diff(np.concatenate([[0], filled.astype(int), [0]])))
+            for start, stop in zip(edges[::2], edges[1::2]):
+                if stop - start < window:
+                    continue
+                X = sm.add_constant(x[start:stop], has_constant="add")
+                if w is None:
+                    fit = RollingOLS(y[start:stop], X, window=window).fit()
+                else:
+                    fit = RollingWLS(y[start:stop], X, window=window, weights=w[start:stop]).fit()
+                out[np.asarray(rows)[start:stop]] = np.asarray(fit.params)[:, 1]
+            continue
+        if filled.sum() < 2:
+            continue
+        X = sm.add_constant(x[filled], has_constant="add")
+        fit = sm.RecursiveLS(y[filled], X).fit()
+        slopes = np.asarray(fit.recursive_coefficients.filtered[1], dtype=float)
+        slopes[: int(fit.nobs_diffuse)] = np.nan
+        where = np.asarray(rows)[filled]
+        out[where] = slopes
     return out
 
 
@@ -1030,13 +1089,15 @@ ROLLING_SHOWS = ("average", "total", "median", "smallest", "biggest", "standard 
                  "kurtosis", "percentile", "count", "correlation", "covariance",
                  # batch 30 (approved by Manish 2026-11-28): pandas rolling().sem(), nunique(), rank(), first(), last()
                  # (Polars rolling_rank, rolling_rank_by); one list for running and rolling (add_running_column)
-                 "standard error", "count of different values", "rank", "first", "last")
+                 "standard error", "count of different values", "rank", "first", "last",
+                 # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7): statsmodels RollingOLS / RecursiveLS
+                 "slope")
 ROLLING_PANDAS = {"average": "mean", "total": "sum", "median": "median", "smallest": "min", "biggest": "max",
                   "standard deviation": "std", "variance": "var", "skewness": "skew", "kurtosis": "kurt",
                   "count": "count", "standard error": "sem", "count of different values": "nunique", "rank": "rank",
                   "first": "first", "last": "last"}
 ROLLING_LEAST = {"standard deviation": 2, "variance": 2, "skewness": 3, "kurtosis": 4, "correlation": 2,
-                 "covariance": 2, "standard error": 2}
+                 "covariance": 2, "standard error": 2, "slope": 2}
 
 
 class _DefaultText(str):
@@ -2633,7 +2694,7 @@ class ColumnWords:
                            centre=False, percent=None, center=None, with_column=None, by_running=None,
                            window_shape=None,
                            weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
-                           start_from_first_value=True, empty_cells="keep") -> _Same:
+                           start_from_first_value=True, empty_cells="keep", weight_of_each_row=None) -> _Same:
         """Add a rolling (moving) summary: for each row, the average of this row and the rows just before it.
 
         window= is how many rows go into each summary (this row and the window - 1 rows
@@ -2679,6 +2740,11 @@ class ColumnWords:
                                    show="standard deviation", sorted_by="date")
         needs_at_least=3 gives an answer once a window holds 3 filled values (pandas min_periods, Polars min_samples);
         without it a window of rows must be full, and a window of time or exponential weights needs one value.
+        show="slope" (with from_column= and with_column=) gives the slope of the straight line of from_column on
+        with_column in each window of rows, how much from_column changes for one more of with_column, as fit_line
+        (statsmodels RollingOLS with a constant; a window with an empty cell gives an empty cell); weight_of_each_row="w"
+        lets each row count as much as its weight in the column "w" (statsmodels RollingWLS, precision weights):
+          table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")
         """
         from .windows_groups import (check_needs_at_least, check_time_half_life, read_exponential, read_window_shape,
                                      window_function)
@@ -2722,10 +2788,24 @@ class ColumnWords:
                                       f'  table.add_rolling_column("{name}", from_column="{from_column}", window={window!r}, '
                                       f"by_running={own})")
             self._check_choice(step, "show", show, ROLLING_SHOWS)
-        pair = show in ("correlation", "covariance")
+        pair = show in ("correlation", "covariance", "slope")
+        if weight_of_each_row is not None and show != "slope":
+            raise SimplydataError('weight_of_each_row= goes with show="slope" (each row counts as much as its weight, statsmodels '
+                                  'RollingWLS); a window weighted high in the middle is window_shape="hann", and '
+                                  'weights="exponential" weighs the rows so far.')
+        if show == "slope":  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7)
+            given = [f"{o}=" for o, v in (("centre", centre), ("percent", percent), ("by_running", by_running),
+                                          ("window_shape", window_shape), ("weights", weights),
+                                          ("needs_at_least", needs_at_least)) if v not in (None, False)]
+            if given:
+                raise SimplydataError(f'show="slope" fits a straight line in each window of rows (statsmodels RollingOLS); '
+                                      f"leave out {', '.join(given)}.\nFor example, "
+                                      + _slope_example(name, from_column, with_column, window))
+            if isinstance(window, str) or not _whole_number(window) or window < 2:
+                raise SimplydataError('show="slope" needs window= a whole number of rows, at least 2, such as window=60.')
         if with_column is not None:  # families for 100 %, batches 1-2: from_column="temp", with_column="oxygen"
             if not pair:
-                raise SimplydataError('with_column= goes with show="correlation" or show="covariance".')
+                raise SimplydataError('with_column= goes with show="correlation", "covariance" or "slope".')
             if not isinstance(from_column, str) or not isinstance(with_column, str):
                 raise SimplydataError('from_column= and with_column= are one column name each, such as '
                                       'from_column="temperature", with_column="rain".')
@@ -2812,7 +2892,16 @@ class ColumnWords:
         simple = (kind == "rows" and not centre and least is None and function is None and shape is None
                   and show in ("average", "total", "median", "smallest", "biggest", "standard deviation"))
 
+        if weight_of_each_row is not None:
+            if not isinstance(weight_of_each_row, str):
+                raise SimplydataError('weight_of_each_row= is the name of a column of weights, such as weight_of_each_row="volume".')
+            self._need_columns(weight_of_each_row)
+            self._need_numbers(weight_of_each_row, step=step)
+
         def make(frame, over):
+            if show == "slope":
+                values = _slope_with_statsmodels(frame.to_pandas(), keys, columns, window, weight_of_each_row)
+                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
             if polars_time is not None:  # Polars ewm_sum_by on both engines: weights by time
                 import polars as pl
 
@@ -2867,6 +2956,8 @@ class ColumnWords:
 
         group, how = self._order_words(keys, order)
         what = (f"{fname.replace('()', '')}(values) of {from_column}" if function is not None else
+                f"slope of {columns[0]} on {columns[1]} (statsmodels Rolling{'WLS' if weight_of_each_row else 'OLS'}, with "
+                f"a constant{', each row weighted by ' + weight_of_each_row if weight_of_each_row else ''})" if show == "slope" else
                 f"{show} of {columns[0]} and {columns[1]}" if pair else
                 f"{_ordinal(percent)} percentile of {from_column}" if show == "percentile" else
                 f"number of readings of {from_column}" if show == "count" else
@@ -2915,6 +3006,7 @@ class ColumnWords:
         A list, rows_back=[1, 2, 3], adds one column for each number, named "last_month_1", "last_month_2" and
         "last_month_3" (the name, then _ and the number, as add_running_column(across=) names its columns): the
         values of statsmodels lagmat and add_lag, each column the same as one call with that number would give.
+        rows_ahead=[1, 2] does the same with the values after ("next_1", "next_2").
         """
         step = "add_previous_value_column"
         example = ('For example: table.add_previous_value_column("last_month", from_column="temperature", '
@@ -2922,6 +3014,11 @@ class ColumnWords:
         if isinstance(rows_back, (list, tuple)):  # statsmodels batch 1 (approved by Manish 2026-12-03, 1.9)
             return self._previous_values(step, name, from_column, rows_back, for_each_group_in, sorted_by,
                                          rows_ahead, example)
+        if isinstance(rows_ahead, (list, tuple)):  # its opposite, rows_ahead=[1, 2] (pandas and Polars shift(-k))
+            if rows_back != 1:
+                raise SimplydataError("Give rows_back= for values before, or rows_ahead= for values after, not both.")
+            return self._previous_values(step, name, from_column, rows_ahead, for_each_group_in, sorted_by, None,
+                                         example, ahead=True)
         keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example, numbers_only=False)
         if rows_ahead is not None:  # families for 100 %, batches 1-2: the next value (pandas and Polars shift(-1))
             if rows_back != 1:
@@ -2944,17 +3041,19 @@ class ColumnWords:
         return self._row_after_row(
             name, keys, order, make, f'add previous value column "{name}" = {from_column} from {back}{group}')
 
-    def _previous_values(self, step, name, from_column, rows_back, for_each_group_in, sorted_by, rows_ahead, example):
+    def _previous_values(self, step, name, from_column, rows_back, for_each_group_in, sorted_by, rows_ahead, example,
+                         ahead=False):
         """add_previous_value_column(rows_back=[1, 2, 3]): one column for each number of rows back, named
         "<name>_1", "<name>_2" ... as add_running_column(across=) names its columns; each is the shift of pandas or
         Polars, as with one number (the values of statsmodels lagmat and add_lag). Each column is the column one
-        call with that number would add."""
+        call with that number would add. ahead=True: the list was given as rows_ahead=, the values after (shift(-k))."""
+        option = "rows_ahead" if ahead else "rows_back"
         if rows_ahead is not None:
             raise SimplydataError("Give rows_back= for values before, or rows_ahead= for a value after, not both.")
-        lags = [self._check_rows_back(k) for k in rows_back]
+        lags = [self._check_rows_back(k, option=option) for k in rows_back]
         if not lags or len(set(lags)) < len(lags):
-            raise SimplydataError("rows_back= takes one whole number, or a list of different whole numbers such as "
-                                  "rows_back=[1, 2, 3] (one column for each).\n" + example)
+            raise SimplydataError(f"{option}= takes one whole number, or a list of different whole numbers such as "
+                                  f"{option}=[1, 2, 3] (one column for each).\n" + example)
         if not isinstance(name, str):
             self._check_new_name(name, step)
         names = [f"{name}_{k}" for k in lags]
@@ -2967,7 +3066,7 @@ class ColumnWords:
         def make(frame, over):
             new = []
             for k, made in zip(lags, names):
-                shifted = over(nw.col(from_column).shift(k))
+                shifted = over(nw.col(from_column).shift(-k if ahead else k))
                 if decimals:  # as one call does (_finish): an impossible value becomes an empty cell
                     shifted = nw.when(shifted.is_finite()).then(shifted)
                 new.append(shifted.alias(made))
@@ -2976,11 +3075,12 @@ class ColumnWords:
         group, how = self._order_words(keys, order)
         listed = ", ".join(f'"{m}"' for m in names[:-1]) + f' and "{names[-1]}"' if len(names) > 1 else f'"{names[0]}"'
         backs = ", ".join(str(k) for k in lags[:-1]) + f" and {lags[-1]}" if len(lags) > 1 else str(lags[0])
-        print(f"{listed} are {from_column} from {backs} rows before{group}, {how} (one column for each number in "
-              "rows_back=).")
+        where = "after" if ahead else "before"
+        print(f"{listed} are {from_column} from {backs} rows {where}{group}, {how} (one column for each number in "
+              f"{option}=).")
         return self._row_after_row(names[-1], keys, order, make,
                                    f"add previous value columns {', '.join(names)} = {from_column} from {backs} rows "
-                                   f"before{group}")
+                                   f"{where}{group}")
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_change_column(self: _Same, name=None, from_column=None, in_percent=False, rows_back=1, for_each_group_in=None,

@@ -30,7 +30,8 @@ from .._errors import SimplydataError, choice_error, friendly
 from .._typing import _Same
 from ._base import numbered_at
 from ._base import show as _show_native
-from .columns import ROLLING_SHOWS, SUMMARY_WORDS, _as_list, _DefaultText, _ordinal, _plain, _roll_with_pandas
+from .columns import (ROLLING_SHOWS, SUMMARY_WORDS, _as_list, _DefaultText, _ordinal, _plain, _roll_with_pandas,
+                      _slope_with_statsmodels)
 from .conditions import _ConditionReader, _condition_error, _count_in, _kind, _rows, empty_cells_note
 
 # add_row_summary_column(show=): the house measure names
@@ -483,6 +484,9 @@ class MoreTableWords:
         "covariance" (with_column=), as pandas expanding() with median(), std(), var(), skew(), kurt(), quantile(),
         sem(), nunique(), rank(), first(), last(), corr() and cov():
           table.add_running_column("spread_so_far", from_column="sales", show="standard deviation", sorted_by="date")
+        show="slope" (with with_column=) gives the slope of the straight line of from_column on with_column fitted to
+        the rows so far (statsmodels RecursiveLS, recursive least squares with a constant), empty until there are
+        enough rows for a slope.
         by_running= runs a function you wrote on the rows so far: it gets their filled values as a list of numbers
         and gives back one number (pandas expanding().apply(f), Polars cumulative_eval).
         across=["q1", "q2", "q3"] goes from left to right along each row instead, one new column for each
@@ -511,10 +515,10 @@ class MoreTableWords:
             show = None
         else:
             show = _show_choice(step, show, ALL_RUNNING_SHOWS)
-        pair = show in ("correlation", "covariance")
+        pair = show in ("correlation", "covariance", "slope")
         if with_column is not None:
             if not pair:
-                raise SimplydataError('with_column= goes with show="correlation" or show="covariance".')
+                raise SimplydataError('with_column= goes with show="correlation", "covariance" or "slope".')
             if not isinstance(from_column, str) or not isinstance(with_column, str):
                 raise SimplydataError('from_column= and with_column= are one column name each, such as '
                                       'from_column="sales", with_column="customers".')
@@ -539,6 +543,9 @@ class MoreTableWords:
         method = RUNNING_SHOWS.get(show) if show in RUNNING_SHOWS else None
 
         def make(frame, over):
+            if show == "slope":  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7): RecursiveLS
+                values = _slope_with_statsmodels(frame.to_pandas(), keys, columns, None)
+                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
             if method is None:  # pandas expanding().mean() (and the other expanding summaries), group by group
                 values = _roll_with_pandas(frame.to_pandas(), keys, columns, "all", None, None, order,
                                            show or "average", False, percent, function=function)
@@ -551,6 +558,8 @@ class MoreTableWords:
 
         group, how = self._order_words(keys, order)
         what = (f"{fname.replace('()', '')}(values) of {columns[0]}" if function is not None else
+                f"slope of {columns[0]} on {columns[1]} (statsmodels RecursiveLS, with a constant; the first rows, "
+                "statsmodels' diffuse start, stay empty)" if show == "slope" else
                 f"{show} of {columns[0]} and {columns[1]}" if pair else
                 f"{_ordinal(percent)} percentile of {columns[0]}" if show == "percentile" else
                 f"place (rank) of {columns[0]}" if show == "rank" else f"{show} of {columns[0]}")

@@ -327,7 +327,7 @@ def test_new_tables_work_on_both_engines(engine, capsys):
     found = sdata.table(data).show_rows_that_pull_model("marks", using=["hours", "breakfast"])
     assert found.get_cell_at(row=0, column="row") == 47  # row 47 counting from 0 (R's which.max gives 48)
     numbers = sdata.table(data).check_model_of("marks", using=["hours", "sleep"], show="numbers")
-    assert len(numbers) == 5
+    assert len(numbers) == 12  # 5 rows, then the 7 further tests of statsmodels batch 2 (2.0, approved 2026-12-03)
     result = sdata.table(data).find_correlation_between("hours", "marks", show="result table")
     assert len(result) == 1
     capsys.readouterr()

@@ -2017,7 +2017,7 @@ class StatTestWords:
     # ------------------------------------------------------------------ compare_spreads_of
     @friendly(renamed={"test": "test_method", "for_each": "for_each_group_in"})
     def compare_spreads_of(self: _Same, column=None, for_each_group_in=None, test_method="levene", interval=95, sides=2,
-                           higher=None, lower=None, alternative=None) -> _Same:
+                           higher=None, lower=None, alternative=None, against=None) -> _Same:
         """Do the groups really differ in how spread out their values are?
 
         table = sdata.get_example("marks")
@@ -2044,6 +2044,13 @@ class StatTestWords:
         empty cell in any listed column are left out with a note. Box's M is very sensitive to values that are not
         bell-shaped. compare_averages_of() uses Welch's
         test by default, which does not need equal spreads.
+        A list of columns without groups, with against=, tests the covariance matrix of the columns itself (statsmodels
+        batch 5): against="no links" (no links between the columns, statsmodels test_cov_diagonal, as R
+        psych::cortest.bartlett()), against="same spread and no links" (test_cov_spherical), against=[["x1", "x2"],
+        ["x3"]] (no links between those blocks, test_cov_blockdiagonal) or against=grid, a grid of numbers made with
+        sdata.number_grid() (that covariance matrix, test_cov):
+          table = sdata.get_example("ability_tests")
+          table.compare_spreads_of(["x1", "x2", "x3"], against="no links")
         interval=90 sets the level of the interval of the ratio of the variances (95 by default), as on compare_risks;
         only test_method="f" has one (R var.test(conf.level =)), the other tests stop and say why.
         sides=1 with higher="B" (B more spread out) or lower= (as on compare_averages_of) asks a one-sided question
@@ -2051,6 +2058,26 @@ class StatTestWords:
         "mood" (SciPy alternative=). Levene, Bartlett, Fligner-Killeen and O'Brien look either way and stop.
         """
         step = "compare_spreads_of"
+        if isinstance(column, (list, tuple)) and against is not None:  # statsmodels batch 5, 5.6
+            given = [name for name, value, default in (
+                ("for_each_group_in=", for_each_group_in, None), ("test_method=", _plain_name(test_method), "levene"),
+                ("interval=", interval, 95), ("sides=", sides, 2), ("higher=", higher, None), ("lower=", lower, None),
+                ("alternative=", alternative, None)) if value != default]
+            if given:
+                raise SimplydataError(f"A list of columns with against= tests their covariance matrix (statsmodels "
+                                      f"test_cov and its siblings), one chi-square test with no groups; leave out "
+                                      f"{_list_words(given)}.")
+            from .checking_more import covariance_test
+
+            return covariance_test(self, list(column), against)
+        if against is not None:
+            raise SimplydataError('against= goes with a list of columns, whose covariance matrix it tests: '
+                                  'table.compare_spreads_of(["x1", "x2", "x3"], against="no links").')
+        if isinstance(column, (list, tuple)) and for_each_group_in is None:
+            raise SimplydataError("A list of columns compares their spreads for each group (Box's M, with "
+                                  "for_each_group_in=) or tests their covariance matrix (with against=):\n"
+                                  '  table.compare_spreads_of(["marks", "hours"], for_each_group_in="breakfast")\n'
+                                  '  table.compare_spreads_of(["x1", "x2", "x3"], against="no links")')
         if isinstance(column, (list, tuple)):  # owner's decision 2026-12-02 (rank 16, re-asked): Box's M
             given = [name for name, value, default in (
                 ("test_method=", _plain_name(test_method), "levene"), ("interval=", interval, 95), ("sides=", sides, 2),
@@ -2648,6 +2675,8 @@ class StatTestWords:
         A list of columns with a list of numbers, one for each, compare_average_to(["marks", "hours"], [60, 5]), runs
         the one-sample Hotelling's T-squared test (statsmodels test_mvmean): are the averages, together, those numbers?
         Rows with an empty cell in any listed column are left out with a note. It looks in any direction (no sides=).
+        The result also has the interval of each average ("average of marks 95 % CI low" and "... high"; statsmodels
+        confint_mvmean(), each average on its own, as R t.test()); interval=90 sets their level (statsmodels batch 5).
         interval=90 sets the level of the intervals (95 by default), as on compare_risks: the interval of the average
         (SciPy confidence_interval(confidence_level=); R BSDA::z.test(conf.level =) for the z-test) and of the effect
         size (R effectsize ci =); the column names follow it ("average 90 % CI low"). same_within= and
@@ -2666,13 +2695,16 @@ class StatTestWords:
                 ("test_method=", test_method, None), ("standard_deviation=", standard_deviation, None),
                 ("prior_width=", prior_width, "medium"), ("with_seed=", with_seed, 1),
                 ("p_value_by=", p_value_by, "formula"), ("resamples=", resamples, 9999),
-                ("with_picture=", with_picture, False), ("interval=", interval, 95)) if val != default]
+                ("with_picture=", with_picture, False)) if val != default]
             if given:
-                raise SimplydataError(f"A list of columns runs Hotelling's T-squared (statsmodels test_mvmean), which "
-                                      f"gives a p-value and no interval; leave out {_list_words(given)}.")
+                raise SimplydataError(f"A list of columns runs Hotelling's T-squared (statsmodels test_mvmean), with "
+                                      f"the interval of each average (confint_mvmean); leave out {_list_words(given)}.\n"
+                                      f"For example, table.compare_average_to({list(column)!r}, {value!r})"
+                                      .replace("'", '"'))
+            level = _interval_level(step, interval, 'table.compare_average_to(["marks", "hours"], [60, 5], interval=90)')
             from .checking_more import hotelling_one
 
-            return hotelling_one(self, list(column), value)
+            return hotelling_one(self, list(column), value, level)
         level = _interval_level(step, interval, 'table.compare_average_to("marks", 60, interval=90)')
         ci = f"{level:g} % CI"
         self._check_choice(step, "p_value_by", p_value_by, ("formula", "bootstrap"))

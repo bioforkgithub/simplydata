@@ -72,7 +72,7 @@ class DistributionTableWords:
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"censored": "censored_by",
                                                                  "right_censored": "censored_by"})
     def fit_distribution_to(self, column=None, distribution="normal", for_each_group_in=None, fixed=None,
-                            censored_by=None):
+                            censored_by=None, given=None, smoothness=None, window_shape=None):
         """Fit a distribution to a column by maximum likelihood; gives back the fitted distribution.
 
         table = sdata.get_example("shop")
@@ -90,9 +90,45 @@ class DistributionTableWords:
         is only a lower limit (followed until then, the event not seen yet): the fit allows for them (SciPy
         CensoredData, as R fitdistrplus::fitdistcens(); a Weibull as R survival::survreg()).
           fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
+        With "kernel density" (statsmodels batch 5): smoothness=4 sets the bandwidth, how far each value's small bell
+        curve reaches (bigger is smoother; R density(x, bw = 4)). A list of columns gives their density together:
+          table = sdata.get_example("island")
+          density = table.fit_distribution_to(["east", "north"], "kernel density")
+          density.find_density_at({"east": 4, "north": 7})
+        (statsmodels KDEMultivariate, the normal-reference bandwidths; find_chance_that_value(is_at_most={...}) gives
+        the chance that every column is at most its value). given="hours" gives the density of the column for each
+        value of "hours" (statsmodels KDEMultivariateConditional): density.find_density_at({"marks": 60, "hours": 5})
+        is the density of marks at 60 when hours is 5. smoothness= then takes one number per column, the given ones
+        last. window_shape="gamma" puts a small gamma curve on each value instead of a bell curve, so no density falls
+        below 0 (Chen's gamma kernel, statsmodels pdf_kernel_asym); it needs smoothness=, as statsmodels has no rule
+        for it: table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20).
         """
         step = "fit_distribution_to"
         example = 'with sdata.get_example("trial"): table.fit_distribution_to("days", "gamma")'
+        kernel_options = [n for n, v in (("given=", given), ("smoothness=", smoothness),
+                                         ("window_shape=", window_shape)) if v is not None]
+        if (kernel_options or isinstance(column, (list, tuple))) and not _d._is_kernel(distribution):
+            what = "A list of columns" if isinstance(column, (list, tuple)) else ", ".join(kernel_options)
+            raise SimplydataError(f'{what} goes with "kernel density" (statsmodels batch 5): a named distribution '
+                                  'such as "gamma" is fitted to one column.\nFor example:  '
+                                  'table.fit_distribution_to(["east", "north"], "kernel density")   (with '
+                                  'sdata.get_example("island"))')
+        if kernel_options or isinstance(column, (list, tuple)):
+            if censored_by is not None or fixed is not None or for_each_group_in is not None:
+                raise SimplydataError("A kernel density is made for one group at a time, with no fixed parameter and "
+                                      "no censored values; leave out for_each_group_in=, fixed= and censored_by=.")
+            from .._kernel_densities import read_window_shape
+
+            shape = read_window_shape(window_shape)
+            if isinstance(column, (list, tuple)) or given is not None:
+                if shape is not None:
+                    raise SimplydataError('window_shape="gamma" is for one column (statsmodels pdf_kernel_asym); a '
+                                          "density of several columns has Gaussian kernels.")
+                return self._kernel_of_columns(step, column, given, smoothness)
+            groups, parts = self._distribution_groups(step, column, None, example)
+            values = parts[0][2] if parts else np.asarray([])
+            return _d.fit(values, distribution, say=True, column=column, backend=self._frame.implementation,
+                          smoothness=smoothness, window_shape=shape)
         if censored_by is not None:
             return self._fit_censored(step, column, distribution, for_each_group_in, fixed, censored_by)
         if for_each_group_in is not None and _d._is_kernel(distribution):
@@ -128,6 +164,31 @@ class DistributionTableWords:
         if fits[0].name == "normal" and not fits[0]._fit_info["held"].get("standard_deviation"):
             print("Note: the maximum-likelihood standard deviation divides by n, so it is a little smaller than R sd().")
         return self._distribution_rows_table(rows)
+
+    def _kernel_of_columns(self, step, column, given, smoothness):
+        """fit_distribution_to(["east", "north"], "kernel density") and fit_distribution_to("y", "kernel density",
+        given="x"): statsmodels KDEMultivariate or KDEMultivariateConditional (statsmodels batch 5, 5.3)."""
+        from .._kernel_densities import fit_columns
+
+        example = 'table.fit_distribution_to(["east", "north"], "kernel density")'
+        columns = [column] if isinstance(column, str) else list(column) if isinstance(column, (list, tuple)) else None
+        given_list = [] if given is None else [given] if isinstance(given, str) else (
+            list(given) if isinstance(given, (list, tuple)) else None)
+        if not columns or given_list is None or not all(isinstance(c, str) for c in [*columns, *given_list]):
+            raise SimplydataError(f"{step}() needs the columns (and given=) as names in quotes.\nFor example:  "
+                                  f"{example}")
+        names = [*columns, *given_list]
+        if len(set(names)) < len(names):
+            raise SimplydataError("Give each column once: a column cannot be both a column of the density and given=.")
+        if not given_list and len(columns) < 2:
+            raise SimplydataError(f'One column gives the usual kernel density: table.{step}("{columns[0]}", '
+                                  '"kernel density").')
+        frame = self._number_frame(step, names).drop_nulls(subset=names)
+        values = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in names])
+        keep = ~np.isnan(values).any(axis=1)
+        skipped = len(self._frame) - int(keep.sum())
+        return fit_columns(values[keep], columns, given_list, smoothness, say=True,
+                           backend=self._frame.implementation, skipped=skipped)
 
     def _fit_censored(self, step, column, distribution, for_each, fixed, censored_by):
         from .more_tests import _yes_no

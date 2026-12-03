@@ -279,7 +279,10 @@ def test_huber_refusals():
     t = sdata.table(sdata.get_example("school"))
     with pytest.raises(SimplydataError, match='is for outcome="numbers"'):
         t.explain("passed", using=["hours"], outcome="yes or no", giving_outliers_less_weight=True)
-    with pytest.raises(SimplydataError, match="True or False"):
+    # statsmodels batch 5 (approved 2026-12-03, 5.2): the option also takes the field values "M", "S" and "MM", and
+    # the refusal names them all
+    with pytest.raises(SimplydataError, match=r'is True \(the same as "M"\), False, or one of the robust estimators: '
+                                              r""""M" .*"S" .*"MM" .*not 'yes'"""):
         t.explain("marks", using=["hours"], giving_outliers_less_weight="yes")
 
 

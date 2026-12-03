@@ -78,6 +78,10 @@ def outcome_codes(column, outcome, values, kind, in_order):
     if kind != "number":
         raise SimplydataError(f'outcome="{outcome}" needs "{column}" to hold numbers; it holds text.')
     y = values.astype(float)
+    from .models_families import FAMILY_OUTCOMES, NB_P, outcome_values
+
+    if outcome in FAMILY_OUTCOMES + (NB_P,):  # statsmodels batch 4 (table/models_families.py)
+        return outcome_values(column, outcome, y), None
     if outcome == "shares":
         if np.any(y <= 0) or np.any(y >= 1):
             hint = (" They look like percents: divide by 100 first, for example with "
@@ -205,17 +209,19 @@ def _sentence(model, j, b, se, thing):
     return text, p, ratio, low, high
 
 
-def _rows(model, beta, se, effect, start, extra):
-    """Result rows for terms start..; extra holds fixed columns (part, group)."""
+def _rows(model, beta, se, effect, start, extra, level=95):
+    """Result rows for terms start..; extra holds fixed columns (part, group). level= is interval= (95 unless given:
+    the batch 4 count models take it)."""
     from scipy import stats
 
+    q = Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
     rows = []
     for j in range(start, len(model["labels"])):
         b, s = float(beta[j - start] if start else beta[j]), float(se[j - start] if start else se[j])
         z = b / s if s > 0 else math.nan
         row = dict(extra)
-        row.update({"term": model["labels"][j], effect: _exp(b), "95 % CI low": _exp(b - Z95 * s),
-                    "95 % CI high": _exp(b + Z95 * s), f"log {effect}": b, "standard error": s,
+        row.update({"term": model["labels"][j], effect: _exp(b), f"{level:g} % CI low": _exp(b - q * s),
+                    f"{level:g} % CI high": _exp(b + q * s), f"log {effect}": b, "standard error": s,
                     "statistic name": "z", "statistic": z, "p-value": float(2 * stats.norm.sf(abs(z)))})
         rows.append(row)
     return rows
@@ -273,6 +279,10 @@ def explain_more(words, step, column, outcome, pieces, model):
               "link, the same precision for every row). Wald 95 % intervals and z-tests.")
         print(fit_line(fit, "ferrari"))
         rows = _rows(model, fit["beta"], fit["se"], "odds ratio", 0, {})
+    elif model.get("family") is not None:  # statsmodels batch 4: GLM families and count models
+        from .models_families import explain_family
+
+        rows = explain_family(model, outcome, formula, variables, column)
     else:
         rows = _explain_zeros(model, outcome, formula, variables, column, X, y, n)
     keys = list(dict.fromkeys(k for r in rows for k in r))
