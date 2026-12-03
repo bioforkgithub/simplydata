@@ -1180,6 +1180,19 @@ def _add_statsmodels_batch_3():
 _add_statsmodels_batch_3()
 
 
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 4 (validation/cases_statsmodels_4.py)
+def _add_statsmodels_batch_4():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_4", HERE / "cases_statsmodels_4.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_4()
+
+
 # ---------------------------------------------------------------- tables read from R packages (DATA_LICENSES.md)
 def _read_from_r():
     """Every dataset whose table comes from a GPL or LGPL R package is read from that package (validation/r_data.py)
