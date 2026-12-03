@@ -1168,6 +1168,175 @@ def hotelling_one(words, columns, values):
     return _new_rows_table(words, [row])
 
 
+def canonical_correlation(words, first, second):
+    """find_correlation_between(["a", "b"], ["c", "d"]): canonical correlation, statsmodels CanCorr (statsmodels
+    batch 1, approved by Manish 2026-12-03, 1.12): its correlations and the p-values of its corr_test() (Wilks'
+    lambda, F approximation), one row for each pair of combinations."""
+    from statsmodels.multivariate.cancorr import CanCorr
+
+    step = "find_correlation_between"
+    example = 'table.find_correlation_between(["height", "weight"], ["marks", "hours"])'
+    columns = [*first, *second]
+    if (len(first) < 1 or len(second) < 1 or not all(isinstance(c, str) for c in columns)
+            or len(set(columns)) < len(columns)):
+        raise SimplydataError("Two lists of columns ask for the canonical correlation between the two sets; give "
+                              f"each column once, in one of the two lists.\nFor example, {example}")
+    words._need_columns(*columns)
+    frame = words._frame
+    for c in columns:
+        if not frame.schema[c].is_numeric():
+            raise SimplydataError(f'{step}() needs numbers in "{c}".')
+    data = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in columns])
+    empty = np.isnan(data).any(axis=1)
+    _skipped_note(int(empty.sum()), columns)
+    data = data[~empty]
+    if len(data) <= len(columns) + 1:
+        raise SimplydataError(f"The canonical correlation of {len(columns)} columns needs more than {len(columns) + 1} "
+                              f"rows with every value; there are {len(data)}.")
+    model = CanCorr(data[:, :len(first)], data[:, len(first):])
+    tests = model.corr_test().stats
+    rows = [{"pair of combinations": i + 1, "correlation": float(tests["Canonical Correlation"].iloc[i]),
+             "p-value": float(tests["Pr > F"].iloc[i])} for i in range(len(tests))]
+    named = _list_words(_quoted(c) for c in first), _list_words(_quoted(c) for c in second)
+    print(f"Canonical correlation between {named[0]} and {named[1]} ({len(data)} rows): each pair of combinations is "
+          "one combination of each set of columns, chosen so that the two are as strongly correlated as they can be; "
+          "the next pair is the best one left that is not correlated with the ones before.")
+    for row in rows:
+        print(f"  pair {row['pair of combinations']}: correlation {_num(row['correlation'])}, "
+              f"{_p_shown(row['p-value'])} (this pair and the ones after it all 0?)")
+    print("Method: statsmodels CanCorr (as R cancor()), with the p-values of its corr_test(): Wilks' lambda of this "
+          "pair and the ones after it, with an F approximation. A correlation does not show that one thing causes "
+          "the other.")
+    return _new_rows_table(words, rows)
+
+
+def explain_together(words, columns, using):
+    """explain(["a", "b"], using=[...]): a multivariate linear model, statsmodels MultivariateLS (statsmodels batch 1,
+    approved by Manish 2026-12-03, 1.13). The model columns are explain()'s own (R model.matrix() with treatment
+    contrasts); the effects of each column explained come from MultivariateLS (the same numbers as one least-squares
+    fit per column), and each term gets Pillai's trace from its mv_test(), with the hypothesis of each term built as
+    statsmodels builds it for a formula (the rows of the identity grid that belong to the term)."""
+    from statsmodels.multivariate.multivariate_ols import MultivariateLS
+
+    from .models import _design
+
+    step = "explain"
+    example = 'table.explain(["marks", "hours"], using=["sleep", "class"])'
+    if len(columns) < 2 or not all(isinstance(c, str) for c in columns) or len(set(columns)) < len(columns):
+        raise SimplydataError(f"A list of columns to explain explains two or more different number columns together "
+                              f"(a multivariate linear model).\nFor example, {example}")
+    raw, missing, kinds = {}, {}, {}
+    for c in columns:
+        terms, _, variables, found_raw, found_missing, found_kinds = words._model_parts(
+            step, c, using, "numbers", None, "leave out")
+        raw.update(found_raw)
+        missing.update(found_missing)
+        kinds.update(found_kinds)
+        if kinds[c] != "number":
+            raise SimplydataError(f'explain() with a list explains number columns; "{c}" does not hold numbers.')
+    clash = [c for c in columns if c in variables]
+    if clash:
+        raise SimplydataError(f'"{clash[0]}" cannot both be explained and be in using=.\nFor example, {example}')
+    names = [*columns, *variables]
+    keep = ~np.any([missing[nm] for nm in names], axis=0)
+    _skipped_note(int((~keep).sum()), names)
+    n = int(keep.sum())
+    data = {name: raw[name][keep] for name in variables}
+    levels = {name: words._group_levels(name, data[name]) for name in variables if kinds[name] == "group"}
+    for name, found in levels.items():
+        if len(found) < 2:
+            raise SimplydataError(f'The group column "{name}" has only one group in the rows used, so it cannot '
+                                  "explain anything. Leave it out of using=.")
+    X, labels, owner, _ = _design(data, kinds, levels, terms)
+    if n <= X.shape[1]:
+        raise SimplydataError(f"{step}() needs more rows ({n}) than values to estimate ({X.shape[1]}).")
+    Y = np.column_stack([raw[c][keep].astype(float) for c in columns])
+    import pandas as pd
+
+    fit = MultivariateLS(pd.DataFrame(Y, columns=list(columns)), pd.DataFrame(X, columns=labels)).fit()
+    params, bse = np.asarray(fit.params), np.asarray(fit.bse)
+    tvalues, pvalues = np.asarray(fit.tvalues), np.asarray(fit.pvalues)
+    ends = np.asarray(fit.conf_int(), dtype=float)  # one row per (column explained, term), lower and upper
+    low, high = (ends[:, k].reshape(len(columns), X.shape[1]).T for k in (0, 1))
+    identity = np.eye(X.shape[1])
+    term_names = [" : ".join(term) for term in terms]
+    tests = fit.mv_test(hypotheses=[[name, identity[owner == i, :], None] for i, name in enumerate(term_names)])
+    rows = []
+    for i, c in enumerate(columns):
+        for j, label in enumerate(labels):
+            rows.append({"column": c, "term": label, "estimate": float(params[j, i]),
+                         "95 % CI low": float(low[j, i]), "95 % CI high": float(high[j, i]),
+                         "standard error": float(bse[j, i]), "statistic name": "t", "statistic": float(tvalues[j, i]),
+                         "degrees of freedom": float(fit.df_resid), "p-value": float(pvalues[j, i])})
+    together = " and ".join(columns)
+    named = _list_words(_quoted(c) for c in columns)
+    print(f"Explaining {named} together from {_list_words(_quoted(v) for v in variables)} ({n} rows): a "
+          "multivariate linear model. The effects on each column are those of a least-squares fit of that column "
+          "alone; Pillai's trace tests each term on all the columns at once:")
+    for name in term_names:
+        stat = tests.results[name]["stat"].loc["Pillai's trace"]
+        value, df1, df2, f, p = (float(stat[k]) for k in ("Value", "Num DF", "Den DF", "F Value", "Pr > F"))
+        print(f"  {name}: Pillai's trace {_num(value)} (approximate F = {_num(f)}, df = {_whole(df1)} and "
+              f"{_num(df2)}), {_p_shown(p)}")
+        rows.append({"column": together, "term": f"{name} (whole column)", "statistic name": "Pillai's trace",
+                     "statistic": value, "degrees of freedom": df1, "p-value": p})
+    print("Method: statsmodels MultivariateLS, with Pillai's trace of each term from its mv_test(), each term tested "
+          "with all the other terms in the model (as R car::Manova(lm(cbind(...) ~ ...)) when there is no "
+          "interaction); 95 % intervals and t-tests for each effect.")
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    data_out = {k: [r.get(k, math.nan) for r in rows] for k in keys}
+    return words._new_table(nw.from_dict(data_out, backend=words._frame.implementation))
+
+
+def explain_gap(words, column, using, split_by):
+    """explain(column, using=[...], split_gap_between="sex"): the two-fold Oaxaca-Blinder decomposition, statsmodels
+    OaxacaBlinder(...).two_fold() with its defaults (the pooled model, swap=True: the group with the higher average
+    first), statsmodels batch 1 (approved by Manish 2026-12-03, 1.2). The model columns are explain()'s own."""
+    from statsmodels.stats.oaxaca import OaxacaBlinder
+
+    from .models import _design
+
+    step = "explain"
+    example = 'table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")'
+    words._need_name(step, "split_gap_between=", split_by, example)
+    words._need_columns(split_by)
+    terms, _, variables, raw, missing, kinds = words._model_parts(step, column, using, "numbers", None, "leave out")
+    if kinds[column] != "number":
+        raise SimplydataError(f'split_gap_between= splits the gap in the average of a number column; "{column}" does '
+                              "not hold numbers.")
+    if split_by == column or split_by in variables:
+        raise SimplydataError(f'"{split_by}" splits the rows into two groups, so it cannot also be explained or be in '
+                              f"using=.\nFor example, {example}")
+    groups = words._frame[split_by].to_list()
+    empty_group = np.array([g is None or (isinstance(g, float) and math.isnan(g)) for g in groups])
+    keep = ~np.any([missing[nm] for nm in [column, *variables]], axis=0) & ~empty_group
+    _skipped_note(int((~keep).sum()), [column, *variables, split_by])
+    labels_of = [_label(g) for g, k in zip(groups, keep) if k]
+    order = sorted(set(labels_of), key=_sort_key)
+    if len(order) != 2:
+        raise SimplydataError(f'split_gap_between= needs a column with exactly two groups; "{split_by}" has '
+                              f"{len(order)} in the rows used.\nFor example, {example}")
+    data = {name: raw[name][keep] for name in variables}
+    levels = {name: words._group_levels(name, data[name]) for name in variables if kinds[name] == "group"}
+    X, labels, _, _ = _design(data, kinds, levels, terms)
+    second = np.array([g == order[1] for g in labels_of], dtype=float)  # 0 for the first group, 1 for the second
+    y = raw[column][keep].astype(float)
+    model = OaxacaBlinder(y, np.column_stack([second, X]), 0, hasconst=True)
+    unexplained, explained, gap = (float(v) for v in model.two_fold().params)
+    high, low = (order[1], order[0]) if model.bi[0] == 1 else (order[0], order[1])
+    print(f'The average "{column}" is {_num(gap)} higher in {high} than in {low} ({int(keep.sum())} rows). Of that '
+          f"gap, {_num(explained)} is the explained part (the groups differ in "
+          f"{_list_words(_quoted(v) for v in variables)}) and {_num(unexplained)} is the part not explained (the same "
+          "values bring a different average in the two groups).")
+    print("Method: two-fold Oaxaca-Blinder decomposition, statsmodels OaxacaBlinder(...).two_fold(): the pooled "
+          f'model of both groups (with "{split_by}" in it) gives the yardstick; the group with the higher average '
+          "comes first, as statsmodels does. The part not explained is not proof of unfair treatment: it holds "
+          "everything the columns in using= leave out.")
+    rows = [{"term": "gap", "estimate": gap}, {"term": "explained part", "estimate": explained},
+            {"term": "part not explained", "estimate": unexplained}]
+    return _new_rows_table(words, rows)
+
+
 # ---------------------------------------------------------------- the two new words
 class CheckingMoreWords:
     @friendly(renamed={"method": "test_method"})

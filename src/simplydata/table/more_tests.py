@@ -46,13 +46,17 @@ MATCHED_ALIASES = {"cochran's q": "cochran", "cochran q": "cochran", "cochrans q
 SHUFFLES = 9999  # compare_shapes_of, 3 or more groups: the group labels are shuffled this often
 # compare_shapes_of(test_method=): families for 100 %, batches 3-4 (approved by Manish 2026-11-28); the last two
 # compare 2 groups (SciPy cramervonmises_2samp, epps_singleton_2samp)
-SHAPES_TESTS = ("kolmogorov-smirnov", "anderson-darling", "cramer-von mises", "epps-singleton")
+SHAPES_TESTS = ("kolmogorov-smirnov", "anderson-darling", "cramer-von mises", "epps-singleton",
+                # statsmodels batch 1 (approved by Manish 2026-12-03, 1.5): the Wald-Wolfowitz two-sample runs test,
+                # statsmodels runstest_2samp
+                "runs")
 SHAPES_ALIASES = {"ks": "kolmogorov-smirnov", "ks_2samp": "kolmogorov-smirnov", "kolmogorov smirnov":
                   "kolmogorov-smirnov", "anderson_ksamp": "anderson-darling", "anderson darling": "anderson-darling",
                   "ad": "anderson-darling", "cramervonmises_2samp": "cramer-von mises",
                   "cramer von mises": "cramer-von mises", "cramer-von-mises": "cramer-von mises",
                   "cvm": "cramer-von mises", "epps_singleton_2samp": "epps-singleton",
-                  "epps singleton": "epps-singleton", "es": "epps-singleton"}
+                  "epps singleton": "epps-singleton", "es": "epps-singleton",
+                  "wald-wolfowitz": "runs", "wald wolfowitz": "runs", "runstest_2samp": "runs", "runs test": "runs"}
 
 
 def _yes_no(column, values):
@@ -286,7 +290,10 @@ class MoreTestWords:
         (the default for 3 or more; for 2 groups too), "cramer-von mises" (2 groups: the squared gaps between the
         cumulative shares added up, SciPy cramervonmises_2samp, exact for small groups)
         or "epps-singleton" (2 groups: compares the groups' characteristic functions, so it also works for counts
-        with many ties; SciPy epps_singleton_2samp).
+        with many ties; SciPy epps_singleton_2samp), or "runs" (2 groups, the Wald-Wolfowitz runs test,
+        "wald-wolfowitz" accepted: put all the values in order and count the runs, the unbroken stretches of one
+        group; too few runs means the groups do not mix like random draws; statsmodels runstest_2samp, with its
+        continuity correction below 50 values and, for tied values, the larger of its two p-values).
         """
         step = "compare_shapes_of"
         example = 'table.compare_shapes_of("marks", for_each_group_in="class")'
@@ -303,7 +310,7 @@ class MoreTestWords:
             if chosen != "anderson-darling" and len(groups) != 2:
                 raise SimplydataError(f'test_method="{chosen}" compares 2 groups; "{for_each_group_in}" has '
                                       f'{len(groups)}. test_method="anderson-darling" compares them all at once.')
-        if chosen in ("cramer-von mises", "epps-singleton"):
+        if chosen in ("cramer-von mises", "epps-singleton", "runs"):
             return self._two_shapes(column, for_each_group_in, groups, chosen)
         if len(groups) == 2 and chosen != "anderson-darling":
             return self._ks_two(column, for_each_group_in, groups)
@@ -315,6 +322,8 @@ class MoreTestWords:
         from scipy import stats
 
         (name_a, a), (name_b, b) = groups
+        if test == "runs":
+            return self._runs_two(column, for_each, groups)
         if test == "cramer-von mises":
             result = stats.cramervonmises_2samp(a, b)
             title, stat_name = "two-sample Cramer-von Mises test", "T"
@@ -342,6 +351,38 @@ class MoreTestWords:
         print(_p_sentence(p, "the two groups truly had the same shape", "differences in shape this big or bigger",
                           "that the groups have the same shape"))
         print(f"Test: {title} ({stat_name} = {_num(stat)}), which compares the whole shapes: {said}.")
+        return self._result_table(row)
+
+    def _runs_two(self, column, for_each, groups):
+        """compare_shapes_of(test_method="runs"): the Wald-Wolfowitz two-sample runs test, statsmodels runstest_2samp
+        with its defaults (statsmodels batch 1, 1.5). Its "ties detected" print is kept out of the printout; the
+        sentence says what it does with ties instead."""
+        import contextlib
+        import io
+
+        from statsmodels.sandbox.stats.runs import runstest_2samp
+
+        (name_a, a), (name_b, b) = groups
+        with contextlib.redirect_stdout(io.StringIO()):
+            z, p = runstest_2samp(a, b)
+        z, p = float(z), float(p)
+        ties = len(np.unique(np.concatenate([a, b]))) < len(a) + len(b)
+        row = {"test": "Wald-Wolfowitz runs test", "what it compares":
+               f'the shape of "{column}" in each "{for_each}" ({name_a}, {name_b})', "statistic name": "z",
+               "statistic": z, "p-value": p}
+        parts = []
+        for n, v in ((name_a, a), (name_b, b)):
+            row[f"median in {n}"], row[f"count in {n}"] = float(np.median(v)), len(v)
+            parts.append(f"{_num(float(np.median(v)))} in {n}")
+        print(f'The median "{column}" is {_list_words(parts)}.')
+        print(_p_sentence(p, "the two groups truly came from the same shape", "runs this far from the expected number",
+                          "that the groups have the same shape"))
+        tie_words = (" Some values are tied: statsmodels breaks the ties both ways and keeps the larger p-value."
+                     if ties else "")
+        print(f"Test: Wald-Wolfowitz runs test (z = {_num(z)}): all the values put in order, and the runs (unbroken "
+              f"stretches of one group) counted; too few runs means the groups do not mix like random draws. "
+              f"statsmodels runstest_2samp, normal approximation"
+              f"{' with a continuity correction (fewer than 50 values)' if len(a) + len(b) < 50 else ''}.{tie_words}")
         return self._result_table(row)
 
     def _ks_two(self, column, for_each, groups):
