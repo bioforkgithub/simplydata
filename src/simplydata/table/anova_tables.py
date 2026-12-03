@@ -154,7 +154,9 @@ def eta_squared(model, test_type):
                                 + ("a <- stats::anova(m); " if test_type == "in order" else
                                    f"a <- car::Anova(m, type = {3 if test_type == 'type 3' else 2}); ")
                                 + "e <- effectsize::eta_squared(a, partial = TRUE, verbose = FALSE); "
-                                + "list(term = as.character(e$Parameter), eta = e$Eta2_partial)"))
+                                # with one term effectsize names its column Eta2 (partial and plain are the same)
+                                + "list(term = as.character(e$Parameter), "
+                                + "eta = if ('Eta2_partial' %in% names(e)) e$Eta2_partial else e$Eta2)"))
     out = r_call(code, packages=("car", "effectsize"), what="Partial eta-squared (R effectsize::eta_squared())",
                  python_note="statsmodels has no eta-squared", **values)
     # R may write an interaction's parts in another order (b:a as a:b), so match the parts, not the text

@@ -1,6 +1,7 @@
 Split "name" at " " into first_name, family_name. The column "name" is replaced by them.
 Replaced "Lee" in 1 cell of family_name.
 born is now dates (read as month day year).
+Added the column "month_born" (part="month name" of "born"); the table now has 6 columns.
 Rounded height to 2 decimal places.
   first_name family_name       born  height initial month_born
 0       Asha         Rao 2014-04-30    1.44       A      April

@@ -179,7 +179,7 @@ def _set_other_scale(ctx, axis, scale):
         return _leave_out_missing_dates(ctx, axis)
     ax = ctx.ax
     axis_obj = ax.xaxis if axis == "x" else ax.yaxis
-    values, name = _values_on(ctx, axis)
+    values, name = _values_on(ctx, axis, step=f'.use_scale_{axis}("{scale}")')
     if values is not None:
         values = values[~np.isnan(values)]
         if scale == "square root" and (values < 0).any():
@@ -332,7 +332,7 @@ def _draw_residual_dots(ctx, x, y, colour, transparency=None):
     _remember(ctx, "residual_dots", table, n)
 
 
-def _draw_event_lines(ctx, x, y, colour, thickness=None):
+def _draw_event_lines(ctx, x, y, colour, thickness=None, transparency=None):
     """matplotlib eventplot: a short upright line at each value; with y= one row of lines for each group."""
     from .charts import _frame, _remember
 
@@ -353,7 +353,7 @@ def _draw_event_lines(ctx, x, y, colour, thickness=None):
     else:
         colours = [default_colour(ctx.settings, fixed)] * len(names)
     ax.eventplot(positions, lineoffsets=list(range(len(names))), linelengths=EVENT_LINE_LENGTH, colors=colours,
-                 linewidths=1.5 if thickness is None else thickness)
+                 linewidths=1.5 if thickness is None else thickness, alpha=opacity(transparency))
     if n["y"] is not None:
         ax.set_yticks(range(len(names)), labels=[str(g) for g in names])
         ax.set_ylabel(n["y"])
@@ -626,21 +626,24 @@ class ExtraChartWords:
                          transparency=transparency)
 
     @friendly
-    def draw_event_lines(self: _Same, x=None, y=None, colour=None, thickness=None) -> _Same:
+    def draw_event_lines(self: _Same, x=None, y=None, colour=None, thickness=None, transparency=None) -> _Same:
         """A short upright line at each value, so every time something happened shows.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_event_lines(x="hours", y="class")
 
         y="class" draws one row of lines for each group; without y= all lines are on one row.
         colour= the same column as y= (each row its own colour) or one colour name.
+        transparency=0.5 makes the lines half see-through (0 is solid), as the other draw_ words do.
         """
         thickness = check_thickness("draw_event_lines", thickness)
+        transparency = check_transparency("draw_event_lines", transparency)
         if x is None:
             raise SimplydataError('.draw_event_lines() needs x=, for example chart.draw_event_lines(x="hours").')
         group, _ = colour_role(self._data, colour)
         check(self._data, x=x, y=y, colour=group)
         self._need_axes("draw_event_lines")
-        return self._add("draw_event_lines", "draw", _draw_event_lines, x=x, y=y, colour=colour, thickness=thickness)
+        return self._add("draw_event_lines", "draw", _draw_event_lines, x=x, y=y, colour=colour, thickness=thickness,
+                         **({} if transparency is None else {"transparency": transparency}))
 
     @friendly
     def draw_bars_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, drawn_as="bars",
