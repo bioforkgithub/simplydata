@@ -383,6 +383,12 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
     """Which calculation a call asks for, and a clear error for options that do not go with it."""
     if isinstance(test, str):
         test = TEST_WORDS.get(test, test)
+    if test == "compare_risks":  # statsmodels checks of batch 6: "compare_rates" (new) was the did-you-mean
+        example = f"percents={list(percents)!r}" if isinstance(percents, (list, tuple)) else "percents=[30, 45]"
+        raise SimplydataError(f'for_test="compare_risks": the number needed to compare two percents (two risks) is '
+                              f'for_test="compare_counts" with percents= (as R power.prop.test()); "compare_rates" is '
+                              f"for counts per unit of time.\nFor example, sdata.{step}(for_test=\"compare_counts\", "
+                              f"{example})")
     if not isinstance(test, str) or test not in TESTS + MORE_TESTS + BATCH6_TESTS:
         raise choice_error(step, "for_test", test, TESTS + MORE_TESTS + BATCH6_TESTS)
     if based_on not in ("averages", "ranks"):

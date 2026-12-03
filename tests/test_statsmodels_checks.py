@@ -503,3 +503,11 @@ def test_67_parent_option_names_lead_to_the_option(make, word):
     with pytest.raises(SimplydataError) as stop:
         make()
     assert "In simplydata this is" in str(stop.value) and word in str(stop.value), str(stop.value)
+
+
+def test_67_power_of_compare_risks_points_to_compare_counts_not_rates():
+    """statsmodels walk-through m13.11: for_test="compare_risks" was offered "compare_rates" (batch 6), the wrong job."""
+    with pytest.raises(SimplydataError, match='is for_test="compare_counts" with percents=') as stop:
+        sdata.find_how_many_needed(for_test="compare_risks", percents=[30, 45])
+    assert 'For example, sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 45])' in str(stop.value)
+    assert "Did you mean" not in str(stop.value)
