@@ -1545,7 +1545,8 @@ BASIS["table.explain test_method=\"log-binomial\""] = _b(
 BASIS["table.explain giving_outliers_less_weight="] = _b(
     "Huber M-estimation with k = 1.345, the median absolute deviation as scale, Huber's H1 covariance (R "
     "MASS::rlm()'s defaults).",
-    "There is no MM-estimation here.",
+    "For experts, giving_outliers_less_weight=\"S\" or \"MM\" gives the S- or MM-estimator (statsmodels RLMDetS, "
+    "RLMDetSMM; as R robustbase::lmrob()), which also resist rows with extreme x.",
     "Huber's estimator gives large residuals less weight (Huber 1964); k = 1.345 is the default of MASS::rlm "
     "and statsmodels (Venables & Ripley 2002). It does not resist rows with extreme x, which the printout says.",
     ("huber1964", "venables2002"), "P3", "Numbers outcomes only; the down-weighted rows are listed.", "convention")
