@@ -321,6 +321,34 @@ the package named. Tests: tests/test_statsmodels_followups.py.
   also gives the multinomial model without `grouped_by=` as a call to copy, and says that `robust_errors=` does not go
   with `outcome="groups"`, so its standard errors take every row as independent.
 
+### Added and checked: finishing the statsmodels work (2026-12-03)
+
+From the re-audit of 2026-12-03 (coverage_statsmodels_judged.csv). Tests: tests/test_statsmodels_finish.py and the
+dev checks of each underneath entry (tests/test_underneath.py runs them all).
+
+- The same underneath: 74 new entries in `src/simplydata/_underneath/statsmodels_batches.py`, one for each new word,
+  option and option value of statsmodels batches 1 to 7 and the follow-ups, keyed as their cases in
+  `validation/cases_statsmodels_1.py` to `_7.py`; each runs the word on a practice table next to the statsmodels (or
+  R) call it makes. `sdata.cite`, the manual's grey boxes and the reliability report now see them: 1435 entries, 718
+  of the 749 words. `table.find_likely_values_below_limit_of` has its entry and its docs/make_manual.py line.
+- Reliability study: 3 cases on real data, `find_likely_values_below_limit_of` on the US EPA manganese samples (read
+  from R EnvStats, against statsmodels `impute_ros`), and `effects="for the whole population"` on
+  `add_predicted_column` and `compare_models` on geepack's ohio (statsmodels GEE `fittedvalues` and
+  `compare_score_test()`); 1635 cases, 109 datasets.
+- `sdata.help` leads with the word: Cauchy, LogC, LogLog, InverseSquared (and their lowercase names), nbinom,
+  ConditionalMNLogit, corr_normal_scores, corr_quadrant, lagmat, lagmat2ds, pdf_kernel_asym and cdf_kernel_asym name
+  the word first, then the statsmodels call. 67 names with no pointer now lead to the word that does the job, among
+  them conditional_poisson, cov_hc0 to cov_hc3 (`robust_errors="HC0"` ...), cov_white_simple (HC1, its default),
+  cov_cluster, probit, cloglog, Gamma, mnlogit, anova_oneway (Welch's ANOVA), test_scale_oneway (equal to
+  `method="equal", trim_frac_mean=0`), etest_poisson_2indep (equal to `method="wald"`), pacf_yw (equal to
+  `method="mle"`) and the power functions; each says where statsmodels' own default differs.
+- The z-test of `compare_average_to(test_method="z", standard_deviation=)` was checked: its statistic, p-value and
+  interval come from the normal curve (R BSDA::z.test()), equal to scipy.stats.norm and to statsmodels ztest on data
+  scaled to the known spread, two-sided, one-sided and with interval=90. No change.
+- CI installs the R packages fitdistrplus, statmod and VGAM (tests/conftest.py and tests.yml), so the R checks of
+  batches 1 and 4 run there too; they are listed among the R packages used only to check (23 now). NADA is archived on
+  CRAN and stays out.
+
 ### Fixed: the owner's four checks on the statsmodels words of batches 6 and 7 (2026-12-03)
 
 Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
