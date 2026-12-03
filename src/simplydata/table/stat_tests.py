@@ -2059,7 +2059,8 @@ class StatTestWords:
         psych::cortest.bartlett()), against="same spread and no links" (test_cov_spherical), against=[["x1", "x2"],
         ["x3"]] (no links between those blocks, test_cov_blockdiagonal) or against=grid, a grid of numbers made with
         sdata.number_grid() (that covariance matrix, test_cov):
-          table.compare_spreads_of(["x1", "x2", "x3"], against="no links")   (with sdata.get_example("ability_tests"))
+          table = sdata.get_example("ability_tests")
+          table.compare_spreads_of(["x1", "x2", "x3"], against="no links")
         interval=90 sets the level of the interval of the ratio of the variances (95 by default), as on compare_risks;
         only test_method="f" has one (R var.test(conf.level =)), the other tests stop and say why.
         sides=1 with higher="B" (B more spread out) or lower= (as on compare_averages_of) asks a one-sided question

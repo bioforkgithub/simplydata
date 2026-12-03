@@ -8,6 +8,7 @@ The table has 36 rows and 7 columns.
           rain number            0        9     155   59.03
 wind_direction number            0       16     354  244.42
     wind_speed number            0      2.7    28.6    15.1
+Removed 2 columns: wind_direction, wind_speed. 5 columns left.
 The average of "rain" for each "city": Frostby 42.08, Rainbridge 109.42, Sunnyvale 25.58. The column "rain" now holds the averages.
 The average "rain" is 42.1 in Frostby, 109 in Rainbridge and 25.6 in Sunnyvale. Omega-squared = 0.720 (95 % CI 0.534 to 0.816): the groups explain about 72 % of the differences in "rain".
 If the groups were truly alike, differences this big or bigger between them would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).

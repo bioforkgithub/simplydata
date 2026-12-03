@@ -1285,9 +1285,15 @@ class ColumnWords:
 
         frame = stable_sort(self._frame, names, directions)
         texts = (nw.String, nw.Categorical, nw.Enum)
-        said = [f"{n}, {'biggest first' if d else 'smallest first'}"
-                + ((" (Z to A)" if d else " (A to Z)") if self._frame.schema[n] in texts else "")
-                for n, d in zip(names, directions)]
+
+        def _order(n, d):  # an ordered column (weekday and month names) sorts in its own order, as the parents do
+            dtype = self._frame.schema[n]
+            if isinstance(dtype, nw.Enum) and len(dtype.categories) > 1:
+                ends = [dtype.categories[0], dtype.categories[-1]]
+                return " ({} to {}, the column's own order)".format(*(ends[::-1] if d else ends))
+            return (" (Z to A)" if d else " (A to Z)") if dtype in texts else ""
+
+        said = [f"{n}, {'biggest first' if d else 'smallest first'}" + _order(n, d) for n, d in zip(names, directions)]
         # reflex sweep (2026-12-02): the order said out loud, as stable_sort gives it
         print(f"Sorted by {'; then '.join(said)}. Empty cells go last; rows that tie keep their order.")
         if len(set(directions)) == 1:
@@ -2130,6 +2136,8 @@ class ColumnWords:
         "week" (the ISO week number, 1 to 53), "day" (day of the month), "weekday" (1 is
         Monday ... 7 is Sunday, as in the ISO 8601 standard), "weekday name" ("Monday"),
         "day of year" (1 to 366), "hour" or "minute". Empty dates give empty cells.
+        Weekday and month names keep calendar order (pandas ordered Categorical, Polars Enum): sort_by, groups and
+        charts go Monday to Sunday and January to December; table.turn_into_text("weekday") makes them plain text.
           table = sdata.get_example("shop")
           table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")  # which weekday was each day?
         More parts: "date" (the day, without the time), "time" (the time of day), "second",
@@ -2204,11 +2212,18 @@ class ColumnWords:
             "is weekend": lambda: nw.when(~col.is_null()).then(col.dt.weekday() >= 6),  # 6 and 7: Sat and Sun (ISO)
             "year and month": lambda: col.dt.to_string("%Y-%m"),  # pandas dt.strftime, Polars dt.to_string
         }.get(part, lambda: None)()
+        # owner, 2026-12-03 (pilot finding 6): weekday and month names keep calendar order, in each parent's own
+        # ordered type (pandas ordered Categorical, Polars Enum), so sorting, counting, groups and charts follow it
+        calendar = {"month name": MONTH_NAMES, "weekday name": WEEKDAY_NAMES}.get(part)
         if zoned:  # the clock of a time zone: Polars' rules on both engines (simplydata._zone_clock)
             frame = self._frame.with_columns(self._zoned_date_part(name, from_column, part, expr))
             if frame[name].null_count() == 0 and part not in _NOT_WHOLE_NUMBER_PARTS:
                 frame = frame.with_columns(nw.col(name).cast(nw.Int64))
+            if calendar:
+                frame = frame.with_columns(nw.col(name).cast(nw.Enum(list(calendar))))
             return self._finish(name, frame, f'add date part column "{name}" = {part} of {from_column}')
+        if calendar:
+            expr = expr.cast(nw.Enum(list(calendar)))
         if part not in ("month name", "weekday name", "date", "is weekend", "year and month") and \
                 self._frame[from_column].null_count() == 0:
             expr = expr.cast(nw.Int64)
@@ -3150,7 +3165,9 @@ class ColumnWords:
                     lines.append('When the other table names it differently, pair the names: using={"' + k
                                  + '": "its name there"}.')
                 raise SimplydataError("\n".join(lines))
-            left_text, right_text = self._frame.schema[k] == nw.String, right.schema[o] == nw.String
+            left_text, right_text = self._kind(k) == "text", _dtype_kind(right.schema[o]) == "text"
+            if left_text and right_text and self._frame.schema[k] != right.schema[o]:
+                right = self._other_text_key_alike(k, right, o)
             if left_text != right_text:
                 there = "" if k == o else f' ("{o}" there)'
                 raise SimplydataError(
@@ -3177,6 +3194,24 @@ class ColumnWords:
             right = right.rename(rename)
         said = ", ".join(k if k == o else f"{k} = {o}" for k, o in zip(keys, other_keys))
         return right, keys, said
+
+    def _other_text_key_alike(self, column, right, other_column):
+        """Text in an ordered type (weekday and month names, owner 2026-12-03) on one side and plain text on the
+        other: the other table's key takes this table's type, one type on both sides as Polars joins need (pandas
+        merge matches them too). When this table holds the names in order and the other table has values that are
+        not among them, it stops with the way out, on both engines."""
+        dtype = self._frame.schema[column]
+        if not isinstance(dtype, nw.Enum):
+            return right.with_columns(nw.col(other_column).cast(dtype))
+        values = right[other_column].drop_nulls().unique().to_list()
+        if all(v in dtype.categories for v in values):
+            return right.with_columns(nw.col(other_column).cast(dtype))
+        names = ", ".join(f'"{v}"' for v in dtype.categories[:3])
+        raise SimplydataError(
+            f'"{column}" holds names in a fixed order here ({names} ...), and the other table has other values in '
+            f'"{other_column}" too. To match them as text, turn it into plain text first: '
+            f'table.turn_into_text("{column}")'
+        )
 
     def _check_join(self, right, keys, check_that, said):
         """check_that=: pandas merge(validate=) or Polars join(validate=) on the key columns; their refusal in words."""

@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-03. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**49913 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50133 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -524,9 +524,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528402738506 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735683839277 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774517148665 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193149630494 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877551142097 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215815532838 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208303125305 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549326492428 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246350923701 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252820371034 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736014828808 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774531731939 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192973347208 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877585290597 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215615322051 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208537386361 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549603423239 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246538847404 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -8760,9 +8760,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -10042,7 +10042,7 @@ Note: The 150 widths are the same, value for value, on every side. Polars' own s
 | green total | seaborn heatmap with matplotlib PowerNorm(gamma=0.5) | 20230 | 20230 | exact | pass |
 | blue total | seaborn heatmap with matplotlib PowerNorm(gamma=0.5) | 21032 | 21032 | exact | pass |
 
-### `use_colour_scale log=`
+### `use_colour_scale log_scale=`
 
 **Seatbelts: each month's drivers killed above or below the average, on a log scale on both sides of 0** (real data; data: Seatbelts)
 
@@ -58987,6 +58987,21 @@ Note: The numbers come back from what matplotlib drew; Anscombe prints the slope
 | BP | R | 0.880722470178803 | 0.880722470178814 | relative 1e-09 | pass |
 | p | R | 0.643803814544345 | 0.643803814544341 | relative 1e-09 | pass |
 
+**show="numbers": the RESET and Harvey-Collier tests of a straight line for fuel use against weight and horse power in 32 cars** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| RESET | statsmodels linear_reset and linear_harvey_collier | 7.23840393516547 | 7.23840393516491 | relative 1e-09 | pass |
+| RESET p | statsmodels linear_reset and linear_harvey_collier | 0.00304115761987022 | 0.00304115761987133 | relative 1e-09 | pass |
+| Harvey-Collier | statsmodels linear_reset and linear_harvey_collier | 0.867501718552923 | 0.867501718552923 | relative 1e-09 | pass |
+| Harvey-Collier p | statsmodels linear_reset and linear_harvey_collier | 0.3930413561521 | 0.3930413561521 | relative 1e-09 | pass |
+| RESET | R | 7.23840393516547 | 7.23840393515897 | relative 1e-07 | pass |
+| RESET p | R | 0.00304115761987022 | 0.0030411576198831 | relative 1e-07 | pass |
+| Harvey-Collier | R | 0.867501718552923 | 0.86750171855315 | relative 1e-07 | pass |
+| Harvey-Collier p | R | 0.3930413561521 | 0.393041356151978 | relative 1e-07 | pass |
+
+Note: statsmodels and R build the powers of the fitted values for RESET in their own way; they agree to about 1e-9.
+
 ### `table.find_correlation_between show="result table"`
 
 **show="result table": mtcars mpg and wt** (real data; data: mtcars)
@@ -59063,6 +59078,682 @@ Note: The cut-off written next to the marked dot is R pROC's coords("best", best
 | points | R | 200 | 200 | relative 1e-08 | pass |
 | highest point | R | 0.241560775010704 | 0.241560775010704 | relative 1e-08 | pass |
 | last point | R | 0.201497282439427 | 0.201497282439427 | relative 1e-08 | pass |
+
+### `table.compare_shape_to test_method="anderson-darling"`
+
+**Anderson-Darling test of a bell shape: Michelson's 100 speed-of-light measurements** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| A2 | statsmodels normal_ad | 0.460763855651948 | 0.460763855651948 | relative 1e-09 | pass |
+| p-value | statsmodels normal_ad | 0.254956633340116 | 0.254956633340116 | relative 1e-09 | pass |
+| A2 | R | 0.460763855651948 | 0.460763855651962 | relative 1e-09 | pass |
+| p-value | R | 0.254956633340116 | 0.254956633340096 | relative 1e-09 | pass |
+
+### `table.add_adjusted_p_value_column test_method="two-stage"`
+
+**the two-stage false discovery rate of 3170 gene p-values** (real data; data: hedenfalk (qvalue))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| smallest | statsmodels fdrcorrection_twostage(method="bky") | 0.0102085173501577 | 0.0102085173501577 | relative 1e-09 | pass |
+| median | statsmodels fdrcorrection_twostage(method="bky") | 0.611841589185405 | 0.611841589185405 | relative 1e-09 | pass |
+| below 0.05 | statsmodels fdrcorrection_twostage(method="bky") | 93 | 93 | relative 1e-09 | pass |
+
+Note: Benjamini, Krieger & Yekutieli (2006); R p.adjust() has no two-stage method, so statsmodels is the reference.
+
+### `table.find_correlation_between test_method="normal scores"`
+
+**normal-scores and quadrant correlation of sepal and petal length** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| normal scores | statsmodels corr_normal_scores, corr_quadrant | 0.869517673457692 | 0.869517673457692 | relative 1e-09 | pass |
+| signs around median | statsmodels corr_normal_scores, corr_quadrant | 0.793333333333333 | 0.793333333333333 | relative 1e-09 | pass |
+| normal scores | R | 0.869517673457692 | 0.869517673457692 | relative 1e-12 | pass |
+| signs around median | R | 0.793333333333333 | 0.793333333333333 | relative 1e-12 | pass |
+
+Note: R has no function for either measure; the R side writes out their definitions (van der Waerden scores of the mid-ranks; the mean product of the signs around the medians).
+
+### `table.add_previous_value_column rows_back=`
+
+**rows_back=[1, 2, 3]: Lake Huron's level 1, 2 and 3 years before** (real data; data: Lake Huron)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sum of back_1 | statsmodels lagmat | 56162.44 | 56162.44 | relative 1e-09 | pass |
+| sum of back_2 | statsmodels lagmat | 55582.55 | 55582.55 | relative 1e-09 | pass |
+| sum of back_3 | statsmodels lagmat | 55003.24 | 55003.24 | relative 1e-09 | pass |
+| sum of back_1 | R | 56162.44 | 56162.44 | relative 1e-12 | pass |
+| sum of back_2 | R | 55582.55 | 55582.55 | relative 1e-12 | pass |
+| sum of back_3 | R | 55003.24 | 55003.24 | relative 1e-12 | pass |
+
+### `table.compare_shapes_of test_method="runs"`
+
+**the Wald-Wolfowitz runs test of fuel use in cars with and without automatic gears** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| z | statsmodels runstest_2samp | -1.46847625954374 | -1.46847625954374 | relative 1e-09 | pass |
+| p-value | statsmodels runstest_2samp | 0.141974900311625 | 0.141974900311625 | relative 1e-09 | pass |
+
+Note: mpg has tied values, which statsmodels breaks both ways (keeping the larger p-value); R DescTools::RunsTest() gives no reliable p-value with ties, so statsmodels is the reference.
+
+### `table.compare_each_pair_of based_on="percents" against=`
+
+**against=: smokers in three groups of lung-cancer patients against the first** (real data; data: smokers (Fleiss))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p-value 2 | statsmodels proportions_chisquare_pairscontrol | 0.922320095734269 | 0.922320095734269 | relative 1e-09 | pass |
+| p-value 3 | statsmodels proportions_chisquare_pairscontrol | 0.561587054061054 | 0.561587054061054 | relative 1e-09 | pass |
+| p-value 4 | statsmodels proportions_chisquare_pairscontrol | 0.0113289604246875 | 0.0113289604246875 | relative 1e-09 | pass |
+| Holm 2 | statsmodels proportions_chisquare_pairscontrol | 1 | 1 | relative 1e-09 | pass |
+| Holm 3 | statsmodels proportions_chisquare_pairscontrol | 1 | 1 | relative 1e-09 | pass |
+| Holm 4 | statsmodels proportions_chisquare_pairscontrol | 0.0339868812740626 | 0.0339868812740626 | relative 1e-09 | pass |
+| p-value 2 | R | 0.922320095734269 | 0.922320095734269 | relative 1e-09 | pass |
+| p-value 3 | R | 0.561587054061054 | 0.561587054061054 | relative 1e-09 | pass |
+| p-value 4 | R | 0.0113289604246875 | 0.0113289604246876 | relative 1e-09 | pass |
+| Holm 2 | R | 1 | 1 | relative 1e-09 | pass |
+| Holm 3 | R | 1 | 1 | relative 1e-09 | pass |
+| Holm 4 | R | 0.0339868812740626 | 0.0339868812740627 | relative 1e-09 | pass |
+
+### `table.check_steady_over_time a list of columns`
+
+**do front-seat and rear-seat casualties wander together? (UK road casualties, 1969-1984)** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | statsmodels coint | -0.704099391143058 | -0.704099391143058 | relative 1e-09 | pass |
+| p-value | statsmodels coint | 0.946194480788908 | 0.946194480788908 | relative 1e-09 | pass |
+
+Note: R has the Engle-Granger test only in packages simplydata does not use; statsmodels is the parent (owner's judgement J4).
+
+### `table.find_correlation_between two lists`
+
+**two lists: canonical correlation of the population and the economic columns of LifeCycleSavings (R's cancor() example)** (real data; data: LifeCycleSavings (R datasets))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | statsmodels CanCorr | 0.824796611247416 | 0.824796611247416 | relative 1e-09 | pass |
+| second | statsmodels CanCorr | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
+| first p-value | statsmodels CanCorr | 4.00555570560692e-11 | 4.00555570560689e-11 | relative 1e-09 | pass |
+| first | R | 0.824796611247416 | 0.824796611247417 | relative 1e-09 | pass |
+| second | R | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
+
+### `table.explain a list of columns`
+
+**sepal and petal length explained together by sepal width and species (Pillai's trace)** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Pillai Sepal.Width | statsmodels MultivariateLS mv_test | 0.282388474303192 | 0.282388474303205 | relative 1e-08 | pass |
+| Pillai Species | statsmodels MultivariateLS mv_test | 0.951360523537438 | 0.951360523537433 | relative 1e-08 | pass |
+| p-value Sepal.Width | statsmodels MultivariateLS mv_test | 3.56436269788816e-11 | 3.56436269788344e-11 | relative 1e-08 | pass |
+| Pillai Sepal.Width | R | 0.282388474303192 | 0.282388474303205 | relative 1e-07 | pass |
+| Pillai Species | R | 0.951360523537438 | 0.951360523537433 | relative 1e-07 | pass |
+| p-value Sepal.Width | R | 3.56436269788816e-11 | 3.56436269788331e-11 | relative 1e-07 | pass |
+
+### `table.explain split_gap_between=`
+
+**split_gap_between=: the gap in fuel use between manual and automatic cars, explained by weight and horsepower** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| gap | statsmodels OaxacaBlinder two_fold | 7.24493927125506 | 7.24493927125506 | relative 1e-09 | pass |
+| explained part | statsmodels OaxacaBlinder two_fold | 5.16122914093204 | 5.16122914093178 | relative 1e-09 | pass |
+| part not explained | statsmodels OaxacaBlinder two_fold | 2.08371013032249 | 2.08371013032254 | relative 1e-09 | pass |
+
+Note: R has the decomposition only in the oaxaca package, which simplydata does not use.
+
+### `table.compare_forecasts_for two methods`
+
+**the Diebold-Mariano test of two methods on 1960's air passengers** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| DM | R | 6.34650337924731 | 6.34650337924731 | relative 1e-09 | pass |
+| p-value | R | 5.47145801138932e-05 | 5.47145801138932e-05 | relative 1e-09 | pass |
+
+Note: R forecast::dm.test() is the parent (owner's judgement J3); statsmodels diebold_mariano_test is the same test.
+
+### `table.explain repeats_every=`
+
+**repeats_every=: drivers killed each month on UK roads, a curve over the month of the year whose December joins its January** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| intercept | R | 122.802083333333 | 122.802083333333 | relative 1e-08 | pass |
+| edf | R | 5.57625343766721 | 5.57625343766721 | relative 1e-08 | pass |
+| F | R | 16.8362984992502 | 16.8362984992502 | relative 1e-08 | pass |
+
+Note: mgcv documents knots = list(x = c(0.5, 12.5)) for months 1 to 12; the word sets those ends itself.
+
+### `table.compare_counts_to expected=a fitted distribution`
+
+**expected=a fitted Poisson: the counts of insects in 72 units** (real data; data: InsectSprays (R datasets))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | SciPy chisquare(ddof=1) | 5032.42947600748 | 5032.42947600748 | relative 1e-09 | pass |
+| df | SciPy chisquare(ddof=1) | 22 | 22 | relative 1e-09 | pass |
+| p-value | SciPy chisquare(ddof=1) | 0 | 0 | relative 1e-09 | pass |
+
+Note: R fitdistrplus::gofstat(chisqbreaks =) gives the same numbers (tests/test_statsmodels_batch1.py, where fitdistrplus is installed); it is not one of the R packages simplydata uses.
+
+### `table.check_model_of sorted_by=`
+
+**sorted_by=, rows_back=: drivers killed or seriously injured in Great Britain each month, 1969-1984, against the front-seat passengers killed or injured; tests of time order** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Durbin-Watson | statsmodels.stats.diagnostic | 0.618361900792021 | 0.618361900792021 | relative 1e-09 | pass |
+| Breusch-Godfrey | statsmodels.stats.diagnostic | 138.212093479924 | 138.212093479924 | relative 1e-09 | pass |
+| Breusch-Godfrey p | statsmodels.stats.diagnostic | 1.37445362923608e-23 | 1.37445362923608e-23 | relative 1e-09 | pass |
+| Goldfeld-Quandt | statsmodels.stats.diagnostic | 0.604488994710956 | 0.604488994710956 | relative 1e-09 | pass |
+| Durbin-Watson | R | 0.618361900792021 | 0.618361900792022 | relative 1e-09 | pass |
+| Breusch-Godfrey | R | 138.212093479924 | 138.212093479924 | relative 1e-09 | pass |
+| Breusch-Godfrey p | R | 1.37445362923608e-23 | 1.37445362923603e-23 | relative 1e-09 | pass |
+| Goldfeld-Quandt | R | 0.604488994710956 | 0.604488994710957 | relative 1e-09 | pass |
+
+Note: The rows come in month order; R gets them in the same order. (With the 0/1 law column the first half of the rows has no law months, so Goldfeld-Quandt's first regression would have a column of zeros; front-seat casualties are used instead.)
+
+### `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)`
+
+**show="numbers": Rainbow, Goldfeld-Quandt and Harvey-Collier on Brownlee's 21 days of a plant oxidising ammonia, where statsmodels and R lmtest differ** (real data; data: stackloss)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Rainbow | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | 8.77700522226761 | 8.77700522226761 | relative 1e-09 | pass |
+| Goldfeld-Quandt p | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | 0.919870246089155 | 0.919870246089155 | relative 1e-09 | pass |
+| Harvey-Collier | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | -1.2114853712062 | -1.21148537120817 | relative 1e-09 | pass |
+| Rainbow | R | 8.77700522226761 | 8.79585148896919 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
+| Goldfeld-Quandt p | R | 0.919870246089155 | 0.931364285350364 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
+| Harvey-Collier | R | -1.2114853712062 | 1.21247026522813 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
+
+Note: The three explained differences are statsmodels' own settings; the word keeps statsmodels' numbers.
+
+### `table.explain robust_errors="in time order"`
+
+**robust_errors="in time order": the seat-belt law and the drivers killed or seriously injured each month, with errors that allow nearby months to be alike** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| standard error (intercept) | statsmodels OLS(cov_type="HAC") | 36.825147143837 | 36.8251471438371 | relative 1e-09 | pass |
+| standard error (law) | statsmodels OLS(cov_type="HAC") | 64.6972129891363 | 64.6972129891365 | relative 1e-09 | pass |
+| standard error (intercept) | R | 36.825147143837 | 36.825147143837 | relative 1e-09 | pass |
+| standard error (law) | R | 64.6972129891363 | 64.6972129891363 | relative 1e-09 | pass |
+
+### `table.explain robust_errors=["a", "b"]`
+
+**robust_errors=["Subject", "Days"]: reaction time over 10 days of sleep deprivation, with errors clustered by person and by day** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| standard error (intercept) | statsmodels cov_cluster_2groups | 5.39005560188823 | 5.39005560188828 | relative 1e-09 | pass |
+| standard error (Days) | statsmodels cov_cluster_2groups | 1.04150478813199 | 1.04150478813199 | relative 1e-09 | pass |
+| standard error (intercept) | R | 5.39005560188823 | 5.39005560188835 | relative 1e-09 | pass |
+| standard error (Days) | R | 1.04150478813199 | 1.04150478813201 | relative 1e-09 | pass |
+
+### `table.explain robust_errors=["a", "in time order"]`
+
+**robust_errors=["Subject", "in time order"]: reaction time over 10 days, with errors that allow nearby days of the same person to be alike** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| standard error (intercept) | statsmodels OLS(cov_type="hac-panel") | 7.16257633942084 | 7.16257633942084 | relative 1e-09 | pass |
+| standard error (Days) | statsmodels OLS(cov_type="hac-panel") | 1.73431507520471 | 1.73431507520471 | relative 1e-09 | pass |
+
+Note: R sandwich has no estimator with the same weights (vcovPL is the Driscoll-Kraay form); statsmodels is the parent.
+
+### `table.compare_models test_method="j"`
+
+**test_method="j": fuel use from weight or from horse power, two models where neither holds the other's columns** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| t (hp adds to wt) | statsmodels compare_j | 3.51871191020877 | 3.51871191020877 | relative 1e-09 | pass |
+| p (hp adds to wt) | statsmodels compare_j | 0.00145122853156948 | 0.00145122853156948 | relative 1e-09 | pass |
+| t (wt adds to hp) | statsmodels compare_j | 6.12869521981023 | 6.12869521981023 | relative 1e-09 | pass |
+| p (wt adds to hp) | statsmodels compare_j | 1.11964713620061e-06 | 1.11964713620061e-06 | relative 1e-09 | pass |
+| t (hp adds to wt) | R | 3.51871191020877 | 3.51871191020878 | relative 1e-08 | pass |
+| p (hp adds to wt) | R | 0.00145122853156948 | 0.00145122853156942 | relative 1e-08 | pass |
+| t (wt adds to hp) | R | 6.12869521981023 | 6.12869521981042 | relative 1e-08 | pass |
+| p (wt adds to hp) | R | 1.11964713620061e-06 | 1.11964713620003e-06 | relative 1e-08 | pass |
+
+### `table.compare_models test_method="cox"`
+
+**test_method="cox" and "combined model": fuel use from weight or from horse power** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Cox z (wt right) | statsmodels compare_cox and compare_encompassing | -4.69306250817675 | -4.69306250817675 | relative 1e-09 | pass |
+| Cox z (hp right) | statsmodels compare_cox and compare_encompassing | -9.42778920771636 | -9.42778920771636 | relative 1e-09 | pass |
+| combined F (wt) | statsmodels compare_cox and compare_encompassing | 12.3813335070451 | 12.3813335070451 | relative 1e-09 | pass |
+| combined F (hp) | statsmodels compare_cox and compare_encompassing | 37.5609050973271 | 37.5609050973271 | relative 1e-09 | pass |
+| Cox z (wt right) | R | -4.69306250817675 | -4.69306250817675 | relative 1e-08 | pass |
+| Cox z (hp right) | R | -9.42778920771636 | -9.42778920771635 | relative 1e-08 | pass |
+| combined F (wt) | R | 12.3813335070451 | 12.3813335070451 | relative 1e-08 | pass |
+| combined F (hp) | R | 37.5609050973271 | 37.560905097327 | relative 1e-08 | pass |
+
+### `table.forecast trend="automatic", season="automatic"`
+
+**trend="automatic", season="automatic": the next 12 months of airline passengers, 1949-1960, with the form of exponential smoothing chosen by ets** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| forecast 1 | R | 441.801847278479 | 441.801847278479 | relative 1e-09 | pass |
+| forecast 12 | R | 451.969373093448 | 451.969373093448 | relative 1e-09 | pass |
+| low 12 | R | 352.263132609887 | 352.263132609887 | relative 1e-09 | pass |
+| high 12 | R | 551.67561357701 | 551.67561357701 | relative 1e-09 | pass |
+
+Note: R forecast::ets is the parent (owner's judgement J6): only it chooses the form automatically; statsmodels ETSModel fits a form that is given.
+
+### `table.forecast test_method="season removed first"`
+
+**test_method="season removed first": the next 12 months of airline passengers, the season taken out by STL first** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| forecast 1 | R | 447.241589562131 | 447.241589562131 | relative 1e-09 | pass |
+| forecast 12 | R | 456.373732097452 | 456.373732097452 | relative 1e-09 | pass |
+| low 12 | R | 390.367063355474 | 390.367063355474 | relative 1e-09 | pass |
+
+Note: s.window = 7 is add_trend_and_season's season_window= default (R stlf's own default is 13).
+
+### `table.forecast using=`
+
+**using=: drivers killed or seriously injured in the last 12 months of 1984, forecast with the front-seat casualties as an outside column** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| forecast 1 | R | 1286.02934892182 | 1286.02934892182 | relative 1e-08 | pass |
+| forecast 12 | R | 1769.448056569 | 1769.448056569 | relative 1e-08 | pass |
+| high 12 | R | 1959.21096170899 | 1959.21096170899 | relative 1e-08 | pass |
+
+Note: R forecast::Arima is the parent (J6). statsmodels SARIMAX(exog=) fits the same model with its own state-space likelihood and starting values, so its estimates agree only to about 1e-3.
+
+### `table.forecast a list of columns`
+
+**a list with rows_back=2: front- and rear-seat casualties forecast together for 12 months (a vector autoregression)** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| front 1 | statsmodels VAR | 743.354839255377 | 743.354839255377 | relative 1e-09 | pass |
+| front 12 | statsmodels VAR | 816.455615248659 | 816.455615248659 | relative 1e-09 | pass |
+| rear 1 | statsmodels VAR | 467.819543023363 | 467.819543023363 | relative 1e-09 | pass |
+| rear 12 high | statsmodels VAR | 573.487670233573 | 573.487670233573 | relative 1e-09 | pass |
+
+Note: simplydata does not use R vars; statsmodels is the parent.
+
+### `table.forecast show="what helps predict"`
+
+**show="what helps predict": do front-seat casualties help predict rear-seat casualties, and the other way round (Granger tests, 2 months back)** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F (rear helps front) | statsmodels grangercausalitytests | 0.993847661703963 | 0.993847661703963 | relative 1e-09 | pass |
+| p (rear helps front) | statsmodels grangercausalitytests | 0.372117170008817 | 0.372117170008817 | relative 1e-09 | pass |
+| F (front helps rear) | statsmodels grangercausalitytests | 1.12990054527093 | 1.12990054527093 | relative 1e-09 | pass |
+| p (front helps rear) | statsmodels grangercausalitytests | 0.325284438016348 | 0.325284438016348 | relative 1e-09 | pass |
+| F (rear helps front) | R | 0.993847661703963 | 0.993847661704025 | relative 1e-09 | pass |
+| p (rear helps front) | R | 0.372117170008817 | 0.372117170008794 | relative 1e-09 | pass |
+| F (front helps rear) | R | 1.12990054527093 | 1.12990054527095 | relative 1e-09 | pass |
+| p (front helps rear) | R | 0.325284438016348 | 0.325284438016342 | relative 1e-09 | pass |
+
+### `table.check_steady_over_time test_method="one break"`
+
+**test_method="one break": do the drivers killed or seriously injured stay steady around one level if one jump is allowed?** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | statsmodels zivot_andrews | -3.22649760004365 | -3.22649760004365 | relative 1e-09 | pass |
+| p-value | statsmodels zivot_andrews | 0.828644680831716 | 0.828644680831716 | relative 1e-09 | pass |
+| rows back | statsmodels zivot_andrews | 13 | 13 | relative 1e-09 | pass |
+| statistic | R | -3.22649760004365 | -3.45110953484648 | relative 1e-09 | explained difference – statsmodels zivot_andrews searches for the break only in the middle 70 % of the readings (trim=0.15, as Zivot and Andrews 1992), R urca::ur.za at every reading; here R's smallest t-statistic lies at month 168, outside that middle part. Over the same middle part R's t-statistics give statsmodels' number. simplydata gives statsmodels' number, its parent's. |
+
+Note: R urca::ur.za takes the rows back as given (lag = 13, the number statsmodels chose by AIC). Its p-value is not reported by urca.
+
+### `table.check_steady_over_time test_method="range", "leybourne"`
+
+**test_method="range" and "leybourne": the range unit-root and Leybourne-McCabe tests of the drivers killed or seriously injured** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| range statistic | statsmodels range_unit_root_test and leybourne | 0.793856620135735 | 0.793856620135735 | relative 1e-09 | pass |
+| range p-value | statsmodels range_unit_root_test and leybourne | 0.01 | 0.01 | relative 1e-09 | pass |
+| Leybourne statistic | statsmodels range_unit_root_test and leybourne | 0.757962090424636 | 0.757962090424636 | relative 1e-09 | pass |
+| Leybourne p-value | statsmodels range_unit_root_test and leybourne | 0.00934935689230657 | 0.00934935689230657 | relative 1e-09 | pass |
+
+Note: Neither test is in an R package simplydata uses; statsmodels is the parent.
+
+### `table.explain sorted_by=, rows_back=`
+
+**sorted_by= with rows_back=2: drivers killed or seriously injured from their last 2 months and the front-seat casualties now and in the last 2 months** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| drivers.L1 | statsmodels ARDL | 0.770991015875621 | 0.770991015875621 | relative 1e-09 | pass |
+| front.L0 | statsmodels ARDL | 1.37576687903894 | 1.37576687903894 | relative 1e-09 | pass |
+| front.L2 standard error | statsmodels ARDL | 0.143766831551603 | 0.143766831551603 | relative 1e-09 | pass |
+| drivers.L1 | R | 0.770991015875621 | 0.77099101587562 | relative 1e-09 | pass |
+| front.L0 | R | 1.37576687903894 | 1.37576687903894 | relative 1e-09 | pass |
+| front.L2 standard error | R | 0.143766831551603 | 0.143766831551603 | relative 1e-09 | pass |
+
+Note: R has no ARDL package simplydata uses; lm() on the lagged columns is the same least-squares fit.
+
+### `table.explain show="long run"`
+
+**show="long run": the long-run link between drivers killed or seriously injured and front-seat casualties, and the bounds test** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| front (long-run relation) | statsmodels UECM and bounds_test | -1.61477617091298 | -1.61477617091298 | relative 1e-09 | pass |
+| bounds F | statsmodels UECM and bounds_test | 17.7601857457863 | 17.7601857457863 | relative 1e-09 | pass |
+| bounds p (wanders) | statsmodels UECM and bounds_test | 2.11140930295173e-08 | 2.11140930295173e-08 | relative 1e-09 | pass |
+
+### `table.add_rolling_column show="slope"`
+
+**show="slope": the slope of drivers killed or seriously injured on front-seat casualties in each window of 24 months** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| slope 24 | statsmodels RollingOLS | 1.64066901802529 | 1.64066901802529 | relative 1e-09 | pass |
+| slope 100 | statsmodels RollingOLS | 1.88084220373025 | 1.88084220373025 | relative 1e-09 | pass |
+| slope 192 | statsmodels RollingOLS | 1.77580880524167 | 1.77580880524167 | relative 1e-09 | pass |
+| slope 24 | R | 1.64066901802529 | 1.64066901802531 | relative 1e-09 | pass |
+| slope 100 | R | 1.88084220373025 | 1.88084220373025 | relative 1e-09 | pass |
+| slope 192 | R | 1.77580880524167 | 1.77580880524167 | relative 1e-09 | pass |
+
+### `table.add_running_column show="slope"`
+
+**show="slope": the slope of drivers on front-seat casualties over all the months so far** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| slope 12 | statsmodels RecursiveLS | 1.51245339035051 | 1.51245339035051 | relative 1e-08 | pass |
+| slope 192 | statsmodels RecursiveLS | 1.33709984702047 | 1.33709984702047 | relative 1e-08 | pass |
+| slope 12 | R | 1.51245339035051 | 1.51245338946572 | relative 1e-08 | pass |
+| slope 192 | R | 1.33709984702047 | 1.33709984702103 | relative 1e-08 | pass |
+
+Note: Recursive least squares gives, at each row, the least-squares slope of the rows so far.
+
+### `table.explain outcome="positive numbers or zero"`
+
+**outcome="positive numbers or zero": 1978 earnings of the job-training study (many exactly 0) from treatment, age and years of school, a Tweedie model** (real data; data: lalonde)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| treat | statsmodels GLM Tweedie | -0.0696021016952196 | -0.0696021016952195 | relative 1e-09 | pass |
+| educ | statsmodels GLM Tweedie | 0.0717103198334737 | 0.0717103198334731 | relative 1e-09 | pass |
+| treat SE | statsmodels GLM Tweedie | 0.0957123058280293 | 0.095712305828029 | relative 1e-09 | pass |
+| educ p | statsmodels GLM Tweedie | 2.21721398826646e-05 | 2.21721398826679e-05 | relative 1e-09 | pass |
+
+Note: R statmod::tweedie is not an R package simplydata uses; its check (the same estimates to 6 digits) stays in tests/test_statsmodels_batch4.py, where it is installed.
+
+### `table.explain outcome="positive numbers with a long tail"`
+
+**outcome="positive numbers with a long tail": miles per gallon from weight, an inverse Gaussian model with a log link** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wt | statsmodels GLM InverseGaussian | -0.256335497585978 | -0.256335497585978 | relative 1e-09 | pass |
+| wt SE | statsmodels GLM InverseGaussian | 0.0252855171960863 | 0.0252855171960863 | relative 1e-09 | pass |
+| AIC | statsmodels GLM InverseGaussian | 160 | 160 | relative 1e-09 | pass |
+| wt | R | -0.256335497585978 | -0.256335496667306 | relative 1e-07 | pass |
+| wt SE | R | 0.0252855171960863 | 0.0252855171781601 | relative 1e-07 | pass |
+| AIC | R | 160 | 160 | relative 1e-07 | pass |
+
+Note: The printout gives AIC to 3 significant figures (rounded here on both sides); AIC as R logLik(), the dispersion taken as deviance / n and counted as one more value.
+
+### `table.explain link="cauchit"`
+
+**link="cauchit": low birth weight from the mother's weight and smoking** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| lwt | statsmodels GLM Binomial(Cauchy) | -0.0141091283219357 | -0.0141091283219357 | relative 1e-09 | pass |
+| smoke | statsmodels GLM Binomial(Cauchy) | 0.553616478527591 | 0.553616478527591 | relative 1e-09 | pass |
+| smoke SE | statsmodels GLM Binomial(Cauchy) | 0.314850531881517 | 0.314850531881517 | relative 1e-09 | pass |
+| lwt | R | -0.0141091283219357 | -0.0141091362459215 | relative 1e-06 | pass |
+| smoke | R | 0.553616478527591 | 0.553616263035608 | relative 1e-06 | pass |
+| smoke SE | R | 0.314850531881517 | 0.314850524514366 | relative 1e-06 | pass |
+
+### `table.explain link="log-log"`
+
+**link="log-log": low birth weight from the mother's weight and smoking** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| lwt | statsmodels GLM Binomial(LogLog) | -0.00757832782471416 | -0.00757832782471416 | relative 1e-09 | pass |
+| smoke | statsmodels GLM Binomial(LogLog) | 0.431832130082572 | 0.431832130082572 | relative 1e-09 | pass |
+| smoke SE | statsmodels GLM Binomial(LogLog) | 0.196953425356705 | 0.196953425356705 | relative 1e-09 | pass |
+| lwt | R | -0.00757832782471416 | -0.00757832738404976 | relative 1e-06 | pass |
+| smoke | R | 0.431832130082572 | 0.431832203502716 | relative 1e-06 | pass |
+| smoke SE | R | 0.196953425356705 | 0.196953439864458 | relative 1e-06 | pass |
+
+Note: R's binomial() has no log-log link: the log-log of yes is minus the complementary log-log of no.
+
+### `table.explain outcome="counts with any spread"`
+
+**outcome="counts with any spread": physician office visits of the elderly from chronic conditions and hospital stays, a generalised Poisson model** (real data; data: NMES 1988)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chronic | statsmodels GeneralizedPoisson(p=1) | 0.177979381854829 | 0.177979381854829 | relative 1e-08 | pass |
+| hospital | statsmodels GeneralizedPoisson(p=1) | 0.138733059425167 | 0.138733059425167 | relative 1e-08 | pass |
+
+Note: R VGAM is not an R package simplydata uses; its check (the same estimates as VGAM genpoisson1) stays in tests/test_statsmodels_batch4.py, where it is installed. VGAM's standard errors come from the expected information, statsmodels' from the observed Hessian, so they differ by a few percent.
+
+### `table.explain spread_power=`
+
+**outcome="counts that vary a lot", spread_power=1: physician office visits, NB1** (real data; data: NMES 1988)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chronic | statsmodels NegativeBinomialP(p=1) | 0.173833514060041 | 0.173833514060041 | relative 1e-08 | pass |
+| chronic SE | statsmodels NegativeBinomialP(p=1) | 0.00889355013209529 | 0.00889355013209527 | relative 1e-08 | pass |
+
+Note: No R check: the R packages with NB1 (glmmTMB, countreg) are not ones simplydata uses.
+
+### `table.explain outcome="counts above zero"`
+
+**outcome="counts above zero": physician office visits of the people with at least one, a zero-truncated Poisson model** (real data; data: NMES 1988)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chronic | statsmodels TruncatedLFPoisson | 0.123217625930977 | 0.123217625930977 | relative 1e-08 | pass |
+| chronic SE | statsmodels TruncatedLFPoisson | 0.00439149489683413 | 0.00439149489683413 | relative 1e-08 | pass |
+
+Note: R VGAM is not an R package simplydata uses; its check (VGAM pospoisson, the same estimates and standard errors) stays in tests/test_statsmodels_batch4.py, where it is installed.
+
+### `table.explain outcome="counts above zero that vary a lot"`
+
+**outcome="counts above zero that vary a lot": physician office visits of the people with at least one, a zero-truncated negative binomial model** (real data; data: NMES 1988)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chronic | statsmodels TruncatedLFNegativeBinomialP | 0.148619393535453 | 0.148619393535453 | relative 1e-08 | pass |
+| hospital | statsmodels TruncatedLFNegativeBinomialP | 0.235490577959549 | 0.235490577959549 | relative 1e-08 | pass |
+
+Note: R VGAM is not an R package simplydata uses; its check (VGAM posnegbinomial, the same estimates) stays in tests/test_statsmodels_batch4.py, where it is installed.
+
+### `table.explain outcome="counts with many zeros and any spread"`
+
+**outcome="counts with many zeros and any spread": physician office visits, a zero-inflated generalised Poisson model** (real data; data: NMES 1988)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chronic | statsmodels ZeroInflatedGeneralizedPoisson(p=1) | 0.149019378755894 | 0.149019378755894 | relative 1e-08 | pass |
+| chronic (extra zeros) | statsmodels ZeroInflatedGeneralizedPoisson(p=1) | -0.587804686744782 | -0.58780468674478 | relative 1e-08 | pass |
+
+Note: No R check: pscl's zeroinfl has no generalised Poisson count part.
+
+### `table.explain matched_by= with outcome="counts"`
+
+**outcome="counts", matched_by="year": drivers killed each month, compared only within the same year, from the seat-belt law and front-seat casualties** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| law | statsmodels ConditionalPoisson | -0.134219370132347 | -0.134219370132347 | relative 1e-09 | pass |
+| front | statsmodels ConditionalPoisson | 0.00107794235260702 | 0.00107794235260702 | relative 1e-09 | pass |
+| front SE | statsmodels ConditionalPoisson | 6.12922387417823e-05 | 6.12922387417823e-05 | relative 1e-09 | pass |
+| law | R | -0.134219370132347 | -0.134219370132345 | relative 1e-06 | pass |
+| front | R | 0.00107794235260702 | 0.00107794235260702 | relative 1e-06 | pass |
+| front SE | R | 6.12922387417823e-05 | 6.12922391126233e-05 | relative 1e-06 | pass |
+
+Note: For Poisson counts the conditional likelihood gives the same effects and standard errors as a Poisson model with one level per set.
+
+### `table.find_correlation_between giving_outliers_less_weight=`
+
+**giving_outliers_less_weight=True: the robust covariance (minimum covariance determinant) of the sepal and petal lengths of the irises** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sepal length | statsmodels CovDetMCD | 0.455677823188994 | 0.455677823188994 | relative 1e-09 | pass |
+| sepal length and width | statsmodels CovDetMCD | 0.137436561306963 | 0.137436561306963 | relative 1e-09 | pass |
+| petal length | statsmodels CovDetMCD | 0.698372217768546 | 0.698372217768546 | relative 1e-09 | pass |
+
+Note: R robustbase::covMcd(nsamp = "deterministic") gives the same shape, its size scaled by another correction for the rows left out; R robustbase is not an R package simplydata uses; its check stays in tests/test_statsmodels_batch5.py, where it is installed.
+
+### `table.find_correlation_between giving_outliers_less_weight="MM"`
+
+**giving_outliers_less_weight="MM": the MM-estimate of the covariance of the sepal and petal lengths of the irises** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sepal length | statsmodels CovDetMM | 0.730673293349183 | 0.730673293349183 | relative 1e-09 | pass |
+| sepal and petal length | statsmodels CovDetMM | 1.39489808092494 | 1.39489808092494 | relative 1e-09 | pass |
+
+Note: R rrcov::CovMMest is not an R package simplydata uses.
+
+### `table.explain giving_outliers_less_weight="MM"`
+
+**giving_outliers_less_weight="MM": miles per gallon from weight and horsepower, the MM-estimator** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wt | statsmodels RLMDetSMM | -3.82854921717022 | -3.82854921717021 | relative 1e-09 | pass |
+| hp | statsmodels RLMDetSMM | -0.0294518168460092 | -0.0294518168460088 | relative 1e-09 | pass |
+| wt SE | statsmodels RLMDetSMM | 0.613576496790062 | 0.613576496790066 | relative 1e-09 | pass |
+
+Note: R robustbase::lmrob() starts from random subsets, statsmodels from deterministic ones (the effects agree to about 3 digits); R robustbase is not an R package simplydata uses; its check stays in tests/test_statsmodels_batch5.py, where it is installed.
+
+### `table.explain giving_outliers_less_weight="S"`
+
+**giving_outliers_less_weight="S": stack loss from air flow and water temperature, the S-estimator** (real data; data: stackloss)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| air flow | statsmodels RLMDetS | 0.744230990281573 | 0.744230990281572 | relative 1e-09 | pass |
+| water temperature | statsmodels RLMDetS | 0.36065643850562 | 0.360656438505623 | relative 1e-09 | pass |
+
+Note: The subset size h is the one statsmodels RLMDetSMM uses by default, max(n // 2 + 1, columns + 1). R robustbase is not an R package simplydata uses; its check stays in tests/test_statsmodels_batch5.py, where it is installed.
+
+### `table.find_summary_of show="huber scale"`
+
+**show=["huber scale"]: Huber's proposal 2 scale of miles per gallon** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| huber scale | statsmodels robust.scale.huber | 5.87189293410349 | 5.87189293410349 | relative 1e-09 | pass |
+| huber scale | R | 5.87189293410349 | 5.87187943938243 | relative 1e-05 | pass |
+
+Note: statsmodels stops when a step changes the scale by less than 1e-8, R hubers() at tol = 1e-6 of the scale; they agree to those stopping rules.
+
+### `table.fit_distribution_to a list of columns`
+
+**a list of columns: the kernel density of sepal length and width together** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| density at 5.8, 3 | statsmodels KDEMultivariate | 0.31746936418482 | 0.31746936418482 | relative 1e-09 | pass |
+| chance at most 5.8 and 3 | statsmodels KDEMultivariate | 0.19924150154233 | 0.19924150154233 | relative 1e-09 | pass |
+
+Note: R ks and np, which do the same job, are not R packages simplydata uses.
+
+### `table.fit_distribution_to given=`
+
+**given=: the density of petal length for a sepal length of 6** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| density at 4.5 given 6 | statsmodels KDEMultivariateConditional | 0.346955169769934 | 0.346955169769934 | relative 1e-09 | pass |
+
+Note: The bandwidths by the normal-reference rule, the default of statsmodels KDEMultivariate (the conditional class has no default). R np::npcdens is not an R package simplydata uses.
+
+### `table.fit_distribution_to window_shape="gamma"`
+
+**window_shape="gamma": the kernel density of miles per gallon with the gamma kernel** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| density at 20 | statsmodels pdf_kernel_asym, cdf_kernel_asym | 0.0454903117876207 | 0.0454903117876207 | relative 1e-09 | pass |
+| chance at most 20 | statsmodels pdf_kernel_asym, cdf_kernel_asym | 0.589006966717199 | 0.589006966717199 | relative 1e-09 | pass |
+
+Note: Chen's gamma kernel has no R function in an R package simplydata uses.
+
+### `table.add_smoothed_column test_method="kernel"`
+
+**test_method="kernel": the level of Lake Huron smoothed over the years by kernel regression** (real data; data: Lake Huron)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first year | statsmodels KernelReg | 580.38 | 580.38 | relative 1e-08 | pass |
+| year 50 | statsmodels KernelReg | 577.789960854546 | 577.789960854546 | relative 1e-08 | pass |
+| last year | statsmodels KernelReg | 579.96 | 579.96 | relative 1e-08 | pass |
+
+Note: Local linear with the bandwidth by least-squares cross-validation (statsmodels' defaults); the cross-validation search stops at its own tolerance. R np::npreg is not an R package simplydata uses.
+
+### `table.compare_spreads_of against="no links"`
+
+**against="no links": are the sepal and petal measurements of the irises unlinked?** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | statsmodels test_cov_diagonal | 299.704407098829 | 299.70440709883 | relative 1e-09 | pass |
+| df | statsmodels test_cov_diagonal | 3 | 3 | relative 1e-09 | pass |
+| chi-square | R | 299.704407098829 | 299.70440709883 | relative 1e-09 | pass |
+| df | R | 3 | 3 | relative 1e-09 | pass |
+
+Note: Bartlett's test of sphericity of the correlation matrix: the same test.
+
+### `table.compare_spreads_of against="same spread and no links"`
+
+**against="same spread and no links": a spherical covariance matrix of the sepal and petal measurements** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | statsmodels test_cov_spherical | 560.609456903798 | 560.609456903798 | relative 1e-09 | pass |
+| chi-square | R | 560.609456903798 | 560.609456903797 | relative 1e-09 | pass |
+
+Note: R mauchly.test() gives Mauchly's W; the R side turns it into the chi-square statistic with the Bartlett factor. R's p-value adds Box's second-order term, so the p-values are not compared.
+
+### `table.compare_spreads_of against= a list of lists`
+
+**against= blocks: no links between the sepal and the petal measurements** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | statsmodels test_cov_blockdiagonal | 319.660759954917 | 319.660759954919 | relative 1e-09 | pass |
+| p-value | statsmodels test_cov_blockdiagonal | 6.20748992426795e-68 | 6.20748992426209e-68 | relative 1e-09 | pass |
+
+Note: No R function in an R package simplydata uses.
+
+### `table.compare_average_to a list of columns`
+
+**a list of columns: the interval of each average with Hotelling's test, sepal length and width** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sepal length low | statsmodels confint_mvmean | 5.70973248150669 | 5.70973248150669 | relative 1e-09 | pass |
+| sepal length high | statsmodels confint_mvmean | 5.97693418515998 | 5.97693418515998 | relative 1e-09 | pass |
+| sepal width low | statsmodels confint_mvmean | 2.98701031807819 | 2.98701031807819 | relative 1e-09 | pass |
+| sepal length low | R | 5.70973248150669 | 5.70973248150669 | relative 1e-09 | pass |
+| sepal length high | R | 5.97693418515998 | 5.97693418515998 | relative 1e-09 | pass |
+| sepal width low | R | 2.98701031807819 | 2.98701031807819 | relative 1e-09 | pass |
+
+Note: Each average's interval on its own (Johnson and Wichern (5-21)), the t-interval of R t.test().
 
 ## 2. The same underneath (the manual's boxes)
 
@@ -61284,7 +61975,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `put_ticks_x` (1): a name is looked up among the names under the bars, which seaborn puts at 0, 1, 2 ..., and keeps its name; numbers are used as they are.
 - `rotate_labels_y` (1): each name turns about its right end (rotation mode "anchor"), the end next to the axis, so it stays beside its own bar; matplotlib's own default turns it about its middle.
 - `write_ticks_x_as` (1): a comma between the thousands and no decimals unless with_decimals= asks (1,000, not 1000.0).
-- `use_colour_scale` (1): the colours run from the smallest value to the biggest; between=[low, high] fixes the ends (values beyond get the end colours), log=True spreads them on a log scale and steps= cuts the scale into bands (LogNorm, BoundaryNorm). A two-sided scale such as "blue to red" with middle=0 goes equally far on both sides.
+- `use_colour_scale` (1): the colours run from the smallest value to the biggest; between=[low, high] fixes the ends (values beyond get the end colours), log_scale=True spreads them on a log scale and steps= cuts the scale into bands (LogNorm, BoundaryNorm). A two-sided scale such as "blue to red" with middle=0 goes equally far on both sides.
 - `show_grid` (1): lines in both directions; simplydata's normal paper look draws only the lines across the chart, from the y-axis.
 - `put_legend_at_top` (1): the chart's title becomes the legend's heading, so the two never sit on top of each other, and the group name moves to the front of the row.
 - `put_legend_at_top` (2): one row of entries (up to 6 in a row) above the chart, outside it, so it covers no data.
@@ -62501,3 +63192,5 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [Newton's cubic](https://doi.org/10.1137/1037125) | the cubic x^3 - 2x - 5 = 0, Newton's own example for his method; its root 2.09455148 | Newton, I. (1669). De analysi per aequationes numero terminorum infinitas, published by Wallis, J. (1685). A Treatise of Algebra, chapter 94; the root to 8 decimals as in Ypma, T. J. (1995). Historical development of the Newton-Raphson method. SIAM Review 37(4), 531-551. | No data: a published worked example (facts); only the numbers printed there are quoted, nothing is stored. |
 | [Rosenbrock's valley](https://doi.org/10.1093/comjnl/3.3.175) | Rosenbrock's function 100 (y - x^2)^2 + (1 - x)^2 from the start (-1.2, 1); its smallest value 0, at x = 1, y = 1 | Rosenbrock, H. H. (1960). An automatic method for finding the greatest or least value of a function. The Computer Journal 3(3), 175-184. | No data: a published worked example (facts); only the numbers printed there are quoted, nothing is stored. |
 | [Wyndor Glass linear program](https://www.mheducation.com/) | the Wyndor Glass Co. product mix: largest 3 x1 + 5 x2 with x1 <= 4, 2 x2 <= 12, 3 x1 + 2 x2 <= 18; the answer x1 = 2, x2 = 6, profit 36, shadow prices 0, 1.5 and 1 | Hillier, F. S. & Lieberman, G. J. Introduction to Operations Research (10th ed., 2015), sections 3.1 and 4.7, McGraw-Hill. | No data: a published worked example (facts); only the numbers printed there are quoted, nothing is stored. |
+| [LifeCycleSavings (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LifeCycleSavings.html) | savings ratio, population under 15 and over 75, income and its growth in 50 countries, 1960-1970 | Belsley, D. A., Kuh, E. & Welsch, R. E. (1980). Regression Diagnostics. Wiley; the data of R's cancor() help example (datasets::LifeCycleSavings). | Published 1980 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
+| [InsectSprays (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/InsectSprays.html) | the counts of insects in 72 agricultural experimental units treated with six insecticides | Beall, G. (1942). The transformation of data from entomological field experiments. Biometrika 32, 243-262; R's datasets::InsectSprays. | Published 1942 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |

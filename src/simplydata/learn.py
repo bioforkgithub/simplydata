@@ -99,7 +99,8 @@ GROUPS = [
                     "show_colour_bar", "hide_counts_on_colour_bar"]),
     ("3D charts", ["draw_lines_3d", "label_z", "set_range_z", "put_ticks_z", "look_from",
                    # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
-                   "draw_contour_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_flow_arrows_3d", "use_log_scale_z"]),
+                   "draw_contour_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_flow_arrows_3d", "use_log_scale_z",
+                   "use_scale_z"]),  # pilot fixes (standing approval, 2026-12-03)
     ("Describing a chart", ["say_what_it_shows"]),
     # charts phase, batch 3 (approved by Manish 2026-11-25)
     ("Web pages", ["show_in_web_page", "show_when_pointing", "add_range_bar_x"]),
@@ -112,6 +113,7 @@ GROUPS = [
     ("Tables: start and look", ["sdata.table", "table.show_first_rows", "table.show_last_rows",
                                 "table.show", "table.get_column_names", "table.describe_columns", "table.get_column",
                                 "table.get_row", "table.get_cell_at",
+                                "table.get_cell_where",  # pilot finding 5 (standing approval, 2026-12-03)
                                 "table.count_columns", "table.show_differences_from",
                                 "table.check_if_same_as",
                                 # families for 100 %, batches 1-2 (approved by Manish 2026-11-28)
@@ -812,6 +814,8 @@ HELP_EXAMPLES = {
     "table.get_row": _tx("marks", 'print(table.get_row(2))\nprint(table.get_row("last"))'),
     "table.get_cell_at": _tx("marks", 'print(table.get_cell_at(row=2, column="marks"))\n'
                                   'print(table.get_cell_at(row="last", column="name"))'),
+    "table.get_cell_where": _tx("weather", "print(table.get_cell_where('city == \"Frostby\" and month == \"Mar\"', "
+                                           'column="temperature"))'),
     # choose columns
     "table.keep_columns": _tx("marks", 'table.keep_columns("name", "marks")\ntable.show_first_rows()\n'
                                        'table.start_again()\ntable.keep_columns("hours", to="height")\n'
@@ -2349,6 +2353,8 @@ HELP_EXAMPLES.update({
                                       'part_y="v", part_z="w")', 'chart.save("draw_flow_arrows_3d.png")']),
     "use_log_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()',
                            "use_log_scale_z"),
+    "use_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()\n'
+                       'chart.use_scale_z("even")', "use_scale_z"),
     "draw_triangles_between_points": _ex("stations", 'chart.draw_triangles_between_points(x="east", y="north")',
                                          "draw_triangles_between_points"),
     "draw_flow_bands": "\n".join(["import simplydata as sdata",
