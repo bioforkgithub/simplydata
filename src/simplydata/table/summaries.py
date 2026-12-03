@@ -3503,12 +3503,33 @@ class SummaryWords:
         confidence_level=; empty_cells="multiple imputation": R miceadds::micombine.cor(conf.level =). The column
         names follow it ("90 % CI low"). Where there is no interval (three or more columns, allowing_for=, rows_back=,
         show="covariance", the link measures, test_method="bayesian") interval= stops and says why.
+        Two lists, table.find_correlation_between(["height", "weight"], ["marks", "hours"]), give the canonical
+        correlation (the field term): the pairs of combinations of the two sets of columns that are most strongly
+        correlated, one row per pair with "pair of combinations" (1, 2 ...), "correlation" and "p-value" (statsmodels
+        CanCorr and its corr_test(), Wilks' lambda; as R cancor()). Rows with an empty cell are left out with a note.
         A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
         from .stat_tests import _interval_level, _no_interval
 
         level = _interval_level(step, interval, 'table.find_correlation_between("hours", "marks", interval=90)')
+        if len(columns) == 2 and all(isinstance(v, (list, tuple)) for v in columns):
+            # statsmodels batch 1 (approved by Manish 2026-12-03, 1.12): two lists, the canonical correlation
+            given = [name for name, value, default in (
+                ("test_method=", test_method, "pearson"), ("show=", show, "r"), ("sides=", sides, 2),
+                ("higher=", higher, None), ("lower=", lower, None), ("alternative=", alternative, None),
+                ("p_value_by=", p_value_by, "formula"), ("interval_by=", interval_by, None),
+                ("shuffles=", shuffles, 9999), ("resamples=", resamples, 9999), ("with_seed=", with_seed, 1),
+                ("allowing_for=", allowing_for, None), ("rows_back=", rows_back, None),
+                ("sorted_by=", sorted_by, None), ("empty_cells=", empty_cells, "leave out"),
+                ("prior_width=", prior_width, "medium"), ("for_each_group_in=", for_each_group_in, None),
+                ("interval=", interval, 95)) if value != default]
+            if given:
+                raise SimplydataError("Two lists of columns give the canonical correlation (statsmodels CanCorr), with "
+                                      f"its own test; leave out {', '.join(given)}.")
+            from .checking_more import canonical_correlation
+
+            return canonical_correlation(self, list(columns[0]), list(columns[1]))
         if for_each_group_in is not None:
             return self._correlation_groups(step, columns, for_each_group_in, dict(
                 test_method=test_method, show=show, sides=sides, higher=higher, lower=lower, alternative=alternative,

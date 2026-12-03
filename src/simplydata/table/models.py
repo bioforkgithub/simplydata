@@ -1785,7 +1785,7 @@ class ModelWords:
                 giving_outliers_less_weight=False, with_knots=None, interval_by="wald", resamples=None,
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
-                against=None, interval=95, sides=2, higher=None, lower=None):
+                against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -1906,7 +1906,40 @@ class ModelWords:
         res.rsquared, res.aic; the effects table itself has one row per term:
           table = sdata.get_example("school")
           table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+        A list of columns, table.explain(["marks", "hours"], using=["sleep", "class"]), explains them together (a
+        multivariate linear model, statsmodels MultivariateLS): one row for each column and term, with "column"
+        first, then one row for each term with Pillai's trace from its mv_test(), which tests the term on all the
+        columns at once (as R car::Manova() when there is no interaction). It takes using= and no other option.
+        split_gap_between="sex" splits the gap between the averages of two groups into the explained part (the
+        groups differ in the using= columns) and the part not explained (the same values bring a different average):
+        the two-fold Oaxaca-Blinder decomposition, statsmodels OaxacaBlinder(...).two_fold() (the pooled model; the
+        group with the higher average first). It gives back the rows "gap", "explained part" and "part not
+        explained", and takes using= and no other option:
+          table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
         """
+        if isinstance(column, (list, tuple)) or split_gap_between is not None:
+            # statsmodels batch 1 (approved by Manish 2026-12-03): 1.13 a list explained together, 1.2 the gap split
+            import inspect
+
+            options = dict(locals())
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in ("self", "column", "using", "split_gap_between")
+                     and options[name] is not p.default and options[name] != p.default]
+            what = ("split_gap_between= splits the gap between two groups (statsmodels OaxacaBlinder)"
+                    if split_gap_between is not None else
+                    "A list of columns to explain fits a multivariate linear model (statsmodels MultivariateLS)")
+            if given:
+                raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.")
+            if split_gap_between is not None:
+                if isinstance(column, (list, tuple)):
+                    raise SimplydataError("split_gap_between= splits the gap in the average of one column; give one "
+                                          "column to explain.")
+                from .checking_more import explain_gap
+
+                return explain_gap(self, column, using, split_gap_between)
+            from .checking_more import explain_together
+
+            return explain_together(self, list(column), using)
         from .models_extra import asks_for_fit_table
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
             given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}

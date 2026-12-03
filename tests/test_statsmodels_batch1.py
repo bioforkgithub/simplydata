@@ -305,3 +305,130 @@ def test_1_14_a_list_refuses_the_one_column_options():
     table, *_ = _prices()
     with pytest.raises(sdata.SimplydataError, match="Engle-Granger"):
         table.check_steady_over_time(["price_a", "price_b"], sorted_by="day", test_method="adf")
+
+
+# ---------------------------------------------------------------- 1.12 canonical correlation
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_12_two_lists_give_statsmodels_cancorr(fast, capsys):
+    from statsmodels.multivariate.cancorr import CanCorr
+
+    table, frame = _school(fast)
+    got = table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"]).as_pandas()
+    used = frame[["hours", "sleep", "marks", "days_absent"]].dropna().to_numpy(float)
+    want = CanCorr(used[:, :2], used[:, 2:]).corr_test().stats
+    assert list(got.columns) == ["pair of combinations", "correlation", "p-value"]
+    assert got["pair of combinations"].tolist() == [1, 2]
+    assert got["correlation"].tolist() == pytest.approx(want["Canonical Correlation"].astype(float).tolist(), rel=1e-12)
+    assert got["p-value"].tolist() == pytest.approx(want["Pr > F"].astype(float).tolist(), rel=1e-12)
+    said = capsys.readouterr().out
+    assert "Canonical correlation" in said and "skipped" in said.lower() or "left out" in said.lower()
+
+
+def test_1_12_canonical_correlations_equal_r_cancor(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _school()
+    with sdata.hide_answer_lines():
+        got = table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"]).as_pandas()
+    used = frame[["hours", "sleep", "marks", "days_absent"]].dropna().to_numpy(float)
+    r = np.asarray(r_call("cancor(x, y)$cor", x=used[:, :2], y=used[:, 2:]), dtype=float)
+    assert got["correlation"].tolist() == pytest.approx(list(r), rel=1e-9)
+
+
+def test_1_12_two_lists_refuse_the_pair_options():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="canonical correlation"):
+        table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"], test_method="spearman")
+
+
+# ---------------------------------------------------------------- 1.13 multivariate linear model
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_13_a_list_to_explain_is_statsmodels_multivariate_ls(fast, capsys):
+    from statsmodels.multivariate.multivariate_ols import MultivariateLS
+
+    table, frame = _school(fast)
+    got = table.explain(["marks", "hours"], using=["sleep", "class"]).as_pandas()
+    used = frame.dropna(subset=["marks", "hours", "sleep", "class"]).rename(columns={"class": "cls"})
+    want = MultivariateLS.from_formula("marks + hours ~ sleep + C(cls)", data=used).fit()
+    effects = got[got["statistic name"] == "t"]
+    assert effects["column"].tolist() == ["marks"] * 4 + ["hours"] * 4
+    assert effects["term"].tolist()[:4] == ["(intercept)", "sleep", "class (green)", "class (red)"]
+    # the formula puts the groups before sleep: compare by name
+    order = ["Intercept", "sleep", "C(cls)[T.green]", "C(cls)[T.red]"]
+    for i, c in enumerate(["marks", "hours"]):
+        part = effects[effects["column"] == c]
+        assert part["estimate"].tolist() == pytest.approx(want.params.loc[order].iloc[:, i].tolist(), rel=1e-10)
+        assert part["standard error"].tolist() == pytest.approx(want.bse.loc[order].iloc[:, i].tolist(), rel=1e-10)
+        assert part["p-value"].tolist() == pytest.approx(want.pvalues.loc[order].iloc[:, i].tolist(), rel=1e-9)
+    tests = got[got["statistic name"] == "Pillai's trace"].set_index("term")
+    formula_tests = want.mv_test().results
+    for term, name in (("sleep (whole column)", "sleep"), ("class (whole column)", "C(cls)")):
+        pillai = formula_tests[name]["stat"].loc["Pillai's trace"]
+        assert tests.loc[term, "statistic"] == pytest.approx(float(pillai["Value"]), rel=1e-10)
+        assert tests.loc[term, "p-value"] == pytest.approx(float(pillai["Pr > F"]), rel=1e-9)
+    assert "Pillai's trace" in capsys.readouterr().out
+
+
+def test_1_13_pillai_equals_r_anova_of_the_two_models(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _school()
+    with sdata.hide_answer_lines():
+        got = table.explain(["marks", "hours"], using=["sleep", "class"]).as_pandas().set_index("term")
+    used = frame.dropna(subset=["marks", "hours", "sleep", "class"])
+    r = np.asarray(r_call("m <- lm(cbind(marks, hours) ~ sleep + cl); "
+                          "a1 <- anova(m, update(m, . ~ . - sleep), test = 'Pillai'); "
+                          "a2 <- anova(m, update(m, . ~ . - cl), test = 'Pillai'); "
+                          "c(a1$Pillai[2], a1$`Pr(>F)`[2], a2$Pillai[2], a2$`Pr(>F)`[2])",
+                          marks=used["marks"].to_numpy(float), hours=used["hours"].to_numpy(float),
+                          sleep=used["sleep"].to_numpy(float), cl=used["class"].to_numpy(str)), dtype=float)
+    assert got.loc["sleep (whole column)", "statistic"] == pytest.approx(r[0], rel=1e-8)
+    assert got.loc["sleep (whole column)", "p-value"] == pytest.approx(r[1], rel=1e-7)
+    assert got.loc["class (whole column)", "statistic"] == pytest.approx(r[2], rel=1e-8)
+    assert got.loc["class (whole column)", "p-value"] == pytest.approx(r[3], rel=1e-7)
+
+
+def test_1_13_a_list_to_explain_takes_using_alone():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="multivariate linear model"):
+        table.explain(["marks", "hours"], using=["sleep"], robust_errors=True)
+
+
+# ---------------------------------------------------------------- 1.2 Oaxaca-Blinder decomposition
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_2_split_gap_between_is_statsmodels_oaxaca_two_fold(fast, capsys):
+    from statsmodels.stats.oaxaca import OaxacaBlinder
+
+    table, frame = _school(fast)
+    got = table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast").as_pandas()
+    used = frame.dropna(subset=["marks", "hours", "sleep", "breakfast"])
+    exog = pd.DataFrame({"yes": (used["breakfast"] == "yes").astype(float), "hours": used["hours"],
+                         "sleep": used["sleep"]})
+    want = OaxacaBlinder(used["marks"].to_numpy(float), exog, "yes", hasconst=False).two_fold().params
+    assert got["term"].tolist() == ["gap", "explained part", "part not explained"]
+    assert got["estimate"].tolist() == pytest.approx([want[2], want[1], want[0]], rel=1e-10)
+    said = capsys.readouterr().out
+    assert "higher in yes than in no" in said or "higher in no than in yes" in said
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_2_a_group_column_in_using_is_coded_as_explain_codes_it(fast):
+    from statsmodels.stats.oaxaca import OaxacaBlinder
+
+    table, frame = _school(fast)
+    with sdata.hide_answer_lines():
+        got = table.explain("marks", using=["hours", "class"], split_gap_between="breakfast").as_pandas()
+    used = frame.dropna(subset=["marks", "hours", "class", "breakfast"])
+    exog = pd.DataFrame({"yes": (used["breakfast"] == "yes").astype(float), "hours": used["hours"],
+                         "green": (used["class"] == "green").astype(float),
+                         "red": (used["class"] == "red").astype(float)})
+    want = OaxacaBlinder(used["marks"].to_numpy(float), exog, "yes", hasconst=False).two_fold().params
+    assert got["estimate"].tolist() == pytest.approx([want[2], want[1], want[0]], rel=1e-10)
+
+
+def test_1_2_split_gap_between_needs_two_groups_and_no_other_option():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="exactly two groups"):
+        table.explain("marks", using=["hours"], split_gap_between="class")
+    with pytest.raises(sdata.SimplydataError, match="OaxacaBlinder"):
+        table.explain("marks", using=["hours"], split_gap_between="breakfast", robust_errors=True)

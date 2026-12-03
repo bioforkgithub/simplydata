@@ -4529,6 +4529,12 @@ _STATSMODELS_BATCH_1_TABLE = [
      "Holm's correction)", "proportions_chisquare_pairscontrol"),
     ('table.check_steady_over_time(["price_a", "price_b"], sorted_by="day") runs statsmodels coint, the '
      "Engle-Granger test of whether columns wander together", "coint"),
+    ('table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"]) gives the canonical correlation '
+     "of the two sets of columns (statsmodels CanCorr, as R cancor())", "CanCorr cancor"),
+    ('table.explain(["marks", "hours"], using=["sleep", "class"]) explains the columns together (statsmodels '
+     "MultivariateLS, with Pillai's trace of each term)", "MultivariateLS"),
+    ('table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast") splits the gap between two '
+     "groups (statsmodels OaxacaBlinder(...).two_fold())", "OaxacaBlinder oaxaca"),
 ]
 
 _STATSMODELS_STATS = [

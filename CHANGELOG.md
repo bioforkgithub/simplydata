@@ -36,6 +36,16 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   together (cointegration): the Engle-Granger test of statsmodels `coint` (the first column on the others; trend "c",
   or "ct" with `around="straight line"`; MacKinnon's p-value), one row with the columns of the one-column result. It
   needs no R.
+- `table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"])`: two lists give the canonical
+  correlation of the two sets of columns (statsmodels `CanCorr` and its `corr_test()`, as R `cancor()`), one row per
+  "pair of combinations" with its "correlation" and "p-value". Before, the two lists were joined into one
+  correlation table; one list still gives the correlation table.
+- `table.explain(["marks", "hours"], using=["sleep", "class"])`: a list of columns is explained together (a
+  multivariate linear model, statsmodels `MultivariateLS`): one row for each column and term, with "column" first,
+  then one "(whole column)" row per term with Pillai's trace from `mv_test()`. It takes using= alone.
+- `table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")`: the two-fold Oaxaca-Blinder
+  decomposition of the gap between two groups (statsmodels `OaxacaBlinder(...).two_fold()`, the pooled model), with
+  the rows "gap", "explained part" and "part not explained". It takes using= alone.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
