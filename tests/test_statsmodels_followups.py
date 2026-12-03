@@ -241,3 +241,54 @@ def test_3_compare_models_for_the_whole_population_without_nesting_gives_a_call_
     assert _call_in(stop.value) == ('table.compare_models("growth", using=["feed"], against=["feed", "organic"], '
                                     'grouped_by="farm", effects="for the whole population")')
     assert "test: the bigger model against the smaller" in _runs(stop.value, table).as_pandas()["term"].tolist()
+
+
+# ================================================================ 4. messages
+@pytest.mark.parametrize("extra, names, not_named", [
+    (POP, "statsmodels GEE", "lme4"),
+    (dict(outcome="yes or no"), "R lme4", "statsmodels"),  # its call runs in R lme4: run in the next test
+    (dict(), "statsmodels MixedLM", "lme4"),
+])
+def test_4_weights_with_grouped_by_names_the_parent_of_the_route(extra, names, not_named):
+    table = sdata.table(PANEL.assign(w=1.0))
+    column = "sick" if extra.get("outcome") == "yes or no" else "growth"
+    with pytest.raises(SimplydataError, match="weights= cannot be used with grouped_by=") as stop:
+        table.explain(column, using=["feed"], grouped_by="farm", weights="w", **extra)
+    assert "; fit without one of them.\nFor example, table.explain(" in str(stop.value)
+    text = str(stop.value).split("For example, ")[0]
+    assert names in text and not_named not in text
+    if "lme4" not in names:
+        _runs(stop.value, table)
+
+
+def test_4_weights_refusal_call_runs_on_the_lme4_route(needs_r):
+    table = sdata.table(PANEL.assign(w=1.0))
+    with pytest.raises(SimplydataError, match="R lme4") as stop:
+        table.explain("sick", using=["feed"], outcome="yes or no", grouped_by="farm", weights="w")
+    assert _call_in(stop.value) == 'table.explain("sick", using=["feed"], outcome="yes or no", grouped_by="farm")'
+    _runs(stop.value, table)
+
+
+def test_4_three_grouped_by_columns_end_with_a_call_that_runs():
+    frame = PANEL.assign(row=np.tile(["a", "b", "c"], len(PANEL) // 3))
+    table = sdata.table(frame)
+    with pytest.raises(SimplydataError, match="grouped_by= takes one column, or two") as stop:
+        table.explain("growth", using=["feed"], grouped_by=["farm", "pen", "row"])
+    assert _call_in(stop.value) == 'table.explain("growth", using=["feed"], grouped_by=["farm", "pen"])'
+    _runs(stop.value, table)
+    with pytest.raises(SimplydataError, match="grouped_by= takes one column, or two") as stop:
+        table.explain("sick", using=["feed"], outcome="yes or no", grouped_by=["farm", "pen", "row"], **POP)
+    assert _call_in(stop.value) == ('table.explain("sick", using=["feed"], outcome="yes or no", '
+                                    'grouped_by=["farm", "pen"], effects="for the whole population")')
+    _runs(stop.value, table)
+
+
+@pytest.mark.parametrize("extra", [dict(), dict(grouped_by="class"), dict(grouped_by="class", **POP)])
+def test_4_ordered_groups_without_in_order_end_with_a_call_that_runs(extra):
+    table = sdata.table(ORDINAL)
+    with pytest.raises(SimplydataError, match="needs the order of the groups") as stop:
+        table.explain("grade", using=["hours"], outcome="ordered groups", **extra)
+    grouped = ', grouped_by="class", effects="for the whole population"' if extra else ""
+    assert _call_in(stop.value) == ('table.explain("grade", using=["hours"], outcome="ordered groups", '
+                                    f'in_order=["high", "low", "middle"]{grouped})')
+    _runs(stop.value, table)

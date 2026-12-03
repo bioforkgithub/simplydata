@@ -2532,11 +2532,11 @@ class ModelWords:
         options = self._read_options(step, outcome, grouped_by, empty_cells, time, out_of, link, table_of_tests,
                                      own_slope_for, robust, p_value_by, effects, curve_for, weights, show, test_method,
                                      matched_by, giving_outliers_less_weight, with_knots, interval_by, resamples,
-                                     crossed_with, zero_part_using, with_seed)
+                                     crossed_with, zero_part_using, with_seed, column=column, using=using)
         if options["likelihood_ratio"]:
             p_value_by = "wald"
         grouped_by, inner = self._read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, table_of_tests,
-                                              column=column, using=using)
+                                              column=column, using=using, outcome=outcome)
         terms, pieces, variables, raw, missing, kinds = self._model_parts(
             step, column, using, outcome, grouped_by, empty_cells, time=time, out_of=out_of,
             extra=options["columns"])
@@ -2609,6 +2609,18 @@ class ModelWords:
                     "sandwich for a GLM (asked for HC1, HC2 or HC3 it gives the HC0 numbers), so simplydata gives HC0.\n"
                     "For example, " + _call_example(column, using, outcome=outcome, link=link, robust_errors=True))
         if outcome in MORE_OUTCOMES:
+            if outcome == "ordered groups" and in_order is None and kinds[column] != "number":
+                # follow-ups 2026-12-03: the refusal ends with the whole call, the groups as found, to put in order
+                from .models_more import _sort_key
+
+                found = [_label(v) for v in sorted({v for v, m in zip(raw[column], missing[column]) if not m},
+                                                   key=_sort_key)]
+                raise SimplydataError(
+                    f'outcome="ordered groups" needs the order of the groups in "{column}", lowest first, in '
+                    "in_order=; below they are in sorted order, so put them in the right order.\nFor example, "
+                    + _call_example(column, using, outcome="ordered groups", in_order=found,
+                                    grouped_by=grouped_by,  # one column: OrdinalGEE has no groups inside groups
+                                    effects=EFFECTS[1] if grouped_by is not None else None))
             if grouped_by is not None and outcome in ("ordered groups", "groups") and empty_cells == "leave out":
                 # statsmodels batch 7 (approved by Manish 2026-12-03, 7.4): ordinal GEE
                 self._check_ordinal_gee(column, using, outcome, grouped_by, inner, grouping, in_order)
@@ -2710,7 +2722,7 @@ class ModelWords:
     # ------------------------------------------------------------------ the S3a options
     def _read_options(self, step, outcome, grouped_by, empty_cells, time, out_of, link, test_type, own_slope_for,
                       robust, p_value_by, effects, curve_for, weights, show, method, matched_by, less_weight,
-                      with_knots, interval_by, resamples, crossed_with, zero_part_using, seed):
+                      with_knots, interval_by, resamples, crossed_with, zero_part_using, seed, column=None, using=None):
         """Check the options added in S3a and how they combine, before anything is fitted or printed. Gives back
         a dict: the kind of model to fit (None: the outcome's own), the extra columns to read, and the choices."""
         from .models_extra import (INTERVAL_BY, INTERVAL_SPELLINGS, LR_SPELLINGS, METHOD_SPELLINGS, METHODS, SHOW,
@@ -2800,8 +2812,19 @@ class ModelWords:
         # ---- weights=
         if weights is not None:
             if grouped_by is not None:
-                refuse('weights= cannot be used with grouped_by= yet (R lme4 reads weights differently); fit without '
-                       "one of them.")
+                # follow-ups 2026-12-03: the message names the parent of the route the model would take
+                p_text = p_value_by.strip().lower() if isinstance(p_value_by, str) else p_value_by
+                if _other_effects(effects):
+                    why = ('and effects="for the whole population" yet: simplydata fits its GEE (statsmodels GEE) '
+                           "without weights")
+                elif outcome != "numbers" or own_slope_for is not None or crossed_with is not None or                         P_VALUE_BY.get(p_text) == "satterthwaite":
+                    why = "yet (R lme4 reads weights differently)"
+                else:
+                    why = "yet: this mixed model is statsmodels MixedLM, which takes no weights"
+                example = "" if column is None else "\nFor example, " + _call_example(
+                    column, using, outcome=None if outcome == "numbers" else outcome, grouped_by=grouped_by,
+                    effects=EFFECTS[1] if _other_effects(effects) else None)
+                refuse(f"weights= cannot be used with grouped_by= {why}; fit without one of them." + example)
             if out_of is not None and outcome.startswith("yes or no"):
                 refuse('weights= cannot be used with out_of=: R would read the weights as the number of tries. Use '
                        "out_of= alone for yes counts out of tries.")
@@ -3147,7 +3170,7 @@ class ModelWords:
 
     @staticmethod
     def _read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, test_type, column=None,
-                     using=None):
+                     using=None, outcome="numbers"):
         """grouped_by=["school", "class"]: classes inside schools, (1 | school/class), or with effects="for the whole
         population" statsmodels GEE with the Nested structure (statsmodels batch 7, 7.3). Gives (outer, inner)."""
         if not isinstance(grouped_by, (list, tuple)):
@@ -3155,8 +3178,14 @@ class ModelWords:
         if len(grouped_by) == 1:
             return grouped_by[0], None
         if len(grouped_by) != 2 or not all(isinstance(g, str) for g in grouped_by) or grouped_by[0] == grouped_by[1]:
+            example = ""
+            if column is not None and len(grouped_by) > 2 and all(isinstance(g, str) for g in grouped_by) and                     grouped_by[0] != grouped_by[1]:  # follow-ups 2026-12-03: the first two, outer first, to copy
+                text = str(effects).strip().lower() if isinstance(effects, str) else effects
+                example = "\nFor example, " + _call_example(
+                    column, using, outcome=None if outcome == "numbers" else outcome, grouped_by=list(grouped_by[:2]),
+                    effects=EFFECTS[1] if EFFECT_SPELLINGS.get(text, text) == EFFECTS[1] else None)
             raise SimplydataError('grouped_by= takes one column, or two for groups inside groups, the outer one first: '
-                                  'grouped_by=["school", "class"] (classes inside schools).')
+                                  'grouped_by=["school", "class"] (classes inside schools).' + example)
         text = str(effects).strip().lower() if isinstance(effects, str) else effects
         if own_slope_for is not None or str(p_value_by).lower() not in ("wald", "wald z", "z") or \
                 EFFECT_SPELLINGS.get(text, text) not in EFFECTS or robust or test_type is not None:
