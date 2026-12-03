@@ -685,3 +685,16 @@ def test_3_6_options_are_checked():
         table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="how well it fits")
     with pytest.raises(SimplydataError, match='goes with robust_errors="in time order"'):
         table.explain("signal", using=["vibration"], rows_back=2)
+
+
+def test_3_7_row_weights_says_what_it_means_on_both_words_that_take_it():
+    """row_weights= has two meanings (J9 kept it: weights= is "exponential" on add_rolling_column); each help says
+    both."""
+    from simplydata.numbers.numbers import NumberGrid
+    from simplydata.table import Table
+
+    rolling = " ".join(Table.add_rolling_column.__doc__.split())
+    convolve = " ".join(NumberGrid.convolve_with.__doc__.split())
+    assert "row_weights= is a column with one weight for each table row" in rolling
+    assert "on grid.convolve_with it is a filter's weights along a row" in rolling
+    assert "row_weights= is the filter's weights along a row; on table.add_rolling_column it is a column" in convolve

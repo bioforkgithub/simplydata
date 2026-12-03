@@ -2717,6 +2717,8 @@ class ColumnWords:
         (statsmodels RollingOLS with a constant; a window with an empty cell gives an empty cell); row_weights="w"
         lets each row count as much as its weight in the column "w" (statsmodels RollingWLS, precision weights):
           table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")
+        Here row_weights= is a column with one weight for each table row (weights= is "exponential" on this word, so
+        the row weights have their own name); on grid.convolve_with it is a filter's weights along a row.
         """
         from .windows_groups import (check_needs_at_least, check_time_half_life, read_exponential, read_window_shape,
                                      window_function)
