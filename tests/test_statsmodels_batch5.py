@@ -453,7 +453,9 @@ def test_5_5_kernel_leaves_rows_without_a_value_empty():
 
 @pytest.mark.parametrize("kwargs, said", [
     (dict(), "give sorted_by= a number column"), (dict(sorted_by="age", window=7), "leave out window="),
-    (dict(sorted_by="age", smoothness=0.5), "leave out smoothness="),
+    (dict(sorted_by="age", smoothness=0), "smoothness= with test_method=\"kernel\" is the bandwidth"),
+    (dict(sorted_by="age", smoothness="wide"), "a number above 0"),
+    (dict(sorted_by="age", interval=95), "leave out interval="),
     (dict(sorted_by="treatment"), 'needs numbers in "treatment"')])
 def test_5_5_kernel_refusals(kwargs, said):
     table, _ = _example("trial")
