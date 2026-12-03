@@ -92,7 +92,8 @@ class DistributionTableWords:
           fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
         With "kernel density" (statsmodels batch 5): smoothness=4 sets the bandwidth, how far each value's small bell
         curve reaches (bigger is smoother; R density(x, bw = 4)). A list of columns gives their density together:
-          density = table.fit_distribution_to(["east", "north"], "kernel density")   (with sdata.get_example("island"))
+          table = sdata.get_example("island")
+          density = table.fit_distribution_to(["east", "north"], "kernel density")
           density.find_density_at({"east": 4, "north": 7})
         (statsmodels KDEMultivariate, the normal-reference bandwidths; find_chance_that_value(is_at_most={...}) gives
         the chance that every column is at most its value). given="hours" gives the density of the column for each
