@@ -1027,7 +1027,10 @@ class BaseChart:
         # chart.title = "x" would silently do nothing; tell the user what to write instead.
         if not name.startswith("_"):
             words = self._word_names()
-            guesses = [w for w in words if w.startswith(name) or f"_{name}_" in w] or suggest(name, words)
+            guesses = [w for w in words if w.startswith(name) or f"_{name}_" in w]
+            # the word that names it soonest first: chart.title = ... is write_title_on_top, not write_small_title_...
+            guesses = sorted(guesses, key=lambda w: 0 if w.startswith(name) else w.index(f"_{name}_") + 1)
+            guesses = guesses or suggest(name, words)
             hint = f'chart.{guesses[0]}({value!r})' if guesses else "a step such as chart.write_title_on_top(\"...\")"
             raise SimplydataAttributeError(
                 f"Steps are written with brackets, not with =.\nInstead of chart.{name} = ..., write {hint}"
