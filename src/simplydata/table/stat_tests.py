@@ -3518,7 +3518,8 @@ class StatTestWords:
 
     @friendly(renamed={"method": "interval_by"})
     def compare_percent_to(self: _Same, column=None, value=None, percent=None, sides=2, higher=None, lower=None,
-                           alternative=None, interval_by="exact", same_within=None, p_value_by="exact") -> _Same:
+                           alternative=None, interval_by="exact", same_within=None, p_value_by="exact",
+                           interval=95) -> _Same:
         """Is the percent of rows with one value really different from a percent you choose?
 
         table = sdata.get_example("school")
@@ -3533,7 +3534,9 @@ class StatTestWords:
         (below it) tests in one direction only (R binom.test(alternative = "greater")).
         interval_by= chooses the 95 % interval of the percent: "exact" (Clopper-Pearson, the default),
         "wilson" (Wilson score, SciPy) or "agresti-coull" (statsmodels proportion_confint), each as
-        R DescTools::BinomCI(); the test stays the exact binomial test.
+        R DescTools::BinomCI(); the test stays the exact binomial test. interval=90 sets its level (SciPy
+        proportion_ci(confidence_level=), statsmodels proportion_confint(alpha=), as R binom.test(conf.level = )), as on
+        find_percent_of_rows_where(interval=).
         p_value_by="formula" gives the z-test instead (statsmodels proportions_ztest, with the variance at percent=, as
         R prop.test(x, n, p, correct = FALSE)); "exact" is the default (as on compare_risks).
         same_within=10 asks whether the percent is the same as percent= within 10 percentage points (or [-5, 10]):
@@ -3549,6 +3552,8 @@ class StatTestWords:
             raise choice_error(step, "p_value_by", p_value_by, ["exact", "formula"])
         method = _percent_method(step, interval_by)
         example = ('with sdata.get_example("school"): table.compare_percent_to("passed", value="yes", percent=50)')
+        level = _interval_level(step, interval, 'table.compare_percent_to("passed", value="yes", percent=50, '
+                                                'interval=90)')
         if not _is_number(percent) or not math.isfinite(percent):
             raise SimplydataError(f"{step}() needs percent= as a number from 0 to 100.\nFor example, {example}")
         if not 0 < percent < 100:
@@ -3567,6 +3572,7 @@ class StatTestWords:
         alt, up = _direction(step, sides, higher, lower, alternative, {"percent": "greater", "_given": "less"},
                              side_example)
         if same_within is not None:  # statsmodels batch 6 (approved by Manish 2026-12-03, 6.1)
+            _no_interval(level, SAME_WITHIN_LEVEL)
             return self._percent_same_within(step, column, value, percent, hits, n, same_within, p_value_by, up,
                                              interval_by)
         result = stats.binomtest(hits, n, percent / 100.0, alternative=alt)
@@ -3583,9 +3589,9 @@ class StatTestWords:
                                       'interval_by="exact" or interval_by="wilson".')
             from statsmodels.stats.proportion import proportion_confint
 
-            low, high = proportion_confint(hits, n, alpha=0.05, method="agresti_coull")
+            low, high = proportion_confint(hits, n, alpha=1 - level / 100, method="agresti_coull")
         else:
-            low, high = result.proportion_ci(confidence_level=0.95, method=method)
+            low, high = result.proportion_ci(confidence_level=level / 100, method=method)
         share = hits / n
         from statsmodels.stats.proportion import proportion_effectsize
 
@@ -3597,10 +3603,10 @@ class StatTestWords:
                **({"test": "z-test of one percent", "statistic name": "z", "statistic": z}
                   if p_value_by == "formula" else {}),
                "effect size name": "difference between the shares on the arcsine scale (Cohen's h)",
-               "effect size": h, "percent": share * 100, "percent 95 % CI low": float(low) * 100,
-               "percent 95 % CI high": float(high) * 100, "matching rows": hits, "rows": n}
-        print(f'"{column}" is "{label}" in {share * 100:.1f} % of the rows ({hits} of {n}; 95 % CI {low * 100:.1f} % '
-              f"to {high * 100:.1f} %), against {percent:g} %. Cohen's h = {_num(h)}.")
+               "effect size": h, "percent": share * 100, f"percent {level:g} % CI low": float(low) * 100,
+               f"percent {level:g} % CI high": float(high) * 100, "matching rows": hits, "rows": n}
+        print(f'"{column}" is "{label}" in {share * 100:.1f} % of the rows ({hits} of {n}; {level:g} % CI '
+              f"{low * 100:.1f} % to {high * 100:.1f} %), against {percent:g} %. Cohen's h = {_num(h)}.")
         side_words = ""
         if_none = f"the percent were truly {percent:g} %"
         if up is not None:
@@ -3613,11 +3619,12 @@ class StatTestWords:
         if p_value_by == "formula":
             print(f"Test: z-test of one percent (z = {_num(z)}), statsmodels proportions_ztest() with the variance at "
                   f"{percent:g} %, as R prop.test({hits}, {n}, p = {percent / 100:g}, correct = FALSE"
-                  + ("" if up is None else f', alternative = "{alt}"') + "); the 95 % CI is the "
+                  + ("" if up is None else f', alternative = "{alt}"') + f"); the {level:g} % CI is the "
                   f"{PERCENT_METHODS[method][0]}.{chosen_by}{side_words}")
         else:
             print(f"Test: exact binomial test, as R binom.test({hits}, {n}, p = {percent / 100:g}"
-                  + ("" if up is None else f', alternative = "{alt}"') + "); the 95 % CI is the "
+                  + ("" if up is None else f', alternative = "{alt}"')
+                  + ("" if level == 95 else f", conf.level = {level / 100:g}") + f"); the {level:g} % CI is the "
                   f"{PERCENT_METHODS[method][0]}.{chosen_by}{side_words}")
         if percent < 1:
             print(f"Note: percent={percent:g} means {percent:g} %. For a half write percent=50.")

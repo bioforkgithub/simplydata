@@ -129,3 +129,41 @@ def test_1_ordinal_gee_takes_interval_as_statsmodels_conf_int(fast, within, caps
     assert got["80 % CI high"].iloc[0] == pytest.approx(np.exp(high), rel=1e-9)
     assert list(got["log odds ratio"].iloc[1:]) == pytest.approx(list(-np.asarray(parent.params)[:2]), rel=1e-9)
     assert "Wald 80 % intervals" in _said(capsys)
+
+
+# ================================================================ 2. compare_percent_to(interval=)
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("interval_by, parent", [("exact", "beta"), ("wilson", "wilson"),
+                                                 ("agresti-coull", "agresti_coull")])
+def test_2_compare_percent_to_takes_interval_as_proportion_confint(fast, interval_by, parent, capsys):
+    from statsmodels.stats.proportion import proportion_confint
+
+    table = sdata.table(sdata.get_example("school").as_pandas(), fast=fast)
+    got = table.compare_percent_to("passed", value="yes", percent=50, interval_by=interval_by,
+                                   interval=90).as_pandas().iloc[0]
+    hits, n = int(got["matching rows"]), int(got["rows"])
+    low, high = proportion_confint(hits, n, alpha=0.10, method=parent)
+    assert got["percent 90 % CI low"] == pytest.approx(low * 100, rel=1e-9)
+    assert got["percent 90 % CI high"] == pytest.approx(high * 100, rel=1e-9)
+    assert "90 % CI" in _said(capsys)
+
+
+def test_2_compare_percent_to_interval_equals_r(needs_r):
+    from simplydata._r import r_call
+
+    table = sdata.get_example("school")
+    exact = _quiet(lambda: table.compare_percent_to("passed", value="yes", percent=50, interval=90)).as_pandas().iloc[0]
+    wilson = _quiet(lambda: table.compare_percent_to("passed", value="yes", percent=50, interval_by="wilson",
+                                                     interval=90)).as_pandas().iloc[0]
+    x, n = int(exact["matching rows"]), int(exact["rows"])
+    out = r_call("list(b = unname(binom.test(x, n, p = 0.5, conf.level = 0.9)$conf.int), "
+                 "w = unname(prop.test(x, n, p = 0.5, correct = FALSE, conf.level = 0.9)$conf.int))", x=x, n=n)
+    assert [exact["percent 90 % CI low"], exact["percent 90 % CI high"]] == pytest.approx(
+        list(np.asarray(out["b"], dtype=float) * 100), rel=1e-9)
+    assert [wilson["percent 90 % CI low"], wilson["percent 90 % CI high"]] == pytest.approx(
+        list(np.asarray(out["w"], dtype=float) * 100), rel=1e-9)
+
+
+def test_2_compare_percent_to_interval_with_same_within_says_why():
+    with pytest.raises(SimplydataError, match="same_within= is judged by the interval that goes with its 5 % tests"):
+        sdata.get_example("school").compare_percent_to("passed", value="yes", percent=50, same_within=10, interval=90)
