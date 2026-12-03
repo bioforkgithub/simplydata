@@ -52,7 +52,7 @@ def needs_vgam(needs_r):
     from simplydata._r import r_ready
 
     if not r_ready(("VGAM",)):
-        pytest.skip("needs the R package VGAM (not in the CI list; checked where it is installed)")
+        pytest.skip("needs the R package VGAM (in the CI list since the statsmodels batches; skipped where it is not installed)")
 
 
 @pytest.fixture
@@ -60,7 +60,7 @@ def needs_statmod(needs_r):
     from simplydata._r import r_ready
 
     if not r_ready(("statmod",)):
-        pytest.skip("needs the R package statmod (not in the CI list; checked where it is installed)")
+        pytest.skip("needs the R package statmod (in the CI list since the statsmodels batches; skipped where it is not installed)")
 
 
 def _check_ratio_rows(got, labels, params, bse, pvalues, effect, rel=1e-9):

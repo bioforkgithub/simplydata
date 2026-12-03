@@ -578,7 +578,7 @@ def test_1_7_counts_against_a_fitted_poisson_drop_a_degree_of_freedom(fast, caps
 def test_1_7_counts_against_a_fitted_poisson_equal_r_fitdistrplus_gofstat():
     from simplydata._r import r_call, r_ready
 
-    if not r_ready(("fitdistrplus",)):  # fitdistrplus is not in the CI list of R packages
+    if not r_ready(("fitdistrplus",)):  # in the CI list of R packages (tests/conftest.py); skipped where not installed
         pytest.skip("needs R with fitdistrplus")
     table, frame = _school()
     with sdata.hide_answer_lines():

@@ -2358,7 +2358,7 @@ def _r_fit_text(dist) -> str:
     family = dist._family
     if not isinstance(family, Family):
         return f"SciPy {family}.fit()"
-    return f"R {family.r_fit}" if family.r_fit.startswith(("MASS", "fitdistrplus")) else family.r_fit
+    return f"R {family.r_fit}" if family.r_fit.startswith(("MASS::", "fitdistrplus::")) else family.r_fit
 
 
 def _say_fit(dist, column=None, check_word="table.compare_shape_to"):
