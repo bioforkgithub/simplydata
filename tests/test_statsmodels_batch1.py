@@ -432,3 +432,35 @@ def test_1_2_split_gap_between_needs_two_groups_and_no_other_option():
         table.explain("marks", using=["hours"], split_gap_between="class")
     with pytest.raises(sdata.SimplydataError, match="OaxacaBlinder"):
         table.explain("marks", using=["hours"], split_gap_between="breakfast", robust_errors=True)
+
+
+# ---------------------------------------------------------------- 1.10 Diebold-Mariano test (R forecast, J3)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_10_two_methods_add_the_diebold_mariano_row_from_r_forecast(fast, needs_r, capsys):
+    from simplydata._r import r_call
+
+    with sdata.hide_answer_lines():
+        visitors = sdata.get_example("visitors").as_pandas()
+    harbour = visitors[visitors["museum"] == "Harbour Museum"].reset_index(drop=True)
+    table = sdata.table(harbour, fast=fast)
+    got = table.compare_forecasts_for("visitors", sorted_by="month", test_method=["average", "last value"]).as_pandas()
+    y = harbour.sort_values("month")["visitors"].to_numpy(float)
+    r = np.asarray(r_call("y1 <- ts(y[1:(length(y) - 12)]); h <- y[(length(y) - 11):length(y)]; "
+                          "e1 <- h - forecast::meanf(y1, 12)$mean; e2 <- h - forecast::naive(y1, 12)$mean; "
+                          "d <- forecast::dm.test(e1, e2); c(unname(d$statistic), d$p.value)",
+                          packages=("forecast",), y=y), dtype=float)
+    test_row = got[got["method"].str.contains("Diebold-Mariano")]
+    assert len(got) == 3 and len(test_row) == 1
+    assert test_row["method"].iloc[0] == "average against last value (Diebold-Mariano test)"
+    assert test_row["statistic"].iloc[0] == pytest.approx(r[0], rel=1e-9)
+    assert test_row["p-value"].iloc[0] == pytest.approx(r[1], rel=1e-9)
+    assert "Diebold-Mariano test" in capsys.readouterr().out
+
+
+def test_1_10_three_methods_add_no_test_row(needs_r):
+    with sdata.hide_answer_lines():
+        visitors = sdata.get_example("visitors").as_pandas()
+        table = sdata.table(visitors[visitors["museum"] == "Harbour Museum"].reset_index(drop=True))
+        got = table.compare_forecasts_for("visitors", sorted_by="month",
+                                          test_method=["average", "last value", "straight on"]).as_pandas()
+    assert len(got) == 3 and not got["method"].str.contains("Diebold").any()

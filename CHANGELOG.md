@@ -46,6 +46,9 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
 - `table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")`: the two-fold Oaxaca-Blinder
   decomposition of the gap between two groups (statsmodels `OaxacaBlinder(...).two_fold()`, the pooled model), with
   the rows "gap", "explained part" and "part not explained". It takes using= alone.
+- `table.compare_forecasts_for(..., test_method=["average", "last value"])`: with exactly two methods a last row gives
+  the Diebold-Mariano test of their errors on the held-back rows (R `forecast::dm.test()` with its defaults, the
+  package the word already runs; owner's judgement J3), with "statistic name", "statistic" and "p-value".
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

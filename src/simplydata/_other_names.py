@@ -4535,6 +4535,9 @@ _STATSMODELS_BATCH_1_TABLE = [
      "MultivariateLS, with Pillai's trace of each term)", "MultivariateLS"),
     ('table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast") splits the gap between two '
      "groups (statsmodels OaxacaBlinder(...).two_fold())", "OaxacaBlinder oaxaca"),
+    ('table.compare_forecasts_for("visitors", sorted_by="month", test_method=["average", "last value"]) with two '
+     "methods adds the Diebold-Mariano test of their errors (R forecast::dm.test(); statsmodels "
+     "diebold_mariano_test is the same test)", "diebold_mariano_test dm.test"),
 ]
 
 _STATSMODELS_STATS = [

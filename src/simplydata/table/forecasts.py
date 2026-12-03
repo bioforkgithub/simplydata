@@ -93,6 +93,25 @@ def _accuracy_words(accuracy, scale_words) -> str:
             f"better than {scale_words})")
 
 
+def _diebold_mariano(results, held, what, groups, label):
+    """compare_forecasts_for with exactly two methods: R forecast::dm.test(e1, e2) with its defaults (h = 1, power =
+    2, two-sided) on the two methods' errors on the held-back readings (statsmodels batch 1, approved by Manish
+    2026-12-03, 1.10; J3: R forecast, the package the word already runs). Gives back the test row."""
+    from .._r import r_call
+
+    (first, _, e1), (second, _, e2) = results
+    found = r_call("d <- forecast::dm.test(e1, e2); list(s = unname(d$statistic), p = d$p.value)",
+                   packages=("forecast",), what="the Diebold-Mariano test (R forecast::dm.test())", e1=e1, e2=e2)
+    statistic, p = float(np.asarray(found["s"])[0]), float(np.asarray(found["p"])[0])
+    print(f"Are the errors of {first} and {second} on the last {held} readings of {what} really different? "
+          f"Diebold-Mariano test, DM = {_num(statistic)}, {_p_shown(p)} (R forecast::dm.test(), squared errors, "
+          "one step ahead, both directions). With few readings it rarely finds a difference.")
+    row = {", ".join(groups): label} if groups else {}
+    row.update({"method": f"{first} against {second} (Diebold-Mariano test)", "statistic name": "DM",
+                "statistic": statistic, "p-value": p})
+    return row
+
+
 class ForecastWords:
     def _forecast_series(self, step_name, column, sorted_by, for_each, method, example):
         """Each series, checked: filled (ARIMA may have empty cells) and evenly spaced."""
@@ -234,7 +253,9 @@ class ForecastWords:
         test_method= defaults to "last value", "same season last time" (with repeats_every=; else "average"),
         "straight on" and "exponential smoothing"; "arima" needs order= (three numbers, or "automatic":
         R forecast::auto.arima chooses the order on the fitted rows only). Runs in R itself (simplydata[r]).
-        Gives back one row per method.
+        Gives back one row per method. With exactly two methods a last row asks whether their errors on the
+        held-back rows really differ: the Diebold-Mariano test (R forecast::dm.test(), its defaults: squared errors,
+        one step ahead, two-sided), with "statistic name", "statistic" and "p-value".
         """
         step_name = "compare_forecasts_for"
         example = 'table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")'
@@ -281,22 +302,25 @@ class ForecastWords:
                     print(f"For {where}, auto.arima chose {label} on the readings before the last {held} (the "
                           "smallest AICc among the orders it tried).")
                     method = f"arima ({label}, chosen by auto.arima)"
-                results.append((method, got["accuracy"]))
+                results.append((method, got["accuracy"], np.asarray(test, dtype=float) - got["mean"]))
             ranked = sorted(results, key=lambda item: (math.isnan(item[1][3]), item[1][3]))
             what = f'"{column}"' + (f" for {one.label}" if one.label else "")
             best, *others = ranked
-            then = ", ".join(f"{m} ({_num(a[3])})" for m, a in others)
+            then = ", ".join(f"{m} ({_num(a[3])})" for m, a, _ in others)
             print(f"Best on the last {held} readings of {what}: {best[0]} (MASE {_num(best[1][3])}), then {then}. "
                   f"Below 1 means better than {scale}.")
-            for rank, (method, accuracy) in enumerate(ranked, start=1):
+            for rank, (method, accuracy, _) in enumerate(ranked, start=1):
                 row = {", ".join(groups): one.label} if groups else {}
                 row.update({"method": method, "MAE": float(accuracy[0]), "RMSE": float(accuracy[1]),
                             "MAPE": float(accuracy[2]), "MASE": float(accuracy[3]), "rank": rank})
                 rows.append(row)
+            if len(results) == 2:  # statsmodels batch 1 (approved by Manish 2026-12-03, 1.10, J3: R forecast)
+                rows.append(_diebold_mariano(results, held, what, groups, one.label))
         print(f"Method: each method fitted on all but the last {held} readings and checked on them, as R "
               "forecast::accuracy(f, held-back readings) (MASE scaled by the in-sample error of "
               f"{'forecast::snaive' if scale.startswith('the same') else 'forecast::naive'}); run in R.")
-        data = {key: [r[key] for r in rows] for key in rows[0]}
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        data = {key: [r.get(key) for r in rows] for key in keys}  # an empty cell where a row has no value
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     @friendly(renamed={"for_each": "for_each_group_in"})
