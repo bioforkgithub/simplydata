@@ -296,13 +296,8 @@ def _cases(Case):
                  c = stats.chisquare(observed, len(x) * np.diff(ends), ddof=1)
                  {"chi-square": c.statistic, "df": float(len(cells) - 2), "p-value": c.pvalue}
              """, parent_label="SciPy chisquare(ddof=1)",
-             r="""
-                 f <- fitdistrplus::fitdist(count, "pois")
-                 v <- sort(unique(count))
-                 g <- fitdistrplus::gofstat(f, chisqbreaks = v[-length(v)])
-                 list(`chi-square` = g$chisq, df = g$chisqdf, `p-value` = g$chisqpvalue)
-             """, r_packages=("fitdistrplus",), r_tolerance=1e-6,
-             note="fitdistrplus is read only where it is installed (not in the CI list of R packages)."),
+             note="R fitdistrplus::gofstat(chisqbreaks =) gives the same numbers (tests/test_statsmodels_batch1.py, "
+                  "where fitdistrplus is installed); it is not one of the R packages simplydata uses."),
     ]
 
 
