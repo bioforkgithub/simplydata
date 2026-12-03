@@ -4468,11 +4468,13 @@ _STATSMODELS_TABLE = [
      'little smaller. test_method="z" with standard_deviation=10 is the z-test with a known standard deviation. '
      "For ztest's own p-value: table.as_pandas(), then "
      'statsmodels.stats.weightstats.ztest(df["marks"], value=60)', "ztest"),
-    ('table.compare_percent_to("passed", value="yes", percent=50) tests one percent with the exact binomial test '
-     "(statsmodels binom_test), the safer test for small counts; statsmodels proportions_ztest, the normal "
-     "approximation, has no simplydata word. For it: table.as_pandas(), then "
-     "statsmodels.stats.proportion.proportions_ztest(count=78, nobs=180, value=0.5) (two groups: "
-     "count=[53, 25], nobs=[115, 65])", "proportions_ztest"),
+    # statsmodels batch 6 (approved by Manish 2026-12-03, 6.1): the z-test is a value of p_value_by=
+    ('table.compare_percent_to("passed", value="yes", percent=50, p_value_by="formula") gives the z-test of one '
+     "percent (statsmodels proportions_ztest with prop_var=0.5, the variance at the percent tested, as R "
+     "prop.test(correct = FALSE)); without p_value_by= it is the exact binomial test (statsmodels binom_test), the "
+     "safer test for small counts. statsmodels' own default prop_var=False takes the variance at the data's percent "
+     "instead: table.as_pandas(), then statsmodels.stats.proportion.proportions_ztest(count=78, nobs=180, value=0.5) "
+     "(two groups: count=[53, 25], nobs=[115, 65]; the word is compare_risks)", "proportions_ztest"),
     ('table.explain("days_absent", using=["hours"], outcome="counts", link="identity") uses the identity link '
      "(statsmodels sm.families.links.Identity()); a grid with 1 on the diagonal is "
      'sdata.number_grid(kind="identity", size=3) (NumPy identity, SymPy Identity)', "Identity identity"),
@@ -4566,6 +4568,19 @@ _STATSMODELS_BATCH_2_TABLE = [
      "tests of time order: Breusch-Godfrey, ARCH, the OLS-CUSUM and Hansen's tests, and a recursive CUSUM picture",
      "acorr_breusch_godfrey bgtest acorr_lm het_arch ArchTest breaks_cusumolsresid breaks_hansen "
      "recursive_olsresiduals"),
+]
+
+# statsmodels batch 6 (approved by Manish 2026-12-03): equivalence, power and rates
+_STATSMODELS_BATCH_6_TABLE = [
+    ('table.compare_percent_to("passed", value="yes", percent=50, same_within=10) asks whether one percent is the same '
+     "as 50 % within 10 percentage points: two one-sided exact binomial tests (statsmodels binom_tost); "
+     'p_value_by="formula" gives the z-tests (statsmodels proportions_ztost)', "binom_tost proportions_ztost"),
+    ('table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) with 3 or more groups runs '
+     "Wellek's equivalence test of the averages, the margin in standard deviations (statsmodels "
+     'equivalence_oneway(margin_type="wellek")); the effect size is Wellek' "'s psi squared",
+     "equivalence_oneway equivalence_oneway_generic"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5) runs Wellek' "'s equivalence test "
+     "of the spreads (statsmodels equivalence_scale_oneway)", "equivalence_scale_oneway"),
 ]
 
 # statsmodels batch 5 (approved by Manish 2026-12-03): robust, multivariate and kernel methods
@@ -4674,11 +4689,30 @@ _STATSMODELS_STATS = [
 ]
 
 _STATSMODELS_SDATA = [
-    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15]) plans a study that compares two '
-     "percents (as R power.prop.test(); the power of that many from statsmodels power_proportions_2indep): 121 in "
-     "each group for 30 % against 15 %. NormalIndPower with Cohen's h (R pwr.2p.test()) works on the arcsine scale and gives a slightly "
-     "different number (119); for it: sm.stats.NormalIndPower().solve_power(effect_size="
-     "sm.stats.proportion_effectsize(0.30, 0.15), alpha=0.05, power=0.8)", "NormalIndPower pwr.2p.test ES.h"),
+    # statsmodels batch 6 (approved by Manish 2026-12-03, 6.5): NormalIndPower is test_method="cohen's h" and "z"
+    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen' "'" 's h") plans a '
+     "study that compares two percents with Cohen's h, the normal (z) power of statsmodels NormalIndPower (as R "
+     "pwr.2p.test()): 119 in each group for 30 % against 15 %, the same as "
+     "sm.stats.NormalIndPower().solve_power(effect_size=sm.stats.proportion_effectsize(0.30, 0.15), alpha=0.05, "
+     'power=0.8). Without test_method= it is R power.prop.test() (121). test_method="z" gives NormalIndPower for '
+     "averages with a known spread (as R pwr.norm.test()): "
+     'sdata.find_how_many_needed(effect_size=0.5, test_method="z")',
+     "NormalIndPower pwr.2p.test ES.h zt_ind_solve_power pwr.norm.test"),
+    # statsmodels batch 6, 6.2 to 6.4: the power functions are values of find_how_many_needed's options
+    ('sdata.find_how_many_needed(for_test="compare_percent_to", percents=[50], same_within=10) plans the equivalence '
+     "test of one percent, two one-sided exact binomial tests (statsmodels power_binom_tost); test_method=\"z\" the "
+     "z-tests (power_ztost_prop); find_chance_of_finding(..., values_per_group=300) gives the power",
+     "power_binom_tost power_ztost_prop"),
+    ('sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1) plans the comparison of two rates '
+     "(statsmodels power_poisson_ratio_2indep); same_within=1.25 their equivalence (power_equivalence_poisson_2indep); "
+     'outcome="counts that vary a lot", extra_spread=0.5 negative binomial counts (power_negbin_ratio_2indep, '
+     "power_equivalence_neginb_2indep); rates=[0.3], difference=0.1 the difference of the rates "
+     "(power_poisson_diff_2indep)",
+     "power_poisson_ratio_2indep power_equivalence_poisson_2indep power_negbin_ratio_2indep "
+     "power_equivalence_neginb_2indep power_poisson_diff_2indep"),
+    ('sdata.find_how_many_needed(for_test="compare_averages", groups=3, same_within=0.5) plans Wellek' "'s "
+     "equivalence test of 3 or more averages, the margin in standard deviations (statsmodels "
+     'power_equivalence_oneway(margin_type="wellek"))', "power_equivalence_oneway"),
 ]
 
 _STATSMODELS_CHART = [
@@ -4756,19 +4790,29 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("binom_test_reject_interval", "sm.stats.binom_test_reject_interval(0.5, 180)",
      "the counts at which the binomial test of 50 % rejects, for planning (compare_percent_to tests one percent)"),
     ("binom_tost_reject_interval", "sm.stats.binom_tost_reject_interval(0.4, 0.6, 180)",
-     "the counts at which the equivalence test of a percent between 40 % and 60 % rejects"),
+     "the counts at which the equivalence test of a percent between 40 % and 60 % rejects; the word "
+     'table.compare_percent_to("passed", value="yes", percent=50, same_within=10) runs that test itself (statsmodels '
+     "binom_tost, statsmodels batch 6)"),
     ("confint_mvmean_fromstats", 'sm.stats.confint_mvmean_fromstats(df[["marks", "hours"]].mean().values, '
                                  'df[["marks", "hours"]].cov().values, len(df))',
      "intervals for several averages at once, from the averages and covariances alone; from the rows, the word "
      'table.compare_average_to(["marks", "hours"], [60, 5]) gives them (statsmodels batch 5)'),
     ("f2_to_wellek", "sm.stats.f2_to_wellek(0.05, 3)",
-     "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups"),
+     "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups; the word "
+     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) runs that test and gives '
+     "Wellek's psi squared (statsmodels batch 6)"),
     ("fstat_to_wellek", "sm.stats.fstat_to_wellek(2.5, 3, 60)",
-     "turns an F statistic into Wellek's effect size, for the equivalence test of several groups"),
-    ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)", "turns Wellek's effect size into Cohen's f squared"),
+     "turns an F statistic into Wellek's effect size, for the equivalence test of several groups; the word "
+     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) gives it from the rows '
+     "(statsmodels batch 6)"),
+    ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)",
+     "turns Wellek's effect size into Cohen's f squared; the word table.compare_spreads_of(\"marks\", "
+     'for_each_group_in="class", same_within=0.5) uses it for its margin (statsmodels batch 6)'),
     ("simulate_power_equivalence_oneway",
-     "sm.stats.simulate_power_equivalence_oneway(np.array([60, 61, 62]), np.array([60, 60, 60]), 0.5)",
-     "the power of the equivalence test of several groups, by simulation"),
+     "sm.stats.simulate_power_equivalence_oneway(np.array([60, 61, 62, 60]), np.array([60, 60, 60, 60]), 0.5)",
+     "the power of the equivalence test of several groups, by simulation (statsmodels draws exactly four groups); "
+     'by formula, for any number of groups, the word sdata.find_how_many_needed(for_test="compare_averages", '
+     "groups=3, same_within=0.5) gives it (statsmodels power_equivalence_oneway, statsmodels batch 6)"),
     ("pesaran_timmermann", 'sm.stats.pesaran_timmermann(df["actual"], df["predicted"])',
      "tests whether forecasts get the direction of change right"),
     ("ArmaProcess", "sm.tsa.ArmaProcess(ar=[1, -0.5], ma=[1]).generate_sample(nsample=100)",
@@ -4900,7 +4944,7 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
                                + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
                                + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE
-                               + _STATSMODELS_BATCH_5_TABLE),
+                               + _STATSMODELS_BATCH_5_TABLE + _STATSMODELS_BATCH_6_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),
