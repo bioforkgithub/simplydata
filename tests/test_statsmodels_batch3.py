@@ -193,7 +193,7 @@ def test_3_7_without_empty_cells_it_is_rolling_ols_itself(fast):
 
 
 @pytest.mark.parametrize("fast", ENGINES)
-def test_3_7_row_weights_is_statsmodels_rolling_wls(fast):
+def test_3_7_weight_of_each_row_is_statsmodels_rolling_wls(fast):
     import statsmodels.api as sm
     from statsmodels.regression.rolling import RollingWLS
 
@@ -201,13 +201,13 @@ def test_3_7_row_weights_is_statsmodels_rolling_wls(fast):
     weights = frame["vibration"].abs().to_numpy(float) + 1
     table = sdata.table(frame.assign(w=weights), fast=fast)
     got = table.add_rolling_column("b", from_column="signal", with_column="vibration", window=50, show="slope",
-                                   row_weights="w").as_pandas()["b"].to_numpy(float)
+                                   weight_of_each_row="w").as_pandas()["b"].to_numpy(float)
     want = RollingWLS(frame["signal"].to_numpy(float), sm.add_constant(frame["vibration"].to_numpy(float)),
                       window=50, weights=weights).fit().params[:, 1]
     assert got == pytest.approx(want, rel=1e-12, nan_ok=True)
     shop, raw = _example("shop", fast)
     mine = shop.add_rolling_column("b", from_column="sales", with_column="customers", window=10, show="slope",
-                                   row_weights="customers").as_pandas()["b"].to_numpy(float)
+                                   weight_of_each_row="customers").as_pandas()["b"].to_numpy(float)
     assert mine == pytest.approx(_window_slopes(raw["sales"].to_numpy(float), raw["customers"].to_numpy(float), 10,
                                                 raw["customers"].to_numpy(float)), rel=1e-9, nan_ok=True)
 
@@ -259,8 +259,8 @@ def test_3_7_rolling_slope_equals_r_lm_in_each_window(needs_r):
 
 def test_3_7_slope_options_are_checked():
     table, _ = _example("shop")
-    with pytest.raises(SimplydataError, match='row_weights= goes with show="slope"'):
-        table.add_rolling_column("b", from_column="sales", window=3, row_weights="customers")
+    with pytest.raises(SimplydataError, match='weight_of_each_row= goes with show="slope"'):
+        table.add_rolling_column("b", from_column="sales", window=3, weight_of_each_row="customers")
     with pytest.raises(SimplydataError, match="needs window= a whole number of rows, at least 2"):
         table.add_rolling_column("b", from_column="sales", with_column="customers", window="7 days", show="slope",
                                  sorted_by="date")
@@ -687,14 +687,16 @@ def test_3_6_options_are_checked():
         table.explain("signal", using=["vibration"], rows_back=2)
 
 
-def test_3_7_row_weights_says_what_it_means_on_both_words_that_take_it():
-    """row_weights= has two meanings (J9 kept it: weights= is "exponential" on add_rolling_column); each help says
-    both."""
+def test_3_7_weight_of_each_row_and_convolve_row_weights_each_do_their_own_job():
+    """weight_of_each_row= weighs table rows in the rolling slope; grid.convolve_with(row_weights=) is untouched."""
+    import inspect
+
     from simplydata.numbers.numbers import NumberGrid
     from simplydata.table import Table
 
-    rolling = " ".join(Table.add_rolling_column.__doc__.split())
-    convolve = " ".join(NumberGrid.convolve_with.__doc__.split())
-    assert "row_weights= is a column with one weight for each table row" in rolling
-    assert "on grid.convolve_with it is a filter's weights along a row" in rolling
-    assert "row_weights= is the filter's weights along a row; on table.add_rolling_column it is a column" in convolve
+    assert "weight_of_each_row" in inspect.signature(Table.add_rolling_column).parameters
+    assert "row_weights" not in inspect.signature(Table.add_rolling_column).parameters
+    assert "row_weights" in inspect.signature(NumberGrid.convolve_with).parameters
+    table, _ = _example("shop")
+    with pytest.raises(SimplydataError, match='weight_of_each_row= goes with show="slope"'):
+        table.add_rolling_column("b", from_column="sales", window=3, weight_of_each_row="customers")

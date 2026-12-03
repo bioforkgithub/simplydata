@@ -113,7 +113,7 @@ tests/test_statsmodels_batch3.py.
   in the columns of the ADF and KPSS rows, with no R. A p-value at the end of its table reads "below" or "above".
 - `table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")`: the slope
   of the straight line in each window of rows (statsmodels `RollingOLS` with a constant; a window with an empty cell
-  gives an empty cell); `row_weights="volume"` weighs each row (statsmodels `RollingWLS`).
+  gives an empty cell); `weight_of_each_row="volume"` weighs each row (statsmodels `RollingWLS`).
   `table.add_running_column(..., show="slope")` gives the slope of the rows so far (statsmodels `RecursiveLS`; the
   first rows, its diffuse start, stay empty).
 - `table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic")`: R

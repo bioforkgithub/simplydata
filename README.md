@@ -234,7 +234,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 
 ## What simplydata handles
 
-**749 words (commands) in 67 groups, with 675 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
+**749 words (commands) in 67 groups, with 676 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
 87 R packages that it runs (plus R's own `stats`, and 20 more used only to check its answers), checked by 49913 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,

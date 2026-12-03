@@ -928,7 +928,7 @@ def _roll_with_pandas(frame, keys, columns, kind, window, offset, order, show, c
 def _slope_with_statsmodels(frame, keys, columns, window, weights=None):
     """show="slope" (statsmodels batch 3, approved by Manish 2026-12-03, 3.7): the slope of columns[0] on columns[1]
     with a constant, group by group, the frame being in calculation order. window= a whole number: statsmodels
-    RollingOLS(y, add_constant(x), window) (RollingWLS(weights=) with row_weights=) on each stretch of filled rows,
+    RollingOLS(y, add_constant(x), window) (RollingWLS(weights=) with weight_of_each_row=) on each stretch of filled rows,
     so a window with an empty cell gives an empty cell, as the other rolling summaries; window=None (add_running_column): statsmodels
     RecursiveLS(y, add_constant(x)) on the filled rows so far, its recursive_coefficients.filtered, from the first row
     statsmodels itself reports (nobs_diffuse: before it the slope rests on its diffuse start)."""
@@ -2666,7 +2666,7 @@ class ColumnWords:
                            centre=False, percent=None, center=None, with_column=None, by_running=None,
                            window_shape=None,
                            weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
-                           start_from_first_value=True, empty_cells="keep", row_weights=None) -> _Same:
+                           start_from_first_value=True, empty_cells="keep", weight_of_each_row=None) -> _Same:
         """Add a rolling (moving) summary: for each row, the average of this row and the rows just before it.
 
         window= is how many rows go into each summary (this row and the window - 1 rows
@@ -2714,11 +2714,9 @@ class ColumnWords:
         without it a window of rows must be full, and a window of time or exponential weights needs one value.
         show="slope" (with from_column= and with_column=) gives the slope of the straight line of from_column on
         with_column in each window of rows, how much from_column changes for one more of with_column, as fit_line
-        (statsmodels RollingOLS with a constant; a window with an empty cell gives an empty cell); row_weights="w"
+        (statsmodels RollingOLS with a constant; a window with an empty cell gives an empty cell); weight_of_each_row="w"
         lets each row count as much as its weight in the column "w" (statsmodels RollingWLS, precision weights):
           table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")
-        Here row_weights= is a column with one weight for each table row (weights= is "exponential" on this word, so
-        the row weights have their own name); on grid.convolve_with it is a filter's weights along a row.
         """
         from .windows_groups import (check_needs_at_least, check_time_half_life, read_exponential, read_window_shape,
                                      window_function)
@@ -2763,8 +2761,8 @@ class ColumnWords:
                                       f"by_running={own})")
             self._check_choice(step, "show", show, ROLLING_SHOWS)
         pair = show in ("correlation", "covariance", "slope")
-        if row_weights is not None and show != "slope":
-            raise SimplydataError('row_weights= goes with show="slope" (each row counts as much as its weight, statsmodels '
+        if weight_of_each_row is not None and show != "slope":
+            raise SimplydataError('weight_of_each_row= goes with show="slope" (each row counts as much as its weight, statsmodels '
                                   'RollingWLS); a window weighted high in the middle is window_shape="hann", and '
                                   'weights="exponential" weighs the rows so far.')
         if show == "slope":  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7)
@@ -2865,15 +2863,15 @@ class ColumnWords:
         simple = (kind == "rows" and not centre and least is None and function is None and shape is None
                   and show in ("average", "total", "median", "smallest", "biggest", "standard deviation"))
 
-        if row_weights is not None:
-            if not isinstance(row_weights, str):
-                raise SimplydataError('row_weights= is the name of a column of weights, such as row_weights="volume".')
-            self._need_columns(row_weights)
-            self._need_numbers(row_weights, step=step)
+        if weight_of_each_row is not None:
+            if not isinstance(weight_of_each_row, str):
+                raise SimplydataError('weight_of_each_row= is the name of a column of weights, such as weight_of_each_row="volume".')
+            self._need_columns(weight_of_each_row)
+            self._need_numbers(weight_of_each_row, step=step)
 
         def make(frame, over):
             if show == "slope":
-                values = _slope_with_statsmodels(frame.to_pandas(), keys, columns, window, row_weights)
+                values = _slope_with_statsmodels(frame.to_pandas(), keys, columns, window, weight_of_each_row)
                 return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
             if polars_time is not None:  # Polars ewm_sum_by on both engines: weights by time
                 import polars as pl
@@ -2929,8 +2927,8 @@ class ColumnWords:
 
         group, how = self._order_words(keys, order)
         what = (f"{fname.replace('()', '')}(values) of {from_column}" if function is not None else
-                f"slope of {columns[0]} on {columns[1]} (statsmodels Rolling{'WLS' if row_weights else 'OLS'}, with "
-                f"a constant{', each row weighted by ' + row_weights if row_weights else ''})" if show == "slope" else
+                f"slope of {columns[0]} on {columns[1]} (statsmodels Rolling{'WLS' if weight_of_each_row else 'OLS'}, with "
+                f"a constant{', each row weighted by ' + weight_of_each_row if weight_of_each_row else ''})" if show == "slope" else
                 f"{show} of {columns[0]} and {columns[1]}" if pair else
                 f"{_ordinal(percent)} percentile of {from_column}" if show == "percentile" else
                 f"number of readings of {from_column}" if show == "count" else

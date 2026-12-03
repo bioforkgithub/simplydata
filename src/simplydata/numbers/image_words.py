@@ -712,8 +712,7 @@ class ImageWords:
         correlation; SciPy signal.correlate2d), as for matching a pattern. row_weights= and column_weights=
         instead give one list of weights along the rows and one down the columns (a separable filter, much
         faster; SciPy signal.sepfir2d, with the edge numbers repeated, d c b a | a b c d as SciPy mode "reflect",
-        and its size kept). Here row_weights= is the filter's weights along a row; on table.add_rolling_column it is
-        a column holding one weight for each table row. Undo with
+        and its size kept). Undo with
         grid.undo().
         """
         from scipy import signal

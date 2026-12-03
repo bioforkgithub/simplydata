@@ -4577,7 +4577,7 @@ _STATSMODELS_BATCH_3_TABLE = [
     ('table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne") runs the Leybourne-McCabe '
      "test (statsmodels leybourne)", "leybourne"),
     ('table.add_rolling_column("beta", from_column="signal", with_column="vibration", window=50, show="slope") gives '
-     'the slope in each window of rows (statsmodels RollingOLS); row_weights="w" weighs the rows (RollingWLS)',
+     'the slope in each window of rows (statsmodels RollingOLS); weight_of_each_row="w" weighs the rows (RollingWLS)',
      "RollingOLS RollingWLS"),
     ('table.add_running_column("beta", from_column="signal", with_column="vibration", show="slope") gives the slope '
      "of the rows so far (statsmodels RecursiveLS)", "RecursiveLS"),
