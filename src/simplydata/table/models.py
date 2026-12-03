@@ -110,6 +110,8 @@ P_VALUE_BY = {"wald": "wald", "wald z": "wald", "z": "wald", "satterthwaite": "s
               "likelihood-ratio": "likelihood ratio", "lr": "likelihood ratio", "lrt": "likelihood ratio"}
 # robust_errors= kinds of sandwich errors (statsmodels cov_type=, R sandwich::vcovHC(type = )); True is "HC3"
 ROBUST_KINDS = ("HC0", "HC1", "HC2", "HC3")
+# robust_errors="in time order" (statsmodels batch 2, 2.8): Newey-West errors; the same phrase as within_groups=
+IN_TIME_ORDER = ("in time order", "newey-west", "newey west", "hac")
 EFFECTS = ("for the average group", "for the whole population")
 EFFECT_SPELLINGS = {"average group": "for the average group", "mixed": "for the average group",
                     "whole population": "for the whole population", "population": "for the whole population",
@@ -1548,7 +1550,10 @@ class ModelWords:
         if fit.get("robust") and kind != "riskratio":
             sandwich, column, groups = fit.get("robust_how", ("HC3", None, None))
             tests_words = "t-tests" if kind == "lm" else "z-tests"
-            if sandwich == "cluster":
+            if sandwich in ("HAC", "two-way", "hac-panel"):
+                for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag")):
+                    print(line)
+            elif sandwich == "cluster":
                 how = ("statsmodels OLS(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
                 print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be alike '
                       f"(cluster-robust, {groups} groups), as R sandwich::vcovCL(m, cluster = ~{column}) with "
@@ -1786,7 +1791,7 @@ class ModelWords:
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
                 against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None,
-                repeats_every=None):
+                repeats_every=None, rows_back=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -1872,6 +1877,15 @@ class ModelWords:
         robust_errors="school" (a column) gives errors that allow rows of the same school to be alike
         (cluster-robust: statsmodels cov_type="cluster" with groups= the school, R sandwich::vcovCL(m, cluster =
         ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich kind (statsmodels cov_type=).
+        robust_errors="in time order" (outcome="numbers") gives errors that allow rows near each other in table order
+        to be alike (Newey-West, statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE,
+        adjust = FALSE)); rows_back=4 sets how many rows back they may be alike, and without it Newey and West's
+        rule floor(4 (n / 100) ^ (2 / 9)) is used and printed. Sort the table first (table.sort_by("week")) when
+        its rows are not in time order. A list combines two: robust_errors=["firm", "year"] allows rows of the same
+        firm and rows of the same year to be alike (two-way clusters, statsmodels cov_type="cluster" with both
+        columns, as R sandwich::vcovCL(m, cluster = ~firm + year)); robust_errors=["firm", "in time order"] allows
+        rows of the same firm near each other in table order to be alike (Newey-West within each firm, statsmodels
+        cov_type="hac-panel"); the rows of each firm must then come together in the table.
         empty_cells="multiple imputation"
         fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes
         the random filling. Prints each effect with its 95 % confidence interval (interval=90 sets the level, see
@@ -2067,6 +2081,13 @@ class ModelWords:
         # allow rows of the same school to be alike (cluster-robust); "HC0" ... "HC3" are the sandwich kinds
         robust_how = self._robust_how(robust)
         robust = bool(robust)
+        if rows_back is not None and robust_how[0] not in ("HAC", "hac-panel"):
+            raise SimplydataError('rows_back= on explain() says how many rows back the errors may be alike; it goes with '
+                                  'robust_errors="in time order", for example table.explain("sales", using=["price"], '
+                                  'robust_errors="in time order", rows_back=4).')
+        if rows_back is not None and (isinstance(rows_back, bool) or not isinstance(rows_back, int) or rows_back < 0):
+            raise SimplydataError(f"rows_back= is a whole number of rows, 0 or more, such as rows_back=4; not "
+                                  f"{rows_back!r}.")
         if isinstance(with_seed, bool) or not isinstance(with_seed, int):
             raise SimplydataError("with_seed= is a whole number that fixes the random filling-in or resampling, for "
                                   "example with_seed=1.")
@@ -2088,9 +2109,11 @@ class ModelWords:
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         names += [v for v in (time, out_of, inner) if v is not None]
         names += [v for _, v in options["columns"] if v not in names]
-        if robust_how[0] == "cluster" and robust_how[1] not in names:  # a row without its school is left out
-            missing[robust_how[1]] = np.asarray(self._frame[robust_how[1]].is_null().to_numpy(), dtype=bool)
-            names.append(robust_how[1])
+        for group_column in ([robust_how[1]] if robust_how[0] == "cluster" else
+                             list(robust_how[1]) if robust_how[0] in ("two-way", "hac-panel") else []):
+            if group_column not in names:  # a row without its school is left out
+                missing[group_column] = np.asarray(self._frame[group_column].is_null().to_numpy(), dtype=bool)
+                names.append(group_column)
         self._check_link(step, outcome, link, grouped_by, empty_cells)
         grouping = self._check_grouping(step, outcome, grouped_by, own_slope_for, p_value_by, effects, within_groups,
                                         variables, kinds)
@@ -2122,6 +2145,11 @@ class ModelWords:
             if repeats_every is not None:  # statsmodels batch 1 (owner decision 2026-12-03, 1.6): a cyclic curve
                 model["cyclic"] = self._cyclic_ends(smooth, repeats_every, model)
             return self._explain_gam(model, pieces, smooth)
+        if robust_how[0] in ("HAC", "two-way", "hac-panel") and (outcome != "numbers" or weights is not None):
+            # statsmodels batch 2 (approved 2026-12-03, 2.8 and 2.9): statsmodels OLS cov_type=, least squares only
+            raise SimplydataError(f"robust_errors={robust_errors!r} works with outcome=\"numbers\" (statsmodels OLS) and "
+                                  "without weights= for now; robust_errors=True or a column works with the other "
+                                  "outcomes.")
         if outcome in MORE_OUTCOMES:
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
@@ -2182,7 +2210,10 @@ class ModelWords:
             groups = None
             if robust_how[0] == "cluster":
                 groups = np.asarray(self._frame[robust_how[1]].to_list(), dtype=object)[keep]
-            self._make_robust(model, robust_how, groups)
+            elif robust_how[0] in ("two-way", "hac-panel"):
+                groups = np.column_stack([np.asarray(self._frame[c].to_list(), dtype=object)[keep]
+                                          for c in robust_how[1]])
+            self._make_robust(model, robust_how, groups, rows_back)
         self._after_fit(model, options, with_seed)
         if table_of_tests is not None:
             from .anova_tables import need_r_for
@@ -2849,25 +2880,49 @@ class ModelWords:
         groups= that column and R sandwich::vcovCL(m, cluster = ~column)."""
         if robust is False or robust is True or robust is None:
             return ("HC3", None) if robust else (None, None)
+        if isinstance(robust, (list, tuple)):
+            return self._robust_pair(list(robust))
         if isinstance(robust, str):
             if robust.strip().upper() in ROBUST_KINDS:
                 return robust.strip().upper(), None
+            if robust.strip().lower() in IN_TIME_ORDER and robust not in self._columns:
+                return "HAC", None
             if robust in self._columns:
                 return "cluster", robust
             raise SimplydataError(f'robust_errors= is True or False, a column whose rows may be alike (such as '
-                                  f'robust_errors="school": cluster-robust errors), or one of '
+                                  f'robust_errors="school": cluster-robust errors), "in time order" (Newey-West), a '
+                                  f'list such as ["firm", "year"], or one of '
                                   f'{_list_words(repr(k) for k in ROBUST_KINDS)}; "{robust}" is not a column of the '
                                   f"table. Columns: {', '.join(map(str, self._columns))}.")
-        raise SimplydataError(f"robust_errors= is True or False, or a column name such as robust_errors=\"school\", "
-                              f"not {robust!r}.")
+        raise SimplydataError(f"robust_errors= is True or False, a column name such as robust_errors=\"school\", "
+                              f"\"in time order\" or a list of two such as [\"firm\", \"year\"]; not {robust!r}.")
 
-    def _make_robust(self, model, how=("HC3", None), groups=None):
+    def _robust_pair(self, items):
+        """robust_errors=["firm", "year"] (two-way clusters) or ["firm", "in time order"] (Newey-West within each
+        firm): statsmodels batch 2 (approved 2026-12-03, 2.9). Each item keeps its meaning: a column = cluster."""
+        example = 'robust_errors=["firm", "year"] or robust_errors=["firm", "in time order"]'
+        if len(items) != 2 or not all(isinstance(i, str) for i in items):
+            raise SimplydataError(f"robust_errors= takes a list of two: two columns, or a column and \"in time order\", "
+                                  f"such as {example}; not {items!r}.")
+        timed = [i for i in items if i.strip().lower() in IN_TIME_ORDER and i not in self._columns]
+        columns = [i for i in items if i not in timed]
+        for name in columns:
+            if name not in self._columns:
+                raise SimplydataError(f'robust_errors= names "{name}", which is not a column of the table. Columns: '
+                                      f"{', '.join(map(str, self._columns))}. For example, {example}.")
+        if len(timed) == 2 or (len(columns) == 2 and columns[0] == columns[1]):
+            raise SimplydataError(f"robust_errors= takes two different items, such as {example}; not {items!r}.")
+        return ("hac-panel", (columns[0],)) if timed else ("two-way", (columns[0], columns[1]))
+
+    def _make_robust(self, model, how=("HC3", None), groups=None, rows_back=None):
         """Robust (sandwich) standard errors in place of the usual ones. Least squares: statsmodels OLS(cov_type=)
         ("HC3" by default; "cluster" with groups=, which is R sandwich::vcovCL(m, cluster = ~school, type = "HC1")).
         GLMs: R sandwich itself (vcovHC(type = ) or vcovCL(cluster = )), since statsmodels' GLM gives HC0 when HC3
         is asked for."""
         fit = model["fit"]
         kind, column = how
+        if kind in ("HAC", "two-way", "hac-panel"):
+            return self._make_time_robust(model, kind, column, groups, rows_back)
         if kind == "cluster":
             found = len(set(groups.tolist()))
             if found < 2:
@@ -2888,6 +2943,45 @@ class ModelWords:
             fit["cov"] = robust_cov(model, kind, None if groups is None else groups.astype(str))
         fit["robust"] = True
         fit["robust_how"] = (kind, column, None if groups is None else len(set(groups.tolist())))
+
+    @staticmethod
+    def _make_time_robust(model, kind, columns, groups, rows_back):
+        """statsmodels batch 2 (approved 2026-12-03): robust_errors="in time order" (2.8, statsmodels OLS
+        cov_type="HAC", Bartlett weights, no small-sample correction: R sandwich::NeweyWest(prewhite = FALSE, adjust =
+        FALSE)), ["a", "b"] (2.9, cov_type="cluster" with both columns, statsmodels cov_cluster_2groups: R
+        sandwich::vcovCL(cluster = ~a + b)) and ["a", "in time order"] (2.9, cov_type="hac-panel", cov_nw_panel)."""
+        from statsmodels.regression.linear_model import OLS
+
+        fit, n = model["fit"], model["n"]
+        lag = rows_back
+        if kind != "two-way" and lag is None:
+            # the default of statsmodels sandwich_covariance.S_hac_simple (Newey and West 1994)
+            lag = int(np.floor(4 * (n / 100.0) ** (2.0 / 9.0)))
+        found = None
+        if kind == "HAC":
+            result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="HAC", cov_kwds={"maxlags": lag})
+        else:
+            codes = np.column_stack([np.unique(groups[:, j].astype(str), return_inverse=True)[1]
+                                     for j in range(groups.shape[1])])
+            found = [len(set(codes[:, j].tolist())) for j in range(codes.shape[1])]
+            for name, count in zip(columns, found):
+                if count < 2:
+                    raise SimplydataError(f'robust_errors= needs at least 2 groups in "{name}"; the rows used have '
+                                          f"{count}.")
+            if kind == "two-way":
+                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
+            else:
+                code = codes[:, 0]
+                if int(np.sum(code[1:] != code[:-1])) + 1 != found[0]:
+                    raise SimplydataError(f'robust_errors=["{columns[0]}", "in time order"] needs the rows of each '
+                                          f'"{columns[0]}" together, in time order; sort the table first, for example '
+                                          f'table.sort_by("{columns[0]}", "week") with your time column.')
+                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="hac-panel",
+                                                         cov_kwds={"groups": code, "maxlags": lag})
+        fit["cov"] = np.asarray(result.cov_params())
+        fit["robust"] = True
+        fit["robust_how"] = (kind, columns, found)
+        fit["robust_lag"] = (lag, rows_back is None)
 
     @staticmethod
     def _check_link(step, outcome, link, grouped_by, empty_cells):
@@ -3349,3 +3443,31 @@ class ModelWords:
         frame = self._statsmodels_fit(model).get_prediction(model["X"]).summary_frame(alpha=1 - level)
         which = "obs" if for_new_rows else "mean"
         return [np.asarray(frame[f"{which}_ci_lower"]), np.asarray(frame[f"{which}_ci_upper"])]
+
+
+def _time_robust_lines(kind, columns, groups, lag):
+    """What explain() prints for robust_errors="in time order" and the lists (statsmodels batch 2, 2.8 and 2.9)."""
+    rows, rule = lag if lag else (None, False)
+    said = (f"{rows} rows back (rows_back= not given: Newey and West's rule floor(4 (n / 100) ^ (2 / 9)), "
+            "statsmodels' default)" if rule else f"{rows} rows back (rows_back={rows})")
+    same = "t-tests and 95 % intervals. The effects themselves do not change."
+    if kind == "HAC":
+        return [f"Instead of the usual standard errors: errors that allow rows near each other in table order to be "
+                f"alike, up to {said} (Newey-West, statsmodels OLS(cov_type=\"HAC\"), as R sandwich::NeweyWest(m, "
+                f"lag = {rows}, prewhite = FALSE, adjust = FALSE) with lmtest::coeftest()): {same}",
+                "The rows are taken in table order: sort the table by time first if it is not."]
+    few = _few_groups(columns, groups)
+    if kind == "two-way":
+        a, b = columns
+        return [f'Instead of the usual standard errors: errors that allow rows of the same "{a}" ({groups[0]} groups) '
+                f'and rows of the same "{b}" ({groups[1]} groups) to be alike (two-way clusters, statsmodels '
+                f'OLS(cov_type="cluster") with both columns, as R sandwich::vcovCL(m, cluster = ~{a} + {b})): {same}'] + few
+    return [f'Instead of the usual standard errors: errors that allow rows of the same "{columns[0]}" '
+            f"({groups[0]} groups) near each other in table order to be alike, up to {said} (Newey-West within each "
+            f'group, statsmodels OLS(cov_type="hac-panel")): {same}'] + few
+
+
+def _few_groups(columns, groups):
+    """The note of robust_errors="school" for few groups, for each column of a list on robust_errors=."""
+    return [f'Note: only {count} groups in "{name}"; cluster-robust errors need many groups (at least 20 or so) and '
+            "can be too small with fewer." for name, count in zip(columns, groups) if count < 20]

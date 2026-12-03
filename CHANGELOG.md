@@ -65,6 +65,21 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   holding the tails), with the degrees of freedom reduced by the fitted parameters (SciPy `chisquare(ddof=)`; the same
   as R `fitdistrplus::gofstat(chisqbreaks =)`; owner decision 2026-12-03).
 
+### Added: statsmodels batch 2, approved by Manish on 2026-12-03
+
+Regression checks, robust errors and non-nested models (design_evidence_private/statsmodels_names_2026-12-02.md,
+batch 2). Each result comes from statsmodels. Tests: tests/test_statsmodels_batch2.py.
+
+- `table.explain("sales", using=["customers"], robust_errors="in time order", rows_back=4)`: Newey-West standard
+  errors that allow rows near each other in table order to be alike (statsmodels `cov_type="HAC"`, as R
+  `sandwich::NeweyWest(m, lag = 4, prewhite = FALSE, adjust = FALSE)`). Without rows_back= the lag is Newey and
+  West's rule floor(4 (n / 100) ^ (2 / 9)), and the printout says so. "newey-west" and "hac" are accepted.
+  Least squares only for now (outcome="numbers", no weights=).
+- `robust_errors=["firm", "year"]`: two-way cluster-robust errors (statsmodels `cov_type="cluster"` with both
+  columns, as R `sandwich::vcovCL(m, cluster = ~firm + year)`); `robust_errors=["firm", "in time order"]`:
+  Newey-West errors within each firm (statsmodels `cov_type="hac-panel"`), for a table with the rows of each firm
+  together.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and

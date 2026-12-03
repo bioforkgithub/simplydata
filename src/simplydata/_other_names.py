@@ -4549,6 +4549,18 @@ _STATSMODELS_BATCH_1_TABLE = [
      "gof_chisquare_discrete, R fitdistrplus::gofstat())", "gof_chisquare_discrete gofstat"),
 ]
 
+# statsmodels batch 2 (approved by Manish 2026-12-03): regression checks, robust errors, non-nested models
+_STATSMODELS_BATCH_2_TABLE = [
+    ('table.explain("sales", using=["customers"], robust_errors="in time order") gives Newey-West errors that allow '
+     "rows near each other in table order to be alike (statsmodels cov_type=\"HAC\", R sandwich::NeweyWest); "
+     "rows_back= sets the lag", "cov_hac NeweyWest newey_west hac"),
+    ('table.explain("sales", using=["customers"], robust_errors=["shop", "in time order"]) gives Newey-West errors '
+     'within each shop (statsmodels cov_type="hac-panel")', "cov_nw_panel"),
+    ('table.explain("forest", using=["population"], robust_errors=["country", "year"]) gives two-way cluster-robust '
+     "errors (statsmodels cov_type=\"cluster\" with two columns, R sandwich::vcovCL(cluster = ~country + year))",
+     "cov_cluster_2groups"),
+]
+
 _STATSMODELS_STATS = [
     ('table.compare_shape_to("marks", "normal", test_method="jarque-bera")', "jarque_bera"),
 ]
@@ -4764,7 +4776,7 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
-                               + _STATSMODELS_BATCH_1_TABLE),
+                               + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),
