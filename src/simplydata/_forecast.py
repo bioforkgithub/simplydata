@@ -72,7 +72,8 @@ f <- switch(method,
   arima = { X <- NULL; NX <- NULL
             if (nx > 0) { X <- matrix(xr, ncol = nx); colnames(X) <- xnames
                           NX <- matrix(newx, ncol = nx); colnames(NX) <- xnames }
-            fit <- if (auto) forecast::auto.arima(y, xreg = X, stepwise = !full, approximation = !full)
+            fit <- if (auto && nx > 0) forecast::auto.arima(y, xreg = X, stepwise = !full, approximation = !full)
+                   else if (auto) forecast::auto.arima(y, stepwise = !full, approximation = !full)
                    else if (nx > 0) forecast::Arima(y, order = order, seasonal = list(order = sorder, period = m),
                                                     xreg = X, method = "ML")
                    else stats::arima(y, order = order, seasonal = list(order = sorder, period = m), method = "ML")

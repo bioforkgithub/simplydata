@@ -126,6 +126,28 @@ def test_3_5_one_break_equals_r_urca_ur_za_with_the_same_rows_back(needs_r):
     assert int(place) + 1 == int(np.asarray(r["b"])[0])  # R counts from 1
 
 
+def test_3_5_one_break_differs_from_r_only_by_where_the_break_is_searched(needs_r):
+    """An explained difference: statsmodels zivot_andrews searches the middle 70 % of the readings (trim=0.15), R
+    urca::ur.za every reading. Where R's smallest t-statistic lies outside that middle part the two differ; R's
+    t-statistics over the middle part give statsmodels' number, which simplydata gives (its parent's)."""
+    from statsmodels.tsa.stattools import zivot_andrews
+
+    from simplydata._r import r_call
+
+    x = np.asarray(r_call("as.numeric(datasets::Seatbelts[, 'drivers'])"), dtype=float)  # 192 months, 1969-1984
+    table = sdata.table({"day": list(range(len(x))), "x": x.tolist()})
+    with sdata.hide_answer_lines():
+        got = table.check_steady_over_time("x", sorted_by="day", test_method="one break").as_pandas().iloc[0]
+    statistic, _, _, lags, _ = zivot_andrews(x, regression="c")
+    r = r_call("z <- urca::ur.za(x, model = 'intercept', lag = lag); n <- length(x); k <- floor(0.15 * n); "
+               "list(all = z@teststat, b = z@bpoint, middle = min(z@tstats[(k + 1):(n - k - 1)], na.rm = TRUE))",
+               packages=("urca",), x=x, lag=float(lags))
+    assert got["statistic"] == pytest.approx(statistic, rel=1e-12)
+    assert float(np.asarray(r["all"])[0]) < statistic - 1e-6  # R searched further out and found a smaller one
+    assert int(np.asarray(r["b"])[0]) > 0.85 * len(x)  # outside the middle 70 %
+    assert float(np.asarray(r["middle"])[0]) == pytest.approx(statistic, rel=1e-9)
+
+
 # ---------------------------------------------------------------- 3.7 rolling and recursive slopes
 def _window_slopes(y, x, window, weights=None):
     """statsmodels' least-squares slope in each window of rows (WLS with weights=), empty where the window holds an
@@ -404,6 +426,20 @@ def test_3_3_using_with_order_automatic_is_auto_arima_with_xreg(needs_r):
                "approximation = FALSE); as.numeric(forecast::forecast(m, xreg = NX)$mean)", packages=("forecast",),
                y=fit["signal"].to_numpy(float), xr=fit["vibration"].to_numpy(float),
                nx=ahead["vibration"].to_numpy(float))
+    assert got["forecast"].tolist() == pytest.approx(np.asarray(r, dtype=float).tolist(), rel=1e-9)
+
+
+def test_3_3_order_automatic_without_using_still_runs_auto_arima(needs_r):
+    """The outside columns go to auto.arima only when there are some: given xreg = NULL, auto.arima stops in R when the
+    order it chooses has differences (it fits again and looks for "X" where it is not), as for the air passengers."""
+    from simplydata._r import r_call
+
+    x = np.asarray(r_call("as.numeric(datasets::AirPassengers)"), dtype=float)
+    with sdata.hide_answer_lines():
+        got = sdata.table({"passengers": x.tolist()}).forecast("passengers", repeats_every=12, test_method="arima",
+                                                               order="automatic", steps_ahead=3).as_pandas()
+    r = r_call("as.numeric(forecast::forecast(forecast::auto.arima(stats::ts(x, frequency = 12), stepwise = FALSE, "
+               "approximation = FALSE), h = 3)$mean)", packages=("forecast",), x=x)
     assert got["forecast"].tolist() == pytest.approx(np.asarray(r, dtype=float).tolist(), rel=1e-9)
 
 
