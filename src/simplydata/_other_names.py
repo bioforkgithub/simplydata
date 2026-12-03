@@ -4517,10 +4517,9 @@ _STATSMODELS_BATCH_1_TABLE = [
      "nortest::ad.test())", "normal_ad"),
     ('table.add_adjusted_p_value_column(test_method="two-stage") runs statsmodels fdrcorrection_twostage(method='
      '"bky"), the two-stage false discovery rate', "fdrcorrection_twostage"),
-    ('table.find_correlation_between("marks", "hours", test_method="normal scores") is statsmodels '
-     "corr_normal_scores (the van der Waerden scores)", "corr_normal_scores"),
-    ('table.find_correlation_between("marks", "hours", test_method="signs around median") is statsmodels '
-     "corr_quadrant (the quadrant correlation)", "corr_quadrant"),
+    ('table.add_previous_value_column("sales_back", from_column="sales", rows_back=[1, 2, 3]) adds the values 1, 2 '
+     'and 3 rows back as "sales_back_1", "sales_back_2" and "sales_back_3" (the values of statsmodels add_lag)',
+     "add_lag"),
     ('table.find_correlation_between("marks", "hours", test_method="spearman") is the rank correlation of '
      "statsmodels corr_rank (SciPy spearmanr)", "corr_rank"),
 ]
@@ -4590,6 +4589,12 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "the nearest correlation grid made of one factor"),
     ("corr_thresholded", 'sm.stats.corr_thresholded(df[["marks", "hours", "sleep"]].values, minabs=0.1)',
      "the correlations of size 0.1 or more, as a sparse grid"),
+    ("corr_normal_scores", 'sm.stats.corr_normal_scores(df[["marks", "hours"]].values)',
+     'the correlation of normal scores; the word table.find_correlation_between("marks", "hours", '
+     'test_method="normal scores") gives it (statsmodels batch 1)'),
+    ("corr_quadrant", 'sm.stats.corr_quadrant(df[["marks", "hours"]].values)',
+     'the quadrant correlation; the word table.find_correlation_between("marks", "hours", '
+     'test_method="signs around median") gives it (statsmodels batch 1)'),
     ("transform_corr_normal",
      'sm.stats.transform_corr_normal(df[["marks", "hours"]].corr(method="spearman").values, method="spearman")',
      "turns a Spearman, Kendall or quadrant correlation into the matching Pearson correlation of a normal shape"),
@@ -4634,14 +4639,19 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("UnobservedComponents",
      'sm.tsa.UnobservedComponents(df["visitors"], level="local linear trend", seasonal=12).fit()',
      "a structural time-series model (add_trend_and_season splits trend and season with STL)"),
-    ("add_trend", 'sm.tsa.add_trend(df[["visitors"]], trend="ct")', "adds a constant column and a time-trend column"),
+    ("add_trend", 'sm.tsa.add_trend(df[["visitors"]], trend="ct")',
+     'adds a constant column and a time-trend column; the word table.add_row_number_column("trend") adds the trend '
+     "0, 1, 2 ... (add_trend counts from 1; explain() adds the constant itself)"),
     ("bds", 'sm.tsa.bds(df["visitors"], max_dim=2)', "the BDS test of independence, for nonlinear structure"),
     ("breakvar_heteroskedasticity_test", 'sm.tsa.breakvar_heteroskedasticity_test(df["residual"])',
      "tests whether the spread differs between the first and the last third of the residuals"),
     ("hamilton_filter", 'sm.tsa.filters.hamilton_filter(df["visitors"], h=8, p=4)', "Hamilton's trend and cycle"),
-    ("lagmat", 'sm.tsa.lagmat(df["visitors"].values, maxlag=3)', "a grid of the values 1 to 3 rows back"),
+    ("lagmat", 'sm.tsa.lagmat(df["visitors"].values, maxlag=3)',
+     'a grid of the values 1 to 3 rows back; the word table.add_previous_value_column("visitors_back", '
+     'from_column="visitors", rows_back=[1, 2, 3]) adds them as columns'),
     ("lagmat2ds", 'sm.tsa.lagmat2ds(df[["visitors", "price"]].values, maxlag0=3)',
-     "a grid of several columns and their values 1 to 3 rows back"),
+     "a grid of several columns and their values 1 to 3 rows back; the word add_previous_value_column(rows_back=[1, "
+     "2, 3]) adds them, one call for each column"),
     ("pacf_burg", 'sm.tsa.pacf_burg(df["sea_level"], nlags=5)',
      'the partial autocorrelation by Burg\'s method (find_autocorrelation_of(..., show="partial") gives R\'s)'),
     ("pacf_ols", 'sm.tsa.pacf_ols(df["sea_level"], nlags=5)',

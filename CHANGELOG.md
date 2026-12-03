@@ -20,6 +20,10 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   "van der waerden" accepted) and `test_method="signs around median"` (the quadrant correlation, statsmodels
   `corr_quadrant`, "quadrant" accepted): two columns, the measure without a p-value. `sdata.help("corr_rank")` points
   to `test_method="spearman"`.
+- `table.add_previous_value_column("sales_back", from_column="sales", rows_back=[1, 2, 3])`: a list gives one column
+  for each number, "sales_back_1", "sales_back_2" and "sales_back_3" (named as `add_running_column(across=)` names its
+  columns), each the pandas or Polars shift that one call gives (the values of statsmodels `lagmat` and `add_lag`).
+  The help of `lagmat`, `lagmat2ds` and `add_trend` names the word, and `add_lag` points to it.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

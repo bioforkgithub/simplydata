@@ -114,3 +114,41 @@ def test_1_8_the_two_measures_have_no_interval_or_one_sided_test():
         table.find_correlation_between("hours", "sleep", test_method="normal scores", interval=90)
     with pytest.raises(sdata.SimplydataError):
         table.find_correlation_between("hours", "sleep", test_method="signs around median", sides=1, higher="positive")
+
+
+# ---------------------------------------------------------------- 1.9 lag columns
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_9_rows_back_list_gives_one_column_per_lag_as_one_call_each(fast, capsys):
+    from statsmodels.tsa.tsatools import lagmat
+
+    with sdata.hide_answer_lines():
+        weather = sdata.get_example("weather").as_pandas()
+    table = sdata.table(weather, fast=fast)
+    with sdata.hide_answer_lines():
+        got = table.add_previous_value_column("back", from_column="temperature", rows_back=[1, 2, 3],
+                                              for_each_group_in="city", sorted_by="month_number").as_pandas()
+        one = table
+        for k in (1, 2, 3):
+            one = one.add_previous_value_column(f"back_{k}", from_column="temperature", rows_back=k,
+                                                for_each_group_in="city", sorted_by="month_number")
+    assert list(got.columns) == list(weather.columns) + ["back_1", "back_2", "back_3"]
+    pd.testing.assert_frame_equal(got, one.as_pandas())
+    # the values of statsmodels lagmat, city by city in month order
+    for _, part in got.sort_values("month_number", kind="stable").groupby("city", sort=False):
+        lags = lagmat(part["temperature"].to_numpy(float), maxlag=3, trim="forward", original="ex")
+        filled = part[["back_1", "back_2", "back_3"]].to_numpy(float)
+        assert np.allclose(np.nan_to_num(filled, nan=0.0), lags, rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_9_rows_back_list_refuses_repeats_and_rows_ahead(fast):
+    table = sdata.table({"sales": [1.0, 2.0, 3.0, 4.0]}, fast=fast)
+    with pytest.raises(sdata.SimplydataError, match="different whole numbers"):
+        table.add_previous_value_column("b", from_column="sales", rows_back=[1, 1])
+    with pytest.raises(sdata.SimplydataError, match="not both"):
+        table.add_previous_value_column("b", from_column="sales", rows_back=[1, 2], rows_ahead=1)
+
+
+def test_1_9_add_lag_points_to_the_word(capsys):
+    sdata.help("add_lag")
+    assert "rows_back=[1, 2, 3]" in capsys.readouterr().out
