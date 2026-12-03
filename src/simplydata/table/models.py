@@ -84,6 +84,7 @@ import numpy as np
 
 from .._errors import SimplydataError, column_error, friendly
 from .._errors import SimplydataTypeError, SimplydataValueError
+from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
 from .stat_tests import _label, _list_words, _num, _shape_notes, _skipped_note, _whole
 from .summaries import _p_clause
@@ -92,7 +93,8 @@ OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts 
 COUNT_OUTCOMES = ("counts", "counts (overdispersed)", "counts that vary a lot")
 OUTCOMES = OUTCOMES + ("yes or no (overdispersed)", "ordered groups", "groups", "shares", "counts with many zeros",
                        "counts with many zeros that vary a lot", "counts in two steps",
-                       "counts in two steps that vary a lot")
+                       "counts in two steps that vary a lot") + FAMILY_OUTCOMES
+COUNT_OUTCOMES = COUNT_OUTCOMES + FAMILY_COUNTS  # time= (statsmodels batch 4: exposure= of the count models)
 # marks a column of a natural spline (with_knots=) in the parts of a model column
 CURVE = "\x00curve"
 # outcomes only explain() fits (not add_predicted_column)
@@ -101,8 +103,12 @@ OUTCOME_SPELLINGS = {"hurdle": "counts in two steps", "hurdle that vary a lot": 
                      "two steps": "counts in two steps", "quasibinomial": "yes or no (overdispersed)",
                      "quasi-binomial": "yes or no (overdispersed)"}
 # link=: the first link of each outcome is the default (R's default for that family)
-LINKS = {"yes or no": ("logit", "probit", "cloglog"), "counts": ("log", "identity", "sqrt"),
-         "positive numbers": ("log", "inverse", "identity")}
+LINKS = {"yes or no": ("logit", "probit", "cloglog", "cauchit", "log-log", "log of one minus"),
+         "counts": ("log", "identity", "sqrt"), "positive numbers": ("log", "inverse", "identity"),
+         "counts that vary a lot": ("log", "negative binomial")}
+# the links of statsmodels batch 4 (4.3, approved by Manish 2026-12-03): statsmodels links.Cauchy, LogLog, LogC and
+# NegativeBinomial; fitted by statsmodels only (not with grouped_by=, robust_errors= or interval_by="profile")
+BATCH4_LINKS = ("cauchit", "log-log", "log of one minus", "negative binomial")
 EMPTY_CELLS = ("leave out", "multiple imputation")
 # options for grouped_by=: p-values of a mixed model, the kind of effects, the correlation within groups (GEE)
 P_VALUE_BY = {"wald": "wald", "wald z": "wald", "z": "wald", "satterthwaite": "satterthwaite",
@@ -354,13 +360,16 @@ def _glm(X, y, kind, scale=None, exposure=None, trials=None, alpha=None, link=No
 
     links = sm.families.links
     chosen = {"probit": links.Probit, "cloglog": links.CLogLog, "identity": links.Identity, "sqrt": links.Sqrt,
-              "inverse": links.InversePower, "log": links.Log, "logit": links.Logit}.get(link)
+              "inverse": links.InversePower, "log": links.Log, "logit": links.Logit, "cauchit": links.Cauchy,
+              "log-log": links.LogLog, "log of one minus": links.LogC}.get(link)
     if kind == "binomial":
         family = sm.families.Binomial(link=chosen()) if chosen else sm.families.Binomial()
     elif kind == "gamma" and chosen:
         family = sm.families.Gamma(link=chosen())
     elif kind == "poisson" and chosen:
         family = sm.families.Poisson(link=chosen())
+    elif kind == "negbin" and link == "negative binomial":  # the link needs the alpha too (statsmodels)
+        family = sm.families.NegativeBinomial(alpha=alpha, link=links.NegativeBinomial(alpha=alpha))
     elif kind == "negbin":
         family = sm.families.NegativeBinomial(alpha=alpha)
     elif kind == "gamma":
@@ -753,8 +762,18 @@ class ModelWords:
         endog, var_weights, glm_trials = y, weights, trials
         if kind == "quasibinomial":  # the shares, with the tries as weights: R's Pearson dispersion (see models_extra)
             endog, var_weights, glm_trials = y / trials, trials, None
-        result = _glm(X, endog, family, scale="X2" if kind in ("quasipoisson", "gamma", "quasibinomial") else None,
-                      exposure=exposure, trials=glm_trials, alpha=alpha, link=link, var_weights=var_weights)
+        try:
+            result = _glm(X, endog, family, scale="X2" if kind in ("quasipoisson", "gamma", "quasibinomial") else None,
+                          exposure=exposure, trials=glm_trials, alpha=alpha, link=link, var_weights=var_weights)
+        except ValueError:  # statsmodels' IRLS left the range of the link (NaN in its working values)
+            if link not in BATCH4_LINKS:
+                raise
+            result = None
+        if link in BATCH4_LINKS and (result is None or not result.converged or not np.isfinite(result.llf)):
+            raise SimplydataError(f'statsmodels GLM could not fit link="{link}" to these rows: its steps left the range '
+                                  "the link allows (some expected values fall outside it, and statsmodels warns that "
+                                  "this link does not respect the range of the family). The outcome's default link "
+                                  "fits them.")
         df = len(y) - X.shape[1]
         out = {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_params()),
                "fitted": np.asarray(result.fittedvalues), "deviance": float(result.deviance),
@@ -770,8 +789,10 @@ class ModelWords:
         if kind == "negbin":  # as R glm.nb: the log-likelihood and AIC count theta as one more value
             # the model with no columns refitted with its own theta, as R glm.nb(y ~ 1) for McFadden's R squared
             null = _negative_binomial(np.ones((len(y), 1)), y, exposure)[1]
-            out.update(alpha=alpha, theta=1 / alpha, loglik=float(full.llf), llnull=float(null.llf),
-                       aic=float(-2 * full.llf + 2 * (X.shape[1] + 1)))
+            # link="negative binomial": the GLM's own log-likelihood at that alpha (the log-link fit gave the alpha)
+            llf = float(result.llf) if link == "negative binomial" else float(full.llf)
+            out.update(alpha=alpha, theta=1 / alpha, loglik=llf, llnull=float(null.llf),
+                       aic=float(-2 * llf + 2 * (X.shape[1] + 1)))
         out.update(exposure=exposure, trials=trials if kind != "quasibinomial" else None, link=link)
         return out
 
@@ -1144,8 +1165,11 @@ class ModelWords:
         if model.get("link"):  # another link than the default: effects add on that scale
             scale = {"probit": "the probit of yes", "cloglog": "the complementary log-log of yes",
                      "identity": f'the expected "{column}"', "sqrt": "the square root of the expected count",
-                     "inverse": f'1 / the expected "{column}"', "log": f'the log of the expected "{column}"'}[
-                model["link"]]
+                     "inverse": f'1 / the expected "{column}"', "log": f'the log of the expected "{column}"',
+                     "cauchit": "the cauchit (the Cauchy quantile) of the chance of yes",
+                     "log-log": "the log-log of the chance of yes",
+                     "log of one minus": "the log of one minus the chance of yes (the log of the chance of no)",
+                     "negative binomial": "the negative binomial link of the expected count"}[model["link"]]
             interval = f"{ci} {_num(low)} to {_num(high)}"
             if len(parts) == 1 and parts[0][1] is None:
                 return (f'  {parts[0][0]}: each 1 more "{parts[0][0]}" changes {scale} by {_num(beta)} ({interval}); '
@@ -1319,6 +1343,15 @@ class ModelWords:
                   "standard errors widened for yes counts that vary more than the binomial allows (dispersion "
                   f"{_num(fit['dispersion'])}); {model['yes_words']}. t-tests as R summary(), Wald 95 % intervals as "
                   "R confint.default().")
+        elif kind == "binomial" and model.get("link") == "log-log":
+            print(f"Method: log-log regression, statsmodels GLM(family=Binomial(link=LogLog())); R's binomial() has no "
+                  f'log-log link: it equals R glm(I(1 - y) ~ ..., family = binomial(link = "cloglog")) (the chance '
+                  f"of no) with the sign of every effect turned round; {model['yes_words']}. "
+                  "Wald 95 % intervals and z-tests.")
+        elif kind == "binomial" and model.get("link") == "log of one minus":
+            print(f"Method: regression on the log of one minus the chance of yes, statsmodels "
+                  f"GLM(family=Binomial(link=LogC())); in R this is glm(I(1 - y) ~ ..., family = binomial(link = "
+                  f'"log")), the log of the chance of no; {model["yes_words"]}. Wald 95 % intervals and z-tests.')
         elif kind == "binomial":
             family_text = f'binomial(link = "{model["link"]}")' if model.get("link") else "binomial"
             print(f"Method: {'logistic' if not model.get('link') else model['link']} regression, as R glm({formula}, "
@@ -1329,6 +1362,13 @@ class ModelWords:
             print(f"Method: Poisson regression, as R glm({formula}, family = {family_text}{offset}). Wald 95 % intervals "
                   "and "
                   "z-tests, as R confint.default() and summary().")
+        elif kind == "negbin" and model.get("link") == "negative binomial":
+            print(f"Method: negative binomial regression with the negative binomial link, log(alpha mu / (1 + alpha "
+                  f"mu)), statsmodels GLM(family=NegativeBinomial(alpha), link=links.NegativeBinomial(alpha)){offset}. "
+                  f"The link needs a fixed alpha: alpha = {_num(fit['alpha'])} (theta = {_num(fit['theta'])}) is the one "
+                  "statsmodels NegativeBinomial finds with the usual log link (as R MASS::glm.nb()); the same as R "
+                  'VGAM::vglm(family = negbinomial.size(size = theta, lmu = "nbcanlink")). Wald 95 % intervals and '
+                  "z-tests.")
         elif kind == "negbin":
             print(f"Method: negative binomial regression for counts that vary more than Poisson allows, as R "
                   f"MASS::glm.nb({formula}{offset}) (theta = {_num(fit['theta'])} by maximum likelihood; statsmodels). "
@@ -1791,7 +1831,7 @@ class ModelWords:
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
                 against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None,
-                repeats_every=None, rows_back=None, sorted_by=None):
+                repeats_every=None, rows_back=None, sorted_by=None, spread_power=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -1944,6 +1984,25 @@ class ModelWords:
         and the bounds test of whether there is a long-run link. It takes using= and no other option:
           table = sdata.get_example("sensor")
           table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)
+        GLM families and count models (statsmodels): outcome="positive numbers or zero" is Tweedie regression for
+        amounts that are often exactly 0, otherwise positive (catch, biomass, claims; statsmodels GLM Tweedie, as R
+        glm(family = statmod::tweedie(var.power = 1.5, link.power = 0))), spread_power=1.5 by default (between 1 and
+        2), link= a number for a power link (link=1/3). outcome="positive numbers with a long tail": inverse Gaussian
+        regression (a longer tail than Gamma's "positive numbers"; statsmodels InverseGaussian, R
+        glm(family = inverse.gaussian(link = "log"))), link="inverse squared", "inverse" or "identity".
+        outcome="counts with any spread": generalised Poisson (statsmodels GeneralizedPoisson), for counts that vary
+        less, or more, than Poisson allows. outcome="counts that vary a lot" with spread_power=1 is NB1 (statsmodels
+        NegativeBinomialP(p=1); spread_power=2 is the default). outcome="counts above zero" and "counts above zero
+        that vary a lot": zero-truncated Poisson and negative binomial (statsmodels TruncatedLFPoisson,
+        TruncatedLFNegativeBinomialP), for counts that cannot be 0. outcome="counts with many zeros and any spread":
+        zero-inflated generalised Poisson (statsmodels ZeroInflatedGeneralizedPoisson), with zero_part_using=. These
+        take using=, time= (the counts) and the options named; each says which it takes:
+          table = sdata.get_example("school")
+          table.explain("days_absent", using=["hours"], outcome="counts with any spread")
+        link= (experts) also takes "cauchit", "log-log" and "log of one minus" for yes or no (statsmodels links
+        Cauchy, LogLog, LogC) and "negative binomial" for counts that vary a lot. matched_by="set" also works with
+        outcome="counts" (conditional Poisson, statsmodels ConditionalPoisson) and outcome="groups" (conditional
+        multinomial logit, statsmodels ConditionalMNLogit).
         """
         if repeats_every is not None and (curve_for is None or with_knots is not None):
             raise SimplydataError('repeats_every= makes the curve of curve_for= join its end to its start (a cyclic '
@@ -1989,6 +2048,22 @@ class ModelWords:
             from .checking_more import explain_together
 
             return explain_together(self, list(column), using)
+        from .models_families import FAMILY_OPTIONS, route
+
+        family = route(OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome) if isinstance(outcome, str) else outcome,
+                       spread_power)
+        if family is not None:  # statsmodels batch 4 (approved by Manish 2026-12-03): GLM families and count models
+            import inspect
+
+            options = dict(locals())
+            allowed = ("self", "column", "using", "outcome") + FAMILY_OPTIONS[family]
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in allowed and options[name] is not p.default and options[name] != p.default]
+            if given:
+                takes = _list_words(["using="] + [f"{name}=" for name in FAMILY_OPTIONS[family]])
+                raise SimplydataError(f'outcome="{family}"{" with spread_power=" if family == "counts that vary a lot" else ""} '
+                                      f"takes {takes}; leave out {', '.join(given)}.")
+            return self._explain_family(family, column, using, link, spread_power, time, zero_part_using)
         from .models_extra import asks_for_fit_table
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
             given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}
@@ -2162,7 +2237,8 @@ class ModelWords:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("matched_by= (conditional logistic regression)"))
             _skipped_note(int((~keep).sum()), names)
-            return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep)
+            return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep,
+                                         outcome)
         if smooth_for is not None and options["knots"] is None:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             smooth = self._check_smooth(smooth_for, outcome, terms, kinds, raw, grouped_by, empty_cells, robust,
@@ -2421,11 +2497,17 @@ class ModelWords:
             if multiple or curve_for is not None or robust or test_type is not None:
                 refuse('p_value_by="likelihood ratio" cannot be used with multiple imputation, curve_for=, '
                        "robust_errors= or table_of_tests= yet.")
+        # ---- the links of statsmodels batch 4 (4.3)
+        if link in BATCH4_LINKS and (grouped_by is not None or robust or interval == "profile"):
+            refuse(f'link="{link}" cannot be used with grouped_by=, robust_errors= or interval_by="profile" yet: those '
+                   "refit the model in R or by GEE, which do not take this link here.")
         # ---- matched_by=
         if matched_by is not None:
-            if outcome != "yes or no":
+            if outcome not in ("yes or no", "counts", "groups"):
                 refuse('matched_by= (rows matched in sets, as in a matched case-control study) goes with outcome="yes '
-                       'or no": table.explain("case", using=["smoking"], outcome="yes or no", matched_by="set").')
+                       'or no" (conditional logistic regression), "counts" (conditional Poisson) or "groups" '
+                       '(conditional multinomial logit): table.explain("case", using=["smoking"], outcome="yes or no", '
+                       'matched_by="set").')
             if grouped_by is not None or weights is not None or out_of is not None or time is not None or \
                     link is not None or show is not None or robust or test_type is not None or curve_for is not None \
                     or interval != "wald" or likelihood_ratio or multiple:
@@ -2566,26 +2648,51 @@ class ModelWords:
                          "chart.draw_dots(...) with chart.draw_smooth_line().")
         return lines
 
-    def _explain_matched(self, step, column, matched_by, terms, pieces, variables, raw, kinds, keep):
-        """Conditional logistic regression for matched sets (statsmodels ConditionalLogit, R survival::clogit())."""
+    def _explain_matched(self, step, column, matched_by, terms, pieces, variables, raw, kinds, keep,
+                         outcome="yes or no"):
+        """Conditional logistic regression for matched sets (statsmodels ConditionalLogit, R survival::clogit()); with
+        outcome="counts" or "groups" conditional Poisson or multinomial logit (statsmodels batch 4, 4.8)."""
         from scipy import stats
 
         from .models_extra import constant_within_sets, fit_conditional_logit, informative_sets
+        from .models_families import useful_sets
 
         self._need_statsmodels()
-        y_all, yes_words = self._outcome_values(column, "yes or no", raw[column][keep], kinds[column])
         sets_all = np.array([_label(s) for s in raw[matched_by][keep]], dtype=object)
-        useful = informative_sets(y_all, sets_all)
+        groups_of_outcome = None
+        if outcome == "yes or no":
+            y_all, yes_words = self._outcome_values(column, "yes or no", raw[column][keep], kinds[column])
+            useful = informative_sets(y_all, sets_all)
+            why, who = "have no yes or no no", "R clogit() does"
+        else:
+            if outcome == "counts":
+                y_all, yes_words = self._outcome_values(column, "counts", raw[column][keep], kinds[column])
+            else:
+                from .models_more import outcome_codes
+
+                y_all, groups_of_outcome = outcome_codes(column, "groups", raw[column][keep], kinds[column], None)
+                yes_words = None
+            useful = useful_sets(y_all, sets_all)
+            why = f'have the same "{column}" in every row'
+            who = f"statsmodels Conditional{'Poisson' if outcome == 'counts' else 'MNLogit'} does"
         dropped_sets = len(set(sets_all.tolist())) - len(set(sets_all[useful].tolist()))
         if dropped_sets:
-            print(f'Note: {dropped_sets} sets of "{matched_by}" have no yes or no no, so they say nothing about the '
-                  f"effects and were left out ({int((~useful).sum())} rows), as R clogit() does.")
+            print(f'Note: {dropped_sets} sets of "{matched_by}" {why}, so they say nothing about the '
+                  f"effects and were left out ({int((~useful).sum())} rows), as {who}.")
         rows = np.flatnonzero(keep)[useful]
         keep = np.zeros(len(keep), dtype=bool)
         keep[rows] = True
         y, sets = y_all[useful], sets_all[useful]
+        if groups_of_outcome is not None:  # the groups left after the sets that say nothing, coded 0, 1, ... again
+            present = sorted(set(y.tolist()))
+            groups_of_outcome = [groups_of_outcome[int(c)] for c in present]
+            y = np.array([present.index(c) for c in y.tolist()], dtype=float)
+            if len(present) < 3:
+                raise SimplydataError(f'matched_by= with outcome="groups" needs 3 or more groups of "{column}" in the '
+                                      "sets that say something; for 2 groups use outcome=\"yes or no\".")
         if not len(y) or len(set(sets.tolist())) < 2:
-            raise SimplydataError(f'matched_by="{matched_by}" needs at least 2 sets with both a yes and a no.')
+            need = "both a yes and a no" if outcome == "yes or no" else f'more than one "{column}"'
+            raise SimplydataError(f'matched_by="{matched_by}" needs at least 2 sets with {need}.')
         data = {name: raw[name][keep] for name in variables}
         levels = {}
         for name in variables:
@@ -2606,6 +2713,13 @@ class ModelWords:
                                   "allows for it).")
         if np.linalg.matrix_rank(X) < X.shape[1]:
             raise SimplydataError(self._rank_problem(np.column_stack([np.ones(len(y)), X]), [INTERCEPT] + labels))
+        if outcome != "yes or no":
+            from .models_families import explain_matched
+
+            model = dict(kind="conditional", X=X, y=y, sets=sets, labels=labels, owner=owner, parts_of=parts_of,
+                         terms=terms, levels=levels, kinds=kinds, n=len(y), yes_words=None, groups=None, keep=keep,
+                         outcome=outcome, variables=variables, column=column, data=data)
+            return explain_matched(self, model, matched_by, pieces, outcome, groups_of_outcome)
         fit = fit_conditional_logit(X, y, sets)
         model = dict(kind="clogit", X=X, y=y, labels=labels, owner=owner, parts_of=parts_of, terms=terms, levels=levels,
                      kinds=kinds, n=len(y), yes_words=yes_words, groups=None, keep=keep, outcome="yes or no",
@@ -3019,8 +3133,9 @@ class ModelWords:
             return
         allowed = LINKS.get(outcome)
         if not allowed:
-            raise SimplydataError(f'link= works with outcome="yes or no", "counts" or "positive numbers", not '
-                                  f'"{outcome}".')
+            raise SimplydataError(f'link= works with outcome="yes or no", "counts", "counts that vary a lot", '
+                                  f'"positive numbers", "positive numbers with a long tail" or "positive numbers or '
+                                  f'zero", not "{outcome}".')
         if link not in allowed:
             raise SimplydataError(f'link= for outcome="{outcome}" is one of {_list_words(repr(a) for a in allowed)} '
                                   f'("{allowed[0]}" is the default), not {link!r}.')
@@ -3035,6 +3150,7 @@ class ModelWords:
         from .models_more import explain_more
 
         model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
+        model["family"] = (options or {}).get("family")
         zero = (options or {}).get("zero_part_using")
         if zero is not None:
             zero_terms, zero_pieces = _read_using(step, zero, self._columns)
@@ -3054,6 +3170,34 @@ class ModelWords:
                                        variables=zero_variables, kinds=kinds)
             model["zero_pieces"] = zero_pieces
         return explain_more(self, step, column, outcome, pieces, model)
+
+    def _explain_family(self, outcome, column, using, link, spread_power, time, zero_part_using):
+        """The GLM families and count models of statsmodels batch 4 (table/models_families.py)."""
+        from .models_families import LONG_TAIL, TWEEDIE, read_link, read_power
+
+        step = "explain"
+        self._need_statsmodels()
+        options = {"link": read_link(outcome, link) if outcome in (TWEEDIE, LONG_TAIL) else None,
+                   "power": read_power(outcome, spread_power), "spread": spread_power, "time": time}
+        extra = []
+        if zero_part_using is not None:
+            zero_terms, _ = _read_using(step, zero_part_using, self._columns)
+            extra = [("zero_part_using=", name) for name in dict.fromkeys(n for term in zero_terms for n in term)]
+        terms, pieces, variables, raw, missing, kinds = self._model_parts(step, column, using, outcome, None,
+                                                                          "leave out", time=time, extra=extra)
+        names = [column] + variables + ([time] if time is not None else [])
+        names += [v for _, v in extra if v not in names]
+        keep = ~np.any([missing[nm] for nm in names], axis=0)
+        _skipped_note(int((~keep).sum()), names)
+        if time is not None:
+            if kinds[time] != "number":
+                raise SimplydataError(f'time= needs "{time}" to hold numbers (the time each row was followed).')
+            options["exposure"] = raw[time][keep].astype(float)
+            if np.any(options["exposure"] <= 0):
+                raise SimplydataError(f'time= needs times above 0 in "{time}"; '
+                                      f"{int((options['exposure'] <= 0).sum())} are 0 or below.")
+        return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, None,
+                                  {"zero_part_using": zero_part_using, "family": options})
 
     def _more_model(self, step, column, outcome, terms, variables, raw, kinds, keep, in_order):
         """The rows and model matrix of an ordered-groups, groups, shares or many-zeros model (not fitted)."""

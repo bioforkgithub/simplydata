@@ -4568,6 +4568,36 @@ _STATSMODELS_BATCH_2_TABLE = [
      "recursive_olsresiduals"),
 ]
 
+# statsmodels batch 4 (approved by Manish 2026-12-03): GLM families, links and count models
+_STATSMODELS_BATCH_4_TABLE = [
+    ('table.explain("re78", using=["treat"], outcome="positive numbers or zero") fits Tweedie regression for amounts '
+     "that are often exactly 0, otherwise positive (statsmodels GLM family Tweedie(var_power=1.5), as R "
+     "statmod::tweedie); spread_power=1.3 sets the power", "Tweedie tweedie"),
+    ('table.explain("marks", using=["hours"], outcome="positive numbers with a long tail") fits inverse Gaussian '
+     'regression with a log link (statsmodels GLM family InverseGaussian, as R glm(family = inverse.gaussian(link = '
+     '"log"))); link="inverse squared" is the default link of statsmodels and R for this family', "InverseGaussian inverse.gaussian"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts with any spread") fits generalised Poisson '
+     "regression, for counts that vary less or more than Poisson allows (statsmodels GeneralizedPoisson(p=1))",
+     "GeneralizedPoisson genpoisson1"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", spread_power=1) fits NB1 '
+     "(statsmodels NegativeBinomialP(p=1)); spread_power= is the p of NegativeBinomialP, 2 (NB2) by default",
+     "NegativeBinomialP"),
+    ('table.explain("count", using=["price"], outcome="counts above zero") fits zero-truncated Poisson regression, for '
+     "counts that cannot be 0 (statsmodels TruncatedLFPoisson, as R VGAM pospoisson)", "TruncatedLFPoisson pospoisson"),
+    ('table.explain("count", using=["price"], outcome="counts above zero that vary a lot") fits zero-truncated '
+     "negative binomial regression (statsmodels TruncatedLFNegativeBinomialP, as R VGAM posnegbinomial)",
+     "TruncatedLFNegativeBinomialP posnegbinomial"),
+    ('table.explain("thistle", using=["grazed"], outcome="counts with many zeros and any spread") fits zero-inflated '
+     "generalised Poisson regression (statsmodels ZeroInflatedGeneralizedPoisson); zero_part_using= gives the "
+     "extra-zeros part its own columns", "ZeroInflatedGeneralizedPoisson"),
+    ('table.explain("deaths", using=["age_band"], outcome="counts", matched_by="county") fits conditional Poisson '
+     "regression, each set compared only with itself (statsmodels ConditionalPoisson; the same effects as R "
+     "glm(family = poisson) with one level per set)", "ConditionalPoisson"),
+    ('table.explain("re78", using=["treat"], outcome="positive numbers or zero", link=1/3) uses a power link, the '
+     "expected value to the power 1/3 (statsmodels links.Power(power=1/3), as R statmod::tweedie(link.power = 1/3))",
+     "Power"),
+]
+
 # statsmodels batch 3 (approved by Manish 2026-12-03): time-series models
 _STATSMODELS_BATCH_3_TABLE = [
     ('table.check_steady_over_time("signal", sorted_by="time", test_method="one break") runs the Zivot-Andrews test, '
@@ -4642,29 +4672,32 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("ConditionalMNLogit conditional_mnlogit",
      'sm.ConditionalMNLogit(df["choice"], df[["price"]], groups=df["person"]).fit(), or '
      'smf.conditional_mnlogit("choice ~ 0 + price", groups="person", data=df).fit()',
-     'a matched logit with more than two outcomes (two outcomes: explain(..., outcome="yes or no", matched_by=))'),
+     'a matched logit with more than two outcomes; the word explain(..., outcome="groups", matched_by=) fits it '
+     "(statsmodels batch 4; two outcomes: outcome=\"yes or no\")"),
     ("yule_walker", 'sm.regression.yule_walker(df["sea_level"], order=1)',
      "the AR coefficients and the noise standard deviation by Yule-Walker"),
     ("Cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
-     'the Cauchy link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+     'the Cauchy link; the word explain(..., outcome="yes or no", link="cauchit") fits it (statsmodels batch 4)'),
     ("cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
-     'the Cauchy link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog"); the '
-     'Cauchy distribution itself is sdata.distribution("cauchy", location=0, scale=1)'),
+     'the Cauchy link; the word explain(..., outcome="yes or no", link="cauchit") fits it (statsmodels batch 4); '
+     'the Cauchy distribution itself is sdata.distribution("cauchy", location=0, scale=1)'),
     ("LogLog loglog",
      f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogLog())).fit()",
-     'the log-log link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+     'the log-log link; the word explain(..., outcome="yes or no", link="log-log") fits it (statsmodels batch 4)'),
     ("LogC logc", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogC())).fit()",
-     'the log-complement link (explain(..., outcome="yes or no", link=) offers "logit", "probit" and "cloglog")'),
+     'the log-complement link; the word explain(..., outcome="yes or no", link="log of one minus") fits it '
+     "(statsmodels batch 4)"),
     ("InverseSquared inverse_squared",
      'smf.glm("marks ~ hours", data=df, family=sm.families.InverseGaussian(link=sm.families.links.InverseSquared()))'
      ".fit()",
-     'the inverse-squared link (explain(..., outcome="positive numbers", link=) offers "log", "inverse" and '
-     '"identity")'),
+     'the inverse-squared link; the word explain(..., outcome="positive numbers with a long tail", link="inverse '
+     'squared") fits it with the inverse Gaussian family (statsmodels batch 4; the Gamma family of statsmodels takes no '
+     "inverse-squared link)"),
     ("nbinom", 'smf.glm("days_absent ~ hours", data=df, family=sm.families.NegativeBinomial(alpha=1.0, '
                "link=sm.families.links.NegativeBinomial(alpha=1.0))).fit()",
-     'the negative binomial link with a fixed alpha (explain(..., outcome="counts that vary a lot") fits negative '
-     "binomial regression and estimates alpha); the negative binomial distribution itself is "
-     'sdata.distribution("negative binomial", size=3, chance=0.4)'),
+     'the negative binomial link with a fixed alpha; the word explain(..., outcome="counts that vary a lot", '
+     'link="negative binomial") fits it with the alpha of the log-link fit (statsmodels batch 4); the negative '
+     'binomial distribution itself is sdata.distribution("negative binomial", size=3, chance=0.4)'),
     ("cov_nearest", 'sm.stats.cov_nearest(df[["marks", "hours", "sleep"]].cov().values)',
      "the nearest covariance grid that is positive semi-definite"),
     ("cov_nearest_factor_homog", 'sm.stats.cov_nearest_factor_homog(df[["marks", "hours", "sleep"]].cov().values, '
@@ -4828,7 +4861,7 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
                                + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
-                               + _STATSMODELS_BATCH_3_TABLE),
+                               + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),
