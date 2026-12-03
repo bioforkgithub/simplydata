@@ -2066,7 +2066,8 @@ class ModelWords:
             return self._explain_family(family, column, using, link, spread_power, time, zero_part_using)
         from .models_extra import asks_for_fit_table
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
-            given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}
+            given = {k: v for k, v in locals().items()
+                     if k not in ("self", "show", "asks_for_fit_table", "FAMILY_OPTIONS", "route", "family")}
             return self._fit_measures_table(self.explain(**given))
         from .stat_tests import _interval_level, _no_interval, _no_sides, _side_given
 

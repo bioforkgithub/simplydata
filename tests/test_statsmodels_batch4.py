@@ -531,6 +531,14 @@ def test_4_8_matched_by_names_its_three_outcomes():
         table.explain("marks", using=["hours"], outcome="numbers", matched_by="school")
 
 
+def test_the_family_route_leaves_show_how_well_it_fits_as_it_was():
+    # the route of the outcomes above is chosen at the top of explain(); show="how well it fits" refits with the
+    # options given, and must not take that route's own names for options
+    table, _ = _example("school")
+    got = table.explain("marks", using=["hours", "breakfast"], show="how well it fits").as_pandas()
+    assert "R squared" in list(got["measure"])
+
+
 # ---------------------------------------------------------------- 4.9 the pointers
 @pytest.mark.parametrize("name, word", [
     ("Cauchy", 'link="cauchit"'), ("cauchy", 'link="cauchit"'), ("LogLog", 'link="log-log"'),
