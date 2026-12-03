@@ -289,6 +289,27 @@ tests/test_statsmodels_batch7.py.
   errors are too small (less than half the right size on geepack's koch data). explain() stops and says so; the
   hand-over names it.
 
+### Fixed: the owner's four checks on the statsmodels words of batches 6 and 7 (2026-12-03)
+
+Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
+tests/test_statsmodels_checks.py.
+
+- GEE with `within_groups="each pair its own"` or `"by gap in time"`, GEE with groups inside groups and ordinal GEE
+  stop with the reason and a call to copy when statsmodels cannot estimate the working correlation (for example a
+  table sorted so that the rows of each group lose their order); before, statsmodels gave NaN without a word, or a
+  raw LinAlgError or ValueError.
+- Ordinal GEE says that statsmodels' global odds ratio follows the row order (it counts each pair of rows one way
+  round), so another order gives a slightly different odds ratio.
+- `within_groups="nested"`, `"m-dependent"` and `"global odds ratio"` say what they are in simplydata (a list in
+  `grouped_by=`, `"by gap in time"` with `rows_back=`, `"alike"` with ordered groups), with a call to copy;
+  `within_groups=` without `effects="for the whole population"`, `extra_spread=` without its outcome and a misspelt
+  `test_method="cohen's h"` now end with a call to copy; the refusal of `compare_spreads_of([...], same_within=)`
+  writes one column in its call (it wrote the list as text).
+- R and statsmodels names lead to the word: ordgee, ordLORgee, nomLORgee, Exchangeable, Autoregressive, Independence,
+  power.prop.test, tost and TOSTone; so do the options dep_data= (explain), margin=, low=, upp= and prop_var=
+  (compare_percent_to), and the words a programmer guesses (explain_with_gee, fit_gee, explain_ordered,
+  check_percent_is_within, find_power_of).
+
 ### Fixed: ordered groups on the fast engine (2026-12-03)
 
 - `table.explain(..., outcome="ordered groups")` on the fast engine (Polars) stopped: the cut-point rows have no
