@@ -319,6 +319,31 @@ def _measure(model, name, value, **test):
 
 
 # ---------------------------------------------------------------------------- the fits
+# statsmodels batch 5 (approved by Manish 2026-12-03, 5.2): the values of explain(giving_outliers_less_weight=)
+LESS_WEIGHT_VALUES = {"M": "Huber's M-estimation (statsmodels RLM, as R MASS::rlm())",
+                      "S": "the S-estimator (statsmodels RLMDetS)", "MM": "the MM-estimator (statsmodels RLMDetSMM)"}
+
+
+def read_less_weight(value):
+    """giving_outliers_less_weight= on explain(): False, True (the same as "M"), or the field values "M", "S" and "MM"
+    (any capitals). Gives back False or "M", "S" or "MM"."""
+    if value is False or value is None:
+        return False
+    if value is True:
+        return "M"
+    if isinstance(value, str) and value.strip().upper() in LESS_WEIGHT_VALUES:
+        return value.strip().upper()
+    if isinstance(value, str) and value.strip().upper() == "MCD":
+        raise SimplydataError('giving_outliers_less_weight="MCD" is the minimum covariance determinant, a robust '
+                              'covariance table: table.find_correlation_between("x1", "x2", "x3", show="covariance", '
+                              'giving_outliers_less_weight="MCD"). For a robust model, "S" or "MM" also resist outliers '
+                              'in the using= columns: table.explain("marks", using=["hours"], '
+                              'giving_outliers_less_weight="MM").')
+    listed = "; ".join(f'"{k}" {v}' for k, v in LESS_WEIGHT_VALUES.items())
+    raise SimplydataError(f'giving_outliers_less_weight= is True (the same as "M"), False, or one of the robust '
+                          f"estimators: {listed}; not {value!r}.")
+
+
 def _least_squares(X, y, weights=None):
     """Least squares (R lm()) with statsmodels OLS, or WLS with precision weights (R lm(weights =)): beta,
     unscaled covariance, fitted values, RSS (weighted), log-likelihood (as R logLik()).
@@ -670,10 +695,10 @@ class ModelWords:
     def _fit_one(kind, X, y, groups=None, family="binomial", exposure=None, trials=None, link=None, grouping=None,
                  weights=None, method=None):
         grouping = grouping or {}
-        if kind == "rlm":
-            from .models_extra import fit_huber
+        if kind in ("rlm", "rlm-s", "rlm-mm"):
+            from .models_extra import fit_robust
 
-            return fit_huber(X, y)
+            return fit_robust(X, y, kind)
         if kind in ("riskratio", "logbinomial"):
             from .models_extra import fit_risk_ratios
 
@@ -1019,7 +1044,7 @@ class ModelWords:
                     out.append(dict(term=label, name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k)),
                                     test="Wald chi-square test (robust errors)"))
                 continue
-            if kind in ("mixed", "glmm", "gee", "rlm"):
+            if kind in ("mixed", "glmm", "gee", "rlm", "rlm-s", "rlm-mm"):
                 b = fit["beta"][columns]
                 chi = float(b @ np.linalg.solve(fit["cov"][np.ix_(columns, columns)], b))
                 out.append(dict(term=label, name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k)),
@@ -1230,7 +1255,8 @@ class ModelWords:
                 "quasipoisson": "rate ratio", "negbin": "rate ratio", "gamma": "ratio of averages",
                 "glmm": "odds ratio" if model["outcome"] == "yes or no" else "rate ratio",
                 "gee": RATIO_WORDS.get(model["outcome"], "effect"), "quasibinomial": "odds ratio",
-                "rlm": "effect", "riskratio": "risk ratio", "logbinomial": "risk ratio"}[model["kind"]]
+                "rlm": "effect", "rlm-s": "effect", "rlm-mm": "effect", "riskratio": "risk ratio",
+                "logbinomial": "risk ratio"}[model["kind"]]
         if model.get("link"):
             what = f"effect ({model['link']} scale)"
         if model.get("standardised"):
@@ -1322,6 +1348,18 @@ class ModelWords:
             formula += f", weights = {_r_name(weights_name)}"
         if kind == "lm":
             print(f"Method: linear model by least squares, as R lm({formula}).")
+        elif kind in ("rlm-s", "rlm-mm"):
+            # statsmodels batch 5 (approved by Manish 2026-12-03, 5.2)
+            which = ("the S-estimator (statsmodels RLMDetS: Tukey's biweight, breakdown point 0.5, deterministic "
+                     "starts on subsets of max(n / 2 + 1, columns + 1) rows)" if kind == "rlm-s" else
+                     "the MM-estimator (statsmodels RLMDetSMM: that S fit first, then an M-step with Tukey's biweight "
+                     "at 95 % efficiency, the scale kept from the S fit)")
+            r_method = ', method = "S"' if kind == "rlm-s" else ""
+            print(f"Method: robust regression by {which}, as R robustbase::lmrob({formula}{r_method}): rows far from the "
+                  "model are given less weight, and up to half of the rows may be outliers, in the column explained or "
+                  "in the using= columns. R lmrob finds its S start from random subsets, statsmodels from fixed ones, so "
+                  "the two agree to about 3 digits; R's standard errors come from another formula (a sandwich), "
+                  "statsmodels' from Huber's H1. Wald 95 % intervals and z-tests.")
         elif kind == "rlm":
             print(f"Method: robust regression by M-estimation with Huber's weights (k = 1.345, the scale by the median "
                   f"absolute deviation), as R MASS::rlm({formula}) (statsmodels RLM): rows far from the model are "
@@ -1422,6 +1460,10 @@ class ModelWords:
             _measure(model, "scale", fit["scale"])
             print(f"Scale (the typical distance of a row from the model, by the median absolute deviation): "
                   f"{_num(fit['scale'])}.")
+        elif kind in ("rlm-s", "rlm-mm"):
+            _measure(model, "scale", fit["scale"])
+            print(f"Scale (the typical distance of a row from the model, the S-estimator's scale as statsmodels gives "
+                  f"it): {_num(fit['scale'])}.")
         elif kind == "riskratio":
             whole = fit.get("robust_whole")
             if k > 0 and whole:
@@ -1635,7 +1677,7 @@ class ModelWords:
             return "Quasi-Poisson has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
         if kind == "quasibinomial":
             return "Quasi-binomial has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
-        if kind == "rlm":
+        if kind in ("rlm", "rlm-s", "rlm-mm"):
             return "How well it fits: robust regression has no likelihood or R squared to compare (as R MASS::rlm())."
         if kind == "riskratio":
             return ("How well it fits: the Poisson model is used only to find risk ratios; it is not a model of the "
@@ -1882,6 +1924,9 @@ class ModelWords:
         giving_outliers_less_weight=True: robust regression (Huber's M-estimation, R MASS::rlm();
         statsmodels RLM), so a few outliers in the column explained pull the effects less. Not the
         same as robust_errors=True, which keeps the effects and only changes their standard errors.
+        For experts, the field term of the robust estimator: giving_outliers_less_weight="M" is the same as True;
+        "S" the S-estimator (statsmodels RLMDetS) and "MM" the MM-estimator (statsmodels RLMDetSMM, as R
+        robustbase::lmrob()), which also resist unusual values in the using= columns, up to half of the rows.
         curve_for="hours" with with_knots=3: "hours" follows a natural cubic spline whose pieces join
         at 3 knots, the points where the pieces of the curve join (R splines::ns(hours, df = 4); patsy
         cr()); the printout gives the test of the whole curve, which asks whether "hours" matters at all
@@ -2357,8 +2402,7 @@ class ModelWords:
                                'table.explain("passed", using=["hours"], outcome="yes or no", interval_by="profile")')
         likelihood_ratio = isinstance(p_value_by, str) and p_value_by.strip().lower() in LR_SPELLINGS
         knots = check_knots(with_knots, curve_for)
-        if not isinstance(less_weight, bool):
-            raise SimplydataError(f"giving_outliers_less_weight= is True or False, not {less_weight!r}.")
+        less_weight = read_less_weight(less_weight)
         multiple = empty_cells != "leave out"
         nested = isinstance(grouped_by, (list, tuple)) and len(grouped_by) > 1
         basic = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot",
@@ -2450,13 +2494,12 @@ class ModelWords:
         # ---- giving_outliers_less_weight=
         if less_weight:
             if outcome != "numbers":
-                refuse(f'giving_outliers_less_weight=True is for outcome="numbers" (Huber\'s robust regression), not '
-                       f'"{outcome}".')
+                refuse(f'giving_outliers_less_weight= is for outcome="numbers" (robust regression), not "{outcome}".')
             if grouped_by is not None or multiple or curve_for is not None or robust or test_type is not None or \
                     show is not None or interval == "profile" or likelihood_ratio or matched_by is not None:
-                refuse("giving_outliers_less_weight=True cannot be used with grouped_by=, multiple imputation, "
+                refuse("giving_outliers_less_weight= cannot be used with grouped_by=, multiple imputation, "
                        "curve_for=, robust_errors=, table_of_tests=, show=, interval_by=\"profile\" or p_value_by= yet.")
-            kind = "rlm"
+            kind = {"M": "rlm", "S": "rlm-s", "MM": "rlm-mm"}[less_weight]
         # ---- with_knots=
         if knots is not None:
             if outcome not in basic:
@@ -2579,10 +2622,10 @@ class ModelWords:
                 raise LostColumns(lost, labels)
             if kind == "lm":
                 return _least_squares(X[rows], y[rows], pick(w, rows))[0]
-            if kind == "rlm":
-                from .models_extra import fit_huber
+            if kind in ("rlm", "rlm-s", "rlm-mm"):
+                from .models_extra import fit_robust
 
-                return fit_huber(X[rows], y[rows])["beta"]
+                return fit_robust(X[rows], y[rows], kind)["beta"]
             if kind == "riskratio":
                 return _glm(X[rows], y[rows], "poisson").params
             if kind == "quasibinomial":
@@ -2637,7 +2680,7 @@ class ModelWords:
                          "column's whole test above is a likelihood-ratio test; a column inside an interaction is "
                          "not tested alone).")
             lines.append(line)
-        if model["kind"] == "rlm":
+        if model["kind"] in ("rlm", "rlm-s", "rlm-mm"):
             rows = np.flatnonzero(model["keep"])
             lines += extra.huber_lines(model, rows)
         if model.get("splines"):

@@ -380,7 +380,7 @@ _TABLE = [
     ('table.explain("case", using=["smoker"], outcome="yes or no", matched_by="pair")',
      "clogit conditional_logit ConditionalLogit"),
     ('table.explain("marks", using=["hours"], giving_outliers_less_weight=True)',
-     "rlm RLM huber robust_regression lmrob"),
+     "rlm RLM huber robust_regression"),
     ('table.explain("marks", using=["hours", "breakfast"], show="standardised effects")',
      "standardize_parameters standardise_parameters lm_beta standardized_coefficients"),
     ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours", with_knots=3)',
@@ -4568,6 +4568,20 @@ _STATSMODELS_BATCH_2_TABLE = [
      "recursive_olsresiduals"),
 ]
 
+# statsmodels batch 5 (approved by Manish 2026-12-03): robust, multivariate and kernel methods
+_STATSMODELS_BATCH_5_TABLE = [
+    ('table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True) gives a '
+     "robust covariance table, the minimum covariance determinant (statsmodels CovDetMCD, as R "
+     'robustbase::covMcd()); giving_outliers_less_weight="S", "MM" or "M" gives statsmodels CovDetS, CovDetMM or CovM',
+     "CovDetMCD CovDetS CovDetMM CovM covMcd CovMcd CovSest CovMMest MinCovDet"),
+    ('table.explain("marks", using=["hours"], giving_outliers_less_weight="MM") fits the MM-estimator, robust '
+     'regression that also resists unusual values in the using= columns (statsmodels RLMDetSMM, as R '
+     'robustbase::lmrob()); giving_outliers_less_weight="S" fits the S-estimator (statsmodels RLMDetS)',
+     "RLMDetS RLMDetSMM lmrob"),
+    ('table.find_summary_of("marks", show=["huber scale"]) gives Huber' "'s proposal 2 scale, a spread that gives "
+     "values far out less weight (statsmodels robust.scale.huber(), as R MASS::hubers())", "hubers"),
+]
+
 # statsmodels batch 4 (approved by Manish 2026-12-03): GLM families, links and count models
 _STATSMODELS_BATCH_4_TABLE = [
     ('table.explain("re78", using=["treat"], outcome="positive numbers or zero") fits Tweedie regression for amounts '
@@ -4785,9 +4799,11 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "the ARIMA order X-13ARIMA-SEATS chooses, which needs the X-13 program of the US Census Bureau"),
     ("HuberScale", 'sm.robust.scale.HuberScale()(df_resid, nobs, df["residual"])',
      "Huber's scale of the residuals of a robust fit (explain(..., giving_outliers_less_weight=True) fits robust "
-     "regression)"),
+     'regression); for a column of numbers the word find_summary_of(..., show=["huber scale"]) gives Huber' "'s "
+     "scale (statsmodels batch 5)"),
     ("hubers_scale", 'sm.robust.scale.hubers_scale(df_resid, nobs, df["residual"])',
-     "Huber's scale of the residuals of a robust fit"),
+     "Huber's scale of the residuals of a robust fit; for a column of numbers the word find_summary_of(..., "
+     'show=["huber scale"]) gives it (statsmodels batch 5)'),
     ("MScale", 'sm.robust.scale.MScale(sm.robust.norms.TukeyBiweight(c=1.547).rho, 0.199)(df["residual"])',
      "an M-estimate of scale"),
     ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]], var_type="c", '
@@ -4861,7 +4877,8 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
                                + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
-                               + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE),
+                               + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE
+                               + _STATSMODELS_BATCH_5_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),

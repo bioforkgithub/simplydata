@@ -231,6 +231,8 @@ MEASURES = ("count", "average", "median", "total", "smallest", "biggest", "stand
             "differential entropy", "power mean", "cumulant", "cumulant variance", "l-moment", "l-skewness",
             "l-kurtosis", "central moment",
             "expectile", "percentile rank", "percent at or below", "sigma-clipped average",
+            # statsmodels batch 5 (approved by Manish 2026-12-03, 5.2): Huber's proposal 2 scale (statsmodels huber)
+            "huber scale",
             # with in_bins_of= only: the counts of the bins added up (cumfreq) and each bin's share (relfreq)
             "running count", "share of values")
 # families for 100 %, batches 3-4: the measures written with a number, as "percentile 90" ("power mean 3", "cumulant 2",
@@ -268,7 +270,8 @@ ARRAY_MEASURES = ("geometric mean", "skewness", "kurtosis", "coefficient of vari
                   "product", "entropy",
                   # families for 100 %, batches 3-4
                   "geometric standard deviation", "circular average", "circular standard deviation",
-                  "circular variance", "differential entropy", "sigma-clipped average", "l-skewness", "l-kurtosis")
+                  "circular variance", "differential entropy", "sigma-clipped average", "l-skewness", "l-kurtosis",
+                  "huber scale")  # statsmodels batch 5
 # the beginnings of the measures written with numbers ("power mean 3", "circular average in degrees" ...)
 ARRAY_PREFIXES = ("percentile ", "trimmed average ", "winsorised average ", "power mean ", "cumulant ",
                   "l-moment ", "central moment ", "expectile ", "percent at or below ",
@@ -971,6 +974,19 @@ def _scipy_measure(name: str, values):
         return float(stats.estimated_cdf(values, number)) * 100, None, None
     if name.startswith("percent at or below "):
         return float(stats.percentileofscore(values, number, kind="weak")), None, None
+    if name == "huber scale":  # statsmodels batch 5 (approved by Manish 2026-12-03, 5.2)
+        import statsmodels.api as sm
+
+        if n < 2 or np.ptp(values) == 0:
+            return None, "needs at least 2 values that differ", None
+        try:
+            with np.errstate(all="ignore"):
+                found = float(sm.robust.scale.huber(values)[1])
+        except ValueError as problem:  # statsmodels: "joint estimation of location and scale failed to converge"
+            return None, f"has no Huber scale: statsmodels huber() stopped ({problem})", None
+        if not math.isfinite(found):
+            return None, "has no Huber scale: statsmodels huber() gave no number (the median absolute deviation is 0)", None
+        return found, None, None
     if name.startswith("sigma-clipped average"):
         k = number if number is not None else SIGMA_CLIP
         kept = stats.sigmaclip(values, low=k, high=k).clipped
@@ -1036,6 +1052,33 @@ def _add_bin_measures(result, columns, groups, key, extra, keep_count):
     return result._new_table(frame)
 
 
+# statsmodels batch 5 (approved by Manish 2026-12-03, 5.1): find_correlation_between(show="covariance",
+# giving_outliers_less_weight=): the robust covariance estimators of statsmodels.robust, by their field terms
+ROBUST_COVARIANCES = {"MCD": ("CovDetMCD", "the minimum covariance determinant"),
+                      "S": ("CovDetS", "the S-estimator"), "MM": ("CovDetMM", "the MM-estimator"),
+                      "M": ("CovM", "the M-estimator")}
+
+
+def _read_robust_covariance(value, show):
+    """giving_outliers_less_weight= on find_correlation_between: False, or "MCD", "S", "MM" or "M" (True is "MCD"). It
+    goes with show="covariance" only."""
+    if value is False or value is None:
+        return None
+    if value is True:
+        chosen = "MCD"
+    elif isinstance(value, str) and value.strip().upper() in ROBUST_COVARIANCES:
+        chosen = value.strip().upper()
+    else:
+        listed = "; ".join(f'"{k}" {v[1]} (statsmodels {v[0]})' for k, v in ROBUST_COVARIANCES.items())
+        raise SimplydataError(f'giving_outliers_less_weight= is True (the same as "MCD"), False, or one of the robust '
+                              f"covariance estimators: {listed}; not {value!r}.")
+    if _plain_name(show) != "covariance":
+        raise SimplydataError('giving_outliers_less_weight= gives a robust covariance table, so it goes with '
+                              'show="covariance":\n  table.find_correlation_between("hours", "marks", "height", '
+                              'show="covariance", giving_outliers_less_weight=True)')
+    return chosen
+
+
 def _method_line(name: str) -> str:
     """The method of a scipy.stats measure of the families for 100 % (one line printed after the summary)."""
     words = name.split()
@@ -1068,6 +1111,9 @@ def _method_line(name: str) -> str:
                                  "percentileofscore(kind=\"weak\"))"),
         ("sigma-clipped average", "values more than k standard deviations (4 unless written) from the average cut "
                                   "again and again, then the average (SciPy sigmaclip)"),
+        ("huber scale", "Huber's proposal 2: a spread that gives values far out less weight, worked out together with "
+                        "a robust average (statsmodels robust.scale.huber(), c = 1.5, starting from the median absolute "
+                        "deviation; as R MASS::hubers())"),
     ]
     for start, line in lines:
         if name.startswith(start):
@@ -3032,6 +3078,8 @@ class SummaryWords:
         circvar), "differential entropy" (in nats), "percentile rank 70" (the percent at which the usual percentile
         rule gives 70, the inverse of "percentile 90": estimated_cdf), "percent at or below 70" (percentileofscore)
         and "sigma-clipped average" (sigmaclip). Each of these prints one line with its method.
+        "huber scale" is Huber's proposal 2 scale, a spread that gives values far out less weight (statsmodels
+        robust.scale.huber(), as R MASS::hubers()$s).
         in_bins_of= cuts a column of numbers into bins and summarises each bin (SciPy binned_statistic):
           table.find_summary_of("marks", show=["average", "count"], in_bins_of={"hours": 2})
         {"hours": 2} makes bins 2 wide, starting at a multiple of 2; {"hours": [0, 5, 10, 20]} gives the edges.
@@ -3432,7 +3480,8 @@ class SummaryWords:
     def find_correlation_between(self, *columns, test_method="pearson", show="r", sides=2, higher=None, lower=None,
                                  alternative=None, p_value_by="formula", interval_by=None, shuffles=9999, resamples=9999,
                                  with_seed=1, allowing_for=None, rows_back=None, sorted_by=None,
-                                 empty_cells="leave out", prior_width="medium", for_each_group_in=None, interval=95):
+                                 empty_cells="leave out", prior_width="medium", for_each_group_in=None, interval=95,
+                                 giving_outliers_less_weight=False):
         """How strongly columns of numbers go up or down together, from -1 to 1.
 
         table = sdata.get_example("marks")
@@ -3474,6 +3523,10 @@ class SummaryWords:
         DataFrame.cov(), dividing by n - 1, each pair on the rows where both columns have a number,
         as R cov(use = "pairwise.complete.obs")), also for two columns: covariances are in the units
         of the two columns multiplied; the correlation is the same link without units.
+        With show="covariance", giving_outliers_less_weight=True gives a robust covariance table, which a few outliers
+        pull less: the minimum covariance determinant (statsmodels CovDetMCD, deterministic starts, reweighted; as R
+        robustbase::covMcd(nsamp = "deterministic")) on the rows with a number in every column. For experts, the field
+        term of the estimator: "MCD" (the same as True), "S" (statsmodels CovDetS), "MM" (CovDetMM) or "M" (CovM).
         Strength words for the size of r: below 0.2 very weak, from 0.2 weak, from 0.4
         medium, from 0.6 strong, from 0.8 very strong (after Evans 1996).
         The p-value is said as how often a link this strong or stronger would turn up in studies
@@ -3523,13 +3576,19 @@ class SummaryWords:
                 ("allowing_for=", allowing_for, None), ("rows_back=", rows_back, None),
                 ("sorted_by=", sorted_by, None), ("empty_cells=", empty_cells, "leave out"),
                 ("prior_width=", prior_width, "medium"), ("for_each_group_in=", for_each_group_in, None),
-                ("interval=", interval, 95)) if value != default]
+                ("interval=", interval, 95),
+                ("giving_outliers_less_weight=", giving_outliers_less_weight, False)) if value != default]
             if given:
                 raise SimplydataError("Two lists of columns give the canonical correlation (statsmodels CanCorr), with "
                                       f"its own test; leave out {', '.join(given)}.")
             from .checking_more import canonical_correlation
 
             return canonical_correlation(self, list(columns[0]), list(columns[1]))
+        robust_cov = _read_robust_covariance(giving_outliers_less_weight, show)  # statsmodels batch 5, 5.1
+        if robust_cov and for_each_group_in is not None:
+            raise SimplydataError("giving_outliers_less_weight= gives one robust covariance table; keep one group's "
+                                  "rows first, then: table.find_correlation_between(\"hours\", \"marks\", \"height\", "
+                                  "show=\"covariance\", giving_outliers_less_weight=True).")
         if for_each_group_in is not None:
             return self._correlation_groups(step, columns, for_each_group_in, dict(
                 test_method=test_method, show=show, sides=sides, higher=higher, lower=lower, alternative=alternative,
@@ -3609,6 +3668,12 @@ class SummaryWords:
                                       'show="covariance")')
             _no_interval(level, 'show="covariance" gives the covariance table (pandas DataFrame.cov()), without '
                                 "intervals")
+            if robust_cov:
+                if empty_cells != "leave out" or rows_back is not None or sorted_by is not None:
+                    raise SimplydataError("giving_outliers_less_weight= gives the robust covariance table of the rows "
+                                          "with a number in every column; leave out empty_cells=, rows_back= and "
+                                          "sorted_by=.")
+                return self._robust_covariance_table(step, self._number_frame(step, names), names, robust_cov)
             return self._covariance_table(step, self._number_frame(step, names), names)
         if len(set(names)) < len(names):
             if len(names) == 2:
@@ -4092,6 +4157,67 @@ class SummaryWords:
         if gaps:
             print(f"Note: {gaps} row{'' if gaps == 1 else 's'} {'has' if gaps == 1 else 'have'} an empty cell in at "
                   "least one of these columns; each pair skipped only the rows it could not use.")
+        return self._new_table(nw.from_dict(table, backend=self._frame.implementation))
+
+    def _robust_covariance_table(self, step, frame, names, chosen):
+        """find_correlation_between(show="covariance", giving_outliers_less_weight=): statsmodels CovDetMCD (fit(h=None),
+        its own default h = (n + columns + 1) // 2, reweighted), CovDetS, CovDetMM or CovM, each with its own defaults,
+        on the rows with a number in every column (statsmodels batch 5, 5.1). The covariance comes back as statsmodels
+        gives it."""
+        import warnings
+
+        from statsmodels.robust import covariance as robust
+
+        name, words = ROBUST_COVARIANCES[chosen]
+        data = frame.select(*names).to_pandas().astype(float)
+        full = data.dropna()
+        gaps = len(data) - len(full)
+        if len(full) <= 2 * len(names):
+            raise SimplydataError(f"A robust covariance of {len(names)} columns needs more than {2 * len(names)} rows "
+                                  f"with a number in every column; there are {len(full)}.")
+        values = full.to_numpy()
+        if np.any(np.ptp(values, axis=0) == 0):
+            raise SimplydataError("A robust covariance needs columns whose values differ; at least one column has the "
+                                  "same value in every row.")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            try:
+                with np.errstate(all="ignore"):
+                    model = getattr(robust, name)(values)
+                    found = model.fit(None) if chosen == "MCD" else model.fit()
+            except (ValueError, ZeroDivisionError, np.linalg.LinAlgError) as problem:
+                raise SimplydataError(f"statsmodels {name} could not work out the robust covariance of these rows "
+                                      f"({type(problem).__name__}: {problem}). Half of the rows or more may share the "
+                                      "same values; the plain covariance (leave out giving_outliers_less_weight=) "
+                                      "still works.") from None
+        cov, centre = np.asarray(found.cov, dtype=float), np.asarray(found.mean, dtype=float)
+        settled = getattr(found, "converged", True)
+        if not (np.all(np.isfinite(cov)) and np.all(np.isfinite(centre))) or settled is False:
+            others = ", ".join(f'"{k}"' for k in ROBUST_COVARIANCES if k != chosen)
+            raise SimplydataError(f"statsmodels {name} did not settle on a robust covariance for these rows (from its "
+                                  f"own starting values); try another estimator: {others}.")
+        table = {"column": list(names)}
+        for j, b in enumerate(names):
+            table[b] = [float(cov[i, j]) for i in range(len(names))]
+        listed = "; ".join(f'"{a}" and "{b}": {_say_number(float(cov[i, j]))}'
+                           for i, a in enumerate(names) for j, b in enumerate(names) if j > i)
+        centres = ", ".join(f'"{a}" {_say_number(float(m))}' for a, m in zip(names, centre))
+        print(f"Robust covariances between {len(names)} columns ({words}, {len(full)} rows; the diagonal is each "
+              f"column's robust variance): {listed}. The robust averages: {centres}.")
+        print("Rows far from the others count less (or not at all), so a few outliers pull these numbers less than "
+              "the plain covariance (leave out giving_outliers_less_weight=).")
+        r_code = {"MCD": 'robustbase::covMcd(x, nsamp = "deterministic"), which scales the reweighted covariance by '
+                         "the share of rows kept instead of statsmodels' chi-square share, so its covariances differ by "
+                         "one factor (the same shape)",
+                  "S": 'rrcov::CovSest(x, method = "sdet")', "MM": "rrcov::CovMMest(x)",
+                  "M": "the M-steps of rrcov::CovSest(x), here from statsmodels' own start (the median and the plain "
+                       "covariance)"}[chosen]
+        print(f"Method: statsmodels robust.covariance.{name}() with its own defaults"
+              + (" (h = (n + columns + 1) // 2 rows, then reweighted)" if chosen == "MCD" else "")
+              + f", as R {r_code}.")
+        if gaps:
+            print(f"Note: {gaps} row{'' if gaps == 1 else 's'} with an empty cell in at least one of these columns "
+                  f"{'was' if gaps == 1 else 'were'} left out.")
         return self._new_table(nw.from_dict(table, backend=self._frame.implementation))
 
     def _correlation_table(self, step, frame, names, method, shown):
