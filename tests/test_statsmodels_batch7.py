@@ -41,17 +41,18 @@ def _quiet(call):
 
 
 def _panel():
-    """60 made-up farms of 5 visits each (numpy seed 11): growth with a farm level and visit-to-visit carry-over, a
-    yes/no and a count made from it; the visits of each farm in table order."""
+    """60 made-up farms of 5 visits each (numpy seed 11): growth with a farm level, a level for each of its two pens
+    and visit-to-visit carry-over, a yes/no and a count made from it; the visits of each farm in table order."""
     rng = np.random.default_rng(11)
     rows = []
     for g in range(60):
         level, carry = rng.normal(0, 2), 0.0
+        pens = rng.normal(0, 1.5, 2)  # each farm's two pens differ too
         organic = "yes" if g % 2 else "no"
         for visit in range(5):
             feed = round(float(rng.uniform(0, 10)), 2)
             carry = 0.6 * carry + rng.normal(0, 1.5)
-            growth = 20 + 1.5 * feed + (2 if organic == "yes" else 0) + level + carry
+            growth = 20 + 1.5 * feed + (2 if organic == "yes" else 0) + level + carry + pens[visit % 2]
             rows.append({"farm": f"F{g:02d}", "pen": f"P{visit % 2}", "visit": visit + 1, "feed": feed,
                          "organic": organic, "growth": round(growth, 3),
                          "sick": "yes" if growth + rng.normal(0, 3) > 31 else "no",
@@ -272,7 +273,20 @@ def test_7_3_groups_inside_groups_is_statsmodels_nested(fast, outcome, column, e
     said = _said(capsys)
     assert '60 groups in "farm" and 120 groups of "pen" inside them' in said
     assert f"variance between them {parts[0]:.3g}" in said and f"inside them {parts[1]:.3g}" in said, said
-    assert f"within {parent.scale - parts.sum():.3g}" in said and "cov_struct=Nested()" in said
+    assert f"within {structure.scale - parts.sum():.3g}" in said and "cov_struct=Nested()" in said
+
+
+def test_7_3_nested_variance_parts_are_fit_measures():
+    import statsmodels.api as sm
+
+    measures = _quiet(lambda: sdata.table(PANEL).explain("growth", using=["feed", "organic"],
+                                                         grouped_by=["farm", "pen"], show="how well it fits",
+                                                         **POPULATION)).as_pandas().set_index("measure")
+    _, structure = _parent(PANEL, "growth", "numbers", sm.cov_struct.Nested(), dep_data=PANEL["pen"].to_numpy())
+    parts = structure.summary()["Variance"]
+    assert measures.loc["variance between groups", "value"] == pytest.approx(parts.iloc[0], rel=1e-9)
+    assert measures.loc["variance between groups inside groups", "value"] == pytest.approx(parts.iloc[1], rel=1e-9)
+    assert measures.loc["variance within groups", "value"] == pytest.approx(parts.iloc[2], rel=1e-9)
 
 
 def test_7_3_nested_refusals_give_a_call():

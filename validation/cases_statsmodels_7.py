@@ -111,7 +111,7 @@ def _cases(Case):
                                    show="how well it fits").as_pandas().set_index("measure")
                  {"nitro": r.loc["nitro", "estimate"], "nitro SE": r.loc["nitro", "standard error"],
                   "between blocks": m.loc["variance between groups", "value"],
-                  "between plots": m.loc["variance between inner groups", "value"],
+                  "between plots": m.loc["variance between groups inside groups", "value"],
                   "within": m.loc["variance within groups", "value"]}
              """,
              parent="""

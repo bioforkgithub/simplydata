@@ -581,8 +581,9 @@ def _gee(X, y, groups, outcome, corr, exposure=None, link=None, rows_back=None, 
     elif corr == "stationary":
         out["gaps"] = np.asarray(structure.dep_params, dtype=float)[1:]  # gap 1 .. rows_back (gap 0 is 1)
     elif corr == "nested":
-        parts = np.asarray(structure.vcomp_coeff, dtype=float)  # as statsmodels Nested.summary(): groups, inner
-        out.update(between=float(parts[0]), inner=float(parts[1]), within=float(result.scale - parts.sum()))
+        # as statsmodels Nested.summary(): groups, inner, and the residual from the structure's own scale
+        parts = np.asarray(structure.vcomp_coeff, dtype=float)
+        out.update(between=float(parts[0]), inner=float(parts[1]), within=float(structure.scale - parts.sum()))
     return out
 
 
@@ -1699,7 +1700,7 @@ class ModelWords:
                 inner = model["grouping"]["inner"]
                 count = len(set(zip(model["groups"].tolist(), model["grouping"]["inner_groups"].tolist())))
                 for name, value in (("variance between groups", fit["between"]),
-                                    ("variance between inner groups", fit["inner"]),
+                                    ("variance between groups inside groups", fit["inner"]),
                                     ("variance within groups", fit["within"])):
                     _measure(model, name, value)
                 line = (f'{groups} groups in "{grouped_by}" and {count} groups of "{inner}" inside them. Working '
