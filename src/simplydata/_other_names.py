@@ -4566,6 +4566,15 @@ _STATSMODELS_BATCH_2_TABLE = [
     ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="combined model") tests each '
      "model against one with the columns of both (statsmodels compare_encompassing, R lmtest::encomptest())",
      "compare_encompassing encomptest"),
+    ('table.check_model_of("marks", using=["hours", "sleep"], show="numbers") gives the Durbin-Watson statistic, the '
+     "Goldfeld-Quandt test, White's specification test and the RESET, Harvey-Collier, Rainbow and Lagrange "
+     "multiplier tests of a straight line as rows (statsmodels.stats.diagnostic, as R lmtest)",
+     "durbin_watson dwtest het_goldfeldquandt gqtest spec_white linear_reset resettest linear_harvey_collier "
+     "harvtest linear_rainbow raintest linear_lm"),
+    ('table.check_model_of("signal", using=["vibration"], sorted_by="time", rows_back=4, show="numbers") adds the '
+     "tests of time order: Breusch-Godfrey, ARCH, the OLS-CUSUM and Hansen's tests, and a recursive CUSUM picture",
+     "acorr_breusch_godfrey bgtest acorr_lm het_arch ArchTest breaks_cusumolsresid breaks_hansen "
+     "recursive_olsresiduals"),
 ]
 
 _STATSMODELS_STATS = [

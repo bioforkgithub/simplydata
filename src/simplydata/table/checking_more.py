@@ -1529,3 +1529,177 @@ class CheckingMoreWords:
             row["note"] = LEVELS_WARNING
             rows.append(row)
         return _new_rows_table(self, rows)
+
+
+# statsmodels batch 2 (approved by Manish 2026-12-03, 2.0 to 2.7): the tests of a least-squares model that become
+# rows of check_model_of(show="numbers"). Each row: (check, value, df, p-value, meaning). The tests that need time
+# order run only with sorted_by=. Every number is the statsmodels function's own (statsmodels.stats.diagnostic).
+def model_order(table, model, sorted_by):
+    """The rows of the model in sorted_by= order (numbers or dates; no empty cell and no two rows alike, as the
+    other sorted_by= words). Gives back (positions in the model's rows, the sorted values)."""
+    if not isinstance(sorted_by, str):
+        raise SimplydataError("check_model_of() needs sorted_by= as one column name in quotes, for example "
+                              'table.check_model_of("sales", using=["price"], sorted_by="week").')
+    table._need_columns(sorted_by)
+    dtype = table._frame.schema[sorted_by]
+    if not (dtype.is_numeric() or dtype.is_temporal()):
+        raise SimplydataError(f'sorted_by="{sorted_by}" should hold numbers or dates (make dates first: '
+                              f'table.turn_into_dates("{sorted_by}")).')
+    missing = np.asarray(table._frame[sorted_by].is_null().to_numpy(), dtype=bool)[model["keep"]]
+    if missing.any():
+        raise SimplydataError(f'"{sorted_by}" has empty cells in the rows of the model, so the order of those rows is '
+                              "not known. Fill or remove them first.")
+    raw = table._frame[sorted_by].to_numpy()[model["keep"]]
+    values = np.asarray(raw, dtype="datetime64[ns]" if dtype.is_temporal() else float)
+    order = np.argsort(values, kind="stable")
+    keys = values[order].astype("int64") if dtype.is_temporal() else values[order]
+    if (np.diff(keys) == 0).any():
+        raise SimplydataError(f'Some rows have the same "{sorted_by}", so the order is not clear. Summarise them '
+                              "first, for example with table.find_average_of(..., for_each_group_in=...).")
+    return order, raw[order]
+
+
+def regression_checks(model, order=None, rows_back=None):
+    """Durbin-Watson, Goldfeld-Quandt, White's specification test and the tests of a straight line, always; with an
+    order (sorted_by=) also Breusch-Godfrey, the residuals' own lags, ARCH, the OLS-CUSUM and Hansen's tests, and
+    the recursive CUSUM for the picture. Rows in table order unless order is given."""
+    import warnings
+
+    from statsmodels.regression.linear_model import OLS
+    from statsmodels.stats import diagnostic
+    from statsmodels.stats.stattools import durbin_watson
+
+    timed = order is not None
+    positions = order if timed else np.arange(model["n"])
+    y = np.asarray(model["y"], dtype=float)[positions]
+    X = np.asarray(model["X"], dtype=float)[positions]
+    fit = OLS(y, X).fit()
+    resid = np.asarray(fit.resid)
+    rows, left_out, nan = [], [], math.nan
+    lag = rows_back
+
+    def run(name, job):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                rows.append((name,) + job())
+        except (ValueError, IndexError, ZeroDivisionError, np.linalg.LinAlgError):
+            left_out.append(name)
+
+    run("Durbin-Watson statistic", lambda: (float(durbin_watson(resid)), nan, nan,
+                                            "are next-door residuals alike? (2 means not at all, towards 0 alike, "
+                                            "towards 4 opposite; no p-value)"))
+    if timed:
+        def breusch_godfrey():
+            lm, p, _, _, store = diagnostic.acorr_breusch_godfrey(fit, nlags=lag, store=True)
+            return float(lm), float(store.usedlag), float(p), (
+                f"are residuals up to {store.usedlag} rows apart alike?")
+
+        def own_lags():
+            lm, p, _, _, store = diagnostic.acorr_lm(resid, nlags=lag, store=True)
+            return float(lm), float(store.usedlag), float(p), (
+                f"the same question from the residuals' own {store.usedlag} earlier values alone")
+
+        run("Breusch-Godfrey test (chi-square)", breusch_godfrey)
+        run("Lagrange multiplier test for autocorrelation (chi-square)", own_lags)
+
+    def goldfeld_quandt():
+        f, p, _, store = diagnostic.het_goldfeldquandt(y, X, store=True)
+        return float(f), float(store.df_fval[0]), float(p), "is the spread bigger in the second half of the rows?"
+
+    run("Goldfeld-Quandt test (F)", goldfeld_quandt)
+    if timed:
+        def arch():
+            lm, p, _, _, store = diagnostic.het_arch(resid, nlags=lag, store=True)
+            return float(lm), float(store.usedlag), float(p), "does the spread come in bursts over time?"
+
+        run("ARCH test (chi-square)", arch)
+
+    def white():
+        statistic, p, df = diagnostic.spec_white(resid, X)
+        return float(statistic), float(df), float(p), "is the model's form or spread wrong?"
+
+    def reset():
+        found = diagnostic.linear_reset(fit, power=3, use_f=True)  # as R lmtest::resettest() (type = "fitted")
+        return float(np.squeeze(found.fvalue)), float(found.df_num), float(found.pvalue), (
+            "does a straight line fit? (adds the squares and cubes of the fitted values)")
+
+    def harvey_collier():
+        found = diagnostic.linear_harvey_collier(fit)
+        return float(found.statistic), float(getattr(found, "df", nan)), float(found.pvalue), (
+            "does a straight line fit? (the recursive residuals should average 0)")
+
+    def rainbow():
+        f, p = diagnostic.linear_rainbow(fit)
+        return float(f), nan, float(p), "does a straight line fit? (the middle half of the rows against all of them)"
+
+    def linear_lm():
+        lm, p, _ = diagnostic.linear_lm(resid, X)
+        return float(lm), nan, float(p), "does a straight line fit? (adds the squares of the columns)"
+
+    run("White's specification test (chi-square)", white)
+    run("RESET test (F)", reset)
+    run("Harvey-Collier test (t)", harvey_collier)
+    run("Rainbow test (F)", rainbow)
+    run("Lagrange multiplier test of linearity (chi-square)", linear_lm)
+    cusum = None
+    if timed:
+        def ols_cusum():
+            statistic, p, _ = diagnostic.breaks_cusumolsresid(resid, ddof=X.shape[1])
+            return float(statistic), nan, float(p), "do the effects stay the same over time?"
+
+        def hansen():
+            statistic, _ = diagnostic.breaks_hansen(fit)
+            return float(statistic), float(X.shape[1] + 1), nan, (
+                "do the effects and the spread stay the same over time? (statsmodels gives no p-value; compare with "
+                "Hansen's 1992 table for this many values)")
+
+        run("OLS-CUSUM test (sup |B|)", ols_cusum)
+        run("Hansen's test (L)", hansen)
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                found = diagnostic.recursive_olsresiduals(fit)
+            # rcusum starts one row before rcusumci (at the first row the start fits exactly)
+            cusum = dict(cusum=np.asarray(found[5])[1:], bounds=np.asarray(found[6]), skip=X.shape[1])
+        except (ValueError, np.linalg.LinAlgError):
+            left_out.append("recursive CUSUM")
+    return dict(rows=rows, left_out=left_out, cusum=cusum)
+
+
+def print_regression_checks(found, sorted_by):
+    """Under the pictures: only the further checks that flag a problem (p below 0.05) are named."""
+    rows = found["rows"]
+    flagged = [r for r in rows if not math.isnan(r[3]) and r[3] < 0.05]
+    order = f'rows in "{sorted_by}" order' if sorted_by else "rows in table order; sorted_by= adds the tests of time order"
+    if flagged:
+        print(f"Further checks ({order}) that flag a problem (p below 0.05); show=\"numbers\" gives all {len(rows)}:")
+        for check, value, _, p, meaning in flagged:
+            print(f"  {check}: {meaning} {_p_clause(p, 'all were fine')}.")
+    else:
+        print(f"None of the {len(rows)} further checks ({order}) flags a problem (p below 0.05); show=\"numbers\" "
+              "gives them, with the Durbin-Watson statistic.")
+    if found["left_out"]:
+        print(f"Note: {_list_words(found['left_out'])} left out: too few rows for {'it' if len(found['left_out']) == 1 else 'them'}.")
+    print("Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, "
+          "linear_harvey_collier, linear_rainbow, linear_lm" + (", acorr_breusch_godfrey, acorr_lm, het_arch, "
+                                                                "breaks_cusumolsresid, breaks_hansen and "
+                                                                "recursive_olsresiduals)" if sorted_by else ")")
+          + "; R lmtest gives the same numbers for most of them.")
+
+
+def cusum_chart(found, sorted_by, times):
+    """The recursive CUSUM picture: the line should stay between the 95 % bounds (statsmodels
+    recursive_olsresiduals)."""
+    import pandas as pd
+
+    from ..chart import chart as make_chart
+
+    data = found["cusum"]
+    x = list(times[data["skip"]:])
+    count = len(data["cusum"])
+    frame = pd.DataFrame({sorted_by: x * 3,
+                          "recursive CUSUM": np.concatenate([data["cusum"], data["bounds"][0], data["bounds"][1]]),
+                          "line": ["CUSUM"] * count + ["lower 95 % bound"] * count + ["upper 95 % bound"] * count})
+    return (make_chart(frame).draw_lines(x=sorted_by, y="recursive CUSUM", colour="line")
+            .write_title_on_top("Recursive CUSUM"))

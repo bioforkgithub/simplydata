@@ -84,6 +84,16 @@ batch 2). Each result comes from statsmodels. Tests: tests/test_statsmodels_batc
   other way round): "j" (statsmodels `compare_j`), "cox" (`compare_cox`) or "combined model" (`compare_encompassing`),
   as R `lmtest::jtest()`, `coxtest()` and `encomptest()`. "j test" and "encompassing" are accepted. Without
   test_method=, two such models print a note naming these tests.
+- `table.check_model_of("marks", using=["hours", "sleep"], show="numbers")` has more rows for a least-squares
+  model: the Durbin-Watson statistic, the Goldfeld-Quandt test, White's specification test and four tests of a
+  straight line (RESET, Harvey-Collier, Rainbow, Lagrange multiplier), on the rows in table order
+  (statsmodels.stats.diagnostic, as R lmtest). New options `sorted_by=` and `rows_back=`: with sorted_by="week"
+  the rows are taken in that order and the tests of time order are added (Breusch-Godfrey, a Lagrange multiplier
+  test of the residuals' own lags, ARCH, the OLS-CUSUM and Hansen's tests), with a recursive CUSUM picture.
+  The picture printout names only the tests that flag a problem (p below 0.05); show="numbers" gives every one,
+  with a line on what each asks. **Check your code:** show="numbers" now gives more rows than before (12 instead
+  of 5 for `check_model_of("marks", using=["hours", "sleep"])` on the school table); the earlier rows are
+  unchanged and come first.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

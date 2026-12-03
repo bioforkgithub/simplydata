@@ -203,3 +203,170 @@ def test_2_10_test_method_is_for_non_nested_least_squares_models():
         table.compare_models("passed", using=["hours"], against=["sleep"], outcome="yes or no", test_method="cox")
     with pytest.raises(SimplydataError, match="test_method"):
         table.compare_models("marks", using=["hours"], against=["sleep"], test_method="davidson-mackinnon")
+
+
+# ---------------------------------------------------------------- 2.0 to 2.7 the tests, rows of show="numbers"
+def _northgate(fast=False):
+    with sdata.hide_answer_lines():
+        frame = sdata.get_example("shop").as_pandas()
+    frame = frame[frame["shop"] == "Northgate"].reset_index(drop=True)
+    shuffled = frame.sample(frac=1, random_state=3).reset_index(drop=True)  # sorted_by= must put the rows back
+    return sdata.table(shuffled, fast=fast), frame
+
+
+def _row(numbers, check):
+    found = numbers[numbers["check"] == check]
+    assert len(found) == 1, check
+    return found.iloc[0]
+
+
+def _parent_checks(y, X, timed, lag=None):
+    """Each further check called directly in statsmodels, on rows already in order."""
+    import statsmodels.api as sm
+    from statsmodels.stats import diagnostic as d
+    from statsmodels.stats.stattools import durbin_watson
+
+    fit = sm.OLS(y, X).fit()
+    gq = d.het_goldfeldquandt(y, X, store=True)
+    white = d.spec_white(fit.resid, X)
+    reset = d.linear_reset(fit, power=3, use_f=True)
+    hc = d.linear_harvey_collier(fit)
+    want = {"Durbin-Watson statistic": (durbin_watson(fit.resid), np.nan, np.nan),
+            "Goldfeld-Quandt test (F)": (gq[0], gq[3].df_fval[0], gq[1]),
+            "White's specification test (chi-square)": (white[0], white[2], white[1]),
+            "RESET test (F)": (float(np.squeeze(reset.fvalue)), reset.df_num, reset.pvalue),
+            "Harvey-Collier test (t)": (hc.statistic, hc.df, hc.pvalue),
+            "Rainbow test (F)": d.linear_rainbow(fit) + (None,),
+            "Lagrange multiplier test of linearity (chi-square)": d.linear_lm(fit.resid, X)[:2] + (None,)}
+    want["Rainbow test (F)"] = (want["Rainbow test (F)"][0], np.nan, want["Rainbow test (F)"][1])
+    lm = want["Lagrange multiplier test of linearity (chi-square)"]
+    want["Lagrange multiplier test of linearity (chi-square)"] = (lm[0], np.nan, lm[1])
+    if timed:
+        bg = d.acorr_breusch_godfrey(fit, nlags=lag, store=True)
+        al = d.acorr_lm(fit.resid, nlags=lag, store=True)
+        arch = d.het_arch(fit.resid, nlags=lag, store=True)
+        cusum = d.breaks_cusumolsresid(fit.resid, ddof=X.shape[1])
+        want.update({"Breusch-Godfrey test (chi-square)": (bg[0], bg[4].usedlag, bg[1]),
+                     "Lagrange multiplier test for autocorrelation (chi-square)": (al[0], al[4].usedlag, al[1]),
+                     "ARCH test (chi-square)": (arch[0], arch[4].usedlag, arch[1]),
+                     "OLS-CUSUM test (sup |B|)": (cusum[0], np.nan, cusum[1]),
+                     "Hansen's test (L)": (d.breaks_hansen(fit)[0], X.shape[1] + 1, np.nan)})
+    return want
+
+
+def _same(got, want):
+    for check, (value, df, p) in want.items():
+        row = _row(got, check)
+        assert row["value"] == pytest.approx(float(value), rel=1e-10), check
+        assert row["df"] == pytest.approx(float(df), rel=1e-12, nan_ok=True), check
+        assert row["p-value"] == pytest.approx(float(p), rel=1e-10, nan_ok=True), check
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_2_1_to_2_7_the_always_rows_are_statsmodels_in_table_order(fast, capsys):
+    table, frame = _example("school", fast)
+    got = table.check_model_of("marks", using=["hours", "sleep"], show="numbers").as_pandas()
+    _, y, X = _ols(frame, "marks", ["hours", "sleep"])
+    want = _parent_checks(y, X, timed=False)
+    _same(got, want)
+    assert len(got) == 5 + len(want)  # the five rows of before, then one row per further check
+    assert "Breusch-Godfrey test (chi-square)" not in got["check"].tolist()  # time order needs sorted_by=
+    out = capsys.readouterr().out
+    assert "What the further checks ask:" in out and "Durbin-Watson statistic: are next-door residuals alike?" in out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("lag", [None, 4])
+def test_2_1_to_2_7_sorted_by_adds_the_time_order_tests_on_sorted_rows(fast, lag, capsys):
+    table, frame = _northgate(fast)
+    got = table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=lag,
+                               show="numbers").as_pandas()
+    _, y, X = _ols(frame, "sales", ["customers"])  # the rows in date order, as in the example file
+    want = _parent_checks(y, X, timed=True, lag=lag)
+    _same(got, want)
+    assert _row(got, "Breusch-Godfrey test (chi-square)")["df"] == (4 if lag else 10)
+    out = capsys.readouterr().out
+    assert "in five pictures" in out and '5. recursive CUSUM (rows in "date" order)' in out
+
+
+def test_2_7_the_cusum_picture_is_statsmodels_recursive_olsresiduals(capsys):
+    import statsmodels.api as sm
+    from statsmodels.stats.diagnostic import recursive_olsresiduals
+
+    table, frame = _northgate()
+    page = table.check_model_of("sales", using=["customers"], sorted_by="date")
+    _, y, X = _ols(frame, "sales", ["customers"])
+    found = recursive_olsresiduals(sm.OLS(y, X).fit())
+    drawn = page._check_numbers["further"]["cusum"]
+    assert drawn["cusum"].tolist() == pytest.approx(found[5][1:].tolist(), rel=1e-10)
+    assert drawn["bounds"].ravel().tolist() == pytest.approx(np.asarray(found[6]).ravel().tolist(), rel=1e-12)
+    capsys.readouterr()
+
+
+def test_2_0_the_picture_printout_names_only_the_tests_that_flag_a_problem(capsys):
+    table, _ = _northgate()
+    table.check_model_of("sales", using=["customers"], sorted_by="date")
+    out = capsys.readouterr().out
+    assert 'Further checks (rows in "date" order) that flag a problem (p below 0.05); show="numbers" gives all 12:' in out
+    named = [line.split(":")[0].strip() for line in out.splitlines()
+             if line.startswith("  ") and "test" in line and "would show this much if all were fine" in line]
+    assert named == ["Goldfeld-Quandt test (F)", "White's specification test (chi-square)", "Rainbow test (F)"]
+    school, _ = _example("school")
+    school.check_model_of("marks", using=["hours", "sleep"])
+    out = capsys.readouterr().out
+    assert "Further checks (rows in table order; sorted_by= adds the tests of time order) that flag a problem" in out
+    named = [line.split(":")[0].strip() for line in out.splitlines()
+             if line.startswith("  ") and "would show this much if all were fine" in line]
+    assert named == ["Harvey-Collier test (t)"]
+
+
+def test_2_1_to_2_7_equal_r_lmtest(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _northgate()
+    with sdata.hide_answer_lines():
+        got = table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=4,
+                                   show="numbers").as_pandas()
+    _, y, X = _ols(frame, "sales", ["customers"])
+    r = r_call("m <- lm(y ~ x); list(dw = unname(lmtest::dwtest(m)$statistic), "
+               "bg = unname(lmtest::bgtest(m, order = 4)$statistic), bgp = lmtest::bgtest(m, order = 4)$p.value, "
+               "gq = unname(lmtest::gqtest(m)$statistic), reset = unname(lmtest::resettest(m)$statistic), "
+               "resetp = lmtest::resettest(m)$p.value)", packages=("lmtest",), y=y, x=X[:, 1])
+    r = {k: float(np.asarray(v)[0]) for k, v in r.items()}
+    assert _row(got, "Durbin-Watson statistic")["value"] == pytest.approx(r["dw"], rel=1e-9)
+    assert _row(got, "Breusch-Godfrey test (chi-square)")["value"] == pytest.approx(r["bg"], rel=1e-9)
+    assert _row(got, "Breusch-Godfrey test (chi-square)")["p-value"] == pytest.approx(r["bgp"], rel=1e-9)
+    assert _row(got, "Goldfeld-Quandt test (F)")["value"] == pytest.approx(r["gq"], rel=1e-9)
+    # RESET: statsmodels and R build the powers of the fitted values in their own way (agree to 2e-9 here)
+    assert _row(got, "RESET test (F)")["value"] == pytest.approx(r["reset"], rel=1e-7)
+    assert _row(got, "RESET test (F)")["p-value"] == pytest.approx(r["resetp"], rel=1e-7)
+
+
+def test_2_6_harvey_collier_equals_r_lmtest_harvtest_on_the_school_table(needs_r):
+    # (on the one-column Northgate model statsmodels and R lmtest give different Harvey-Collier numbers; the word
+    # gives statsmodels', its parent's)
+    from simplydata._r import r_call
+
+    table, frame = _example("school")
+    with sdata.hide_answer_lines():
+        got = table.check_model_of("marks", using=["hours", "sleep"], show="numbers").as_pandas()
+    _, y, X = _ols(frame, "marks", ["hours", "sleep"])
+    r = r_call("h <- lmtest::harvtest(lm(y ~ a + b)); c(unname(h$statistic), h$p.value)", packages=("lmtest",), y=y,
+               a=X[:, 1], b=X[:, 2])
+    assert _row(got, "Harvey-Collier test (t)")["value"] == pytest.approx(float(np.asarray(r)[0]), rel=1e-9)
+    assert _row(got, "Harvey-Collier test (t)")["p-value"] == pytest.approx(float(np.asarray(r)[1]), rel=1e-9)
+
+
+def test_2_0_sorted_by_and_rows_back_are_checked():
+    table, _ = _northgate()
+    with pytest.raises(SimplydataError, match="rows_back= on check_model_of\\(\\) goes with sorted_by="):
+        table.check_model_of("sales", using=["customers"], rows_back=4)
+    with pytest.raises(SimplydataError, match="1 or more"):
+        table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=0)
+    with pytest.raises(SimplydataError, match='outcome="numbers", without grouped_by='):
+        table.check_model_of("customers", using=["sales"], outcome="counts", sorted_by="date")
+    shops, _ = _example("shop")
+    with pytest.raises(SimplydataError, match='Some rows have the same "date"'):
+        shops.check_model_of("sales", using=["customers"], sorted_by="date")
+    with pytest.raises(SimplydataError, match="numbers or dates"):
+        shops.check_model_of("sales", using=["customers"], sorted_by="shop")

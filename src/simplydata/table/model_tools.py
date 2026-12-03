@@ -527,7 +527,7 @@ class ModelToolWords:
     # ------------------------------------------------------------------ check_model_of
     @friendly(renamed={"bayesian": ("test_method", {True: "bayesian", False: None}), "seed": "with_seed"})
     def check_model_of(self, column=None, using=None, outcome="numbers", grouped_by=None, test_method=None, show=None,
-                       with_seed=1):
+                       with_seed=1, sorted_by=None, rows_back=None):
         """Four pictures to check a model from explain(), as R plot(lm(...)).
 
         table = sdata.get_example("school")
@@ -557,8 +557,28 @@ class ModelToolWords:
         or no) and the rows with a Cook's distance above 0.5; with test_method="bayesian", R-hat and the
         effective draws of each parameter, the divergent transitions and the posterior predictive check
         (the data against the median and 90 % range of the made-up sets, from R).
+        For outcome="numbers" it also runs further tests of the model (statsmodels.stats.diagnostic, as R lmtest):
+        the Durbin-Watson statistic (are next-door residuals alike?), the Goldfeld-Quandt test (is the spread
+        bigger in the second half?), White's specification test (is the form or spread wrong?) and four tests of
+        a straight line (RESET, Harvey-Collier, Rainbow and a Lagrange multiplier test), on the rows in table
+        order. sorted_by="week" takes the rows in that order and adds the tests that need time order: Breusch-
+        Godfrey and a Lagrange multiplier test (are residuals some rows apart alike?), ARCH (does the spread come
+        in bursts?), the OLS-CUSUM and Hansen's tests (do the effects stay the same over time?), and a recursive
+        CUSUM picture; rows_back=4 sets how many rows back they look (statsmodels' defaults without it). The
+        printout names only the tests that flag a problem; show="numbers" gives every one as a row:
+          table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=4, show="numbers")
         """
         step = "check_model_of"
+        if rows_back is not None and sorted_by is None:
+            raise SimplydataError('rows_back= on check_model_of() goes with sorted_by= (the tests that look some rows '
+                                  'back need the time order), for example table.check_model_of("sales", '
+                                  'using=["customers"], sorted_by="date", rows_back=4).')
+        if rows_back is not None and (isinstance(rows_back, bool) or not isinstance(rows_back, int) or rows_back < 1):
+            raise SimplydataError(f"rows_back= is a whole number of rows, 1 or more, such as rows_back=4; not "
+                                  f"{rows_back!r}.")
+        if sorted_by is not None and (test_method is not None or grouped_by is not None or outcome != "numbers"):
+            raise SimplydataError('sorted_by= on check_model_of() adds the tests of time order for a least-squares '
+                                  'model: outcome="numbers", without grouped_by= or test_method=.')
         wants = self._check_bayesian(step, test_method)
         if test_method is not None and not wants:
             self._check_choice(step, "test_method", test_method, ("bayesian",))
@@ -586,7 +606,12 @@ class ModelToolWords:
         if grouped_by is not None:
             return self._check_mixed_pictures(model, pieces, grouped_by)
         numbers = self._influence(model, self._statsmodels_fit(model))
-        page = self._check_pictures(model, pieces, numbers)
+        ordered = None
+        if sorted_by is not None:  # statsmodels batch 2 (2.0 to 2.7): the rows in sorted_by= order
+            from .checking_more import model_order
+
+            ordered = model_order(self, model, sorted_by) + (sorted_by, rows_back)
+        page = self._check_pictures(model, pieces, numbers, ordered)
         if show != "numbers":
             return page
         return self._check_numbers_table(page._check_numbers)
@@ -632,7 +657,9 @@ class ModelToolWords:
         """check_model_of(..., show="numbers"): the numbers the check printed, as a table (the pictures are left
         out). One row per number: the variance inflation factors, the tests of equal spread (least squares), the
         Brier score and the Hosmer-Lemeshow test (yes or no), and the count of rows with a Cook's distance above
-        0.5. Every number is the one printed, from the same statsmodels or R call."""
+        0.5; then the further tests of a least-squares model (statsmodels batch 2: Durbin-Watson, Goldfeld-Quandt,
+        White's specification test, the tests of a straight line, and with sorted_by= the tests of time order).
+        Every number is the one printed, from the same statsmodels or R call."""
         rows = []
 
         def add(check, term, value, df=math.nan, p=math.nan):
@@ -650,12 +677,20 @@ class ModelToolWords:
         if "brier" in found:
             add("Brier score", "", found["brier"])
         add("rows with a Cook's distance above 0.5", "", int(np.sum(np.asarray(found["cooks"]) > 0.5)))
+        # statsmodels batch 2 (approved 2026-12-03, 2.0 to 2.7): the further tests of a least-squares model
+        further = (found.get("further") or {}).get("rows", [])
+        for check, value, df, p, _ in further:
+            add(check, "", value, df, p)
+        if further:
+            print("What the further checks ask:")
+            for check, _, _, _, meaning in further:
+                print(f"  {check}: {meaning}")
         print(f'Gives back the {len(rows)} numbers of the check as a table (show="numbers"); leave out show= for the '
               "pictures.")
         frame = nw.from_dict({k: [r[k] for r in rows] for k in rows[0]}, backend=self._frame.implementation)
         return self._new_table(frame)
 
-    def _check_pictures(self, model, pieces, numbers):
+    def _check_pictures(self, model, pieces, numbers, ordered=None):
         import pandas as pd
 
         from ..chart import chart as make_chart
@@ -687,13 +722,22 @@ class ModelToolWords:
             d = d.set_range_y(-reach, reach)
         d = d.write_title_on_top("Residuals against leverage")
         column = model["column"]
-        count = "five" if model["kind"] == "binomial" else "four"
+        timed = ordered is not None
+        count = "five" if model["kind"] == "binomial" or timed else "four"
         print(f'Checking the model of "{column}" ({n} rows) in {count} pictures, as R plot({model_call(model, pieces)}):')
         print("  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;")
         print("  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;")
         print("  3. scale-location: a flat line means the spread is the same everywhere;")
         print("  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull "
               "the model strongly.")
+        further = None
+        if model["kind"] == "lm":  # statsmodels batch 2 (2.0 to 2.7)
+            from .checking_more import regression_checks
+
+            further = regression_checks(model, ordered[0] if timed else None, ordered[3] if timed else None)
+            if timed and further["cusum"] is not None:
+                print(f'  5. recursive CUSUM (rows in "{ordered[2]}" order): the line should stay between the 95 % '
+                      "bounds when the effects stay the same over time (statsmodels recursive_olsresiduals).")
         strong = int(np.sum(numbers["cooks"] > 0.5))
         if strong:
             print(f"Note: {strong} row{'s have' if strong != 1 else ' has'} a Cook's distance above 0.5; "
@@ -709,6 +753,12 @@ class ModelToolWords:
         charts, more = [a, b, c, d], {}
         if model["kind"] == "lm":
             more = spread_tests(model, numbers)
+            from .checking_more import cusum_chart, print_regression_checks
+
+            print_regression_checks(further, ordered[2] if timed else None)
+            more["further"] = further
+            if timed and further["cusum"] is not None:
+                charts.append(cusum_chart(further, ordered[2], ordered[1]))
         elif model["kind"] == "binomial":
             picture, more = calibration(model)
             charts.append(picture)
