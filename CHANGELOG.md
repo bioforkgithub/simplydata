@@ -135,6 +135,12 @@ tests/test_statsmodels_batch3.py.
   `show="what helps predict"` gives the Granger F test of each ordered pair (statsmodels `grangercausalitytests`).
   One row per column and step, with "column" first; `show="model"` gives the estimates. `sdata.help("SVAR")` hands over
   to statsmodels (structural restrictions are an expert's choice, J8).
+- `table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)`: a column explained from its own last
+  rows and the using= columns now and in their last rows, the rows in time order (an autoregressive distributed lag
+  model, statsmodels `ARDL` with a constant); `rows_back="automatic"` is statsmodels `ardl_select_order(ic="aic")`.
+  `show="long run"` gives the error-correction form (statsmodels `UECM`): the long-run relation (`ci_params`) and the
+  bounds test of a long-run link (`bounds_test(case=3)`), its p-value if every column is steady and if every column
+  wanders. Before, `rows_back=` went only with `robust_errors="in time order"`.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

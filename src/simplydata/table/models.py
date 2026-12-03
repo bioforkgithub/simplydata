@@ -1791,7 +1791,7 @@ class ModelWords:
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
                 against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None,
-                repeats_every=None, rows_back=None):
+                repeats_every=None, rows_back=None, sorted_by=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -1937,11 +1937,35 @@ class ModelWords:
         group with the higher average first). It gives back the rows "gap", "explained part" and "part not
         explained", and takes using= and no other option:
           table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
+        sorted_by="time" with rows_back=2 explains a column from its own last 2 rows and the using= columns now and in
+        their last 2 rows, the rows taken in time order (an autoregressive distributed lag model, statsmodels ARDL,
+        a constant and least squares); rows_back="automatic" lets statsmodels ardl_select_order choose the rows back
+        by AIC. show="long run" gives the error-correction form instead (statsmodels UECM): the long-run relation
+        and the bounds test of whether there is a long-run link. It takes using= and no other option:
+          table = sdata.get_example("sensor")
+          table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)
         """
         if repeats_every is not None and (curve_for is None or with_knots is not None):
             raise SimplydataError('repeats_every= makes the curve of curve_for= join its end to its start (a cyclic '
                                   'curve); give it with curve_for= and without with_knots=, for example '
                                   'table.explain("deaths", using=["month"], curve_for="month", repeats_every=12).')
+        if sorted_by is not None:  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.6): ARDL and UECM
+            import inspect
+
+            options = dict(locals())
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in ("self", "column", "using", "sorted_by", "rows_back", "show")
+                     and options[name] is not p.default and options[name] != p.default]
+            if given:
+                raise SimplydataError("sorted_by= with rows_back= explains a column from the past of itself and of the "
+                                      f"using= columns (statsmodels ARDL); leave out {', '.join(given)}.")
+            if rows_back is None:
+                raise SimplydataError("sorted_by= puts the rows in time order for rows_back=, the rows back of each "
+                                      'column; give both, for example table.explain("signal", using=["vibration"], '
+                                      'sorted_by="time", rows_back=2).')
+            from .checking_more import explain_over_time
+
+            return explain_over_time(self, column, using, sorted_by, rows_back, show)
         if isinstance(column, (list, tuple)) or split_gap_between is not None:
             # statsmodels batch 1 (approved by Manish 2026-12-03): 1.13 a list explained together, 1.2 the gap split
             import inspect
@@ -2084,9 +2108,11 @@ class ModelWords:
         robust_how = self._robust_how(robust)
         robust = bool(robust)
         if rows_back is not None and robust_how[0] not in ("HAC", "hac-panel"):
-            raise SimplydataError('rows_back= on explain() says how many rows back the errors may be alike; it goes with '
-                                  'robust_errors="in time order", for example table.explain("sales", using=["price"], '
-                                  'robust_errors="in time order", rows_back=4).')
+            raise SimplydataError('rows_back= on explain() goes with robust_errors="in time order" (how many rows back '
+                                  'the errors may be alike), for example table.explain("sales", using=["price"], '
+                                  'robust_errors="in time order", rows_back=4), or with sorted_by= (the past rows of '
+                                  'each column, an ARDL model), for example table.explain("signal", '
+                                  'using=["vibration"], sorted_by="time", rows_back=2).')
         if rows_back is not None and (isinstance(rows_back, bool) or not isinstance(rows_back, int) or rows_back < 0):
             raise SimplydataError(f"rows_back= is a whole number of rows, 0 or more, such as rows_back=4; not "
                                   f"{rows_back!r}.")

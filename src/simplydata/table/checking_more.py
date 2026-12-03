@@ -1703,3 +1703,111 @@ def cusum_chart(found, sorted_by, times):
                           "line": ["CUSUM"] * count + ["lower 95 % bound"] * count + ["upper 95 % bound"] * count})
     return (make_chart(frame).draw_lines(x=sorted_by, y="recursive CUSUM", colour="line")
             .write_title_on_top("Recursive CUSUM"))
+
+
+def _ardl_search_limit(n):
+    """statsmodels' own largest rows back when it chooses (VAR.fit, adfuller): round(12 (n / 100) ^ (1 / 4))."""
+    return int(round(12 * (n / 100.0) ** 0.25))
+
+
+def explain_over_time(words, column, using, sorted_by, rows_back, show):
+    """explain(column, using=, sorted_by=, rows_back=): the autoregressive distributed lag model, statsmodels
+    ARDL(column, rows_back, using, rows_back) with its defaults (a constant), the rows in sorted_by order
+    (statsmodels batch 3, approved by Manish 2026-12-03, 3.6). rows_back="automatic": ardl_select_order(ic="aic"),
+    up to statsmodels' own round(12 (n / 100) ^ (1 / 4)) rows back. show="long run": the error-correction form,
+    statsmodels UECM of the same orders, its long-run relation (ci_params) and the bounds test (case 3: a constant,
+    no trend)."""
+    import pandas as pd
+    from statsmodels.tsa.api import ARDL, UECM
+    from statsmodels.tsa.ardl import ardl_select_order
+
+    from .._time_axis import need_filled, need_regular, series_of
+
+    example = 'table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)'
+    if show not in (None, "long run"):
+        raise SimplydataError('With sorted_by= and rows_back=, show= is "long run" (the error-correction form and the '
+                              f'bounds test), or left out.\nFor example:  {example[:-1]}, show="long run")')
+    using = [using] if isinstance(using, str) else list(using) if isinstance(using, (list, tuple)) else None
+    if not using or not all(isinstance(c, str) for c in using) or column in using:
+        raise SimplydataError(f"using= names the other columns whose past helps explain {column}.\nFor example:  "
+                              f"{example}")
+    if isinstance(rows_back, str) and rows_back.strip().lower() in ("automatic", "auto"):
+        rows_back = "automatic"
+    elif isinstance(rows_back, bool) or not isinstance(rows_back, (int, np.integer)) or rows_back < 1:
+        raise SimplydataError('rows_back= is a whole number of rows (at least 1), or "automatic" (chosen by AIC).\n'
+                              f"For example:  {example}")
+    blocks = {}
+    for name in [column, *using]:
+        one = series_of(words, name, sorted_by, None, "explain", example)[0]
+        need_filled(one, name, "explain", sorted_by)
+        need_regular(one, "explain", sorted_by)
+        blocks[name] = np.asarray(one.values, dtype=float)
+    frame = pd.DataFrame(blocks)
+    y, x = frame[column], frame[using]
+    n = len(frame)
+    if rows_back == "automatic":
+        limit = _ardl_search_limit(n)
+        found = ardl_select_order(y, limit, x, limit, ic="aic")
+        model = found.model
+        lags = max(found.ar_lags) if found.ar_lags else 0
+        orders = {c: max(found.dl_lags[c]) if found.dl_lags.get(c) else None for c in using}
+        print(f"AIC chose {lags} rows back of {_quoted(column)} and "
+              + ", ".join(f"{o} of {_quoted(c)}" if o is not None else f"none of {_quoted(c)}"
+                          for c, o in orders.items())
+              + f" (statsmodels ardl_select_order(ic=\"aic\"), up to {limit} rows back).")
+    else:
+        lags, orders = int(rows_back), {c: int(rows_back) for c in using}
+        model = ARDL(y, lags, x, orders)
+    if show == "long run":
+        if lags < 1:
+            raise SimplydataError(f'show="long run" needs at least 1 row back of {_quoted(column)}.')
+        try:
+            fit = UECM.from_ardl(model).fit()  # statsmodels' own error-correction form of the same ARDL model
+        except ValueError as said:
+            raise SimplydataError(f'show="long run" needs each column at least 1 row back; statsmodels UECM says: '
+                                  f"{said}") from None
+        params, bse, pvalues = fit.ci_params, fit.ci_bse, fit.ci_pvalues
+        ends = fit.ci_conf_int()
+        rows = []
+        for term in params.index:
+            rows.append({"term": f"{term} (long-run relation)", "estimate": float(params[term]),
+                         "95 % CI low": float(ends.loc[term].iloc[0]), "95 % CI high": float(ends.loc[term].iloc[1]),
+                         "standard error": float(bse[term]), "statistic name": None, "statistic": math.nan,
+                         "degrees of freedom": math.nan, "p-value": float(pvalues[term])})
+        bounds = fit.bounds_test(case=3)
+        for which, p in (("if every column is steady", bounds.pvalue["lower"]),
+                         ("if every column wanders", bounds.pvalue["upper"])):
+            rows.append({"term": f"bounds test, {which}", "estimate": math.nan, "95 % CI low": math.nan,
+                         "95 % CI high": math.nan, "standard error": math.nan, "statistic name": "F",
+                         "statistic": float(bounds.statistic), "degrees of freedom": math.nan, "p-value": float(p)})
+        effects = ", ".join(f"{_num(-float(params[c]))} for each 1 of {_quoted(c)}" for c in using)
+        print(f"In the long run {_quoted(column)} moves by {effects} (statsmodels UECM ci_params: the relation "
+              f"{column} + ({_num(float(params[using[0]]))}) {using[0]}{' + ...' if len(using) > 1 else ''} + "
+              f"({_num(float(params['const']))}) stays steady, so each effect is minus its number in the table).")
+        lower, upper = (float(bounds.pvalue[k]) for k in ("lower", "upper"))
+        print(f"Bounds test of a long-run link (Pesaran, Shin and Smith): F = {_num(float(bounds.statistic))}, "
+              f"{_p_shown(lower)} if every column is steady and {_p_shown(upper)} if every column wanders; "
+              + ("a small p-value in both says there is a long-run link." if upper < 0.05 else
+                 "no clear long-run link in both cases." if lower >= 0.05 else
+                 "the answer depends on whether the columns wander."))
+        print("Method: statsmodels UECM (the error-correction form of the ARDL model, the same rows back) with its "
+              "long-run relation ci_params, ci_bse and ci_pvalues, and bounds_test(case=3) (a constant, no trend).")
+    else:
+        fit = model.fit()
+        ends = fit.conf_int()
+        rows = [{"term": str(term), "estimate": float(fit.params[term]), "95 % CI low": float(ends.loc[term, 0]),
+                 "95 % CI high": float(ends.loc[term, 1]), "standard error": float(fit.bse[term]),
+                 "statistic name": "t", "statistic": float(fit.tvalues[term]), "degrees of freedom": float(fit.df_resid),
+                 "p-value": float(fit.pvalues[term])} for term in fit.params.index]
+        print(f"Explaining {_quoted(column)} from its own last {lags} rows and "
+              + ", ".join(f"{_quoted(c)} now and its last {o} rows" if o is not None else f"not {_quoted(c)}"
+                          for c, o in orders.items())
+              + f", in order of {sorted_by} ({int(fit.nobs)} rows used): an autoregressive distributed lag model. "
+              "Each term is named as statsmodels names it: signal.L1 is signal one row back.".replace(
+                  "signal.L1 is signal", f"{column}.L1 is {column}"))
+        order_words = list(orders.values()) if len(orders) > 1 else orders[using[0]]
+        print(f"Method: statsmodels ARDL({column}, {lags}, {', '.join(using)}, {order_words}) with a constant, least "
+              "squares; 95 % intervals and t-tests for each effect. show=\"long run\" gives the long-run effects.")
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    return words._new_table(nw.from_dict({k: [r.get(k) for r in rows] for k in keys},
+                                         backend=words._frame.implementation))

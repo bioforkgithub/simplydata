@@ -20,6 +20,13 @@ def _example(name, fast=False):
     return sdata.table(frame, fast=fast), frame
 
 
+def _shown(value):
+    """A number as the printouts show it."""
+    from simplydata.table.stat_tests import _num
+
+    return _num(float(value))
+
+
 def _walk(n=200, seed=1):
     """A random walk (it wanders) and a steady series beside it, one reading a day."""
     rng = np.random.default_rng(seed)
@@ -559,3 +566,76 @@ def test_3_4_a_list_is_checked():
         table.forecast(["signal", "vibration"], sorted_by="time", order=(1, 1, 0))
     with pytest.raises(SimplydataError, match="rows_back= is for forecasting a list of columns together"):
         table.forecast("signal", sorted_by="time", rows_back=2)
+
+
+# ---------------------------------------------------------------- 3.6 ARDL and the error-correction form
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_6_sorted_by_and_rows_back_is_statsmodels_ardl(fast, capsys):
+    from statsmodels.tsa.api import ARDL
+
+    table, frame = _example("sensor", fast)
+    got = table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2).as_pandas()
+    fit = ARDL(frame["signal"].reset_index(drop=True), 2, frame[["vibration"]].reset_index(drop=True), 2).fit()
+    assert got["term"].tolist() == ["const", "signal.L1", "signal.L2", "vibration.L0", "vibration.L1", "vibration.L2"]
+    assert got["estimate"].tolist() == pytest.approx(fit.params.tolist(), rel=1e-12)
+    assert got["standard error"].tolist() == pytest.approx(fit.bse.tolist(), rel=1e-12)
+    assert got["p-value"].tolist() == pytest.approx(fit.pvalues.tolist(), rel=1e-10)
+    assert set(got["degrees of freedom"]) == {float(fit.df_resid)}
+    assert "statsmodels ARDL(signal, 2, vibration, 2)" in capsys.readouterr().out
+
+
+def test_3_6_rows_back_automatic_is_ardl_select_order_by_aic(capsys):
+    from statsmodels.tsa.ardl import ardl_select_order
+
+    table, frame = _example("fjord_logger")
+    with sdata.hide_answer_lines():
+        got = table.explain("oxygen", using=["temperature"], sorted_by="time_utc", rows_back="automatic").as_pandas()
+    limit = int(round(12 * (len(frame) / 100) ** 0.25))
+    fit = ardl_select_order(frame["oxygen"], limit, frame[["temperature"]], limit, ic="aic").model.fit()
+    assert got["estimate"].tolist() == pytest.approx(fit.params.tolist(), rel=1e-12)
+    assert got["term"].tolist() == [str(t) for t in fit.params.index]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_6_long_run_is_statsmodels_uecm_and_its_bounds_test(fast, capsys):
+    from statsmodels.tsa.api import ARDL, UECM
+
+    table, frame = _example("sensor", fast)
+    got = table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="long run").as_pandas()
+    fit = UECM.from_ardl(ARDL(frame["signal"].reset_index(drop=True), 2,
+                              frame[["vibration"]].reset_index(drop=True), 2)).fit()
+    relation = got.iloc[:3]
+    assert relation["term"].tolist() == ["const (long-run relation)", "signal (long-run relation)",
+                                         "vibration (long-run relation)"]
+    assert relation["estimate"].tolist() == pytest.approx(fit.ci_params.tolist(), rel=1e-10)
+    assert relation["p-value"].tolist() == pytest.approx(fit.ci_pvalues.tolist(), rel=1e-8, nan_ok=True)
+    bounds = fit.bounds_test(case=3)
+    assert got["statistic"].tolist()[3:] == pytest.approx([bounds.statistic] * 2, rel=1e-10)
+    assert got["p-value"].tolist()[3:] == pytest.approx([bounds.pvalue["lower"], bounds.pvalue["upper"]], rel=1e-8)
+    out = capsys.readouterr().out
+    assert f'In the long run "signal" moves by {_shown(-fit.ci_params["vibration"])} for each 1 of "vibration"' in out
+
+
+def test_3_6_ardl_equals_r_lm_on_the_lagged_columns(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _example("sensor")
+    with sdata.hide_answer_lines():
+        got = table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2).as_pandas()
+    r = r_call("n <- length(y); i <- 3:n; m <- lm(y[i] ~ y[i - 1] + y[i - 2] + x[i] + x[i - 1] + x[i - 2]); "
+               "list(b = unname(coef(m)), se = unname(sqrt(diag(vcov(m)))))",
+               y=frame["signal"].to_numpy(float), x=frame["vibration"].to_numpy(float))
+    assert got["estimate"].tolist() == pytest.approx(np.asarray(r["b"], dtype=float).tolist(), rel=1e-9)
+    assert got["standard error"].tolist() == pytest.approx(np.asarray(r["se"], dtype=float).tolist(), rel=1e-9)
+
+
+def test_3_6_options_are_checked():
+    table, _ = _example("sensor")
+    with pytest.raises(SimplydataError, match="give both"):
+        table.explain("signal", using=["vibration"], sorted_by="time")
+    with pytest.raises(SimplydataError, match="leave out weights="):
+        table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, weights="vibration")
+    with pytest.raises(SimplydataError, match='show= is "long run"'):
+        table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="how well it fits")
+    with pytest.raises(SimplydataError, match='goes with robust_errors="in time order"'):
+        table.explain("signal", using=["vibration"], rows_back=2)

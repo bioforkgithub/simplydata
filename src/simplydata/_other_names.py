@@ -4601,6 +4601,11 @@ _STATSMODELS_BATCH_3_TABLE = [
     ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, show="what helps predict") runs the '
      "Granger tests: does the past of one column help predict another? (statsmodels grangercausalitytests, as R "
      "lmtest::grangertest())", "grangercausalitytests grangertest"),
+    ('table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2) explains a column from its own '
+     "past and the past of the using= columns, an autoregressive distributed lag model (statsmodels ARDL); "
+     'rows_back="automatic" chooses the rows back by AIC (statsmodels ardl_select_order)', "ARDL ardl_select_order"),
+    ('table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="long run") gives the '
+     "error-correction form: the long-run relation and the bounds test (statsmodels UECM)", "UECM bounds_test"),
     (f'{_SM_HAND_OVER} sm.tsa.SVAR(df[["signal", "vibration"]], svar_type="A", A=A).fit(maxlags=2) fits a structural '
      "VAR, whose restrictions (the grid A of which links are fixed at 0 or estimated) are an expert's choice; "
      'simplydata has no word for it. table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2) fits the '
