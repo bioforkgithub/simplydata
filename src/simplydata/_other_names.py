@@ -4451,7 +4451,7 @@ _STATSMODELS_TABLE = [
      "regression, as statsmodels sm.NegativeBinomial and smf.negativebinomial (NB2); outcome=\"counts\" is Poisson "
      "regression. The negative binomial GLM family and link with a fixed alpha are left to statsmodels: "
      'table.as_pandas(), then smf.glm("days_absent ~ hours", data=df, '
-     "family=sm.families.NegativeBinomial(alpha=1.0)).fit()", "NegativeBinomial negativebinomial"),
+     "family=sm.families.NegativeBinomial(alpha=1.0)).fit()", "NegativeBinomial negativebinomial glm.nb"),
     ('table.explain("days_absent", using=["hours"], outcome="counts") fits Poisson regression, as statsmodels '
      'smf.poisson and sm.Poisson; the Poisson distribution itself is sdata.distribution("poisson", average=3)',
      "poisson"),
@@ -4505,12 +4505,12 @@ _STATSMODELS_TABLE = [
 # statsmodels batch 1 (approved by Manish 2026-12-03): the one-job tasks now done by a word
 _STATSMODELS_BATCH_1_TABLE = [
     ('table.compare_shape_to("marks", "normal", test_method="anderson-darling") runs statsmodels normal_ad (as R '
-     "nortest::ad.test())", "normal_ad"),
+     "nortest::ad.test())", "normal_ad ad.test"),
     ('table.add_adjusted_p_value_column(test_method="two-stage") runs statsmodels fdrcorrection_twostage(method='
      '"bky"), the two-stage false discovery rate', "fdrcorrection_twostage"),
     ('table.add_previous_value_column("sales_back", from_column="sales", rows_back=[1, 2, 3]) adds the values 1, 2 '
      'and 3 rows back as "sales_back_1", "sales_back_2" and "sales_back_3" (the values of statsmodels add_lag)',
-     "add_lag"),
+     "add_lag add_lag_column add_lag_columns add_lagged_column add_lagged_columns"),
     ('table.find_correlation_between("marks", "hours", test_method="spearman") is the rank correlation of '
      "statsmodels corr_rank (SciPy spearmanr)", "corr_rank"),
     ('table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs") runs statsmodels '
@@ -4519,9 +4519,9 @@ _STATSMODELS_BATCH_1_TABLE = [
      'against="red") runs statsmodels proportions_chisquare_pairscontrol (each percent against the control group, '
      "Holm's correction)", "proportions_chisquare_pairscontrol"),
     ('table.check_steady_over_time(["signal", "vibration"], sorted_by="time") runs statsmodels coint, the '
-     "Engle-Granger test of whether columns wander together", "coint"),
+     "Engle-Granger test of whether columns wander together", "coint check_cointegration_of"),
     ('table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"]) gives the canonical correlation '
-     "of the two sets of columns (statsmodels CanCorr, as R cancor())", "CanCorr cancor"),
+     "of the two sets of columns (statsmodels CanCorr, as R cancor())", "CanCorr cancor find_canonical_correlation_between"),
     ('table.explain(["marks", "hours"], using=["sleep", "class"]) explains the columns together (statsmodels '
      "MultivariateLS, with Pillai's trace of each term)", "MultivariateLS"),
     ('table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast") splits the gap between two '
@@ -4573,15 +4573,15 @@ _STATSMODELS_BATCH_5_TABLE = [
     ('table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True) gives a '
      "robust covariance table, the minimum covariance determinant (statsmodels CovDetMCD, as R "
      'robustbase::covMcd()); giving_outliers_less_weight="S", "MM" or "M" gives statsmodels CovDetS, CovDetMM or CovM',
-     "CovDetMCD CovDetS CovDetMM CovM covMcd CovMcd CovSest CovMMest MinCovDet"),
+     "CovDetMCD CovDetS CovDetMM CovM covMcd CovMcd CovSest CovMMest MinCovDet find_robust_covariance_of"),
     ('table.explain("marks", using=["hours"], giving_outliers_less_weight="MM") fits the MM-estimator, robust '
      'regression that also resists unusual values in the using= columns (statsmodels RLMDetSMM, as R '
      'robustbase::lmrob()); giving_outliers_less_weight="S" fits the S-estimator (statsmodels RLMDetS)',
      "RLMDetS RLMDetSMM lmrob"),
     ('table.find_summary_of("marks", show=["huber scale"]) gives Huber' "'s proposal 2 scale, a spread that gives "
-     "values far out less weight (statsmodels robust.scale.huber(), as R MASS::hubers())", "hubers"),
+     "values far out less weight (statsmodels robust.scale.huber(), as R MASS::hubers())", "hubers find_huber_scale_of"),
     ('table.fit_distribution_to(["east", "north"], "kernel density") gives the kernel density of the columns together '
-     "(statsmodels KDEMultivariate); smoothness= sets the bandwidths", "KDEMultivariate npudens"),
+     "(statsmodels KDEMultivariate); smoothness= sets the bandwidths", "KDEMultivariate npudens fit_kernel_density_to"),
     ('table.fit_distribution_to("marks", "kernel density", given="hours") gives the density of "marks" for each value '
      'of "hours" (statsmodels KDEMultivariateConditional)', "KDEMultivariateConditional npcdens"),
     ('table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") adds the '
@@ -4590,7 +4590,7 @@ _STATSMODELS_BATCH_5_TABLE = [
     ('table.compare_spreads_of(["x1", "x2", "x3"], against="no links") tests whether the columns have no links (a '
      'diagonal covariance matrix, statsmodels test_cov_diagonal, as R psych::cortest.bartlett()); against="same spread '
      'and no links" (test_cov_spherical), against=[["x1", "x2"], ["x3"]] (test_cov_blockdiagonal) or against= a grid '
-     "(test_cov)", "test_cov test_cov_diagonal test_cov_spherical test_cov_blockdiagonal cortest.bartlett"),
+     "(test_cov)", "test_cov test_cov_diagonal test_cov_spherical test_cov_blockdiagonal cortest.bartlett mauchly.test"),
     ('table.compare_average_to(["marks", "hours"], [60, 5]) gives the interval of each average with Hotelling' "'s "
      "test (statsmodels confint_mvmean, as R t.test() for each column)", "confint_mvmean"),
 ]
@@ -4654,7 +4654,7 @@ _STATSMODELS_BATCH_3_TABLE = [
      "past values and past errors (statsmodels VARMAX)", "VARMAX"),
     ('table.forecast(["temperature", "oxygen"], sorted_by="time_utc", rows_back=2, wander_together=True) fits the '
      "error-correction model of columns that wander together (statsmodels VECM, the links counted by "
-     "select_coint_rank)", "VECM select_coint_rank coint_johansen"),
+     "select_coint_rank)", "VECM select_coint_rank coint_johansen ca.jo"),
     ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, show="what helps predict") runs the '
      "Granger tests: does the past of one column help predict another? (statsmodels grangercausalitytests, as R "
      "lmtest::grangertest())", "grangercausalitytests grangertest"),
@@ -4821,8 +4821,12 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      'show=["huber scale"]) gives it (statsmodels batch 5)'),
     ("MScale", 'sm.robust.scale.MScale(sm.robust.norms.TukeyBiweight(c=1.547).rho, 0.199)(df["residual"])',
      "an M-estimate of scale"),
-    ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]], var_type="c", '
-                          'reg_type="ll", censor_val=0).fit()', "kernel regression of a censored outcome"),
+    ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]].assign(died=df["died"] == '
+                          '"yes").astype(float), var_type="cu", reg_type="ll", censor_val=0).fit()',
+     "kernel regression of a censored outcome; statsmodels 0.15 needs two or more x columns here (with one it stops), "
+     'so the call gives it "age" and "died" (for one x column without censoring, the word '
+     'table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") runs '
+     "statsmodels KernelReg)"),
     ("pdf_kernel_asym", 'sm.nonparametric.pdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
      "a density with an asymmetric kernel, for values above 0; the word table.fit_distribution_to(\"days\", "
      '"kernel density", window_shape="gamma", smoothness=20) gives it with the gamma kernel (statsmodels batch 5)'),

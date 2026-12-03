@@ -220,6 +220,24 @@ result comes from statsmodels, checked against R where R has the same method. Te
 - Not added: `censored_by=` with `test_method="kernel"` (statsmodels `KernelCensoredReg`), because statsmodels 0.15's
   KernelCensoredReg stops with an error when there is one x column, the only case of add_smoothed_column.
 
+### Fixed: the owner's four checks on the statsmodels words of batches 1-5 (2026-12-03)
+
+Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
+tests/test_statsmodels_checks.py.
+
+- `sdata.help("KernelCensoredReg")` wrote a call with one x column, which statsmodels 0.15 stops on; the call now
+  gives it two ("age" and "died") and runs, and the pointer says that one x column without censoring is
+  `add_smoothed_column(..., test_method="kernel")`.
+- `table.add_previous_value_column("next", from_column="visitors", rows_ahead=[1, 2])`: a list of rows ahead gives
+  one column for each number, "next_1" and "next_2", as its opposite `rows_back=[1, 2]` does (pandas and Polars
+  shift(-k)); before, a list was refused.
+- R names lead to the word: `ad.test`, `glm.nb`, `ca.jo` and `mauchly.test`; so do the words a programmer guesses
+  for the new jobs (`fit_kernel_density_to`, `add_lagged_column`, `add_lag_columns`, `check_cointegration_of`,
+  `find_huber_scale_of`, `find_robust_covariance_of`, `find_canonical_correlation_between`).
+- The "leave out ..." refusals of the new routes (kernel smoothing, explain with sorted_by= and rows_back=, a list
+  to explain, split_gap_between=, the outcomes of batch 4, compare_average_to with a list, two lists of columns,
+  forecast with a list, add_rolling_column(show="slope")) end with a call to copy, written with your own columns.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and

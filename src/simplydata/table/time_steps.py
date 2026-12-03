@@ -229,8 +229,10 @@ class TimeStepWords:
                    'sorted_by="age")')
         given = [n for n, v in others if v]
         if given:
+            mine = (f'table.add_smoothed_column("{name}", from_column="{from_column}", test_method="kernel", '
+                    f'sorted_by="{sorted_by}")' if isinstance(sorted_by, str) else example)
             raise SimplydataError(f'test_method="kernel" takes from_column=, sorted_by= and for_each_group_in=; leave '
-                                  f"out {', '.join(given)}.")
+                                  f"out {', '.join(given)}.\nFor example:  {mine}")
         if not isinstance(sorted_by, str):
             raise SimplydataError('test_method="kernel" smooths "from_column" against the numbers of sorted_by= (its x): '
                                   f"give sorted_by= a number column.\nFor example:  {example}")

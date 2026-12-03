@@ -559,6 +559,16 @@ def _gee(X, y, groups, outcome, corr, exposure=None, link=None):
 
 
 # ---------------------------------------------------------------------------- the words
+def _call_example(column, using, **options):
+    """table.explain(...) written with the user's own column, using= and the options given (None left out), for the
+    "leave out ..." refusals of explain's statsmodels routes: the call without the options that do not go."""
+    parts = [repr(list(column)) if isinstance(column, (list, tuple)) else f'"{column}"']
+    if using is not None:
+        parts.append(f"using={list(using)!r}" if isinstance(using, (list, tuple)) else f"using={using!r}")
+    parts += [f"{name}={value!r}" for name, value in options.items() if value is not None]
+    return "table.explain(" + ", ".join(parts).replace("'", '"') + ")"
+
+
 class ModelWords:
     # ------------------------------------------------------------------ gathering the data
     def _model_parts(self, step, column, using, outcome, grouped_by, empty_cells, time=None, out_of=None, extra=()):
@@ -2062,7 +2072,8 @@ class ModelWords:
                      and options[name] is not p.default and options[name] != p.default]
             if given:
                 raise SimplydataError("sorted_by= with rows_back= explains a column from the past of itself and of the "
-                                      f"using= columns (statsmodels ARDL); leave out {', '.join(given)}.")
+                                      f"using= columns (statsmodels ARDL); leave out {', '.join(given)}.\n"
+                                      f"For example, {_call_example(column, using, sorted_by=sorted_by, rows_back=rows_back)}")
             if rows_back is None:
                 raise SimplydataError("sorted_by= puts the rows in time order for rows_back=, the rows back of each "
                                       'column; give both, for example table.explain("signal", using=["vibration"], '
@@ -2082,7 +2093,8 @@ class ModelWords:
                     if split_gap_between is not None else
                     "A list of columns to explain fits a multivariate linear model (statsmodels MultivariateLS)")
             if given:
-                raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.")
+                raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.\nFor example, "
+                                      + _call_example(column, using, split_gap_between=split_gap_between))
             if split_gap_between is not None:
                 if isinstance(column, (list, tuple)):
                     raise SimplydataError("split_gap_between= splits the gap in the average of one column; give one "
@@ -2107,7 +2119,8 @@ class ModelWords:
             if given:
                 takes = _list_words(["using="] + [f"{name}=" for name in FAMILY_OPTIONS[family]])
                 raise SimplydataError(f'outcome="{family}"{" with spread_power=" if family == "counts that vary a lot" else ""} '
-                                      f"takes {takes}; leave out {', '.join(given)}.")
+                                      f"takes {takes}; leave out {', '.join(given)}.\nFor example, "
+                                      + _call_example(column, using, outcome=outcome, spread_power=spread_power))
             return self._explain_family(family, column, using, link, spread_power, time, zero_part_using)
         from .models_extra import asks_for_fit_table
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table

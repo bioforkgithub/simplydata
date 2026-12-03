@@ -856,6 +856,19 @@ def _whole_number(value):
     return isinstance(value, numbers.Integral) and not isinstance(value, bool)
 
 
+def _slope_example(name, from_column, with_column, window):
+    """add_rolling_column(show="slope") written with the user's own columns, for its "leave out ..." refusal."""
+    parts = [f'"{name}"' if isinstance(name, str) else '"slope"']
+    if isinstance(from_column, (list, tuple)):
+        parts.append("from_column=[" + ", ".join(f'"{c}"' for c in from_column) + "]")
+    else:
+        parts.append(f'from_column="{from_column}"')
+        if isinstance(with_column, str):
+            parts.append(f'with_column="{with_column}"')
+    parts.append(f"window={window}" if _whole_number(window) and window >= 2 else "window=60")
+    return "table.add_rolling_column(" + ", ".join(parts) + ', show="slope")'
+
+
 def _rows_word(n):
     return f"{n} row" if n == 1 else f"{n} rows"
 
@@ -2771,7 +2784,8 @@ class ColumnWords:
                                           ("needs_at_least", needs_at_least)) if v not in (None, False)]
             if given:
                 raise SimplydataError(f'show="slope" fits a straight line in each window of rows (statsmodels RollingOLS); '
-                                      f"leave out {', '.join(given)}.")
+                                      f"leave out {', '.join(given)}.\nFor example, "
+                                      + _slope_example(name, from_column, with_column, window))
             if isinstance(window, str) or not _whole_number(window) or window < 2:
                 raise SimplydataError('show="slope" needs window= a whole number of rows, at least 2, such as window=60.')
         if with_column is not None:  # families for 100 %, batches 1-2: from_column="temp", with_column="oxygen"
@@ -2977,6 +2991,7 @@ class ColumnWords:
         A list, rows_back=[1, 2, 3], adds one column for each number, named "last_month_1", "last_month_2" and
         "last_month_3" (the name, then _ and the number, as add_running_column(across=) names its columns): the
         values of statsmodels lagmat and add_lag, each column the same as one call with that number would give.
+        rows_ahead=[1, 2] does the same with the values after ("next_1", "next_2").
         """
         step = "add_previous_value_column"
         example = ('For example: table.add_previous_value_column("last_month", from_column="temperature", '
@@ -2984,6 +2999,11 @@ class ColumnWords:
         if isinstance(rows_back, (list, tuple)):  # statsmodels batch 1 (approved by Manish 2026-12-03, 1.9)
             return self._previous_values(step, name, from_column, rows_back, for_each_group_in, sorted_by,
                                          rows_ahead, example)
+        if isinstance(rows_ahead, (list, tuple)):  # its opposite, rows_ahead=[1, 2] (pandas and Polars shift(-k))
+            if rows_back != 1:
+                raise SimplydataError("Give rows_back= for values before, or rows_ahead= for values after, not both.")
+            return self._previous_values(step, name, from_column, rows_ahead, for_each_group_in, sorted_by, None,
+                                         example, ahead=True)
         keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example, numbers_only=False)
         if rows_ahead is not None:  # families for 100 %, batches 1-2: the next value (pandas and Polars shift(-1))
             if rows_back != 1:
@@ -3006,17 +3026,19 @@ class ColumnWords:
         return self._row_after_row(
             name, keys, order, make, f'add previous value column "{name}" = {from_column} from {back}{group}')
 
-    def _previous_values(self, step, name, from_column, rows_back, for_each_group_in, sorted_by, rows_ahead, example):
+    def _previous_values(self, step, name, from_column, rows_back, for_each_group_in, sorted_by, rows_ahead, example,
+                         ahead=False):
         """add_previous_value_column(rows_back=[1, 2, 3]): one column for each number of rows back, named
         "<name>_1", "<name>_2" ... as add_running_column(across=) names its columns; each is the shift of pandas or
         Polars, as with one number (the values of statsmodels lagmat and add_lag). Each column is the column one
-        call with that number would add."""
+        call with that number would add. ahead=True: the list was given as rows_ahead=, the values after (shift(-k))."""
+        option = "rows_ahead" if ahead else "rows_back"
         if rows_ahead is not None:
             raise SimplydataError("Give rows_back= for values before, or rows_ahead= for a value after, not both.")
-        lags = [self._check_rows_back(k) for k in rows_back]
+        lags = [self._check_rows_back(k, option=option) for k in rows_back]
         if not lags or len(set(lags)) < len(lags):
-            raise SimplydataError("rows_back= takes one whole number, or a list of different whole numbers such as "
-                                  "rows_back=[1, 2, 3] (one column for each).\n" + example)
+            raise SimplydataError(f"{option}= takes one whole number, or a list of different whole numbers such as "
+                                  f"{option}=[1, 2, 3] (one column for each).\n" + example)
         if not isinstance(name, str):
             self._check_new_name(name, step)
         names = [f"{name}_{k}" for k in lags]
@@ -3029,7 +3051,7 @@ class ColumnWords:
         def make(frame, over):
             new = []
             for k, made in zip(lags, names):
-                shifted = over(nw.col(from_column).shift(k))
+                shifted = over(nw.col(from_column).shift(-k if ahead else k))
                 if decimals:  # as one call does (_finish): an impossible value becomes an empty cell
                     shifted = nw.when(shifted.is_finite()).then(shifted)
                 new.append(shifted.alias(made))
@@ -3038,11 +3060,12 @@ class ColumnWords:
         group, how = self._order_words(keys, order)
         listed = ", ".join(f'"{m}"' for m in names[:-1]) + f' and "{names[-1]}"' if len(names) > 1 else f'"{names[0]}"'
         backs = ", ".join(str(k) for k in lags[:-1]) + f" and {lags[-1]}" if len(lags) > 1 else str(lags[0])
-        print(f"{listed} are {from_column} from {backs} rows before{group}, {how} (one column for each number in "
-              "rows_back=).")
+        where = "after" if ahead else "before"
+        print(f"{listed} are {from_column} from {backs} rows {where}{group}, {how} (one column for each number in "
+              f"{option}=).")
         return self._row_after_row(names[-1], keys, order, make,
                                    f"add previous value columns {', '.join(names)} = {from_column} from {backs} rows "
-                                   f"before{group}")
+                                   f"{where}{group}")
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_change_column(self: _Same, name=None, from_column=None, in_percent=False, rows_back=1, for_each_group_in=None,

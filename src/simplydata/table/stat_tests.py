@@ -2697,7 +2697,9 @@ class StatTestWords:
                 ("with_picture=", with_picture, False)) if val != default]
             if given:
                 raise SimplydataError(f"A list of columns runs Hotelling's T-squared (statsmodels test_mvmean), with "
-                                      f"the interval of each average (confint_mvmean); leave out {_list_words(given)}.")
+                                      f"the interval of each average (confint_mvmean); leave out {_list_words(given)}.\n"
+                                      f"For example, table.compare_average_to({list(column)!r}, {value!r})"
+                                      .replace("'", '"'))
             level = _interval_level(step, interval, 'table.compare_average_to(["marks", "hours"], [60, 5], interval=90)')
             from .checking_more import hotelling_one
 

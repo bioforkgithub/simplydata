@@ -3580,7 +3580,9 @@ class SummaryWords:
                 ("giving_outliers_less_weight=", giving_outliers_less_weight, False)) if value != default]
             if given:
                 raise SimplydataError("Two lists of columns give the canonical correlation (statsmodels CanCorr), with "
-                                      f"its own test; leave out {', '.join(given)}.")
+                                      f"its own test; leave out {', '.join(given)}.\nFor example, "
+                                      f"table.find_correlation_between({list(columns[0])!r}, {list(columns[1])!r})"
+                                      .replace("'", '"'))
             from .checking_more import canonical_correlation
 
             return canonical_correlation(self, list(columns[0]), list(columns[1]))

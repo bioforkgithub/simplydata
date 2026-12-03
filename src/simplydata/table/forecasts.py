@@ -214,7 +214,8 @@ class ForecastWords:
             if given:
                 raise SimplydataError("A list of columns forecasts them together (statsmodels VAR, VARMAX or VECM) from "
                                       f"sorted_by=, rows_back=, order=, wander_together=, steps_ahead=, interval= and "
-                                      f"show=; leave out {', '.join(given)}.")
+                                      f"show=; leave out {', '.join(given)}.\nFor example, table.forecast("
+                                      f"{list(column)!r}, sorted_by={sorted_by!r}, rows_back=2)".replace("'", '"'))
             return forecast_together(self, list(column), sorted_by, steps_ahead, interval, show, order, rows_back,
                                      wander_together)
         for option, value in (("rows_back", rows_back), ("wander_together", wander_together)):
