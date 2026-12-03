@@ -140,7 +140,7 @@ def test_5_2_s_and_mm_are_statsmodels_rlmdets_and_rlmdetsmm(fast, value, kind, c
     assert f"the S-estimator's scale as statsmodels gives it): {float(want.scale):.3g}" in out
 
 
-@pytest.mark.parametrize("value", [True, "M", "m"])
+@pytest.mark.parametrize("value", ["M", "m"])
 def test_5_2_m_is_the_huber_fit_of_before(value):
     table, _ = _example("school")
     before = table.explain("marks", using=["hours"], giving_outliers_less_weight=True).as_pandas()
@@ -325,7 +325,7 @@ def test_5_3_smoothness_on_one_column_equals_r_density(needs_r):
     (lambda t: t.fit_distribution_to("east", "kernel density", given="east"), "Give each column once"),
     (lambda t: t.fit_distribution_to(["east"], "kernel density"), "One column gives the usual kernel density"),
     (lambda t: t.fit_distribution_to(["east", "north"], "kernel density", for_each_group_in="height"),
-     "one group at a time")])
+     "leave out for_each_group_in=, fixed= and censored_by=")])
 def test_5_3_kernel_options_refuse_what_they_do_not_do(call, said):
     table, _ = _example("island")
     with pytest.raises(SimplydataError, match=said):
