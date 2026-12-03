@@ -523,3 +523,34 @@ def test_1_1_flagged_in_needs_a_true_false_column():
     table = sdata.table({"arsenic": ARSENIC, "below_limit": ["yes" if b else "no" for b in BELOW]})
     with pytest.raises(sdata.SimplydataError, match="needs a True/False column"):
         table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
+
+
+# ---------------------------------------------------------------- 1.6 cyclic curve (R mgcv, J2)
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_6_repeats_every_gives_mgcv_cyclic_curve_with_ends_half_a_gap_before(fast, needs_r, capsys):
+    from simplydata._r import r_call
+
+    with sdata.hide_answer_lines():
+        weather = sdata.get_example("weather").as_pandas()
+    table = sdata.table(weather, fast=fast)
+    got = table.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12).as_pandas()
+    used = weather.dropna(subset=["temperature", "month_number"])
+    r = np.asarray(r_call("m <- mgcv::gam(y ~ s(x, bs = 'cc'), knots = list(x = c(0.5, 12.5)), method = 'REML'); "
+                          "s <- summary(m); c(s$p.table[1, 1], s$s.table[1, 1], s$s.table[1, 3], s$s.table[1, 4])",
+                          packages=("mgcv",), y=used["temperature"].to_numpy(float),
+                          x=used["month_number"].to_numpy(float)), dtype=float)
+    curve = got[got["term"] == "s(month_number)"].iloc[0]
+    assert got.loc[got["term"] == "(intercept)", "estimate"].iloc[0] == pytest.approx(r[0], rel=1e-8)
+    assert curve["effective degrees of freedom"] == pytest.approx(r[1], rel=1e-6)
+    assert curve["statistic"] == pytest.approx(r[2], rel=1e-6)
+    assert curve["p-value"] == pytest.approx(r[3], rel=1e-6, abs=1e-15)
+    said = capsys.readouterr().out
+    assert "its ends are 0.5 and 12.5" in said and 'bs = "cc"' in said
+
+
+def test_1_6_repeats_every_needs_curve_for_and_a_cycle_longer_than_the_values():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="give it with curve_for="):
+        table.explain("marks", using=["hours"], repeats_every=12)
+    with pytest.raises(sdata.SimplydataError, match="more than one cycle"):
+        table.explain("marks", using=["hours"], curve_for="hours", repeats_every=2)

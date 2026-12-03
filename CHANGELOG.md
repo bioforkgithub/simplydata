@@ -56,6 +56,10 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   its defaults, the same values as R `NADA::ros()`). `flagged_in=` is the True/False column that is True for them.
   It gives back statsmodels' own result, a one-column table in statsmodels' order; the values are not put back into
   rows (owner decision 2026-12-03, replacing the proposal's fill_values_below_limit_in).
+- `table.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12)`: a cyclic curve,
+  its end joined to its start (R mgcv `s(x, bs = "cc")`, J2), with its ends one cycle apart starting half the smallest
+  gap between the values before the first value (`knots = list(x = c(0.5, 12.5))` for months 1 to 12, as mgcv
+  documents; owner decision 2026-12-03). The printout says the ends.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
