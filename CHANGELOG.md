@@ -178,6 +178,48 @@ result comes from statsmodels, checked against R where R has the same model. Tes
   generalised models, ConditionalPoisson and Power names the word; the hand-overs for the Cauchy, LogLog, LogC,
   InverseSquared and nbinom links and ConditionalMNLogit name the word that fits them now.
 
+### Added: statsmodels batch 5, approved by Manish on 2026-12-03
+
+Robust, multivariate and kernel methods (design_evidence_private/statsmodels_names_2026-12-02.md, batch 5). Each
+result comes from statsmodels, checked against R where R has the same method. Tests: tests/test_statsmodels_batch5.py.
+
+- `table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True)`: a robust
+  covariance table that a few outliers pull less, the minimum covariance determinant (statsmodels `CovDetMCD`, its own
+  defaults, reweighted). It has the shape of R `robustbase::covMcd(nsamp = "deterministic")`; its size differs by one
+  factor (statsmodels corrects for the rows left out with the chi-square share, R with the share kept). For experts,
+  the field terms `"MCD"` (the same as True), `"S"` (`CovDetS`), `"MM"` (`CovDetMM`) and `"M"` (`CovM`, which stops
+  with a message when it does not settle from its own start).
+- `table.explain("marks", using=["hours"], giving_outliers_less_weight="MM")`: the MM-estimator, robust regression that
+  also resists unusual values in the using= columns (statsmodels `RLMDetSMM`, as R `robustbase::lmrob()`, which starts
+  from random subsets: the effects agree to about 3 digits); `"S"` the S-estimator (`RLMDetS`, with the subset size
+  that `RLMDetSMM` uses); `"M"` is the same as True (Huber, as before).
+- `table.find_summary_of("marks", show=["huber scale"])`: Huber's proposal 2 scale (statsmodels
+  `robust.scale.huber()`, as R `MASS::hubers()$s`); it works in `find_interval_of(summary=)` too.
+- `table.fit_distribution_to(["east", "north"], "kernel density")`: the kernel density of the columns together
+  (statsmodels `KDEMultivariate`, normal-reference bandwidths, its default); `given="hours"` gives the density for each
+  value of hours (statsmodels `KDEMultivariateConditional`, with the same bandwidth rule). These answer
+  `find_density_at({"east": 4, "north": 7})` and `find_chance_that_value(is_at_most={...})`; the words that need one
+  column (percentiles, the average ...) say so. `smoothness=` sets the bandwidths, also for one column (SciPy
+  `gaussian_kde` with that bandwidth, as R `density(x, bw =)`).
+- `window_shape="gamma"` with `smoothness=` on a one-column kernel density: Chen's gamma kernel for values of 0 or
+  more, which puts no density below 0 (statsmodels `pdf_kernel_asym` and `cdf_kernel_asym`).
+- `table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age")`: kernel
+  regression, a weighted average of nearby values, nearer counting more (statsmodels `KernelReg`: local linear, the
+  bandwidth by least-squares cross-validation, its defaults), for any number column as x, with repeats allowed.
+- `table.compare_spreads_of(["x1", "x2", "x3"], against="no links")` (no groups): a test of the covariance matrix of
+  the columns, statsmodels `test_cov_diagonal` (as R `psych::cortest.bartlett()`); `against="same spread and no links"`
+  (`test_cov_spherical`, the statistic of R `mauchly.test()`, whose p-value adds Box's second-order term),
+  `against=[["x1", "x2"], ["x3"]]` (no links between those blocks, `test_cov_blockdiagonal`) and `against=` a grid
+  (that covariance matrix, `test_cov`).
+- `table.compare_average_to(["marks", "hours"], [60, 5])` adds the interval of each average to Hotelling's test
+  ("average of marks 95 % CI low" and "high", statsmodels `confint_mvmean`, as R `t.test()`), and takes `interval=`.
+- `sdata.help()` for CovDetMCD, CovDetS, CovDetMM, CovM, RLMDetS, RLMDetSMM, lmrob, hubers, KDEMultivariate,
+  KDEMultivariateConditional, KernelReg, the test_cov tests and confint_mvmean names the word; the hand-overs for
+  HuberScale, hubers_scale, pdf_kernel_asym, cdf_kernel_asym and confint_mvmean_fromstats name the word that does the
+  job from a table.
+- Not added: `censored_by=` with `test_method="kernel"` (statsmodels `KernelCensoredReg`), because statsmodels 0.15's
+  KernelCensoredReg stops with an error when there is one x column, the only case of add_smoothed_column.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
