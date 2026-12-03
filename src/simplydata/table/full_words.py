@@ -89,8 +89,12 @@ class FullWords:
         if empty:
             print(f'Note: {empty} empty cell{"" if empty == 1 else "s"} in "{column}" '
                   f'{"was" if empty == 1 else "were"} left out.')
-        print(f'"{column}" has {len(values)} different value{"" if len(values) == 1 else "s"}, in the order they '
-              f"first turn up: {_values_said(values)}.")
+        # owner, 2026-12-03: says what it gives back, not count_different_values_in's sentence again
+        if len(values) == 1:
+            print(f'The 1 different value in "{column}": {_values_said(values)}.')
+        else:
+            print(f'The {len(values)} different values in "{column}", in the order they first appear: '
+                  f"{_values_said(values)}.")
         dtype = self._frame.schema[column]
         if dtype.is_numeric():
             return number_list(values)

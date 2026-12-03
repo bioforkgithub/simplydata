@@ -1,3 +1,4 @@
+Kept 4 columns: name, class, subject, marks.
 Spread "subject" into 3 new columns, filled from "marks": the table now has 18 rows and 5 columns.
 Added the column "total"; the table now has 6 columns.
 Added the column "average"; the table now has 7 columns.

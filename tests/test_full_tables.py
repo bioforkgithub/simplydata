@@ -32,7 +32,7 @@ def test_get_different_values_in_matches_pandas_unique_and_polars_unique(fast, c
     assert values == pl.from_pandas(df)["site"].drop_nulls().unique(maintain_order=True).to_list()
     out = capsys.readouterr().out
     assert 'Note: 1 empty cell in "site" was left out.' in out
-    assert '"site" has 3 different values, in the order they first turn up: "b", "a", "c".' in out
+    assert 'The 3 different values in "site", in the order they first appear: "b", "a", "c".' in out
     numbers = table.get_different_values_in("n")
     assert list(numbers.as_numpy()) == list(df["n"].dropna().unique())  # number_list, as get_column gives
     assert table.count_rows() == 6  # the table does not change

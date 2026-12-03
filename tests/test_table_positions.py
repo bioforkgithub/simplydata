@@ -454,9 +454,9 @@ def test_remove_columns_run_kind_and_names(weather, weather_df, capsys):
     assert weather.get_column_names() == ["month", "month_number", "city", "temperature", "rain"]
 
 
-def test_plain_keep_columns_still_quiet_and_in_given_order(marks, capsys):
+def test_plain_keep_columns_says_what_it_kept_in_given_order(marks, capsys):
     marks.keep_columns("marks", "name")
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr().out == "Kept 2 columns: marks, name.\n"  # owner, 2026-12-03: says it, as its siblings
     assert marks.get_column_names() == ["marks", "name"]
 
 

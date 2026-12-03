@@ -14843,6 +14843,29 @@ ax.set(xlabel="east", ylabel="north", zlabel="height")
 \undertext{Straight close to 0 and a log scale further out, on both sides. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the 3D dots, the surface and the z axis (the chart's data, not its pixels).}
 \end{underneathbox}
+\wordentry{chart.use\_scale\_z()}{word:use-scale-z}
+Another scale on the z-axis (the height) of a 3D chart: \code{\textquotedbl{}even\textquotedbl{}}, \code{\textquotedbl{}square root\textquotedbl{}}, \code{\textquotedbl{}logit\textquotedbl{}} or \code{\textquotedbl{}asinh\textquotedbl{}}.\\{}
+\codeline{chart.use\_scale\_z(\textquotedbl{}even\textquotedbl{}) (with chart.draw\_dots\_3d(x=\textquotedbl{}hours\textquotedbl{}, y=\textquotedbl{}height\textquotedbl{}, z=\textquotedbl{}marks\textquotedbl{}) on}\\{}
+\codeline{sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}
+
+The z-axis sibling of \code{use\_\allowbreak{}scale\_\allowbreak{}x} and \code{use\_\allowbreak{}scale\_\allowbreak{}y}, with the same scales: \code{\textquotedbl{}even\textquotedbl{}} is the ordinary, evenly spaced scale and takes back \code{use\_\allowbreak{}log\_\allowbreak{}scale\_\allowbreak{}z()} or another scale (\code{\textquotedbl{}linear\textquotedbl{}}, matplotlib's name, works too); \code{\textquotedbl{}square root\textquotedbl{}} spreads out small numbers (counts); \code{\textquotedbl{}logit\textquotedbl{}} spreads out shares near 0 and 1; \code{\textquotedbl{}asinh\textquotedbl{}} is like a log scale that also shows 0 and numbers below it (matplotlib Axes3D.set\_zscale). Pictures only.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{scale} & needed\\
+\end{optiontable}
+
+\wordfield{Underneath}{matplotlib (\code{mpl\_\allowbreak{}toolkits}.mplot3d Axes3D.set\_zscale: \code{\textquotedbl{}function\textquotedbl{}} with a square root, \code{\textquotedbl{}logit\textquotedbl{}}, \code{\textquotedbl{}asinh\textquotedbl{}})}
+\wordfield{Example you can run}{(it uses the practice table \code{marks})}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_dots_3d(x="hours", y="height", z="marks")
+chart.use_log_scale_z()
+chart.use_scale_z("even")
+chart.save("use_scale_z.png")
+\end{lstlisting}
 \unsection{Describing a chart}{group:Describing-a-chart}
 \wordentry{chart.say\_what\_it\_shows()}{word:say-what-it-shows}
 Say in words what the chart shows, for a caption or for readers who cannot see it.\\{}
@@ -16001,6 +16024,27 @@ df.item(2, "marks")              # (1)
 \undertext{\code{row=\textquotedbl{}last\textquotedbl{}} is the last row. An empty cell gives None and a note says so. The table does not change.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
+\wordentry{table.get\_cell\_where()}{word:table.get-cell-where}
+The value in one cell: the one row that meets a written condition, the column by name.\\{}
+\codeline{table.get\_cell\_where('city == \textquotedbl{}Frostby\textquotedbl{} and month == \textquotedbl{}Mar\textquotedbl{}', column=\textquotedbl{}temperature\textquotedbl{})}
+
+\codeline{table = sdata.get\_example(\textquotedbl{}weather\textquotedbl{})}\\{}
+\codeline{table.get\_cell\_where('city == \textquotedbl{}Frostby\textquotedbl{} and month == \textquotedbl{}Mar\textquotedbl{}', column=\textquotedbl{}temperature\textquotedbl{})}\\{}
+The condition is written as in \code{keep\_\allowbreak{}rows\_\allowbreak{}where} (== != \textless{} \textless{}= \textgreater{} \textgreater{}=, and, or, not, in [...], is empty; text in quotes). Exactly one row must meet it: when no row or several rows do, it stops, says how many, and gives the code for all of them, \code{keep\_\allowbreak{}rows\_\allowbreak{}where(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.get\_column(...). An empty cell gives None, with a note. The table does not change. As pandas df.loc[(df[\code{\textquotedbl{}city\textquotedbl{}}] == \code{\textquotedbl{}Frostby\textquotedbl{}}) \& (df[\code{\textquotedbl{}month\textquotedbl{}}] == \code{\textquotedbl{}Mar\textquotedbl{}}), \code{\textquotedbl{}temperature\textquotedbl{}}].item() and Polars \code{df.\allowbreak{}filter(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.item(0, \code{\textquotedbl{}temperature\textquotedbl{}}); \code{get\_\allowbreak{}cell\_\allowbreak{}at} picks the row by its position instead.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{condition=} & \\
+\code{column=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{pandas (DataFrame.loc[mask, column].item()) or Polars (\code{DataFrame.\allowbreak{}filter(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.item())}
+\wordfield{Example you can run}{(it uses the practice table \code{weather})}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+table = sdata.table(sdata.get_example("weather"))
+print(table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature"))
+\end{lstlisting}
 \wordentry{table.count\_columns()}{word:table.count-columns}
 How many columns the table has (\code{count\_\allowbreak{}rows()} gives the rows).
 
@@ -19385,7 +19429,7 @@ df.with_columns(number.alias("day_number"))
 \wordentry{table.add\_column\_with\_part\_of\_date()}{word:table.add-column-with-part-of-date}
 Add a column with one part of each date, such as its year, month or weekday.
 
-\code{part=} can be \code{\textquotedbl{}year\textquotedbl{}}, \code{\textquotedbl{}quarter\textquotedbl{}} (1 to 4), \code{\textquotedbl{}month\textquotedbl{}} (1 to 12), \code{\textquotedbl{}month name\textquotedbl{}} (\code{\textquotedbl{}March\textquotedbl{}}), \code{\textquotedbl{}week\textquotedbl{}} (the ISO week number, 1 to 53), \code{\textquotedbl{}day\textquotedbl{}} (day of the month), \code{\textquotedbl{}weekday\textquotedbl{}} (1 is Monday ... 7 is Sunday, as in the ISO 8601 standard), \code{\textquotedbl{}weekday name\textquotedbl{}} (\code{\textquotedbl{}Monday\textquotedbl{}}), \code{\textquotedbl{}day of year\textquotedbl{}} (1 to 366), \code{\textquotedbl{}hour\textquotedbl{}} or \code{\textquotedbl{}minute\textquotedbl{}}. Empty dates give empty cells.\\{}
+\code{part=} can be \code{\textquotedbl{}year\textquotedbl{}}, \code{\textquotedbl{}quarter\textquotedbl{}} (1 to 4), \code{\textquotedbl{}month\textquotedbl{}} (1 to 12), \code{\textquotedbl{}month name\textquotedbl{}} (\code{\textquotedbl{}March\textquotedbl{}}), \code{\textquotedbl{}week\textquotedbl{}} (the ISO week number, 1 to 53), \code{\textquotedbl{}day\textquotedbl{}} (day of the month), \code{\textquotedbl{}weekday\textquotedbl{}} (1 is Monday ... 7 is Sunday, as in the ISO 8601 standard), \code{\textquotedbl{}weekday name\textquotedbl{}} (\code{\textquotedbl{}Monday\textquotedbl{}}), \code{\textquotedbl{}day of year\textquotedbl{}} (1 to 366), \code{\textquotedbl{}hour\textquotedbl{}} or \code{\textquotedbl{}minute\textquotedbl{}}. Empty dates give empty cells. Weekday and month names keep calendar order (pandas ordered Categorical, Polars Enum): \code{sort\_\allowbreak{}by}, groups and charts go Monday to Sunday and January to December; \code{table.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}text(\textquotedbl{}weekday\textquotedbl{})} makes them plain text.\\{}
 \codeline{table = sdata.get\_example(\textquotedbl{}shop\textquotedbl{})}\\{}
 \codeline{table.add\_column\_with\_part\_of\_date(\textquotedbl{}weekday\textquotedbl{}, from\_column=\textquotedbl{}date\textquotedbl{}, part=\textquotedbl{}weekday name\textquotedbl{})  \# which weekday was each day?}\\{}
 More parts: \code{\textquotedbl{}date\textquotedbl{}} (the day, without the time), \code{\textquotedbl{}time\textquotedbl{}} (the time of day), \code{\textquotedbl{}second\textquotedbl{}}, \code{\textquotedbl{}is weekend\textquotedbl{}} (True on Saturday and Sunday), \code{\textquotedbl{}days in month\textquotedbl{}} (28 to 31), \code{\textquotedbl{}is month end\textquotedbl{}} (True on the last day of a month), \code{\textquotedbl{}is leap year\textquotedbl{}}, and \code{\textquotedbl{}year and month\textquotedbl{}} (text such as \code{\textquotedbl{}2026-03\textquotedbl{}}, to group by month across years). And \code{\textquotedbl{}is month start\textquotedbl{}}, \code{\textquotedbl{}is quarter start\textquotedbl{}}, \code{\textquotedbl{}is quarter end\textquotedbl{}}, \code{\textquotedbl{}is year start\textquotedbl{}}, \code{\textquotedbl{}is year end\textquotedbl{}} (True or False, as pandas dt.is\_month\_start ...), \code{\textquotedbl{}month end\textquotedbl{}} (the date of the last day of the month, Polars \code{dt.\allowbreak{}month\_\allowbreak{}end()}), \code{\textquotedbl{}is working day\textquotedbl{}} (Monday to Friday, as NumPy \code{is\_\allowbreak{}busday} and Polars \code{dt.\allowbreak{}is\_\allowbreak{}business\_\allowbreak{}day()}) and \code{\textquotedbl{}unix time\textquotedbl{}} (seconds since 1 January 1970 UTC, Polars \code{dt.\allowbreak{}epoch(\textquotedbl{}s\textquotedbl{})}). \code{\textquotedbl{}millisecond\textquotedbl{}} (0 to 999), \code{\textquotedbl{}microsecond\textquotedbl{}} and \code{\textquotedbl{}nanosecond\textquotedbl{}} are the part of each time within its second, for sensor and log data (Polars \code{dt.\allowbreak{}millisecond()}, \code{dt.\allowbreak{}microsecond()}, \code{dt.\allowbreak{}nanosecond()}, on both engines). As pandas \code{dt.\allowbreak{}normalize()}, dt.time, dt.second, dt.dayofweek \textgreater{}= 5, dt.days\_in\_month, dt.is\_month\_end, dt.is\_leap\_year and \code{dt.\allowbreak{}strftime(\textquotedbl{}\%Y-\%m\textquotedbl{})}, and Polars \code{dt.\allowbreak{}truncate(\textquotedbl{}1d\textquotedbl{})}, \code{dt.\allowbreak{}time()}, \code{dt.\allowbreak{}second()}, \code{dt.\allowbreak{}weekday()} \textgreater{}= 6, \code{dt.\allowbreak{}days\_\allowbreak{}in\_\allowbreak{}month()}, \code{dt.\allowbreak{}month\_\allowbreak{}end()}, \code{dt.\allowbreak{}is\_\allowbreak{}leap\_\allowbreak{}year()} and \code{dt.\allowbreak{}to\_\allowbreak{}string(\textquotedbl{}\%Y-\%m\textquotedbl{})}:\\{}
@@ -55197,6 +55241,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.gather-into-rows}{table.gather\_into\_rows()}
 \indexline{word:grid.get-all-numbers}{grid.get\_all\_numbers()}
 \indexline{word:table.get-cell-at}{table.get\_cell\_at()}
+\indexline{word:table.get-cell-where}{table.get\_cell\_where()}
 \indexline{word:grid.get-column}{grid.get\_column()}
 \indexline{word:table.get-column}{table.get\_column()}
 \indexline{word:table.get-column-names}{table.get\_column\_names()}
@@ -55562,6 +55607,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:sdata.use-memory-up-to}{sdata.use\_memory\_up\_to()}
 \indexline{word:use-scale-x}{chart.use\_scale\_x()}
 \indexline{word:use-scale-y}{chart.use\_scale\_y()}
+\indexline{word:use-scale-z}{chart.use\_scale\_z()}
 \indexline{word:use-shapes}{chart.use\_shapes()}
 \indexline{word:use-style}{chart.use\_style()}
 \indexline{word:sdata.use-style}{sdata.use\_style()}

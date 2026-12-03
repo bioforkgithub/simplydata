@@ -177,8 +177,12 @@ def _set_other_scale(ctx, axis, scale):
 
     if scale == LEAVE_OUT_DATES:
         return _leave_out_missing_dates(ctx, axis)
+    if axis == "z":  # use_scale_z (pilot fixes, 2026-12-03): matplotlib Axes3D.set_zscale
+        from .more_charts import _need_3d
+
+        _need_3d(ctx, "use_scale_z")
     ax = ctx.ax
-    axis_obj = ax.xaxis if axis == "x" else ax.yaxis
+    axis_obj = {"x": ax.xaxis, "y": ax.yaxis}.get(axis) or ax.zaxis
     values, name = _values_on(ctx, axis, step=f'.use_scale_{axis}("{scale}")')
     if values is not None:
         values = values[~np.isnan(values)]
@@ -189,11 +193,11 @@ def _set_other_scale(ctx, axis, scale):
         if scale == "logit" and ((values <= 0) | (values >= 1)).any():
             raise SimplydataError(f'.use_scale_{axis}("logit") shows shares between 0 and 1 (not 0 or 1 '
                                   f'themselves), and "{name}" has values outside that.')
-    setter = ax.set_xscale if axis == "x" else ax.set_yscale
+    setter = getattr(ax, f"set_{axis}scale")
     if scale == "square root":
-        low, high = sorted(ax.get_xlim() if axis == "x" else ax.get_ylim())
+        low, high = sorted(getattr(ax, f"get_{axis}lim")())
         setter("function", functions=(lambda v: np.sqrt(np.clip(v, 0, None)), np.square))
-        (ax.set_xlim if axis == "x" else ax.set_ylim)(max(low, 0), high)
+        getattr(ax, f"set_{axis}lim")(max(low, 0), high)
     else:
         setter(scale)
     axis_obj.simplydata_scale = scale  # read back by get_scales_drawn() as "square root" rather than "function"
@@ -455,7 +459,8 @@ class ExtraChartWords:
         elif isinstance(scale, str) and scale.strip().lower() in ("log", "logarithmic"):
             raise SimplydataError(f"For a log scale, use chart.use_log_scale_{axis}() (and through_zero=True for "
                                   "a log scale that also shows 0 and numbers below it).")
-        self._check_choice(word, "scale", scale, ("even",) + OTHER_SCALES + (LEAVE_OUT_DATES,))
+        dates = (LEAVE_OUT_DATES,) if axis != "z" else ()  # a 3D height of dates is not drawn
+        self._check_choice(word, "scale", scale, ("even",) + OTHER_SCALES + dates)
         self._remember_for_undo(word)
         # one scale for an axis: this one replaces a log scale
         self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check")]

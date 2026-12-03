@@ -1650,7 +1650,13 @@ def load(source=None, sheet=None, fast: bool = False, options: dict | None = Non
     if source is None:
         return pd.DataFrame()
     if getattr(source, "_is_simplydata_table", False):
-        return load(source._frame.to_native())
+        frame = load(source._frame.to_native())
+        # an ordered column holds every name of the calendar (weekday and month names, owner 2026-12-03): a chart
+        # shows the names the table has, in that order (pandas remove_unused_categories, on a new frame)
+        unused = {c: frame[c].cat.remove_unused_categories() for c in frame.columns
+                  if isinstance(frame[c].dtype, pd.CategoricalDtype)
+                  and len(frame[c].cat.categories) > frame[c].nunique(dropna=True)}
+        return frame.assign(**unused) if unused else frame
     if _is_simplydata_numbers(source):
         return source._as_pandas(for_chart=True)
     if isinstance(source, (str, os.PathLike)):
