@@ -5,6 +5,35 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: exercise-pilot decisions, Manish 2026-12-03
+
+Tests: tests/test_pilot_fixes.py.
+
+- `keep_columns` and `remove_columns` by name now say what they did in one short sentence, as their other ways
+  (to=, of_kind=, starts_with= ...) and their siblings already did: "Kept 3 columns: month, city, temperature." and
+  "Removed 2 columns: rain, wind_speed. 5 columns left." `with sdata.hide_answer_lines():` hides it.
+- The note after a chain that changed its table now also says that undo() is the lighter way back: "(The table was
+  changed: table.undo() takes back this line. To keep the original, start the chain with table.make_copy(); if you
+  only want to step back, undo() is lighter, because it needs no second copy of the table.)"
+- `get_different_values_in` says its own sentence, 'The 3 different values in "city", in the order they first
+  appear: ...', instead of repeating count_different_values_in's.
+- Weekday names and month names made by `add_column_with_part_of_date(part="weekday name")` and `part="month name"`
+  keep calendar order, in each parent's own ordered type (pandas ordered Categorical, Polars Enum): sort_by,
+  count_each (ties), groups (for_each_group_in=), cross tables (across=) and charts go Monday to Sunday and January
+  to December. sort_by says it: "(Monday to Sunday, the column's own order)". count_each and charts list only the
+  names the table has (pandas value_counts would add the others with 0). get_column still gives plain text, and a
+  saved file holds the names. join_with matches such a column with plain text; a value that is not one of the names
+  (replace_values_in, fill_empty_cells_in, or a join key) stops with the way out: table.turn_into_text("weekday").
+
+### Added: pilot names (standing approval, Manish 2026-12-03; naming research in design_evidence_private)
+
+- `table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")`: one cell picked by a
+  written condition, the sibling of get_cell_at (pandas `df.loc[mask, "temperature"].item()`, Polars
+  `df.filter(...).item(0, "temperature")`). When no row or several rows meet the condition it stops, says how many,
+  and gives the code for all of them: `table.keep_rows_where(...).get_column("temperature")`.
+- `chart.use_scale_z("even")`: the z-axis sibling of use_scale_x and use_scale_y on 3D charts, with the same scales
+  ("even" takes back use_log_scale_z; "square root", "logit", "asinh"; matplotlib Axes3D.set_zscale).
+
 ### Added: statsmodels batch 1, approved by Manish on 2026-12-03
 
 One-job tasks of statsmodels that had no simplydata word (design_evidence_private/statsmodels_names_2026-12-02.md,

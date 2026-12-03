@@ -80,7 +80,7 @@ CHECKED_AT_WORD = frozenset({
     "draw_error_bars", "draw_side_histograms",
     "show_counts_on_colour_bar", "put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left",
     "put_colour_bar_inside", "label_colour_bar", "put_ticks_colour_bar",
-    "use_log_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from",
+    "use_log_scale_z", "use_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from",
     "write_numbers_on_bars", "write_names_at_end_of_lines", "use_colour_scale", "break_between_y", "order_x",
     "order_y", "order_legend", "label_legend", "add_zoom_box", "add_second_y", "put_axes_through_zero",
     "draw_line_at_x", "draw_line_at_y"})

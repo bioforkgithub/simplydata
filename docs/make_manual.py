@@ -148,6 +148,7 @@ UNDERNEATH = {
     # families for 100 %, batches 1-2 (approved by Manish 2026-11-28)
     "draw_dashes": "seaborn (stripplot(jitter=False) places, drawn as matplotlib LineCollection dashes: so.Dash)",
     "table.get_different_values_in": "pandas (Series.unique) or Polars (unique(maintain_order=True))",
+    "table.get_cell_where": "pandas (DataFrame.loc[mask, column].item()) or Polars (DataFrame.filter(...).item())",
     "table.check_if_all_values_in": "pandas (Series.all) or Polars (all, all_horizontal)",
     "table.check_if_any_value_in": "pandas (Series.any) or Polars (any, any_horizontal)",
     "table.check_if_sorted_by": "pandas (is_monotonic_increasing) or Polars (is_sorted)",
@@ -215,6 +216,7 @@ UNDERNEATH = {
     "break_between_y": "matplotlib (two Axes sharing x, as the gallery's broken axis)",
     "use_scale_x": "matplotlib (Axes.set_xscale: \"function\" with a square root, \"logit\", \"asinh\")",
     "use_scale_y": "matplotlib (Axes.set_yscale: \"function\" with a square root, \"logit\", \"asinh\")",
+    "use_scale_z": "matplotlib (mpl_toolkits.mplot3d Axes3D.set_zscale: \"function\" with a square root, \"logit\", \"asinh\")",
     "use_background_colour": "matplotlib (Axes.set_facecolor)",
     "draw_hexagon_bins": "matplotlib (Axes.hexbin)",
     "draw_time_bars": "matplotlib (Axes.barh with left=)",

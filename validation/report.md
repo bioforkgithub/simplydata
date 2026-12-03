@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-03. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**49913 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**49968 checks passed, 12 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -524,9 +524,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528402738506 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735683839277 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774517148665 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193149630494 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877551142097 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215815532838 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208303125305 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549326492428 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246350923701 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528350048138 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735148003421 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.54277414927055 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193038104567 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877574522194 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215578825482 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208605903202 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549444179544 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246654107403 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -10042,7 +10042,7 @@ Note: The 150 widths are the same, value for value, on every side. Polars' own s
 | green total | seaborn heatmap with matplotlib PowerNorm(gamma=0.5) | 20230 | 20230 | exact | pass |
 | blue total | seaborn heatmap with matplotlib PowerNorm(gamma=0.5) | 21032 | 21032 | exact | pass |
 
-### `use_colour_scale log=`
+### `use_colour_scale log_scale=`
 
 **Seatbelts: each month's drivers killed above or below the average, on a log scale on both sides of 0** (real data; data: Seatbelts)
 
@@ -59064,6 +59064,168 @@ Note: The cut-off written next to the marked dot is R pROC's coords("best", best
 | highest point | R | 0.241560775010704 | 0.241560775010704 | relative 1e-08 | pass |
 | last point | R | 0.201497282439427 | 0.201497282439427 | relative 1e-08 | pass |
 
+### `table.compare_shape_to test_method="anderson-darling"`
+
+**Anderson-Darling test of a bell shape: Michelson's 100 speed-of-light measurements** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| A2 | statsmodels normal_ad | 0.460763855651948 | 0.460763855651948 | relative 1e-09 | pass |
+| p-value | statsmodels normal_ad | 0.254956633340116 | 0.254956633340116 | relative 1e-09 | pass |
+| A2 | R | 0.460763855651948 | 0.460763855651962 | relative 1e-09 | pass |
+| p-value | R | 0.254956633340116 | 0.254956633340096 | relative 1e-09 | pass |
+
+### `table.add_adjusted_p_value_column test_method="two-stage"`
+
+**the two-stage false discovery rate of 3170 gene p-values** (real data; data: hedenfalk (qvalue))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| smallest | statsmodels fdrcorrection_twostage(method="bky") | 0.0102085173501577 | 0.0102085173501577 | relative 1e-09 | pass |
+| median | statsmodels fdrcorrection_twostage(method="bky") | 0.611841589185405 | 0.611841589185405 | relative 1e-09 | pass |
+| below 0.05 | statsmodels fdrcorrection_twostage(method="bky") | 93 | 93 | relative 1e-09 | pass |
+
+Note: Benjamini, Krieger & Yekutieli (2006); R p.adjust() has no two-stage method, so statsmodels is the reference.
+
+### `table.find_correlation_between test_method="normal scores"`
+
+**normal-scores and quadrant correlation of sepal and petal length** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| normal scores | statsmodels corr_normal_scores, corr_quadrant | 0.869517673457692 | 0.869517673457692 | relative 1e-09 | pass |
+| signs around median | statsmodels corr_normal_scores, corr_quadrant | 0.793333333333333 | 0.793333333333333 | relative 1e-09 | pass |
+| normal scores | R | 0.869517673457692 | 0.869517673457692 | relative 1e-12 | pass |
+| signs around median | R | 0.793333333333333 | 0.793333333333333 | relative 1e-12 | pass |
+
+Note: R has no function for either measure; the R side writes out their definitions (van der Waerden scores of the mid-ranks; the mean product of the signs around the medians).
+
+### `table.add_previous_value_column rows_back=`
+
+**rows_back=[1, 2, 3]: Lake Huron's level 1, 2 and 3 years before** (real data; data: Lake Huron)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| sum of back_1 | statsmodels lagmat | 56162.44 | 56162.44 | relative 1e-09 | pass |
+| sum of back_2 | statsmodels lagmat | 55582.55 | 55582.55 | relative 1e-09 | pass |
+| sum of back_3 | statsmodels lagmat | 55003.24 | 55003.24 | relative 1e-09 | pass |
+| sum of back_1 | R | 56162.44 | 56162.44 | relative 1e-12 | pass |
+| sum of back_2 | R | 55582.55 | 55582.55 | relative 1e-12 | pass |
+| sum of back_3 | R | 55003.24 | 55003.24 | relative 1e-12 | pass |
+
+### `table.compare_shapes_of test_method="runs"`
+
+**the Wald-Wolfowitz runs test of fuel use in cars with and without automatic gears** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| z | statsmodels runstest_2samp | -1.46847625954374 | -1.46847625954374 | relative 1e-09 | pass |
+| p-value | statsmodels runstest_2samp | 0.141974900311625 | 0.141974900311625 | relative 1e-09 | pass |
+
+Note: mpg has tied values, which statsmodels breaks both ways (keeping the larger p-value); R DescTools::RunsTest() gives no reliable p-value with ties, so statsmodels is the reference.
+
+### `table.compare_each_pair_of based_on="percents" against=`
+
+**against=: smokers in three groups of lung-cancer patients against the first** (real data; data: smokers (Fleiss))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p-value 2 | statsmodels proportions_chisquare_pairscontrol | 0.922320095734269 | 0.922320095734269 | relative 1e-09 | pass |
+| p-value 3 | statsmodels proportions_chisquare_pairscontrol | 0.561587054061054 | 0.561587054061054 | relative 1e-09 | pass |
+| p-value 4 | statsmodels proportions_chisquare_pairscontrol | 0.0113289604246875 | 0.0113289604246875 | relative 1e-09 | pass |
+| Holm 2 | statsmodels proportions_chisquare_pairscontrol | 1 | 1 | relative 1e-09 | pass |
+| Holm 3 | statsmodels proportions_chisquare_pairscontrol | 1 | 1 | relative 1e-09 | pass |
+| Holm 4 | statsmodels proportions_chisquare_pairscontrol | 0.0339868812740626 | 0.0339868812740626 | relative 1e-09 | pass |
+| p-value 2 | R | 0.922320095734269 | 0.922320095734269 | relative 1e-09 | pass |
+| p-value 3 | R | 0.561587054061054 | 0.561587054061054 | relative 1e-09 | pass |
+| p-value 4 | R | 0.0113289604246875 | 0.0113289604246876 | relative 1e-09 | pass |
+| Holm 2 | R | 1 | 1 | relative 1e-09 | pass |
+| Holm 3 | R | 1 | 1 | relative 1e-09 | pass |
+| Holm 4 | R | 0.0339868812740626 | 0.0339868812740627 | relative 1e-09 | pass |
+
+### `table.check_steady_over_time a list of columns`
+
+**do front-seat and rear-seat casualties wander together? (UK road casualties, 1969-1984)** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | statsmodels coint | -0.704099391143058 | -0.704099391143058 | relative 1e-09 | pass |
+| p-value | statsmodels coint | 0.946194480788908 | 0.946194480788908 | relative 1e-09 | pass |
+
+Note: R has the Engle-Granger test only in packages simplydata does not use; statsmodels is the parent (owner's judgement J4).
+
+### `table.find_correlation_between two lists`
+
+**two lists: canonical correlation of the population and the economic columns of LifeCycleSavings (R's cancor() example)** (real data; data: LifeCycleSavings (R datasets))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | statsmodels CanCorr | 0.824796611247416 | 0.824796611247416 | relative 1e-09 | pass |
+| second | statsmodels CanCorr | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
+| first p-value | statsmodels CanCorr | 4.00555570560692e-11 | 4.00555570560689e-11 | relative 1e-09 | pass |
+| first | R | 0.824796611247416 | 0.824796611247417 | relative 1e-09 | pass |
+| second | R | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
+
+### `table.explain a list of columns`
+
+**sepal and petal length explained together by sepal width and species (Pillai's trace)** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Pillai Sepal.Width | statsmodels MultivariateLS mv_test | 0.282388474303192 | 0.282388474303205 | relative 1e-08 | pass |
+| Pillai Species | statsmodels MultivariateLS mv_test | 0.951360523537438 | 0.951360523537433 | relative 1e-08 | pass |
+| p-value Sepal.Width | statsmodels MultivariateLS mv_test | 3.56436269788816e-11 | 3.56436269788344e-11 | relative 1e-08 | pass |
+| Pillai Sepal.Width | R | 0.282388474303192 | 0.282388474303205 | relative 1e-07 | pass |
+| Pillai Species | R | 0.951360523537438 | 0.951360523537433 | relative 1e-07 | pass |
+| p-value Sepal.Width | R | 3.56436269788816e-11 | 3.56436269788331e-11 | relative 1e-07 | pass |
+
+### `table.explain split_gap_between=`
+
+**split_gap_between=: the gap in fuel use between manual and automatic cars, explained by weight and horsepower** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| gap | statsmodels OaxacaBlinder two_fold | 7.24493927125506 | 7.24493927125506 | relative 1e-09 | pass |
+| explained part | statsmodels OaxacaBlinder two_fold | 5.16122914093204 | 5.16122914093178 | relative 1e-09 | pass |
+| part not explained | statsmodels OaxacaBlinder two_fold | 2.08371013032249 | 2.08371013032254 | relative 1e-09 | pass |
+
+Note: R has the decomposition only in the oaxaca package, which simplydata does not use.
+
+### `table.compare_forecasts_for two methods`
+
+**the Diebold-Mariano test of two methods on 1960's air passengers** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| DM | R | 6.34650337924731 | 6.34650337924731 | relative 1e-09 | pass |
+| p-value | R | 5.47145801138932e-05 | 5.47145801138932e-05 | relative 1e-09 | pass |
+
+Note: R forecast::dm.test() is the parent (owner's judgement J3); statsmodels diebold_mariano_test is the same test.
+
+### `table.explain repeats_every=`
+
+**repeats_every=: drivers killed each month on UK roads, a curve over the month of the year whose December joins its January** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| intercept | R | 122.802083333333 | 122.802083333333 | relative 1e-08 | pass |
+| edf | R | 5.57625343766721 | 5.57625343766721 | relative 1e-08 | pass |
+| F | R | 16.8362984992502 | 16.8362984992502 | relative 1e-08 | pass |
+
+Note: mgcv documents knots = list(x = c(0.5, 12.5)) for months 1 to 12; the word sets those ends itself.
+
+### `table.compare_counts_to expected=a fitted distribution`
+
+**expected=a fitted Poisson: the counts of insects in 72 units** (real data; data: InsectSprays (R datasets))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | SciPy chisquare(ddof=1) | 5032.42947600748 | 5032.42947600748 | relative 1e-09 | pass |
+| df | SciPy chisquare(ddof=1) | 22 | 22 | relative 1e-09 | pass |
+| p-value | SciPy chisquare(ddof=1) | 0 | 0 | relative 1e-09 | pass |
+
+Note: R fitdistrplus::gofstat(chisqbreaks =) gives the same numbers (tests/test_statsmodels_batch1.py, where fitdistrplus is installed); it is not one of the R packages simplydata uses.
+
 ## 2. The same underneath (the manual's boxes)
 
 Each box's library code is run next to the simplydata word and compared. Table words run on a pandas and on a Polars table.
@@ -61284,7 +61446,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `put_ticks_x` (1): a name is looked up among the names under the bars, which seaborn puts at 0, 1, 2 ..., and keeps its name; numbers are used as they are.
 - `rotate_labels_y` (1): each name turns about its right end (rotation mode "anchor"), the end next to the axis, so it stays beside its own bar; matplotlib's own default turns it about its middle.
 - `write_ticks_x_as` (1): a comma between the thousands and no decimals unless with_decimals= asks (1,000, not 1000.0).
-- `use_colour_scale` (1): the colours run from the smallest value to the biggest; between=[low, high] fixes the ends (values beyond get the end colours), log=True spreads them on a log scale and steps= cuts the scale into bands (LogNorm, BoundaryNorm). A two-sided scale such as "blue to red" with middle=0 goes equally far on both sides.
+- `use_colour_scale` (1): the colours run from the smallest value to the biggest; between=[low, high] fixes the ends (values beyond get the end colours), log_scale=True spreads them on a log scale and steps= cuts the scale into bands (LogNorm, BoundaryNorm). A two-sided scale such as "blue to red" with middle=0 goes equally far on both sides.
 - `show_grid` (1): lines in both directions; simplydata's normal paper look draws only the lines across the chart, from the y-axis.
 - `put_legend_at_top` (1): the chart's title becomes the legend's heading, so the two never sit on top of each other, and the group name moves to the front of the row.
 - `put_legend_at_top` (2): one row of entries (up to 6 in a row) above the chart, outside it, so it covers no data.
@@ -62501,3 +62663,5 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [Newton's cubic](https://doi.org/10.1137/1037125) | the cubic x^3 - 2x - 5 = 0, Newton's own example for his method; its root 2.09455148 | Newton, I. (1669). De analysi per aequationes numero terminorum infinitas, published by Wallis, J. (1685). A Treatise of Algebra, chapter 94; the root to 8 decimals as in Ypma, T. J. (1995). Historical development of the Newton-Raphson method. SIAM Review 37(4), 531-551. | No data: a published worked example (facts); only the numbers printed there are quoted, nothing is stored. |
 | [Rosenbrock's valley](https://doi.org/10.1093/comjnl/3.3.175) | Rosenbrock's function 100 (y - x^2)^2 + (1 - x)^2 from the start (-1.2, 1); its smallest value 0, at x = 1, y = 1 | Rosenbrock, H. H. (1960). An automatic method for finding the greatest or least value of a function. The Computer Journal 3(3), 175-184. | No data: a published worked example (facts); only the numbers printed there are quoted, nothing is stored. |
 | [Wyndor Glass linear program](https://www.mheducation.com/) | the Wyndor Glass Co. product mix: largest 3 x1 + 5 x2 with x1 <= 4, 2 x2 <= 12, 3 x1 + 2 x2 <= 18; the answer x1 = 2, x2 = 6, profit 36, shadow prices 0, 1.5 and 1 | Hillier, F. S. & Lieberman, G. J. Introduction to Operations Research (10th ed., 2015), sections 3.1 and 4.7, McGraw-Hill. | No data: a published worked example (facts); only the numbers printed there are quoted, nothing is stored. |
+| [LifeCycleSavings (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LifeCycleSavings.html) | savings ratio, population under 15 and over 75, income and its growth in 50 countries, 1960-1970 | Belsley, D. A., Kuh, E. & Welsch, R. E. (1980). Regression Diagnostics. Wiley; the data of R's cancor() help example (datasets::LifeCycleSavings). | Published 1980 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
+| [InsectSprays (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/InsectSprays.html) | the counts of insects in 72 agricultural experimental units treated with six insecticides | Beall, G. (1942). The transformation of data from entomological field experiments. Biometrika 32, 243-262; R's datasets::InsectSprays. | Published 1942 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |

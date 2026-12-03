@@ -450,7 +450,7 @@ def _say_rows_averaged(table, n):
     from .._core import _NOTES, chart_note
 
     keys = [k for k in (n["x"], n["colour"]) if k is not None]
-    rows = table.dropna(subset=[n["y"]]).groupby(keys, sort=False, dropna=True).size()
+    rows = table.dropna(subset=[n["y"]]).groupby(keys, sort=False, dropna=True, observed=True).size()
     if not len(rows):
         return
     low, high = int(rows.min()), int(rows.max())

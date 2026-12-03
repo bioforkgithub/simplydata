@@ -191,8 +191,9 @@ def test_a_log_x_axis_that_starts_at_zero_gives_a_note_not_a_matplotlib_warning(
 
 
 # ---------------------------------------------------------------- 3. D1: the chain reminder names both ways back
-CHAIN_NOTE = ("(The table was changed: table.undo() takes back this line; to keep the original, start the chain with "
-              "table.make_copy().)")
+CHAIN_NOTE = ("(The table was changed: table.undo() takes back this line. To keep the original, start the chain with "
+              "table.make_copy(); if you only want to step back, undo() is lighter, because it needs no second copy of "
+              "the table.)")
 
 
 def test_a_chain_that_changed_its_table_says_both_ways_to_keep_the_original(capsys):

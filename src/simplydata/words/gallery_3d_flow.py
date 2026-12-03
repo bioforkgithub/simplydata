@@ -1762,11 +1762,25 @@ class Gallery56Words:
         if not isinstance(through_zero, bool):
             raise SimplydataError(f".use_log_scale_z() needs through_zero=True or through_zero=False, not "
                                   f"{through_zero!r}.")
+        self._steps = [s for s in self._steps if s.name != "scale_z"]  # one scale for an axis (use_scale_z)
         self._replace("log_scale_z", "setup", _set_log_z, through_zero=through_zero)
         if through_zero:
             self._steps = [s for s in self._steps if s.name != "log_scale_z_check"]
             return self
         return self._replace("log_scale_z_check", "axes", _check_log_z)
+
+    @friendly
+    def use_scale_z(self: _Same, scale) -> _Same:
+        """Another scale on the z-axis (the height) of a 3D chart: "even", "square root", "logit" or "asinh".
+        chart.use_scale_z("even") (with chart.draw_dots_3d(x="hours", y="height", z="marks") on
+        sdata.get_example("marks"))
+
+        The z-axis sibling of use_scale_x and use_scale_y, with the same scales: "even" is the ordinary, evenly
+        spaced scale and takes back use_log_scale_z() or another scale ("linear", matplotlib's name, works too);
+        "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1; "asinh" is like a
+        log scale that also shows 0 and numbers below it (matplotlib Axes3D.set_zscale). Pictures only.
+        """
+        return self._scale_word("z", scale)
 
     @friendly
     def draw_triangles_between_points(self: _Same, x=None, y=None, triangles_from=None, colour=None,

@@ -26,8 +26,11 @@ UNDO_HINT = "The table was changed (table.undo() takes it back)."
 # said once per line of code when a chain changed the table it started from (owner's refinement of D3, 2026-11-30,
 # and decision D1, 2026-12-01: words keep changing the table in place, and the note names both ways to keep the
 # original, with code to copy)
-UNDO_HINT_LINE = ("(The table was changed: table.undo() takes back this line; to keep the original, start the chain "
-                  "with table.make_copy().)")
+# owner, 2026-12-03: the chain note also says undo() is the lighter way (it keeps the frames from before each step, up
+# to HISTORY_LIMIT; make_copy() makes a whole second copy of the table)
+UNDO_HINT_LINE = ("(The table was changed: table.undo() takes back this line. To keep the original, start the chain "
+                  "with table.make_copy(); if you only want to step back, undo() is lighter, because it needs no "
+                  "second copy of the table.)")
 
 _OPS = {ast.Gt: "is above", ast.Lt: "is below", ast.GtE: "is at least", ast.LtE: "is at most", ast.Eq: "is",
         ast.NotEq: "is not", ast.In: "is one of", ast.NotIn: "is not one of"}
