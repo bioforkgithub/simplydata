@@ -259,6 +259,15 @@ tests/test_statsmodels_checks.py.
 - `check_steady_over_time(["price_a", "price_b"], sorted_by="day", for_each_group_in="region")`: the Engle-Granger
   test (statsmodels coint) for each group, one row per group with the group column first, as the one-column form.
 
+- `explain(..., outcome="yes or no", link="cauchit", robust_errors=True)` (and "log-log", "log of one minus", and
+  "negative binomial" on counts that vary a lot): statsmodels GLM's own sandwich, `cov_type="HC0"`, and
+  `robust_errors="school"` `cov_type="cluster"`; `interval=90` gives the intervals at that level (`conf_int(alpha=)`).
+  statsmodels builds the sandwich on the observed Hessian, R `sandwich::vcovHC` on the expected information, so for
+  these links the two differ a little (the meat is the same). Before, robust_errors= was refused with these links.
+  `interval_by="profile"` stays refused and says why: statsmodels GLM has Wald intervals only.
+- `explain(..., split_gap_between="breakfast", interval=90)` stays refused, and now says why: statsmodels
+  `OaxacaBlinder.two_fold(std=True)` gives bootstrap standard errors only, not an interval at a level.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and

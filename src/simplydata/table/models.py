@@ -1656,7 +1656,17 @@ class ModelWords:
         if fit.get("robust") and kind != "riskratio":
             sandwich, column, groups = fit.get("robust_how", ("HC3", None, None))
             tests_words = "t-tests" if kind == "lm" else "z-tests"
-            if sandwich in ("HAC", "two-way", "hac-panel"):
+            if fit.get("robust_statsmodels"):  # the batch 4 links: statsmodels GLM's own sandwich
+                level = f'{model.get("level", 95):g} % intervals'
+                if sandwich == "cluster":
+                    print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be '
+                          f'alike ({groups} groups; statsmodels GLM fit(cov_type="cluster"), the sandwich with its '
+                          f"small-sample correction): z-tests and {level}. The effects themselves do not change.")
+                else:
+                    print('Instead of the usual standard errors: robust (sandwich) errors, statsmodels GLM fit(cov_type='
+                          '"HC0"), the sandwich statsmodels has for a GLM (asked for HC1, HC2 or HC3 it gives these same '
+                          f"numbers): z-tests and {level}. The effects themselves do not change.")
+            elif sandwich in ("HAC", "two-way", "hac-panel"):
                 for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag")):
                     print(line)
             elif sandwich == "cluster":
@@ -2072,7 +2082,8 @@ class ModelWords:
           table = sdata.get_example("school")
           table.explain("days_absent", using=["hours"], outcome="counts with any spread")
         link= (experts) also takes "cauchit", "log-log" and "log of one minus" for yes or no (statsmodels links
-        Cauchy, LogLog, LogC) and "negative binomial" for counts that vary a lot. matched_by="set" also works with
+        Cauchy, LogLog, LogC) and "negative binomial" for counts that vary a lot; with these, robust_errors=True is
+        statsmodels GLM's sandwich cov_type="HC0" and a column cov_type="cluster". matched_by="set" also works with
         outcome="counts" (conditional Poisson, statsmodels ConditionalPoisson) and outcome="groups" (conditional
         multinomial logit, statsmodels ConditionalMNLogit).
         """
@@ -2117,6 +2128,14 @@ class ModelWords:
             if given and split_gap_between is None:
                 raise SimplydataError(f"{what} from using= and interval= alone; leave out {', '.join(given)}.\n"
                                       "For example, " + _call_example(column, using))
+            if "interval=" in given:
+                # coordinator's step 0 (b), 2026-12-03: the parent has no interval at a level, so the refusal stays
+                raise SimplydataError(
+                    f"{what} with no interval: the parent, statsmodels OaxacaBlinder.two_fold(std=True), gives only "
+                    "bootstrap standard errors (the spread of the resampled parts after trimming their outer ends, its "
+                    "conf=0.99), not an interval at a level you choose, so leave out "
+                    f"{', '.join(given)}.\nFor example, "
+                    + _call_example(column, using, split_gap_between=split_gap_between))
             if given:
                 raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.\nFor example, "
                                       + _call_example(column, using, split_gap_between=split_gap_between))
@@ -2341,6 +2360,16 @@ class ModelWords:
             # statsmodels batch 2 (approved 2026-12-03, 2.8 and 2.9): statsmodels OLS or WLS cov_type=, least squares
             raise SimplydataError(f"robust_errors={robust_errors!r} works with outcome=\"numbers\" (statsmodels OLS) "
                                   "for now; robust_errors=True or a column works with the other outcomes.")
+        if robust and link in BATCH4_LINKS:
+            # coordinator's decision 2026-12-03: the batch 4 links take statsmodels GLM's own sandwiches, HC0 (True)
+            # and cluster; asked for HC1, HC2 or HC3 statsmodels GLM gives the HC0 numbers, so those stop
+            if robust_errors is True:
+                robust_how = ("HC0", None)
+            elif robust_how[0] in ("HC1", "HC2", "HC3"):
+                raise SimplydataError(
+                    f'robust_errors="{robust_errors}" with link="{link}": the parent, statsmodels GLM, has only the HC0 '
+                    "sandwich for a GLM (asked for HC1, HC2 or HC3 it gives the HC0 numbers), so simplydata gives HC0.\n"
+                    "For example, " + _call_example(column, using, outcome=outcome, link=link, robust_errors=True))
         if outcome in MORE_OUTCOMES:
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
@@ -2584,9 +2613,16 @@ class ModelWords:
                 refuse('p_value_by="likelihood ratio" cannot be used with multiple imputation, curve_for=, '
                        "robust_errors= or table_of_tests= yet.")
         # ---- the links of statsmodels batch 4 (4.3)
-        if link in BATCH4_LINKS and (grouped_by is not None or robust or interval == "profile"):
-            refuse(f'link="{link}" cannot be used with grouped_by=, robust_errors= or interval_by="profile" yet: those '
-                   "refit the model in R or by GEE, which do not take this link here.")
+        # robust_errors= and interval= work with them (coordinator's decision 2026-12-03): statsmodels GLM
+        # fit(cov_type="HC0" | "cluster") and conf_int(alpha=); see _make_robust
+        if link in BATCH4_LINKS and grouped_by is not None:
+            refuse(f'link="{link}" cannot be used with grouped_by= yet: a model with groups is refitted in R (lme4) or '
+                   "by GEE, which do not take this link here.")
+        if link in BATCH4_LINKS and interval == "profile":
+            refuse(f'link="{link}" cannot be used with interval_by="profile": the parent, statsmodels GLM, gives Wald '
+                   "intervals only (its conf_int() has no profile likelihood), and simplydata's profile intervals refit "
+                   "the model in R, which is not done for this link. interval=90 sets the level of the Wald "
+                   f'intervals, for example table.explain(..., outcome="{outcome}", link="{link}", interval=90).')
         # ---- matched_by=
         if matched_by is not None:
             if outcome not in ("yes or no", "counts", "groups"):
@@ -3161,7 +3197,19 @@ class ModelWords:
             if found < 2:
                 raise SimplydataError(f'robust_errors="{column}" needs at least 2 groups in "{column}"; the rows used '
                                       f"have {found}.")
-        if model["kind"] == "lm":
+        if fit.get("link") in BATCH4_LINKS:
+            # coordinator's decision 2026-12-03: the parent is statsmodels GLM, refitted with its own sandwich,
+            # cov_type="HC0" or "cluster" (with statsmodels' small-sample correction)
+            options = ({"cov_type": "cluster", "cov_kwds": {"groups": np.unique(groups.astype(str),
+                                                                                 return_inverse=True)[1]}}
+                       if kind == "cluster" else {"cov_type": "HC0"})
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                with np.errstate(all="ignore"):
+                    result = fit["result"].model.fit(method="IRLS", tol=1e-10, maxiter=50, **options)
+            fit["cov"] = np.asarray(result.cov_params())
+            fit["robust_statsmodels"] = True
+        elif model["kind"] == "lm":
             if kind == "cluster":
                 codes = np.unique(groups.astype(str), return_inverse=True)[1]
                 result = _least_squares_model(model).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
