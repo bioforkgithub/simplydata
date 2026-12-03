@@ -1633,7 +1633,9 @@ BASIS["table.explain crossed_with="] = _b(
 BASIS["table.explain effects="] = _b(
     "With effects=\"for the whole population\": GEE with exchangeable correlation and robust (sandwich) standard "
     "errors, as R geepack::geeglm().",
-    "within_groups=\"in time order\" (AR-1) or \"independent\"; leave effects= out for a mixed model.",
+    "within_groups=\"in time order\" (AR-1), \"independent\", \"each pair its own\" (unstructured) or \"by gap in time\" "
+    "(stationary, up to rows_back= rows); grouped_by= with two columns for groups inside groups (nested); "
+    "outcome=\"ordered groups\" for ordinal GEE (global odds ratio); leave effects= out for a mixed model.",
     "GEE answers questions about the population average, mixed models about a typical group (Liang & Zeger 1986; "
     "Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl & DeRouen 2001 give a "
     "bias-corrected estimator, which simplydata does not yet offer.",
