@@ -1044,6 +1044,16 @@ class StatTestWords:
                 f'test_method="{test_method}" compares exactly 2 groups, but "{for_each_group_in}" has {k}.\n'
                 f'Use test_method="{other}" for all groups at once, or table.compare_each_pair_of("{column}", for_each_group_in="{for_each_group_in}").'
             )
+        if same_within is not None and k >= 3:  # statsmodels batch 6 (approved by Manish 2026-12-03, 6.4): Wellek
+            if test_method not in ("welch anova", "anova") or p_value_by != "formula":
+                raise SimplydataError("same_within= with 3 or more groups is Wellek's equivalence test of the averages "
+                                      "(Welch's ANOVA, or test_method=\"anova\"); leave out based_on= and p_value_by=.\n"
+                                      f'For example, table.compare_averages_of("{column}", for_each_group_in='
+                                      f'"{for_each_group_in}", same_within=0.5)')
+            _no_interval(level, "Wellek's equivalence test (statsmodels equivalence_oneway) gives a p-value, not an "
+                                "interval")
+            return self._several_same_within(step, column, for_each_group_in, groups, same_within,
+                                             "equal" if test_method == "anova" else "unequal")
         if same_within is not None:
             if k != 2 or test_method not in ("welch",) or p_value_by != "formula":
                 raise SimplydataError("same_within= compares the averages of 2 groups (Welch); leave out test_method=, "
@@ -2017,7 +2027,7 @@ class StatTestWords:
     # ------------------------------------------------------------------ compare_spreads_of
     @friendly(renamed={"test": "test_method", "for_each": "for_each_group_in"})
     def compare_spreads_of(self: _Same, column=None, for_each_group_in=None, test_method="levene", interval=95, sides=2,
-                           higher=None, lower=None, alternative=None, against=None) -> _Same:
+                           higher=None, lower=None, alternative=None, against=None, same_within=None) -> _Same:
         """Do the groups really differ in how spread out their values are?
 
         table = sdata.get_example("marks")
@@ -2055,6 +2065,10 @@ class StatTestWords:
         sides=1 with higher="B" (B more spread out) or lower= (as on compare_averages_of) asks a one-sided question
         with the 2-group tests whose parent has one: test_method="f" (R var.test(alternative =)), "ansari" and
         "mood" (SciPy alternative=). Levene, Bartlett, Fligner-Killeen and O'Brien look either way and stop.
+        same_within=0.5 asks whether the groups are equally spread out within a margin (statsmodels batch 6): Wellek's
+        equivalence test of the spreads, statsmodels equivalence_scale_oneway with its defaults (the distance of each
+        value from its group's median, Brown-Forsythe's ANOVA). The margin is Wellek's psi of those distances, in
+        standard deviations (0.25 strict, 0.5 liberal), turned into statsmodels' Cohen's f squared by wellek_to_f2.
         """
         step = "compare_spreads_of"
         if isinstance(column, (list, tuple)) and against is not None:  # statsmodels batch 5, 5.6
@@ -2072,6 +2086,19 @@ class StatTestWords:
         if against is not None:
             raise SimplydataError('against= goes with a list of columns, whose covariance matrix it tests: '
                                   'table.compare_spreads_of(["x1", "x2", "x3"], against="no links").')
+        if same_within is not None:  # statsmodels batch 6 (approved by Manish 2026-12-03, 6.4)
+            example = f'table.compare_spreads_of("{column}", for_each_group_in="{for_each_group_in}", same_within=0.5)'
+            given = [name for name, value, default in (
+                ("test_method=", _plain_name(test_method), "levene"), ("interval=", interval, 95), ("sides=", sides, 2),
+                ("higher=", higher, None), ("lower=", lower, None), ("alternative=", alternative, None))
+                if value != default]
+            if given or isinstance(column, (list, tuple)):
+                raise SimplydataError("same_within= is Wellek's equivalence test of the spreads of one column "
+                                      "(statsmodels equivalence_scale_oneway, which gives a p-value and no interval); "
+                                      f"leave out {_list_words(given) if given else 'the list of columns'}.\n"
+                                      f"For example, {example}")
+            groups = self._groups(step, column, for_each_group_in, example)
+            return self._several_same_within(step, column, for_each_group_in, groups, same_within, "bf", spreads=True)
         if isinstance(column, (list, tuple)) and for_each_group_in is None:
             raise SimplydataError("A list of columns compares their spreads for each group (Box's M, with "
                                   "for_each_group_in=) or tests their covariance matrix (with against=):\n"
@@ -2233,6 +2260,49 @@ class StatTestWords:
         return self._result_table(row)
 
     # ------------------------------------------------------------------ same_within= (equivalence)
+    def _several_same_within(self, step, column, for_each_group_in, groups, same_within, use_var, spreads=False):
+        """same_within= with several groups (statsmodels batch 6, 6.4): Wellek's equivalence test of the averages
+        (statsmodels equivalence_oneway) or, spreads=True, of the spreads (equivalence_scale_oneway)."""
+        from ..power_statsmodels import WELLEK_NOTE, wellek_margin
+        from .equivalence import say_several, several
+
+        word = "compare_spreads_of" if spreads else "compare_averages_of"
+        example = f'table.{word}("{column}", for_each_group_in="{for_each_group_in}", same_within=0.5)'
+        psi = wellek_margin(step, same_within, example, "with compare_spreads_of" if spreads else
+                            "with 3 or more groups")
+        names = [g[0] for g in groups]
+        arrays = [np.asarray(g[1], dtype=float) for g in groups]
+        result = several(arrays, psi, use_var, spreads)
+        if spreads:
+            sds = _list_words(f"{_num(float(np.std(a, ddof=1)))} in {n}" for n, a in zip(names, arrays))
+            print(f'The standard deviation of "{column}" is {sds}.')
+            what = "spreads"
+            method = ("statsmodels equivalence_scale_oneway() with its defaults: the distance of each value from its "
+                      "group's median, compared by Brown-Forsythe's ANOVA; the margin turned into Cohen's f squared by "
+                      "statsmodels wellek_to_f2()")
+        else:
+            averages = _list_words(f"{_num(float(a.mean()))} in {n}" for n, a in zip(names, arrays))
+            print(f'The average "{column}" is {averages}.')
+            what = "averages"
+            anova = "Welch's ANOVA" if use_var == "unequal" else "the usual ANOVA"
+            method = f'statsmodels equivalence_oneway(use_var="{use_var}", margin_type="wellek"), on {anova}'
+        lines, verdict = say_several(result, psi, what, method)
+        note = WELLEK_NOTE if not spreads else (
+            "Note: same_within= is Wellek's psi of the distances of the values from their group's median, in standard "
+            "deviations of those distances (Wellek 2010 calls 0.25 strict and 0.5 liberal); statsmodels reports the "
+            "effect as Cohen's f squared, and takes the margin as psi squared over the number of groups (wellek_to_f2).")
+        for line in lines + [note]:
+            print(line)
+        df1, df2 = (float(v) for v in result.df)
+        row = {"test": f"equivalence test of several {what} (Wellek)",
+               "what it compares": f'the {what} of "{column}" in each "{for_each_group_in}" ({", ".join(map(str, names))})'
+                                   f", against the margin psi = {psi:g}",
+               "statistic name": "F", "statistic": float(result.statistic), "degrees of freedom 1": df1,
+               "degrees of freedom 2": df2, "p-value": float(result.pvalue),
+               "effect size name": result.type_effectsize.replace("_", " "), "effect size": float(result.effectsize),
+               "margin": psi, "answer": verdict}
+        return self._result_table(row)
+
     def _same_within(self, step, kind, data, same_within, up, first, second, method, r_call, extra=None,
                      claim=None):
         """Equivalence (TOST) or, with not_lower= / not_higher=, non-inferiority. first and second name the two
@@ -3447,7 +3517,7 @@ class StatTestWords:
 
     @friendly(renamed={"method": "interval_by"})
     def compare_percent_to(self: _Same, column=None, value=None, percent=None, sides=2, higher=None, lower=None,
-                           alternative=None, interval_by="exact") -> _Same:
+                           alternative=None, interval_by="exact", same_within=None, p_value_by="exact") -> _Same:
         """Is the percent of rows with one value really different from a percent you choose?
 
         table = sdata.get_example("school")
@@ -3463,10 +3533,19 @@ class StatTestWords:
         interval_by= chooses the 95 % interval of the percent: "exact" (Clopper-Pearson, the default),
         "wilson" (Wilson score, SciPy) or "agresti-coull" (statsmodels proportion_confint), each as
         R DescTools::BinomCI(); the test stays the exact binomial test.
+        p_value_by="formula" gives the z-test instead (statsmodels proportions_ztest, with the variance at percent=, as
+        R prop.test(x, n, p, correct = FALSE)); "exact" is the default (as on compare_risks).
+        same_within=10 asks whether the percent is the same as percent= within 10 percentage points (or [-5, 10]):
+        two one-sided exact binomial tests (statsmodels binom_tost), with the 90 % exact interval that goes with them;
+        with p_value_by="formula" two one-sided z-tests (statsmodels proportions_ztost, the variance at each margin),
+        with the 90 % Wilson interval. The answer is one of three: the same within the margin, different, or the data
+        cannot tell.
         """
         step = "compare_percent_to"
         from .summaries import PERCENT_METHODS, _percent_method
 
+        if p_value_by not in ("exact", "formula"):
+            raise choice_error(step, "p_value_by", p_value_by, ["exact", "formula"])
         method = _percent_method(step, interval_by)
         example = ('with sdata.get_example("school"): table.compare_percent_to("passed", value="yes", percent=50)')
         if not _is_number(percent) or not math.isfinite(percent):
@@ -3486,8 +3565,17 @@ class StatTestWords:
                         'higher="percent")')
         alt, up = _direction(step, sides, higher, lower, alternative, {"percent": "greater", "_given": "less"},
                              side_example)
+        if same_within is not None:  # statsmodels batch 6 (approved by Manish 2026-12-03, 6.1)
+            return self._percent_same_within(step, column, value, percent, hits, n, same_within, p_value_by, up,
+                                             interval_by)
         result = stats.binomtest(hits, n, percent / 100.0, alternative=alt)
         p = float(result.pvalue)
+        if p_value_by == "formula":  # statsmodels batch 6, 6.1: the z-test, the variance at percent= (the score test)
+            from statsmodels.stats.proportion import proportions_ztest
+
+            z, p = proportions_ztest(hits, n, value=percent / 100.0, prop_var=percent / 100.0,
+                                     alternative={"greater": "larger", "less": "smaller"}.get(alt, "two-sided"))
+            z, p = float(z), float(p)
         if method == "agresti-coull":
             if up is not None:
                 raise SimplydataError('interval_by="agresti-coull" gives a two-sided interval only; with sides=1 use '
@@ -3505,6 +3593,8 @@ class StatTestWords:
         what = f'the percent of rows where "{column}" is "{label}", against {percent:g} %'
         row = {"test": "exact binomial test", "what it compares": what,
                "statistic name": f'rows where "{column}" is "{label}"', "statistic": float(hits), "p-value": p,
+               **({"test": "z-test of one percent", "statistic name": "z", "statistic": z}
+                  if p_value_by == "formula" else {}),
                "effect size name": "difference between the shares on the arcsine scale (Cohen's h)",
                "effect size": h, "percent": share * 100, "percent 95 % CI low": float(low) * 100,
                "percent 95 % CI high": float(high) * 100, "matching rows": hits, "rows": n}
@@ -3519,11 +3609,56 @@ class StatTestWords:
                 f"a percent above {percent:g} %" if up == "percent" else f"a percent below {percent:g} %",
                 "a percent on the other side")
         print(_p_sentence(p, if_none, "a difference this big or bigger", f"that the percent is {percent:g} %"))
-        print(f"Test: exact binomial test, as R binom.test({hits}, {n}, p = {percent / 100:g}"
-              + ("" if up is None else f', alternative = "{alt}"') + "); the 95 % CI is the "
-              f"{PERCENT_METHODS[method][0]}.{chosen_by}{side_words}")
+        if p_value_by == "formula":
+            print(f"Test: z-test of one percent (z = {_num(z)}), statsmodels proportions_ztest() with the variance at "
+                  f"{percent:g} %, as R prop.test({hits}, {n}, p = {percent / 100:g}, correct = FALSE"
+                  + ("" if up is None else f', alternative = "{alt}"') + "); the 95 % CI is the "
+                  f"{PERCENT_METHODS[method][0]}.{chosen_by}{side_words}")
+        else:
+            print(f"Test: exact binomial test, as R binom.test({hits}, {n}, p = {percent / 100:g}"
+                  + ("" if up is None else f', alternative = "{alt}"') + "); the 95 % CI is the "
+                  f"{PERCENT_METHODS[method][0]}.{chosen_by}{side_words}")
         if percent < 1:
             print(f"Note: percent={percent:g} means {percent:g} %. For a half write percent=50.")
+        return self._result_table(row)
+
+    def _percent_same_within(self, step, column, value, percent, hits, n, same_within, p_value_by, up, interval_by):
+        """compare_percent_to(same_within=) (statsmodels batch 6, 6.1): statsmodels binom_tost or proportions_ztost,
+        the margin in percentage points around percent=; worded as the other same_within= words (equivalence.say)."""
+        from .equivalence import margin, percent_tost, say
+
+        example = f'table.compare_percent_to("{column}", value={value!r}, percent={percent:g}, same_within=10)'
+        if up is not None:
+            raise SimplydataError("same_within= on compare_percent_to asks whether the percent is the same within the "
+                                  "margin, both ways (two one-sided tests); leave out sides=, higher= and lower=.\n"
+                                  f"For example, {example}")
+        if interval_by != "exact":
+            raise SimplydataError("same_within= is judged by the interval that goes with its tests (the 90 % exact "
+                                  "interval, or the 90 % Wilson interval with p_value_by=\"formula\"), so leave out "
+                                  f"interval_by=.\nFor example, {example}")
+        low, high = margin(step, same_within)
+        if not (0 < percent + low and percent + high < 100):
+            raise SimplydataError(f"same_within= reaches outside 0 to 100 %: {percent:g} % {low:+g} to {high:+g} "
+                                  f"percentage points is {percent + low:g} % to {percent + high:g} %. Give a smaller "
+                                  f"margin.\nFor example, {example}")
+        result = percent_tost(hits, n, percent, low, high, p_value_by)
+        label = _say_label(value)
+        names = f'the percent where "{column}" is "{label}" and {percent:g} %'
+        how = ("exact binomial tests, statsmodels binom_tost(), as two R binom.test() with alternative = \"greater\" "
+               "and \"less\" at the margins" if p_value_by == "exact" else
+               "z-tests with the variance at each margin, statsmodels proportions_ztost(prop_var=\"limits\"), as two R "
+               "prop.test(correct = FALSE) at the margins; the intervals are Wilson's")
+        print(f'"{column}" is "{label}" in {hits / n * 100:.1f} % of the rows ({hits} of {n}), against {percent:g} %.')
+        lines, verdict = say(result, low, high, "percentage points", names, how,
+                             f"the percent were truly outside {percent + low:g} % to {percent + high:g} %")
+        for line in lines:
+            print(line)
+        row = {"test": f"two one-sided tests (TOST, {'exact binomial' if p_value_by == 'exact' else 'z'})",
+               "what it compares": f"{names}, against the margin {low:g} to {high:g} percentage points",
+               "difference": result["difference"], "difference 90 % CI low": result["ci90"][0],
+               "difference 90 % CI high": result["ci90"][1], "p-value against the low margin": result["p_low"],
+               "p-value against the high margin": result["p_high"], "p-value": result["p"], "margin low": low,
+               "margin high": high, "answer": verdict, "percent": hits / n * 100, "matching rows": hits, "rows": n}
         return self._result_table(row)
 
     @staticmethod
