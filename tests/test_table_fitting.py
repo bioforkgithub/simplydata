@@ -400,7 +400,9 @@ def test_add_predicted_column_using_a_fit_result(engine, capsys):
 
 @pytest.mark.parametrize("call, message", [
     (lambda t: t.add_predicted_column("population", using=["year"], start={"a": 1}), "start= is for a formula"),
-    (lambda t: t.add_predicted_column(GROWTH, outcome="counts"), "outcome= and grouped_by= are for a model"),
+    (lambda t: t.add_predicted_column(GROWTH, outcome="counts"),
+     r"outcome=, grouped_by= and effects= are for a model from explain\(\); a formula is fitted by nonlinear least "
+     r"squares, as table\.fit_formula\(\)"),
     (lambda t: t.add_predicted_column(GROWTH, using=t.fit_formula("population = a * year + b")),
      "using= has no column for 'b'|not of"),
     (lambda t: t.add_predicted_column(GROWTH, using=["year"]), "takes the result of table.fit_formula"),
