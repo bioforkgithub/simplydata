@@ -4559,6 +4559,13 @@ _STATSMODELS_BATCH_2_TABLE = [
     ('table.explain("forest", using=["population"], robust_errors=["country", "year"]) gives two-way cluster-robust '
      "errors (statsmodels cov_type=\"cluster\" with two columns, R sandwich::vcovCL(cluster = ~country + year))",
      "cov_cluster_2groups"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j") runs the J test of two '
+     "non-nested models both ways (statsmodels compare_j, R lmtest::jtest())", "compare_j jtest"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="cox") runs the Cox test of two '
+     "non-nested models both ways (statsmodels compare_cox, R lmtest::coxtest())", "compare_cox coxtest"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="combined model") tests each '
+     "model against one with the columns of both (statsmodels compare_encompassing, R lmtest::encomptest())",
+     "compare_encompassing encomptest"),
 ]
 
 _STATSMODELS_STATS = [

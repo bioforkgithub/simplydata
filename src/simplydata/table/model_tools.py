@@ -37,6 +37,11 @@ from .stat_tests import _label, _num, _skipped_note, _whole
 from .summaries import _p_clause, _p_shown
 
 HELP_NONE = "the extra columns truly did not help"  # compare_models: the p-value sentence (W2)
+# compare_models(test_method=) for models where neither holds all the columns of the other (statsmodels batch 2, 2.10):
+# value -> (name in sentences, statistic name, statsmodels function)
+NON_NESTED = {"j": ("J test", "t", "compare_j"), "cox": ("Cox test", "z", "compare_cox"),
+              "combined model": ("Combined-model test", "F", "compare_encompassing")}
+NON_NESTED_SPELLINGS = {"j test": "j", "encompassing": "combined model"}
 
 # every outcome of explain(); emmeans follows each of their models
 AVERAGE_OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot",
@@ -586,6 +591,43 @@ class ModelToolWords:
             return page
         return self._check_numbers_table(page._check_numbers)
 
+    @staticmethod
+    def _non_nested_tests(first, second, value):
+        """compare_models(test_method=) for non-nested models: statsmodels compare_j, compare_cox or
+        compare_encompassing, run both ways as R lmtest jtest(), coxtest() and encomptest() give them (statsmodels
+        batch 2, 2.10). The first row asks whether the against= model adds to the using= model (the using= model
+        is right if not), the second the other way round."""
+        from statsmodels.regression.linear_model import OLS
+        from statsmodels.stats import diagnostic
+
+        name, statistic_name, function = NON_NESTED[value]
+        using = OLS(first["y"], first["X"]).fit()
+        against = OLS(second["y"], second["X"]).fit()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            if value == "j":  # statsmodels compare_j(x, z) adds the fitted values of x to the model z
+                found = [diagnostic.compare_j(against, using, result_object=True)[:2] + (math.nan,),
+                         diagnostic.compare_j(using, against, result_object=True)[:2] + (math.nan,)]
+            elif value == "cox":  # statsmodels compare_cox(x, z) asks whether the model x is right
+                found = [diagnostic.compare_cox(using, against, result_object=True)[:2] + (math.nan,),
+                         diagnostic.compare_cox(against, using, result_object=True)[:2] + (math.nan,)]
+            else:  # one row per model: "x" is the using= model against the model with both sets of columns
+                frame = diagnostic.compare_encompassing(using, against)
+                found = [tuple(float(v) for v in frame.iloc[i, :3]) for i in range(2)]
+        rows = []
+        for (statistic, p, df), (one, other) in zip(found, (("against=", "using="), ("using=", "against="))):
+            question = f"does the {one} model add to the {other} model?"
+            p, statistic = float(p), float(statistic)
+            shown = f"{statistic_name} = {_num(statistic)}" + (f", df = {_whole(df)}" if not math.isnan(df) else "")
+            print(f"{name}: {question} ({shown}): "
+                  f"{_p_clause(p, f'the {other} model were enough')}.")
+            rows.append({"term": f"{name}: {question}", "statistic name": statistic_name, "statistic": statistic,
+                         "degrees of freedom": float(df), "p-value": p})
+        r_name = {"j": "jtest", "cox": "coxtest"}.get(value, "encomptest")
+        print(f"Method: statsmodels {function}, both ways, as R lmtest::{r_name}(). If both p-values are small, "
+              "neither model is enough; if neither is, the data cannot choose between them.")
+        return rows
+
     def _check_numbers_table(self, found):
         """check_model_of(..., show="numbers"): the numbers the check printed, as a table (the pictures are left
         out). One row per number: the variance inflation factors, the tests of equal spread (least squares), the
@@ -937,7 +979,7 @@ class ModelToolWords:
 
     @friendly
     def compare_models(self, column=None, using=None, against=None, outcome="numbers", grouped_by=None,
-                       in_order=None, check_on_left_out_rows=False, with_seed=1):
+                       in_order=None, check_on_left_out_rows=False, with_seed=1, test_method=None):
         """Does a bigger model explain the column better than a smaller one?
 
         table = sdata.get_example("school")
@@ -956,6 +998,12 @@ class ModelToolWords:
         AICcmodavg::aictab(). check_on_left_out_rows=True checks each model on rows it did not see:
         the rows are split into 10 parts at random (with_seed=1), each left out once and predicted
         by a model fitted to the rest, R boot::cv.glm(K = 10) (needs R).
+        When neither model holds every column of the other (non-nested models), test_method= tests them
+        (outcome="numbers"): "j" (the Davidson-MacKinnon J test, statsmodels compare_j), "cox" (the Cox test,
+        compare_cox) or "combined model" (does a model with the columns of both do better? statsmodels
+        compare_encompassing), each as R lmtest jtest(), coxtest() and encomptest(). Each test is run both ways:
+        does the against= model add to the using= model, and does the using= model add to the against= model.
+          table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j")
         """
         from scipy import stats
         import statsmodels.tools.eval_measures as measures
@@ -966,6 +1014,17 @@ class ModelToolWords:
         self._check_kind(step, outcome, AVERAGE_OUTCOMES)
         # S3a-3 (checking and comparing): several models (AICc) and checks on left-out rows (checking_more.py)
         many = isinstance(using, (list, tuple)) and bool(using) and all(isinstance(u, (list, tuple)) for u in using)
+        if test_method is not None:
+            if not isinstance(test_method, str):
+                raise SimplydataError(f'test_method= on compare_models() is one of "j", "cox" or "combined model", '
+                                      f"not {test_method!r}.")
+            test_method = NON_NESTED_SPELLINGS.get(test_method.strip().lower(), test_method.strip().lower())
+            self._check_choice(step, "test_method", test_method, tuple(NON_NESTED))
+            if many or check_on_left_out_rows is not False or grouped_by is not None or outcome != "numbers":
+                raise SimplydataError('test_method= tests two non-nested models of outcome="numbers" (least squares), '
+                                      "given as using= and against=, without grouped_by= or check_on_left_out_rows=. "
+                                      'For example, table.compare_models("marks", using=["hours"], against=["sleep"], '
+                                      'test_method="j")')
         if many or check_on_left_out_rows is not False:
             from .checking_more import compare_many
 
@@ -1037,9 +1096,21 @@ class ModelToolWords:
             print("Quasi-Poisson has no likelihood, so there is no AIC or BIC (as R); the F test below compares the "
                   "models.")
         aic_words = "AIC and BIC as R AIC() and BIC()" if models[0][2] is not None else "no AIC (as R)"
+        if not nested and test_method is not None:
+            rows += self._non_nested_tests(models[0][0], models[1][0], test_method)
+            print(f"Method: both models fitted as {model_call(models[0][0], models[0][1], grouped_by)} and the other; "
+                  f"{aic_words}.")
+            return self._rows_table(rows)
+        if test_method is not None:
+            raise SimplydataError("test_method= tests models where neither holds every column of the other; here one "
+                                  "model holds every column of the other, so leave out test_method= for the F test "
+                                  "or likelihood-ratio test of the extra columns.")
         if not nested:
             print("Note: neither model holds every column of the other, so there is no test between them; compare "
                   "their AIC (smaller is better).")
+            if outcome == "numbers" and grouped_by is None:
+                print('To test them, test_method="j" (J test), "cox" (Cox test) or "combined model" (a model with '
+                      "the columns of both): statsmodels, as R lmtest.")
             print(f"Method: both models fitted as {model_call(models[0][0], models[0][1], grouped_by)} and the other; "
                   f"{aic_words}.")
             return self._rows_table(rows)
