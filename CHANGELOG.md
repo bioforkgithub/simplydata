@@ -260,6 +260,40 @@ from statsmodels, checked against R where R has the same method. Tests: tests/te
 - Not added: the simulated power of Wellek's test (statsmodels `simulate_power_equivalence_oneway` draws exactly four
   groups and is marked experimental); it stays a hand-over, and the formula gives the power for any number of groups.
 
+### Added: statsmodels batch 7, approved by Manish on 2026-12-03
+
+GEE working correlations and ordinal GEE (design_evidence_private/statsmodels_names_2026-12-02.md, batch 7). Each
+result comes from statsmodels, checked against R where an R package simplydata uses has the same method. Tests:
+tests/test_statsmodels_batch7.py.
+
+- `table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population",
+  within_groups="each pair its own")`: each pair of positions in a group gets its own correlation (statsmodels GEE
+  with `Unstructured()`, `time=` the position of each row in its group, the rows in table order); "unstructured"
+  works too. R geepack's `corstr = "unstructured"` scales every pair by one common variance, statsmodels by the
+  variance of each position, so their numbers differ a little; the printout says so.
+- `within_groups="by gap in time"` with `rows_back=2`: one correlation for each gap between the rows of a group, up
+  to 2 rows apart, 0 beyond (statsmodels `Stationary(max_lag=2, grid=True)`); `rows_back=` is 1 unless given
+  (statsmodels' own default), and the printout says it. "stationary" works too. When the correlations by gap make no
+  valid correlation matrix, a note says so.
+- `grouped_by=["school", "class"]` with `effects="for the whole population"`: GEE with classes inside schools
+  (statsmodels `Nested()`); the printout gives its variance between schools, between classes inside them and within.
+- `outcome="ordered groups"` with `grouped_by=` and `effects="for the whole population"`: ordinal GEE (statsmodels
+  `OrdinalGEE`), the same rows as the ordered groups without groups (odds ratios, then the cut-points on R polr's
+  scale). `within_groups="alike"` (the default) is one global odds ratio for every pair of rows in a group
+  (`GlobalOddsRatio("ordinal")`), `"independent"` is `OrdinalIndependence` (the estimates of R `MASS::polr()`).
+- `sdata.help()` for Unstructured, Stationary, Nested, OrdinalGEE, ordinal_gee, GlobalOddsRatio and
+  OrdinalIndependence names the word; max_lag points to `rows_back=`; Equivalence (classes of pairs you define) stays
+  a hand-over.
+- Not added: `outcome="groups"` with GEE. statsmodels 0.15 `NominalGEE` solves with a derivative that leaves out the
+  links between the groups (`mean_deriv`), so its estimates are not the multinomial ones and its robust standard
+  errors are too small (less than half the right size on geepack's koch data). explain() stops and says so; the
+  hand-over names it.
+
+### Fixed: ordered groups on the fast engine (2026-12-03)
+
+- `table.explain(..., outcome="ordered groups")` on the fast engine (Polars) stopped: the cut-point rows have no
+  statistic name, which became a NaN in a text column. It is now an empty cell, as on the pandas engine.
+
 ### Fixed: the owner's four checks on the statsmodels words of batches 1-5 (2026-12-03)
 
 Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
