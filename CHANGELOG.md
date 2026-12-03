@@ -13,6 +13,9 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
 - `table.compare_shape_to("marks", "normal", test_method="anderson-darling")`: the Anderson-Darling test of a bell
   shape with the average and standard deviation taken from the data (statsmodels `normal_ad`, as R
   `nortest::ad.test()`), for 8 values or more. "anderson" and "ad" are accepted.
+- `table.add_adjusted_p_value_column(test_method="two-stage")`: the two-stage false discovery rate of Benjamini,
+  Krieger and Yekutieli (statsmodels `fdrcorrection_twostage(method="bky")`, at the 0.05 level), in a column called
+  "p-value (two-stage)" unless named. "two-stage benjamini-hochberg" and "bky" are accepted.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

@@ -191,7 +191,12 @@ ADJUST_ALIASES = {"bh": "benjamini-hochberg", "fdr": "benjamini-hochberg", "by":
                   "q-values": "storey", "q-value": "storey", "q values": "storey", "q value": "storey",
                   "qvalue": "storey", "qvalues": "storey", "storey-tibshirani": "storey", "storey tibshirani": "storey",
                   "local false discovery rate": "local fdr", "lfdr": "local fdr", "localfdr": "local fdr",
-                  "local-fdr": "local fdr"}
+                  "local-fdr": "local fdr",
+                  "two-stage benjamini-hochberg": "two-stage", "two stage": "two-stage", "bky": "two-stage",
+                  "two-stage bh": "two-stage", "fdr_tsbky": "two-stage"}
+# statsmodels batch 1 (approved by Manish 2026-12-03, 1.3): the two-stage false discovery rate of Benjamini, Krieger
+# and Yekutieli (2006), statsmodels fdrcorrection_twostage(method="bky"); not in R p.adjust()
+TWO_STAGE = "two-stage"
 # methods that come from R qvalue (Storey & Tibshirani 2003), not from p.adjust()
 STOREY_METHODS = {"storey": "Storey q-value", "local fdr": "local false discovery rate"}
 ADJUST_MEANING = {
@@ -3682,6 +3687,10 @@ class StatTestWords:
         hundreds or thousands of tests, such as genes. test_method="local fdr": each test's own chance of
         being a false discovery (qvalue's $lfdr), in a column called "local false discovery rate"; it
         is not an adjusted p-value. With fewer than 100 p-values pi0 is unstable, and a note says so.
+        test_method="two-stage" ("two-stage benjamini-hochberg" and "bky" accepted): the two-stage false
+        discovery rate of Benjamini, Krieger and Yekutieli (2006), which first estimates how many tests are true
+        nulls and then runs Benjamini-Hochberg with that number (statsmodels fdrcorrection_twostage(method="bky"),
+        at the 0.05 level); it finds a little more than Benjamini-Hochberg when many tests are real findings.
         from_column= is the column of p-values ("p-value" in simplydata result tables).
         Without a name the new column is called, for example, "p-value (Holm)". Empty
         cells stay empty and are not counted, as R p.adjust().
@@ -3692,9 +3701,10 @@ class StatTestWords:
                    'show="each pair") with sdata.get_example("marks"))')
         chosen = _plain_name(test_method)
         chosen = ADJUST_ALIASES.get(chosen, chosen)
-        if chosen not in ADJUST_METHODS and chosen not in STOREY_METHODS:
-            raise choice_error(step, "test_method", test_method, list(ADJUST_METHODS) + list(STOREY_METHODS))
-        label, r_name = ADJUST_METHODS.get(chosen, (STOREY_METHODS.get(chosen), None))
+        if chosen not in ADJUST_METHODS and chosen not in STOREY_METHODS and chosen != TWO_STAGE:
+            raise choice_error(step, "test_method", test_method,
+                               list(ADJUST_METHODS) + [TWO_STAGE] + list(STOREY_METHODS))
+        label, r_name = ADJUST_METHODS.get(chosen, (STOREY_METHODS.get(chosen, chosen), None))
         if not isinstance(from_column, str):
             raise SimplydataError(f"{step}() needs from_column= as one column name in quotes.\nFor example:  {example}")
         self._need_columns(from_column)
@@ -3742,6 +3752,19 @@ class StatTestWords:
             if m < 100:
                 print(f"Note: with fewer than 100 p-values ({m} here), the estimate of pi0 is unstable, so these "
                       'numbers can move a lot; test_method="benjamini-hochberg" does not estimate it.')
+        elif chosen == TWO_STAGE:
+            from statsmodels.stats.multitest import fdrcorrection_twostage
+
+            _, found, nulls, _ = fdrcorrection_twostage(p[given], alpha=0.05, method="bky")
+            adjusted[given] = np.asarray(found, dtype=float)
+            after = int((adjusted[given] < 0.05).sum())
+            print(f'Added "{name}": {m} {tests} from "{from_column}" adjusted with the two-stage method of Benjamini, '
+                  'Krieger and Yekutieli (statsmodels fdrcorrection_twostage(method="bky")): about 5 % of the findings '
+                  "below 0.05 are expected to be false alarms (the false discovery rate), with the number of true "
+                  f"nulls estimated in a first stage ({int(nulls)} of {m}) instead of set to all {m} as in "
+                  f"Benjamini-Hochberg. Below 0.05: {after} of {m} after adjusting ({before} before).")
+            print("The first stage works at the 0.05 level, so these adjusted p-values are meant to be read against "
+                  "0.05.")
         else:
             adjusted[given] = _adjust_p(p[given], chosen)
             after = int((adjusted[given] < 0.05).sum())

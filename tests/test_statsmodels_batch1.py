@@ -62,3 +62,23 @@ def test_1_4_anderson_darling_needs_eight_values_as_r():
     table = sdata.table({"x": [1.0, 2.5, 3.1, 4.7, 5.2, 6.9, 7.3]})
     with pytest.raises(sdata.SimplydataError, match="at least 8"):
         table.compare_shape_to("x", "normal", test_method="anderson-darling")
+
+
+# ---------------------------------------------------------------- 1.3 two-stage false discovery rate
+P_VALUES = [0.0001, 0.0004, 0.0019, 0.0095, 0.0201, 0.0278, 0.0298, 0.0344, 0.0459, 0.3240, 0.4262, 0.5719, 0.6528,
+            0.7590, 1.0, None]
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("spelling", ["two-stage", "Two-stage Benjamini-Hochberg", "bky"])
+def test_1_3_two_stage_adjusted_p_values_are_statsmodels_fdrcorrection_twostage(fast, spelling, capsys):
+    from statsmodels.stats.multitest import fdrcorrection_twostage
+
+    table = sdata.table({"p-value": P_VALUES}, fast=fast)
+    got = table.add_adjusted_p_value_column(test_method=spelling).as_pandas()
+    _, want, nulls, _ = fdrcorrection_twostage(np.array(P_VALUES[:-1], dtype=float), alpha=0.05, method="bky")
+    assert list(got.columns) == ["p-value", "p-value (two-stage)"]
+    assert got["p-value (two-stage)"][:-1].tolist() == pytest.approx(list(want), rel=1e-15)
+    assert pd.isna(got["p-value (two-stage)"].iloc[-1])
+    said = capsys.readouterr().out
+    assert "Benjamini, Krieger and Yekutieli" in said and f"({nulls} of 15)" in said
