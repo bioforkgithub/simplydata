@@ -446,6 +446,18 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
             if option == "method" and isinstance(method, str) and method not in ("cohen's h", "z"):
                 where = ('for_test="compare_survival" ("schoenfeld", "freedman"), test_method="cohen' "'" 's h" (two '
                          'percents) or "z" (averages with a known spread)')
+                import difflib
+
+                # statsmodels batch 6 checks: a misspelt value is named, with the call to copy
+                close = difflib.get_close_matches(method.strip().lower(), ["cohen's h", "z", "schoenfeld", "freedman"],
+                                                  n=1, cutoff=0.7)
+                if close:
+                    call = ", ".join(f"{k}={v!r}" for k, v in (("for_test", test), ("percents", percents))
+                                     if v is not None)
+                    raise SimplydataError(
+                        f"test_method={method!r} is not a value of test_method=. Did you mean test_method="
+                        f"{close[0]!r}?\nFor example, sdata.{step}({call + ', ' if call else ''}test_method="
+                        f"{close[0]!r})".replace("'", '"').replace('"cohen"s h"', '"cohen\'s h"'))
             raise SimplydataError(f"{name} goes with {where}; it does not apply to this call, so leave it out.")
     if route != "simulation" and based_on == "ranks":
         raise SimplydataError('based_on="ranks" goes with for_test="compare_averages" (Mann-Whitney) and '

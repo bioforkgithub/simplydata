@@ -2087,7 +2087,8 @@ class StatTestWords:
             raise SimplydataError('against= goes with a list of columns, whose covariance matrix it tests: '
                                   'table.compare_spreads_of(["x1", "x2", "x3"], against="no links").')
         if same_within is not None:  # statsmodels batch 6 (approved by Manish 2026-12-03, 6.4)
-            example = f'table.compare_spreads_of("{column}", for_each_group_in="{for_each_group_in}", same_within=0.5)'
+            one = column[0] if isinstance(column, (list, tuple)) and column else column  # one column of a list
+            example = f'table.compare_spreads_of("{one}", for_each_group_in="{for_each_group_in}", same_within=0.5)'
             given = [name for name, value, default in (
                 ("test_method=", _plain_name(test_method), "levene"), ("interval=", interval, 95), ("sides=", sides, 2),
                 ("higher=", higher, None), ("lower=", lower, None), ("alternative=", alternative, None))

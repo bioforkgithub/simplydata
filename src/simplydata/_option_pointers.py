@@ -77,6 +77,17 @@ OPTION_POINTERS = {
     # statsmodels batch 7 (approved by Manish 2026-12-03, 7.2): Stationary(max_lag=) is rows_back=
     "max_lag": [(("explain",), ("rows_back",), 'rows_back=2 with within_groups="by gap in time" (statsmodels '
                                                'Stationary(max_lag=2): each gap up to 2 rows its own correlation)')],
+    # the statsmodels checks of batches 6 and 7: the parents' option names of the new jobs
+    "dep_data": [(("explain",), ("grouped_by",), 'grouped_by=["school", "class"] with effects="for the whole '
+                                                 'population" (statsmodels GEE Nested with dep_data= the class)')],
+    "margin": [(("compare_percent_to",), ("same_within",), 'same_within=10, the margin in percentage points either way '
+                                                           "(statsmodels binom_tost(count, nobs, low, upp))")],
+    "low": [(("compare_percent_to",), ("same_within",), 'same_within=[-10, 10] with percent=50 for low=0.4 and upp=0.6 '
+                                                        "(statsmodels binom_tost)")],
+    "upp": [(("compare_percent_to",), ("same_within",), 'same_within=[-10, 10] with percent=50 for low=0.4 and upp=0.6 '
+                                                        "(statsmodels binom_tost)")],
+    "prop_var": [(("compare_percent_to",), ("p_value_by",), 'p_value_by="formula", the z-test with the variance at the '
+                                                            "percent tested (statsmodels proportions_ztest(prop_var=))")],
     "correlation": [(("explain",), ("within_groups",),
                      'within_groups="in time order" with effects="for the whole population" for rows alike in time '
                      "order (nlme corAR1 is not offered for mixed models)")],

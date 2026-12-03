@@ -4195,7 +4195,7 @@ _SWEEP_TABLE = [
     ('table.compare_before_and_after("Maths", "Science")', "exact2x2 mcnemar.test SIGN.test"),
     ('table.compare_averages_of("marks", for_each_group_in="class", based_on="ranks")', "kruskal.test wilcox.test"),
     ('table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=[-5, 5])',
-     "t_TOST tsum_TOST TOSTtwo"),
+     "t_TOST tsum_TOST TOSTtwo tost"),
     ('table.compare_matched_columns("week_0", "week_4", "week_8")', "friedman.test"),
     ('table.compare_counts_of("passed", for_each_group_in="breakfast")', "chisq.test fisher.test"),
     ('table.find_correlation_between("hours", "marks")', "cor.test"),
@@ -4220,7 +4220,7 @@ _SWEEP_TABLE = [
     ('table.explain("passed", using=["hours"], outcome="yes or no")', "Logit Probit"),
     ('table.explain("days_absent", using=["hours"], outcome="counts")', "Poisson"),
     ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
-     "GEE"),
+     "GEE fit_gee explain_with_gee"),
     ('table.explain("price", using=["shop"], weights="count")', "WLS"),
     ('table.explain("marks", using=["hours"], spread_changes_with="school")', "GLS"),
     ('table.add_predicted_column("marks", using=["hours"])', "fittedvalues"),
@@ -4574,7 +4574,7 @@ _STATSMODELS_BATCH_2_TABLE = [
 _STATSMODELS_BATCH_6_TABLE = [
     ('table.compare_percent_to("passed", value="yes", percent=50, same_within=10) asks whether one percent is the same '
      "as 50 % within 10 percentage points: two one-sided exact binomial tests (statsmodels binom_tost); "
-     'p_value_by="formula" gives the z-tests (statsmodels proportions_ztost)', "binom_tost proportions_ztost"),
+     'p_value_by="formula" gives the z-tests (statsmodels proportions_ztost)', "binom_tost proportions_ztost check_percent_is_within"),
     ('table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) with 3 or more groups runs '
      "Wellek's equivalence test of the averages, the margin in standard deviations (statsmodels "
      'equivalence_oneway(margin_type="wellek")); the effect size is Wellek' "'s psi squared",
@@ -4601,7 +4601,14 @@ _STATSMODELS_BATCH_7_TABLE = [
      'grouped_by="programme", effects="for the whole population") is ordinal GEE (statsmodels OrdinalGEE): '
      'within_groups="alike" (the default) one odds ratio for every pair of rows in a group (GlobalOddsRatio), '
      '"independent" OrdinalIndependence',
-     "OrdinalGEE ordinal_gee GlobalOddsRatio OrdinalIndependence CategoricalCovStruct"),
+     "OrdinalGEE ordinal_gee GlobalOddsRatio OrdinalIndependence CategoricalCovStruct ordgee ordLORgee "
+     "explain_ordered"),
+    # the statsmodels checks of batches 6 and 7: the names of the other working correlations, and TOSTER's one-sample test
+    (f'table.explain("marks", using=["hours"], {_GEE}) has rows of a group alike (statsmodels Exchangeable, the '
+     'default); within_groups="in time order" statsmodels Autoregressive (run in R geepack), "independent" '
+     "Independence", "Exchangeable Autoregressive Independence"),
+    ('table.compare_average_to("marks", 60, same_within=5) asks whether the average is 60 within 5 marks either way '
+     "(two one-sided t-tests, as R TOSTER TOSTone and tsum_TOST with one sample)", "TOSTone"),
 ]
 
 # statsmodels batch 5 (approved by Manish 2026-12-03): robust, multivariate and kernel methods
@@ -4718,12 +4725,12 @@ _STATSMODELS_SDATA = [
      'power=0.8). Without test_method= it is R power.prop.test() (121). test_method="z" gives NormalIndPower for '
      "averages with a known spread (as R pwr.norm.test()): "
      'sdata.find_how_many_needed(effect_size=0.5, test_method="z")',
-     "NormalIndPower pwr.2p.test ES.h zt_ind_solve_power pwr.norm.test"),
+     "NormalIndPower pwr.2p.test ES.h zt_ind_solve_power pwr.norm.test power.prop.test"),
     # statsmodels batch 6, 6.2 to 6.4: the power functions are values of find_how_many_needed's options
     ('sdata.find_how_many_needed(for_test="compare_percent_to", percents=[50], same_within=10) plans the equivalence '
      "test of one percent, two one-sided exact binomial tests (statsmodels power_binom_tost); test_method=\"z\" the "
      "z-tests (power_ztost_prop); find_chance_of_finding(..., values_per_group=300) gives the power",
-     "power_binom_tost power_ztost_prop"),
+     "power_binom_tost power_ztost_prop find_power_of"),
     ('sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1) plans the comparison of two rates '
      "(statsmodels power_poisson_ratio_2indep); same_within=1.25 their equivalence (power_equivalence_poisson_2indep); "
      'outcome="counts that vary a lot", extra_spread=0.5 negative binomial counts (power_negbin_ratio_2indep, '
@@ -4847,7 +4854,7 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      'the ready-made structures, within_groups="alike", "in time order", "independent", "each pair its own" and "by '
      'gap in time" (statsmodels batch 7)'),
     # statsmodels batch 7, 7.4 (coordinator's check 2026-12-03): NominalGEE is not given; its standard errors are wrong
-    ("NominalGEE nominal_gee NominalIndependence",
+    ("NominalGEE nominal_gee NominalIndependence nomLORgee",
      'sm.NominalGEE(df["class"].astype("category").cat.codes, sm.add_constant(df[["hours"]]), '
      'groups=df["school"]).fit()',
      "GEE for groups without an order. simplydata does not give it: statsmodels 0.15 NominalGEE leaves the links "

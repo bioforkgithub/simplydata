@@ -134,7 +134,13 @@ def fit_ordered_gee(X, y, groups, corr):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         model = sm.OrdinalGEE(np.asarray(y, dtype=float), X[:, 1:], groups=groups, cov_struct=structure)
-        result = model.fit(maxiter=200, ctol=1e-10)
+        try:
+            result = model.fit(maxiter=200, ctol=1e-10)
+        except (np.linalg.LinAlgError, ValueError) as error:  # statsmodels batch 7 (chain sweep)
+            raise SimplydataError(f"statsmodels OrdinalGEE could not estimate the global odds ratio from these rows "
+                                  f"({type(error).__name__}: {error}): it pairs the rows of each group in table order, "
+                                  "and in this order some pairs of cut-points never disagree (for example a table "
+                                  "sorted by the column explained).") from None
     cuts = len(np.unique(y)) - 1
     params, cov = np.asarray(result.params, dtype=float), np.asarray(result.cov_robust, dtype=float)
     return {"beta": params[cuts:], "cov": cov[cuts:, cuts:], "cuts": -params[:cuts],
@@ -321,9 +327,18 @@ def _explain_ordered_gee(model, column, formula, variables):
     X, y, n, corr = model["X"], model["y"], model["n"], model["gee"]
     grouped_by, groups = model["grouped_by"], model["groups"]
     count = len(set(groups.tolist()))
-    fit = fit_ordered_gee(X, y, groups, corr)
-    se = np.sqrt(np.diag(fit["cov"]))
     names = model["groups_of_outcome"]
+    try:
+        fit = fit_ordered_gee(X, y, groups, corr)
+    except SimplydataError as error:
+        from .models import _call_example
+
+        raise SimplydataError(str(error) + ' Sort the rows back into their order, or use within_groups="independent".'
+                              "\nFor example, " + _call_example(column, model["variables"], outcome="ordered groups",
+                                                                in_order=list(names), grouped_by=grouped_by,
+                                                                effects="for the whole population",
+                                                                within_groups="independent")) from None
+    se = np.sqrt(np.diag(fit["cov"]))
     thing = f'the odds of a higher "{column}"'
     print(f'Explaining "{column}" ({" < ".join(names)}) from {variables} ({n} rows in {count} groups of '
           f'"{grouped_by}"). Each odds ratio below is for the whole population and holds the other columns fixed:')
@@ -334,7 +349,9 @@ def _explain_ordered_gee(model, column, formula, variables):
           f"as the intercepts of the chance of a group above each cut-point, with the other sign.")
     if corr == "exchangeable":
         print(f'Global odds ratio between rows of the same "{grouped_by}" group: {_num(fit["odds_ratio"])} (how much '
-              "more likely two rows of a group are to be on the same side of a cut-point; 1 is no link).")
+              "more likely two rows of a group are to be on the same side of a cut-point; 1 is no link). statsmodels "
+              "pairs the rows of each group in table order for it, so another row order gives a slightly different "
+              "odds ratio.")
         how = 'GlobalOddsRatio("ordinal"), one odds ratio for every pair of rows in a group'
     else:
         how = "OrdinalIndependence, rows treated as independent"

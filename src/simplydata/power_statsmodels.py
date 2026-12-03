@@ -167,7 +167,9 @@ def rate_plan(step, rates, time, outcome, extra_spread, same_within, difference,
         spread = number(extra_spread, "extra_spread=")
     elif extra_spread is not None:
         raise SimplydataError('extra_spread= is the extra spread of counts that vary a lot; give outcome="counts that '
-                              'vary a lot" too, for example outcome="counts that vary a lot", extra_spread=0.5.')
+                              'vary a lot" too, for example outcome="counts that vary a lot", extra_spread=0.5.\n'
+                              f'For example, sdata.{step}(for_test="compare_rates", rates={list(rates)!r}, '
+                              'outcome="counts that vary a lot", extra_spread=0.5)')
     else:
         spread = None
     exposure = 1.0 if time is None else number(time, "time= (the time each value is followed)")
