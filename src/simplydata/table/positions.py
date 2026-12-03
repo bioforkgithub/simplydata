@@ -391,6 +391,51 @@ class PositionWords:
             print(f'Note: row {i}, column "{column}" is empty.')
         return value
 
+    @friendly
+    def get_cell_where(self, condition=None, column=None):
+        """The value in one cell: the one row that meets a written condition, the column by name.
+        table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")
+
+        table = sdata.get_example("weather")
+        table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")
+        The condition is written as in keep_rows_where (== != < <= > >=, and, or, not, in [...], is empty; text in
+        quotes). Exactly one row must meet it: when no row or several rows do, it stops, says how many, and gives the
+        code for all of them, keep_rows_where(...).get_column(...). An empty cell gives None, with a note. The table
+        does not change. As pandas df.loc[(df["city"] == "Frostby") & (df["month"] == "Mar"), "temperature"].item()
+        and Polars df.filter(...).item(0, "temperature"); get_cell_at picks the row by its position instead.
+        """
+        from ._row_sentences import why_no_row_written
+
+        example = ("table.get_cell_where('city == \"Frostby\" and month == \"Mar\"', column=\"temperature\")   "
+                   '(with sdata.get_example("weather"))')
+        text = condition.strip() if isinstance(condition, str) else ""
+        if not text or text.isidentifier():
+            named = f' "{text}" is a column name: say what its cell should be.' if text in self._columns else ""
+            raise SimplydataError(f".get_cell_where() needs a written condition that picks one row, in quotes.{named}"
+                                  f"\nFor example:  {example}")
+        if not isinstance(column, str):
+            raise SimplydataError(".get_cell_where() needs column=, the name of the column to read the cell from."
+                                  f"\nFor example:  {example}")
+        self._need_columns(column)
+        true, _ = self._read_condition("get_cell_where", text)
+        index = "_simplydata_row_"
+        rows = self._frame.with_row_index(index).filter(true)[index].to_list()  # pandas df.loc[mask], Polars filter
+        if len(rows) != 1:
+            quote = "'" if "'" not in text else '"'
+            code = f'table.keep_rows_where({quote}{text}{quote}).get_column("{column}")'
+            if rows:
+                shown = ", ".join(map(str, rows[:5])) + (" ..." if len(rows) > 5 else "")
+                found = f"{len(rows)} rows meet the condition {text} (rows {shown}, counting from 0)."
+            else:
+                reason = why_no_row_written(self._frame, text)
+                found = f"No row meets the condition {text}" + (f": {reason}" if reason else ".")
+            raise SimplydataError(f"{found} get_cell_where reads the cell of exactly one row: add to the condition "
+                                  f"so that one row meets it, or, for the cells of every row that meets it:\n  {code}")
+        value = self._cell(rows[0], column)
+        if value is None:
+            print(f'Note: row {rows[0]}, column "{column}" is empty.')
+        return value
+
     def _row_named(self, name: str) -> int:
         """get_cell_at("hours", ...): the row whose first column holds the name (missing-pieces names, 2026-11-30)."""
         first = self._columns[0]

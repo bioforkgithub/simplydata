@@ -199,3 +199,38 @@ def test_writing_another_name_into_weekday_names_points_to_turn_into_text(fast):
         table.replace_values_in("weekday", "Sunday", with_value="Saturday")
         table.turn_into_text("weekday").replace_values_in("weekday", "Monday", with_value="Mon")
     assert "Mon" in table.get_column("weekday") and "Sunday" not in table.get_column("weekday")
+
+
+# ---------------------------------------------------------------- 5. get_cell_where: one cell picked by a condition
+@ENGINES
+def test_get_cell_where_gives_the_one_cell_as_pandas_loc_and_polars_filter(fast, capsys):
+    table = _on("weather", fast)
+    capsys.readouterr()
+    value = table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")
+    df = sdata.get_example("weather").as_pandas()
+    assert value == df.loc[(df["city"] == "Frostby") & (df["month"] == "Mar"), "temperature"].item()  # pandas
+    assert value == pl.from_pandas(df).filter((pl.col("city") == "Frostby") & (pl.col("month") == "Mar")).item(
+        0, "temperature")  # Polars
+    assert type(value) is float and capsys.readouterr().out == ""  # it only looks, as get_cell_at
+    assert table.count_rows() == 36  # the table does not change
+
+
+@ENGINES
+@pytest.mark.parametrize("condition, said", [
+    ('city == "Frostby" and month == "Maz"', "No row meets the condition"),
+    ('city == "Frostby"', "12 rows meet the condition"),
+])
+def test_get_cell_where_stops_kindly_unless_exactly_one_row_meets_it(fast, condition, said):
+    with pytest.raises(SimplydataError) as stop:
+        _on("weather", fast).get_cell_where(condition, column="temperature")
+    message = str(stop.value)
+    assert said in message and "exactly one row" in message
+    assert f"table.keep_rows_where('{condition}').get_column(\"temperature\")" in message
+
+
+def test_get_cell_where_needs_a_written_condition_and_a_column():
+    table = _on("weather", False)
+    with pytest.raises(SimplydataError, match="written condition"):
+        table.get_cell_where("city", column="temperature")
+    with pytest.raises(SimplydataError, match="column="):
+        table.get_cell_where('city == "Frostby" and month == "Mar"')

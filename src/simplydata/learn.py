@@ -112,6 +112,7 @@ GROUPS = [
     ("Tables: start and look", ["sdata.table", "table.show_first_rows", "table.show_last_rows",
                                 "table.show", "table.get_column_names", "table.describe_columns", "table.get_column",
                                 "table.get_row", "table.get_cell_at",
+                                "table.get_cell_where",  # pilot finding 5 (standing approval, 2026-12-03)
                                 "table.count_columns", "table.show_differences_from",
                                 "table.check_if_same_as",
                                 # families for 100 %, batches 1-2 (approved by Manish 2026-11-28)
@@ -810,6 +811,8 @@ HELP_EXAMPLES = {
     "table.get_row": _tx("marks", 'print(table.get_row(2))\nprint(table.get_row("last"))'),
     "table.get_cell_at": _tx("marks", 'print(table.get_cell_at(row=2, column="marks"))\n'
                                   'print(table.get_cell_at(row="last", column="name"))'),
+    "table.get_cell_where": _tx("weather", "print(table.get_cell_where('city == \"Frostby\" and month == \"Mar\"', "
+                                           'column="temperature"))'),
     # choose columns
     "table.keep_columns": _tx("marks", 'table.keep_columns("name", "marks")\ntable.show_first_rows()\n'
                                        'table.start_again()\ntable.keep_columns("hours", to="height")\n'
