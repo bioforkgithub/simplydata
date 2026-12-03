@@ -288,6 +288,39 @@ tests/test_statsmodels_batch7.py.
   errors are too small (less than half the right size on geepack's koch data). explain() stops and says so; the
   hand-over names it.
 
+### Added and fixed: follow-ups to the statsmodels words (owner's standing approval of 2026-12-03)
+
+No new words or option names: each option is one a sibling already has, with the same values. Each result comes from
+the package named. Tests: tests/test_statsmodels_followups.py.
+
+- `table.explain(..., outcome="ordered groups", interval=90)` sets the level of the Wald intervals of the odds
+  ratios, without groups (statsmodels OrderedModel `conf_int(alpha=)`, as R `confint.default(polr, level = 0.9)`)
+  and with GEE (statsmodels OrdinalGEE, `GEEResults.conf_int(alpha=)`). The cut-points stay log-odds on polr's scale.
+  Before, `interval=` was refused there.
+- `table.compare_percent_to("passed", value="yes", percent=50, interval=90)` sets the level of the interval it
+  shows, the one `interval_by=` chooses (exact Clopper-Pearson by default, Wilson or Agresti-Coull: SciPy
+  `proportion_ci(confidence_level=)` and statsmodels `proportion_confint(alpha=)`, as R
+  `binom.test(conf.level = 0.9)` and `prop.test(correct = FALSE, conf.level = 0.9)`), with the columns "percent 90 %
+  CI low" and "... high", as `find_percent_of_rows_where(interval=)`. With `same_within=` it says that the interval is
+  the one that goes with the tests.
+- `effects=` on `add_predicted_column`, `check_model_of` and `compare_models`, with explain's values. With
+  `grouped_by=` and `effects="for the whole population"` the model is explain's GEE (`within_groups="alike"`):
+  `add_predicted_column` adds statsmodels GEE's fitted values, the average for the whole population (with
+  `show="residuals"` what is left over); `check_model_of` draws what R geepack `plot.geeglm()` draws, the Pearson
+  residuals against the fitted values with a LOWESS line (statsmodels GEE `resid_pearson`); `compare_models` tests
+  the extra columns with the generalised score test of statsmodels `GEE.compare_score_test()` and prints no AIC or
+  BIC (GEE has no likelihood). Two models where neither holds the other, a list of models or
+  `check_on_left_out_rows=` stop with the reason and a call to copy.
+- The refusal of `weights=` with `grouped_by=` names the parent of the route: statsmodels GEE with
+  `effects="for the whole population"`, R lme4 for yes/no, counts, own slopes, Satterthwaite tests and crossed
+  groups, and statsmodels MixedLM for the plain mixed model of numbers (before, it named lme4 for all three); it ends
+  with a call to copy.
+- `grouped_by=` with three columns and `outcome="ordered groups"` without `in_order=` end with the whole call to
+  copy, written with your columns (the groups in sorted order, to put in the right order).
+- `outcome="groups"` with GEE stays refused (statsmodels NominalGEE's standard errors are wrong); its message now
+  also gives the multinomial model without `grouped_by=` as a call to copy, and says that `robust_errors=` does not go
+  with `outcome="groups"`, so its standard errors take every row as independent.
+
 ### Fixed: the owner's four checks on the statsmodels words of batches 6 and 7 (2026-12-03)
 
 Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
