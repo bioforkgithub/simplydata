@@ -133,7 +133,8 @@ def test_4_1_tweedie_refuses_negative_numbers_and_other_options():
     with pytest.raises(SimplydataError, match="numbers of 0 or more"):
         table.explain("y", using=["x"], outcome="positive numbers or zero")
     table, _ = _example("job_training")
-    with pytest.raises(SimplydataError, match=r"takes using=, link= and spread_power=; leave out weights="):
+    with pytest.raises(SimplydataError, match=r"takes using=, link=, spread_power=, interval= and robust_errors=; "
+                                              r"leave out weights="):
         table.explain("re78", using=["treat"], outcome="positive numbers or zero", weights="age")
 
 
@@ -380,11 +381,22 @@ def test_4_5_spread_power_says_which_outcomes_take_it(outcome):
 
 
 def test_4_5_spread_power_takes_only_its_own_options():
-    table, _ = _example("school")
-    with pytest.raises(SimplydataError, match="with spread_power= takes using=, time= and spread_power=; leave out "
-                                              "robust_errors="):
+    """robust_errors= now goes with spread_power= (coordinator's decision 2026-12-03): statsmodels
+    NegativeBinomialP(p=1).fit(cov_type="HC0"); options it does not take still stop, named."""
+    from statsmodels.discrete.discrete_model import NegativeBinomialP
+
+    table, frame = _example("school")
+    with pytest.raises(SimplydataError, match="with spread_power= takes using=, time=, spread_power=, interval= and "
+                                              "robust_errors=; leave out weights="):
         table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", spread_power=1,
-                      robust_errors=True)
+                      weights="sleep")
+    got = _rows(table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", spread_power=1,
+                              robust_errors=True))
+    model = NegativeBinomialP(frame["days_absent"].to_numpy(float), _x(frame, ["hours"]), p=1)
+    first = _quiet(lambda: model.fit(method="bfgs", maxiter=5000, gtol=1e-10, disp=0))
+    parent = _quiet(lambda: model.fit(start_params=first.params, method="newton", maxiter=200, disp=0,
+                                      cov_type="HC0"))
+    assert list(got["standard error"]) == pytest.approx(list(parent.bse[:2]), rel=1e-6)
 
 
 # ---------------------------------------------------------------- 4.6 zero-truncated counts
