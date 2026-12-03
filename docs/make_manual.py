@@ -437,6 +437,9 @@ UNDERNEATH = {
     "table.fit_distribution_to": "SciPy (scipy.stats .fit and optimize, maximum likelihood; closed forms where they "
                               "exist) and statsmodels (numdiff.approx_hess3, for the standard errors); for \"kernel density\" SciPy "
                               "gaussian_kde with statsmodels bw_silverman",
+    # statsmodels batch 1, 1.1
+    "table.find_likely_values_below_limit_of": "statsmodels (imputation.ros.impute_ros: regression on order statistics, "
+                                               "the values as statsmodels returns them; as R NADA::ros)",
     "table.compare_distributions_for": "SciPy (scipy.stats, maximum likelihood; Anderson-Darling, Kolmogorov-Smirnov and "
                                    "Cramer-von Mises statistics)",
     "nums.find_spectrum": "SciPy (signal.periodogram, signal.welch, signal.spectrogram); R lomb::lsp for uneven times "

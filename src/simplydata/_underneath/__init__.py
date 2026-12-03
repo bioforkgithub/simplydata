@@ -1,10 +1,10 @@
-"""The same work in the packages underneath: tested entries for 717 of simplydata's 749 words.
+"""The same work in the packages underneath: tested entries for 718 of simplydata's 749 words.
 
-There are 1361 entries: one for each of 717 words (the other 32 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
+There are 1435 entries: one for each of 718 words (the other 31 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
 hide_small_ticks_y, hide_title, make_copy, nums.count_different_values, nums.find_correlation_with, nums.find_interval,
 nums.find_most_common, nums.find_summary, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
 sdata.use_colours, sdata.use_style, set_space_around_data, show_colour_bar, show_frame, show_ticks_x, show_ticks_y,
-table.add_columns_from, table.find_likely_values_below_limit_of, table.redo, table.remove_biggest_rows, table.remove_smallest_rows, table.run,
+table.add_columns_from, table.redo, table.remove_biggest_rows, table.remove_smallest_rows, table.run,
 table.turn_into_lengths_of_time, table.turn_into_yes_or_no, write_small_title_under_title), plus
 one for each option of those words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
@@ -82,6 +82,8 @@ put in).
 points_distances_files.py (batch 32: spread-out points, more distances and the Hausdorff distance, three more
 linkages, the tree fit and the best leaf order, MATLAB files, working days without given dates and text from the end).
 signals.py (U3, batch 7): time series, cycles, waves and systems (spectra, filters, forecasts and sdata.system).
+statsmodels_batches.py (statsmodels batches 1 to 7 and their follow-ups: each new word, option and option value
+that changes what a word calls, keyed as the reliability study's cases of validation/cases_statsmodels_*.py).
 windows_groups.py (batch 30: the new show= values, by_running=, window_shape=, weights="exponential",
 needs_at_least= and across= of the running and rolling words, every= on add_column, with_the="nearest" on
 add_missing_dates, run_on_each_group, and the value above inside each group).
@@ -207,7 +209,7 @@ def _join() -> dict[str, Entry]:
                    full_tables, full_text_files, maths_functions, hidden_factors, lines, matrix_steps, models,
                    more_words, numbers, numbers_2, numbers_3, numbers_4, numbers_5, numbers_batch1, places, planning,
                    planning_surveys, points_distances_files, signals, small_additions, starting, statistics,
-                   survival, tables, windows_groups)
+                   statsmodels_batches, survival, tables, windows_groups)
 
     found: dict[str, Entry] = {}
     for module in (charts, charts_more, tables, numbers, statistics, models, lines, checking, survival, combining, planning,
@@ -217,7 +219,7 @@ def _join() -> dict[str, Entry]:
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
                    windows_groups, points_distances_files, charts_gallery_1_2, charts_gallery_3_4,
-                   charts_gallery_3_4_types, charts_gallery_5_6):
+                   charts_gallery_3_4_types, charts_gallery_5_6, statsmodels_batches):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")

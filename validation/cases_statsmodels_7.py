@@ -180,6 +180,45 @@ def _cases(Case):
                   "MASS::polr's (to the 1e-6 its optimiser reaches). The robust standard errors differ from R "
                   "sandwich::vcovCL(polr) only by the bread (statsmodels the expected information, sandwich polr's "
                   "observed Hessian), shown in tests/test_statsmodels_batch7.py."),
+        # follow-ups (2026-12-03): effects="for the whole population" on add_predicted_column and compare_models
+        Case("table.add_predicted_column", 'effects="for the whole population": the chance of wheeze each child '
+                                           "has at each age, from GEE with one correlation between ages",
+             "ohio (geepack)", "real data", option="effects=",
+             ours=f"""
+                 r = sdata.table(data).add_predicted_column("wheeze", using=["age", "smoke"], outcome="yes or no",
+                                                            {gee}).as_pandas()["predicted wheeze"]
+                 {{"first": r.iloc[0], "mean": r.mean(), "smallest": r.min(), "largest": r.max()}}
+             """,
+             parent="""
+                 import statsmodels.api as sm
+                 f = sm.GEE((data["wheeze"] == "yes").to_numpy(float), sm.add_constant(data[["age", "smoke"]]),
+                            groups=data["id"], family=sm.families.Binomial(),
+                            cov_struct=sm.cov_struct.Exchangeable()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
+                 r = pd.Series(np.asarray(f.fittedvalues))
+                 {"first": r.iloc[0], "mean": r.mean(), "smallest": r.min(), "largest": r.max()}
+             """, parent_label="statsmodels GEE(cov_struct=Exchangeable()).fittedvalues",
+             note="explain()'s GEE with within_groups=\"alike\" (exchangeable), as the follow-up made it; R "
+                  "geepack::geeglm(corstr = \"exchangeable\") estimates the correlation by its own moment formula, "
+                  "so it is not the reference here."),
+        Case("table.compare_models", 'effects="for the whole population": does smoking add to age in GEE for wheeze? '
+                                     "The generalised score test", "ohio (geepack)", "real data", option="effects=",
+             ours=f"""
+                 r = sdata.table(data).compare_models("wheeze", using=["age"], against=["age", "smoke"],
+                                                      outcome="yes or no", {gee}).as_pandas().iloc[-1]
+                 {{"statistic": r["statistic"], "p-value": r["p-value"]}}
+             """,
+             parent="""
+                 import statsmodels.api as sm
+                 y = (data["wheeze"] == "yes").to_numpy(float)
+                 small = sm.GEE(y, sm.add_constant(data[["age"]]), groups=data["id"], family=sm.families.Binomial(),
+                                cov_struct=sm.cov_struct.Exchangeable()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
+                 big = sm.GEE(y, sm.add_constant(data[["age", "smoke"]]), groups=data["id"],
+                              family=sm.families.Binomial(), cov_struct=sm.cov_struct.Exchangeable())
+                 t = big.compare_score_test(small)
+                 {"statistic": t["statistic"], "p-value": t["p-value"]}
+             """, parent_label="statsmodels GEE.compare_score_test()",
+             note="GEE has no likelihood, so there is no likelihood-ratio test, AIC or BIC; R geepack's anova.geeglm "
+                  "gives a Wald test instead of the score test."),
     ]
 
 
