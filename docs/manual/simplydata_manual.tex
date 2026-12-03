@@ -11545,7 +11545,7 @@ sns.heatmap(wide, cmap="magma", vmin=wide.min().min(), vmax=wide.max().max(),  #
 ax.tick_params(axis="y", rotation=0)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) the colours run from the smallest value to the biggest; \code{between=[low,\allowbreak{} high]} fixes the ends (values beyond get the end colours), \code{log=True} spreads them on a log scale and \code{steps=} cuts the scale into bands (LogNorm, BoundaryNorm). A two-sided scale such as \code{\textquotedbl{}blue to red\textquotedbl{}} with \code{middle=0} goes equally far on both sides.}
+\undertext{(1) the colours run from the smallest value to the biggest; \code{between=[low,\allowbreak{} high]} fixes the ends (values beyond get the end colours), \code{log\_\allowbreak{}scale=True} spreads them on a log scale and \code{steps=} cuts the scale into bands (LogNorm, BoundaryNorm). A two-sided scale such as \code{\textquotedbl{}blue to red\textquotedbl{}} with \code{middle=0} goes equally far on both sides.}
 \undertext{Plain names (\code{\textquotedbl{}blue to red\textquotedbl{}}, \code{\textquotedbl{}greens\textquotedbl{}}) and any matplotlib or seaborn colour map name work, and two or more colours make your own (LinearSegmentedColormap). A rainbow map gets a note that it misleads. simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the coloured cells and the tick labels (the chart's data, not its pixels).}
 \end{underneathbox}
