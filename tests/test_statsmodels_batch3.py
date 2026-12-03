@@ -330,6 +330,16 @@ def test_3_1_show_model_gives_ets_parameters(needs_r):
     assert got["estimate"].tolist() == pytest.approx(np.asarray(r["v"], dtype=float).tolist(), rel=1e-10)
 
 
+def test_3_1_and_3_2_numbers_forecast_takes_the_same_options(needs_r):
+    one, x = _museum()
+    with sdata.hide_answer_lines():
+        numbers = sdata.number_list(x.tolist())
+        for options in ({"trend": "automatic", "season": "automatic"}, {"test_method": "season removed first"}):
+            got = numbers.forecast(steps_ahead=3, repeats_every=12, **options).as_pandas()
+            want = sdata.table(one).forecast("visitors", steps_ahead=3, repeats_every=12, **options).as_pandas()
+            assert got["forecast"].tolist() == pytest.approx(want["forecast"].tolist(), rel=1e-12)
+
+
 def test_3_1_automatic_is_for_exponential_smoothing():
     table, _ = _example("visitors")
     with pytest.raises(SimplydataError, match='trend="automatic" and season="automatic" let R forecast::ets'):
