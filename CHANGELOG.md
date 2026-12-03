@@ -142,6 +142,42 @@ tests/test_statsmodels_batch3.py.
   bounds test of a long-run link (`bounds_test(case=3)`), its p-value if every column is steady and if every column
   wanders. Before, `rows_back=` went only with `robust_errors="in time order"`.
 
+### Added: statsmodels batch 4, approved by Manish on 2026-12-03
+
+GLM families, links and count models (design_evidence_private/statsmodels_names_2026-12-02.md, batch 4). Each
+result comes from statsmodels, checked against R where R has the same model. Tests: tests/test_statsmodels_batch4.py.
+
+- `table.explain("re78", using=["treat"], outcome="positive numbers or zero")`: Tweedie regression for amounts that
+  are often exactly 0, otherwise positive (catch, biomass, claims): statsmodels GLM with family `Tweedie(var_power=1.5)`
+  and a log link, as R `glm(family = statmod::tweedie(var.power = 1.5, link.power = 0))`. The new option
+  `spread_power=` sets the power (above 1 and below 2; the printout names it); `link=1/3` gives a power link
+  (statsmodels `links.Power`). No AIC is printed: R glm gives NA for a Tweedie model.
+- `outcome="positive numbers with a long tail"`: inverse Gaussian regression (statsmodels `InverseGaussian`), a longer
+  tail than Gamma's `"positive numbers"`, with a log link as that sibling has; `link="inverse squared"` (the default
+  of statsmodels and R for this family), `"inverse"` or `"identity"`. AIC and BIC as R `logLik()` of the glm.
+- `link=` takes `"cauchit"`, `"log-log"` and `"log of one minus"` with `outcome="yes or no"` (statsmodels
+  `links.Cauchy`, `LogLog`, `LogC`; R `binomial("cauchit")`, and `cloglog` or `log` on the chance of no), and
+  `"negative binomial"` with `outcome="counts that vary a lot"` (statsmodels `links.NegativeBinomial`, with the alpha
+  that the usual log-link fit finds, as R VGAM `negbinomial.size(lmu = "nbcanlink")`). A fit that leaves the range of
+  its link stops with a message instead of an answer. These links do not go with grouped_by=, robust_errors= or
+  interval_by="profile" yet.
+- `outcome="counts with any spread"`: generalised Poisson regression for counts that vary less, or more, than Poisson
+  allows (statsmodels `GeneralizedPoisson(p=1)`; the same estimates as R VGAM `genpoisson1`).
+- `outcome="counts that vary a lot", spread_power=1`: NB1 (statsmodels `NegativeBinomialP(p=1)`); any other power is
+  statsmodels' p, and `spread_power=2` is the usual negative binomial (R `MASS::glm.nb()`).
+- `outcome="counts above zero"` and `"counts above zero that vary a lot"`: zero-truncated Poisson and negative
+  binomial regression for counts that cannot be 0 (statsmodels `TruncatedLFPoisson`, `TruncatedLFNegativeBinomialP`;
+  R VGAM `pospoisson`, `posnegbinomial`).
+- `outcome="counts with many zeros and any spread"`: zero-inflated generalised Poisson regression (statsmodels
+  `ZeroInflatedGeneralizedPoisson(p=1)`, the generalised Poisson above with an extra-zeros part), with
+  `zero_part_using=`.
+- `matched_by=` also works with `outcome="counts"` (conditional Poisson, statsmodels `ConditionalPoisson`; the same
+  effects as R `glm(family = poisson)` with one level per set) and `outcome="groups"` (conditional multinomial logit,
+  statsmodels `ConditionalMNLogit`, for sets of up to 8 rows: it goes through every ordering of a set's rows).
+- `sdata.help()` for Tweedie, InverseGaussian, GeneralizedPoisson, NegativeBinomialP, the truncated and zero-inflated
+  generalised models, ConditionalPoisson and Power names the word; the hand-overs for the Cauchy, LogLog, LogC,
+  InverseSquared and nbinom links and ConditionalMNLogit name the word that fits them now.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
