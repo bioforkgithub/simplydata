@@ -4486,12 +4486,6 @@ _STATSMODELS_TABLE = [
     ('table.find_agreement_between("rater_1", "rater_2", "rater_3"): three or more columns of ratings, one for each '
      "rater, give Fleiss' kappa (statsmodels fleiss_kappa); two columns give Cohen's kappa",
      "fleiss_kappa kappam_fleiss kappam.fleiss"),
-    ('table.forecast("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum", '
-     'test_method="arima", order=(1, 0, 0), seasonal_order=(0, 1, 1)) forecasts a column from its own past with '
-     "seasonal ARIMA (R arima(), the model of statsmodels SARIMAX without exog=); forecast takes no outside "
-     "columns, the X of SARIMAX. With outside columns: table.as_pandas(), then "
-     'sm.tsa.SARIMAX(df["visitors"], exog=df[["price"]], order=(1, 0, 0), seasonal_order=(0, 1, 1, 12)).fit()',
-     "SARIMAX"),
     (f'{_SM_HAND_OVER} sm.graphics.plot_regress_exog(smf.ols("marks ~ hours + breakfast", data=df).fit(), '
      '"hours") draws the four pictures of one column in a fitted model; simplydata has no word for it. '
      'table.check_model_of("marks", using=["hours", "breakfast"]) draws the checking pictures of the whole model',
@@ -4499,14 +4493,11 @@ _STATSMODELS_TABLE = [
     ('table.find_autocorrelation_of("sea_level", sorted_by="year", rows_back=5, show="partial") gives the partial '
      'autocorrelation, as statsmodels pacf(x, nlags=5, method="ldb") and R pacf()',
      "pacf partial_autocorrelation"),
-    (f"{_SM_HAND_OVER} R forecast's ets(), stlf() and thetaf() have their nearest statsmodels models, and "
-     "simplydata's forecast offers none of them (its test_method=\"exponential smoothing\" is R HoltWinters). ets(): "
-     'statsmodels.tsa.exponential_smoothing.ets.ETSModel(df["visitors"], error="add", trend="add", '
-     'seasonal="add", seasonal_periods=12).fit().forecast(12); stlf(): '
-     'statsmodels.tsa.forecasting.stl.STLForecast(df["visitors"], sm.tsa.ARIMA, '
-     'model_kwargs={"order": (1, 1, 0)}, period=12).fit().forecast(12); thetaf(): '
+    (f"{_SM_HAND_OVER} R forecast's thetaf() has its nearest statsmodels model, and simplydata's forecast does not "
+     "offer it (its ets() and stlf() are table.forecast(..., trend=\"automatic\", season=\"automatic\") and "
+     'test_method="season removed first"). thetaf(): '
      'statsmodels.tsa.forecasting.theta.ThetaModel(df["visitors"], period=12).fit().forecast(12) (one museum, with '
-     "the month as the index); tbats() has no statsmodels version (R forecast::tbats())", "ets stlf thetaf tbats"),
+     "the month as the index); tbats() has no statsmodels version (R forecast::tbats())", "thetaf tbats"),
     ('table.add_smoothed_column("smooth", from_column="sea_level", sorted_by="year", test_method="lowess", '
      "smoothness=0.3) adds the LOWESS line as a column, as statsmodels lowess(y, x, frac=0.3, it=3, delta=0.01 * "
      "the range of x) and R lowess(); chart.draw_smooth_line() draws it", "lowess"),
@@ -4590,6 +4581,30 @@ _STATSMODELS_BATCH_3_TABLE = [
      "RollingOLS RollingWLS"),
     ('table.add_running_column("beta", from_column="signal", with_column="vibration", show="slope") gives the slope '
      "of the rows so far (statsmodels RecursiveLS)", "RecursiveLS"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic", '
+     'for_each_group_in="museum") lets R forecast::ets choose the form of exponential smoothing by AICc (the job of '
+     "statsmodels ETSModel)", "ets ETSModel"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", test_method="season removed first", '
+     'for_each_group_in="museum") takes the season out first, forecasts the rest and puts the season back (R '
+     "forecast::stlf(), the job of statsmodels STLForecast)", "stlf STLForecast"),
+    ('table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"], '
+     "check_on_last=12) lets outside columns help an ARIMA forecast (R forecast::Arima(xreg =), the model of "
+     "statsmodels SARIMAX(exog=)); without check_on_last= the steps forecast are the last rows, whose column is "
+     "empty and whose using= columns are filled", "SARIMAX"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2) forecasts the columns together, a vector '
+     "autoregression (statsmodels VAR)", "VAR"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", order=(1, 0, 1)) forecasts the columns together with '
+     "past values and past errors (statsmodels VARMAX)", "VARMAX"),
+    ('table.forecast(["temperature", "oxygen"], sorted_by="time_utc", rows_back=2, wander_together=True) fits the '
+     "error-correction model of columns that wander together (statsmodels VECM, the links counted by "
+     "select_coint_rank)", "VECM select_coint_rank coint_johansen"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, show="what helps predict") runs the '
+     "Granger tests: does the past of one column help predict another? (statsmodels grangercausalitytests, as R "
+     "lmtest::grangertest())", "grangercausalitytests grangertest"),
+    (f'{_SM_HAND_OVER} sm.tsa.SVAR(df[["signal", "vibration"]], svar_type="A", A=A).fit(maxlags=2) fits a structural '
+     "VAR, whose restrictions (the grid A of which links are fixed at 0 or estimated) are an expert's choice; "
+     'simplydata has no word for it. table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2) fits the '
+     "VAR itself", "SVAR"),
 ]
 
 _STATSMODELS_STATS = [

@@ -241,3 +241,321 @@ def test_3_7_slope_options_are_checked():
     with pytest.raises(SimplydataError, match='show="slope" needs from_column= two column names'):
         table.add_rolling_column("b", from_column="sales", window=5, show="slope")
 
+
+# ---------------------------------------------------------------- 3.1 automatic ETS and 3.2 STL then forecast (R, J6)
+def _museum(name="Harbour Museum"):
+    table, frame = _example("visitors")
+    one = frame[frame["museum"] == name].sort_values("month", kind="stable")
+    return one, one["visitors"].to_numpy(float)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_1_trend_and_season_automatic_is_r_forecast_ets(fast, needs_r, capsys):
+    from simplydata._r import r_call
+
+    table, frame = _example("visitors", fast)
+    got = table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic",
+                         steps_ahead=6, for_each_group_in="museum").as_pandas()
+    out = capsys.readouterr().out
+    for museum in ("Harbour Museum", "Hill Gallery"):
+        _, x = _museum(museum)
+        r = r_call("f <- forecast::forecast(forecast::ets(stats::ts(x, frequency = 12), model = 'ZZZ'), h = 6, "
+                   "level = 95); list(m = as.numeric(f$mean), lo = as.numeric(f$lower), hi = as.numeric(f$upper), "
+                   "form = f$model$method)", packages=("forecast",), x=x)
+        mine = got[got["museum"] == museum]
+        assert mine["forecast"].tolist() == pytest.approx(np.asarray(r["m"], dtype=float).tolist(), rel=1e-10)
+        assert mine["forecast 95 % prediction low"].tolist() == pytest.approx(np.asarray(r["lo"], float).tolist(),
+                                                                              rel=1e-10)
+        assert mine["forecast 95 % prediction high"].tolist() == pytest.approx(np.asarray(r["hi"], float).tolist(),
+                                                                               rel=1e-10)
+        form = str(np.atleast_1d(r["form"])[0])
+        assert set(mine["method"]) == {form}
+        assert f'For "visitors" for {museum}, ets chose {form}' in out
+    assert 'forecast::ets(x, model = "ZZZ")' in out
+
+
+def test_3_1_one_automatic_part_keeps_the_other_as_given(needs_r, capsys):
+    from simplydata._r import r_call
+
+    one, x = _museum()
+    table = sdata.table(one)
+    for trend, season, model in ((True, "automatic", "ZAZ"), ("automatic", "multiplied", "ZZM"),
+                                 (False, "automatic", "ZNZ")):
+        got = table.forecast("visitors", sorted_by="month", repeats_every=12, trend=trend, season=season,
+                             steps_ahead=3).as_pandas()
+        r = r_call("as.numeric(forecast::forecast(forecast::ets(stats::ts(x, frequency = 12), model = model), h = 3)"
+                   "$mean)", packages=("forecast",), x=x, model=model)
+        assert got["forecast"].tolist() == pytest.approx(np.asarray(r, dtype=float).tolist(), rel=1e-10)
+        assert f'model = "{model}"' in capsys.readouterr().out
+
+
+def test_3_1_show_model_gives_ets_parameters(needs_r):
+    from simplydata._r import r_call
+
+    one, x = _museum()
+    got = sdata.table(one).forecast("visitors", sorted_by="month", repeats_every=12, trend="automatic",
+                                    season="automatic", show="model").as_pandas()
+    r = r_call("p <- forecast::ets(stats::ts(x, frequency = 12))$par; list(n = names(p), v = unname(p))",
+               packages=("forecast",), x=x)
+    assert got["term"].tolist() == [str(t) for t in np.atleast_1d(r["n"])]
+    assert got["estimate"].tolist() == pytest.approx(np.asarray(r["v"], dtype=float).tolist(), rel=1e-10)
+
+
+def test_3_1_automatic_is_for_exponential_smoothing():
+    table, _ = _example("visitors")
+    with pytest.raises(SimplydataError, match='trend="automatic" and season="automatic" let R forecast::ets'):
+        table.forecast("visitors", sorted_by="month", test_method="arima", order=(1, 0, 0), trend="automatic",
+                       for_each_group_in="museum")
+    with pytest.raises(SimplydataError, match='trend= is True'):
+        table.forecast("visitors", sorted_by="month", trend="auto", for_each_group_in="museum")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("spelling", ["season removed first", "stlf"])
+def test_3_2_season_removed_first_is_r_forecast_stlf(fast, spelling, needs_r, capsys):
+    from simplydata._r import r_call
+
+    table, _ = _example("visitors", fast)
+    got = table.forecast("visitors", sorted_by="month", repeats_every="year", test_method=spelling, steps_ahead=6,
+                         for_each_group_in="museum").as_pandas()
+    out = capsys.readouterr().out
+    for museum in ("Harbour Museum", "Hill Gallery"):
+        _, x = _museum(museum)
+        r = r_call("f <- forecast::stlf(stats::ts(x, frequency = 12), h = 6, level = 95, s.window = 7); "
+                   "list(m = as.numeric(f$mean), lo = as.numeric(f$lower), form = f$model$method)",
+                   packages=("forecast",), x=x)
+        mine = got[got["museum"] == museum]
+        assert mine["forecast"].tolist() == pytest.approx(np.asarray(r["m"], dtype=float).tolist(), rel=1e-10)
+        assert mine["forecast 95 % prediction low"].tolist() == pytest.approx(np.asarray(r["lo"], float).tolist(),
+                                                                              rel=1e-10)
+        assert f"ets chose {str(np.atleast_1d(r['form'])[0])} for what is left" in out
+    assert "forecast::stlf(x, h, s.window = 7)" in out
+
+
+def test_3_2_season_removed_first_is_a_method_to_compare_too(needs_r):
+    from simplydata._r import r_call
+
+    one, x = _museum()
+    with sdata.hide_answer_lines():
+        got = sdata.table(one).compare_forecasts_for("visitors", sorted_by="month", repeats_every=12,
+                                                     test_method=["season removed first", "last value"]).as_pandas()
+    r = r_call("y <- stats::ts(x[1:(length(x) - 12)], frequency = 12); f <- forecast::stlf(y, h = 12, s.window = 7);"
+               "unname(forecast::accuracy(f, stats::ts(x[(length(x) - 11):length(x)], frequency = 12, "
+               "start = stats::tsp(f$mean)[1]))['Test set', 'MASE'])", packages=("forecast",), x=x)
+    row = got[got["method"] == "season removed first"].iloc[0]
+    assert row["MASE"] == pytest.approx(float(np.asarray(r)[0]), rel=1e-10)
+
+
+def test_3_2_season_removed_first_needs_a_season_and_takes_no_trend():
+    table, _ = _example("visitors")
+    with pytest.raises(SimplydataError, match='needs repeats_every='):
+        table.forecast("visitors", sorted_by="month", test_method="season removed first", for_each_group_in="museum")
+    with pytest.raises(SimplydataError, match="takes no trend= or season="):
+        table.forecast("visitors", sorted_by="month", repeats_every=12, test_method="season removed first",
+                       trend=False, for_each_group_in="museum")
+
+
+# ---------------------------------------------------------------- 3.3 ARIMA with outside columns (R Arima(xreg =), J6)
+def _with_future(fast=False, rows=6):
+    """The sensor table with "signal" left empty in the last rows: those are the steps to forecast."""
+    table, frame = _example("sensor", fast)
+    frame = frame.copy()
+    frame.loc[frame.index[-rows:], "signal"] = np.nan
+    return sdata.table(frame, fast=fast), frame
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_3_using_is_r_arima_with_xreg_on_the_rows_after(fast, needs_r, capsys):
+    from simplydata._r import r_call
+
+    table, frame = _with_future(fast)
+    got = table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 1),
+                         using=["vibration"]).as_pandas()
+    fit, ahead = frame.iloc[:-6], frame.iloc[-6:]
+    r = r_call("X <- matrix(xr, ncol = 1); colnames(X) <- 'vibration'; NX <- matrix(nx, ncol = 1); "
+               "colnames(NX) <- 'vibration'; m <- forecast::Arima(y, order = c(1, 0, 1), xreg = X, method = 'ML'); "
+               "f <- forecast::forecast(m, xreg = NX, level = 95); list(m = as.numeric(f$mean), "
+               "hi = as.numeric(f$upper))", packages=("forecast",), y=fit["signal"].to_numpy(float),
+               xr=fit["vibration"].to_numpy(float), nx=ahead["vibration"].to_numpy(float))
+    assert got["time"].tolist() == pytest.approx(ahead["time"].tolist())
+    assert got["forecast"].tolist() == pytest.approx(np.asarray(r["m"], dtype=float).tolist(), rel=1e-9)
+    assert got["forecast 95 % prediction high"].tolist() == pytest.approx(np.asarray(r["hi"], float).tolist(),
+                                                                         rel=1e-9)
+    assert 'forecast::Arima(x, order = c(1, 0, 1), xreg = the using= columns, method = "ML")' in capsys.readouterr().out
+
+
+def test_3_3_using_with_order_automatic_is_auto_arima_with_xreg(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _with_future()
+    with sdata.hide_answer_lines():
+        got = table.forecast("signal", sorted_by="time", test_method="arima", order="automatic",
+                             using=["vibration"]).as_pandas()
+    fit, ahead = frame.iloc[:-6], frame.iloc[-6:]
+    r = r_call("X <- matrix(xr, ncol = 1); colnames(X) <- 'vibration'; NX <- matrix(nx, ncol = 1); "
+               "colnames(NX) <- 'vibration'; m <- forecast::auto.arima(y, xreg = X, stepwise = FALSE, "
+               "approximation = FALSE); as.numeric(forecast::forecast(m, xreg = NX)$mean)", packages=("forecast",),
+               y=fit["signal"].to_numpy(float), xr=fit["vibration"].to_numpy(float),
+               nx=ahead["vibration"].to_numpy(float))
+    assert got["forecast"].tolist() == pytest.approx(np.asarray(r, dtype=float).tolist(), rel=1e-9)
+
+
+def test_3_3_statsmodels_sarimax_exog_gives_nearly_the_same_forecast(needs_r):
+    """R is the parent (J6); statsmodels SARIMAX(exog=), the Python model the proposal names, fits the same model by
+    its own maximum likelihood (a state-space filter, its own starting values), so it agrees to about 1e-3."""
+    import statsmodels.api as sm
+
+    table, frame = _with_future()
+    with sdata.hide_answer_lines():
+        got = table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0),
+                             using=["vibration"]).as_pandas()
+    fit, ahead = frame.iloc[:-6], frame.iloc[-6:]
+    sm_fit = sm.tsa.SARIMAX(fit["signal"].to_numpy(float), exog=fit["vibration"].to_numpy(float), order=(1, 0, 0),
+                            trend="c").fit(disp=False)
+    want = sm_fit.forecast(6, exog=ahead["vibration"].to_numpy(float))
+    assert got["forecast"].tolist() == pytest.approx(np.asarray(want).tolist(), abs=2e-3)
+
+
+def test_3_3_check_on_last_checks_with_the_outside_values(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _example("sensor")
+    with sdata.hide_answer_lines():
+        got = table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"],
+                             check_on_last=12).as_pandas()
+    y, x = frame["signal"].to_numpy(float), frame["vibration"].to_numpy(float)
+    r = r_call("n <- length(y); X <- matrix(x, ncol = 1); colnames(X) <- 'vibration'; "
+               "m <- forecast::Arima(y[1:(n - 12)], order = c(1, 0, 0), xreg = X[1:(n - 12), , drop = FALSE], "
+               "method = 'ML'); as.numeric(forecast::forecast(m, xreg = X[(n - 11):n, , drop = FALSE])$mean)",
+               packages=("forecast",), y=y, x=x)
+    assert got["forecast"].tolist() == pytest.approx(np.asarray(r, dtype=float).tolist(), rel=1e-9)
+    assert got["actual"].tolist() == pytest.approx(y[-12:].tolist())
+
+
+def test_3_3_using_is_checked():
+    table, _ = _example("sensor")
+    with pytest.raises(SimplydataError, match='using= lets outside columns help an ARIMA forecast'):
+        table.forecast("signal", sorted_by="time", using=["vibration"])
+    with pytest.raises(SimplydataError, match="add rows at the end with vibration filled and signal empty"):
+        table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"])
+    future, _ = _with_future()
+    with pytest.raises(SimplydataError, match="steps_ahead=3 does not match"):
+        future.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"],
+                        steps_ahead=3)
+
+
+# ---------------------------------------------------------------- 3.4 VAR, VARMAX, VECM and the Granger tests
+def _sensor_block(frame):
+    return frame[["signal", "vibration"]].reset_index(drop=True)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_4_a_list_with_rows_back_is_statsmodels_var(fast, capsys):
+    from statsmodels.tsa.api import VAR
+
+    table, frame = _example("sensor", fast)
+    got = table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, steps_ahead=4).as_pandas()
+    fit = VAR(_sensor_block(frame)).fit(2)
+    mean, low, high = fit.forecast_interval(fit.endog[-2:], 4, alpha=0.05)
+    assert got["column"].tolist() == ["signal"] * 4 + ["vibration"] * 4
+    assert got["forecast"].tolist() == pytest.approx(mean.T.ravel().tolist(), rel=1e-10)
+    assert got["forecast 95 % prediction low"].tolist() == pytest.approx(low.T.ravel().tolist(), rel=1e-10)
+    assert got["forecast 95 % prediction high"].tolist() == pytest.approx(high.T.ravel().tolist(), rel=1e-10)
+    assert got["time"].tolist()[:2] == pytest.approx([5.0, 5.005])
+    assert "statsmodels VAR(columns).fit(2)" in capsys.readouterr().out
+
+
+def test_3_4_rows_back_automatic_is_var_fit_by_aic():
+    from statsmodels.tsa.api import VAR
+
+    table, frame = _example("sensor")
+    with sdata.hide_answer_lines():
+        got = table.forecast(["signal", "vibration"], sorted_by="time", rows_back="automatic",
+                             steps_ahead=2).as_pandas()
+    fit = VAR(_sensor_block(frame)).fit(ic="aic")
+    assert set(got["method"]) == {f"VAR({fit.k_ar})"}
+    assert got["forecast"].tolist() == pytest.approx(fit.forecast(fit.endog[-fit.k_ar:], 2).T.ravel().tolist(),
+                                                     rel=1e-10)
+
+
+def test_3_4_show_model_gives_the_var_estimates():
+    from statsmodels.tsa.api import VAR
+
+    table, frame = _example("sensor")
+    with sdata.hide_answer_lines():
+        got = table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, show="model").as_pandas()
+    fit = VAR(_sensor_block(frame)).fit(2)
+    assert got["estimate"].tolist() == pytest.approx(fit.params.T.to_numpy().ravel().tolist(), rel=1e-12)
+    assert got["standard error"].tolist() == pytest.approx(fit.stderr.T.to_numpy().ravel().tolist(), rel=1e-12)
+    assert got["term"].tolist()[:3] == ["const", "L1.signal", "L1.vibration"]
+
+
+def test_3_4_order_is_statsmodels_varmax():
+    from statsmodels.tsa.statespace.varmax import VARMAX
+
+    table, frame = _example("sensor")
+    with sdata.hide_answer_lines():
+        got = table.forecast(["signal", "vibration"], sorted_by="time", order=(1, 0, 1), steps_ahead=3).as_pandas()
+    with pytest.warns(Warning):
+        fit = VARMAX(_sensor_block(frame), order=(1, 1)).fit(disp=False)
+    found = fit.get_forecast(3)
+    assert got["forecast"].tolist() == pytest.approx(np.asarray(found.predicted_mean).T.ravel().tolist(), rel=1e-8)
+    assert got["forecast 95 % prediction low"].tolist() == pytest.approx(
+        found.conf_int(alpha=0.05)[["lower signal", "lower vibration"]].to_numpy().T.ravel().tolist(), rel=1e-8)
+
+
+def _wandering(n=300, seed=0):
+    rng = np.random.default_rng(seed)
+    walk = np.cumsum(rng.normal(size=n))
+    return pd.DataFrame({"day": np.arange(n), "a": walk, "b": walk + rng.normal(size=n)})
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_4_wander_together_is_statsmodels_vecm_with_the_rank_of_select_coint_rank(fast, capsys):
+    from statsmodels.tsa.vector_ar.vecm import VECM, select_coint_rank
+
+    frame = _wandering()
+    got = sdata.table(frame, fast=fast).forecast(["a", "b"], sorted_by="day", rows_back=2, wander_together=True,
+                                                 steps_ahead=3).as_pandas()
+    data = frame[["a", "b"]].to_numpy(float)
+    rank = select_coint_rank(data, det_order=0, k_ar_diff=1).rank
+    mean, low, high = VECM(data, k_ar_diff=1, coint_rank=rank, deterministic="co").fit().predict(3, alpha=0.05)
+    assert got["forecast"].tolist() == pytest.approx(mean.T.ravel().tolist(), rel=1e-10)
+    assert got["forecast 95 % prediction high"].tolist() == pytest.approx(high.T.ravel().tolist(), rel=1e-10)
+    assert f"finds {rank} link" in capsys.readouterr().out
+
+
+def test_3_4_wander_together_refuses_columns_that_do_not():
+    rng = np.random.default_rng(3)
+    frame = pd.DataFrame({"day": np.arange(300), "a": np.cumsum(rng.normal(size=300)),
+                          "b": np.cumsum(rng.normal(size=300))})
+    with pytest.raises(SimplydataError, match="do not wander together"):
+        sdata.table(frame).forecast(["a", "b"], sorted_by="day", rows_back=2, wander_together=True)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_3_4_what_helps_predict_is_statsmodels_grangercausalitytests(fast, capsys):
+    from statsmodels.tsa.stattools import grangercausalitytests
+
+    table, frame = _example("sensor", fast)
+    got = table.forecast(["signal", "vibration"], sorted_by="time", rows_back=3,
+                         show="what helps predict").as_pandas()
+    want = [grangercausalitytests(frame[[a, b]], maxlag=[3])[3][0]["ssr_ftest"]
+            for a, b in (("signal", "vibration"), ("vibration", "signal"))]
+    assert got["question"].tolist() == ['does "vibration" help predict "signal"?',
+                                        'does "signal" help predict "vibration"?']
+    assert got["statistic"].tolist() == pytest.approx([w[0] for w in want], rel=1e-12)
+    assert got["p-value"].tolist() == pytest.approx([w[1] for w in want], rel=1e-12)
+    assert "Helping to predict is not the same as causing" in capsys.readouterr().out
+
+
+def test_3_4_a_list_is_checked():
+    table, _ = _example("sensor")
+    with pytest.raises(SimplydataError, match="needs rows_back="):
+        table.forecast(["signal", "vibration"], sorted_by="time")
+    with pytest.raises(SimplydataError, match="leave out test_method="):
+        table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, test_method="arima")
+    with pytest.raises(SimplydataError, match="the middle number, the differences, must be 0"):
+        table.forecast(["signal", "vibration"], sorted_by="time", order=(1, 1, 0))
+    with pytest.raises(SimplydataError, match="rows_back= is for forecasting a list of columns together"):
+        table.forecast("signal", sorted_by="time", rows_back=2)

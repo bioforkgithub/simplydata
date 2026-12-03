@@ -116,6 +116,25 @@ tests/test_statsmodels_batch3.py.
   gives an empty cell); `row_weights="volume"` weighs each row (statsmodels `RollingWLS`).
   `table.add_running_column(..., show="slope")` gives the slope of the rows so far (statsmodels `RecursiveLS`; the
   first rows, its diffuse start, stay empty).
+- `table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic")`: R
+  `forecast::ets` chooses the form of exponential smoothing by AICc (added or multiplied errors, trend and season);
+  the printout names the form, such as ETS(A,A,A), and it is the "method" of each row. One "automatic" keeps the
+  other part as given (`trend=True, season="automatic"` is ets model "ZAZ").
+- `table.forecast(..., test_method="season removed first")`: STL takes the season out (s.window = 7, as
+  add_trend_and_season), ets forecasts the rest and the season is put back (R `forecast::stlf()`); it needs
+  `repeats_every=` and is one of the methods of `compare_forecasts_for` too. "stlf" accepted.
+- `table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"])`: outside
+  columns help the ARIMA forecast (R `forecast::Arima(xreg =)`, or `auto.arima(xreg =)` with `order="automatic"`;
+  the model of statsmodels `SARIMAX(exog=)`). The steps forecast are the last rows, whose column is empty and whose
+  using= columns are filled; with `check_on_last=12` the last 12 filled rows are checked. The SARIMAX pointer now
+  names it.
+- `table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2)`: a list of columns is forecast together,
+  each from the past of all of them (statsmodels `VAR`; `rows_back="automatic"` is `fit(ic="aic")`); `order=(1, 0, 1)`
+  fits statsmodels `VARMAX`; `wander_together=True` fits statsmodels `VECM` with the number of links from
+  `select_coint_rank` (Johansen's trace test), and refuses columns that do not wander together;
+  `show="what helps predict"` gives the Granger F test of each ordered pair (statsmodels `grangercausalitytests`).
+  One row per column and step, with "column" first; `show="model"` gives the estimates. `sdata.help("SVAR")` hands over
+  to statsmodels (structural restrictions are an expert's choice, J8).
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
