@@ -82,3 +82,35 @@ def test_1_3_two_stage_adjusted_p_values_are_statsmodels_fdrcorrection_twostage(
     assert pd.isna(got["p-value (two-stage)"].iloc[-1])
     said = capsys.readouterr().out
     assert "Benjamini, Krieger and Yekutieli" in said and f"({nulls} of 15)" in said
+
+
+# ---------------------------------------------------------------- 1.8 normal-scores and quadrant correlation
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("value, spelling, parent", [
+    ("normal scores", "van der Waerden", "corr_normal_scores"),
+    ("signs around median", "quadrant", "corr_quadrant"),
+])
+def test_1_8_normal_scores_and_signs_around_median_are_statsmodels(fast, value, spelling, parent, capsys):
+    from statsmodels.stats import covariance
+
+    table, frame = _school(fast)
+    used = frame[["hours", "sleep"]].dropna().to_numpy(float)
+    want = getattr(covariance, parent)(used)[0, 1]
+    assert table.find_correlation_between("hours", "sleep", test_method=value) == pytest.approx(want, rel=1e-15)
+    said = capsys.readouterr().out
+    assert f"statsmodels {parent}" in said and "skipped" in said
+    assert table.find_correlation_between("hours", "sleep", test_method=spelling) == pytest.approx(want, rel=1e-15)
+
+
+def test_1_8_corr_rank_points_to_spearman(capsys):
+    sdata.help("corr_rank")
+    said = capsys.readouterr().out
+    assert 'test_method="spearman"' in said
+
+
+def test_1_8_the_two_measures_have_no_interval_or_one_sided_test():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError):
+        table.find_correlation_between("hours", "sleep", test_method="normal scores", interval=90)
+    with pytest.raises(sdata.SimplydataError):
+        table.find_correlation_between("hours", "sleep", test_method="signs around median", sides=1, higher="positive")

@@ -4511,6 +4511,19 @@ _STATSMODELS_TABLE = [
      "smoothness=0.3) adds the LOWESS line as a column, as statsmodels lowess(y, x, frac=0.3, it=3, delta=0.01 * "
      "the range of x) and R lowess(); chart.draw_smooth_line() draws it", "lowess"),
 ]
+# statsmodels batch 1 (approved by Manish 2026-12-03): the one-job tasks now done by a word
+_STATSMODELS_BATCH_1_TABLE = [
+    ('table.compare_shape_to("marks", "normal", test_method="anderson-darling") runs statsmodels normal_ad (as R '
+     "nortest::ad.test())", "normal_ad"),
+    ('table.add_adjusted_p_value_column(test_method="two-stage") runs statsmodels fdrcorrection_twostage(method='
+     '"bky"), the two-stage false discovery rate', "fdrcorrection_twostage"),
+    ('table.find_correlation_between("marks", "hours", test_method="normal scores") is statsmodels '
+     "corr_normal_scores (the van der Waerden scores)", "corr_normal_scores"),
+    ('table.find_correlation_between("marks", "hours", test_method="signs around median") is statsmodels '
+     "corr_quadrant (the quadrant correlation)", "corr_quadrant"),
+    ('table.find_correlation_between("marks", "hours", test_method="spearman") is the rank correlation of '
+     "statsmodels corr_rank (SciPy spearmanr)", "corr_rank"),
+]
 
 _STATSMODELS_STATS = [
     ('table.compare_shape_to("marks", "normal", test_method="jarque-bera")', "jarque_bera"),
@@ -4577,9 +4590,6 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "the nearest correlation grid made of one factor"),
     ("corr_thresholded", 'sm.stats.corr_thresholded(df[["marks", "hours", "sleep"]].values, minabs=0.1)',
      "the correlations of size 0.1 or more, as a sparse grid"),
-    ("corr_normal_scores", 'sm.stats.corr_normal_scores(df[["marks", "hours"]].values)',
-     "the correlation of normal scores (find_correlation_between offers Pearson, Spearman and Kendall)"),
-    ("corr_quadrant", 'sm.stats.corr_quadrant(df[["marks", "hours"]].values)', "the quadrant correlation"),
     ("transform_corr_normal",
      'sm.stats.transform_corr_normal(df[["marks", "hours"]].corr(method="spearman").values, method="spearman")',
      "turns a Spearman, Kendall or quadrant correlation into the matching Pearson correlation of a normal shape"),
@@ -4718,7 +4728,8 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _STATSMODELS_SDATA + _REFLEX_NAMES_SDATA),
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
-                               + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE),
+                               + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
+                               + _STATSMODELS_BATCH_1_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),

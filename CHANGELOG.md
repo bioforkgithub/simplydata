@@ -16,6 +16,10 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
 - `table.add_adjusted_p_value_column(test_method="two-stage")`: the two-stage false discovery rate of Benjamini,
   Krieger and Yekutieli (statsmodels `fdrcorrection_twostage(method="bky")`, at the 0.05 level), in a column called
   "p-value (two-stage)" unless named. "two-stage benjamini-hochberg" and "bky" are accepted.
+- `table.find_correlation_between("hours", "sleep", test_method="normal scores")` (statsmodels `corr_normal_scores`,
+  "van der waerden" accepted) and `test_method="signs around median"` (the quadrant correlation, statsmodels
+  `corr_quadrant`, "quadrant" accepted): two columns, the measure without a p-value. `sdata.help("corr_rank")` points
+  to `test_method="spearman"`.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
