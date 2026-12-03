@@ -220,6 +220,46 @@ result comes from statsmodels, checked against R where R has the same method. Te
 - Not added: `censored_by=` with `test_method="kernel"` (statsmodels `KernelCensoredReg`), because statsmodels 0.15's
   KernelCensoredReg stops with an error when there is one x column, the only case of add_smoothed_column.
 
+### Added: statsmodels batch 6, approved by Manish on 2026-12-03
+
+Equivalence, power and rates (design_evidence_private/statsmodels_names_2026-12-02.md, batch 6). Each result comes
+from statsmodels, checked against R where R has the same method. Tests: tests/test_statsmodels_batch6.py.
+
+- `table.compare_percent_to("passed", value="yes", percent=50, same_within=10)`: is the percent the same as 50 %
+  within 10 percentage points (or `same_within=[-5, 10]`)? Two one-sided exact binomial tests (statsmodels
+  `binom_tost`, as two R `binom.test()`), judged by the 90 % exact interval; the answer is one of three, as on the
+  other `same_within=` words. `p_value_by="formula"` gives the z-tests (statsmodels `proportions_ztost`, each with the
+  variance at its margin, as R `prop.test(correct = FALSE)`) with the Wilson interval.
+- `table.compare_percent_to(..., p_value_by="formula")` without `same_within=`: the z-test of one percent (statsmodels
+  `proportions_ztest` with the variance at the percent tested, as R `prop.test(correct = FALSE)`); the exact binomial
+  test stays the default.
+- `sdata.find_how_many_needed(for_test="compare_percent_to", percents=[50], same_within=10)`: the number needed for
+  that equivalence test (statsmodels `power_binom_tost`; `test_method="z"` `power_ztost_prop`).
+- `sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1)`: two rates, the test of their
+  ratio (statsmodels `power_poisson_ratio_2indep`); `same_within=1.25` their equivalence
+  (`power_equivalence_poisson_2indep`); `outcome="counts that vary a lot", extra_spread=0.5` negative binomial counts
+  (`power_negbin_ratio_2indep`, `power_equivalence_neginb_2indep`); `rates=[0.3], difference=0.1` the test of the
+  difference of the rates (`power_poisson_diff_2indep`).
+- statsmodels gives these four powers at a number, not the number needed: simplydata asks the power at each whole
+  number and gives the first that reaches `power=` (up to 1,000,000 a group). `find_chance_of_finding()` takes the
+  same options.
+- `table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)` with 3 or more groups: Wellek's
+  equivalence test of the averages (statsmodels `equivalence_oneway(margin_type="wellek")`, on Welch's ANOVA, or the
+  usual one with `test_method="anova"`). The margin is Wellek's psi, in standard deviations; above 1 stops and says
+  so. The effect size is Wellek's psi squared. With 2 groups `same_within=` keeps its meaning (the data's units).
+- `table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)`: Wellek's equivalence test of the
+  spreads (statsmodels `equivalence_scale_oneway` with its defaults, the margin through `wellek_to_f2`).
+- `sdata.find_how_many_needed(for_test="compare_averages", groups=3, same_within=0.5)`: power of Wellek's test
+  (statsmodels `power_equivalence_oneway`); `effect_size=` is the Cohen's f you expect.
+- `sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen's h")` and
+  `test_method="z"` (averages with a known spread): statsmodels `NormalIndPower`, as R `pwr.2p.test()` and
+  `pwr.norm.test()`.
+- `sdata.help()` for proportions_ztest and NormalIndPower now names these words (they pointed elsewhere); binom_tost,
+  proportions_ztost, equivalence_oneway, equivalence_scale_oneway and the power functions name their word; the hand-over
+  call of simulate_power_equivalence_oneway gives the four groups statsmodels draws.
+- Not added: the simulated power of Wellek's test (statsmodels `simulate_power_equivalence_oneway` draws exactly four
+  groups and is marked experimental); it stays a hand-over, and the formula gives the power for any number of groups.
+
 ### Fixed: the owner's four checks on the statsmodels words of batches 1-5 (2026-12-03)
 
 Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
