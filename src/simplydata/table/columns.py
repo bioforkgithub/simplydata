@@ -2075,6 +2075,8 @@ class ColumnWords:
         "week" (the ISO week number, 1 to 53), "day" (day of the month), "weekday" (1 is
         Monday ... 7 is Sunday, as in the ISO 8601 standard), "weekday name" ("Monday"),
         "day of year" (1 to 366), "hour" or "minute". Empty dates give empty cells.
+        Weekday and month names keep calendar order (pandas ordered Categorical, Polars Enum): sort_by, groups and
+        charts go Monday to Sunday and January to December; table.turn_into_text("weekday") makes them plain text.
           table = sdata.get_example("shop")
           table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")  # which weekday was each day?
         More parts: "date" (the day, without the time), "time" (the time of day), "second",
