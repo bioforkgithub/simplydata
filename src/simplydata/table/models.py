@@ -1785,7 +1785,8 @@ class ModelWords:
                 giving_outliers_less_weight=False, with_knots=None, interval_by="wald", resamples=None,
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
-                against=None, interval=95, sides=2, higher=None, lower=None):
+                against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None,
+                repeats_every=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
         table = sdata.get_example("school")
@@ -1864,6 +1865,10 @@ class ModelWords:
         "REML")). robust_errors=True (experts) gives robust standard errors (sandwich, HC3, as R
         sandwich::vcovHC()), which stay right when the spread is not the same everywhere; it does
         not make the model resistant to outliers (giving_outliers_less_weight=True does).
+        repeats_every=12 with curve_for="month" makes the curve cyclic, its end joined to its start (hour of day,
+        month of year): R mgcv's cyclic cubic spline s(month, bs = "cc") with its ends one cycle apart, starting
+        half the smallest gap between the values before the first value (knots = list(month = c(0.5, 12.5)) for
+        months 1 to 12); the printout says the ends.
         robust_errors="school" (a column) gives errors that allow rows of the same school to be alike
         (cluster-robust: statsmodels cov_type="cluster" with groups= the school, R sandwich::vcovCL(m, cluster =
         ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich kind (statsmodels cov_type=).
@@ -1906,7 +1911,44 @@ class ModelWords:
         res.rsquared, res.aic; the effects table itself has one row per term:
           table = sdata.get_example("school")
           table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+        A list of columns, table.explain(["marks", "hours"], using=["sleep", "class"]), explains them together (a
+        multivariate linear model, statsmodels MultivariateLS): one row for each column and term, with "column"
+        first, then one row for each term with Pillai's trace from its mv_test(), which tests the term on all the
+        columns at once (as R car::Manova() when there is no interaction). It takes using= and no other option.
+        split_gap_between="sex" splits the gap between the averages of two groups into the explained part (the
+        groups differ in the using= columns) and the part not explained (the same values bring a different average):
+        the two-fold Oaxaca-Blinder decomposition, statsmodels OaxacaBlinder(...).two_fold() (the pooled model; the
+        group with the higher average first). It gives back the rows "gap", "explained part" and "part not
+        explained", and takes using= and no other option:
+          table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
         """
+        if repeats_every is not None and (curve_for is None or with_knots is not None):
+            raise SimplydataError('repeats_every= makes the curve of curve_for= join its end to its start (a cyclic '
+                                  'curve); give it with curve_for= and without with_knots=, for example '
+                                  'table.explain("deaths", using=["month"], curve_for="month", repeats_every=12).')
+        if isinstance(column, (list, tuple)) or split_gap_between is not None:
+            # statsmodels batch 1 (approved by Manish 2026-12-03): 1.13 a list explained together, 1.2 the gap split
+            import inspect
+
+            options = dict(locals())
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in ("self", "column", "using", "split_gap_between")
+                     and options[name] is not p.default and options[name] != p.default]
+            what = ("split_gap_between= splits the gap between two groups (statsmodels OaxacaBlinder)"
+                    if split_gap_between is not None else
+                    "A list of columns to explain fits a multivariate linear model (statsmodels MultivariateLS)")
+            if given:
+                raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.")
+            if split_gap_between is not None:
+                if isinstance(column, (list, tuple)):
+                    raise SimplydataError("split_gap_between= splits the gap in the average of one column; give one "
+                                          "column to explain.")
+                from .checking_more import explain_gap
+
+                return explain_gap(self, column, using, split_gap_between)
+            from .checking_more import explain_together
+
+            return explain_together(self, list(column), using)
         from .models_extra import asks_for_fit_table
         if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
             given = {k: v for k, v in locals().items() if k not in ("self", "show", "asks_for_fit_table")}
@@ -2077,6 +2119,8 @@ class ModelWords:
             _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("curve_for= (R mgcv::gam())"))
             _skipped_note(int((~keep).sum()), names)
             model = self._fit_model(step, column, outcome, None, terms, variables, raw, kinds, keep)
+            if repeats_every is not None:  # statsmodels batch 1 (owner decision 2026-12-03, 1.6): a cyclic curve
+                model["cyclic"] = self._cyclic_ends(smooth, repeats_every, model)
             return self._explain_gam(model, pieces, smooth)
         if outcome in MORE_OUTCOMES:
             if grouped_by is not None or empty_cells != "leave out":
@@ -2655,6 +2699,28 @@ class ModelWords:
                                       f"curve (R mgcv's default); \"{name}\" has {found} in the rows used.")
         return list(dict.fromkeys(smooth))
 
+    @staticmethod
+    def _cyclic_ends(smooth, period, model):
+        """explain(curve_for=, repeats_every=P): the ends of mgcv's cyclic ("cc") curve, one period apart, starting
+        half the smallest gap between the different values before the first value (owner decision 2026-12-03): for
+        months 1 to 12, c(0.5, 12.5), as mgcv documents."""
+        if isinstance(period, bool) or not isinstance(period, (int, float)) or not period > 0:
+            raise SimplydataError("repeats_every= is the length of one cycle in the units of the curve's column, a "
+                                  "number above 0, such as repeats_every=12 for months 1 to 12.")
+        if len(smooth) != 1:
+            raise SimplydataError("repeats_every= makes one curve cyclic; give curve_for= one column.")
+        name = smooth[0]
+        values = np.unique(np.asarray(model["data"][name], dtype=float))
+        if len(values) < 2:
+            raise SimplydataError(f'"{name}" needs at least two different values for a curve.')
+        gap = float(np.diff(values).min())
+        low = float(values[0]) - gap / 2
+        high = low + float(period)
+        if values[-1] >= high:
+            raise SimplydataError(f'"{name}" goes from {_num(values[0])} to {_num(values[-1])}, more than one cycle of '
+                                  f"repeats_every={period:g}; give the length of one cycle in the units of \"{name}\".")
+        return {name: (low, high)}
+
     def _explain_gam(self, model, pieces, smooth):
         """A generalised additive model, R mgcv::gam() itself: the other columns as in explain(), and a smooth
         curve (thin plate regression spline, smoothness chosen by REML) for each column of smooth."""
@@ -2697,11 +2763,19 @@ class ModelWords:
             rows.append({"term": f"s({name})", "effective degrees of freedom": float(e),
                          "statistic name": test_name, "statistic": float(s), "p-value": float(pv)})
         family = {"numbers": "gaussian", "yes or no": "binomial", "counts": "poisson"}[model["outcome"]]
-        right = [f"s({_r_name(x)})" if x in smooth else x for x in pieces]
+        cyclic = model.get("cyclic") or {}
+        right = [(f"s({_r_name(x)}, bs = \"cc\")" if x in cyclic else f"s({_r_name(x)})") if x in smooth else x
+                 for x in pieces]
+        for name, (low, high) in cyclic.items():
+            print(f'"{name}" follows a cyclic curve whose end joins its start: its ends are {low:g} and '
+                  f"{high:g}, one cycle of {high - low:g} apart, starting half the smallest gap between its "
+                  f"values before the first value (mgcv knots = list({_r_name(name)} = c({low:g}, {high:g}))).")
         formula = f"{_r_name(column)} ~ " + " + ".join(right)
         yes = f"; {model['yes_words']}" if model.get("yes_words") else ""
         print(f'Method: generalised additive model, run in R: mgcv::gam({formula}, family = {family}, method = '
-              f'"REML") (thin plate regression splines, the smoothness chosen by REML){yes}. The other effects with '
+              f'"REML"{", knots = ..." if cyclic else ""}) ('
+              f'{"cyclic cubic regression splines" if cyclic else "thin plate regression splines"}, the smoothness '
+              f"chosen by REML){yes}. The other effects with "
               f"{'t' if numbers else 'Wald z'}-tests and 95 % intervals, the curves with the approximate tests of "
               "R summary.gam().")
         rsq, dev = float(np.atleast_1d(out["rsq"])[0]), float(np.atleast_1d(out["dev"])[0])

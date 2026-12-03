@@ -326,11 +326,16 @@ def gam_r(model, smooth):
 
     safe = {}
     values, code = r_data(model, safe)
-    rhs = " + ".join(f"s({safe[term[0]]})" if len(term) == 1 and term[0] in smooth else ":".join(safe[v] for v in term)
+    cyclic = model.get("cyclic") or {}  # statsmodels batch 1 (1.6): {column: (low end, high end)}, a cyclic curve
+    rhs = " + ".join((f"s({safe[term[0]]}, bs = 'cc')" if term[0] in cyclic else f"s({safe[term[0]]})")
+                     if len(term) == 1 and term[0] in smooth else ":".join(safe[v] for v in term)
                      for term in model["terms"])
+    knots = ""
+    if cyclic:
+        knots = ", knots = list(" + ", ".join(f"{safe[v]} = c({lo!r}, {hi!r})" for v, (lo, hi) in cyclic.items()) + ")"
     # stats:: so that an attached package with its own gaussian() (drc) cannot take its place
     family = {"numbers": "stats::gaussian", "yes or no": "stats::binomial", "counts": "stats::poisson"}[model["outcome"]]
-    code += (f"m <- mgcv::gam(y ~ {rhs}, data = d, family = {family}, method = 'REML'); s <- summary(m); "
+    code += (f"m <- mgcv::gam(y ~ {rhs}, data = d, family = {family}, method = 'REML'{knots}); s <- summary(m); "
              "list(beta = unname(s$p.table[, 1]), se = unname(s$p.table[, 2]), stat = unname(s$p.table[, 3]), "
              "p = unname(s$p.table[, 4]), edf = unname(s$s.table[, 1]), sstat = unname(s$s.table[, 3]), "
              "sp = unname(s$s.table[, 4]), sname = rownames(s$s.table), rsq = s$r.sq, dev = s$dev.expl, "

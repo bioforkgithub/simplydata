@@ -148,8 +148,11 @@ SHAPE_TESTS = {
     # families for 100 %, batches 3-4 (approved by Manish 2026-11-28): the two halves of D'Agostino-Pearson
     "skewness": ("D'Agostino skewness test", "z", "moments::agostino.test()", 8),
     "kurtosis": ("Anscombe-Glynn kurtosis test", "z", "moments::anscombe.test()", 5),
+    # statsmodels batch 1 (approved by Manish 2026-12-03, 1.4): Anderson-Darling for the normal shape, statsmodels
+    # normal_ad (the average and standard deviation from the data); R nortest::ad.test() needs 8 values or more
+    "anderson-darling": ("Anderson-Darling test", "A2", "nortest::ad.test()", 8),
 }
-NORMAL_TESTS = ("shapiro-wilk", "lilliefors", "dagostino", "jarque-bera", "skewness", "kurtosis")
+NORMAL_TESTS = ("shapiro-wilk", "lilliefors", "dagostino", "jarque-bera", "skewness", "kurtosis", "anderson-darling")
 FIXED_SHAPE_TESTS = ("kolmogorov-smirnov", "cramer-von-mises")
 # compare_counts_to(test_method=): families for 100 %, batches 3-4 (approved by Manish 2026-11-28), SciPy
 # power_divergence: name -> (test in sentences, SciPy lambda_, statistic name)
@@ -171,7 +174,9 @@ SHAPE_TEST_ALIASES = {"shapiro": "shapiro-wilk", "shapiro wilk": "shapiro-wilk",
                       "kolmogorov smirnov": "kolmogorov-smirnov", "cvm": "cramer-von-mises",
                       "cramer von mises": "cramer-von-mises", "cramer-von mises": "cramer-von-mises",
                       "skewtest": "skewness", "skew": "skewness", "agostino": "skewness",
-                      "kurtosistest": "kurtosis", "anscombe-glynn": "kurtosis", "anscombe": "kurtosis"}
+                      "kurtosistest": "kurtosis", "anscombe-glynn": "kurtosis", "anscombe": "kurtosis",
+                      "anderson darling": "anderson-darling", "anderson": "anderson-darling", "ad": "anderson-darling",
+                      "normal_ad": "anderson-darling", "ad.test": "anderson-darling"}
 # add_adjusted_p_value_column: method -> (name in sentences, R p.adjust name)
 ADJUST_METHODS = {
     "holm": ("Holm", "holm"),
@@ -186,7 +191,12 @@ ADJUST_ALIASES = {"bh": "benjamini-hochberg", "fdr": "benjamini-hochberg", "by":
                   "q-values": "storey", "q-value": "storey", "q values": "storey", "q value": "storey",
                   "qvalue": "storey", "qvalues": "storey", "storey-tibshirani": "storey", "storey tibshirani": "storey",
                   "local false discovery rate": "local fdr", "lfdr": "local fdr", "localfdr": "local fdr",
-                  "local-fdr": "local fdr"}
+                  "local-fdr": "local fdr",
+                  "two-stage benjamini-hochberg": "two-stage", "two stage": "two-stage", "bky": "two-stage",
+                  "two-stage bh": "two-stage", "fdr_tsbky": "two-stage"}
+# statsmodels batch 1 (approved by Manish 2026-12-03, 1.3): the two-stage false discovery rate of Benjamini, Krieger
+# and Yekutieli (2006), statsmodels fdrcorrection_twostage(method="bky"); not in R p.adjust()
+TWO_STAGE = "two-stage"
 # methods that come from R qvalue (Storey & Tibshirani 2003), not from p.adjust()
 STOREY_METHODS = {"storey": "Storey q-value", "local fdr": "local false discovery rate"}
 ADJUST_MEANING = {
@@ -1424,6 +1434,9 @@ class StatTestWords:
         Holm's correction; each pair also gets its difference in percentage points with Newcombe's
         95 % interval, as compare_risks (statsmodels). The same as R pairwise.prop.test().
         table.compare_each_pair_of("resistant", for_each_group_in="farm", based_on="percents", value="yes")
+        With against="A" each group's percent is compared with the control group A only: statsmodels
+        proportions_chisquare_pairscontrol (the chi-square test without Yates' correction), Holm's correction over
+        those comparisons, and the same columns as above (group 1 is the control).
         interval=90 sets the level of the intervals (95 by default), as on compare_risks, where the parent takes it:
         Welch's and the paired t-tests and Dunnett (SciPy confidence_interval(confidence_level=)), Tukey (SciPy
         tukey_hsd), Games-Howell (R rstatix conf.level =), Scheffe and LSD (R DescTools conf.level =), the
@@ -1440,13 +1453,14 @@ class StatTestWords:
         level = _interval_level(step, interval, f'table.{step}("marks", for_each_group_in="class", interval=90)')
         sided = _side_given(sides, higher, lower, alternative)
         if based_on == "percents":
-            if matched_by is not None or against is not None or show != "pairs":
-                raise SimplydataError('based_on="percents" compares the percent of every pair of groups; leave out '
-                                      "matched_by=, against= and show=.")
+            if matched_by is not None or show != "pairs":
+                raise SimplydataError('based_on="percents" compares the percent of every pair of groups (or of each '
+                                      "group with the control group named by against=); leave out matched_by= and "
+                                      "show=.")
             _no_sides(sided, "the 2 x 2 chi-square test (SciPy chi2_contingency, as R pairwise.prop.test()) looks for "
                              "a difference either way; for one pair, compare_risks(..., sides=1, higher=) asks the "
                              "one-sided question")
-            return self._percent_pairs(step, column, for_each_group_in, value, test_method, level)
+            return self._percent_pairs(step, column, for_each_group_in, value, test_method, level, against)
         if value is not None:
             raise SimplydataError('value= names the value that is counted, so it goes with based_on="percents".\n'
                                   'For example:  table.compare_each_pair_of("resistant", for_each_group_in="farm", '
@@ -1588,7 +1602,7 @@ class StatTestWords:
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
         return self._new_table(frame)
 
-    def _percent_pairs(self, step, column, for_each, value, test, level=95):
+    def _percent_pairs(self, step, column, for_each, value, test, level=95, against=None):
         """compare_each_pair_of(based_on="percents"): each pair's 2 x 2 test (SciPy chi-square with Yates' correction,
         as compare_counts_of, or Fisher's exact test), Holm's adjustment (statsmodels), and the difference with
         Newcombe's interval (statsmodels), as R pairwise.prop.test()."""
@@ -1608,6 +1622,10 @@ class StatTestWords:
             test = test.strip().lower()
         if test is not None:
             self._check_choice(step, "test_method", test, PERCENT_PAIR_TESTS)
+        if against is not None and test is not None:  # statsmodels batch 1 (1.11): one test against a control
+            raise SimplydataError('against= with based_on="percents" compares each group with the control group by '
+                                  "statsmodels proportions_chisquare_pairscontrol (the chi-square test without Yates' "
+                                  "correction); leave out test_method=.")
         kept = self._two_columns_frame(step, [column, for_each], example)
         outcomes = kept[column].to_list()
         event, event_words = _event_value(step, column, outcomes, value, option="value")
@@ -1618,6 +1636,8 @@ class StatTestWords:
         is_event = np.array([v == event for v in outcomes])
         keys_arr = np.asarray(keys, dtype=object)
         counts = [(g, int(is_event[keys_arr == g].sum()), int((keys_arr == g).sum())) for g in groups]
+        if against is not None:
+            return self._percents_against_control(column, for_each, event, event_words, counts, against, level)
         fisher = test == "fisher"
         rows, low_expected = [], False
         for i in range(len(counts)):
@@ -1683,6 +1703,68 @@ class StatTestWords:
         if any(math.isnan(r["p-value"]) for r in rows):
             print("Note: a pair where every row has the same value has no p-value (as R prop.test(), which gives NaN) "
                   "and is not counted in Holm's adjustment.")
+        frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
+        return self._new_table(frame)
+
+    def _percents_against_control(self, column, for_each, event, event_words, counts, against, level):
+        """compare_each_pair_of(based_on="percents", against="control") (statsmodels batch 1, approved by Manish
+        2026-12-03, 1.11): each group's percent against the control group's, statsmodels
+        proportions_chisquare_pairscontrol (the chi-square test of each pair without Yates' correction, as statsmodels
+        proportions_chisquare), its p-values adjusted with Holm's method as the other pairs are (multitest_method=
+        "holm"), and each difference with Newcombe's interval, as for every pair."""
+        import warnings
+
+        from statsmodels.stats.proportion import (confint_proportions_2indep, proportions_chisquare,
+                                                  proportions_chisquare_pairscontrol, test_proportions_2indep)
+
+        from .risk_words import _say_pct
+
+        names = [_label(g) for g, _, _ in counts]
+        if _label(against) not in names:
+            raise SimplydataError(f'against="{against}" names the control group, but "{for_each}" has no such group; '
+                                  f"its groups are {_list_words(chr(34) + n + chr(34) for n in names)}.")
+        control = counts[names.index(_label(against))]
+        ordered = [control] + [c for c in counts if c is not control]  # statsmodels takes the control first
+        found = proportions_chisquare_pairscontrol(np.array([e for _, e, _ in ordered]),
+                                                   np.array([n for _, _, n in ordered]), multitest_method="holm")
+        holm = np.asarray(found.pval_corrected(), dtype=float)
+        rows = []
+        for k, (g2, e2, n2) in enumerate(ordered[1:]):
+            g1, e1, n1 = control
+            with warnings.catch_warnings():  # statsmodels also works out an odds ratio, 1 / 0 when a share is 1
+                warnings.simplefilter("ignore", RuntimeWarning)
+                diff = float(test_proportions_2indep(e1, n1, e2, n2, compare="diff").diff)
+                statistic = float(proportions_chisquare(np.array([e1, e2]), np.array([n1, n2]))[0])
+            low, high = (float(v) for v in confint_proportions_2indep(e1, n1, e2, n2, method="newcomb",
+                                                                      compare="diff", alpha=1 - level / 100))
+            rows.append({"group 1": _label(g1), "group 2": _label(g2),
+                         "test": "chi-square test without Yates' correction",
+                         f"share {_label(event)} in group 1": e1 / n1, f"share {_label(event)} in group 2": e2 / n2,
+                         "difference": diff, f"difference {level:g} % CI low": low,
+                         f"difference {level:g} % CI high": high, "statistic name": "chi-square",
+                         "statistic": statistic, "p-value": float(found.pvals_raw[k]),
+                         f"{_label(event)} in group 1": e1, "count in group 1": n1,
+                         f"{_label(event)} in group 2": e2, "count in group 2": n2, "p-value (Holm)": float(holm[k])})
+        shown = _list_words(f"{e} of {n} ({_say_pct(e / n)}) in {_label(g)}" for g, e, n in ordered[:GROUPS_SHOWN])
+        print(f'"{column}" = {event_words}: {shown}{" ..." if len(ordered) > GROUPS_SHOWN else ""}.')
+        print(f'Each "{for_each}" group compared on the percent "{column}" = {_label(event)} with the control group '
+              f'"{_label(against)}" ({len(rows)} comparison{"" if len(rows) == 1 else "s"}): the chi-square test without '
+              "Yates' correction, statsmodels proportions_chisquare_pairscontrol, with the p-values adjusted with Holm's "
+              "method (its multitest_method=\"holm\"), so the chance of any false alarm is at most 5 %. Each "
+              f"difference has Newcombe's {level:g} % interval (statsmodels confint_proportions_2indep), as "
+              "compare_risks.")
+        null = f'the group had the same percent "{_label(event)}" as the control group'
+        for row in rows:
+            diff = row["difference"]
+            points = _say_pct(abs(diff)).replace(" %", " percentage points")
+            ends = (_say_pct(row[f"difference {level:g} % CI low"]).replace(" %", "") + " to "
+                    + _say_pct(row[f"difference {level:g} % CI high"]).replace(" %", ""))
+            where = "higher" if diff > 0 else "lower" if diff < 0 else "the same"
+            amount = f"{points} {where}" if diff != 0 else "the same"
+            clause = _p_clause(row["p-value (Holm)"], null, shown="Holm-adjusted " + _p_shown(row["p-value (Holm)"]))
+            print(f"  {row['group 1']} vs {row['group 2']}: the percent in {row['group 1']} is {amount} ({level:g} % CI "
+                  f"{ends}); {clause}.")
+        print("A large p-value does not show that a group has the same percent as the control group.")
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
         return self._new_table(frame)
 
@@ -3129,6 +3211,10 @@ class StatTestWords:
         test_method= chooses another statistic of the Cressie-Read family (SciPy power_divergence): "g" (the
         G-test, from the log-likelihood ratio, as R DescTools::GTest()), "freeman-tukey", "neyman", "modified g"
         or "cressie-read" (lambda 2/3, the one Cressie and Read recommend); "chi-square" is Pearson's (the default).
+        expected= also takes a distribution of counts, such as fit = table.fit_distribution_to("days_absent",
+        "poisson"), then table.compare_counts_to("days_absent", expected=fit): one cell for each value that turns up
+        (the first and last holding the tails), and the degrees of freedom reduced by the parameters fitted (SciPy
+        chisquare(ddof=), as R fitdistrplus::gofstat()).
         """
         step = "compare_counts_to"
         chosen = test_method.strip().lower() if isinstance(test_method, str) else test_method
@@ -3137,6 +3223,10 @@ class StatTestWords:
         example = ('with sdata.get_example("school"): '
                    'table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})')
         values = self._filled_values(step, column, example)
+        from ..distributions import Distribution
+
+        if isinstance(expected, Distribution):  # statsmodels batch 1 (owner decision 2026-12-03, 1.7)
+            return self._counts_to_distribution(step, column, values, expected, chosen)
         counts: dict = {}
         for v in values:
             counts[v] = counts.get(v, 0) + 1
@@ -3209,6 +3299,68 @@ class StatTestWords:
             else:
                 note += "Merge small groups, or collect more data."
             print(note)
+        return self._result_table(row)
+
+    def _counts_to_distribution(self, step, column, values, dist, chosen):
+        """compare_counts_to(column, expected=fit): the counts of each value against a distribution of counts, with
+        the degrees of freedom reduced by the parameters fitted (SciPy chisquare / power_divergence with ddof=, owner
+        decision 2026-12-03, 1.7). The cells are the values that turn up, as the word shows them; each value's
+        expected count holds the chance of it and of the values just below it that do not turn up, the first cell
+        everything at or below it and the last everything above the value before it (R fitdistrplus::gofstat with
+        chisqbreaks = every value but the last)."""
+        from scipy import stats
+
+        if not dist.is_discrete:
+            raise SimplydataError(f"{step}() compares counts of values with a distribution of counts (Poisson, "
+                                  f"negative binomial ...); {dist.label} is a smooth distribution: "
+                                  'compare_shape_to("column", fit) compares a column with it.')
+        numbers = np.asarray([v for v in values if isinstance(v, (int, float, np.integer, np.floating))
+                              and not isinstance(v, bool)], dtype=float)
+        if len(numbers) != len(values) or not np.all(numbers == np.round(numbers)):
+            raise SimplydataError(f'expected= with a distribution of counts needs whole numbers in "{column}".')
+        cells, observed = np.unique(numbers, return_counts=True)
+        if len(cells) < 2:
+            raise SimplydataError(f'{step}() needs at least 2 different values in "{column}".')
+        info = getattr(dist, "_fit_info", None) or {}
+        fitted = len(info.get("free", ()))
+        df = len(cells) - 1 - fitted
+        if df < 1:
+            raise SimplydataError(f'"{column}" has {len(cells)} different values and {fitted} parameter'
+                                  f"{'' if fitted == 1 else 's'} were fitted, which leaves no degrees of freedom for "
+                                  "the test.")
+        n = int(observed.sum())
+        ends = np.concatenate([[0.0], np.asarray(dist._cdf(cells[:-1]), dtype=float), [1.0]])
+        expected_counts = n * np.diff(ends)
+        if chosen == "chi-square":
+            result = stats.chisquare(observed.astype(float), expected_counts, ddof=fitted)
+        else:
+            result = stats.power_divergence(observed.astype(float), expected_counts, ddof=fitted,
+                                            lambda_=COUNTS_TO_TESTS[chosen][1])
+        stat, p = float(result.statistic), float(result.pvalue)
+        title, stat_name = COUNTS_TO_TESTS[chosen][0], COUNTS_TO_TESTS[chosen][2]
+        what = f'how often each "{column}" turns up, against {dist.label}'
+        row = {"test": title, "what it compares": what, "statistic name": stat_name, "statistic": stat,
+               "degrees of freedom": float(df), "p-value": p, "rows": n,
+               "smallest expected count": float(expected_counts.min())}
+        for label, o, e in zip(cells, observed, expected_counts):
+            row[f"count of {_say_label(int(label))}"] = int(o)
+            row[f"expected count of {_say_label(int(label))}"] = float(e)
+        items = [f"{_say_label(int(k))} {o} (expected {_num(e)})"
+                 for k, o, e in zip(cells, observed, expected_counts)]
+        shown = ", ".join(items[:GROUPS_SHOWN]) + (" ..." if len(items) > GROUPS_SHOWN else "")
+        print(f'Counts of "{column}" ({n} rows): {shown}.')
+        print(_p_sentence(p, "the values came from this distribution",
+                          "differences this big or bigger from the expected counts", "that they come from it"))
+        fitted_words = (f"{fitted} fitted parameter{'' if fitted == 1 else 's'}, so df = {len(cells)} cells - 1 - "
+                        f"{fitted} = {df}" if fitted else f"df = {len(cells)} cells - 1 = {df} (nothing fitted)")
+        print(f"Test: {title} ({stat_name} = {_num(stat)}, {fitted_words}; SciPy "
+              f"{'chisquare' if chosen == 'chi-square' else 'power_divergence'}(ddof={fitted})). One cell for each "
+              "value that turns up: the first holds the chance of that value or less, the last of anything above the "
+              "value before it, and each other cell the values above the one before it, as R fitdistrplus::gofstat("
+              "chisqbreaks =) cuts them.")
+        low = int((expected_counts < 5).sum())
+        if low:
+            print(f"Note: {low} of the {len(cells)} expected counts are below 5, so the chi-square p-value may be off.")
         return self._result_table(row)
 
     @staticmethod
@@ -3392,6 +3544,11 @@ class StatTestWords:
             with warnings.catch_warnings():  # SciPy warns below 20 values; R moments::anscombe.test gives the same z
                 warnings.simplefilter("ignore")
                 result = stats.kurtosistest(v)
+        elif test == "anderson-darling":
+            from statsmodels.stats.diagnostic import normal_ad
+
+            statistic, p = normal_ad(v)
+            return float(statistic), float(p)
         elif test == "lilliefors":
             from .._r import r_call
 
@@ -3431,8 +3588,9 @@ class StatTestWords:
         "dagostino" (D'Agostino-Pearson, from skewness and kurtosis, SciPy normaltest, as R
         fBasics::dagoTest()), "jarque-bera" (SciPy jarque_bera, as R tseries::jarque.bera.test()),
         "skewness" (D'Agostino's test of the skewness alone, 8 values or more, SciPy skewtest, as R
-        moments::agostino.test()) or "kurtosis" (the Anscombe-Glynn test of the kurtosis alone, SciPy kurtosistest,
-        as R moments::anscombe.test()).
+        moments::agostino.test()), "kurtosis" (the Anscombe-Glynn test of the kurtosis alone, SciPy kurtosistest,
+        as R moments::anscombe.test()) or "anderson-darling" (the Anderson-Darling test with the average and
+        standard deviation taken from the data, 8 values or more, statsmodels normal_ad, as R nortest::ad.test()).
 
         A distribution with fixed numbers can be the shape too:
         table.compare_shape_to("marks", sdata.distribution("normal", average=60, standard_deviation=15))
@@ -3671,6 +3829,10 @@ class StatTestWords:
         hundreds or thousands of tests, such as genes. test_method="local fdr": each test's own chance of
         being a false discovery (qvalue's $lfdr), in a column called "local false discovery rate"; it
         is not an adjusted p-value. With fewer than 100 p-values pi0 is unstable, and a note says so.
+        test_method="two-stage" ("two-stage benjamini-hochberg" and "bky" accepted): the two-stage false
+        discovery rate of Benjamini, Krieger and Yekutieli (2006), which first estimates how many tests are true
+        nulls and then runs Benjamini-Hochberg with that number (statsmodels fdrcorrection_twostage(method="bky"),
+        at the 0.05 level); it finds a little more than Benjamini-Hochberg when many tests are real findings.
         from_column= is the column of p-values ("p-value" in simplydata result tables).
         Without a name the new column is called, for example, "p-value (Holm)". Empty
         cells stay empty and are not counted, as R p.adjust().
@@ -3681,9 +3843,10 @@ class StatTestWords:
                    'show="each pair") with sdata.get_example("marks"))')
         chosen = _plain_name(test_method)
         chosen = ADJUST_ALIASES.get(chosen, chosen)
-        if chosen not in ADJUST_METHODS and chosen not in STOREY_METHODS:
-            raise choice_error(step, "test_method", test_method, list(ADJUST_METHODS) + list(STOREY_METHODS))
-        label, r_name = ADJUST_METHODS.get(chosen, (STOREY_METHODS.get(chosen), None))
+        if chosen not in ADJUST_METHODS and chosen not in STOREY_METHODS and chosen != TWO_STAGE:
+            raise choice_error(step, "test_method", test_method,
+                               list(ADJUST_METHODS) + [TWO_STAGE] + list(STOREY_METHODS))
+        label, r_name = ADJUST_METHODS.get(chosen, (STOREY_METHODS.get(chosen, chosen), None))
         if not isinstance(from_column, str):
             raise SimplydataError(f"{step}() needs from_column= as one column name in quotes.\nFor example:  {example}")
         self._need_columns(from_column)
@@ -3731,6 +3894,19 @@ class StatTestWords:
             if m < 100:
                 print(f"Note: with fewer than 100 p-values ({m} here), the estimate of pi0 is unstable, so these "
                       'numbers can move a lot; test_method="benjamini-hochberg" does not estimate it.')
+        elif chosen == TWO_STAGE:
+            from statsmodels.stats.multitest import fdrcorrection_twostage
+
+            _, found, nulls, _ = fdrcorrection_twostage(p[given], alpha=0.05, method="bky")
+            adjusted[given] = np.asarray(found, dtype=float)
+            after = int((adjusted[given] < 0.05).sum())
+            print(f'Added "{name}": {m} {tests} from "{from_column}" adjusted with the two-stage method of Benjamini, '
+                  'Krieger and Yekutieli (statsmodels fdrcorrection_twostage(method="bky")): about 5 % of the findings '
+                  "below 0.05 are expected to be false alarms (the false discovery rate), with the number of true "
+                  f"nulls estimated in a first stage ({int(nulls)} of {m}) instead of set to all {m} as in "
+                  f"Benjamini-Hochberg. Below 0.05: {after} of {m} after adjusting ({before} before).")
+            print("The first stage works at the 0.05 level, so these adjusted p-values are meant to be read against "
+                  "0.05.")
         else:
             adjusted[given] = _adjust_p(p[given], chosen)
             after = int((adjusted[given] < 0.05).sum())

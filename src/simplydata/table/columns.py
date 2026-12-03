@@ -2912,10 +2912,16 @@ class ColumnWords:
         shift(-1), R dplyr lead()); the last row of each group then gets the empty cell:
           table.add_previous_value_column("next_month", from_column="temperature", rows_ahead=1,
                                           for_each_group_in="city", sorted_by="month_number")
+        A list, rows_back=[1, 2, 3], adds one column for each number, named "last_month_1", "last_month_2" and
+        "last_month_3" (the name, then _ and the number, as add_running_column(across=) names its columns): the
+        values of statsmodels lagmat and add_lag, each column the same as one call with that number would give.
         """
         step = "add_previous_value_column"
         example = ('For example: table.add_previous_value_column("last_month", from_column="temperature", '
                    'for_each_group_in="city", sorted_by="month_number")   (with sdata.get_example("weather"))')
+        if isinstance(rows_back, (list, tuple)):  # statsmodels batch 1 (approved by Manish 2026-12-03, 1.9)
+            return self._previous_values(step, name, from_column, rows_back, for_each_group_in, sorted_by,
+                                         rows_ahead, example)
         keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example, numbers_only=False)
         if rows_ahead is not None:  # families for 100 %, batches 1-2: the next value (pandas and Polars shift(-1))
             if rows_back != 1:
@@ -2937,6 +2943,44 @@ class ColumnWords:
         print(f'Each "{name}" is {from_column} from {back}{group}, {how}.')
         return self._row_after_row(
             name, keys, order, make, f'add previous value column "{name}" = {from_column} from {back}{group}')
+
+    def _previous_values(self, step, name, from_column, rows_back, for_each_group_in, sorted_by, rows_ahead, example):
+        """add_previous_value_column(rows_back=[1, 2, 3]): one column for each number of rows back, named
+        "<name>_1", "<name>_2" ... as add_running_column(across=) names its columns; each is the shift of pandas or
+        Polars, as with one number (the values of statsmodels lagmat and add_lag). Each column is the column one
+        call with that number would add."""
+        if rows_ahead is not None:
+            raise SimplydataError("Give rows_back= for values before, or rows_ahead= for a value after, not both.")
+        lags = [self._check_rows_back(k) for k in rows_back]
+        if not lags or len(set(lags)) < len(lags):
+            raise SimplydataError("rows_back= takes one whole number, or a list of different whole numbers such as "
+                                  "rows_back=[1, 2, 3] (one column for each).\n" + example)
+        if not isinstance(name, str):
+            self._check_new_name(name, step)
+        names = [f"{name}_{k}" for k in lags]
+        keys, order = self._sequence_checks(step, names[0], from_column, for_each_group_in, sorted_by, example,
+                                            numbers_only=False)
+        for made in names[1:]:
+            self._check_new_name(made, step)
+        decimals = self._frame.schema[from_column].is_float()
+
+        def make(frame, over):
+            new = []
+            for k, made in zip(lags, names):
+                shifted = over(nw.col(from_column).shift(k))
+                if decimals:  # as one call does (_finish): an impossible value becomes an empty cell
+                    shifted = nw.when(shifted.is_finite()).then(shifted)
+                new.append(shifted.alias(made))
+            return frame.with_columns(new)
+
+        group, how = self._order_words(keys, order)
+        listed = ", ".join(f'"{m}"' for m in names[:-1]) + f' and "{names[-1]}"' if len(names) > 1 else f'"{names[0]}"'
+        backs = ", ".join(str(k) for k in lags[:-1]) + f" and {lags[-1]}" if len(lags) > 1 else str(lags[0])
+        print(f"{listed} are {from_column} from {backs} rows before{group}, {how} (one column for each number in "
+              "rows_back=).")
+        return self._row_after_row(names[-1], keys, order, make,
+                                   f"add previous value columns {', '.join(names)} = {from_column} from {backs} rows "
+                                   f"before{group}")
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_change_column(self: _Same, name=None, from_column=None, in_percent=False, rows_back=1, for_each_group_in=None,

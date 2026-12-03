@@ -1,10 +1,10 @@
-"""The same work in the packages underneath: tested entries for 717 of simplydata's 748 words.
+"""The same work in the packages underneath: tested entries for 717 of simplydata's 749 words.
 
-There are 1361 entries: one for each of 717 words (the other 31 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
+There are 1361 entries: one for each of 717 words (the other 32 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
 hide_small_ticks_y, hide_title, make_copy, nums.count_different_values, nums.find_correlation_with, nums.find_interval,
 nums.find_most_common, nums.find_summary, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
 sdata.use_colours, sdata.use_style, set_space_around_data, show_colour_bar, show_frame, show_ticks_x, show_ticks_y,
-table.add_columns_from, table.redo, table.remove_biggest_rows, table.remove_smallest_rows, table.run,
+table.add_columns_from, table.find_likely_values_below_limit_of, table.redo, table.remove_biggest_rows, table.remove_smallest_rows, table.run,
 table.turn_into_lengths_of_time, table.turn_into_yes_or_no, write_small_title_under_title), plus
 one for each option of those words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests

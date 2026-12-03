@@ -170,14 +170,22 @@ def _plural(said: str) -> str:
 CORRELATION_METHODS = ("pearson", "spearman", "kendall", "somers", "gamma",
                        # families for 100 %, batches 3-4 (approved by Manish 2026-11-28): SciPy chatterjeexi,
                        # weightedtau and multiscale_graphcorr
-                       "chatterjee xi", "weighted kendall", "multiscale graph")
-CORRELATION_ALIASES = {"chatterjeexi": "chatterjee xi", "xi": "chatterjee xi", "chatterjee": "chatterjee xi",
+                       "chatterjee xi", "weighted kendall", "multiscale graph",
+                       # statsmodels batch 1 (approved by Manish 2026-12-03, 1.8): statsmodels corr_normal_scores and
+                       # corr_quadrant
+                       "normal scores", "signs around median")
+CORRELATION_ALIASES = {"van der waerden": "normal scores", "corr_normal_scores": "normal scores",
+                       "gaussian rank": "normal scores", "quadrant": "signs around median",
+                       "corr_quadrant": "signs around median", "quadrant correlation": "signs around median",
+                       "corr_rank": "spearman",
+                       "chatterjeexi": "chatterjee xi", "xi": "chatterjee xi", "chatterjee": "chatterjee xi",
                        "weightedtau": "weighted kendall", "weighted tau": "weighted kendall",
                        "multiscale_graphcorr": "multiscale graph", "mgc": "multiscale graph",
                        "spearmanr": "spearman", "spearmanrho": "spearman", "pearsonr": "pearson",
                        "pointbiserialr": "pearson", "point-biserial": "pearson", "point biserial": "pearson",
                        "kendalltau": "kendall", "somersd": "somers"}
 LINK_METHODS = ("chatterjee xi", "weighted kendall", "multiscale graph")  # two columns, SciPy's own test
+STATSMODELS_MEASURES = ("normal scores", "signs around median")  # two columns, statsmodels' measure, no p-value
 SPEARMAN_EXACT_LIMIT = 1290  # R cor.test(method = "spearman"): AS 89 below 1290 rows without ties
 SPEARMAN_NO_R = ("Note: Spearman's p-value is the t approximation (SciPy spearmanr); R cor.test() gives the p-value of "
                  "algorithm AS 89 for fewer than 1290 rows without ties, which needs R here: pip install "
@@ -202,7 +210,8 @@ def _spearman_p_from_r(a, b, alternative, notes):
     if notes is not None:
         notes.append(SPEARMAN_AS89)
     return float(np.asarray(found)[0])
-ORDINAL_METHODS = ("somers", "gamma") + LINK_METHODS  # two columns: the measure on its own, not a table
+# two columns: the measure on its own, not a table
+ORDINAL_METHODS = ("somers", "gamma") + LINK_METHODS + STATSMODELS_MEASURES
 MGC_BYTES_PER_CELL = 160  # memory batch 2: multiscale_graphcorr, 120 bytes a cell of rows x rows measured
 # review of memory batch 2: its 1000 shuffles each work on rows x rows tables (4 seconds at 100 rows on a laptop,
 # growing with the square of the rows): from this many rows the method sentence says it takes minutes
@@ -210,7 +219,8 @@ MGC_SLOW_ROWS = 500
 METHOD_NAMES = {"pearson": "Pearson", "spearman": "Spearman", "kendall": "Kendall's tau-b", "somers": "Somers' d",
                 "gamma": "Goodman and Kruskal's gamma", "chatterjee xi": "Chatterjee's xi",
                 "weighted kendall": "the weighted Kendall's tau",
-                "multiscale graph": "the multiscale graph correlation"}
+                "multiscale graph": "the multiscale graph correlation",
+                "normal scores": "the normal-scores correlation", "signs around median": "the quadrant correlation"}
 CORRELATION_SHOW = ("r", "p-value", "each pair", "covariance", "result table")
 STRONGEST_PAIRS = 3  # a correlation table prints this many of its strongest pairs
 
@@ -3464,7 +3474,10 @@ class SummaryWords:
         cor.test(method = "kendall"), SciPy kendalltau). With two columns also "chatterjee xi" (does
         the second column follow from the first, in any shape? SciPy chatterjeexi), "weighted kendall"
         (Kendall's tau that counts the top of the ranking most, SciPy weightedtau) or "multiscale graph"
-        (any kind of link, p-value from 1000 shuffles, SciPy multiscale_graphcorr). Prints the strength in words and the
+        (any kind of link, p-value from 1000 shuffles, SciPy multiscale_graphcorr), "normal scores" (Pearson's r of
+        the van der Waerden scores of the ranks, statsmodels corr_normal_scores) or "signs around median" (the
+        quadrant correlation: the average product of the signs of each value's distance from its column's median,
+        statsmodels corr_quadrant); these two give the measure without a p-value. Prints the strength in words and the
         p-value from SciPy; Spearman's p-value for fewer than 1290 rows without tied values comes
         from R cor.test() (algorithm AS 89, R's default; SciPy has only the t approximation, used
         without R, with a note). With two columns it gives back the number r; rows with an
@@ -3518,12 +3531,33 @@ class SummaryWords:
         confidence_level=; empty_cells="multiple imputation": R miceadds::micombine.cor(conf.level =). The column
         names follow it ("90 % CI low"). Where there is no interval (three or more columns, allowing_for=, rows_back=,
         show="covariance", the link measures, test_method="bayesian") interval= stops and says why.
+        Two lists, table.find_correlation_between(["height", "weight"], ["marks", "hours"]), give the canonical
+        correlation (the field term): the pairs of combinations of the two sets of columns that are most strongly
+        correlated, one row per pair with "pair of combinations" (1, 2 ...), "correlation" and "p-value" (statsmodels
+        CanCorr and its corr_test(), Wilks' lambda; as R cancor()). Rows with an empty cell are left out with a note.
         A correlation does not show that one thing causes the other.
         """
         step = "find_correlation_between"
         from .stat_tests import _interval_level, _no_interval
 
         level = _interval_level(step, interval, 'table.find_correlation_between("hours", "marks", interval=90)')
+        if len(columns) == 2 and all(isinstance(v, (list, tuple)) for v in columns):
+            # statsmodels batch 1 (approved by Manish 2026-12-03, 1.12): two lists, the canonical correlation
+            given = [name for name, value, default in (
+                ("test_method=", test_method, "pearson"), ("show=", show, "r"), ("sides=", sides, 2),
+                ("higher=", higher, None), ("lower=", lower, None), ("alternative=", alternative, None),
+                ("p_value_by=", p_value_by, "formula"), ("interval_by=", interval_by, None),
+                ("shuffles=", shuffles, 9999), ("resamples=", resamples, 9999), ("with_seed=", with_seed, 1),
+                ("allowing_for=", allowing_for, None), ("rows_back=", rows_back, None),
+                ("sorted_by=", sorted_by, None), ("empty_cells=", empty_cells, "leave out"),
+                ("prior_width=", prior_width, "medium"), ("for_each_group_in=", for_each_group_in, None),
+                ("interval=", interval, 95)) if value != default]
+            if given:
+                raise SimplydataError("Two lists of columns give the canonical correlation (statsmodels CanCorr), with "
+                                      f"its own test; leave out {', '.join(given)}.")
+            from .checking_more import canonical_correlation
+
+            return canonical_correlation(self, list(columns[0]), list(columns[1]))
         if for_each_group_in is not None:
             return self._correlation_groups(step, columns, for_each_group_in, dict(
                 test_method=test_method, show=show, sides=sides, higher=higher, lower=lower, alternative=alternative,
@@ -3655,6 +3689,9 @@ class SummaryWords:
                                              names[1], allowing_for, test_method,
                                              result_table=shown == "result table")
         frame = self._number_frame(step, names)
+        if test_method in STATSMODELS_MEASURES:
+            _no_interval(level, f'test_method="{test_method}" gives the measure (statsmodels), without an interval')
+            return self._link_measure(step, frame, names[0], names[1], test_method, with_seed)
         if test_method in LINK_METHODS:
             _no_interval(level, f'test_method="{test_method}" gives the measure and a p-value (SciPy), without an '
                                 "interval")
@@ -3932,10 +3969,27 @@ class SummaryWords:
                   f"\"{column_b}\" {'was' if skipped == 1 else 'were'} skipped.")
         x, y = (pairs[c].to_numpy().astype(float) for c in (column_a, column_b))
         least = {"multiscale graph": 5}.get(method, 3)
+        # statsmodels batch 1 (1.8): the normal-scores and quadrant correlations, statsmodels' measure as it is
         if len(x) < least:
             raise SimplydataError(f"{METHOD_NAMES[method][0].upper()}{METHOD_NAMES[method][1:]} needs at least "
                                   f"{least} rows with both values; there are {len(x)}.")
-        if method == "chatterjee xi":
+        if method in STATSMODELS_MEASURES:
+            from statsmodels.stats.covariance import corr_normal_scores, corr_quadrant
+
+            data = np.column_stack([x, y])
+            if method == "normal scores":
+                value = float(corr_normal_scores(data)[0, 1])
+                meaning = ("Pearson's r of the normal scores: each value is replaced by the point of the normal curve "
+                           "that matches its rank, from -1 to 1 (van der Waerden scores)")
+                how = "statsmodels corr_normal_scores (Boudt, Cornelissen and Croux 2012); it gives no p-value"
+            else:
+                value = float(corr_quadrant(data)[0, 1])
+                meaning = ("the average of the product of the signs of each value's distance from its column's median "
+                           "(+1 when both are above or both below), from -1 to 1")
+                how = ("statsmodels corr_quadrant (Croux and Dehon 2010), with its default normalize=False; it gives no "
+                       "p-value")
+            p = math.nan
+        elif method == "chatterjee xi":
             result = stats.chatterjeexi(x, y)
             value, p = float(result.statistic), float(result.pvalue)
             meaning = (f'how well "{column_b}" follows from "{column_a}" in any shape, from 0 (not at all) to 1 '

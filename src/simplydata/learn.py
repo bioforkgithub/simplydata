@@ -222,6 +222,8 @@ GROUPS = [
                                "curve.as_scipy"]),
     # "dist.name" is a step on a distribution: dist = sdata.distribution("normal"), then dist.find_chance_that_value(...).
     ("Distributions", ["sdata.distribution", "table.fit_distribution_to", "table.compare_distributions_for",
+                       # statsmodels batch 1 (approved 2026-12-03): values below a detection limit (ROS)
+                       "table.find_likely_values_below_limit_of",
                        "nums.fit_distribution", "dist.find_chance_that_value", "dist.find_density_at", "dist.find_percentile", "dist.find_cut_off",
                        "dist.find_middle_range", "dist.find_average", "dist.find_median", "dist.find_standard_deviation",
                        "dist.find_variance", "dist.show_summary", "dist.make_random_numbers", "dist.draw_chart", "dist.turn_into_table",
@@ -1094,6 +1096,12 @@ HELP_EXAMPLES = {
     "table.fit_distribution_to": _tx("shop", 'fit = table.fit_distribution_to("sales", "lognormal")\n'
                                           "fit.find_chance_that_value(is_above=600)\nfit.turn_into_table()"),
     "table.compare_distributions_for": _tx("shop", 'table.compare_distributions_for("sales")'),
+    "table.find_likely_values_below_limit_of": "\n".join([
+        "import simplydata as sdata",
+        'table = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],',
+        '                     "below_limit": [True, True, True, False, True, False, False, True, False, False]})',
+        'likely = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")',
+        'likely.find_average_of("arsenic")']),
     "nums.fit_distribution": _nx('fit = numbers.fit_distribution("gamma")\nfit.find_chance_that_value(is_above=18)'),
     "dist.find_chance_that_value": _dx("distribution.find_chance_that_value(is_above=80)\ndistribution.find_chance_that_value(is_between=[40, 60])\n"
                        'dice = sdata.distribution("whole number uniform", between=[1, 6])\ndice.find_chance_that_value(6)'),

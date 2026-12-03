@@ -34,6 +34,66 @@ Tests: tests/test_pilot_fixes.py.
 - `chart.use_scale_z("even")`: the z-axis sibling of use_scale_x and use_scale_y on 3D charts, with the same scales
   ("even" takes back use_log_scale_z; "square root", "logit", "asinh"; matplotlib Axes3D.set_zscale).
 
+### Added: statsmodels batch 1, approved by Manish on 2026-12-03
+
+One-job tasks of statsmodels that had no simplydata word (design_evidence_private/statsmodels_names_2026-12-02.md,
+batch 1). Each result comes from the package named. Tests: tests/test_statsmodels_batch1.py.
+
+- `table.compare_shape_to("marks", "normal", test_method="anderson-darling")`: the Anderson-Darling test of a bell
+  shape with the average and standard deviation taken from the data (statsmodels `normal_ad`, as R
+  `nortest::ad.test()`), for 8 values or more. "anderson" and "ad" are accepted.
+- `table.add_adjusted_p_value_column(test_method="two-stage")`: the two-stage false discovery rate of Benjamini,
+  Krieger and Yekutieli (statsmodels `fdrcorrection_twostage(method="bky")`, at the 0.05 level), in a column called
+  "p-value (two-stage)" unless named. "two-stage benjamini-hochberg" and "bky" are accepted.
+- `table.find_correlation_between("hours", "sleep", test_method="normal scores")` (statsmodels `corr_normal_scores`,
+  "van der waerden" accepted) and `test_method="signs around median"` (the quadrant correlation, statsmodels
+  `corr_quadrant`, "quadrant" accepted): two columns, the measure without a p-value. `sdata.help("corr_rank")` points
+  to `test_method="spearman"`.
+- `table.add_previous_value_column("sales_back", from_column="sales", rows_back=[1, 2, 3])`: a list gives one column
+  for each number, "sales_back_1", "sales_back_2" and "sales_back_3" (named as `add_running_column(across=)` names its
+  columns), each the pandas or Polars shift that one call gives (the values of statsmodels `lagmat` and `add_lag`).
+  The help of `lagmat`, `lagmat2ds` and `add_trend` names the word, and `add_lag` points to it.
+- `table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs")`: the Wald-Wolfowitz runs test
+  of two groups (statsmodels `runstest_2samp` with its defaults; "wald-wolfowitz" accepted). Its "ties detected" print
+  is kept out; the printout says that with tied values statsmodels keeps the larger of its two p-values.
+- `table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes", against="red")`:
+  each group's percent against the control group only (statsmodels `proportions_chisquare_pairscontrol`, the
+  chi-square test without Yates' correction, with `multitest_method="holm"` so the adjusted column is "p-value (Holm)"
+  as for every pair), with the same columns as the comparison of every pair. Before, `against=` was refused with
+  `based_on="percents"`.
+- `table.check_steady_over_time(["price_a", "price_b"], sorted_by="day")`: a list of columns asks whether they wander
+  together (cointegration): the Engle-Granger test of statsmodels `coint` (the first column on the others; trend "c",
+  or "ct" with `around="straight line"`; MacKinnon's p-value), one row with the columns of the one-column result. It
+  needs no R.
+- `table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"])`: two lists give the canonical
+  correlation of the two sets of columns (statsmodels `CanCorr` and its `corr_test()`, as R `cancor()`), one row per
+  "pair of combinations" with its "correlation" and "p-value". Before, the two lists were joined into one
+  correlation table; one list still gives the correlation table.
+- `table.explain(["marks", "hours"], using=["sleep", "class"])`: a list of columns is explained together (a
+  multivariate linear model, statsmodels `MultivariateLS`): one row for each column and term, with "column" first,
+  then one "(whole column)" row per term with Pillai's trace from `mv_test()`. It takes using= alone.
+- `table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")`: the two-fold Oaxaca-Blinder
+  decomposition of the gap between two groups (statsmodels `OaxacaBlinder(...).two_fold()`, the pooled model), with
+  the rows "gap", "explained part" and "part not explained". It takes using= alone.
+- `table.compare_forecasts_for(..., test_method=["average", "last value"])`: with exactly two methods a last row gives
+  the Diebold-Mariano test of their errors on the held-back rows (R `forecast::dm.test()` with its defaults, the
+  package the word already runs; owner's judgement J3), with "statistic name", "statistic" and "p-value".
+- `sdata.help("powerdiscrepancy")` points to `compare_counts_to(..., test_method="cressie-read")`, the same statistic
+  (statsmodels `powerdiscrepancy`, SciPy `power_divergence`).
+- New word `table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")`: likely values for the
+  readings reported only as below a detection limit (regression on order statistics, statsmodels `impute_ros` with
+  its defaults, the same values as R `NADA::ros()`). `flagged_in=` is the True/False column that is True for them.
+  It gives back statsmodels' own result, a one-column table in statsmodels' order; the values are not put back into
+  rows (owner decision 2026-12-03, replacing the proposal's fill_values_below_limit_in).
+- `table.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12)`: a cyclic curve,
+  its end joined to its start (R mgcv `s(x, bs = "cc")`, J2), with its ends one cycle apart starting half the smallest
+  gap between the values before the first value (`knots = list(x = c(0.5, 12.5))` for months 1 to 12, as mgcv
+  documents; owner decision 2026-12-03). The printout says the ends.
+- `table.compare_counts_to("days_absent", expected=fit)` with `fit = table.fit_distribution_to("days_absent",
+  "poisson")`: the counts against a distribution of counts, one cell per value that turns up (the first and last
+  holding the tails), with the degrees of freedom reduced by the fitted parameters (SciPy `chisquare(ddof=)`; the same
+  as R `fitdistrplus::gofstat(chisqbreaks =)`; owner decision 2026-12-03).
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
