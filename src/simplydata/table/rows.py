@@ -1202,10 +1202,9 @@ class RowWords:
                                                                            matches_pattern)):
             raise SimplydataError("capitals_matter= goes with starts_with=, ends_with=, contains= or matches_pattern=."
                                   + _example('table.keep_columns(starts_with="wind", capitals_matter=False)', "weather"))
-        chosen, words, plain_names = self._columns_chosen("keep_columns", names, to, of_kind, starts_with, ends_with,
-                                                          contains, matches_pattern, capitals_matter)
-        if not plain_names:
-            print(f"Kept {_columns_count(len(chosen))}: {', '.join(chosen)}.")
+        chosen, words, _ = self._columns_chosen("keep_columns", names, to, of_kind, starts_with, ends_with,
+                                                 contains, matches_pattern, capitals_matter)
+        print(f"Kept {_columns_count(len(chosen))}: {', '.join(chosen)}.")  # every way says it (owner, 2026-12-03)
         return self._change("keep columns " + words, self._frame.select(chosen))
 
     @friendly(renamed={"kind": "of_kind", "pattern": "matches_pattern"}, pointers=CAPITALS_POINTERS)
@@ -1223,15 +1222,14 @@ class RowWords:
             raise SimplydataError("capitals_matter= goes with starts_with=, ends_with=, contains= or matches_pattern=."
                                   + _example('table.remove_columns(starts_with="wind", capitals_matter=False)',
                                              "weather"))
-        chosen, words, plain_names = self._columns_chosen("remove_columns", names, to, of_kind, starts_with,
-                                                          ends_with, contains, matches_pattern, capitals_matter)
+        chosen, words, _ = self._columns_chosen("remove_columns", names, to, of_kind, starts_with,
+                                                 ends_with, contains, matches_pattern, capitals_matter)
         if len(chosen) == len(self._columns):
             raise SimplydataError(
                 "That would remove every column. Keep at least one." + _example('table.remove_columns("height")')
             )
-        if not plain_names:
-            left = len(self._columns) - len(chosen)
-            print(f"Removed {_columns_count(len(chosen))}: {', '.join(chosen)}. {_columns_count(left)} left.")
+        left = len(self._columns) - len(chosen)  # every way says it, as its siblings do (owner, 2026-12-03)
+        print(f"Removed {_columns_count(len(chosen))}: {', '.join(chosen)}. {_columns_count(left)} left.")
         return self._change("remove columns " + words, self._frame.drop(chosen))
 
     @friendly
