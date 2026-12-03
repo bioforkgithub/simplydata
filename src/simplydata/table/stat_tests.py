@@ -1434,6 +1434,9 @@ class StatTestWords:
         Holm's correction; each pair also gets its difference in percentage points with Newcombe's
         95 % interval, as compare_risks (statsmodels). The same as R pairwise.prop.test().
         table.compare_each_pair_of("resistant", for_each_group_in="farm", based_on="percents", value="yes")
+        With against="A" each group's percent is compared with the control group A only: statsmodels
+        proportions_chisquare_pairscontrol (the chi-square test without Yates' correction), Holm's correction over
+        those comparisons, and the same columns as above (group 1 is the control).
         interval=90 sets the level of the intervals (95 by default), as on compare_risks, where the parent takes it:
         Welch's and the paired t-tests and Dunnett (SciPy confidence_interval(confidence_level=)), Tukey (SciPy
         tukey_hsd), Games-Howell (R rstatix conf.level =), Scheffe and LSD (R DescTools conf.level =), the
@@ -1450,13 +1453,14 @@ class StatTestWords:
         level = _interval_level(step, interval, f'table.{step}("marks", for_each_group_in="class", interval=90)')
         sided = _side_given(sides, higher, lower, alternative)
         if based_on == "percents":
-            if matched_by is not None or against is not None or show != "pairs":
-                raise SimplydataError('based_on="percents" compares the percent of every pair of groups; leave out '
-                                      "matched_by=, against= and show=.")
+            if matched_by is not None or show != "pairs":
+                raise SimplydataError('based_on="percents" compares the percent of every pair of groups (or of each '
+                                      "group with the control group named by against=); leave out matched_by= and "
+                                      "show=.")
             _no_sides(sided, "the 2 x 2 chi-square test (SciPy chi2_contingency, as R pairwise.prop.test()) looks for "
                              "a difference either way; for one pair, compare_risks(..., sides=1, higher=) asks the "
                              "one-sided question")
-            return self._percent_pairs(step, column, for_each_group_in, value, test_method, level)
+            return self._percent_pairs(step, column, for_each_group_in, value, test_method, level, against)
         if value is not None:
             raise SimplydataError('value= names the value that is counted, so it goes with based_on="percents".\n'
                                   'For example:  table.compare_each_pair_of("resistant", for_each_group_in="farm", '
@@ -1598,7 +1602,7 @@ class StatTestWords:
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
         return self._new_table(frame)
 
-    def _percent_pairs(self, step, column, for_each, value, test, level=95):
+    def _percent_pairs(self, step, column, for_each, value, test, level=95, against=None):
         """compare_each_pair_of(based_on="percents"): each pair's 2 x 2 test (SciPy chi-square with Yates' correction,
         as compare_counts_of, or Fisher's exact test), Holm's adjustment (statsmodels), and the difference with
         Newcombe's interval (statsmodels), as R pairwise.prop.test()."""
@@ -1618,6 +1622,10 @@ class StatTestWords:
             test = test.strip().lower()
         if test is not None:
             self._check_choice(step, "test_method", test, PERCENT_PAIR_TESTS)
+        if against is not None and test is not None:  # statsmodels batch 1 (1.11): one test against a control
+            raise SimplydataError('against= with based_on="percents" compares each group with the control group by '
+                                  "statsmodels proportions_chisquare_pairscontrol (the chi-square test without Yates' "
+                                  "correction); leave out test_method=.")
         kept = self._two_columns_frame(step, [column, for_each], example)
         outcomes = kept[column].to_list()
         event, event_words = _event_value(step, column, outcomes, value, option="value")
@@ -1628,6 +1636,8 @@ class StatTestWords:
         is_event = np.array([v == event for v in outcomes])
         keys_arr = np.asarray(keys, dtype=object)
         counts = [(g, int(is_event[keys_arr == g].sum()), int((keys_arr == g).sum())) for g in groups]
+        if against is not None:
+            return self._percents_against_control(column, for_each, event, event_words, counts, against, level)
         fisher = test == "fisher"
         rows, low_expected = [], False
         for i in range(len(counts)):
@@ -1693,6 +1703,68 @@ class StatTestWords:
         if any(math.isnan(r["p-value"]) for r in rows):
             print("Note: a pair where every row has the same value has no p-value (as R prop.test(), which gives NaN) "
                   "and is not counted in Holm's adjustment.")
+        frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
+        return self._new_table(frame)
+
+    def _percents_against_control(self, column, for_each, event, event_words, counts, against, level):
+        """compare_each_pair_of(based_on="percents", against="control") (statsmodels batch 1, approved by Manish
+        2026-12-03, 1.11): each group's percent against the control group's, statsmodels
+        proportions_chisquare_pairscontrol (the chi-square test of each pair without Yates' correction, as statsmodels
+        proportions_chisquare), its p-values adjusted with Holm's method as the other pairs are (multitest_method=
+        "holm"), and each difference with Newcombe's interval, as for every pair."""
+        import warnings
+
+        from statsmodels.stats.proportion import (confint_proportions_2indep, proportions_chisquare,
+                                                  proportions_chisquare_pairscontrol, test_proportions_2indep)
+
+        from .risk_words import _say_pct
+
+        names = [_label(g) for g, _, _ in counts]
+        if _label(against) not in names:
+            raise SimplydataError(f'against="{against}" names the control group, but "{for_each}" has no such group; '
+                                  f"its groups are {_list_words(chr(34) + n + chr(34) for n in names)}.")
+        control = counts[names.index(_label(against))]
+        ordered = [control] + [c for c in counts if c is not control]  # statsmodels takes the control first
+        found = proportions_chisquare_pairscontrol(np.array([e for _, e, _ in ordered]),
+                                                   np.array([n for _, _, n in ordered]), multitest_method="holm")
+        holm = np.asarray(found.pval_corrected(), dtype=float)
+        rows = []
+        for k, (g2, e2, n2) in enumerate(ordered[1:]):
+            g1, e1, n1 = control
+            with warnings.catch_warnings():  # statsmodels also works out an odds ratio, 1 / 0 when a share is 1
+                warnings.simplefilter("ignore", RuntimeWarning)
+                diff = float(test_proportions_2indep(e1, n1, e2, n2, compare="diff").diff)
+                statistic = float(proportions_chisquare(np.array([e1, e2]), np.array([n1, n2]))[0])
+            low, high = (float(v) for v in confint_proportions_2indep(e1, n1, e2, n2, method="newcomb",
+                                                                      compare="diff", alpha=1 - level / 100))
+            rows.append({"group 1": _label(g1), "group 2": _label(g2),
+                         "test": "chi-square test without Yates' correction",
+                         f"share {_label(event)} in group 1": e1 / n1, f"share {_label(event)} in group 2": e2 / n2,
+                         "difference": diff, f"difference {level:g} % CI low": low,
+                         f"difference {level:g} % CI high": high, "statistic name": "chi-square",
+                         "statistic": statistic, "p-value": float(found.pvals_raw[k]),
+                         f"{_label(event)} in group 1": e1, "count in group 1": n1,
+                         f"{_label(event)} in group 2": e2, "count in group 2": n2, "p-value (Holm)": float(holm[k])})
+        shown = _list_words(f"{e} of {n} ({_say_pct(e / n)}) in {_label(g)}" for g, e, n in ordered[:GROUPS_SHOWN])
+        print(f'"{column}" = {event_words}: {shown}{" ..." if len(ordered) > GROUPS_SHOWN else ""}.')
+        print(f'Each "{for_each}" group compared on the percent "{column}" = {_label(event)} with the control group '
+              f'"{_label(against)}" ({len(rows)} comparison{"" if len(rows) == 1 else "s"}): the chi-square test without '
+              "Yates' correction, statsmodels proportions_chisquare_pairscontrol, with the p-values adjusted with Holm's "
+              "method (its multitest_method=\"holm\"), so the chance of any false alarm is at most 5 %. Each "
+              f"difference has Newcombe's {level:g} % interval (statsmodels confint_proportions_2indep), as "
+              "compare_risks.")
+        null = f'the group had the same percent "{_label(event)}" as the control group'
+        for row in rows:
+            diff = row["difference"]
+            points = _say_pct(abs(diff)).replace(" %", " percentage points")
+            ends = (_say_pct(row[f"difference {level:g} % CI low"]).replace(" %", "") + " to "
+                    + _say_pct(row[f"difference {level:g} % CI high"]).replace(" %", ""))
+            where = "higher" if diff > 0 else "lower" if diff < 0 else "the same"
+            amount = f"{points} {where}" if diff != 0 else "the same"
+            clause = _p_clause(row["p-value (Holm)"], null, shown="Holm-adjusted " + _p_shown(row["p-value (Holm)"]))
+            print(f"  {row['group 1']} vs {row['group 2']}: the percent in {row['group 1']} is {amount} ({level:g} % CI "
+                  f"{ends}); {clause}.")
+        print("A large p-value does not show that a group has the same percent as the control group.")
         frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=self._frame.implementation)
         return self._new_table(frame)
 

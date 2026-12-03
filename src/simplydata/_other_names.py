@@ -4524,6 +4524,9 @@ _STATSMODELS_BATCH_1_TABLE = [
      "statsmodels corr_rank (SciPy spearmanr)", "corr_rank"),
     ('table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs") runs statsmodels '
      "runstest_2samp, the Wald-Wolfowitz runs test of two groups", "runstest_2samp"),
+    ('table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes", '
+     'against="red") runs statsmodels proportions_chisquare_pairscontrol (each percent against the control group, '
+     "Holm's correction)", "proportions_chisquare_pairscontrol"),
 ]
 
 _STATSMODELS_STATS = [

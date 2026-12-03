@@ -27,6 +27,11 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
 - `table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs")`: the Wald-Wolfowitz runs test
   of two groups (statsmodels `runstest_2samp` with its defaults; "wald-wolfowitz" accepted). Its "ties detected" print
   is kept out; the printout says that with tied values statsmodels keeps the larger of its two p-values.
+- `table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes", against="red")`:
+  each group's percent against the control group only (statsmodels `proportions_chisquare_pairscontrol`, the
+  chi-square test without Yates' correction, with `multitest_method="holm"` so the adjusted column is "p-value (Holm)"
+  as for every pair), with the same columns as the comparison of every pair. Before, `against=` was refused with
+  `based_on="percents"`.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

@@ -210,3 +210,51 @@ def test_1_5_runs_compares_two_groups():
     table, _ = _school()
     with pytest.raises(sdata.SimplydataError, match="compares 2 groups"):
         table.compare_shapes_of("marks", for_each_group_in="class", test_method="runs")
+
+
+# ---------------------------------------------------------------- 1.11 each percent against one control group
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_11_percents_against_a_control_are_statsmodels_pairscontrol(fast, capsys):
+    from statsmodels.stats.proportion import proportions_chisquare, proportions_chisquare_pairscontrol
+
+    table, frame = _school(fast)
+    got = table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes",
+                                      against="red").as_pandas()
+    used = frame.dropna(subset=["passed", "class"])
+    order = ["red"] + sorted(set(used["class"]) - {"red"})
+    count = np.array([(used.loc[used["class"] == g, "passed"] == "yes").sum() for g in order])
+    nobs = np.array([(used["class"] == g).sum() for g in order])
+    want = proportions_chisquare_pairscontrol(count, nobs, multitest_method="holm")
+    assert got["group 1"].tolist() == ["red"] * (len(order) - 1) and got["group 2"].tolist() == order[1:]
+    assert got["p-value"].tolist() == pytest.approx(list(want.pvals_raw), rel=1e-12)
+    assert got["p-value (Holm)"].tolist() == pytest.approx(list(want.pval_corrected()), rel=1e-12)
+    chi = [proportions_chisquare(count[[0, k]], nobs[[0, k]])[0] for k in range(1, len(order))]
+    assert got["statistic"].tolist() == pytest.approx(chi, rel=1e-12)
+    same = table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes")
+    assert [c for c in got.columns] == [c for c in same.as_pandas().columns]  # the sibling's columns
+    assert "proportions_chisquare_pairscontrol" in capsys.readouterr().out
+
+
+def test_1_11_percents_against_a_control_equals_r_prop_test(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _school()
+    with sdata.hide_answer_lines():
+        got = table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes",
+                                          against="red").as_pandas()
+    used = frame.dropna(subset=["passed", "class"])
+    order = ["red"] + sorted(set(used["class"]) - {"red"})
+    count = np.array([(used.loc[used["class"] == g, "passed"] == "yes").sum() for g in order], dtype=float)
+    nobs = np.array([(used["class"] == g).sum() for g in order], dtype=float)
+    r = np.asarray(r_call("p <- sapply(2:length(x), function(k) prop.test(x[c(1, k)], n[c(1, k)], correct = FALSE)$p.value);"
+                          " c(p, p.adjust(p, 'holm'))", x=count, n=nobs), dtype=float)
+    k = len(order) - 1
+    assert got["p-value"].tolist() == pytest.approx(list(r[:k]), rel=1e-9)
+    assert got["p-value (Holm)"].tolist() == pytest.approx(list(r[k:]), rel=1e-9)
+
+
+def test_1_11_against_must_name_a_group():
+    table, _ = _school()
+    with pytest.raises(sdata.SimplydataError, match="no such group"):
+        table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes",
+                                   against="purple")
