@@ -49,6 +49,8 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
 - `table.compare_forecasts_for(..., test_method=["average", "last value"])`: with exactly two methods a last row gives
   the Diebold-Mariano test of their errors on the held-back rows (R `forecast::dm.test()` with its defaults, the
   package the word already runs; owner's judgement J3), with "statistic name", "statistic" and "p-value".
+- `sdata.help("powerdiscrepancy")` points to `compare_counts_to(..., test_method="cressie-read")`, the same statistic
+  (statsmodels `powerdiscrepancy`, SciPy `power_divergence`).
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

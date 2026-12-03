@@ -464,3 +464,18 @@ def test_1_10_three_methods_add_no_test_row(needs_r):
         got = table.compare_forecasts_for("visitors", sorted_by="month",
                                           test_method=["average", "last value", "straight on"]).as_pandas()
     assert len(got) == 3 and not got["method"].str.contains("Diebold").any()
+
+
+# ---------------------------------------------------------------- 1.7 (the pointer part): powerdiscrepancy
+def test_1_7_powerdiscrepancy_points_to_cressie_read_which_equals_it(capsys):
+    from statsmodels.stats.gof import powerdiscrepancy
+
+    sdata.help("powerdiscrepancy")
+    assert 'test_method="cressie-read"' in capsys.readouterr().out
+    table, frame = _school()
+    with sdata.hide_answer_lines():
+        got = table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4}, test_method="cressie-read")
+    counts = frame["breakfast"].dropna().value_counts().reindex(["no", "yes"]).to_numpy(float)
+    want = powerdiscrepancy(counts, counts.sum() * np.array([0.4, 0.6]), lambd=2 / 3)
+    assert got.as_pandas()["statistic"][0] == pytest.approx(float(np.ravel(want[0])[0]), rel=1e-12)
+    assert got.as_pandas()["p-value"][0] == pytest.approx(float(np.ravel(want[1])[0]), rel=1e-12)
