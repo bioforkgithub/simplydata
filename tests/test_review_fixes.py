@@ -122,7 +122,8 @@ def test_inverse_trigonometric_functions_and_r_names():
     t = sdata.table(frame)
     assert frame_of(t.fit_formula("y1 = a * asin(x)")).set_index("term").loc["a", "estimate"] == pytest.approx(2, rel=1e-8)
     assert frame_of(t.fit_formula("y2 = a * arccos(x)")).set_index("term").loc["a", "estimate"] == pytest.approx(3, rel=1e-8)
-    assert frame_of(t.fit_formula("y3 = arctan2(x, a)", start={"a": 1.5}))["a"][0] == pytest.approx(2, rel=1e-6)
+    third = frame_of(t.fit_formula("y3 = arctan2(x, a)", start={"a": 1.5})).set_index("term")
+    assert third.loc["a", "estimate"] == pytest.approx(2, rel=1e-6)
     with pytest.raises(SimplydataError, match="arctan2\\(\\) was given 1 thing"):
         t.fit_formula("y3 = arctan2(a * x)")
 

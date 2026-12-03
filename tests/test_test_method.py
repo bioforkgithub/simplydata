@@ -40,7 +40,7 @@ TEST_METHOD_WORDS = [
     "nums.forecast", "draw_forecast", "table.compare_forecasts_for", "table.find_spectrum_of", "nums.find_spectrum",
     "draw_spectrum", "nums.keep_each_frequency_that", "nums.remove_each_frequency_that", "table.add_filtered_column",
     "sdata.frequency_filter", "sdata.find_how_many_needed", "sdata.find_chance_of_finding",
-    "nums.change_time_step", "system.in_steps",
+    "nums.change_time_step", "system.turn_into_steps",
 ]
 BAYESIAN_WORDS = ["table.compare_averages_of", "table.compare_before_and_after", "table.compare_average_to",
                   "table.compare_counts_of", "table.find_correlation_between", "table.explain", "table.check_model_of"]
