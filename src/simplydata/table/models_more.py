@@ -308,7 +308,10 @@ def explain_more(words, step, column, outcome, pieces, model):
     else:
         rows = _explain_zeros(model, outcome, formula, variables, column, X, y, n)
     keys = list(dict.fromkeys(k for r in rows for k in r))
-    data = {k: [r.get(k, math.nan) if k not in ("term", "group", "part") else r.get(k) for r in rows] for k in keys}
+    # text columns get None where a row has no value (the cut-point rows have no statistic name): Polars builds a
+    # text column only from text and None
+    text = ("term", "group", "part", "statistic name")
+    data = {k: [r.get(k, math.nan) if k not in text else r.get(k) for r in rows] for k in keys}
     return words._new_table(nw.from_dict(data, backend=words._frame.implementation))
 
 
