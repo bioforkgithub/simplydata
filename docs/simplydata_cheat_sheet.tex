@@ -63,7 +63,7 @@
 {\fontsize{24}{28}\selectfont\sffamily\bfseries\color{brand} simplydata cheat sheet\par}
 \vspace{0.2em}
 {\sffamily Every command on one set of cards: type the command, read what it does, and see which package does the
-work. 728 commands in 67 cards, version 0.2.0.\par}
+work. 750 commands in 67 cards, version 0.2.0.\par}
 \vspace{0.2em}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
@@ -92,7 +92,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}get\_\allowbreak{}size(unit=\textquotedbl{}cm\textquotedbl{})}\opts{\code{unit=}}}{The size of the saved chart as (width, height).}{matplotlib \code{figure()}, \code{BytesIO()}, \code{savefig()}, \code{open()}, \code{round()}}
 
-\cmd{\code{chart.\allowbreak{}undo()}}{Take the last step back.}{simplydata's own: a chart is a list of steps drawn only when it is shown or saved, so undo takes the last word's steps and settings back before anything is drawn again. In matplotlib you would draw the chart again without that line.}
+\cmd{\code{chart.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: a chart is a list of steps drawn only when it is shown or saved, so undo takes the last word's steps and settings back before anything is drawn again. In matplotlib you would draw the chart again without that line.}
+
+\cmd{\code{chart.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: a chart is a list of steps; redo puts back the steps undo took away}
 
 \cmd{\code{chart.\allowbreak{}as\_\allowbreak{}matplotlib()}}{Give back the chart as a plain matplotlib Figure, for matplotlib code.}{matplotlib \code{scatterplot()}, \code{annotate()}}
 
@@ -216,6 +218,10 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}write\_\allowbreak{}title\_\allowbreak{}on\_\allowbreak{}top(\textquotedbl{}My class marks\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}}}{A title above the chart.}{matplotlib \code{barplot()}, \code{set\_\allowbreak{}title()}}
 
+\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}small\_\allowbreak{}title\_\allowbreak{}under\_\allowbreak{}title(\textquotedbl{}Class 2A,\allowbreak{} 2026\textquotedbl{})}\opts{\code{text}}}{A smaller line of text under the title (a subtitle).}{matplotlib}
+
+\cmd{\code{chart.\allowbreak{}hide\_\allowbreak{}title()}}{No title above the chart, also one a \code{draw\_\allowbreak{}} word wrote by itself.}{matplotlib}
+
 \cmd{\code{chart.\allowbreak{}write\_\allowbreak{}caption\_\allowbreak{}at\_\allowbreak{}bottom(\textquotedbl{}Data from 2026\textquotedbl{})}\opts{\code{text}}}{A small line of text under the whole chart.}{matplotlib \code{barplot()}, \code{annotate()}}
 
 \cmd{\code{chart.\allowbreak{}label\_\allowbreak{}x(\textquotedbl{}Student\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}}}{The name under the x-axis.}{matplotlib \code{scatterplot()}, \code{set\_\allowbreak{}xlabel()}}
@@ -282,7 +288,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}use\_\allowbreak{}colours(\textquotedbl{}blue\textquotedbl{},\allowbreak{} \textquotedbl{}orange\textquotedbl{},\allowbreak{} \textquotedbl{}green\textquotedbl{})}\opts{\code{names.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{how\_\allowbreak{}many=}, \code{from\_\allowbreak{}colour\_\allowbreak{}list=}}}{Your own colours for the groups, in order.}{seaborn \code{barplot()}}
 
-\cmd{\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(\textquotedbl{}magma\textquotedbl{})}\opts{\code{names.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{middle=}, \code{log=}, \code{steps=}, \code{between=}, \code{from\_\allowbreak{}colour\_\allowbreak{}list=}, \code{colour\_\allowbreak{}for\_\allowbreak{}empty\_\allowbreak{}cells=}, \code{colour\_\allowbreak{}below=}, \code{colour\_\allowbreak{}above=}, \code{stretch=} and 1 more}}{The colours for numbers on a heatmap, contour map, surface or dots coloured by a number column.}{seaborn \code{pivot\_\allowbreak{}table()}, \code{heatmap()}, \code{min().\allowbreak{}min()}, \code{max().\allowbreak{}max()}, \code{tick\_\allowbreak{}params()}}
+\cmd{\code{chart.\allowbreak{}use\_\allowbreak{}colour\_\allowbreak{}scale(\textquotedbl{}magma\textquotedbl{})}\opts{\code{names.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{middle=}, \code{log\_\allowbreak{}scale=}, \code{steps=}, \code{between=}, \code{from\_\allowbreak{}colour\_\allowbreak{}list=}, \code{colour\_\allowbreak{}for\_\allowbreak{}empty\_\allowbreak{}cells=}, \code{colour\_\allowbreak{}below=}, \code{colour\_\allowbreak{}above=}, \code{stretch=} and 1 more}}{The colours for numbers on a heatmap, contour map, surface or dots coloured by a number column.}{seaborn \code{pivot\_\allowbreak{}table()}, \code{heatmap()}, \code{min().\allowbreak{}min()}, \code{max().\allowbreak{}max()}, \code{tick\_\allowbreak{}params()}}
 
 \cmd{\code{chart.\allowbreak{}use\_\allowbreak{}style(\textquotedbl{}school\textquotedbl{})}\opts{\code{name}, \code{one\_\allowbreak{}letter\_\allowbreak{}colours=}}}{The overall look.}{matplotlib \code{rc\_\allowbreak{}context()}, \code{lineplot()}}
 
@@ -352,7 +358,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}add\_\allowbreak{}zoom\_\allowbreak{}box(x\_\allowbreak{}between=[2,\allowbreak{} 4],\allowbreak{} y\_\allowbreak{}between=[40,\allowbreak{} 60])}\opts{\code{x\_\allowbreak{}between=}, \code{y\_\allowbreak{}between=}, \code{where=}}}{A small box showing part of the chart close up.}{matplotlib \code{scatterplot()}, \code{inset\_\allowbreak{}axes()}, \code{set()}, \code{set\_\allowbreak{}zorder()}, \code{indicate\_\allowbreak{}inset\_\allowbreak{}zoom()}}
 
-\cmd{\code{chart.\allowbreak{}animate(over=\textquotedbl{}year\textquotedbl{})}\opts{\code{over}, \code{seconds\_\allowbreak{}per\_\allowbreak{}frame=}, \code{keep=}}}{A moving chart with one picture for each value of a column.}{matplotlib \code{barplot().\allowbreak{}axis()}, \code{saving()}, \code{PillowWriter()}, \code{gettempdir()}, \code{sorted()}, \code{unique()}, \code{clear()}, \code{barplot()}, \code{boolean indexing}, \code{set()}, \code{grab\_\allowbreak{}frame()}}
+\cmd{\code{chart.\allowbreak{}animate(over=\textquotedbl{}year\textquotedbl{})}\opts{\code{over}, \code{seconds\_\allowbreak{}per\_\allowbreak{}frame=}, \code{build\_\allowbreak{}up=}}}{A moving chart with one picture for each value of a column.}{matplotlib \code{barplot().\allowbreak{}axis()}, \code{saving()}, \code{PillowWriter()}, \code{gettempdir()}, \code{sorted()}, \code{unique()}, \code{clear()}, \code{barplot()}, \code{boolean indexing}, \code{set()}, \code{grab\_\allowbreak{}frame()}}
 
 \end{cardtable}
 
@@ -398,6 +404,16 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}use\_\allowbreak{}frame\_\allowbreak{}colour(\textquotedbl{}white\textquotedbl{})}\opts{\code{colour}}}{The colour of the lines, ticks and numbers round the chart, and of the axis names.}{matplotlib's own calls: every \code{Spine.\allowbreak{}set\_\allowbreak{}color(\textquotedbl{}white\textquotedbl{})}, \code{Axes.\allowbreak{}tick\_\allowbreak{}params(colors=\textquotedbl{}white\textquotedbl{})} for the ticks and their numbers, and the x and y labels' \code{set\_\allowbreak{}color(\textquotedbl{}white\textquotedbl{})}, as the gallery's \code{\textquotedbl{}Customizing figure and axes appearance\textquotedbl{}}. Nothing \code{chart\_\allowbreak{}facts()} reads changes, so nothing is compared here; tests/\code{test\_\allowbreak{}mpl\_\allowbreak{}gallery\_\allowbreak{}batches\_\allowbreak{}3\_\allowbreak{}4}.py checks it against matplotlib's own objects.}
 
+\cmd{\code{chart.\allowbreak{}show\_\allowbreak{}frame()}\opts{\code{sides.\allowbreak{}.\allowbreak{}.\allowbreak{}}}}{The frame, ticks and numbers again, after \code{hide\_\allowbreak{}frame()}.}{matplotlib (the frame as drawn by default; with sides, \code{Spine.\allowbreak{}set\_\allowbreak{}visible(True)})}
+
+\cmd{\code{chart.\allowbreak{}show\_\allowbreak{}ticks\_\allowbreak{}x()}}{The tick marks and numbers under the x-axis again, after \code{hide\_\allowbreak{}ticks\_\allowbreak{}x()}.}{matplotlib (the ticks and numbers as drawn by default: no Axes.tick\_params change)}
+
+\cmd{\code{chart.\allowbreak{}show\_\allowbreak{}ticks\_\allowbreak{}y()}}{The tick marks and numbers beside the y-axis again, after \code{hide\_\allowbreak{}ticks\_\allowbreak{}y()}.}{matplotlib (the ticks and numbers as drawn by default: no Axes.tick\_params change)}
+
+\cmd{\code{chart.\allowbreak{}hide\_\allowbreak{}small\_\allowbreak{}ticks\_\allowbreak{}x()}}{No small ticks between the numbered ticks of the x-axis, after \code{show\_\allowbreak{}small\_\allowbreak{}ticks\_\allowbreak{}x()}.}{matplotlib (no Axis.minorticks\_on: the default, no small ticks)}
+
+\cmd{\code{chart.\allowbreak{}hide\_\allowbreak{}small\_\allowbreak{}ticks\_\allowbreak{}y()}}{No small ticks between the numbered ticks of the y-axis, after \code{show\_\allowbreak{}small\_\allowbreak{}ticks\_\allowbreak{}y()}.}{matplotlib (no Axis.minorticks\_on: the default, no small ticks)}
+
 \end{cardtable}
 
 \card{Colour bar}{12}
@@ -417,6 +433,10 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 \cmd{\code{chart.\allowbreak{}put\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}inside(\textquotedbl{}top right\textquotedbl{})}\opts{\code{where=}}}{The colour bar inside the chart, small, in a corner or at a side.}{matplotlib \code{pivot()}, \code{meshgrid()}, \code{contourf()}, \code{to\_\allowbreak{}numpy()}, \code{contour()}, \code{inset\_\allowbreak{}axes()}, \code{colorbar()}, \code{yaxis.\allowbreak{}set\_\allowbreak{}ticks\_\allowbreak{}position()}, \code{yaxis.\allowbreak{}set\_\allowbreak{}label\_\allowbreak{}position()}}
 
 \cmd{\code{chart.\allowbreak{}show\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()}}{A small histogram along the colour bar: how many squares (or points) have each colour.}{simplydata's own drawing on the colour bar: the numbers behind the colours are counted between the steps of the scale (NumPy \code{histogram(np.\allowbreak{}clip(values,\allowbreak{} edges[0],\allowbreak{} edges[-1]),\allowbreak{} bins=edges)}; 20 equal steps on a smooth scale) and drawn as bars along the bar (Axes.barh on the colour bar's axes), each in its own colour, \code{cmap(norm(middle of the step))}. Nothing in \code{chart\_\allowbreak{}facts} reads inside a colour bar, so nothing is compared here; tests/\code{test\_\allowbreak{}mpl\_\allowbreak{}gallery\_\allowbreak{}batches\_\allowbreak{}1\_\allowbreak{}2}.py checks the counts against NumPy.}
+
+\cmd{\code{chart.\allowbreak{}show\_\allowbreak{}colour\_\allowbreak{}bar()}}{The colour bar again, after \code{hide\_\allowbreak{}colour\_\allowbreak{}bar()}.}{matplotlib (Figure.colorbar, as drawn by default)}
+
+\cmd{\code{chart.\allowbreak{}hide\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()}}{No histogram along the colour bar, after \code{show\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()}.}{matplotlib (the colour bar without the Axes.barh histogram, as drawn by default)}
 
 \end{cardtable}
 
@@ -508,9 +528,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{sdata.\allowbreak{}table(sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}marks\textquotedbl{}))}\opts{\code{data=}, \code{sheet=}, \code{fast=}, \code{separator=}, \code{decimal\_\allowbreak{}mark=}, \code{thousands\_\allowbreak{}mark=}, \code{empty\_\allowbreak{}values=}, \code{skip\_\allowbreak{}rows=}, \code{encoding=}, \code{table\_\allowbreak{}number=} and 8 more}}{Start a table.}{pandas \code{str()}, \code{files()}}
 
-\cmd{\code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}\opts{\code{rows=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Show the first rows, numbered from 0 as in Python, and give them back as a new table.}{pandas \code{head()}}
+\cmd{\code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}\opts{\code{how\_\allowbreak{}many=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Show the first rows, numbered from 0 as in Python, and give them back as a new table.}{pandas \code{head()}}
 
-\cmd{\code{table.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}\opts{\code{rows=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Show the last rows, with their row numbers in the whole table.}{pandas \code{tail()}}
+\cmd{\code{table.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}\opts{\code{how\_\allowbreak{}many=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Show the last rows, with their row numbers in the whole table.}{pandas \code{tail()}}
 
 \cmd{\code{table.\allowbreak{}show()}\opts{\code{rows=}, \code{with\_\allowbreak{}decimals=}}}{Show the table, every row and every column (or only the first \code{rows=}).}{pandas \code{copy()}, \code{select\_\allowbreak{}dtypes()}, \code{dropna()}, \code{isna().\allowbreak{}any()}, \code{all()}, \code{round()}, \code{Series()}, \code{option\_\allowbreak{}context()}}
 
@@ -568,9 +588,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}where(\textquotedbl{}subject\textquotedbl{},\allowbreak{} is\_\allowbreak{}equal\_\allowbreak{}to=\textquotedbl{}English\textquotedbl{})}\opts{\code{column=}, \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{contains=} and 8 more}}{Remove the rows that match a condition (the opposite of \code{keep\_\allowbreak{}rows\_\allowbreak{}where}).}{pandas \code{read\_\allowbreak{}csv()} \textperiodcentered{} Polars \code{filter()}, \code{fill\_\allowbreak{}null()}, \code{col()}}
 
-\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}first\_\allowbreak{}rows(10)}\opts{\code{n=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep only the first rows, of the whole table or of each group.}{pandas \code{head()} \textperiodcentered{} Polars \code{head()}}
+\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}first\_\allowbreak{}rows(10)}\opts{\code{how\_\allowbreak{}many=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep only the first rows, of the whole table or of each group.}{pandas \code{head()} \textperiodcentered{} Polars \code{head()}}
 
-\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}last\_\allowbreak{}rows(10)}\opts{\code{n=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep only the last rows, of the whole table or of each group.}{pandas \code{tail()} \textperiodcentered{} Polars \code{tail()}}
+\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}last\_\allowbreak{}rows(10)}\opts{\code{how\_\allowbreak{}many=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep only the last rows, of the whole table or of each group.}{pandas \code{tail()} \textperiodcentered{} Polars \code{tail()}}
 
 \cmd{\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(10,\allowbreak{} to=20)}\opts{\code{positions=}, \code{to=}, \code{step=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep rows by their position, counting from 0 as in Python: a run, every n-th row, or a list.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{slice()}}
 
@@ -578,15 +598,15 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}reverse\_\allowbreak{}rows()}}{Turn the table upside down: the last row comes first.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{reverse()}}
 
-\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}random\_\allowbreak{}rows(10,\allowbreak{} with\_\allowbreak{}seed=1)}\opts{\code{n=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{percent=}, \code{with\_\allowbreak{}seed=}}}{Keep some rows picked at random; give a seed to get the same rows every time.}{narwhals, which runs the step in pandas or Polars (whichever holds the table)}
+\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}random\_\allowbreak{}rows(10,\allowbreak{} with\_\allowbreak{}seed=1)}\opts{\code{how\_\allowbreak{}many=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{percent=}, \code{with\_\allowbreak{}seed=}}}{Keep some rows picked at random; give a seed to get the same rows every time.}{narwhals, which runs the step in pandas or Polars (whichever holds the table)}
 
 \cmd{\code{table.\allowbreak{}remove\_\allowbreak{}duplicate\_\allowbreak{}rows(columns=[\textquotedbl{}name\textquotedbl{}])}\opts{\code{columns=}, \code{keep=}}}{Remove rows that repeat an earlier row, or that repeat it in the columns you name.}{pandas \code{drop\_\allowbreak{}duplicates()} \textperiodcentered{} Polars \code{unique()}}
 
 \cmd{\code{table.\allowbreak{}repeat\_\allowbreak{}each\_\allowbreak{}row\_\allowbreak{}by(\textquotedbl{}count\textquotedbl{})}\opts{\code{column=}}}{Repeat each row as many times as the count in a column: one row per thing counted.}{pandas \code{DataFrame()}, \code{loc.\allowbreak{}drop().\allowbreak{}reset\_\allowbreak{}index()}, \code{loc[]}, \code{index.\allowbreak{}repeat()} \textperiodcentered{} Polars \code{DataFrame()}, \code{int\_\allowbreak{}range().\allowbreak{}repeat\_\allowbreak{}by().\allowbreak{}explode().\allowbreak{}drop\_\allowbreak{}nulls()}, \code{select()}, \code{exclude().\allowbreak{}gather()}}
 
-\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}biggest\_\allowbreak{}rows(3,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{})}\opts{\code{n=}, \code{by=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep the n rows with the biggest values in a column (also for each group).}{pandas \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}head()} \textperiodcentered{} Polars \code{sort()}, \code{filter()}, \code{int\_\allowbreak{}range().\allowbreak{}over()}}
+\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}biggest\_\allowbreak{}rows(3,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{})}\opts{\code{how\_\allowbreak{}many=}, \code{by=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep the n rows with the biggest values in a column (also for each group).}{pandas \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}head()} \textperiodcentered{} Polars \code{sort()}, \code{filter()}, \code{int\_\allowbreak{}range().\allowbreak{}over()}}
 
-\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}smallest\_\allowbreak{}rows(3,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{})}\opts{\code{n=}, \code{by=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep the n rows with the smallest values in a column (also for each group).}{pandas \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}head()} \textperiodcentered{} Polars \code{sort()}, \code{filter()}, \code{int\_\allowbreak{}range().\allowbreak{}over()}}
+\cmd{\code{table.\allowbreak{}keep\_\allowbreak{}smallest\_\allowbreak{}rows(3,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{})}\opts{\code{how\_\allowbreak{}many=}, \code{by=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep the n rows with the smallest values in a column (also for each group).}{pandas \code{sort\_\allowbreak{}values()}, \code{groupby().\allowbreak{}head()} \textperiodcentered{} Polars \code{sort()}, \code{filter()}, \code{int\_\allowbreak{}range().\allowbreak{}over()}}
 
 \cmd{\code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}outliers(\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{})}\opts{\code{column=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{test\_\allowbreak{}method=}}}{Show the rows whose value in a column is an outlier, and say why (the table does not change).}{pandas \code{boolean indexing}, \code{reset\_\allowbreak{}index()}, \code{groupby()}, \code{transform()}}
 
@@ -597,6 +617,10 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 \cmd{\code{table.\allowbreak{}keep\_\allowbreak{}groups\_\allowbreak{}where(\textquotedbl{}average(marks) \textgreater{}= 50\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}school\textquotedbl{})}\opts{\code{condition=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Keep only the whole groups that meet a condition on a summary of the group.}{pandas \code{groupby().\allowbreak{}filter()}, \code{mean()} \textperiodcentered{} Polars \code{filter()}, \code{col().\allowbreak{}mean().\allowbreak{}over()}}
 
 \cmd{\code{table.\allowbreak{}remove\_\allowbreak{}groups\_\allowbreak{}where(\textquotedbl{}average(marks) \textless{} 50\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}school\textquotedbl{})}\opts{\code{condition=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Remove the whole groups that meet a condition on a summary of the group (the opposite of \code{keep\_\allowbreak{}groups\_\allowbreak{}where}).}{pandas \code{groupby().\allowbreak{}filter()}, \code{mean()} \textperiodcentered{} Polars \code{filter()}, \code{col().\allowbreak{}mean().\allowbreak{}over()}}
+
+\cmd{\code{table.\allowbreak{}remove\_\allowbreak{}biggest\_\allowbreak{}rows(2,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{})}\opts{\code{how\_\allowbreak{}many=}, \code{by=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Remove the rows with the biggest values in a column (also for each group): the opposite of \code{keep\_\allowbreak{}biggest\_\allowbreak{}rows}, which keeps exactly those rows.}{narwhals, which runs the step in pandas or Polars (whichever holds the table)}
+
+\cmd{\code{table.\allowbreak{}remove\_\allowbreak{}smallest\_\allowbreak{}rows(2,\allowbreak{} by=\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{})}\opts{\code{how\_\allowbreak{}many=}, \code{by=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}}}{Remove the rows with the smallest values in a column (also for each group): the opposite of \code{keep\_\allowbreak{}smallest\_\allowbreak{}rows}, which keeps exactly those rows.}{narwhals, which runs the step in pandas or Polars (whichever holds the table)}
 
 \end{cardtable}
 
@@ -797,7 +821,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of(\textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{})}\opts{\code{column=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{shuffles=}, \code{with\_\allowbreak{}seed=}, \code{test\_\allowbreak{}method=}}}{Do the groups differ in the whole shape of their values, not only in the average?}{SciPy \code{dropna().\allowbreak{}to\_\allowbreak{}numpy()}, \code{groupby()}, \code{anderson\_\allowbreak{}ksamp()}, \code{PermutationMethod()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}}
 
-\cmd{\code{table.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}random\_\allowbreak{}order(\textquotedbl{}marks\textquotedbl{})}\opts{\code{column=}, \code{sorted\_\allowbreak{}by=}}}{Do the values come in a random order, or in clumps or waves?}{statsmodels \code{loc.\allowbreak{}dropna().\allowbreak{}to\_\allowbreak{}numpy()}, \code{loc[]}, \code{median()}, \code{boolean indexing}, \code{Runs()}, \code{astype()}, \code{runs\_\allowbreak{}test()}, \code{sum()}}
+\cmd{\code{table.\allowbreak{}check\_\allowbreak{}random\_\allowbreak{}order(\textquotedbl{}marks\textquotedbl{})}\opts{\code{column=}, \code{sorted\_\allowbreak{}by=}}}{Do the values come in a random order, or in clumps or waves?}{statsmodels \code{loc.\allowbreak{}dropna().\allowbreak{}to\_\allowbreak{}numpy()}, \code{loc[]}, \code{median()}, \code{boolean indexing}, \code{Runs()}, \code{astype()}, \code{runs\_\allowbreak{}test()}, \code{sum()}}
 
 \cmd{\code{table.\allowbreak{}compare\_\allowbreak{}correlations(\textquotedbl{}hours\textquotedbl{},\allowbreak{} \textquotedbl{}marks\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{})}\opts{\code{columns.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{first=}, \code{second=}}}{Is one correlation stronger than another?}{R \code{cocor::cocor.\allowbreak{}indep.\allowbreak{}groups()}}
 
@@ -815,7 +839,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}compare\_\allowbreak{}rates(\textquotedbl{}infections\textquotedbl{},\allowbreak{} time=\textquotedbl{}patient\_\allowbreak{}days\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}ward\textquotedbl{},\allowbreak{} against=\textquotedbl{}ward A\textquotedbl{})}\opts{\code{events=}, \code{time=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{against=}, \code{per=}, \code{interval=}, \code{same\_\allowbreak{}within=}, \code{not\_\allowbreak{}lower=}, \code{not\_\allowbreak{}higher=}, \code{sides=} and 6 more}}{Do events happen more often per unit of time in one group than in another?}{statsmodels (stats.rates: \code{confint\_\allowbreak{}poisson}, \code{test\_\allowbreak{}poisson\_\allowbreak{}2indep}, \code{tost\_\allowbreak{}poisson\_\allowbreak{}2indep}); R poisson.test for the exact interval of the rate ratio, and epiR::epi.indirectadj for \code{standard\_\allowbreak{}rates=} (observed / expected; simplydata[r])}
 
-\cmd{\code{table.\allowbreak{}rate\_\allowbreak{}of(\textquotedbl{}infections\textquotedbl{},\allowbreak{} time=\textquotedbl{}patient\_\allowbreak{}days\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}ward\textquotedbl{})}\opts{\code{events=}, \code{time=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{per=}, \code{interval=}, \code{allowing\_\allowbreak{}for=}, \code{standard\_\allowbreak{}population=}}}{How often do events happen per unit of time, such as infections per 1000 patient-days?}{narwhals (sums per group); statsmodels (stats.rates.confint\_poisson, exact); R epiR::epi.directadj for \code{standard\_\allowbreak{}population=} (simplydata[r])}
+\cmd{\code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of(\textquotedbl{}infections\textquotedbl{},\allowbreak{} time=\textquotedbl{}patient\_\allowbreak{}days\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}ward\textquotedbl{})}\opts{\code{events=}, \code{time=}, \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{per=}, \code{interval=}, \code{allowing\_\allowbreak{}for=}, \code{standard\_\allowbreak{}population=}}}{How often do events happen per unit of time, such as infections per 1000 patient-days?}{narwhals (sums per group); statsmodels (stats.rates.confint\_poisson, exact); R epiR::epi.directadj for \code{standard\_\allowbreak{}population=} (simplydata[r])}
 
 \cmd{\code{sdata.\allowbreak{}compare\_\allowbreak{}risks(events=[20,\allowbreak{} 30],\allowbreak{} out\_\allowbreak{}of=[60,\allowbreak{} 60],\allowbreak{} names=[\textquotedbl{}new\textquotedbl{},\allowbreak{} \textquotedbl{}usual\textquotedbl{}],\allowbreak{} against=\textquotedbl{}usual\textquotedbl{})}\opts{\code{events=}, \code{out\_\allowbreak{}of=}, \code{names=}, \code{against=}, \code{interval=}, \code{p\_\allowbreak{}value\_\allowbreak{}by=}, \code{same\_\allowbreak{}within=}, \code{not\_\allowbreak{}lower=}, \code{not\_\allowbreak{}higher=}, \code{sides=} and 3 more}}{How much more (or less) often does something happen in one group than another? From counts.}{statsmodels \code{confint\_\allowbreak{}proportions\_\allowbreak{}2indep()}, \code{chi2\_\allowbreak{}contingency()}}
 
@@ -844,11 +868,11 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \begin{cardtable}
 
-\cmd{\code{table.\allowbreak{}agreement\_\allowbreak{}between(\textquotedbl{}nurse\_\allowbreak{}rating\textquotedbl{},\allowbreak{} \textquotedbl{}doctor\_\allowbreak{}rating\textquotedbl{})}\opts{\code{columns.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{test\_\allowbreak{}method=}, \code{near\_\allowbreak{}misses=}, \code{in\_\allowbreak{}order=}, \code{interval=}, \code{raters=}, \code{checking\_\allowbreak{}for=}, \code{of=}}}{How well do two or more raters (or devices) agree on the same rows?}{statsmodels \code{Series()}, \code{sorted()}, \code{set()}, \code{crosstab().\allowbreak{}reindex().\allowbreak{}to\_\allowbreak{}numpy()}, \code{cohens\_\allowbreak{}kappa()}, \code{trace()}, \code{sum()}}
+\cmd{\code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between(\textquotedbl{}nurse\_\allowbreak{}rating\textquotedbl{},\allowbreak{} \textquotedbl{}doctor\_\allowbreak{}rating\textquotedbl{})}\opts{\code{columns.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{test\_\allowbreak{}method=}, \code{near\_\allowbreak{}misses=}, \code{in\_\allowbreak{}order=}, \code{interval=}, \code{raters=}, \code{checking\_\allowbreak{}for=}, \code{of=}}}{How well do two or more raters (or devices) agree on the same rows?}{statsmodels \code{Series()}, \code{sorted()}, \code{set()}, \code{crosstab().\allowbreak{}reindex().\allowbreak{}to\_\allowbreak{}numpy()}, \code{cohens\_\allowbreak{}kappa()}, \code{trace()}, \code{sum()}}
 
-\cmd{\code{table.\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement(\textquotedbl{}device\_\allowbreak{}a\textquotedbl{},\allowbreak{} \textquotedbl{}device\_\allowbreak{}b\textquotedbl{})}\opts{\code{first=}, \code{second=}, \code{interval=}}}{How far apart are two ways of measuring the same thing (Bland-Altman limits of agreement)?}{R \code{BlandAltmanLeh::bland.\allowbreak{}altman.\allowbreak{}stats()}, \code{DescTools::CCC()}}
+\cmd{\code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement(\textquotedbl{}device\_\allowbreak{}a\textquotedbl{},\allowbreak{} \textquotedbl{}device\_\allowbreak{}b\textquotedbl{})}\opts{\code{first=}, \code{second=}, \code{interval=}}}{How far apart are two ways of measuring the same thing (Bland-Altman limits of agreement)?}{R \code{BlandAltmanLeh::bland.\allowbreak{}altman.\allowbreak{}stats()}, \code{DescTools::CCC()}}
 
-\cmd{\code{table.\allowbreak{}reliability\_\allowbreak{}of([\textquotedbl{}item\_\allowbreak{}1\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}2\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}3\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}4\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}5\textquotedbl{}])}\opts{\code{columns.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{interval=}}}{Do the items of a questionnaire hang together (Cronbach's alpha)?}{R \code{psych::alpha()}, \code{psych::alpha.\allowbreak{}ci()}}
+\cmd{\code{table.\allowbreak{}find\_\allowbreak{}reliability\_\allowbreak{}of([\textquotedbl{}item\_\allowbreak{}1\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}2\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}3\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}4\textquotedbl{},\allowbreak{} \textquotedbl{}item\_\allowbreak{}5\textquotedbl{}])}\opts{\code{columns.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{interval=}}}{Do the items of a questionnaire hang together (Cronbach's alpha)?}{R \code{psych::alpha()}, \code{psych::alpha.\allowbreak{}ci()}}
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}difference\_\allowbreak{}dots(first=\textquotedbl{}device\_\allowbreak{}a\textquotedbl{},\allowbreak{} second=\textquotedbl{}device\_\allowbreak{}b\textquotedbl{})}\opts{\code{first=}, \code{second=}, \code{transparency=}, \code{colour=}}}{Do two ways of measuring agree? The difference of each pair against its average (Bland-Altman).}{R \code{BlandAltmanLeh::bland.\allowbreak{}altman.\allowbreak{}stats()} \textperiodcentered{} statsmodels \code{mean\_\allowbreak{}diff\_\allowbreak{}plot()}, \code{axhline()}, \code{set\_\allowbreak{}xlabel()}, \code{set\_\allowbreak{}ylabel()}, \code{set\_\allowbreak{}title()}}
 
@@ -914,7 +938,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{formula.\allowbreak{}find\_\allowbreak{}taylor\_\allowbreak{}series(around=0,\allowbreak{} up\_\allowbreak{}to\_\allowbreak{}power=4)}\opts{\code{around=}, \code{up\_\allowbreak{}to\_\allowbreak{}power=}, \code{for\_\allowbreak{}letter=}, \code{all\_\allowbreak{}terms=}}}{The formula as a sum of powers near one value (the Taylor series), as a new formula.}{SymPy \code{Symbol()}, \code{str()}, \code{series().\allowbreak{}removeO()}, \code{exp()}}
 
-\cmd{\code{formula.\allowbreak{}undo()}}{Take the last change of the formula back.}{simplydata's own: a formula keeps its earlier forms. A SymPy expression never changes, so in SymPy you keep the old one in a variable yourself.}
+\cmd{\code{formula.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: a formula keeps its earlier forms. A SymPy expression never changes, so in SymPy you keep the old one in a variable yourself.}
+
+\cmd{\code{formula.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: a formula keeps its earlier forms, and the ones undo took back}
 
 \cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}decimal(how\_\allowbreak{}many\_\allowbreak{}digits=50)}\opts{\code{how\_\allowbreak{}many\_\allowbreak{}digits=}}}{Show a formula without letters as a decimal with as many digits as you ask; also gives the text back.}{SymPy \code{str()}, \code{N()}, \code{sqrt()}}
 
@@ -1042,7 +1068,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{distribution.\allowbreak{}find\_\allowbreak{}cut\_\allowbreak{}off(with\_\allowbreak{}chance\_\allowbreak{}above=0.\allowbreak{}025)}\opts{\code{with\_\allowbreak{}chance\_\allowbreak{}above=}, \code{with\_\allowbreak{}chance\_\allowbreak{}below=}}}{The value with this chance above it (or below it): critical values.}{SciPy \code{norm()}, \code{isf()}}
 
-\cmd{\code{distribution.\allowbreak{}find\_\allowbreak{}middle\_\allowbreak{}range(95)}\opts{\code{percent=}}}{The range that holds the middle percent of the distribution, as Numbers [low, high].}{SciPy \code{norm()}, \code{ppf()}, \code{isf()}}
+\cmd{\code{distribution.\allowbreak{}find\_\allowbreak{}middle\_\allowbreak{}range(95)}\opts{\code{interval=}}}{The range that holds the middle interval \% of the distribution, as Numbers [low, high].}{SciPy \code{norm()}, \code{ppf()}, \code{isf()}}
 
 \cmd{\code{distribution.\allowbreak{}find\_\allowbreak{}average()}}{The average (mean) of the distribution.}{SciPy \code{gamma()}, \code{mean()}}
 
@@ -1350,7 +1376,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \begin{cardtable}
 
-\cmd{\code{table.\allowbreak{}undo()}}{Take back the last line of your code: every step it made on the table.}{simplydata's own: it keeps the table as it was before each step and puts back the last one. In pandas or Polars you keep a copy yourself before a step (before = \code{df.\allowbreak{}copy()}) and go back to it.}
+\cmd{\code{table.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: it keeps the table as it was before each step and puts back the last one. In pandas or Polars you keep a copy yourself before a step (before = \code{df.\allowbreak{}copy()}) and go back to it.}
+
+\cmd{\code{table.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: it keeps every version of the table}
 
 \cmd{\code{table.\allowbreak{}show\_\allowbreak{}steps()}}{List every step you did to this table, in order.}{simplydata's own: it writes down each step as you do it and lists them. pandas and Polars keep no list of steps; your script is the record.}
 
@@ -1518,6 +1546,20 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}count\_\allowbreak{}each()}}{Each different number, how many times it appears, and its percent, as a table.}{pandas \code{Series()}, \code{value\_\allowbreak{}counts().\allowbreak{}rename().\allowbreak{}reset\_\allowbreak{}index()}, \code{round()}}
 
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}most\_\allowbreak{}common()}}{The number that turns up most often (the mode); empty values are skipped.}{NumPy (functions that skip empty values, such as nanmean)}
+
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}summary()}\opts{\code{show=}}}{Several measures of the numbers at once, as a table with one row.}{NumPy (functions that skip empty values, such as nanmean)}
+
+\cmd{\code{numbers.\allowbreak{}count\_\allowbreak{}different\_\allowbreak{}values()}}{How many different numbers there are; empty values are not counted.}{NumPy (functions that skip empty values, such as nanmean)}
+
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}interval(summary=\textquotedbl{}median\textquotedbl{},\allowbreak{} interval=95)}\opts{\code{summary=}, \code{interval=}, \code{test\_\allowbreak{}method=}, \code{resamples=}, \code{with\_\allowbreak{}seed=}}}{A confidence interval for any summary of the numbers, from the bootstrap.}{NumPy (functions that skip empty values, such as nanmean)}
+
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}with(sdata.\allowbreak{}number\_\allowbreak{}list([50,\allowbreak{} 55,\allowbreak{} 61,\allowbreak{} 70,\allowbreak{} 68]))}\opts{\code{other\_\allowbreak{}numbers=}, \code{test\_\allowbreak{}method=}, \code{show=}}}{How strongly these numbers and other numbers go up or down together, from -1 to 1.}{NumPy (functions that skip empty values, such as nanmean)}
+
+\cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}z\_\allowbreak{}scores()}}{Each number becomes its z-score: how many standard deviations it lies above the average.}{NumPy (functions that skip empty values, such as nanmean)}
+
+\cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}ranks()}\opts{\code{biggest\_\allowbreak{}first=}, \code{when\_\allowbreak{}tied=}}}{Each number becomes its place, where 1 is the best.}{NumPy (functions that skip empty values, such as nanmean)}
+
 \end{cardtable}
 
 \card{Grids of numbers}{54}
@@ -1534,9 +1576,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{grid.\allowbreak{}find\_\allowbreak{}shape()}}{How many rows and columns, as (rows, columns).}{NumPy \code{array()}}
 
-\cmd{\code{grid.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}\opts{\code{rows=}}}{Show the first rows and give them back as a new grid (as NumPy grid[:5]).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{array2string()}}
+\cmd{\code{grid.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}\opts{\code{how\_\allowbreak{}many=}}}{Show the first rows and give them back as a new grid (as NumPy grid[:5]).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{array2string()}}
 
-\cmd{\code{grid.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}\opts{\code{rows=}}}{Show the last rows and give them back as a new grid (as NumPy grid[-5:]).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{array2string()}}
+\cmd{\code{grid.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}\opts{\code{how\_\allowbreak{}many=}}}{Show the last rows and give them back as a new grid (as NumPy grid[-5:]).}{NumPy \code{arange().\allowbreak{}reshape()}, \code{array2string()}}
 
 \cmd{\code{grid.\allowbreak{}get\_\allowbreak{}number\_\allowbreak{}at(row=0,\allowbreak{} column=1)}\opts{\code{row=}, \code{column=}}}{The number at a row and column, counting from 0 as in Python.}{NumPy \code{array()}}
 
@@ -1614,7 +1656,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{grid.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}rotation\_\allowbreak{}to(other\_\allowbreak{}grid)}\opts{\code{other\_\allowbreak{}grid=}}}{The rotation (or reflection) that turns a grid closest to another (orthogonal Procrustes).}{SciPy \code{orthogonal\_\allowbreak{}procrustes()}}
 
-\cmd{\code{grid.\allowbreak{}find\_\allowbreak{}angles\_\allowbreak{}to(other\_\allowbreak{}grid)}\opts{\code{other\_\allowbreak{}grid=}, \code{in\_\allowbreak{}radians=}}}{The angles between the directions of this grid's columns and another grid's.}{SciPy \code{degrees()}, \code{subspace\_\allowbreak{}angles()}}
+\cmd{\code{grid.\allowbreak{}find\_\allowbreak{}angles\_\allowbreak{}to(other\_\allowbreak{}grid)}\opts{\code{other\_\allowbreak{}grid=}, \code{full\_\allowbreak{}turn=}}}{The angles between the directions of this grid's columns and another grid's.}{SciPy \code{degrees()}, \code{subspace\_\allowbreak{}angles()}}
 
 \cmd{\code{sdata.\allowbreak{}solve\_\allowbreak{}matrix\_\allowbreak{}equation(\textquotedbl{}lyapunov\textquotedbl{},\allowbreak{} a=grid,\allowbreak{} q=other\_\allowbreak{}grid)}\opts{\code{kind=}, \code{a=}, \code{b=}, \code{q=}, \code{r=}}}{Solve a matrix equation for the grid X: Lyapunov, Sylvester or Riccati.}{SciPy \code{eye()}, \code{solve\_\allowbreak{}continuous\_\allowbreak{}lyapunov()}}
 
@@ -1654,7 +1696,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \begin{cardtable}
 
-\cmd{\code{numbers.\allowbreak{}undo()}}{Take the last step back.}{simplydata's own: it keeps the numbers as they were before each step (up to 30 steps) and puts back the last one. With NumPy you keep a copy yourself before a step (before = \code{values.\allowbreak{}copy()}).}
+\cmd{\code{numbers.\allowbreak{}undo()}}{Take the last step back; \code{redo()} puts it back again.}{simplydata's own: it keeps the numbers as they were before each step (up to 30 steps) and puts back the last one. With NumPy you keep a copy yourself before a step (before = \code{values.\allowbreak{}copy()}).}
+
+\cmd{\code{numbers.\allowbreak{}redo()}}{Put back the step the last \code{undo()} took back (reflex names \#21, approved by Manish 2026-12-02).}{simplydata itself: it keeps every version of the numbers}
 
 \cmd{\code{numbers.\allowbreak{}show\_\allowbreak{}steps()}}{List every step you did, in order.}{simplydata's own: it writes down each step as you do it and lists them. A NumPy array keeps no list of steps; your script is the record.}
 
@@ -1708,11 +1752,11 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}whole\_\allowbreak{}part()}}{Keep the whole part of every number, dropping the decimals: 2.7 becomes 2 and -2.7 becomes -2 (NumPy trunc).}{NumPy \code{trunc()}}
 
-\cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}sin(degrees=True)}\opts{\code{degrees=}}}{The sine of every number; angles in radians, as NumPy, or \code{degrees=True}.}{NumPy \code{sin()}, \code{deg2rad()}}
+\cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}sin(full\_\allowbreak{}turn=360)}\opts{\code{full\_\allowbreak{}turn=}}}{The sine of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.}{NumPy \code{sin()}, \code{deg2rad()}}
 
-\cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}cos(degrees=True)}\opts{\code{degrees=}}}{The cosine of every number; angles in radians, as NumPy, or \code{degrees=True}.}{NumPy \code{cos()}, \code{deg2rad()}}
+\cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}cos(full\_\allowbreak{}turn=360)}\opts{\code{full\_\allowbreak{}turn=}}}{The cosine of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.}{NumPy \code{cos()}, \code{deg2rad()}}
 
-\cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}tan(degrees=True)}\opts{\code{degrees=}}}{The tangent of every number; angles in radians, as NumPy, or \code{degrees=True}.}{NumPy \code{tan()}, \code{deg2rad()}}
+\cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}tan(full\_\allowbreak{}turn=360)}\opts{\code{full\_\allowbreak{}turn=}}}{The tangent of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.}{NumPy \code{tan()}, \code{deg2rad()}}
 
 \cmd{\code{numbers.\allowbreak{}change\_\allowbreak{}angles\_\allowbreak{}to(\textquotedbl{}degrees\textquotedbl{})}\opts{\code{unit=}, \code{remove\_\allowbreak{}jumps=}}}{Change angles between radians and degrees (NumPy rad2deg, deg2rad).}{NumPy \code{rad2deg()}}
 
@@ -1840,7 +1884,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}make\_\allowbreak{}random\_\allowbreak{}picks(how\_\allowbreak{}many=40,\allowbreak{} with\_\allowbreak{}seed=1)}\opts{\code{how\_\allowbreak{}many=}, \code{putting\_\allowbreak{}back=}, \code{with\_\allowbreak{}chances=}, \code{with\_\allowbreak{}seed=}}}{Pick numbers at random from these ones; gives back new numbers.}{NumPy \code{random.\allowbreak{}default\_\allowbreak{}rng()}, \code{choice()}}
 
-\cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}log\_\allowbreak{}odds()}}{Turn chances (0 to 1) into log-odds, the logit: 0.8 becomes 1.386.}{SciPy \code{where()}, \code{logit()}}
+\cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}log\_\allowbreak{}odds()}}{Turn chances (0 to 1) into log-odds, the logit: 0.8 becomes 1.386.}{SciPy \code{where()}, \code{logit()}}
 
 \cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}chances()}}{Turn log-odds back into chances from 0 to 1 (the logistic function): 1.386 becomes 0.8.}{SciPy \code{expit()}}
 
@@ -1870,33 +1914,33 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{sdata.\allowbreak{}system(\textquotedbl{}1 / (s**2 + 2*s + 5)\textquotedbl{})}\opts{\code{formula=}, \code{numerator=}, \code{denominator=}, \code{poles=}, \code{zeros=}, \code{gain=}, \code{a=}, \code{b=}, \code{c=}, \code{d=} and 10 more}}{A linear system (one input, one output) from its formula, coefficients, poles or matrices.}{SciPy \code{lti()}, \code{DataFrame()}}
 
-\cmd{\code{system.\allowbreak{}step\_\allowbreak{}response(until=10)}\opts{\code{until=}, \code{how\_\allowbreak{}many=}, \code{time\_\allowbreak{}points=}}}{How the output answers an input that jumps from 0 to 1 and stays there.}{SciPy \code{lti()}, \code{step()}, \code{linspace()}, \code{DataFrame()}}
+\cmd{\code{system.\allowbreak{}find\_\allowbreak{}step\_\allowbreak{}response(until=10)}\opts{\code{until=}, \code{how\_\allowbreak{}many=}, \code{time\_\allowbreak{}points=}}}{How the output answers an input that jumps from 0 to 1 and stays there.}{SciPy \code{lti()}, \code{step()}, \code{linspace()}, \code{DataFrame()}}
 
-\cmd{\code{system.\allowbreak{}impulse\_\allowbreak{}response(until=10)}\opts{\code{until=}, \code{how\_\allowbreak{}many=}, \code{time\_\allowbreak{}points=}}}{How the output answers a short kick at time 0 (an impulse of size 1).}{SciPy \code{lti()}, \code{impulse()}, \code{linspace()}, \code{DataFrame()}}
+\cmd{\code{system.\allowbreak{}find\_\allowbreak{}impulse\_\allowbreak{}response(until=10)}\opts{\code{until=}, \code{how\_\allowbreak{}many=}, \code{time\_\allowbreak{}points=}}}{How the output answers a short kick at time 0 (an impulse of size 1).}{SciPy \code{lti()}, \code{impulse()}, \code{linspace()}, \code{DataFrame()}}
 
-\cmd{\code{system.\allowbreak{}response\_\allowbreak{}to(sdata.\allowbreak{}make\_\allowbreak{}wave(\textquotedbl{}square\textquotedbl{},\allowbreak{} frequency=0.\allowbreak{}2,\allowbreak{} time\_\allowbreak{}step=0.\allowbreak{}05,\allowbreak{} how\_\allowbreak{}many=400))}\opts{\code{inputs=}, \code{time\_\allowbreak{}points=}}}{How the output answers any input you give: a simulation.}{SciPy \code{lti()}, \code{arange()}, \code{square()}, \code{lsim()}, \code{DataFrame()}}
+\cmd{\code{system.\allowbreak{}find\_\allowbreak{}response\_\allowbreak{}to(sdata.\allowbreak{}make\_\allowbreak{}wave(\textquotedbl{}square\textquotedbl{},\allowbreak{} frequency=0.\allowbreak{}2,\allowbreak{} time\_\allowbreak{}step=0.\allowbreak{}05,\allowbreak{} how\_\allowbreak{}many=400))}\opts{\code{inputs=}, \code{time\_\allowbreak{}points=}}}{How the output answers any input you give: a simulation.}{SciPy \code{lti()}, \code{arange()}, \code{square()}, \code{lsim()}, \code{DataFrame()}}
 
-\cmd{\code{system.\allowbreak{}frequency\_\allowbreak{}response(between=[0.\allowbreak{}1,\allowbreak{} 100])}\opts{\code{between=}, \code{how\_\allowbreak{}many=}, \code{unit=}, \code{with\_\allowbreak{}delay=}}}{How much the system passes each frequency (gain) and how much it delays it (phase): the Bode data.}{SciPy \code{lti()}, \code{freqresp()}, \code{logspace()}, \code{DataFrame()}, \code{abs()}, \code{log10()}, \code{degrees()}, \code{unwrap()}, \code{angle()}}
+\cmd{\code{system.\allowbreak{}find\_\allowbreak{}frequency\_\allowbreak{}response(between=[0.\allowbreak{}1,\allowbreak{} 100])}\opts{\code{between=}, \code{how\_\allowbreak{}many=}, \code{unit=}, \code{with\_\allowbreak{}delay=}}}{How much the system passes each frequency (gain) and how much it delays it (phase): the Bode data.}{SciPy \code{lti()}, \code{freqresp()}, \code{logspace()}, \code{DataFrame()}, \code{abs()}, \code{log10()}, \code{degrees()}, \code{unwrap()}, \code{angle()}}
 
-\cmd{\code{system.\allowbreak{}poles()}}{The poles: the values of s (or z) where the bottom of the formula is 0. They set how it moves.}{SciPy \code{lti()}, \code{DataFrame()}, \code{abs()}}
+\cmd{\code{system.\allowbreak{}find\_\allowbreak{}poles()}}{The poles: the values of s (or z) where the bottom of the formula is 0. They set how it moves.}{SciPy \code{lti()}, \code{DataFrame()}, \code{abs()}}
 
-\cmd{\code{system.\allowbreak{}zeros()}}{The zeros: the values of s (or z) where the top of the formula is 0 (inputs that do not get through).}{SciPy \code{lti()}, \code{DataFrame()}, \code{abs()}}
+\cmd{\code{system.\allowbreak{}find\_\allowbreak{}zeros()}}{The zeros: the values of s (or z) where the top of the formula is 0 (inputs that do not get through).}{SciPy \code{lti()}, \code{DataFrame()}, \code{abs()}}
 
-\cmd{\code{system.\allowbreak{}is\_\allowbreak{}stable()}}{True when every response to a bounded input stays bounded (and settles).}{SciPy \code{bool()}, \code{all()}, \code{lti()}}
+\cmd{\code{system.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}stable()}}{True when every response to a bounded input stays bounded (and settles).}{SciPy \code{bool()}, \code{all()}, \code{lti()}}
 
-\cmd{\code{system.\allowbreak{}steady\_\allowbreak{}gain()}}{Where the output settles for a constant input of 1 (the DC gain).}{NumPy \code{polyval()}}
+\cmd{\code{system.\allowbreak{}find\_\allowbreak{}steady\_\allowbreak{}gain()}}{Where the output settles for a constant input of 1 (the DC gain).}{NumPy \code{polyval()}}
 
-\cmd{\code{system.\allowbreak{}in\_\allowbreak{}steps(time\_\allowbreak{}step=0.\allowbreak{}1)}\opts{\code{time\_\allowbreak{}step=}, \code{test\_\allowbreak{}method=}}}{The same system in steps of \code{time\_\allowbreak{}step} (discrete time), for a computer that reads and acts in steps.}{SciPy \code{cont2discrete()}, \code{DataFrame()}, \code{ravel()}}
+\cmd{\code{system.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}steps(time\_\allowbreak{}step=0.\allowbreak{}1)}\opts{\code{time\_\allowbreak{}step=}, \code{test\_\allowbreak{}method=}}}{The same system in steps of \code{time\_\allowbreak{}step} (discrete time), for a computer that reads and acts in steps.}{SciPy \code{cont2discrete()}, \code{DataFrame()}, \code{ravel()}}
 
-\cmd{\code{system.\allowbreak{}then(sdata.\allowbreak{}system(\textquotedbl{}1 / s\textquotedbl{}))}\opts{\code{other}}}{This system, then another one after it (in series): the output of this one feeds the other.}{NumPy \code{polymul()}, \code{DataFrame()}}
+\cmd{\code{system.\allowbreak{}feed\_\allowbreak{}into(sdata.\allowbreak{}system(\textquotedbl{}1 / s\textquotedbl{}))}\opts{\code{other}}}{This system, then another one after it (in series): the output of this one feeds the other.}{NumPy \code{polymul()}, \code{DataFrame()}}
 
 \cmd{\code{system.\allowbreak{}add(sdata.\allowbreak{}system(\textquotedbl{}1 / (s + 3)\textquotedbl{}))}\opts{\code{other}}}{This system and another side by side, their outputs added (in parallel): both get the same input.}{NumPy \code{polyadd()}, \code{polymul()}, \code{DataFrame()}}
 
-\cmd{\code{system.\allowbreak{}with\_\allowbreak{}feedback()}\opts{\code{through=}, \code{sign=}}}{The closed loop: the output is fed back (through a sensor, say) and taken from the input.}{NumPy \code{polymul()}, \code{polyadd()}, \code{DataFrame()}}
+\cmd{\code{system.\allowbreak{}add\_\allowbreak{}feedback()}\opts{\code{through=}, \code{sign=}}}{The closed loop: the output is fed back (through a sensor, say) and taken from the input.}{NumPy \code{polymul()}, \code{polyadd()}, \code{DataFrame()}}
 
-\cmd{\code{system.\allowbreak{}table()}\opts{\code{form=}}}{The system as numbers: \code{form=\textquotedbl{}transfer function\textquotedbl{}} (the coefficients of the top and the bottom, highest power first: power of s (power of z in steps), numerator, denominator), \code{\textquotedbl{}state space\textquotedbl{}} (the matrices A, B, C, D in controller form: matrix, row, column, value; SciPy tf2ss, as R control::tf2ss), \code{\textquotedbl{}poles and zeros\textquotedbl{}} (kind, real part, imaginary part; the last row is the gain), \code{\textquotedbl{}sections\textquotedbl{}} (second-order sections, one row each: numerator 1 to 3 and denominator 1 to 3, highest power first, as SciPy's sos rows; SciPy tf2sos, or the filter's own sections, as R gsignal::tf2sos) or \code{\textquotedbl{}partial fractions\textquotedbl{}} (the formula as a sum of residue / (s - pole) terms, plus any direct terms: SciPy residue, residuez in steps, as R gsignal::residue and residuez).}{SciPy \code{lti()}, \code{concatenate()}, \code{zeros()}, \code{DataFrame()}}
+\cmd{\code{system.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}table()}\opts{\code{form=}}}{The system as numbers: \code{form=\textquotedbl{}transfer function\textquotedbl{}} (the coefficients of the top and the bottom, highest power first: power of s (power of z in steps), numerator, denominator), \code{\textquotedbl{}state space\textquotedbl{}} (the matrices A, B, C, D in controller form: matrix, row, column, value; SciPy tf2ss, as R control::tf2ss), \code{\textquotedbl{}poles and zeros\textquotedbl{}} (kind, real part, imaginary part; the last row is the gain), \code{\textquotedbl{}sections\textquotedbl{}} (second-order sections, one row each: numerator 1 to 3 and denominator 1 to 3, highest power first, as SciPy's sos rows; SciPy tf2sos, or the filter's own sections, as R gsignal::tf2sos) or \code{\textquotedbl{}partial fractions\textquotedbl{}} (the formula as a sum of residue / (s - pole) terms, plus any direct terms: SciPy residue, residuez in steps, as R gsignal::residue and residuez).}{SciPy \code{lti()}, \code{concatenate()}, \code{zeros()}, \code{DataFrame()}}
 
-\cmd{\code{system.\allowbreak{}chart()}\opts{\code{show=}, \code{between=}, \code{until=}, \code{unit=}}}{A chart of the system: \code{show=\textquotedbl{}bode\textquotedbl{}} (gain in decibels and phase against frequency on a log scale, two panels; \code{\textquotedbl{}gain and phase\textquotedbl{}} is accepted), \code{\textquotedbl{}step\textquotedbl{}}, \code{\textquotedbl{}impulse\textquotedbl{}}, \code{\textquotedbl{}poles and zeros\textquotedbl{}} (x for poles, o for zeros; the unit circle for a system in steps; \code{\textquotedbl{}pole-zero\textquotedbl{}} is accepted) or \code{\textquotedbl{}nyquist\textquotedbl{}} (the frequency response as one curve; a feedback loop is stable when it stays clear of -1).}{matplotlib \code{lti()}, \code{freqresp()}, \code{findfreqs()}, \code{plot()}, \code{log10()}, \code{abs()}, \code{set\_\allowbreak{}ylabel()}, \code{degrees()}, \code{unwrap()}, \code{angle()}, \code{set\_\allowbreak{}xscale()}, \code{set\_\allowbreak{}xlabel()}}
+\cmd{\code{system.\allowbreak{}draw\_\allowbreak{}chart()}\opts{\code{show=}, \code{between=}, \code{until=}, \code{unit=}}}{A chart of the system: \code{show=\textquotedbl{}bode\textquotedbl{}} (gain in decibels and phase against frequency on a log scale, two panels; \code{\textquotedbl{}gain and phase\textquotedbl{}} is accepted), \code{\textquotedbl{}step\textquotedbl{}}, \code{\textquotedbl{}impulse\textquotedbl{}}, \code{\textquotedbl{}poles and zeros\textquotedbl{}} (x for poles, o for zeros; the unit circle for a system in steps; \code{\textquotedbl{}pole-zero\textquotedbl{}} is accepted) or \code{\textquotedbl{}nyquist\textquotedbl{}} (the frequency response as one curve; a feedback loop is stable when it stays clear of -1).}{matplotlib \code{lti()}, \code{freqresp()}, \code{findfreqs()}, \code{plot()}, \code{log10()}, \code{abs()}, \code{set\_\allowbreak{}ylabel()}, \code{degrees()}, \code{unwrap()}, \code{angle()}, \code{set\_\allowbreak{}xscale()}, \code{set\_\allowbreak{}xlabel()}}
 
 \cmd{\code{system.\allowbreak{}move\_\allowbreak{}poles\_\allowbreak{}to([-2,\allowbreak{} -3])}\opts{\code{to=}}}{The system with its poles moved to new places by feeding back its inner state (pole placement).}{SciPy \code{tf2ss()}, \code{place\_\allowbreak{}poles()}, \code{ss2tf()}, \code{DataFrame()}, \code{ravel()}}
 
