@@ -4584,6 +4584,9 @@ _STATSMODELS_BATCH_5_TABLE = [
      "(statsmodels KDEMultivariate); smoothness= sets the bandwidths", "KDEMultivariate npudens"),
     ('table.fit_distribution_to("marks", "kernel density", given="hours") gives the density of "marks" for each value '
      'of "hours" (statsmodels KDEMultivariateConditional)', "KDEMultivariateConditional npcdens"),
+    ('table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") adds the '
+     "kernel regression of days on age, a weighted average of nearby values, nearer counting more (statsmodels "
+     "KernelReg, local linear, the bandwidth by cross-validation)", "KernelReg npreg"),
 ]
 
 # statsmodels batch 4 (approved by Manish 2026-12-03): GLM families, links and count models

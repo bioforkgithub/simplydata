@@ -408,3 +408,68 @@ def test_5_4_the_asymmetric_kernel_hand_overs_name_the_word(name, capsys):
     text = " ".join(capsys.readouterr().out.split())
     assert "is a name from other tools" in text and f"sm.nonparametric.{name}(" in text
     assert 'window_shape="gamma", smoothness=20' in text, text
+
+
+# ---------------------------------------------------------------- 5.5 kernel regression
+def _kernel_parent(y, x):
+    from statsmodels.nonparametric.kernel_regression import KernelReg
+
+    model = _quiet(lambda: KernelReg(y, x, var_type="c"))
+    return np.asarray(_quiet(lambda: model.fit(data_predict=x))[0]), float(np.atleast_1d(model.bw)[0])
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_5_kernel_is_statsmodels_kernelreg(fast, capsys):
+    table, frame = _example("trial", fast)
+    table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age")
+    got = table.as_pandas()["days_smoothed"].to_numpy(float)
+    want, bandwidth = _kernel_parent(frame["days"].to_numpy(float), frame["age"].to_numpy(float))
+    assert got == pytest.approx(want, rel=1e-10)
+    out = capsys.readouterr().out
+    assert "statsmodels KernelReg" in out and f"{bandwidth:.4g}" in out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_5_kernel_fits_each_group_on_its_own(fast):
+    table, frame = _example("trial", fast)
+    table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age",
+                              for_each_group_in="treatment")
+    got = table.as_pandas()
+    for group in ("new medicine", "usual care"):
+        part = frame[frame["treatment"] == group]
+        want, _ = _kernel_parent(part["days"].to_numpy(float), part["age"].to_numpy(float))
+        assert got.loc[part.index, "days_smoothed"].to_numpy(float) == pytest.approx(want, rel=1e-10)
+
+
+def test_5_5_kernel_leaves_rows_without_a_value_empty():
+    table, frame = _example("school")
+    table.add_smoothed_column("sleep_smoothed", from_column="sleep", test_method="kernel", sorted_by="hours")
+    got = table.as_pandas()["sleep_smoothed"]
+    empty = frame["sleep"].isna()
+    assert got[empty].isna().all() and got[~empty].notna().all()
+    want, _ = _kernel_parent(frame.loc[~empty, "sleep"].to_numpy(float), frame.loc[~empty, "hours"].to_numpy(float))
+    assert got[~empty].to_numpy(float) == pytest.approx(want, rel=1e-10)
+
+
+@pytest.mark.parametrize("kwargs, said", [
+    (dict(), "give sorted_by= a number column"), (dict(sorted_by="age", window=7), "leave out window="),
+    (dict(sorted_by="age", smoothness=0.5), "leave out smoothness="),
+    (dict(sorted_by="treatment"), 'needs numbers in "treatment"')])
+def test_5_5_kernel_refusals(kwargs, said):
+    table, _ = _example("trial")
+    with pytest.raises(SimplydataError, match=said):
+        table.add_smoothed_column("z", from_column="days", test_method="kernel", **kwargs)
+
+
+def test_5_5_a_wrong_method_lists_kernel_too():
+    table, _ = _example("trial")
+    with pytest.raises(SimplydataError, match='"kernel"'):
+        table.add_smoothed_column("z", from_column="days", test_method="kernal", sorted_by="age")
+
+
+@pytest.mark.parametrize("name", ["KernelReg", "npreg"])
+def test_5_5_new_pointers_lead_to_the_word(name, capsys):
+    sdata.help(name)
+    text = " ".join(capsys.readouterr().out.split())
+    assert text.split("In simplydata this is ")[1].startswith("table.add_smoothed_column("), text
+    assert 'test_method="kernel", sorted_by="age"' in text, text
