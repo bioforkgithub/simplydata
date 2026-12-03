@@ -4527,7 +4527,7 @@ _STATSMODELS_BATCH_1_TABLE = [
     ('table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes", '
      'against="red") runs statsmodels proportions_chisquare_pairscontrol (each percent against the control group, '
      "Holm's correction)", "proportions_chisquare_pairscontrol"),
-    ('table.check_steady_over_time(["price_a", "price_b"], sorted_by="day") runs statsmodels coint, the '
+    ('table.check_steady_over_time(["signal", "vibration"], sorted_by="time") runs statsmodels coint, the '
      "Engle-Granger test of whether columns wander together", "coint"),
     ('table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"]) gives the canonical correlation '
      "of the two sets of columns (statsmodels CanCorr, as R cancor())", "CanCorr cancor"),
