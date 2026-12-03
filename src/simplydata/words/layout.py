@@ -115,12 +115,12 @@ def share_one_scale(bars, step):
                               "light_from=: its colours were mixed with light and shadow when it was drawn, so they "
                               "cannot follow a shared scale.\nLeave out light_from=, or leave out with_one_colour_bar= "
                               "and give each chart its own bar.")
-    if isinstance(norms[0], mcolors.SymLogNorm):  # log="both signs": the log must start at the same number
+    if isinstance(norms[0], mcolors.SymLogNorm):  # log_scale="both signs": the log must start at the same number
         starts = list(dict.fromkeys(float(n.linthresh) for n in norms))
         if len(starts) > 1:
             shown = " and ".join(f"{s:g}" for s in starts[:3])
-            raise SimplydataError(f'{step}(with_one_colour_bar=...) needs the same log="both signs" scale on every '
-                                  f"chart, but the log starts at {shown} (chosen from each chart's own numbers when "
+            raise SimplydataError(f'{step}(with_one_colour_bar=...) needs the same log_scale="both signs" scale on '
+                                  f"every chart, but the log starts at {shown} (chosen from each chart's own numbers when "
                                   "log_from= is not given), so one colour would mean other numbers on each chart.\n"
                                   'Give every chart the same chart.use_colour_scale(log_scale="both signs", log_from=...).')
     if isinstance(norms[0], mcolors.PowerNorm):  # stretch=: the same power on every chart

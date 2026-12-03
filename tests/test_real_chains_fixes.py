@@ -416,7 +416,7 @@ def test_parent_options_point_to_the_simplydata_option(call, text):
 
 @pytest.mark.parametrize("typed, text", [
     ("fct_lump", "is_not_one_of_most_common=10"), ("fct_infreq", "order_x(biggest_first=True)"),
-    ("LogNorm", "log=True"), ("qqplot_2samples", 'against="hours"'), ("get_margeff", 'show="changes in chance"'),
+    ("LogNorm", "log_scale=True"), ("qqplot_2samples", 'against="hours"'), ("get_margeff", 'show="changes in chance"'),
     ("vcovCL", 'robust_errors="school"'), ("difftime", "by_subtracting="), ("boxenplot", 'drawn_as="boxes in boxes"'),
     ("make_date", "make_date(year, month, day)"),
 ])

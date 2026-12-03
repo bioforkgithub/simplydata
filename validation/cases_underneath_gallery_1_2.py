@@ -171,7 +171,7 @@ def _colour_scale_cases(Case):
         """, _code(LIBRARY_CODES, """
             {"log part from": both.linthresh, "scale high": both.vmax, **colour_totals(codes)}
         """)), "seaborn heatmap with matplotlib SymLogNorm (base 10), the log part from the smallest size rounded "
-            "down to a power of 10, as use_colour_scale's help says", tolerance=1e-12, option="log="),
+            "down to a power of 10, as use_colour_scale's help says", tolerance=1e-12, option="log_scale="),
     ]
 
 

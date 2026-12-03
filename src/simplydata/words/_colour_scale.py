@@ -8,12 +8,12 @@ scale_for() turns it into a matplotlib colour map and norm when a chart type is 
   (LinearSegmentedColormap.from_list)
 * between=[low, high]: Normalize(low, high); values outside get the end colours, and the
   colour bar shows arrows (extend=)
-* log=True: LogNorm
+* log_scale=True: LogNorm
 * steps=5 or steps=[0, 5, 10, 20]: BoundaryNorm (one colour per step)
 * middle=0: the middle colour of a diverging map sits at that value. Without between=,
   the scale goes as far on both sides of the middle (as matplotlib's CenteredNorm), so
   one unit is the same change of colour on both sides; with between=, TwoSlopeNorm.
-* log="both signs" (matplotlib gallery batch 1): SymLogNorm(linthresh=log_from, base=10), a log scale on
+* log_scale="both signs" (matplotlib gallery batch 1): SymLogNorm(linthresh=log_from, base=10), a log scale on
   both sides of 0 that is straight between -log_from and log_from
 * stretch="square root" or a number: PowerNorm(gamma=) (gallery batch 1)
 * colour_for_empty_cells=, colour_below=, colour_above=: Colormap.with_extremes(bad=, under=, over=)
@@ -129,7 +129,7 @@ def _number(v):
     return not isinstance(v, bool) and isinstance(v, numbers.Real) and np.isfinite(v)
 
 
-LOG_BOTH_SIGNS = "both signs"  # log="both signs": SymLogNorm (matplotlib gallery batch 1)
+LOG_BOTH_SIGNS = "both signs"  # log_scale="both signs": SymLogNorm (matplotlib gallery batch 1)
 STRETCHES = {"square root": 0.5}  # stretch= in words: the power of PowerNorm(gamma=)
 
 
@@ -231,7 +231,7 @@ def _check_between(between, word):
 
 
 def log_from_data(values):
-    """log="both signs" without log_from=: where the log part starts, found from the numbers.
+    """log_scale="both signs" without log_from=: where the log part starts, found from the numbers.
 
     The smallest size above 0, rounded down to a power of 10, but never more than 6 powers of 10 below the biggest
     size, so the log part shows at most 6 powers of 10."""
@@ -298,7 +298,7 @@ def scale_for(ctx, values, word, diverge_at_zero=False):
             raise SimplydataError(
                 f".use_colour_scale(log_scale=True) cannot colour zero or negative numbers, and .{word}() has some "
                 f"(smallest: {lo_data:g}).\nA log scale only works when every value is bigger than 0. "
-                "Leave out log=True, or remove those values from the table first.")
+                "Leave out log_scale=True, or remove those values from the table first.")
         norm = mcolors.LogNorm(lo, hi)
         from matplotlib.ticker import LogLocator
 
