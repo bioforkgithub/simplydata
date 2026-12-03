@@ -1,4 +1,4 @@
-"""Risks and rates in plain words: compare_risks, compare_rates and rate_of.
+"""Risks and rates in plain words: compare_risks, compare_rates and find_rate_of.
 
 Like the other tests, these words never change the table: they print the answer in words and give
 back a result table, one row per measure. Every number comes from statsmodels or SciPy, and the
@@ -26,7 +26,7 @@ calls the package and words the answer.
   poisson.test(c(x1, x2), c(t1, t2))) and R's exact interval of the ratio (poisson.test; Python
   has only other intervals). same_within= takes a ratio margin ([0.8, 1.25], or 1.25 for the same):
   statsmodels tost_poisson_2indep("exact-cond"), as two one-sided R poisson.test(r =).
-* rate_of("infections", time="patient_days", for_each_group_in="ward"): the rates and their intervals.
+* find_rate_of("infections", time="patient_days", for_each_group_in="ward"): the rates and their intervals.
 
 Display arithmetic, allowed by the owner and marked [D]: "out of 100" (the difference times 100),
 the number needed for one event fewer or more (1 / the difference, its interval from the
@@ -880,12 +880,12 @@ class RiskWords:
         return {_label(g): (float(ev[keys == g].sum()), float(tm[keys == g].sum())) for g in groups}, groups
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def rate_of(self, events=None, time=None, for_each_group_in=None, per=1000, interval=95, allowing_for=None,
+    def find_rate_of(self, events=None, time=None, for_each_group_in=None, per=1000, interval=95, allowing_for=None,
                 standard_population=None):
         """How often do events happen per unit of time, such as infections per 1000 patient-days?
 
         table = sdata.get_example("clinic")
-        table.rate_of("infections", time="patient_days", for_each_group_in="ward")
+        table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")
         Adds up the events and the time (in each group), and gives the rate per 1000 units of
         time (per= changes it) with its exact 95 % interval (statsmodels confint_poisson
         "exact-c", as R poisson.test()). Gives back one row per group, with the columns "rate",
@@ -895,8 +895,8 @@ class RiskWords:
         with the standard population's make-up in age_band, with Fay & Feuer's interval, beside the
         crude rate (R epiR::epi.directadj(), as epitools::ageadjust.direct()).
         """
-        step = "rate_of"
-        example = 'table.rate_of("infections", time="patient_days", for_each_group_in="ward")'
+        step = "find_rate_of"
+        example = 'table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")'
         level = _level(step, interval, example)
         if isinstance(per, bool) or not isinstance(per, (int, float)) or per <= 0:
             raise SimplydataError(f"per= is the amount of time the rate is given for, such as per=1000.\n"
@@ -904,7 +904,7 @@ class RiskWords:
         if (allowing_for is None) != (standard_population is None):
             raise SimplydataError("allowing_for= and standard_population= go together: the rates are standardised "
                                   "for the column of allowing_for= to the standard population.\nFor example, "
-                                  'table.rate_of("deaths", time="person_years", for_each_group_in="county", '
+                                  'table.find_rate_of("deaths", time="person_years", for_each_group_in="county", '
                                   'allowing_for="age_band", standard_population="whole table")')
         if allowing_for is not None:
             from .epi_words import standardised_rates
@@ -977,7 +977,7 @@ class RiskWords:
             return self._many_rows_table(standardised_ratios(self, events, time, for_each_group_in, allowing_for,
                                                              standard_rates, per, level))
         if for_each_group_in is None:
-            raise SimplydataError(f"{step}() compares groups, so it needs for_each_group_in=; for one rate use rate_of().\n"
+            raise SimplydataError(f"{step}() compares groups, so it needs for_each_group_in=; for one rate use find_rate_of().\n"
                                   f"For example, {example}")
         counts, groups = self._rate_counts(step, events, time, for_each_group_in, example)
         if len(groups) < 2:

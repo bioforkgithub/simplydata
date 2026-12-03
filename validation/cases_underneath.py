@@ -1436,8 +1436,8 @@ def _cases_batch_2(Case):
              "published",
              ours="""
                  r = sdata.table(data).fit_formula("rate = Vm * conc / (K + conc)", start={"Vm": 200, "K": 0.1})
-                 {"Vm": r.get_cell_at(row=0, column="Vm"), "K": r.get_cell_at(row=0, column="K"),
-                  "standard error of K": r.get_cell_at(row=0, column="standard error of K")}
+                 {"Vm": r.get_cell_at("Vm", "estimate"), "K": r.get_cell_at("K", "estimate"),
+                  "standard error of K": r.get_cell_at("K", "standard error")}
              """,
              published={"Vm": (212.7, 0.05, "Bates & Watts (1988)"), "K": (0.06412, 0.000005, "Bates & Watts (1988)")},
              parent="""

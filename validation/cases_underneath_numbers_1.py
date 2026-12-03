@@ -211,21 +211,21 @@ def cases(Case):
              r_tolerance=0.0),
         Case("nums.take_sin", "AirPassengers: the sine of each month's angle on the year (30 degrees a month)", **air,
              ours=_code(MONTH_ANGLES, """
-                 angles = sdata.number_list(((months - 1) * 30).tolist()).take_sin(degrees=True)
+                 angles = sdata.number_list(((months - 1) * 30).tolist()).take_sin(full_turn=360)
              """, _ours_flat("angles")),
              parent=_code(MONTH_ANGLES, "import numpy as np\nx = np.sin(np.deg2rad((months.to_numpy() - 1) * 30))",
                           NP_FLAT), parent_label="NumPy sin, deg2rad", parent_tolerance=1e-15,
              r=R_MONTHS + "flat(sin((mo - 1) * 30 * pi / 180))", r_tolerance=1e-12),
         Case("nums.take_cos", "AirPassengers: the cosine of each month's angle on the year", **air,
              ours=_code(MONTH_ANGLES, """
-                 angles = sdata.number_list(((months - 1) * 30).tolist()).take_cos(degrees=True)
+                 angles = sdata.number_list(((months - 1) * 30).tolist()).take_cos(full_turn=360)
              """, _ours_flat("angles")),
              parent=_code(MONTH_ANGLES, "import numpy as np\nx = np.cos(np.deg2rad((months.to_numpy() - 1) * 30))",
                           NP_FLAT), parent_label="NumPy cos, deg2rad", parent_tolerance=1e-15,
              r=R_MONTHS + "flat(cos((mo - 1) * 30 * pi / 180))", r_tolerance=1e-12),
         Case("nums.take_tan", "AirPassengers: the tangent of 7.5 degrees a month (0 to 82.5 degrees)", **air,
              ours=_code(MONTH_ANGLES, """
-                 angles = sdata.number_list(((months - 1) * 7.5).tolist()).take_tan(degrees=True)
+                 angles = sdata.number_list(((months - 1) * 7.5).tolist()).take_tan(full_turn=360)
              """, _ours_flat("angles")),
              parent=_code(MONTH_ANGLES, "import numpy as np\nx = np.tan(np.deg2rad((months.to_numpy() - 1) * 7.5))",
                           NP_FLAT), parent_label="NumPy tan, deg2rad", parent_tolerance=1e-15,

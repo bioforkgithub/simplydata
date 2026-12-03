@@ -53,11 +53,11 @@ def test_spread_changes_with_a_group_column_matches_nlme(school, school_frame, n
               "FALSE, allCoef = TRUE); list(b = unname(stats::coef(m)), se = unname(sqrt(diag(stats::vcov(m)))), "
               "ratio = unname(v[names(v) == 'School C']), aic = stats::AIC(m))", ("nlme",),
               marks=d["marks"].to_numpy(float), hours=d["hours"].to_numpy(float), s=d["school"].to_numpy(object))
-    assert row(result, "hours")["effect"] == pytest.approx(float(found["b"][1]), rel=1e-6)
+    assert row(result, "hours")["estimate"] == pytest.approx(float(found["b"][1]), rel=1e-6)
     assert row(result, "hours")["standard error"] == pytest.approx(float(found["se"][1]), rel=1e-5)
-    assert row(result, 'spread of "School C" against "School A"')["effect"] == pytest.approx(float(found["ratio"][0]),
+    assert row(result, 'spread of "School C" against "School A"')["estimate"] == pytest.approx(float(found["ratio"][0]),
                                                                                             rel=1e-5)
-    assert row(result, "AIC (REML) of this model")["effect"] == pytest.approx(float(found["aic"][0]), rel=1e-8)
+    assert row(result, "AIC (REML) of this model")["estimate"] == pytest.approx(float(found["aic"][0]), rel=1e-8)
     assert "varIdent(form = ~ 1 | school)" in printed and "studies would show this much" in printed
 
 
@@ -68,8 +68,8 @@ def test_neighbours_alike_in_even_order_uses_ar1_and_matches_nlme(needs_r, capsy
     found = r("m <- nlme::gls(level ~ year, correlation = nlme::corAR1(form = ~ year)); "
               "list(b = unname(stats::coef(m)), phi = unname(stats::coef(m$modelStruct$corStruct, unconstrained = "
               "FALSE)))", ("nlme",), level=lake["level"].to_numpy(float), year=lake["year"].to_numpy(float))
-    assert row(result, "year")["effect"] == pytest.approx(float(found["b"][1]), rel=1e-6)
-    assert row(result, 'correlation of neighbours in "year" order')["effect"] == pytest.approx(
+    assert row(result, "year")["estimate"] == pytest.approx(float(found["b"][1]), rel=1e-6)
+    assert row(result, 'correlation of neighbours in "year" order')["estimate"] == pytest.approx(
         float(found["phi"][0]), rel=1e-5)
     assert "corAR1" in printed
 
@@ -113,7 +113,7 @@ def test_lasso_matches_glmnet_with_the_same_seed(needs_r, capsys):
               "list(b = as.numeric(stats::coef(f, s = 'lambda.1se')), lambda = f$lambda.1se)", ("glmnet",),
               x=swiss[cols].to_numpy(float), y=swiss["Fertility"].to_numpy(float))
     frame = result.as_pandas()
-    effects = frame[frame["term"].isin(["(intercept)", *cols])]["effect"].to_numpy(float)
+    effects = frame[frame["term"].isin(["(intercept)", *cols])]["estimate"].to_numpy(float)
     assert effects == pytest.approx(np.asarray(found["b"], float), rel=1e-9, abs=1e-12)
     assert row(result, "penalty chosen (lambda.1se)")["penalty"] == pytest.approx(float(found["lambda"][0]), rel=1e-12)
     assert "No p-values" in printed and "p =" not in printed
@@ -133,7 +133,7 @@ def test_lasso_effects_are_a_penalised_least_squares_minimum_as_statsmodels(need
     Z = (X - X.mean(axis=0)) / sd
     fit = sm.OLS(y - y.mean(), Z).fit_regularized(method="elastic_net", alpha=lam, L1_wt=1.0, cnvrg_tol=1e-12,
                                                    maxiter=10000)
-    ours = result.set_index("term").loc[cols, "effect"].to_numpy(float)
+    ours = result.set_index("term").loc[cols, "estimate"].to_numpy(float)
     # glmnet stops at its own convergence threshold (thresh = 1e-7 on the path), so it agrees to about 0.5 %
     assert ours == pytest.approx(fit.params / sd, rel=5e-3, abs=1e-3)
 
@@ -378,7 +378,7 @@ def test_manova_matches_r_summary_manova(needs_r, capsys):
               g=iris["Species"].to_numpy(object))
     first = result.as_pandas().iloc[0]
     assert first["statistic"] == pytest.approx(float(found["pillai"][0]), rel=1e-10)
-    assert first["F"] == pytest.approx(float(found["f"][0]), rel=1e-10)
+    assert first["approximate F"] == pytest.approx(float(found["f"][0]), rel=1e-10)
     assert first["degrees of freedom 2"] == float(found["df2"][0])
     assert "Pillai's trace" in printed
 
@@ -424,8 +424,8 @@ def test_neighbours_alike_on_uneven_dates_matches_nlme_corcar1_on_days(needs_r):
               "list(b = unname(stats::coef(m)), phi = unname(stats::coef(m$modelStruct$corStruct, unconstrained = "
               "FALSE)))", ("nlme",), level=part["level"].to_numpy(float), nitrate=part["nitrate"].to_numpy(float),
               days=days)
-    assert row(result, "nitrate")["effect"] == pytest.approx(float(found["b"][1]), rel=1e-5)
-    assert row(result, 'correlation of neighbours in "date" order')["effect"] == pytest.approx(
+    assert row(result, "nitrate")["estimate"] == pytest.approx(float(found["b"][1]), rel=1e-5)
+    assert row(result, 'correlation of neighbours in "date" order')["estimate"] == pytest.approx(
         float(found["phi"][0]), rel=1e-5)
 
 

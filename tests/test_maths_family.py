@@ -435,7 +435,7 @@ def test_names_without_brackets_stay_columns_and_values_to_find():
     table.add_column("total", "y0 + k1 + bessel_y0(k1)")
     np.testing.assert_allclose(table.get_column("total").as_numpy(), [1 + 3 + special.y0(3.0), 2 + 4 + special.y0(4.0)])
     data = sdata.table({"t": [0.0, 1.0, 2.0, 3.0], "level": [5.0, 7.0, 9.0, 11.0]})
-    found = data.fit_formula("level = y0 + agm * t").as_pandas().iloc[0]
+    found = data.fit_formula("level = y0 + agm * t").as_pandas().set_index("term")["estimate"]
     assert abs(found["y0"] - 5) < 1e-6 and abs(found["agm"] - 2) < 1e-6
     pytest.importorskip("sympy")
     assert sdata.formula("y0 * 2").find_value_at(y0=3) == 6

@@ -96,8 +96,8 @@ def _cases(Case):
              ours="""
                  r = sdata.table(data).explain("rate", using=["pressure"], spread_changes_with="pressure").as_pandas()
                  r = r.set_index("term")
-                 {"slope": r.loc["pressure", "effect"], "standard error": r.loc["pressure", "standard error"],
-                  "power": r.loc['spread grows as "pressure" to the power', "effect"]}
+                 {"slope": r.loc["pressure", "estimate"], "standard error": r.loc["pressure", "standard error"],
+                  "power": r.loc['spread grows as "pressure" to the power', "estimate"]}
              """,
              r="""
                  m <- nlme::gls(rate ~ pressure, weights = nlme::varPower(form = ~ pressure))
@@ -112,7 +112,7 @@ def _cases(Case):
                  r = sdata.table(data).explain("rate", using=["pressure"], spread_changes_with="QB").as_pandas()
                  r = r.set_index("term")
                  row = r.loc['spread of "300" against "200"']
-                 {"ratio": row["effect"], "ratio low": row["95 % CI low"], "ratio high": row["95 % CI high"]}
+                 {"ratio": row["estimate"], "ratio low": row["95 % CI low"], "ratio high": row["95 % CI high"]}
              """,
              r="""
                  m <- nlme::gls(rate ~ pressure, weights = nlme::varIdent(form = ~ 1 | QB))
@@ -124,8 +124,8 @@ def _cases(Case):
              ours="""
                  r = sdata.table(data).explain("level", using=["year"], neighbours_alike_in_order_of="year").as_pandas()
                  r = r.set_index("term")
-                 {"trend": r.loc["year", "effect"], "standard error": r.loc["year", "standard error"],
-                  "phi": r.loc['correlation of neighbours in "year" order', "effect"]}
+                 {"trend": r.loc["year", "estimate"], "standard error": r.loc["year", "standard error"],
+                  "phi": r.loc['correlation of neighbours in "year" order', "estimate"]}
              """,
              r="""
                  m <- nlme::gls(level ~ year, correlation = nlme::corAR1(form = ~ year))
@@ -138,7 +138,7 @@ def _cases(Case):
              ours=f"""
                  r = sdata.table(data).find_columns_that_predict("Fertility", using={swiss_cols}).as_pandas()
                  r = r.set_index("term")
-                 {{"Education": r.loc["Education", "effect"], "Infant.Mortality": r.loc["Infant.Mortality", "effect"],
+                 {{"Education": r.loc["Education", "estimate"], "Infant.Mortality": r.loc["Infant.Mortality", "estimate"],
                   "penalty": r.loc["penalty chosen (lambda.1se)", "penalty"]}}
              """,
              r=f"""
@@ -334,7 +334,7 @@ def _cases(Case):
              ours="""
                  r = sdata.table(data).compare_averages_of(["Sepal.Length", "Petal.Length"],
                                                            for_each_group_in="Species").as_pandas()
-                 {"Pillai": r["statistic"].iloc[0], "F": r["F"].iloc[0], "Wilks": r["statistic"].iloc[1]}
+                 {"Pillai": r["statistic"].iloc[0], "F": r["approximate F"].iloc[0], "Wilks": r["statistic"].iloc[1]}
              """,
              parent="""
                  from statsmodels.multivariate.manova import MANOVA

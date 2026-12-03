@@ -106,7 +106,7 @@ def test_best_rotation_and_angles_are_scipy():
     c = np.array([[1, 0], [0, 1], [0, 1.0]])
     angles = grid(a[:, :1].tolist()).find_angles_to(grid(c)).as_numpy()
     assert np.allclose(angles, np.degrees(linalg.subspace_angles(a[:, :1], c)))
-    radians = grid(a).find_angles_to(grid(c), in_radians=True).as_numpy()
+    radians = grid(a).find_angles_to(grid(c), full_turn="radians").as_numpy()
     assert np.allclose(radians, linalg.subspace_angles(a, c))
     with pytest.raises(SimplydataError, match="same size"):
         grid(a).find_best_rotation_to(grid(c[:2]))

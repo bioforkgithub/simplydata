@@ -1,5 +1,5 @@
 """S3d-2, epidemiology and cause and effect: balancing groups (compare_balanced_groups_of), attributable fractions
-(compare_risks(show=)), standardised rates (rate_of(standard_population=), compare_rates(standard_rates=)), mediation
+(compare_risks(show=)), standardised rates (find_rate_of(standard_population=), compare_rates(standard_rates=)), mediation
 (explain(through=)), the 2 x 2 crossover (compare_averages_of(period=)) and multiple imputation for other words
 (find_correlation_between and explain_survival with empty_cells=).
 
@@ -338,7 +338,7 @@ def test_attributable_fractions_refusals():
 # ---------------------------------------------------------------- S07: standardised rates (R)
 def test_direct_standardisation_is_epitools_ageadjust_direct(needs_r, capsys):
     data = pd.read_csv(DATA / "down_syndrome.csv")
-    r = sdata.table(data).rate_of("cases", time="births", for_each_group_in="birth_order", allowing_for="mother_age",
+    r = sdata.table(data).find_rate_of("cases", time="births", for_each_group_in="birth_order", allowing_for="mother_age",
                                   standard_population="whole table", per=100000).as_pandas().set_index("group")
     # the epitools help: 92.30 (80.44 to 105.76) per 100,000 for the first born
     assert r.loc["1", "adjusted rate"] == pytest.approx(92.30453, abs=1e-5)
@@ -350,7 +350,7 @@ def test_direct_standardisation_is_epitools_ageadjust_direct(needs_r, capsys):
 def test_direct_standardisation_with_a_standard_table(needs_r):
     t = sdata.table(sdata.get_example("deaths_by_age"))
     std = pd.DataFrame({"age_band": list(NATIONAL), "population": [100, 100, 100, 100, 100, 100]})
-    r = t.rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+    r = t.find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
                   standard_population=std).as_pandas().set_index("group")
     rates = example_frame("deaths_by_age").query("county == 'Eastmere'")
     assert r.loc["Eastmere", "adjusted rate"] == pytest.approx((rates["deaths"] / rates["person_years"]).mean() * 1000,
@@ -380,7 +380,7 @@ def test_indirect_standardisation_is_observed_over_expected(needs_r, capsys):
 ])
 def test_direct_standardisation_refusals(call, message):
     with pytest.raises(SimplydataError, match=message):
-        sdata.table(sdata.get_example("deaths_by_age")).rate_of("deaths", time="person_years",
+        sdata.table(sdata.get_example("deaths_by_age")).find_rate_of("deaths", time="person_years",
                                                                for_each_group_in="county", **call)
 
 
@@ -388,7 +388,7 @@ def test_direct_standardisation_refuses_an_empty_band():
     df = example_frame("deaths_by_age")
     df.loc[(df["county"] == "Eastmere") & (df["age_band"] == "80+"), ["deaths", "person_years"]] = 0
     with pytest.raises(SimplydataError, match="no \"person_years\" for 80\\+ in Eastmere"):
-        sdata.table(df).rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+        sdata.table(df).find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
                                 standard_population="whole table")
 
 
@@ -496,7 +496,7 @@ def test_standardised_ratios_are_read_back_by_group_name(needs_r):
         expected = (rows["person_years"] * rows["age_band"].map(NATIONAL) / 1000).sum()
         assert r.loc[name, "observed"] == rows["deaths"].sum()
         assert r.loc[name, "expected"] == pytest.approx(expected, rel=1e-12)
-    d = sdata.table(df).rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+    d = sdata.table(df).find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
                                 standard_population="whole table").as_pandas().set_index("group")
     for name in names.values():
         rows = df[df["county"] == name]

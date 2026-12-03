@@ -48,12 +48,12 @@ def notes(out):
 # ---------------------------------------------------------------------------- check_random_order
 def test_check_random_order_old_name(engine, capsys):
     t = make(example_frame("marks"), engine)
-    new = row(t.check_if_random_order("marks"))
+    new = row(t.check_random_order("marks"))
     capsys.readouterr()
     old = row(t.compare_to_random_order("marks"))
     assert old == new
     assert notes(capsys.readouterr().out) == [
-        f'Note: "compare_to_random_order" is now called "check_if_random_order". {NOTE_END}']
+        f'Note: "compare_to_random_order" is now called "check_random_order". {NOTE_END}']
 
 
 # ---------------------------------------------------------------------------- interval_by= on percents

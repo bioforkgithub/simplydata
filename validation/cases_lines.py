@@ -346,7 +346,7 @@ def _cases(Case, data_dir):
              "NIST Longley", "published",
              ours="""
                  r = sdata.table(data).explain("y", using=["x1", "x2", "x3", "x4", "x5", "x6"])
-                 {**{f"b{j}": v for j, v in enumerate(r.get_column("effect"))},
+                 {**{f"b{j}": v for j, v in enumerate(r.get_column("estimate"))},
                   **{f"b{j} standard error": v for j, v in enumerate(r.get_column("standard error"))}}
              """,
              published={n: (v, "lre", "NIST certified")
@@ -357,9 +357,11 @@ def _cases(Case, data_dir):
              "NIST Roszman1", "published",
              ours="""
                  r = sdata.table(data).fit_formula("y = b1 - b2 * x - arctan(b3 / (x - b4)) / pi",
-                                                   start={"b1": 0.1, "b2": -0.00001, "b3": 1000, "b4": -100}).as_pandas().iloc[0]
-                 {"b1": r["b1"], "b2": r["b2"], "b3": r["b3"], "b4": r["b4"],
-                  "residual sum of squares": r["residual standard error"] ** 2 * r["degrees of freedom"]}
+                                                   start={"b1": 0.1, "b2": -0.00001, "b3": 1000, "b4": -100})
+                 r = r.as_pandas().set_index("term")
+                 {"b1": r.loc["b1", "estimate"], "b2": r.loc["b2", "estimate"], "b3": r.loc["b3", "estimate"],
+                  "b4": r.loc["b4", "estimate"],
+                  "residual sum of squares": r["residual standard error"].iloc[0] ** 2 * r["degrees of freedom"].iloc[0]}
              """,
              published={n: cert("nist/Roszman1.dat", n) for n in ("b1", "b2", "b3", "b4", "residual sum of squares")},
              note="arctan is NumPy's arctan in the formula reader."),
@@ -379,8 +381,10 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "leaf lifespan against leaf mass per area: standardised major axis (log10)",
              "leaflife (smatr)", "real data", option='test_method="standardised major axis"', ours_r=("smatr",),
              ours="""
-                 r = sdata.table(data).fit_line(x="lma", y="longev", test_method="standardised major axis").as_pandas().iloc[0]
-                 {"slope": r["slope"], "intercept": r["intercept"], "slope 95 % CI low": r["slope 95 % CI low"]}
+                 r = sdata.table(data).fit_line(x="lma", y="longev", test_method="standardised major axis")
+                 r = r.as_pandas().set_index("term")
+                 {"slope": r.loc["lma", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                  "slope 95 % CI low": r.loc["lma", "95 % CI low"]}
              """,
              r="""
                  k <- smatr::sma(longev ~ lma)$coef[[1]]
@@ -391,8 +395,8 @@ def _cases(Case, data_dir):
              "creatinine (mcr)", "real data", option='test_method="deming", y_error_over_x_error=', ours_r=("mcr",),
              ours="""
                  r = sdata.table(data).fit_line(x="serum", y="plasma", test_method="deming",
-                                                y_error_over_x_error=4).as_pandas().iloc[0]
-                 {"slope": r["slope"], "slope standard error": r["slope standard error"]}
+                                                y_error_over_x_error=4).as_pandas().set_index("term")
+                 {"slope": r.loc["serum", "estimate"], "slope standard error": r.loc["serum", "standard error"]}
              """,
              r="""
                  m <- mcr::mcreg(serum, plasma, error.ratio = 1 / 4, method.reg = "Deming", method.ci = "analytical")
@@ -403,8 +407,10 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "creatinine in plasma against serum: Passing-Bablok line", "creatinine (mcr)",
              "real data", option='test_method="passing-bablok"', ours_r=("mcr",),
              ours="""
-                 r = sdata.table(data).fit_line(x="serum", y="plasma", test_method="passing-bablok").as_pandas().iloc[0]
-                 {"slope": r["slope"], "intercept": r["intercept"], "slope 95 % CI high": r["slope 95 % CI high"]}
+                 r = sdata.table(data).fit_line(x="serum", y="plasma", test_method="passing-bablok")
+                 r = r.as_pandas().set_index("term")
+                 {"slope": r.loc["serum", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                  "slope 95 % CI high": r.loc["serum", "95 % CI high"]}
              """,
              r="""
                  m <- mcr::mcreg(serum, plasma, method.reg = "PaBa", method.ci = "analytical")
@@ -413,8 +419,9 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "Anscombe's set 3 (one outlier): the Theil-Sen line", "Anscombe's quartet",
              "real data", option='test_method="theil-sen"',
              ours="""
-                 r = sdata.table(data).fit_line(x="x3", y="y3", test_method="theil-sen").as_pandas().iloc[0]
-                 {"slope": r["slope"], "intercept": r["intercept"], "slope 95 % CI low": r["slope 95 % CI low"]}
+                 r = sdata.table(data).fit_line(x="x3", y="y3", test_method="theil-sen").as_pandas().set_index("term")
+                 {"slope": r.loc["x3", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                  "slope 95 % CI low": r.loc["x3", "95 % CI low"]}
              """,
              parent="""
                  from scipy import stats
@@ -431,9 +438,9 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "Bacon and Watts's stagnant band: a line with one bend", "stagnant (segmented)",
              "real data", option="with_bends=", ours_r=("segmented",),
              ours="""
-                 r = sdata.table(data).fit_line(x="x", y="y", with_bends=1).as_pandas().iloc[0]
-                 {"bend 1": r["bend 1"], "slope 1": r["slope 1"], "slope 2": r["slope 2"],
-                  "Davies p-value": r["Davies p-value"]}
+                 r = sdata.table(data).fit_line(x="x", y="y", with_bends=1).as_pandas().set_index("term")
+                 {"bend 1": r.loc["bend 1", "estimate"], "slope 1": r.loc["slope 1", "estimate"],
+                  "slope 2": r.loc["slope 2", "estimate"], "Davies p-value": r["Davies p-value"].iloc[0]}
              """,
              r="""
                  o <- lm(y ~ x)
@@ -447,9 +454,9 @@ def _cases(Case, data_dir):
         Case("table.fit_line", "drivers killed or seriously injured: the line changes at the seat-belt law",
              "Seatbelts", "real data", option="changes_at=",
              ours="""
-                 r = sdata.table(data).fit_line(x="month", y="drivers", changes_at=170).as_pandas().iloc[0]
-                 {"level change": r["level change"], "slope change": r["slope change"],
-                  "level change standard error": r["level change standard error"]}
+                 r = sdata.table(data).fit_line(x="month", y="drivers", changes_at=170).as_pandas().set_index("term")
+                 {"level change": r.loc["level change", "estimate"], "slope change": r.loc["slope change", "estimate"],
+                  "level change standard error": r.loc["level change", "standard error"]}
              """,
              parent="""
                  import statsmodels.formula.api as smf

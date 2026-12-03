@@ -29,7 +29,7 @@ TEST_METHOD_WORDS = [
     "table.compare_averages_of", "table.compare_each_pair_of", "table.compare_before_and_after",
     "table.compare_average_to", "table.compare_counts_of", "table.compare_shape_to",
     "table.add_adjusted_p_value_column", "table.compare_spreads_of", "table.compare_matched_columns",
-    "sdata.compare_averages", "sdata.compare_counts", "table.compare_balanced_groups_of", "table.agreement_between",
+    "sdata.compare_averages", "sdata.compare_counts", "table.compare_balanced_groups_of", "table.find_agreement_between",
     "table.fit_line", "table.fit_formula", "table.find_best_power_of", "sdata.find_where_smallest",
     "sdata.find_where_biggest", "sdata.solve", "table.explain", "table.check_model_of",
     "table.find_columns_that_predict", "table.add_clusters", "table.compare_profiles_of",
@@ -40,7 +40,7 @@ TEST_METHOD_WORDS = [
     "nums.forecast", "draw_forecast", "table.compare_forecasts_for", "table.find_spectrum_of", "nums.find_spectrum",
     "draw_spectrum", "nums.keep_each_frequency_that", "nums.remove_each_frequency_that", "table.add_filtered_column",
     "sdata.frequency_filter", "sdata.find_how_many_needed", "sdata.find_chance_of_finding",
-    "nums.change_time_step", "system.in_steps",
+    "nums.change_time_step", "system.turn_into_steps",
 ]
 BAYESIAN_WORDS = ["table.compare_averages_of", "table.compare_before_and_after", "table.compare_average_to",
                   "table.compare_counts_of", "table.find_correlation_between", "table.explain", "table.check_model_of"]

@@ -312,13 +312,14 @@ class MatrixWords:
               f"differences) is {left:.6g}.")
         return NumberGrid(rotation)
 
-    @friendly(renamed={"other": "other_grid"})
-    def find_angles_to(self, other_grid=None, in_radians=False):
+    @friendly(renamed={"other": "other_grid", "in_radians": ("full_turn", {True: "radians", False: None})})
+    def find_angles_to(self, other_grid=None, full_turn="degrees"):
         """The angles between the directions of this grid's columns and another grid's. grid.find_angles_to(other_grid)
 
         Each grid's columns span a set of directions (a subspace); the principal angles say how far apart the
         two sets are: 0 for a direction both share, 90 degrees for directions at right angles. Gives back the
-        angles in degrees, biggest first (in_radians=True for radians), one for each column of the grid with
+        angles in degrees, biggest first (full_turn="radians" for radians, as draw_polar's full_turn=; its old
+        spelling in_radians=True still works for one release), one for each column of the grid with
         fewer columns. Both grids need the same number of rows. SciPy linalg.subspace_angles, as MATLAB subspace
         (its biggest angle). Nothing changes in the grid.
         """
@@ -326,9 +327,11 @@ class MatrixWords:
 
         from .numbers import Numbers
 
+        from ..table.places import full_turn_of
+
         step = "find_angles_to"
-        if not isinstance(in_radians, bool):
-            raise SimplydataError("in_radians= should be True or False.")
+        turn = full_turn_of(step, full_turn, f'{self._name}.find_angles_to(other_grid, full_turn="radians")')
+        in_radians = bool(np.isclose(turn, 2 * np.pi))
         mine = np.asarray(self._values, dtype=float)
         _no_empty(mine, step)
         theirs = _other_grid(other_grid, step, f"{self._name}.find_angles_to(other_grid)")
@@ -336,8 +339,8 @@ class MatrixWords:
             raise SimplydataError(f"{step}() needs two grids with the same number of rows: this one has "
                                   f"{mine.shape[0]} and the other {theirs.shape[0]}.")
         angles = linalg.subspace_angles(mine, theirs)
-        shown = angles if in_radians else np.degrees(angles)
-        unit = "radians" if in_radians else "degrees"
+        shown = angles if in_radians else np.degrees(angles) if turn == 360 else angles * (turn / (2 * np.pi))
+        unit = "radians" if in_radians else "degrees" if turn == 360 else f"a full turn of {turn:g}"
         print(f"{amount(len(angles), 'angle')} between the directions of the two grids' columns, biggest first, in "
               f"{unit}: " + ", ".join(f"{v:.6g}" for v in shown[:8]) + (" ..." if len(shown) > 8 else "")
               + " (SciPy linalg.subspace_angles).")

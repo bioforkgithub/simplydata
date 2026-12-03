@@ -102,9 +102,17 @@ def _known_values(known) -> dict:
         return {}
     if hasattr(known, "_frame"):
         frame = known._frame
+        if "term" in frame.columns and "estimate" in frame.columns:  # fit_formula's one row per letter (2026-12-02)
+            terms, values = frame["term"].to_list(), frame["estimate"].to_list()
+            if len(set(terms)) != len(terms):
+                raise SimplydataError("known= takes the result of one fit; this table has a letter more than once "
+                                      "(one fit per group?). Keep the rows of one group first.")
+            return {str(t): float(v) for t, v in zip(terms, values)
+                    if isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, bool)
+                    and np.isfinite(v)}
         if len(frame) != 1:
             raise SimplydataError(
-                f"known= takes a one-row result table (such as the one table.fit_formula() gives back); this table "
+                f"known= takes a one-row result table, or the result of table.fit_formula(); this table "
                 f"has {len(frame)} rows. Pick one row first, or give a dict such as known={{\"a\": 2.1}}."
             )
         found = {}

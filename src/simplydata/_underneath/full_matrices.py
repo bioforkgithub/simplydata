@@ -173,7 +173,7 @@ ENTRIES = [
         """},
         compare="value",
         tolerance=1e-10,
-        choices=("the angles in degrees, biggest first; in_radians=True keeps SciPy's radians.",),
+        choices=("the angles in degrees, biggest first; full_turn='radians' keeps SciPy's radians.",),
         also="simplydata also prints the angles.",
     ),
     _equation("lyapunov", "a=[[-1, 0.5], [0, -2]], q=[[1, 0], [0, 1]]", A2, "linalg.solve_continuous_lyapunov(a, q)",

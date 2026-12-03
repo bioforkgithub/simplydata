@@ -610,6 +610,16 @@ def compare_result(ours, theirs: dict, fields, tol: float, row_name: str = "") -
         row = frame.iloc[0]
     out = []
     for name in fields:
+        if isinstance(name, tuple):  # (term, column): a result with one row per term, the library dict by term
+            term, column = name
+            found = frame[frame["term"] == term] if "term" in frame.columns else frame.iloc[:0]
+            if not len(found):
+                out.append(f"no row {term!r} in simplydata's result")
+            elif column not in theirs.get(term, {}):
+                out.append(f"{term} {column}: the library code does not give it")
+            elif not _same(found.iloc[0][column], theirs[term][column], tol):
+                out.append(f"{term} {column}: simplydata {found.iloc[0][column]!r} | library {theirs[term][column]!r}")
+            continue
         if name not in theirs:
             out.append(f"{name}: the library code does not give it")
         elif not _same(row[name], theirs[name], tol):

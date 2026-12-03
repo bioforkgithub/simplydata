@@ -268,7 +268,8 @@ def test_explain_matches_r_and_a_long_run(needs_rstanarm, capsys):
                   mpg=mt["mpg"].to_numpy(dtype=float), wt=mt["wt"].to_numpy(dtype=float),
                   hp=mt["hp"].to_numpy(dtype=float))
     # MCSE of the 4000 draws for wt (posterior::mcse_median, mcse_quantile; 2026-11-21): 0.018, 0.036, 0.046
-    ours = [r.loc["wt", "effect"], r.loc["wt", "95 % credible interval low"], r.loc["wt", "95 % credible interval high"]]
+    ours = [r.loc["wt", "estimate"], r.loc["wt", "95 % credible interval low"],
+            r.loc["wt", "95 % credible interval high"]]
     for got, ref, mcse in zip(ours, long, (0.018, 0.036, 0.046)):
         assert abs(got - ref) < 4 * mcse
     assert (r["R-hat"].dropna() < 1.01).all() and (r["effective draws (middle)"].dropna() > 400).all()
@@ -282,12 +283,12 @@ def test_yes_or_no_gives_odds_ratios_and_the_mixed_model_runs(needs_rstanarm, ca
     found = r_call("m <- rstanarm::stan_glm(am ~ wt, data = data.frame(am, wt), family = binomial(), seed = 1, "
                    "refresh = 0, cores = 1); unname(exp(coef(m)))", packages=bayes_r.HEAVY_PACKAGES,
                    am=mt["am"].to_numpy(dtype=float), wt=mt["wt"].to_numpy(dtype=float))
-    assert r["effect"].tolist() == pytest.approx(list(found), rel=1e-12)
+    assert r["estimate"].tolist() == pytest.approx(list(found), rel=1e-12)
     assert "odds ratio" in capsys.readouterr().out
     g = sdata.table(sdata.get_example("school")).explain("marks", using=["hours"], grouped_by="school",
                                                         test_method="bayesian").as_pandas()
     row = g.set_index("term").loc['variance between the "school" groups']
-    assert row["95 % credible interval low"] < row["effect"] < row["95 % credible interval high"]
+    assert row["95 % credible interval low"] < row["estimate"] < row["95 % credible interval high"]
     assert row["R-hat"] < 1.01
     assert "stan_glmer(marks ~ hours + (1 | school)" in capsys.readouterr().out
 

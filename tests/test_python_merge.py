@@ -394,7 +394,7 @@ def test_get_cell_at_still_needs_the_row_on_a_table_of_several_rows():
 
 def test_get_cell_at_by_row_label_keeps_its_meaning():
     result = sdata.get_example("school").explain("marks", using=["hours"])
-    assert result.get_cell_at("hours", "effect") == result.get_cell_at(row=1, column="effect")
+    assert result.get_cell_at("hours", "estimate") == result.get_cell_at(row=1, column="estimate")
 
 
 # ---------------------------------------------------------------- 4. trust region is the default for fit_formula
@@ -415,8 +415,8 @@ def test_fit_formula_uses_trust_region_by_default_with_scipy_numbers(capsys):
 
     scipy_fit = optimize.least_squares(leftover, [1.0, 1.0], method="trf", max_nfev=20000, xtol=1e-15, ftol=1e-15,
                                        gtol=1e-15, jac="3-point", diff_step=np.finfo(float).eps ** (1 / 3))
-    assert fit.get_cell_at(row=0, column="a") == pytest.approx(scipy_fit.x[0], rel=1e-9)
-    assert fit.get_cell_at(row=0, column="b") == pytest.approx(scipy_fit.x[1], rel=1e-9)
+    assert fit.get_cell_at("a", "estimate") == pytest.approx(scipy_fit.x[0], rel=1e-9)
+    assert fit.get_cell_at("b", "estimate") == pytest.approx(scipy_fit.x[1], rel=1e-9)
 
 
 # ---------------------------------------------------------------- 5. grid.shape and block.shape as NumPy

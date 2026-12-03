@@ -184,7 +184,12 @@ def column_error(name, columns) -> SimplydataKeyError:
     # the same name written with other capitals, spaces or underscores ("nmds 1" for NMDS1) is the first guess
     plain = re.sub(r"[\s_]", "", str(name)).lower()
     guess = [c for c in cols if re.sub(r"[\s_]", "", c).lower() == plain][:1] or suggest(name, cols, n=1)
-    if holding:
+    renamed = (name.replace("effect", "estimate", 1) if isinstance(name, str) and name.startswith("effect")
+               and not name.startswith("effect size") else None)
+    if renamed in cols:  # model results call the plain number "estimate" since 2026-12-02 (reflex names #1)
+        lines.append(f'The column "{name}" is now called "{renamed}", the number for each term in every model '
+                     "result.")
+    elif holding:
         listed = ", ".join(f'"{c}"' for c in holding[:4])
         lines.append(f'The values of "{name}" are in {listed} (a summary names its result columns this way); '
                      f'table.rename_column("{holding[0]}", to="{name}") gives that column the name "{name}".')

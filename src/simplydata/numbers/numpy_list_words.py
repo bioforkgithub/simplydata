@@ -161,6 +161,55 @@ class NumPyListWords:
         return self._change("changes" if how_many_times == 1 else f"changes, {how_many_times} times", out)
 
     @friendly
+    def turn_into_z_scores(self: _Same) -> _Same:
+        """Each number becomes its z-score: how many standard deviations it lies above the average.
+        numbers.turn_into_z_scores()
+
+        The numbers version of table.add_z_score_column (reflex names #13, approved by Manish 2026-12-02): SciPy
+        stats.zscore(ddof=1), as R scale(). Empty values stay empty. Undo with numbers.undo().
+        """
+        from scipy import stats
+
+        values = np.asarray(self._values, dtype=float)
+        kept = ~np.isnan(values)
+        if kept.sum() < 2:
+            raise SimplydataError("turn_into_z_scores() needs at least 2 numbers (a standard deviation needs two).")
+        out = np.full(values.shape, np.nan)
+        out[kept] = stats.zscore(values[kept], ddof=1)
+        print(f"{amount(int(kept.sum()))} turned into z-scores: how many standard deviations each lies above (or, "
+              "below 0, under) the average (SciPy zscore(ddof=1), as R scale()).")
+        return self._change("z-scores", out)
+
+    @friendly
+    def turn_into_ranks(self: _Same, biggest_first=True, when_tied="share the best place") -> _Same:
+        """Each number becomes its place, where 1 is the best. numbers.turn_into_ranks()
+
+        The numbers version of table.add_rank_column (reflex names #13, approved by Manish 2026-12-02), with its
+        options: the biggest number gets place 1 (biggest_first=False gives 1 to the smallest); when_tied= says what
+        numbers that tie get: "share the best place" (1, 2, 2, 4), "share the average place" (1, 2.5, 2.5, 4),
+        "no gaps" (1, 2, 2, 3) or "in table order" (1, 2, 3, 4). pandas Series.rank(method="min" / "average" /
+        "dense" / "first"). Empty values get no place. Undo with numbers.undo().
+        """
+        import pandas as pd
+
+        from .._errors import choice_error
+        from ..table.columns import WHEN_TIED
+
+        if not isinstance(biggest_first, bool):
+            raise SimplydataError("biggest_first= should be True or False.")
+        if when_tied not in WHEN_TIED:
+            raise choice_error("turn_into_ranks", "when_tied", when_tied, list(WHEN_TIED))
+        method = {"ordinal": "first"}.get(WHEN_TIED[when_tied], WHEN_TIED[when_tied])
+        ranks = pd.Series(np.asarray(self._values, dtype=float)).rank(method=method, ascending=not biggest_first)
+        out = ranks.to_numpy()
+        if not np.isnan(out).any() and method != "average":
+            out = out.astype(np.int64)
+        end = "biggest" if biggest_first else "smallest"
+        print(f"{amount(int(ranks.notna().sum()))} turned into places: 1 is the {end}; numbers that tie: {when_tied} "
+              f'(pandas rank(method="{method}")).')
+        return self._change("ranks", out)
+
+    @friendly
     def turn_into_slopes(self: _Same, time_step=None, at_times=None) -> _Same:
         """Each number becomes the slope at that point (how fast they change). numbers.turn_into_slopes(time_step=0.5)
 

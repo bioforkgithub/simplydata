@@ -8,12 +8,12 @@ scale_for() turns it into a matplotlib colour map and norm when a chart type is 
   (LinearSegmentedColormap.from_list)
 * between=[low, high]: Normalize(low, high); values outside get the end colours, and the
   colour bar shows arrows (extend=)
-* log=True: LogNorm
+* log_scale=True: LogNorm
 * steps=5 or steps=[0, 5, 10, 20]: BoundaryNorm (one colour per step)
 * middle=0: the middle colour of a diverging map sits at that value. Without between=,
   the scale goes as far on both sides of the middle (as matplotlib's CenteredNorm), so
   one unit is the same change of colour on both sides; with between=, TwoSlopeNorm.
-* log="both signs" (matplotlib gallery batch 1): SymLogNorm(linthresh=log_from, base=10), a log scale on
+* log_scale="both signs" (matplotlib gallery batch 1): SymLogNorm(linthresh=log_from, base=10), a log scale on
   both sides of 0 that is straight between -log_from and log_from
 * stretch="square root" or a number: PowerNorm(gamma=) (gallery batch 1)
 * colour_for_empty_cells=, colour_below=, colour_above=: Colormap.with_extremes(bad=, under=, over=)
@@ -129,7 +129,7 @@ def _number(v):
     return not isinstance(v, bool) and isinstance(v, numbers.Real) and np.isfinite(v)
 
 
-LOG_BOTH_SIGNS = "both signs"  # log="both signs": SymLogNorm (matplotlib gallery batch 1)
+LOG_BOTH_SIGNS = "both signs"  # log_scale="both signs": SymLogNorm (matplotlib gallery batch 1)
 STRETCHES = {"square root": 0.5}  # stretch= in words: the power of PowerNorm(gamma=)
 
 
@@ -149,7 +149,7 @@ def check_stretch(stretch, log, middle, steps, word="colour_scale"):
         raise SimplydataError(f'stretch= in .{word}() should be "square root" or a number bigger than 0 (the power), '
                               f"not {stretch!r}.")
     if log or middle is not None or steps is not None:
-        raise SimplydataError(f".{word}() cannot use stretch= with log=, middle= or steps=: each one bends the scale "
+        raise SimplydataError(f".{word}() cannot use stretch= with log_scale=, middle= or steps=: each one bends the scale "
                               "its own way. Choose one.")
     return power
 
@@ -169,11 +169,11 @@ def check_options(middle, log, steps, between, word="colour_scale", log_from=Non
     if isinstance(log, str) and " ".join(log.strip().lower().split()) == LOG_BOTH_SIGNS:
         log = LOG_BOTH_SIGNS
     elif not isinstance(log, bool):
-        raise SimplydataError(f'log= in .{word}() should be True or False, or "both signs" (a log scale on both '
+        raise SimplydataError(f'log_scale= in .{word}() should be True or False, or "both signs" (a log scale on both '
                               f"sides of 0), not {log!r}.")
     if log_from is not None:
         if log != LOG_BOTH_SIGNS:
-            raise SimplydataError(f'log_from= in .{word}() goes with log="both signs": it is the size where the log '
+            raise SimplydataError(f'log_from= in .{word}() goes with log_scale="both signs": it is the size where the log '
                                   "part starts.")
         if not (_number(log_from) and log_from > 0):
             raise SimplydataError(f"log_from= in .{word}() should be a number bigger than 0, such as log_from=1, not "
@@ -181,7 +181,7 @@ def check_options(middle, log, steps, between, word="colour_scale", log_from=Non
     between = _check_between(between, word)
     if log == LOG_BOTH_SIGNS:
         if middle is not None or steps is not None:
-            raise SimplydataError(f'.{word}() cannot use log="both signs" with middle= or steps=. Choose one.')
+            raise SimplydataError(f'.{word}() cannot use log_scale="both signs" with middle= or steps=. Choose one.')
         return middle, log, steps, between
     if steps is not None:
         if isinstance(steps, bool):
@@ -199,13 +199,13 @@ def check_options(middle, log, steps, between, word="colour_scale", log_from=Non
         steps = int(steps) if isinstance(steps, (int, np.integer)) else [float(v) for v in steps]
     if log:
         if middle is not None:
-            raise SimplydataError(f".{word}() cannot use log=True and middle= together. Choose one.")
+            raise SimplydataError(f".{word}() cannot use log_scale=True and middle= together. Choose one.")
         if between is not None and between[0] <= 0:
             raise SimplydataError(
-                f".{word}(log=True) cannot show 0 or negative numbers, but between= starts at {between[0]:g}.\n"
+                f".{word}(log_scale=True) cannot show 0 or negative numbers, but between= starts at {between[0]:g}.\n"
                 "Start above 0, for example between=[1, 1000].")
         if isinstance(steps, list) and steps[0] <= 0:
-            raise SimplydataError(f".{word}(log=True) cannot have steps at 0 or below; start the steps above 0.")
+            raise SimplydataError(f".{word}(log_scale=True) cannot have steps at 0 or below; start the steps above 0.")
     if steps is not None and middle is not None:
         raise SimplydataError(
             f".{word}() cannot use steps= and middle= together: the steps already say where each colour goes.\n"
@@ -231,7 +231,7 @@ def _check_between(between, word):
 
 
 def log_from_data(values):
-    """log="both signs" without log_from=: where the log part starts, found from the numbers.
+    """log_scale="both signs" without log_from=: where the log part starts, found from the numbers.
 
     The smallest size above 0, rounded down to a power of 10, but never more than 6 powers of 10 below the biggest
     size, so the log part shows at most 6 powers of 10."""
@@ -296,9 +296,9 @@ def scale_for(ctx, values, word, diverge_at_zero=False):
     elif log:
         if lo_data <= 0:
             raise SimplydataError(
-                f".use_colour_scale(log=True) cannot colour zero or negative numbers, and .{word}() has some "
+                f".use_colour_scale(log_scale=True) cannot colour zero or negative numbers, and .{word}() has some "
                 f"(smallest: {lo_data:g}).\nA log scale only works when every value is bigger than 0. "
-                "Leave out log=True, or remove those values from the table first.")
+                "Leave out log_scale=True, or remove those values from the table first.")
         norm = mcolors.LogNorm(lo, hi)
         from matplotlib.ticker import LogLocator
 

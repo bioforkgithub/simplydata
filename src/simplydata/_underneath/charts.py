@@ -2157,8 +2157,8 @@ ENTRIES += [
         compare="chart",
         check=("cells", "ticks"),
         choices=("the colours run from the smallest value to the biggest; between=[low, high] fixes the ends (values "
-                 "beyond get the end colours), log=True spreads them on a log scale and steps= cuts the scale into "
-                 "bands (LogNorm, BoundaryNorm). A two-sided scale such as \"blue to red\" with middle=0 goes "
+                 "beyond get the end colours), log_scale=True spreads them on a log scale and steps= cuts the scale "
+                 "into bands (LogNorm, BoundaryNorm). A two-sided scale such as \"blue to red\" with middle=0 goes "
                  "equally far on both sides.",),
         also="Plain names (\"blue to red\", \"greens\") and any matplotlib or seaborn colour map name work, and two or "
              "more colours make your own (LinearSegmentedColormap). A rainbow map gets a note that it misleads. "

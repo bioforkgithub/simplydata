@@ -204,7 +204,7 @@ def explain_gls(words, column, using, spread, order, others):
                 continue
             lo, hi = ci.get(name, (math.nan, math.nan))
             pieces_text.append(f"{name} {_num(ratios[name])} times (95 % CI {_num(lo)} to {_num(hi)})")
-            more.append({"term": f'spread of "{name}" against "{reference}"', "effect": ratios[name],
+            more.append({"term": f'spread of "{name}" against "{reference}"', "estimate": ratios[name],
                          "95 % CI low": lo, "95 % CI high": hi})
         print(f'Spread (standard deviation) of each "{spread}" group against "{reference}": '
               + "; ".join(pieces_text) + ".")
@@ -214,7 +214,7 @@ def explain_gls(words, column, using, spread, order, others):
             math.nan, math.nan)
         print(f'Spread: the standard deviation grows as "{spread}" to the power {_num(power)} (95 % CI {_num(lo)} to '
               f"{_num(hi)}); 0 would mean the same spread everywhere.")
-        more.append({"term": f'spread grows as "{spread}" to the power', "effect": power, "95 % CI low": lo,
+        more.append({"term": f'spread grows as "{spread}" to the power', "estimate": power, "95 % CI low": lo,
                      "95 % CI high": hi})
     if order is not None:
         phi = float(out["phi"][0])
@@ -228,7 +228,7 @@ def explain_gls(words, column, using, spread, order, others):
             print(f'Neighbours: rows 1 {unit} apart in "{order}" have a correlation of {_num(phi)} (95 % CI {_num(lo)} '
                   f"to {_num(hi)}); further apart it falls as that number to the power of the distance (continuous-"
                   "time AR(1), for rows that are not evenly spaced).")
-        more.append({"term": f'correlation of neighbours in "{order}" order', "effect": phi, "95 % CI low": lo,
+        more.append({"term": f'correlation of neighbours in "{order}" order', "estimate": phi, "95 % CI low": lo,
                      "95 % CI high": hi})
         if phi > 0.99:
             print("Note: the correlation of neighbours is about 1, so the values wander rather than vary around the "
@@ -259,8 +259,8 @@ def explain_gls(words, column, using, spread, order, others):
     if order is not None and order_kind == "even":
         print(f'"{order}" is evenly spaced, so each step is one step of the AR(1) (corAR1); with uneven gaps simplydata '
               "would use corCAR1, which allows for the size of each gap.")
-    more.append({"term": "AIC (REML) of this model", "effect": aic})
-    more.append({"term": "AIC (REML) without these parts", "effect": aic0})
+    more.append({"term": "AIC (REML) of this model", "estimate": aic})
+    more.append({"term": "AIC (REML) without these parts", "estimate": aic0})
     more.append({"term": "test: with these parts against without", "statistic name": "chi-square", "statistic": lr,
                  "degrees of freedom": lr_df, "p-value": lr_p})
     words._closing(coef["p"][1:])
@@ -1003,11 +1003,45 @@ def manova(words, columns, for_each):
           "table.add_adjusted_p_value_column() on the p-values.")
     if p >= 0.05:
         print("A large p-value does not show that there is no difference, only that the data cannot tell.")
-    rows = [{"term": f"{for_each} ({stats_names[name]})", "statistic name": name, "statistic": float(table.loc[name, "Value"]),
-             "F": float(table.loc[name, "F Value"]), "degrees of freedom 1": float(table.loc[name, "Num DF"]),
-             "degrees of freedom 2": float(table.loc[name, "Den DF"]), "p-value": float(table.loc[name, "Pr > F"])}
+    eta = _manova_eta(safe, Y, groups, order)
+    if eta is None:
+        print("Note: the effect size (partial eta-squared from Pillai's trace) needs R (pip install \"simplydata[r]\" "
+              "and R with the effectsize package); the test above does not.")
+    else:
+        print(f"Effect size: partial eta-squared {_num(eta)} from Pillai's trace, the share of the differences in all "
+              "the columns together that the groups explain (R effectsize::eta_squared() on the manova).")
+    print('"approximate F" is the F that the p-value comes from (each statistic turned into an F, as R prints '
+          '"approx F").')
+    # the one-column test's columns (reflex names #3, approved by Manish 2026-12-02); four rows, Pillai first
+    what = f'{named} together in each "{for_each}" ({", ".join(order)})'
+    rows = [{"test": "MANOVA", "what it compares": what, "statistic name": name,
+             "statistic": float(table.loc[name, "Value"]), "approximate F": float(table.loc[name, "F Value"]),
+             "degrees of freedom 1": float(table.loc[name, "Num DF"]),
+             "degrees of freedom 2": float(table.loc[name, "Den DF"]), "p-value": float(table.loc[name, "Pr > F"]),
+             "effect size name": "share of the differences in all the columns explained by the groups (partial "
+                                 "eta-squared from Pillai's trace)" if name == "Pillai's trace" else None,
+             "effect size": (math.nan if eta is None else eta) if name == "Pillai's trace" else math.nan}
             for name in ("Pillai's trace", "Wilks' lambda", "Hotelling-Lawley trace", "Roy's greatest root")]
     return _new_rows_table(words, rows)
+
+
+def _manova_eta(safe, Y, groups, order):
+    """Partial eta-squared of a MANOVA from Pillai's trace: R effectsize::eta_squared() on stats::manova() itself;
+    None without R."""
+    from .._r import RMissing, r_call
+
+    values = {name: Y[:, i] for i, name in enumerate(safe.values())}
+    values["g"] = np.array(groups, dtype=object)
+    values["lv"] = np.array(order, dtype=object)
+    code = (f"d <- data.frame({', '.join(safe.values())}, g = factor(g, levels = lv)); "
+            f"m <- stats::manova(cbind({', '.join(safe.values())}) ~ g, data = d); "
+            "e <- effectsize::eta_squared(m, partial = TRUE, verbose = FALSE); list(eta = e$Eta2_partial)")
+    try:
+        out = r_call(code, packages=("effectsize",), what="Partial eta-squared (R effectsize::eta_squared())",
+                     python_note="statsmodels has no eta-squared for a MANOVA", **values)
+    except RMissing:
+        return None
+    return float(np.atleast_1d(out["eta"])[0])
 
 
 def box_m(words, columns, for_each):
@@ -1234,7 +1268,7 @@ class CheckingMoreWords:
               "in each column's own units.")
         rows = []
         for j, label in enumerate(labels):
-            row = {"term": label, "effect": float(beta[j])}
+            row = {"term": label, "estimate": float(beta[j])}
             if ratio:
                 row[ratio] = _exp(float(beta[j]))
             row["kept"] = None if j == 0 else bool(beta[j] != 0)

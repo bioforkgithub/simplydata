@@ -266,8 +266,8 @@ ENTRIES = [
             sns.heatmap(wide, cmap="magma", norm=stretched, cbar=False, ax=ax)
 ''', imports="PowerNorm", choices=("\"square root\" is the power 0.5 (matplotlib PowerNorm(gamma=0.5)): more colours "
                                    "for the small numbers; a number is that power.",)),
-    _scale_entry("log=", 'use_colour_scale(log="both signs")', '''
-            # use_colour_scale(log="both signs")
+    _scale_entry("log_scale=", 'use_colour_scale(log_scale="both signs")', '''
+            # use_colour_scale(log_scale="both signs")
             half = np.nanmax(np.abs(wide))                                           # (1)
             start = 10.0 ** np.floor(np.log10(np.nanmin(np.abs(wide)[wide != 0])))   # (2)
             both = SymLogNorm(linthresh=start, linscale=1.0, vmin=-half, vmax=half, base=10)
@@ -277,8 +277,8 @@ ENTRIES = [
         "going equally far below and above 0, so 0 gets the white middle.",
         "the scale is straight between -log_from and log_from; without log_from= it starts at the smallest size above "
         "0, rounded down to a power of 10 (never more than 6 powers of 10 below the biggest).")),
-    _scale_entry("log_from=", 'use_colour_scale(log="both signs", log_from=10)', '''
-            # use_colour_scale(log="both signs", log_from=10)
+    _scale_entry("log_from=", 'use_colour_scale(log_scale="both signs", log_from=10)', '''
+            # use_colour_scale(log_scale="both signs", log_from=10)
             half = np.nanmax(np.abs(wide))
             both = SymLogNorm(linthresh=10, linscale=1.0, vmin=-half, vmax=half, base=10)  # (1)
             sns.heatmap(wide, cmap="RdBu_r", norm=both, cbar=False, ax=ax)

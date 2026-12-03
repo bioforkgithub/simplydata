@@ -11,7 +11,7 @@ simplydata counts the rows, puts the counts in and words the answer; every numbe
   (risk ratio below 1), the preventable fraction among the exposed (1 - risk ratio) is epiR's attributable fraction
   with the two groups' roles swapped: the same call with the rows of the 2 x 2 table in the other order.
   epiR before 2.0 named these AFest and PAFest; the code reads the names and stops with a sentence when they change.
-* rate_of(allowing_for=, standard_population=): direct standardisation, R epiR::epi.directadj(obs, tar, std, units,
+* find_rate_of(allowing_for=, standard_population=): direct standardisation, R epiR::epi.directadj(obs, tar, std, units,
   conf.level): the crude rate with its exact interval and the adjusted rate with Fay & Feuer's (1997) gamma
   interval, the same numbers as R epitools::ageadjust.direct().
 * compare_rates(allowing_for=, standard_rates=): indirect standardisation, R epiR::epi.indirectadj(obs, pop, std,
@@ -43,7 +43,7 @@ _R_DIRECT = ("obs <- matrix(o, nrow = ng, dimnames = list(g, b)); tar <- matrix(
              "names = as.character(r$adj.strata$strata), crude_names = as.character(r$crude.strata$strata))")
 
 # the standard rates are given per `per` units of time; epiR wants them per one unit: rate / per (listed for the
-# owner's approval as a unit conversion, like the "times per=" of rate_of)
+# owner's approval as a unit conversion, like the "times per=" of find_rate_of)
 _R_INDIRECT = ("obs <- matrix(o, ncol = 1, dimnames = list(g, \"\")); pop <- matrix(t, nrow = ng, dimnames = list(g, b)); "
                "std <- matrix(c(s / per, NA), nrow = 1, dimnames = list(\"\", c(b, \"Total\"))); "
                "r <- epiR::epi.indirectadj(obs = obs, pop = pop, std = std, units = per, conf.level = level); "
@@ -96,7 +96,7 @@ def direct(groups, bands, events, times, standard, per, level):
     from .._r import r_call
 
     found = r_call(_R_DIRECT, packages=("epiR",), what="Direct standardisation (R epiR::epi.directadj())",
-                   python_note="without R, rate_of() without allowing_for= gives the crude rates (statsmodels)",
+                   python_note="without R, find_rate_of() without allowing_for= gives the crude rates (statsmodels)",
                    source="epiR::epi.directadj", o=np.asarray(events, dtype=float), t=np.asarray(times, dtype=float),
                    s=np.asarray(standard, dtype=float), ng=float(len(groups)), g=[str(x) for x in groups],
                    b=[str(x) for x in bands], per=float(per), level=level / 100)

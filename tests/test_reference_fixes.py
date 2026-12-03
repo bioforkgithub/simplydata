@@ -280,14 +280,14 @@ def test_a14_icr_gives_krippendorffs_published_examples(needs_r):
 
 
 def test_a14_krippendorff_three_or_more_raters(needs_r, capsys):
-    got = sdata.table(pd.DataFrame(ANXIETY)).agreement_between("rater1", "rater2", "rater3",
+    got = sdata.table(pd.DataFrame(ANXIETY)).find_agreement_between("rater1", "rater2", "rater3",
                                                                test_method="krippendorff").get_row(0)
     # Krippendorff's coincidence-matrix formula written out (reference tests) and R icr::krippalpha: 0.1701;
     # irr::kripp.alpha gave 0.1631 (each pair weighted 1 instead of 1 / (m - 1))
     assert got["estimate"] == pytest.approx(0.170098607888631, rel=1e-9)
     assert "icr::krippalpha" in got["method"]
     data = pd.DataFrame({f"rater{i + 1}": [DIAGNOSIS_NAMES[v] for v in rater] for i, rater in enumerate(DIAGNOSES)})
-    got = sdata.table(data).agreement_between(*data.columns, test_method="krippendorff").get_row(0)
+    got = sdata.table(data).find_agreement_between(*data.columns, test_method="krippendorff").get_row(0)
     # the same two references: 0.4334 (irr: 0.4309)
     assert got["estimate"] == pytest.approx(0.4334098, abs=1e-7)
     assert "Hayes and Krippendorff 2007" in capsys.readouterr().out
@@ -296,7 +296,7 @@ def test_a14_krippendorff_three_or_more_raters(needs_r, capsys):
 # ------------------------------------------------------------------------------------------------ A15
 def test_a15_icc_average_of_raters_agreement_interval(needs_r, capsys):
     t = sdata.table(pd.DataFrame(ANXIETY))
-    got = t.agreement_between("rater1", "rater2", "rater3", of="average of raters").get_row(0)
+    got = t.find_agreement_between("rater1", "rater2", "rater3", of="average of raters").get_row(0)
     # R: psych::ICC(anxiety, lmer = FALSE)$results["Average_random_raters", ] (ICC2k), the same as McGraw and Wong's
     # (1996) formula written out; irr::icc gave (-0.1373, 0.7463)
     assert (got["estimate"], got["estimate 95 % CI low"], got["estimate 95 % CI high"]) == pytest.approx(

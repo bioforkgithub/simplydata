@@ -240,10 +240,10 @@ def cases(Case):
                  import numpy as np
                  x = np.random.default_rng(2026).choice(data["y"].to_numpy(), size=100, replace=True)
              """, NP_FLAT), parent_label="NumPy random.default_rng(2026).choice", parent_tolerance=0.0),
-        Case("nums.take_log_odds", "iris: the log-odds of each flower's sepal width as a share of its length",
+        Case("nums.turn_into_log_odds", "iris: the log-odds of each flower's sepal width as a share of its length",
              **iris,
              ours=_code("""
-                 share = sdata.number_list((data["Sepal.Width"] / data["Sepal.Length"]).tolist()).take_log_odds()
+                 share = sdata.number_list((data["Sepal.Width"] / data["Sepal.Length"]).tolist()).turn_into_log_odds()
              """, _ours_flat("share")),
              parent=_code("""
                  import numpy as np

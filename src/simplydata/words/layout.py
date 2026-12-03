@@ -115,14 +115,14 @@ def share_one_scale(bars, step):
                               "light_from=: its colours were mixed with light and shadow when it was drawn, so they "
                               "cannot follow a shared scale.\nLeave out light_from=, or leave out with_one_colour_bar= "
                               "and give each chart its own bar.")
-    if isinstance(norms[0], mcolors.SymLogNorm):  # log="both signs": the log must start at the same number
+    if isinstance(norms[0], mcolors.SymLogNorm):  # log_scale="both signs": the log must start at the same number
         starts = list(dict.fromkeys(float(n.linthresh) for n in norms))
         if len(starts) > 1:
             shown = " and ".join(f"{s:g}" for s in starts[:3])
-            raise SimplydataError(f'{step}(with_one_colour_bar=...) needs the same log="both signs" scale on every '
-                                  f"chart, but the log starts at {shown} (chosen from each chart's own numbers when "
+            raise SimplydataError(f'{step}(with_one_colour_bar=...) needs the same log_scale="both signs" scale on '
+                                  f"every chart, but the log starts at {shown} (chosen from each chart's own numbers when "
                                   "log_from= is not given), so one colour would mean other numbers on each chart.\n"
-                                  'Give every chart the same chart.use_colour_scale(log="both signs", log_from=...).')
+                                  'Give every chart the same chart.use_colour_scale(log_scale="both signs", log_from=...).')
     if isinstance(norms[0], mcolors.PowerNorm):  # stretch=: the same power on every chart
         powers = list(dict.fromkeys(float(n.gamma) for n in norms))
         if len(powers) > 1:
@@ -351,14 +351,15 @@ class LayoutWords:
                              y_between=spans["y"], where=where)
 
     # ------------------------------------------------------------ animation
-    @friendly
-    def animate(self: _Same, over, seconds_per_frame=0.8, keep=False) -> _Same:
+    @friendly(renamed={"keep": "build_up"})  # reflex names #4 (Manish 2026-12-02): keep= means "which ones stay"
+    def animate(self: _Same, over, seconds_per_frame=0.8, build_up=False) -> _Same:
         """A moving chart with one picture for each value of a column.
 
         chart = sdata.chart(sdata.get_example("growth"))
         chart.animate(over="year")
         chart.save("growth.gif")
-        keep=True builds the chart up: each picture also keeps the values before it.
+        build_up=True builds the chart up: each picture also keeps the values before it (its old name keep= still
+        works for one release).
         """
         data = self._data
         if data is None or len(data.columns) == 0:
@@ -368,10 +369,10 @@ class LayoutWords:
         if isinstance(seconds_per_frame, bool) or not isinstance(seconds_per_frame, numbers.Real) \
                 or seconds_per_frame <= 0:
             raise SimplydataError(f"seconds_per_frame= should be a number bigger than 0, such as 0.8, not {seconds_per_frame!r}.")
-        _check_bool("animate", "keep", keep)
+        _check_bool("animate", "build_up", build_up)
         if data[over].nunique(dropna=True) < 2:
             raise SimplydataError(f'Column "{over}" has fewer than 2 different values, so there is nothing to animate.')
-        return self._set(animate=dict(over=over, seconds=float(seconds_per_frame), keep=keep))
+        return self._set(animate=dict(over=over, seconds=float(seconds_per_frame), keep=build_up))
 
     def _frames(self):
         anim = self._settings["animate"]

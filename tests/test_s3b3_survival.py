@@ -497,7 +497,7 @@ def test_new_columns_go_straight_into_rate_of_and_the_survival_words(capsys):
     t = sdata.table(ADMISSIONS)
     t.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="first_esbl",
                                  until="2024-12-31")
-    t.rate_of("event", time="time")
+    t.find_rate_of("event", time="time")
     t.find_survival_over_time(time="time", event="event")
     assert "Note: 1 row with an empty cell" in capsys.readouterr().out
 

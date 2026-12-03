@@ -210,14 +210,14 @@ ENTRIES = [
             rng.choice(values, size=8, replace=True, p=[0.1, 0.2, 0.3, 0.2, 0.2])  # (1)
         """}, "with_chances= must add up to 1, as NumPy asks; putting_back=False picks each number at most once.",
        choices=("putting each pick back is the default, as NumPy's choice and a bootstrap sample.",)),
-    _e("nums.take_log_odds", """
+    _e("nums.turn_into_log_odds", """
             numbers = sdata.number_list([0.1, 0.5, 0.8, 0.0])
-            numbers.take_log_odds()
+            numbers.turn_into_log_odds()
         """, {"SciPy": """
             import numpy as np
             from scipy import special
             values = np.array([0.1, 0.5, 0.8, 0.0])
-            # take_log_odds()
+            # turn_into_log_odds()
             np.where((values <= 0) | (values >= 1), np.nan, special.logit(values))  # (1)
         """}, "turn_into_chances() takes it back.",
        choices=("0 and 1 have no log-odds (SciPy gives -inf and inf): they become empty, with a note.",)),

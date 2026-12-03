@@ -5,7 +5,7 @@
   time), change_size_to (P32, block version), and the summaries' in_each="month" / every="month" (P26) and
   in_groups_of= (P46), worked out in block_summary_by_time_or_groups below
 * smooth(over=[...]) on grids and blocks (P30)
-* numbers: make_random_picks (P10), take_log_odds and turn_into_chances (P24)
+* numbers: make_random_picks (P10), turn_into_log_odds and turn_into_chances (P24)
 * sdata.count_ways_to_choose and sdata.count_ways_to_order (P23)
 
 Every calculation is one call of the package underneath, named in the sentence each word prints: xarray (groupby,
@@ -725,11 +725,11 @@ class SmoothOverWords:
 
 # ====================================================================== chances and random picks (P10, P24)
 class ChanceWords:
-    """take_log_odds and turn_into_chances: numbers, grids and blocks alike (SciPy special.logit and expit)."""
+    """turn_into_log_odds and turn_into_chances: numbers, grids and blocks alike (SciPy special.logit and expit)."""
 
     @friendly
-    def take_log_odds(self: _Same) -> _Same:
-        """Turn chances (0 to 1) into log-odds, the logit: 0.8 becomes 1.386. numbers.take_log_odds()
+    def turn_into_log_odds(self: _Same) -> _Same:
+        """Turn chances (0 to 1) into log-odds, the logit: 0.8 becomes 1.386. numbers.turn_into_log_odds()
 
         log-odds = log(p / (1 - p)). Only chances between 0 and 1 have log-odds, so 0, 1 and numbers outside become
         empty. turn_into_chances() takes it back. SciPy special.logit.

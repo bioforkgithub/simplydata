@@ -371,6 +371,13 @@ def _hide_frame(ctx):
 FRAME_SIDES = ("top", "bottom", "left", "right")
 
 
+def _show_frame_sides(ctx, sides):
+    """show_frame("top", "right"): those lines of the frame are drawn (matplotlib spines[...].set_visible(True)),
+    the opposite of hide_frame("top", "right")."""
+    for side in sides:
+        ctx.ax.spines[side].set_visible(True)
+
+
 def _hide_frame_sides(ctx, sides, move_out=None):
     """hide_frame("top", "right"): those lines of the frame go (matplotlib spines[...].set_visible(False)), with
     their ticks and numbers; move_out=10 sets the lines that stay 10 points away from the data (the gallery's
@@ -1090,6 +1097,47 @@ class MoreChartWords:
         return self._replace("hide_frame", "axes", _hide_frame_sides, sides=tuple(plain),
                              move_out=None if move_out is None else float(move_out))
 
+    def _take_back(self, word: str, *names):
+        """The opposite of a show_/hide_ word (reflex names #7, approved by Manish 2026-12-02): the steps of the
+        word it undoes go, as if it had not been called (undo() brings them back)."""
+        self._remember_for_undo(word)
+        self._steps = [step for step in self._steps if step.name not in names]
+        self._cache = None
+        return self
+
+    @friendly
+    def show_frame(self: _Same, *sides) -> _Same:
+        """The frame, ticks and numbers again, after hide_frame(). chart.show_frame()
+
+        The opposite of hide_frame(): chart.hide_frame() then chart.show_frame() gives the usual chart back,
+        without undo(). With the names of sides ("top", "bottom", "left", "right") those lines of the frame are
+        drawn, also the ones a simplydata chart leaves out (top and right): chart.show_frame("top", "right")
+        (matplotlib spines["top"].set_visible(True)).
+        """
+        if len(sides) == 1 and is_listlike(sides[0]):
+            sides = tuple(sides[0])
+        if not sides:
+            return self._take_back("show_frame", "hide_frame", "show_frame")
+        plain = []
+        for side in sides:
+            name = " ".join(side.strip().lower().split()) if isinstance(side, str) else side
+            self._check_choice("show_frame", "side", name, FRAME_SIDES)
+            if name not in plain:
+                plain.append(name)
+        hidden = [step for step in self._steps if step.name == "hide_frame"]
+        if hidden and "sides" in hidden[-1].kwargs:  # hide_frame("top", "right"): those sides stay hidden no longer
+            left = tuple(side for side in hidden[-1].kwargs["sides"] if side not in plain)
+            self._take_back("show_frame", "hide_frame")
+            if left:
+                self._replace("hide_frame", "axes", _hide_frame_sides, sides=left,
+                              move_out=hidden[-1].kwargs.get("move_out"))
+        elif hidden:  # hide_frame() hid the whole frame: the other sides stay hidden
+            left = tuple(side for side in FRAME_SIDES if side not in plain)
+            self._take_back("show_frame", "hide_frame")
+            if left:
+                self._replace("hide_frame", "axes", _hide_frame_sides, sides=left, move_out=None)
+        return self._replace("show_frame", "axes", _show_frame_sides, sides=tuple(plain))
+
     @friendly(others={"with_arrow": "with_arrows"})
     def put_axes_through_zero(self: _Same, with_arrows=False) -> _Same:
         """The axis lines cross at 0, in the middle of the chart, as in school maths.
@@ -1127,6 +1175,28 @@ class MoreChartWords:
     def hide_ticks_y(self: _Same) -> _Same:
         """No tick marks and no numbers beside the y-axis. chart.hide_ticks_y()"""
         return self._replace("hide_ticks_y", "text", _hide_ticks, axis="y")
+
+    @friendly
+    def show_ticks_x(self: _Same) -> _Same:
+        """The tick marks and numbers under the x-axis again, after hide_ticks_x(). chart.show_ticks_x()"""
+        return self._take_back("show_ticks_x", "hide_ticks_x")
+
+    @friendly
+    def show_ticks_y(self: _Same) -> _Same:
+        """The tick marks and numbers beside the y-axis again, after hide_ticks_y(). chart.show_ticks_y()"""
+        return self._take_back("show_ticks_y", "hide_ticks_y")
+
+    @friendly
+    def hide_small_ticks_x(self: _Same) -> _Same:
+        """No small ticks between the numbered ticks of the x-axis, after show_small_ticks_x().
+        chart.hide_small_ticks_x()"""
+        return self._take_back("hide_small_ticks_x", "show_small_ticks_x")
+
+    @friendly
+    def hide_small_ticks_y(self: _Same) -> _Same:
+        """No small ticks between the numbered ticks of the y-axis, after show_small_ticks_y().
+        chart.hide_small_ticks_y()"""
+        return self._take_back("hide_small_ticks_y", "show_small_ticks_y")
 
     @friendly
     def show_small_ticks_x(self: _Same) -> _Same:
@@ -1192,6 +1262,15 @@ class MoreChartWords:
     hide_color_bar = hide_colour_bar  # American spelling, same word
 
     @friendly
+    def show_colour_bar(self: _Same) -> _Same:
+        """The colour bar again, after hide_colour_bar(). chart.show_colour_bar()
+        (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
+        """
+        return self._take_back("show_colour_bar", "hide_colour_bar")
+
+    show_color_bar = show_colour_bar  # American spelling, same word
+
+    @friendly
     def put_ticks_colour_bar(self: _Same, *values, labels=None) -> _Same:
         """Where the marks on the colour bar go. chart.put_ticks_colour_bar(0, 10, 20, 30)
         (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
@@ -1244,6 +1323,15 @@ class MoreChartWords:
         return self._replace("show_counts_on_colour_bar", "finish", _counts_on_colour_bar)
 
     show_counts_on_color_bar = show_counts_on_colour_bar  # American spelling, same word
+
+    @friendly
+    def hide_counts_on_colour_bar(self: _Same) -> _Same:
+        """No histogram along the colour bar, after show_counts_on_colour_bar(). chart.hide_counts_on_colour_bar()
+        (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
+        """
+        return self._take_back("hide_counts_on_colour_bar", "show_counts_on_colour_bar")
+
+    hide_counts_on_color_bar = hide_counts_on_colour_bar  # American spelling, same word
 
     # -------------------------------------------------------------- what it shows
     @friendly

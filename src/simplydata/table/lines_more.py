@@ -185,7 +185,9 @@ class LinesMoreWords:
                   "the intervals are Passing and Bablok's own, from the ranks of the slopes (no standard errors).")
             if n < 30:
                 print(f"Note: Passing-Bablok intervals are wide and rough with fewer than 30 pairs (here {n}).")
-        return self._result_table(row)
+        from .fitting import line_term_rows
+
+        return self._rows_table(line_term_rows(x, row))
 
     def _theil_sen(self, x, y, xs, ys, method):
         from scipy import stats
@@ -224,7 +226,9 @@ class LinesMoreWords:
         else:
             print('Method: SciPy stats.siegelslopes(y, x, method="hierarchical"): for each point the median of its '
                   "slopes to the others, then the median of those; no interval and no p-value.")
-        return self._result_table(row)
+        from .fitting import line_term_rows
+
+        return self._rows_table(line_term_rows(x, row))
 
     # ------------------------------------------------------------------ fit_line(with_bends=)
     def _fit_line_bends(self, x, y, how_many):
@@ -284,7 +288,21 @@ class LinesMoreWords:
               "interval by the delta method (confint), the slopes by segmented::slope(). The data chose where the "
               "bend is, so the ordinary p-value of the bend is not valid; Davies' test (segmented::davies.test) asks "
               "whether there is a bend at all (no bend against at least one).")
-        return self._result_table(row)
+        nan = math.nan  # one row per term, as the rest of fit_line (owner decision 2026-12-02, #2 extended)
+        same = {"Davies p-value": davies_p, "residual standard error": row["residual standard error"],
+                "R squared": r2, "rows": n}
+        blank = {"standard error": nan, "statistic name": None, "statistic": nan, "degrees of freedom": nan,
+                 "p-value": nan}
+        terms = [{"term": "(intercept)", "estimate": float(intercepts[0]), **blank, "95 % CI low": nan,
+                  "95 % CI high": nan, **same}]
+        for i in range(len(psi)):
+            terms.append({"term": f"bend {i + 1}", "estimate": float(psi[i]), **blank,
+                          "95 % CI low": float(psi_low[i]), "95 % CI high": float(psi_high[i]), **same})
+        for i in range(len(slopes)):
+            terms.append({"term": f"slope {i + 1}", "estimate": float(slopes[i]), **blank,
+                          "standard error": float(s_se[i]), "95 % CI low": float(s_low[i]),
+                          "95 % CI high": float(s_high[i]), **same})
+        return self._rows_table(terms)
 
     # ------------------------------------------------------------------ fit_line(changes_at=)
     def _change_column(self, step, column, at, example):
@@ -366,7 +384,22 @@ class LinesMoreWords:
         print(f"Lag-1 autocorrelation of the leftovers (statsmodels acf): {lag1:.2f}. Near 0 is what the intervals "
               "assume; if it is well away from 0, neighbouring rows are alike and the intervals are too narrow "
               f'(look with table.find_autocorrelation_of(...), Bernal et al. 2017).')
-        return self._result_table(row)
+        # one row per term, as the rest of fit_line (owner decision 2026-12-02, #2 extended)
+        t, df = np.asarray(fit.tvalues), float(fit.df_resid)
+        later_t, later_p = float(np.asarray(later.tvalue).ravel()[0]), float(np.asarray(later.pvalue).ravel()[0])
+        same = {"changes at": row["changes at"], "lag-1 autocorrelation of the leftovers": lag1,
+                "R squared": float(fit.rsquared), "rows": n}
+        terms = []
+        for j, name in enumerate(names):
+            terms.append({"term": "(intercept)" if name == "intercept" else name, "estimate": float(b[j]),
+                          "standard error": float(se[j]), "statistic name": "t", "statistic": float(t[j]),
+                          "degrees of freedom": df, "p-value": float(p[j]), "95 % CI low": float(low[j]),
+                          "95 % CI high": float(high[j]), **same})
+        terms.append({"term": "slope after", "estimate": after_slope,
+                      "standard error": float(np.asarray(later.sd).ravel()[0]), "statistic name": "t",
+                      "statistic": later_t, "degrees of freedom": df, "p-value": later_p, "95 % CI low": after_low,
+                      "95 % CI high": after_high, **same})
+        return self._rows_table(terms)
 
     # ------------------------------------------------------------------ fit_curve(of_kind=)
     def _fit_curve_kind(self, x, y, kind, weights, for_each):

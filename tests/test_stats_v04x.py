@@ -47,6 +47,11 @@ def school():
     return example_frame("school")
 
 
+def letters(result):
+    """fit_formula's result, one row per letter (reflex names #10): {letter: row}."""
+    return {r["term"]: r for r in result.as_pandas().to_dict("records")}
+
+
 def row(result):
     frame = result._frame.to_pandas()
     assert len(frame) == 1
@@ -514,11 +519,12 @@ def test_fit_formula_with_special_functions(engine, capsys):
     noise = np.sin(np.arange(40) * 1.7) * 0.01
     data = pd.DataFrame({"x": x, "y": 2 * special.jv(1, 1.3 * x) + noise})
     t = make(data, engine)
-    got = row(t.fit_formula("y = a * besselJ(beta * x, 1)", start={"a": 1.5, "beta": 1.2}))
-    assert got["a"] == pytest.approx(2.0, abs=0.02) and got["beta"] == pytest.approx(1.3, abs=0.005)
+    got = letters(t.fit_formula("y = a * besselJ(beta * x, 1)", start={"a": 1.5, "beta": 1.2}))
+    assert got["a"]["estimate"] == pytest.approx(2.0, abs=0.02)
+    assert got["beta"]["estimate"] == pytest.approx(1.3, abs=0.005)
     assert "Values found: a, beta" in capsys.readouterr().out
     wave = make(pd.DataFrame({"x": x, "y": 3 * np.sin(x / math.pi) + noise}), engine)
-    got = row(wave.fit_formula("y = gamma * sin(x / pi)", start={"gamma": 2}))
-    assert got["gamma"] == pytest.approx(3.0, abs=0.01)
+    got = letters(wave.fit_formula("y = gamma * sin(x / pi)", start={"gamma": 2}))
+    assert got["gamma"]["estimate"] == pytest.approx(3.0, abs=0.01)
     with pytest.raises(SimplydataError, match="not allowed in a formula to fit"):
         wave.fit_formula("y = a * besel(x, 1)")

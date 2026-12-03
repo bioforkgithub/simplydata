@@ -143,6 +143,7 @@ UNDERNEATH = {
                         "colour map and norm of a colour scale)",
     "get_size": "matplotlib (Figure.get_size_inches)",
     "undo": "simplydata itself: a chart is a list of steps, drawn only when it is shown or saved",
+    "redo": "simplydata itself: a chart is a list of steps; redo puts back the steps undo took away",
     "as_matplotlib": "matplotlib (the Figure simplydata draws, with its Axes in Figure.axes)",
     # families for 100 %, batches 1-2 (approved by Manish 2026-11-28)
     "draw_dashes": "seaborn (stripplot(jitter=False) places, drawn as matplotlib LineCollection dashes: so.Dash)",
@@ -189,6 +190,14 @@ UNDERNEATH = {
     # matplotlib gallery batches 1-2 (approved by Manish 2026-11-29)
     "put_colour_bar_inside": "matplotlib (Axes.inset_axes, Figure.colorbar(cax=))",
     "show_counts_on_colour_bar": "matplotlib (Axes.barh in the colour bar's axes, each bar coloured by the colour map)",
+    # reflex names #7 (approved by Manish 2026-12-02): the opposites take the other word's step away
+    "show_frame": "matplotlib (the frame as drawn by default; with sides, Spine.set_visible(True))",
+    "show_ticks_x": "matplotlib (the ticks and numbers as drawn by default: no Axes.tick_params change)",
+    "show_ticks_y": "matplotlib (the ticks and numbers as drawn by default: no Axes.tick_params change)",
+    "hide_small_ticks_x": "matplotlib (no Axis.minorticks_on: the default, no small ticks)",
+    "hide_small_ticks_y": "matplotlib (no Axis.minorticks_on: the default, no small ticks)",
+    "show_colour_bar": "matplotlib (Figure.colorbar, as drawn by default)",
+    "hide_counts_on_colour_bar": "matplotlib (the colour bar without the Axes.barh histogram, as drawn by default)",
     "shade_where": "matplotlib (Axes.fill_between(where=, transform=Axes.get_xaxis_transform()))",
     "write_names_at_end_of_lines": "matplotlib (Axes.annotate at the last point of each line; the legend removed)",
     "draw_lines_3d": "matplotlib (Axes3D.plot)",
@@ -343,7 +352,7 @@ UNDERNEATH = {
                              "(simplydata[r])",
     "table.compare_shapes_of": "SciPy (stats.ks_2samp; stats.anderson_ksamp with a PermutationMethod); R ks.test for "
                             "the exact p-value with tied values (simplydata[r])",
-    "table.check_if_random_order": "statsmodels (sandbox.stats.runs.Runs, runs_test, as runstest_1samp)",
+    "table.check_random_order": "statsmodels (sandbox.stats.runs.Runs, runs_test, as runstest_1samp)",
     "sdata.compare_averages": "SciPy (stats.ttest_ind_from_stats); statsmodels (stats.oneway.anova_generic); R "
                               "BSDA::tsum.test for the interval of the difference (simplydata[r])",
     "sdata.compare_counts": "SciPy (stats.chi2_contingency, fisher_exact; contingency.association), as "
@@ -357,7 +366,7 @@ UNDERNEATH = {
     "table.compare_rates": "statsmodels (stats.rates: confint_poisson, test_poisson_2indep, tost_poisson_2indep); R "
                            "poisson.test for the exact interval of the rate ratio, and epiR::epi.indirectadj for "
                            "standard_rates= (observed / expected; simplydata[r])",
-    "table.rate_of": "narwhals (sums per group); statsmodels (stats.rates.confint_poisson, exact); R "
+    "table.find_rate_of": "narwhals (sums per group); statsmodels (stats.rates.confint_poisson, exact); R "
                      "epiR::epi.directadj for standard_population= (simplydata[r])",
     "table.compare_balanced_groups_of": "R WeightIt (weightit, lm_weightit), MatchIt (matchit, match.data) with "
                                         "sandwich::vcovCL and lmtest, and cobalt::bal.tab (simplydata[r])",
@@ -367,9 +376,9 @@ UNDERNEATH = {
                               "and pROC (roc, ci.auc, coords) for a score column (simplydata[r])",
     "table.compare_accuracy": "R pROC::roc.test (DeLong) and ci.auc (simplydata[r])",
     "sdata.compare_to_truth": "statsmodels (proportion_confint) and R epiR::epi.tests, as table.compare_to_truth",
-    "table.agreement_between": "statsmodels (inter_rater.cohens_kappa, fleiss_kappa); R irr::kappam.fleiss for the p-value of Fleiss' kappa, psych::ICC, icr::krippalpha and DescTools::CCC (simplydata[r])",
-    "table.limits_of_agreement": "R BlandAltmanLeh::bland.altman.stats and DescTools::CCC (simplydata[r])",
-    "table.reliability_of": "R psych::alpha and psych::alpha.ci (simplydata[r])",
+    "table.find_agreement_between": "statsmodels (inter_rater.cohens_kappa, fleiss_kappa); R irr::kappam.fleiss for the p-value of Fleiss' kappa, psych::ICC, icr::krippalpha and DescTools::CCC (simplydata[r])",
+    "table.find_limits_of_agreement": "R BlandAltmanLeh::bland.altman.stats and DescTools::CCC (simplydata[r])",
+    "table.find_reliability_of": "R psych::alpha and psych::alpha.ci (simplydata[r])",
     "table.compare_average_to": "SciPy (stats.ttest_1samp or stats.wilcoxon); statsmodels "
                                 "(DescrStatsW.ttost_mean for same_within=); R BSDA::z.test for test_method=\"z\" (simplydata[r])",
     "table.compare_counts_of": "SciPy (stats.chi2_contingency, or fisher_exact with test_method=\"fisher\", with a seeded "
@@ -587,7 +596,7 @@ UNDERNEATH = {
                    "fourier_gaussian, fourier_uniform, fourier_ellipsoid; signal.order_filter, spline_filter)",
     "block.change_size_to": "SciPy (ndimage.zoom)",
     "nums.make_random_picks": "NumPy (random.default_rng(seed).choice)",
-    "nums.take_log_odds": "SciPy (special.logit)",
+    "nums.turn_into_log_odds": "SciPy (special.logit)",
     "nums.turn_into_chances": "SciPy (special.expit)",
     "sdata.count_ways_to_choose": "SciPy (special.comb, exact=True)",
     "sdata.count_ways_to_order": "SciPy (special.perm, exact=True)",
@@ -658,6 +667,7 @@ UNDERNEATH = {
     "f.find_limit_as": "SymPy (limit, from both sides)",
     "f.find_taylor_series": "SymPy (series, removeO)",
     "f.undo": "simplydata itself: a formula keeps its earlier forms",
+    "f.redo": "simplydata itself: a formula keeps its earlier forms, and the ones undo took back",
     "sdata.find_area_under": "SciPy (integrate.quad, QUADPACK; fixed_quad for test_method=\"gauss\"); SymPy integrate "
                              "for exactly=True",
     "sdata.find_volume_under": "SciPy (integrate.dblquad, tplquad, nquad); SymPy integrate for exactly=True",

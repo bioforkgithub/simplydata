@@ -199,6 +199,42 @@ def _label_y(ctx, text, where="middle", gap=None, colour=None, size=None):
 
 
 # ---------------------------------------------------------------- caption
+def _small_title_under_title(ctx, text, gap=None):
+    """write_small_title_under_title (reflex names #11, approved by Manish 2026-12-02): a smaller line under the
+    title, as ggplot2 labs(subtitle=). One chart: the line hangs just above the plot area (an Annotation of the axes,
+    so constrained layout makes room) and the title moves up by the line's height (its pad, as
+    Axes.set_title(pad=)). Several panels: the line sits under Figure.suptitle."""
+    style = dict(fontsize=0.85 * mpl.rcParams["font.size"], fontweight="normal")
+    text = wrapped(text, _room(ctx.fig), style["fontsize"])
+    lines = text.count(chr(10)) + 1
+    if len(ctx.axes) == 1:
+        ax = ctx.ax
+        line = ax.annotate(text, xy=(0.5, 1), xycoords="axes fraction", xytext=(0, 4), textcoords="offset points",
+                           ha="center", va="bottom", annotation_clip=False, **style)
+        line.simplydata_part = "small title"
+        base = mpl.rcParams["axes.titlepad"] if gap is None else gap
+        ax._set_title_offset_trans(float(base) + 4 + 1.25 * style["fontsize"] * lines)
+        return
+    title = ctx.fig.get_suptitle()
+    if not title:
+        ctx.fig.suptitle(text, **style).simplydata_part = "small title"
+        return
+    found = ctx.fig._suptitle
+    found.set_text(title + chr(10) * lines)  # an empty line under the title, where the small title sits
+    line = Annotation(text, xy=(0.5, 0), xycoords=found, ha="center", va="bottom", annotation_clip=False, **style)
+    line.simplydata_part = "small title"
+    ctx.fig.add_artist(line)
+
+
+def _hide_title(ctx):
+    """hide_title: no title above the chart (Axes.set_title("") at each place, and Figure.suptitle emptied)."""
+    for ax in ctx.axes:
+        for loc in ("left", "center", "right"):
+            ax.set_title("", loc=loc)
+    if ctx.fig._suptitle is not None:
+        ctx.fig._suptitle.set_text("")
+
+
 def _caption_bottom(ctx, text):
     style = dict(fontsize=0.8 * mpl.rcParams["font.size"], fontweight="normal", alpha=0.8)
     text = wrapped(text, _room(ctx.fig), style["fontsize"])
@@ -592,7 +628,35 @@ class TextWords:
         """
         where = place_choice("write_title_on_top", where, TITLE_PLACES)
         look = _check_look("write_title_on_top", gap, colour, size)
+        self._steps = [step for step in self._steps if step.name != "hide_title"]  # the title is wanted again
         return self._replace("title_top", "text", _title_top, scope="figure", text=str(text), where=where, **look)
+
+    @friendly
+    def write_small_title_under_title(self: _Same, text) -> _Same:
+        """A smaller line of text under the title (a subtitle). chart.write_small_title_under_title("Class 2A, 2026")
+
+        chart.write_title_on_top("Marks")
+        chart.write_small_title_under_title("Class 2A, 2026")
+        It goes between the title and the chart, as ggplot2 labs(subtitle=); the title moves up to make room. A line
+        longer than the chart goes onto more lines by itself.
+        """
+        text = _check_text("write_small_title_under_title", text,
+                           'chart.write_small_title_under_title("Class 2A, 2026")')
+        titles = [step for step in self._steps if step.name == "title_top"]
+        gap = titles[-1].kwargs.get("gap") if titles else None
+        # "finish": after write_title_on_top, so the title it moves up is there
+        return self._replace("small_title_under_title", "finish", _small_title_under_title, scope="figure",
+                             text=text, gap=gap)
+
+    @friendly
+    def hide_title(self: _Same) -> _Same:
+        """No title above the chart, also one a draw_ word wrote by itself. chart.hide_title()
+
+        The opposite of write_title_on_top(), as hide_legend() is of a legend; write_title_on_top() brings a title
+        back. A small title under the title (write_small_title_under_title) stays.
+        """
+        self._steps = [step for step in self._steps if step.name != "title_top"]
+        return self._replace("hide_title", "finish", _hide_title, scope="figure")
 
     @friendly
     def label_x(self: _Same, text, where="middle", gap=None, colour=None, size=None) -> _Same:

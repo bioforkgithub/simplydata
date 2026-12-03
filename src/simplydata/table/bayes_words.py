@@ -331,14 +331,14 @@ def explain(table, column, using, outcome, grouped_by, seed):
             print(f'  {label} against the baseline group: "{column}" is {_num(est)} higher ({span}).')
         else:
             print(f'  {label}: each 1 more "{label}" goes with {_num(est)} more "{column}" ({span}).')
-        rows.append({"term": label, "effect": float(est), "95 % credible interval low": float(low),
+        rows.append({"term": label, "estimate": float(est), "95 % credible interval low": float(low),
                      "95 % credible interval high": float(high), "R-hat": float(rhat),
                      "effective draws (middle)": float(bulk), "effective draws (tails)": float(tail)})
     if "sigma" in found:
         low, _, high = found["sigma_ci"][0], None, found["sigma_ci"][1]
         print(f'  spread around the model (sigma): {_num(found["sigma"])} ({_num(low)} to {_num(high)}) in "{column}".')
         r, b, t = by_name.get("sigma", (np.nan, np.nan, np.nan))
-        rows.append({"term": "spread around the model (sigma)", "effect": found["sigma"],
+        rows.append({"term": "spread around the model (sigma)", "estimate": found["sigma"],
                      "95 % credible interval low": low, "95 % credible interval high": high, "R-hat": float(r),
                      "effective draws (middle)": float(b), "effective draws (tails)": float(t)})
     if "group_var" in found:
@@ -347,7 +347,7 @@ def explain(table, column, using, outcome, grouped_by, seed):
         print(f'  variance between the "{grouped_by}" groups (of their own starting levels{scale}): '
               f'{_num(found["group_var"])} ({_num(low)} to {_num(high)}).')
         r, b, t = by_name.get("Sigma[g:(Intercept),(Intercept)]", (np.nan, np.nan, np.nan))
-        rows.append({"term": f'variance between the "{grouped_by}" groups', "effect": found["group_var"],
+        rows.append({"term": f'variance between the "{grouped_by}" groups', "estimate": found["group_var"],
                      "95 % credible interval low": low, "95 % credible interval high": high, "R-hat": float(r),
                      "effective draws (middle)": float(b), "effective draws (tails)": float(t)})
     scale = f" (the effects as {ratio}s, the intercept as {'odds' if outcome == 'yes or no' else 'a count'})" \

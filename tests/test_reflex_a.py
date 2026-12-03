@@ -139,15 +139,17 @@ def test_fit_line_for_each_group_is_lm_on_each_group(fast):
         got = table.fit_line(x="hours", y="marks", for_each_group_in="class").as_pandas()
         whole = table.fit_line(x="hours", y="marks").as_pandas()
     assert list(got.columns) == ["class", *whole.columns]
-    assert got["class"].tolist() == ["A", "B", "C"]
+    assert got["class"].tolist() == ["A", "A", "B", "B", "C", "C"]  # one row per term in each group (names #2)
+    slopes = got[got["term"] == "hours"].reset_index(drop=True)
+    intercepts = got[got["term"] == "(intercept)"].reset_index(drop=True)
     for i, (name, part) in enumerate(df.groupby("class")):
         fit = smf.ols("marks ~ hours", data=part).fit()
         low, high = fit.conf_int().loc["hours"]
-        assert got["slope"][i] == pytest.approx(fit.params["hours"], rel=1e-10)
-        assert got["intercept"][i] == pytest.approx(fit.params["Intercept"], rel=1e-10)
-        assert (got["slope 95 % CI low"][i], got["slope 95 % CI high"][i]) == pytest.approx((low, high), rel=1e-10)
-        assert got["p-value"][i] == pytest.approx(fit.pvalues["hours"], rel=1e-8)
-        assert got["R squared"][i] == pytest.approx(fit.rsquared, rel=1e-10)
+        assert slopes["estimate"][i] == pytest.approx(fit.params["hours"], rel=1e-10)
+        assert intercepts["estimate"][i] == pytest.approx(fit.params["Intercept"], rel=1e-10)
+        assert (slopes["95 % CI low"][i], slopes["95 % CI high"][i]) == pytest.approx((low, high), rel=1e-10)
+        assert slopes["p-value"][i] == pytest.approx(fit.pvalues["hours"], rel=1e-8)
+        assert slopes["R squared"][i] == pytest.approx(fit.rsquared, rel=1e-10)
         assert got["rows"][i] == len(part)
 
 

@@ -424,8 +424,8 @@ def test_a26_trust_region_and_dogbox_reach_6_digits_on_thurber_mgh09_and_enso(na
     data, starts, certified = _nist(name)
     result = data.fit_formula(NIST_FORMULAS[name], start=starts, test_method=method)
     for b, (estimate, error) in certified.items():
-        assert _digits(result.get_cell_at(row=0, column=b), estimate) >= 6, b
-        assert _digits(result.get_cell_at(row=0, column=f"standard error of {b}"), error) >= 6, b
+        assert _digits(result.get_cell_at(b, "estimate"), estimate) >= 6, b
+        assert _digits(result.get_cell_at(b, "standard error"), error) >= 6, b
     capsys.readouterr()
 
 

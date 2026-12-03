@@ -1,4 +1,4 @@
-"""S1 Part C1-C2: compare_risks, compare_rates, rate_of (and sdata.compare_risks / compare_rates).
+"""S1 Part C1-C2: compare_risks, compare_rates, find_rate_of (and sdata.compare_risks / compare_rates).
 
 Reference values: R 4.6.2 (epitools 0.5.10.1, epiR 3.0.0, DescTools 0.99.60, TOSTER 0.8.6), on the example
 tables trial (new medicine 25 of 60 died, usual care 34 of 60) and clinic (infected: ward B 30 of 100, ward A
@@ -191,7 +191,7 @@ def test_compare_rates_equivalence(engine, needs_r):
 
 
 def test_rate_of(engine, capsys):
-    got = make("clinic", engine).rate_of("infections", time="patient_days", for_each_group_in="ward", per=100)._frame
+    got = make("clinic", engine).find_rate_of("infections", time="patient_days", for_each_group_in="ward", per=100)._frame
     got = got.to_pandas().set_index("group")
     # R: poisson.test(4, 1803)$conf.int * 100
     assert got.loc["ward A", "rate 95 % CI low"] == pytest.approx(0.0604473307613, rel=REL)
@@ -202,7 +202,7 @@ def test_rate_of(engine, capsys):
 
 def test_rates_errors(engine):
     t = make("clinic", engine)
-    with pytest.raises(SimplydataError, match="rate_of"):
+    with pytest.raises(SimplydataError, match="find_rate_of"):
         t.compare_rates("infections", time="patient_days")
     with pytest.raises(SimplydataError, match="numbers"):
         t.compare_rates("ward", time="patient_days", for_each_group_in="age_group")

@@ -287,9 +287,10 @@ CASES = [
     # ---- fit_line: NIST Norris (certified to 15 digits) and Anscombe (1973)
     Case("table.fit_line", "straight line through 36 ozone calibration points", "NIST Norris", "published",
          ours="""
-             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().iloc[0]
-             {"slope": r["slope"], "intercept": r["intercept"], "slope standard error": r["slope standard error"],
-              "intercept standard error": r["intercept standard error"], "R squared": r["R squared"]}
+             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().set_index("term")
+             {"slope": r.loc["x", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+              "slope standard error": r.loc["x", "standard error"],
+              "intercept standard error": r.loc["(intercept)", "standard error"], "R squared": r.loc["x", "R squared"]}
          """,
          published={n: _cert("NIST Norris", n, "lre") for n in
                     ("slope", "intercept", "slope standard error", "intercept standard error", "R squared")},
@@ -307,9 +308,9 @@ CASES = [
     *[Case("table.fit_line", f"Anscombe's set {i}: the same line through four different patterns",
            "Anscombe's quartet", "published",
            ours=f"""
-               r = sdata.table(data).fit_line(x="x{i}", y="y{i}").as_pandas().iloc[0]
-               {{"slope": r["slope"], "intercept": r["intercept"], "slope standard error": r["slope standard error"],
-                "R squared": r["R squared"]}}
+               r = sdata.table(data).fit_line(x="x{i}", y="y{i}").as_pandas().set_index("term")
+               {{"slope": r.loc["x{i}", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                "slope standard error": r.loc["x{i}", "standard error"], "R squared": r.loc["x{i}", "R squared"]}}
            """,
            # Anscombe (1973) prints: y = 3 + 0.5 x, standard error of the slope 0.118, multiple R squared 0.667
            published={"slope": (0.5, 0.001, "Anscombe (1973)"),
@@ -523,8 +524,9 @@ CASES = [
     Case("table.fit_line", "points exactly on y = 2 x + 1", "made-up", "made-up",
          ours="""
              data = pd.DataFrame({"x": [1.0, 2, 3, 4], "y": [3.0, 5, 7, 9]})
-             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().iloc[0]
-             {"slope": r["slope"], "intercept": r["intercept"], "R squared": r["R squared"]}
+             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().set_index("term")
+             {"slope": r.loc["x", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+              "R squared": r.loc["x", "R squared"]}
          """,
          published={"slope": (2.0, 1e-12, "exact"), "intercept": (1.0, 1e-12, "exact"),
                     "R squared": (1.0, 1e-12, "exact")}),
@@ -549,7 +551,7 @@ CASES = [
 
 # ---------------------------------------------------------------- S3a-1: explain() grows (one case per option)
 def _rows(result, part=None):
-    """The rows of explain()'s result table by their term (and part, for the two-part models): r["hours"]["effect"].
+    """The rows of explain()'s result table by their term (and part, for the two-part models): r["hours"]["estimate"].
     The cases run with it as _rows."""
     frame = result.as_pandas()
     if part is not None:
@@ -563,8 +565,8 @@ CASES += [
          ours="""
              r = _rows(sdata.table(data.assign(w=1 / data["sd"] ** 2)).explain("progeny", using=["parent"],
                                                                                          weights="w"))
-             {"slope": r["parent"]["effect"], "slope standard error": r["parent"]["standard error"],
-              "intercept": r["(intercept)"]["effect"]}
+             {"slope": r["parent"]["estimate"], "slope standard error": r["parent"]["standard error"],
+              "intercept": r["(intercept)"]["estimate"]}
          """,
          parent="""
              import statsmodels.api as sm
@@ -667,8 +669,8 @@ CASES += [
          ours="""
              r = _rows(sdata.table(data).explain("stack_loss", using=["air_flow", "water_temp", "acid_conc"],
                                                          giving_outliers_less_weight=True))
-             {"air flow": r["air_flow"]["effect"], "water temperature": r["water_temp"]["effect"],
-              "acid concentration": r["acid_conc"]["effect"], "intercept": r["(intercept)"]["effect"],
+             {"air flow": r["air_flow"]["estimate"], "water temperature": r["water_temp"]["estimate"],
+              "acid concentration": r["acid_conc"]["estimate"], "intercept": r["(intercept)"]["estimate"],
               "air flow standard error": r["air_flow"]["standard error"]}
          """,
          parent="""
@@ -691,7 +693,7 @@ CASES += [
          "real data", option="with_knots=",
          ours="""
              r = _rows(sdata.table(data).explain("y", using=["x"], curve_for="x", with_knots=3))
-             {"F of the whole curve": r["x (whole curve)"]["statistic"], "intercept": r["(intercept)"]["effect"]}
+             {"F of the whole curve": r["x (whole curve)"]["statistic"], "intercept": r["(intercept)"]["estimate"]}
          """,
          parent="""
              import statsmodels.api as sm
@@ -711,7 +713,7 @@ CASES += [
          option='show="standardised effects"',
          ours="""
              r = _rows(sdata.table(data).explain("mpg", using=["wt", "hp", "am"], show="standardised effects"))
-             {"weight": r["wt"]["effect"], "horsepower": r["hp"]["effect"], "gearbox": r["am"]["effect"],
+             {"weight": r["wt"]["estimate"], "horsepower": r["hp"]["estimate"], "gearbox": r["am"]["estimate"],
               "weight 95 % CI low": r["wt"]["95 % CI low"]}
          """,
          parent="""

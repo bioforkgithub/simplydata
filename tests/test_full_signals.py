@@ -49,7 +49,7 @@ def test_fir_window_method_is_firwin_run_both_ways():
 def test_fir_weights_follow_firwins_own_formula():
     """The window method written out: a windowed sinc, scaled so the weights add up to 1 (firwin's scale=True)."""
     system = quiet(sdata.frequency_filter, keep_below=10, time_step=0.005, test_method="fir", how_many_weights=21)
-    weights = system.table().as_pandas()["numerator"].to_numpy()
+    weights = system.turn_into_table().as_pandas()["numerator"].to_numpy()
     k = np.arange(21) - 10
     ideal = 0.1 * np.sinc(0.1 * k)  # 2 x cutoff / readings per second = 2 x 10 / 200
     by_hand = ideal * np.hamming(21)
@@ -142,7 +142,7 @@ def test_find_order_for_a_band_and_the_kaiser_window():
                    find_steepness_for={"loss_at": [10, 60]})
     n, wn = signal.buttord([20, 40], [10, 60], 0.5, 40, fs=200)
     b, a = signal.sos2tf(signal.butter(n, wn, btype="bandpass", output="sos", fs=200))
-    got = system.table().as_pandas()
+    got = system.turn_into_table().as_pandas()
     assert got["denominator"].to_numpy() == pytest.approx(a, rel=1e-9, abs=1e-12)
     nums = sensor()
     quiet(nums.keep_each_frequency_that, is_below=10, time_step=0.005, test_method="fir",
@@ -179,7 +179,7 @@ def test_analog_band_filter_is_the_prototype_moved_by_lp2bp(method, prototype):
     w0, bw = 2 * np.pi * np.sqrt(1 * 5), 2 * np.pi * (5 - 1)
     zz, pp, kk = signal.lp2bp_zpk(z, p, k, wo=w0, bw=bw)  # analog: the band edges as given, nothing pre-warped
     b, a = signal.zpk2tf(zz, pp, kk)
-    got = system.table().as_pandas()
+    got = system.turn_into_table().as_pandas()
     top = np.concatenate([np.zeros(len(a) - len(b)), b])
     assert got["denominator"].to_numpy() == pytest.approx(a / a[0], rel=1e-8)
     assert got["numerator"].to_numpy() == pytest.approx(top / a[0], rel=1e-8, abs=1e-6 * abs(kk))
@@ -276,7 +276,7 @@ def test_a_system_from_sections_is_sos2tf():
     sos = signal.butter(4, 10, output="sos", fs=200)
     system = quiet(sdata.system, sections=sos, time_step=0.005)
     b, a = signal.sos2tf(sos)
-    got = system.table().as_pandas()
+    got = system.turn_into_table().as_pandas()
     assert got["numerator"].to_numpy() == pytest.approx(b, rel=1e-10)
     assert got["denominator"].to_numpy() == pytest.approx(a, rel=1e-10)
     assert np.sort_complex(system._poles()) == pytest.approx(np.sort_complex(signal.sos2zpk(sos)[1]), rel=1e-12)
@@ -291,7 +291,7 @@ def test_partial_fractions_are_residue_and_residuez_and_come_back():
     assert got["residue (real part)"].to_numpy() == pytest.approx(r.real, abs=1e-12)
     assert got["pole (real part)"].to_numpy() == pytest.approx(p.real, abs=1e-12)
     back = quiet(sdata.system, residues=r, poles=p)
-    assert back.table().as_pandas()["numerator"].to_numpy() == pytest.approx([0, 1, 3], abs=1e-12)
+    assert back.turn_into_table().as_pandas()["numerator"].to_numpy() == pytest.approx([0, 1, 3], abs=1e-12)
     steps = quiet(sdata.system, "(z + 1) / (z**2 - 0.5*z + 0.06)", time_step=0.1)
     got = quiet(steps.table, form="partial fractions").as_pandas()
     r, p, k = signal.residuez([0, 1, 1], [1, -0.5, 0.06])
@@ -300,7 +300,7 @@ def test_partial_fractions_are_residue_and_residuez_and_come_back():
     assert got[got["kind"] == "direct term"]["residue (real part)"].to_numpy() == pytest.approx(k, rel=1e-12)
     back = quiet(sdata.system, residues=r, poles=p, direct_terms=k, time_step=0.1)
     b, a = signal.invresz(r, p, k)
-    assert back.table().as_pandas()["denominator"].to_numpy() == pytest.approx(a, rel=1e-12)
+    assert back.turn_into_table().as_pandas()["denominator"].to_numpy() == pytest.approx(a, rel=1e-12)
 
 
 def test_move_poles_to_is_place_poles():
@@ -478,7 +478,7 @@ def test_sections_of_a_formula_are_not_one_step_early():
 
 def test_group_delay_of_a_narrow_band_is_added_up_over_its_sections(capsys):
     system = quiet(sdata.frequency_filter, keep_between=[20, 21], time_step=0.005, steepness=8)
-    got = system.frequency_response(between=[20.5, 30], how_many=2, with_delay=True).as_pandas()["delay"]
+    got = system.find_frequency_response(between=[20.5, 30], how_many=2, with_delay=True).as_pandas()["delay"]
     sos = signal.butter(8, [20, 21], btype="bandpass", output="sos", fs=200)
     expected = [sum(signal.group_delay((r[:3], r[3:]), w=[f], fs=200)[1][0] for r in sos) * 0.005 for f in (20.5, 30)]
     assert got.to_numpy() == pytest.approx(expected, rel=1e-9)

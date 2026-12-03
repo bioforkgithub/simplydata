@@ -101,7 +101,7 @@ SEGMENTS = """
 
 
 def _colour_scale_cases(Case):
-    """use_colour_scale: colour_below= and colour_above=, colour_for_empty_cells=, stretch=, log="both signs"."""
+    """use_colour_scale: colour_below= and colour_above=, colour_for_empty_cells=, stretch=, log_scale="both signs"."""
     return [
         _case(Case, "use_colour_scale", "Seatbelts: drivers killed each month, white below 100 and black above 150",
               "Seatbelts", _ours(_code(TOTALS, SB_HEATMAP, """
@@ -149,7 +149,7 @@ def _colour_scale_cases(Case):
             average = float(table.get_column("DriversKilled").find_average())
             table.add_column("difference", f"DriversKilled - {average!r}")
             chart = table.start_chart().draw_heatmap(x="month_of_year", y="year", value="difference")
-            chart.use_colour_scale(log="both signs")
+            chart.use_colour_scale(log_scale="both signs")
         """), _code(OURS_CODES, """
             # no simplydata word reads where the log part of the scale starts yet
             norm = chart._render().axes[0].collections[0].norm
@@ -171,7 +171,7 @@ def _colour_scale_cases(Case):
         """, _code(LIBRARY_CODES, """
             {"log part from": both.linthresh, "scale high": both.vmax, **colour_totals(codes)}
         """)), "seaborn heatmap with matplotlib SymLogNorm (base 10), the log part from the smallest size rounded "
-            "down to a power of 10, as use_colour_scale's help says", tolerance=1e-12, option="log="),
+            "down to a power of 10, as use_colour_scale's help says", tolerance=1e-12, option="log_scale="),
     ]
 
 
@@ -795,7 +795,7 @@ def _more_option_cases(Case):
             average = float(table.get_column("DriversKilled").find_average())
             table.add_column("difference", f"DriversKilled - {average!r}")
             chart = table.start_chart().draw_heatmap(x="month_of_year", y="year", value="difference")
-            chart.use_colour_scale(log="both signs", log_from=10)
+            chart.use_colour_scale(log_scale="both signs", log_from=10)
         """), _code(OURS_CODES, """
             # no simplydata word reads where the log part of the scale starts yet
             norm = chart._render().axes[0].collections[0].norm

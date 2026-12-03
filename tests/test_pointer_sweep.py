@@ -28,14 +28,14 @@ WHOLE_R_NAMES = [
     ("t.test", "compare_averages_of"), ("lillie.test", "compare_shape_to"), ("grubbs.test", "show_rows_with_outliers"),
     ("SIGN.test", "compare_before_and_after"), ("exact.test", "compare_counts"), ("davies.test", "fit_line"),
     ("roc.test", "compare_accuracy"), ("power.t.test", "find_how_many_needed"), ("pwr.t.test", "find_how_many_needed"),
-    ("pairwise.t.test", "compare_each_pair_of"), ("kappam.fleiss", "agreement_between"),
+    ("pairwise.t.test", "compare_each_pair_of"), ("kappam.fleiss", "find_agreement_between"),
     ("mk.test", "find_trend_of"), ("Box.test", "find_autocorrelation_of"), ("adf.test", "check_steady_over_time"),
     ("kpss.test", "check_steady_over_time"), ("rayleigh.test", "compare_shape_to"),
     ("moran.test", "find_autocorrelation_of"), ("cpt.mean", "find_change_points_in"),
     ("cpt.var", "find_change_points_in"), ("return.level", "find_return_levels_of"),
     ("fisher.alpha", "add_diversity_columns"), ("model.sel", "compare_models"), ("design.rcbd", "make_design_table"),
     ("love.plot", "compare_balanced_groups_of"), ("moran.plot", "find_autocorrelation_of"),
-    ("bland.altman.stats", "limits_of_agreement"), ("epi.2by2", "compare_risks"), ("epi.tests", "compare_to_truth"),
+    ("bland.altman.stats", "find_limits_of_agreement"), ("epi.2by2", "compare_risks"), ("epi.tests", "compare_to_truth"),
 ]
 
 
@@ -71,7 +71,7 @@ NAMES = [
     ("Table2x2", "compare_risks"), ("TreatmentEffect", "compare_balanced_groups_of"), ("resid", "add_predicted_column"),
     ("get_forecast", "forecast"), ("add_constant", "explain"), ("fit_regularized", "find_columns_that_predict"),
     ("influence_plot", "show_rows_that_pull_model"), ("pred_table", "compare_to_truth"),
-    ("krippalpha", "agreement_between"), ("principal", "find_principal_components_of"), ("isoMDS", "add_nmds"),
+    ("krippalpha", "find_agreement_between"), ("principal", "find_principal_components_of"), ("isoMDS", "add_nmds"),
     ("pam", "add_clusters"), ("daisy", "find_distances_between_rows"), ("Arima", "forecast"),
     ("BoxCox.lambda", "find_best_power_of"), ("adjustedsurv", "find_survival_over_time"),
     ("filter_rows", "keep_rows_where"), ("select_columns", "keep_columns"), ("delete_rows", "remove_rows_where"),
@@ -102,7 +102,7 @@ def test_deming_and_mcreg_point_to_deming_not_the_major_axis(capsys):
 
 def test_icc_names_both_readings(capsys):
     out = _help("icc", capsys)
-    assert "agreement_between(" in out and 'grouped_by="school"' in out, out
+    assert "find_agreement_between(" in out and 'grouped_by="school"' in out, out
 
 
 def test_a_missing_table_word_with_an_r_name_points_too():

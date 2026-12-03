@@ -1,6 +1,6 @@
 """The reliability study for phase S3d-2, epidemiology and cause and effect: balancing groups (compare_balanced_groups_of,
 weighting and matching), attributable fractions (compare_risks(show="attributable fractions")), direct and indirect
-standardisation (rate_of(standard_population=), compare_rates(standard_rates=)), mediation (explain(through=)), the
+standardisation (find_rate_of(standard_population=), compare_rates(standard_rates=)), mediation (explain(through=)), the
 2 x 2 crossover (compare_averages_of(period=)) and multiple imputation for other words (find_correlation_between and
 explain_survival with empty_cells="multiple imputation").
 
@@ -31,7 +31,7 @@ R_DATA_CAUSAL = {
                                            "\"depress2\")], as.numeric)"),
 }
 OURS_R = {"table.compare_balanced_groups_of": ("WeightIt", "MatchIt", "cobalt", "sandwich", "lmtest"),
-          "table.compare_risks": ("epiR",), "table.rate_of": ("epiR",), "table.compare_rates": ("epiR",),
+          "table.compare_risks": ("epiR",), "table.find_rate_of": ("epiR",), "table.compare_rates": ("epiR",),
           "table.find_correlation_between": ("mice", "miceadds"), "table.explain_survival": ("mice", "survival")}
 COLUMNS = '["age", "educ", "race", "married", "nodegree", "re74", "re75"]'
 # the Schütz et al. (2014) reference datasets are not shipped (DATA_LICENSES.md): read from a file the user names
@@ -222,10 +222,10 @@ def _cases(Case):
              """, r_tolerance=1e-9,
              note="The definition 1 - risk ratio (Rothman, Greenland & Lash 2008), in base R."),
         # ---------------------------------------------------------------- S07: standardisation
-        Case("table.rate_of", "standard_population=: Down syndrome by birth order, adjusted for the mother's age",
+        Case("table.find_rate_of", "standard_population=: Down syndrome by birth order, adjusted for the mother's age",
              "Down syndrome by birth order", "real data",
              ours="""
-                 r = sdata.table(data).rate_of("cases", time="births", for_each_group_in="birth_order",
+                 r = sdata.table(data).find_rate_of("cases", time="births", for_each_group_in="birth_order",
                                                allowing_for="mother_age", standard_population="whole table",
                                                per=100000).as_pandas().set_index("group")
                  {"adjusted, first born": r.loc["1", "adjusted rate"],

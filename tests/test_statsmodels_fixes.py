@@ -192,10 +192,11 @@ def test_binomial_points_to_the_binomial_model_not_the_distribution(capsys):
 
 
 @pytest.mark.parametrize("name, link, column", [
-    ("Identity", sm.families.links.Identity, "effect (identity scale)"),
-    ("identity", sm.families.links.Identity, "effect (identity scale)"),
+    ("Identity", sm.families.links.Identity, "estimate (identity scale)"),
+    ("identity", sm.families.links.Identity, "estimate (identity scale)"),
     ("Log", sm.families.links.Log, "log rate ratio"), ("log", sm.families.links.Log, "log rate ratio"),
-    ("Sqrt", sm.families.links.Sqrt, "effect (sqrt scale)"), ("sqrt", sm.families.links.Sqrt, "effect (sqrt scale)"),
+    ("Sqrt", sm.families.links.Sqrt, "estimate (sqrt scale)"),
+    ("sqrt", sm.families.links.Sqrt, "estimate (sqrt scale)"),
 ])
 def test_glm_link_names_point_to_the_link_option(name, link, column, capsys):
     text = said(name, capsys)
@@ -232,13 +233,13 @@ def test_glsar_pointer_fits_regression_with_ar1_errors(needs_r):
     y = 2 + 0.05 * x + e
     result, _ = run(call.replace('"sea_level"', '"level"'), sdata.table({"year": x, "level": y}))
     got = frame(result).set_index("term")
-    rho = got.loc[[t for t in got.index if t.startswith("correlation of neighbours")][0], "effect"]
+    rho = got.loc[[t for t in got.index if t.startswith("correlation of neighbours")][0], "estimate"]
     glsar = sm.GLSAR(y, sm.add_constant(x), rho=1).iterative_fit(maxiter=100)
     from statsmodels.tsa.arima.model import ARIMA
 
     ml = ARIMA(y, exog=sm.add_constant(x), order=(1, 0, 0), trend="n").fit()
-    assert got.loc["year", "effect"] == pytest.approx(ml.params[1], rel=1e-3)
-    assert got.loc["year", "effect"] == pytest.approx(glsar.params[1], rel=0.02)
+    assert got.loc["year", "estimate"] == pytest.approx(ml.params[1], rel=1e-3)
+    assert got.loc["year", "estimate"] == pytest.approx(glsar.params[1], rel=0.02)
     assert rho == pytest.approx(ml.params[2], abs=0.05) and rho == pytest.approx(glsar.model.rho[0], abs=0.05)
 
 
@@ -407,7 +408,7 @@ def test_lowess_points_to_the_table_word_too(capsys):
 def test_runs_test_says_it_follows_r_and_how_statsmodels_differs():
     from statsmodels.sandbox.stats.runs import runstest_1samp
 
-    result, out = quiet(lambda: sdata.get_example("school").check_if_random_order("marks"))
+    result, out = quiet(lambda: sdata.get_example("school").check_random_order("marks"))
     text = " ".join(out.split())
     assert "and statsmodels runstest_1samp()." not in text, text
     assert 'statsmodels runstest_1samp(x, cutoff="median") counts them as below the median' in text, text
@@ -417,7 +418,7 @@ def test_runs_test_says_it_follows_r_and_how_statsmodels_differs():
     left = x[x != median]
     assert (row["statistic"], row["p-value"]) == pytest.approx(runstest_1samp(left, cutoff=median, correction=False))
     assert row["p-value"] != pytest.approx(runstest_1samp(x, cutoff="median")[1], rel=1e-3)  # 7 ties: it differs
-    doc = " ".join(sdata.get_example("school").check_if_random_order.__doc__.split())
+    doc = " ".join(sdata.get_example("school").check_random_order.__doc__.split())
     assert "runstest_1samp(x_left, cutoff=median, correction=False) gives R's" in doc, doc
 
 

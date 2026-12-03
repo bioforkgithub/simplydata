@@ -165,7 +165,7 @@ ENTRIES = [
                      bulk = s$ess_bulk[2], tail = s$ess_tail[2])
             """,
             "Python": """
-                {"effect": est, "95 % credible interval low": low, "95 % credible interval high": high,
+                {"estimate": est, "95 % credible interval low": low, "95 % credible interval high": high,
                  "R-hat": rhat, "effective draws (middle)": bulk, "effective draws (tails)": tail}
             """,
         },
@@ -177,7 +177,7 @@ ENTRIES = [
             breakfast = df["breakfast"].to_numpy(dtype=str)
         """,
         r_packages=("rstanarm", "rstan", "posterior"), compare="result", row="hours",
-        fields=("effect", "95 % credible interval low", "95 % credible interval high", "R-hat",
+        fields=("estimate", "95 % credible interval low", "95 % credible interval high", "R-hat",
                 "effective draws (middle)", "effective draws (tails)"), tolerance=1e-9,
         choices=STAN_CHOICES, python_note=STAN_NOTE,
         also="simplydata also prints the prior, warns before any estimate when R-hat is above 1.01, there are fewer "
@@ -201,7 +201,7 @@ ENTRIES = [
                 list(est = unname(rstanarm::fixef(m)[2]), low = ci[1, 1], high = ci[1, 2])
             """,
             "Python": """
-                {"effect": est, "95 % credible interval low": low, "95 % credible interval high": high}
+                {"estimate": est, "95 % credible interval low": low, "95 % credible interval high": high}
             """,
         },
         r_inputs="""
@@ -212,7 +212,7 @@ ENTRIES = [
             school = df["school"].to_numpy(dtype=str)
         """,
         r_packages=("rstanarm", "rstan", "posterior"), compare="result", row="hours",
-        fields=("effect", "95 % credible interval low", "95 % credible interval high"), tolerance=1e-9,
+        fields=("estimate", "95 % credible interval low", "95 % credible interval high"), tolerance=1e-9,
         choices=("a mixed model with its own starting level for each school, (1 | school), rstanarm's decov prior "
                  "for the group spread; otherwise as explain(test_method=\"bayesian\").",),
         python_note=STAN_NOTE,

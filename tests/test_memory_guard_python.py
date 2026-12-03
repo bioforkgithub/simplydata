@@ -370,8 +370,8 @@ def test_words_just_below_their_limit_give_the_same_answer(monkeypatch):
     x, y = rng.normal(size=200), rng.normal(size=200)
     table = sdata.table(pd.DataFrame({"x": x, "y": y}))
     monkeypatch.setattr(guard, "_word_limit", [guard.pair_bytes(200, bytes_per_pair=72)])
-    got = table.fit_line(x="x", y="y", test_method="theil-sen").as_pandas().iloc[0]
-    assert got["slope"] == scipy.stats.theilslopes(y, x, alpha=0.95, method="separate").slope
+    got = table.fit_line(x="x", y="y", test_method="theil-sen").as_pandas().set_index("term").loc["x"]
+    assert got["estimate"] == scipy.stats.theilslopes(y, x, alpha=0.95, method="separate").slope
     monkeypatch.setattr(guard, "_word_limit", [guard.pair_bytes(200, bytes_per_pair=72) - 1])
     _refused("fit_line", lambda: table.fit_line(x="x", y="y", test_method="theil-sen"))
 

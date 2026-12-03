@@ -153,11 +153,12 @@ OPTION_ENTRIES = [
             # fit_line(x="hours", y="marks", test_method="theil-sen")
             fit = stats.theilslopes(df["marks"], df["hours"], alpha=0.95,      # (1)
                                     method="separate")                        # (2)
-            {"slope": fit.slope, "intercept": fit.intercept,
-             "slope 95 % CI low": fit.low_slope, "slope 95 % CI high": fit.high_slope}
+            {"hours": {"estimate": fit.slope, "95 % CI low": fit.low_slope, "95 % CI high": fit.high_slope},
+             "(intercept)": {"estimate": fit.intercept}}
         """},
         compare="result",
-        fields=("slope", "intercept", "slope 95 % CI low", "slope 95 % CI high"),
+        fields=(("hours", "estimate"), ("(intercept)", "estimate"), ("hours", "95 % CI low"),
+                ("hours", "95 % CI high")),
         choices=("SciPy's alpha= is the confidence level (0.95), not the error rate.",
                  "the intercept is median(y) - slope * median(x) (Conover; SciPy's default); R mblm takes the "
                  "median of y - slope * x instead."),
@@ -180,13 +181,15 @@ OPTION_ENTRIES = [
                 list(slope = k[2, 1], low = k[2, 2], high = k[2, 3], intercept = k[1, 1])
             """,
             "Python": """
-                {"slope": slope, "slope 95 % CI low": low, "slope 95 % CI high": high, "intercept": intercept}
+                {"hours": {"estimate": slope, "95 % CI low": low, "95 % CI high": high},
+                 "(intercept)": {"estimate": intercept}}
             """,
         },
         r_inputs=MARKS,
         r_packages=("smatr",),
         compare="result",
-        fields=("slope", "slope 95 % CI low", "slope 95 % CI high", "intercept"),
+        fields=(("hours", "estimate"), ("hours", "95 % CI low"), ("hours", "95 % CI high"),
+                ("(intercept)", "estimate")),
         choices=("smatr's own 95 % intervals (Warton et al. 2006); test_method=\"major axis\" is method = \"MA\".",),
         python_note="Python has no standardised major axis line with smatr's intervals, so the numbers come from R.",
         also="simplydata also says which question the line answers and tests the correlation. " + SENTENCE,
@@ -208,13 +211,13 @@ OPTION_ENTRIES = [
                 list(slope = m@para[2, "EST"], se = m@para[2, "SE"], intercept = m@para[1, "EST"])
             """,
             "Python": """
-                {"slope": slope, "slope standard error": se, "intercept": intercept}
+                {"hours": {"estimate": slope, "standard error": se}, "(intercept)": {"estimate": intercept}}
             """,
         },
         r_inputs=MARKS,
         r_packages=("mcr",),
         compare="result",
-        fields=("slope", "slope standard error", "intercept"),
+        fields=(("hours", "estimate"), ("hours", "standard error"), ("(intercept)", "estimate")),
         choices=("mcr's error.ratio is the error variance of x over that of y, the other way round from "
                  "y_error_over_x_error=, so it gets 1 / 4.",
                  "mcr's analytical intervals; its default (bootstrap) is random and differs from run to run."),
@@ -238,13 +241,13 @@ OPTION_ENTRIES = [
                 list(slope = m@para[2, "EST"], low = m@para[2, "LCI"], intercept = m@para[1, "EST"])
             """,
             "Python": """
-                {"slope": slope, "slope 95 % CI low": low, "intercept": intercept}
+                {"hours": {"estimate": slope, "95 % CI low": low}, "(intercept)": {"estimate": intercept}}
             """,
         },
         r_inputs=MARKS,
         r_packages=("mcr",),
         compare="result",
-        fields=("slope", "slope 95 % CI low", "intercept"),
+        fields=(("hours", "estimate"), ("hours", "95 % CI low"), ("(intercept)", "estimate")),
         choices=("Passing and Bablok's own rank-based intervals (mcr's \"analytical\" for PaBa); mcr's default "
                  "bootstrap is random.",),
         python_note="Python has no Passing-Bablok line with mcr's intervals, so the numbers come from R.",
@@ -270,13 +273,15 @@ OPTION_ENTRIES = [
                      davies = segmented::davies.test(o, seg.Z = ~ hour)$p.value)   # (2)
             """,
             "Python": """
-                {"bend 1": bend, "slope 1": before, "slope 2": after, "Davies p-value": davies}
+                {"bend 1": {"estimate": bend}, "slope 1": {"estimate": before}, "slope 2": {"estimate": after},
+                 "(intercept)": {"Davies p-value": davies}}
             """,
         },
         r_inputs=FLASK_A,
         r_packages=("segmented",),
         compare="result",
-        fields=("bend 1", "slope 1", "slope 2", "Davies p-value"),
+        fields=(("bend 1", "estimate"), ("slope 1", "estimate"), ("slope 2", "estimate"),
+                ("(intercept)", "Davies p-value")),
         tolerance=1e-9,
         choices=("a continuous line: it bends, it does not jump (segmented's model); seed 1 fixes segmented's "
                  "random restarts.",
@@ -303,11 +308,11 @@ OPTION_ENTRIES = [
             df = df.assign(after=(df["hour"] >= 10) * 1.0)               # (1)
             df = df.assign(since=df["after"] * (df["hour"] - 10))
             fit = smf.ols("density ~ hour + after + since", df).fit()
-            {"level change": fit.params["after"], "slope change": fit.params["since"],
-             "level change p-value": fit.pvalues["after"]}
+            {"level change": {"estimate": fit.params["after"], "p-value": fit.pvalues["after"]},
+             "slope change": {"estimate": fit.params["since"]}}
         """},
         compare="result",
-        fields=("level change", "slope change", "level change p-value"),
+        fields=(("level change", "estimate"), ("slope change", "estimate"), ("level change", "p-value")),
         choices=("the change starts at the point itself: rows at 10 or later count as after.",),
         also="simplydata also prints the lag-1 autocorrelation of the leftovers (statsmodels acf), which an "
              "interrupted time series must check (Bernal et al. 2017). " + SENTENCE,
@@ -393,10 +398,10 @@ OPTION_ENTRIES = [
             df = df.assign(after=(df["hour"] >= 10) * 1.0)               # (1)
             df = df.assign(since=df["after"] * (df["hour"] - 10))
             fit = smf.ols("density ~ hour + after + since", df).fit()
-            {"effect": fit.params["after"], "standard error": fit.bse["after"], "p-value": fit.pvalues["after"]}
+            {"estimate": fit.params["after"], "standard error": fit.bse["after"], "p-value": fit.pvalues["after"]}
         """},
         compare="result",
-        fields=("effect", "standard error", "p-value"),
+        fields=("estimate", "standard error", "p-value"),
         choices=("the change starts at the point itself: rows at 10 or later count as after.",),
         also="simplydata also works for counts (outcome=\"counts\", time=) and prints the lag-1 autocorrelation "
              "of the leftovers. " + SENTENCE,

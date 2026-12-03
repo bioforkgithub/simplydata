@@ -153,7 +153,7 @@ def test_shapes_three_groups(marks, engine, capsys):
 
 # ---------------------------------------------------------------------------- check_random_order
 def test_runs(marks, engine, capsys):
-    got = row(make(marks, engine).check_if_random_order("marks"))
+    got = row(make(marks, engine).check_random_order("marks"))
     # R: randtests::runs.test(m$marks)
     assert got["statistic"] == pytest.approx(-1.648620247, rel=1e-9)
     assert got["p-value"] == pytest.approx(0.0992254582, rel=1e-8)
@@ -162,7 +162,7 @@ def test_runs(marks, engine, capsys):
 
 
 def test_runs_leaves_out_the_median(marks, engine, capsys):
-    got = row(make(marks.iloc[:53], engine).check_if_random_order("marks"))
+    got = row(make(marks.iloc[:53], engine).check_random_order("marks"))
     # R: randtests::runs.test(m$marks[1:53]) (one value equals the median, 68, and is left out)
     assert got["statistic"] == pytest.approx(-1.680659211, rel=1e-9)
     assert got["p-value"] == pytest.approx(0.0928291276, rel=1e-8)
@@ -171,7 +171,7 @@ def test_runs_leaves_out_the_median(marks, engine, capsys):
 
 
 def test_runs_sorted_by(marks, engine):
-    by_height = row(make(marks, engine).check_if_random_order("marks", sorted_by="height"))
+    by_height = row(make(marks, engine).check_random_order("marks", sorted_by="height"))
     assert by_height["what it compares"].startswith('the order of "marks" (order of "height")')
 
 

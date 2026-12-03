@@ -66,10 +66,10 @@ def test_make_random_numbers_of_shape_gives_a_block():
         sdata.make_random_numbers(of_shape=(2, 3), how_many=6)
 
 
-def test_take_log_odds_equals_logit_and_empties_0_and_1(capsys):
+def test_turn_into_log_odds_equals_logit_and_empties_0_and_1(capsys):
     values = np.array([0.1, 0.5, 0.8, 0.999, 0.0, 1.0, 1.2])
     nums = sdata.number_list(values.tolist())
-    nums.take_log_odds()
+    nums.turn_into_log_odds()
     with np.errstate(all="ignore"):
         expected = np.where((values <= 0) | (values >= 1), np.nan, special.logit(values))
     np.testing.assert_allclose(nums.as_numpy(), expected, rtol=1e-15, equal_nan=True)
@@ -106,7 +106,7 @@ def test_numpy_names_point_to_the_new_words():
 
     with pytest.raises(MissingWordError, match="make_random_picks"):
         sdata.number_list([1, 2]).choice
-    with pytest.raises(MissingWordError, match="take_log_odds"):
+    with pytest.raises(MissingWordError, match="turn_into_log_odds"):
         sdata.number_list([0.5]).logit
     with pytest.raises(MissingWordError, match="count_ways_to_choose"):
         sdata.comb

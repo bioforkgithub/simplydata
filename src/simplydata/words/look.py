@@ -397,8 +397,8 @@ class LookWords:
 
     use_colors = use_colours  # American spelling, same word
 
-    @friendly
-    def use_colour_scale(self: _Same, *names, middle=None, log=False, steps=None, between=None,
+    @friendly(renamed={"log": "log_scale"})  # reflex names #18 (Manish 2026-12-02): log_scale= as the other chart words
+    def use_colour_scale(self: _Same, *names, middle=None, log_scale=False, steps=None, between=None,
                          from_colour_list=None, colour_for_empty_cells=None, colour_below=None, colour_above=None,
                          stretch=None, log_from=None) -> _Same:
         """The colours for numbers on a heatmap, contour map, surface or dots coloured by a number column.
@@ -410,7 +410,7 @@ class LookWords:
         "rocket"), and two or more colours make your own: chart.use_colour_scale("white", "navy").
         middle=0 puts the middle colour of a two-sided scale at 0 (or middle=1 for ratios);
         the scale goes equally far on both sides, so a step of 1 is the same change of colour.
-        log=True spreads the colours on a log scale (1, 10, 100 ... evenly), for counts
+        log_scale=True spreads the colours on a log scale (1, 10, 100 ... evenly), for counts
         that span many sizes. steps=5 cuts the scale into 5 colours, or steps=[0, 5, 10, 20]
         sets where each colour starts. between=[0, 30] fixes the ends of the scale, so
         several charts can share it; values beyond them get the end colour (the colour bar
@@ -420,7 +420,7 @@ class LookWords:
         colour_above="black" colour the values below and above the ends of between= (the colour bar shows them as
         arrows): chart.use_colour_scale("viridis", between=[0, 30], colour_below="white", colour_above="black").
         stretch="square root" gives more colours to the small numbers (or a number, the power: stretch=0.5 is the
-        square root, matplotlib's PowerNorm). log="both signs" is a log scale for numbers on both sides of 0
+        square root, matplotlib's PowerNorm). log_scale="both signs" is a log scale for numbers on both sides of 0
         (matplotlib's SymLogNorm): straight between -log_from and log_from, log beyond; log_from=1 sets where the
         log part starts (without it, from the smallest size in the numbers, rounded down to a power of 10, but at
         most 6 powers of 10 below the biggest size).
@@ -434,7 +434,7 @@ class LookWords:
                                       'from_colour_list="xkcd").')
             names = tuple(colours_from_list(names, from_colour_list, "use_colour_scale"))
         cmap, shown = resolve_map(names)
-        middle, log, steps, between = check_options(middle, log, steps, between, log_from=log_from)
+        middle, log, steps, between = check_options(middle, log_scale, steps, between, log_from=log_from)
         power = check_stretch(stretch, log, middle, steps)
         extremes = check_extremes(colour_for_empty_cells, colour_below, colour_above)
         self._set(colour_scale=dict(map=cmap, name=shown, middle=middle, log=log, steps=steps, between=between,

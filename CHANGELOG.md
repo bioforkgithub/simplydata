@@ -5,6 +5,86 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
+
+Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
+print a one-line note with the new name. Tests: tests/test_reflex_names.py.
+
+- Every model result calls the plain number for each term **"estimate"**, as fit_curve, combine_studies and
+  draw_forest_plot already did: `explain` (also its Bayesian, lasso and check_model_of rows) gave "effect", and
+  "effect (logit scale)" is now "estimate (logit scale)". "odds ratio", "rate ratio", "risk ratio" and "ratio of
+  averages" stay, because they say what the number is; the printed sentences still say "effect". Asking for the old
+  column ("effect") says its new name. `chart.draw_forest_plot()` now reads the "95 % CI low" and "95 % CI high"
+  columns next to the estimate, so `sdata.chart(table.explain(...)).draw_forest_plot(y="term")` works.
+- `table.fit_line()` gives one row per term, "(intercept)" and the x column, with fit_curve's columns ("term",
+  "estimate", "standard error", "statistic name", "statistic", "degrees of freedom", "p-value", "95 % CI low",
+  "95 % CI high", "R squared", "rows"), as `fit_curve(of_degree=1)` (statsmodels, so the intercept now has its t and
+  p-value too); before it gave one wide row ("slope", "slope 95 % CI low", "intercept" ...). The other lines
+  (test_method="theil-sen", "siegel", "standardised major axis", "major axis", "deming", "passing-bablok") give the
+  same shape, with what their parent gives; with `for_each_group_in=` there are two rows per group. `with_bends=`
+  gives one row per term too ("(intercept)", "bend 1", "slope 1", "slope 2" ..., with "Davies p-value" on each row),
+  and `changes_at=` the rows "(intercept)", "slope before", "level change", "slope change" and "slope after" (owner
+  decision 2026-12-02). The printed sentences are unchanged.
+- `table.compare_averages_of([...], for_each_group_in=)` (a MANOVA) gives the one-column test's columns: "test"
+  ("MANOVA"), "what it compares", "statistic name" (Pillai's trace, Wilks' lambda, Hotelling-Lawley trace, Roy's
+  greatest root, the four rows of statsmodels), "statistic", **"approximate F"** (the F that the p-value comes from;
+  it was "F"), "degrees of freedom 1", "degrees of freedom 2", "p-value", "effect size name" and "effect size"
+  (partial eta-squared from Pillai's trace, R effectsize::eta_squared() on stats::manova(); empty with a note
+  without R). The "term" column, which only repeated the statistic name, is gone.
+- `chart.animate(over=, build_up=True)` is the new name of `keep=True` (each picture keeps the values before it), so
+  that keep= always means "which ones stay". keep= still works.
+- **how_many=** on every "how many rows" word: `keep_first_rows`, `keep_last_rows`, `keep_random_rows`,
+  `keep_biggest_rows`, `keep_smallest_rows`, `show_first_rows` and `show_last_rows` (tables and grids), as
+  `keep_first_numbers(how_many=)`. n= and rows= still work; a number without a name works as before.
+- New on numbers: `numbers.find_most_common()`, `numbers.find_summary(show=)`, `numbers.count_different_values()`
+  and `numbers.find_interval(summary=, interval=)`, the table words without "_of"/"_in" (as find_average_of became
+  find_average), with the same parents. `numbers.find_mode` and `numbers.find_range` point to them.
+- The chart show_/hide_ words come in pairs: new `show_frame()` (also `show_frame("top", "right")`, matplotlib
+  spines set_visible(True)), `show_ticks_x()`, `show_ticks_y()`, `show_colour_bar()`, `hide_small_ticks_x()`,
+  `hide_small_ticks_y()` and `hide_counts_on_colour_bar()`, so a word can be taken back without `undo()`.
+- `chart.use_scale_x("even")` (and `use_scale_y`) is the ordinary, evenly spaced scale: it takes back
+  `use_log_scale_x()` or another scale. "linear" (matplotlib's and ggplot's name) works too, with a note.
+- `table.remove_biggest_rows(how_many, by=)` and `table.remove_smallest_rows(how_many, by=)` (with
+  `for_each_group_in=`), the opposites of `keep_biggest_rows` and `keep_smallest_rows`: the rows those words keep go,
+  the rest keep their order. `remove_random_rows` points to `keep_random_rows`.
+- `table.fit_formula()` gives one row per letter, the columns of fit_curve: "term" (the letter), "estimate",
+  "standard error", "statistic name" ("t"), "statistic", "degrees of freedom", "p-value", "95 % CI low",
+  "95 % CI high", then the fit's own columns on each row ("R squared", "residual standard error", "AIC", "rows",
+  "converged", "method", "formula", "note"). Before it gave one wide row ("a", "standard error of a", "t of a" ...).
+  `add_predicted_column(..., using=fit)` and `known=fit` read the new shape.
+- `chart.write_small_title_under_title("...")`: a smaller line between the title and the chart (a subtitle, as
+  ggplot2 labs(subtitle=)); `write_subtitle` points to it. `chart.hide_title()` takes the title away, also one a
+  draw_ word wrote by itself; `write_title_on_top()` brings one back.
+- New `numbers.find_correlation_with(other_numbers, test_method=, show=)`, the numbers version of
+  `table.find_correlation_between` (SciPy pearsonr, spearmanr, kendalltau), the numbers paired by position.
+- New `numbers.turn_into_z_scores()` (SciPy zscore(ddof=1), as R scale()) and `numbers.turn_into_ranks(biggest_first=,
+  when_tied=)` (pandas rank), the numbers versions of `add_z_score_column` and `add_rank_column`; `undo()` works.
+- `distribution.find_middle_range(interval=95)`: interval= is the level, as everywhere else; percent= still works.
+- The system words start with a verb: `find_step_response`, `find_impulse_response`, `find_frequency_response`,
+  `find_response_to`, `find_poles`, `find_zeros`, `check_if_stable`, `find_steady_gain`, `turn_into_steps`,
+  `feed_into` (was `then`), `add_feedback` (was `with_feedback`), `turn_into_table` and `draw_chart`. The old names
+  still work, with a note; `add` and `move_poles_to` stay.
+- `table.check_random_order(...)` is the runs test's name again: `check_if_` words answer True or False, and the
+  runs test gives a table, as `check_steady_over_time`. `check_if_random_order` still works, with a note.
+- `numbers.take_sin`, `take_cos` and `take_tan` take `full_turn=` (360 or "degrees", "radians", 24 for hours ...),
+  as `draw_polar` and `find_average_direction_of`; `degrees=True` still works. `grid.find_angles_to` takes
+  `full_turn="radians"` (`in_radians=True` still works). The defaults are unchanged (radians for the take_ words,
+  degrees for find_angles_to).
+- `chart.use_colour_scale(..., log_scale=True)` (also `log_scale="both signs"`), as the other chart words; `log=`
+  still works.
+- `numbers.take_fourier_transform(inverse=True)` points to `sdata.find_inverse_fourier_transform(table)` (the
+  transform gives a table), and `sdata.find_inverse_cosine_transform` points to
+  `numbers.take_cosine_transform(inverse=True)`.
+- `find_rate_of`, `find_agreement_between`, `find_limits_of_agreement` and `find_reliability_of`: the noun words start
+  with find_, as their siblings; `rate_of`, `agreement_between`, `limits_of_agreement` and `reliability_of` still work.
+- New `redo()` on tables, charts, numbers, grids, blocks, formulas and exact grids: it puts back what the last
+  `undo()` took back, as in every editor. A new step after `undo()` leaves nothing to redo, and redo() says so.
+- `curve.find_slope_curve` and `curve.find_area_curve` point to `turn_into_slope_curve()` and `turn_into_area_curve()`;
+  `formula.turn_into_slope_formula` and `turn_into_area_formula` point to `find_slope_formula()` and
+  `find_area_formula()`.
+- `numbers.turn_into_log_odds()` is the new name of `take_log_odds()`, so it pairs with `turn_into_chances()`;
+  `take_log_odds` still works.
+
 ### Fixed: faults found by the re-measure (2026-12-02)
 - `sdata.table({"date": a_one_column_table, ...})` uses that table's column; the cells were `{'date': ...}`. A table with several columns stops and shows `get_column(...)`.
 - `use_scale_x("square root")` on an axis of words names its own word in the message, not the log scale.

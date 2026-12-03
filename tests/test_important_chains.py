@@ -336,7 +336,7 @@ def test_fit_a_model_then_read_its_effects_and_p_values(name, engine):
     # one row per term, as statsmodels params; the fit measures come from show="how well it fits" (2026-12-01)
     measures = frame(start(name, engine).explain(y, using=xs, show="how well it fits"))
     assert sorted(got["term"]) == sorted(terms)  # the same terms (statsmodels lists group columns first)
-    assert got["effect"].tolist() == pytest.approx([fit.params[terms[t]] for t in got["term"]])
+    assert got["estimate"].tolist() == pytest.approx([fit.params[terms[t]] for t in got["term"]])
     assert got["standard error"].tolist() == pytest.approx([fit.bse[terms[t]] for t in got["term"]])
     assert got["p-value"].tolist() == pytest.approx([fit.pvalues[terms[t]] for t in got["term"]], rel=1e-6)
     assert measures["measure"].tolist() == FIT_ROWS_LEAST_SQUARES

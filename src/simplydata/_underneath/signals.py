@@ -516,7 +516,7 @@ ENTRIES += [
         word="sdata.frequency_filter",
         ours="""
             system = sdata.frequency_filter(keep_below=10, time_step=0.005)
-            system.table()
+            system.turn_into_table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
@@ -530,7 +530,7 @@ ENTRIES += [
         tolerance=1e-9,
         choices=("the filter of add_filtered_column(keep_below=10): Butterworth, steepness 4, as second-order "
                  "sections.",
-                 "its formula in z comes from the sections (sos2tf), highest power first (system.table() shows it).",),
+                 "its formula in z comes from the sections (sos2tf), highest power first (system.turn_into_table() shows it).",),
         also="The System runs the sections themselves (sosfilt, sosfreqz), which is more exact than the formula. "
              "simplydata also prints the formula, the poles and the R call that makes the same filter.",
     ),
@@ -721,7 +721,7 @@ ENTRIES += [
         word="sdata.system",
         ours="""
             system = sdata.system("2 / (2*s**2 + 4*s + 10)")
-            system.table()
+            system.turn_into_table()
         """,
         code={"SciPy": """
             import pandas as pd
@@ -739,16 +739,16 @@ ENTRIES += [
              "numerator=, denominator=, poles=, zeros= and a=, b=, c=, d= are the other ways in. " + SYSTEM_ALSO,
     ),
     Entry(
-        word="system.step_response",
+        word="system.find_step_response",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            system.step_response(until=10)
+            system.find_step_response(until=10)
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
             lti = signal.lti([1], [1, 2, 5])
-            # step_response(until=10)
+            # find_step_response(until=10)
             t, y = signal.step(lti, T=np.linspace(0, 10, 200))   # (1)
             pd.DataFrame({"time": t, "output": y})
         """},
@@ -759,16 +759,16 @@ ENTRIES += [
              "step_info on these times, with simplydata[systems]).",
     ),
     Entry(
-        word="system.impulse_response",
+        word="system.find_impulse_response",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            system.impulse_response(until=10)
+            system.find_impulse_response(until=10)
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
             lti = signal.lti([1], [1, 2, 5])
-            # impulse_response(until=10)
+            # find_impulse_response(until=10)
             t, y = signal.impulse(lti, T=np.linspace(0, 10, 200))   # (1)
             pd.DataFrame({"time": t, "output": y})
         """},
@@ -778,10 +778,10 @@ ENTRIES += [
         also="simplydata also says where the output is biggest and where it ends.",
     ),
     Entry(
-        word="system.response_to",
+        word="system.find_response_to",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            system.response_to(sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400))
+            system.find_response_to(sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400))
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
@@ -789,7 +789,7 @@ ENTRIES += [
             lti = signal.lti([1], [1, 2, 5])
             t = np.arange(400) * 0.05                     # (1)
             u = signal.square(2 * np.pi * 0.2 * t)
-            # response_to(the square wave)
+            # find_response_to(the square wave)
             y = signal.lsim(lti, u, t, interp=False)[1]   # (2)
             pd.DataFrame({"time": t, "input": u, "output": y})
         """},
@@ -801,16 +801,16 @@ ENTRIES += [
         also="simplydata also says where the output ends and its biggest size.",
     ),
     Entry(
-        word="system.frequency_response",
+        word="system.find_frequency_response",
         ours="""
             system = sdata.system("1 / (s + 1)**3")
-            system.frequency_response(between=[0.1, 100])
+            system.find_frequency_response(between=[0.1, 100])
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
             lti = signal.lti([1], [1, 3, 3, 1])
-            # frequency_response(between=[0.1, 100])
+            # find_frequency_response(between=[0.1, 100])
             w, h = signal.freqresp(lti, w=np.logspace(-1, 2, 200))     # (1)
             pd.DataFrame({"frequency": w, "gain": np.abs(h), "gain (decibels)": 20 * np.log10(np.abs(h)),
                           "phase (degrees)": np.degrees(np.unwrap(np.angle(h)))})   # (2)
@@ -823,15 +823,15 @@ ENTRIES += [
              "simplydata[systems]).",
     ),
     Entry(
-        word="system.poles",
+        word="system.find_poles",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            system.poles()
+            system.find_poles()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
-            # poles()
+            # find_poles()
             p = signal.lti([1], [1, 2, 5]).poles
             pd.DataFrame({"real part": p.real, "imaginary part": p.imag, "distance from 0": np.abs(p),
                           "damping ratio": -p.real / np.abs(p),       # (1)
@@ -844,15 +844,15 @@ ENTRIES += [
         also="simplydata also lists the poles in a sentence.",
     ),
     Entry(
-        word="system.zeros",
+        word="system.find_zeros",
         ours="""
             system = sdata.system("(s + 1) / (s**2 + 2*s + 5)")
-            system.zeros()
+            system.find_zeros()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
-            # zeros()
+            # find_zeros()
             z = signal.lti([1, 1], [1, 2, 5]).zeros
             pd.DataFrame({"real part": z.real, "imaginary part": z.imag, "distance from 0": np.abs(z),
                           "damping ratio": -z.real / np.abs(z), "natural frequency": np.abs(z)})
@@ -862,15 +862,15 @@ ENTRIES += [
         also="The table has the columns of poles(). simplydata also lists the zeros in a sentence.",
     ),
     Entry(
-        word="system.is_stable",
+        word="system.check_if_stable",
         ours="""
             system = sdata.system("1 / (s**2 + 4)")
-            system.is_stable()
+            system.check_if_stable()
         """,
         code={"SciPy": """
             import numpy as np
             from scipy import signal
-            # is_stable()
+            # check_if_stable()
             bool(np.all(signal.lti([1], [1, 0, 4]).poles.real < -1e-12))   # (1)
         """},
         compare="value",
@@ -880,14 +880,14 @@ ENTRIES += [
         also="simplydata also says why a system is not stable.",
     ),
     Entry(
-        word="system.steady_gain",
+        word="system.find_steady_gain",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            system.steady_gain()
+            system.find_steady_gain()
         """,
         code={"NumPy": """
             import numpy as np
-            # steady_gain()
+            # find_steady_gain()
             np.polyval([1], 0) / np.polyval([1, 2, 5], 0)   # (1)
         """},
         compare="value",
@@ -897,16 +897,16 @@ ENTRIES += [
              "s = 0).",
     ),
     Entry(
-        word="system.in_steps",
+        word="system.turn_into_steps",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            in_steps = system.in_steps(time_step=0.1)
-            in_steps.table()
+            in_steps = system.turn_into_steps(time_step=0.1)
+            in_steps.turn_into_table()
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy import signal
-            # in_steps(time_step=0.1)
+            # turn_into_steps(time_step=0.1)
             num, den, _ = signal.cont2discrete(([1], [1, 2, 5]), 0.1, method="zoh")   # (1)
             pd.DataFrame({"power of z": [2, 1, 0], "numerator": num.ravel(), "denominator": den})
         """},
@@ -917,15 +917,15 @@ ENTRIES += [
              "prints the formula in z.",
     ),
     Entry(
-        word="system.then",
+        word="system.feed_into",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            joined = system.then(sdata.system("1 / s"))
-            joined.table()
+            joined = system.feed_into(sdata.system("1 / s"))
+            joined.turn_into_table()
         """,
         code={"NumPy": """
             import numpy as np, pandas as pd
-            # then(the system 1 / s)
+            # feed_into(the system 1 / s)
             num = np.polymul([1], [1])                # (1)
             den = np.polymul([1, 2, 5], [1, 0])
             pd.DataFrame({"power of s": [3, 2, 1, 0], "numerator": [0, 0, 0, *num], "denominator": den})
@@ -940,7 +940,7 @@ ENTRIES += [
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
             joined = system.add(sdata.system("1 / (s + 3)"))
-            joined.table()
+            joined.turn_into_table()
         """,
         code={"NumPy": """
             import numpy as np, pandas as pd
@@ -955,15 +955,15 @@ ENTRIES += [
         also="simplydata also prints the joined formula.",
     ),
     Entry(
-        word="system.with_feedback",
+        word="system.add_feedback",
         ours="""
             system = sdata.system("1 / (s**2 + 2*s + 5)")
-            loop = system.with_feedback()
-            loop.table()
+            loop = system.add_feedback()
+            loop.turn_into_table()
         """,
         code={"NumPy": """
             import numpy as np, pandas as pd
-            # with_feedback()
+            # add_feedback()
             g_num, g_den = [1], [1, 2, 5]
             h_num, h_den = [1], [1]                   # the feedback path: the output itself
             num = np.polymul(g_num, h_den)
@@ -977,16 +977,16 @@ ENTRIES += [
         also="through= puts another system in the feedback path. simplydata also prints the closed-loop formula.",
     ),
     Entry(
-        word="system.table",
+        word="system.turn_into_table",
         ours="""
             system = sdata.system("(s + 1) / (s**2 + 2*s + 5)")
-            system.table()
+            system.turn_into_table()
         """,
         code={"SciPy": """
             import numpy as np, pandas as pd
             from scipy import signal
             lti = signal.lti([1, 1], [1, 2, 5])
-            # table()
+            # turn_into_table()
             top = np.concatenate([np.zeros(len(lti.den) - len(lti.num)), lti.num])   # (1)
             pd.DataFrame({"power of s": [2, 1, 0], "numerator": top, "denominator": lti.den})
         """},
@@ -1268,16 +1268,16 @@ ENTRIES += [
              "sentence and gives the chart its paper look; that is left out here.",
     ),
     Entry(
-        word="system.chart",
+        word="system.draw_chart",
         ours="""
             system = sdata.system("1 / (s + 1)**3")
-            system.chart()
+            system.draw_chart()
         """,
         code={"matplotlib": """
             import numpy as np, matplotlib.pyplot as plt
             from scipy import signal
             lti = signal.lti([1], [1, 3, 3, 1])
-            # chart()
+            # draw_chart()
             w, h = signal.freqresp(lti, w=signal.findfreqs([1], [1, 3, 3, 1], 200))   # (1)
             fig, (top, bottom) = plt.subplots(2, 1, sharex=True)                  # (2)
             top.plot(w, 20 * np.log10(np.abs(h))); top.set_ylabel("gain (decibels)")

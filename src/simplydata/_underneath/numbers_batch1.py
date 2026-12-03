@@ -148,31 +148,31 @@ ENTRIES = [
         """, "The decimals go: 2.7 becomes 2 and -2.7 becomes -2 (towards 0)."),
     _e("nums.take_sin", """
             numbers = sdata.number_list([0, 30, 90])
-            numbers.take_sin(degrees=True)
+            numbers.take_sin(full_turn=360)
         """, """
             import numpy as np
             values = np.array([0, 30, 90])
-            # take_sin(degrees=True)
+            # take_sin(full_turn=360)
             np.sin(np.deg2rad(values))           # (1)
         """, "The sentence says which unit the angles were in.", tolerance=1e-15,
        choices=("angles are in radians unless degrees=True, as in NumPy, so the code is the same as NumPy's "
                 "(np.sin(values) without degrees=True).",)),
     _e("nums.take_cos", """
             numbers = sdata.number_list([0, 60, 90])
-            numbers.take_cos(degrees=True)
+            numbers.take_cos(full_turn=360)
         """, """
             import numpy as np
             values = np.array([0, 60, 90])
-            # take_cos(degrees=True)
+            # take_cos(full_turn=360)
             np.cos(np.deg2rad(values))
         """, "Angles are in radians unless degrees=True, as in NumPy.", tolerance=1e-15),
     _e("nums.take_tan", """
             numbers = sdata.number_list([0, 45, 60])
-            numbers.take_tan(degrees=True)
+            numbers.take_tan(full_turn=360)
         """, """
             import numpy as np
             values = np.array([0, 45, 60])
-            # take_tan(degrees=True)
+            # take_tan(full_turn=360)
             np.tan(np.deg2rad(values))
         """, "Angles are in radians unless degrees=True. At 90 degrees NumPy gives a very big number.",
        tolerance=1e-15),
