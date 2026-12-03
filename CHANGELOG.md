@@ -99,6 +99,24 @@ batch 2). Each result comes from statsmodels. Tests: tests/test_statsmodels_batc
   of 5 for `check_model_of("marks", using=["hours", "sleep"])` on the school table); the earlier rows are
   unchanged and come first.
 
+### Added: statsmodels batch 3, approved by Manish on 2026-12-03
+
+Time-series models (design_evidence_private/statsmodels_names_2026-12-02.md, batch 3). Each result comes from the
+package named: R forecast for the one-column forecast jobs (owner's judgement J6), statsmodels for the rest. Tests:
+tests/test_statsmodels_batch3.py.
+
+- `table.check_steady_over_time("signal", sorted_by="time", test_method="one break")`: the Zivot-Andrews test, an ADF
+  test that allows one jump (statsmodels `zivot_andrews`, regression "c", or "ct" with `around="straight line"`; the
+  printout says where the jump is; "zivot-andrews" accepted). `test_method="range"`: the range unit-root test
+  (statsmodels `range_unit_root_test`; `around="level"` only; "range unit root" accepted); `test_method="leybourne"`:
+  the Leybourne-McCabe test, a KPSS-type test that starts from "steady" (statsmodels `leybourne`). Each gives one row
+  in the columns of the ADF and KPSS rows, with no R. A p-value at the end of its table reads "below" or "above".
+- `table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")`: the slope
+  of the straight line in each window of rows (statsmodels `RollingOLS` with a constant; a window with an empty cell
+  gives an empty cell); `row_weights="volume"` weighs each row (statsmodels `RollingWLS`).
+  `table.add_running_column(..., show="slope")` gives the slope of the rows so far (statsmodels `RecursiveLS`; the
+  first rows, its diffuse start, stay empty).
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and

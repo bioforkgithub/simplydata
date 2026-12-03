@@ -4577,6 +4577,21 @@ _STATSMODELS_BATCH_2_TABLE = [
      "recursive_olsresiduals"),
 ]
 
+# statsmodels batch 3 (approved by Manish 2026-12-03): time-series models
+_STATSMODELS_BATCH_3_TABLE = [
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="one break") runs the Zivot-Andrews test, '
+     "an ADF test that allows one jump (statsmodels zivot_andrews, as R urca::ur.za())", "zivot_andrews ur.za"),
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="range") runs the range unit-root test '
+     "(statsmodels range_unit_root_test)", "range_unit_root_test"),
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne") runs the Leybourne-McCabe '
+     "test (statsmodels leybourne)", "leybourne"),
+    ('table.add_rolling_column("beta", from_column="signal", with_column="vibration", window=50, show="slope") gives '
+     'the slope in each window of rows (statsmodels RollingOLS); row_weights="w" weighs the rows (RollingWLS)',
+     "RollingOLS RollingWLS"),
+    ('table.add_running_column("beta", from_column="signal", with_column="vibration", show="slope") gives the slope '
+     "of the rows so far (statsmodels RecursiveLS)", "RecursiveLS"),
+]
+
 _STATSMODELS_STATS = [
     ('table.compare_shape_to("marks", "normal", test_method="jarque-bera")', "jarque_bera"),
 ]
@@ -4792,7 +4807,8 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
-                               + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE),
+                               + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
+                               + _STATSMODELS_BATCH_3_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),

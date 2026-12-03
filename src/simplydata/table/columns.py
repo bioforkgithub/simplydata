@@ -925,6 +925,52 @@ def _roll_with_pandas(frame, keys, columns, kind, window, offset, order, show, c
     return out
 
 
+def _slope_with_statsmodels(frame, keys, columns, window, weights=None):
+    """show="slope" (statsmodels batch 3, approved by Manish 2026-12-03, 3.7): the slope of columns[0] on columns[1]
+    with a constant, group by group, the frame being in calculation order. window= a whole number: statsmodels
+    RollingOLS(y, add_constant(x), window) (RollingWLS(weights=) with row_weights=) on each stretch of filled rows,
+    so a window with an empty cell gives an empty cell, as the other rolling summaries; window=None (add_running_column): statsmodels
+    RecursiveLS(y, add_constant(x)) on the filled rows so far, its recursive_coefficients.filtered, from the first row
+    statsmodels itself reports (nobs_diffuse: before it the slope rests on its diffuse start)."""
+    import numpy as np
+    import statsmodels.api as sm
+    from statsmodels.regression.rolling import RollingOLS, RollingWLS
+
+    positions = list(frame.groupby(keys, sort=False, dropna=False).indices.values()) if keys else [np.arange(len(frame))]
+    out = np.full(len(frame), np.nan)
+    for rows in positions:
+        part = frame.iloc[rows]
+        y = part[columns[0]].to_numpy(dtype=float, na_value=np.nan)
+        x = part[columns[1]].to_numpy(dtype=float, na_value=np.nan)
+        filled = ~(np.isnan(y) | np.isnan(x))
+        if window is not None:
+            w = None if weights is None else part[weights].to_numpy(dtype=float, na_value=np.nan)
+            if w is not None:
+                filled &= ~np.isnan(w)
+            # each stretch of filled rows on its own, so no window holds an empty cell (statsmodels' missing="skip"
+            # leaves the oldest row of a window out of its check)
+            edges = np.flatnonzero(np.diff(np.concatenate([[0], filled.astype(int), [0]])))
+            for start, stop in zip(edges[::2], edges[1::2]):
+                if stop - start < window:
+                    continue
+                X = sm.add_constant(x[start:stop], has_constant="add")
+                if w is None:
+                    fit = RollingOLS(y[start:stop], X, window=window).fit()
+                else:
+                    fit = RollingWLS(y[start:stop], X, window=window, weights=w[start:stop]).fit()
+                out[np.asarray(rows)[start:stop]] = np.asarray(fit.params)[:, 1]
+            continue
+        if filled.sum() < 2:
+            continue
+        X = sm.add_constant(x[filled], has_constant="add")
+        fit = sm.RecursiveLS(y[filled], X).fit()
+        slopes = np.asarray(fit.recursive_coefficients.filtered[1], dtype=float)
+        slopes[: int(fit.nobs_diffuse)] = np.nan
+        where = np.asarray(rows)[filled]
+        out[where] = slopes
+    return out
+
+
 def _cells_word(n):
     return f"{n} cell" if n == 1 else f"{n} cells"
 
@@ -1030,13 +1076,15 @@ ROLLING_SHOWS = ("average", "total", "median", "smallest", "biggest", "standard 
                  "kurtosis", "percentile", "count", "correlation", "covariance",
                  # batch 30 (approved by Manish 2026-11-28): pandas rolling().sem(), nunique(), rank(), first(), last()
                  # (Polars rolling_rank, rolling_rank_by); one list for running and rolling (add_running_column)
-                 "standard error", "count of different values", "rank", "first", "last")
+                 "standard error", "count of different values", "rank", "first", "last",
+                 # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7): statsmodels RollingOLS / RecursiveLS
+                 "slope")
 ROLLING_PANDAS = {"average": "mean", "total": "sum", "median": "median", "smallest": "min", "biggest": "max",
                   "standard deviation": "std", "variance": "var", "skewness": "skew", "kurtosis": "kurt",
                   "count": "count", "standard error": "sem", "count of different values": "nunique", "rank": "rank",
                   "first": "first", "last": "last"}
 ROLLING_LEAST = {"standard deviation": 2, "variance": 2, "skewness": 3, "kurtosis": 4, "correlation": 2,
-                 "covariance": 2, "standard error": 2}
+                 "covariance": 2, "standard error": 2, "slope": 2}
 
 
 class _DefaultText(str):
@@ -2618,7 +2666,7 @@ class ColumnWords:
                            centre=False, percent=None, center=None, with_column=None, by_running=None,
                            window_shape=None,
                            weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
-                           start_from_first_value=True, empty_cells="keep") -> _Same:
+                           start_from_first_value=True, empty_cells="keep", row_weights=None) -> _Same:
         """Add a rolling (moving) summary: for each row, the average of this row and the rows just before it.
 
         window= is how many rows go into each summary (this row and the window - 1 rows
@@ -2664,6 +2712,11 @@ class ColumnWords:
                                    show="standard deviation", sorted_by="date")
         needs_at_least=3 gives an answer once a window holds 3 filled values (pandas min_periods, Polars min_samples);
         without it a window of rows must be full, and a window of time or exponential weights needs one value.
+        show="slope" (with from_column= and with_column=) gives the slope of the straight line of from_column on
+        with_column in each window of rows, how much from_column changes for one more of with_column, as fit_line
+        (statsmodels RollingOLS with a constant; a window with an empty cell gives an empty cell); row_weights="w"
+        lets each row count as much as its weight in the column "w" (statsmodels RollingWLS, precision weights):
+          table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")
         """
         from .windows_groups import (check_needs_at_least, check_time_half_life, read_exponential, read_window_shape,
                                      window_function)
@@ -2707,10 +2760,23 @@ class ColumnWords:
                                       f'  table.add_rolling_column("{name}", from_column="{from_column}", window={window!r}, '
                                       f"by_running={own})")
             self._check_choice(step, "show", show, ROLLING_SHOWS)
-        pair = show in ("correlation", "covariance")
+        pair = show in ("correlation", "covariance", "slope")
+        if row_weights is not None and show != "slope":
+            raise SimplydataError('row_weights= goes with show="slope" (each row counts as much as its weight, statsmodels '
+                                  'RollingWLS); a window weighted high in the middle is window_shape="hann", and '
+                                  'weights="exponential" weighs the rows so far.')
+        if show == "slope":  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7)
+            given = [f"{o}=" for o, v in (("centre", centre), ("percent", percent), ("by_running", by_running),
+                                          ("window_shape", window_shape), ("weights", weights),
+                                          ("needs_at_least", needs_at_least)) if v not in (None, False)]
+            if given:
+                raise SimplydataError(f'show="slope" fits a straight line in each window of rows (statsmodels RollingOLS); '
+                                      f"leave out {', '.join(given)}.")
+            if isinstance(window, str) or not _whole_number(window) or window < 2:
+                raise SimplydataError('show="slope" needs window= a whole number of rows, at least 2, such as window=60.')
         if with_column is not None:  # families for 100 %, batches 1-2: from_column="temp", with_column="oxygen"
             if not pair:
-                raise SimplydataError('with_column= goes with show="correlation" or show="covariance".')
+                raise SimplydataError('with_column= goes with show="correlation", "covariance" or "slope".')
             if not isinstance(from_column, str) or not isinstance(with_column, str):
                 raise SimplydataError('from_column= and with_column= are one column name each, such as '
                                       'from_column="temperature", with_column="rain".')
@@ -2797,7 +2863,16 @@ class ColumnWords:
         simple = (kind == "rows" and not centre and least is None and function is None and shape is None
                   and show in ("average", "total", "median", "smallest", "biggest", "standard deviation"))
 
+        if row_weights is not None:
+            if not isinstance(row_weights, str):
+                raise SimplydataError('row_weights= is the name of a column of weights, such as row_weights="volume".')
+            self._need_columns(row_weights)
+            self._need_numbers(row_weights, step=step)
+
         def make(frame, over):
+            if show == "slope":
+                values = _slope_with_statsmodels(frame.to_pandas(), keys, columns, window, row_weights)
+                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
             if polars_time is not None:  # Polars ewm_sum_by on both engines: weights by time
                 import polars as pl
 
@@ -2852,6 +2927,8 @@ class ColumnWords:
 
         group, how = self._order_words(keys, order)
         what = (f"{fname.replace('()', '')}(values) of {from_column}" if function is not None else
+                f"slope of {columns[0]} on {columns[1]} (statsmodels Rolling{'WLS' if row_weights else 'OLS'}, with "
+                f"a constant{', each row weighted by ' + row_weights if row_weights else ''})" if show == "slope" else
                 f"{show} of {columns[0]} and {columns[1]}" if pair else
                 f"{_ordinal(percent)} percentile of {from_column}" if show == "percentile" else
                 f"number of readings of {from_column}" if show == "count" else
