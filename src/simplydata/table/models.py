@@ -2184,7 +2184,9 @@ class ModelWords:
         with effects="for the whole population" is GEE with classes inside schools (statsmodels
         Nested). outcome="ordered groups" with grouped_by= and effects="for the whole population" is
         ordinal GEE (statsmodels OrdinalGEE): within_groups="alike" one odds ratio for every pair of
-        rows in a group (GlobalOddsRatio), "independent" OrdinalIndependence.
+        rows in a group (GlobalOddsRatio), "independent" OrdinalIndependence. interval=90 sets the
+        level of the Wald intervals of the ordered groups, with or without GEE (statsmodels
+        OrderedModel and GEEResults conf_int(alpha=)); the cut-points stay log-odds.
         curve_for="hours" lets "hours" follow a curve instead of a straight line (a generalised
         additive model with a smooth term s(hours), R mgcv::gam(marks ~ s(hours) + ..., method =
         "REML")). robust_errors=True (experts) gives robust standard errors (sandwich, HC3, as R
@@ -2601,25 +2603,26 @@ class ModelWords:
             if grouped_by is not None and outcome in ("ordered groups", "groups") and empty_cells == "leave out":
                 # statsmodels batch 7 (approved by Manish 2026-12-03, 7.4): ordinal GEE
                 self._check_ordinal_gee(column, using, outcome, grouped_by, inner, grouping, in_order)
-                _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f'outcome="{outcome}" with GEE'))
                 keep = ~np.any([missing[nm] for nm in names], axis=0)
                 _skipped_note(int((~keep).sum()), names)
                 model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
                 model["groups"] = np.array([_label(g) for g in raw[grouped_by][keep]], dtype=object)
                 if len(set(model["groups"].tolist())) < 2:
                     raise SimplydataError(f'grouped_by="{grouped_by}" needs at least 2 groups.')
-                model.update(gee=grouping["corr"], grouped_by=grouped_by)
+                # interval= (owner's follow-ups 2026-12-03): statsmodels GEEResults.conf_int(alpha=), Wald at that level
+                model.update(gee=grouping["corr"], grouped_by=grouped_by, level=level)
                 from .models_more import explain_more
 
                 return explain_more(self, step, column, outcome, pieces, model)
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
                                       "yet.")
-            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f'outcome="{outcome}"'))
+            if outcome != "ordered groups":  # ordered groups: statsmodels OrderedModel conf_int(alpha=) (follow-ups)
+                _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f'outcome="{outcome}"'))
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             _skipped_note(int((~keep).sum()), names)
             return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, in_order,
-                                      options)
+                                      options, level)
         if in_order is not None:
             raise SimplydataError('in_order= gives the order of the groups for outcome="ordered groups".')
         if empty_cells == "multiple imputation":
@@ -3546,11 +3549,13 @@ class ModelWords:
             raise SimplydataError('grouped_by= works with outcome="numbers", "yes or no" or "counts".')
 
     def _explain_more(self, step, column, outcome, terms, pieces, variables, raw, kinds, keep, in_order,
-                      options=None):
-        """Ordered groups, groups, shares, the zero-inflated and two-step counts (table/models_more.py)."""
+                      options=None, level=95):
+        """Ordered groups, groups, shares, the zero-inflated and two-step counts (table/models_more.py). level= is
+        interval= (taken by the ordered groups only)."""
         from .models_more import explain_more
 
         model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
+        model["level"] = level
         model["family"] = (options or {}).get("family")
         zero = (options or {}).get("zero_part_using")
         if zero is not None:

@@ -217,13 +217,14 @@ def _who(model, j):
 NONE = "it truly made no difference"  # the p-value clause of each term (W2)
 
 
-def _sentence(model, j, b, se, thing):
+def _sentence(model, j, b, se, thing, level=95):
     from scipy import stats
 
     p = float(2 * stats.norm.sf(abs(b / se))) if se > 0 else math.nan
-    ratio, low, high = _exp(b), _exp(b - Z95 * se), _exp(b + Z95 * se)
+    q = Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
+    ratio, low, high = _exp(b), _exp(b - q * se), _exp(b + q * se)
     who, numeric = _who(model, j)
-    interval = f"95 % CI {_num(low)} to {_num(high)}"
+    interval = f"{level:g} % CI {_num(low)} to {_num(high)}"
     if numeric:
         text = f"  {who} multiplies {thing} by {_num(ratio)} ({interval}); {_p_clause(p, NONE)}."
     elif numeric is False:
@@ -266,17 +267,19 @@ def explain_more(words, step, column, outcome, pieces, model):
         se = np.sqrt(np.diag(fit["cov"]))
         groups = model["groups_of_outcome"]
         thing = f'the odds of a higher "{column}"'
+        level = model.get("level", 95)  # interval= (follow-ups 2026-12-03): statsmodels OrderedModel conf_int(alpha=)
         print(f'Explaining "{column}" ({" < ".join(groups)}) from {variables} ({n} rows). Each odds ratio below '
               "holds the other columns fixed:")
         for j in range(1, len(model["labels"])):
-            print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing)[0])
+            print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing, level)[0])
         cuts = ", ".join(f"{a} | {b} {_num(c)}" for a, b, c in zip(groups[:-1], groups[1:], fit["cuts"]))
         print(f"Cut-points between the groups (log-odds, when every number column is 0): {cuts}.")
         print(f"Method: proportional-odds (ordered logistic) regression, as R MASS::polr({formula}) (statsmodels "
               "OrderedModel): one odds ratio per column for being in a higher group, the same at every cut-point. "
-              "Wald 95 % intervals and z-tests.")
+              f"Wald {level:g} % intervals and z-tests" + (" (statsmodels conf_int(alpha=), as R confint.default(level "
+                                                           "=))." if level != 95 else "."))
         print(fit_line(fit, "mcfadden"))
-        rows = _rows(model, fit["beta"], se, "odds ratio", 1, {})
+        rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
         for (a, b), c in zip(zip(groups[:-1], groups[1:]), fit["cuts"]):
             rows.append({"term": f"cut-point {a} | {b}", "log odds ratio": float(c)})
     elif outcome == "groups":
@@ -340,10 +343,11 @@ def _explain_ordered_gee(model, column, formula, variables):
                                                                 within_groups="independent")) from None
     se = np.sqrt(np.diag(fit["cov"]))
     thing = f'the odds of a higher "{column}"'
+    level = model.get("level", 95)  # interval= (follow-ups 2026-12-03): statsmodels GEEResults.conf_int(alpha=)
     print(f'Explaining "{column}" ({" < ".join(names)}) from {variables} ({n} rows in {count} groups of '
           f'"{grouped_by}"). Each odds ratio below is for the whole population and holds the other columns fixed:')
     for j in range(1, len(model["labels"])):
-        print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing)[0])
+        print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing, level)[0])
     cuts = ", ".join(f"{a} | {b} {_num(c)}" for a, b, c in zip(names[:-1], names[1:], fit["cuts"]))
     print(f"Cut-points between the groups (log-odds, when every number column is 0): {cuts}. statsmodels gives them "
           f"as the intercepts of the chance of a group above each cut-point, with the other sign.")
@@ -357,13 +361,14 @@ def _explain_ordered_gee(model, column, formula, variables):
         how = "OrdinalIndependence, rows treated as independent"
     print(f"Method: ordinal GEE for effects for the whole population (statsmodels OrdinalGEE, cov_struct={how}): "
           "one odds ratio per column for being in a higher group, the same at every cut-point, as R MASS::polr("
-          f"{formula}). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.")
+          f"{formula}). Robust (sandwich) standard errors, Wald {level:g} % intervals and z-tests"
+          + (" (statsmodels conf_int(alpha=))." if level != 95 else "."))
     if count < 20:
         print(f"Note: only {count} groups; robust standard errors need many groups (at least 20 or so) and may be too "
               "small with fewer.")
     if fit["trouble"]:
         print("Note: statsmodels warned that the fit did not settle fully; check the results.")
-    rows = _rows(model, fit["beta"], se, "odds ratio", 1, {})
+    rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
     for (a, b), c in zip(zip(names[:-1], names[1:]), fit["cuts"]):
         rows.append({"term": f"cut-point {a} | {b}", "log odds ratio": float(c)})
     return rows
