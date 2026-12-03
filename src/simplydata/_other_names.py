@@ -4583,6 +4583,27 @@ _STATSMODELS_BATCH_6_TABLE = [
      "of the spreads (statsmodels equivalence_scale_oneway)", "equivalence_scale_oneway"),
 ]
 
+# statsmodels batch 7 (approved by Manish 2026-12-03): GEE working correlations and ordinal GEE
+_GEE = 'grouped_by="school", effects="for the whole population"'
+_AGREE = '["strongly disagree", "disagree", "neutral", "agree", "strongly agree"]'
+_STATSMODELS_BATCH_7_TABLE = [
+    (f'table.explain("marks", using=["hours"], {_GEE}, within_groups="each pair its own") gives each pair of '
+     "positions in a group its own correlation, the rows of each group in table order (statsmodels GEE with "
+     'cov_struct=Unstructured() and time= the position of each row in its group); "unstructured" works too',
+     "Unstructured"),
+    (f'table.explain("marks", using=["hours"], {_GEE}, within_groups="by gap in time", rows_back=2) gives one '
+     "correlation for each gap between rows of a group, up to 2 rows apart (statsmodels GEE with "
+     'cov_struct=Stationary(max_lag=2, grid=True)); "stationary" works too', "Stationary"),
+    ('table.explain("marks", using=["hours"], grouped_by=["school", "class"], effects="for the whole population") '
+     "is GEE with classes inside schools (statsmodels GEE with cov_struct=Nested() and dep_data= the class)",
+     "Nested"),
+    (f'table.explain("teaching", using=["workload"], outcome="ordered groups", in_order={_AGREE}, '
+     'grouped_by="programme", effects="for the whole population") is ordinal GEE (statsmodels OrdinalGEE): '
+     'within_groups="alike" (the default) one odds ratio for every pair of rows in a group (GlobalOddsRatio), '
+     '"independent" OrdinalIndependence',
+     "OrdinalGEE ordinal_gee GlobalOddsRatio OrdinalIndependence CategoricalCovStruct"),
+]
+
 # statsmodels batch 5 (approved by Manish 2026-12-03): robust, multivariate and kernel methods
 _STATSMODELS_BATCH_5_TABLE = [
     ('table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True) gives a '
@@ -4817,6 +4838,24 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "tests whether forecasts get the direction of change right"),
     ("ArmaProcess", "sm.tsa.ArmaProcess(ar=[1, -0.5], ma=[1]).generate_sample(nsample=100)",
      "an ARMA process, its properties and simulated values"),
+    # statsmodels batch 7 (J16, approved by Manish 2026-12-03): the Equivalence structure needs classes of pairs the
+    # user makes, so it stays with statsmodels
+    ("Equivalence", 'sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"], '
+                    'cov_struct=sm.cov_struct.Equivalence(labels=df["class"].values)).fit()',
+     "GEE whose rows share a correlation by classes of pairs you define (here, by the classes of the two pupils); "
+     'the word table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population") has '
+     'the ready-made structures, within_groups="alike", "in time order", "independent", "each pair its own" and "by '
+     'gap in time" (statsmodels batch 7)'),
+    # statsmodels batch 7, 7.4 (coordinator's check 2026-12-03): NominalGEE is not given; its standard errors are wrong
+    ("NominalGEE nominal_gee NominalIndependence",
+     'sm.NominalGEE(df["class"].astype("category").cat.codes, sm.add_constant(df[["hours"]]), '
+     'groups=df["school"]).fit()',
+     "GEE for groups without an order. simplydata does not give it: statsmodels 0.15 NominalGEE leaves the links "
+     "between the groups out of the derivative it solves (mean_deriv), so its estimates are not the multinomial ones "
+     "even with NominalIndependence, and its robust standard errors come out too small (on R geepack's koch data "
+     "less than half the right size). For groups with an order, the word is table.explain(..., outcome=\"ordered "
+     'groups", grouped_by=, effects="for the whole population") (statsmodels OrdinalGEE); without grouped_by=, '
+     'outcome="groups" (statsmodels MNLogit)'),
     ("arma_generate_sample", "sm.tsa.arma_generate_sample(ar=[1, -0.5], ma=[1], nsample=100)",
      "simulated values of an ARMA process"),
     ("DynamicFactor", 'sm.tsa.DynamicFactor(df[["a", "b", "c"]], k_factors=1, factor_order=1).fit()',
@@ -4944,7 +4983,8 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
                                + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
                                + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE
-                               + _STATSMODELS_BATCH_5_TABLE + _STATSMODELS_BATCH_6_TABLE),
+                               + _STATSMODELS_BATCH_5_TABLE + _STATSMODELS_BATCH_6_TABLE
+                               + _STATSMODELS_BATCH_7_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
                                + _REFLEX_NAMES_CHART),

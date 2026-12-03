@@ -67,9 +67,16 @@ OPTION_POINTERS = {
     "re_formula": [(("explain",), ("own_slope_for",), 'own_slope_for="hour": each group gets its own slope for hour '
                                                       '(statsmodels re_formula="~hour")')],
     "corstr": [(("explain",), ("within_groups",), 'within_groups="alike" (exchangeable, the default), "in time order" '
-                                                  '(ar1) or "independent", with effects="for the whole population"')],
+                                                  '(ar1), "independent" or "each pair its own" (unstructured), with '
+                                                  'effects="for the whole population"')],
     "cov_struct": [(("explain",), ("within_groups",), 'within_groups="alike" (Exchangeable, the default), '
-                                                      '"in time order" (Autoregressive) or "independent"')],
+                                                      '"in time order" (Autoregressive), "independent", "each pair its '
+                                                      'own" (Unstructured) or "by gap in time" (Stationary, '
+                                                      'rows_back= its max_lag); grouped_by=["school", "class"] for '
+                                                      'Nested')],
+    # statsmodels batch 7 (approved by Manish 2026-12-03, 7.2): Stationary(max_lag=) is rows_back=
+    "max_lag": [(("explain",), ("rows_back",), 'rows_back=2 with within_groups="by gap in time" (statsmodels '
+                                               'Stationary(max_lag=2): each gap up to 2 rows its own correlation)')],
     "correlation": [(("explain",), ("within_groups",),
                      'within_groups="in time order" with effects="for the whole population" for rows alike in time '
                      "order (nlme corAR1 is not offered for mixed models)")],
