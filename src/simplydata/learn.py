@@ -99,7 +99,8 @@ GROUPS = [
                     "show_colour_bar", "hide_counts_on_colour_bar"]),
     ("3D charts", ["draw_lines_3d", "label_z", "set_range_z", "put_ticks_z", "look_from",
                    # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
-                   "draw_contour_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_flow_arrows_3d", "use_log_scale_z"]),
+                   "draw_contour_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_flow_arrows_3d", "use_log_scale_z",
+                   "use_scale_z"]),  # pilot fixes (standing approval, 2026-12-03)
     ("Describing a chart", ["say_what_it_shows"]),
     # charts phase, batch 3 (approved by Manish 2026-11-25)
     ("Web pages", ["show_in_web_page", "show_when_pointing", "add_range_bar_x"]),
@@ -2344,6 +2345,8 @@ HELP_EXAMPLES.update({
                                       'part_y="v", part_z="w")', 'chart.save("draw_flow_arrows_3d.png")']),
     "use_log_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()',
                            "use_log_scale_z"),
+    "use_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()\n'
+                       'chart.use_scale_z("even")', "use_scale_z"),
     "draw_triangles_between_points": _ex("stations", 'chart.draw_triangles_between_points(x="east", y="north")',
                                          "draw_triangles_between_points"),
     "draw_flow_bands": "\n".join(["import simplydata as sdata",

@@ -234,3 +234,35 @@ def test_get_cell_where_needs_a_written_condition_and_a_column():
         table.get_cell_where("city", column="temperature")
     with pytest.raises(SimplydataError, match="column="):
         table.get_cell_where('city == "Frostby" and month == "Mar"')
+
+
+# ---------------------------------------------------------------- 6. use_scale_z: the z-axis sibling of use_scale_x/y
+def _dots_3d():
+    return sdata.chart(sdata.get_example("marks")).draw_dots_3d(x="hours", y="height", z="marks")
+
+
+@pytest.mark.parametrize("value", ["even", "linear"])
+def test_use_scale_z_even_goes_back_from_a_log_scale(value, capsys):
+    ax = _dots_3d().use_log_scale_z().use_scale_z(value)._render().axes[0]
+    assert ax.get_zscale() == "linear"  # matplotlib's name for it
+    if value == "linear":
+        assert '"even"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value, matplotlib_name", [("square root", "function"), ("logit", "logit"),
+                                                    ("asinh", "asinh")])
+def test_use_scale_z_takes_the_other_scales_of_its_siblings(value, matplotlib_name):
+    data = sdata.table({"x": [1.0, 2.0, 3.0], "y": [2.0, 1.0, 3.0], "share": [0.2, 0.5, 0.9]})
+    chart = sdata.chart(data).draw_dots_3d(x="x", y="y", z="share").use_scale_z(value)
+    assert chart._render().axes[0].get_zscale() == matplotlib_name  # Axes3D.set_zscale
+
+
+def test_use_log_scale_z_after_use_scale_z_keeps_one_scale():
+    ax = _dots_3d().use_scale_z("square root").use_log_scale_z()._render().axes[0]
+    assert ax.get_zscale() == "log"
+
+
+def test_use_scale_z_on_a_flat_chart_says_it_needs_3d():
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
+    with pytest.raises(SimplydataError, match="3D"):  # said at the word, as use_log_scale_z
+        chart.use_scale_z("square root")

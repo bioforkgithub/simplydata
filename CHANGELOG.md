@@ -25,6 +25,15 @@ Tests: tests/test_pilot_fixes.py.
   saved file holds the names. join_with matches such a column with plain text; a value that is not one of the names
   (replace_values_in, fill_empty_cells_in, or a join key) stops with the way out: table.turn_into_text("weekday").
 
+### Added: pilot names (standing approval, Manish 2026-12-03; naming research in design_evidence_private)
+
+- `table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")`: one cell picked by a
+  written condition, the sibling of get_cell_at (pandas `df.loc[mask, "temperature"].item()`, Polars
+  `df.filter(...).item(0, "temperature")`). When no row or several rows meet the condition it stops, says how many,
+  and gives the code for all of them: `table.keep_rows_where(...).get_column("temperature")`.
+- `chart.use_scale_z("even")`: the z-axis sibling of use_scale_x and use_scale_y on 3D charts, with the same scales
+  ("even" takes back use_log_scale_z; "square root", "logit", "asinh"; matplotlib Axes3D.set_zscale).
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
