@@ -272,15 +272,20 @@ def test_ztest_points_to_the_test_with_the_sample_standard_deviation(capsys):
     assert eval(handed, {"statsmodels": statsmodels, "df": df}) == pytest.approx((statistic, p))  # noqa: S307
 
 
-def test_proportions_ztest_points_to_the_exact_test_and_hands_the_z_test_over(capsys):
+# statsmodels batch 6 (approved by Manish 2026-12-03, 6.1): the z-test is now a word, p_value_by="formula" (the
+# variance at the percent tested, as R prop.test(correct = FALSE)); statsmodels' own default (the variance at the
+# data's percent) stays a hand-over
+def test_proportions_ztest_points_to_the_z_test_and_hands_statsmodels_default_over(capsys):
     text = said("proportions_ztest", capsys)
-    assert "exact binomial test" in text and "proportions_ztest(count=78, nobs=180, value=0.5)" in text, text
-    from statsmodels.stats.proportion import binom_test, proportions_ztest
+    assert 'p_value_by="formula"' in text and "exact binomial test" in text, text
+    assert "proportions_ztest(count=78, nobs=180, value=0.5)" in text, text
+    from statsmodels.stats.proportion import proportions_ztest
 
     df = school_frame()
     assert ((df.passed == "yes").sum(), len(df)) == (78, 180)  # the counts the hand-over writes
     result, _ = run(calls(pointer("table", "proportions_ztest"))[0], sdata.get_example("school"))
-    assert frame(result).iloc[0]["p-value"] == pytest.approx(binom_test(78, 180, 0.5), rel=1e-9)
+    assert frame(result).iloc[0]["p-value"] == pytest.approx(
+        float(proportions_ztest(78, 180, value=0.5, prop_var=0.5)[1]), rel=1e-12)
     groups = df.groupby("breakfast").passed.agg(lambda s: ((s == "yes").sum(), len(s)))
     assert (groups["yes"], groups["no"]) == ((53, 115), (25, 65))  # the two groups the hand-over writes
     assert proportions_ztest(count=78, nobs=180, value=0.5)[1] == pytest.approx(0.0710792964, rel=1e-8)
@@ -288,14 +293,26 @@ def test_proportions_ztest_points_to_the_exact_test_and_hands_the_z_test_over(ca
 
 @pytest.mark.parametrize("name", ["NormalIndPower", "pwr.2p.test", "ES.h"])
 def test_normal_ind_power_points_to_the_power_for_two_percents(name, capsys):
+    # statsmodels batch 6 (approved by Manish 2026-12-03, 6.5): NormalIndPower is test_method="cohen's h"
     text = said(name, capsys)
-    assert 'for_test="compare_counts", percents=[30, 15]' in text and "(119)" in text, text
+    assert 'for_test="compare_counts", percents=[30, 15], test_method="cohen' + "'" + 's h"' in text, text
+    assert "119 in each group" in text and "power.prop.test() (121)" in text, text
     handed = re.search(r"sm\.stats\.NormalIndPower\(\)\.solve_power\(.*?power=0\.8\)", pointer("sdata", name)).group(0)
     assert math.ceil(eval(handed, {"sm": sm})) == 119  # noqa: S307
 
 
 def test_normal_ind_power_pointer_gives_the_number_it_says(needs_r):
-    result, _ = quiet(lambda: eval(calls(pointer("sdata", "NormalIndPower"), "sdata")[0], {"sdata": sdata}))  # noqa: S307
+    # statsmodels batch 6, 6.5: the pointer's call is NormalIndPower with Cohen's h (119); without test_method= the
+    # same call is R power.prop.test() (121), checked as before
+    call = calls(pointer("sdata", "NormalIndPower"), "sdata")[0]
+    result, _ = quiet(lambda: eval(call, {"sdata": sdata}))  # noqa: S307
+    row = frame(result).iloc[0]
+    assert row["values per group"] == 119
+    assert row["values per group (exact)"] == pytest.approx(float(sm.stats.NormalIndPower().solve_power(
+        effect_size=sm.stats.proportion_effectsize(0.30, 0.15), alpha=0.05, power=0.8)), rel=1e-12)
+    plain = call.replace(', test_method="cohen' + "'" + 's h"', "")
+    assert plain != call
+    result, _ = quiet(lambda: eval(plain, {"sdata": sdata}))  # noqa: S307
     row = frame(result).iloc[0]
     from statsmodels.stats.proportion import power_proportions_2indep
 
