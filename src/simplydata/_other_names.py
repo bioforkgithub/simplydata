@@ -4580,6 +4580,10 @@ _STATSMODELS_BATCH_5_TABLE = [
      "RLMDetS RLMDetSMM lmrob"),
     ('table.find_summary_of("marks", show=["huber scale"]) gives Huber' "'s proposal 2 scale, a spread that gives "
      "values far out less weight (statsmodels robust.scale.huber(), as R MASS::hubers())", "hubers"),
+    ('table.fit_distribution_to(["east", "north"], "kernel density") gives the kernel density of the columns together '
+     "(statsmodels KDEMultivariate); smoothness= sets the bandwidths", "KDEMultivariate npudens"),
+    ('table.fit_distribution_to("marks", "kernel density", given="hours") gives the density of "marks" for each value '
+     'of "hours" (statsmodels KDEMultivariateConditional)', "KDEMultivariateConditional npcdens"),
 ]
 
 # statsmodels batch 4 (approved by Manish 2026-12-03): GLM families, links and count models
@@ -4809,9 +4813,12 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]], var_type="c", '
                           'reg_type="ll", censor_val=0).fit()', "kernel regression of a censored outcome"),
     ("pdf_kernel_asym", 'sm.nonparametric.pdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
-     "a density with an asymmetric kernel, for values above 0 (draw_density draws the usual kernel density)"),
+     "a density with an asymmetric kernel, for values above 0; the word table.fit_distribution_to(\"days\", "
+     '"kernel density", window_shape="gamma", smoothness=20) gives it with the gamma kernel (statsmodels batch 5)'),
     ("cdf_kernel_asym", 'sm.nonparametric.cdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
-     "the cumulative share with an asymmetric kernel, for values above 0"),
+     "the cumulative share with an asymmetric kernel, for values above 0; the word "
+     'table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20) gives it with the gamma '
+     "kernel (find_chance_that_value; statsmodels batch 5)"),
 ]]
 
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,

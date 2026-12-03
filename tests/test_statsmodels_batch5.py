@@ -244,3 +244,167 @@ def test_5_2_the_huber_scale_hand_overs_name_the_measure(name, capsys):
     text = " ".join(capsys.readouterr().out.split())
     assert "is a name from other tools" in text and "sm.robust.scale." in text
     assert 'find_summary_of(..., show=["huber scale"])' in text, text
+
+
+# ---------------------------------------------------------------- 5.3 kernel densities of several columns
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_3_a_list_of_columns_is_statsmodels_kdemultivariate(fast, capsys):
+    from statsmodels.nonparametric.kernel_density import KDEMultivariate
+
+    table, frame = _example("island", fast)
+    density = table.fit_distribution_to(["east", "north"], "kernel density")
+    parent = _quiet(lambda: KDEMultivariate(frame[["east", "north"]].to_numpy(float), var_type="cc",
+                                            bw="normal_reference"))
+    points = np.array([[4.0, 7.0], [10.0, 2.5]])
+    got = density.find_density_at({"east": [4, 10], "north": [7, 2.5]})
+    assert list(got) == pytest.approx(list(parent.pdf(points)), rel=1e-12)
+    assert density.find_chance_that_value(is_at_most={"east": 4, "north": 7}) == pytest.approx(
+        np.ravel(parent.cdf(points[:1]))[0], rel=1e-12)
+    row = density.turn_into_table().as_pandas().iloc[0]
+    assert [row["bandwidth of east"], row["bandwidth of north"]] == pytest.approx(list(parent.bw), rel=1e-12)
+    assert "statsmodels KDEMultivariate" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_3_given_is_statsmodels_kdemultivariateconditional(fast, capsys):
+    from statsmodels.nonparametric.kernel_density import KDEMultivariateConditional
+
+    table, frame = _example("school", fast)
+    density = table.fit_distribution_to("marks", "kernel density", given="hours")
+    data = frame[["marks", "hours"]].dropna()
+    parent = _quiet(lambda: KDEMultivariateConditional(endog=data[["marks"]].to_numpy(float),
+                                                       exog=data[["hours"]].to_numpy(float), dep_type="c",
+                                                       indep_type="c", bw="normal_reference"))
+    got = density.find_density_at({"marks": 60, "hours": 5})
+    assert got == pytest.approx(np.ravel(parent.pdf(np.array([[60.0]]), np.array([[5.0]])))[0], rel=1e-12)
+    chance = density.find_chance_that_value(is_at_most={"marks": 60, "hours": 5})
+    assert chance == pytest.approx(np.ravel(parent.cdf(np.array([[60.0]]), np.array([[5.0]])))[0], rel=1e-12)
+    out = capsys.readouterr().out
+    assert 'The chance of "marks" at most 60 when "hours" is 5' in out and "KDEMultivariateConditional" in out
+
+
+def test_5_3_smoothness_sets_the_bandwidths():
+    from statsmodels.nonparametric.kernel_density import KDEMultivariate
+
+    table, frame = _example("island")
+    density = table.fit_distribution_to(["east", "north"], "kernel density", smoothness=[1.0, 2.0])
+    parent = _quiet(lambda: KDEMultivariate(frame[["east", "north"]].to_numpy(float), var_type="cc", bw=[1.0, 2.0]))
+    assert density.find_density_at({"east": 4, "north": 7}) == pytest.approx(
+        np.ravel(parent.pdf(np.array([[4.0, 7.0]])))[0], rel=1e-12)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_3_smoothness_on_one_column_is_the_bandwidth_of_scipy_gaussian_kde(fast):
+    from scipy import stats
+
+    table, frame = _example("school", fast)
+    density = table.fit_distribution_to("marks", "kernel density", smoothness=4)
+    x = frame["marks"].dropna().to_numpy(float)
+    parent = stats.gaussian_kde(x, bw_method=4 / np.std(x, ddof=1))
+    assert density.find_density_at(50) == pytest.approx(float(parent.pdf(50.0)[0]), rel=1e-12)
+    assert density.turn_into_table().as_pandas().loc[0, "bandwidth"] == 4
+
+
+def test_5_3_smoothness_on_one_column_equals_r_density(needs_r):
+    """R density() works on a grid of 512 points (by FFT) and interpolates; at a grid point it agrees closely."""
+    from simplydata._r import r_call
+
+    table, frame = _example("school")
+    x = frame["marks"].dropna().to_numpy(float)
+    r = r_call("d <- density(x, bw = 4, n = 512); list(at = d$x[200], y = d$y[200])", x=x)
+    at = float(np.asarray(r["at"])[0])
+    got = table.fit_distribution_to("marks", "kernel density", smoothness=4).find_density_at(at)
+    assert got == pytest.approx(float(np.asarray(r["y"])[0]), rel=1e-3)
+
+
+@pytest.mark.parametrize("call, said", [
+    (lambda t: t.fit_distribution_to(["east", "north"], "gamma"), 'goes with "kernel density"'),
+    (lambda t: t.fit_distribution_to("east", "normal", smoothness=2), 'goes with "kernel density"'),
+    (lambda t: t.fit_distribution_to(["east", "north"], "kernel density", smoothness=2), "a list of 2 numbers"),
+    (lambda t: t.fit_distribution_to(["east", "north"], "kernel density", window_shape="gamma"), "is for one column"),
+    (lambda t: t.fit_distribution_to("east", "kernel density", given="east"), "Give each column once"),
+    (lambda t: t.fit_distribution_to(["east"], "kernel density"), "One column gives the usual kernel density"),
+    (lambda t: t.fit_distribution_to(["east", "north"], "kernel density", for_each_group_in="height"),
+     "one group at a time")])
+def test_5_3_kernel_options_refuse_what_they_do_not_do(call, said):
+    table, _ = _example("island")
+    with pytest.raises(SimplydataError, match=said):
+        call(table)
+
+
+@pytest.mark.parametrize("word, args", [("find_percentile", (50,)), ("find_average", ()), ("draw_chart", ()),
+                                        ("make_random_numbers", ())])
+def test_5_3_a_density_of_several_columns_says_which_words_need_one_column(word, args):
+    table, _ = _example("island")
+    density = table.fit_distribution_to(["east", "north"], "kernel density")
+    with pytest.raises(SimplydataError, match="needs a distribution of one column"):
+        getattr(density, word)(*args)
+
+
+def test_5_3_a_density_of_several_columns_needs_every_column_in_the_point():
+    table, _ = _example("island")
+    density = table.fit_distribution_to(["east", "north"], "kernel density")
+    with pytest.raises(SimplydataError, match='a value for each of "east", "north"'):
+        density.find_density_at({"east": 4})
+    with pytest.raises(SimplydataError, match="use is_at_most="):
+        density.find_chance_that_value(is_above={"east": 4, "north": 7})
+
+
+# ---------------------------------------------------------------- 5.4 the gamma kernel
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_4_window_shape_gamma_is_statsmodels_kernel_asym(fast, capsys):
+    from statsmodels.nonparametric.kernels_asymmetric import cdf_kernel_asym, pdf_kernel_asym
+
+    table, frame = _example("trial", fast)
+    density = table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20)
+    x = frame["days"].dropna().to_numpy(float)
+    assert list(density.find_density_at([10, 300])) == pytest.approx(
+        list(pdf_kernel_asym(np.array([10.0, 300.0]), x, 20.0, "gamma")), rel=1e-12)
+    assert density.find_chance_that_value(is_at_most=300) == pytest.approx(
+        np.ravel(cdf_kernel_asym(np.array([300.0]), x, 20.0, "gamma"))[0], rel=1e-10)
+    assert density.find_chance_that_value(is_below=0) == 0
+    median = density.find_percentile(50)
+    assert np.ravel(cdf_kernel_asym(np.array([median]), x, 20.0, "gamma"))[0] == pytest.approx(0.5, abs=1e-8)
+    assert density.turn_into_table().as_pandas().loc[0, "window shape"] == "gamma"
+    assert 'kernel_type="gamma"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("kwargs, said", [
+    (dict(window_shape="gamma"), "needs the bandwidth"), (dict(window_shape="box", smoothness=2), "window_shape= is"),
+    (dict(window_shape="gamma", smoothness=-1), "a number above 0")])
+def test_5_4_gamma_kernel_refusals(kwargs, said):
+    table, _ = _example("trial")
+    with pytest.raises(SimplydataError, match=said):
+        table.fit_distribution_to("days", "kernel density", **kwargs)
+
+
+def test_5_4_gamma_kernel_refuses_values_below_0():
+    table = sdata.table({"x": [-1.0, 2.0, 3.0, 4.0]})
+    with pytest.raises(SimplydataError, match="for values of 0 or more"):
+        table.fit_distribution_to("x", "kernel density", window_shape="gamma", smoothness=1)
+
+
+def test_5_4_window_shape_gaussian_is_the_usual_kernel():
+    table, _ = _example("school")
+    usual = table.fit_distribution_to("marks", "kernel density", smoothness=4)
+    named = table.fit_distribution_to("marks", "kernel density", smoothness=4, window_shape="gaussian")
+    assert named.find_density_at(50) == usual.find_density_at(50)
+
+
+# ---------------------------------------------------------------- the pointers of 5.3 and 5.4
+@pytest.mark.parametrize("name, shown", [("KDEMultivariate", '["east", "north"], "kernel density"'),
+                                         ("npudens", '["east", "north"], "kernel density"'),
+                                         ("KDEMultivariateConditional", 'given="hours"'), ("npcdens", 'given="hours"')])
+def test_5_3_new_pointers_lead_to_the_word(name, shown, capsys):
+    sdata.help(name)
+    text = " ".join(capsys.readouterr().out.split())
+    assert text.split("In simplydata this is ")[1].startswith("table.fit_distribution_to("), text
+    assert shown in text, text
+
+
+@pytest.mark.parametrize("name", ["pdf_kernel_asym", "cdf_kernel_asym"])
+def test_5_4_the_asymmetric_kernel_hand_overs_name_the_word(name, capsys):
+    sdata.help(name)
+    text = " ".join(capsys.readouterr().out.split())
+    assert "is a name from other tools" in text and f"sm.nonparametric.{name}(" in text
+    assert 'window_shape="gamma", smoothness=20' in text, text
