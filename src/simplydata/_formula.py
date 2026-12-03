@@ -67,7 +67,7 @@ MINUS_INFINITY = ("-infinity", "-inf", "-oo", "minus infinity")
 
 # Words of a formula (sdata.help, the dictionary and the tests read this)
 WORDS = ("make_simpler", "turn_into_sum", "turn_into_product", "find_slope_formula", "find_area_formula",
-         "find_value_at", "put_in", "show_as_latex", "find_limit_as", "find_taylor_series", "undo",
+         "find_value_at", "put_in", "show_as_latex", "find_limit_as", "find_taylor_series", "undo", "redo",
          # numbers phase, batch 4 (approved by Manish 2026-11-26)
          "show_as_decimal", "group_by_powers_of", "turn_into_partial_fractions", "as_sympy",
          # families for 100 %, batches 22-23 (plan section 2.10, approved by Manish 2026-11-28, G14)

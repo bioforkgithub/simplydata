@@ -19,7 +19,7 @@ from ._time_limit import one_deadline
 
 EXACT_WORDS = ("count_rows", "count_columns", "find_shape", "swap_rows_and_columns", "find_determinant",
                "take_inverse", "find_eigenvalues", "find_null_space", "solve_for", "find_permanent",
-               "make_columns_orthogonal", "find_value_at", "show_as_latex", "as_sympy", "undo",
+               "make_columns_orthogonal", "find_value_at", "show_as_latex", "as_sympy", "undo", "redo",
                # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps, and grid words that now work
                # on an exact grid too
                "find_staircase_form", "do_row_step", "do_column_step", "find_fact", "check_if_grid_is", "break_down",
