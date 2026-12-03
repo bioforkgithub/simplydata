@@ -1571,6 +1571,8 @@ class RowWords:
         seed = None if with_seed is None else int(with_seed)
         before = len(self._frame)
         said_seed = f" (seed {with_seed})" if with_seed is not None else ""
+        # reflex sweep (2026-12-02): without a seed the pick changes each run, said out loud
+        unseeded = "" if with_seed is not None else " Other rows each run; with_seed=1 picks the same rows every time."
         if for_each_group_in is None:
             if percent is not None:
                 # pandas sample(frac=) picks the rows, the same rule as with for_each_group_in= (rounded half to even)
@@ -1579,13 +1581,13 @@ class RowWords:
                 new = (self._frame.with_row_index("__simplydata_row").filter(nw.col("__simplydata_row").is_in(rows))
                        .drop("__simplydata_row"))
                 print(f"Kept {len(new)} of {_rows(before)} ({percent:g} %, rounded by pandas sample(frac=))."
-                      + changed_hint(before, len(new), self))
+                      + unseeded + changed_hint(before, len(new), self))
                 return self._change(f"keep {percent:g} % of the rows at random{said_seed}", new)
             if n > before:
                 print(f"The table has only {_rows(before)}, so all of them are kept.")
                 n = before
             new = self._frame.sample(n=n, seed=seed)  # pandas sample(random_state=) / Polars sample(seed=)
-            print(f"Kept {len(new)} of {_rows(before)}." + changed_hint(before, len(new), self))
+            print(f"Kept {len(new)} of {_rows(before)}." + unseeded + changed_hint(before, len(new), self))
             if seed is not None and self._engine == "Polars":  # owner's engine policy (c), cross-talk sweep 2026-12-01
                 print("Note: the fast engine (Polars) picks random rows with its own generator, so this seed keeps "
                       "other rows than on the normal engine (pandas); fast=False gives pandas' rows.")
@@ -1627,7 +1629,7 @@ class RowWords:
         label = ", ".join(f'"{g}"' for g in groups)
         if percent is None:
             print(f"Kept {n} random row{'s' * (n != 1)} from each group of {label} ({len(new)} of {_rows(before)}; "
-                  "pandas groupby().sample())." + changed_hint(before, len(new), self))
+                  "pandas groupby().sample())." + unseeded + changed_hint(before, len(new), self))
             if whole:
                 shown = ", ".join(_say_key(w) for w in whole[:6]) + (" ..." if len(whole) > 6 else "")
                 print(f"Note: {len(whole)} group{'s have' if len(whole) != 1 else ' has'} {n} row{'s' * (n != 1)} or "
@@ -1639,7 +1641,7 @@ class RowWords:
                               for k, v, n_rows in list(zip(sizes.index, got.to_numpy(), sizes.to_numpy()))[:8])
             print(f"Kept {percent:g} % of each group of {label}, rounded, at least 1 row each ({len(new)} of "
                   f"{_rows(before)}; pandas groupby().sample(frac=)): {parts}{' ...' if len(kept) > 8 else ''}."
-                  + changed_hint(before, len(new), self))
+                  + unseeded + changed_hint(before, len(new), self))
             if none:
                 print(f"Note: {len(none)} group{'s were' if len(none) != 1 else ' was'} too small for {percent:g} % to "
                       "give a row, so one row was picked from each.")
@@ -1678,7 +1680,8 @@ class RowWords:
         before = len(self._frame)
         new = self._frame.unique(subset=subset, keep=keep, maintain_order=True)
         print(f"Removed {before - len(new)} of {_rows(before)}. {_rows(len(new))} left."
-              + {"first": "", "last": " The last copy of each stayed.",
+              + {"first": " The first copy of each stayed." if len(new) < before else "",
+                 "last": " The last copy of each stayed.",
                  "none": " Every row that repeats was removed, the first copy too."}[keep]
                  + changed_hint(before, len(new), self))
         if subset is None and len(new) == before:
@@ -1907,7 +1910,10 @@ class RowWords:
         before = self._count(empty)
         new = self._frame.with_columns(new_col.alias(column))
         after = _count_in(new, _empty_in(new, column))
-        print(f"Filled {_cells(before - after)} in {column}."
+        # reflex sweep (2026-12-02): the value used, said out loud
+        used = (f" The {choice} used: {float(value):.6g}." if with_the is not None and choice in ("average", "median")
+                and before > after else "")
+        print(f"Filled {_cells(before - after)} in {column}.{used}"
               + (f" {_cells(after)} stayed empty (nothing to copy from"
                  + (f", or more than {at_most_in_a_row} in a row" if at_most_in_a_row is not None else "") + ")."
                  if after else ""))
@@ -2785,6 +2791,10 @@ class RowWords:
         n = _check_count(step, n, example)
         if by is None:
             raise SimplydataError(f'.{step}() needs by= the column to look at, like by="marks".' + _example(example))
+        if isinstance(by, (list, tuple)) and len(by) > 1:
+            return self._keep_extreme_by_several(step, n, list(by), for_each, biggest, example)
+        if isinstance(by, (list, tuple)) and len(by) == 1:
+            by = by[0]
         self._need_one_column(step, by, example)
         kind = self._kind_of(by)
         if kind not in ("number", "date"):
@@ -2814,6 +2824,53 @@ class RowWords:
             print(f"Note: {_rows(n_empty)} with an empty {by} cell {'was' if n_empty == 1 else 'were'} left out.")
         return self._change(f"keep the {_rows(n)} with the {word} {by}{each}", kept)
 
+    def _keep_extreme_by_several(self, step, n, names, for_each, biggest, example):
+        """keep_biggest_rows / keep_smallest_rows(by=[...]) (reflex sweep, 2026-12-02): the next column breaks the ties
+        of the one before, as sort_by(["marks", "hours"]) does: pandas nlargest(n, columns=[...], keep="first") and
+        nsmallest, the parent's stable sort (rows that still tie keep their table order) and the first n rows."""
+        from ._base import stable_sort
+
+        word = "biggest" if biggest else "smallest"
+        if not all(isinstance(c, str) for c in names):
+            raise SimplydataError(f".{step}() takes by= a column name in quotes, or a list of them."
+                                  + _example(f'table.{step}(3, by=["marks", "hours"])'))
+        self._need_columns(*names)
+        for name in names:
+            kind = self._kind_of(name)
+            if kind not in ("number", "date"):
+                raise SimplydataError(f'.{step}() looks for the {word} numbers or dates, but "{name}" is a {kind} '
+                                      "column." + _example(example))
+        groups = self._for_each(step, for_each, None, example)
+        if set(groups) & set(names):
+            raise SimplydataError("A column cannot be both in by= and the for_each_group_in= column." + _example(example))
+        empty = None
+        for name in names:
+            empty = self._empty(name) if empty is None else empty | self._empty(name)
+        n_empty = self._count(empty)
+        frame = stable_sort(self._frame.filter(~empty), [*groups, *names], [False] * len(groups) + [biggest] * len(names))
+        place, row = _NEW, _NEW + "row"
+        frame = frame.with_row_index(row)
+        order = nw.col(row).rank("ordinal")
+        frame = frame.with_columns((order.over(*groups) if groups else order).alias(place))
+        kept = frame.filter(nw.col(place) <= n)
+        last = {r[:-1 - len(names)]: r[-1 - len(names):-1] for r in kept.select(*groups, *names, place).rows()
+                if r[-1] == n}
+        cut_ties = sum(1 for r in frame.filter(nw.col(place) > n).select(*groups, *names).rows()
+                       if last.get(r[:len(groups)]) == r[len(groups):])
+        kept = kept.drop(place, row)
+        before = len(self._frame)
+        each = f" for each {', '.join(groups)}" if groups else ""
+        said = f"{names[0]} (ties broken by {', then '.join(names[1:])})"
+        print(f"Kept the {_rows(n)} with the {word} {said}{each}: {len(kept)} of {_rows(before)}."
+              + changed_hint(before, len(kept), self))
+        if cut_ties:
+            print(f"Note: {_rows(cut_ties)} had the same {', '.join(names)} as the last row kept and "
+                  f"{'was' if cut_ties == 1 else 'were'} left out; rows that tie are kept in table order.")
+        if n_empty:
+            print(f"Note: {_rows(n_empty)} with an empty cell in {', '.join(names)} {'was' if n_empty == 1 else 'were'} "
+                  "left out.")
+        return self._change(f"keep the {_rows(n)} with the {word} {', '.join(names)}{each}", kept)
+
     @friendly(renamed={"for_each": "for_each_group_in"})
     def keep_biggest_rows(self: _Same, n=None, by=None, for_each_group_in=None) -> _Same:
         """Keep the n rows with the biggest values in a column (also for each group).
@@ -2822,6 +2879,8 @@ class RowWords:
         table.keep_biggest_rows(3, by="marks", for_each_group_in="subject")
         The rows come biggest first. Exactly n rows are kept: when rows tie at the cut, the
         ones higher up in the table are kept (a note says so). Empty cells are never kept.
+        by= a list breaks ties with the next column, as sort_by does (pandas nlargest(3, columns=[...])):
+          table.keep_biggest_rows(3, by=["marks", "hours"])
         """
         return self._keep_extreme("keep_biggest_rows", n, by, for_each_group_in, biggest=True)
 
@@ -2833,6 +2892,8 @@ class RowWords:
         table.keep_smallest_rows(3, by="marks", for_each_group_in="subject")
         The rows come smallest first. Exactly n rows are kept: when rows tie at the cut, the
         ones higher up in the table are kept (a note says so). Empty cells are never kept.
+        by= a list breaks ties with the next column, as sort_by does (pandas nsmallest(3, columns=[...])):
+          table.keep_smallest_rows(3, by=["marks", "hours"])
         """
         return self._keep_extreme("keep_smallest_rows", n, by, for_each_group_in, biggest=False)
 
@@ -2976,6 +3037,22 @@ class RowWords:
         words = f"{rule.capitalize()}'s test" + (f", for each {', '.join(groups)}" if groups else "")
         return frame, [_NEW], words
 
+    def _outliers_in_any(self, step: str, column, for_each, rule):
+        """_outliers() for one column, or for a list of columns (reflex sweep, 2026-12-02): a row is flagged when it is
+        an outlier in any of them, each column judged on its own limits from the same table."""
+        if not isinstance(column, (list, tuple)):
+            return self._outliers(step, column, for_each, rule)
+        names = list(column)
+        if not names or not all(isinstance(c, str) for c in names):
+            raise SimplydataError(f".{step}() takes a column name in quotes, or a list of them."
+                                  + _example(f'table.{step}(["marks", "hours"])'))
+        flags, words = None, ""
+        for name in names:
+            frame, _, words = self._outliers(step, name, for_each, rule)
+            flags = frame[_NEW] if flags is None else flags | frame[_NEW]
+        print(f"A row counts when any of {', '.join(names)} is an outlier.")
+        return self._frame.with_columns(flags.alias(_NEW)), [_NEW], words
+
     @friendly(renamed={"rule": "test_method", "for_each": "for_each_group_in"})
     def show_rows_with_outliers(self, column=None, for_each_group_in=None, test_method="1.5 IQR"):
         """Show the rows whose value in a column is an outlier, and say why (the table does not change).
@@ -2987,10 +3064,12 @@ class RowWords:
         outlier test run in R (simplydata[r]): test_method="grubbs" (outliers::grubbs.test(), the value
         farthest from the average), "dixon" (outliers::dixon.test(), 3 to 30 values) or "rosner"
         (EnvStats::rosnerTest(), up to 3 outliers), each at the 5 % level, group by group.
+        A list of columns, ["marks", "hours"], shows the rows with an outlier in any of them, each column judged
+        on its own limits (as remove_rows_with_empty_cells_in(["marks", "hours"]) looks at any of them).
         Empty cells are never outliers. Each row is shown with its number in the whole table
         (counting from 0, as in Python), so remove_rows_by_position() can follow.
         """
-        frame, helpers, _ = self._outliers("show_rows_with_outliers", column, for_each_group_in, test_method)
+        frame, helpers, _ = self._outliers_in_any("show_rows_with_outliers", column, for_each_group_in, test_method)
         place = _NEW + "place"
         found = frame.with_row_index(place).filter(nw.col(_NEW))
         positions = found[place].to_list()
@@ -3015,12 +3094,16 @@ class RowWords:
         outlier test run in R (simplydata[r]): test_method="grubbs" (outliers::grubbs.test(), the value
         farthest from the average), "dixon" (outliers::dixon.test(), 3 to 30 values) or "rosner"
         (EnvStats::rosnerTest(), up to 3 outliers), each at the 5 % level, group by group.
+        A list of columns, ["marks", "hours"], removes the rows with an outlier in any of them, each column judged
+        on its own limits, worked out on the table as it is before any row goes.
         Rows with an empty cell stay. Look first with show_rows_with_outliers(), and say in your
         report which rule removed how many rows.
         """
-        frame, helpers, words = self._outliers("remove_rows_with_outliers", column, for_each_group_in, test_method)
+        frame, helpers, words = self._outliers_in_any("remove_rows_with_outliers", column, for_each_group_in,
+                                                      test_method)
         new = frame.filter(~nw.col(_NEW)).drop(helpers)
         before = len(frame)
         print(f"Removed {before - len(new)} of {_rows(before)}. {_rows(len(new))} left."
               + changed_hint(before, len(new), self))
-        return self._change(f"remove rows with outliers in {column} ({words})", new)
+        said = ", ".join(column) if isinstance(column, (list, tuple)) else column
+        return self._change(f"remove rows with outliers in {said} ({words})", new)

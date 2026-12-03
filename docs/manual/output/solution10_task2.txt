@@ -1,5 +1,7 @@
 Kept 18 of 54 rows where class is "B". The table was changed (table.undo() takes it back).
+Sorted by hours, biggest first. Empty cells go last; rows that tie keep their order.
 Undone: sort by hours (biggest first)
+Sorted by name, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
    name class  subject  hours  marks  height
 0   Gus     B    Maths    6.8     67     151
 1   Gus     B  Science    4.9     69     151

@@ -6638,10 +6638,11 @@ Bars that count how many values fall in each range.\\{}
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{chart.draw\_histogram(x=\textquotedbl{}marks\textquotedbl{}, with\_bins=10)}
 
-\code{with\_\allowbreak{}bins=} is how many bars (normally 10), or a list of where each bar starts and ends; \code{bin\_\allowbreak{}width=5} makes every bar 5 wide instead. \code{show=} is what the height of a bar means: \code{\textquotedbl{}count\textquotedbl{}} (normal), \code{\textquotedbl{}percent\textquotedbl{}} (of the values) or \code{\textquotedbl{}density\textquotedbl{}} (the bars have an area of 1, to compare with a density curve). \code{colour=\textquotedbl{}class\textquotedbl{}} draws one see-through histogram per group; with \code{show=\textquotedbl{}percent\textquotedbl{}} or \code{\textquotedbl{}density\textquotedbl{}} each group is worked out on its own. \code{stacked=True} piles the groups on top of each other instead (then the whole stack makes 100 \%). \code{drawn\_\allowbreak{}as=\textquotedbl{}outline\textquotedbl{}} draws only the outline, as steps; \code{cumulative=True} adds up from the left, so each bar counts the values up to its right edge. \code{transparency=0.\allowbreak{}5} makes the bars half see-through; \code{thickness=} sets the outline width. \code{hatched=True} fills each group's bars with its own pattern; \code{pattern\_\allowbreak{}colour=\textquotedbl{}white\textquotedbl{}} draws the patterns in that colour (normally black or white, whichever shows on the fill). \code{y=\textquotedbl{}hours\textquotedbl{}} counts pairs of values instead: a grid of squares coloured by how many rows fall in each, with a colour bar (a two-way histogram). \code{weights=\textquotedbl{}how\_\allowbreak{}many\textquotedbl{}} counts each row as many times as the number in that column (seaborn histplot \code{weights=}), for a table that already holds counts: \code{chart.\allowbreak{}draw\_\allowbreak{}histogram(x=\textquotedbl{}length\textquotedbl{},\allowbreak{} weights=\textquotedbl{}how\_\allowbreak{}many\textquotedbl{})}. \code{back\_\allowbreak{}to\_\allowbreak{}back=True} with \code{colour=} a column of two groups draws the first group's bars upwards and the second group's downwards from one line, in the same bins (a back-to-back histogram, or population pyramid; the numbers on the y axis have no minus sign): \code{chart.\allowbreak{}draw\_\allowbreak{}histogram(x=\textquotedbl{}marks\textquotedbl{},\allowbreak{} colour=\textquotedbl{}sex\textquotedbl{},\allowbreak{} back\_\allowbreak{}to\_\allowbreak{}back=True)}. The first group is the one listed first: numbers from small to big, words in the order they first appear. \code{side\_\allowbreak{}by\_\allowbreak{}side=True} with \code{colour=} puts the bars of the groups next to each other in each bin, instead of over each other (seaborn \code{histplot(multiple=\textquotedbl{}dodge\textquotedbl{})}):\\{}
+\code{with\_\allowbreak{}bins=} is how many bars (normally 10), or a list of where each bar starts and ends; \code{bin\_\allowbreak{}width=5} makes every bar 5 wide instead. \code{show=} is what the height of a bar means: \code{\textquotedbl{}count\textquotedbl{}} (normal), \code{\textquotedbl{}percent\textquotedbl{}} (of the whole table) or \code{\textquotedbl{}density\textquotedbl{}} (the bars have an area of 1, to compare with a density curve). \code{colour=\textquotedbl{}class\textquotedbl{}} draws one see-through histogram per group; with \code{show=\textquotedbl{}percent\textquotedbl{}} the percents are of the whole table, so all the groups' bars together make 100 \% (seaborn's default); with \code{show=\textquotedbl{}density\textquotedbl{}} each group is worked out on its own. \code{stacked=True} piles the groups on top of each other instead (then the whole stack makes 100 \%). \code{drawn\_\allowbreak{}as=\textquotedbl{}outline\textquotedbl{}} draws only the outline, as steps; \code{cumulative=True} adds up from the left, so each bar counts the values up to its right edge. \code{transparency=0.\allowbreak{}5} makes the bars half see-through; \code{thickness=} sets the outline width. \code{hatched=True} fills each group's bars with its own pattern; \code{pattern\_\allowbreak{}colour=\textquotedbl{}white\textquotedbl{}} draws the patterns in that colour (normally black or white, whichever shows on the fill). \code{y=\textquotedbl{}hours\textquotedbl{}} counts pairs of values instead: a grid of squares coloured by how many rows fall in each, with a colour bar (a two-way histogram). \code{weights=\textquotedbl{}how\_\allowbreak{}many\textquotedbl{}} counts each row as many times as the number in that column (seaborn histplot \code{weights=}), for a table that already holds counts: \code{chart.\allowbreak{}draw\_\allowbreak{}histogram(x=\textquotedbl{}length\textquotedbl{},\allowbreak{} weights=\textquotedbl{}how\_\allowbreak{}many\textquotedbl{})}. \code{back\_\allowbreak{}to\_\allowbreak{}back=True} with \code{colour=} a column of two groups draws the first group's bars upwards and the second group's downwards from one line, in the same bins (a back-to-back histogram, or population pyramid; the numbers on the y axis have no minus sign): \code{chart.\allowbreak{}draw\_\allowbreak{}histogram(x=\textquotedbl{}marks\textquotedbl{},\allowbreak{} colour=\textquotedbl{}sex\textquotedbl{},\allowbreak{} back\_\allowbreak{}to\_\allowbreak{}back=True)}. The first group is the one listed first: numbers from small to big, words in the order they first appear. \code{side\_\allowbreak{}by\_\allowbreak{}side=True} with \code{colour=} puts the bars of the groups next to each other in each bin, instead of over each other (seaborn \code{histplot(multiple=\textquotedbl{}dodge\textquotedbl{})}):\\{}
 \codeline{chart.draw\_histogram(x=\textquotedbl{}flipper\_length\_mm\textquotedbl{}, colour=\textquotedbl{}sex\textquotedbl{}, side\_by\_side=True)}\\{}
-\code{out\_\allowbreak{}of=\textquotedbl{}all rows\textquotedbl{}} with \code{colour=} and \code{show=\textquotedbl{}density\textquotedbl{}} or \code{\textquotedbl{}percent\textquotedbl{}} works out every group out of all the rows, so the groups' bars together have an area of 1 (or make 100 \%) and a small group stays small (seaborn \code{common\_\allowbreak{}norm=True}); normally each group is worked out on its own:\\{}
-\codeline{chart.draw\_histogram(x=\textquotedbl{}flipper\_length\_mm\textquotedbl{}, colour=\textquotedbl{}species\textquotedbl{}, show=\textquotedbl{}density\textquotedbl{}, out\_of=\textquotedbl{}all rows\textquotedbl{})}
+\code{out\_\allowbreak{}of=\textquotedbl{}all rows\textquotedbl{}} with \code{colour=} and \code{show=\textquotedbl{}density\textquotedbl{}} works out every group out of all the rows, so the groups' bars together have an area of 1 and a small group stays small (seaborn \code{common\_\allowbreak{}norm=True}); normally each group is worked out on its own (\code{show=\textquotedbl{}percent\textquotedbl{}} is always of all the rows):\\{}
+\codeline{chart.draw\_histogram(x=\textquotedbl{}flipper\_length\_mm\textquotedbl{}, colour=\textquotedbl{}species\textquotedbl{}, show=\textquotedbl{}density\textquotedbl{}, out\_of=\textquotedbl{}all rows\textquotedbl{})}\\{}
+\code{sideways=True} lays the bars down, as \code{draw\_\allowbreak{}bars} does: the values go up the y-axis and the counts along the x-axis (seaborn \code{histplot(y=.\allowbreak{}.\allowbreak{}.\allowbreak{})}): \code{chart.\allowbreak{}draw\_\allowbreak{}histogram(x=\textquotedbl{}marks\textquotedbl{},\allowbreak{} sideways=True)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6662,6 +6663,7 @@ Bars that count how many values fall in each range.\\{}
 \code{pattern\_\allowbreak{}colour=} & \\
 \code{side\_\allowbreak{}by\_\allowbreak{}side=} & normally \code{False}\\
 \code{out\_\allowbreak{}of=} & \\
+\code{sideways=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-histogram]{How simplydata chooses methods}, page \pageref{basis:draw-histogram}: the default, the evidence and the checks.}
@@ -6771,7 +6773,8 @@ The line in the box is the median, the box holds the middle half of the values, 
 \code{median=}, \code{middle\_\allowbreak{}half=} and \code{whisker\_\allowbreak{}ends=} draw the boxes from numbers already worked out (one row per box, no values), with matplotlib Axes.bxp: the median, the two edges of the box and the two ends of the whiskers:\\{}
 \codeline{chart.draw\_boxes(x=\textquotedbl{}site\textquotedbl{}, median=\textquotedbl{}med\textquotedbl{}, middle\_half=[\textquotedbl{}q1\textquotedbl{}, \textquotedbl{}q3\textquotedbl{}], whisker\_ends=[\textquotedbl{}low\textquotedbl{}, \textquotedbl{}high\textquotedbl{}])}\\{}
 \code{drawn\_\allowbreak{}as=\textquotedbl{}boxes in boxes\textquotedbl{}} draws a box inside a box, each one smaller: the middle half, then the middle three quarters, and so on outwards (letter values, Hofmann, Wickham and Kafadar 2017; seaborn boxenplot, R lvplot). They show the ends of big groups better than whiskers do:\\{}
-\codeline{chart.draw\_boxes(x=\textquotedbl{}class\textquotedbl{}, y=\textquotedbl{}marks\textquotedbl{}, drawn\_as=\textquotedbl{}boxes in boxes\textquotedbl{})}
+\codeline{chart.draw\_boxes(x=\textquotedbl{}class\textquotedbl{}, y=\textquotedbl{}marks\textquotedbl{}, drawn\_as=\textquotedbl{}boxes in boxes\textquotedbl{})}\\{}
+\code{sideways=True} lays the boxes down, as \code{draw\_\allowbreak{}bars} does: the groups of x go up the y-axis and the values along the x-axis (seaborn \code{boxplot(orient=\textquotedbl{}h\textquotedbl{})}): \code{chart.\allowbreak{}draw\_\allowbreak{}boxes(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} sideways=True)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6787,6 +6790,7 @@ The line in the box is the median, the box holds the middle half of the values, 
 \code{middle\_\allowbreak{}half=} & \\
 \code{whisker\_\allowbreak{}ends=} & \\
 \code{drawn\_\allowbreak{}as=} & \\
+\code{sideways=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-boxes]{How simplydata chooses methods}, page \pageref{basis:draw-boxes}: the default, the evidence and the checks.}
@@ -6912,7 +6916,7 @@ Shapes that are wide where many values are.\\{}
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{chart.draw\_violins(x=\textquotedbl{}class\textquotedbl{}, y=\textquotedbl{}marks\textquotedbl{})}
 
-Each violin stops at the smallest and the largest value; the small box inside shows the middle half of the values. \code{y=[\textquotedbl{}Jan\textquotedbl{},\allowbreak{} \textquotedbl{}Feb\textquotedbl{},\allowbreak{} \textquotedbl{}Mar\textquotedbl{}]}, names of columns of a wide table, draws one violin for each column. \code{transparency=0.\allowbreak{}5} makes the violins half see-through; \code{thickness=} sets the width of their lines. \code{in\_\allowbreak{}halves=True} with \code{colour=} a column of two groups draws one group as the left half of each violin and the other as the right half, so the two shapes meet in the middle. \code{inside=} says what is drawn inside each violin: \code{\textquotedbl{}box\textquotedbl{}} (the small box, normal), \code{\textquotedbl{}quartile lines\textquotedbl{}} (lines at the quarter points: the median and the two edges of the middle half), \code{\textquotedbl{}dots\textquotedbl{}} (each value) or None (nothing): \code{chart.\allowbreak{}draw\_\allowbreak{}violins(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} inside=\textquotedbl{}quartile lines\textquotedbl{})}. \code{drawn\_\allowbreak{}as=\textquotedbl{}bars\textquotedbl{}} draws each group as a histogram laid on its side and centred on its place, like a violin made of bars: 10 bins over the range of all the values, and the widest bar of all 0.8 of the room for a group, so the counts of the groups compare: \code{chart.\allowbreak{}draw\_\allowbreak{}violins(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} drawn\_\allowbreak{}as=\textquotedbl{}bars\textquotedbl{})}. \code{smoothness=} says how smooth the shapes are: 1 is usual, 0.5 follows the values more closely and 2 is smoother (seaborn \code{violinplot(bw\_\allowbreak{}adjust=0.\allowbreak{}5)}): \code{chart.\allowbreak{}draw\_\allowbreak{}violins(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} smoothness=0.\allowbreak{}5)}
+Each violin stops at the smallest and the largest value; the small box inside shows the middle half of the values. \code{y=[\textquotedbl{}Jan\textquotedbl{},\allowbreak{} \textquotedbl{}Feb\textquotedbl{},\allowbreak{} \textquotedbl{}Mar\textquotedbl{}]}, names of columns of a wide table, draws one violin for each column. \code{transparency=0.\allowbreak{}5} makes the violins half see-through; \code{thickness=} sets the width of their lines. \code{in\_\allowbreak{}halves=True} with \code{colour=} a column of two groups draws one group as the left half of each violin and the other as the right half, so the two shapes meet in the middle. \code{inside=} says what is drawn inside each violin: \code{\textquotedbl{}box\textquotedbl{}} (the small box, normal), \code{\textquotedbl{}quartile lines\textquotedbl{}} (lines at the quarter points: the median and the two edges of the middle half), \code{\textquotedbl{}dots\textquotedbl{}} (each value) or None (nothing): \code{chart.\allowbreak{}draw\_\allowbreak{}violins(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} inside=\textquotedbl{}quartile lines\textquotedbl{})}. \code{drawn\_\allowbreak{}as=\textquotedbl{}bars\textquotedbl{}} draws each group as a histogram laid on its side and centred on its place, like a violin made of bars: 10 bins over the range of all the values, and the widest bar of all 0.8 of the room for a group, so the counts of the groups compare: \code{chart.\allowbreak{}draw\_\allowbreak{}violins(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} drawn\_\allowbreak{}as=\textquotedbl{}bars\textquotedbl{})}. \code{smoothness=} says how smooth the shapes are: 1 is usual, 0.5 follows the values more closely and 2 is smoother (seaborn \code{violinplot(bw\_\allowbreak{}adjust=0.\allowbreak{}5)}): \code{chart.\allowbreak{}draw\_\allowbreak{}violins(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} smoothness=0.\allowbreak{}5)} \code{sideways=True} lays the violins down, as \code{draw\_\allowbreak{}bars} does: the groups of x go up the y-axis and the values along the x-axis (seaborn \code{violinplot(orient=\textquotedbl{}h\textquotedbl{})}): \code{chart.\allowbreak{}draw\_\allowbreak{}violins(x=\textquotedbl{}class\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} sideways=True)}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -6925,6 +6929,7 @@ Each violin stops at the smallest and the largest value; the small box inside sh
 \code{inside=} & normally \code{\textquotedbl{}box\textquotedbl{}}\\
 \code{drawn\_\allowbreak{}as=} & \\
 \code{smoothness=} & \\
+\code{sideways=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-violins]{How simplydata chooses methods}, page \pageref{basis:draw-violins}: the default, the evidence and the checks.}
@@ -8128,7 +8133,7 @@ A thin line from 0 up (or down) to each value, with a dot on top (a stem chart).
 
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}weather\textquotedbl{}))}\\{}
 \codeline{chart.draw\_sticks(x=\textquotedbl{}month\_number\textquotedbl{}, y=\textquotedbl{}rain\textquotedbl{}, colour=\textquotedbl{}city\textquotedbl{})}\\{}
-Good for values at separate places, such as correlations for each number of rows back. \code{colour=\textquotedbl{}group\textquotedbl{}} draws each group in its own colour. \code{thickness=3} draws thicker sticks (normal is 1.5).
+Good for values at separate places, such as correlations for each number of rows back. \code{colour=\textquotedbl{}group\textquotedbl{}} draws each group in its own colour. \code{thickness=3} draws thicker sticks (normal is 1.5). \code{transparency=0.\allowbreak{}5} makes the sticks and dots half see-through (0 is solid), as the other \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -8136,6 +8141,7 @@ Good for values at separate places, such as correlations for each number of rows
 \code{y=} & \\
 \code{colour=} & \\
 \code{thickness=} & \\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-sticks]{How simplydata chooses methods}, page \pageref{basis:draw-sticks}: the default, the evidence and the checks.}
@@ -8511,7 +8517,7 @@ A straight line that fits the dots best (linear regression). \code{chart.\allowb
 
 The line is found by least squares: it makes the squared distances from the dots to the line as small as possible. \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades the 95 \% confidence band: where the true line very likely is. \code{show\_\allowbreak{}equation=True} writes the equation and R\textsuperscript{2} on the chart. Each colour group gets its own line. \code{colour=\textquotedbl{}red\textquotedbl{}} makes every line red. \code{one\_\allowbreak{}line\_\allowbreak{}for\_\allowbreak{}all=True} fits one line through all the dots, whatever their colour group (seaborn regplot on all the rows over a coloured scatterplot):\\{}
 \codeline{chart.draw\_dots(x=\textquotedbl{}total\_bill\textquotedbl{}, y=\textquotedbl{}tip\textquotedbl{}, colour=\textquotedbl{}time\textquotedbl{}).fit\_line(one\_line\_for\_all=True)}\\{}
-\code{thickness=3} draws a thicker line (normal is 2).
+\code{thickness=3} draws a thicker line (normal is 2). \code{transparency=0.\allowbreak{}5} makes the line half see-through (0 is solid), as the \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -8520,6 +8526,7 @@ The line is found by least squares: it makes the squared distances from the dots
 \code{colour=} & \\
 \code{thickness=} & \\
 \code{one\_\allowbreak{}line\_\allowbreak{}for\_\allowbreak{}all=} & normally \code{False}\\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:fit-line]{How simplydata chooses methods}, page \pageref{basis:fit-line}: the default, the evidence and the checks.}
@@ -8561,7 +8568,7 @@ ax.plot(xs, fit.intercept + fit.slope * xs)
 \wordentry{chart.fit\_curve()}{word:fit-curve}
 A curve that fits the dots best. \code{chart.\allowbreak{}fit\_\allowbreak{}curve(of\_\allowbreak{}degree=2)}
 
-\code{of\_\allowbreak{}degree=2} is a curve with one bend (x\textsuperscript{2}), \code{of\_\allowbreak{}degree=3} can bend twice (x\textsuperscript{3}), and so on. \code{show\_\allowbreak{}equation=True} writes the equation and R\textsuperscript{2} on the chart. \code{thickness=3} draws a thicker curve (normal is 2).
+\code{of\_\allowbreak{}degree=2} is a curve with one bend (x\textsuperscript{2}), \code{of\_\allowbreak{}degree=3} can bend twice (x\textsuperscript{3}), and so on. \code{show\_\allowbreak{}equation=True} writes the equation and R\textsuperscript{2} on the chart. \code{thickness=3} draws a thicker curve (normal is 2). \code{transparency=0.\allowbreak{}5} makes the curve half see-through (0 is solid), as the \code{draw\_\allowbreak{}} words do. \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades the 95 \% confidence band of the curve, as \code{fit\_\allowbreak{}line} does (statsmodels \code{get\_\allowbreak{}prediction()}, the same band as R \code{predict(lm(y \textasciitilde{} poly(x,\allowbreak{} 2,\allowbreak{} raw = TRUE)),\allowbreak{} interval = \textquotedbl{}confidence\textquotedbl{})}).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -8569,6 +8576,8 @@ A curve that fits the dots best. \code{chart.\allowbreak{}fit\_\allowbreak{}curv
 \code{show\_\allowbreak{}equation=} & normally \code{False}\\
 \code{colour=} & \\
 \code{thickness=} & \\
+\code{transparency=} & \\
+\code{with\_\allowbreak{}confidence\_\allowbreak{}band=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:fit-curve]{How simplydata chooses methods}, page \pageref{basis:fit-curve}: the default, the evidence and the checks.}
@@ -8614,7 +8623,7 @@ The curve of a formula fitted to the dots. \code{chart.\allowbreak{}fit\_\allowb
 After dots, for example \code{chart.\allowbreak{}draw\_\allowbreak{}dots(x=\textquotedbl{}year\textquotedbl{},\allowbreak{} y=\textquotedbl{}population\textquotedbl{},\allowbreak{} colour=\textquotedbl{}country\textquotedbl{})} (with\\{}
 \codeline{sdata.get\_example(\textquotedbl{}growth\textquotedbl{})).}
 
-The same fit as \code{table.\allowbreak{}fit\_\allowbreak{}formula} (nonlinear least squares, as R \code{nls()}): names that are columns are data, other names (a, b) are the values to find. \code{start=} and \code{between=} work as there. Each colour group gets its own curve, and the values found are printed (once). \code{show\_\allowbreak{}equation=True} writes the formula with the values found on the chart. \code{colour=\textquotedbl{}red\textquotedbl{}} makes every curve red; \code{thickness=3} draws thicker curves.
+The same fit as \code{table.\allowbreak{}fit\_\allowbreak{}formula} (nonlinear least squares, as R \code{nls()}): names that are columns are data, other names (a, b) are the values to find. \code{start=} and \code{between=} work as there. Each colour group gets its own curve, and the values found are printed (once). \code{show\_\allowbreak{}equation=True} writes the formula with the values found on the chart. \code{colour=\textquotedbl{}red\textquotedbl{}} makes every curve red; \code{thickness=3} draws thicker curves. \code{transparency=0.\allowbreak{}5} makes the curves half see-through (0 is solid), as the \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -8624,6 +8633,7 @@ The same fit as \code{table.\allowbreak{}fit\_\allowbreak{}formula} (nonlinear l
 \code{show\_\allowbreak{}equation=} & normally \code{False}\\
 \code{colour=} & \\
 \code{thickness=} & \\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:fit-formula]{How simplydata chooses methods}, page \pageref{basis:fit-formula}: the default, the evidence and the checks.}
@@ -8672,13 +8682,14 @@ After a histogram or density, for example:\\{}
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{chart.draw\_histogram(x=\textquotedbl{}marks\textquotedbl{}, show=\textquotedbl{}density\textquotedbl{})}
 
-The parameters are found by maximum likelihood, as \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (R MASS::\code{fitdistr()}), and printed (once). Each colour group gets its own curve. Over a histogram the curve is scaled to what the bars show (count, percent or density). \code{distribution=} is any name of \code{sdata.\allowbreak{}distribution}, such as \code{\textquotedbl{}gamma\textquotedbl{}} or \code{\textquotedbl{}lognormal\textquotedbl{}}. \code{colour=\textquotedbl{}red\textquotedbl{}} makes every curve red; \code{thickness=3} draws thicker curves.
+The parameters are found by maximum likelihood, as \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (R MASS::\code{fitdistr()}), and printed (once). Each colour group gets its own curve. Over a histogram the curve is scaled to what the bars show (count, percent or density). \code{distribution=} is any name of \code{sdata.\allowbreak{}distribution}, such as \code{\textquotedbl{}gamma\textquotedbl{}} or \code{\textquotedbl{}lognormal\textquotedbl{}}. \code{colour=\textquotedbl{}red\textquotedbl{}} makes every curve red; \code{thickness=3} draws thicker curves. \code{transparency=0.\allowbreak{}5} makes the curves half see-through (0 is solid), as the \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{distribution=} & normally \code{\textquotedbl{}normal\textquotedbl{}}\\
 \code{colour=} & \\
 \code{thickness=} & \\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:fit-distribution]{How simplydata chooses methods}, page \pageref{basis:fit-distribution}: the default, the evidence and the checks.}
@@ -8723,13 +8734,15 @@ ax.plot(xs, stats.norm.pdf(xs, average, spread) * len(df) * width)  # (3)
 \wordentry{chart.fit\_dose\_response()}{word:fit-dose-response}
 A dose-response curve through the dots, with its ED50 in the legend. \code{chart.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response()}
 
-The same curve as \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response()}: a 4 parameter log-logistic curve by R drc::\code{drm()} (needs R with drc), with the ED50 and its 95 \% interval (delta method) in the legend. \code{of\_\allowbreak{}kind=} \code{\textquotedbl{}3 parameter log-logistic\textquotedbl{}}, \code{\textquotedbl{}5 parameter log-logistic\textquotedbl{}} or \code{\textquotedbl{}weibull\textquotedbl{}}. Each colour group gets its own curve, fitted to that group alone (\code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=)} fits all groups in one model, so its intervals can differ a little). Add .use\_log\_scale\_x() for a log dose axis (dots at dose 0 then fall off the axis).
+The same curve as \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response()}: a 4 parameter log-logistic curve by R drc::\code{drm()} (needs R with drc), with the ED50 and its 95 \% interval (delta method) in the legend. \code{of\_\allowbreak{}kind=} \code{\textquotedbl{}3 parameter log-logistic\textquotedbl{}}, \code{\textquotedbl{}5 parameter log-logistic\textquotedbl{}} or \code{\textquotedbl{}weibull\textquotedbl{}}. Each colour group gets its own curve, fitted to that group alone (\code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=)} fits all groups in one model, so its intervals can differ a little). Add .use\_log\_scale\_x() for a log dose axis (dots at dose 0 then fall off the axis). \code{transparency=0.\allowbreak{}5} makes the curve half see-through (0 is solid), as the \code{draw\_\allowbreak{}} words do. \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades the 95 \% confidence band of the curve, as \code{fit\_\allowbreak{}line} does (R drc \code{predict(interval = \textquotedbl{}confidence\textquotedbl{})}).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{of\_\allowbreak{}kind=} & \\
 \code{colour=} & \\
 \code{thickness=} & \\
+\code{transparency=} & \\
+\code{with\_\allowbreak{}confidence\_\allowbreak{}band=} & normally \code{False}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:fit-dose-response]{How simplydata chooses methods}, page \pageref{basis:fit-dose-response}: the default, the evidence and the checks.}
@@ -8780,7 +8793,7 @@ The formula uses one name (x, or any other) and the functions of \code{table.\al
 \codeline{sdata.formula(\textquotedbl{}x**3 - 3*x\textquotedbl{}) can be drawn too;}\\{}
 \code{between=[low,\allowbreak{} high]} says where along x (normally the x range of the chart).\\{}
 \codeline{chart.draw\_curve(sdata.distribution(\textquotedbl{}normal\textquotedbl{}, average=50, standard\_deviation=10)) draws a}\\{}
-distribution: its density curve, or for whole-number distributions (binomial, poisson ...) the chance of each value. Over a histogram the curve is scaled to the bars (count, percent or density), with a note. \code{show=\textquotedbl{}cumulative\textquotedbl{}} draws the chance of a value at or below x instead (on a cumulative histogram it is scaled the same way). \code{steps=} is how many points make the curve (normally 200); \code{dashed=True}, \code{colour=\textquotedbl{}red\textquotedbl{}}, \code{thickness=3} and \code{labelled=\textquotedbl{}model\textquotedbl{}} (shown in the legend) change how it looks.
+distribution: its density curve, or for whole-number distributions (binomial, poisson ...) the chance of each value. Over a histogram the curve is scaled to the bars (count, percent or density), with a note. \code{show=\textquotedbl{}cumulative\textquotedbl{}} draws the chance of a value at or below x instead (on a cumulative histogram it is scaled the same way). \code{steps=} is how many points make the curve (normally 200); \code{dashed=True}, \code{colour=\textquotedbl{}red\textquotedbl{}}, \code{thickness=3} and \code{labelled=\textquotedbl{}model\textquotedbl{}} (shown in the legend) change how it looks. \code{transparency=0.\allowbreak{}5} makes the curve half see-through (0 is solid), as the other \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -8792,6 +8805,7 @@ distribution: its density curve, or for whole-number distributions (binomial, po
 \code{labelled=} & \\
 \code{thickness=} & \\
 \code{show=} & normally \code{\textquotedbl{}density\textquotedbl{}}\\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-curve]{How simplydata chooses methods}, page \pageref{basis:draw-curve}: the default, the evidence and the checks.}
@@ -8837,7 +8851,7 @@ A smooth line that follows the dots (LOWESS). \code{chart.\allowbreak{}draw\_\al
 
 Good for seeing a trend that is not straight. Each colour group gets its own line. LOWESS as R \code{lowess()} with its defaults (the nearest 2/3 of the dots, 3 robustness steps,\\{}
 \codeline{delta = 1 \% of the x range), from statsmodels lowess().}\\{}
-\code{thickness=3} draws a thicker line (normal is 2). \code{test\_\allowbreak{}method=\textquotedbl{}spline\textquotedbl{}} draws a smoothing spline instead (as \code{table.\allowbreak{}find\_\allowbreak{}values\_\allowbreak{}at(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} smoothness=)} and R \code{smooth.\allowbreak{}spline()}): \code{smoothness=\textquotedbl{}auto\textquotedbl{}} lets R choose how smooth by generalised cross-validation, which needs R (pip install \code{\textquotedbl{}simplydata[r]\textquotedbl{}}); a number is R's \code{lambda=} (bigger is smoother) and needs no R. The smoothing methods of \code{numbers.\allowbreak{}smooth} work too, on dots or lines with evenly spaced x: \code{\textquotedbl{}moving average\textquotedbl{}} (\code{window=}, \code{weights=}, \code{ends=}), \code{\textquotedbl{}median\textquotedbl{}} (needs R), \code{\textquotedbl{}savitzky-golay\textquotedbl{}} (\code{of\_\allowbreak{}degree=}), \code{\textquotedbl{}exponential\textquotedbl{}} (\code{newest\_\allowbreak{}weight=}), \code{\textquotedbl{}gaussian\textquotedbl{}} (\code{width=}), \code{\textquotedbl{}whittaker\textquotedbl{}} (\code{smoothness=}) and \code{\textquotedbl{}wiener\textquotedbl{}}. The line goes through the x values of the dots, as \code{table.\allowbreak{}add\_\allowbreak{}smoothed\_\allowbreak{}column}. \code{test\_\allowbreak{}method=\textquotedbl{}loess\textquotedbl{}} draws R stats::\code{loess()} itself (needs R): local curves of degree 2 through the nearest \code{smoothness=0.\allowbreak{}75} of the dots, without robustness steps (lowess fits local straight lines with 3 robustness steps, so the two lines differ); \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades its 95 \% confidence band (R \code{predict(se = TRUE)}).
+\code{thickness=3} draws a thicker line (normal is 2). \code{test\_\allowbreak{}method=\textquotedbl{}spline\textquotedbl{}} draws a smoothing spline instead (as \code{table.\allowbreak{}find\_\allowbreak{}values\_\allowbreak{}at(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} smoothness=)} and R \code{smooth.\allowbreak{}spline()}): \code{smoothness=\textquotedbl{}auto\textquotedbl{}} lets R choose how smooth by generalised cross-validation, which needs R (pip install \code{\textquotedbl{}simplydata[r]\textquotedbl{}}); a number is R's \code{lambda=} (bigger is smoother) and needs no R. The smoothing methods of \code{numbers.\allowbreak{}smooth} work too, on dots or lines with evenly spaced x: \code{\textquotedbl{}moving average\textquotedbl{}} (\code{window=}, \code{weights=}, \code{ends=}), \code{\textquotedbl{}median\textquotedbl{}} (needs R), \code{\textquotedbl{}savitzky-golay\textquotedbl{}} (\code{of\_\allowbreak{}degree=}), \code{\textquotedbl{}exponential\textquotedbl{}} (\code{newest\_\allowbreak{}weight=}), \code{\textquotedbl{}gaussian\textquotedbl{}} (\code{width=}), \code{\textquotedbl{}whittaker\textquotedbl{}} (\code{smoothness=}) and \code{\textquotedbl{}wiener\textquotedbl{}}. The line goes through the x values of the dots, as \code{table.\allowbreak{}add\_\allowbreak{}smoothed\_\allowbreak{}column}. \code{test\_\allowbreak{}method=\textquotedbl{}loess\textquotedbl{}} draws R stats::\code{loess()} itself (needs R): local curves of degree 2 through the nearest \code{smoothness=0.\allowbreak{}75} of the dots, without robustness steps (lowess fits local straight lines with 3 robustness steps, so the two lines differ); \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades its 95 \% confidence band (R \code{predict(se = TRUE)}). \code{transparency=0.\allowbreak{}5} makes the line half see-through (0 is solid), as the \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -8852,6 +8866,7 @@ Good for seeing a trend that is not straight. Each colour group gets its own lin
 \code{newest\_\allowbreak{}weight=} & \\
 \code{width=} & \\
 \code{with\_\allowbreak{}confidence\_\allowbreak{}band=} & normally \code{False}\\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-smooth-line]{How simplydata chooses methods}, page \pageref{basis:draw-smooth-line}: the default, the evidence and the checks.}
@@ -9302,7 +9317,7 @@ Bars that count how many rows each group has.\\{}
 
 \code{colour=\textquotedbl{}shop\textquotedbl{}} splits each bar by group; \code{sideways=True} lays the bars down. \code{transparency=0.\allowbreak{}5} makes them half see-through (0 is solid). \code{stacked=True} puts the groups of \code{colour=} on top of each other; \code{stacked=\textquotedbl{}percent\textquotedbl{}} makes each stack 100 \%, so the bars show shares (as \code{draw\_\allowbreak{}bars}; ggplot2 position = \code{\textquotedbl{}fill\textquotedbl{}}, seaborn \code{histplot(multiple=\textquotedbl{}fill\textquotedbl{})}):\\{}
 \codeline{chart.draw\_count\_bars(x=\textquotedbl{}fruit\textquotedbl{}, colour=\textquotedbl{}shop\textquotedbl{}, stacked=\textquotedbl{}percent\textquotedbl{})}\\{}
-In the order of the table, as seaborn countplot; .order\_x(\code{biggest\_\allowbreak{}first=True}) puts the commonest first.
+\code{show=\textquotedbl{}percent\textquotedbl{}} draws percents instead of counts, of the whole table: all the bars together make 100 \%, also with \code{colour=} (seaborn \code{countplot(stat=\textquotedbl{}percent\textquotedbl{})}): \code{chart.\allowbreak{}draw\_\allowbreak{}count\_\allowbreak{}bars(x=\textquotedbl{}fruit\textquotedbl{},\allowbreak{} show=\textquotedbl{}percent\textquotedbl{})} In the order of the table, as seaborn countplot; .order\_x(\code{biggest\_\allowbreak{}first=True}) puts the commonest first.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -9311,6 +9326,7 @@ In the order of the table, as seaborn countplot; .order\_x(\code{biggest\_\allow
 \code{sideways=} & normally \code{False}\\
 \code{transparency=} & \\
 \code{stacked=} & normally \code{False}\\
+\code{show=} & normally \code{\textquotedbl{}count\textquotedbl{}}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-count-bars]{How simplydata chooses methods}, page \pageref{basis:draw-count-bars}: the default, the evidence and the checks.}
@@ -9474,7 +9490,7 @@ Dots that lie on a straight line when the values follow a normal (bell) curve.\\
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{chart.draw\_qq\_dots(\textquotedbl{}marks\textquotedbl{})}
 
-Each value, smallest to biggest, is drawn against where it would be if the values were normal (a normal Q-Q plot, scipy.stats.probplot), with the straight line that fits the dots best. Dots that bend away from the line at the ends mean long or short tails; a curve means the values lean to one side. Good for checking residuals. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}} draws each group in its own colour, with its own line. SciPy places the dots at Filliben's positions; R's \code{qqnorm()} uses slightly different ones, and R's \code{qqline()} draws its line through the quartiles instead. \code{distribution=\textquotedbl{}gamma\textquotedbl{}} (any name of \code{sdata.\allowbreak{}distribution}) compares with that distribution instead, its parameters fitted to each group by maximum likelihood (printed once). \code{against=\textquotedbl{}hours\textquotedbl{}} compares the values of one column with those of another (a two-sample Q-Q plot, as R \code{qqplot(x,\allowbreak{} y)} and statsmodels \code{qqplot\_\allowbreak{}2samples}): both sorted, the longer one read at as many evenly spaced places as the shorter has (R \code{approx()}), with the line y = x where the two would lie if they followed the same distribution: \code{chart.\allowbreak{}draw\_\allowbreak{}qq\_\allowbreak{}dots(\textquotedbl{}marks\textquotedbl{},\allowbreak{} against=\textquotedbl{}hours\textquotedbl{})}
+Each value, smallest to biggest, is drawn against where it would be if the values were normal (a normal Q-Q plot, scipy.stats.probplot), with the straight line that fits the dots best. Dots that bend away from the line at the ends mean long or short tails; a curve means the values lean to one side. Good for checking residuals. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{}} draws each group in its own colour, with its own line. SciPy places the dots at Filliben's positions; R's \code{qqnorm()} uses slightly different ones, and R's \code{qqline()} draws its line through the quartiles instead. \code{distribution=\textquotedbl{}gamma\textquotedbl{}} (any name of \code{sdata.\allowbreak{}distribution}) compares with that distribution instead, its parameters fitted to each group by maximum likelihood (printed once). \code{against=\textquotedbl{}hours\textquotedbl{}} compares the values of one column with those of another (a two-sample Q-Q plot, as R \code{qqplot(x,\allowbreak{} y)} and statsmodels \code{qqplot\_\allowbreak{}2samples}): both sorted, the longer one read at as many evenly spaced places as the shorter has (R \code{approx()}), with the line y = x where the two would lie if they followed the same distribution: \code{chart.\allowbreak{}draw\_\allowbreak{}qq\_\allowbreak{}dots(\textquotedbl{}marks\textquotedbl{},\allowbreak{} against=\textquotedbl{}hours\textquotedbl{})} \code{colour=\textquotedbl{}red\textquotedbl{}} draws the dots and their line in that colour (one colour; \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} gives each group its own): \code{chart.\allowbreak{}draw\_\allowbreak{}qq\_\allowbreak{}dots(\textquotedbl{}marks\textquotedbl{},\allowbreak{} colour=\textquotedbl{}red\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -9484,6 +9500,7 @@ Each value, smallest to biggest, is drawn against where it would be if the value
 \code{thickness=} & \\
 \code{distribution=} & normally \code{\textquotedbl{}normal\textquotedbl{}}\\
 \code{against=} & \\
+\code{colour=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-qq-dots]{How simplydata chooses methods}, page \pageref{basis:draw-qq-dots}: the default, the evidence and the checks.}
@@ -15142,7 +15159,7 @@ A short upright line at each value, so every time something happened shows.\\{}
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
 \codeline{chart.draw\_event\_lines(x=\textquotedbl{}hours\textquotedbl{}, y=\textquotedbl{}class\textquotedbl{})}
 
-\code{y=\textquotedbl{}class\textquotedbl{}} draws one row of lines for each group; without \code{y=} all lines are on one row. \code{colour=} the same column as \code{y=} (each row its own colour) or one colour name.
+\code{y=\textquotedbl{}class\textquotedbl{}} draws one row of lines for each group; without \code{y=} all lines are on one row. \code{colour=} the same column as \code{y=} (each row its own colour) or one colour name. \code{transparency=0.\allowbreak{}5} makes the lines half see-through (0 is solid), as the other \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -15150,6 +15167,7 @@ A short upright line at each value, so every time something happened shows.\\{}
 \code{y=} & \\
 \code{colour=} & \\
 \code{thickness=} & \\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-event-lines]{How simplydata chooses methods}, page \pageref{basis:draw-event-lines}: the default, the evidence and the checks.}
@@ -15497,11 +15515,12 @@ pd.read_csv(path, sep=None, engine="python")         # (1)
 \wordentry{table.show\_first\_rows()}{word:table.show-first-rows}
 Show the first rows, numbered from 0 as in Python, and give them back as a new table. \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}
 
-As pandas \code{head()}: \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}.sort\_by(\code{\textquotedbl{}marks\textquotedbl{}}) goes on with those rows. The table itself does not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
+As pandas \code{head()}: \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(5)}.sort\_by(\code{\textquotedbl{}marks\textquotedbl{}}) goes on with those rows. The table itself does not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30). \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} shows the first rows of each group, the rows \code{keep\_\allowbreak{}first\_\allowbreak{}rows(2,\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{})} keeps (pandas \code{groupby()}.head()): \code{table.\allowbreak{}show\_\allowbreak{}first\_\allowbreak{}rows(2,\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{rows=} & normally \code{5}\\
+\code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.show-first-rows]{How simplydata chooses methods}, page \pageref{basis:table.show-first-rows}: the default, the evidence and the checks.}
@@ -15529,11 +15548,12 @@ print(first)
 \wordentry{table.show\_last\_rows()}{word:table.show-last-rows}
 Show the last rows, with their row numbers in the whole table. \code{table.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(5)}
 
-The last 3 rows of a table of 54 rows are numbered 51, 52 and 53 (counting from 0, as in Python), the positions that \code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(51,\allowbreak{} to=53)} takes.
+The last 3 rows of a table of 54 rows are numbered 51, 52 and 53 (counting from 0, as in Python), the positions that \code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(51,\allowbreak{} to=53)} takes. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} shows the last rows of each group, the rows \code{keep\_\allowbreak{}last\_\allowbreak{}rows(1,\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{})} keeps (pandas \code{groupby()}.tail()): \code{table.\allowbreak{}show\_\allowbreak{}last\_\allowbreak{}rows(1,\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}class\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{rows=} & normally \code{5}\\
+\code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.show-last-rows]{How simplydata chooses methods}, page \pageref{basis:table.show-last-rows}: the default, the evidence and the checks.}
@@ -15836,7 +15856,7 @@ Show the cells that differ between this table and another one, as row, column, t
 
 \codeline{table = sdata.get\_example(\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{table.show\_differences\_from(sdata.get\_example(\textquotedbl{}marks\textquotedbl{}))}\\{}
-Handy after cleaning: \code{cleaned.\allowbreak{}show\_\allowbreak{}differences\_\allowbreak{}from(original)} lists every cell that a step changed, and nothing else. Rows are compared in order (row 3 with row 3), so both tables need the same columns and the same number of rows; when they differ, simplydata says how. Two empty cells count as the same. As pandas \code{this.\allowbreak{}compare(other)} (Polars tables go through pandas compare). The table does not change. \code{check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as()} only answers same or not.
+Handy after cleaning: \code{cleaned.\allowbreak{}show\_\allowbreak{}differences\_\allowbreak{}from(original)} lists every cell that a step changed, and nothing else. Rows are compared in order (row 3 with row 3), so both tables need the same columns and the same number of rows; when they differ, simplydata says how. Two empty cells count as the same. As pandas \code{this.\allowbreak{}compare(other)} (Polars tables go through pandas compare). The table does not change. \code{check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as()} only answers same or not. Gives back the differing cells as a new table with the columns row, column, this and other (every one, also when the printout shows only the first ones; an empty table with those columns when no cell differs), so the list can be kept: changed = \code{cleaned.\allowbreak{}show\_\allowbreak{}differences\_\allowbreak{}from(original)}. When the tables cannot be compared cell by cell (other columns or another number of rows), it says how and gives back None.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -16761,13 +16781,15 @@ Remove rows by their position, counting from 0 as in Python: a run, every n-th r
 
 \codeline{table = sdata.get\_example(\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{table.remove\_rows\_by\_position([12, 40])}\\{}
-The opposite of \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position}, with the same positions: \code{remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(0)} removes the first row (a second header read as data), (1, \code{step=2}) every 2nd row.
+The opposite of \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position}, with the same positions: \code{remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(0)} removes the first row (a second header read as data), (1, \code{step=2}) every 2nd row. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} counts the positions inside each group, as \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position} does, and removes those rows (pandas \code{df.\allowbreak{}drop(df.\allowbreak{}groupby(\textquotedbl{}name\textquotedbl{}).\allowbreak{}nth(0).\allowbreak{}index)}):\\{}
+\codeline{table.remove\_rows\_by\_position(0, for\_each\_group\_in=\textquotedbl{}name\textquotedbl{})}\enspace each child's first row goes
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{positions=} & \\
 \code{to=} & \\
 \code{step=} & \\
+\code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.remove-rows-by-position]{How simplydata chooses methods}, page \pageref{basis:table.remove-rows-by-position}: the default, the evidence and the checks.}
@@ -16979,7 +17001,8 @@ Keep the n rows with the biggest values in a column (also for each group).
 
 \codeline{table = sdata.get\_example(\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{table.keep\_biggest\_rows(3, by=\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}subject\textquotedbl{})}\\{}
-The rows come biggest first. Exactly n rows are kept: when rows tie at the cut, the ones higher up in the table are kept (a note says so). Empty cells are never kept.
+The rows come biggest first. Exactly n rows are kept: when rows tie at the cut, the ones higher up in the table are kept (a note says so). Empty cells are never kept. \code{by=} a list breaks ties with the next column, as \code{sort\_\allowbreak{}by} does (pandas \code{nlargest(3,\allowbreak{} columns=[.\allowbreak{}.\allowbreak{}.\allowbreak{}])}):\\{}
+\codeline{table.keep\_biggest\_rows(3, by=[\textquotedbl{}marks\textquotedbl{}, \textquotedbl{}hours\textquotedbl{}])}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -17027,7 +17050,8 @@ Keep the n rows with the smallest values in a column (also for each group).
 
 \codeline{table = sdata.get\_example(\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{table.keep\_smallest\_rows(3, by=\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}subject\textquotedbl{})}\\{}
-The rows come smallest first. Exactly n rows are kept: when rows tie at the cut, the ones higher up in the table are kept (a note says so). Empty cells are never kept.
+The rows come smallest first. Exactly n rows are kept: when rows tie at the cut, the ones higher up in the table are kept (a note says so). Empty cells are never kept. \code{by=} a list breaks ties with the next column, as \code{sort\_\allowbreak{}by} does (pandas \code{nsmallest(3,\allowbreak{} columns=[.\allowbreak{}.\allowbreak{}.\allowbreak{}])}):\\{}
+\codeline{table.keep\_smallest\_rows(3, by=[\textquotedbl{}marks\textquotedbl{}, \textquotedbl{}hours\textquotedbl{}])}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -17075,7 +17099,7 @@ Show the rows whose value in a column is an outlier, and say why (the table does
 
 \codeline{table = sdata.get\_example(\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{table.show\_rows\_with\_outliers(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}subject\textquotedbl{})}\\{}
-\code{test\_\allowbreak{}method=\textquotedbl{}1.\allowbreak{}5 IQR\textquotedbl{}} (the default) is Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR. Also \code{test\_\allowbreak{}method=\textquotedbl{}3 IQR\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}3 standard deviations\textquotedbl{}}, or an outlier test run in R (simplydata[r]): \code{test\_\allowbreak{}method=\textquotedbl{}grubbs\textquotedbl{}} (outliers::\code{grubbs.\allowbreak{}test()}, the value farthest from the average), \code{\textquotedbl{}dixon\textquotedbl{}} (outliers::\code{dixon.\allowbreak{}test()}, 3 to 30 values) or \code{\textquotedbl{}rosner\textquotedbl{}} (EnvStats::\code{rosnerTest()}, up to 3 outliers), each at the 5 \% level, group by group. Empty cells are never outliers. Each row is shown with its number in the whole table (counting from 0, as in Python), so \code{remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()} can follow.
+\code{test\_\allowbreak{}method=\textquotedbl{}1.\allowbreak{}5 IQR\textquotedbl{}} (the default) is Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR. Also \code{test\_\allowbreak{}method=\textquotedbl{}3 IQR\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}3 standard deviations\textquotedbl{}}, or an outlier test run in R (simplydata[r]): \code{test\_\allowbreak{}method=\textquotedbl{}grubbs\textquotedbl{}} (outliers::\code{grubbs.\allowbreak{}test()}, the value farthest from the average), \code{\textquotedbl{}dixon\textquotedbl{}} (outliers::\code{dixon.\allowbreak{}test()}, 3 to 30 values) or \code{\textquotedbl{}rosner\textquotedbl{}} (EnvStats::\code{rosnerTest()}, up to 3 outliers), each at the 5 \% level, group by group. A list of columns, [\code{\textquotedbl{}marks\textquotedbl{}}, \code{\textquotedbl{}hours\textquotedbl{}}], shows the rows with an outlier in any of them, each column judged on its own limits (as \code{remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in([\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}hours\textquotedbl{}])} looks at any of them). Empty cells are never outliers. Each row is shown with its number in the whole table (counting from 0, as in Python), so \code{remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position()} can follow.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -17118,7 +17142,7 @@ Remove the rows whose value in a column is an outlier, and say how many and why.
 
 \codeline{table = sdata.get\_example(\textquotedbl{}marks\textquotedbl{})}\\{}
 \codeline{table.remove\_rows\_with\_outliers(\textquotedbl{}marks\textquotedbl{}, for\_each\_group\_in=\textquotedbl{}subject\textquotedbl{})}\\{}
-\code{test\_\allowbreak{}method=\textquotedbl{}1.\allowbreak{}5 IQR\textquotedbl{}} (the default) is Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR. Also \code{test\_\allowbreak{}method=\textquotedbl{}3 IQR\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}3 standard deviations\textquotedbl{}}, or an outlier test run in R (simplydata[r]): \code{test\_\allowbreak{}method=\textquotedbl{}grubbs\textquotedbl{}} (outliers::\code{grubbs.\allowbreak{}test()}, the value farthest from the average), \code{\textquotedbl{}dixon\textquotedbl{}} (outliers::\code{dixon.\allowbreak{}test()}, 3 to 30 values) or \code{\textquotedbl{}rosner\textquotedbl{}} (EnvStats::\code{rosnerTest()}, up to 3 outliers), each at the 5 \% level, group by group. Rows with an empty cell stay. Look first with \code{show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}outliers()}, and say in your report which rule removed how many rows.
+\code{test\_\allowbreak{}method=\textquotedbl{}1.\allowbreak{}5 IQR\textquotedbl{}} (the default) is Tukey's rule, the one box plots use: below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR. Also \code{test\_\allowbreak{}method=\textquotedbl{}3 IQR\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}3 standard deviations\textquotedbl{}}, or an outlier test run in R (simplydata[r]): \code{test\_\allowbreak{}method=\textquotedbl{}grubbs\textquotedbl{}} (outliers::\code{grubbs.\allowbreak{}test()}, the value farthest from the average), \code{\textquotedbl{}dixon\textquotedbl{}} (outliers::\code{dixon.\allowbreak{}test()}, 3 to 30 values) or \code{\textquotedbl{}rosner\textquotedbl{}} (EnvStats::\code{rosnerTest()}, up to 3 outliers), each at the 5 \% level, group by group. A list of columns, [\code{\textquotedbl{}marks\textquotedbl{}}, \code{\textquotedbl{}hours\textquotedbl{}}], removes the rows with an outlier in any of them, each column judged on its own limits, worked out on the table as it is before any row goes. Rows with an empty cell stay. Look first with \code{show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}outliers()}, and say in your report which rule removed how many rows.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -18848,7 +18872,9 @@ With rules: each rule is a condition and the group name for rows that meet it. T
 Rules can also be a list of pairs: \code{rules=[(\textquotedbl{}marks \textgreater{}= 80\textquotedbl{},\allowbreak{} \textquotedbl{}top\textquotedbl{}),\allowbreak{} (\textquotedbl{}marks \textgreater{}= 50\textquotedbl{},\allowbreak{} \textquotedbl{}pass\textquotedbl{})]}. \code{into\_\allowbreak{}equal\_\allowbreak{}groups=4} makes 4 groups with about the same number of rows each (quarters): the cut points are the 25th, 50th and 75th percentiles, printed in the sentence. The groups are 0 (the smallest values) to 3, counted from 0 as pandas \code{pd.\allowbreak{}qcut(marks,\allowbreak{} 4,\allowbreak{} labels=False)} numbers them, or the names in \code{names=}. As pandas \code{pd.\allowbreak{}qcut(marks,\allowbreak{} 4)} and Polars \code{qcut(4)}; a value on a cut point goes into the lower group, as both do.\\{}
 \codeline{table.add\_group\_column(\textquotedbl{}quarter\textquotedbl{}, from\_column=\textquotedbl{}marks\textquotedbl{}, into\_equal\_groups=4)}\\{}
 \code{into\_\allowbreak{}equal\_\allowbreak{}steps=4} cuts the range of the values into 4 steps of the same width instead (pandas \code{pd.\allowbreak{}cut(marks,\allowbreak{} 4)}, Polars cut with those edges): the edges are printed, and a value on an edge goes into the lower group, as pandas does. The groups are 0 to 3 (pandas \code{labels=False}), or the names in \code{names=}:\\{}
-\codeline{table.add\_group\_column(\textquotedbl{}band\textquotedbl{}, from\_column=\textquotedbl{}marks\textquotedbl{}, into\_equal\_steps=4)}
+\codeline{table.add\_group\_column(\textquotedbl{}band\textquotedbl{}, from\_column=\textquotedbl{}marks\textquotedbl{}, into\_equal\_steps=4)}\\{}
+\code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} makes the equal groups (or steps) inside each group, as the other \code{add\_\allowbreak{}} words do (pandas \code{df.\allowbreak{}groupby(\textquotedbl{}subject\textquotedbl{})}[\code{\textquotedbl{}marks\textquotedbl{}}].transform(lambda s: \code{pd.\allowbreak{}qcut(s,\allowbreak{} 4,\allowbreak{} labels=False)})):\\{}
+\codeline{table.add\_group\_column(\textquotedbl{}quarter\textquotedbl{}, from\_column=\textquotedbl{}marks\textquotedbl{}, into\_equal\_groups=4, for\_each\_group\_in=\textquotedbl{}subject\textquotedbl{})}
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -18860,6 +18886,7 @@ Rules can also be a list of pairs: \code{rules=[(\textquotedbl{}marks \textgreat
 \code{otherwise=} & \\
 \code{into\_\allowbreak{}equal\_\allowbreak{}groups=} & \\
 \code{into\_\allowbreak{}equal\_\allowbreak{}steps=} & \\
+\code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.add-group-column]{How simplydata chooses methods}, page \pageref{basis:table.add-group-column}: the default, the evidence and the checks.}
@@ -23963,13 +23990,15 @@ Do two ways of measuring agree? The difference of each pair against its average 
 \codeline{chart.draw\_difference\_dots(first=\textquotedbl{}device\_a\textquotedbl{}, second=\textquotedbl{}device\_b\textquotedbl{})}
 
 One dot per row: along, the average of the two measurements; up, first minus second. The names are those of \code{table.\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement(first,\allowbreak{} second)}. The solid line is the average difference (does one read higher?), the dashed lines the limits of agreement, within which 95 \% of the differences lie (average plus and minus 1.96 standard deviations), each with its 95 \% interval shaded. The dots and the average come from statsmodels \code{mean\_\allowbreak{}diff\_\allowbreak{}plot}, the limits and their intervals from R BlandAltmanLeh::\code{bland.\allowbreak{}altman.\allowbreak{}stats()} (simplydata[r]), the same as\\{}
-\codeline{table.limits\_of\_agreement(...).}
+\codeline{table.limits\_of\_agreement(...).}\\{}
+\code{colour=\textquotedbl{}red\textquotedbl{}} draws the dots in that colour (one colour; the lines stay grey).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{first=} & \\
 \code{second=} & \\
 \code{transparency=} & \\
+\code{colour=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-difference-dots]{How simplydata chooses methods}, page \pageref{basis:draw-difference-dots}: the default, the evidence and the checks.}
@@ -32405,7 +32434,7 @@ stats.combine_pvalues(df["p-value"], method="fisher").pvalue   # (1)
 Many results with their intervals, one line each (a forest plot).\\{}
 \codeline{chart.draw\_forest\_plot(x=\textquotedbl{}difference\textquotedbl{}, y=\textquotedbl{}group 1\textquotedbl{})}\enspace (on a result table, such as \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of}'s)
 
-Draws each row's x as a dot and its interval as a line, from a result table with the columns \code{\textquotedbl{}\textless{}x\textgreater{} 95 \% CI low\textquotedbl{}} and \code{\textquotedbl{}\textless{}x\textgreater{} 95 \% CI high\textquotedbl{}} (any level). y names the rows. Ratios (x or every row label says \code{\textquotedbl{}ratio\textquotedbl{}}) are drawn on a log scale with a dashed line at 1 (no effect), other results on a plain scale with the line at 0; \code{log\_\allowbreak{}scale=True} or False and \code{line\_\allowbreak{}at=} choose. When the table holds intervals of more than one level (such as 95 \% and 90 \%), the first is drawn and a note names the rows left out. The first row is at the top. On the result of \code{table.\allowbreak{}combine\_\allowbreak{}studies} (it has a \code{\textquotedbl{}row kind\textquotedbl{}} column) the studies are squares, the combined effects diamonds and the prediction interval a thin line: \code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}study\textquotedbl{},\allowbreak{} size=\textquotedbl{}weight \%\textquotedbl{})} sizes each square by the study's weight (\code{size=} as on \code{draw\_\allowbreak{}dots}).
+Draws each row's x as a dot and its interval as a line, from a result table with the columns \code{\textquotedbl{}\textless{}x\textgreater{} 95 \% CI low\textquotedbl{}} and \code{\textquotedbl{}\textless{}x\textgreater{} 95 \% CI high\textquotedbl{}} (any level). y names the rows. Ratios (x or every row label says \code{\textquotedbl{}ratio\textquotedbl{}}) are drawn on a log scale with a dashed line at 1 (no effect), other results on a plain scale with the line at 0; \code{log\_\allowbreak{}scale=True} or False and \code{line\_\allowbreak{}at=} choose. When the table holds intervals of more than one level (such as 95 \% and 90 \%), the first is drawn and a note names the rows left out. The first row is at the top. On the result of \code{table.\allowbreak{}combine\_\allowbreak{}studies} (it has a \code{\textquotedbl{}row kind\textquotedbl{}} column) the studies are squares, the combined effects diamonds and the prediction interval a thin line: \code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot(x=\textquotedbl{}estimate\textquotedbl{},\allowbreak{} y=\textquotedbl{}study\textquotedbl{},\allowbreak{} size=\textquotedbl{}weight \%\textquotedbl{})} sizes each square by the study's weight (\code{size=} as on \code{draw\_\allowbreak{}dots}). \code{transparency=0.\allowbreak{}5} makes the results half see-through (0 is solid), as the other \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -32416,6 +32445,7 @@ Draws each row's x as a dot and its interval as a line, from a result table with
 \code{colour=} & \\
 \code{thickness=} & \\
 \code{size=} & \\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-forest-plot]{How simplydata chooses methods}, page \pageref{basis:draw-forest-plot}: the default, the evidence and the checks.}
@@ -32462,7 +32492,7 @@ ax.set_xlabel("odds ratio, with its 95 % confidence interval (the line: 1, no ef
 A funnel plot: each study's effect against its standard error, to look for small-study effects.
 
 \codeline{chart.draw\_funnel\_plot(x=\textquotedbl{}estimate\textquotedbl{}, y=\textquotedbl{}standard error\textquotedbl{})}\enspace (on the result of \code{table.\allowbreak{}combine\_\allowbreak{}studies})\\{}
-Each dot is a study; small studies (big standard errors) are at the bottom. The solid line is the combined effect and the dashed funnel its pseudo 95 \% limits (where 95 \% of the studies would lie if they all measured that one effect). Dots missing from one lower corner suggest small-study effects: publication bias is one cause, real differences between small and large studies and chance are others. Ratios are drawn on a log scale (\code{log\_\allowbreak{}scale=} chooses). The tests are in \code{combine\_\allowbreak{}studies}' printout (Peters' or Egger's test, and trim and fill), from 10 studies. Other names: funnel, \code{funnel\_\allowbreak{}plot}, \code{draw\_\allowbreak{}funnel} (R metafor \code{funnel()}).
+Each dot is a study; small studies (big standard errors) are at the bottom. The solid line is the combined effect and the dashed funnel its pseudo 95 \% limits (where 95 \% of the studies would lie if they all measured that one effect). Dots missing from one lower corner suggest small-study effects: publication bias is one cause, real differences between small and large studies and chance are others. Ratios are drawn on a log scale (\code{log\_\allowbreak{}scale=} chooses). The tests are in \code{combine\_\allowbreak{}studies}' printout (Peters' or Egger's test, and trim and fill), from 10 studies. Other names: funnel, \code{funnel\_\allowbreak{}plot}, \code{draw\_\allowbreak{}funnel} (R metafor \code{funnel()}). \code{transparency=0.\allowbreak{}5} makes the dots of the studies half see-through (0 is solid), as the other \code{draw\_\allowbreak{}} words do.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -32470,6 +32500,7 @@ Each dot is a study; small studies (big standard errors) are at the bottom. The 
 \code{y=} & normally \code{\textquotedbl{}standard error\textquotedbl{}}\\
 \code{log\_\allowbreak{}scale=} & \\
 \code{colour=} & \\
+\code{transparency=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-funnel-plot]{How simplydata chooses methods}, page \pageref{basis:draw-funnel-plot}: the default, the evidence and the checks.}
@@ -33313,7 +33344,7 @@ ax.axhline(0); ax.set_xlabel("shift"); ax.set_ylabel("correlation")
 Dots of each value against the value some rows back, with the 1:1 line (as R lag.plot).
 
 \codeline{chart.draw\_lag\_dots(\textquotedbl{}visitors\textquotedbl{}, sorted\_by=\textquotedbl{}month\textquotedbl{}, rows\_back=[1, 12])}\enspace (with one museum of \code{sdata.\allowbreak{}get\_\allowbreak{}example(\textquotedbl{}visitors\textquotedbl{})})\\{}
-The column first, \code{sorted\_\allowbreak{}by=} the time column (the order; table order without it). \code{rows\_\allowbreak{}back=} one number or a list: each gets its own colour. Dots near the dashed 1:1 line mean the value is like the one \code{rows\_\allowbreak{}back} earlier. \code{transparency=0.\allowbreak{}5} makes the dots half see-through where many overlap.
+The column first, \code{sorted\_\allowbreak{}by=} the time column (the order; table order without it). \code{rows\_\allowbreak{}back=} one number or a list: each gets its own colour. Dots near the dashed 1:1 line mean the value is like the one \code{rows\_\allowbreak{}back} earlier. \code{transparency=0.\allowbreak{}5} makes the dots half see-through where many overlap. \code{colour=\textquotedbl{}red\textquotedbl{}} draws the dots in that colour (with one \code{rows\_\allowbreak{}back}; several each get their own colour).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -33321,6 +33352,7 @@ The column first, \code{sorted\_\allowbreak{}by=} the time column (the order; ta
 \code{sorted\_\allowbreak{}by=} & \\
 \code{rows\_\allowbreak{}back=} & normally \code{1}\\
 \code{transparency=} & \\
+\code{colour=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-lag-dots]{How simplydata chooses methods}, page \pageref{basis:draw-lag-dots}: the default, the evidence and the checks.}
@@ -33467,7 +33499,7 @@ The forecast after the data: a dashed line and its interval band, per colour gro
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}visitors\textquotedbl{}))}\\{}
 \codeline{chart.draw\_lines(x=\textquotedbl{}month\textquotedbl{}, y=\textquotedbl{}visitors\textquotedbl{}, colour=\textquotedbl{}museum\textquotedbl{})}\\{}
 \codeline{chart.draw\_forecast(steps\_ahead=12, repeats\_every=\textquotedbl{}year\textquotedbl{})}\\{}
-\code{x=} and \code{y=} come from the lines before it (or give them). The numbers and the printed sentence are those of \code{table.\allowbreak{}forecast} (\code{test\_\allowbreak{}method=}, \code{repeats\_\allowbreak{}every=}, \code{interval=} ...); the colour groups of the lines are forecast one by one.
+\code{x=} and \code{y=} come from the lines before it (or give them). The numbers and the printed sentence are those of \code{table.\allowbreak{}forecast} (\code{test\_\allowbreak{}method=}, \code{repeats\_\allowbreak{}every=}, \code{interval=} ...); the colour groups of the lines are forecast one by one. \code{colour=\textquotedbl{}red\textquotedbl{}} draws every forecast and its band in that colour; normally each colour group of the lines has its own.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -33481,6 +33513,7 @@ The forecast after the data: a dashed line and its interval band, per colour gro
 \code{order=} & \\
 \code{seasonal\_\allowbreak{}order=} & \\
 \code{interval=} & normally \code{95}\\
+\code{colour=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-forecast]{How simplydata chooses methods}, page \pageref{basis:draw-forecast}: the default, the evidence and the checks.}
@@ -33680,7 +33713,7 @@ Dots on the peaks of the line (and on the dips with \code{dips=True}).
 \codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}sensor\textquotedbl{}))}\\{}
 \codeline{chart.draw\_lines(x=\textquotedbl{}time\textquotedbl{}, y=\textquotedbl{}signal\textquotedbl{})}\\{}
 \codeline{chart.draw\_peak\_dots(is\_at\_least=1, apart=0.05)}\\{}
-The peaks are those of \code{table.\allowbreak{}find\_\allowbreak{}each\_\allowbreak{}peak\_\allowbreak{}that} (\code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{apart=}, \code{stands\_\allowbreak{}out\_\allowbreak{}by=}); \code{dips=True} marks the dips of \code{table.\allowbreak{}find\_\allowbreak{}each\_\allowbreak{}dip\_\allowbreak{}that} instead (\code{is\_\allowbreak{}at\_\allowbreak{}most=}). \code{x=} and \code{y=} come from the lines before it.
+The peaks are those of \code{table.\allowbreak{}find\_\allowbreak{}each\_\allowbreak{}peak\_\allowbreak{}that} (\code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{apart=}, \code{stands\_\allowbreak{}out\_\allowbreak{}by=}); \code{dips=True} marks the dips of \code{table.\allowbreak{}find\_\allowbreak{}each\_\allowbreak{}dip\_\allowbreak{}that} instead (\code{is\_\allowbreak{}at\_\allowbreak{}most=}). \code{x=} and \code{y=} come from the lines before it. \code{colour=\textquotedbl{}red\textquotedbl{}} draws every peak dot in that colour; normally each colour group of the lines has its own.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -33691,6 +33724,7 @@ The peaks are those of \code{table.\allowbreak{}find\_\allowbreak{}each\_\allowb
 \code{stands\_\allowbreak{}out\_\allowbreak{}by=} & \\
 \code{dips=} & normally \code{False}\\
 \code{is\_\allowbreak{}at\_\allowbreak{}most=} & \\
+\code{colour=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-peak-dots]{How simplydata chooses methods}, page \pageref{basis:draw-peak-dots}: the default, the evidence and the checks.}
@@ -37477,7 +37511,7 @@ np.cbrt(values)
 \wordentry{numbers.show\_as\_fraction()}{word:nums.show-as-fraction}
 Show each number as a fraction, such as 0.25 as 1/4; the numbers do not change. \code{numbers.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}fraction()}
 
-Each number is written with all the digits Python keeps (about 16), and SymPy \code{nsimplify(rational=True)} gives the fraction of exactly those digits: 1/3 worked out as a decimal (0.3333333333333333) shows as 1/3, but 0.333333 typed with six digits shows as 333333/1000000, and a number that is no simple fraction shows its digits over a power of 10. Needs the extra simplydata[exact] (SymPy).
+Each number is written with all the digits Python keeps (about 16), and SymPy \code{nsimplify(rational=True)} gives the fraction of exactly those digits: 1/3 worked out as a decimal (0.3333333333333333) shows as 1/3, but 0.333333 typed with six digits shows as 333333/1000000, and a number that is no simple fraction shows its digits over a power of 10. Needs the extra simplydata[exact] (SymPy). It gives back the numbers themselves, unchanged, as \code{show\_\allowbreak{}first\_\allowbreak{}numbers()} does, so a chain goes on.
 
 \wordfield{Options}{none: just write the empty brackets.}
 
@@ -48019,7 +48053,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{\code{stacked=}, \code{cumulative=}, \code{bin\_\allowbreak{}width=} and \code{drawn\_\allowbreak{}as=} do not go with \code{y=}.}
 \wordfield{In the dictionary}{\hyperref[word:draw-histogram]{page \pageref{word:draw-histogram}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-histogram-back-to-back-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}histogram()} \code{back\_\allowbreak{}to\_\allowbreak{}back=}}\par\nopagebreak
-\wordfield{Default}{\code{back\_\allowbreak{}to\_\allowbreak{}back=True}: the two groups of \code{colour=} counted in the same 10 bins over the range of all the values (NumPy histogram, as seaborn's common bins), the first group's bars upwards and the second's downwards from a line at 0, the y axis written without minus signs (a back-to-back histogram, the matplotlib gallery's bihistogram); the first group is the one listed first (numbers from small to big, words in the order they appear). \code{show=\textquotedbl{}percent\textquotedbl{}} or \code{\textquotedbl{}density\textquotedbl{}} works each group out on its own.}
+\wordfield{Default}{\code{back\_\allowbreak{}to\_\allowbreak{}back=True}: the two groups of \code{colour=} counted in the same 10 bins over the range of all the values (NumPy histogram, as seaborn's common bins), the first group's bars upwards and the second's downwards from a line at 0, the y axis written without minus signs (a back-to-back histogram, the matplotlib gallery's bihistogram); the first group is the one listed first (numbers from small to big, words in the order they appear). \code{show=\textquotedbl{}percent\textquotedbl{}} is percent of the whole table (both groups together make 100 \%, as seaborn's default); \code{show=\textquotedbl{}density\textquotedbl{}} works each group out on its own.}
 \wordfield{Alternatives}{\code{back\_\allowbreak{}to\_\allowbreak{}back=False} (normal): see-through histograms on top of each other; \code{draw\_\allowbreak{}violins(in\_\allowbreak{}halves=True)} for two groups as halves of a violin.}
 \wordfield{Why (P5)}{Showing results: two distributions face each other on one scale without hiding each other. \textit{Basis: starting value.}}
 \wordfield{Checks}{Exactly two groups in \code{colour=}; not with \code{stacked=}, \code{cumulative=}, \code{drawn\_\allowbreak{}as=} or \code{y=}.}
@@ -48428,7 +48462,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{In the dictionary}{\hyperref[word:draw-density]{page \pageref{word:draw-density}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-count-bars}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}count\_\allowbreak{}bars()}}\par\nopagebreak
 \wordfield{Default}{One bar per group counting its rows, in simplydata's exact colours.}
-\wordfield{Alternatives}{\code{colour=} to split the bars, \code{sideways=True}, \code{transparency=}.}
+\wordfield{Alternatives}{\code{colour=} to split the bars, \code{sideways=True}, \code{transparency=}, \code{show=\textquotedbl{}percent\textquotedbl{}} (of the whole table).}
 \wordfield{Why (P5)}{Showing results: exact colours keep the legend and the bars the same shade. \textit{Basis: convention.}}
 \wordfield{In the dictionary}{\hyperref[word:draw-count-bars]{page \pageref{word:draw-count-bars}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-all-dots}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}dots()}}\par\nopagebreak

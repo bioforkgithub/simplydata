@@ -101,8 +101,9 @@ def dose_response(dose, response, kind, percents, trials=None, groups=None):
                   note_words=_drop_quiet, **values)
 
 
-def dose_response_curve(dose, response, kind, at, trials=None):
-    """The fitted dose-response curve at the doses in at (R predict() of drc::drm()), for the chart twin."""
+def dose_response_curve(dose, response, kind, at, trials=None, band=False):
+    """The fitted dose-response curve at the doses in at (R predict() of drc::drm()), for the chart twin; band=True
+    also gives its 95 % confidence band (low, high) from R predict(interval = "confidence") of drc."""
 
     fct = DRC_KINDS[kind]
     values = {"x": np.asarray(dose, dtype=float), "y": np.asarray(response, dtype=float),
@@ -114,8 +115,11 @@ def dose_response_curve(dose, response, kind, at, trials=None):
     code = ("d <- data.frame(x = x, y = y" + (", n = n" if trials is not None else "") + "); "
             f"m <- drc::drm({left} ~ x, data = d, fct = drc::{fct}(){extra}, control = {DRC_CONTROL}); "
             "e <- drc::ED(m, 50, interval = 'delta', display = FALSE); "
-            "list(fitted = unname(stats::predict(m, newdata = data.frame(x = at))), ed50 = unname(e[1, 1]), "
-            "ed50_low = unname(e[1, 3]), ed50_high = unname(e[1, 4]))")
+            + ("b <- stats::predict(m, newdata = data.frame(x = at), interval = 'confidence', level = 0.95); "
+               if band else "")
+            + "list(fitted = unname(stats::predict(m, newdata = data.frame(x = at))), ed50 = unname(e[1, 1]), "
+            "ed50_low = unname(e[1, 3]), ed50_high = unname(e[1, 4])"
+            + (", band_low = unname(b[, 2]), band_high = unname(b[, 3])" if band else "") + ")")
     return _call(code, ("drc",), source="drc", what="A dose-response curve (R drc::drm())",
                   python_note="no Python package fits dose-response curves with drc's ED intervals",
                   note_words=_drop_quiet, **values)

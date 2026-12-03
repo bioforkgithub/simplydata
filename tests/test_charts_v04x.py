@@ -503,7 +503,7 @@ def test_histogram_percent_per_group_and_stacked(marks):
     by_colour = {}
     for p in ctx.ax.patches:
         by_colour.setdefault(mcolors.to_hex(p.get_facecolor()), []).append(p.get_height())
-    assert len(by_colour) == 3 and all(np.isclose(sum(h), 100) for h in by_colour.values())
+    assert len(by_colour) == 3 and np.isclose(sum(map(sum, by_colour.values())), 100)  # of the whole table
     ctx = draw(sdata.chart(marks).draw_histogram(x="marks", colour="class", show="percent", stacked=True))
     assert np.isclose(bar_heights(ctx.ax).sum(), 100)  # the whole stack makes 100 %
     tops = {}

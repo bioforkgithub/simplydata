@@ -931,12 +931,13 @@ def friendly(func=None, *, renamed: dict | None = None, others: dict | None = No
                     raise SimplydataTypeError(f".{func.__name__}() has no option called {key}= (a name from another "
                                               f"tool).\nIn simplydata this is {pointers[key]}.")
                 if key not in params and not takes_any:
-                    from ._option_pointers import option_pointer  # pointer sweep: R's and other tools' option names
+                    from ._option_pointers import SIBLING_OPTIONS, option_pointer  # pointer sweep: other tools' names
 
                     found = option_pointer(func.__name__, key, params)
                     if found is not None:
-                        raise SimplydataTypeError(f".{func.__name__}() has no option called {key}= (a name from another "
-                                                  f"tool).\n{found}")
+                        why = (f"it is an option of other simplydata words: {SIBLING_OPTIONS[key]}"
+                               if key in SIBLING_OPTIONS else "a name from another tool")
+                        raise SimplydataTypeError(f".{func.__name__}() has no option called {key}= ({why}).\n{found}")
                     raise option_error(func.__name__, key, params)
                 fixed[key] = value
             if func.__name__ in _FORMULA_WORDS and args:  # habits batch: "marks ~ hours + C(class)" is read

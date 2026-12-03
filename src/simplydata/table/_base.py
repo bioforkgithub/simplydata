@@ -917,13 +917,39 @@ class BaseTable:
             print(f"{counted(total, 'row')}, {counted(len(self._columns), 'column')}.")
         return None
 
+    def _show_rows_of_each_group(self, word, rows, for_each_group_in):
+        """show_first_rows / show_last_rows(for_each_group_in=) (reflex sweep, 2026-12-02): the rows keep_first_rows
+        and keep_last_rows keep in each group (pandas groupby().head() / tail()), each shown with its position in the
+        whole table, and given back as a new table; the table itself does not change."""
+        from .._shown_once import mark_shown
+
+        n = _how_many_rows(word, rows)
+        keep = "keep_first_rows" if word == "show_first_rows" else "keep_last_rows"
+        keys = self._for_each(word, for_each_group_in, None, f'table.{word}(2, for_each_group_in="class")')
+        place = self._place_in_group(keys, from_end=word == "show_last_rows")
+        row = "_simplydata_row_"
+        found = (self._frame.with_row_index(row).with_columns(place)
+                 .filter(nw.col("_simplydata_place_") < n).drop("_simplydata_place_"))
+        positions = found[row].to_list()
+        part = found.drop(row)
+        show(numbered_at(part, positions, whole_from=self._frame))
+        groups = len(self._frame.select(keys).unique())
+        print(f"The {'first' if keep == 'keep_first_rows' else 'last'} {counted(n, 'row')} of each of the "
+              f"{counted(groups, 'group')} of {', '.join(keys)}: {counted(len(part), 'row')}, as table.{keep}() keeps "
+              "them.")
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
+
     @friendly
-    def show_first_rows(self, rows=5):
+    def show_first_rows(self, rows=5, for_each_group_in=None):
         """Show the first rows, numbered from 0 as in Python, and give them back as a new table. table.show_first_rows(5)
 
         As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
         not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
+        for_each_group_in= shows the first rows of each group, the rows keep_first_rows(2, for_each_group_in="class")
+        keeps (pandas groupby().head()): table.show_first_rows(2, for_each_group_in="class")
         """
+        if for_each_group_in is not None:
+            return self._show_rows_of_each_group("show_first_rows", rows, for_each_group_in)
         part = self._frame.head(_how_many_rows("show_first_rows", rows))
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown
 
@@ -934,12 +960,16 @@ class BaseTable:
         return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
     @friendly
-    def show_last_rows(self, rows=5):
+    def show_last_rows(self, rows=5, for_each_group_in=None):
         """Show the last rows, with their row numbers in the whole table. table.show_last_rows(5)
 
         The last 3 rows of a table of 54 rows are numbered 51, 52 and 53 (counting from 0, as in Python), the
         positions that table.keep_rows_by_position(51, to=53) takes.
+        for_each_group_in= shows the last rows of each group, the rows keep_last_rows(1, for_each_group_in="class")
+        keeps (pandas groupby().tail()): table.show_last_rows(1, for_each_group_in="class")
         """
+        if for_each_group_in is not None:
+            return self._show_rows_of_each_group("show_last_rows", rows, for_each_group_in)
         part = self._frame.tail(_how_many_rows("show_last_rows", rows))
         from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # as pandas tail(): a new table (D8)
 

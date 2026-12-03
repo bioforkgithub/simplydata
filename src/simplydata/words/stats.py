@@ -52,7 +52,7 @@ from .._errors import SimplydataError, column_error, friendly
 from .._errors import choice_error
 from .._stats import ERROR_LONG, ERROR_NAMES, error_code, say_error, t_interval
 from ..table.between import MIN_SMOOTHING_POINTS
-from ._helpers import check_thickness, colour_role, default_colour, palette_for
+from ._helpers import check_thickness, check_transparency, colour_role, default_colour, opacity, palette_for
 from .look import LookWords
 from .read_back import ReadBackWords
 from .text import TextWords
@@ -129,7 +129,7 @@ def poly_fit(x, y, degree: int) -> dict:
     from ..table.fitting import fit_curve_core
 
     fit = fit_curve_core(x, y, degree)
-    return dict(coefs=fit["beta"][::-1], r2=fit["r2"], n=fit["n"])
+    return dict(coefs=fit["beta"][::-1], r2=fit["r2"], n=fit["n"], band=fit["band"], df=fit["df"])
 
 
 def lowess(x, y, frac: float = 2 / 3, iterations: int = 3, delta: float = 0.0):
@@ -529,7 +529,7 @@ def _dodge(ax, last, bars):
 
 
 def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thickness=None, smoothness="auto",
-              all_rows=False):
+              all_rows=False, transparency=None):
     last = _layer(ctx, word, {"dots"})
     table, x, y, group = last["table"], last["x"], last["y"], last["colour"]
     if all_rows:  # fit_line(one_line_for_all=True): one line through every dot, whatever its colour group
@@ -538,6 +538,7 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
     ax = ctx.ax
     drawn = 0
     need = {"line": 2, "curve": degree + 1, "smooth": 3, "spline": MIN_SMOOTHING_POINTS}[how]
+    alpha = opacity(transparency)  # transparency=: matplotlib alpha = 1 - transparency (None: solid)
     for name, part, col in _groups(ctx, table, group, colour):
         xv, yv = _numeric_xy(word, part, x, y)
         if len(np.unique(xv)) < need:
@@ -545,22 +546,26 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
         xs = np.linspace(xv.min(), xv.max(), 200)  # only over the x range of the data
         if how == "line":
             fit = linear_fit(xv, yv)
-            ax.plot(xs, fit["intercept"] + fit["slope"] * xs, color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, fit["intercept"] + fit["slope"] * xs, color=col, zorder=3, linewidth=thickness, alpha=alpha)
             if band and "ols" in fit:
                 low, high = line_band(fit, xs)
                 ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
             coefs, r2 = [fit["slope"], fit["intercept"]], fit["r2"]
         elif how == "curve":
             fit = poly_fit(xv, yv, degree)
-            ax.plot(xs, np.polyval(fit["coefs"], xs), color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, np.polyval(fit["coefs"], xs), color=col, zorder=3, linewidth=thickness, alpha=alpha)
+            if band and fit["df"] > 0:  # as fit_line: the 95 % band of statsmodels get_prediction(), shaded
+                low, high = fit["band"](xs).T
+                ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
             coefs, r2 = fit["coefs"], fit["r2"]
         elif how == "spline":
             from ..table.between import smoothing_spline
 
-            ax.plot(xs, smoothing_spline(xv, yv, smoothness)(xs), color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, smoothing_spline(xv, yv, smoothness)(xs), color=col, zorder=3, linewidth=thickness,
+                    alpha=alpha)
         else:
             xs, ys = lowess(xv, yv, delta=0.01 * np.ptp(xv))  # R lowess()'s default delta
-            ax.plot(xs, ys, color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, ys, color=col, zorder=3, linewidth=thickness, alpha=alpha)
         drawn += 1
         if show_equation and how not in ("smooth", "spline"):
             text = equation_text(coefs, r2)
@@ -572,20 +577,22 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
         )
 
 
-def _draw_fit_line(ctx, band, show_equation, colour, thickness=None, one_line_for_all=False):
+def _draw_fit_line(ctx, band, show_equation, colour, thickness=None, one_line_for_all=False, transparency=None):
     _draw_fit(ctx, "fit_line", "line", colour, show_equation, band=band, thickness=thickness,
-              all_rows=one_line_for_all)
+              all_rows=one_line_for_all, transparency=transparency)
 
 
-def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None):
-    _draw_fit(ctx, "fit_curve", "curve", colour, show_equation, degree=degree, thickness=thickness)
+def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None, transparency=None, band=False):
+    _draw_fit(ctx, "fit_curve", "curve", colour, show_equation, degree=degree, thickness=thickness,
+              transparency=transparency, band=band)
 
 
 def _draw_smooth_line(ctx, colour, thickness=None, method="lowess", smoothness="auto", window=5, ends=None,
-                      options=None):
+                      options=None, transparency=None):
     if method in ("lowess", "spline"):
         how = "spline" if method == "spline" else "smooth"
-        _draw_fit(ctx, "smooth_line", how, colour, False, thickness=thickness, smoothness=smoothness)
+        _draw_fit(ctx, "smooth_line", how, colour, False, thickness=thickness, smoothness=smoothness,
+                  transparency=transparency)
         return
     from .. import _smoothing
 
@@ -601,10 +608,10 @@ def _draw_smooth_line(ctx, colour, thickness=None, method="lowess", smoothness="
             raise SimplydataError(f'chart.draw_smooth_line(test_method="{method}") needs evenly spaced x values, one dot per '
                                   'step (a window counts readings). For uneven x use test_method="lowess" or "spline".')
         got = _smoothing.smooth(yv, method, window, ends, step_name="smooth_line", **(options or {}))
-        ctx.ax.plot(xv, got.values, color=col, zorder=3, linewidth=thickness)
+        ctx.ax.plot(xv, got.values, color=col, zorder=3, linewidth=thickness, alpha=opacity(transparency))
 
 
-def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False):
+def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False, transparency=None):
     """R stats::loess(degree = 2) through each colour group's dots, over 200 points of its x range, with the 95 %
     confidence band of predict(se = TRUE) when band=True."""
     from ..table.lines_r import loess
@@ -619,7 +626,8 @@ def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False):
             continue
         xs = np.linspace(xv.min(), xv.max(), 200)
         got = loess(xv, yv, span, xs)
-        ctx.ax.plot(xs, np.asarray(got["fit"], dtype=float), color=col, zorder=3, linewidth=thickness)
+        ctx.ax.plot(xs, np.asarray(got["fit"], dtype=float), color=col, zorder=3, linewidth=thickness,
+                    alpha=opacity(transparency))
         if band:
             ctx.ax.fill_between(xs, np.asarray(got["low"], dtype=float), np.asarray(got["high"], dtype=float),
                                 color=col, alpha=0.2, linewidth=0, zorder=2.5)
@@ -629,7 +637,7 @@ def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False):
                               + (" in at least one colour group." if group else "."))
 
 
-def _draw_dose_response(ctx, kind, colour, thickness=None):
+def _draw_dose_response(ctx, kind, colour, thickness=None, transparency=None, band=False):
     """R drc::drm() through each colour group's dots, drawn over 300 doses from the smallest to the largest
     (spaced evenly on a log scale, plus dose 0 when there is one); the ED50 and its interval in the legend."""
     from ..table.lines_r import dose_response_curve
@@ -649,12 +657,15 @@ def _draw_dose_response(ctx, kind, colour, thickness=None):
         xs = np.geomspace(positive.min(), xv.max(), 300) if len(positive) else np.linspace(0, xv.max(), 300)
         if np.any(xv == 0):
             xs = np.concatenate([[0.0], xs])
-        got = dose_response_curve(xv, yv, kind, xs)
+        got = dose_response_curve(xv, yv, kind, xs, band=band)
+        if band:  # as fit_line: the 95 % band, here from R drc predict(interval = "confidence"), shaded
+            low, high = (np.asarray(got[k], dtype=float) for k in ("band_low", "band_high"))
+            ctx.ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
         ed = (float(np.atleast_1d(got[k])[0]) for k in ("ed50", "ed50_low", "ed50_high"))
         est, low, high = ed
         label = f"ED50 {_num(est)} ({_ci(low, high)})"
         ctx.ax.plot(xs, np.asarray(got["fitted"], dtype=float), color=col, zorder=3, linewidth=thickness,
-                    label=label if name is None else f"{name}: {label}")
+                    alpha=opacity(transparency), label=label if name is None else f"{name}: {label}")
         drawn += 1
     if not drawn:
         raise SimplydataError(f".fit_dose_response() needs dots at {DOSE_VALUES[kind] + 1} or more different doses"
@@ -1003,7 +1014,7 @@ class StatsWords:
 
     @friendly(renamed={"band": "with_confidence_band", "confidence_band": "with_confidence_band"})
     def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None,
-                 one_line_for_all=False) -> _Same:
+                 one_line_for_all=False, transparency=None) -> _Same:
         """A straight line that fits the dots best (linear regression). chart.fit_line()
 
         The line is found by least squares: it makes the squared distances from the dots
@@ -1016,25 +1027,37 @@ class StatsWords:
         all the rows over a coloured scatterplot):
           chart.draw_dots(x="total_bill", y="tip", colour="time").fit_line(one_line_for_all=True)
         thickness=3 draws a thicker line (normal is 2).
+        transparency=0.5 makes the line half see-through (0 is solid), as the draw_ words do.
         """
         _fixed_colour("fit_line", colour)
         thickness = check_thickness("fit_line", thickness)
+        transparency = check_transparency("fit_line", transparency)
         if not isinstance(one_line_for_all, bool):
             raise SimplydataError(f"one_line_for_all= in .fit_line() should be True or False, not {one_line_for_all!r}.")
         self._check_layer_now("fit_line", {"dots"})
         extra = {"one_line_for_all": True} if one_line_for_all else {}
+        if transparency is not None:
+            extra["transparency"] = transparency
         return self._add("fit_line", "extra", _draw_fit_line, band=bool(with_confidence_band),
                          show_equation=bool(show_equation), colour=colour, thickness=thickness, **extra)
 
     @friendly(renamed={"degree": "of_degree"})
-    def fit_curve(self: _Same, of_degree=2, show_equation=False, colour=None, thickness=None) -> _Same:
+    def fit_curve(self: _Same, of_degree=2, show_equation=False, colour=None, thickness=None,
+                  transparency=None, with_confidence_band=False) -> _Same:
         """A curve that fits the dots best. chart.fit_curve(of_degree=2)
 
         of_degree=2 is a curve with one bend (x²), of_degree=3 can bend twice (x³), and so on.
         show_equation=True writes the equation and R² on the chart.
         thickness=3 draws a thicker curve (normal is 2).
+        transparency=0.5 makes the curve half see-through (0 is solid), as the draw_ words do.
+        with_confidence_band=True shades the 95 % confidence band of the curve, as fit_line does (statsmodels
+        get_prediction(), the same band as R predict(lm(y ~ poly(x, 2, raw = TRUE)), interval = "confidence")).
         """
+        if not isinstance(with_confidence_band, bool):
+            raise SimplydataError("with_confidence_band= in .fit_curve() should be True or False, not "
+                                  f"{with_confidence_band!r}.")
         thickness = check_thickness("fit_curve", thickness)
+        transparency = check_transparency("fit_curve", transparency)
         if isinstance(of_degree, bool) or not isinstance(of_degree, (int, np.integer)) or not 1 <= of_degree <= 10:
             raise SimplydataError(
                 f"of_degree= should be a whole number from 1 to 10, not {of_degree!r}.\n"
@@ -1043,10 +1066,13 @@ class StatsWords:
         _fixed_colour("fit_curve", colour)
         self._check_layer_now("fit_curve", {"dots"})
         return self._add("fit_curve", "extra", _draw_fit_curve, degree=int(of_degree),
-                         show_equation=bool(show_equation), colour=colour, thickness=thickness)
+                         show_equation=bool(show_equation), colour=colour, thickness=thickness,
+                         **({} if transparency is None else {"transparency": transparency}),
+                         **({"band": True} if with_confidence_band else {}))
 
     @friendly
-    def fit_dose_response(self: _Same, of_kind=None, colour=None, thickness=None) -> _Same:
+    def fit_dose_response(self: _Same, of_kind=None, colour=None, thickness=None, transparency=None,
+                          with_confidence_band=False) -> _Same:
         """A dose-response curve through the dots, with its ED50 in the legend. chart.fit_dose_response()
 
         The same curve as table.fit_dose_response(): a 4 parameter log-logistic curve by R
@@ -1055,19 +1081,29 @@ class StatsWords:
         Each colour group gets its own curve, fitted to that group alone (table.fit_dose_response(...,
         for_each_group_in=) fits all groups in one model, so its intervals can differ a little).
         Add .use_log_scale_x() for a log dose axis (dots at dose 0 then fall off the axis).
+        transparency=0.5 makes the curve half see-through (0 is solid), as the draw_ words do.
+        with_confidence_band=True shades the 95 % confidence band of the curve, as fit_line does (R drc
+        predict(interval = "confidence")).
         """
         from ..table.lines_more import read_dose_kind
 
+        if not isinstance(with_confidence_band, bool):
+            raise SimplydataError("with_confidence_band= in .fit_dose_response() should be True or False, not "
+                                  f"{with_confidence_band!r}.")
+
         kind = read_dose_kind(of_kind, "numbers")
         thickness = check_thickness("fit_dose_response", thickness)
+        transparency = check_transparency("fit_dose_response", transparency)
         _fixed_colour("fit_dose_response", colour)
         self._check_layer_now("fit_dose_response", {"dots"})
         return self._add("fit_dose_response", "extra", _draw_dose_response, kind=kind, colour=colour,
-                         thickness=thickness)
+                         thickness=thickness, **({} if transparency is None else {"transparency": transparency}),
+                         **({"band": True} if with_confidence_band else {}))
 
     @friendly(renamed={"method": "test_method", "degree": "of_degree"})
     def draw_smooth_line(self: _Same, colour=None, thickness=None, test_method="lowess", smoothness="auto", window=5, ends=None,
-                         weights=None, of_degree=None, newest_weight=None, width=None, with_confidence_band=False) -> _Same:
+                         weights=None, of_degree=None, newest_weight=None, width=None, with_confidence_band=False,
+                         transparency=None) -> _Same:
         """A smooth line that follows the dots (LOWESS). chart.draw_smooth_line()
 
         Good for seeing a trend that is not straight. Each colour group gets its own line.
@@ -1086,12 +1122,15 @@ class StatsWords:
         nearest smoothness=0.75 of the dots, without robustness steps (lowess fits local straight
         lines with 3 robustness steps, so the two lines differ); with_confidence_band=True shades
         its 95 % confidence band (R predict(se = TRUE)).
+        transparency=0.5 makes the line half see-through (0 is solid), as the draw_ words do.
         """
         from .. import _smoothing
         from .._errors import choice_error
 
         _fixed_colour("smooth_line", colour)
         thickness = check_thickness("draw_smooth_line", thickness)
+        transparency = check_transparency("draw_smooth_line", transparency)
+        see_through = {} if transparency is None else {"transparency": transparency}
         if not isinstance(with_confidence_band, bool):
             raise SimplydataError("with_confidence_band= is True or False.")
         key = test_method.strip().lower() if isinstance(test_method, str) else test_method
@@ -1115,7 +1154,7 @@ class StatsWords:
             span = _smoothing.loess_span(smoothness, "draw_smooth_line")
             self._check_layer_now("draw_smooth_line", {"dots"})
             return self._add("smooth_line", "extra", _draw_loess, colour=colour, thickness=thickness, span=span,
-                             band=with_confidence_band)
+                             band=with_confidence_band, **see_through)
         if test_method not in ("lowess", "spline"):
             if test_method == "whittaker" and smoothness != "auto":
                 options["smoothness"] = smoothness
@@ -1127,7 +1166,7 @@ class StatsWords:
                 _smoothing._odd_window(window, "smooth_line", test_method)
             self._check_layer_now("draw_smooth_line", {"dots", "lines"})
             return self._add("smooth_line", "extra", _draw_smooth_line, colour=colour, thickness=thickness,
-                             method=test_method, window=window, ends=ends, options=options)
+                             method=test_method, window=window, ends=ends, options=options, **see_through)
         if options or ends is not None or window != 5:
             raise SimplydataError(f'window=, ends=, weights=, of_degree=, newest_weight= and width= go with the window '
                                   f'methods (such as test_method="moving average"), not with test_method="{test_method}".')
@@ -1143,7 +1182,7 @@ class StatsWords:
                                   'or chart.draw_lines(..., joined_by="smooth curve") to join the dots.')
         self._check_layer_now("draw_smooth_line", {"dots"})
         return self._add("smooth_line", "extra", _draw_smooth_line, colour=colour, thickness=thickness,
-                         method=test_method, smoothness=smoothness)
+                         method=test_method, smoothness=smoothness, **see_through)
 
     @friendly
     def draw_side_histograms(self: _Same, drawn_as="bars") -> _Same:

@@ -374,7 +374,10 @@ class PickingWords(ReplacingWords):
         mask = np.zeros(size, dtype=bool)
         mask[picked] = True
         what = f"keep {n} random numbers" + (f" (seed {with_seed})" if with_seed is not None else "")
-        return self._keep(what, mask)
+        kept = self._keep(what, mask)
+        if with_seed is None:  # reflex sweep (2026-12-02): without a seed the pick changes each run, said out loud
+            print("Other numbers each run; with_seed=1 picks the same numbers every time.")
+        return kept
 
     @friendly
     def remove_empty_numbers(self: _Same) -> _Same:
