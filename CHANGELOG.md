@@ -32,6 +32,10 @@ batch 1). Each result comes from the package named. Tests: tests/test_statsmodel
   chi-square test without Yates' correction, with `multitest_method="holm"` so the adjusted column is "p-value (Holm)"
   as for every pair), with the same columns as the comparison of every pair. Before, `against=` was refused with
   `based_on="percents"`.
+- `table.check_steady_over_time(["price_a", "price_b"], sorted_by="day")`: a list of columns asks whether they wander
+  together (cointegration): the Engle-Granger test of statsmodels `coint` (the first column on the others; trend "c",
+  or "ct" with `around="straight line"`; MacKinnon's p-value), one row with the columns of the one-column result. It
+  needs no R.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

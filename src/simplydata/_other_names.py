@@ -4527,6 +4527,8 @@ _STATSMODELS_BATCH_1_TABLE = [
     ('table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes", '
      'against="red") runs statsmodels proportions_chisquare_pairscontrol (each percent against the control group, '
      "Holm's correction)", "proportions_chisquare_pairscontrol"),
+    ('table.check_steady_over_time(["price_a", "price_b"], sorted_by="day") runs statsmodels coint, the '
+     "Engle-Granger test of whether columns wander together", "coint"),
 ]
 
 _STATSMODELS_STATS = [

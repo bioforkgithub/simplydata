@@ -258,3 +258,50 @@ def test_1_11_against_must_name_a_group():
     with pytest.raises(sdata.SimplydataError, match="no such group"):
         table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes",
                                    against="purple")
+
+
+# ---------------------------------------------------------------- 1.14 cointegration (Engle-Granger)
+def _prices(fast=False):
+    rng = np.random.default_rng(14)
+    walk = np.cumsum(rng.normal(size=120))
+    a = 10 + walk + rng.normal(scale=0.5, size=120)
+    b = 4 + 0.8 * walk + rng.normal(scale=0.5, size=120)
+    c = np.cumsum(rng.normal(size=120))
+    day = np.arange(120)[::-1]  # rows in reverse time order: sorted_by= puts them right
+    return sdata.table({"day": day, "price_a": a[::-1], "price_b": b[::-1], "other": c[::-1]}, fast=fast), a, b, c
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("around, trend", [("level", "c"), ("straight line", "ct")])
+def test_1_14_a_list_runs_statsmodels_coint(fast, around, trend, capsys):
+    from statsmodels.tsa.stattools import coint
+
+    table, a, b, _ = _prices(fast)
+    got = table.check_steady_over_time(["price_a", "price_b"], sorted_by="day", around=around).as_pandas()
+    want = coint(a, b.reshape(-1, 1), trend=trend)
+    assert got["test"].tolist() == ["Engle-Granger"]
+    assert got["statistic"][0] == pytest.approx(want[0], rel=1e-12)
+    assert got["p-value"][0] == pytest.approx(want[1], rel=1e-12)
+    assert list(got.columns) == ["test", "starting assumption", "question", "statistic", "rows back", "p-value",
+                                 "p-value is", "reading"]
+    said = capsys.readouterr().out
+    if want[1] < 0.05:
+        assert "wander together" in said and got["reading"][0] == "wander together"
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_1_14_three_columns_put_the_first_on_the_others(fast):
+    from statsmodels.tsa.stattools import coint
+
+    table, a, b, c = _prices(fast)
+    with sdata.hide_answer_lines():
+        got = table.check_steady_over_time(["price_a", "price_b", "other"], sorted_by="day").as_pandas()
+    want = coint(a, np.column_stack([b, c]))
+    assert got["statistic"][0] == pytest.approx(want[0], rel=1e-12)
+    assert got["p-value"][0] == pytest.approx(want[1], rel=1e-12)
+
+
+def test_1_14_a_list_refuses_the_one_column_options():
+    table, *_ = _prices()
+    with pytest.raises(sdata.SimplydataError, match="Engle-Granger"):
+        table.check_steady_over_time(["price_a", "price_b"], sorted_by="day", test_method="adf")
