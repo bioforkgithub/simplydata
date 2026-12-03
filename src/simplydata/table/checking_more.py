@@ -1107,7 +1107,99 @@ def box_m(words, columns, for_each):
     return _new_rows_table(words, rows)
 
 
-def hotelling_one(words, columns, values):
+# statsmodels batch 5 (approved by Manish 2026-12-03, 5.6): compare_spreads_of(["a", "b", "c"], against=...) without
+# groups, the one-sample tests of statsmodels.stats.multivariate on the covariance matrix of the columns
+COVARIANCE_NULLS = {"no links": ("test_cov_diagonal", "no links between the columns (a diagonal covariance matrix)"),
+                    "same spread and no links": ("test_cov_spherical", "the same spread in every column and no links "
+                                                                       "between them (a spherical covariance matrix)")}
+
+
+def covariance_test(words, columns, against):
+    """compare_spreads_of(columns, against=): statsmodels test_cov_diagonal ("no links"), test_cov_spherical ("same
+    spread and no links"), test_cov_blockdiagonal (a list of lists of columns: no links between the blocks) or test_cov
+    (a grid: the covariance matrix given). The covariance matrix of the rows with a number in every column (ddof=1, as
+    each test asks) and the number of rows go in; the chi-square result comes back as it is."""
+    from statsmodels.stats import multivariate as mv
+
+    from ..numbers.numbers import NumberGrid
+
+    step = "compare_spreads_of"
+    example = ('with sdata.get_example("ability_tests"): table.compare_spreads_of(["x1", "x2", "x3"], '
+               'against="no links")')
+    if len(columns) < 2 or not all(isinstance(c, str) for c in columns) or len(set(columns)) < len(columns):
+        raise SimplydataError("A list in the first place compares the spreads of two or more different number columns "
+                              f"at once.\nFor example, {example}")
+    order = list(columns)
+    if isinstance(against, str):
+        chosen = against.strip().lower()
+        if chosen not in COVARIANCE_NULLS:
+            listed = "; ".join(f'"{k}" ({v[1]})' for k, v in COVARIANCE_NULLS.items())
+            raise SimplydataError(f'against= is what the covariance matrix is compared with: {listed}; a list of lists '
+                                  "of columns (no links between those blocks); or a grid of numbers (that covariance "
+                                  f"matrix). Not {against!r}.\nFor example, {example}")
+        parent, said = COVARIANCE_NULLS[chosen]
+        blocks, null = None, None
+    elif isinstance(against, NumberGrid):
+        parent, said = "test_cov", "the covariance matrix given"
+        null = np.asarray(against._values, dtype=float)
+        if null.shape != (len(columns), len(columns)) or not np.all(np.isfinite(null)):
+            raise SimplydataError(f"against= a grid gives the covariance matrix to compare with: {len(columns)} rows and "
+                                  f"{len(columns)} columns of numbers, in the order of the columns listed (it has "
+                                  f"{' x '.join(str(s) for s in null.shape)}).")
+        blocks = None
+    elif isinstance(against, (list, tuple)) and against and all(isinstance(b, (list, tuple)) for b in against):
+        blocks = [list(b) for b in against]
+        flat = [c for b in blocks for c in b]
+        if sorted(flat, key=str) != sorted(columns, key=str) or len(blocks) < 2 or any(not b for b in blocks):
+            raise SimplydataError("against= a list of lists splits the columns into blocks with no links between them: "
+                                  "two or more blocks that hold each listed column once, for example "
+                                  'compare_spreads_of(["x1", "x2", "x3"], against=[["x1", "x2"], ["x3"]]).')
+        parent, said = "test_cov_blockdiagonal", "no links between the blocks " + " and ".join(
+            "(" + ", ".join(f'"{c}"' for c in b) + ")" for b in blocks)
+        order, null = flat, None
+    else:
+        raise SimplydataError('against= is "no links", "same spread and no links", a list of lists of columns or a grid '
+                              f"of numbers, not {against!r}.\nFor example, {example}")
+    words._need_columns(*order)
+    frame = words._frame
+    for c in order:
+        if not frame.schema[c].is_numeric():
+            raise SimplydataError(f'{step}() needs numbers in "{c}".')
+    Y = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in order])
+    empty = np.isnan(Y).any(axis=1)
+    _skipped_note(int(empty.sum()), order)
+    Y = Y[~empty]
+    if len(Y) <= len(order):
+        raise SimplydataError(f"A test of the covariance matrix of {len(order)} columns needs more rows than columns; "
+                              f"there are {len(Y)} rows with a number in every column.")
+    cov = np.cov(Y, rowvar=False, ddof=1)
+    with np.errstate(all="ignore"):
+        if parent == "test_cov":
+            result = mv.test_cov(cov, len(Y), null)
+        elif parent == "test_cov_blockdiagonal":
+            result = mv.test_cov_blockdiagonal(cov, len(Y), [len(b) for b in blocks])
+        else:
+            result = getattr(mv, parent)(cov, len(Y))
+    statistic, p = float(result.statistic), float(result.pvalue)
+    if not (math.isfinite(statistic) and math.isfinite(p)):
+        raise SimplydataError("statsmodels found no answer: some of the columns can be made exactly from the others "
+                              "(the same thing measured twice), or the grid given cannot be a covariance matrix. Leave "
+                              "one column out, or check the grid.")
+    named = _list_words(_quoted(c) for c in order)
+    print(f"Comparing the covariance matrix of {named} ({len(Y)} rows) with {said}: chi-square = {_num(statistic)}, "
+          f"df = {_whole(result.df)}; {_p_clause(p, 'it truly was so')}.")
+    print(f"Method: statsmodels {parent}() on the covariance matrix of the columns (n - 1), a chi-square "
+          "approximation" + (" (the same test as R psych::cortest.bartlett(), Bartlett's test of sphericity of the "
+                             "correlation matrix)" if parent == "test_cov_diagonal" else
+                             " (R stats::mauchly.test() gives the same statistic as Mauchly's W, with a p-value that "
+                             "adds Box's second-order term)" if parent == "test_cov_spherical" else "") + ".")
+    print("Note: these tests assume bell-shaped values; a small p-value may come from the shape of the values too.")
+    row = {"term": f"against {said}", "statistic name": "chi-square", "statistic": statistic,
+           "degrees of freedom 1": float(result.df), "degrees of freedom 2": math.nan, "p-value": p}
+    return _new_rows_table(words, [row])
+
+
+def hotelling_one(words, columns, values, level=95):
     """compare_average_to(["a", "b"], [60, 5]): the one-sample Hotelling's T-squared test, statsmodels test_mvmean
     (owner's decision 2026-12-02): are the averages of the columns, together, the numbers given?"""
     from statsmodels.stats.multivariate import test_mvmean
@@ -1145,6 +1237,11 @@ def hotelling_one(words, columns, values):
                               "so they cannot be compared together. Leave one out.")
     numbers = [float(v) for v in values]
     result = test_mvmean(Y, numbers)
+    # statsmodels batch 5 (approved by Manish 2026-12-03, 5.6): the interval of each average, statsmodels
+    # confint_mvmean (pointwise, its default; Johnson and Wichern (5-21), the t-interval of each average)
+    from statsmodels.stats.multivariate import confint_mvmean
+
+    lows, highs, _ = confint_mvmean(Y, alpha=1 - level / 100)
     t2, f, p = float(result.t2), float(result.statistic), float(result.pvalue)
     d1, d2 = (float(d) for d in result.df)
     named = _list_words(_quoted(c) for c in columns)
@@ -1156,14 +1253,19 @@ def hotelling_one(words, columns, values):
     print("Hotelling's T-squared is the several-columns version of the t-test's t.")
     print("Method: the one-sample Hotelling's T-squared test, statsmodels test_mvmean(), one test for all the columns "
           "at once (as R DescTools::HotellingsT2Test()). It looks for a difference in any direction.")
+    print(f"The {level:g} % interval of each average: "
+          + _list_words(f'"{c}" {_num(lo)} to {_num(hi)}' for c, lo, hi in zip(columns, lows, highs))
+          + " (statsmodels confint_mvmean(), each on its own, as R t.test(); not a joint region).")
     if p >= 0.05:
         print("A large p-value does not show that the averages are the numbers given, only that the data cannot tell.")
     row = {"test": "one-sample Hotelling's T-squared test",
            "what it compares": f"the averages of {named} against " + ", ".join(f"{v:g}" for v in numbers),
            "statistic name": "Hotelling's T-squared", "statistic": t2, "F": f, "degrees of freedom 1": d1,
            "degrees of freedom 2": d2, "p-value": p}
-    for c, m in zip(columns, Y.mean(axis=0)):
+    for c, m, lo, hi in zip(columns, Y.mean(axis=0), lows, highs):
         row[f"average of {c}"] = float(m)  # [D] the averages compared, for the reader
+        row[f"average of {c} {level:g} % CI low"] = float(lo)
+        row[f"average of {c} {level:g} % CI high"] = float(hi)
     row["rows"] = len(Y)
     return _new_rows_table(words, [row])
 

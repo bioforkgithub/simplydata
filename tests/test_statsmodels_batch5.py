@@ -473,3 +473,142 @@ def test_5_5_new_pointers_lead_to_the_word(name, capsys):
     text = " ".join(capsys.readouterr().out.split())
     assert text.split("In simplydata this is ")[1].startswith("table.add_smoothed_column("), text
     assert 'test_method="kernel", sorted_by="age"' in text, text
+
+
+# ---------------------------------------------------------------- 5.6 tests on one covariance matrix, intervals
+def _cov_parent(frame, columns):
+    used = frame[columns].dropna().to_numpy(float)
+    return np.cov(used, rowvar=False, ddof=1), len(used)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("against, parent", [("no links", "test_cov_diagonal"),
+                                             ("same spread and no links", "test_cov_spherical")])
+def test_5_6_against_words_are_statsmodels_covariance_tests(fast, against, parent, capsys):
+    from statsmodels.stats import multivariate as mv
+
+    table, frame = _example("ability_tests", fast)
+    got = table.compare_spreads_of(["x1", "x2", "x3"], against=against).as_pandas()
+    cov, n = _cov_parent(frame, ["x1", "x2", "x3"])
+    want = getattr(mv, parent)(cov, n)
+    assert list(got.columns) == ["term", "statistic name", "statistic", "degrees of freedom 1", "degrees of freedom 2",
+                                 "p-value"]  # the shape of Box's M, its sibling
+    assert got.loc[0, "statistic"] == pytest.approx(float(want.statistic), rel=1e-12)
+    assert got.loc[0, "p-value"] == pytest.approx(float(want.pvalue), rel=1e-12, abs=0)
+    assert got.loc[0, "degrees of freedom 1"] == want.df
+    assert f"statsmodels {parent}()" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_6_against_blocks_is_statsmodels_test_cov_blockdiagonal(fast):
+    from statsmodels.stats import multivariate as mv
+
+    table, frame = _example("ability_tests", fast)
+    got = table.compare_spreads_of(["x1", "x2", "x3", "x4"], against=[["x1", "x3"], ["x2", "x4"]]).as_pandas()
+    cov, n = _cov_parent(frame, ["x1", "x3", "x2", "x4"])  # the columns in the order of the blocks
+    want = mv.test_cov_blockdiagonal(cov, n, [2, 2])
+    assert got.loc[0, "statistic"] == pytest.approx(float(want.statistic), rel=1e-12)
+    assert got.loc[0, "p-value"] == pytest.approx(float(want.pvalue), rel=1e-12, abs=0)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_5_6_against_a_grid_is_statsmodels_test_cov(fast):
+    from statsmodels.stats import multivariate as mv
+
+    table, frame = _example("ability_tests", fast)
+    null = [[1.4, 0.4, 0.4], [0.4, 1.4, 0.3], [0.4, 0.3, 1.3]]
+    got = table.compare_spreads_of(["x1", "x2", "x3"], against=sdata.number_grid(null)).as_pandas()
+    cov, n = _cov_parent(frame, ["x1", "x2", "x3"])
+    want = mv.test_cov(cov, n, np.asarray(null))
+    assert got.loc[0, "statistic"] == pytest.approx(float(want.statistic), rel=1e-12)
+    assert got.loc[0, "p-value"] == pytest.approx(float(want.pvalue), rel=1e-12)
+
+
+def test_5_6_no_links_equals_r_psych_cortest_bartlett(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _example("ability_tests")
+    got = table.compare_spreads_of(["x1", "x2", "x3"], against="no links").as_pandas()
+    r = r_call("t <- psych::cortest.bartlett(cor(z), n = nrow(z)); list(chi = t$chisq, p = t$p.value, df = t$df)",
+               packages=("psych",), z=frame[["x1", "x2", "x3"]].to_numpy(float))
+    assert got.loc[0, "statistic"] == pytest.approx(float(np.asarray(r["chi"])[0]), rel=1e-10)
+    assert got.loc[0, "p-value"] == pytest.approx(float(np.asarray(r["p"])[0]), rel=1e-8, abs=0)
+
+
+def test_5_6_same_spread_matches_r_mauchly_test_statistic(needs_r):
+    """R mauchly.test gives Mauchly's W; -(n - 1 - (2p^2 + p + 2) / (6p)) log W is statsmodels' chi-square. R's p-value
+    adds Box's second-order term to the chi-square approximation, so the p-values differ a little (explained)."""
+    from simplydata._r import r_call
+
+    table, frame = _example("ability_tests")
+    got = table.compare_spreads_of(["x1", "x2", "x3"], against="same spread and no links").as_pandas()
+    z = frame[["x1", "x2", "x3"]].to_numpy(float)
+    r = r_call("t <- mauchly.test(lm(z ~ 1), X = ~0); list(W = unname(t$statistic), p = t$p.value)", z=z)
+    n, p = len(z), 3
+    chi = -(n - 1 - (2 * p * p + p + 2) / (6 * p)) * np.log(float(np.asarray(r["W"])[0]))
+    assert got.loc[0, "statistic"] == pytest.approx(chi, rel=1e-10)
+    assert got.loc[0, "p-value"] == pytest.approx(float(np.asarray(r["p"])[0]), rel=0.05, abs=0)
+    assert got.loc[0, "p-value"] != pytest.approx(float(np.asarray(r["p"])[0]), rel=1e-4, abs=0)
+
+
+@pytest.mark.parametrize("kwargs, said", [
+    (dict(), "or tests their covariance matrix"), (dict(against="diagonal"), "against= is what the covariance"),
+    (dict(against="no links", for_each_group_in="school"), "leave out for_each_group_in="),
+    (dict(against=[["x1"], ["x3"]]), "hold each listed column once"),
+    (dict(against=sdata.number_grid([[1, 0], [0, 1]])), "3 rows and 3 columns")])
+def test_5_6_covariance_tests_refuse_what_they_do_not_do(kwargs, said):
+    table, _ = _example("ability_tests")
+    with pytest.raises(SimplydataError, match=said):
+        table.compare_spreads_of(["x1", "x2", "x3"], **kwargs)
+
+
+def test_5_6_against_needs_a_list_of_columns():
+    table, _ = _example("ability_tests")
+    with pytest.raises(SimplydataError, match="against= goes with a list of columns"):
+        table.compare_spreads_of("x1", for_each_group_in="school", against="no links")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("level", [95, 90])
+def test_5_6_compare_average_to_a_list_gives_confint_mvmean(fast, level, capsys):
+    from statsmodels.stats.multivariate import confint_mvmean
+
+    table, frame = _example("school", fast)
+    options = {} if level == 95 else {"interval": level}
+    got = table.compare_average_to(["marks", "sleep"], [60, 8], **options).as_pandas()
+    low, high, _ = confint_mvmean(frame[["marks", "sleep"]].dropna().to_numpy(float), alpha=1 - level / 100)
+    for i, column in enumerate(["marks", "sleep"]):
+        assert got.loc[0, f"average of {column} {level} % CI low"] == pytest.approx(float(low[i]), rel=1e-12)
+        assert got.loc[0, f"average of {column} {level} % CI high"] == pytest.approx(float(high[i]), rel=1e-12)
+    assert list(got.columns)[-1] == "rows"
+    assert f"The {level} % interval of each average" in capsys.readouterr().out
+
+
+def test_5_6_the_intervals_of_each_average_equal_r_t_test(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _example("school")
+    got = table.compare_average_to(["marks", "sleep"], [60, 8]).as_pandas()
+    used = frame[["marks", "sleep"]].dropna()
+    for column in ("marks", "sleep"):
+        r = r_call("list(ci = t.test(x)$conf.int)", x=used[column].to_numpy(float))
+        ci = np.asarray(r["ci"])
+        assert [got.loc[0, f"average of {column} 95 % CI low"], got.loc[0, f"average of {column} 95 % CI high"]] == \
+            pytest.approx(list(ci), rel=1e-10)
+
+
+@pytest.mark.parametrize("name", ["test_cov", "test_cov_diagonal", "test_cov_spherical", "test_cov_blockdiagonal",
+                                  "cortest.bartlett", "confint_mvmean"])
+def test_5_6_new_pointers_lead_to_the_word(name, capsys):
+    sdata.help(name)
+    text = " ".join(capsys.readouterr().out.split())
+    word = "table.compare_average_to(" if name == "confint_mvmean" else "table.compare_spreads_of("
+    assert text.split("In simplydata this is ")[1].startswith(word), text
+
+
+def test_5_6_confint_mvmean_fromstats_stays_a_hand_over(capsys):
+    """J14 (recommended): from summary statistics only, it stays statsmodels' job."""
+    sdata.help("confint_mvmean_fromstats")
+    text = " ".join(capsys.readouterr().out.split())
+    assert "is a name from other tools" in text and "sm.stats.confint_mvmean_fromstats(" in text
+    assert "compare_average_to([" in text, text

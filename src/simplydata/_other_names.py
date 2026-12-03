@@ -4587,6 +4587,12 @@ _STATSMODELS_BATCH_5_TABLE = [
     ('table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") adds the '
      "kernel regression of days on age, a weighted average of nearby values, nearer counting more (statsmodels "
      "KernelReg, local linear, the bandwidth by cross-validation)", "KernelReg npreg"),
+    ('table.compare_spreads_of(["x1", "x2", "x3"], against="no links") tests whether the columns have no links (a '
+     'diagonal covariance matrix, statsmodels test_cov_diagonal, as R psych::cortest.bartlett()); against="same spread '
+     'and no links" (test_cov_spherical), against=[["x1", "x2"], ["x3"]] (test_cov_blockdiagonal) or against= a grid '
+     "(test_cov)", "test_cov test_cov_diagonal test_cov_spherical test_cov_blockdiagonal cortest.bartlett"),
+    ('table.compare_average_to(["marks", "hours"], [60, 5]) gives the interval of each average with Hotelling' "'s "
+     "test (statsmodels confint_mvmean, as R t.test() for each column)", "confint_mvmean"),
 ]
 
 # statsmodels batch 4 (approved by Manish 2026-12-03): GLM families, links and count models
@@ -4752,7 +4758,9 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("binom_tost_reject_interval", "sm.stats.binom_tost_reject_interval(0.4, 0.6, 180)",
      "the counts at which the equivalence test of a percent between 40 % and 60 % rejects"),
     ("confint_mvmean_fromstats", 'sm.stats.confint_mvmean_fromstats(df[["marks", "hours"]].mean().values, '
-                                 'df[["marks", "hours"]].cov().values, len(df))', "intervals for several averages at once"),
+                                 'df[["marks", "hours"]].cov().values, len(df))',
+     "intervals for several averages at once, from the averages and covariances alone; from the rows, the word "
+     'table.compare_average_to(["marks", "hours"], [60, 5]) gives them (statsmodels batch 5)'),
     ("f2_to_wellek", "sm.stats.f2_to_wellek(0.05, 3)",
      "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups"),
     ("fstat_to_wellek", "sm.stats.fstat_to_wellek(2.5, 3, 60)",
