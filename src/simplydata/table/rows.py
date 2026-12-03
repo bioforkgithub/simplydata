@@ -548,6 +548,19 @@ class RowWords:
             f'.{step}() works on text, but "{column}" is a {kind} column.' + _example(example)
         )
 
+    def _fits_order(self, column: str, value):
+        """A new value written into a column of names in a fixed order (weekday and month names, owner 2026-12-03)
+        must be one of those names: Polars Enum refuses any other, and pandas fills an ordered Categorical only with
+        its categories. Said on both engines, with the way out; gives back the value."""
+        dtype = self._frame.schema[column]
+        if isinstance(value, str) and isinstance(dtype, nw.Enum) and value not in dtype.categories:
+            names = ", ".join(f'"{v}"' for v in dtype.categories[:3])
+            raise SimplydataError(
+                f'"{column}" holds names in a fixed order ({names} ...), and "{value}" is not one of them. To write '
+                f'other text in it, turn it into plain text first: table.turn_into_text("{column}")'
+            )
+        return value
+
     def _value_for(self, option: str, column: str, value, example: str):
         """Check one value against the column's kind and give it back ready to compare."""
         if isinstance(value, (list, tuple, set)):  # never a suggestion such as is_equal_to="['A', 'B']"
@@ -1885,7 +1898,8 @@ class RowWords:
         kind = self._kind_of(column)
         col = nw.col(column)
         if with_value is not None:
-            value = self._value_for("with_value", column, with_value, 'table.fill_empty_cells_in("marks", with_value=0)')
+            value = self._fits_order(column, self._value_for("with_value", column, with_value,
+                                                             'table.fill_empty_cells_in("marks", with_value=0)'))
             new_col, how = nw.when(empty).then(nw.lit(value)).otherwise(col), _say(value)
         else:
             self._check_choice("fill_empty_cells_in", "with_the", choice, FILL_CHOICES)
@@ -2521,7 +2535,7 @@ class RowWords:
         if with_value is None:
             new_col = nw.when(~match).then(col)
         else:
-            new_value = self._value_for("with_value", column, with_value, example)
+            new_value = self._fits_order(column, self._value_for("with_value", column, with_value, example))
             new_col = nw.when(match).then(nw.lit(new_value)).otherwise(col)
         n = self._count(match)
         new = self._frame.with_columns(new_col.alias(column))
@@ -2547,7 +2561,7 @@ class RowWords:
         if with_value is None:
             new_col, said = nw.when(~cond).then(col), "empty"
         else:
-            new_value = self._value_for("with_value", column, with_value, example)
+            new_value = self._fits_order(column, self._value_for("with_value", column, with_value, example))
             new_col, said = nw.when(cond).then(nw.lit(new_value)).otherwise(col), _say(new_value)
         n = self._count(cond)
         new = self._frame.with_columns(new_col.alias(column))
@@ -2581,7 +2595,7 @@ class RowWords:
                         f"turn_into_numbers(), turn_into_text() or turn_into_dates()."
                         + _example('table.replace_values_in("class", {"A": "1", "B": "2"}).turn_into_numbers("class")')
                     ) from None
-            checked.append((old_value, new_value))
+            checked.append((old_value, self._fits_order(column, new_value)))
         col = nw.col(column)
         new_col = col
         for old_value, new_value in reversed(checked):  # every test looks at the original column

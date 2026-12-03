@@ -17,6 +17,13 @@ Tests: tests/test_pilot_fixes.py.
   only want to step back, undo() is lighter, because it needs no second copy of the table.)"
 - `get_different_values_in` says its own sentence, 'The 3 different values in "city", in the order they first
   appear: ...', instead of repeating count_different_values_in's.
+- Weekday names and month names made by `add_column_with_part_of_date(part="weekday name")` and `part="month name"`
+  keep calendar order, in each parent's own ordered type (pandas ordered Categorical, Polars Enum): sort_by,
+  count_each (ties), groups (for_each_group_in=), cross tables (across=) and charts go Monday to Sunday and January
+  to December. sort_by says it: "(Monday to Sunday, the column's own order)". count_each and charts list only the
+  names the table has (pandas value_counts would add the others with 0). get_column still gives plain text, and a
+  saved file holds the names. join_with matches such a column with plain text; a value that is not one of the names
+  (replace_values_in, fill_empty_cells_in, or a join key) stops with the way out: table.turn_into_text("weekday").
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

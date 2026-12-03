@@ -715,8 +715,14 @@ def test_count_different_values_per_group_then_sort(name, engine):
 
 
 # ================================================================ 10. a part of a date -> group -> summarise
-DATE_PARTS = {"year": lambda s: s.dt.year, "month name": lambda s: s.dt.month_name(), "quarter": lambda s: s.dt.quarter,
-              "weekday name": lambda s: s.dt.day_name()}
+# weekday and month names keep calendar order (owner, 2026-12-03): the pandas reference is the ordered Categorical
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"]
+WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+DATE_PARTS = {"year": lambda s: s.dt.year,
+              "month name": lambda s: pd.Categorical(s.dt.month_name(), categories=MONTH_NAMES, ordered=True),
+              "quarter": lambda s: s.dt.quarter,
+              "weekday name": lambda s: pd.Categorical(s.dt.day_name(), categories=WEEKDAY_NAMES, ordered=True)}
 
 
 @pytest.mark.parametrize("part, summary, engine", [

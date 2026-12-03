@@ -66,13 +66,30 @@ def _value_counts(frame, columns):
     order. The frame stays in its own engine."""
     native = frame.to_native()
     if frame.implementation.is_polars():
-        native = (native.group_by(columns, maintain_order=True).len("count")
+        native = (_calendar_first(native, columns).group_by(columns, maintain_order=True).len("count")
                   .sort("count", descending=True, maintain_order=True))
     elif len(columns) == 1:
-        native = native[columns[0]].value_counts(dropna=False).reset_index()
+        native = _observed(native[columns[0]].value_counts(dropna=False).reset_index())
     else:
-        native = native.value_counts(columns, dropna=False).reset_index()
+        native = _observed(native.value_counts(columns, dropna=False).reset_index())
     return nw.from_native(native, eager_only=True)
+
+
+def _calendar_first(native, columns):
+    """A Polars frame sorted by its ordered (Enum) columns among these, in their own order (Polars sort), so that ties
+    in count follow that order, as pandas value_counts gives them for an ordered Categorical (weekday and month
+    names, owner 2026-12-03). Any other frame is given back as it is."""
+    import polars as pl
+
+    ordered = [c for c in columns if isinstance(native.schema[c], pl.Enum)]
+    return native.sort(ordered, nulls_last=True, maintain_order=True) if ordered else native
+
+
+def _observed(native):
+    """pandas value_counts of a Categorical also lists the categories no row has, with count 0; Polars lists only the
+    values that are there. Only those are kept, as pandas groupby(observed=True) keeps them: one shape on both
+    engines (a value that is there has a count of at least 1)."""
+    return native[native["count"] > 0].reset_index(drop=True)
 
 
 def _value_counts_by(frame, groups, columns):
@@ -83,12 +100,13 @@ def _value_counts_by(frame, groups, columns):
     (maintain_order=True), which gives the same order."""
     native = frame.to_native()
     if frame.implementation.is_polars():
-        native = (native.group_by([*groups, *columns], maintain_order=True).len("count")
+        native = (_calendar_first(native, columns).group_by([*groups, *columns], maintain_order=True).len("count")
                   .sort([*groups, "count"], descending=[False] * len(groups) + [True], nulls_last=True,
                         maintain_order=True))
     else:
         picked = columns[0] if len(columns) == 1 else columns
-        native = native.groupby(groups, dropna=False, sort=True)[picked].value_counts(dropna=False).reset_index()
+        native = _observed(native.groupby(groups, dropna=False, sort=True, observed=True)[picked]
+                           .value_counts(dropna=False).reset_index())
     return nw.from_native(native, eager_only=True)
 
 
@@ -436,6 +454,15 @@ def _order(value):
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return (0, "", value)
     return (1, type(value).__name__, value)
+
+
+def _order_of(dtype):
+    """The sort key for the groups of a column: names in a fixed order (weekday and month names, owner 2026-12-03:
+    pandas ordered Categorical, Polars Enum) in that order, empty last; any other column by _order."""
+    if not isinstance(dtype, nw.Enum):
+        return _order
+    place = {v: i for i, v in enumerate(dtype.categories)}
+    return lambda value: (2, "", 0) if _missing(value) else (1, "", place[value])
 
 
 def _key(row) -> tuple:
@@ -1288,8 +1315,9 @@ class SummaryWords:
         pandas leaves them out of the table and its margins."""
         long = frame.group_by([*groups, across], drop_null_keys=False).agg(expr.alias("__value"))
         rows = _on_one_clock(long.select(*groups, across, "__value"), len(groups), across)
-        row_keys = sorted({_key(r[:-2]) for r in rows}, key=lambda k: tuple(_order(v) for v in k))
-        col_keys = sorted({_key(r[-2:-1])[0] for r in rows}, key=_order)
+        row_order = [_order_of(frame.schema[g]) for g in groups]
+        row_keys = sorted({_key(r[:-2]) for r in rows}, key=lambda k: tuple(o(v) for o, v in zip(row_order, k)))
+        col_keys = sorted({_key(r[-2:-1])[0] for r in rows}, key=_order_of(frame.schema[across]))
         cells = {(_key(r[:-2]), _key(r[-2:-1])[0]): _plain(r[-1]) for r in rows}
         data = {g: [k[i] for k in row_keys] for i, g in enumerate(groups)}
         for c in col_keys:
