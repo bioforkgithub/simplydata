@@ -5,6 +5,19 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: exercise-pilot decisions, Manish 2026-12-03
+
+Tests: tests/test_pilot_fixes.py.
+
+- `keep_columns` and `remove_columns` by name now say what they did in one short sentence, as their other ways
+  (to=, of_kind=, starts_with= ...) and their siblings already did: "Kept 3 columns: month, city, temperature." and
+  "Removed 2 columns: rain, wind_speed. 5 columns left." `with sdata.hide_answer_lines():` hides it.
+- The note after a chain that changed its table now also says that undo() is the lighter way back: "(The table was
+  changed: table.undo() takes back this line. To keep the original, start the chain with table.make_copy(); if you
+  only want to step back, undo() is lighter, because it needs no second copy of the table.)"
+- `get_different_values_in` says its own sentence, 'The 3 different values in "city", in the order they first
+  appear: ...', instead of repeating count_different_values_in's.
+
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 
 Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
