@@ -197,6 +197,10 @@ OPTION_POINTERS = {
                                                          "lowess frac=0.3)")],
     # ---------------------------------------------------------------- NumPy and SciPy
     "axis": [(None, ("in_each",), 'in_each="column" (NumPy axis=0) or in_each="row" (axis=1)')],
+    # reflex sweep (2026-12-02): block summaries take over= a named direction; a grid's rows and columns are in_each=
+    "over": [(("find_average", "find_median", "find_total", "find_smallest", "find_biggest",
+               "find_standard_deviation", "find_percentile"), ("in_each",),
+              'in_each="column" for one answer per column (NumPy axis=0) or in_each="row" for one per row (axis=1)')],
     "delimiter": [(None, ("separator",), 'separator=";"')],
     "sep": [(None, ("separator",), 'separator=";"')],
     "comments": [(None, ("skip_lines_starting_with",), 'skip_lines_starting_with="#"')],
@@ -237,7 +241,8 @@ OPTION_POINTERS = {
     "nrows": [(None, ("per_row",), "per_row=2: the charts fill rows of 2")],
     "ncols": [(None, ("per_row",), "per_row=2: the charts fill rows of 2")],
     "density": [(("draw_histogram",), ("show",), 'show="density"')],
-    "stat": [(("draw_histogram",), ("show",), 'show="density" or show="percent"')],
+    "stat": [(("draw_histogram",), ("show",), 'show="density" or show="percent"'),
+             (("draw_count_bars",), ("show",), 'show="percent" (percent of the whole table)')],
     "multiple": [(("draw_histogram",), ("stacked", "side_by_side"),
                   'side_by_side=True for multiple="dodge", stacked=True for multiple="stack"'),
                  (("draw_histogram",), ("stacked",), 'stacked=True for multiple="stack"'),
@@ -300,13 +305,30 @@ OPTION_POINTERS = {
     "sort": [(("draw_lines",), ("in_row_order",), "in_row_order=True: the line joins the rows in table order")],
     "lowess": [(("fit_line",), (), "chart.draw_smooth_line(), a word of its own")],
     "ci": [(("fit_line",), ("with_confidence_band",), "with_confidence_band=False (the default: no band)")],
+    # reflex sweep 2026-12-02: fit_line, fit_curve and fit_dose_response shade a band; these fits get none from R
+    "with_confidence_band": [
+        (("fit_formula",), (), "table.fit_formula(...), which prints a 95 % interval for each value found; no band "
+                               "is drawn round the curve, because R predict() of nls() gives none"),
+        (("fit_distribution",), (), "table.fit_distribution_to(...), which gives each value found with its standard "
+                                    "error; no band is drawn round the curve, because R MASS::fitdistr() gives none")],
     "x_vars": [(("draw_all_pairs",), ("columns",), 'columns=["total_bill", "size", "tip"]')],
     "y_vars": [(("draw_all_pairs",), ("columns",), 'columns=["total_bill", "size", "tip"]')],
     "vars": [(("draw_all_pairs",), ("columns",), 'columns=["sepal_length", "sepal_width"]')],
     "ax": [(_DRAW, (), "sdata.put_in_rows_and_columns(chart_1, chart_2) after drawing each chart on its own")],
     "transparent": [(("save",), ("see_through",), "see_through=True")],
+    # reflex sweep 2026-12-02: the colour of a hexagon is its count, so the word takes a colour scale, not one colour
+    "colour": [(("draw_hexagon_bins",), (), 'chart.use_colour_scale("blues"), a step of its own: the colour of each '
+                                            "hexagon shows how many dots it holds, so one colour cannot be given")],
     "vmin": [(("use_colour_scale",), ("between",), "between=[0, 1]")],
     "vmax": [(("use_colour_scale",), ("between",), "between=[0, 1]")],
+}
+
+
+# Options that are not from another tool but belong to sibling simplydata words: the error names those words, with
+# the code to copy, in place of "(a name from another tool)".
+SIBLING_OPTIONS = {
+    "with_confidence_band": "chart.fit_line(with_confidence_band=True), chart.fit_curve(with_confidence_band=True) "
+                            "and chart.fit_dose_response(with_confidence_band=True)",
 }
 
 

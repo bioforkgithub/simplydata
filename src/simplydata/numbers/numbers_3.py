@@ -145,15 +145,17 @@ class SharedWords3:
         return self._change("cube root", result)
 
     @friendly
-    def show_as_fraction(self) -> None:
+    def show_as_fraction(self):
         """Show each number as a fraction, such as 0.25 as 1/4; the numbers do not change. numbers.show_as_fraction()
 
         Each number is written with all the digits Python keeps (about 16), and SymPy nsimplify(rational=True) gives
         the fraction of exactly those digits: 1/3 worked out as a decimal (0.3333333333333333) shows as 1/3, but
         0.333333 typed with six digits shows as 333333/1000000, and a number that is no simple fraction shows its
         digits over a power of 10. Needs the extra simplydata[exact] (SymPy).
+        It gives back the numbers themselves, unchanged, as show_first_numbers() does, so a chain goes on.
         """
         from .._formula import fraction_text
+        from .._shown_once import mark_shown  # reflex sweep (2026-12-02): D8, a show_ word gives back what it shows
 
         values = np.asarray(self._values, dtype=float)
         if values.ndim == 1:
@@ -162,7 +164,7 @@ class SharedWords3:
             for row in values:
                 print("[" + ", ".join(fraction_text(v) for v in row) + "]")
         print("(As fractions by SymPy nsimplify; the numbers themselves do not change.)")
-        return None
+        return mark_shown(self._like(np.array(self._values)))
 
 
 # ---------------------------------------------------------------- numbers only

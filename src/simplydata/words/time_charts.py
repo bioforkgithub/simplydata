@@ -31,6 +31,14 @@ def _frame(table):
     return native.to_pandas() if hasattr(native, "to_pandas") else native
 
 
+def _one_colour(word, data, colour, groups_come_from):
+    """colour= of a word whose groups are set another way: one colour name (or None); a column stops."""
+    group, fixed = colour_role(data, colour)
+    if group is not None:
+        raise SimplydataError(f'colour= in .{word}() is one colour, such as colour="red": {groups_come_from}.')
+    return fixed
+
+
 def _colours(ctx, frame, group, fixed=None):
     """[(name, part, colour)] for each group of the result table (one item without groups)."""
     if group is None or group not in frame.columns:
@@ -40,16 +48,16 @@ def _colours(ctx, frame, group, fixed=None):
     return [(level, frame[frame[group] == level], fixed or colour) for level, colour in zip(levels, colours)]
 
 
-def _sticks_on(ax, xs, ys, colour, thickness, label=None):
-    ax.vlines(xs, 0, ys, color=colour, linewidth=1.5 if thickness is None else thickness, zorder=2)
-    ax.plot(xs, ys, "o", color=colour, markersize=5, zorder=3, label=label)
+def _sticks_on(ax, xs, ys, colour, thickness, label=None, alpha=None):
+    ax.vlines(xs, 0, ys, color=colour, linewidth=1.5 if thickness is None else thickness, zorder=2, alpha=alpha)
+    ax.plot(xs, ys, "o", color=colour, markersize=5, zorder=3, label=label, alpha=alpha)
 
 
 def _remember(ctx, kind, table, x, y, colour=None):
     ctx.last = dict(kind=kind, table=table, x=x, y=y, colour=colour, row_order=None)
 
 
-def _draw_sticks(ctx, x, y, colour, thickness=None):
+def _draw_sticks(ctx, x, y, colour, thickness=None, transparency=None):
     from .charts import _frame as frame_for_chart
 
     group, fixed = colour_role(ctx.data, colour)
@@ -58,7 +66,7 @@ def _draw_sticks(ctx, x, y, colour, thickness=None):
     parts = _colours(ctx, table, n["colour"], fixed)
     for name, part, col in parts:
         _sticks_on(ax, part[n["x"]].to_numpy(), part[n["y"]].to_numpy(dtype=float), col, thickness,
-                   None if name is None else str(name))
+                   None if name is None else str(name), alpha=None if transparency is None else 1 - transparency)
     ax.axhline(0, color=rcParams["text.color"], linewidth=0.8, zorder=1)
     ax.set_xlabel(n["x"])
     ax.set_ylabel(n["y"])
@@ -89,14 +97,14 @@ def _draw_result_sticks(ctx, frame, x, y, group, low=None, high=None, label_x=No
     _remember(ctx, word, frame, x, y, group)
 
 
-def _draw_lag_dots(ctx, x, y, rows_back, transparency=None):
+def _draw_lag_dots(ctx, x, y, rows_back, transparency=None, fixed=None):
     import pandas as pd
 
     data = ctx.data
     values = data.sort_values(x, kind="stable")[y] if x is not None else data[y]
     values = pd.to_numeric(values, errors="coerce").reset_index(drop=True)
     ax = ctx.ax
-    colours = rcParams["axes.prop_cycle"].by_key()["color"]
+    colours = rcParams["axes.prop_cycle"].by_key()["color"] if fixed is None else [fixed]
     shown = []
     for i, k in enumerate(rows_back):
         earlier = values.shift(k)
@@ -137,9 +145,9 @@ def _draw_trend_and_season(ctx, frame, x, y):
     _remember(ctx, "draw_trend_and_season", frame, x, y)
 
 
-def _draw_forecast(ctx, frame, x, group, interval):
+def _draw_forecast(ctx, frame, x, group, interval, fixed=None):
     ax = ctx.ax
-    for name, part, col in _colours(ctx, frame, group):
+    for name, part, col in _colours(ctx, frame, group, fixed):
         xs = part[x]
         ax.plot(xs, part["forecast"].to_numpy(dtype=float), linestyle="--", color=col, linewidth=2, zorder=3,
                 label=None)
@@ -240,9 +248,9 @@ def _draw_spectrum_over_time(ctx, times, frequencies, decibels):
     _remember(ctx, "draw_spectrum_over_time", pd.DataFrame(), None, None)
 
 
-def _draw_peak_dots(ctx, frame, x, y, group, dips):
+def _draw_peak_dots(ctx, frame, x, y, group, dips, fixed=None):
     ax = ctx.ax
-    for name, part, col in _colours(ctx, frame, group):
+    for name, part, col in _colours(ctx, frame, group, fixed):
         ax.scatter(part[x], part["value"].to_numpy(dtype=float), marker="v" if dips else "^", s=60, color=col,
                    edgecolors=rcParams["axes.facecolor"], zorder=4)
 
@@ -277,22 +285,25 @@ class TimeChartWords:
         return column, sorted_by
 
     @friendly
-    def draw_sticks(self: _Same, x=None, y=None, colour=None, thickness=None) -> _Same:
+    def draw_sticks(self: _Same, x=None, y=None, colour=None, thickness=None, transparency=None) -> _Same:
         """A thin line from 0 up (or down) to each value, with a dot on top (a stem chart).
 
         chart = sdata.chart(sdata.get_example("weather"))
         chart.draw_sticks(x="month_number", y="rain", colour="city")
         Good for values at separate places, such as correlations for each number of rows back.
         colour="group" draws each group in its own colour. thickness=3 draws thicker sticks (normal is 1.5).
+        transparency=0.5 makes the sticks and dots half see-through (0 is solid), as the other draw_ words do.
         """
         thickness = check_thickness("draw_sticks", thickness)
+        transparency = check_transparency("draw_sticks", transparency)
         x, y = single_list(x, y)
         if x is None or y is None:
             raise SimplydataError('.draw_sticks() needs x= and y=, for example chart.draw_sticks(x="rows back", y="correlation").')
         group, _ = colour_role(self._data, colour)
         check(self._data, x=x, y=y, colour=group)
         self._need_axes("draw_sticks")
-        return self._add("draw_sticks", "draw", _draw_sticks, x=x, y=y, colour=colour, thickness=thickness)
+        return self._add("draw_sticks", "draw", _draw_sticks, x=x, y=y, colour=colour, thickness=thickness,
+                         transparency=transparency)
 
     @friendly(renamed={"y": "column", "x": "sorted_by"})
     def draw_autocorrelation_bars(self: _Same, column=None, sorted_by=None, rows_back=None, show="correlation",
@@ -352,13 +363,14 @@ class TimeChartWords:
                          group=None, low=low, high=high, word="draw_cross_correlation_bars")
 
     @friendly(renamed={"y": "column", "x": "sorted_by"})
-    def draw_lag_dots(self: _Same, column=None, sorted_by=None, rows_back=1, transparency=None) -> _Same:
+    def draw_lag_dots(self: _Same, column=None, sorted_by=None, rows_back=1, transparency=None, colour=None) -> _Same:
         """Dots of each value against the value some rows back, with the 1:1 line (as R lag.plot).
 
         chart.draw_lag_dots("visitors", sorted_by="month", rows_back=[1, 12])   (with one museum of sdata.get_example("visitors"))
         The column first, sorted_by= the time column (the order; table order without it). rows_back= one
         number or a list: each gets its own colour. Dots near the dashed 1:1 line mean the value is like
         the one rows_back earlier. transparency=0.5 makes the dots half see-through where many overlap.
+        colour="red" draws the dots in that colour (with one rows_back; several each get their own colour).
         """
         if column is None:
             raise SimplydataError('.draw_lag_dots() needs the column first, for example chart.draw_lag_dots("visitors", '
@@ -369,8 +381,14 @@ class TimeChartWords:
         ks = rows_back if isinstance(rows_back, (list, tuple)) else [rows_back]
         if not ks or any(isinstance(k, bool) or not isinstance(k, int) or k < 1 for k in ks):
             raise SimplydataError("rows_back= needs whole numbers of 1 or more, such as rows_back=[1, 12].")
+        fixed = _one_colour("draw_lag_dots", self._data, colour, "the dots of each rows_back= get their own colour")
+        if fixed is not None and len(ks) > 1:
+            raise SimplydataError(f"colour= paints the dots of one rows_back= in one colour, but rows_back={list(ks)} "
+                                  "gives each its own colour, told apart in the legend. Leave out colour=, or give "
+                                  f'one rows_back=: chart.draw_lag_dots("{y}", rows_back={ks[0]}, colour="{colour}").')
         self._need_axes("draw_lag_dots")
-        return self._add("draw_lag_dots", "draw", _draw_lag_dots, x=x, y=y, rows_back=list(ks), transparency=transparency)
+        return self._add("draw_lag_dots", "draw", _draw_lag_dots, x=x, y=y, rows_back=list(ks), transparency=transparency,
+                         **({} if fixed is None else {"fixed": fixed}))
 
     @friendly(renamed={"method": "test_method"})
     def draw_trend_and_season(self: _Same, x=None, y=None, repeats_every=None, test_method="loess") -> _Same:
@@ -397,7 +415,7 @@ class TimeChartWords:
 
     @friendly(renamed={"method": "test_method"})
     def draw_forecast(self: _Same, x=None, y=None, steps_ahead=12, test_method="exponential smoothing", repeats_every=None, trend=True,
-                 season="added", order=None, seasonal_order=None, interval=95) -> _Same:
+                 season="added", order=None, seasonal_order=None, interval=95, colour=None) -> _Same:
         """The forecast after the data: a dashed line and its interval band, per colour group.
 
         chart = sdata.chart(sdata.get_example("visitors"))
@@ -406,13 +424,17 @@ class TimeChartWords:
         x= and y= come from the lines before it (or give them). The numbers and the printed sentence are
         those of table.forecast (test_method=, repeats_every=, interval= ...); the colour groups of the lines
         are forecast one by one.
+        colour="red" draws every forecast and its band in that colour; normally each colour group of the lines has its
+        own.
         """
+        fixed = _one_colour("draw_forecast", self._data, colour, "the colour groups come from the lines before it")
         x, y, colour = self._xy("draw_forecast", x, y, 'chart.draw_lines(x="month", y="visitors").draw_forecast(steps_ahead=12)')
         group = colour if isinstance(colour, str) and colour in self._data.columns else None
         got = _frame(_table_of(self).forecast(y, sorted_by=x, steps_ahead=steps_ahead, test_method=test_method,
                                                repeats_every=repeats_every, trend=trend, season=season, order=order,
                                                seasonal_order=seasonal_order, interval=interval, for_each_group_in=group))
-        return self._add("forecast", "extra", _draw_forecast, frame=got, x=x, group=group, interval=interval)
+        return self._add("forecast", "extra", _draw_forecast, frame=got, x=x, group=group, interval=interval,
+                         **({} if fixed is None else {"fixed": fixed}))
 
     @friendly(renamed={"method": "test_method", "y": "column", "x": "sorted_by"})
     def draw_spectrum(self: _Same, *columns, column=None, sorted_by=None, test_method="periodogram", show="power",
@@ -545,7 +567,8 @@ class TimeChartWords:
                          frequencies=frequencies, decibels=decibels)
 
     @friendly(renamed={"at_least": "is_at_least", "at_most": "is_at_most"})
-    def draw_peak_dots(self: _Same, x=None, y=None, is_at_least=None, apart=None, stands_out_by=None, dips=False, is_at_most=None) -> _Same:
+    def draw_peak_dots(self: _Same, x=None, y=None, is_at_least=None, apart=None, stands_out_by=None, dips=False, is_at_most=None,
+                       colour=None) -> _Same:
         """Dots on the peaks of the line (and on the dips with dips=True).
 
         chart = sdata.chart(sdata.get_example("sensor"))
@@ -553,7 +576,9 @@ class TimeChartWords:
         chart.draw_peak_dots(is_at_least=1, apart=0.05)
         The peaks are those of table.find_each_peak_that (is_at_least=, apart=, stands_out_by=); dips=True marks the
         dips of table.find_each_dip_that instead (is_at_most=). x= and y= come from the lines before it.
+        colour="red" draws every peak dot in that colour; normally each colour group of the lines has its own.
         """
+        fixed = _one_colour("draw_peak_dots", self._data, colour, "the colour groups come from the lines before it")
         x, y, colour = self._xy("draw_peak_dots", x, y, 'chart.draw_lines(x="time", y="signal").draw_peak_dots(is_at_least=1)')
         group = colour if isinstance(colour, str) and colour in self._data.columns else None
         table = _table_of(self)
@@ -568,7 +593,8 @@ class TimeChartWords:
         frame = _frame(got)
         where = x if x is not None else "position"
         return self._add("draw_peak_dots", "extra", _draw_peak_dots, frame=frame, x=where,
-                         y=y, group=group if group in frame.columns else None, dips=bool(dips))
+                         y=y, group=group if group in frame.columns else None, dips=bool(dips),
+                         **({} if fixed is None else {"fixed": fixed}))
 
 
 def spectrum_over_time(values, step, window, window_shape="hann"):

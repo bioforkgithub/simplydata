@@ -4671,15 +4671,44 @@ def _maths_family() -> dict:
 
 _MATHS = _maths_family()
 
+# reflex sweep (2026-12-02): names a programmer guesses from a sibling word, or from the opposite of a word,
+# point to the word that does the job
+_REFLEX_TABLE = [
+    ('table.add_running_column("so_far", from_column="marks", show="total") gives the running total (also '
+     'show="biggest", "smallest", "product" or "count")', "add_cumulative_column add_cumulative_sum_column"),
+    ('table.add_column("share", "marks / total(marks) * 100") gives each value as a percent of the column total',
+     "add_percent_column add_share_column"),
+    ('table.add_rank_column("place", from_column="marks", biggest_first=False) gives each row its place (1 is the '
+     'smallest), and table.add_group_column("quarter", from_column="marks", into_equal_groups=4) puts the rows '
+     "into equal groups by their value", "add_percentile_column add_quantile_column"),
+    ('table.remove_rows_by_position(0, to=1) removes the first 2 rows; table.keep_last_rows(3) keeps the rest '
+     "from the other end", "remove_first_rows"),
+    ('table.remove_rows_by_position(-2, to=-1) removes the last 2 rows; table.keep_first_rows(3) keeps the rest '
+     "from the other end", "remove_last_rows"),
+    ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ") joins the text of '
+     "columns into a new column", "join_columns combine_columns"),
+]
+_REFLEX_CHART = [
+    ('chart.draw_dots(x="hours", y="marks")', "draw_scatter draw_scatter_plot"),
+    ("chart.set_range_x(0, 10)", "set_limits_x set_limit_x"),
+    ("chart.set_range_y(0, 100)", "set_limits_y set_limit_y"),
+]
+_REFLEX_NUMBERS = [
+    ("numbers.remove_numbers_by_position(0, to=1) removes the first 2 numbers", "remove_first_numbers"),
+    ("numbers.remove_numbers_by_position(-2, to=-1) removes the last 2 numbers", "remove_last_numbers"),
+    ("numbers.as_numpy() hands the numbers to NumPy, where .tolist() makes a Python list; list(numbers) "
+     "makes one too", "as_list to_list"),
+]
+
 OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA
                                + _STATSMODELS_SDATA),
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
-                               + _STATSMODELS_HAND_OVERS),
+                               + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
-                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART),
+                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
-               "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS), "block": _build(_BLOCKS),
+               "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),
                "groups": _build(_GROUPS + _GROUPS_FINAL),
                # numbers finishing PR: NumPy's, SciPy's and SymPy's names

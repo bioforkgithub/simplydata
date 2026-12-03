@@ -1,5 +1,6 @@
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 Kept 11 of 18 rows where marks is above 60. The table was changed (table.undo() takes it back).
+Sorted by marks, biggest first. Empty cells go last; rows that tie keep their order.
      name subject  marks
 0    Hana   Maths     91
 1    Chen   Maths     81
