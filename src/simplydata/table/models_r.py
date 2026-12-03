@@ -384,14 +384,17 @@ def robust_cov(model, kind="HC3", groups=None):
         left, values["n"] = "cbind(y, n - y)", np.asarray(fit["trials"], dtype=float)
     if fit.get("exposure") is not None:
         offset, values["t"] = " + offset(log(t))", np.asarray(fit["exposure"], dtype=float)
+    weighted = ""
+    if fit.get("weights") is not None:  # weights= (R glm(weights =)): the sandwich of the weighted model
+        weighted, values["w"] = ", weights = w", np.asarray(fit["weights"], dtype=float)
     link = fit.get("link")
     family = {"binomial": f"binomial(link = '{link or 'logit'}')", "poisson": f"poisson(link = '{link or 'log'}')",
               "quasipoisson": "quasipoisson", "gamma": f"Gamma(link = '{link or 'log'}')"}
     if model_kind == "negbin":
-        code = f"m <- MASS::glm.nb({left} ~ 0 + X{offset}); "
+        code = f"m <- MASS::glm.nb({left} ~ 0 + X{offset}{weighted}); "
         packages = ("sandwich", "MASS")
     else:
-        code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[model_kind]}); "
+        code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[model_kind]}{weighted}); "
         packages = ("sandwich",)
     if kind == "cluster":
         values["g"] = np.asarray(groups, dtype=str)

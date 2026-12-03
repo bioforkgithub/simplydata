@@ -1554,7 +1554,7 @@ class ModelWords:
                 for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag")):
                     print(line)
             elif sandwich == "cluster":
-                how = ("statsmodels OLS(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
+                how = (f"statsmodels {_ls_name(fit)}(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
                 print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be alike '
                       f"(cluster-robust, {groups} groups), as R sandwich::vcovCL(m, cluster = ~{column}) with "
                       f"lmtest::coeftest() and coefci() ({how}): {tests_words} and 95 % intervals. The effects "
@@ -1563,7 +1563,7 @@ class ModelWords:
                     print(f"Note: only {groups} groups in \"{column}\"; cluster-robust errors need many groups (at least "
                           "20 or so) and can be too small with fewer.")
             else:
-                how = f"statsmodels OLS(cov_type=\"{sandwich}\")" if kind == "lm" else "R sandwich itself"
+                how = f"statsmodels {_ls_name(fit)}(cov_type=\"{sandwich}\")" if kind == "lm" else "R sandwich itself"
                 print(f"Instead of the usual standard errors: robust ones (sandwich, {sandwich}), as R "
                       f"sandwich::vcovHC(m, type = \"{sandwich}\") with lmtest::coeftest() and coefci() ({how}): "
                       f"{tests_words} and 95 % intervals that stay right when the spread is not the same everywhere. "
@@ -1885,7 +1885,9 @@ class ModelWords:
         firm and rows of the same year to be alike (two-way clusters, statsmodels cov_type="cluster" with both
         columns, as R sandwich::vcovCL(m, cluster = ~firm + year)); robust_errors=["firm", "in time order"] allows
         rows of the same firm near each other in table order to be alike (Newey-West within each firm, statsmodels
-        cov_type="hac-panel"); the rows of each firm must then come together in the table.
+        cov_type="hac-panel"); the rows of each firm must then come together in the table. With weights= every kind
+        of robust_errors= is the sandwich of the weighted model (statsmodels WLS(weights=).fit(cov_type=) for
+        least squares, R sandwich of glm(weights =) for the other outcomes).
         empty_cells="multiple imputation"
         fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes
         the random filling. Prints each effect with its 95 % confidence interval (interval=90 sets the level, see
@@ -2145,11 +2147,10 @@ class ModelWords:
             if repeats_every is not None:  # statsmodels batch 1 (owner decision 2026-12-03, 1.6): a cyclic curve
                 model["cyclic"] = self._cyclic_ends(smooth, repeats_every, model)
             return self._explain_gam(model, pieces, smooth)
-        if robust_how[0] in ("HAC", "two-way", "hac-panel") and (outcome != "numbers" or weights is not None):
-            # statsmodels batch 2 (approved 2026-12-03, 2.8 and 2.9): statsmodels OLS cov_type=, least squares only
-            raise SimplydataError(f"robust_errors={robust_errors!r} works with outcome=\"numbers\" (statsmodels OLS) and "
-                                  "without weights= for now; robust_errors=True or a column works with the other "
-                                  "outcomes.")
+        if robust_how[0] in ("HAC", "two-way", "hac-panel") and outcome != "numbers":
+            # statsmodels batch 2 (approved 2026-12-03, 2.8 and 2.9): statsmodels OLS or WLS cov_type=, least squares
+            raise SimplydataError(f"robust_errors={robust_errors!r} works with outcome=\"numbers\" (statsmodels OLS) "
+                                  "for now; robust_errors=True or a column works with the other outcomes.")
         if outcome in MORE_OUTCOMES:
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
@@ -2196,6 +2197,10 @@ class ModelWords:
                                 grouping=dict(grouping or {}, knot_values=knot_values) if knot_values else grouping,
                                 weights=w, splines=splines, kind=options["kind"])
         model["options"] = dict(options, weights_name=weights, zero_weights=zero, seed=with_seed, test_type=table_of_tests)
+        if zero and robust_how[0] in ("HAC", "hac-panel"):
+            raise SimplydataError(f'robust_errors={robust_errors!r} takes the rows in table order, and the {zero} rows '
+                                  "with weight 0 would be left out of that order (R keeps them, with no weight). "
+                                  "Remove those rows first, for example with table.remove_rows_where(...).")
         if options["show"] == "standardised effects":
             model["standardised"] = spread
         if options["show"] == "risk ratios":
@@ -2332,10 +2337,12 @@ class ModelWords:
             if outcome not in basic or outcome == "counts that vary a lot":
                 refuse(f'weights= works with outcome="numbers", "yes or no", "counts", "counts (overdispersed)" and '
                        f'"positive numbers", not "{outcome}" yet.')
-            if multiple or (curve_for is not None and knots is None) or test_type is not None or robust or \
+            # robust_errors= with weights= (2026-12-03): the sandwich of the weighted fit, statsmodels WLS for
+            # least squares and R sandwich of glm(weights =) for the GLMs (_make_robust)
+            if multiple or (curve_for is not None and knots is None) or test_type is not None or \
                     less_weight or matched_by is not None or interval == "profile":
                 refuse("weights= cannot be used with multiple imputation, curve_for= (without with_knots=), "
-                       "table_of_tests=, robust_errors=, giving_outliers_less_weight=, matched_by= or "
+                       "table_of_tests=, giving_outliers_less_weight=, matched_by= or "
                        'interval_by="profile" yet.')
         # ---- giving_outliers_less_weight=
         if less_weight:
@@ -2929,13 +2936,11 @@ class ModelWords:
                 raise SimplydataError(f'robust_errors="{column}" needs at least 2 groups in "{column}"; the rows used '
                                       f"have {found}.")
         if model["kind"] == "lm":
-            from statsmodels.regression.linear_model import OLS
-
             if kind == "cluster":
                 codes = np.unique(groups.astype(str), return_inverse=True)[1]
-                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
+                result = _least_squares_model(model).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
             else:
-                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type=kind)
+                result = _least_squares_model(model).fit(method="qr", cov_type=kind)
             fit["cov"] = np.asarray(result.cov_params())
         else:
             from .models_r import robust_cov
@@ -2950,8 +2955,6 @@ class ModelWords:
         cov_type="HAC", Bartlett weights, no small-sample correction: R sandwich::NeweyWest(prewhite = FALSE, adjust =
         FALSE)), ["a", "b"] (2.9, cov_type="cluster" with both columns, statsmodels cov_cluster_2groups: R
         sandwich::vcovCL(cluster = ~a + b)) and ["a", "in time order"] (2.9, cov_type="hac-panel", cov_nw_panel)."""
-        from statsmodels.regression.linear_model import OLS
-
         fit, n = model["fit"], model["n"]
         lag = rows_back
         if kind != "two-way" and lag is None:
@@ -2959,7 +2962,7 @@ class ModelWords:
             lag = int(np.floor(4 * (n / 100.0) ** (2.0 / 9.0)))
         found = None
         if kind == "HAC":
-            result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="HAC", cov_kwds={"maxlags": lag})
+            result = _least_squares_model(model).fit(method="qr", cov_type="HAC", cov_kwds={"maxlags": lag})
         else:
             codes = np.column_stack([np.unique(groups[:, j].astype(str), return_inverse=True)[1]
                                      for j in range(groups.shape[1])])
@@ -2969,14 +2972,15 @@ class ModelWords:
                     raise SimplydataError(f'robust_errors= needs at least 2 groups in "{name}"; the rows used have '
                                           f"{count}.")
             if kind == "two-way":
-                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
+                result = _least_squares_model(model).fit(method="qr", cov_type="cluster",
+                                                         cov_kwds={"groups": codes})
             else:
                 code = codes[:, 0]
                 if int(np.sum(code[1:] != code[:-1])) + 1 != found[0]:
                     raise SimplydataError(f'robust_errors=["{columns[0]}", "in time order"] needs the rows of each '
                                           f'"{columns[0]}" together, in time order; sort the table first, for example '
                                           f'table.sort_by("{columns[0]}", "week") with your time column.')
-                result = OLS(model["y"], model["X"]).fit(method="qr", cov_type="hac-panel",
+                result = _least_squares_model(model).fit(method="qr", cov_type="hac-panel",
                                                          cov_kwds={"groups": code, "maxlags": lag})
         fit["cov"] = np.asarray(result.cov_params())
         fit["robust"] = True
@@ -3471,3 +3475,19 @@ def _few_groups(columns, groups):
     """The note of robust_errors="school" for few groups, for each column of a list on robust_errors=."""
     return [f'Note: only {count} groups in "{name}"; cluster-robust errors need many groups (at least 20 or so) and '
             "can be too small with fewer." for name, count in zip(columns, groups) if count < 20]
+
+
+def _least_squares_model(model):
+    """The statsmodels model of a least-squares fit for its robust errors: OLS, or WLS with the precision weights
+    of weights= (R lm(weights =), whose sandwich errors statsmodels WLS(...).fit(cov_type=) gives)."""
+    from statsmodels.regression.linear_model import OLS, WLS
+
+    weights = model["fit"].get("weights")
+    if weights is None:
+        return OLS(model["y"], model["X"])
+    return WLS(model["y"], model["X"], weights=np.asarray(weights, dtype=float))
+
+
+def _ls_name(fit):
+    """OLS, or WLS when weights= was given: the statsmodels model the robust errors came from."""
+    return "OLS" if fit.get("weights") is None else "WLS"

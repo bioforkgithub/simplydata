@@ -79,6 +79,10 @@ batch 2). Each result comes from statsmodels. Tests: tests/test_statsmodels_batc
   columns, as R `sandwich::vcovCL(m, cluster = ~firm + year)`); `robust_errors=["firm", "in time order"]`:
   Newey-West errors within each firm (statsmodels `cov_type="hac-panel"`), for a table with the rows of each firm
   together.
+- `robust_errors=` now works with `weights=` (it was refused): every kind is the sandwich of the weighted model,
+  statsmodels `WLS(weights=).fit(cov_type=)` for least squares (as R `sandwich::vcovHC(lm(..., weights = w))`,
+  `vcovCL` and `NeweyWest`) and R sandwich of `glm(weights = w)` for the other outcomes. "in time order" with rows
+  of weight 0 is refused, since those rows would drop out of the time order.
 - `table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j")`: tests two models when
   neither holds every column of the other, both ways (does the against= model add to the using= model, and the
   other way round): "j" (statsmodels `compare_j`), "cox" (`compare_cox`) or "combined model" (`compare_encompassing`),

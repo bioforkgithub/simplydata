@@ -370,3 +370,67 @@ def test_2_0_sorted_by_and_rows_back_are_checked():
         shops.check_model_of("sales", using=["customers"], sorted_by="date")
     with pytest.raises(SimplydataError, match="numbers or dates"):
         shops.check_model_of("sales", using=["customers"], sorted_by="shop")
+
+
+# ---------------------------------------------------------------- robust_errors= with weights= (2026-12-03)
+@pytest.mark.parametrize("fast", ENGINES)
+@pytest.mark.parametrize("kind", [True, "HC1", "school", "in time order", ["school", "class"]])
+def test_robust_errors_with_weights_are_statsmodels_wls(fast, kind):
+    import statsmodels.api as sm
+
+    table, frame = _example("school", fast)
+    with sdata.hide_answer_lines():
+        got = table.explain("marks", using=["hours"], weights="sleep", robust_errors=kind).as_pandas()
+    columns = ["school", "class"] if isinstance(kind, list) else ["school"] if kind == "school" else []
+    used, y, X = _ols(frame.dropna(subset=columns + ["sleep"]), "marks", ["hours"])
+    model = sm.WLS(y, X, weights=used["sleep"].to_numpy(float))
+    if kind in (True, "HC1"):
+        want = model.fit(cov_type="HC3" if kind is True else "HC1")
+    elif kind == "school":
+        want = model.fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(used["school"])[0]})
+    elif kind == "in time order":
+        want = model.fit(cov_type="HAC", cov_kwds={"maxlags": int(np.floor(4 * (len(y) / 100) ** (2 / 9)))})
+    else:
+        groups = np.column_stack([pd.factorize(used["school"])[0], pd.factorize(used["class"])[0]])
+        want = model.fit(cov_type="cluster", cov_kwds={"groups": groups})
+    assert got["estimate"].tolist() == pytest.approx(want.params.tolist(), rel=1e-10)
+    assert got["standard error"].tolist() == pytest.approx(want.bse.tolist(), rel=1e-10)
+
+
+def test_robust_errors_with_weights_equal_r_sandwich_of_the_weighted_model(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _example("school")
+    frame = frame.dropna(subset=["school", "class", "sleep"])  # the same rows for the three kinds
+    table = sdata.table(frame)
+    used, y, X = _ols(frame, "marks", ["hours"])
+    r = r_call("m <- lm(y ~ x, weights = w); list(h3 = sqrt(diag(sandwich::vcovHC(m, type = 'HC3'))), "
+               "nw = sqrt(diag(sandwich::NeweyWest(m, lag = 4, prewhite = FALSE, adjust = FALSE))), "
+               "c2 = sqrt(diag(sandwich::vcovCL(m, cluster = ~g + h))))", packages=("sandwich",), y=y, x=X[:, 1],
+               w=used["sleep"].to_numpy(float), g=used["school"].to_numpy(str), h=used["class"].to_numpy(str))
+    for kind, key in ((True, "h3"), ("in time order", "nw"), (["school", "class"], "c2")):
+        with sdata.hide_answer_lines():
+            got = table.explain("marks", using=["hours"], weights="sleep", robust_errors=kind,
+                                **({"rows_back": 4} if kind == "in time order" else {})).as_pandas()
+        assert got["standard error"].tolist() == pytest.approx(np.asarray(r[key], dtype=float).tolist(), rel=1e-9)
+
+
+def test_robust_errors_with_weights_for_counts_equal_r_sandwich_of_glm_weights(needs_r):
+    from simplydata._r import r_call
+
+    table, frame = _example("school")
+    with sdata.hide_answer_lines():
+        got = table.explain("days_absent", using=["hours"], outcome="counts", weights="sleep",
+                            robust_errors=True).as_pandas()
+    used = frame.dropna(subset=["days_absent", "hours", "sleep"])
+    r = r_call("m <- glm(y ~ x, family = poisson, weights = w); sqrt(diag(sandwich::vcovHC(m, type = 'HC3')))",
+               packages=("sandwich",), y=used["days_absent"].to_numpy(float), x=used["hours"].to_numpy(float),
+               w=used["sleep"].to_numpy(float))
+    assert got["standard error"].tolist() == pytest.approx(np.asarray(r, dtype=float).tolist(), rel=1e-7)
+
+
+def test_in_time_order_with_weight_0_rows_is_refused():
+    table = sdata.table({"y": [1.0, 2.5, 2.9, 4.2, 5.1, 6.3, 6.8, 8.4], "x": [1, 2, 3, 4, 5, 6, 7, 8],
+                         "w": [1, 1, 0, 1, 2, 1, 1, 1]})
+    with pytest.raises(SimplydataError, match="rows with weight 0"):
+        table.explain("y", using=["x"], weights="w", robust_errors="in time order")
