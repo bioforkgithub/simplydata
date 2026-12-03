@@ -221,14 +221,12 @@ def test_7_2_by_gap_in_time_is_statsmodels_stationary(fast, outcome, column, eff
     assert "valid correlation matrix" not in said and "did not settle" not in said
 
 
-def test_7_2_correlations_by_gap_that_make_no_valid_matrix_get_a_note(capsys):
-    """On PANEL the visits stay alike over every gap (a farm level and carry-over): one correlation for gap 1 (about
-    0.7) and 0 beyond make a matrix with a negative eigenvalue, and statsmodels' fit wanders (it says so)."""
+def test_7_2_a_fit_that_does_not_settle_gets_the_parents_note(capsys):
+    """On PANEL the visits stay alike over every gap (a farm level and carry-over): one correlation for gap 1 and 0
+    beyond do not fit, and statsmodels' fit does not settle (it says so); the printout passes that on."""
     sdata.table(PANEL).explain("growth", using=["feed", "organic"], grouped_by="farm", within_groups="by gap in time",
                                **POPULATION)
-    said = _said(capsys)
-    assert "do not make a valid correlation matrix for the longest group (it has a negative eigenvalue)" in said
-    assert "did not settle fully" in said
+    assert "did not settle fully" in _said(capsys)
 
 
 def test_7_2_stationary_is_another_spelling():

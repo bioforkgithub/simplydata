@@ -457,7 +457,7 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
                 # statsmodels batch 6 checks: a misspelt value is named, with the call to copy
                 close = difflib.get_close_matches(method.strip().lower(), ["cohen's h", "z", "schoenfeld", "freedman"],
                                                   n=1, cutoff=0.7)
-                if close:
+                if close and close[0] != method.strip().lower():
                     call = ", ".join(f"{k}={v!r}" for k, v in (("for_test", test), ("percents", percents))
                                      if v is not None)
                     raise SimplydataError(

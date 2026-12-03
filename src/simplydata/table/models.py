@@ -1713,14 +1713,6 @@ class ModelWords:
                     said.append(f"{gap} row{'s' if gap != 1 else ''} apart {_num(value)}")
                 line += (f" Working correlation between rows of a group, by gap: {'; '.join(said)}; further apart "
                          "0.")
-                longest = int(np.unique(model["groups"].astype(str), return_counts=True)[1].max())
-                band = np.zeros(longest)
-                band[0], band[1:len(fit["gaps"]) + 1] = 1.0, fit["gaps"][:longest - 1]
-                from scipy.linalg import toeplitz
-
-                # the longest group's working correlation matrix (its size was guarded before the fit)
-                if np.linalg.eigvalsh(toeplitz(band)).min() < 0:  # statsmodels does not check it; the fit wanders
-                    fit = dict(fit, gap_trouble=True)
             elif corr == "nested":  # 7.3: statsmodels Nested's variance parts, as its summary() gives them
                 inner = model["grouping"]["inner"]
                 count = len(set(zip(model["groups"].tolist(), model["grouping"]["inner_groups"].tolist())))
@@ -1742,11 +1734,6 @@ class ModelWords:
             if groups < 20:
                 print(f"Note: only {groups} groups; robust standard errors need many groups (at least 20 or so) and "
                       "may be too small with fewer.")
-            if fit.get("gap_trouble"):
-                print("Note: these correlations by gap, with 0 beyond rows_back=, do not make a valid correlation "
-                      "matrix for the longest group (it has a negative eigenvalue), so the fit can wander. A larger "
-                      'rows_back=, or within_groups="in time order" (neighbours more alike than distant rows), fits '
-                      "rows that stay alike over longer gaps.")
             if fit.get("trouble"):
                 print("Note: statsmodels warned that the fit did not settle fully; check the results.")
         elif kind == "glmm":

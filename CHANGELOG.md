@@ -273,8 +273,7 @@ tests/test_statsmodels_batch7.py.
   variance of each position, so their numbers differ a little; the printout says so.
 - `within_groups="by gap in time"` with `rows_back=2`: one correlation for each gap between the rows of a group, up
   to 2 rows apart, 0 beyond (statsmodels `Stationary(max_lag=2, grid=True)`); `rows_back=` is 1 unless given
-  (statsmodels' own default), and the printout says it. "stationary" works too. When the correlations by gap make no
-  valid correlation matrix, a note says so.
+  (statsmodels' own default), and the printout says it. "stationary" works too.
 - `grouped_by=["school", "class"]` with `effects="for the whole population"`: GEE with classes inside schools
   (statsmodels `Nested()`); the printout gives its variance between schools, between classes inside them and within.
 - `outcome="ordered groups"` with `grouped_by=` and `effects="for the whole population"`: ordinal GEE (statsmodels
