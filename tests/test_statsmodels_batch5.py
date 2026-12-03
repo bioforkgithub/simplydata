@@ -612,3 +612,13 @@ def test_5_6_confint_mvmean_fromstats_stays_a_hand_over(capsys):
     text = " ".join(capsys.readouterr().out.split())
     assert "is a name from other tools" in text and "sm.stats.confint_mvmean_fromstats(" in text
     assert "compare_average_to([" in text, text
+
+
+def test_5_2_huber_scale_works_in_find_interval_of_too():
+    import statsmodels.api as sm
+
+    table, frame = _example("school")
+    got = table.find_interval_of("marks", summary="huber scale", resamples=199).as_pandas()
+    want = float(sm.robust.scale.huber(frame["marks"].dropna().to_numpy(float))[1])
+    assert got.loc[0, "marks"] == pytest.approx(want, rel=1e-12)
+    assert got.loc[0, "marks 95 % CI low"] < want < got.loc[0, "marks 95 % CI high"]
