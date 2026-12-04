@@ -1207,6 +1207,9 @@ class StatsWords:
         """
         from .more_charts import check_between
 
+        from .axes import text_as_date
+
+        value = text_as_date(self._data, value)  # "2025-06-01" on a chart of dates (chains 100)
         _check_position("draw_line_at_x", "value", value, "draw_line_at_x(10)")
         _one_line_each("draw_line_at_x", value, dashed, colour)
         _fixed_colour("draw_line_at_x", colour)
@@ -1226,6 +1229,9 @@ class StatsWords:
         """
         from .more_charts import check_between
 
+        from .axes import text_as_date
+
+        value = text_as_date(self._data, value)  # "2025-06-01" on a chart of dates (chains 100)
         _check_position("draw_line_at_y", "value", value, "draw_line_at_y(50)")
         _one_line_each("draw_line_at_y", value, dashed, colour)
         _fixed_colour("draw_line_at_y", colour)
@@ -1277,6 +1283,9 @@ class StatsWords:
     def _shade(self, axis, low, high, colour):
         word = f"shade_between_{axis}"
         example = f"{word}(40, 60)"
+        from .axes import text_as_date
+
+        low, high = text_as_date(self._data, low), text_as_date(self._data, high)  # dates as text (chains 100)
         _check_position(word, "low", low, example)
         _check_position(word, "high", high, example)
         _fixed_colour(word, colour)

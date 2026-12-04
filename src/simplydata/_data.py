@@ -1763,6 +1763,20 @@ def _no_list_of_column_names(data: pd.DataFrame, role, values):
         f'then draw from long with {role}="value" and colour="column".')
 
 
+def _one_column_values(role, value):
+    """A simplydata table of one column given as x=, y= ... (sdata.make_run_of_dates gives one) is the list of its
+    values, as a pandas Series is to matplotlib (chains 100); a table of several columns says which to take."""
+    if not getattr(value, "_is_simplydata_table", False):
+        return value
+    frame = value._frame
+    columns = list(frame.columns)
+    if len(columns) == 1:
+        return frame[columns[0]].to_list()
+    raise SimplydataError(
+        f"{role}= got a table of {len(columns)} columns; give it one column's values, for example "
+        f'{role}=table.get_column("{columns[0]}"), or the column\'s name when the chart is made from that table.')
+
+
 def frame_for(data: pd.DataFrame, **roles):
     """Build the table a drawing step will use.
 
@@ -1770,6 +1784,7 @@ def frame_for(data: pd.DataFrame, **roles):
     Lists become new columns named after the role. Returns (table, names) where
     names maps each role to the column to use (or None).
     """
+    roles = {k: _one_column_values(k, v) for k, v in roles.items()}
     lists = {k: v for k, v in roles.items() if v is not None and is_listlike(v)}
     names = {}
     for role, values in lists.items():

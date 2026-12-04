@@ -97,3 +97,45 @@ def test_get_numbers_at_pairs_takes_one_whole_number_with_a_list_as_numpy_does()
     assert quiet(grid.get_numbers_at_pairs, rows=0, columns=[0, 2, 3]).as_numpy().tolist() == g[0, [0, 2, 3]].tolist()
     with pytest.raises(SimplydataError, match="as many rows as columns"):  # two lists still pair one to one
         grid.get_numbers_at_pairs(rows=[1, 2], columns=[3, 1, 0])
+
+
+# ---------------------------------------------------------------- 6. axis ends: a pair, a range, dates written as text
+def test_set_range_takes_the_two_ends_as_one_pair_as_matplotlib_set_xlim_does():
+    chart = sdata.chart().draw_dots(x=[1, 2, 3, 4], y=[1, 4, 9, 16])
+    assert quiet(chart.set_range_x([0, 6]).as_matplotlib).axes[0].get_xlim() == (0.0, 6.0)  # before: a stop
+    assert quiet(chart.set_range_y((0, 20)).as_matplotlib).axes[0].get_ylim() == (0.0, 20.0)
+    with pytest.raises(SimplydataError) as stop:  # a range's ends are not sure to be the axis's: said, with the code
+        chart.set_range_x(range(0, 7))
+    assert "chart.set_range_x(0, 7)" in str(stop.value)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_dates_written_as_text_mark_a_chart_of_dates_as_the_dates_do(fast):
+    import datetime as dt
+
+    import matplotlib.dates as mdates
+
+    days = [str(dt.date(2025, 1, 1) + dt.timedelta(days=i)) for i in range(0, 400, 7)]
+    table = sdata.table({"day": days, "value": list(range(len(days)))}, fast=fast)
+    quiet(table.turn_into_dates, "day")
+    as_text = (sdata.chart(table).draw_lines(x="day", y="value").set_range_x("2025-03-01", "2025-06-30")
+               .shade_between_x("2025-03-01", "2025-04-01").draw_line_at_x("2025-06-01", labelled="mid-year"))
+    as_dates = (sdata.chart(table).draw_lines(x="day", y="value").set_range_x(dt.date(2025, 3, 1), dt.date(2025, 6, 30))
+                .shade_between_x(dt.date(2025, 3, 1), dt.date(2025, 4, 1))
+                .draw_line_at_x(dt.date(2025, 6, 1), labelled="mid-year"))
+    text_axes, date_axes = quiet(as_text.as_matplotlib).axes[0], quiet(as_dates.as_matplotlib).axes[0]
+    assert text_axes.get_xlim() == date_axes.get_xlim()
+    assert [mdates.num2date(v).date() for v in text_axes.get_xlim()] == [dt.date(2025, 3, 1), dt.date(2025, 6, 30)]
+    # a chart with no dates still says that it needs numbers
+    with pytest.raises(SimplydataError, match="needs numbers"):
+        sdata.chart(example(fast=fast)).draw_dots(x="hours", y="marks").set_range_x("2025-01-01", "2025-02-01")
+
+
+# ---------------------------------------------------------------- 7. a table of one column given as x= (dates in a run)
+def test_a_one_column_table_given_as_x_is_its_values():
+    days = quiet(sdata.make_run_of_dates, "2025-01-01", how_many=6, every="month")  # a table of one column, "date"
+    whole = quiet(sdata.chart().draw_lines, x=days, y=[1, 2, 3, 4, 5, 6])  # before: "x= should be a column name ..."
+    column = quiet(sdata.chart().draw_lines, x=quiet(days.get_column, "date"), y=[1, 2, 3, 4, 5, 6])
+    assert quiet(whole.get_numbers_drawn).as_pandas().equals(quiet(column.get_numbers_drawn).as_pandas())
+    with pytest.raises(SimplydataError, match=r'x=table\.get_column\("name"\)'):  # several columns: which one
+        sdata.chart().draw_lines(x=example(), y=[1])

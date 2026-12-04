@@ -30,6 +30,22 @@ def _is_value(v) -> bool:
     return isinstance(v, (numbers.Real, _dt.date, np.datetime64, pd.Timestamp))
 
 
+def text_as_date(data, value):
+    """A date written as text, "2025-03-01" (year-month-day, an hour may follow), as a date when the chart's table
+    has a date column, as pandas reads it (pd.Timestamp); anything else is given back as it is (chains 100)."""
+    import re
+
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?", value.strip()):
+        return value
+    dtypes = getattr(data, "dtypes", None)
+    if dtypes is None or not any(pd.api.types.is_datetime64_any_dtype(t) for t in dtypes):
+        return value
+    try:
+        return pd.Timestamp(value.strip())
+    except ValueError:  # 2025-02-30: no such day, said by the word's own check
+        return value
+
+
 def _check_value(step, name, v, example):
     if v is not None and not _is_value(v):
         raise SimplydataError(f".{step}() needs numbers, but {name} is {v!r}.\nFor example: {example}")
@@ -772,6 +788,13 @@ class AxesWords:
     def _range_word(self, axis, low, high):
         step = f"range_{axis}"
         example = f"chart.{step}(0, 100), or chart.{step}(0, None) to fix only the low end"
+        if isinstance(low, range) and high is None:  # range(0, 7): its ends are not the axis's ends for sure
+            raise SimplydataError(
+                f".{step}() takes the two ends of the axis, not a Python range. For an axis from {low.start} to "
+                f"{low.stop}:\n  chart.{step}({low.start}, {low.stop})")
+        if high is None and isinstance(low, (list, tuple)) and len(low) == 2:  # matplotlib set_xlim([0, 6])
+            low, high = low
+        low, high = text_as_date(self._data, low), text_as_date(self._data, high)
         if low is None and high is None:
             raise SimplydataError(f".{step}() needs at least one end.\nFor example: {example}")
         _check_value(step, "low", low, example)

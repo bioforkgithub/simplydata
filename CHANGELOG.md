@@ -25,6 +25,15 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
   the same picture as `x="value"`. A chart with several columns still asks which one.
 - `grid.get_numbers_at_pairs(rows=[1, 2], columns=3)`: one whole number on one side goes with every position on the
   other, as NumPy `g[[1, 2], 3]` (it stopped: "needs as many rows as columns"). Two lists still pair one to one.
+- `set_range_x([0, 6])` and `set_range_y((0, 20))`: the two ends as one pair, as matplotlib `set_xlim([0, 6])`.
+  `set_range_x(range(0, 7))` stops at the word and gives `chart.set_range_x(0, 7)` (a range's ends are not sure to
+  be the axis's ends).
+- On a chart whose table has a date column, `set_range_x`, `set_range_y`, `shade_between_x`, `shade_between_y`,
+  `draw_line_at_x` and `draw_line_at_y` read a date written as text, "2025-03-01" (year-month-day, an hour may
+  follow), as that date (pandas `pd.Timestamp`): the same chart as `datetime.date(2025, 3, 1)`. Elsewhere text still
+  stops with "needs numbers".
+- A table of one column given as `x=`, `y=` ... (such as `sdata.make_run_of_dates(...)`) gives its values, as
+  `table.get_column(...)` does; a table of several columns stops and names `x=table.get_column("...")`.
 
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 
