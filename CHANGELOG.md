@@ -5,6 +5,15 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: chains 100 %, every chain works or stops at the word with advice (owner's rule, 2026-12-04)
+
+From a fresh chain sweep of main (solo words, pairs, triples, idioms and walk-through rows, both table engines). No
+new word, option, value or result-column name. Tests: tests/test_chains_100.py.
+
+- `write_ticks_x_as` and `write_ticks_y_as` with a number format on an axis of groups (names) stop at the word,
+  not at `save()`, and give the other axis as code when it holds the numbers:
+  `chart.write_ticks_y_as("thousands")`. With no drawing yet the format still waits for it.
+
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 
 Tests: tests/test_pilot_fixes.py.

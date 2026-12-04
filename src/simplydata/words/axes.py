@@ -505,9 +505,14 @@ def _tick_format(ctx, axis_name, style, decimals, out_of, date_code, starting_wi
             f".{step}() got a number format, but the {axis_name}-axis shows dates.\n"
             f'Write how a date should look, for example .{step}("Jan 2026") or .{step}("31.01.2026").')
     if _has_group_names(axis):
+        other = "y" if axis_name == "x" else "x"
+        other_axis = ax.yaxis if axis_name == "x" else ax.xaxis
+        example = ""
+        if not _has_group_names(other_axis) and not _is_date_axis(other_axis) and isinstance(style, str):
+            example = f'\nThe {other}-axis has the numbers here: chart.write_ticks_{other}_as("{style}")'
         raise SimplydataError(
             f".{step}() formats numbers, but the {axis_name}-axis shows groups (names).\n"
-            "Use it on the axis with the numbers.")
+            "Use it on the axis with the numbers." + example)
     if style == "percent":
         formatter = ticker.PercentFormatter(xmax=out_of, decimals=decimals)
     elif style == "short numbers":  # 12 k, 3.4 M, 5 µ; ending_with= is the unit after k, M ... (10 kHz)
