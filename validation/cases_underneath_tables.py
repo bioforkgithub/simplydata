@@ -102,6 +102,18 @@ def cases(Case):
              r="""
                  list(hp = hp[3])
              """, r_tolerance=0.0),
+        Case("table.get_cell_where", "the horsepower of the Datsun 710 in mtcars, found by its name", "mtcars",
+             "published",
+             ours="""
+                 {"hp": sdata.table(data).get_cell_where('model == "Datsun 710"', column="hp")}
+             """,
+             published={"hp": (93, 0.0, "Henderson & Velleman (1981)")},
+             parent="""
+                 {"hp": data.loc[data["model"] == "Datsun 710", "hp"].item()}
+             """, parent_label="pandas loc[...].item()", parent_tolerance=0.0,
+             r="""
+                 list(hp = hp[model == "Datsun 710"])
+             """, r_tolerance=0.0),
         # ---- choosing columns and rows
         Case("table.remove_columns", "mtcars without the car names", "mtcars", "real data",
              ours="""
