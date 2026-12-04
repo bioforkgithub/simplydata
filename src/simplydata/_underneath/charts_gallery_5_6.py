@@ -344,10 +344,10 @@ ENTRIES = [
             chart.use_scale_z("asinh")
         ''',
         code={"matplotlib": _code(_IMPORT, '            df = pd.read_csv("marks.csv")\n', _3D, f'''
-            # use_scale_z("asinh")
-            ax.set_zscale("asinh")
             ax.scatter(df["hours"], df["height"], df["marks"], color="{_BLUE}", depthshade=False)
-            ax.set(xlabel="hours", ylabel="height", zlabel="marks")''')},
+            ax.set(xlabel="hours", ylabel="height", zlabel="marks")
+            # use_scale_z("asinh"): after the dots, as the word runs
+            ax.set_zscale("asinh")''')},
         compare="chart",
         check=("in_3d",),
         also="\"square root\" and \"logit\" are set as on use_scale_y; \"even\" takes a scale back. " + LOOK,
