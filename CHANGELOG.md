@@ -13,6 +13,10 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
 - `write_ticks_x_as` and `write_ticks_y_as` with a number format on an axis of groups (names) stop at the word,
   not at `save()`, and give the other axis as code when it holds the numbers:
   `chart.write_ticks_y_as("thousands")`. With no drawing yet the format still waits for it.
+- `draw_smooth_line()` (LOWESS, the spline or loess) given before `draw_lines`, and `fit_distribution` given before
+  `draw_dots`, stop at the drawing word with the message `save()` gave ("works on dots, but the last chart type is
+  lines"), as `fit_line` before `draw_bars` already did. The window smoothers (`test_method="moving average"` ...)
+  still go with lines, and `fit_line().draw_dots(...)` in that order still works.
 
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 
