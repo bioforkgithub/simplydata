@@ -4237,6 +4237,12 @@ BASIS["table.get_cell_at"] = _b(
     "Rows counted from 0, as in Python, the column by name; an empty cell gives None with a note.",
     "row=\"last\".",
     "Data handling: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5", "", "convention")
+BASIS["table.get_cell_where"] = _b(
+    "Exactly one row must meet the condition; an empty cell gives None with a note.",
+    "keep_rows_where(...).get_column(...) for all the rows that meet it.",
+    "Data handling: pandas .item() and Polars .item() ask for exactly one value, so a condition that picks no row "
+    "or several rows stops with the count instead of silently taking the first one.", (), "P5",
+    "No row or several rows stop with a sentence that gives the code for all of them.", "convention")
 BASIS["table.keep_columns_by_position"] = _b(
     "Columns counted from 0 at the left, as in Python; a run keeps both ends.",
     "\"last\", step=, a list of positions.",
