@@ -46,7 +46,7 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
 - `draw_circle` on a 3D chart, and `shade_where` on a 3D or round (polar) chart, stop as the other flat-only words do
   (`draw_circle` was a raw AttributeError at `save()`).
   `fit_line` and the other words of one kind of layer stop at the drawing word after them when it is
-  `draw_bars_3d`, `draw_sticks` or `draw_spectrum_over_time`, as for `draw_bars`.
+  `draw_bars_3d`, `draw_sticks`, `draw_spectrum_over_time` or `draw_flow_arrows`, as for `draw_bars`.
 
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 

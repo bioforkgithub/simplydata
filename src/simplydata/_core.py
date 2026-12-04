@@ -69,7 +69,7 @@ LAYER_KINDS.update({"answer_bars": "draw_answer_bars", "cluster_tree": "draw_clu
                     "richness_curves": "draw_richness_curves", "threshold_check": "draw_threshold_check",
                     "variogram": "draw_variogram", "draw_sticks_3d": "sticks_3d"})
 # more drawing steps that always leave one kind (chains 100, 2026-12-04)
-LAYER_KINDS.update({"draw_bars_3d": "bars_3d", "draw_sticks": "draw_sticks",
+LAYER_KINDS.update({"draw_bars_3d": "bars_3d", "draw_sticks": "draw_sticks", "draw_flow_arrows": "flow_arrows",
                     "draw_spectrum_over_time": "draw_spectrum_over_time"})
 NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
                "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
