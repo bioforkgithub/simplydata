@@ -464,7 +464,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}use\_\allowbreak{}log\_\allowbreak{}scale\_\allowbreak{}z()}\opts{\code{through\_\allowbreak{}zero=}}}{A log scale on the z-axis (the height) of a 3D chart: 1, 10, 100, 1000 are evenly spaced.}{matplotlib \code{figure().\allowbreak{}add\_\allowbreak{}subplot()}, \code{set\_\allowbreak{}zscale()}, \code{scatter()}, \code{set()}}
 
-\cmd{\code{chart.\allowbreak{}use\_\allowbreak{}scale\_\allowbreak{}z(\textquotedbl{}even\textquotedbl{})}\opts{\code{scale}}}{Another scale on the z-axis (the height) of a 3D chart: \code{\textquotedbl{}even\textquotedbl{}}, \code{\textquotedbl{}square root\textquotedbl{}}, \code{\textquotedbl{}logit\textquotedbl{}} or \code{\textquotedbl{}asinh\textquotedbl{}}.}{matplotlib (\code{mpl\_\allowbreak{}toolkits}.mplot3d Axes3D.set\_zscale: \code{\textquotedbl{}function\textquotedbl{}} with a square root, \code{\textquotedbl{}logit\textquotedbl{}}, \code{\textquotedbl{}asinh\textquotedbl{}})}
+\cmd{\code{chart.\allowbreak{}use\_\allowbreak{}scale\_\allowbreak{}z(\textquotedbl{}even\textquotedbl{})}\opts{\code{scale}}}{Another scale on the z-axis (the height) of a 3D chart: \code{\textquotedbl{}even\textquotedbl{}}, \code{\textquotedbl{}square root\textquotedbl{}}, \code{\textquotedbl{}logit\textquotedbl{}} or \code{\textquotedbl{}asinh\textquotedbl{}}.}{matplotlib \code{figure().\allowbreak{}add\_\allowbreak{}subplot()}, \code{scatter()}, \code{set()}, \code{set\_\allowbreak{}zscale()}}
 
 \end{cardtable}
 
@@ -546,7 +546,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{table.\allowbreak{}get\_\allowbreak{}cell\_\allowbreak{}at(row=0,\allowbreak{} column=\textquotedbl{}marks\textquotedbl{})}\opts{\code{row=}, \code{column=}}}{The value in one cell: a row counting from 0 and a column by name.}{pandas \code{iloc[]} \textperiodcentered{} Polars \code{item()}}
 
-\cmd{\code{table.\allowbreak{}get\_\allowbreak{}cell\_\allowbreak{}where('city == \textquotedbl{}Frostby\textquotedbl{} and month == \textquotedbl{}Mar\textquotedbl{}',\allowbreak{} column=\textquotedbl{}temperature\textquotedbl{})}\opts{\code{condition=}, \code{column=}}}{The value in one cell: the one row that meets a written condition, the column by name.}{pandas (DataFrame.loc[mask, column].item()) or Polars (\code{DataFrame.\allowbreak{}filter(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.item())}
+\cmd{\code{table.\allowbreak{}get\_\allowbreak{}cell\_\allowbreak{}where('city == \textquotedbl{}Frostby\textquotedbl{} and month == \textquotedbl{}Mar\textquotedbl{}',\allowbreak{} column=\textquotedbl{}temperature\textquotedbl{})}\opts{\code{condition=}, \code{column=}}}{The value in one cell: the one row that meets a written condition, the column by name.}{pandas \code{loc.\allowbreak{}item()}, \code{loc[]} \textperiodcentered{} Polars \code{filter().\allowbreak{}item()}, \code{col()}}
 
 \cmd{\code{table.\allowbreak{}count\_\allowbreak{}columns()}}{How many columns the table has (\code{count\_\allowbreak{}rows()} gives the rows).}{pandas \code{read\_\allowbreak{}csv()} \textperiodcentered{} Polars \code{read\_\allowbreak{}csv()}}
 
