@@ -184,6 +184,9 @@ def column_error(name, columns) -> SimplydataKeyError:
     # the same name written with other capitals, spaces or underscores ("nmds 1" for NMDS1) is the first guess
     plain = re.sub(r"[\s_]", "", str(name)).lower()
     guess = [c for c in cols if re.sub(r"[\s_]", "", c).lower() == plain][:1] or suggest(name, cols, n=1)
+    measure = re.fullmatch(r"(average|median|total|biggest value|smallest value|standard deviation|percentile) of (.+)",
+                           name) if isinstance(name, str) else None
+    kept_name = measure.group(2) if measure and measure.group(2) in cols else None
     renamed = (name.replace("effect", "estimate", 1) if isinstance(name, str) and name.startswith("effect")
                and not name.startswith("effect size") else None)
     if renamed in cols:  # model results call the plain number "estimate" since 2026-12-02 (reflex names #1)
@@ -193,6 +196,16 @@ def column_error(name, columns) -> SimplydataKeyError:
         listed = ", ".join(f'"{c}"' for c in holding[:4])
         lines.append(f'The values of "{name}" are in {listed} (a summary names its result columns this way); '
                      f'table.rename_column("{holding[0]}", to="{name}") gives that column the name "{name}".')
+    elif kept_name:  # "average of marks" after find_average_of("marks", for_each_group_in=...) (chains 100)
+        word, pandas_name = {"average": ("find_average_of", "mean"), "median": ("find_median_of", "median"),
+                             "total": ("find_total_of", "sum"), "biggest value": ("find_biggest_of", "max"),
+                             "smallest value": ("find_smallest_of", "min"),
+                             "standard deviation": ("find_standard_deviation_of", "std"),
+                             "percentile": ("find_percentile_of", "quantile")}[measure.group(1)]
+        lines.append(f'A group summary of one column keeps the column\'s name, as pandas '
+                     f'df.groupby(...)["{kept_name}"].{pandas_name}() does: after {word}("{kept_name}", '
+                     f'for_each_group_in=...) the values are in "{kept_name}". Write "{kept_name}" instead of '
+                     f'"{name}".')
     elif guess:
         lines.append(f'Did you mean "{guess[0]}"?')
     if cols:

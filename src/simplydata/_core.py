@@ -46,8 +46,9 @@ PHASES = {
 # was drawn, with a raw error at save() (chain sweep 2026-11-30, cause 8). The check is at the word instead.
 FLAT_ONLY = {
     "3d": frozenset({"shade_between_x", "shade_between_y", "draw_rectangle", "add_second_y", "add_third_y",
-                     "draw_line_at_x labelled", "draw_line_at_y labelled"}),
-    "polar": frozenset({"draw_line_with_slope", "add_second_y", "add_third_y", "use_log_scale_x", "make_square"}),
+                     "draw_line_at_x labelled", "draw_line_at_y labelled", "draw_circle", "shade_where"}),
+    "polar": frozenset({"draw_line_with_slope", "add_second_y", "add_third_y", "use_log_scale_x", "make_square",
+                        "shade_where"}),
 }
 _NOT_FLAT = {"3d": "3D charts", "polar": "round (polar) charts"}
 
@@ -67,9 +68,30 @@ LAYER_KINDS.update({name: name for name in ("draw_difference_dots", "draw_forest
 LAYER_KINDS.update({"answer_bars": "draw_answer_bars", "cluster_tree": "draw_cluster_tree",
                     "richness_curves": "draw_richness_curves", "threshold_check": "draw_threshold_check",
                     "variogram": "draw_variogram", "draw_sticks_3d": "sticks_3d"})
+# more drawing steps that always leave one kind (chains 100, 2026-12-04)
+LAYER_KINDS.update({"draw_bars_3d": "bars_3d", "draw_sticks": "draw_sticks", "draw_flow_arrows": "flow_arrows",
+                    "draw_spectrum_over_time": "draw_spectrum_over_time"})
 NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
                "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
                "error_bars": {"dots", "lines", "polar", "dots_3d"}, "fit_distribution": {"histogram", "density"}}
+# drawing steps whose layer kind depends on their options: every kind they can leave (chains 100, 2026-12-04).
+# draw_dots leaves "dots", or "dots_average" with show="average"; neither is a histogram or a density.
+UNSURE_LAYER_KINDS = {"dots": frozenset({"dots", "dots_average"})}
+
+
+def _layer_kinds(name):
+    """The kinds of layer a drawing step can leave, or None when it is not known before drawing."""
+    if name in LAYER_KINDS:
+        return frozenset({LAYER_KINDS[name]})
+    return UNSURE_LAYER_KINDS.get(name)
+
+
+def _needs_layer(step):
+    """The layer kinds a step works on (NEEDS_LAYER), with the smooth line's own: only its window methods (moving
+    average ...) work on lines; LOWESS, the spline and loess work on dots (words/stats.py draw_smooth_line)."""
+    if step.name == "smooth_line" and "window" not in step.kwargs:
+        return {"dots"}
+    return NEEDS_LAYER.get(step.name)
 
 # Words whose fit to the chart (a colour bar, a 3D axis, bars to write on, dots to fit a line to ...) can only be
 # seen when the chart is drawn. Once a drawing word is on the chart, each of them draws the chart at once and stops
@@ -83,7 +105,7 @@ CHECKED_AT_WORD = frozenset({
     "use_log_scale_z", "use_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from",
     "write_numbers_on_bars", "write_names_at_end_of_lines", "use_colour_scale", "break_between_y", "order_x",
     "order_y", "order_legend", "label_legend", "add_zoom_box", "add_second_y", "put_axes_through_zero",
-    "draw_line_at_x", "draw_line_at_y"})
+    "draw_line_at_x", "draw_line_at_y", "write_ticks_x_as", "write_ticks_y_as"})
 
 
 def _flat_only_error(word: str, projection: str, maker: str | None = None) -> SimplydataError:
@@ -401,7 +423,7 @@ class BaseChart:
 
     def _flat_only(self, name: str, kwargs: dict, projection) -> str | None:
         """The word, when a step of it cannot be drawn on 3D or round (polar) axes (FLAT_ONLY), else None."""
-        word = self._public_name(name)
+        word = "add_third_y" if name == "third_y" else self._public_name(name)  # its step has an inner name
         if word in ("draw_line_at_x", "draw_line_at_y") and kwargs.get("label") is not None:
             word_key = f"{word} labelled"
         else:
@@ -419,18 +441,20 @@ class BaseChart:
         for step in steps:
             if step.phase == PHASES["draw"] and step.scope == "axes" and step.name != "band":
                 last = step.name
-            needs = NEEDS_LAYER.get(step.name)
-            if needs is None or last is None or last not in LAYER_KINDS or LAYER_KINDS[last] in needs:
+            needs = _needs_layer(step)
+            kinds = _layer_kinds(last)
+            if needs is None or kinds is None or kinds & needs:
                 continue
-            if step is not new and new.name not in LAYER_KINDS:
+            if step is not new and _layer_kinds(new.name) is None:
                 continue  # an older mismatch is not this word's doing: it is said when the chart is drawn
+            found = LAYER_KINDS.get(last, last)
             if step.name == "fit_distribution":
                 from .words.curves import _histogram_layer_error
 
-                raise _histogram_layer_error(LAYER_KINDS[last])
+                raise _histogram_layer_error(found)
             from .words.stats import _wrong_layer
 
-            raise _wrong_layer(self._public_name(step.name), needs - {"dots_3d"}, LAYER_KINDS[last])
+            raise _wrong_layer(self._public_name(step.name), needs - {"dots_3d"}, found)
 
     def _check_fits_now(self, word: str, before) -> None:
         """Called by the friendly decorator after a word of CHECKED_AT_WORD has run: when the chart already has a
@@ -487,7 +511,7 @@ class BaseChart:
         projection = self._settings.get("projection")
         if self._flat_only(name, kwargs, projection):  # stop at the word, not at save() (chain sweep, cause 8)
             raise _flat_only_error(self._flat_only(name, kwargs, projection), projection)
-        if name in NEEDS_LAYER or (PHASES[phase] == PHASES["draw"] and name in LAYER_KINDS):
+        if name in NEEDS_LAYER or (PHASES[phase] == PHASES["draw"] and _layer_kinds(name) is not None):
             self._layer_check(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))
         self._remember_for_undo(self._public_name(name))
         self._steps.append(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))

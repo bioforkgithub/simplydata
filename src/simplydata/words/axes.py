@@ -30,6 +30,22 @@ def _is_value(v) -> bool:
     return isinstance(v, (numbers.Real, _dt.date, np.datetime64, pd.Timestamp))
 
 
+def text_as_date(data, value):
+    """A date written as text, "2025-03-01" (year-month-day, an hour may follow), as a date when the chart's table
+    has a date column, as pandas reads it (pd.Timestamp); anything else is given back as it is (chains 100)."""
+    import re
+
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?", value.strip()):
+        return value
+    dtypes = getattr(data, "dtypes", None)
+    if dtypes is None or not any(pd.api.types.is_datetime64_any_dtype(t) for t in dtypes):
+        return value
+    try:
+        return pd.Timestamp(value.strip())
+    except ValueError:  # 2025-02-30: no such day, said by the word's own check
+        return value
+
+
 def _check_value(step, name, v, example):
     if v is not None and not _is_value(v):
         raise SimplydataError(f".{step}() needs numbers, but {name} is {v!r}.\nFor example: {example}")
@@ -505,9 +521,14 @@ def _tick_format(ctx, axis_name, style, decimals, out_of, date_code, starting_wi
             f".{step}() got a number format, but the {axis_name}-axis shows dates.\n"
             f'Write how a date should look, for example .{step}("Jan 2026") or .{step}("31.01.2026").')
     if _has_group_names(axis):
+        other = "y" if axis_name == "x" else "x"
+        other_axis = ax.yaxis if axis_name == "x" else ax.xaxis
+        example = ""
+        if not _has_group_names(other_axis) and not _is_date_axis(other_axis) and isinstance(style, str):
+            example = f'\nThe {other}-axis has the numbers here: chart.write_ticks_{other}_as("{style}")'
         raise SimplydataError(
             f".{step}() formats numbers, but the {axis_name}-axis shows groups (names).\n"
-            "Use it on the axis with the numbers.")
+            "Use it on the axis with the numbers." + example)
     if style == "percent":
         formatter = ticker.PercentFormatter(xmax=out_of, decimals=decimals)
     elif style == "short numbers":  # 12 k, 3.4 M, 5 µ; ending_with= is the unit after k, M ... (10 kHz)
@@ -767,6 +788,22 @@ class AxesWords:
     def _range_word(self, axis, low, high):
         step = f"range_{axis}"
         example = f"chart.{step}(0, 100), or chart.{step}(0, None) to fix only the low end"
+        if isinstance(low, range) and high is None:  # range(0, 7): the axis from its first to its last number
+            word = f"set_range_{axis}"
+            if len(low) < 2:
+                raise SimplydataError(
+                    f".{word}() needs two ends, but {low!r} holds {len(low)} number{'' if len(low) == 1 else 's'}. "
+                    f"Give the two ends, for example chart.{word}(0, 100).")
+            given = low
+            low, high = min(given), max(given)
+            from ._helpers import _note_once
+
+            _note_once((word, given), f"Note: {given!r} holds the numbers {low} to {high}, as Python counts, so the "
+                                      f"axis runs from {low} to {high}. For {given.start} to {given.stop}, write "
+                                      f"chart.{word}({given.start}, {given.stop}).")
+        if high is None and isinstance(low, (list, tuple)) and len(low) == 2:  # matplotlib set_xlim([0, 6])
+            low, high = low
+        low, high = text_as_date(self._data, low), text_as_date(self._data, high)
         if low is None and high is None:
             raise SimplydataError(f".{step}() needs at least one end.\nFor example: {example}")
         _check_value(step, "low", low, example)
@@ -828,6 +865,13 @@ class AxesWords:
         if not isinstance(through_zero, bool):
             raise SimplydataError(f".use_log_scale_{axis}() needs through_zero=True or through_zero=False, not "
                                   f"{through_zero!r}.")
+        for s in self._steps:  # a heatmap's rows and columns are groups (chains 100: a raw error when drawn)
+            if s.name == "heatmap" and not s.kwargs.get("true_spacing"):
+                raise SimplydataError(
+                    f".use_log_scale_{axis}() needs an axis of numbers, but a heatmap's {axis}-axis holds its "
+                    f"{'columns' if axis == 'x' else 'rows'} as groups, one square each.\n"
+                    f"Leave out .use_log_scale_{axis}(). For the colours on a log scale: "
+                    "chart.use_colour_scale(log_scale=True)")
         if through_zero:  # 0 and numbers below it can be shown: no check that every value is above 0
             self._remember_for_undo(f"use_log_scale_{axis}")
             self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}_check", f"scale_{axis}")]
@@ -840,6 +884,17 @@ class AxesWords:
                     f"{low}.\nChange the range to start above 0, for example "
                     f"chart.range_{axis}(1, {s.kwargs['high']!r})."
                 )
+            if s.name == f"ticks_{axis}":  # put_ticks_y(0, 50, 100): matplotlib stopped with a raw error when drawn
+                low_ticks = [v for v in (s.kwargs.get("values") or [])
+                             if isinstance(v, numbers.Real) and not isinstance(v, bool) and v <= 0]
+                if low_ticks:
+                    kept = [v for v in s.kwargs["values"] if v not in low_ticks]
+                    kept_text = ", ".join(repr(v) for v in kept) or "1, 10, 100"
+                    raise SimplydataError(
+                        f".use_log_scale_{axis}() cannot show 0 or negative numbers, but .put_ticks_{axis}() puts a "
+                        f"tick at {low_ticks[0]!r}.\nPut the ticks above 0, for example "
+                        f"chart.put_ticks_{axis}({kept_text}).use_log_scale_{axis}(), or use "
+                        f"use_log_scale_{axis}(through_zero=True) to show 0 too.")
         # The scale is set before drawing (so seaborn works in log space and later ticks and
         # ranges are not reset by it); the data are checked after drawing.
         self._remember_for_undo(f"use_log_scale_{axis}")

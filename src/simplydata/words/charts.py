@@ -2445,6 +2445,11 @@ class ChartWords:
                        f"{mark} (as seaborn does with a wide table), not {len(columns)} values.")
         return columns
 
+    def _only_column(self):
+        """The name of the chart's one column (a chart of numbers: numbers.start_chart()), else None (chains 100)."""
+        columns = list(getattr(self._data, "columns", []))
+        return columns[0] if len(columns) == 1 else None
+
     def _need_axes(self, word, kind=None):
         """Polar and 3D charts need their own kind of axes; flat chart types cannot share them."""
         current = self._settings.get("projection")
@@ -2978,6 +2983,8 @@ class ChartWords:
             raise SimplydataError('.draw_histogram() fills the bars with patterns with hatched=True, but '
                                   'drawn_as="outline" draws only their outline. Choose one.')
         if x is None:
+            x = self._only_column()  # numbers.start_chart(): one column, nothing to choose (as plt.hist(numbers))
+        if x is None:
             raise SimplydataError('.draw_histogram() needs x=, for example chart.draw_histogram(x="marks").')
         if y is not None:  # a two-way histogram (charts phase, batch 2)
             if stacked or cumulative or hatched or bin_width is not None or drawn_as != "bars":
@@ -3439,6 +3446,8 @@ class ChartWords:
         transparency = check_transparency("draw_density", transparency)
         thickness = check_thickness("draw_density", thickness)
         if x is None:
+            x = self._only_column()  # numbers.start_chart(): one column, nothing to choose (as plt.hist(numbers))
+        if x is None:
             raise SimplydataError('.draw_density() needs x=, for example chart.draw_density(x="marks").')
         group, _ = colour_role(self._data, colour)
         check(self._data, x=x, y=y, colour=group)
@@ -3562,6 +3571,13 @@ class ChartWords:
             raise SimplydataError("cluster=True moves rows and columns, so neighbouring squares are no longer "
                                   "neighbours: it cannot go with with_height_lines= or light_from=.")
         self._need_axes("draw_heatmap")
+        logged = [a for a in ("x", "y") if any(s.name == f"log_scale_{a}" and not s.kwargs.get("through_zero")
+                                               for s in self._steps)]
+        if logged and not with_true_spacing:  # its rows and columns are groups (chains 100: a raw error when drawn)
+            raise SimplydataError(
+                f".draw_heatmap() draws its rows and columns as groups, one square each, so the log scale of "
+                f".use_log_scale_{logged[0]}() has no numbers to work on.\nLeave out .use_log_scale_{logged[0]}(). "
+                "For the colours on a log scale: chart.use_colour_scale(log_scale=True)")
         extra = {k: v for k, v in (("smoothed", smoothed), ("true_spacing", with_true_spacing),
                                    ("non_zero", only_non_zero), ("height_lines", with_height_lines),
                                    ("light", light))
@@ -4007,6 +4023,8 @@ class ChartWords:
         """
         transparency = check_transparency("draw_cumulative_share", transparency)
         thickness = check_thickness("draw_cumulative_share", thickness)
+        if x is None:
+            x = self._only_column()  # numbers.start_chart(): one column, nothing to choose (as plt.hist(numbers))
         if x is None:
             raise SimplydataError('.draw_cumulative_share() needs x=, for example chart.draw_cumulative_share(x="marks").')
         group, _ = colour_role(self._data, colour)

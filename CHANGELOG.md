@@ -5,6 +5,49 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: chains 100 %, every chain works or stops at the word with advice (owner's rule, 2026-12-04)
+
+From a fresh chain sweep of main (solo words, pairs, triples, idioms and walk-through rows, both table engines). No
+new word, option, value or result-column name. Tests: tests/test_chains_100.py.
+
+- `write_ticks_x_as` and `write_ticks_y_as` with a number format on an axis of groups (names) stop at the word,
+  not at `save()`, and give the other axis as code when it holds the numbers:
+  `chart.write_ticks_y_as("thousands")`. With no drawing yet the format still waits for it.
+- `draw_smooth_line()` (LOWESS, the spline or loess) given before `draw_lines`, and `fit_distribution` given before
+  `draw_dots`, stop at the drawing word with the message `save()` gave ("works on dots, but the last chart type is
+  lines"), as `fit_line` before `draw_bars` already did. The window smoothers (`test_method="moving average"` ...)
+  still go with lines, and `fit_line().draw_dots(...)` in that order still works.
+- `chart.use_colours({"Sunnyvale": "gold", ...})`, seaborn's `palette={group: colour}`, stops at the word with the
+  chain that does it: `chart.order_legend("Sunnyvale", "Rainbridge", "Frostby").use_colours("gold", "grey",
+  "navy")` (it said it did not know the colour).
+- A chart of numbers, `numbers.start_chart()`, draws `draw_histogram()`, `draw_density()` and
+  `draw_cumulative_share()` of its one column with no x= (as `plt.hist(numbers)` and seaborn `histplot(numbers)`);
+  the same picture as `x="value"`. A chart with several columns still asks which one.
+- `grid.get_numbers_at_pairs(rows=[1, 2], columns=3)`: one whole number on one side goes with every position on the
+  other, as NumPy `g[[1, 2], 3]` (it stopped: "needs as many rows as columns"). Two lists still pair one to one.
+- `set_range_x([0, 6])` and `set_range_y((0, 20))`: the two ends as one pair, as matplotlib `set_xlim([0, 6])`.
+  `set_range_x(range(0, 7))` works too: the axis runs from the range's first to its last number (0 to 6, as Python
+  counts), and a note says so and gives `chart.set_range_x(0, 7)` for 0 to 7.
+- On a chart whose table has a date column, `set_range_x`, `set_range_y`, `shade_between_x`, `shade_between_y`,
+  `draw_line_at_x` and `draw_line_at_y` read a date written as text, "2025-03-01" (year-month-day, an hour may
+  follow), as that date (pandas `pd.Timestamp`): the same chart as `datetime.date(2025, 3, 1)`. Elsewhere text still
+  stops with "needs numbers".
+- A table of one column given as `x=`, `y=` ... (such as `sdata.make_run_of_dates(...)`) gives its values, as
+  `table.get_column(...)` does; a table of several columns stops and names `x=table.get_column("...")`.
+- A column written with a summary's old name, `"average of marks"` after `find_average_of("marks",
+  for_each_group_in="class")`, stops with where the values are: 'A group summary of one column keeps the column's
+  name, as pandas df.groupby(...)["marks"].mean() does ... Write "marks" instead of "average of marks".' The same
+  for the total, median, biggest and smallest value, standard deviation and percentile.
+- `use_log_scale_x` and `use_log_scale_y` after `put_ticks_y(0, 50, 100)` stop and give
+  `chart.put_ticks_y(50, 100).use_log_scale_y()` (it was a raw ValueError at `save()`). A log scale and a heatmap
+  (whose rows and columns are groups) stop at whichever word comes second and point to
+  `chart.use_colour_scale(log_scale=True)` (it was a raw error at `save()`). A log scale on an axis of groups or with
+  zero and negative values is still said when the chart is drawn (tests/test_text_axes.py).
+- `draw_circle` and `add_third_y` on a 3D chart, and `shade_where` on a 3D or round (polar) chart, stop as the other
+  flat-only words do (`draw_circle` was a raw AttributeError at `save()`).
+  `fit_line` and the other words of one kind of layer stop at the drawing word after them when it is
+  `draw_bars_3d`, `draw_sticks`, `draw_spectrum_over_time` or `draw_flow_arrows`, as for `draw_bars`.
+
 ### Fixed: small fixes left over from the statsmodels work (2026-12-04)
 
 Tests: tests/test_statsmodels_small_fixes.py and tests/test_numbers_batch4.py.

@@ -339,6 +339,11 @@ class GridWords3:
                                   f"For example:  {example}")
         r = self._positions_of("get_numbers_at_pairs", rows, "rows=", n_rows, example)
         c = self._positions_of("get_numbers_at_pairs", columns, "columns=", n_columns, example)
+        # one whole number on one side goes with every position on the other, as NumPy g[[1, 2], 3] (chains 100)
+        if isinstance(columns, (int, np.integer)) and not isinstance(columns, bool) and len(c) == 1:
+            c = c * len(r)
+        elif isinstance(rows, (int, np.integer)) and not isinstance(rows, bool) and len(r) == 1:
+            r = r * len(c)
         if len(r) != len(c):
             raise SimplydataError(f"get_numbers_at_pairs() needs as many rows as columns, one of each for every "
                                   f"pair; it got {len(r)} rows and {len(c)} columns.\nFor the rectangle of these rows "
