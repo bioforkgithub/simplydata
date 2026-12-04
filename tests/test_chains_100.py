@@ -86,3 +86,14 @@ def test_a_chart_of_numbers_draws_a_histogram_or_density_of_its_one_column(word)
     assert quiet(implicit.get_numbers_drawn).as_pandas().equals(quiet(explicit.get_numbers_drawn).as_pandas())
     with pytest.raises(SimplydataError, match="needs x="):  # a table of several columns still says which one
         getattr(sdata.chart(example()), word)()
+
+
+# ---------------------------------------------------------------- 5. one whole number with a list of positions (NumPy)
+def test_get_numbers_at_pairs_takes_one_whole_number_with_a_list_as_numpy_does():
+    grid = quiet(sdata.number_list(0, to=11).make_number_grid, rows=3)
+    g = grid.as_numpy()
+    # before: "needs as many rows as columns ... it got 2 rows and 1 columns"
+    assert quiet(grid.get_numbers_at_pairs, rows=[1, 2], columns=3).as_numpy().tolist() == g[[1, 2], 3].tolist()
+    assert quiet(grid.get_numbers_at_pairs, rows=0, columns=[0, 2, 3]).as_numpy().tolist() == g[0, [0, 2, 3]].tolist()
+    with pytest.raises(SimplydataError, match="as many rows as columns"):  # two lists still pair one to one
+        grid.get_numbers_at_pairs(rows=[1, 2], columns=[3, 1, 0])

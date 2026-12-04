@@ -23,6 +23,8 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
 - A chart of numbers, `numbers.start_chart()`, draws `draw_histogram()`, `draw_density()` and
   `draw_cumulative_share()` of its one column with no x= (as `plt.hist(numbers)` and seaborn `histplot(numbers)`);
   the same picture as `x="value"`. A chart with several columns still asks which one.
+- `grid.get_numbers_at_pairs(rows=[1, 2], columns=3)`: one whole number on one side goes with every position on the
+  other, as NumPy `g[[1, 2], 3]` (it stopped: "needs as many rows as columns"). Two lists still pair one to one.
 
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 
