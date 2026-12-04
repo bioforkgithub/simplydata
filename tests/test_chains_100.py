@@ -180,6 +180,8 @@ def test_a_circle_on_a_3d_chart_and_a_line_fit_on_3d_bars_stop_at_the_word(fast)
         sdata.chart(weather).fit_line().draw_bars_3d(x="month", y="city", z="rain")  # before: at save
     with pytest.raises(SimplydataError, match=r"the last chart type is draw_sticks"):
         sdata.chart(weather).fit_dose_response().draw_sticks(x="month_number", y="rain", colour="city")
+    with pytest.raises(SimplydataError, match=r"^\.add_third_y\(\) works on flat charts"):  # before: at save
+        sdata.chart(weather).draw_bars_3d(x="month", y="city", z="rain").add_third_y("wind_speed")
     with pytest.raises(SimplydataError, match=r"the last chart type is flow_arrows"):
         sdata.chart(example("island", fast=fast)).draw_smooth_line().draw_flow_arrows(x="east", y="north",
                                                                                     slope_of="height")

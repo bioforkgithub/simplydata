@@ -423,7 +423,7 @@ class BaseChart:
 
     def _flat_only(self, name: str, kwargs: dict, projection) -> str | None:
         """The word, when a step of it cannot be drawn on 3D or round (polar) axes (FLAT_ONLY), else None."""
-        word = self._public_name(name)
+        word = "add_third_y" if name == "third_y" else self._public_name(name)  # its step has an inner name
         if word in ("draw_line_at_x", "draw_line_at_y") and kwargs.get("label") is not None:
             word_key = f"{word} labelled"
         else:
