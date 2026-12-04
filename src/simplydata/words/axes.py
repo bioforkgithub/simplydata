@@ -856,6 +856,13 @@ class AxesWords:
         if not isinstance(through_zero, bool):
             raise SimplydataError(f".use_log_scale_{axis}() needs through_zero=True or through_zero=False, not "
                                   f"{through_zero!r}.")
+        for s in self._steps:  # a heatmap's rows and columns are groups (chains 100: a raw error when drawn)
+            if s.name == "heatmap" and not s.kwargs.get("true_spacing"):
+                raise SimplydataError(
+                    f".use_log_scale_{axis}() needs an axis of numbers, but a heatmap's {axis}-axis holds its "
+                    f"{'columns' if axis == 'x' else 'rows'} as groups, one square each.\n"
+                    f"Leave out .use_log_scale_{axis}(). For the colours on a log scale: "
+                    "chart.use_colour_scale(log_scale=True)")
         if through_zero:  # 0 and numbers below it can be shown: no check that every value is above 0
             self._remember_for_undo(f"use_log_scale_{axis}")
             self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}_check", f"scale_{axis}")]
@@ -868,6 +875,17 @@ class AxesWords:
                     f"{low}.\nChange the range to start above 0, for example "
                     f"chart.range_{axis}(1, {s.kwargs['high']!r})."
                 )
+            if s.name == f"ticks_{axis}":  # put_ticks_y(0, 50, 100): matplotlib stopped with a raw error when drawn
+                low_ticks = [v for v in (s.kwargs.get("values") or [])
+                             if isinstance(v, numbers.Real) and not isinstance(v, bool) and v <= 0]
+                if low_ticks:
+                    kept = [v for v in s.kwargs["values"] if v not in low_ticks]
+                    kept_text = ", ".join(repr(v) for v in kept) or "1, 10, 100"
+                    raise SimplydataError(
+                        f".use_log_scale_{axis}() cannot show 0 or negative numbers, but .put_ticks_{axis}() puts a "
+                        f"tick at {low_ticks[0]!r}.\nPut the ticks above 0, for example "
+                        f"chart.put_ticks_{axis}({kept_text}).use_log_scale_{axis}(), or use "
+                        f"use_log_scale_{axis}(through_zero=True) to show 0 too.")
         # The scale is set before drawing (so seaborn works in log space and later ticks and
         # ranges are not reset by it); the data are checked after drawing.
         self._remember_for_undo(f"use_log_scale_{axis}")

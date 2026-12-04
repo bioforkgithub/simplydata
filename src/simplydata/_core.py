@@ -46,7 +46,7 @@ PHASES = {
 # was drawn, with a raw error at save() (chain sweep 2026-11-30, cause 8). The check is at the word instead.
 FLAT_ONLY = {
     "3d": frozenset({"shade_between_x", "shade_between_y", "draw_rectangle", "add_second_y", "add_third_y",
-                     "draw_line_at_x labelled", "draw_line_at_y labelled"}),
+                     "draw_line_at_x labelled", "draw_line_at_y labelled", "draw_circle"}),
     "polar": frozenset({"draw_line_with_slope", "add_second_y", "add_third_y", "use_log_scale_x", "make_square"}),
 }
 _NOT_FLAT = {"3d": "3D charts", "polar": "round (polar) charts"}
@@ -67,6 +67,9 @@ LAYER_KINDS.update({name: name for name in ("draw_difference_dots", "draw_forest
 LAYER_KINDS.update({"answer_bars": "draw_answer_bars", "cluster_tree": "draw_cluster_tree",
                     "richness_curves": "draw_richness_curves", "threshold_check": "draw_threshold_check",
                     "variogram": "draw_variogram", "draw_sticks_3d": "sticks_3d"})
+# more drawing steps that always leave one kind (chains 100, 2026-12-04)
+LAYER_KINDS.update({"draw_bars_3d": "bars_3d", "draw_sticks": "draw_sticks",
+                    "draw_spectrum_over_time": "draw_spectrum_over_time"})
 NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
                "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
                "error_bars": {"dots", "lines", "polar", "dots_3d"}, "fit_distribution": {"histogram", "density"}}
@@ -101,7 +104,8 @@ CHECKED_AT_WORD = frozenset({
     "use_log_scale_z", "use_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from",
     "write_numbers_on_bars", "write_names_at_end_of_lines", "use_colour_scale", "break_between_y", "order_x",
     "order_y", "order_legend", "label_legend", "add_zoom_box", "add_second_y", "put_axes_through_zero",
-    "draw_line_at_x", "draw_line_at_y", "write_ticks_x_as", "write_ticks_y_as"})
+    "draw_line_at_x", "draw_line_at_y", "write_ticks_x_as", "write_ticks_y_as", "use_log_scale_x",
+    "use_log_scale_y"})
 
 
 def _flat_only_error(word: str, projection: str, maker: str | None = None) -> SimplydataError:

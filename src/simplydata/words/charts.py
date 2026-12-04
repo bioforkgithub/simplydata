@@ -3571,6 +3571,13 @@ class ChartWords:
             raise SimplydataError("cluster=True moves rows and columns, so neighbouring squares are no longer "
                                   "neighbours: it cannot go with with_height_lines= or light_from=.")
         self._need_axes("draw_heatmap")
+        logged = [a for a in ("x", "y") if any(s.name == f"log_scale_{a}" and not s.kwargs.get("through_zero")
+                                               for s in self._steps)]
+        if logged and not with_true_spacing:  # its rows and columns are groups (chains 100: a raw error when drawn)
+            raise SimplydataError(
+                f".draw_heatmap() draws its rows and columns as groups, one square each, so the log scale of "
+                f".use_log_scale_{logged[0]}() has no numbers to work on.\nLeave out .use_log_scale_{logged[0]}(). "
+                "For the colours on a log scale: chart.use_colour_scale(log_scale=True)")
         extra = {k: v for k, v in (("smoothed", smoothed), ("true_spacing", with_true_spacing),
                                    ("non_zero", only_non_zero), ("height_lines", with_height_lines),
                                    ("light", light))

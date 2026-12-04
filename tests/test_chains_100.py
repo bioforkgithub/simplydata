@@ -153,3 +153,32 @@ def test_a_summary_column_written_with_its_old_name_says_the_values_kept_the_nam
     with pytest.raises(SimplydataError, match=r'groupby\(\.\.\.\)\["marks"\]\.sum\(\)'):
         quiet(example(fast=fast).find_total_of, "marks", for_each_group_in="class").sort_by("total of marks")
     quiet(sdata.chart(averages).draw_bars(x="class", y="marks").as_matplotlib)  # the advised chain works
+
+
+# ---------------------------------------------------------------- 9. log scales, a circle on 3D, more sure layer kinds
+@pytest.mark.parametrize("fast", ENGINES)
+def test_a_log_scale_that_cannot_work_stops_at_the_word(fast, tmp_path):
+    marks, weather = example(fast=fast), example("weather", fast=fast)
+    with pytest.raises(SimplydataError, match=r'^\.use_log_scale_x\(\) needs numbers, but "class"'):  # before: at save
+        sdata.chart(marks).draw_dashes(x="class", y="marks").use_log_scale_x()
+    with pytest.raises(SimplydataError, match=r"put_ticks_y\(\) puts a tick at 0") as stop:  # before: raw ValueError
+        sdata.chart(marks).put_ticks_y(0, 50, 100).use_log_scale_y()
+    assert "chart.put_ticks_y(50, 100).use_log_scale_y()" in str(stop.value)
+    with pytest.raises(SimplydataError, match="heatmap's y-axis holds its rows as groups"):  # before: raw error
+        sdata.chart(weather).draw_heatmap(x="month", y="city", value="rain").use_log_scale_y()
+    with pytest.raises(SimplydataError, match=r"use_colour_scale\(log_scale=True\)"):
+        sdata.chart(weather).use_log_scale_y().draw_heatmap(x="month", y="city", value="rain")
+    quiet(sdata.chart(marks).put_ticks_y(10, 50, 100).use_log_scale_y().draw_dots(x="hours", y="marks").save,
+          tmp_path / "log.png")  # the advised kinds of chain still work
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_a_circle_on_a_3d_chart_and_a_line_fit_on_3d_bars_stop_at_the_word(fast):
+    with pytest.raises(SimplydataError, match=r"^\.draw_circle\(\) works on flat charts"):  # before: raw AttributeError
+        sdata.chart(example(fast=fast)).draw_circle(centre=[5, 70], radius=1).draw_dots_3d(
+            x="hours", y="height", z="marks", colour="class")
+    weather = example("weather", fast=fast)
+    with pytest.raises(SimplydataError, match=r"^\.fit_line\(\) works on dots, but the last chart type is bars_3d"):
+        sdata.chart(weather).fit_line().draw_bars_3d(x="month", y="city", z="rain")  # before: at save
+    with pytest.raises(SimplydataError, match=r"the last chart type is draw_sticks"):
+        sdata.chart(weather).fit_dose_response().draw_sticks(x="month_number", y="rain", colour="city")
