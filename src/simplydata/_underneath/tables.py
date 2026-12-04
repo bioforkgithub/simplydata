@@ -903,6 +903,33 @@ ENTRIES += [
         also="row=\"last\" is the last row. An empty cell gives None and a note says so. The table does not change.",
     ),
     Entry(
+        word="table.get_cell_where",
+        data="weather",
+        ours="""
+            table = sdata.get_example("weather")
+            table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")
+        """,
+        code={
+            "pandas": """
+                import pandas as pd
+                df = pd.read_csv("weather.csv")
+                # get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")
+                df.loc[(df["city"] == "Frostby") & (df["month"] == "Mar"), "temperature"].item()   # (1)
+            """,
+            "Polars": """
+                import polars as pl
+                df = pl.read_csv("weather.csv")
+                # get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")
+                df.filter((pl.col("city") == "Frostby") & (pl.col("month") == "Mar")).item(0, "temperature")   # (1)
+            """,
+        },
+        compare="value",
+        tolerance=0.0,
+        choices=("exactly one row must meet the condition, as pandas .item() asks; none or several stop with a plain "
+                 "message that gives the code for all of them, keep_rows_where(...).get_column(...).",),
+        also="An empty cell gives None and a note says so. The table does not change.",
+    ),
+    Entry(
         word="table.remove_columns",
         data="marks",
         ours="""

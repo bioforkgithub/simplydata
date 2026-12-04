@@ -617,9 +617,33 @@ def test_review_1_a_slowly_settling_series_gives_only_sure_digits(capsys):
 
 
 def test_review_1_a_sum_that_runs_out_of_time_gives_advice_for_sums(monkeypatch):
-    monkeypatch.setattr(_time_limit, "TIME_LIMIT", 3.0)
+    # Steady on every runner: before, a 3-second limit was hoped to run out inside the sum, and on slow macOS runners
+    # it sometimes ran out while the helper started or the formula was read, which gives the general advice. Now the
+    # helper is started before the word, and the time is up for certain at the sum's own first SymPy call, through
+    # the real time-limit path (the helper gets the job, and is stopped).
+    import sympy
+
+    from simplydata._calculus import SUM_HINT
+
+    _time_limit.run_with_time_limit(sympy.Integer, 1)  # the helper starts outside the word's deadline
+    real_run, real_wait = _time_limit.run_with_time_limit, _time_limit._wait
+    stopped = []
+
+    def run(call, *values, what="SymPy", hint=_time_limit.FORMULA_HINT, **named):
+        if hint is SUM_HINT:  # a step of the sum: its time is up
+            stopped.append(what)
+            monkeypatch.setattr(_time_limit, "_wait", lambda *args: False)
+        try:
+            return real_run(call, *values, what=what, hint=hint, **named)
+        finally:
+            monkeypatch.setattr(_time_limit, "_wait", real_wait)
+
+    monkeypatch.setattr(_time_limit, "run_with_time_limit", run)
     with pytest.raises(sdata.SimplydataError, match="put the terms in numbers") as info:
         sdata.find_sum_of_series("(-1)**k/log(k)", between=[2, "infinity"])
+    assert stopped == ["SymPy summation"]
+    assert str(info.value) == (f"SymPy summation did not finish in {_time_limit.TIME_LIMIT:g} seconds, so simplydata "
+                               f"stopped it.\n{SUM_HINT}")
     assert "make_simpler" not in str(info.value)
 
 

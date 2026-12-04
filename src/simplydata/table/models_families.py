@@ -34,7 +34,7 @@ import warnings
 
 import numpy as np
 
-from .._errors import SimplydataError
+from .._errors import SimplydataError, SimplydataValueError
 from .stat_tests import _label, _list_words, _num
 from .summaries import _p_clause
 
@@ -458,7 +458,7 @@ def explain_matched(words, model, matched_by, pieces, outcome, groups_of_outcome
     variables = _list_words(f'"{v}"' for v in model["variables"])
     formula = f"{_r_name(column)} ~ " + " + ".join(pieces)
     if outcome == "counts":
-        result = _conditional_fit(ConditionalPoisson(y, X, groups=sets), "newton", n)
+        result = _conditional_fit(ConditionalPoisson(y, X, groups=sets), "newton", n, matched_by, sets)
         beta, se = np.asarray(result.params), np.asarray(result.bse)
         p = _p_values(beta, se)
         print(f'Explaining "{column}" from {variables} within {count} matched sets of "{matched_by}" ({n} rows). Each '
@@ -491,7 +491,7 @@ def explain_matched(words, model, matched_by, pieces, outcome, groups_of_outcome
                               f"every ordering of the rows of each set ({largest}! of them here), which takes too long "
                               f"and too much memory above {MNLOGIT_SET_LIMIT} rows a set. Use smaller sets, or "
                               'outcome="groups" without matched_by= (statsmodels MNLogit).')
-    result = _conditional_fit(ConditionalMNLogit(y, X, groups=sets), "bfgs", n)
+    result = _conditional_fit(ConditionalMNLogit(y, X, groups=sets), "bfgs", n, matched_by, sets)
     beta, se = np.asarray(result.params, dtype=float), np.asarray(result.bse, dtype=float)  # k x (groups - 1)
     base = groups_of_outcome[0]
     print(f'Explaining which "{column}" a row is in ({_list_words(groups_of_outcome)}) from {variables} within '
@@ -517,7 +517,7 @@ def explain_matched(words, model, matched_by, pieces, outcome, groups_of_outcome
     return words._new_table(nw.from_dict(data, backend=words._frame.implementation))
 
 
-def _conditional_fit(model, method, n):
+def _conditional_fit(model, method, n, matched_by, sets):
     """statsmodels' conditional model fitted (its fit() keeps no convergence flag): refused unless its own score is
     0 at the answer, to the precision of SciPy's BFGS stopping rule (the largest gradient of -loglike / n under 1e-5)."""
     if method == "bfgs":  # ConditionalMNLogit: zeros to start (its own default start is random), as ConditionalLogit
@@ -525,6 +525,13 @@ def _conditional_fit(model, method, n):
         result = _quietly(lambda: model.fit(start_params=start, method=method, maxiter=5000, disp=0))
     else:
         result = _quietly(lambda: model.fit(method=method, maxiter=200, disp=0))
+    if result.normalized_cov_params is None:  # statsmodels could not invert its Hessian: result.bse would raise
+        sizes = [int((sets == s).sum()) for s in dict.fromkeys(sets.tolist())]
+        raise SimplydataValueError(
+            f"statsmodels {type(model).__name__} fitted these rows but cannot give the standard errors of the effects: "
+            f'the sets of "{matched_by}" are too small to pin them down ({len(sizes)} sets, the largest has '
+            f"{max(sizes)} rows). Often a column then tells the groups apart perfectly within each set.\n"
+            f'Use more sets or more rows in each set of "{matched_by}", or fewer columns in using=.')
     params = np.asarray(result.params, dtype=float)
     score = np.asarray(model.score(params.ravel() if params.ndim > 1 else params), dtype=float)
     if not (np.all(np.isfinite(params)) and np.all(np.isfinite(np.asarray(result.bse, dtype=float)))

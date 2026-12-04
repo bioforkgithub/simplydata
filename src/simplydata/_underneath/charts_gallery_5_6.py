@@ -334,6 +334,24 @@ ENTRIES = [
         check=("in_3d",),
         also="Straight close to 0 and a log scale further out, on both sides. " + LOOK,
     ),
+    # the z-axis sibling of use_scale_x and use_scale_y (pilot fixes, 2026-12-03)
+    Entry(
+        word="use_scale_z",
+        data="marks",
+        ours='''
+            chart = sdata.chart(sdata.get_example("marks"))
+            chart.draw_dots_3d(x="hours", y="height", z="marks")
+            chart.use_scale_z("asinh")
+        ''',
+        code={"matplotlib": _code(_IMPORT, '            df = pd.read_csv("marks.csv")\n', _3D, f'''
+            # use_scale_z("asinh")
+            ax.set_zscale("asinh")
+            ax.scatter(df["hours"], df["height"], df["marks"], color="{_BLUE}", depthshade=False)
+            ax.set(xlabel="hours", ylabel="height", zlabel="marks")''')},
+        compare="chart",
+        check=("in_3d",),
+        also="\"square root\" and \"logit\" are set as on use_scale_y; \"even\" takes a scale back. " + LOOK,
+    ),
     # ------------------------------------------------------------------ triangles
     Entry(
         word="draw_triangles_between_points",
