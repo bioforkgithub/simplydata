@@ -788,10 +788,19 @@ class AxesWords:
     def _range_word(self, axis, low, high):
         step = f"range_{axis}"
         example = f"chart.{step}(0, 100), or chart.{step}(0, None) to fix only the low end"
-        if isinstance(low, range) and high is None:  # range(0, 7): its ends are not the axis's ends for sure
-            raise SimplydataError(
-                f".{step}() takes the two ends of the axis, not a Python range. For an axis from {low.start} to "
-                f"{low.stop}:\n  chart.{step}({low.start}, {low.stop})")
+        if isinstance(low, range) and high is None:  # range(0, 7): the axis from its first to its last number
+            word = f"set_range_{axis}"
+            if len(low) < 2:
+                raise SimplydataError(
+                    f".{word}() needs two ends, but {low!r} holds {len(low)} number{'' if len(low) == 1 else 's'}. "
+                    f"Give the two ends, for example chart.{word}(0, 100).")
+            given = low
+            low, high = min(given), max(given)
+            from ._helpers import _note_once
+
+            _note_once((word, given), f"Note: {given!r} holds the numbers {low} to {high}, as Python counts, so the "
+                                      f"axis runs from {low} to {high}. For {given.start} to {given.stop}, write "
+                                      f"chart.{word}({given.start}, {given.stop}).")
         if high is None and isinstance(low, (list, tuple)) and len(low) == 2:  # matplotlib set_xlim([0, 6])
             low, high = low
         low, high = text_as_date(self._data, low), text_as_date(self._data, high)

@@ -104,9 +104,19 @@ def test_set_range_takes_the_two_ends_as_one_pair_as_matplotlib_set_xlim_does():
     chart = sdata.chart().draw_dots(x=[1, 2, 3, 4], y=[1, 4, 9, 16])
     assert quiet(chart.set_range_x([0, 6]).as_matplotlib).axes[0].get_xlim() == (0.0, 6.0)  # before: a stop
     assert quiet(chart.set_range_y((0, 20)).as_matplotlib).axes[0].get_ylim() == (0.0, 20.0)
-    with pytest.raises(SimplydataError) as stop:  # a range's ends are not sure to be the axis's: said, with the code
-        chart.set_range_x(range(0, 7))
-    assert "chart.set_range_x(0, 7)" in str(stop.value)
+
+
+def test_set_range_takes_a_python_range_from_its_first_to_its_last_number_and_says_so(capsys):
+    # owner's rule 2026-12-04: a Python reflex works; range(0, 7) holds 0 to 6, so the axis runs 0 to 6, said aloud
+    chart = sdata.chart().draw_dots(x=[1, 2, 3, 4], y=[1, 4, 9, 16])
+    capsys.readouterr()
+    figure = chart.set_range_x(range(0, 7)).as_matplotlib()
+    assert figure.axes[0].get_xlim() == (0.0, 6.0)
+    said = capsys.readouterr().out
+    assert "range(0, 7) holds the numbers 0 to 6" in said and "chart.set_range_x(0, 7)" in said
+    assert quiet(chart.set_range_y(range(20, -1, -5)).as_matplotlib).axes[0].get_ylim() == (0.0, 20.0)
+    with pytest.raises(SimplydataError, match="needs two ends"):  # one number is not an axis
+        chart.set_range_x(range(3, 4))
 
 
 @pytest.mark.parametrize("fast", ENGINES)
