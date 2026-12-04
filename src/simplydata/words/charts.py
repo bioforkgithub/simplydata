@@ -2445,6 +2445,11 @@ class ChartWords:
                        f"{mark} (as seaborn does with a wide table), not {len(columns)} values.")
         return columns
 
+    def _only_column(self):
+        """The name of the chart's one column (a chart of numbers: numbers.start_chart()), else None (chains 100)."""
+        columns = list(getattr(self._data, "columns", []))
+        return columns[0] if len(columns) == 1 else None
+
     def _need_axes(self, word, kind=None):
         """Polar and 3D charts need their own kind of axes; flat chart types cannot share them."""
         current = self._settings.get("projection")
@@ -2978,6 +2983,8 @@ class ChartWords:
             raise SimplydataError('.draw_histogram() fills the bars with patterns with hatched=True, but '
                                   'drawn_as="outline" draws only their outline. Choose one.')
         if x is None:
+            x = self._only_column()  # numbers.start_chart(): one column, nothing to choose (as plt.hist(numbers))
+        if x is None:
             raise SimplydataError('.draw_histogram() needs x=, for example chart.draw_histogram(x="marks").')
         if y is not None:  # a two-way histogram (charts phase, batch 2)
             if stacked or cumulative or hatched or bin_width is not None or drawn_as != "bars":
@@ -3438,6 +3445,8 @@ class ChartWords:
                                       'colour="class", out_of="all rows").')
         transparency = check_transparency("draw_density", transparency)
         thickness = check_thickness("draw_density", thickness)
+        if x is None:
+            x = self._only_column()  # numbers.start_chart(): one column, nothing to choose (as plt.hist(numbers))
         if x is None:
             raise SimplydataError('.draw_density() needs x=, for example chart.draw_density(x="marks").')
         group, _ = colour_role(self._data, colour)
@@ -4007,6 +4016,8 @@ class ChartWords:
         """
         transparency = check_transparency("draw_cumulative_share", transparency)
         thickness = check_thickness("draw_cumulative_share", thickness)
+        if x is None:
+            x = self._only_column()  # numbers.start_chart(): one column, nothing to choose (as plt.hist(numbers))
         if x is None:
             raise SimplydataError('.draw_cumulative_share() needs x=, for example chart.draw_cumulative_share(x="marks").')
         group, _ = colour_role(self._data, colour)

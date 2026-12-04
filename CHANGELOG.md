@@ -20,6 +20,9 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
 - `chart.use_colours({"Sunnyvale": "gold", ...})`, seaborn's `palette={group: colour}`, stops at the word with the
   chain that does it: `chart.order_legend("Sunnyvale", "Rainbridge", "Frostby").use_colours("gold", "grey",
   "navy")` (it said it did not know the colour).
+- A chart of numbers, `numbers.start_chart()`, draws `draw_histogram()`, `draw_density()` and
+  `draw_cumulative_share()` of its one column with no x= (as `plt.hist(numbers)` and seaborn `histplot(numbers)`);
+  the same picture as `x="value"`. A chart with several columns still asks which one.
 
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 

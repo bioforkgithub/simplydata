@@ -75,3 +75,14 @@ def test_colours_given_as_a_dict_stop_at_the_word_and_the_advised_chain_colours_
     axes = quiet(chart.as_matplotlib).axes[0]
     drawn = {line.get_label(): to_hex(line.get_color()) for line in axes.get_lines()}
     assert (drawn["Sunnyvale"], drawn["Rainbridge"], drawn["Frostby"]) == ("#ffd700", "#808080", "#000080")
+
+
+# ---------------------------------------------------------------- 4. a chart of numbers: the one-column words need no x=
+@pytest.mark.parametrize("word", ["draw_histogram", "draw_density", "draw_cumulative_share"])
+def test_a_chart_of_numbers_draws_a_histogram_or_density_of_its_one_column(word):
+    numbers = sdata.make_random_numbers(how_many=200, average=2, standard_deviation=0.5, with_seed=1)
+    implicit = quiet(getattr(numbers.start_chart(), word))  # before: "needs x=, for example ...(x="marks")"
+    explicit = quiet(getattr(numbers.start_chart(), word), x="value")
+    assert quiet(implicit.get_numbers_drawn).as_pandas().equals(quiet(explicit.get_numbers_drawn).as_pandas())
+    with pytest.raises(SimplydataError, match="needs x="):  # a table of several columns still says which one
+        getattr(sdata.chart(example()), word)()
