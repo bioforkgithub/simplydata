@@ -17,6 +17,9 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
   `draw_dots`, stop at the drawing word with the message `save()` gave ("works on dots, but the last chart type is
   lines"), as `fit_line` before `draw_bars` already did. The window smoothers (`test_method="moving average"` ...)
   still go with lines, and `fit_line().draw_dots(...)` in that order still works.
+- `chart.use_colours({"Sunnyvale": "gold", ...})`, seaborn's `palette={group: colour}`, stops at the word with the
+  chain that does it: `chart.order_legend("Sunnyvale", "Rainbridge", "Frostby").use_colours("gold", "grey",
+  "navy")` (it said it did not know the colour).
 
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 

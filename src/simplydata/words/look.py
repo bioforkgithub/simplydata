@@ -364,6 +364,13 @@ class LookWords:
         lists, such as "petroff10", "petroff8", "petroff6" or "okabe_ito", with no names: their colours in order
         (how_many=6 takes the first 6): chart.use_colours(how_many=10, from_colour_list="petroff10").
         """
+        if len(names) == 1 and isinstance(names[0], dict):  # seaborn's palette={group: colour} reflex (chains 100)
+            groups = ", ".join('"' + str(k) + '"' for k in names[0])
+            colours = ", ".join('"' + str(v) + '"' for v in names[0].values())
+            raise SimplydataError(
+                ".use_colours() takes the colours in the order the groups are drawn, not a dict of group: colour.\n"
+                "Put the groups in that order, then give the colours in the same order:\n"
+                f"  chart.order_legend({groups}).use_colours({colours})")
         if len(names) == 1 and is_listlike(names[0]):
             names = tuple(names[0])
         sequence = _matplotlib_colour_list(from_colour_list)

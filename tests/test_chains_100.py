@@ -59,3 +59,19 @@ def test_a_smooth_line_or_a_fitted_distribution_given_first_stops_at_the_drawing
     one_city = quiet(weather.keep_rows_where, "city", is_equal_to="Frostby")
     quiet(sdata.chart(one_city).draw_smooth_line(test_method="moving average", window=3)
           .draw_lines(x="month_number", y="temperature").save, tmp_path / "d.png")
+
+
+# ---------------------------------------------------------------- 3. use_colours given a dict of group: colour
+@pytest.mark.parametrize("fast", ENGINES)
+def test_colours_given_as_a_dict_stop_at_the_word_and_the_advised_chain_colours_each_group(fast):
+    from matplotlib.colors import to_hex
+
+    chart = sdata.chart(example("weather", fast=fast)).draw_lines(x="month_number", y="temperature", colour="city")
+    with pytest.raises(SimplydataError) as stop:  # before: "does not know the colour {...}", with no way to do it
+        chart.use_colours({"Sunnyvale": "gold", "Rainbridge": "grey", "Frostby": "navy"})
+    advised = 'chart.order_legend("Sunnyvale", "Rainbridge", "Frostby").use_colours("gold", "grey", "navy")'
+    assert advised in str(stop.value)
+    quiet(eval, advised, {"chart": chart})
+    axes = quiet(chart.as_matplotlib).axes[0]
+    drawn = {line.get_label(): to_hex(line.get_color()) for line in axes.get_lines()}
+    assert (drawn["Sunnyvale"], drawn["Rainbridge"], drawn["Frostby"]) == ("#ffd700", "#808080", "#000080")
