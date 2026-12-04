@@ -17,6 +17,9 @@ R_DATA_SM1 = {
     "LifeCycleSavings (R datasets)": ((), "d <- datasets::LifeCycleSavings; list(sr = d$sr, pop15 = d$pop15, "
                                           "pop75 = d$pop75, dpi = d$dpi, ddpi = d$ddpi)"),
     "InsectSprays (R datasets)": ((), "d <- datasets::InsectSprays; list(count = d$count)"),
+    # statsmodels finishing (2026-12-03): values below a detection limit, for find_likely_values_below_limit_of
+    "EPA manganese (EnvStats)": (("EnvStats",), "d <- EnvStats::EPA.09.Ex.15.1.manganese.df; "
+                                                "list(manganese = d$Manganese.ppb, censored = as.numeric(d$Censored))"),
 }
 SMOKERS = """
     rows = [{"group": str(g), "smoker": "yes"} for g, s in zip(data["group"], data["smokers"]) for _ in range(s)]
@@ -44,6 +47,15 @@ def _datasets(Dataset):
                 "243-262; R's datasets::InsectSprays.",
                 "Published 1942 (facts); R's datasets copy is GPL-2 | GPL-3. Not stored here: read from R.",
                 "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/InsectSprays.html"),
+        Dataset("EPA manganese (EnvStats)", "",
+                "manganese (ppb) in 25 groundwater samples from five wells, 5 of them below the detection limit (the "
+                "limit given as the value)",
+                "USEPA (2009). Statistical Analysis of Groundwater Monitoring Data at RCRA Facilities, Unified "
+                "Guidance, EPA 530/R-09-007, Example 15-1; shipped with the R package EnvStats (Millard 2013, "
+                "EnvStats: An R Package for Environmental Statistics, Springer) as EPA.09.Ex.15.1.manganese.df.",
+                "Published by the US EPA (a US government work); EnvStats' copy is GPL (>= 3). Not stored here: read "
+                "from EnvStats, so it needs R.",
+                "https://cran.r-project.org/package=EnvStats"),
     ]
 
 
@@ -298,6 +310,24 @@ def _cases(Case):
              """, parent_label="SciPy chisquare(ddof=1)",
              note="R fitdistrplus::gofstat(chisqbreaks =) gives the same numbers (tests/test_statsmodels_batch1.py, "
                   "where fitdistrplus is installed); it is not one of the R packages simplydata uses."),
+        # 1.1 values below a detection limit (regression on order statistics)
+        Case("table.find_likely_values_below_limit_of", "the likely values of the 5 manganese samples below the "
+                                                        "detection limit, by regression on order statistics",
+             "EPA manganese (EnvStats)", "real data",
+             ours="""
+                 t = sdata.table(data.assign(below=data["censored"] == 1))
+                 r = t.find_likely_values_below_limit_of("manganese", flagged_in="below").as_pandas()["manganese"]
+                 {"smallest": r.min(), "mean": r.mean(), "standard deviation": r.std(), "sum": r.sum()}
+             """,
+             parent="""
+                 from statsmodels.imputation.ros import impute_ros
+                 r = pd.Series(impute_ros(data["manganese"].to_numpy(float), data["censored"].to_numpy() == 1))
+                 {"smallest": r.min(), "mean": r.mean(), "standard deviation": r.std(), "sum": r.sum()}
+             """, parent_label="statsmodels impute_ros",
+             note="R NADA::ros() gives the same values (tests/test_statsmodels_batch1.py, where NADA is installed); "
+                  "NADA is archived on CRAN. R EnvStats elnormAltCensored(method = \"rROS\") places the values "
+                  "below the limit with other plotting positions, so its mean (19.89) differs from the mean of "
+                  "these values (19.83)."),
     ]
 
 

@@ -32,7 +32,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, friendly
-from .models import EXAMPLE, _list_words, _quoted, _r_name
+from .models import EXAMPLE, _list_words, _other_effects, _quoted, _r_name
 from .stat_tests import _label, _num, _skipped_note, _whole
 from .summaries import _p_clause, _p_shown
 
@@ -76,7 +76,27 @@ def model_call(model, pieces, grouped_by=None) -> str:
             "gamma": f'glm({formula}, family = Gamma(link = "log"))', "shares": f"betareg::betareg({formula})",
             "zeros": f'pscl::zeroinfl({formula}, dist = "poisson")', "ordered": f"MASS::polr({formula})",
             "multinom": f"nnet::multinom({formula})", "mixed": f"lme4::lmer({formula} + (1 | {g}))",
-            "glmm": f"lme4::glmer({formula} + (1 | {g}), family = {family})"}[model["kind"]]
+            "glmm": f"lme4::glmer({formula} + (1 | {g}), family = {family})",
+            "gee": f"geepack::geeglm({formula}, id = {g}, family = "
+                   f"{'gaussian' if model['outcome'] == 'numbers' else family}, corstr = \"exchangeable\")",
+            }[model["kind"]]
+
+
+def _gee_score_test(small, big):
+    """compare_models(effects="for the whole population") (follow-ups 2026-12-03): statsmodels
+    GEE.compare_score_test(), the bigger GEE scored at the smaller one, fitted as explain() fits GEE (exchangeable,
+    ddof_scale=0). Gives statsmodels' dict: statistic, df and p-value."""
+    import statsmodels.api as sm
+
+    family = {"numbers": sm.families.Gaussian, "yes or no": sm.families.Binomial,
+              "counts": sm.families.Poisson}[big["outcome"]]
+    y, groups = np.asarray(big["y"], dtype=float), big["groups"]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        fitted = sm.GEE(y, small["X"], groups=groups, family=family(), cov_struct=sm.cov_struct.Exchangeable()).fit(
+            maxiter=200, ctol=1e-10, ddof_scale=0)
+        return sm.GEE(y, big["X"], groups=groups, family=family(),
+                      cov_struct=sm.cov_struct.Exchangeable()).compare_score_test(fitted)
 
 
 def _correction_kind(term, gg, levels):
@@ -153,7 +173,8 @@ class ModelToolWords:
         """grouped_by="school" or ["school", "class"] (classes inside schools): gives (outer, inner or None)."""
         return self._read_nested(step, grouped_by, None, "wald", "for the average group", False, None)
 
-    def _one_model(self, step, column, using, outcome, grouped_by=None, in_order=None, inner=None, fit=True):
+    def _one_model(self, step, column, using, outcome, grouped_by=None, in_order=None, inner=None, fit=True,
+                   grouping=None):
         """Check the inputs as explain() does and fit the model (the rows with every cell given); the
         ordered-groups, groups, shares and many-zeros models are only set up (R fits them). inner= is the
         inner group column of grouped_by=[outer, inner]."""
@@ -171,7 +192,7 @@ class ModelToolWords:
         if in_order is not None:
             raise SimplydataError('in_order= gives the order of the groups for outcome="ordered groups".')
         model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep,
-                                grouping={"inner": inner} if inner is not None else None, fit=fit)
+                                grouping={"inner": inner} if inner is not None else grouping, fit=fit)
         return model, pieces
 
     # ------------------------------------------------------------------ find_model_averages_of
@@ -527,7 +548,7 @@ class ModelToolWords:
     # ------------------------------------------------------------------ check_model_of
     @friendly(renamed={"bayesian": ("test_method", {True: "bayesian", False: None}), "seed": "with_seed"})
     def check_model_of(self, column=None, using=None, outcome="numbers", grouped_by=None, test_method=None, show=None,
-                       with_seed=1, sorted_by=None, rows_back=None):
+                       with_seed=1, sorted_by=None, rows_back=None, effects="for the average group"):
         """Four pictures to check a model from explain(), as R plot(lm(...)).
 
         table = sdata.get_example("school")
@@ -546,6 +567,10 @@ class ModelToolWords:
         grouped_by= it also prints each column's variance inflation factor (how strongly it is
         linked with the others, as R car::vif()).
         Gives back the page of charts: .show() or .save("checks.png").
+        effects="for the whole population" with grouped_by= checks the GEE of explain() (within_groups="alike")
+        the way R geepack plot.geeglm() does, in one picture: the Pearson residuals against the fitted values,
+        with a LOWESS line (statsmodels GEE resid_pearson and fittedvalues). GEE has no likelihood and no
+        influence measures for rows that belong together, so the other pictures are for the mixed model.
         test_method="bayesian" checks the Bayesian model of explain(..., test_method="bayesian") (R rstanarm, seed =
         with_seed): it prints R-hat and effective draws, warns about convergence problems, and draws the
         posterior predictive check: the data against 50 sets of values made up by the fitted model (R
@@ -591,6 +616,11 @@ class ModelToolWords:
                 raise SimplydataError('show="prior check" and with_seed= go with test_method="bayesian", such as '
                                       'table.check_model_of("marks", using=["hours"], test_method="bayesian", '
                                       'show="prior check").')
+            if _other_effects(effects):
+                raise SimplydataError('effects="for the whole population" is GEE, which has no Bayesian model here; '
+                                      'test_method="bayesian" checks the model of explain(..., test_method='
+                                      '"bayesian").\nFor example, ' + f'table.check_model_of("{column}", using='
+                                      f'{using!r}, test_method="bayesian")'.replace("'", '"'))
             if isinstance(outcome, str):
                 from .models import OUTCOME_SPELLINGS
 
@@ -602,7 +632,19 @@ class ModelToolWords:
             raise SimplydataError('show="numbers" gives the tests check_model_of prints for a model without grouped_by= '
                                   "(variance inflation factors, tests of equal spread, Hosmer-Lemeshow); the check of a "
                                   "mixed model is pictures only. Leave out show= to get the pictures.")
-        model, pieces = self._one_model(step, column, using, outcome, grouped_by, inner=inner)
+        # effects= as on explain() (follow-ups 2026-12-03): the mixed model, or GEE for the whole population
+        grouping = self._check_grouping(step, outcome, grouped_by, None, "wald", effects, "alike", [], {},
+                                        column=column)
+        if grouping.get("effects") and inner is not None:
+            raise SimplydataError(
+                'effects="for the whole population" in check_model_of() takes one column in grouped_by= (the GEE '
+                'of explain() with within_groups="alike").\nFor example, '
+                + f'table.check_model_of("{column}", using={using!r}, grouped_by="{grouped_by}", '
+                  f'effects="for the whole population")'.replace("'", '"'))
+        model, pieces = self._one_model(step, column, using, outcome, grouped_by, inner=inner,
+                                        grouping=grouping or None)
+        if grouping.get("effects"):
+            return self._check_gee_picture(model, pieces, grouped_by)
         if grouped_by is not None:
             return self._check_mixed_pictures(model, pieces, grouped_by)
         numbers = self._influence(model, self._statsmodels_fit(model))
@@ -809,6 +851,32 @@ class ModelToolWords:
         print(f"How strongly each column is linked with the others (variance inflation factor, {how}): "
               f"{_list_words(parts)}. Above 5 a column's effect is hard to tell apart from the others'.")
         return values
+
+    def _check_gee_picture(self, model, pieces, grouped_by):
+        """check_model_of(effects="for the whole population") (follow-ups 2026-12-03): R geepack plot.geeglm(), the
+        Pearson residuals against the fitted values with a LOWESS line, from statsmodels GEE (resid_pearson,
+        fittedvalues)."""
+        import pandas as pd
+
+        from ..chart import chart as make_chart
+        from ..words.layout import put_in_rows_and_columns
+
+        fit = model["fit"]
+        fitted, residual = np.asarray(fit["fitted"], dtype=float), np.asarray(fit["pearson"], dtype=float)
+        frame = pd.DataFrame({"fitted value": fitted, "Pearson residual": residual})
+        chart = (make_chart(frame).draw_dots(x="fitted value", y="Pearson residual").draw_smooth_line()
+                 .draw_line_at_y(0).write_title_on_top("Pearson residuals against fitted values"))
+        groups = len(set(model["groups"].tolist()))
+        print(f'Checking the GEE of "{model["column"]}" ({model["n"]} rows, {groups} groups in "{grouped_by}") in 1 '
+              f"picture, as R plot(m) for m <- {model_call(model, pieces, grouped_by)}:")
+        print("  1. Pearson residuals against fitted values: an even band around 0, with no curve, means the form "
+              "fits.")
+        print("Numbers from statsmodels GEE (resid_pearson, fittedvalues); the smooth line is LOWESS, as R geepack "
+              "plot.geeglm(). GEE has no likelihood and no influence measures for rows that belong together, so the "
+              'Q-Q and leverage pictures are for the mixed model (the default effects="for the average group").')
+        page = put_in_rows_and_columns(chart, per_row=1)
+        page._check_numbers = dict(fitted=fitted, residual=residual)
+        return page
 
     def _check_mixed_pictures(self, model, pieces, grouped_by):
         """The pictures for a mixed model: R plot(m) (residuals against fitted values), qqnorm() of the
@@ -1029,7 +1097,8 @@ class ModelToolWords:
 
     @friendly
     def compare_models(self, column=None, using=None, against=None, outcome="numbers", grouped_by=None,
-                       in_order=None, check_on_left_out_rows=False, with_seed=1, test_method=None):
+                       in_order=None, check_on_left_out_rows=False, with_seed=1, test_method=None,
+                       effects="for the average group"):
         """Does a bigger model explain the column better than a smaller one?
 
         table = sdata.get_example("school")
@@ -1054,6 +1123,11 @@ class ModelToolWords:
         compare_encompassing), each as R lmtest jtest(), coxtest() and encomptest(). Each test is run both ways:
         does the against= model add to the using= model, and does the using= model add to the against= model.
           table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j")
+        effects="for the whole population" with grouped_by= fits both models as GEE (as explain(); within_groups=
+        "alike") and tests the extra columns with the generalised score test of statsmodels
+        GEE.compare_score_test(); GEE has no likelihood, so there is no AIC or BIC:
+          table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school",
+                               effects="for the whole population")
         """
         from scipy import stats
         import statsmodels.tools.eval_measures as measures
@@ -1075,6 +1149,24 @@ class ModelToolWords:
                                       "given as using= and against=, without grouped_by= or check_on_left_out_rows=. "
                                       'For example, table.compare_models("marks", using=["hours"], against=["sleep"], '
                                       'test_method="j")')
+        population = bool(self._check_grouping(step, outcome, grouped_by, None, "wald", effects, "alike", [], {},
+                                               column=column).get("effects"))
+        if population:  # follow-ups 2026-12-03: effects= as on explain(); GEE, statsmodels GEE.compare_score_test()
+            one = grouped_by[0] if isinstance(grouped_by, (list, tuple)) else grouped_by
+            call = (f'table.compare_models("{column}", using={using!r}, against={against!r}, '
+                    f'grouped_by="{one}", effects="for the whole population")').replace("'", '"')
+            if many or check_on_left_out_rows is not False:
+                raise SimplydataError(
+                    'effects="for the whole population" (GEE) compares two models, one inside the other, with the '
+                    "score test of statsmodels GEE.compare_score_test(): GEE has no likelihood, so there is no AIC "
+                    "for a list of models or a check on left-out rows here.\nFor example, "
+                    + (call if not many else f'table.compare_models("{column}", using={list(using[0])!r}, '
+                       f'against={list(using[-1])!r}, grouped_by={grouped_by!r}, effects="for the whole '
+                       'population")'.replace("'", '"')))
+            if isinstance(grouped_by, (list, tuple)) and len(grouped_by) > 1:
+                raise SimplydataError(
+                    'effects="for the whole population" in compare_models() takes one column in grouped_by= (the '
+                    "GEE of explain() with within_groups=\"alike\").\nFor example, " + call)
         if many or check_on_left_out_rows is not False:
             from .checking_more import compare_many
 
@@ -1111,6 +1203,11 @@ class ModelToolWords:
                 fit_more = {"ordered": models_more.fit_ordered, "multinom": models_more.fit_groups,
                             "shares": models_more.fit_shares, "zeros": models_more.fit_zeros}[model["kind"]](
                     model["X"], model["y"])
+            elif population:  # GEE has no likelihood (as R geepack): no AIC or BIC
+                model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep,
+                                        grouping={"effects": "for the whole population", "corr": "exchangeable"})
+                models.append((model, pieces, None, None))
+                continue
             else:
                 model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep,
                                         grouping={"inner": inner} if inner is not None else None)
@@ -1142,6 +1239,9 @@ class ModelToolWords:
             print(f"Lower AIC: the {('using=', 'against=')[better]} model (by {_num(gap)}{close}).")
             if grouped_by is not None:
                 print("AIC and BIC of the mixed models come from maximum-likelihood fits, as R anova() gives them.")
+        elif population:
+            print("GEE has no likelihood, so there is no AIC or BIC (as R geepack); the score test below compares the "
+                  "models.")
         else:
             print("Quasi-Poisson has no likelihood, so there is no AIC or BIC (as R); the F test below compares the "
                   "models.")
@@ -1155,6 +1255,14 @@ class ModelToolWords:
             raise SimplydataError("test_method= tests models where neither holds every column of the other; here one "
                                   "model holds every column of the other, so leave out test_method= for the F test "
                                   "or likelihood-ratio test of the extra columns.")
+        if not nested and population:
+            both = list(dict.fromkeys(v for m in models for v in m[0]["variables"]))
+            raise SimplydataError(
+                "Neither model holds every column of the other. GEE has no likelihood, so there is no AIC to compare "
+                "them by, and the score test of statsmodels GEE.compare_score_test() needs one model inside the other: "
+                "compare each with the model that holds the columns of both.\nFor example, "
+                + f'table.compare_models("{column}", using={list(models[0][0]["variables"])!r}, against={both!r}, '
+                  f'grouped_by="{grouped_by}", effects="for the whole population")'.replace("'", '"'))
         if not nested:
             print("Note: neither model holds every column of the other, so there is no test between them; compare "
                   "their AIC (smaller is better).")
@@ -1168,7 +1276,15 @@ class ModelToolWords:
         extra = ("Does " if len(added) == 1 else "Do ") + _list_words(_quoted(" : ".join(t)) for t in added)
         kind = big[0]["kind"]
         df = float(big[0]["X"].shape[1] - small[0]["X"].shape[1])
-        if kind == "lm":
+        if kind == "gee":
+            found = _gee_score_test(small[0], big[0])
+            chi, df, p = float(found["statistic"]), float(found["df"]), float(found["p-value"])
+            print(f"{extra} help? Generalised score test (chi-square = {_num(chi)}, df = {_whole(df)}): "
+                  f"{_p_clause(p, HELP_NONE)}.")
+            test = {"statistic name": "chi-square", "statistic": chi, "degrees of freedom": df, "p-value": p}
+            how = ("the generalised score test of statsmodels GEE.compare_score_test() (robust, Guo and Pan 2002), "
+                   "the smaller model fitted and the bigger one scored at it")
+        elif kind == "lm":
             f, p, df = self._statsmodels_fit(big[0]).compare_f_test(self._statsmodels_fit(small[0]))
             df2 = float(big[0]["fit"]["df"])
             print(f"{extra} help? F test (F = {_num(f)}, df = {_whole(df)} and {_whole(df2)}): "

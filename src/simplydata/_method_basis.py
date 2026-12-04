@@ -1633,7 +1633,9 @@ BASIS["table.explain crossed_with="] = _b(
 BASIS["table.explain effects="] = _b(
     "With effects=\"for the whole population\": GEE with exchangeable correlation and robust (sandwich) standard "
     "errors, as R geepack::geeglm().",
-    "within_groups=\"in time order\" (AR-1) or \"independent\"; leave effects= out for a mixed model.",
+    "within_groups=\"in time order\" (AR-1), \"independent\", \"each pair its own\" (unstructured) or \"by gap in time\" "
+    "(stationary, up to rows_back= rows); grouped_by= with two columns for groups inside groups (nested); "
+    "outcome=\"ordered groups\" for ordinal GEE (global odds ratio); leave effects= out for a mixed model.",
     "GEE answers questions about the population average, mixed models about a typical group (Liang & Zeger 1986; "
     "Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl & DeRouen 2001 give a "
     "bias-corrected estimator, which simplydata does not yet offer.",
@@ -7471,3 +7473,577 @@ BASIS["draw_bars with_table_under="] = _b(
     "Leave it out: no table; write_numbers_on_bars() writes them on the bars.",
     "Showing results: the table gives the exact numbers next to the bars.", (), "P5",
     "Upright bars (no sideways= or drawn_as=\"hats\").", "starting value")
+
+# ---- statsmodels batches 1 to 7 and their follow-ups (2026-12-03): the settings of the parent's own call, as the
+# underneath entries in _underneath/statsmodels_batches.py name them; each is the parent's default or the setting
+# its tests and R use, so results agree with the package named (no study fixes them)
+BASIS['table.compare_shape_to test_method="anderson-darling"'] = _b(
+    "the Anderson-Darling test with the average and standard deviation estimated from the values, and its p-value "
+    "from Stephens' formulas (statsmodels normal_ad, as R nortest::ad.test()).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_shape_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.add_adjusted_p_value_column test_method="two-stage"'] = _b(
+    "the two-stage false discovery rate of Benjamini, Krieger and Yekutieli at 0.05 (statsmodels "
+    'fdrcorrection_twostage(method="bky")); R p.adjust() has no two-stage method.',
+    'Leave out the option for the word\'s usual method; sdata.help("add_adjusted_p_value_column") lists the other '
+    "values and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.find_correlation_between test_method="normal scores"'] = _b(
+    "rows with an empty cell in either column are left out first, as for the other correlations.",
+    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.add_previous_value_column rows_back="] = _b(
+    "one column for each number in rows_back=, named back_1, back_2 ..., the same as one call for each; statsmodels "
+    "lagmat gives the same values as one grid, with 0 where simplydata leaves a cell empty.",
+    'Leave out the option for the word\'s usual method; sdata.help("add_previous_value_column") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_shapes_of test_method="runs"'] = _b(
+    "with tied values across the groups statsmodels runstest_2samp tries both orders of the ties and keeps the larger "
+    "p-value; simplydata says so in a sentence instead of statsmodels' printed note.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_shapes_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_each_pair_of based_on="percents" against='] = _b(
+    "the against= group first, the others in sorted order: one row for each against the control. chi-square tests of "
+    "each pair without continuity correction, adjusted by Holm's method (statsmodels "
+    'proportions_chisquare_pairscontrol, as R prop.test(correct = FALSE) with p.adjust("holm")).',
+    'Leave out the option for the word\'s usual method; sdata.help("compare_each_pair_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.check_steady_over_time a list of columns"] = _b(
+    "the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a constant "
+    '(statsmodels coint(trend="c")); around="straight line" adds a trend (trend="ct").',
+    'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.find_correlation_between two lists"] = _b(
+    "rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels "
+    "CanCorr.corr_test() (as R cancor() for the correlations).",
+    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.explain a list of columns"] = _b(
+    "one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each "
+    'using= column (mv_test(), as R anova(test = "Pillai")).',
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.explain split_gap_between="] = _b(
+    "the two-fold Oaxaca-Blinder split with the pooled model as the reference (statsmodels OaxacaBlinder.two_fold()): "
+    "the gap, the part the using= columns explain and the part they do not.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_forecasts_for two methods"] = _b(
+    "the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step ahead (R "
+    "forecast::dm.test() defaults).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_forecasts_for") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.explain repeats_every="] = _b(
+    "a cyclic cubic spline whose ends are one cycle apart, starting half the smallest gap before the first value "
+    "(knots 0.5 and 12.5 for months 1 to 12), fitted by REML.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_counts_to expected=a fitted distribution"] = _b(
+    "one cell for each value that turns up, the first and the last holding the tails. one degree of freedom less for "
+    "each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_counts_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.check_model_of sorted_by="] = _b(
+    "with sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with "
+    "rows_back= lags (statsmodels acorr_breusch_godfrey, as R lmtest::bgtest()), acorr_lm, ARCH, OLS-CUSUM and "
+    "Hansen's test.",
+    'Leave out the option for the word\'s usual method; sdata.help("check_model_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)'] = _b(
+    "statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R "
+    "lmtest::raintest(center =) gives the same), Goldfeld-Quandt splits at the middle and Harvey-Collier starts its "
+    "recursive residuals at index 3.",
+    'Leave out the option for the word\'s usual method; sdata.help("check_model_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain robust_errors="in time order"'] = _b(
+    "Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it. Newey-West errors with Bartlett "
+    'weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust '
+    "= TRUE)).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain robust_errors=["a", "b"]'] = _b(
+    'two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" '
+    "with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain robust_errors=["a", "in time order"]'] = _b(
+    'Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel").',
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_models test_method="j"'] = _b(
+    "Davidson and MacKinnon's J test both ways; the row compared asks whether the against= model adds to the using= "
+    "model (statsmodels compare_j, as R lmtest::jtest()).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_models") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_models test_method="cox"'] = _b(
+    'Cox\'s test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method="combined model" is the '
+    "encompassing test (compare_encompassing, as R lmtest::encomptest()).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_models") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.forecast trend="automatic", season="automatic"'] = _b(
+    'R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ".',
+    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.forecast test_method="season removed first"'] = _b(
+    "STL with s.window = 7 takes the season out, ets chooses the form for what is left, and the season is put back (R "
+    "forecast::stlf()).",
+    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.forecast using="] = _b(
+    "ARIMA with the using= columns as regressors, fitted by maximum likelihood (R forecast::Arima(xreg =, method = "
+    '"ML")), as statsmodels SARIMAX(exog=).',
+    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.forecast a list of columns"] = _b(
+    "a vector autoregression with a constant and rows_back= past values of every column (statsmodels "
+    "VAR(...).fit(2)).",
+    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.forecast show="what helps predict"'] = _b(
+    'the F test of the Granger test with rows_back= lags (statsmodels grangercausalitytests, "ssr_ftest", as R '
+    "lmtest::grangertest()).",
+    'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.check_steady_over_time test_method="one break"'] = _b(
+    'the Zivot-Andrews test with one break in the level (statsmodels zivot_andrews(regression="c"); around="straight '
+    'line" is "ct"), the rows back by AIC.',
+    'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.check_steady_over_time test_method="range", "leybourne"'] = _b(
+    'the Leybourne-McCabe test of a steady series around a level (statsmodels leybourne(regression="c")); '
+    'test_method="range" is statsmodels range_unit_root_test.',
+    'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.explain sorted_by=, rows_back="] = _b(
+    "an autoregressive distributed lag model with rows_back= past values of the column and of each using= column, and "
+    'a constant (statsmodels ARDL); rows_back="automatic" chooses them by AIC (ardl_select_order).',
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain show="long run"'] = _b(
+    "the error-correction form of the ARDL model and its long-run relation (statsmodels UECM.from_ardl, ci_params), "
+    "with the bounds test of case 3 (bounds_test(case=3)).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.add_rolling_column show="slope"'] = _b(
+    "the least-squares slope in each window of 50 rows, empty until the window is full (statsmodels RollingOLS; "
+    "weight_of_each_row= RollingWLS).",
+    'Leave out the option for the word\'s usual method; sdata.help("add_rolling_column") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.add_running_column show="slope"'] = _b(
+    "the least-squares slope of the rows so far (statsmodels RecursiveLS), empty for the first rows that cannot give "
+    "one.",
+    'Leave out the option for the word\'s usual method; sdata.help("add_running_column") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="positive numbers or zero"'] = _b(
+    "the Tweedie family with spread_power=1.5 and a log link (as R statmod::tweedie(var.power = 1.5, link.power = "
+    "0)); spread_power= sets the power. the dispersion from the Pearson chi-square and t-based p-values, as R "
+    "summary.glm().",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="positive numbers with a long tail"'] = _b(
+    "the inverse Gaussian family with a log link, so effects multiply the average (R glm(family = "
+    'inverse.gaussian(link = "log"))); link="inverse squared" is the family\'s canonical link.',
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain link="cauchit"'] = _b(
+    'the Cauchy link (statsmodels links.Cauchy(), as R binomial(link = "cauchit")).',
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain link="log-log"'] = _b(
+    "the log-log link, -log(-log(p)) (statsmodels links.LogLog(); R has no log-log link of its own, so R checks it as "
+    "glm on 1 - y with the cloglog link).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="counts with any spread"'] = _b(
+    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
+    'fit(method="bfgs"), then fit(method="newton")). generalised Poisson with p=1 (GP-1, as R VGAM genpoisson1), for '
+    "counts that vary less or more than Poisson allows.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.explain spread_power="] = _b(
+    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
+    'fit(method="bfgs"), then fit(method="newton")). NB1, the spread growing in step with the average (statsmodels '
+    "NegativeBinomialP(p=1)); spread_power=2 is the usual NB2 of R MASS::glm.nb().",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="counts above zero"'] = _b(
+    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
+    'fit(method="bfgs"), then fit(method="newton")). zero-truncated Poisson, for counts that cannot be 0 (statsmodels '
+    "TruncatedLFPoisson(truncation=0), as R VGAM pospoisson).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="counts above zero that vary a lot"'] = _b(
+    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
+    'fit(method="bfgs"), then fit(method="newton")). zero-truncated negative binomial (statsmodels '
+    "TruncatedLFNegativeBinomialP, NB2, as R VGAM posnegbinomial).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="counts with many zeros and any spread"'] = _b(
+    "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
+    'fit(method="bfgs"), then fit(method="newton")). zero-inflated generalised Poisson with p=1 and a logistic zero '
+    "part (statsmodels ZeroInflatedGeneralizedPoisson; its own default is p=2), zero_part_using= the zero part's "
+    "columns.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain matched_by= with outcome="counts"'] = _b(
+    "conditional Poisson regression, each county compared only with itself (statsmodels ConditionalPoisson, Newton's "
+    "method; the same effects as R glm(family = poisson) with one level per county).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.find_correlation_between giving_outliers_less_weight="] = _b(
+    "the minimum covariance determinant estimate with statsmodels' defaults (statsmodels "
+    "robust.covariance.CovDetMCD().fit(None), the shape of R robustbase::covMcd()).",
+    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.find_correlation_between giving_outliers_less_weight="MM"'] = _b(
+    'the MM-estimate of the covariance with statsmodels\' defaults (statsmodels robust.covariance.CovDetMM); "S" is '
+    'CovDetS and "M" CovM.',
+    'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain giving_outliers_less_weight="MM"'] = _b(
+    "the MM-estimator with statsmodels' defaults, an S-estimate to start then Tukey's biweight at 95 % efficiency "
+    "(statsmodels RLMDetSMM, the method of R robustbase::lmrob()).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain giving_outliers_less_weight="S"'] = _b(
+    "the S-estimator with half the rows plus one in each start (statsmodels RLMDetS().fit(h=)).",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.find_summary_of show="huber scale"'] = _b(
+    "Huber's proposal 2 for the location and the scale together (statsmodels robust.scale.huber, as R "
+    "MASS::hubers()).",
+    'Leave out the option for the word\'s usual method; sdata.help("find_summary_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.fit_distribution_to a list of columns"] = _b(
+    'normal-reference bandwidths, one for each column (statsmodels KDEMultivariate(bw="normal_reference")); '
+    "smoothness= gives them.",
+    'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.fit_distribution_to given="] = _b(
+    "the conditional kernel density with normal-reference bandwidths (statsmodels KDEMultivariateConditional).",
+    'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.fit_distribution_to window_shape="gamma"'] = _b(
+    "Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, "
+    'kernel_type="gamma"), so no density falls below 0.',
+    'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.add_smoothed_column test_method="kernel"'] = _b(
+    "local linear kernel regression with the bandwidth by least-squares cross-validation, statsmodels KernelReg's "
+    "defaults.",
+    'Leave out the option for the word\'s usual method; sdata.help("add_smoothed_column") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_spreads_of against="no links"'] = _b(
+    "the likelihood-ratio test of a diagonal covariance matrix (statsmodels test_cov_diagonal, as R "
+    "psych::cortest.bartlett()).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_spreads_of against="same spread and no links"'] = _b(
+    "the test of a spherical covariance matrix (statsmodels test_cov_spherical; the statistic of R mauchly.test(), "
+    "whose p-value adds Box's second-order term).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_spreads_of against= a list of lists"] = _b(
+    "the columns put in the order of the blocks, then the test of a block-diagonal covariance matrix (statsmodels "
+    "test_cov_blockdiagonal); a grid is test_cov.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_average_to a list of columns"] = _b(
+    "Hotelling's test of several averages at once (statsmodels test_mvmean, as R DescTools::HotellingsT2Test()). the "
+    "interval of each average on its own (statsmodels confint_mvmean, as R t.test()); interval= sets their level.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_average_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_percent_to same_within="] = _b(
+    "two one-sided exact binomial tests at percent= minus and plus same_within= (statsmodels binom_tost), with the 90 "
+    "% exact interval that goes with them.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_percent_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_percent_to same_within= with p_value_by="formula"'] = _b(
+    'two one-sided z-tests with the variance at each margin (statsmodels proportions_ztost(prop_var="limits")), with '
+    "the 90 % Wilson interval.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_percent_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.compare_percent_to p_value_by="formula"'] = _b(
+    "the z-test with the variance at the percent tested (statsmodels proportions_ztest(prop_var=0.5), as R "
+    "prop.test(correct = FALSE)); statsmodels' own default takes it at the data's percent.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_percent_to") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_averages_of same_within= (3 groups)"] = _b(
+    "Wellek's equivalence test of 3 or more averages, the margin in standard deviations, with Welch's ANOVA "
+    '(statsmodels equivalence_oneway(use_var="unequal", margin_type="wellek")); test_method="anova" uses equal '
+    "spreads.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_averages_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_spreads_of same_within="] = _b(
+    "the equivalence test of the spreads, the margin given as Wellek's psi and turned into Cohen's f squared "
+    "(statsmodels equivalence_scale_oneway with wellek_to_f2).",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_spreads_of") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['sdata.find_how_many_needed for_test="compare_percent_to"'] = _b(
+    "statsmodels has no solver for this power, so the number is the first whole number whose power (statsmodels "
+    'power_binom_tost) reaches power=; test_method="z" uses power_ztost_prop.',
+    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["sdata.find_how_many_needed rates="] = _b(
+    "the power of the test of the ratio of two rates (statsmodels power_poisson_ratio_2indep), and the first whole "
+    "number whose power reaches power=.",
+    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["sdata.find_how_many_needed extra_spread="] = _b(
+    "negative binomial counts with the dispersion extra_spread= (statsmodels power_negbin_ratio_2indep), and the "
+    "first whole number whose power reaches power=.",
+    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["sdata.find_chance_of_finding same_within= (3 groups)"] = _b(
+    "the power of Wellek's equivalence test of several averages, all the values together (statsmodels "
+    'power_equivalence_oneway(margin_type="wellek")); effect_size= is Cohen\'s f of the true differences, 0 by '
+    "default.",
+    'Leave out the option for the word\'s usual method; sdata.help("find_chance_of_finding") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['sdata.find_how_many_needed test_method="cohen\'s h"'] = _b(
+    "Cohen's h, the difference of the two percents on the arcsine scale, and the normal (z) power (statsmodels "
+    "NormalIndPower, as R pwr::pwr.2p.test()).",
+    'Leave out the option for the word\'s usual method; sdata.help("find_how_many_needed") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['sdata.find_chance_of_finding test_method="z"'] = _b(
+    "the power of the z-test with a known spread (statsmodels NormalIndPower, as R pwr.norm.test()); one sample and "
+    "before and after use ratio=0.",
+    'Leave out the option for the word\'s usual method; sdata.help("find_chance_of_finding") lists the other values '
+    "and options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain robust_errors= with link="cauchit"'] = _b(
+    'the HC0 sandwich of statsmodels GLM (fit(cov_type="HC0")); a column gives cluster-robust errors; HC1 to HC3 name '
+    "the parent's limit.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain within_groups="each pair its own"'] = _b(
+    "each pair of positions in a group its own correlation, the position of each row in its group in table order "
+    "(statsmodels cov_struct=Unstructured() with time=). robust (sandwich) standard errors and the scale without a "
+    "degrees-of-freedom correction, as R geepack.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain within_groups="by gap in time"'] = _b(
+    "one correlation for each gap between rows of a group, up to rows_back= rows apart and 0 further (statsmodels "
+    "cov_struct=Stationary(max_lag=, grid=True)); rows_back= is 1 unless given.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain grouped_by= a list with effects="for the whole population"'] = _b(
+    "GEE with classes inside schools (statsmodels cov_struct=Nested() with dep_data= the inner groups); its variance "
+    "parts are fit measures.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="ordered groups" with grouped_by='] = _b(
+    "ordinal GEE with one global odds ratio between rows of the same group (statsmodels OrdinalGEE with "
+    'GlobalOddsRatio("ordinal")); the cut-points are given on R polr\'s scale, statsmodels\' intercepts with the other '
+    "sign.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS['table.explain outcome="ordered groups" with within_groups="independent"'] = _b(
+    "ordinal GEE with independence (statsmodels OrdinalGEE with OrdinalIndependence()): the estimates of R MASS::polr "
+    "with robust standard errors.",
+    'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.find_likely_values_below_limit_of"] = _b(
+    "regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put "
+    "back into the rows (statsmodels impute_ros, the same values as R NADA::ros); with too few measured values each "
+    "value below a limit is half its limit, as statsmodels does.",
+    "Leave the values below the limit as they are, or keep them out of the summaries.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.add_predicted_column effects="] = _b(
+    'explain()\'s GEE with within_groups="alike" (statsmodels GEE with an exchangeable working correlation), its '
+    'fitted values; show="residuals" gives resid_response.',
+    'Leave out the option for the word\'s usual method; sdata.help("add_predicted_column") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")
+BASIS["table.compare_models effects="] = _b(
+    "the generalised score test of the smaller GEE against the bigger (statsmodels GEE.compare_score_test()); GEE has "
+    "no likelihood, so there is no AIC or BIC.",
+    'Leave out the option for the word\'s usual method; sdata.help("compare_models") lists the other values and '
+    "options.",
+    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
+    "fixes these settings, and the printout names the method.",
+    (), "P3", "", "convention")

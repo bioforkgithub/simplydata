@@ -67,9 +67,27 @@ OPTION_POINTERS = {
     "re_formula": [(("explain",), ("own_slope_for",), 'own_slope_for="hour": each group gets its own slope for hour '
                                                       '(statsmodels re_formula="~hour")')],
     "corstr": [(("explain",), ("within_groups",), 'within_groups="alike" (exchangeable, the default), "in time order" '
-                                                  '(ar1) or "independent", with effects="for the whole population"')],
+                                                  '(ar1), "independent" or "each pair its own" (unstructured), with '
+                                                  'effects="for the whole population"')],
     "cov_struct": [(("explain",), ("within_groups",), 'within_groups="alike" (Exchangeable, the default), '
-                                                      '"in time order" (Autoregressive) or "independent"')],
+                                                      '"in time order" (Autoregressive), "independent", "each pair its '
+                                                      'own" (Unstructured) or "by gap in time" (Stationary, '
+                                                      'rows_back= its max_lag); grouped_by=["school", "class"] for '
+                                                      'Nested')],
+    # statsmodels batch 7 (approved by Manish 2026-12-03, 7.2): Stationary(max_lag=) is rows_back=
+    "max_lag": [(("explain",), ("rows_back",), 'rows_back=2 with within_groups="by gap in time" (statsmodels '
+                                               'Stationary(max_lag=2): each gap up to 2 rows its own correlation)')],
+    # the statsmodels checks of batches 6 and 7: the parents' option names of the new jobs
+    "dep_data": [(("explain",), ("grouped_by",), 'grouped_by=["school", "class"] with effects="for the whole '
+                                                 'population" (statsmodels GEE Nested with dep_data= the class)')],
+    "margin": [(("compare_percent_to",), ("same_within",), 'same_within=10, the margin in percentage points either way '
+                                                           "(statsmodels binom_tost(count, nobs, low, upp))")],
+    "low": [(("compare_percent_to",), ("same_within",), 'same_within=[-10, 10] with percent=50 for low=0.4 and upp=0.6 '
+                                                        "(statsmodels binom_tost)")],
+    "upp": [(("compare_percent_to",), ("same_within",), 'same_within=[-10, 10] with percent=50 for low=0.4 and upp=0.6 '
+                                                        "(statsmodels binom_tost)")],
+    "prop_var": [(("compare_percent_to",), ("p_value_by",), 'p_value_by="formula", the z-test with the variance at the '
+                                                            "percent tested (statsmodels proportions_ztest(prop_var=))")],
     "correlation": [(("explain",), ("within_groups",),
                      'within_groups="in time order" with effects="for the whole population" for rows alike in time '
                      "order (nlme corAR1 is not offered for mixed models)")],

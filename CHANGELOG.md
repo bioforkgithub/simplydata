@@ -249,6 +249,161 @@ result comes from statsmodels, checked against R where R has the same method. Te
 - Not added: `censored_by=` with `test_method="kernel"` (statsmodels `KernelCensoredReg`), because statsmodels 0.15's
   KernelCensoredReg stops with an error when there is one x column, the only case of add_smoothed_column.
 
+### Added: statsmodels batch 6, approved by Manish on 2026-12-03
+
+Equivalence, power and rates (design_evidence_private/statsmodels_names_2026-12-02.md, batch 6). Each result comes
+from statsmodels, checked against R where R has the same method. Tests: tests/test_statsmodels_batch6.py.
+
+- `table.compare_percent_to("passed", value="yes", percent=50, same_within=10)`: is the percent the same as 50 %
+  within 10 percentage points (or `same_within=[-5, 10]`)? Two one-sided exact binomial tests (statsmodels
+  `binom_tost`, as two R `binom.test()`), judged by the 90 % exact interval; the answer is one of three, as on the
+  other `same_within=` words. `p_value_by="formula"` gives the z-tests (statsmodels `proportions_ztost`, each with the
+  variance at its margin, as R `prop.test(correct = FALSE)`) with the Wilson interval.
+- `table.compare_percent_to(..., p_value_by="formula")` without `same_within=`: the z-test of one percent (statsmodels
+  `proportions_ztest` with the variance at the percent tested, as R `prop.test(correct = FALSE)`); the exact binomial
+  test stays the default.
+- `sdata.find_how_many_needed(for_test="compare_percent_to", percents=[50], same_within=10)`: the number needed for
+  that equivalence test (statsmodels `power_binom_tost`; `test_method="z"` `power_ztost_prop`).
+- `sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1)`: two rates, the test of their
+  ratio (statsmodels `power_poisson_ratio_2indep`); `same_within=1.25` their equivalence
+  (`power_equivalence_poisson_2indep`); `outcome="counts that vary a lot", extra_spread=0.5` negative binomial counts
+  (`power_negbin_ratio_2indep`, `power_equivalence_neginb_2indep`); `rates=[0.3], difference=0.1` the test of the
+  difference of the rates (`power_poisson_diff_2indep`).
+- statsmodels gives these four powers at a number, not the number needed: simplydata asks the power at each whole
+  number and gives the first that reaches `power=` (up to 1,000,000 a group). `find_chance_of_finding()` takes the
+  same options.
+- `table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)` with 3 or more groups: Wellek's
+  equivalence test of the averages (statsmodels `equivalence_oneway(margin_type="wellek")`, on Welch's ANOVA, or the
+  usual one with `test_method="anova"`). The margin is Wellek's psi, in standard deviations; above 1 stops and says
+  so. The effect size is Wellek's psi squared. With 2 groups `same_within=` keeps its meaning (the data's units).
+- `table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)`: Wellek's equivalence test of the
+  spreads (statsmodels `equivalence_scale_oneway` with its defaults, the margin through `wellek_to_f2`).
+- `sdata.find_how_many_needed(for_test="compare_averages", groups=3, same_within=0.5)`: power of Wellek's test
+  (statsmodels `power_equivalence_oneway`); `effect_size=` is the Cohen's f you expect.
+- `sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen's h")` and
+  `test_method="z"` (averages with a known spread): statsmodels `NormalIndPower`, as R `pwr.2p.test()` and
+  `pwr.norm.test()`.
+- `sdata.help()` for proportions_ztest and NormalIndPower now names these words (they pointed elsewhere); binom_tost,
+  proportions_ztost, equivalence_oneway, equivalence_scale_oneway and the power functions name their word; the hand-over
+  call of simulate_power_equivalence_oneway gives the four groups statsmodels draws.
+- Not added: the simulated power of Wellek's test (statsmodels `simulate_power_equivalence_oneway` draws exactly four
+  groups and is marked experimental); it stays a hand-over, and the formula gives the power for any number of groups.
+
+### Added: statsmodels batch 7, approved by Manish on 2026-12-03
+
+GEE working correlations and ordinal GEE (design_evidence_private/statsmodels_names_2026-12-02.md, batch 7). Each
+result comes from statsmodels, checked against R where an R package simplydata uses has the same method. Tests:
+tests/test_statsmodels_batch7.py.
+
+- `table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population",
+  within_groups="each pair its own")`: each pair of positions in a group gets its own correlation (statsmodels GEE
+  with `Unstructured()`, `time=` the position of each row in its group, the rows in table order); "unstructured"
+  works too. R geepack's `corstr = "unstructured"` scales every pair by one common variance, statsmodels by the
+  variance of each position, so their numbers differ a little; the printout says so.
+- `within_groups="by gap in time"` with `rows_back=2`: one correlation for each gap between the rows of a group, up
+  to 2 rows apart, 0 beyond (statsmodels `Stationary(max_lag=2, grid=True)`); `rows_back=` is 1 unless given
+  (statsmodels' own default), and the printout says it. "stationary" works too.
+- `grouped_by=["school", "class"]` with `effects="for the whole population"`: GEE with classes inside schools
+  (statsmodels `Nested()`); the printout gives its variance between schools, between classes inside them and within.
+- `outcome="ordered groups"` with `grouped_by=` and `effects="for the whole population"`: ordinal GEE (statsmodels
+  `OrdinalGEE`), the same rows as the ordered groups without groups (odds ratios, then the cut-points on R polr's
+  scale). `within_groups="alike"` (the default) is one global odds ratio for every pair of rows in a group
+  (`GlobalOddsRatio("ordinal")`), `"independent"` is `OrdinalIndependence` (the estimates of R `MASS::polr()`).
+- `sdata.help()` for Unstructured, Stationary, Nested, OrdinalGEE, ordinal_gee, GlobalOddsRatio and
+  OrdinalIndependence names the word; max_lag points to `rows_back=`; Equivalence (classes of pairs you define) stays
+  a hand-over.
+- Not added: `outcome="groups"` with GEE. statsmodels 0.15 `NominalGEE` solves with a derivative that leaves out the
+  links between the groups (`mean_deriv`), so its estimates are not the multinomial ones and its robust standard
+  errors are too small (less than half the right size on geepack's koch data). explain() stops and says so; the
+  hand-over names it.
+
+### Added and fixed: follow-ups to the statsmodels words (owner's standing approval of 2026-12-03)
+
+No new words or option names: each option is one a sibling already has, with the same values. Each result comes from
+the package named. Tests: tests/test_statsmodels_followups.py.
+
+- `table.explain(..., outcome="ordered groups", interval=90)` sets the level of the Wald intervals of the odds
+  ratios, without groups (statsmodels OrderedModel `conf_int(alpha=)`, as R `confint.default(polr, level = 0.9)`)
+  and with GEE (statsmodels OrdinalGEE, `GEEResults.conf_int(alpha=)`). The cut-points stay log-odds on polr's scale.
+  Before, `interval=` was refused there.
+- `table.compare_percent_to("passed", value="yes", percent=50, interval=90)` sets the level of the interval it
+  shows, the one `interval_by=` chooses (exact Clopper-Pearson by default, Wilson or Agresti-Coull: SciPy
+  `proportion_ci(confidence_level=)` and statsmodels `proportion_confint(alpha=)`, as R
+  `binom.test(conf.level = 0.9)` and `prop.test(correct = FALSE, conf.level = 0.9)`), with the columns "percent 90 %
+  CI low" and "... high", as `find_percent_of_rows_where(interval=)`. With `same_within=` it says that the interval is
+  the one that goes with the tests.
+- `effects=` on `add_predicted_column`, `check_model_of` and `compare_models`, with explain's values. With
+  `grouped_by=` and `effects="for the whole population"` the model is explain's GEE (`within_groups="alike"`):
+  `add_predicted_column` adds statsmodels GEE's fitted values, the average for the whole population (with
+  `show="residuals"` what is left over); `check_model_of` draws what R geepack `plot.geeglm()` draws, the Pearson
+  residuals against the fitted values with a LOWESS line (statsmodels GEE `resid_pearson`); `compare_models` tests
+  the extra columns with the generalised score test of statsmodels `GEE.compare_score_test()` and prints no AIC or
+  BIC (GEE has no likelihood). Two models where neither holds the other, a list of models or
+  `check_on_left_out_rows=` stop with the reason and a call to copy.
+- The refusal of `weights=` with `grouped_by=` names the parent of the route: statsmodels GEE with
+  `effects="for the whole population"`, R lme4 for yes/no, counts, own slopes, Satterthwaite tests and crossed
+  groups, and statsmodels MixedLM for the plain mixed model of numbers (before, it named lme4 for all three); it ends
+  with a call to copy.
+- `grouped_by=` with three columns and `outcome="ordered groups"` without `in_order=` end with the whole call to
+  copy, written with your columns (the groups in sorted order, to put in the right order).
+- `outcome="groups"` with GEE stays refused (statsmodels NominalGEE's standard errors are wrong); its message now
+  also gives the multinomial model without `grouped_by=` as a call to copy, and says that `robust_errors=` does not go
+  with `outcome="groups"`, so its standard errors take every row as independent.
+
+### Added and checked: finishing the statsmodels work (2026-12-03)
+
+From the re-audit of 2026-12-03 (coverage_statsmodels_judged.csv). Tests: tests/test_statsmodels_finish.py and the
+dev checks of each underneath entry (tests/test_underneath.py runs them all).
+
+- The same underneath: 74 new entries in `src/simplydata/_underneath/statsmodels_batches.py`, one for each new word,
+  option and option value of statsmodels batches 1 to 7 and the follow-ups, keyed as their cases in
+  `validation/cases_statsmodels_1.py` to `_7.py`; each runs the word on a practice table next to the statsmodels (or
+  R) call it makes. `sdata.cite`, the manual's grey boxes and the reliability report now see them: 1435 entries, 718
+  of the 749 words. `table.find_likely_values_below_limit_of` has its entry and its docs/make_manual.py line.
+- Reliability study: 3 cases on real data, `find_likely_values_below_limit_of` on the US EPA manganese samples (read
+  from R EnvStats, against statsmodels `impute_ros`), and `effects="for the whole population"` on
+  `add_predicted_column` and `compare_models` on geepack's ohio (statsmodels GEE `fittedvalues` and
+  `compare_score_test()`); 1635 cases, 109 datasets.
+- `sdata.help` leads with the word: Cauchy, LogC, LogLog, InverseSquared (and their lowercase names), nbinom,
+  ConditionalMNLogit, corr_normal_scores, corr_quadrant, lagmat, lagmat2ds, pdf_kernel_asym and cdf_kernel_asym name
+  the word first, then the statsmodels call. 67 names with no pointer now lead to the word that does the job, among
+  them conditional_poisson, cov_hc0 to cov_hc3 (`robust_errors="HC0"` ...), cov_white_simple (HC1, its default),
+  cov_cluster, probit, cloglog, Gamma, mnlogit, anova_oneway (Welch's ANOVA), test_scale_oneway (equal to
+  `method="equal", trim_frac_mean=0`), etest_poisson_2indep (equal to `method="wald"`), pacf_yw (equal to
+  `method="mle"`) and the power functions; each says where statsmodels' own default differs.
+- The z-test of `compare_average_to(test_method="z", standard_deviation=)` was checked: its statistic, p-value and
+  interval come from the normal curve (R BSDA::z.test()), equal to scipy.stats.norm and to statsmodels ztest on data
+  scaled to the known spread, two-sided, one-sided and with interval=90. No change.
+- CI installs the R packages fitdistrplus, statmod and VGAM (tests/conftest.py and tests.yml), so the R checks of
+  batches 1 and 4 run there too; they are listed among the R packages used only to check (23 now). NADA is archived on
+  CRAN and stays out.
+
+### Fixed: the owner's four checks on the statsmodels words of batches 6 and 7 (2026-12-03)
+
+Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
+tests/test_statsmodels_checks.py.
+
+- GEE with `within_groups="each pair its own"` or `"by gap in time"`, GEE with groups inside groups and ordinal GEE
+  stop with the reason and a call to copy when statsmodels cannot estimate the working correlation (for example a
+  table sorted so that the rows of each group lose their order); before, statsmodels gave NaN without a word, or a
+  raw LinAlgError or ValueError.
+- Ordinal GEE says that statsmodels' global odds ratio follows the row order (it counts each pair of rows one way
+  round), so another order gives a slightly different odds ratio.
+- `within_groups="nested"`, `"m-dependent"` and `"global odds ratio"` say what they are in simplydata (a list in
+  `grouped_by=`, `"by gap in time"` with `rows_back=`, `"alike"` with ordered groups), with a call to copy;
+  `within_groups=` without `effects="for the whole population"`, `extra_spread=` without its outcome and a misspelt
+  `test_method="cohen's h"` now end with a call to copy; the refusal of `compare_spreads_of([...], same_within=)`
+  writes one column in its call (it wrote the list as text).
+- R and statsmodels names lead to the word: ordgee, ordLORgee, nomLORgee, Exchangeable, Autoregressive, Independence,
+  power.prop.test, tost and TOSTone; so do the options dep_data= (explain), margin=, low=, upp= and prop_var=
+  (compare_percent_to), and the words a programmer guesses (explain_with_gee, fit_gee, explain_ordered,
+  check_percent_is_within, find_power_of).
+
+### Fixed: ordered groups on the fast engine (2026-12-03)
+
+- `table.explain(..., outcome="ordered groups")` on the fast engine (Polars) stopped: the cut-point rows have no
+  statistic name, which became a NaN in a text column. It is now an empty cell, as on the pandas engine.
+
 ### Fixed: the owner's four checks on the statsmodels words of batches 1-5 (2026-12-03)
 
 Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
@@ -287,6 +442,15 @@ tests/test_statsmodels_checks.py.
   ("class", "column 1", "column 2", "method", "r", "rows").
 - `check_steady_over_time(["price_a", "price_b"], sorted_by="day", for_each_group_in="region")`: the Engle-Granger
   test (statsmodels coint) for each group, one row per group with the group column first, as the one-column form.
+
+- `explain(..., outcome="yes or no", link="cauchit", robust_errors=True)` (and "log-log", "log of one minus", and
+  "negative binomial" on counts that vary a lot): statsmodels GLM's own sandwich, `cov_type="HC0"`, and
+  `robust_errors="school"` `cov_type="cluster"`; `interval=90` gives the intervals at that level (`conf_int(alpha=)`).
+  statsmodels builds the sandwich on the observed Hessian, R `sandwich::vcovHC` on the expected information, so for
+  these links the two differ a little (the meat is the same). Before, robust_errors= was refused with these links.
+  `interval_by="profile"` stays refused and says why: statsmodels GLM has Wald intervals only.
+- `explain(..., split_gap_between="breakfast", interval=90)` stays refused, and now says why: statsmodels
+  `OaxacaBlinder.two_fold(std=True)` gives bootstrap standard errors only, not an interval at a level.
 
 ### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
 

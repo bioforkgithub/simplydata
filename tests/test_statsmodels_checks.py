@@ -354,3 +354,160 @@ def test_wander_together_takes_groups(fast):
         statistic, p, _ = coint(a, b[:, None], trend="c")
         assert got.loc[i, "statistic"] == pytest.approx(statistic, rel=1e-12)
         assert got.loc[i, "p-value"] == pytest.approx(p, rel=1e-12)
+
+
+# ================================================================ the four checks on batches 6 and 7 (2026-12-03)
+# chain sweep: a table sorted before a GEE whose working correlation depends on the row order
+def _batch7():
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parent / "test_statsmodels_batch7.py"
+    spec = importlib.util.spec_from_file_location("simplydata_tests_batch7_data", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+B7 = _batch7()
+POP = dict(effects="for the whole population")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_67_stationary_gee_on_a_sorted_table_stops_with_a_call(fast):
+    """statsmodels Stationary on rows sorted by the yes/no column gives NaN (or stops in LinAlgError) without a word;
+    simplydata stops and says why, with a call to copy."""
+    table = sdata.table(B7.GAP_PANEL, fast=fast).sort_by("sick")
+    with pytest.raises(SimplydataError, match="could not estimate the working correlation") as stop:
+        table.explain("sick", using=["feed"], outcome="yes or no", grouped_by="farm", within_groups="stationary",
+                      rows_back=3, **POP)
+    assert 'For example, table.explain("sick", using=["feed"], outcome="yes or no", grouped_by="farm", effects="for ' \
+           'the whole population")' in str(stop.value)
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_67_ordinal_gee_on_a_table_sorted_by_the_outcome_stops_with_a_call(fast):
+    table = sdata.table(B7.ORDINAL, fast=fast).sort_by("grade")
+    with pytest.raises(SimplydataError, match="statsmodels OrdinalGEE could not estimate the global odds ratio") as stop:
+        table.explain("grade", using=["hours"], outcome="ordered groups", in_order=["low", "middle", "high"],
+                      grouped_by="class", **POP)
+    assert 'within_groups="independent")' in str(stop.value)
+    with sdata.hide_answer_lines():
+        got = table.explain("grade", using=["hours"], outcome="ordered groups", in_order=["low", "middle", "high"],
+                            grouped_by="class", within_groups="independent", **POP)
+    assert len(got.as_pandas()) == 3
+
+
+def test_67_ordinal_gee_says_its_odds_ratio_follows_the_row_order(capsys):
+    """statsmodels GlobalOddsRatio counts each pair of rows one way round, in table order: the reversed table gives
+    another odds ratio (1.64 against 1.73 here), so the printout says so."""
+    import statsmodels.api as sm
+
+    sdata.table(B7.ORDINAL).explain("grade", using=["hours"], outcome="ordered groups",
+                                    in_order=["low", "middle", "high"], grouped_by="class", **POP)
+    assert "so another row order gives a slightly different odds ratio" in " ".join(capsys.readouterr().out.split())
+    ratios = []
+    for frame in (B7.ORDINAL, B7.ORDINAL.iloc[::-1].reset_index(drop=True)):
+        structure = sm.cov_struct.GlobalOddsRatio("ordinal")
+        sm.OrdinalGEE(frame["grade"].map({"low": 0.0, "middle": 1.0, "high": 2.0}).to_numpy(),
+                      frame[["hours"]].to_numpy(float), groups=frame["class"].to_numpy(),
+                      cov_struct=structure).fit(maxiter=200, ctol=1e-10)
+        ratios.append(float(structure.dep_params))
+    assert abs(ratios[0] - ratios[1]) > 0.05
+
+
+# reflexes: field names of the other structures, errors with a call, the parents' names
+@pytest.mark.parametrize("value, said, call", [
+    ("nested", "Groups inside groups are a list in grouped_by=", 'grouped_by=["farm", "class"]'),
+    ("m-dependent", 'are within_groups="by gap in time" with rows_back=', 'within_groups="by gap in time")'),
+])
+def test_67_field_names_of_structures_lead_to_the_simplydata_form(value, said, call):
+    with pytest.raises(SimplydataError, match=re.escape(said)) as stop:
+        sdata.table(B7.PANEL).explain("growth", using=["feed"], grouped_by="farm", within_groups=value, **POP)
+    assert call in str(stop.value)
+
+
+def test_67_global_odds_ratio_leads_to_alike_with_an_ordered_call():
+    with pytest.raises(SimplydataError, match='is within_groups="alike" with outcome="ordered groups"') as stop:
+        sdata.table(B7.ORDINAL).explain("grade", using=["hours"], outcome="ordered groups",
+                                        in_order=["low", "middle", "high"], grouped_by="class",
+                                        within_groups="global odds ratio", **POP)
+    assert ('For example, table.explain("grade", using=["hours"], outcome="ordered groups", in_order=["low", "middle", '
+            '"high"], grouped_by="class", effects="for the whole population")') in str(stop.value)
+
+
+def test_67_within_groups_without_gee_gives_the_call():
+    with pytest.raises(SimplydataError, match='goes with effects="for the whole population"') as stop:
+        sdata.table(B7.PANEL).explain("growth", using=["feed"], grouped_by="farm", within_groups="each pair its own")
+    assert ('For example, table.explain("growth", using=["feed"], grouped_by="farm", effects="for the whole '
+            'population", within_groups="each pair its own")') in str(stop.value)
+
+
+def test_67_equivalence_of_spreads_list_refusal_writes_one_column():
+    table, _ = _example("school")
+    with pytest.raises(SimplydataError, match="leave out the list of columns") as stop:
+        table.compare_spreads_of(["marks", "hours"], for_each_group_in="class", same_within=0.5)
+    assert 'For example, table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)' in \
+        str(stop.value)
+
+
+def test_67_misspelt_cohens_h_is_named():
+    with pytest.raises(SimplydataError, match=re.escape('Did you mean test_method="cohen\'s h"?')) as stop:
+        sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohens h")
+    assert ('For example, sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], '
+            'test_method="cohen\'s h")') in str(stop.value)
+
+
+def test_67_extra_spread_without_its_outcome_gives_the_call():
+    with pytest.raises(SimplydataError, match="extra_spread= is the extra spread") as stop:
+        sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], extra_spread=0.5)
+    assert ('For example, sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], outcome="counts that '
+            'vary a lot", extra_spread=0.5)') in str(stop.value)
+
+
+@pytest.mark.parametrize("name, word", [
+    ("Exchangeable", "effects=\"for the whole population\""), ("Autoregressive", 'within_groups="in time order"'),
+    ("Independence", '"independent"'), ("ordgee", 'outcome="ordered groups"'), ("ordLORgee", 'outcome="ordered groups"'),
+    ("nomLORgee", "NominalGEE"), ("power.prop.test", "find_how_many_needed"), ("tost", "same_within="),
+    ("TOSTone", "compare_average_to"),
+])
+def test_67_parent_names_lead_to_the_word(name, word, capsys):
+    sdata.help(name)
+    text = " ".join(capsys.readouterr().out.split())
+    assert "In simplydata this is" in text and word in text, text
+
+
+@pytest.mark.parametrize("make, word", [
+    (lambda: sdata.table(B7.PANEL).explain_with_gee("growth", using=["feed"]), 'effects="for the whole population"'),
+    (lambda: sdata.table(B7.PANEL).fit_gee("growth", using=["feed"]), 'effects="for the whole population"'),
+    (lambda: sdata.table(B7.ORDINAL).explain_ordered("grade", using=["hours"]), 'outcome="ordered groups"'),
+    (lambda: _example("school")[0].check_percent_is_within("passed", percent=50), "same_within=10"),
+    (lambda: sdata.find_power_of(for_test="compare_rates"), "find_chance_of_finding"),
+])
+def test_67_guessed_words_lead_to_the_word(make, word):
+    with pytest.raises(Exception) as stop:
+        make()
+    assert "In simplydata this is" in str(stop.value) and word in str(stop.value), str(stop.value)
+
+
+@pytest.mark.parametrize("make, word", [
+    (lambda: sdata.table(B7.PANEL).explain("growth", using=["feed"], grouped_by="farm", dep_data="pen", **POP),
+     'grouped_by=["school", "class"]'),
+    (lambda: _example("school")[0].compare_percent_to("passed", value="yes", percent=50, margin=10), "same_within=10"),
+    (lambda: _example("school")[0].compare_percent_to("passed", value="yes", percent=50, low=0.4, upp=0.6),
+     "same_within=[-10, 10]"),
+    (lambda: _example("school")[0].compare_percent_to("passed", value="yes", percent=50, prop_var=0.5),
+     'p_value_by="formula"'),
+])
+def test_67_parent_option_names_lead_to_the_option(make, word):
+    with pytest.raises(SimplydataError) as stop:
+        make()
+    assert "In simplydata this is" in str(stop.value) and word in str(stop.value), str(stop.value)
+
+
+def test_67_power_of_compare_risks_points_to_compare_counts_not_rates():
+    """statsmodels walk-through m13.11: for_test="compare_risks" was offered "compare_rates" (batch 6), the wrong job."""
+    with pytest.raises(SimplydataError, match='is for_test="compare_counts" with percents=') as stop:
+        sdata.find_how_many_needed(for_test="compare_risks", percents=[30, 45])
+    assert 'For example, sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 45])' in str(stop.value)
+    assert "Did you mean" not in str(stop.value)

@@ -4195,7 +4195,7 @@ _SWEEP_TABLE = [
     ('table.compare_before_and_after("Maths", "Science")', "exact2x2 mcnemar.test SIGN.test"),
     ('table.compare_averages_of("marks", for_each_group_in="class", based_on="ranks")', "kruskal.test wilcox.test"),
     ('table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=[-5, 5])',
-     "t_TOST tsum_TOST TOSTtwo"),
+     "t_TOST tsum_TOST TOSTtwo tost"),
     ('table.compare_matched_columns("week_0", "week_4", "week_8")', "friedman.test"),
     ('table.compare_counts_of("passed", for_each_group_in="breakfast")', "chisq.test fisher.test"),
     ('table.find_correlation_between("hours", "marks")', "cor.test"),
@@ -4220,7 +4220,7 @@ _SWEEP_TABLE = [
     ('table.explain("passed", using=["hours"], outcome="yes or no")', "Logit Probit"),
     ('table.explain("days_absent", using=["hours"], outcome="counts")', "Poisson"),
     ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
-     "GEE"),
+     "GEE fit_gee explain_with_gee"),
     ('table.explain("price", using=["shop"], weights="count")', "WLS"),
     ('table.explain("marks", using=["hours"], spread_changes_with="school")', "GLS"),
     ('table.add_predicted_column("marks", using=["hours"])', "fittedvalues"),
@@ -4468,11 +4468,13 @@ _STATSMODELS_TABLE = [
      'little smaller. test_method="z" with standard_deviation=10 is the z-test with a known standard deviation. '
      "For ztest's own p-value: table.as_pandas(), then "
      'statsmodels.stats.weightstats.ztest(df["marks"], value=60)', "ztest"),
-    ('table.compare_percent_to("passed", value="yes", percent=50) tests one percent with the exact binomial test '
-     "(statsmodels binom_test), the safer test for small counts; statsmodels proportions_ztest, the normal "
-     "approximation, has no simplydata word. For it: table.as_pandas(), then "
-     "statsmodels.stats.proportion.proportions_ztest(count=78, nobs=180, value=0.5) (two groups: "
-     "count=[53, 25], nobs=[115, 65])", "proportions_ztest"),
+    # statsmodels batch 6 (approved by Manish 2026-12-03, 6.1): the z-test is a value of p_value_by=
+    ('table.compare_percent_to("passed", value="yes", percent=50, p_value_by="formula") gives the z-test of one '
+     "percent (statsmodels proportions_ztest with prop_var=0.5, the variance at the percent tested, as R "
+     "prop.test(correct = FALSE)); without p_value_by= it is the exact binomial test (statsmodels binom_test), the "
+     "safer test for small counts. statsmodels' own default prop_var=False takes the variance at the data's percent "
+     "instead: table.as_pandas(), then statsmodels.stats.proportion.proportions_ztest(count=78, nobs=180, value=0.5) "
+     "(two groups: count=[53, 25], nobs=[115, 65]; the word is compare_risks)", "proportions_ztest"),
     ('table.explain("days_absent", using=["hours"], outcome="counts", link="identity") uses the identity link '
      "(statsmodels sm.families.links.Identity()); a grid with 1 on the diagonal is "
      'sdata.number_grid(kind="identity", size=3) (NumPy identity, SymPy Identity)', "Identity identity"),
@@ -4568,6 +4570,47 @@ _STATSMODELS_BATCH_2_TABLE = [
      "recursive_olsresiduals"),
 ]
 
+# statsmodels batch 6 (approved by Manish 2026-12-03): equivalence, power and rates
+_STATSMODELS_BATCH_6_TABLE = [
+    ('table.compare_percent_to("passed", value="yes", percent=50, same_within=10) asks whether one percent is the same '
+     "as 50 % within 10 percentage points: two one-sided exact binomial tests (statsmodels binom_tost); "
+     'p_value_by="formula" gives the z-tests (statsmodels proportions_ztost)', "binom_tost proportions_ztost check_percent_is_within"),
+    ('table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) with 3 or more groups runs '
+     "Wellek's equivalence test of the averages, the margin in standard deviations (statsmodels "
+     'equivalence_oneway(margin_type="wellek")); the effect size is Wellek' "'s psi squared",
+     "equivalence_oneway equivalence_oneway_generic"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5) runs Wellek' "'s equivalence test "
+     "of the spreads (statsmodels equivalence_scale_oneway)", "equivalence_scale_oneway"),
+]
+
+# statsmodels batch 7 (approved by Manish 2026-12-03): GEE working correlations and ordinal GEE
+_GEE = 'grouped_by="school", effects="for the whole population"'
+_AGREE = '["strongly disagree", "disagree", "neutral", "agree", "strongly agree"]'
+_STATSMODELS_BATCH_7_TABLE = [
+    (f'table.explain("marks", using=["hours"], {_GEE}, within_groups="each pair its own") gives each pair of '
+     "positions in a group its own correlation, the rows of each group in table order (statsmodels GEE with "
+     'cov_struct=Unstructured() and time= the position of each row in its group); "unstructured" works too',
+     "Unstructured"),
+    (f'table.explain("marks", using=["hours"], {_GEE}, within_groups="by gap in time", rows_back=2) gives one '
+     "correlation for each gap between rows of a group, up to 2 rows apart (statsmodels GEE with "
+     'cov_struct=Stationary(max_lag=2, grid=True)); "stationary" works too', "Stationary"),
+    ('table.explain("marks", using=["hours"], grouped_by=["school", "class"], effects="for the whole population") '
+     "is GEE with classes inside schools (statsmodels GEE with cov_struct=Nested() and dep_data= the class)",
+     "Nested"),
+    (f'table.explain("teaching", using=["workload"], outcome="ordered groups", in_order={_AGREE}, '
+     'grouped_by="programme", effects="for the whole population") is ordinal GEE (statsmodels OrdinalGEE): '
+     'within_groups="alike" (the default) one odds ratio for every pair of rows in a group (GlobalOddsRatio), '
+     '"independent" OrdinalIndependence',
+     "OrdinalGEE ordinal_gee GlobalOddsRatio OrdinalIndependence CategoricalCovStruct ordgee ordLORgee "
+     "explain_ordered"),
+    # the statsmodels checks of batches 6 and 7: the names of the other working correlations, and TOSTER's one-sample test
+    (f'table.explain("marks", using=["hours"], {_GEE}) has rows of a group alike (statsmodels Exchangeable, the '
+     'default); within_groups="in time order" statsmodels Autoregressive (run in R geepack), "independent" '
+     "Independence", "Exchangeable Autoregressive Independence"),
+    ('table.compare_average_to("marks", 60, same_within=5) asks whether the average is 60 within 5 marks either way '
+     "(two one-sided t-tests, as R TOSTER TOSTone and tsum_TOST with one sample)", "TOSTone"),
+]
+
 # statsmodels batch 5 (approved by Manish 2026-12-03): robust, multivariate and kernel methods
 _STATSMODELS_BATCH_5_TABLE = [
     ('table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True) gives a '
@@ -4619,7 +4662,7 @@ _STATSMODELS_BATCH_4_TABLE = [
      "extra-zeros part its own columns", "ZeroInflatedGeneralizedPoisson"),
     ('table.explain("deaths", using=["age_band"], outcome="counts", matched_by="county") fits conditional Poisson '
      "regression, each set compared only with itself (statsmodels ConditionalPoisson; the same effects as R "
-     "glm(family = poisson) with one level per set)", "ConditionalPoisson"),
+     "glm(family = poisson) with one level per set)", "ConditionalPoisson conditional_poisson"),
     ('table.explain("re78", using=["treat"], outcome="positive numbers or zero", link=1/3) uses a power link, the '
      "expected value to the power 1/3 (statsmodels links.Power(power=1/3), as R statmod::tweedie(link.power = 1/3))",
      "Power"),
@@ -4674,11 +4717,30 @@ _STATSMODELS_STATS = [
 ]
 
 _STATSMODELS_SDATA = [
-    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15]) plans a study that compares two '
-     "percents (as R power.prop.test(); the power of that many from statsmodels power_proportions_2indep): 121 in "
-     "each group for 30 % against 15 %. NormalIndPower with Cohen's h (R pwr.2p.test()) works on the arcsine scale and gives a slightly "
-     "different number (119); for it: sm.stats.NormalIndPower().solve_power(effect_size="
-     "sm.stats.proportion_effectsize(0.30, 0.15), alpha=0.05, power=0.8)", "NormalIndPower pwr.2p.test ES.h"),
+    # statsmodels batch 6 (approved by Manish 2026-12-03, 6.5): NormalIndPower is test_method="cohen's h" and "z"
+    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen' "'" 's h") plans a '
+     "study that compares two percents with Cohen's h, the normal (z) power of statsmodels NormalIndPower (as R "
+     "pwr.2p.test()): 119 in each group for 30 % against 15 %, the same as "
+     "sm.stats.NormalIndPower().solve_power(effect_size=sm.stats.proportion_effectsize(0.30, 0.15), alpha=0.05, "
+     'power=0.8). Without test_method= it is R power.prop.test() (121). test_method="z" gives NormalIndPower for '
+     "averages with a known spread (as R pwr.norm.test()): "
+     'sdata.find_how_many_needed(effect_size=0.5, test_method="z")',
+     "NormalIndPower pwr.2p.test ES.h zt_ind_solve_power pwr.norm.test power.prop.test"),
+    # statsmodels batch 6, 6.2 to 6.4: the power functions are values of find_how_many_needed's options
+    ('sdata.find_how_many_needed(for_test="compare_percent_to", percents=[50], same_within=10) plans the equivalence '
+     "test of one percent, two one-sided exact binomial tests (statsmodels power_binom_tost); test_method=\"z\" the "
+     "z-tests (power_ztost_prop); find_chance_of_finding(..., values_per_group=300) gives the power",
+     "power_binom_tost power_ztost_prop find_power_of"),
+    ('sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1) plans the comparison of two rates '
+     "(statsmodels power_poisson_ratio_2indep); same_within=1.25 their equivalence (power_equivalence_poisson_2indep); "
+     'outcome="counts that vary a lot", extra_spread=0.5 negative binomial counts (power_negbin_ratio_2indep, '
+     "power_equivalence_neginb_2indep); rates=[0.3], difference=0.1 the difference of the rates "
+     "(power_poisson_diff_2indep)",
+     "power_poisson_ratio_2indep power_equivalence_poisson_2indep power_negbin_ratio_2indep "
+     "power_equivalence_neginb_2indep power_poisson_diff_2indep"),
+    ('sdata.find_how_many_needed(for_test="compare_averages", groups=3, same_within=0.5) plans Wellek' "'s "
+     "equivalence test of 3 or more averages, the margin in standard deviations (statsmodels "
+     'power_equivalence_oneway(margin_type="wellek"))', "power_equivalence_oneway"),
 ]
 
 _STATSMODELS_CHART = [
@@ -4696,35 +4758,8 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "fills empty cells by Bayesian draws from a normal model (combine the fits with sm.MI(imp, sm.OLS, "
      'formula="marks ~ hours + sleep").fit()); simplydata\'s explain(..., empty_cells="multiple imputation") uses '
      "chained equations instead, as R mice"),
-    ("ConditionalMNLogit conditional_mnlogit",
-     'sm.ConditionalMNLogit(df["choice"], df[["price"]], groups=df["person"]).fit(), or '
-     'smf.conditional_mnlogit("choice ~ 0 + price", groups="person", data=df).fit()',
-     'a matched logit with more than two outcomes; the word explain(..., outcome="groups", matched_by=) fits it '
-     "(statsmodels batch 4; two outcomes: outcome=\"yes or no\")"),
     ("yule_walker", 'sm.regression.yule_walker(df["sea_level"], order=1)',
      "the AR coefficients and the noise standard deviation by Yule-Walker"),
-    ("Cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
-     'the Cauchy link; the word explain(..., outcome="yes or no", link="cauchit") fits it (statsmodels batch 4)'),
-    ("cauchy", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()",
-     'the Cauchy link; the word explain(..., outcome="yes or no", link="cauchit") fits it (statsmodels batch 4); '
-     'the Cauchy distribution itself is sdata.distribution("cauchy", location=0, scale=1)'),
-    ("LogLog loglog",
-     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogLog())).fit()",
-     'the log-log link; the word explain(..., outcome="yes or no", link="log-log") fits it (statsmodels batch 4)'),
-    ("LogC logc", f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogC())).fit()",
-     'the log-complement link; the word explain(..., outcome="yes or no", link="log of one minus") fits it '
-     "(statsmodels batch 4)"),
-    ("InverseSquared inverse_squared",
-     'smf.glm("marks ~ hours", data=df, family=sm.families.InverseGaussian(link=sm.families.links.InverseSquared()))'
-     ".fit()",
-     'the inverse-squared link; the word explain(..., outcome="positive numbers with a long tail", link="inverse '
-     'squared") fits it with the inverse Gaussian family (statsmodels batch 4; the Gamma family of statsmodels takes no '
-     "inverse-squared link)"),
-    ("nbinom", 'smf.glm("days_absent ~ hours", data=df, family=sm.families.NegativeBinomial(alpha=1.0, '
-               "link=sm.families.links.NegativeBinomial(alpha=1.0))).fit()",
-     'the negative binomial link with a fixed alpha; the word explain(..., outcome="counts that vary a lot", '
-     'link="negative binomial") fits it with the alpha of the log-link fit (statsmodels batch 4); the negative '
-     'binomial distribution itself is sdata.distribution("negative binomial", size=3, chance=0.4)'),
     ("cov_nearest", 'sm.stats.cov_nearest(df[["marks", "hours", "sleep"]].cov().values)',
      "the nearest covariance grid that is positive semi-definite"),
     ("cov_nearest_factor_homog", 'sm.stats.cov_nearest_factor_homog(df[["marks", "hours", "sleep"]].cov().values, '
@@ -4737,12 +4772,6 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "the nearest correlation grid made of one factor"),
     ("corr_thresholded", 'sm.stats.corr_thresholded(df[["marks", "hours", "sleep"]].values, minabs=0.1)',
      "the correlations of size 0.1 or more, as a sparse grid"),
-    ("corr_normal_scores", 'sm.stats.corr_normal_scores(df[["marks", "hours"]].values)',
-     'the correlation of normal scores; the word table.find_correlation_between("marks", "hours", '
-     'test_method="normal scores") gives it (statsmodels batch 1)'),
-    ("corr_quadrant", 'sm.stats.corr_quadrant(df[["marks", "hours"]].values)',
-     'the quadrant correlation; the word table.find_correlation_between("marks", "hours", '
-     'test_method="signs around median") gives it (statsmodels batch 1)'),
     ("transform_corr_normal",
      'sm.stats.transform_corr_normal(df[["marks", "hours"]].corr(method="spearman").values, method="spearman")',
      "turns a Spearman, Kendall or quadrant correlation into the matching Pearson correlation of a normal shape"),
@@ -4756,23 +4785,51 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("binom_test_reject_interval", "sm.stats.binom_test_reject_interval(0.5, 180)",
      "the counts at which the binomial test of 50 % rejects, for planning (compare_percent_to tests one percent)"),
     ("binom_tost_reject_interval", "sm.stats.binom_tost_reject_interval(0.4, 0.6, 180)",
-     "the counts at which the equivalence test of a percent between 40 % and 60 % rejects"),
+     "the counts at which the equivalence test of a percent between 40 % and 60 % rejects; the word "
+     'table.compare_percent_to("passed", value="yes", percent=50, same_within=10) runs that test itself (statsmodels '
+     "binom_tost, statsmodels batch 6)"),
     ("confint_mvmean_fromstats", 'sm.stats.confint_mvmean_fromstats(df[["marks", "hours"]].mean().values, '
                                  'df[["marks", "hours"]].cov().values, len(df))',
      "intervals for several averages at once, from the averages and covariances alone; from the rows, the word "
      'table.compare_average_to(["marks", "hours"], [60, 5]) gives them (statsmodels batch 5)'),
     ("f2_to_wellek", "sm.stats.f2_to_wellek(0.05, 3)",
-     "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups"),
+     "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups; the word "
+     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) runs that test and gives '
+     "Wellek's psi squared (statsmodels batch 6)"),
     ("fstat_to_wellek", "sm.stats.fstat_to_wellek(2.5, 3, 60)",
-     "turns an F statistic into Wellek's effect size, for the equivalence test of several groups"),
-    ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)", "turns Wellek's effect size into Cohen's f squared"),
+     "turns an F statistic into Wellek's effect size, for the equivalence test of several groups; the word "
+     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) gives it from the rows '
+     "(statsmodels batch 6)"),
+    ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)",
+     "turns Wellek's effect size into Cohen's f squared; the word table.compare_spreads_of(\"marks\", "
+     'for_each_group_in="class", same_within=0.5) uses it for its margin (statsmodels batch 6)'),
     ("simulate_power_equivalence_oneway",
-     "sm.stats.simulate_power_equivalence_oneway(np.array([60, 61, 62]), np.array([60, 60, 60]), 0.5)",
-     "the power of the equivalence test of several groups, by simulation"),
+     "sm.stats.simulate_power_equivalence_oneway(np.array([60, 61, 62, 60]), np.array([60, 60, 60, 60]), 0.5)",
+     "the power of the equivalence test of several groups, by simulation (statsmodels draws exactly four groups); "
+     'by formula, for any number of groups, the word sdata.find_how_many_needed(for_test="compare_averages", '
+     "groups=3, same_within=0.5) gives it (statsmodels power_equivalence_oneway, statsmodels batch 6)"),
     ("pesaran_timmermann", 'sm.stats.pesaran_timmermann(df["actual"], df["predicted"])',
      "tests whether forecasts get the direction of change right"),
     ("ArmaProcess", "sm.tsa.ArmaProcess(ar=[1, -0.5], ma=[1]).generate_sample(nsample=100)",
      "an ARMA process, its properties and simulated values"),
+    # statsmodels batch 7 (J16, approved by Manish 2026-12-03): the Equivalence structure needs classes of pairs the
+    # user makes, so it stays with statsmodels
+    ("Equivalence", 'sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"], '
+                    'cov_struct=sm.cov_struct.Equivalence(labels=df["class"].values)).fit()',
+     "GEE whose rows share a correlation by classes of pairs you define (here, by the classes of the two pupils); "
+     'the word table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population") has '
+     'the ready-made structures, within_groups="alike", "in time order", "independent", "each pair its own" and "by '
+     'gap in time" (statsmodels batch 7)'),
+    # statsmodels batch 7, 7.4 (coordinator's check 2026-12-03): NominalGEE is not given; its standard errors are wrong
+    ("NominalGEE nominal_gee NominalIndependence nomLORgee",
+     'sm.NominalGEE(df["class"].astype("category").cat.codes, sm.add_constant(df[["hours"]]), '
+     'groups=df["school"]).fit()',
+     "GEE for groups without an order. simplydata does not give it: statsmodels 0.15 NominalGEE leaves the links "
+     "between the groups out of the derivative it solves (mean_deriv), so its estimates are not the multinomial ones "
+     "even with NominalIndependence, and its robust standard errors come out too small (on R geepack's koch data "
+     "less than half the right size). For groups with an order, the word is table.explain(..., outcome=\"ordered "
+     'groups", grouped_by=, effects="for the whole population") (statsmodels OrdinalGEE); without grouped_by=, '
+     'outcome="groups" (statsmodels MNLogit)'),
     ("arma_generate_sample", "sm.tsa.arma_generate_sample(ar=[1, -0.5], ma=[1], nsample=100)",
      "simulated values of an ARMA process"),
     ("DynamicFactor", 'sm.tsa.DynamicFactor(df[["a", "b", "c"]], k_factors=1, factor_order=1).fit()',
@@ -4796,12 +4853,6 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("breakvar_heteroskedasticity_test", 'sm.tsa.breakvar_heteroskedasticity_test(df["residual"])',
      "tests whether the spread differs between the first and the last third of the residuals"),
     ("hamilton_filter", 'sm.tsa.filters.hamilton_filter(df["visitors"], h=8, p=4)', "Hamilton's trend and cycle"),
-    ("lagmat", 'sm.tsa.lagmat(df["visitors"].values, maxlag=3)',
-     'a grid of the values 1 to 3 rows back; the word table.add_previous_value_column("visitors_back", '
-     'from_column="visitors", rows_back=[1, 2, 3]) adds them as columns'),
-    ("lagmat2ds", 'sm.tsa.lagmat2ds(df[["visitors", "price"]].values, maxlag0=3)',
-     "a grid of several columns and their values 1 to 3 rows back; the word add_previous_value_column(rows_back=[1, "
-     "2, 3]) adds them, one call for each column"),
     ("pacf_burg", 'sm.tsa.pacf_burg(df["sea_level"], nlags=5)',
      'the partial autocorrelation by Burg\'s method (find_autocorrelation_of(..., show="partial") gives R\'s)'),
     ("pacf_ols", 'sm.tsa.pacf_ols(df["sea_level"], nlags=5)',
@@ -4827,14 +4878,223 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      'so the call gives it "age" and "died" (for one x column without censoring, the word '
      'table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") runs '
      "statsmodels KernelReg)"),
-    ("pdf_kernel_asym", 'sm.nonparametric.pdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
-     "a density with an asymmetric kernel, for values above 0; the word table.fit_distribution_to(\"days\", "
-     '"kernel density", window_shape="gamma", smoothness=20) gives it with the gamma kernel (statsmodels batch 5)'),
-    ("cdf_kernel_asym", 'sm.nonparametric.cdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")',
-     "the cumulative share with an asymmetric kernel, for values above 0; the word "
-     'table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20) gives it with the gamma '
-     "kernel (find_chance_that_value; statsmodels batch 5)"),
 ]]
+
+# statsmodels finishing (2026-12-03): the names the re-audit found handing over although a word now does the job. The
+# word comes first; the statsmodels call stays after it, so a statsmodels user still finds the exact call
+_WORD_FIRST = 'table.as_pandas() hands the table to pandas (df below) for the same job in statsmodels:'
+_STATSMODELS_WORD_FIRST = [(f"{word} {what}. Or {_WORD_FIRST} {call}", names) for names, word, what, call in [
+    ("ConditionalMNLogit conditional_mnlogit",
+     'table.explain(..., outcome="groups", matched_by="person")',
+     "fits a matched logit with more than two outcomes, each set of rows compared only with itself (statsmodels "
+     'ConditionalMNLogit; two outcomes: outcome="yes or no")',
+     'sm.ConditionalMNLogit(df["choice"], df[["price"]], groups=df["person"]).fit(), or '
+     'smf.conditional_mnlogit("choice ~ 0 + price", groups="person", data=df).fit()'),
+    ("Cauchy",
+     'table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit")',
+     "uses the Cauchy link (statsmodels links.Cauchy())",
+     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()"),
+    ("cauchy",
+     'table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit")',
+     "uses the Cauchy link (statsmodels links.Cauchy()); the Cauchy distribution itself is "
+     'sdata.distribution("cauchy", location=0, scale=1)',
+     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()"),
+    ("LogLog loglog",
+     'table.explain("passed", using=["hours"], outcome="yes or no", link="log-log")',
+     "uses the log-log link (statsmodels links.LogLog())",
+     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogLog())).fit()"),
+    ("LogC logc",
+     'table.explain("died", using=["age"], outcome="yes or no", link="log of one minus")',
+     "uses the log-complement link, log(1 - p) (statsmodels links.LogC()); on many tables it cannot be fitted, and "
+     "the word then says so",
+     'smf.glm(\'I(died == "yes") ~ age\', data=df, family=sm.families.Binomial(link=sm.families.links.LogC())).fit()'),
+    ("InverseSquared inverse_squared",
+     'table.explain("marks", using=["hours"], outcome="positive numbers with a long tail", link="inverse squared")',
+     "uses the inverse-squared link with the inverse Gaussian family (statsmodels links.InverseSquared(); the Gamma "
+     "family of statsmodels takes no inverse-squared link)",
+     'smf.glm("marks ~ hours", data=df, family=sm.families.InverseGaussian(link=sm.families.links.InverseSquared()))'
+     ".fit()"),
+    ("nbinom",
+     'table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", link="negative binomial")',
+     "uses the negative binomial link, with the alpha of the log-link fit (statsmodels links.NegativeBinomial(alpha)); "
+     'the negative binomial distribution itself is sdata.distribution("negative binomial", size=3, chance=0.4)',
+     'smf.glm("days_absent ~ hours", data=df, family=sm.families.NegativeBinomial(alpha=1.0, '
+     "link=sm.families.links.NegativeBinomial(alpha=1.0))).fit()"),
+    ("corr_normal_scores",
+     'table.find_correlation_between("marks", "hours", test_method="normal scores")',
+     "gives the correlation of normal scores (statsmodels corr_normal_scores)",
+     'sm.stats.corr_normal_scores(df[["marks", "hours"]].values)'),
+    ("corr_quadrant",
+     'table.find_correlation_between("marks", "hours", test_method="signs around median")',
+     "gives the quadrant correlation (statsmodels corr_quadrant)",
+     'sm.stats.corr_quadrant(df[["marks", "hours"]].values)'),
+    ("lagmat",
+     'table.add_previous_value_column("visitors_back", from_column="visitors", rows_back=[1, 2, 3])',
+     "adds the values 1 to 3 rows back as columns (the grid of statsmodels lagmat)",
+     'sm.tsa.lagmat(df["visitors"].values, maxlag=3)'),
+    ("lagmat2ds",
+     'table.add_previous_value_column("visitors_back", from_column="visitors", rows_back=[1, 2, 3])',
+     "adds the values 1 to 3 rows back as columns, one call for each column (the grid of statsmodels lagmat2ds)",
+     'sm.tsa.lagmat2ds(df[["visitors", "price"]].values, maxlag0=3)'),
+    ("pdf_kernel_asym",
+     'table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20)',
+     "gives the density with the gamma kernel, for values above 0 (statsmodels pdf_kernel_asym)",
+     'sm.nonparametric.pdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")'),
+    ("cdf_kernel_asym",
+     'table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20)',
+     "gives the density with the gamma kernel, whose find_chance_that_value gives the cumulative share (statsmodels "
+     "cdf_kernel_asym)",
+     'sm.nonparametric.cdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")'),
+]]
+
+# they stay in the list of hand-overs (their statsmodels calls are checked with the others), the word first
+_STATSMODELS_HAND_OVERS += _STATSMODELS_WORD_FIRST
+
+# statsmodels finishing (2026-12-03): statsmodels names that had no pointer although a word does the job (the re-audit's
+# judged list); each names the parent the word runs, and says where statsmodels' own default differs
+_STATSMODELS_FINISH_TABLE = [
+    ('table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school", test_method="bayesian") fits '
+     "a Bayesian mixed logistic model (R rstanarm stan_glmer, by MCMC); outcome=\"counts\" a Poisson one. statsmodels "
+     "BinomialBayesMixedGLM and PoissonBayesMixedGLM fit the same models by a variational approximation, so their "
+     "numbers differ a little", "BinomialBayesMixedGLM PoissonBayesMixedGLM"),
+    ('table.explain("thistle", using=["grazed"], outcome="counts with many zeros") fits zero-inflated Poisson '
+     "regression with the same columns in both parts (R pscl::zeroinfl(); statsmodels ZeroInflatedPoisson takes "
+     "them for the zero part with exog_infl=)", "ZeroInflatedPoisson"),
+    ('table.explain("class", using=["hours"], outcome="groups") fits multinomial logistic regression (statsmodels '
+     "MNLogit, as R nnet::multinom())", "mnlogit"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", link="probit") fits probit regression (as '
+     'statsmodels smf.probit and R glm(family = binomial(link = "probit")))', "probit"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", link="cloglog") uses the complementary log-log '
+     "link (statsmodels links.CLogLog())", "CLogLog cloglog"),
+    ('table.explain("days", using=["age"], outcome="positive numbers", link="inverse") uses the inverse link with '
+     "the Gamma family (statsmodels links.InversePower())", "InversePower inverse_power"),
+    ('table.explain("days", using=["age"], outcome="positive numbers") fits Gamma regression with a log link (R '
+     'glm(family = Gamma(link = "log"))); statsmodels\' Gamma family has the inverse link by default, which is '
+     'link="inverse"', "Gamma"),
+    ('table.explain("marks", using=["hours"]) fits the linear model by least squares, the Gaussian family with the '
+     "identity link (statsmodels OLS, as GLM with family Gaussian)", "Gaussian"),
+    ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours") lets "hours" follow a smooth curve (R '
+     "mgcv's penalised spline, the job of statsmodels glmgam/GLMGam); with_knots=3 gives a natural cubic spline "
+     "instead. statsmodels BSplines is another basis for that curve, so its numbers differ a little",
+     "glmgam BSplines"),
+    ('table.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12) makes the curve '
+     'cyclic, its end joined to its start (R mgcv s(bs = "cc"), the job of statsmodels CyclicCubicSplines)',
+     "CyclicCubicSplines"),
+    ('table.add_column("share", "forest / 100"), then table.explain("share", using=["population"], outcome="shares") '
+     "fits beta regression for shares between 0 and 1 (R betareg, the model of statsmodels BetaModel: logit link, "
+     "one precision)", "BetaModel"),
+    ('table.explain("marks", using=["hours"], giving_outliers_less_weight=True) fits robust regression with Huber\'s '
+     "weights (statsmodels RLM with norms.HuberT(), as R MASS::rlm())", "Huber"),
+    ('table.explain("depress2", using="treat", through="job_seek", allowing_for=["econ_hard", "sex", "age"]) splits '
+     "the effect of treat into the part that goes through job_seek and the rest (statsmodels Mediation)",
+     "Mediation"),
+] + [(f'table.explain("marks", using=["hours"], robust_errors="{kind}") gives the {kind} sandwich errors (statsmodels '
+       f'cov_type="{kind}", the matrix of cov_{kind.lower()}, as R sandwich::vcovHC(type = "{kind}"))', f"cov_{kind.lower()}")
+      for kind in ("HC0", "HC1", "HC2", "HC3")] + [
+    ('table.explain("marks", using=["hours"], robust_errors="HC1") gives White\'s errors with the n / (n - k) '
+     "correction, the matrix of statsmodels cov_white_simple() with its default use_correction=True (False is "
+     'robust_errors="HC0")', "cov_white_simple"),
+    ('table.explain("marks", using=["hours"], robust_errors="school") gives cluster-robust errors, rows of the same '
+     'school alike (statsmodels cov_type="cluster", the matrix of cov_cluster)', "cov_cluster"),
+    ('table.find_summary_of("marks", show=["median absolute deviation"]) gives the median absolute deviation scaled '
+     "to the standard deviation of a bell shape (statsmodels robust.scale.mad, as R mad())", "mad"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast") runs Welch\'s t-test (statsmodels '
+     'CompareMeans.ttest_ind(usevar="unequal"), as R t.test()); weights are not taken here', "CompareMeans"),
+    ('table.compare_averages_of("marks", for_each_group_in="class") with 3 or more groups runs Welch\'s one-way ANOVA, '
+     'the default of statsmodels anova_oneway (use_var="unequal"), as R oneway.test(), from the rows themselves; its '
+     "effect size is omega-squared with its interval", "anova_oneway anova_generic"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast") gives Hedges\' g, the difference in standard '
+     "deviations, with its interval from the noncentral t (the jobs of statsmodels effectsize_smd and "
+     "confint_noncentrality)", "effectsize_smd confint_noncentrality"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=5) asks whether two averages are '
+     "the same within 5 (two one-sided Welch tests, statsmodels ttost_ind, as R TOSTER::t_TOST())", "ttost_ind"),
+    ('table.compare_before_and_after("pain_week_0", "pain_week_4", same_within=1) asks whether the changes are 0 '
+     "within 1 (two one-sided paired tests, the job of statsmodels ttost_paired, as R TOSTER::t_TOST(paired = TRUE))",
+     "ttost_paired"),
+    ('table.compare_before_and_after("nurse_rating", "doctor_rating") on columns of 3 or more categories runs '
+     "Bowker's test of symmetry (statsmodels SquareTable.symmetry(), as R mcnemar.test())", "SquareTable"),
+    ('table.compare_risks("passed", for_each_group_in="breakfast", allowing_for="class") gives the Mantel-Haenszel '
+     "odds ratio and risk ratio, which allow for a third column (statsmodels StratifiedTable)", "StratifiedTable"),
+    ('table.compare_risks("died", for_each_group_in="treatment", against="usual care") gives the risk difference with '
+     "Newcombe's interval (statsmodels confint_proportions_2indep), the risk ratio and the odds ratio (the measures "
+     "of effectsize_2proportions) and the chi-square test of the two percents (as R prop.test(); statsmodels "
+     "test_proportions_2indep has other tests)",
+     "confint_proportions_2indep effectsize_2proportions test_proportions_2indep"),
+    ('table.compare_risks("died", for_each_group_in="treatment", against="usual care", same_within=10) asks whether two '
+     "risks are the same within 10 percentage points (statsmodels tost_proportions_2indep)", "tost_proportions_2indep"),
+    ('table.compare_counts_of("passed", for_each_group_in="class") compares the percent of "passed" in the groups '
+     "with the chi-square test, the job of statsmodels proportions_chisquare (R chisq.test(): with 2 groups it adds "
+     "Yates' correction, which proportions_chisquare does not)", "proportions_chisquare"),
+    ('table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes") compares the '
+     "percents of each pair of groups (the job of statsmodels proportions_chisquare_allpairs, as R "
+     "pairwise.prop.test())", "proportions_chisquare_allpairs"),
+    ('table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4}) gives Cohen\'s w with the test (statsmodels '
+     "chisquare_effectsize)", "chisquare_effectsize"),
+    ('table.find_rate_of("infections", time="patient_days", for_each_group_in="ward") gives each rate with its exact '
+     'interval (statsmodels confint_poisson(method="exact-c"), as R poisson.test())', "confint_poisson"),
+    ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A") gives the '
+     "rate ratio with R poisson.test()'s exact interval and the exact conditional test (statsmodels "
+     "test_poisson_2indep); statsmodels confint_poisson_2indep has other intervals", "confint_poisson_2indep"),
+    ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", '
+     'test_method="e-test") runs the E-test (SciPy poisson_means_test, equal to statsmodels '
+     'etest_poisson_2indep(method="wald"); its default method="score" differs a little)', "etest_poisson_2indep"),
+    ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", '
+     'same_within=1.25) asks whether two rates are the same within a ratio of 0.8 to 1.25 (statsmodels '
+     'tost_poisson_2indep(method="exact-cond"))', "tost_poisson_2indep"),
+    ('table.compare_spreads_of(["x1", "x2", "x3"], for_each_group_in="school") runs Box\'s M test of the covariance '
+     "matrices of the groups (statsmodels test_cov_oneway)", "test_cov_oneway"),
+    ('table.compare_average_to(["x1", "x2"], [5, 6]) runs Hotelling\'s test of several averages at once (statsmodels '
+     "test_mvmean)", "test_mvmean"),
+    ('table.compare_averages_of(["x1", "x2"], for_each_group_in="school") runs a MANOVA; with two groups its F test is '
+     "Hotelling's two-sample test (the same F and p-value as statsmodels test_mvmean_2indep)", "test_mvmean_2indep"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class") runs Levene\'s test around the median '
+     '(Brown-Forsythe, equal to statsmodels test_scale_oneway(method="equal", trim_frac_mean=0); its defaults differ '
+     "a little)", "test_scale_oneway"),
+    ('table.compare_shape_to("marks", "normal", test_method="d\'agostino") runs the D\'Agostino-Pearson test (statsmodels '
+     "omni_normtest, SciPy normaltest)", "omni_normtest"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey") runs Tukey\'s HSD '
+     "(statsmodels pairwise_tukeyhsd and tukeyhsd, as R TukeyHSD())", "tukeyhsd"),
+    ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg") adjusts p-values for the false '
+     'discovery rate (statsmodels fdrcorrection, as R p.adjust(method = "BH"))', "fdrcorrection"),
+    ('table.find_autocorrelation_of("signal", sorted_by="time") gives the autocorrelations with the Ljung-Box test '
+     '(statsmodels acorr_ljungbox and q_stat, as R Box.test(type = "Ljung-Box"))', "acorr_ljungbox q_stat"),
+    ('table.find_autocorrelation_of("sea_level", sorted_by="year", rows_back=5, show="partial") gives the partial '
+     'autocorrelation, equal to statsmodels pacf_yw(x, nlags=5, method="mle") (its default method="adjusted" differs '
+     "a little)", "pacf_yw"),
+    ('table.forecast("sea_level", sorted_by="year") forecasts by exponential smoothing with a level and a trend (R '
+     "HoltWinters(gamma = FALSE), the model of statsmodels Holt); trend=False keeps only the level (simple exponential "
+     "smoothing, statsmodels SimpleExpSmoothing). statsmodels starts and fits them its own way, so the weights differ "
+     "a little", "Holt SimpleExpSmoothing"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", test_method="arima", order="automatic", '
+     'for_each_group_in="museum") chooses the ARIMA order itself (R forecast::auto.arima by AICc; statsmodels '
+     "arma_order_select_ic compares a grid of ARMA orders by AIC or BIC)", "arma_order_select_ic"),
+]
+
+_STATSMODELS_FINISH_SDATA = [
+    ('sdata.find_how_many_needed(effect_size=0.5) gives the size of each group for the two-sample t-test (as R '
+     'power.t.test() and statsmodels tt_ind_solve_power); for_test="compare_average_to" for one sample '
+     "(tt_solve_power)", "tt_ind_solve_power tt_solve_power"),
+    ('sdata.find_how_many_needed(for_test="explain", effect_size=0.15, using=["temperature", "salinity", "depth"]) '
+     "plans a regression with Cohen's f squared (statsmodels FTestPowerF2; FTestPower takes f, its square root)",
+     "FTestPower"),
+    ('sdata.find_chance_of_finding(for_test="compare_counts", percents=[30, 15], values_per_group=100) gives the power '
+     "for two percents (statsmodels power_proportions_2indep); find_how_many_needed(..., sides=1) the number for a "
+     "one-sided test (the job of samplesize_proportions_2indep_onetail, as R power.prop.test())",
+     "power_proportions_2indep samplesize_proportions_2indep_onetail"),
+    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen\'s h") plans with '
+     "Cohen's h, the difference of two percents on the arcsine scale (statsmodels proportion_effectsize)",
+     "proportion_effectsize"),
+    ('sdata.find_how_many_needed(interval_width=10, percents=[30]) gives the number of values for an interval of a '
+     "percent 10 points wide (R presize::prec_prop(), Wilson's interval; statsmodels samplesize_confint_proportion "
+     "uses the plain normal interval)", "samplesize_confint_proportion"),
+]
+
+_STATSMODELS_FINISH_CHART = [
+    ('chart.draw_qq_dots("marks") draws the normal Q-Q dots with the straight line that fits them best (SciPy '
+     'probplot; statsmodels ProbPlot, and qqline(ax, line="r") for that line; line="q" is the line through the '
+     "quartiles, as R qqline())", "ProbPlot qqline"),
+]
+
 
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,
 # made from its one name table (_maths_functions.py): numbers.take_function, work_on_bits, turn_into_yes_or_no(is_=),
@@ -4894,16 +5154,17 @@ _REFLEX_NUMBERS = [
 ]
 
 OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA
-                               + _STATSMODELS_SDATA + _REFLEX_NAMES_SDATA),
+                               + _STATSMODELS_SDATA + _REFLEX_NAMES_SDATA + _STATSMODELS_FINISH_SDATA),
                "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
                                + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
                                + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
                                + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
                                + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE
-                               + _STATSMODELS_BATCH_5_TABLE),
+                               + _STATSMODELS_BATCH_5_TABLE + _STATSMODELS_BATCH_6_TABLE
+                               + _STATSMODELS_BATCH_7_TABLE + _STATSMODELS_FINISH_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
-                               + _REFLEX_NAMES_CHART),
+                               + _REFLEX_NAMES_CHART + _STATSMODELS_FINISH_CHART),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
                "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),

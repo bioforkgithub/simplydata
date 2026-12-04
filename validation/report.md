@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-03. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50133 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50341 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252820371034 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736014828808 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774531731939 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192973347208 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877585290597 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215615322051 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208537386361 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549603423239 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246538847404 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528245791132 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.74873594555176 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774163014235 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192959868603 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877458061958 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215600242272 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208809441735 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549688544063 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.54324672806377 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -8760,9 +8760,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -59241,6 +59241,19 @@ Note: mgcv documents knots = list(x = c(0.5, 12.5)) for months 1 to 12; the word
 
 Note: R fitdistrplus::gofstat(chisqbreaks =) gives the same numbers (tests/test_statsmodels_batch1.py, where fitdistrplus is installed); it is not one of the R packages simplydata uses.
 
+### `table.find_likely_values_below_limit_of`
+
+**the likely values of the 5 manganese samples below the detection limit, by regression on order statistics** (real data; data: EPA manganese (EnvStats))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| smallest | statsmodels impute_ros | 1.05519964233969 | 1.05519964233969 | relative 1e-09 | pass |
+| mean | statsmodels impute_ros | 19.8276733285983 | 19.8276733285983 | relative 1e-09 | pass |
+| standard deviation | statsmodels impute_ros | 25.8696633281525 | 25.8696633281525 | relative 1e-09 | pass |
+| sum | statsmodels impute_ros | 495.691833214958 | 495.691833214958 | relative 1e-09 | pass |
+
+Note: R NADA::ros() gives the same values (tests/test_statsmodels_batch1.py, where NADA is installed); NADA is archived on CRAN. R EnvStats elnormAltCensored(method = "rROS") places the values below the limit with other plotting positions, so its mean (19.89) differs from the mean of these values (19.83).
+
 ### `table.check_model_of sorted_by=`
 
 **sorted_by=, rows_back=: drivers killed or seriously injured in Great Britain each month, 1969-1984, against the front-seat passengers killed or injured; tests of time order** (real data; data: Seatbelts)
@@ -59754,6 +59767,233 @@ Note: No R function in an R package simplydata uses.
 | sepal width low | R | 2.98701031807819 | 2.98701031807819 | relative 1e-09 | pass |
 
 Note: Each average's interval on its own (Johnson and Wichern (5-21)), the t-interval of R t.test().
+
+### `table.compare_percent_to same_within=`
+
+**same_within=10: is the share of low birth weights 30 % within 10 points? (two one-sided exact binomial tests)** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p-value | statsmodels binom_tost | 0.0077582873550237 | 0.0077582873550237 | relative 1e-09 | pass |
+| p against the low margin | statsmodels binom_tost | 0.00017504981071702 | 0.00017504981071702 | relative 1e-09 | pass |
+| p against the high margin | statsmodels binom_tost | 0.0077582873550237 | 0.0077582873550237 | relative 1e-09 | pass |
+| p-value | R | 0.0077582873550237 | 0.00775828735502366 | relative 1e-10 | pass |
+| p against the low margin | R | 0.00017504981071702 | 0.00017504981071702 | relative 1e-10 | pass |
+| p against the high margin | R | 0.0077582873550237 | 0.00775828735502366 | relative 1e-10 | pass |
+
+### `table.compare_percent_to same_within= with p_value_by="formula"`
+
+**same_within=10, p_value_by="formula": the share of low birth weights, two one-sided z-tests** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p against the low margin | statsmodels proportions_ztost | 5.78216099363601e-05 | 5.78216099363601e-05 | relative 1e-09 | pass |
+| p against the high margin | statsmodels proportions_ztost | 0.00685558615874889 | 0.00685558615874889 | relative 1e-09 | pass |
+| 90 % CI low | statsmodels proportions_ztost | -4.0292158444108 | -4.0292158444108 | relative 1e-09 | pass |
+| p against the low margin | R | 5.78216099363601e-05 | 5.78216099363599e-05 | relative 1e-10 | pass |
+| p against the high margin | R | 0.00685558615874889 | 0.00685558615874889 | relative 1e-10 | pass |
+| 90 % CI low | R | -4.0292158444108 | -4.02921584441079 | relative 1e-10 | pass |
+
+Note: Each one-sided z-test takes the variance at its own margin (the score test), as R prop.test(correct = FALSE); its interval is Wilson's.
+
+### `table.compare_percent_to p_value_by="formula"`
+
+**p_value_by="formula": is the share of low birth weights 25 %? (z-test)** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| z | statsmodels proportions_ztest(prop_var=value) | 1.9738144701593 | 1.9738144701593 | relative 1e-09 | pass |
+| p-value | statsmodels proportions_ztest(prop_var=value) | 0.0484028428701089 | 0.0484028428701089 | relative 1e-09 | pass |
+| z | R | 1.9738144701593 | 1.9738144701593 | relative 1e-10 | pass |
+| p-value | R | 0.0484028428701089 | 0.048402842870109 | relative 1e-10 | pass |
+
+Note: statsmodels' own default (prop_var=False) takes the variance at the data's percent; simplydata takes it at the percent tested, as R prop.test().
+
+### `table.compare_averages_of same_within= (3 groups)`
+
+**same_within=0.5: are the birth weights of the three races the same within Wellek's psi = 0.5?** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | statsmodels equivalence_oneway | 5.06001101729015 | 5.06001101729015 | relative 1e-09 | pass |
+| p-value | statsmodels equivalence_oneway | 0.18169169338717 | 0.18169169338717 | relative 1e-09 | pass |
+| Wellek's psi squared | statsmodels equivalence_oneway | 0.160635270390163 | 0.160635270390163 | relative 1e-09 | pass |
+
+Note: No R package simplydata uses has Wellek's equivalence test of several groups (R EQUIVNONINF has it, outside simplydata's list).
+
+### `table.compare_spreads_of same_within=`
+
+**same_within=0.5: are the birth weights of the three races equally spread out within Wellek's psi = 0.5?** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | statsmodels equivalence_scale_oneway | 0.483920997871213 | 0.483920997871213 | relative 1e-09 | pass |
+| p-value | statsmodels equivalence_scale_oneway | 0.000628048253159495 | 0.000628048253159495 | relative 1e-09 | pass |
+
+Note: No R package simplydata uses has Wellek's equivalence test of several groups (R EQUIVNONINF has it, outside simplydata's list).
+
+### `sdata.find_how_many_needed for_test="compare_percent_to"`
+
+**for_test="compare_percent_to": one percent the same as 50 % within 10 points, exact** (real data; data: checks against R (no published example))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| values per group | statsmodels power_binom_tost | 214 | 214 | relative 1e-09 | pass |
+| power with that many | statsmodels power_binom_tost | 0.806110554883292 | 0.806110554883292 | relative 1e-09 | pass |
+
+Note: statsmodels gives the power at a number, not the number needed: the answer is the first whole number whose power reaches 80 %. No R package simplydata uses has this power.
+
+### `sdata.find_how_many_needed rates=`
+
+**for_test="compare_rates": rates 0.3 and 0.2 per unit of time, the ratio test** (real data; data: checks against R (no published example))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| values per group | statsmodels power_poisson_ratio_2indep | 199 | 199 | relative 1e-09 | pass |
+| power with that many | statsmodels power_poisson_ratio_2indep | 0.800148686719576 | 0.800148686719576 | relative 1e-09 | pass |
+
+Note: No R package simplydata uses has this power (Zhu and Lakkis 2014).
+
+### `sdata.find_how_many_needed extra_spread=`
+
+**extra_spread=: negative binomial counts, rates 0.3 and 0.2, extra spread 0.5** (real data; data: checks against R (no published example))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| values per group | statsmodels power_negbin_ratio_2indep | 446 | 446 | relative 1e-09 | pass |
+
+### `sdata.find_chance_of_finding same_within= (3 groups)`
+
+**same_within=: Wellek's test of 3 averages, psi 0.5, 50 values in each group** (real data; data: checks against R (no published example))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| power | statsmodels power_equivalence_oneway | 0.878741969928789 | 0.878741969928789 | relative 1e-09 | pass |
+
+Note: No R package simplydata uses has Wellek's equivalence test of several groups (R EQUIVNONINF has it, outside simplydata's list).
+
+### `sdata.find_how_many_needed test_method="cohen's h"`
+
+**test_method="cohen's h": 30 % against 15 %, 80 % power** (real data; data: checks against R (no published example))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| values per group (exact) | statsmodels NormalIndPower | 118.554674247997 | 118.554674247997 | relative 1e-09 | pass |
+| values per group (exact) | R | 118.554674247997 | 118.554674446697 | relative 1e-05 | pass |
+
+Note: R pwr's root search stops at about 6 digits.
+
+### `sdata.find_chance_of_finding test_method="z"`
+
+**test_method="z": one average, d = 0.5 with a known spread, 20 values** (real data; data: checks against R (no published example))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| power | statsmodels NormalIndPower(ratio=0) | 0.608779484645457 | 0.608779484645457 | relative 1e-09 | pass |
+| power | R | 0.608779484645457 | 0.608779484645457 | relative 1e-10 | pass |
+
+### `table.explain robust_errors= with link="cauchit"`
+
+**robust_errors=True with link="cauchit": low birth weight from the mother's weight** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| lwt | statsmodels GLM(cov_type="HC0") | -0.0175045848053068 | -0.0175045848053068 | relative 1e-07 | pass |
+| lwt SE | statsmodels GLM(cov_type="HC0") | 0.00920057948890361 | 0.00920057948890361 | relative 1e-07 | pass |
+
+Note: statsmodels builds the sandwich on the observed Hessian, R sandwich::vcovHC on the expected information, so for the cauchit link the two differ a little; R's meat between statsmodels' bread is checked in tests/test_statsmodels_batch6.py.
+
+### `table.explain within_groups="each pair its own"`
+
+**within_groups="each pair its own": wheeze from age and smoking, each pair of ages its own correlation (unstructured GEE)** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| age | statsmodels GEE(cov_struct=Unstructured()) | -0.115868517743893 | -0.115868517743893 | relative 1e-09 | pass |
+| smoke | statsmodels GEE(cov_struct=Unstructured()) | 0.255681498322429 | 0.255681498322429 | relative 1e-09 | pass |
+| smoke SE | statsmodels GEE(cov_struct=Unstructured()) | 0.17797550167429 | 0.17797550167429 | relative 1e-09 | pass |
+
+Note: R geepack::geeglm(corstr = "unstructured") scales every pair of ages by one common variance, statsmodels by the variance of each age, so their correlations (0.470 against 0.440 for ages 8 and 9) and estimates differ a little; tests/test_statsmodels_batch7.py shows that from geepack's own residuals.
+
+### `table.explain within_groups="by gap in time"`
+
+**within_groups="by gap in time", rows_back=2: wheeze from age and smoking, one correlation for each gap of up to 2 years (stationary GEE)** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| age | statsmodels GEE(cov_struct=Stationary(max_lag=2, grid=True)) | -0.110701623197042 | -0.110701623197042 | relative 1e-09 | pass |
+| smoke | statsmodels GEE(cov_struct=Stationary(max_lag=2, grid=True)) | 0.227977483863687 | 0.227977483863687 | relative 1e-09 | pass |
+| smoke SE | statsmodels GEE(cov_struct=Stationary(max_lag=2, grid=True)) | 0.183198500995403 | 0.183198500995403 | relative 1e-09 | pass |
+
+Note: No R package simplydata uses has a correlation for each gap up to a longest gap (R geepack has ar1 and unstructured).
+
+### `table.explain grouped_by= a list with effects="for the whole population"`
+
+**grouped_by=["block", "variety"] with effects="for the whole population": oat yield from nitrogen, plots inside blocks (nested GEE)** (real data; data: Oats (nlme))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| nitro | statsmodels GEE(cov_struct=Nested()).summary() | 73.6666666666667 | 73.6666666666667 | relative 1e-09 | pass |
+| nitro SE | statsmodels GEE(cov_struct=Nested()).summary() | 5.5086912249958 | 5.5086912249958 | relative 1e-09 | pass |
+| between blocks | statsmodels GEE(cov_struct=Nested()).summary() | 166.325617283951 | 166.325617283951 | relative 1e-09 | pass |
+| between plots | statsmodels GEE(cov_struct=Nested()).summary() | 121.869907407407 | 121.869907407407 | relative 1e-09 | pass |
+| within | statsmodels GEE(cov_struct=Nested()).summary() | 175.369395943562 | 175.369395943562 | relative 1e-09 | pass |
+
+Note: No R package simplydata uses has GEE with groups inside groups (R geepack has no nested structure). The mixed model (lme4 lmer(yield ~ nitro + (1 \| block/variety))) estimates the same parts by REML; GEE's are moment estimates from the Pearson residuals.
+
+### `table.explain outcome="ordered groups" with grouped_by=`
+
+**outcome="ordered groups" with effects="for the whole population": the state of 72 patients over four days, one global odds ratio for every pair of days (ordinal GEE)** (real data; data: koch (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| trt | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | -1.1664027225234 | -1.1664027225234 | relative 1e-09 | pass |
+| day | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | -0.200131513629107 | -0.200131513629107 | relative 1e-09 | pass |
+| trt SE | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | 0.339176909095193 | 0.339176909095193 | relative 1e-09 | pass |
+| cut-point poor \| fair | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | -3.58122972591884 | -3.58122972591884 | relative 1e-09 | pass |
+
+Note: statsmodels gives the cut-points as intercepts of the chance of a higher group, with the other sign (R polr's zeta). No R package simplydata uses has the global odds ratio of statsmodels (R geepack has ordgee, Heagerty and Zeger's other estimating equations, whose estimates differ).
+
+### `table.explain outcome="ordered groups" with within_groups="independent"`
+
+**outcome="ordered groups", within_groups="independent": the state of 72 patients over four days, ordinal GEE with independence (the estimates of R polr)** (real data; data: koch (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| trt | statsmodels OrdinalGEE(cov_struct=OrdinalIndependence()) | -1.16452078936328 | -1.16452078936328 | relative 1e-09 | pass |
+| day | statsmodels OrdinalGEE(cov_struct=OrdinalIndependence()) | -0.199943879830405 | -0.199943879830405 | relative 1e-09 | pass |
+| cut-point poor \| fair | statsmodels OrdinalGEE(cov_struct=OrdinalIndependence()) | -3.57882604808215 | -3.57882604808215 | relative 1e-09 | pass |
+| cut-point fair \| good | statsmodels OrdinalGEE(cov_struct=OrdinalIndependence()) | -0.810739097092594 | -0.810739097092594 | relative 1e-09 | pass |
+| trt | R | -1.16452078936328 | -1.16452078562888 | relative 1e-06 | pass |
+| day | R | -0.199943879830405 | -0.19994388061113 | relative 1e-06 | pass |
+| cut-point poor \| fair | R | -3.57882604808215 | -3.57882605124274 | relative 1e-06 | pass |
+| cut-point fair \| good | R | -0.810739097092594 | -0.810739109834 | relative 1e-06 | pass |
+
+Note: With independence the estimating equations are polr's score equations, so the estimates are R MASS::polr's (to the 1e-6 its optimiser reaches). The robust standard errors differ from R sandwich::vcovCL(polr) only by the bread (statsmodels the expected information, sandwich polr's observed Hessian), shown in tests/test_statsmodels_batch7.py.
+
+### `table.add_predicted_column effects=`
+
+**effects="for the whole population": the chance of wheeze each child has at each age, from GEE with one correlation between ages** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | statsmodels GEE(cov_struct=Exchangeable()).fittedvalues | 0.16061553808724 | 0.16061553808724 | relative 1e-09 | pass |
+| mean | statsmodels GEE(cov_struct=Exchangeable()).fittedvalues | 0.1518372072328 | 0.1518372072328 | relative 1e-09 | pass |
+| smallest | statsmodels GEE(cov_struct=Exchangeable()).fittedvalues | 0.119854335938948 | 0.119854335938948 | relative 1e-09 | pass |
+| largest | statsmodels GEE(cov_struct=Exchangeable()).fittedvalues | 0.199634620090855 | 0.199634620090855 | relative 1e-09 | pass |
+
+Note: explain()'s GEE with within_groups="alike" (exchangeable), as the follow-up made it; R geepack::geeglm(corstr = "exchangeable") estimates the correlation by its own moment formula, so it is not the reference here.
+
+### `table.compare_models effects=`
+
+**effects="for the whole population": does smoking add to age in GEE for wheeze? The generalised score test** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | statsmodels GEE.compare_score_test() | 2.0953058970375 | 2.0953058970375 | relative 1e-09 | pass |
+| p-value | statsmodels GEE.compare_score_test() | 0.147752136921629 | 0.147752136921629 | relative 1e-09 | pass |
+
+Note: GEE has no likelihood, so there is no likelihood-ratio test, AIC or BIC; R geepack's anova.geeglm gives a Wald test instead of the score test.
 
 ## 2. The same underneath (the manual's boxes)
 
@@ -61843,6 +62083,148 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `draw_heatmap in_rings=` | matplotlib | pandas | chart | relative 1e-09 | pass |
 | `draw_dots packed_together=` | - | - | none | relative 0 | pass |
 | `draw_bars with_table_under=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `table.compare_shape_to test_method="anderson-darling"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_shape_to test_method="anderson-darling"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.add_adjusted_p_value_column test_method="two-stage"` | statsmodels | pandas | table | relative 1e-12 | pass |
+| `table.add_adjusted_p_value_column test_method="two-stage"` | statsmodels | polars | table | relative 1e-12 | pass |
+| `table.find_correlation_between test_method="normal scores"` | statsmodels | pandas | value | relative 1e-12 | pass |
+| `table.find_correlation_between test_method="normal scores"` | statsmodels | polars | value | relative 1e-12 | pass |
+| `table.add_previous_value_column rows_back=` | pandas | pandas | table | relative 1e-12 | pass |
+| `table.add_previous_value_column rows_back=` | pandas | polars | table | relative 1e-12 | pass |
+| `table.compare_shapes_of test_method="runs"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_shapes_of test_method="runs"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_each_pair_of based_on="percents" against=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_each_pair_of based_on="percents" against=` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.check_steady_over_time a list of columns` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.check_steady_over_time a list of columns` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.find_correlation_between two lists` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.find_correlation_between two lists` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.explain a list of columns` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.explain a list of columns` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.explain split_gap_between=` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.explain split_gap_between=` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.compare_forecasts_for two methods` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.compare_forecasts_for two methods` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.explain repeats_every=` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain repeats_every=` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.compare_counts_to expected=a fitted distribution` | SciPy | pandas | result | relative 1e-09 | pass |
+| `table.compare_counts_to expected=a fitted distribution` | SciPy | polars | result | relative 1e-09 | pass |
+| `table.check_model_of sorted_by=` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.check_model_of sorted_by=` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.explain robust_errors="in time order"` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.explain robust_errors="in time order"` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.explain robust_errors=["a", "b"]` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.explain robust_errors=["a", "b"]` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.explain robust_errors=["a", "in time order"]` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.explain robust_errors=["a", "in time order"]` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.compare_models test_method="j"` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.compare_models test_method="j"` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.compare_models test_method="cox"` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.compare_models test_method="cox"` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.forecast trend="automatic", season="automatic"` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.forecast trend="automatic", season="automatic"` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.forecast test_method="season removed first"` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.forecast test_method="season removed first"` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.forecast using=` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.forecast using=` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.forecast a list of columns` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.forecast a list of columns` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.forecast show="what helps predict"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.forecast show="what helps predict"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.check_steady_over_time test_method="one break"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.check_steady_over_time test_method="one break"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.check_steady_over_time test_method="range", "leybourne"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.check_steady_over_time test_method="range", "leybourne"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.explain sorted_by=, rows_back=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.explain sorted_by=, rows_back=` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.explain show="long run"` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.explain show="long run"` | statsmodels | polars | result | relative 1e-08 | pass |
+| `table.add_rolling_column show="slope"` | statsmodels | pandas | table | relative 1e-10 | pass |
+| `table.add_rolling_column show="slope"` | statsmodels | polars | table | relative 1e-10 | pass |
+| `table.add_running_column show="slope"` | statsmodels | pandas | table | relative 1e-08 | pass |
+| `table.add_running_column show="slope"` | statsmodels | polars | table | relative 1e-08 | pass |
+| `table.explain outcome="positive numbers or zero"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain outcome="positive numbers or zero"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain outcome="positive numbers with a long tail"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain outcome="positive numbers with a long tail"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain link="cauchit"` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.explain link="cauchit"` | statsmodels | polars | result | relative 1e-08 | pass |
+| `table.explain link="log-log"` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.explain link="log-log"` | statsmodels | polars | result | relative 1e-08 | pass |
+| `table.explain outcome="counts with any spread"` | statsmodels | pandas | result | relative 1e-06 | pass |
+| `table.explain outcome="counts with any spread"` | statsmodels | polars | result | relative 1e-06 | pass |
+| `table.explain spread_power=` | statsmodels | pandas | result | relative 1e-06 | pass |
+| `table.explain spread_power=` | statsmodels | polars | result | relative 1e-06 | pass |
+| `table.explain outcome="counts above zero"` | statsmodels | pandas | result | relative 1e-06 | pass |
+| `table.explain outcome="counts above zero"` | statsmodels | polars | result | relative 1e-06 | pass |
+| `table.explain outcome="counts above zero that vary a lot"` | statsmodels | pandas | result | relative 1e-05 | pass |
+| `table.explain outcome="counts above zero that vary a lot"` | statsmodels | polars | result | relative 1e-05 | pass |
+| `table.explain outcome="counts with many zeros and any spread"` | statsmodels | pandas | result | relative 1e-05 | pass |
+| `table.explain outcome="counts with many zeros and any spread"` | statsmodels | polars | result | relative 1e-05 | pass |
+| `table.explain matched_by= with outcome="counts"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain matched_by= with outcome="counts"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.find_correlation_between giving_outliers_less_weight=` | statsmodels | pandas | table | relative 1e-12 | pass |
+| `table.find_correlation_between giving_outliers_less_weight=` | statsmodels | polars | table | relative 1e-12 | pass |
+| `table.find_correlation_between giving_outliers_less_weight="MM"` | statsmodels | pandas | table | relative 1e-12 | pass |
+| `table.find_correlation_between giving_outliers_less_weight="MM"` | statsmodels | polars | table | relative 1e-12 | pass |
+| `table.explain giving_outliers_less_weight="MM"` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.explain giving_outliers_less_weight="MM"` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.explain giving_outliers_less_weight="S"` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.explain giving_outliers_less_weight="S"` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.find_summary_of show="huber scale"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.find_summary_of show="huber scale"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.fit_distribution_to a list of columns` | statsmodels | pandas | value | relative 1e-12 | pass |
+| `table.fit_distribution_to a list of columns` | statsmodels | polars | value | relative 1e-12 | pass |
+| `table.fit_distribution_to given=` | statsmodels | pandas | value | relative 1e-12 | pass |
+| `table.fit_distribution_to given=` | statsmodels | polars | value | relative 1e-12 | pass |
+| `table.fit_distribution_to window_shape="gamma"` | statsmodels | pandas | value | relative 1e-12 | pass |
+| `table.fit_distribution_to window_shape="gamma"` | statsmodels | polars | value | relative 1e-12 | pass |
+| `table.add_smoothed_column test_method="kernel"` | statsmodels | pandas | table | relative 1e-10 | pass |
+| `table.add_smoothed_column test_method="kernel"` | statsmodels | polars | table | relative 1e-10 | pass |
+| `table.compare_spreads_of against="no links"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_spreads_of against="no links"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_spreads_of against="same spread and no links"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_spreads_of against="same spread and no links"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_spreads_of against= a list of lists` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_spreads_of against= a list of lists` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_average_to a list of columns` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_average_to a list of columns` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_percent_to same_within=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_percent_to same_within=` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_percent_to same_within= with p_value_by="formula"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_percent_to same_within= with p_value_by="formula"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_percent_to p_value_by="formula"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_percent_to p_value_by="formula"` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_averages_of same_within= (3 groups)` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_averages_of same_within= (3 groups)` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_spreads_of same_within=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_spreads_of same_within=` | statsmodels | polars | result | relative 1e-12 | pass |
+| `sdata.find_how_many_needed for_test="compare_percent_to"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `sdata.find_how_many_needed rates=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `sdata.find_how_many_needed extra_spread=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `sdata.find_chance_of_finding same_within= (3 groups)` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `sdata.find_how_many_needed test_method="cohen's h"` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `sdata.find_chance_of_finding test_method="z"` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.explain robust_errors= with link="cauchit"` | statsmodels | pandas | result | relative 1e-07 | pass |
+| `table.explain robust_errors= with link="cauchit"` | statsmodels | polars | result | relative 1e-07 | pass |
+| `table.explain within_groups="each pair its own"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain within_groups="each pair its own"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain within_groups="by gap in time"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain within_groups="by gap in time"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain grouped_by= a list with effects="for the whole population"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain grouped_by= a list with effects="for the whole population"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain outcome="ordered groups" with grouped_by=` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain outcome="ordered groups" with grouped_by=` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain outcome="ordered groups" with within_groups="independent"` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain outcome="ordered groups" with within_groups="independent"` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.find_likely_values_below_limit_of` | statsmodels | pandas | table | relative 1e-12 | pass |
+| `table.find_likely_values_below_limit_of` | statsmodels | polars | table | relative 1e-12 | pass |
+| `table.add_predicted_column effects=` | statsmodels | pandas | table | relative 1e-09 | pass |
+| `table.add_predicted_column effects=` | statsmodels | polars | table | relative 1e-09 | pass |
+| `table.compare_models effects=` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.compare_models effects=` | statsmodels | polars | result | relative 1e-09 | pass |
 
 How each kind is compared:
 
@@ -63083,6 +63465,91 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `draw_heatmap in_rings=` (2): each ring is cut into as many equal segments as it has x values, starting at the top and going round clockwise.
 - `draw_bars with_table_under=` (1): the numbers are written as on a heat map: whole numbers as they are, others to 3 figures at most (12.3, 0.123).
 - `draw_bars with_table_under=` (2): one row for each colour group, one column for each bar's place; the names along x move into the table, and the legend goes (the row names say which colour is which).
+- `table.compare_shape_to test_method="anderson-darling"` (1): the Anderson-Darling test with the average and standard deviation estimated from the values, and its p-value from Stephens' formulas (statsmodels normal_ad, as R nortest::ad.test()).
+- `table.add_adjusted_p_value_column test_method="two-stage"` (1): the two-stage false discovery rate of Benjamini, Krieger and Yekutieli at 0.05 (statsmodels fdrcorrection_twostage(method="bky")); R p.adjust() has no two-stage method.
+- `table.find_correlation_between test_method="normal scores"` (1): rows with an empty cell in either column are left out first, as for the other correlations.
+- `table.add_previous_value_column rows_back=` (1): one column for each number in rows_back=, named back_1, back_2 ..., the same as one call for each; statsmodels lagmat gives the same values as one grid, with 0 where simplydata leaves a cell empty.
+- `table.compare_shapes_of test_method="runs"` (1): with tied values across the groups statsmodels runstest_2samp tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note.
+- `table.compare_each_pair_of based_on="percents" against=` (1): the against= group first, the others in sorted order: one row for each against the control.
+- `table.compare_each_pair_of based_on="percents" against=` (2): chi-square tests of each pair without continuity correction, adjusted by Holm's method (statsmodels proportions_chisquare_pairscontrol, as R prop.test(correct = FALSE) with p.adjust("holm")).
+- `table.check_steady_over_time a list of columns` (1): the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a constant (statsmodels coint(trend="c")); around="straight line" adds a trend (trend="ct").
+- `table.find_correlation_between two lists` (1): rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels CanCorr.corr_test() (as R cancor() for the correlations).
+- `table.explain a list of columns` (1): one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each using= column (mv_test(), as R anova(test = "Pillai")).
+- `table.explain split_gap_between=` (1): the two-fold Oaxaca-Blinder split with the pooled model as the reference (statsmodels OaxacaBlinder.two_fold()): the gap, the part the using= columns explain and the part they do not.
+- `table.compare_forecasts_for two methods` (1): the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step ahead (R forecast::dm.test() defaults).
+- `table.explain repeats_every=` (1): a cyclic cubic spline whose ends are one cycle apart, starting half the smallest gap before the first value (knots 0.5 and 12.5 for months 1 to 12), fitted by REML.
+- `table.compare_counts_to expected=a fitted distribution` (1): one cell for each value that turns up, the first and the last holding the tails.
+- `table.compare_counts_to expected=a fitted distribution` (2): one degree of freedom less for each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).
+- `table.check_model_of sorted_by=` (1): with sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with rows_back= lags (statsmodels acorr_breusch_godfrey, as R lmtest::bgtest()), acorr_lm, ARCH, OLS-CUSUM and Hansen's test.
+- `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)` (1): statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R lmtest::raintest(center =) gives the same), Goldfeld-Quandt splits at the middle and Harvey-Collier starts its recursive residuals at index 3.
+- `table.explain robust_errors="in time order"` (1): Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it.
+- `table.explain robust_errors="in time order"` (2): Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = TRUE)).
+- `table.explain robust_errors=["a", "b"]` (1): two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).
+- `table.explain robust_errors=["a", "in time order"]` (1): Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel").
+- `table.compare_models test_method="j"` (1): Davidson and MacKinnon's J test both ways; the row compared asks whether the against= model adds to the using= model (statsmodels compare_j, as R lmtest::jtest()).
+- `table.compare_models test_method="cox"` (1): Cox's test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method="combined model" is the encompassing test (compare_encompassing, as R lmtest::encomptest()).
+- `table.forecast trend="automatic", season="automatic"` (1): R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ".
+- `table.forecast test_method="season removed first"` (1): STL with s.window = 7 takes the season out, ets chooses the form for what is left, and the season is put back (R forecast::stlf()).
+- `table.forecast using=` (1): ARIMA with the using= columns as regressors, fitted by maximum likelihood (R forecast::Arima(xreg =, method = "ML")), as statsmodels SARIMAX(exog=).
+- `table.forecast a list of columns` (1): a vector autoregression with a constant and rows_back= past values of every column (statsmodels VAR(...).fit(2)).
+- `table.forecast show="what helps predict"` (1): the F test of the Granger test with rows_back= lags (statsmodels grangercausalitytests, "ssr_ftest", as R lmtest::grangertest()).
+- `table.check_steady_over_time test_method="one break"` (1): the Zivot-Andrews test with one break in the level (statsmodels zivot_andrews(regression="c"); around="straight line" is "ct"), the rows back by AIC.
+- `table.check_steady_over_time test_method="range", "leybourne"` (1): the Leybourne-McCabe test of a steady series around a level (statsmodels leybourne(regression="c")); test_method="range" is statsmodels range_unit_root_test.
+- `table.explain sorted_by=, rows_back=` (1): an autoregressive distributed lag model with rows_back= past values of the column and of each using= column, and a constant (statsmodels ARDL); rows_back="automatic" chooses them by AIC (ardl_select_order).
+- `table.explain show="long run"` (1): the error-correction form of the ARDL model and its long-run relation (statsmodels UECM.from_ardl, ci_params), with the bounds test of case 3 (bounds_test(case=3)).
+- `table.add_rolling_column show="slope"` (1): the least-squares slope in each window of 50 rows, empty until the window is full (statsmodels RollingOLS; weight_of_each_row= RollingWLS).
+- `table.add_running_column show="slope"` (1): the least-squares slope of the rows so far (statsmodels RecursiveLS), empty for the first rows that cannot give one.
+- `table.explain outcome="positive numbers or zero"` (1): the Tweedie family with spread_power=1.5 and a log link (as R statmod::tweedie(var.power = 1.5, link.power = 0)); spread_power= sets the power.
+- `table.explain outcome="positive numbers or zero"` (2): the dispersion from the Pearson chi-square and t-based p-values, as R summary.glm().
+- `table.explain outcome="positive numbers with a long tail"` (1): the inverse Gaussian family with a log link, so effects multiply the average (R glm(family = inverse.gaussian(link = "log"))); link="inverse squared" is the family's canonical link.
+- `table.explain link="cauchit"` (1): the Cauchy link (statsmodels links.Cauchy(), as R binomial(link = "cauchit")).
+- `table.explain link="log-log"` (1): the log-log link, -log(-log(p)) (statsmodels links.LogLog(); R has no log-log link of its own, so R checks it as glm on 1 - y with the cloglog link).
+- `table.explain outcome="counts with any spread"` (1): each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels fit(method="bfgs"), then fit(method="newton")).
+- `table.explain outcome="counts with any spread"` (2): generalised Poisson with p=1 (GP-1, as R VGAM genpoisson1), for counts that vary less or more than Poisson allows.
+- `table.explain spread_power=` (1): each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels fit(method="bfgs"), then fit(method="newton")).
+- `table.explain spread_power=` (2): NB1, the spread growing in step with the average (statsmodels NegativeBinomialP(p=1)); spread_power=2 is the usual NB2 of R MASS::glm.nb().
+- `table.explain outcome="counts above zero"` (1): each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels fit(method="bfgs"), then fit(method="newton")).
+- `table.explain outcome="counts above zero"` (2): zero-truncated Poisson, for counts that cannot be 0 (statsmodels TruncatedLFPoisson(truncation=0), as R VGAM pospoisson).
+- `table.explain outcome="counts above zero that vary a lot"` (1): each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels fit(method="bfgs"), then fit(method="newton")).
+- `table.explain outcome="counts above zero that vary a lot"` (2): zero-truncated negative binomial (statsmodels TruncatedLFNegativeBinomialP, NB2, as R VGAM posnegbinomial).
+- `table.explain outcome="counts with many zeros and any spread"` (1): each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels fit(method="bfgs"), then fit(method="newton")).
+- `table.explain outcome="counts with many zeros and any spread"` (2): zero-inflated generalised Poisson with p=1 and a logistic zero part (statsmodels ZeroInflatedGeneralizedPoisson; its own default is p=2), zero_part_using= the zero part's columns.
+- `table.explain matched_by= with outcome="counts"` (1): conditional Poisson regression, each county compared only with itself (statsmodels ConditionalPoisson, Newton's method; the same effects as R glm(family = poisson) with one level per county).
+- `table.find_correlation_between giving_outliers_less_weight=` (1): the minimum covariance determinant estimate with statsmodels' defaults (statsmodels robust.covariance.CovDetMCD().fit(None), the shape of R robustbase::covMcd()).
+- `table.find_correlation_between giving_outliers_less_weight="MM"` (1): the MM-estimate of the covariance with statsmodels' defaults (statsmodels robust.covariance.CovDetMM); "S" is CovDetS and "M" CovM.
+- `table.explain giving_outliers_less_weight="MM"` (1): the MM-estimator with statsmodels' defaults, an S-estimate to start then Tukey's biweight at 95 % efficiency (statsmodels RLMDetSMM, the method of R robustbase::lmrob()).
+- `table.explain giving_outliers_less_weight="S"` (1): the S-estimator with half the rows plus one in each start (statsmodels RLMDetS().fit(h=)).
+- `table.find_summary_of show="huber scale"` (1): Huber's proposal 2 for the location and the scale together (statsmodels robust.scale.huber, as R MASS::hubers()).
+- `table.fit_distribution_to a list of columns` (1): normal-reference bandwidths, one for each column (statsmodels KDEMultivariate(bw="normal_reference")); smoothness= gives them.
+- `table.fit_distribution_to given=` (1): the conditional kernel density with normal-reference bandwidths (statsmodels KDEMultivariateConditional).
+- `table.fit_distribution_to window_shape="gamma"` (1): Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, kernel_type="gamma"), so no density falls below 0.
+- `table.add_smoothed_column test_method="kernel"` (1): local linear kernel regression with the bandwidth by least-squares cross-validation, statsmodels KernelReg's defaults.
+- `table.compare_spreads_of against="no links"` (1): the likelihood-ratio test of a diagonal covariance matrix (statsmodels test_cov_diagonal, as R psych::cortest.bartlett()).
+- `table.compare_spreads_of against="same spread and no links"` (1): the test of a spherical covariance matrix (statsmodels test_cov_spherical; the statistic of R mauchly.test(), whose p-value adds Box's second-order term).
+- `table.compare_spreads_of against= a list of lists` (1): the columns put in the order of the blocks, then the test of a block-diagonal covariance matrix (statsmodels test_cov_blockdiagonal); a grid is test_cov.
+- `table.compare_average_to a list of columns` (1): Hotelling's test of several averages at once (statsmodels test_mvmean, as R DescTools::HotellingsT2Test()).
+- `table.compare_average_to a list of columns` (2): the interval of each average on its own (statsmodels confint_mvmean, as R t.test()); interval= sets their level.
+- `table.compare_percent_to same_within=` (1): two one-sided exact binomial tests at percent= minus and plus same_within= (statsmodels binom_tost), with the 90 % exact interval that goes with them.
+- `table.compare_percent_to same_within= with p_value_by="formula"` (1): two one-sided z-tests with the variance at each margin (statsmodels proportions_ztost(prop_var="limits")), with the 90 % Wilson interval.
+- `table.compare_percent_to p_value_by="formula"` (1): the z-test with the variance at the percent tested (statsmodels proportions_ztest(prop_var=0.5), as R prop.test(correct = FALSE)); statsmodels' own default takes it at the data's percent.
+- `table.compare_averages_of same_within= (3 groups)` (1): Wellek's equivalence test of 3 or more averages, the margin in standard deviations, with Welch's ANOVA (statsmodels equivalence_oneway(use_var="unequal", margin_type="wellek")); test_method="anova" uses equal spreads.
+- `table.compare_spreads_of same_within=` (1): the equivalence test of the spreads, the margin given as Wellek's psi and turned into Cohen's f squared (statsmodels equivalence_scale_oneway with wellek_to_f2).
+- `sdata.find_how_many_needed for_test="compare_percent_to"` (1): statsmodels has no solver for this power, so the number is the first whole number whose power (statsmodels power_binom_tost) reaches power=; test_method="z" uses power_ztost_prop.
+- `sdata.find_how_many_needed rates=` (1): the power of the test of the ratio of two rates (statsmodels power_poisson_ratio_2indep), and the first whole number whose power reaches power=.
+- `sdata.find_how_many_needed extra_spread=` (1): negative binomial counts with the dispersion extra_spread= (statsmodels power_negbin_ratio_2indep), and the first whole number whose power reaches power=.
+- `sdata.find_chance_of_finding same_within= (3 groups)` (1): the power of Wellek's equivalence test of several averages, all the values together (statsmodels power_equivalence_oneway(margin_type="wellek")); effect_size= is Cohen's f of the true differences, 0 by default.
+- `sdata.find_how_many_needed test_method="cohen's h"` (1): Cohen's h, the difference of the two percents on the arcsine scale, and the normal (z) power (statsmodels NormalIndPower, as R pwr::pwr.2p.test()).
+- `sdata.find_chance_of_finding test_method="z"` (1): the power of the z-test with a known spread (statsmodels NormalIndPower, as R pwr.norm.test()); one sample and before and after use ratio=0.
+- `table.explain robust_errors= with link="cauchit"` (1): the HC0 sandwich of statsmodels GLM (fit(cov_type="HC0")); a column gives cluster-robust errors; HC1 to HC3 name the parent's limit.
+- `table.explain within_groups="each pair its own"` (1): each pair of positions in a group its own correlation, the position of each row in its group in table order (statsmodels cov_struct=Unstructured() with time=).
+- `table.explain within_groups="each pair its own"` (2): robust (sandwich) standard errors and the scale without a degrees-of-freedom correction, as R geepack.
+- `table.explain within_groups="by gap in time"` (1): one correlation for each gap between rows of a group, up to rows_back= rows apart and 0 further (statsmodels cov_struct=Stationary(max_lag=, grid=True)); rows_back= is 1 unless given.
+- `table.explain grouped_by= a list with effects="for the whole population"` (1): GEE with classes inside schools (statsmodels cov_struct=Nested() with dep_data= the inner groups); its variance parts are fit measures.
+- `table.explain outcome="ordered groups" with grouped_by=` (1): ordinal GEE with one global odds ratio between rows of the same group (statsmodels OrdinalGEE with GlobalOddsRatio("ordinal")); the cut-points are given on R polr's scale, statsmodels' intercepts with the other sign.
+- `table.explain outcome="ordered groups" with within_groups="independent"` (1): ordinal GEE with independence (statsmodels OrdinalGEE with OrdinalIndependence()): the estimates of R MASS::polr with robust standard errors.
+- `table.find_likely_values_below_limit_of` (1): regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put back into the rows (statsmodels impute_ros, the same values as R NADA::ros); with too few measured values each value below a limit is half its limit, as statsmodels does.
+- `table.add_predicted_column effects=` (1): explain()'s GEE with within_groups="alike" (statsmodels GEE with an exchangeable working correlation), its fitted values; show="residuals" gives resid_response.
+- `table.compare_models effects=` (1): the generalised score test of the smaller GEE against the bigger (statsmodels GEE.compare_score_test()); GEE has no likelihood, so there is no AIC or BIC.
 
 ## Datasets
 
@@ -63194,3 +63661,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [Wyndor Glass linear program](https://www.mheducation.com/) | the Wyndor Glass Co. product mix: largest 3 x1 + 5 x2 with x1 <= 4, 2 x2 <= 12, 3 x1 + 2 x2 <= 18; the answer x1 = 2, x2 = 6, profit 36, shadow prices 0, 1.5 and 1 | Hillier, F. S. & Lieberman, G. J. Introduction to Operations Research (10th ed., 2015), sections 3.1 and 4.7, McGraw-Hill. | No data: a published worked example (facts); only the numbers printed there are quoted, nothing is stored. |
 | [LifeCycleSavings (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LifeCycleSavings.html) | savings ratio, population under 15 and over 75, income and its growth in 50 countries, 1960-1970 | Belsley, D. A., Kuh, E. & Welsch, R. E. (1980). Regression Diagnostics. Wiley; the data of R's cancor() help example (datasets::LifeCycleSavings). | Published 1980 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
 | [InsectSprays (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/InsectSprays.html) | the counts of insects in 72 agricultural experimental units treated with six insecticides | Beall, G. (1942). The transformation of data from entomological field experiments. Biometrika 32, 243-262; R's datasets::InsectSprays. | Published 1942 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
+| [EPA manganese (EnvStats)](https://cran.r-project.org/package=EnvStats) | manganese (ppb) in 25 groundwater samples from five wells, 5 of them below the detection limit (the limit given as the value) | USEPA (2009). Statistical Analysis of Groundwater Monitoring Data at RCRA Facilities, Unified Guidance, EPA 530/R-09-007, Example 15-1; shipped with the R package EnvStats (Millard 2013, EnvStats: An R Package for Environmental Statistics, Springer) as EPA.09.Ex.15.1.manganese.df. | Published by the US EPA (a US government work); EnvStats' copy is GPL (>= 3). Not stored here: read from EnvStats, so it needs R. |
+| [ohio (geepack)](https://doi.org/10.18637/jss.v015.i02) | wheeze (yes or no) of 537 children at ages 7, 8, 9 and 10, and whether the mother smoked (2148 rows) | Ware, J. H., Dockery, D. W., Spiro, A., Speizer, F. E. & Ferris, B. G. (1984). Passive smoking, gas cooking and respiratory health of children living in six cities. American Review of Respiratory Disease 129, 366-374. Shipped with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)). | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
+| [Oats (nlme)](https://cran.r-project.org/package=nlme) | yield of oats in a split-plot trial: 6 blocks, 3 varieties (whole plots) inside each block, 4 levels of nitrogen inside each plot (72 rows) | Yates, F. (1935). Complex experiments. Journal of the Royal Statistical Society Supplement 2, 181-247. Shipped with the R package nlme (Pinheiro & Bates 2000, Mixed-Effects Models in S and S-PLUS, Springer). | GPL (>= 2) (nlme). Not stored here: read from nlme, so it needs R. |
+| [koch (geepack)](https://doi.org/10.18637/jss.v015.i02) | an ordered outcome (1 to 3) of 72 patients on days 3, 7, 10 and 14, with their treatment (288 rows) | Koch, G. G. et al., as published with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)), the example of geepack::ordgee. | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |

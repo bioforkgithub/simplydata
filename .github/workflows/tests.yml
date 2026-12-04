@@ -35,7 +35,8 @@ jobs:
         "WeightIt", "MatchIt", "cobalt", "miceadds", "epitools",
         "agricolae", "blockrand", "survey", "BayesFactor",
         "AER", "alr4", "HH", "mediation", "gsignal", "control", "pracma",
-        "signal", "nleqslv", "cubature", "lpSolve"
+        "signal", "nleqslv", "cubature", "lpSolve",
+        "fitdistrplus", "statmod", "VGAM"
       R_HEAVY_PACKAGES: >-
         "rstanarm", "rstan", "posterior"
     strategy:
