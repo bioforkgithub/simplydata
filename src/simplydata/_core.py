@@ -46,8 +46,9 @@ PHASES = {
 # was drawn, with a raw error at save() (chain sweep 2026-11-30, cause 8). The check is at the word instead.
 FLAT_ONLY = {
     "3d": frozenset({"shade_between_x", "shade_between_y", "draw_rectangle", "add_second_y", "add_third_y",
-                     "draw_line_at_x labelled", "draw_line_at_y labelled", "draw_circle"}),
-    "polar": frozenset({"draw_line_with_slope", "add_second_y", "add_third_y", "use_log_scale_x", "make_square"}),
+                     "draw_line_at_x labelled", "draw_line_at_y labelled", "draw_circle", "shade_where"}),
+    "polar": frozenset({"draw_line_with_slope", "add_second_y", "add_third_y", "use_log_scale_x", "make_square",
+                        "shade_where"}),
 }
 _NOT_FLAT = {"3d": "3D charts", "polar": "round (polar) charts"}
 

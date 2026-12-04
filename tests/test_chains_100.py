@@ -182,3 +182,11 @@ def test_a_circle_on_a_3d_chart_and_a_line_fit_on_3d_bars_stop_at_the_word(fast)
         sdata.chart(weather).fit_line().draw_bars_3d(x="month", y="city", z="rain")  # before: at save
     with pytest.raises(SimplydataError, match=r"the last chart type is draw_sticks"):
         sdata.chart(weather).fit_dose_response().draw_sticks(x="month_number", y="rain", colour="city")
+
+
+@pytest.mark.parametrize("fast", ENGINES)
+def test_shade_where_on_a_round_chart_stops_at_the_word(fast):
+    weather = example("weather", fast=fast)
+    with pytest.raises(SimplydataError, match=r"^\.shade_where\(\) works on flat charts"):  # before: at save
+        sdata.chart(weather).draw_polar(angle="wind_direction", distance="wind_speed", colour="city").shade_where(
+            "rain > 5")

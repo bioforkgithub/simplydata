@@ -43,7 +43,8 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
   100)` they stop and give `chart.put_ticks_y(50, 100).use_log_scale_y()` (it was a raw ValueError at `save()`). A
   log scale and a heatmap (whose rows and columns are groups) stop at whichever word comes second and point to
   `chart.use_colour_scale(log_scale=True)` (it was a raw error at `save()`).
-- `draw_circle` on a 3D chart stops as the other flat-only words do (it was a raw AttributeError at `save()`).
+- `draw_circle` on a 3D chart, and `shade_where` on a 3D or round (polar) chart, stop as the other flat-only words do
+  (`draw_circle` was a raw AttributeError at `save()`).
   `fit_line` and the other words of one kind of layer stop at the drawing word after them when it is
   `draw_bars_3d`, `draw_sticks` or `draw_spectrum_over_time`, as for `draw_bars`.
 
