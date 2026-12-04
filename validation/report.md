@@ -1,16 +1,16 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-03. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-04. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50341 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50352 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1020-azure (x86_64) |
+| system | Linux 7.0.0-1018-aws (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.2.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528245791132 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.74873594555176 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774163014235 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192959868603 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877458061958 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215600242272 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208809441735 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549688544063 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.54324672806377 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528172896629 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735416807944 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773868609655 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919311335519 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877340942255 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215933753924 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208478860964 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549652091438 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246745796696 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -11004,6 +11004,16 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 | in_3d numbers | matplotlib Axes3D.set_zscale("symlog") + scatter | 579 | 579 | relative 1e-09 | pass |
 | in_3d total | matplotlib Axes3D.set_zscale("symlog") + scatter | 458865.219273483 | 458865.219273483 | relative 1e-09 | pass |
 | z on a log scale straight near 0 | matplotlib Axes3D.set_zscale("symlog") + scatter | 1 | 1 | relative 1e-09 | pass |
+
+### `use_scale_z`
+
+**Seatbelts: rear-seat casualties on an asinh scale** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| in_3d numbers | matplotlib scatter + Axes3D.set_zscale("asinh") | 579 | 579 | relative 1e-09 | pass |
+| in_3d total | matplotlib scatter + Axes3D.set_zscale("asinh") | 458830 | 458830 | relative 1e-09 | pass |
+| z on an asinh scale | matplotlib scatter + Axes3D.set_zscale("asinh") | 1 | 1 | relative 1e-09 | pass |
 
 ### `draw_surface colour=`
 
@@ -55643,6 +55653,16 @@ Note: The sign of a component is arbitrary, so the weight is compared without it
 | hp | pandas iloc[2] | 93 | 93 | exact | pass |
 | hp | R | 93 | 93 | exact | pass |
 
+### `table.get_cell_where`
+
+**the horsepower of the Datsun 710 in mtcars, found by its name** (published; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| hp | Henderson & Velleman (1981) | 93 | 93 | within 0 (printed rounding) | pass |
+| hp | pandas loc[...].item() | 93 | 93 | exact | pass |
+| hp | R | 93 | 93 | exact | pass |
+
 ### `table.remove_columns`
 
 **mtcars without the car names** (real data; data: mtcars)
@@ -60230,6 +60250,10 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.get_cell_at` | Polars | pandas | value | relative 0 | pass |
 | `table.get_cell_at` | pandas | polars | value | relative 0 | pass |
 | `table.get_cell_at` | Polars | polars | value | relative 0 | pass |
+| `table.get_cell_where` | pandas | pandas | value | relative 0 | pass |
+| `table.get_cell_where` | Polars | pandas | value | relative 0 | pass |
+| `table.get_cell_where` | pandas | polars | value | relative 0 | pass |
+| `table.get_cell_where` | Polars | polars | value | relative 0 | pass |
 | `table.remove_columns` | pandas | pandas | table | relative 1e-09 | pass |
 | `table.remove_columns` | Polars | pandas | table | relative 1e-09 | pass |
 | `table.remove_columns` | pandas | polars | table | relative 1e-09 | pass |
@@ -62060,6 +62084,7 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `draw_flow_arrows_3d` | matplotlib | pandas | chart | relative 1e-09 | pass |
 | `use_log_scale_z` | matplotlib | pandas | chart | relative 1e-09 | pass |
 | `use_log_scale_z through_zero=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `use_scale_z` | matplotlib | pandas | chart | relative 1e-09 | pass |
 | `draw_triangles_between_points` | matplotlib | pandas | chart | relative 1e-09 | pass |
 | `draw_triangles_between_points triangles_from=` | matplotlib | pandas | chart | relative 1e-09 | pass |
 | `draw_triangles_between_points colour=` | matplotlib | pandas | chart | relative 1e-09 | pass |
@@ -62421,6 +62446,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.get_row` (1): rows count from 0, as in Python, so row 44 is Python's position 44 (the 45th row).
 - `table.get_row` (2): an empty cell becomes None, on both engines (pandas gives nan, Polars None); row 44 has no sales.
 - `table.get_cell_at` (1): rows count from 0, as in Python, so row 2 is Python's position 2 (the third row).
+- `table.get_cell_where` (1): exactly one row must meet the condition, as pandas .item() asks; none or several stop with a plain message that gives the code for all of them, keep_rows_where(...).get_column(...).
 - `table.keep_columns_by_position` (1): columns count from 0 at the left, as in Python, and both ends are kept, so columns 0 to 2 are Python's 0:3.
 - `table.remove_columns_by_position` (1): columns count from 0 at the left, as in Python, and both ends are removed, so columns 1 to 2 are Python's 1:3.
 - `table.remove_rows_where` (1): a row whose cell is empty is never removed by a comparison: the 10 rows without sales stay. In pandas an empty cell is never below 300; in Polars the comparison gives null, which is made False first (without it Polars' filter would drop those rows too).

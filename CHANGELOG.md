@@ -48,6 +48,26 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
   `fit_line` and the other words of one kind of layer stop at the drawing word after them when it is
   `draw_bars_3d`, `draw_sticks`, `draw_spectrum_over_time` or `draw_flow_arrows`, as for `draw_bars`.
 
+### Fixed: small fixes left over from the statsmodels work (2026-12-04)
+
+Tests: tests/test_statsmodels_small_fixes.py and tests/test_numbers_batch4.py.
+
+- `explain(outcome="groups", matched_by=)` on matched sets too small for statsmodels ConditionalMNLogit to give
+  standard errors stops with a plain sentence (how many sets, how big the largest, and what to do) instead of
+  statsmodels' raw "need covariance of parameters" error. It is still a ValueError. Whenever statsmodels can give
+  the standard errors, the results are its own, as before.
+- `compare_average_to(test_method="z", sides=1)`: the open end of the one-sided interval is now inf (or -inf), as R
+  t.test() and statsmodels' own one-sided intervals give it, instead of NaN (R BSDA::z.test() leaves it NA); the
+  sentence says "at least ..." or "at most ...".
+- The test of the advice when a sum runs out of time no longer depends on the speed of the computer: the time is up
+  for certain at the sum's own first SymPy call, and the whole message is checked.
+- The 74 "convention" entries of how simplydata chooses (statsmodels batches 1 to 7) now cite the statsmodels (or R
+  forecast, mgcv, SciPy) documentation page of the function they run, and the original paper or book where the
+  method has one (Engle & Granger, Zivot & Andrews, Harvey & Collier, Diebold & Mariano, Newey & West and others);
+  each DOI was checked in Crossref.
+- `get_cell_where` and `use_scale_z` have their "same underneath" entries (pandas loc[...].item() and Polars
+  filter().item(); matplotlib Axes3D.set_zscale), as their siblings get_cell_at and use_scale_x/y.
+
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 
 Tests: tests/test_pilot_fixes.py.
