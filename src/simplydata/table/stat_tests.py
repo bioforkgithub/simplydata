@@ -2922,6 +2922,12 @@ class StatTestWords:
                        x=values, mu=value, s=float(sd), side=side, lv=level / 100)
         z, p = float(np.asarray(found["z"])[0]), float(np.asarray(found["p"])[0])
         low, high = (float(v) for v in np.asarray(found["ci"], dtype=float))
+        # one-sided: BSDA leaves the open end NA; it is unbounded, +inf or -inf, as R t.test() and statsmodels'
+        # one-sided intervals (weightstats _zconfint_generic) give it
+        if alt == "greater":
+            high = math.inf
+        elif alt == "less":
+            low = -math.inf
         mean = float(values.mean())
         diff = mean - value
         print(f'The average "{column}" is {_num(mean)}, which is {_num(abs(diff))} {"higher" if diff > 0 else "lower"} '

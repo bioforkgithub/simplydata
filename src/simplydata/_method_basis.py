@@ -4237,6 +4237,12 @@ BASIS["table.get_cell_at"] = _b(
     "Rows counted from 0, as in Python, the column by name; an empty cell gives None with a note.",
     "row=\"last\".",
     "Data handling: Python, NumPy and pandas count from 0; one counting rule for simplydata and the Python around it avoids off-by-one errors where they meet (owner's decision, 2026-12-01).", (), "P5", "", "convention")
+BASIS["table.get_cell_where"] = _b(
+    "Exactly one row must meet the condition; an empty cell gives None with a note.",
+    "keep_rows_where(...).get_column(...) for all the rows that meet it.",
+    "Data handling: pandas .item() and Polars .item() ask for exactly one value, so a condition that picks no row "
+    "or several rows stops with the count instead of silently taking the first one.", (), "P5",
+    "No row or several rows stop with a sentence that gives the code for all of them.", "convention")
 BASIS["table.keep_columns_by_position"] = _b(
     "Columns counted from 0 at the left, as in Python; a run keeps both ends.",
     "\"last\", step=, a list of positions.",
@@ -7484,7 +7490,7 @@ BASIS['table.compare_shape_to test_method="anderson-darling"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("stephens1974", "sm_normal_ad"), "P3", "", "convention")
 BASIS['table.add_adjusted_p_value_column test_method="two-stage"'] = _b(
     "the two-stage false discovery rate of Benjamini, Krieger and Yekutieli at 0.05 (statsmodels "
     'fdrcorrection_twostage(method="bky")); R p.adjust() has no two-stage method.',
@@ -7492,14 +7498,14 @@ BASIS['table.add_adjusted_p_value_column test_method="two-stage"'] = _b(
     "values and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("benjamini2006", "sm_fdr_twostage"), "P3", "", "convention")
 BASIS['table.find_correlation_between test_method="normal scores"'] = _b(
     "rows with an empty cell in either column are left out first, as for the other correlations.",
     'Leave out the option for the word\'s usual method; sdata.help("find_correlation_between") lists the other values '
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("boudt2012", "sm_corr_normal_scores"), "P3", "", "convention")
 BASIS["table.add_previous_value_column rows_back="] = _b(
     "one column for each number in rows_back=, named back_1, back_2 ..., the same as one call for each; statsmodels "
     "lagmat gives the same values as one grid, with 0 where simplydata leaves a cell empty.",
@@ -7507,7 +7513,7 @@ BASIS["table.add_previous_value_column rows_back="] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("sm_lagmat",), "P3", "", "convention")
 BASIS['table.compare_shapes_of test_method="runs"'] = _b(
     "with tied values across the groups statsmodels runstest_2samp tries both orders of the ties and keeps the larger "
     "p-value; simplydata says so in a sentence instead of statsmodels' printed note.",
@@ -7515,7 +7521,7 @@ BASIS['table.compare_shapes_of test_method="runs"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("wald1940", "sm_runstest_2samp"), "P3", "", "convention")
 BASIS['table.compare_each_pair_of based_on="percents" against='] = _b(
     "the against= group first, the others in sorted order: one row for each against the control. chi-square tests of "
     "each pair without continuity correction, adjusted by Holm's method (statsmodels "
@@ -7524,7 +7530,7 @@ BASIS['table.compare_each_pair_of based_on="percents" against='] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("holm1979", "sm_pairscontrol"), "P3", "", "convention")
 BASIS["table.check_steady_over_time a list of columns"] = _b(
     "the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a constant "
     '(statsmodels coint(trend="c")); around="straight line" adds a trend (trend="ct").',
@@ -7532,7 +7538,7 @@ BASIS["table.check_steady_over_time a list of columns"] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("engle1987", "mackinnon1996", "sm_coint"), "P3", "", "convention")
 BASIS["table.find_correlation_between two lists"] = _b(
     "rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels "
     "CanCorr.corr_test() (as R cancor() for the correlations).",
@@ -7540,21 +7546,21 @@ BASIS["table.find_correlation_between two lists"] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("hotelling1936", "sm_cancorr"), "P3", "", "convention")
 BASIS["table.explain a list of columns"] = _b(
     "one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each "
     'using= column (mv_test(), as R anova(test = "Pillai")).',
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("pillai1955", "sm_mv_test"), "P3", "", "convention")
 BASIS["table.explain split_gap_between="] = _b(
     "the two-fold Oaxaca-Blinder split with the pooled model as the reference (statsmodels OaxacaBlinder.two_fold()): "
     "the gap, the part the using= columns explain and the part they do not.",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("oaxaca1973", "blinder1973", "sm_oaxaca"), "P3", "", "convention")
 BASIS["table.compare_forecasts_for two methods"] = _b(
     "the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step ahead (R "
     "forecast::dm.test() defaults).",
@@ -7562,14 +7568,14 @@ BASIS["table.compare_forecasts_for two methods"] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("diebold1995", "harvey1997", "r_dm_test"), "P3", "", "convention")
 BASIS["table.explain repeats_every="] = _b(
     "a cyclic cubic spline whose ends are one cycle apart, starting half the smallest gap before the first value "
     "(knots 0.5 and 12.5 for months 1 to 12), fitted by REML.",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("wood2011", "r_mgcv_cc"), "P3", "", "convention")
 BASIS["table.compare_counts_to expected=a fitted distribution"] = _b(
     "one cell for each value that turns up, the first and the last holding the tails. one degree of freedom less for "
     "each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).",
@@ -7577,7 +7583,7 @@ BASIS["table.compare_counts_to expected=a fitted distribution"] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("delignette2015", "scipy_chisquare"), "P3", "", "convention")
 BASIS["table.check_model_of sorted_by="] = _b(
     "with sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with "
     "rows_back= lags (statsmodels acorr_breusch_godfrey, as R lmtest::bgtest()), acorr_lm, ARCH, OLS-CUSUM and "
@@ -7586,7 +7592,7 @@ BASIS["table.check_model_of sorted_by="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("breusch1978", "godfrey1978", "engle1982", "ploberger1992", "hansen1992", "sm_bg"), "P3", "", "convention")
 BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)'] = _b(
     "statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R "
     "lmtest::raintest(center =) gives the same), Goldfeld-Quandt splits at the middle and Harvey-Collier starts its "
@@ -7595,7 +7601,7 @@ BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Col
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("utts1982", "goldfeld1965", "harvey1977", "sm_rainbow", "sm_harvey_collier"), "P3", "", "convention")
 BASIS['table.explain robust_errors="in time order"'] = _b(
     "Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it. Newey-West errors with Bartlett "
     'weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust '
@@ -7603,20 +7609,20 @@ BASIS['table.explain robust_errors="in time order"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("neweywest1987", "sm_cov_hac"), "P3", "", "convention")
 BASIS['table.explain robust_errors=["a", "b"]'] = _b(
     'two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" '
     "with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("cameron2011", "sm_cov_cluster_2groups"), "P3", "", "convention")
 BASIS['table.explain robust_errors=["a", "in time order"]'] = _b(
     'Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel").',
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("neweywest1987", "sm_cov_nw_panel"), "P3", "", "convention")
 BASIS['table.compare_models test_method="j"'] = _b(
     "Davidson and MacKinnon's J test both ways; the row compared asks whether the against= model adds to the using= "
     "model (statsmodels compare_j, as R lmtest::jtest()).",
@@ -7624,7 +7630,7 @@ BASIS['table.compare_models test_method="j"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("davidson1981", "sm_compare_j"), "P3", "", "convention")
 BASIS['table.compare_models test_method="cox"'] = _b(
     'Cox\'s test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method="combined model" is the '
     "encompassing test (compare_encompassing, as R lmtest::encomptest()).",
@@ -7632,41 +7638,41 @@ BASIS['table.compare_models test_method="cox"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("pesaran1974", "mizon1986", "sm_compare_cox"), "P3", "", "convention")
 BASIS['table.forecast trend="automatic", season="automatic"'] = _b(
     'R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ".',
     'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("hyndman2008", "hyndman2008auto", "r_ets"), "P3", "", "convention")
 BASIS['table.forecast test_method="season removed first"'] = _b(
     "STL with s.window = 7 takes the season out, ets chooses the form for what is left, and the season is put back (R "
     "forecast::stlf()).",
     'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("cleveland1990", "r_stlf"), "P3", "", "convention")
 BASIS["table.forecast using="] = _b(
     "ARIMA with the using= columns as regressors, fitted by maximum likelihood (R forecast::Arima(xreg =, method = "
     '"ML")), as statsmodels SARIMAX(exog=).',
     'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("durbin2012", "r_arima", "sm_sarimax"), "P3", "", "convention")
 BASIS["table.forecast a list of columns"] = _b(
     "a vector autoregression with a constant and rows_back= past values of every column (statsmodels "
     "VAR(...).fit(2)).",
     'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("lutkepohl2005", "sm_var"), "P3", "", "convention")
 BASIS['table.forecast show="what helps predict"'] = _b(
     'the F test of the Granger test with rows_back= lags (statsmodels grangercausalitytests, "ssr_ftest", as R '
     "lmtest::grangertest()).",
     'Leave out the option for the word\'s usual method; sdata.help("forecast") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("granger1969", "sm_granger"), "P3", "", "convention")
 BASIS['table.check_steady_over_time test_method="one break"'] = _b(
     'the Zivot-Andrews test with one break in the level (statsmodels zivot_andrews(regression="c"); around="straight '
     'line" is "ct"), the rows back by AIC.',
@@ -7674,7 +7680,7 @@ BASIS['table.check_steady_over_time test_method="one break"'] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("zivot1992", "sm_zivot_andrews"), "P3", "", "convention")
 BASIS['table.check_steady_over_time test_method="range", "leybourne"'] = _b(
     'the Leybourne-McCabe test of a steady series around a level (statsmodels leybourne(regression="c")); '
     'test_method="range" is statsmodels range_unit_root_test.',
@@ -7682,21 +7688,21 @@ BASIS['table.check_steady_over_time test_method="range", "leybourne"'] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("leybourne1994", "aparicio2006", "sm_leybourne", "sm_range_unit_root"), "P3", "", "convention")
 BASIS["table.explain sorted_by=, rows_back="] = _b(
     "an autoregressive distributed lag model with rows_back= past values of the column and of each using= column, and "
     'a constant (statsmodels ARDL); rows_back="automatic" chooses them by AIC (ardl_select_order).',
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("pesaran1999", "sm_ardl"), "P3", "", "convention")
 BASIS['table.explain show="long run"'] = _b(
     "the error-correction form of the ARDL model and its long-run relation (statsmodels UECM.from_ardl, ci_params), "
     "with the bounds test of case 3 (bounds_test(case=3)).",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("pesaran2001", "sm_bounds_test"), "P3", "", "convention")
 BASIS['table.add_rolling_column show="slope"'] = _b(
     "the least-squares slope in each window of 50 rows, empty until the window is full (statsmodels RollingOLS; "
     "weight_of_each_row= RollingWLS).",
@@ -7704,7 +7710,7 @@ BASIS['table.add_rolling_column show="slope"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("sm_rolling_ols",), "P3", "", "convention")
 BASIS['table.add_running_column show="slope"'] = _b(
     "the least-squares slope of the rows so far (statsmodels RecursiveLS), empty for the first rows that cannot give "
     "one.",
@@ -7712,7 +7718,7 @@ BASIS['table.add_running_column show="slope"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("durbin2012", "sm_recursive_ls"), "P3", "", "convention")
 BASIS['table.explain outcome="positive numbers or zero"'] = _b(
     "the Tweedie family with spread_power=1.5 and a log link (as R statmod::tweedie(var.power = 1.5, link.power = "
     "0)); spread_power= sets the power. the dispersion from the Pearson chi-square and t-based p-values, as R "
@@ -7720,27 +7726,27 @@ BASIS['table.explain outcome="positive numbers or zero"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("jorgensen1987", "dunn2005", "sm_tweedie"), "P3", "", "convention")
 BASIS['table.explain outcome="positive numbers with a long tail"'] = _b(
     "the inverse Gaussian family with a log link, so effects multiply the average (R glm(family = "
     'inverse.gaussian(link = "log"))); link="inverse squared" is the family\'s canonical link.',
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("mccullagh1989", "sm_inverse_gaussian"), "P3", "", "convention")
 BASIS['table.explain link="cauchit"'] = _b(
     'the Cauchy link (statsmodels links.Cauchy(), as R binomial(link = "cauchit")).',
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("sm_link_cauchy",), "P3", "", "convention")
 BASIS['table.explain link="log-log"'] = _b(
     "the log-log link, -log(-log(p)) (statsmodels links.LogLog(); R has no log-log link of its own, so R checks it as "
     "glm on 1 - y with the cloglog link).",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("sm_link_loglog",), "P3", "", "convention")
 BASIS['table.explain outcome="counts with any spread"'] = _b(
     "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
     'fit(method="bfgs"), then fit(method="newton")). generalised Poisson with p=1 (GP-1, as R VGAM genpoisson1), for '
@@ -7748,7 +7754,7 @@ BASIS['table.explain outcome="counts with any spread"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("consul1973", "famoye1993", "sm_generalized_poisson"), "P3", "", "convention")
 BASIS["table.explain spread_power="] = _b(
     "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
     'fit(method="bfgs"), then fit(method="newton")). NB1, the spread growing in step with the average (statsmodels '
@@ -7756,7 +7762,7 @@ BASIS["table.explain spread_power="] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("cameron1986", "greene2008", "sm_negbin_p"), "P3", "", "convention")
 BASIS['table.explain outcome="counts above zero"'] = _b(
     "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
     'fit(method="bfgs"), then fit(method="newton")). zero-truncated Poisson, for counts that cannot be 0 (statsmodels '
@@ -7764,7 +7770,7 @@ BASIS['table.explain outcome="counts above zero"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("grogger1991", "sm_trunc_poisson"), "P3", "", "convention")
 BASIS['table.explain outcome="counts above zero that vary a lot"'] = _b(
     "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
     'fit(method="bfgs"), then fit(method="newton")). zero-truncated negative binomial (statsmodels '
@@ -7772,7 +7778,7 @@ BASIS['table.explain outcome="counts above zero that vary a lot"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("grogger1991", "sm_trunc_negbin"), "P3", "", "convention")
 BASIS['table.explain outcome="counts with many zeros and any spread"'] = _b(
     "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
     'fit(method="bfgs"), then fit(method="newton")). zero-inflated generalised Poisson with p=1 and a logistic zero '
@@ -7781,14 +7787,14 @@ BASIS['table.explain outcome="counts with many zeros and any spread"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("famoye2006", "lambert1992", "sm_zigp"), "P3", "", "convention")
 BASIS['table.explain matched_by= with outcome="counts"'] = _b(
     "conditional Poisson regression, each county compared only with itself (statsmodels ConditionalPoisson, Newton's "
     "method; the same effects as R glm(family = poisson) with one level per county).",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("hausman1984", "sm_conditional_poisson"), "P3", "", "convention")
 BASIS["table.find_correlation_between giving_outliers_less_weight="] = _b(
     "the minimum covariance determinant estimate with statsmodels' defaults (statsmodels "
     "robust.covariance.CovDetMCD().fit(None), the shape of R robustbase::covMcd()).",
@@ -7796,7 +7802,7 @@ BASIS["table.find_correlation_between giving_outliers_less_weight="] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("rousseeuw1984", "hubert2012", "sm_cov_det_mcd"), "P3", "", "convention")
 BASIS['table.find_correlation_between giving_outliers_less_weight="MM"'] = _b(
     'the MM-estimate of the covariance with statsmodels\' defaults (statsmodels robust.covariance.CovDetMM); "S" is '
     'CovDetS and "M" CovM.',
@@ -7804,20 +7810,20 @@ BASIS['table.find_correlation_between giving_outliers_less_weight="MM"'] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("hubert2015", "tatsuoka2000", "sm_cov_det_mm"), "P3", "", "convention")
 BASIS['table.explain giving_outliers_less_weight="MM"'] = _b(
     "the MM-estimator with statsmodels' defaults, an S-estimate to start then Tukey's biweight at 95 % efficiency "
     "(statsmodels RLMDetSMM, the method of R robustbase::lmrob()).",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("yohai1987", "sm_rlm_det_smm"), "P3", "", "convention")
 BASIS['table.explain giving_outliers_less_weight="S"'] = _b(
     "the S-estimator with half the rows plus one in each start (statsmodels RLMDetS().fit(h=)).",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("rousseeuwyohai1984", "salibian2006", "sm_rlm_det_s"), "P3", "", "convention")
 BASIS['table.find_summary_of show="huber scale"'] = _b(
     "Huber's proposal 2 for the location and the scale together (statsmodels robust.scale.huber, as R "
     "MASS::hubers()).",
@@ -7825,7 +7831,7 @@ BASIS['table.find_summary_of show="huber scale"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("huber1964", "venables2002", "sm_huber_scale"), "P3", "", "convention")
 BASIS["table.fit_distribution_to a list of columns"] = _b(
     'normal-reference bandwidths, one for each column (statsmodels KDEMultivariate(bw="normal_reference")); '
     "smoothness= gives them.",
@@ -7833,14 +7839,14 @@ BASIS["table.fit_distribution_to a list of columns"] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("silverman1986", "sm_kde_multivariate"), "P3", "", "convention")
 BASIS["table.fit_distribution_to given="] = _b(
     "the conditional kernel density with normal-reference bandwidths (statsmodels KDEMultivariateConditional).",
     'Leave out the option for the word\'s usual method; sdata.help("fit_distribution_to") lists the other values and '
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("hall2004", "sm_kde_conditional"), "P3", "", "convention")
 BASIS['table.fit_distribution_to window_shape="gamma"'] = _b(
     "Chen's gamma kernel with the bandwidth smoothness= (statsmodels pdf_kernel_asym and cdf_kernel_asym, "
     'kernel_type="gamma"), so no density falls below 0.',
@@ -7848,7 +7854,7 @@ BASIS['table.fit_distribution_to window_shape="gamma"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("chen2000", "sm_kernel_asym"), "P3", "", "convention")
 BASIS['table.add_smoothed_column test_method="kernel"'] = _b(
     "local linear kernel regression with the bandwidth by least-squares cross-validation, statsmodels KernelReg's "
     "defaults.",
@@ -7856,7 +7862,7 @@ BASIS['table.add_smoothed_column test_method="kernel"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("racine2004", "sm_kernel_reg"), "P3", "", "convention")
 BASIS['table.compare_spreads_of against="no links"'] = _b(
     "the likelihood-ratio test of a diagonal covariance matrix (statsmodels test_cov_diagonal, as R "
     "psych::cortest.bartlett()).",
@@ -7864,7 +7870,7 @@ BASIS['table.compare_spreads_of against="no links"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("rencher2012", "sm_test_cov_diagonal"), "P3", "", "convention")
 BASIS['table.compare_spreads_of against="same spread and no links"'] = _b(
     "the test of a spherical covariance matrix (statsmodels test_cov_spherical; the statistic of R mauchly.test(), "
     "whose p-value adds Box's second-order term).",
@@ -7872,7 +7878,7 @@ BASIS['table.compare_spreads_of against="same spread and no links"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("mauchly1940", "bartlett1954", "sm_test_cov_spherical"), "P3", "", "convention")
 BASIS["table.compare_spreads_of against= a list of lists"] = _b(
     "the columns put in the order of the blocks, then the test of a block-diagonal covariance matrix (statsmodels "
     "test_cov_blockdiagonal); a grid is test_cov.",
@@ -7880,7 +7886,7 @@ BASIS["table.compare_spreads_of against= a list of lists"] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("rencher2012", "sm_test_cov_blockdiagonal"), "P3", "", "convention")
 BASIS["table.compare_average_to a list of columns"] = _b(
     "Hotelling's test of several averages at once (statsmodels test_mvmean, as R DescTools::HotellingsT2Test()). the "
     "interval of each average on its own (statsmodels confint_mvmean, as R t.test()); interval= sets their level.",
@@ -7888,7 +7894,7 @@ BASIS["table.compare_average_to a list of columns"] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("hotelling1931", "sm_test_mvmean"), "P3", "", "convention")
 BASIS["table.compare_percent_to same_within="] = _b(
     "two one-sided exact binomial tests at percent= minus and plus same_within= (statsmodels binom_tost), with the 90 "
     "% exact interval that goes with them.",
@@ -7896,7 +7902,7 @@ BASIS["table.compare_percent_to same_within="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("schuirmann1987", "sm_binom_tost"), "P3", "", "convention")
 BASIS['table.compare_percent_to same_within= with p_value_by="formula"'] = _b(
     'two one-sided z-tests with the variance at each margin (statsmodels proportions_ztost(prop_var="limits")), with '
     "the 90 % Wilson interval.",
@@ -7904,7 +7910,7 @@ BASIS['table.compare_percent_to same_within= with p_value_by="formula"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("schuirmann1987", "sm_proportions_ztost"), "P3", "", "convention")
 BASIS['table.compare_percent_to p_value_by="formula"'] = _b(
     "the z-test with the variance at the percent tested (statsmodels proportions_ztest(prop_var=0.5), as R "
     "prop.test(correct = FALSE)); statsmodels' own default takes it at the data's percent.",
@@ -7912,7 +7918,7 @@ BASIS['table.compare_percent_to p_value_by="formula"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("sm_proportions_ztest",), "P3", "", "convention")
 BASIS["table.compare_averages_of same_within= (3 groups)"] = _b(
     "Wellek's equivalence test of 3 or more averages, the margin in standard deviations, with Welch's ANOVA "
     '(statsmodels equivalence_oneway(use_var="unequal", margin_type="wellek")); test_method="anova" uses equal '
@@ -7921,7 +7927,7 @@ BASIS["table.compare_averages_of same_within= (3 groups)"] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("wellek2010", "sm_equivalence_oneway"), "P3", "", "convention")
 BASIS["table.compare_spreads_of same_within="] = _b(
     "the equivalence test of the spreads, the margin given as Wellek's psi and turned into Cohen's f squared "
     "(statsmodels equivalence_scale_oneway with wellek_to_f2).",
@@ -7929,7 +7935,7 @@ BASIS["table.compare_spreads_of same_within="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("wellek2010", "sm_equivalence_scale_oneway"), "P3", "", "convention")
 BASIS['sdata.find_how_many_needed for_test="compare_percent_to"'] = _b(
     "statsmodels has no solver for this power, so the number is the first whole number whose power (statsmodels "
     'power_binom_tost) reaches power=; test_method="z" uses power_ztost_prop.',
@@ -7937,7 +7943,7 @@ BASIS['sdata.find_how_many_needed for_test="compare_percent_to"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("sm_power_binom_tost",), "P3", "", "convention")
 BASIS["sdata.find_how_many_needed rates="] = _b(
     "the power of the test of the ratio of two rates (statsmodels power_poisson_ratio_2indep), and the first whole "
     "number whose power reaches power=.",
@@ -7945,7 +7951,7 @@ BASIS["sdata.find_how_many_needed rates="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("zhu2017", "sm_power_poisson_ratio"), "P3", "", "convention")
 BASIS["sdata.find_how_many_needed extra_spread="] = _b(
     "negative binomial counts with the dispersion extra_spread= (statsmodels power_negbin_ratio_2indep), and the "
     "first whole number whose power reaches power=.",
@@ -7953,7 +7959,7 @@ BASIS["sdata.find_how_many_needed extra_spread="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("zhu2014", "sm_power_negbin_ratio"), "P3", "", "convention")
 BASIS["sdata.find_chance_of_finding same_within= (3 groups)"] = _b(
     "the power of Wellek's equivalence test of several averages, all the values together (statsmodels "
     'power_equivalence_oneway(margin_type="wellek")); effect_size= is Cohen\'s f of the true differences, 0 by '
@@ -7962,7 +7968,7 @@ BASIS["sdata.find_chance_of_finding same_within= (3 groups)"] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("wellek2010", "sm_power_equivalence_oneway"), "P3", "", "convention")
 BASIS['sdata.find_how_many_needed test_method="cohen\'s h"'] = _b(
     "Cohen's h, the difference of the two percents on the arcsine scale, and the normal (z) power (statsmodels "
     "NormalIndPower, as R pwr::pwr.2p.test()).",
@@ -7970,7 +7976,7 @@ BASIS['sdata.find_how_many_needed test_method="cohen\'s h"'] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("cohen1988", "sm_normal_ind_power"), "P3", "", "convention")
 BASIS['sdata.find_chance_of_finding test_method="z"'] = _b(
     "the power of the z-test with a known spread (statsmodels NormalIndPower, as R pwr.norm.test()); one sample and "
     "before and after use ratio=0.",
@@ -7978,14 +7984,14 @@ BASIS['sdata.find_chance_of_finding test_method="z"'] = _b(
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("cohen1988", "sm_normal_ind_power"), "P3", "", "convention")
 BASIS['table.explain robust_errors= with link="cauchit"'] = _b(
     'the HC0 sandwich of statsmodels GLM (fit(cov_type="HC0")); a column gives cluster-robust errors; HC1 to HC3 name '
     "the parent's limit.",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("white1980", "sm_glm_fit"), "P3", "", "convention")
 BASIS['table.explain within_groups="each pair its own"'] = _b(
     "each pair of positions in a group its own correlation, the position of each row in its group in table order "
     "(statsmodels cov_struct=Unstructured() with time=). robust (sandwich) standard errors and the scale without a "
@@ -7993,21 +7999,21 @@ BASIS['table.explain within_groups="each pair its own"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("liang1986", "sm_unstructured"), "P3", "", "convention")
 BASIS['table.explain within_groups="by gap in time"'] = _b(
     "one correlation for each gap between rows of a group, up to rows_back= rows apart and 0 further (statsmodels "
     "cov_struct=Stationary(max_lag=, grid=True)); rows_back= is 1 unless given.",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("liang1986", "sm_stationary"), "P3", "", "convention")
 BASIS['table.explain grouped_by= a list with effects="for the whole population"'] = _b(
     "GEE with classes inside schools (statsmodels cov_struct=Nested() with dep_data= the inner groups); its variance "
     "parts are fit measures.",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("liang1986", "sm_nested"), "P3", "", "convention")
 BASIS['table.explain outcome="ordered groups" with grouped_by='] = _b(
     "ordinal GEE with one global odds ratio between rows of the same group (statsmodels OrdinalGEE with "
     'GlobalOddsRatio("ordinal")); the cut-points are given on R polr\'s scale, statsmodels\' intercepts with the other '
@@ -8015,14 +8021,14 @@ BASIS['table.explain outcome="ordered groups" with grouped_by='] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("heagerty1996", "sm_ordinal_gee", "sm_global_odds_ratio"), "P3", "", "convention")
 BASIS['table.explain outcome="ordered groups" with within_groups="independent"'] = _b(
     "ordinal GEE with independence (statsmodels OrdinalGEE with OrdinalIndependence()): the estimates of R MASS::polr "
     "with robust standard errors.",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("liang1986", "sm_ordinal_gee", "sm_ordinal_independence"), "P3", "", "convention")
 BASIS["table.find_likely_values_below_limit_of"] = _b(
     "regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put "
     "back into the rows (statsmodels impute_ros, the same values as R NADA::ros); with too few measured values each "
@@ -8030,7 +8036,7 @@ BASIS["table.find_likely_values_below_limit_of"] = _b(
     "Leave the values below the limit as they are, or keep them out of the summaries.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("helsel2011", "sm_impute_ros"), "P3", "", "convention")
 BASIS["table.add_predicted_column effects="] = _b(
     'explain()\'s GEE with within_groups="alike" (statsmodels GEE with an exchangeable working correlation), its '
     'fitted values; show="residuals" gives resid_response.',
@@ -8038,7 +8044,7 @@ BASIS["table.add_predicted_column effects="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("liang1986", "sm_gee_fittedvalues"), "P3", "", "convention")
 BASIS["table.compare_models effects="] = _b(
     "the generalised score test of the smaller GEE against the bigger (statsmodels GEE.compare_score_test()); GEE has "
     "no likelihood, so there is no AIC or BIC.",
@@ -8046,4 +8052,146 @@ BASIS["table.compare_models effects="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    (), "P3", "", "convention")
+    ("boos1992", "guo2005", "sm_gee_score_test"), "P3", "", "convention")
+
+# statsmodels batches 1 to 7 (references added 2026-12-04): each DOI looked up in Crossref (pages as Crossref
+# gives them; only the first page where Crossref has no last page), each documentation page fetched
+REFERENCES.update({
+    "benjamini2006": _ref("Benjamini et al. 2006", "Benjamini Y, Krieger AM, Yekutieli D (2006). Adaptive linear step-up procedures that control the false discovery rate. Biometrika 93:491-507.", doi="10.1093/biomet/93.3.491"),
+    "boudt2012": _ref("Boudt et al. 2012", "Boudt K, Cornelissen J, Croux C (2012). The Gaussian rank correlation estimator: robustness properties. Statistics and Computing 22:471-483.", doi="10.1007/s11222-011-9237-0"),
+    "engle1987": _ref("Engle & Granger 1987", "Engle RF, Granger CWJ (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica 55:251.", doi="10.2307/1913236"),
+    "hotelling1936": _ref("Hotelling 1936", "Hotelling H (1936). Relations between two sets of variates. Biometrika 28:321-377.", doi="10.1093/biomet/28.3-4.321"),
+    "pillai1955": _ref("Pillai 1955", "Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26:117-121.", doi="10.1214/aoms/1177728599"),
+    "oaxaca1973": _ref("Oaxaca 1973", "Oaxaca R (1973). Male-Female Wage Differentials in Urban Labor Markets. International Economic Review 14:693.", doi="10.2307/2525981"),
+    "blinder1973": _ref("Blinder 1973", "Blinder AS (1973). Wage Discrimination: Reduced Form and Structural Estimates. The Journal of Human Resources 8:436.", doi="10.2307/144855"),
+    "diebold1995": _ref("Diebold & Mariano 1995", "Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business & Economic Statistics 13:253-263.", doi="10.1080/07350015.1995.10524599"),
+    "harvey1997": _ref("Harvey et al. 1997", "Harvey D, Leybourne S, Newbold P (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting 13:281-291.", doi="10.1016/S0169-2070(96)00719-4"),
+    "breusch1978": _ref("Breusch 1978", "Breusch TS (1978). Testing for autocorrelation in dynamic linear models. Australian Economic Papers 17:334-355.", doi="10.1111/j.1467-8454.1978.tb00635.x"),
+    "godfrey1978": _ref("Godfrey 1978", "Godfrey LG (1978). Testing Against General Autoregressive and Moving Average Error Models when the Regressors Include Lagged Dependent Variables. Econometrica 46:1293.", doi="10.2307/1913829"),
+    "engle1982": _ref("Engle 1982", "Engle RF (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica 50:987.", doi="10.2307/1912773"),
+    "ploberger1992": _ref("Ploberger & Krämer 1992", "Ploberger W, Krämer W (1992). The Cusum Test with OLS Residuals. Econometrica 60:271-285.", doi="10.2307/2951597"),
+    "hansen1992": _ref("Hansen 1992", "Hansen BE (1992). Testing for parameter instability in linear models. Journal of Policy Modeling 14:517-533.", doi="10.1016/0161-8938(92)90019-9"),
+    "utts1982": _ref("Utts 1982", "Utts JM (1982). The rainbow test for lack of fit in regression. Communications in Statistics - Theory and Methods 11:2801-2815.", doi="10.1080/03610928208828423"),
+    "goldfeld1965": _ref("Goldfeld & Quandt 1965", "Goldfeld SM, Quandt RE (1965). Some Tests for Homoscedasticity. Journal of the American Statistical Association 60:539-547.", doi="10.1080/01621459.1965.10480811"),
+    "harvey1977": _ref("Harvey & Collier 1977", "Harvey AC, Collier P (1977). Testing for functional misspecification in regression analysis. Journal of Econometrics 6:103-119.", doi="10.1016/0304-4076(77)90057-4"),
+    "neweywest1987": _ref("Newey & West 1987", "Newey WK, West KD (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica 55:703.", doi="10.2307/1913610"),
+    "cameron2011": _ref("Cameron et al. 2011", "Cameron AC, Gelbach JB, Miller DL (2011). Robust Inference With Multiway Clustering. Journal of Business & Economic Statistics 29:238-249.", doi="10.1198/jbes.2010.07136"),
+    "davidson1981": _ref("Davidson & MacKinnon 1981", "Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781.", doi="10.2307/1911522"),
+    "pesaran1974": _ref("Pesaran 1974", "Pesaran MH (1974). On the General Problem of Model Selection. The Review of Economic Studies 41:153.", doi="10.2307/2296710"),
+    "mizon1986": _ref("Mizon & Richard 1986", "Mizon GE, Richard JF (1986). The Encompassing Principle and its Application to Testing Non-Nested Hypotheses. Econometrica 54:657.", doi="10.2307/1911313"),
+    "durbin2012": _ref("Durbin & Koopman 2012", "Durbin J, Koopman SJ (2012). Time Series Analysis by State Space Methods, 2nd edition. Oxford University Press.", doi="10.1093/acprof:oso/9780199641178.001.0001"),
+    "lutkepohl2005": _ref("Lütkepohl 2005", "Lütkepohl H (2005). New Introduction to Multiple Time Series Analysis. Springer.", doi="10.1007/978-3-540-27752-1"),
+    "granger1969": _ref("Granger 1969", "Granger CWJ (1969). Investigating Causal Relations by Econometric Models and Cross-spectral Methods. Econometrica 37:424.", doi="10.2307/1912791"),
+    "zivot1992": _ref("Zivot & Andrews 1992", "Zivot E, Andrews DWK (1992). Further Evidence on the Great Crash, the Oil-Price Shock, and the Unit-Root Hypothesis. Journal of Business & Economic Statistics 10:251-270.", doi="10.1080/07350015.1992.10509904"),
+    "leybourne1994": _ref("Leybourne & McCabe 1994", "Leybourne SJ, McCabe BPM (1994). A Consistent Test for a Unit Root. Journal of Business & Economic Statistics 12:157-166.", doi="10.1080/07350015.1994.10510004"),
+    "aparicio2006": _ref("Aparicio et al. 2006", "Aparicio F, Escribano A, Sipols AE (2006). Range Unit-Root (RUR) Tests: Robust against Nonlinearities, Error Distributions, Structural Breaks and Outliers. Journal of Time Series Analysis 27:545-576.", doi="10.1111/j.1467-9892.2006.00474.x"),
+    "pesaran1999": _ref("Pesaran & Shin 1999", "Pesaran MH, Shin Y (1999). An Autoregressive Distributed-Lag Modelling Approach to Cointegration Analysis. In: Strøm S (ed.), Econometrics and Economic Theory in the 20th Century. Cambridge University Press, 371-413.", doi="10.1017/CCOL521633230.011"),
+    "pesaran2001": _ref("Pesaran et al. 2001", "Pesaran MH, Shin Y, Smith RJ (2001). Bounds testing approaches to the analysis of level relationships. Journal of Applied Econometrics 16:289-326.", doi="10.1002/jae.616"),
+    "jorgensen1987": _ref("Jørgensen 1987", "Jørgensen B (1987). Exponential Dispersion Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 49:127-145.", doi="10.1111/j.2517-6161.1987.tb01685.x"),
+    "dunn2005": _ref("Dunn & Smyth 2005", "Dunn PK, Smyth GK (2005). Series evaluation of Tweedie exponential dispersion model densities. Statistics and Computing 15:267-280.", doi="10.1007/s11222-005-4070-y"),
+    "consul1973": _ref("Consul & Jain 1973", "Consul PC, Jain GC (1973). A Generalization of the Poisson Distribution. Technometrics 15:791-799.", doi="10.1080/00401706.1973.10489112"),
+    "famoye1993": _ref("Famoye 1993", "Famoye F (1993). Restricted generalized poisson regression model. Communications in Statistics - Theory and Methods 22:1335-1354.", doi="10.1080/03610929308831089"),
+    "cameron1986": _ref("Cameron & Trivedi 1986", "Cameron AC, Trivedi PK (1986). Econometric models based on count data. Comparisons and applications of some estimators and tests. Journal of Applied Econometrics 1:29-53.", doi="10.1002/jae.3950010104"),
+    "greene2008": _ref("Greene 2008", "Greene W (2008). Functional forms for the negative binomial model for count data. Economics Letters 99:585-590.", doi="10.1016/j.econlet.2007.10.015"),
+    "grogger1991": _ref("Grogger & Carson 1991", "Grogger JT, Carson RT (1991). Models for truncated counts. Journal of Applied Econometrics 6:225-238.", doi="10.1002/jae.3950060302"),
+    "famoye2006": _ref("Famoye & Singh 2006", "Famoye F, Singh KP (2006). Zero-inflated generalized Poisson regression model with an application to domestic violence data. Journal of Data Science 4:117-130.", doi="10.6339/jds.2006.04(1).257"),
+    "hausman1984": _ref("Hausman et al. 1984", "Hausman J, Hall BH, Griliches Z (1984). Econometric models for count data with an application to the patents-R & D relationship. Econometrica 52:909.", doi="10.2307/1911191"),
+    "rousseeuw1984": _ref("Rousseeuw 1984", "Rousseeuw PJ (1984). Least median of squares regression. Journal of the American Statistical Association 79:871-880.", doi="10.1080/01621459.1984.10477105"),
+    "hubert2012": _ref("Hubert et al. 2012", "Hubert M, Rousseeuw PJ, Verdonck T (2012). A deterministic algorithm for robust location and scatter. Journal of Computational and Graphical Statistics 21:618-637.", doi="10.1080/10618600.2012.672100"),
+    "hubert2015": _ref("Hubert et al. 2015", "Hubert M, Rousseeuw P, Vanpaemel D et al. (2015). The DetS and DetMM estimators for multivariate location and scatter. Computational Statistics & Data Analysis 81:64-75.", doi="10.1016/j.csda.2014.07.013"),
+    "tatsuoka2000": _ref("Tatsuoka & Tyler 2000", "Tatsuoka KS, Tyler DE (2000). On the uniqueness of S-functionals and M-functionals under nonelliptical distributions. The Annals of Statistics 28:1219-1243.", doi="10.1214/aos/1015956714"),
+    "yohai1987": _ref("Yohai 1987", "Yohai VJ (1987). High breakdown-point and high efficiency robust estimates for regression. The Annals of Statistics 15:642-656.", doi="10.1214/aos/1176350366"),
+    "rousseeuwyohai1984": _ref("Rousseeuw & Yohai 1984", "Rousseeuw P, Yohai V (1984). Robust regression by means of S-estimators. In: Robust and Nonlinear Time Series Analysis. Springer, New York, 256-272.", doi="10.1007/978-1-4615-7821-5_15"),
+    "salibian2006": _ref("Salibian-Barrera & Yohai 2006", "Salibian-Barrera M, Yohai VJ (2006). A fast algorithm for S-regression estimates. Journal of Computational and Graphical Statistics 15:414-427.", doi="10.1198/106186006x113629"),
+    "hall2004": _ref("Hall et al. 2004", "Hall P, Racine J, Li Q (2004). Cross-validation and the estimation of conditional probability densities. Journal of the American Statistical Association 99:1015-1026.", doi="10.1198/016214504000000548"),
+    "chen2000": _ref("Chen 2000", "Chen SX (2000). Probability density function estimation using gamma kernels. Annals of the Institute of Statistical Mathematics 52:471-480.", doi="10.1023/A:1004165218295"),
+    "racine2004": _ref("Racine & Li 2004", "Racine J, Li Q (2004). Nonparametric estimation of regression functions with both categorical and continuous data. Journal of Econometrics 119:99-130.", doi="10.1016/S0304-4076(03)00157-X"),
+    "rencher2012": _ref("Rencher & Christensen 2012", "Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis. Wiley, Hoboken, NJ.", doi="10.1002/9781118391686"),
+    "mauchly1940": _ref("Mauchly 1940", "Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11:204-209.", doi="10.1214/aoms/1177731915"),
+    "bartlett1954": _ref("Bartlett 1954", "Bartlett MS (1954). A note on the multiplying factors for various χ2 approximations. Journal of the Royal Statistical Society Series B 16:296-298.", doi="10.1111/j.2517-6161.1954.tb00174.x"),
+    "hotelling1931": _ref("Hotelling 1931", "Hotelling H (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics 2:360-378.", doi="10.1214/aoms/1177732979"),
+    "wellek2010": _ref("Wellek 2010", "Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. Chapman and Hall/CRC.", doi="10.1201/EBK1439808184"),
+    "zhu2017": _ref("Zhu 2017", "Zhu H (2017). Sample size calculation for comparing two Poisson or negative binomial rates in noninferiority or equivalence trials. Statistics in Biopharmaceutical Research 9:107-115.", doi="10.1080/19466315.2016.1225594"),
+    "zhu2014": _ref("Zhu & Lakkis 2014", "Zhu H, Lakkis H (2014). Sample size calculation for comparing two negative binomial rates. Statistics in Medicine 33:376-387.", doi="10.1002/sim.5947"),
+    "heagerty1996": _ref("Heagerty & Zeger 1996", "Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91:1024-1036.", doi="10.1080/01621459.1996.10476973"),
+    "helsel2011": _ref("Helsel 2011", "Helsel DR (2011). Statistics for Censored Environmental Data Using Minitab and R, 2nd edition. Wiley.", doi="10.1002/9781118162729"),
+    "boos1992": _ref("Boos 1992", "Boos DD (1992). On generalized score tests. The American Statistician 46:327-333.", doi="10.1080/00031305.1992.10475921"),
+    "guo2005": _ref("Guo et al. 2005", "Guo X, Pan W, Connett JE et al. (2005). Small-sample performance of the robust score test and its modifications in generalized estimating equations. Statistics in Medicine 24:3479-3495.", doi="10.1002/sim.2161"),
+    "sm_normal_ad": _ref("statsmodels normal_ad", "statsmodels developers. statsmodels.stats.diagnostic.normal_ad (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.normal_ad.html"),
+    "sm_fdr_twostage": _ref("statsmodels fdrcorrection_twostage", "statsmodels developers. statsmodels.stats.multitest.fdrcorrection_twostage (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.fdrcorrection_twostage.html"),
+    "sm_corr_normal_scores": _ref("statsmodels corr_normal_scores", "statsmodels developers. statsmodels.stats.covariance.corr_normal_scores (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.covariance.corr_normal_scores.html"),
+    "sm_lagmat": _ref("statsmodels lagmat", "statsmodels developers. statsmodels.tsa.tsatools.lagmat (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.tsatools.lagmat.html"),
+    "sm_runstest_2samp": _ref("statsmodels runstest_2samp", "statsmodels developers. statsmodels.sandbox.stats.runs.runstest_2samp (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.sandbox.stats.runs.runstest_2samp.html"),
+    "sm_pairscontrol": _ref("statsmodels proportions_chisquare_pairscontrol", "statsmodels developers. statsmodels.stats.proportion.proportions_chisquare_pairscontrol (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportions_chisquare_pairscontrol.html"),
+    "sm_coint": _ref("statsmodels coint", "statsmodels developers. statsmodels.tsa.stattools.coint (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html"),
+    "sm_cancorr": _ref("statsmodels CanCorr.corr_test", "statsmodels developers. statsmodels.multivariate.cancorr.CanCorr.corr_test (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.multivariate.cancorr.CanCorr.corr_test.html"),
+    "sm_mv_test": _ref("statsmodels MultivariateLSResults.mv_test", "statsmodels developers. statsmodels.multivariate.multivariate_ols.MultivariateLSResults.mv_test (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.multivariate.multivariate_ols.MultivariateLSResults.mv_test.html"),
+    "sm_oaxaca": _ref("statsmodels OaxacaBlinder.two_fold", "statsmodels developers. statsmodels.stats.oaxaca.OaxacaBlinder.two_fold (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.oaxaca.OaxacaBlinder.two_fold.html"),
+    "r_dm_test": _ref("R forecast dm.test", "Hyndman RJ et al. forecast: dm.test, Diebold-Mariano test for predictive accuracy (R package reference).", url="https://pkg.robjhyndman.com/forecast/reference/dm.test.html"),
+    "r_mgcv_cc": _ref("R mgcv cyclic cubic splines", "Wood SN. mgcv: smooth.construct.cr.smooth.spec, penalized cubic regression splines, with the cyclic form bs = \"cc\" (R package documentation).", url="https://stat.ethz.ch/R-manual/R-devel/library/mgcv/html/smooth.construct.cr.smooth.spec.html"),
+    "scipy_chisquare": _ref("SciPy chisquare", "SciPy developers. scipy.stats.chisquare (SciPy documentation).", url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html"),
+    "sm_bg": _ref("statsmodels acorr_breusch_godfrey", "statsmodels developers. statsmodels.stats.diagnostic.acorr_breusch_godfrey (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.acorr_breusch_godfrey.html"),
+    "sm_rainbow": _ref("statsmodels linear_rainbow", "statsmodels developers. statsmodels.stats.diagnostic.linear_rainbow (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.linear_rainbow.html"),
+    "sm_harvey_collier": _ref("statsmodels linear_harvey_collier", "statsmodels developers. statsmodels.stats.diagnostic.linear_harvey_collier (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.linear_harvey_collier.html"),
+    "sm_cov_hac": _ref("statsmodels cov_hac", "statsmodels developers. statsmodels.stats.sandwich_covariance.cov_hac (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_hac.html"),
+    "sm_cov_cluster_2groups": _ref("statsmodels cov_cluster_2groups", "statsmodels developers. statsmodels.stats.sandwich_covariance.cov_cluster_2groups (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_cluster_2groups.html"),
+    "sm_cov_nw_panel": _ref("statsmodels cov_nw_panel", "statsmodels developers. statsmodels.stats.sandwich_covariance.cov_nw_panel (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_nw_panel.html"),
+    "sm_compare_j": _ref("statsmodels compare_j", "statsmodels developers. statsmodels.stats.diagnostic.compare_j (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.compare_j.html"),
+    "sm_compare_cox": _ref("statsmodels compare_cox", "statsmodels developers. statsmodels.stats.diagnostic.compare_cox (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.compare_cox.html"),
+    "r_ets": _ref("R forecast ets", "Hyndman RJ et al. forecast: ets, exponential smoothing state space model (R package reference).", url="https://pkg.robjhyndman.com/forecast/reference/ets.html"),
+    "r_stlf": _ref("R forecast stlf", "Hyndman RJ et al. forecast: forecast.stl and stlf, forecasting with STL (R package reference).", url="https://pkg.robjhyndman.com/forecast/reference/forecast.stl.html"),
+    "r_arima": _ref("R forecast Arima", "Hyndman RJ et al. forecast: Arima, fit an ARIMA model (R package reference).", url="https://pkg.robjhyndman.com/forecast/reference/Arima.html"),
+    "sm_sarimax": _ref("statsmodels SARIMAX", "statsmodels developers. statsmodels.tsa.statespace.sarimax.SARIMAX (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.sarimax.SARIMAX.html"),
+    "sm_var": _ref("statsmodels VAR", "statsmodels developers. statsmodels.tsa.vector_ar.var_model.VAR (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.var_model.VAR.html"),
+    "sm_granger": _ref("statsmodels grangercausalitytests", "statsmodels developers. statsmodels.tsa.stattools.grangercausalitytests (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.grangercausalitytests.html"),
+    "sm_zivot_andrews": _ref("statsmodels zivot_andrews", "statsmodels developers. statsmodels.tsa.stattools.zivot_andrews (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.zivot_andrews.html"),
+    "sm_leybourne": _ref("statsmodels leybourne", "statsmodels developers. statsmodels.tsa.stattools.leybourne (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.leybourne.html"),
+    "sm_range_unit_root": _ref("statsmodels range_unit_root_test", "statsmodels developers. statsmodels.tsa.stattools.range_unit_root_test (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.range_unit_root_test.html"),
+    "sm_ardl": _ref("statsmodels ARDL", "statsmodels developers. statsmodels.tsa.ardl.ARDL (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.ardl.ARDL.html"),
+    "sm_bounds_test": _ref("statsmodels UECMResults.bounds_test", "statsmodels developers. statsmodels.tsa.ardl.UECMResults.bounds_test (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.tsa.ardl.UECMResults.bounds_test.html"),
+    "sm_rolling_ols": _ref("statsmodels RollingOLS", "statsmodels developers. statsmodels.regression.rolling.RollingOLS (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.regression.rolling.RollingOLS.html"),
+    "sm_recursive_ls": _ref("statsmodels RecursiveLS", "statsmodels developers. statsmodels.regression.recursive_ls.RecursiveLS (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.regression.recursive_ls.RecursiveLS.html"),
+    "sm_tweedie": _ref("statsmodels Tweedie", "statsmodels developers. statsmodels.genmod.families.family.Tweedie (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.families.family.Tweedie.html"),
+    "sm_inverse_gaussian": _ref("statsmodels InverseGaussian", "statsmodels developers. statsmodels.genmod.families.family.InverseGaussian (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.families.family.InverseGaussian.html"),
+    "sm_link_cauchy": _ref("statsmodels links.Cauchy", "statsmodels developers. statsmodels.genmod.families.links.Cauchy (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.families.links.Cauchy.html"),
+    "sm_link_loglog": _ref("statsmodels links.LogLog", "statsmodels developers. statsmodels.genmod.families.links.LogLog (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.families.links.LogLog.html"),
+    "sm_generalized_poisson": _ref("statsmodels GeneralizedPoisson", "statsmodels developers. statsmodels.discrete.discrete_model.GeneralizedPoisson (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.GeneralizedPoisson.html"),
+    "sm_negbin_p": _ref("statsmodels NegativeBinomialP", "statsmodels developers. statsmodels.discrete.discrete_model.NegativeBinomialP (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.NegativeBinomialP.html"),
+    "sm_trunc_poisson": _ref("statsmodels TruncatedLFPoisson", "statsmodels developers. statsmodels.discrete.truncated_model.TruncatedLFPoisson (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.discrete.truncated_model.TruncatedLFPoisson.html"),
+    "sm_trunc_negbin": _ref("statsmodels TruncatedLFNegativeBinomialP", "statsmodels developers. statsmodels.discrete.truncated_model.TruncatedLFNegativeBinomialP (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.discrete.truncated_model.TruncatedLFNegativeBinomialP.html"),
+    "sm_zigp": _ref("statsmodels ZeroInflatedGeneralizedPoisson", "statsmodels developers. statsmodels.discrete.count_model.ZeroInflatedGeneralizedPoisson (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.discrete.count_model.ZeroInflatedGeneralizedPoisson.html"),
+    "sm_conditional_poisson": _ref("statsmodels ConditionalPoisson", "statsmodels developers. statsmodels.discrete.conditional_models.ConditionalPoisson (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.discrete.conditional_models.ConditionalPoisson.html"),
+    "sm_cov_det_mcd": _ref("statsmodels CovDetMCD", "statsmodels developers. statsmodels.robust.covariance.CovDetMCD (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.robust.covariance.CovDetMCD.html"),
+    "sm_cov_det_mm": _ref("statsmodels CovDetMM", "statsmodels developers. statsmodels.robust.covariance.CovDetMM (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.robust.covariance.CovDetMM.html"),
+    "sm_rlm_det_smm": _ref("statsmodels RLMDetSMM", "statsmodels developers. statsmodels.robust.resistant_linear_model.RLMDetSMM (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.robust.resistant_linear_model.RLMDetSMM.html"),
+    "sm_rlm_det_s": _ref("statsmodels RLMDetS", "statsmodels developers. statsmodels.robust.resistant_linear_model.RLMDetS (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.robust.resistant_linear_model.RLMDetS.html"),
+    "sm_huber_scale": _ref("statsmodels robust.scale.Huber", "statsmodels developers. statsmodels.robust.scale.Huber (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.robust.scale.Huber.html"),
+    "sm_kde_multivariate": _ref("statsmodels KDEMultivariate", "statsmodels developers. statsmodels.nonparametric.kernel_density.KDEMultivariate (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.nonparametric.kernel_density.KDEMultivariate.html"),
+    "sm_kde_conditional": _ref("statsmodels KDEMultivariateConditional", "statsmodels developers. statsmodels.nonparametric.kernel_density.KDEMultivariateConditional (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.nonparametric.kernel_density.KDEMultivariateConditional.html"),
+    "sm_kernel_asym": _ref("statsmodels pdf_kernel_asym", "statsmodels developers. statsmodels.nonparametric.kernels_asymmetric.pdf_kernel_asym (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.nonparametric.kernels_asymmetric.pdf_kernel_asym.html"),
+    "sm_kernel_reg": _ref("statsmodels KernelReg", "statsmodels developers. statsmodels.nonparametric.kernel_regression.KernelReg (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.nonparametric.kernel_regression.KernelReg.html"),
+    "sm_test_cov_diagonal": _ref("statsmodels test_cov_diagonal", "statsmodels developers. statsmodels.stats.multivariate.test_cov_diagonal (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.multivariate.test_cov_diagonal.html"),
+    "sm_test_cov_spherical": _ref("statsmodels test_cov_spherical", "statsmodels developers. statsmodels.stats.multivariate.test_cov_spherical (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.multivariate.test_cov_spherical.html"),
+    "sm_test_cov_blockdiagonal": _ref("statsmodels test_cov_blockdiagonal", "statsmodels developers. statsmodels.stats.multivariate.test_cov_blockdiagonal (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.multivariate.test_cov_blockdiagonal.html"),
+    "sm_test_mvmean": _ref("statsmodels test_mvmean", "statsmodels developers. statsmodels.stats.multivariate.test_mvmean (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.multivariate.test_mvmean.html"),
+    "sm_binom_tost": _ref("statsmodels binom_tost", "statsmodels developers. statsmodels.stats.proportion.binom_tost (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.binom_tost.html"),
+    "sm_proportions_ztost": _ref("statsmodels proportions_ztost", "statsmodels developers. statsmodels.stats.proportion.proportions_ztost (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportions_ztost.html"),
+    "sm_proportions_ztest": _ref("statsmodels proportions_ztest", "statsmodels developers. statsmodels.stats.proportion.proportions_ztest (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportions_ztest.html"),
+    "sm_equivalence_oneway": _ref("statsmodels equivalence_oneway", "statsmodels developers. statsmodels.stats.oneway.equivalence_oneway (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.oneway.equivalence_oneway.html"),
+    "sm_equivalence_scale_oneway": _ref("statsmodels equivalence_scale_oneway", "statsmodels developers. statsmodels.stats.oneway.equivalence_scale_oneway (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.oneway.equivalence_scale_oneway.html"),
+    "sm_power_binom_tost": _ref("statsmodels power_binom_tost", "statsmodels developers. statsmodels.stats.proportion.power_binom_tost (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.power_binom_tost.html"),
+    "sm_power_poisson_ratio": _ref("statsmodels power_poisson_ratio_2indep", "statsmodels developers. statsmodels.stats.rates.power_poisson_ratio_2indep (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.rates.power_poisson_ratio_2indep.html"),
+    "sm_power_negbin_ratio": _ref("statsmodels power_negbin_ratio_2indep", "statsmodels developers. statsmodels.stats.rates.power_negbin_ratio_2indep (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.rates.power_negbin_ratio_2indep.html"),
+    "sm_power_equivalence_oneway": _ref("statsmodels power_equivalence_oneway", "statsmodels developers. statsmodels.stats.oneway.power_equivalence_oneway (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.oneway.power_equivalence_oneway.html"),
+    "sm_normal_ind_power": _ref("statsmodels NormalIndPower", "statsmodels developers. statsmodels.stats.power.NormalIndPower (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.power.NormalIndPower.html"),
+    "sm_glm_fit": _ref("statsmodels GLM.fit", "statsmodels developers. statsmodels.genmod.generalized_linear_model.GLM.fit (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.fit.html"),
+    "sm_unstructured": _ref("statsmodels Unstructured", "statsmodels developers. statsmodels.genmod.cov_struct.Unstructured (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.cov_struct.Unstructured.html"),
+    "sm_stationary": _ref("statsmodels Stationary", "statsmodels developers. statsmodels.genmod.cov_struct.Stationary (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.cov_struct.Stationary.html"),
+    "sm_nested": _ref("statsmodels Nested", "statsmodels developers. statsmodels.genmod.cov_struct.Nested (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.cov_struct.Nested.html"),
+    "sm_ordinal_gee": _ref("statsmodels OrdinalGEE", "statsmodels developers. statsmodels.genmod.generalized_estimating_equations.OrdinalGEE (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_estimating_equations.OrdinalGEE.html"),
+    "sm_global_odds_ratio": _ref("statsmodels GlobalOddsRatio", "statsmodels developers. statsmodels.genmod.cov_struct.GlobalOddsRatio (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.cov_struct.GlobalOddsRatio.html"),
+    "sm_ordinal_independence": _ref("statsmodels OrdinalIndependence", "statsmodels developers. statsmodels.genmod.cov_struct, class OrdinalIndependence (source module; it has no documentation page).", url="https://github.com/statsmodels/statsmodels/blob/main/statsmodels/genmod/cov_struct.py"),
+    "sm_impute_ros": _ref("statsmodels impute_ros", "statsmodels developers. statsmodels.imputation.ros.impute_ros (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.imputation.ros.impute_ros.html"),
+    "sm_gee_fittedvalues": _ref("statsmodels GEEResults.fittedvalues", "statsmodels developers. statsmodels.genmod.generalized_estimating_equations.GEEResults.fittedvalues (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_estimating_equations.GEEResults.fittedvalues.html"),
+    "sm_gee_score_test": _ref("statsmodels GEE.compare_score_test", "statsmodels developers. statsmodels.genmod.generalized_estimating_equations.GEE.compare_score_test (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_estimating_equations.GEE.compare_score_test.html"),
+})
