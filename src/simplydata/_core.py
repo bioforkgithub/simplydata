@@ -105,8 +105,7 @@ CHECKED_AT_WORD = frozenset({
     "use_log_scale_z", "use_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from",
     "write_numbers_on_bars", "write_names_at_end_of_lines", "use_colour_scale", "break_between_y", "order_x",
     "order_y", "order_legend", "label_legend", "add_zoom_box", "add_second_y", "put_axes_through_zero",
-    "draw_line_at_x", "draw_line_at_y", "write_ticks_x_as", "write_ticks_y_as", "use_log_scale_x",
-    "use_log_scale_y"})
+    "draw_line_at_x", "draw_line_at_y", "write_ticks_x_as", "write_ticks_y_as"})
 
 
 def _flat_only_error(word: str, projection: str, maker: str | None = None) -> SimplydataError:

@@ -159,8 +159,6 @@ def test_a_summary_column_written_with_its_old_name_says_the_values_kept_the_nam
 @pytest.mark.parametrize("fast", ENGINES)
 def test_a_log_scale_that_cannot_work_stops_at_the_word(fast, tmp_path):
     marks, weather = example(fast=fast), example("weather", fast=fast)
-    with pytest.raises(SimplydataError, match=r'^\.use_log_scale_x\(\) needs numbers, but "class"'):  # before: at save
-        sdata.chart(marks).draw_dashes(x="class", y="marks").use_log_scale_x()
     with pytest.raises(SimplydataError, match=r"put_ticks_y\(\) puts a tick at 0") as stop:  # before: raw ValueError
         sdata.chart(marks).put_ticks_y(0, 50, 100).use_log_scale_y()
     assert "chart.put_ticks_y(50, 100).use_log_scale_y()" in str(stop.value)

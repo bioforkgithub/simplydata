@@ -38,11 +38,11 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
   for_each_group_in="class")`, stops with where the values are: 'A group summary of one column keeps the column's
   name, as pandas df.groupby(...)["marks"].mean() does ... Write "marks" instead of "average of marks".' The same
   for the total, median, biggest and smallest value, standard deviation and percentile.
-- `use_log_scale_x` and `use_log_scale_y` stop at the word, with the message `save()` gave, when the chart already
-  has a drawing they cannot work on (an axis of groups, or zero and negative values). After `put_ticks_y(0, 50,
-  100)` they stop and give `chart.put_ticks_y(50, 100).use_log_scale_y()` (it was a raw ValueError at `save()`). A
-  log scale and a heatmap (whose rows and columns are groups) stop at whichever word comes second and point to
-  `chart.use_colour_scale(log_scale=True)` (it was a raw error at `save()`).
+- `use_log_scale_x` and `use_log_scale_y` after `put_ticks_y(0, 50, 100)` stop and give
+  `chart.put_ticks_y(50, 100).use_log_scale_y()` (it was a raw ValueError at `save()`). A log scale and a heatmap
+  (whose rows and columns are groups) stop at whichever word comes second and point to
+  `chart.use_colour_scale(log_scale=True)` (it was a raw error at `save()`). A log scale on an axis of groups or with
+  zero and negative values is still said when the chart is drawn (tests/test_text_axes.py).
 - `draw_circle` on a 3D chart, and `shade_where` on a 3D or round (polar) chart, stop as the other flat-only words do
   (`draw_circle` was a raw AttributeError at `save()`).
   `fit_line` and the other words of one kind of layer stop at the drawing word after them when it is
