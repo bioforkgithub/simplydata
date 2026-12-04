@@ -34,6 +34,10 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
   stops with "needs numbers".
 - A table of one column given as `x=`, `y=` ... (such as `sdata.make_run_of_dates(...)`) gives its values, as
   `table.get_column(...)` does; a table of several columns stops and names `x=table.get_column("...")`.
+- A column written with a summary's old name, `"average of marks"` after `find_average_of("marks",
+  for_each_group_in="class")`, stops with where the values are: 'A group summary of one column keeps the column's
+  name, as pandas df.groupby(...)["marks"].mean() does ... Write "marks" instead of "average of marks".' The same
+  for the total, median, biggest and smallest value, standard deviation and percentile.
 
 ### Changed: exercise-pilot decisions, Manish 2026-12-03
 

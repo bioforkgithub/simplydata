@@ -139,3 +139,17 @@ def test_a_one_column_table_given_as_x_is_its_values():
     assert quiet(whole.get_numbers_drawn).as_pandas().equals(quiet(column.get_numbers_drawn).as_pandas())
     with pytest.raises(SimplydataError, match=r'x=table\.get_column\("name"\)'):  # several columns: which one
         sdata.chart().draw_lines(x=example(), y=[1])
+
+
+# ---------------------------------------------------------------- 8. the old summary column name says where the values are
+@pytest.mark.parametrize("fast", ENGINES)
+def test_a_summary_column_written_with_its_old_name_says_the_values_kept_the_name(fast):
+    averages = quiet(example(fast=fast).find_average_of, "marks", for_each_group_in="class")
+    with pytest.raises(SimplydataError) as stop:  # before: only "Columns you have: class, marks"
+        sdata.chart(averages).draw_bars(x="class", y="average of marks")
+    said = str(stop.value)
+    assert 'after find_average_of("marks", for_each_group_in=...) the values are in "marks"' in said
+    assert 'Write "marks" instead of "average of marks"' in said
+    with pytest.raises(SimplydataError, match=r'groupby\(\.\.\.\)\["marks"\]\.sum\(\)'):
+        quiet(example(fast=fast).find_total_of, "marks", for_each_group_in="class").sort_by("total of marks")
+    quiet(sdata.chart(averages).draw_bars(x="class", y="marks").as_matplotlib)  # the advised chain works
