@@ -67,7 +67,8 @@ class ReadBackWords:
           name         the axis name (or the colour bar's)
           low, high    the ends of the range shown (dates on a date axis)
           kind         "numbers", "log", "dates", "groups", "log through zero", "steps" (a colour scale cut
-                       into steps) ...
+                       into steps), "angle" (the angles of a round chart, in its own turn: degrees, or the
+                       turn of draw_polar(full_turn=)) ...
           flipped      True when the axis runs from high to low (flip_x, flip_y)
           ticks        where the ticks are, and tick words: what is written there
           shared with  the other charts with the same scale over the same range

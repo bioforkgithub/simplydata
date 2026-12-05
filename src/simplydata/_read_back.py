@@ -296,6 +296,16 @@ def _axis_row(panel, scale, ax, axis, name, which):
         low_v, high_v = low, high
     else:
         low_v, high_v = read(low), read(high)
+    to_radians = getattr(ax, "simplydata_to_radians", None)
+    if which == "x" and getattr(ax, "name", "") == "polar" and to_radians is not None:
+        # the angles of a round chart in its own turn (degrees, or draw_polar(full_turn=)), from matplotlib's
+        # thetamin/thetamax (in degrees), not the radians of its x limits (bug B3)
+        in_turn = np.pi / 180 / to_radians
+        return dict(panel=panel, scale=scale, name=name, low=float(ax.get_thetamin()) * in_turn,
+                    high=float(ax.get_thetamax()) * in_turn, kind="angle", flipped=flipped,
+                    ticks=", ".join(_number_text(float(loc) / to_radians) for loc, _ in ticks),
+                    **{"tick words": ", ".join(words for _, words in ticks), "shared with": "", "colours": "",
+                       "middle": math.nan})
     if kind == "number" and _named_ticks(axis, ticks):  # a heat map: rows and columns of named groups
         shown = "groups"
         return dict(panel=panel, scale=scale, name=name, low=low_v, high=high_v, kind=shown, flipped=flipped,

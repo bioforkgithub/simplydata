@@ -5,6 +5,19 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: angles on a round chart (matplotlib gaps, bugs B1-B3, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
+
+- `put_ticks_x(0, 90, 180, 270)` on a round chart (`draw_polar`) puts the ticks at those angles in the chart's own
+  turn (degrees, or the turn of `full_turn=`): it took them as radians, so the ticks landed at 5156.6, 10313.2 ...
+  degrees. With `full_turn=24` (hours) the tick words are the hours given.
+- `set_range_x(0, 180)` on a round chart shows half a circle (matplotlib `thetamin` 0, `thetamax` 180): it set the
+  angle limits to 0 to 180 radians.
+- `get_scales_drawn()` on a round chart gives the angle scale in the chart's own turn (0 to 360 degrees, 0 to 24
+  hours ...), read from matplotlib's `get_thetamin`/`get_thetamax`, with kind "angle"; it gave radians (0 to 6.283)
+  with kind "numbers".
+
 ### Fixed: chains 100 %, every chain works or stops at the word with advice (owner's rule, 2026-12-04)
 
 From a fresh chain sweep of main (solo words, pairs, triples, idioms and walk-through rows, both table engines). No

@@ -2115,6 +2115,7 @@ def _draw_polar(ctx, angle, distance, colour, degrees, transparency=None, full_t
         ax.legend(title=n["colour"], loc="upper left", bbox_to_anchor=(1.05, 1))
     # radians in one unit of the angle column, for error bars drawn on the same chart (matplotlib gallery batch 2)
     to_radians = 2 * np.pi / full_turn if full_turn is not None else np.pi / 180 if degrees else 1.0
+    ax.simplydata_to_radians = to_radians  # put_ticks_x, set_range_x and get_scales_drawn read angles in this turn
     _remember(ctx, "polar", table, {"x": n["angle"], "y": n["distance"], "colour": n["colour"]},
               to_radians=to_radians)
 

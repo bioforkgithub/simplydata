@@ -71,6 +71,16 @@ def tick_position(ax, axis, value):
     )
 
 
+def polar_angle(ax, value):
+    """An angle on a round chart, given in the chart's own turn (degrees, or the turn of draw_polar(full_turn=)),
+    in the radians matplotlib's polar axes take; anything else is given back as it is (bugs B1 and B2)."""
+    to_radians = getattr(ax, "simplydata_to_radians", None)
+    if getattr(ax, "name", "") != "polar" or to_radians is None or isinstance(value, bool) \
+            or not isinstance(value, numbers.Real):
+        return value
+    return float(value) * to_radians
+
+
 # ---------------------------------------------------------------- ranges
 def _space_around(ctx, space):
     """set_space_around_data(0.2): matplotlib ax.margins(0.2) on every chart of the figure, then the limits worked
@@ -82,6 +92,8 @@ def _space_around(ctx, space):
 
 def _range(ctx, axis, low, high):
     ax = ctx.ax
+    if axis == "x" and ax.name == "polar":  # the angles of a round chart, in its own turn (bug B2)
+        low, high = polar_angle(ax, low), polar_angle(ax, high)
     get_lim = ax.get_xlim if axis == "x" else ax.get_ylim
     set_lim = ax.set_xlim if axis == "x" else ax.set_ylim
     inverted = ax.xaxis_inverted() if axis == "x" else ax.yaxis_inverted()
@@ -177,6 +189,12 @@ def _ticks(ctx, axis, values, labels, where=None):
         return
     names = [v if isinstance(v, str) else None for v in values]
     places = [tick_position(ax, axis, v) for v in values]
+    if axis == "x" and ax.name == "polar" and getattr(ax, "simplydata_to_radians", None) is not None:
+        # the angles of a round chart, in its own turn (bug B1): matplotlib's polar axes take radians and write
+        # degrees; another turn (full_turn=24 hours, "radians") keeps the numbers given as the tick words
+        if labels is None and not any(names) and not np.isclose(ax.simplydata_to_radians, np.pi / 180):
+            labels = [f"{v:g}" for v in places]
+        places = [polar_angle(ax, v) for v in places]
     if labels is None and any(names):
         # keep the names under the bars, not the numbers 0, 1, 2 behind them
         labels = [n if n is not None else f"{v:g}" for n, v in zip(names, places)]
@@ -849,6 +867,8 @@ class AxesWords:
         """From where to where the x-axis goes. chart.set_range_x(0, 10)
 
         Use None to fix only one end: chart.set_range_x(0, None) starts at 0 and lets the top choose itself.
+        On a round chart (draw_polar) the ends are angles in the chart's own turn: chart.set_range_x(0, 180) shows
+        half a circle (matplotlib set_thetalim).
         """
         return self._range_word("x", low, high)
 
@@ -1027,6 +1047,8 @@ class AxesWords:
         chart.put_ticks_x(0, 3.1416, 6.2832, labels=["0", "π", "2π"], where="top").
         grouped_by="year" writes a second row of names under the axis for the larger groups, with long
         lines between them (months under their years): chart.put_ticks_x(grouped_by="year").
+        On a round chart (draw_polar) the places are angles in the chart's own turn (degrees, or the turn of
+        full_turn=): chart.put_ticks_x(0, 90, 180, 270, labels=["N", "E", "S", "W"]).
         """
         return self._ticks_word("x", values, labels, every, how_many, whole_numbers, labels_between, where,
                                 grouped_by)
