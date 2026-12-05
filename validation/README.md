@@ -37,7 +37,7 @@ with Python 3.11 to 3.13 for every change.
    that agree. A word must match at least 9 digits; for the nonlinear (curve) problems, at least 6, the
    level at which statistical software is judged on them (McCullough 1999).
    In these cases, made-up data are used only for edge cases that no real dataset tests (empty cells, no
-   rows left, an exact line): 3 of the 1637 cases, each labelled *made-up* in the report.
+   rows left, an exact line): 3 of the 1649 cases, each labelled *made-up* in the report.
    Words that take no data at all (a system, a wave, a window shape) are checked against the answer
    worked out by hand from their formula; the report labels them *closed form*.
 
@@ -49,25 +49,25 @@ with Python 3.11 to 3.13 for every change.
    a limit of precision (for example the NIST Wampler polynomials, below) is listed as an *explained
    difference*, with its reason, and counted apart from the passes and the failures.
 
-2. **The same underneath** (`src/simplydata/_underneath/`). For 720 of simplydata's 751 words (1437
+2. **The same underneath** (`src/simplydata/_underneath/`). For 721 of simplydata's 752 words (1451
    entries, counting the options that change what a word calls), the manual shows the same job written in
    the package underneath. Each of those boxes is run next to the word and compared: numbers to a stated
    tolerance, tables by values and column order (on a pandas and on a Polars table), and charts by their
    data (bars, dots, lines, labels, limits), never by pixels. These checks show that a word makes the call
-   it says it makes; they are not checks against an independent answer, and 757 of the 1437 run on made-up
-   practice tables (all practice tables are made up; 680 need no table). The report counts them together with the cases of
+   it says it makes; they are not checks against an independent answer, and 770 of the 1451 run on made-up
+   practice tables (all practice tables are made up; 681 need no table). The report counts them together with the cases of
    part 1, so its total number of checks mixes both kinds.
 
 3. **Choices simplydata makes.** Where simplydata's default differs from the package underneath (for
    example Welch's t-test where SciPy's `ttest_ind` assumes equal spreads, or 10 histogram bins), the report lists it, so a difference is never hidden.
 
-The study now has 1637 cases on 109 datasets (108 with a published or certified answer, 1370 compared with the
+The study now has 1649 cases on 109 datasets (108 with a published or certified answer, 1382 compared with the
 parent package and R, 3 made-up edge cases). The other 156 are closed-form checks: the exact answer is known from
 mathematics itself (a table of Laplace transforms, an OEIS sequence, the definition of a function).
 The "datasets" include published sources that hold no data (power
-manuals, design tables, worked examples): 29 of the 1370 are simulation and formula checks against R that use no data at
-all; the other 1341 run on real data. A word passes when it agrees with the reference to the stated, justified
-tolerance. They cover 695 words, or 1417 words and options. Words are added with each release; a word counts as done only
+manuals, design tables, worked examples): 29 of the 1382 are simulation and formula checks against R that use no data at
+all; the other 1353 run on real data. A word passes when it agrees with the reference to the stated, justified
+tolerance. They cover 696 words, or 1429 words and options. Words are added with each release; a word counts as done only
 when its checks pass.
 
 ### Which words are compared, and where
