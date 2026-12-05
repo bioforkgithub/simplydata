@@ -311,13 +311,26 @@ def _draw_rectangle(ctx, x_between, y_between, colour, transparency, hollow):
     ax.autoscale_view()
 
 
-def _draw_circle(ctx, centre, radius, colour, transparency, hollow):
-    """matplotlib patches.Circle, added with add_patch (the radius in the units of the axes)."""
-    from matplotlib.patches import Circle
+def _draw_circle(ctx, centre, radius, colour, transparency, hollow, hole=None, between=None):
+    """matplotlib patches.Circle, added with add_patch (the radius in the units of the axes). hole= gives a ring
+    (patches.Annulus, or a Wedge of that width with between=); between=[low, high] gives part of the circle, angles
+    in degrees going round from the right: a slice (patches.Wedge), or with hollow=True an arc (patches.Arc)."""
+    from matplotlib.patches import Annulus, Arc, Circle, Wedge
 
     ax = ctx.ax
-    ax.add_patch(Circle((float(centre[0]), float(centre[1])), float(radius),
-                        **_shape_colours(ctx, colour, transparency, hollow)))
+    xy = (float(centre[0]), float(centre[1]))
+    look = _shape_colours(ctx, colour, transparency, hollow)
+    if between is not None and hollow and hole is None:
+        shape = Arc(xy, 2 * radius, 2 * radius, theta1=between[0], theta2=between[1], edgecolor=look["edgecolor"],
+                    linewidth=look["linewidth"], zorder=look["zorder"])
+    elif between is not None:
+        width = None if hole is None else radius * (1 - hole)
+        shape = Wedge(xy, radius, between[0], between[1], width=width, **look)
+    elif hole is not None:
+        shape = Annulus(xy, radius, radius * (1 - hole), **look)
+    else:
+        shape = Circle(xy, float(radius), **look)
+    ax.add_patch(shape)
     ax.autoscale_view()
 
 
@@ -443,6 +456,15 @@ class ExtraChartWords:
 
     def _scale_word(self, axis, scale):
         word = f"use_scale_{axis}"
+        from .mpl_gaps import formula_scale, is_formula
+
+        if is_formula(scale):  # use_scale_x(sdata.formula("x**0.5")): matplotlib's "function" scale
+            if axis == "z":
+                raise SimplydataError('use_scale_z takes "square root", "logit" or "asinh"; a formula scale is for '
+                                      'x and y: chart.use_scale_y(sdata.formula("x**0.5")).')
+            self._remember_for_undo(word)
+            self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check")]
+            return self._replace(f"scale_{axis}", "axes", formula_scale, axis=axis, formula=scale)
         plain = " ".join(scale.strip().lower().split()) if isinstance(scale, str) else None
         if plain in ("even", "linear"):  # reflex names #8 (Manish 2026-12-02): the way back to an evenly spaced scale
             if plain == "linear":  # matplotlib's and ggplot's name
@@ -475,7 +497,9 @@ class ExtraChartWords:
         scale ("linear", matplotlib's name, works too).
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
-        "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
+        "asinh" is like a log scale that also shows 0 and numbers below it (matplotlib asinh scale). Pictures only.
+        A formula of one letter is a scale of your own: chart.use_scale_x(sdata.formula("x**0.5")) (matplotlib's
+        "function" scale; the way back comes from SymPy solve, so the formula must go one way only over the data).
         "leave out missing dates" sets the dates of the rows one step apart, so days with no rows (weekends,
         closed days) leave no empty stretch: chart.use_scale_x("leave out missing dates") after
         chart.draw_lines(x="date", y="price").
@@ -492,6 +516,7 @@ class ExtraChartWords:
 
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
+        A formula of one letter is a scale of your own, as on use_scale_x: chart.use_scale_y(sdata.formula("x**0.5")).
         "leave out missing dates" works on a y-axis of dates as on use_scale_x.
         """
         return self._scale_word("y", scale)
@@ -604,12 +629,17 @@ class ExtraChartWords:
                          colour=colour, transparency=transparency, hollow=hollow)
 
     @friendly(others={"center": "centre", "r": "radius"})
-    def draw_circle(self: _Same, centre=None, radius=None, colour=None, transparency=None, hollow=False) -> _Same:
+    def draw_circle(self: _Same, centre=None, radius=None, colour=None, transparency=None, hollow=False, hole=None,
+                    between=None) -> _Same:
         """A circle on the chart, to mark a place. chart.draw_circle(centre=[5, 70], radius=1)
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
         centre=[x, y] and radius= are in the units of the axes, so the circle looks round only when one
         unit is as long on both axes (chart.use_true_shape()). hollow=True draws only its outline.
+        hole=0.5 leaves the middle empty (0.5 of the radius), a ring, as draw_pie(hole=) (matplotlib Annulus).
+        between=[0, 90] draws only that part of the circle, the angles in degrees from low to high, going round
+        from the right: a slice (matplotlib Wedge), or with hollow=True an arc (matplotlib Arc):
+          chart.draw_circle(centre=[5, 70], radius=1, between=[0, 90], hollow=True)
         """
         example = "draw_circle(centre=[5, 70], radius=1)"
         if (centre is None or isinstance(centre, (str, bytes)) or not is_listlike(centre) or len(centre) != 2
@@ -622,8 +652,22 @@ class ExtraChartWords:
         _check_colour_name("draw_circle", colour)
         transparency = check_transparency("draw_circle", transparency)
         cues.check_switch("draw_circle", "hollow", hollow)
+        from .more_charts import check_hole
+
+        hole = check_hole(hole, "draw_circle")
+        more = {} if hole is None else {"hole": hole}
+        if between is not None:
+            if (isinstance(between, (str, bytes)) or not is_listlike(between) or len(between) != 2
+                    or not all(_is_number(v) for v in between) or not between[0] < between[1]):
+                raise SimplydataError(".draw_circle() needs between= as [low, high], two angles in degrees with low "
+                                      f"below high, such as between=[0, 90], not {between!r}.\n"
+                                      "For example chart.draw_circle(centre=[5, 70], radius=1, between=[0, 90])")
+            if between[1] - between[0] > 360:
+                raise SimplydataError(f"between={list(between)!r} in .draw_circle() goes round more than once (more "
+                                      "than 360 degrees). Leave out between= for the whole circle.")
+            more["between"] = [float(v) for v in between]
         return self._add("draw_circle", "extra", _draw_circle, centre=[float(v) for v in centre],
-                         radius=float(radius), colour=colour, transparency=transparency, hollow=hollow)
+                         radius=float(radius), colour=colour, transparency=transparency, hollow=hollow, **more)
 
     @friendly
     def draw_residual_dots(self: _Same, x=None, y=None, colour=None, transparency=None) -> _Same:

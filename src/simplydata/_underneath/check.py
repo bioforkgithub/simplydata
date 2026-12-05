@@ -287,7 +287,30 @@ def chart_facts(ax) -> dict:
                      for c in ax.collections if c.__class__.__name__ == "Line3DCollection"
                      and len(getattr(c, "_segments3d", [])) and np.ndim(c._segments3d) == 3],
         "tables": [_table_words(t) for t in ax.tables],
+        # matplotlib gaps (2026-12-05): a round chart's origin (set_rorigin), the colour norms (their kind, ends and
+        # the share given to the middle of the range), the colours of the words on the chart, the layout's pads
+        "polar_origin": float(ax.get_rorigin()) if ax.name == "polar" else (),
+        "colour_norms": [(type(m.norm).__name__, float(m.norm.vmin), float(m.norm.vmax),
+                          round(float(m.norm((m.norm.vmin + m.norm.vmax) / 2)), 9))
+                         for m in list(ax.collections) + list(ax.images)
+                         if getattr(m, "get_array", None) is not None and m.get_array() is not None],
+        "text_colours": sorted((_shown(t), _hex(t.get_color())) for t in ax.texts if _shown(t)),
+        "layout_pads": _layout_pads(fig),
     }
+
+
+def _layout_pads(fig) -> tuple:
+    """The constrained layout's pads (w_pad, h_pad in inches; wspace, hspace), of the whole figure."""
+    root = _root_figure(fig)
+    engine = root.get_layout_engine() if root is not None else None
+    if engine is None or not hasattr(engine, "get"):
+        return ()
+    got = engine.get()
+    return tuple(round(float(got[k]), 9) for k in ("w_pad", "h_pad", "wspace", "hspace"))
+
+
+def _root_figure(fig):
+    return fig.get_figure(root=True) if fig is not None and hasattr(fig, "get_figure") else fig
 
 
 def _arrows(ax) -> list:

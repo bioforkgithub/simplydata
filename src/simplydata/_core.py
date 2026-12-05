@@ -265,7 +265,7 @@ def _quoted(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
 
 
-SAVE_FORMATS = ("png", "pdf", "svg", "eps", "jpg", "jpeg", "tif", "tiff", "gif")
+SAVE_FORMATS = ("png", "pdf", "svg", "eps", "jpg", "jpeg", "tif", "tiff", "gif", "mp4")
 WEB_FORMATS = ("html",)  # a web page drawn by plotly from what matplotlib drew (simplydata._web; simplydata[web])
 
 # The word that changes each setting, for the line chart.undo() prints (charts phase, batch 1)
@@ -341,7 +341,14 @@ class BaseChart:
     def __init__(self, data=None, sheet=None, fast: bool = False):
         self._data = load(data, sheet=sheet, fast=fast)
         self._steps: list[Step] = []
-        self._settings = {
+        self._settings = self._first_settings()
+        self._cache: Figure | None = None
+        self._history: list = []  # chart.undo(): the steps and settings before each word
+
+    @staticmethod
+    def _first_settings() -> dict:
+        """The settings of a new chart (and of chart.start_again())."""
+        settings = {
             "style": "paper",
             "width": 8.0,
             "height": 6.0,
@@ -351,9 +358,27 @@ class BaseChart:
             "projection": None,  # "polar" or "3d" for charts that need special axes
         }
         # sdata.use_style(...) and sdata.use_colours(...): the look of every chart made after them in this script
-        self._settings.update(_style.script_settings())
-        self._cache: Figure | None = None
-        self._history: list = []  # chart.undo(): the steps and settings before each word
+        settings.update(_style.script_settings())
+        return settings
+
+    @friendly
+    def start_again(self: _Same) -> _Same:
+        """Go back to the chart as it was at the start: its table, with no steps. chart.start_again()
+
+        The same word as table.start_again(): every step is taken off (what is drawn, the titles, the look, the
+        size), as matplotlib ax.cla() and fig.clf() empty a chart; the table stays. chart.undo() brings the steps
+        back. A page of charts is made of its charts: start each chart again, then put them on a new page.
+        """
+        if "_charts" in self.__dict__:
+            raise SimplydataError("A page has no steps of its own to take off: it is made of its charts. Use "
+                                  "chart.start_again() on each chart, then put them on a new page, for example "
+                                  "sdata.put_side_by_side(chart_a, chart_b).")
+        self._remember_for_undo("start_again")
+        object.__setattr__(self, "_steps", [])
+        object.__setattr__(self, "_settings", self._first_settings())
+        object.__setattr__(self, "_cache", None)
+        print("Started again: the chart has its table and no steps (chart.undo() brings them back).")
+        return self
 
     # ------------------------------------------------------------------ copies
     @friendly
@@ -686,6 +711,17 @@ class BaseChart:
 
     def _render_split(self, fig, split):
         axes, ctx = self._render_split_panels(fig, split)
+        # the small charts' axis names and titles line up across the rows and columns, whatever the width of their
+        # tick numbers (matplotlib Figure.align_labels and align_titles; matplotlib gaps J9: always, as constrained
+        # layout is)
+        if split.get("gap") is not None:  # gap=20 (matplotlib gaps J10)
+            from .words.layout import use_gap
+
+            use_gap(fig, split["gap"])
+        flat = [ax for ax in axes if ax.get_visible() and ax.name != "3d"]
+        if flat:
+            fig.align_labels(flat)
+            fig.align_titles(flat)
         if split.get("one_legend") and not any(s.name == "legend" for s in self._steps):
             # with_one_legend=True; a legend word (put_legend_at_top, hide_legend ...) already decides it
             from .words.layout import one_legend_for_panels
@@ -747,6 +783,7 @@ class BaseChart:
         """Save the chart. chart.save("marks.png") or chart.save("marks.tif", resolution=600)
 
         The end of the file name decides the format: "marks.png", "marks.pdf", "marks.svg", "marks.eps", or
+        "growth.gif" or "growth.mp4" (a video, with the ffmpeg program) for a moving chart (chart.animate), or
         "marks.html" for a web page in which you can point at marks, zoom and click the legend (it needs
         simplydata[web] and works with no internet; the numbers are the picture's own).
         resolution= is the sharpness in dots per inch (dpi); normally 300.
@@ -877,7 +914,7 @@ class BaseChart:
                 raise SimplydataError(".save() needs resolution= or dpi= (they mean the same), not both.")
             resolution = dpi
         if resolution is None:
-            return 100 if fmt == "gif" else (600 if quality == "high" else 300)
+            return 100 if fmt in ("gif", "mp4") else (600 if quality == "high" else 300)
         if quality != "normal":
             raise SimplydataError('.save() needs quality="high" or resolution=, not both. '
                                   'quality="high" is the same as resolution=600.')
@@ -946,7 +983,7 @@ class BaseChart:
         return width, height
 
     def _save_now(self, path, fmt, resolution, exact=False):
-        if fmt == "gif":
+        if fmt in ("gif", "mp4"):  # a moving chart (.mp4: matplotlib gaps, batch 2)
             return self._save_animation(path, resolution)
         fig = self._render()
         # .tif files are compressed without losing anything (LZW), as journals ask
@@ -960,7 +997,8 @@ class BaseChart:
         return self
 
     def _save_animation(self, path, resolution=100):
-        raise SimplydataError('To save a .gif, first make an animation with chart.animate(over="year").')
+        raise SimplydataError(f'To save a .{Path(path).suffix.lower().lstrip(".") or "gif"} file, first make an '
+                              'animation with chart.animate(over="year").')
 
     @friendly
     def show(self: _Same) -> _Same:

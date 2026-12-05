@@ -224,14 +224,14 @@ def pie_hole(hole):
     return {"width": 1 - hole}, {"pctdistance": 1 - (1 - hole) / 2}
 
 
-def check_hole(hole):
+def check_hole(hole, word="draw_pie"):
     if hole is None:
         return None
     if isinstance(hole, bool) or not isinstance(hole, numbers.Real) or not 0 < hole < 1:
-        raise SimplydataError(f"hole= in .draw_pie() is the share of the circle left empty in the middle, a number "
+        raise SimplydataError(f"hole= in .{word}() is the share of the circle left empty in the middle, a number "
                               f"between 0 and 1 such as hole=0.4, not {hole!r}.")
     if hole > 0.9:
-        raise SimplydataError(f"hole={hole} in .draw_pie() leaves almost no ring to see. Try 0.3 to 0.7.")
+        raise SimplydataError(f"hole={hole} in .{word}() leaves almost no ring to see. Try 0.3 to 0.7.")
     return float(hole)
 
 

@@ -3533,10 +3533,13 @@ BASIS["write_note"] = _b(
     "Showing results: the soft background keeps the words readable over lines and bars.", (), "P5", "",
     "starting value")
 BASIS["draw_one_chart_for_each_group_in"] = _b(
-    "Up to 3 small charts in a row, about 4 x 3.3 inches each, sharing their axis ranges, named by their group.",
-    "per_row=, down= and across=, same_x=False, same_y=False.",
+    "Up to 3 small charts in a row, about 4 x 3.3 inches each, sharing their axis ranges, named by their group; "
+    "their axis names and titles lined up across the rows and columns (matplotlib Figure.align_labels and "
+    "align_titles), and the room between them chosen by constrained layout.",
+    "per_row=, down= and across=, same_x=False, same_y=False, gap= the room between them in points.",
     "Showing results: small charts on the same scale can be compared at a glance; their own ranges would hide "
-    "differences in size.", (), "P5", "", "starting value")
+    "differences in size. Names that line up read as one figure, whatever the width of each chart's numbers.",
+    (), "P5", "", "starting value")
 BASIS["sdata.put_side_by_side"] = _b(
     "Each chart in a part of the figure of its own, at 3/4 of its size, with its own ranges.",
     "same_x=True, same_y=True, with_letters=True.",

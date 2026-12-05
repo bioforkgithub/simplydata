@@ -1025,9 +1025,9 @@ _CHART_4 = [
      "title=...) is label_x, label_y, write_title_on_top and the other words, one for each", "set"),
     # the spacing between parts needs nothing: simplydata always draws with matplotlib's constrained layout
     ('chart.set_size(width=17, height=12, unit="cm") gives more room; the spacing itself needs nothing, as '
-     "simplydata always uses matplotlib's constrained layout, so labels do not overlap (spacing of your own: "
-     "chart.as_matplotlib())", "tight_layout subplots_adjust set_tight_layout set_constrained_layout "
-                               "set_layout_engine"),
+     "simplydata always uses matplotlib's constrained layout, so labels do not overlap; the room between charts: "
+     "sdata.put_side_by_side(chart_a, chart_b, gap=20)", "tight_layout subplots_adjust set_tight_layout "
+                                                         "set_constrained_layout set_layout_engine"),
     ("chart.use_style(\"presentation\") for bigger text and lines (seaborn's \"talk\"), or chart.use_font_size(14)",
      "set_context plotting_context"),
     ('chart.use_style("school"), chart.use_font("DejaVu Serif") or chart.use_font_size(14) set the look; any other '
@@ -5138,6 +5138,83 @@ _REFLEX_NAMES_CHART = [  # reflex names #11 (Manish 2026-12-02)
     ('chart.write_small_title_under_title("Class 2A, 2026"), under chart.write_title_on_top("Marks")',
      "write_subtitle subtitle add_subtitle set_subtitle"),
 ]
+# matplotlib gaps, batch 1 (2026-12-05): matplotlib names an existing word already does (pointers only)
+_MPL_GAPS_CHART = [
+    ('chart.get_text_drawn(): the rows with part "legend entry" are the labels', "get_label"),
+    ('chart.get_scales_drawn(), its column "shared with" (the other charts with the same scale)',
+     "get_shared_x_axes get_shared_y_axes"),
+    ('chart.get_scales_drawn() on a round chart: x is the angle (in degrees, or the turn of full_turn=), y the '
+     'distance; chart.draw_polar(angle="wind_direction", distance="wind_speed"), then chart.get_scales_drawn()',
+     "get_rmin get_rmax get_thetamin get_thetamax"),
+    ('chart.use_style("hand drawn")', "set_sketch_params"),
+    ("chart.draw_circle(centre=[5, 70], radius=1)", "CirclePolygon"),
+    ('chart.draw_one_chart_for_each_group_in("class", per_row=2): the small charts share their axes (same_x=True, '
+     "same_y=True), so only the outer ones write tick numbers", "label_outer"),
+    ('chart.use_background_colour("ivory")', "set_fc"),
+    ('chart.save("logo.png", see_through=True): the page has no background', "set_frameon"),
+    ("sdata.put_side_by_side(sdata.put_one_above_other(chart_a, chart_b), chart_c): a page can be one cell of "
+     "another page", "GridSpecFromSubplotSpec"),
+    ("chart.as_matplotlib() gives the chart's matplotlib Figure: a picture coloured through a colour map (a heat map) "
+     "is fig.axes[0].images[0]", "gci"),
+    ('chart.put_ticks_y(2, 4, 6) on a round chart puts the rings: chart.draw_polar(angle="wind_direction", '
+     'distance="wind_speed"), then chart.put_ticks_y(2, 4, 6)', "set_rgrids set_rticks rgrids"),
+    ('chart.set_range_y(0, 10) on a round chart says how far out it goes: chart.draw_polar(angle="wind_direction", '
+     'distance="wind_speed"), then chart.set_range_y(0, 10)', "set_rlim set_rmax set_rmin"),
+    ('chart.use_log_scale_y() on a round chart puts the distance on a log scale: chart.draw_polar('
+     'angle="wind_direction", distance="wind_speed"), then chart.use_log_scale_y()', "set_rscale"),
+    ('chart.draw_polar(angle="wind_direction", distance="wind_speed", full_turn=360): a compass, 0 at the top and '
+     "going round clockwise", "set_theta_offset"),
+    ('chart.use_scale_x("asinh"): like a log scale that also shows 0 and numbers below it', "AsinhLocator"),
+    ("chart.use_log_scale_x(through_zero=True)", "SymmetricalLogLocator"),
+    ('chart.use_scale_x("logit"), for shares between 0 and 1', "LogitFormatter LogitLocator"),
+    ('chart.animate(over="year"), then chart.draw_lines(x="year", y="population", colour="country"), then '
+     'chart.save("growth.html"): a moving chart as a web page', "HTMLWriter"),
+    ("sdata.put_one_above_other(chart_a, chart_b, with_close_up_lines=True), or "
+     "chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60])", "ConnectionPatch"),
+    ('chart.write_note("n = 30", where="top left", with_box=True)', "FancyBboxPatch AnchoredText"),
+]
+# matplotlib gaps, batch 2 (2026-12-05): fixes and options a sibling already has (no new name)
+_MPL_GAPS_CHART_2 = [
+    ('chart.put_ticks_x(0, 90, 180, 270, labels=["N", "E", "S", "W"]) on a round chart: the angles in its own turn '
+     '(degrees, or full_turn=); chart.draw_polar(angle="wind_direction", distance="wind_speed"), then '
+     'chart.put_ticks_x(0, 90, 180, 270, labels=["N", "E", "S", "W"])', "set_thetagrids thetagrids"),
+    ("chart.set_range_x(0, 180) on a round chart shows half a circle (the angles in its own turn): "
+     'chart.draw_polar(angle="wind_direction", distance="wind_speed"), then chart.set_range_x(0, 180)',
+     "set_thetalim set_thetamin set_thetamax"),
+    ('chart.draw_polar(angle="wind_direction", distance="wind_speed", hole=0.3): the middle left empty',
+     "set_rorigin"),
+    ("chart.draw_circle(centre=[5, 70], radius=1, hole=0.5): a ring", "Annulus"),
+    ("chart.draw_circle(centre=[5, 70], radius=1, between=[0, 90], hollow=True): an arc (filled: a slice)",
+     "Arc"),
+    ("chart.start_again(): the chart's table with no steps (chart.undo() brings them back)", "cla clf clear"),
+    ('chart.write_ticks_x_as(lambda hours: f"{hours:g} h"): your own Python function writes each tick',
+     "FuncFormatter"),
+    ('chart.put_ticks_x(every="10 seconds"), or every="100 milliseconds" or "100 microseconds", on an axis of '
+     "dates and times", "SecondLocator MicrosecondLocator"),
+    ('chart.use_colour_scale("viridis", stretch="asinh"): like a log scale that also shows 0 and numbers below it',
+     "AsinhNorm"),
+    ('chart.use_colour_scale("viridis", stretch=sdata.formula("x**3")): the colours stretched by a formula',
+     "FuncNorm"),
+    ('chart.use_scale_x(sdata.formula("x**0.5")): a scale of your own from a formula', "function"),
+    ('chart.draw_one_chart_for_each_group_in("class"): the small charts line up their axis names and titles by '
+     "themselves", "align_labels align_titles align_xlabels align_ylabels"),
+    ("sdata.put_side_by_side(chart_a, chart_b, gap=20): 20 points between the charts (also on "
+     "put_one_above_other, put_in_rows_and_columns and draw_one_chart_for_each_group_in)",
+     "set_constrained_layout_pads SubplotParams"),
+    ('grid.save("heights.png"): one pixel for each cell, in the normal colour scale of matplotlib', "imsave"),
+    ('chart.animate(over="year"), then chart.draw_lines(x="year", y="population", colour="country"), then '
+     'chart.save("growth.mp4"): a video (it needs the ffmpeg program)', "FFMpegWriter FFMpegFileWriter"),
+]
+_MPL_GAPS_CHART_3D = [
+    ('chart.get_scales_drawn() on a 3D chart gives the low and high ends of x, y and z: chart.draw_dots_3d('
+     'x="hours", y="height", z="marks"), then chart.get_scales_drawn()', "get_w_lims"),
+    ('chart.set_space_around_data(0.2) works on a 3D chart too: chart.draw_dots_3d(x="hours", y="height", '
+     'z="marks"), then chart.set_space_around_data(0.2)', "set_zmargin"),
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.use_log_scale_z(): a log scale on z',
+     "semilogz"),
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.look_from(height=10, around=20), then '
+     'chart.draw_one_chart_for_each_group_in("class"): look_from turns every small chart', "shareview"),
+]
 _REFLEX_CHART = [
     ('chart.draw_dots(x="hours", y="marks")', "draw_scatter draw_scatter_plot"),
     ("chart.set_range_x(0, 10)", "set_limits_x set_limit_x"),
@@ -5164,8 +5241,8 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _STATSMODELS_BATCH_7_TABLE + _STATSMODELS_FINISH_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
-                               + _REFLEX_NAMES_CHART + _STATSMODELS_FINISH_CHART),
-               "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
+                               + _REFLEX_NAMES_CHART + _STATSMODELS_FINISH_CHART + _MPL_GAPS_CHART + _MPL_GAPS_CHART_2),
+               "chart3d": _build(_CHART_3D + _CHART_3D_5_6 + _MPL_GAPS_CHART_3D),
                "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),
                "groups": _build(_GROUPS + _GROUPS_FINAL),

@@ -320,7 +320,9 @@ def _tick_groups(ctx, axis, column):
 # ---------------------------------------------------------------- ticks every / how many
 # put_ticks_x(every="month") and friends: the matplotlib date locator for each time unit
 TIME_UNITS = {"year": "years", "month": "months", "week": "weeks", "day": "days", "hour": "hours",
-              "minute": "minutes"}
+              "minute": "minutes",
+              # matplotlib gaps, batch 2: the time units of add_column(counted_in=) (SecondLocator, MicrosecondLocator)
+              "second": "seconds", "millisecond": "milliseconds", "microsecond": "microseconds"}
 _TOO_MANY_TICKS = 500
 
 
@@ -400,9 +402,13 @@ def _tick_spacing(ctx, axis_name, every, how_many, whole_numbers):
                 "day": lambda: mdates.DayLocator(interval=count),
                 "hour": lambda: mdates.HourLocator(interval=count),
                 "minute": lambda: mdates.MinuteLocator(interval=count),
+                "second": lambda: mdates.SecondLocator(interval=count),
+                "millisecond": lambda: mdates.MicrosecondLocator(interval=1000 * count),
+                "microsecond": lambda: mdates.MicrosecondLocator(interval=count),
             }[unit]()
             low, high = sorted(axis.get_view_interval())
-            per_unit = {"year": 365.25, "month": 30.4, "week": 7, "day": 1, "hour": 1 / 24, "minute": 1 / 1440}
+            per_unit = {"year": 365.25, "month": 30.4, "week": 7, "day": 1, "hour": 1 / 24, "minute": 1 / 1440,
+                        "second": 1 / 86400, "millisecond": 1 / 86400e3, "microsecond": 1 / 86400e6}
             if (high - low) / (per_unit[unit] * count) > _TOO_MANY_TICKS:
                 raise SimplydataError(
                     f'.{step}(every="{unit}") would put more than {_TOO_MANY_TICKS} ticks on the axis. '
@@ -1038,7 +1044,7 @@ class AxesWords:
 
         labels=["Jan", "Apr", "Jul", "Oct"] writes your own words at those places.
         every=5 puts a tick every 5 units; for dates every="month" (or "year", "week",
-        "day", "hour", "3 months" ...). how_many=5 asks for about 5 ticks at round numbers;
+        "day", "hour", "minute", "second", "millisecond", "microsecond", "3 months", "10 seconds" ...). how_many=5 asks for about 5 ticks at round numbers;
         whole_numbers=True keeps them to whole numbers, for counts.
         labels_between=True writes each name in the middle between its tick and the next, such as month
         names centred in their month: chart.put_ticks_x(every="month", labels_between=True).
@@ -1072,6 +1078,14 @@ class AxesWords:
     # -------------------------------------------------------------- tick labels
     def _tick_format_word(self, axis, style, decimals, out_of, starting_with=None, ending_with=None):
         step = f"tick_format_{axis}"
+        if callable(style) and not isinstance(style, str):  # a Python function from number to text (J6)
+            if decimals is not None or out_of != 100 or starting_with is not None or ending_with is not None:
+                raise SimplydataError(f".write_ticks_{axis}_as(a function) writes each tick as the function gives "
+                                      "it, so it takes no with_decimals=, out_of=, starting_with= or ending_with=; "
+                                      "put them in the function.")
+            from .mpl_gaps import tick_function
+
+            return self._replace(step, "axes", tick_function, axis_name=axis, function=style)
         for name, value in (("starting_with", starting_with), ("ending_with", ending_with)):
             if value is not None and not isinstance(value, str):
                 raise SimplydataError(f'{name}= in .{step}() is the text written with every number, such as '
@@ -1154,6 +1168,8 @@ class AxesWords:
         For dates, write how 31 January 2026 should look: "Jan 2026", "31.01.2026",
         "2026-01-31", "31 Jan" or "13:45" (or a code such as "%d %b"); "short dates" writes each date as short
         as it can be, leaving out what the tick before already says (Jan, Feb ... with the year once).
+        A Python function from a number to its text writes each tick your own way (matplotlib FuncFormatter):
+        chart.write_ticks_x_as(lambda hours: f"{hours:g} h").
         """
         return self._tick_format_word("x", style, with_decimals, out_of, starting_with, ending_with)
 
@@ -1168,7 +1184,8 @@ class AxesWords:
         π/2, π, 3π/2. with_decimals=1 sets the number of decimals.
         starting_with="$" and ending_with=" kr" write a sign or unit before or after every number:
         chart.write_ticks_y_as("thousands", with_decimals=2, starting_with="$").
-        Dates work as in write_ticks_x_as.
+        Dates work as in write_ticks_x_as, and so does a Python function from a number to its text:
+        chart.write_ticks_y_as(lambda marks: f"{marks:g} %").
         """
         return self._tick_format_word("y", style, with_decimals, out_of, starting_with, ending_with)
 

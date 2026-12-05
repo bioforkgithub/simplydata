@@ -131,18 +131,28 @@ def _number(v):
 
 LOG_BOTH_SIGNS = "both signs"  # log_scale="both signs": SymLogNorm (matplotlib gallery batch 1)
 STRETCHES = {"square root": 0.5}  # stretch= in words: the power of PowerNorm(gamma=)
+ASINH = "asinh"  # stretch="asinh": AsinhNorm (matplotlib gaps, batch 2, J8)
 
 
 def check_stretch(stretch, log, middle, steps, word="colour_scale"):
     """stretch="square root" (or a number, the power): PowerNorm(gamma=). Gives back the power, or None."""
+    from .mpl_gaps import is_formula
+
     if stretch is None:
         return None
-    if isinstance(stretch, str):
+    if is_formula(stretch):  # matplotlib gaps, batch 2: FuncNorm with the formula and its way back (SymPy solve)
+        power = stretch
+    elif isinstance(stretch, str):
         key = " ".join(stretch.strip().lower().split())
-        if key not in STRETCHES:
+        if key == ASINH:  # matplotlib gaps, batch 2 (J8): AsinhNorm, as use_scale_x("asinh")
+            power = ASINH
+        elif key not in STRETCHES:
             raise SimplydataError(f'.{word}() does not know stretch="{stretch}". Use stretch="square root" (more '
-                                  "colours for the small numbers) or a number, the power, such as stretch=0.5.")
-        power = STRETCHES[key]
+                                  'colours for the small numbers), "asinh" (like a log scale that also shows 0 and '
+                                  "numbers below it), a number, the power, such as stretch=0.5, or a formula, such "
+                                  'as stretch=sdata.formula("x**3").')
+        else:
+            power = STRETCHES[key]
     elif _number(stretch) and stretch > 0:
         power = float(stretch)
     else:
@@ -289,10 +299,17 @@ def scale_for(ctx, values, word, diverge_at_zero=False):
             lo, hi = lo - 0.5, hi + 0.5
         norm = mcolors.SymLogNorm(linthresh=start, linscale=1.0, vmin=lo, vmax=hi, base=10)
         norm.simplydata_log_from = float(start)
-    elif power is not None:  # stretch=: PowerNorm(gamma=power)
+    elif power is not None:  # stretch=: PowerNorm(gamma=power), AsinhNorm ("asinh") or FuncNorm (a formula)
         if not lo < hi:
             lo, hi = lo - 0.5, hi + 0.5
-        norm = mcolors.PowerNorm(gamma=power, vmin=lo, vmax=hi)
+        from .mpl_gaps import formula_both_ways, is_formula
+
+        if is_formula(power):
+            norm = mcolors.FuncNorm(formula_both_ways("use_colour_scale", power, lo, hi), vmin=lo, vmax=hi)
+        elif power == ASINH:
+            norm = mcolors.AsinhNorm(vmin=lo, vmax=hi)
+        else:
+            norm = mcolors.PowerNorm(gamma=power, vmin=lo, vmax=hi)
     elif log:
         if lo_data <= 0:
             raise SimplydataError(

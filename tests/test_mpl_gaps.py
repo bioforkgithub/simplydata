@@ -70,3 +70,333 @@ def test_b3_scales_drawn_angles_in_hours():
     x = chart.get_scales_drawn().as_pandas().set_index("scale").loc["x"]
     assert (x["low"], x["high"]) == pytest.approx((0, 24))
     assert x["kind"] == "angle"
+
+
+# ====================================================================== batch 1: pointers to words that already do it
+BATCH_1_POINTERS = [
+    ("ax.get_label", "get_text_drawn"), ("ax.get_shared_x_axes", "get_scales_drawn"),
+    ("ax.get_shared_y_axes", "get_scales_drawn"), ("Axes3D.get_w_lims", "get_scales_drawn"),
+    ("ax.get_rmin", "get_scales_drawn"), ("ax.get_rmax", "get_scales_drawn"), ("ax.get_thetamin", "get_scales_drawn"),
+    ("ax.get_thetamax", "get_scales_drawn"), ("ax.set_sketch_params", "use_style"), ("plt.CirclePolygon", "draw_circle"),
+    ("ax.label_outer", "draw_one_chart_for_each_group_in"), ("Axes3D.set_zmargin", "set_space_around_data"),
+    ("ax.set_fc", "use_background_colour"), ("fig.set_frameon", "save"),
+    ("plt.GridSpecFromSubplotSpec", "put_side_by_side"), ("plt.gci", "as_matplotlib"),
+    ("ax.set_rgrids", "put_ticks_y"), ("ax.set_rticks", "put_ticks_y"), ("plt.rgrids", "put_ticks_y"),
+    ("ax.set_rlim", "set_range_y"), ("ax.set_rmax", "set_range_y"), ("ax.set_rmin", "set_range_y"),
+    ("ax.set_rscale", "use_log_scale_y"), ("ax.set_theta_offset", "draw_polar"), ("Axes3D.semilogz", "draw_dots_3d"),
+    ("Axes3D.shareview", "draw_dots_3d"), ("plt.AsinhLocator", "use_scale_x"),
+    ("plt.SymmetricalLogLocator", "use_log_scale_x"), ("plt.LogitFormatter", "use_scale_x"),
+    ("plt.LogitLocator", "use_scale_x"), ("plt.HTMLWriter", "animate"), ("plt.ConnectionPatch", "put_one_above_other"),
+    ("plt.FancyBboxPatch", "write_note"), ("plt.AnchoredText", "write_note"),
+]
+
+
+@pytest.mark.parametrize("typed, word", BATCH_1_POINTERS)
+def test_batch_1_pointer_names_the_word(typed, word, capsys):
+    sdata.help(typed)
+    out = capsys.readouterr().out
+    assert "it is a name from other tools" in out, (typed, out)
+    assert f'sdata.help("{word}")' in out.splitlines()[-1], (typed, out)
+
+
+def test_bare_asinh_still_gives_the_number_meanings(capsys):
+    """The asinh scale is found through use_scale_x's help, not a bare pointer: a bare "asinh" keeps NumPy's and
+    SymPy's meanings."""
+    sdata.help("asinh")
+    out = capsys.readouterr().out
+    assert "take_function" in out and "use_scale_x" not in out
+
+
+# behaviour behind the batch 1 pointers, read from matplotlib (these jobs already worked on ef5cf14)
+def test_shared_with_is_filled_for_charts_with_the_same_y():
+    marks = sdata.get_example("marks")
+    a = sdata.chart(marks).draw_dots(x="hours", y="marks")
+    b = sdata.chart(marks).draw_dots(x="height", y="marks")
+    scales = sdata.put_side_by_side(a, b, same_y=True).get_scales_drawn().as_pandas()
+    y = scales[scales["scale"] == "y"]
+    assert all(y["shared with"] != "")
+
+
+def test_scales_of_a_3d_chart_are_x_y_and_z():
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots_3d(x="hours", y="height", z="marks")
+    scales = chart.get_scales_drawn().as_pandas()
+    ax = chart.as_matplotlib().axes[0]
+    assert list(scales["scale"]) == ["x", "y", "z"]
+    assert tuple(scales.loc[2, ["low", "high"]]) == pytest.approx(ax.get_zlim())
+
+
+def test_polar_rings_range_log_and_compass(weather):
+    def polar(*steps):
+        chart = sdata.chart(weather).draw_polar(angle="wind_direction", distance="wind_speed")
+        for step in steps:
+            chart = step(chart)
+        return polar_ax(chart)
+
+    assert list(polar(lambda c: c.put_ticks_y(2, 4, 6)).get_yticks()) == [2, 4, 6]
+    assert polar(lambda c: c.use_log_scale_y()).get_yscale() == "log"
+    assert polar().get_theta_offset() == pytest.approx(np.pi / 2)  # a compass: 0 at the top
+    assert polar().get_theta_direction() == -1  # going round clockwise
+
+
+def test_hand_drawn_style_sets_matplotlib_sketch():
+    fig = sdata.chart(sdata.get_example("marks")).draw_lines(x="hours", y="marks").use_style("hand drawn") \
+        .as_matplotlib()
+    assert fig.axes[0].lines[0].get_sketch_params() is not None
+
+
+def test_small_charts_write_tick_numbers_on_the_outer_ones_only():
+    fig = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks") \
+        .draw_one_chart_for_each_group_in("class", per_row=2).as_matplotlib()
+    shown = [any(t.get_visible() and t.get_text() for t in a.get_yticklabels()) for a in fig.axes if a.get_visible()]
+    assert shown[0] is True and shown[1] is False
+
+
+def test_space_around_data_on_3d_sets_zmargin():
+    fig = sdata.chart(sdata.get_example("marks")).draw_dots_3d(x="hours", y="height", z="marks") \
+        .set_space_around_data(0.2).as_matplotlib()
+    assert fig.axes[0].get_zmargin() == pytest.approx(0.2)
+
+
+def test_3d_log_z_and_one_view_for_every_small_chart():
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots_3d(x="hours", y="height", z="marks")
+    assert chart.use_log_scale_z().as_matplotlib().axes[0].get_zscale() == "log"
+    fig = chart.look_from(height=10, around=20).draw_one_chart_for_each_group_in("class").as_matplotlib()
+    views = {(a.elev, a.azim) for a in fig.axes if a.name == "3d" and a.get_visible()}
+    assert views == {(10, 20)}
+
+
+def test_a_page_inside_a_page():
+    marks = sdata.get_example("marks")
+    a, b, c = (sdata.chart(marks).draw_dots(x="hours", y=y) for y in ("marks", "height", "marks"))
+    fig = sdata.put_side_by_side(sdata.put_one_above_other(a, b), c).as_matplotlib()
+    assert len([ax for ax in fig.axes if ax.get_visible()]) == 3
+
+
+@pytest.mark.parametrize("scale, locator", [("asinh", "AsinhLocator"), ("logit", "LogitLocator")])
+def test_other_scales_use_matplotlibs_locators(scale, locator):
+    shares = pd.DataFrame({"p": [0.01, 0.2, 0.5, 0.9, 0.99], "y": [1.0, 2, 3, 4, 5]})
+    ax = sdata.chart(shares).draw_dots(x="p", y="y").use_scale_x(scale).as_matplotlib().axes[0]
+    assert type(ax.xaxis.get_major_locator()).__name__ == locator
+
+
+def test_log_through_zero_uses_the_symmetrical_log_locator():
+    ax = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks") \
+        .use_log_scale_x(through_zero=True).as_matplotlib().axes[0]
+    assert type(ax.xaxis.get_major_locator()).__name__ == "SymmetricalLogLocator"
+
+
+def test_note_with_a_box_is_a_fancy_box_and_a_curved_arrow_is_arc3():
+    from matplotlib.patches import FancyBboxPatch
+
+    fig = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks") \
+        .write_note("n = 30", where="top left", with_box=True).as_matplotlib()
+    note = [t for t in fig.axes[0].texts if t.get_text() == "n = 30"][0]
+    assert isinstance(note.get_bbox_patch(), FancyBboxPatch)
+    fig = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks") \
+        .write_note("Peak", x=3, y=90, with_curved_arrow=True).as_matplotlib()
+    arrow = [t for t in fig.axes[0].texts if t.get_text() == "Peak"][0].arrow_patch
+    assert "Arc3" in type(arrow.get_connectionstyle()).__name__
+
+
+def test_background_colour_and_see_through_save(tmp_path):
+    from matplotlib.colors import to_rgba
+    from matplotlib.image import imread
+
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
+    assert chart.use_background_colour("ivory").as_matplotlib().axes[0].get_facecolor() == to_rgba("ivory")
+    chart.save(tmp_path / "logo.png", see_through=True)
+    assert imread(tmp_path / "logo.png")[0, 0, 3] == 0
+
+
+# ====================================================================== batch 2: options a sibling already has, fixes
+BATCH_2_POINTERS = [
+    ("ax.set_thetagrids", "put_ticks_x"), ("plt.thetagrids", "put_ticks_x"), ("ax.set_thetalim", "set_range_x"),
+    ("ax.set_thetamin", "set_range_x"), ("ax.set_thetamax", "set_range_x"), ("ax.set_rorigin", "draw_polar"),
+    ("plt.Annulus", "draw_circle"), ("plt.Arc", "draw_circle"), ("ax.cla", "start_again"), ("plt.clf", "start_again"),
+    ("fig.clf", "start_again"), ("ax.clear", "start_again"), ("plt.FuncFormatter", "write_ticks_x_as"),
+    ("plt.SecondLocator", "put_ticks_x"), ("plt.MicrosecondLocator", "put_ticks_x"),
+    ("plt.AsinhNorm", "use_colour_scale"), ("plt.FuncNorm", "use_colour_scale"), ("plt.function", "use_scale_x"),
+    ("fig.align_labels", "draw_one_chart_for_each_group_in"), ("fig.align_titles", "draw_one_chart_for_each_group_in"),
+    ("fig.set_constrained_layout_pads", "put_side_by_side"), ("plt.SubplotParams", "put_side_by_side"),
+    ("plt.imsave", "save"), ("plt.FFMpegWriter", "animate"),
+]
+
+
+@pytest.mark.parametrize("typed, word", BATCH_2_POINTERS)
+def test_batch_2_pointer_names_the_word(typed, word, capsys):
+    sdata.help(typed)
+    out = capsys.readouterr().out
+    assert "it is a name from other tools" in out, (typed, out)
+    assert f'sdata.help("{word}")' in out.splitlines()[-1], (typed, out)
+
+
+def test_subplots_adjust_points_to_the_room_between_charts(capsys):
+    sdata.help("plt.subplots_adjust")
+    out = capsys.readouterr().out
+    assert "gap=20" in out and "as_matplotlib" not in out
+
+
+def marks_dots():
+    return sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks")
+
+
+def test_write_note_takes_colour_as_label_x_does():
+    ax = marks_dots().write_note("Peak", x=3, y=90, colour="teal").as_matplotlib().axes[0]
+    note = [t for t in ax.texts if t.get_text() == "Peak"][0]
+    from matplotlib.colors import to_hex
+
+    assert to_hex(note.get_color()) == to_hex("teal")
+    with pytest.raises(SimplydataError):
+        marks_dots().write_note("Peak", x=3, y=90, colour="not a colour")
+
+
+def test_start_again_takes_every_step_off_and_undo_brings_them_back():
+    chart = marks_dots().write_title_on_top("Marks").use_log_scale_y()
+    chart.start_again()
+    assert chart._steps == []
+    assert len(chart.get_numbers_drawn()) == 0
+    chart.undo()
+    assert chart.as_matplotlib().axes[0].get_title() == "Marks"
+    with pytest.raises(SimplydataError, match="start_again"):
+        sdata.put_side_by_side(marks_dots(), marks_dots()).start_again()
+
+
+def test_draw_polar_hole_is_matplotlibs_rorigin(weather):
+    ax = polar_ax(sdata.chart(weather).draw_polar(angle="wind_direction", distance="wind_speed", hole=0.3)
+                  .set_range_y(0, 10))
+    assert (ax.get_rmin() - ax.get_rorigin()) / (ax.get_rmax() - ax.get_rorigin()) == pytest.approx(0.3)
+    for bad in (0, 1, 1.5, "big"):
+        with pytest.raises(SimplydataError, match="hole="):
+            sdata.chart(weather).draw_polar(angle="wind_direction", distance="wind_speed", hole=bad)
+
+
+def test_draw_circle_hole_is_an_annulus_and_between_an_arc_or_a_wedge():
+    from matplotlib.patches import Annulus, Arc, Wedge
+
+    ring = marks_dots().draw_circle(centre=[5, 70], radius=1, hole=0.5).as_matplotlib().axes[0].patches[0]
+    assert isinstance(ring, Annulus) and ring.width == pytest.approx(0.5)
+    arc = marks_dots().draw_circle(centre=[5, 70], radius=1, between=[0, 90], hollow=True).as_matplotlib() \
+        .axes[0].patches[0]
+    assert isinstance(arc, Arc) and (arc.theta1, arc.theta2) == (0, 90)
+    wedge = marks_dots().draw_circle(centre=[5, 70], radius=1, between=[0, 90]).as_matplotlib().axes[0].patches[0]
+    assert isinstance(wedge, Wedge) and (wedge.theta1, wedge.theta2) == (0, 90)
+    for bad in ([90, 0], [0], "half"):
+        with pytest.raises(SimplydataError, match="between="):
+            marks_dots().draw_circle(centre=[5, 70], radius=1, between=bad)
+
+
+def test_write_ticks_as_a_python_function(tmp_path):
+    from matplotlib.ticker import FuncFormatter
+
+    fig = marks_dots().write_ticks_x_as(lambda hours: f"{hours:g} h").as_matplotlib()
+    ax = fig.axes[0]
+    assert isinstance(ax.xaxis.get_major_formatter(), FuncFormatter)
+    assert ax.xaxis.get_major_formatter()(2.0, 0) == "2 h"
+    with pytest.raises(SimplydataError, match="the tick"):
+        marks_dots().write_ticks_x_as(lambda hours: 1 / 0).save(tmp_path / "x.png")
+    with pytest.raises(SimplydataError, match="should give text"):
+        marks_dots().write_ticks_x_as(lambda hours: hours).save(tmp_path / "x.png")
+    with pytest.raises(SimplydataError, match="no with_decimals"):
+        marks_dots().write_ticks_x_as(lambda hours: str(hours), with_decimals=1)
+
+
+@pytest.mark.parametrize("every, freq, locator, apart", [
+    ("10 seconds", "1s", "SecondLocator", 10.0), ("100 milliseconds", "20ms", "MicrosecondLocator", 0.1),
+    ("200 microseconds", "20us", "MicrosecondLocator", 0.0002)])
+def test_ticks_every_second_millisecond_and_microsecond(every, freq, locator, apart):
+    times = pd.DataFrame({"t": pd.date_range("2026-01-01", periods=50, freq=freq), "v": np.arange(50.0)})
+    ax = sdata.chart(times).draw_lines(x="t", y="v").put_ticks_x(every=every).as_matplotlib().axes[0]
+    assert type(ax.xaxis.get_major_locator()).__name__ == locator
+    assert np.diff(ax.get_xticks()) * 86400 == pytest.approx(apart, rel=1e-2)  # matplotlib's dates are days
+
+
+def test_colour_scale_stretch_asinh_and_a_formula():
+    island = sdata.get_example("island")
+
+    def norm(stretch):
+        ax = sdata.chart(island).draw_heatmap(x="east", y="north", value="height") \
+            .use_colour_scale("viridis", stretch=stretch).as_matplotlib().axes[0]
+        return [m.norm for m in ax.collections + ax.images if m.get_array() is not None][0]
+
+    assert type(norm("asinh")).__name__ == "AsinhNorm"
+    cubed = norm(sdata.formula("x**3"))
+    assert type(cubed).__name__ == "FuncNorm"
+    low, high = cubed.vmin, cubed.vmax
+    middle = np.cbrt((low ** 3 + high ** 3) / 2)  # half way in x**3
+    assert float(cubed(middle)) == pytest.approx(0.5)
+    with pytest.raises(SimplydataError, match="log_scale="):
+        sdata.chart(island).draw_heatmap(x="east", y="north", value="height") \
+            .use_colour_scale("viridis", stretch="asinh", log_scale=True)
+
+
+def test_own_axis_scale_from_a_formula():
+    ax = marks_dots().use_scale_x(sdata.formula("x**0.5")).as_matplotlib().axes[0]
+    assert ax.get_xscale() == "function"
+    assert ax.xaxis.get_transform().transform(np.array([4.0]))[0] == pytest.approx(2.0)
+    both_sides = pd.DataFrame({"a": [-2.0, -1, 1, 2], "b": [1.0, 2, 3, 4]})
+    with pytest.raises(SimplydataError, match="one way only"):
+        sdata.chart(both_sides).draw_dots(x="a", y="b").use_scale_x(sdata.formula("x**2")).as_matplotlib()
+
+
+def test_small_charts_line_up_their_axis_names():
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    rows = pd.DataFrame({"x": [1.0, 2, 3] * 2, "y": [0.1, 0.2, 0.3, 10000.0, 20000, 30000], "g": ["a"] * 3 + ["b"] * 3})
+    fig = sdata.chart(rows).draw_dots(x="x", y="y").draw_one_chart_for_each_group_in("g", per_row=1, same_y=False) \
+        .as_matplotlib()
+    FigureCanvasAgg(fig).draw()
+    renderer = fig.canvas.get_renderer()
+    places = [ax.yaxis.label.get_window_extent(renderer).x0 for ax in fig.axes if ax.get_visible()]
+    assert places[0] == pytest.approx(places[1])
+
+
+def test_gap_between_charts_in_points():
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    marks = sdata.get_example("marks")
+    a = sdata.chart(marks).draw_dots(x="hours", y="marks")
+    b = sdata.chart(marks).draw_dots(x="height", y="marks")
+    fig = sdata.put_side_by_side(a, b, gap=20).as_matplotlib()
+    FigureCanvasAgg(fig).draw()
+    renderer = fig.canvas.get_renderer()
+    left, right = (ax.get_tightbbox(renderer) for ax in fig.axes[:2])
+    assert (right.x0 - left.x1) * 72 / fig.dpi == pytest.approx(20, abs=1)
+    with pytest.raises(SimplydataError, match="Choose one"):
+        sdata.put_side_by_side(a, b, same_y=True, with_no_gaps=True, gap=20)
+    with pytest.raises(SimplydataError, match="gap="):
+        sdata.put_side_by_side(a, b, gap=-1)
+    with pytest.raises(SimplydataError, match="outer page"):
+        sdata.put_side_by_side(sdata.put_one_above_other(a, b, gap=10), a).as_matplotlib()
+    fig = sdata.chart(marks).draw_dots(x="hours", y="marks").draw_one_chart_for_each_group_in("class", gap=30) \
+        .as_matplotlib()
+    engine = fig.get_layout_engine().get()
+    assert engine["w_pad"] == pytest.approx(30 / 72 / 2)
+
+
+def test_a_grid_saved_as_a_picture(tmp_path):
+    from matplotlib.image import imread
+
+    grid = sdata.number_grid([[1, 2], [3, 4]])
+    grid.save(tmp_path / "heights.png")
+    picture = imread(tmp_path / "heights.png")
+    assert picture.shape[:2] == (2, 2)
+    import matplotlib
+
+    viridis = matplotlib.colormaps["viridis"]
+    assert np.allclose(picture[0, 0, :3], viridis(0.0)[:3], atol=1 / 255)
+    assert np.allclose(picture[1, 1, :3], viridis(1.0)[:3], atol=1 / 255)
+    with pytest.raises(SimplydataError, match="grid"):
+        sdata.number_list([1, 2, 3]).save(tmp_path / "line.png")
+
+
+def test_a_moving_chart_as_a_video(tmp_path, monkeypatch):
+    from matplotlib import animation
+
+    chart = sdata.chart(sdata.get_example("growth")).draw_lines(x="year", y="population", colour="country") \
+        .animate(over="year")
+    if animation.writers.is_available("ffmpeg"):
+        chart.save(tmp_path / "growth.mp4")
+        assert (tmp_path / "growth.mp4").read_bytes()[4:8] == b"ftyp"
+    monkeypatch.setattr(animation.writers, "is_available", lambda name: False)
+    with pytest.raises(SimplydataError, match="ffmpeg"):
+        chart.save(tmp_path / "again.mp4")

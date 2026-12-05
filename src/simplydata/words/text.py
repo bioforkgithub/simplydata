@@ -273,7 +273,19 @@ NOTE_PLACES = {"top left": (0.02, 0.98, "left", "top"), "top right": (0.98, 0.98
                "middle": (0.5, 0.5, "center", "center")}
 
 
-def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None):
+def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None, colour=None):
+    """write_note's step; colour= (as on label_x, label_y and write_title_on_top) colours the note's words
+    (matplotlib Text.set_color), not its box or arrow."""
+    ax = ctx.ax
+    before = {id(t) for t in ax.texts}
+    _note_drawn(ctx, text, x, y, arrow, where, box, curved, across, z)
+    if colour is not None:
+        for t in ax.texts:
+            if id(t) not in before:
+                t.set_color(colour)
+
+
+def _note_drawn(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None):
     ax = ctx.ax
     if across:  # across_chart=True: big, faint, slanted text over the middle of the chart (a watermark)
         put = ax.text2D if ax.name == "3d" else ax.text  # a 3D chart's text takes x, y and z
@@ -695,7 +707,7 @@ class TextWords:
 
     @friendly(renamed={"arrow": "with_arrow"})
     def write_note(self: _Same, text, x=None, y=None, with_arrow=False, where=None, with_box=False,
-                   with_curved_arrow=False, across_chart=False, z=None) -> _Same:
+                   with_curved_arrow=False, across_chart=False, z=None, colour=None) -> _Same:
         """A note on the chart at a place x, y. chart.write_note("Biggest", x=2024, y=49)
 
         with_arrow=True puts the note a little away, with an arrow pointing at x, y;
@@ -710,8 +722,15 @@ class TextWords:
         On a round chart (draw_polar), x is the angle, in the chart's own turn (degrees, hours ...), and y the
         distance from the middle. A note longer than the chart goes onto more lines by itself.
         On a 3D chart give the height too: chart.write_note("top", x=0, y=0, z=1).
+        colour="teal" writes the note in that colour, as on label_x: chart.write_note("Peak", x=3, y=9,
+        colour="teal") (matplotlib text(color=)).
         """
         text = _check_text("write_note", text, 'chart.write_note("Highest!", x=5, y=98)')
+        if colour is not None:
+            from .look import check_colour
+
+            check_colour(colour, "write_note")
+        tint = {} if colour is None else {"colour": colour}
         for name, value in (("with_box", with_box), ("with_curved_arrow", with_curved_arrow),
                             ("across_chart", across_chart)):
             if not isinstance(value, bool):
@@ -724,7 +743,7 @@ class TextWords:
                 if v is None or isinstance(v, bool) or not isinstance(v, numbers.Real):
                     raise SimplydataError(f'.write_note(z=) needs numbers for x=, y= and z=, for example '
                                           f'chart.write_note("top", x=0, y=0, z=1); {name}= is {v!r}.')
-            return self._add("note", "extra", _note, text=text, x=x, y=y, arrow=False, box=with_box, z=z)
+            return self._add("note", "extra", _note, **tint, text=text, x=x, y=y, arrow=False, box=with_box, z=z)
         if across_chart:
             if x is not None or y is not None or where is not None:
                 raise SimplydataError(".write_note(across_chart=True) writes the note across the middle of the "
@@ -732,7 +751,7 @@ class TextWords:
             if with_arrow or with_curved_arrow or with_box:
                 raise SimplydataError(".write_note(across_chart=True) writes big, faint text with no arrow and no "
                                       "frame: leave out with_arrow=, with_curved_arrow= and with_box=.")
-            return self._add("note", "extra", _note, text=text, x=None, y=None, arrow=False, across=True)
+            return self._add("note", "extra", _note, **tint, text=text, x=None, y=None, arrow=False, across=True)
         if where is None and self._settings.get("projection") == "3d":
             raise SimplydataError('write_note on a 3D chart needs the height too: x=, y= and z=, for example '
                                   'chart.write_note("top", x=0, y=0, z=1); or where="top left" for a fixed place.')
@@ -744,7 +763,7 @@ class TextWords:
                 raise SimplydataError(".write_note() draws an arrow to a point x, y; a note at where= has no point "
                                       "to point at. Give x= and y= for an arrow.")
             self._check_choice("write_note", "where", where, list(NOTE_PLACES))
-            return self._add("note", "extra", _note, text=text, x=None, y=None, arrow=False, where=where,
+            return self._add("note", "extra", _note, **tint, text=text, x=None, y=None, arrow=False, where=where,
                              box=with_box)
         if x is None or y is None:
             raise SimplydataError(
@@ -756,7 +775,7 @@ class TextWords:
                     f'.write_note() needs a number for {name}=, not {v!r}. For example chart.write_note("Highest!", x=5, y=98).')
         if not isinstance(with_arrow, bool):
             raise SimplydataError(".write_note() needs with_arrow=True or with_arrow=False.")
-        return self._add("note", "extra", _note, text=text, x=x, y=y, arrow=with_arrow or with_curved_arrow,
+        return self._add("note", "extra", _note, **tint, text=text, x=x, y=y, arrow=with_arrow or with_curved_arrow,
                          box=with_box, curved=with_curved_arrow)
 
     @friendly(renamed={"decimals": "with_decimals"})

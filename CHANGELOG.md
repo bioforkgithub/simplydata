@@ -18,6 +18,47 @@ No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
   hours ...), read from matplotlib's `get_thetamin`/`get_thetamax`, with kind "angle"; it gave radians (0 to 6.283)
   with kind "numbers".
 
+### Added: options a sibling word already has, and fixes (matplotlib gaps, batch 2, 2026-12-05)
+
+No new name except `chart.start_again()`, the word `table.start_again()` and `numbers.start_again()` already have.
+Tests: tests/test_mpl_gaps.py.
+
+- `chart.start_again()` takes every step off the chart and keeps its table (matplotlib `ax.cla()`, `fig.clf()`);
+  `chart.undo()` brings the steps back.
+- `draw_polar(hole=0.3)` leaves the middle of a round chart empty, as `draw_pie(hole=)` (matplotlib `set_rorigin`).
+- `draw_circle(hole=0.5)` draws a ring (matplotlib `Annulus`); `draw_circle(between=[0, 90])` draws part of the
+  circle, angles in degrees from low to high: a slice (`Wedge`), or with `hollow=True` an arc (`Arc`).
+- `write_note(..., colour="teal")`, as `label_x`, `label_y` and `write_title_on_top` take it.
+- `write_ticks_x_as(lambda hours: f"{hours:g} h")`: a Python function writes each tick (matplotlib
+  `FuncFormatter`); a function that fails or gives no text stops naming the tick value.
+- `put_ticks_x(every="10 seconds")`, and "second", "millisecond", "microsecond" with a number in front (matplotlib
+  `SecondLocator`, `MicrosecondLocator`).
+- `use_colour_scale(stretch="asinh")` (matplotlib `AsinhNorm`, the meaning of `use_scale_x("asinh")`), and
+  `stretch=sdata.formula("x**3")` (matplotlib `FuncNorm`, the way back from SymPy `solve`).
+- `use_scale_x(sdata.formula("x**0.5"))` and `use_scale_y(...)`: a scale of your own from a formula (matplotlib's
+  "function" scale, the way back from SymPy `solve`); a formula that does not go one way only over the data stops
+  with advice.
+- `gap=20` on `sdata.put_side_by_side`, `put_one_above_other`, `put_in_rows_and_columns` and
+  `draw_one_chart_for_each_group_in`: the room between the charts in points (constrained layout pads), as `gap=`
+  on `label_x`. With `with_no_gaps=True` it stops: choose one.
+- `grid.save("heights.png")`: a grid as a picture, one pixel for each cell (matplotlib `pyplot.imsave`).
+- `chart.save("growth.mp4")` saves a moving chart as a video (matplotlib `FFMpegWriter`); without the ffmpeg
+  program it stops and says how to get it (conda install ffmpeg) or to save a .gif.
+
+### Changed: small charts line up their axis names and titles (matplotlib gaps J9)
+
+`draw_one_chart_for_each_group_in` lines up the axis names and titles of its small charts across rows and columns
+(matplotlib `Figure.align_labels` and `align_titles`), whatever the width of their tick numbers, as constrained
+layout always runs. Pictures of small charts with different tick widths move slightly. No option.
+
+### Added: matplotlib names that point to the word that already does it (matplotlib gaps, batch 1, 2026-12-05)
+
+No new word or option. `sdata.help("ax.set_rlim")` and 33 other matplotlib names (polar `set_rgrids`, `set_rlim`,
+`set_rscale`, `set_theta_offset`, `get_rmin` ... `get_thetamax`; 3D `semilogz`, `set_zmargin`, `shareview`,
+`get_w_lims`; `label_outer`, `set_sketch_params`, `set_fc`, `CirclePolygon`, `GridSpecFromSubplotSpec`,
+`ConnectionPatch`, `FancyBboxPatch`, `AnchoredText`, `HTMLWriter`, the asinh, symlog and logit locators, `gci`) now
+say which simplydata word does the job. Tests: tests/test_mpl_gaps.py.
+
 ### Fixed: chains 100 %, every chain works or stops at the word with advice (owner's rule, 2026-12-04)
 
 From a fresh chain sweep of main (solo words, pairs, triples, idioms and walk-through rows, both table engines). No

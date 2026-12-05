@@ -30,7 +30,9 @@ GROUPS = [
                               # charts finishing (approved by Manish 2026-11-27): the door to matplotlib
                               "as_matplotlib",
                               # missing-pieces names (approved by Manish 2026-11-30, D1): a copy of a chart or page
-                              "make_copy"]),
+                              "make_copy",
+                              # matplotlib gaps (2026-12-05): the table's and numbers' word, on a chart (ax.cla)
+                              "start_again"]),
     ("Chart types", ["draw_bars", "draw_lines", "draw_dots", "draw_area", "draw_histogram", "draw_boxes", "draw_violins",
                      "draw_heatmap", "draw_pie", "draw_polar", "draw_contour", "draw_surface", "draw_dots_3d",
                      "draw_band", "draw_map_of_empty_cells", "draw_sticks",
@@ -621,6 +623,8 @@ HELP_EXAMPLES = {
     "undo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()', "undo"),
     "redo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()\nchart.redo()',
                 "redo"),
+    "start_again": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.write_title_on_top("Marks")\n'
+                                'chart.start_again()\nchart.draw_bars(x="class", y="marks")', "start_again"),
     # charts finishing: hand the chart to matplotlib for a job no word does, then save it with matplotlib
     "as_matplotlib": "\n".join([
         "import simplydata as sdata", 'marks = sdata.get_example("marks")', "chart = sdata.chart(marks)",

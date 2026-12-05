@@ -3696,7 +3696,7 @@ class ChartWords:
 
     @friendly
     def draw_polar(self: _Same, angle=None, distance=None, colour=None, degrees=True, transparency=None, full_turn=None,
-                   drawn_as="dots") -> _Same:
+                   drawn_as="dots", hole=None) -> _Same:
         """Dots on a round chart: how far round, and how far out.
         chart = sdata.chart(sdata.get_example("weather"))
         chart.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")
@@ -3717,8 +3717,12 @@ class ChartWords:
         (spider, star) chart. drawn_as="area" joins each group's points round the circle into a closed shape and
         fills it; with names, drawn_as="lines" closes the loop the same way without the fill, and drawn_as="bars"
         draws one bar per spoke.
+        hole=0.3 leaves the middle empty (0.3 of the radius), as draw_pie(hole=) does (matplotlib set_rorigin).
         """
         self._check_choice("draw_polar", "drawn_as", drawn_as, POLAR_DRAWN_AS)
+        from .more_charts import check_hole
+
+        hole = check_hole(hole, "draw_polar")
         transparency = check_transparency("draw_polar", transparency)
         from .gallery_3d_flow import check_polar_names  # matplotlib gallery batches 5-6
 
@@ -3753,6 +3757,10 @@ class ChartWords:
                                       "each angle (table.find_total_of(...) or find_average_of(...)), or draw dots.")
         self._need_axes("draw_polar", "polar")
         extra = {k: v for k, v in (("drawn_as", drawn_as), ("names", names)) if v not in ("dots", False)}
+        if hole is not None:  # the empty middle, on the final distance range (matplotlib gaps, batch 2)
+            from .mpl_gaps import polar_hole
+
+            self._replace("polar_hole", "finish", polar_hole, hole=hole)
         return self._add("polar", "draw", _draw_polar, angle=angle, distance=distance,
                          colour=colour, degrees=degrees, transparency=transparency, full_turn=turn, compass=compass,
                          **extra)
