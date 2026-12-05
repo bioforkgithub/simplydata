@@ -47,8 +47,8 @@ jobs:
         os: ${{ fromJSON(github.event.pull_request.draft && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
         python-version: ${{ fromJSON(github.event.pull_request.draft && '["3.12"]' || '["3.11", "3.12", "3.13"]') }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           # pip's downloads are kept between runs (setup-python's cache, keyed on pyproject.toml)
@@ -89,7 +89,7 @@ jobs:
       # installed again. Shared by the three Python versions of one system (R does not depend on Python) and, on
       # Linux, with the docs rebuild (same key). Only public CRAN/Bioconductor packages are in it, nothing secret.
       - name: Keep the installed R packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.R_LIBS_USER }}
           key: rlib-${{ runner.os }}-${{ steps.rlist.outputs.rversion }}-${{ steps.rlist.outputs.week }}-${{ steps.rlist.outputs.hash }}
@@ -167,7 +167,7 @@ jobs:
           SIMPLYDATA_REQUIRE_R: "1"  # R is installed here: a skipped R part fails the report
       - name: Keep the reliability report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reliability-report-${{ matrix.os }}-python${{ matrix.python-version }}
           path: reliability-report.md
@@ -177,8 +177,8 @@ jobs:
   test-without-r:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
