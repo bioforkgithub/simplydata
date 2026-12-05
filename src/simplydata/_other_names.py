@@ -4756,7 +4756,7 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      'grouped_by=, effects="for the whole population"))'),
     ("BayesGaussMI", 'sm.BayesGaussMI(df[["marks", "hours", "sleep"]])',
      "fills empty cells by Bayesian draws from a normal model (combine the fits with sm.MI(imp, sm.OLS, "
-     'formula="marks ~ hours + sleep").fit()); simplydata\'s explain(..., empty_cells="multiple imputation") uses '
+     'model_args_fn=lambda d: [d], formula="marks ~ hours + sleep").fit()); simplydata\'s explain(..., empty_cells="multiple imputation") uses '
      "chained equations instead, as R mice"),
     ("yule_walker", 'sm.regression.yule_walker(df["sea_level"], order=1)',
      "the AR coefficients and the noise standard deviation by Yule-Walker"),
@@ -4796,10 +4796,6 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups; the word "
      'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) runs that test and gives '
      "Wellek's psi squared (statsmodels batch 6)"),
-    ("fstat_to_wellek", "sm.stats.fstat_to_wellek(2.5, 3, 60)",
-     "turns an F statistic into Wellek's effect size, for the equivalence test of several groups; the word "
-     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) gives it from the rows '
-     "(statsmodels batch 6)"),
     ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)",
      "turns Wellek's effect size into Cohen's f squared; the word table.compare_spreads_of(\"marks\", "
      'for_each_group_in="class", same_within=0.5) uses it for its margin (statsmodels batch 6)'),
@@ -4846,9 +4842,6 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
     ("UnobservedComponents",
      'sm.tsa.UnobservedComponents(df["visitors"], level="local linear trend", seasonal=12).fit()',
      "a structural time-series model (add_trend_and_season splits trend and season with STL)"),
-    ("add_trend", 'sm.tsa.add_trend(df[["visitors"]], trend="ct")',
-     'adds a constant column and a time-trend column; the word table.add_row_number_column("trend") adds the trend '
-     "0, 1, 2 ... (add_trend counts from 1; explain() adds the constant itself)"),
     ("bds", 'sm.tsa.bds(df["visitors"], max_dim=2)', "the BDS test of independence, for nonlinear structure"),
     ("breakvar_heteroskedasticity_test", 'sm.tsa.breakvar_heteroskedasticity_test(df["residual"])',
      "tests whether the spread differs between the first and the last third of the residuals"),
@@ -4872,6 +4865,29 @@ _STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names,
      'show=["huber scale"]) gives it (statsmodels batch 5)'),
     ("MScale", 'sm.robust.scale.MScale(sm.robust.norms.TukeyBiweight(c=1.547).rho, 0.199)(df["residual"])',
      "an M-estimate of scale"),
+    # statsmodels close-out (2026-12-05): the names left out on purpose that had no pointer (proposal 2026-12-02,
+    # "partly covered and not proposed"); each hands over with the exact statsmodels call
+    ("MI", 'sm.MI(sm.BayesGaussMI(df[["marks", "hours", "sleep"]]), sm.OLS, model_args_fn=lambda d: [d], '
+           'formula="marks ~ hours + sleep").fit()',
+     "fits a model on many filled-in copies of the table and combines the fits by Rubin's rules, here with "
+     "Bayesian draws from a normal model; the word table.explain(\"marks\", using=[\"hours\", \"sleep\"], "
+     'empty_cells="multiple imputation") does multiple imputation by chained equations instead, as R mice'),
+    ("block_jackknife", 'sm.tsa.block_jackknife(df["sea_level"].values, np.mean, n_blocks=10)',
+     "the jackknife estimate and standard error, leaving out one block of rows in time order at a time; for an "
+     'interval of a summary the word is table.find_interval_of("sea_level", "average") (the bootstrap, which '
+     "draws single rows)"),
+    ("confint_quantile_poisson", 'sm.stats.confint_quantile_poisson(df["infections"].sum(), '
+                                 'df["patient_days"].sum(), 0.95, method="exact-c")',
+     "an interval for a percentile of Poisson counts; the word table.find_rate_of(\"infections\", "
+     'time="patient_days") gives the rate with its exact interval'),
+    ("tolerance_int_poisson", 'sm.stats.tolerance_int_poisson(df["infections"].sum(), df["patient_days"].sum(), '
+                              'prob=0.95, method="exact-c")',
+     "the range that holds 95 % of new Poisson counts; the word table.find_rate_of(\"infections\", "
+     'time="patient_days") gives the rate with its exact interval'),
+    ("nonequivalence_poisson_2indep", "sm.stats.nonequivalence_poisson_2indep(30, 1000, 20, 1000, 0.8, 1.25)",
+     "tests whether two rates differ by more than a ratio of 0.8 to 1.25 (the reverse of the equivalence test); "
+     'the word table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", '
+     "same_within=1.25) runs the equivalence test itself"),
     ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]].assign(died=df["died"] == '
                           '"yes").astype(float), var_type="cu", reg_type="ll", censor_val=0).fit()',
      "kernel regression of a censored outcome; statsmodels 0.15 needs two or more x columns here (with one it stops), "
@@ -4945,6 +4961,20 @@ _STATSMODELS_WORD_FIRST = [(f"{word} {what}. Or {_WORD_FIRST} {call}", names) fo
      "gives the density with the gamma kernel, whose find_chance_that_value gives the cumulative share (statsmodels "
      "cdf_kernel_asym)",
      'sm.nonparametric.cdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")'),
+    # statsmodels close-out (2026-12-05): the Wellek effect size and add_trend, which words already give
+    ("fstat_to_wellek",
+     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)',
+     "with 3 or more groups gives Wellek's effect size, psi squared, from the F statistic of the groups' averages "
+     "(the \"effect size\" of its result, worked out in statsmodels equivalence_oneway as fstat_to_wellek works "
+     "it out: F times the number of groups minus 1, over the average group size)",
+     "sm.stats.fstat_to_wellek(2.5, 3, 60)"),
+    ("add_trend",
+     'table.add_row_number_column("trend", for_each_group_in="museum", sorted_by="month").change_column("trend", '
+     '"trend + 1")',
+     "adds the time trend 1, 2, 3 ... of each museum, the trend column of statsmodels add_trend(trend=\"t\") "
+     "(row numbers start at 0, so the formula adds 1); explain() adds the constant column itself; "
+     'then table.add_column("trend_squared", "trend ** 2") adds the squared trend of trend="ctt"',
+     'sm.tsa.add_trend(df[["visitors"]], trend="ct")'),
 ]]
 
 # they stay in the list of hand-overs (their statsmodels calls are checked with the others), the word first
