@@ -1,10 +1,10 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-04. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-05. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50352 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50354 checks passed, 14 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -41,14 +41,14 @@ Kinds: *published* = real data with a published or certified answer; *real data*
 | intercept standard error | NIST certified | 0.232818234301155 | 0.232818234301152 | at least 9 digits (LRE 14.0) | pass |
 | R squared | NIST certified | 0.999993745883712 | 0.999993745883712 | at least 9 digits (LRE 15.0) | pass |
 | slope | SciPy stats.linregress | 1.00211681802045 | 1.00211681802045 | relative 1e-09 | pass |
-| intercept | SciPy stats.linregress | -0.262323073774041 | -0.262323073774041 | relative 1e-09 | pass |
-| slope standard error | SciPy stats.linregress | 0.000429796848199941 | 0.000429796848185389 | relative 1e-09 | pass |
-| intercept standard error | SciPy stats.linregress | 0.232818234301155 | 0.232818234293272 | relative 1e-09 | pass |
+| intercept | SciPy stats.linregress | -0.262323073774041 | -0.262323073773985 | relative 1e-09 | pass |
+| slope standard error | SciPy stats.linregress | 0.000429796848199941 | 0.000429796848200648 | relative 1e-09 | pass |
+| intercept standard error | SciPy stats.linregress | 0.232818234301155 | 0.232818234301538 | relative 1e-09 | pass |
 | R squared | SciPy stats.linregress | 0.999993745883712 | 0.999993745883712 | relative 1e-09 | pass |
 | slope | R | 1.00211681802045 | 1.00211681802045 | relative 1e-09 | pass |
-| intercept | R | -0.262323073774041 | -0.26232307377373 | relative 1e-09 | pass |
-| slope standard error | R | 0.000429796848199941 | 0.000429796848199947 | relative 1e-09 | pass |
-| intercept standard error | R | 0.232818234301155 | 0.232818234301158 | relative 1e-09 | pass |
+| intercept | R | -0.262323073774041 | -0.262323073773899 | relative 1e-09 | pass |
+| slope standard error | R | 0.000429796848199941 | 0.000429796848199944 | relative 1e-09 | pass |
+| intercept standard error | R | 0.232818234301155 | 0.232818234301156 | relative 1e-09 | pass |
 | R squared | R | 0.999993745883712 | 0.999993745883712 | relative 1e-09 | pass |
 
 **Anscombe's set 1: the same line through four different patterns** (published; data: Anscombe's quartet)
@@ -77,7 +77,7 @@ Note: The paper prints the fit rounded (3 + 0.5 x); its sets agree with it to wi
 | slope | SciPy stats.linregress | 0.5 | 0.5 | relative 1e-09 | pass |
 | intercept | SciPy stats.linregress | 3.00090909090909 | 3.00090909090909 | relative 1e-09 | pass |
 | slope standard error | SciPy stats.linregress | 0.117963745967641 | 0.117963745967641 | relative 1e-09 | pass |
-| R squared | SciPy stats.linregress | 0.666242033727484 | 0.666242033727485 | relative 1e-09 | pass |
+| R squared | SciPy stats.linregress | 0.666242033727484 | 0.666242033727484 | relative 1e-09 | pass |
 
 Note: The paper prints the fit rounded (3 + 0.5 x); its sets agree with it to within about one unit of the last printed digit, so the check allows the printed rounding plus that much.
 
@@ -90,9 +90,9 @@ Note: The paper prints the fit rounded (3 + 0.5 x); its sets agree with it to wi
 | slope standard error | Anscombe (1973) | 0.117877662221002 | 0.118 | within 0.001 (printed rounding) | pass |
 | R squared | Anscombe (1973) | 0.666324041066559 | 0.667 | within 0.001 (printed rounding) | pass |
 | slope | SciPy stats.linregress | 0.499727272727273 | 0.499727272727273 | relative 1e-09 | pass |
-| intercept | SciPy stats.linregress | 3.00245454545454 | 3.00245454545454 | relative 1e-09 | pass |
+| intercept | SciPy stats.linregress | 3.00245454545454 | 3.00245454545455 | relative 1e-09 | pass |
 | slope standard error | SciPy stats.linregress | 0.117877662221002 | 0.117877662221002 | relative 1e-09 | pass |
-| R squared | SciPy stats.linregress | 0.666324041066559 | 0.66632404106656 | relative 1e-09 | pass |
+| R squared | SciPy stats.linregress | 0.666324041066559 | 0.666324041066559 | relative 1e-09 | pass |
 
 Note: The paper prints the fit rounded (3 + 0.5 x); its sets agree with it to within about one unit of the last printed digit, so the check allows the printed rounding plus that much.
 
@@ -102,12 +102,12 @@ Note: The paper prints the fit rounded (3 + 0.5 x); its sets agree with it to wi
 |---|---|---|---|---|---|
 | slope | Anscombe (1973) | 0.499909090909091 | 0.5 | within 0.001 (printed rounding) | pass |
 | intercept | Anscombe (1973) | 3.00172727272727 | 3 | within 0.01 (printed rounding) | pass |
-| slope standard error | Anscombe (1973) | 0.117818941729686 | 0.118 | within 0.001 (printed rounding) | pass |
+| slope standard error | Anscombe (1973) | 0.117818941729685 | 0.118 | within 0.001 (printed rounding) | pass |
 | R squared | Anscombe (1973) | 0.666707256898465 | 0.667 | within 0.001 (printed rounding) | pass |
 | slope | SciPy stats.linregress | 0.499909090909091 | 0.499909090909091 | relative 1e-09 | pass |
 | intercept | SciPy stats.linregress | 3.00172727272727 | 3.00172727272727 | relative 1e-09 | pass |
-| slope standard error | SciPy stats.linregress | 0.117818941729686 | 0.117818941729686 | relative 1e-09 | pass |
-| R squared | SciPy stats.linregress | 0.666707256898465 | 0.666707256898465 | relative 1e-09 | pass |
+| slope standard error | SciPy stats.linregress | 0.117818941729685 | 0.117818941729685 | relative 1e-09 | pass |
+| R squared | SciPy stats.linregress | 0.666707256898465 | 0.666707256898466 | relative 1e-09 | pass |
 
 Note: The paper prints the fit rounded (3 + 0.5 x); its sets agree with it to within about one unit of the last printed digit, so the check allows the printed rounding plus that much.
 
@@ -116,7 +116,7 @@ Note: The paper prints the fit rounded (3 + 0.5 x); its sets agree with it to wi
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | slope | exact | 2 | 2 | within 1e-12 | pass |
-| intercept | exact | 1 | 1 | within 1e-12 | pass |
+| intercept | exact | 0.999999999999998 | 1 | within 1e-12 | pass |
 | R squared | exact | 1 | 1 | within 1e-12 | pass |
 
 ### `table.find_average_of`
@@ -316,10 +316,10 @@ Note: No data: the published value is the standard normal table (5 decimals).
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| slope | statsmodels WLS | 0.204801163243056 | 0.204801163243056 | relative 1e-09 | pass |
+| slope | statsmodels WLS | 0.204801163243055 | 0.204801163243055 | relative 1e-09 | pass |
 | slope standard error | statsmodels WLS | 0.0381548260706377 | 0.0381548260706378 | relative 1e-09 | pass |
 | intercept | statsmodels WLS | 12.7964165214901 | 12.7964165214901 | relative 1e-09 | pass |
-| slope | R | 0.204801163243056 | 0.204801163243057 | relative 1e-09 | pass |
+| slope | R | 0.204801163243055 | 0.204801163243057 | relative 1e-09 | pass |
 | slope standard error | R | 0.0381548260706377 | 0.0381548260706376 | relative 1e-09 | pass |
 | intercept | R | 12.7964165214901 | 12.7964165214901 | relative 1e-09 | pass |
 
@@ -331,13 +331,13 @@ Note: Weisberg (2014, section 7.1) fits this weighted line; the numbers are chec
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| extract | statsmodels GLM (Binomial, scale X2) | 0.540078166603428 | 0.540078166603428 | relative 1e-07 | pass |
+| extract | statsmodels GLM (Binomial, scale X2) | 0.540078166603429 | 0.540078166603428 | relative 1e-07 | pass |
 | extract standard error | statsmodels GLM (Binomial, scale X2) | 0.340867231336386 | 0.340867231336386 | relative 1e-07 | pass |
 | interaction standard error | statsmodels GLM (Binomial, scale X2) | 0.418124932214023 | 0.418124932214023 | relative 1e-07 | pass |
-| extract | R | 0.540078166603428 | 0.540078166603429 | relative 1e-06 | pass |
+| extract | R | 0.540078166603429 | 0.540078166603427 | relative 1e-06 | pass |
 | extract standard error | R | 0.340867231336386 | 0.340867231340939 | relative 1e-06 | pass |
 | interaction standard error | R | 0.418124932214023 | 0.418124932215663 | relative 1e-06 | pass |
-| interaction p-value | R | 0.0801390217137059 | 0.0801390217147883 | relative 1e-06 | pass |
+| interaction p-value | R | 0.0801390217137065 | 0.080139021714788 | relative 1e-06 | pass |
 
 Note: Crowder (1978) fitted a beta-binomial model; the quasi-binomial fit of the same data (Collett 2003, Modelling Binary Data) is checked here against statsmodels and R.
 
@@ -349,12 +349,12 @@ Note: Crowder (1978) fitted a beta-binomial model; the quasi-binomial fit of the
 |---|---|---|---|---|---|
 | spontaneous | statsmodels ConditionalLogit | 1.98587551668241 | 1.98587551668241 | relative 1e-07 | pass |
 | induced | statsmodels ConditionalLogit | 1.40901163187936 | 1.40901163187936 | relative 1e-07 | pass |
-| spontaneous standard error | statsmodels ConditionalLogit | 0.352443539645452 | 0.352443543187006 | relative 1e-07 | pass |
-| induced standard error | statsmodels ConditionalLogit | 0.360712433692957 | 0.360712438256113 | relative 1e-07 | pass |
+| spontaneous standard error | statsmodels ConditionalLogit | 0.352443539729635 | 0.352443543187006 | relative 1e-07 | pass |
+| induced standard error | statsmodels ConditionalLogit | 0.360712432546398 | 0.360712438256113 | relative 1e-07 | pass |
 | spontaneous | R | 1.98587551668241 | 1.98587551667772 | relative 1e-06 | pass |
 | induced | R | 1.40901163187936 | 1.40901163187514 | relative 1e-06 | pass |
-| spontaneous standard error | R | 0.352443539645452 | 0.35244353980717 | relative 1e-06 | pass |
-| induced standard error | R | 0.360712433692957 | 0.360712436248923 | relative 1e-06 | pass |
+| spontaneous standard error | R | 0.352443539729635 | 0.35244353980717 | relative 1e-06 | pass |
+| induced standard error | R | 0.360712432546398 | 0.360712436248923 | relative 1e-06 | pass |
 
 Note: The model of R's ?clogit example; R and statsmodels both use the exact conditional likelihood.
 
@@ -366,9 +366,9 @@ Note: The model of R's ?clogit example; R and statsmodels both use the exact con
 |---|---|---|---|---|---|
 | risk ratio, smoking alone | statsmodels Table2x2 and GLM (Poisson, HC0) | 1.6076421248835 | 1.6076421248835 | relative 1e-06 | pass |
 | log risk ratio with age | statsmodels Table2x2 and GLM (Poisson, HC0) | 0.460730395503193 | 0.460730395503193 | relative 1e-06 | pass |
-| standard error with age | statsmodels Table2x2 and GLM (Poisson, HC0) | 0.213624213081043 | 0.213624213081043 | relative 1e-06 | pass |
+| standard error with age | statsmodels Table2x2 and GLM (Poisson, HC0) | 0.213624213081042 | 0.213624213081042 | relative 1e-06 | pass |
 | log risk ratio with age | R | 0.460730395503193 | 0.460730390124031 | relative 1e-06 | pass |
-| standard error with age | R | 0.213624213081043 | 0.2136243204413 | relative 1e-06 | pass |
+| standard error with age | R | 0.213624213081042 | 0.2136243204413 | relative 1e-06 | pass |
 
 Note: With one yes/no column, the modified Poisson risk ratio is the risk ratio of the 2 x 2 table (Zou 2004), here from statsmodels' Table2x2.
 
@@ -387,15 +387,15 @@ Note: With one yes/no column, the modified Poisson risk ratio is the risk ratio 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| air flow | statsmodels RLM (HuberT) | 0.829384334599656 | 0.829384334599656 | relative 1e-09 | pass |
-| water temperature | statsmodels RLM (HuberT) | 0.926065966198343 | 0.926065966198346 | relative 1e-09 | pass |
-| acid concentration | statsmodels RLM (HuberT) | -0.127846724945884 | -0.127846724945885 | relative 1e-09 | pass |
-| intercept | statsmodels RLM (HuberT) | -41.0264983523997 | -41.0264983523998 | relative 1e-09 | pass |
-| air flow standard error | statsmodels RLM (HuberT) | 0.111005213354579 | 0.11100521335458 | relative 1e-09 | pass |
-| air flow | R | 0.829384334599656 | 0.829385770253742 | relative 1e-05 | pass |
-| water temperature | R | 0.926065966198343 | 0.92605941554903 | relative 1e-05 | pass |
+| air flow | statsmodels RLM (HuberT) | 0.829384334599657 | 0.829384334599655 | relative 1e-09 | pass |
+| water temperature | statsmodels RLM (HuberT) | 0.926065966198336 | 0.926065966198341 | relative 1e-09 | pass |
+| acid concentration | statsmodels RLM (HuberT) | -0.127846724945884 | -0.127846724945884 | relative 1e-09 | pass |
+| intercept | statsmodels RLM (HuberT) | -41.0264983523996 | -41.0264983523997 | relative 1e-09 | pass |
+| air flow standard error | statsmodels RLM (HuberT) | 0.11100521335458 | 0.11100521335458 | relative 1e-09 | pass |
+| air flow | R | 0.829384334599657 | 0.829385770253741 | relative 1e-05 | pass |
+| water temperature | R | 0.926065966198336 | 0.926059415549028 | relative 1e-05 | pass |
 | acid concentration | R | -0.127846724945884 | -0.12784631796544 | relative 1e-05 | pass |
-| intercept | R | -41.0264983523997 | -41.0264853732949 | relative 1e-05 | pass |
+| intercept | R | -41.0264983523996 | -41.0264853732949 | relative 1e-05 | pass |
 
 Note: Venables & Ripley (2002, chapter 6) fit rlm() to these data. The estimates agree with R to the stopping rules of the two fits; the standard errors are statsmodels' (Huber's H1), which differ from R's summary(rlm) in the third digit, so R's are not compared.
 
@@ -405,8 +405,8 @@ Note: Venables & Ripley (2002, chapter 6) fit rlm() to these data. The estimates
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| F of the whole curve | patsy cr() and statsmodels OLS | 1309424.66989212 | 1309424.66989217 | relative 1e-09 | pass |
-| F of the whole curve | R | 1309424.66989212 | 1309424.66989218 | relative 1e-08 | pass |
+| F of the whole curve | patsy cr() and statsmodels OLS | 1309424.66989213 | 1309424.66989214 | relative 1e-09 | pass |
+| F of the whole curve | R | 1309424.66989213 | 1309424.66989224 | relative 1e-08 | pass |
 
 Note: The spline's own coefficients differ between patsy and R's ns() (another basis of the same curves); the test of the whole curve and the fitted values are the same, so those are compared.
 
@@ -416,7 +416,7 @@ Note: The spline's own coefficients differ between patsy and R's ns() (another b
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| weight | statsmodels OLS on z-scores | -0.467328325133065 | -0.467328325133065 | relative 1e-09 | pass |
+| weight | statsmodels OLS on z-scores | -0.467328325133065 | -0.467328325133064 | relative 1e-09 | pass |
 | horsepower | statsmodels OLS on z-scores | -0.426359898323383 | -0.426359898323383 | relative 1e-09 | pass |
 | gearbox | statsmodels OLS on z-scores | 0.17251723761303 | 0.17251723761303 | relative 1e-09 | pass |
 | weight 95 % CI low | statsmodels OLS on z-scores | -0.768278926188221 | -0.768278926188221 | relative 1e-09 | pass |
@@ -431,17 +431,17 @@ Note: The spline's own coefficients differ between patsy and R's ns() (another b
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| R squared | statsmodels OLS | 0.826785451882791 | 0.826785451882792 | relative 1e-09 | pass |
+| R squared | statsmodels OLS | 0.826785451882792 | 0.826785451882791 | relative 1e-09 | pass |
 | adjusted R squared | statsmodels OLS | 0.814839620978156 | 0.814839620978156 | relative 1e-09 | pass |
-| F | statsmodels OLS | 69.2112133917777 | 69.2112133917778 | relative 1e-09 | pass |
-| p-value of F | statsmodels OLS | 9.10905438522198e-12 | 9.10905438522189e-12 | relative 1e-09 | pass |
+| F | statsmodels OLS | 69.2112133917778 | 69.2112133917777 | relative 1e-09 | pass |
+| p-value of F | statsmodels OLS | 9.10905438522185e-12 | 9.109054385222e-12 | relative 1e-09 | pass |
 | AIC | statsmodels OLS | 156.652338825641 | 156.652338825641 | relative 1e-09 | pass |
 | BIC | statsmodels OLS | 162.51528243684 | 162.51528243684 | relative 1e-09 | pass |
 | rows | statsmodels OLS | 32 | 32 | relative 1e-09 | pass |
-| R squared | R | 0.826785451882791 | 0.826785451882791 | relative 1e-08 | pass |
+| R squared | R | 0.826785451882792 | 0.826785451882791 | relative 1e-08 | pass |
 | adjusted R squared | R | 0.814839620978156 | 0.814839620978156 | relative 1e-08 | pass |
-| F | R | 69.2112133917777 | 69.2112133917776 | relative 1e-08 | pass |
-| p-value of F | R | 9.10905438522198e-12 | 9.10905438522209e-12 | relative 1e-08 | pass |
+| F | R | 69.2112133917778 | 69.2112133917777 | relative 1e-08 | pass |
+| p-value of F | R | 9.10905438522185e-12 | 9.10905438522202e-12 | relative 1e-08 | pass |
 | AIC | R | 156.652338825641 | 156.652338825641 | relative 1e-08 | pass |
 | BIC | R | 162.51528243684 | 162.51528243684 | relative 1e-08 | pass |
 | rows | R | 32 | 32 | relative 1e-08 | pass |
@@ -454,9 +454,9 @@ Note: The table of show="how well it fits" is R broom::glance(m): the same numbe
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 95 % CI low | SciPy stats.bootstrap (BCa) | 0.638744784688277 | 0.638744784688277 | relative 1e-09 | pass |
+| 95 % CI low | SciPy stats.bootstrap (BCa) | 0.638744784688276 | 0.638744784688276 | relative 1e-09 | pass |
 | 95 % CI high | SciPy stats.bootstrap (BCa) | 1.17896864783934 | 1.17896864783934 | relative 1e-09 | pass |
-| 95 % CI low | R | 0.638744784688277 | 0.617466087556167 | within 4 Monte Carlo SE (0.0783) | pass |
+| 95 % CI low | R | 0.638744784688276 | 0.617466087556167 | within 4 Monte Carlo SE (0.0783) | pass |
 | 95 % CI high | R | 1.17896864783934 | 1.17339381682502 | within 4 Monte Carlo SE (0.00853) | pass |
 
 Note: R draws other random rows than SciPy, so R checks the same method within its Monte Carlo error: R boot runs 10 times (seeds 1 to 10, 9999 resamples each); the reference is their average, and the difference may be 4 Monte Carlo standard errors, from the spread of R's 10 runs (simplydata's one run of 9999 resamples is taken to vary as much as one of R's). SciPy with the same seed gives the same interval exactly.
@@ -467,7 +467,7 @@ Note: R draws other random rows than SciPy, so R checks the same method within i
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| smoke low | R | 0.032671077242603 | 0.032671077242603 | relative 1e-06 | pass |
+| smoke low | R | 0.0326710772426009 | 0.0326710772426009 | relative 1e-06 | pass |
 | smoke high | R | 1.31383593363347 | 1.31383593363347 | relative 1e-06 | pass |
 | lwt low | R | -0.0249706001060748 | -0.0249706001060748 | relative 1e-06 | pass |
 
@@ -479,12 +479,12 @@ Note: simplydata runs R's confint() itself (statsmodels has no profile intervals
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| smoke | statsmodels GLM refits and SciPy chi2 | 0.0393884378670759 | 0.0393884378670759 | relative 1e-08 | pass |
-| age | statsmodels GLM refits and SciPy chi2 | 0.226723754237082 | 0.226723754237077 | relative 1e-08 | pass |
-| lwt | statsmodels GLM refits and SciPy chi2 | 0.03600350492921 | 0.0360035049292094 | relative 1e-08 | pass |
-| smoke | R | 0.0393884378670759 | 0.0393884378670747 | relative 1e-07 | pass |
+| smoke | statsmodels GLM refits and SciPy chi2 | 0.0393884378670746 | 0.0393884378670746 | relative 1e-08 | pass |
+| age | statsmodels GLM refits and SciPy chi2 | 0.226723754237082 | 0.226723754237073 | relative 1e-08 | pass |
+| lwt | statsmodels GLM refits and SciPy chi2 | 0.036003504929209 | 0.036003504929209 | relative 1e-08 | pass |
+| smoke | R | 0.0393884378670746 | 0.0393884378670747 | relative 1e-07 | pass |
 | age | R | 0.226723754237082 | 0.226723754237081 | relative 1e-07 | pass |
-| lwt | R | 0.03600350492921 | 0.0360035049292096 | relative 1e-07 | pass |
+| lwt | R | 0.036003504929209 | 0.0360035049292096 | relative 1e-07 | pass |
 
 ### `table.explain`
 
@@ -492,8 +492,8 @@ Note: simplydata runs R's confint() itself (statsmodels has no profile intervals
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Nagelkerke | R | 0.0850637355720787 | 0.085063735572079 | relative 1e-09 | pass |
-| Tjur | R | 0.058487286125849 | 0.058487286125848 | relative 1e-09 | pass |
+| Nagelkerke | R | 0.0850637355720789 | 0.085063735572079 | relative 1e-09 | pass |
+| Tjur | R | 0.0584872861258487 | 0.058487286125848 | relative 1e-09 | pass |
 
 Note: The printout gives the two measures with 3 decimals; the check takes them at full precision from the same statsmodels fit and the same function explain() prints them with (and checks that the printout is their rounding), so it is not limited by the printed rounding.
 
@@ -501,20 +501,20 @@ Note: The printout gives the two measures with 3 decimals; the check takes them 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b0 | NIST certified | -3482258.63459792 | -3482258.63459582 | at least 9 digits (LRE 12.2) | pass |
-| b0 standard error | NIST certified | 890420.383607341 | 890420.383607373 | at least 9 digits (LRE 13.4) | pass |
-| b1 | NIST certified | 15.0618722715518 | 15.0618722713733 | at least 9 digits (LRE 10.9) | pass |
-| b1 standard error | NIST certified | 84.9149257747738 | 84.9149257747669 | at least 9 digits (LRE 13.1) | pass |
-| b2 | NIST certified | -0.035819179292647 | -0.035819179292591 | at least 9 digits (LRE 11.8) | pass |
-| b2 standard error | NIST certified | 0.0334910077722407 | 0.0334910077722432 | at least 9 digits (LRE 13.1) | pass |
-| b3 | NIST certified | -2.02022980381741 | -2.02022980381683 | at least 9 digits (LRE 12.5) | pass |
-| b3 standard error | NIST certified | 0.488399681651607 | 0.488399681651699 | at least 9 digits (LRE 12.7) | pass |
+| b0 | NIST certified | -3482258.63459781 | -3482258.63459582 | at least 9 digits (LRE 12.2) | pass |
+| b0 standard error | NIST certified | 890420.3836076 | 890420.383607373 | at least 9 digits (LRE 12.6) | pass |
+| b1 | NIST certified | 15.0618722715538 | 15.0618722713733 | at least 9 digits (LRE 10.9) | pass |
+| b1 standard error | NIST certified | 84.9149257747983 | 84.9149257747669 | at least 9 digits (LRE 12.4) | pass |
+| b2 | NIST certified | -0.0358191792926458 | -0.035819179292591 | at least 9 digits (LRE 11.8) | pass |
+| b2 standard error | NIST certified | 0.0334910077722505 | 0.0334910077722432 | at least 9 digits (LRE 12.7) | pass |
+| b3 | NIST certified | -2.02022980381739 | -2.02022980381683 | at least 9 digits (LRE 12.6) | pass |
+| b3 standard error | NIST certified | 0.488399681651751 | 0.488399681651699 | at least 9 digits (LRE 13.0) | pass |
 | b4 | NIST certified | -1.03322686717365 | -1.03322686717359 | at least 9 digits (LRE 13.2) | pass |
-| b4 standard error | NIST certified | 0.214274163161642 | 0.214274163161675 | at least 9 digits (LRE 12.8) | pass |
-| b5 | NIST certified | -0.051104105653695 | -0.0511041056535807 | at least 9 digits (LRE 11.7) | pass |
-| b5 standard error | NIST certified | 0.226073200069334 | 0.22607320006937 | at least 9 digits (LRE 12.8) | pass |
-| b6 | NIST certified | 1829.15146461464 | 1829.15146461355 | at least 9 digits (LRE 12.2) | pass |
-| b6 standard error | NIST certified | 455.478499142198 | 455.478499142212 | at least 9 digits (LRE 13.5) | pass |
+| b4 standard error | NIST certified | 0.214274163161705 | 0.214274163161675 | at least 9 digits (LRE 12.8) | pass |
+| b5 | NIST certified | -0.0511041056536771 | -0.0511041056535807 | at least 9 digits (LRE 11.7) | pass |
+| b5 standard error | NIST certified | 0.226073200069399 | 0.22607320006937 | at least 9 digits (LRE 12.9) | pass |
+| b6 | NIST certified | 1829.15146461458 | 1829.15146461355 | at least 9 digits (LRE 12.3) | pass |
+| b6 standard error | NIST certified | 455.478499142331 | 455.478499142212 | at least 9 digits (LRE 12.6) | pass |
 
 Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor; statsmodels' own inv(R'R) after its QR fit gave only 7.97 to 9.42 digits here.
 
@@ -524,9 +524,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501572217191 | 0.0168501572217191 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -536,13 +536,13 @@ Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); th
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| count: hospital | Zeileis et al. (2008) | 0.211898197949242 | 0.211898 | within 5e-07 (printed rounding) | pass |
-| count: health poor | Zeileis et al. (2008) | 0.315957574199259 | 0.315958 | within 5e-07 (printed rounding) | pass |
+| count: hospital | Zeileis et al. (2008) | 0.211898197949241 | 0.211898 | within 5e-07 (printed rounding) | pass |
+| count: health poor | Zeileis et al. (2008) | 0.315957574199258 | 0.315958 | within 5e-07 (printed rounding) | pass |
 | count: chronic | Zeileis et al. (2008) | 0.126420588812089 | 0.126421 | within 5e-07 (printed rounding) | pass |
 | count: chronic standard error | Zeileis et al. (2008) | 0.0124523069035939 | 0.012452 | within 5e-07 (printed rounding) | pass |
-| zero: chronic | Zeileis et al. (2008) | 0.535212638440462 | 0.535213 | within 5e-07 (printed rounding) | pass |
-| zero: insurance | Zeileis et al. (2008) | 0.747119812959575 | 0.74712 | within 5e-07 (printed rounding) | pass |
-| zero: insurance standard error | Zeileis et al. (2008) | 0.100879503174149 | 0.10088 | within 5e-07 (printed rounding) | pass |
+| zero: chronic | Zeileis et al. (2008) | 0.535212637877491 | 0.535213 | within 5e-07 (printed rounding) | pass |
+| zero: insurance | Zeileis et al. (2008) | 0.747119812774805 | 0.74712 | within 5e-07 (printed rounding) | pass |
+| zero: insurance standard error | Zeileis et al. (2008) | 0.100879502575643 | 0.10088 | within 5e-07 (printed rounding) | pass |
 
 Note: The paper's model fm_hurdle0: a negative binomial count part and a logistic zero hurdle, the same columns in both.
 
@@ -552,14 +552,14 @@ Note: The paper's model fm_hurdle0: a negative binomial count part and a logisti
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| count: hospital | Zeileis et al. (2008), Table 2 | 0.201476829498611 | 0.201 | within 0.0005 (printed rounding) | pass |
-| count: health poor | Zeileis et al. (2008), Table 2 | 0.285132769246967 | 0.285 | within 0.0005 (printed rounding) | pass |
-| zero: hospital | Zeileis et al. (2008), Table 2 | -0.800464995130165 | -0.8 | within 0.0005 (printed rounding) | pass |
-| zero: chronic | Zeileis et al. (2008), Table 2 | -1.24789708597445 | -1.248 | within 0.0005 (printed rounding) | pass |
-| zero: gender male | Zeileis et al. (2008), Table 2 | 0.647660217015324 | 0.648 | within 0.0005 (printed rounding) | pass |
-| count: hospital | statsmodels ZeroInflatedNegativeBinomialP | 0.201476829498611 | 0.201476841187623 | relative 0.0001 | pass |
-| zero: hospital | statsmodels ZeroInflatedNegativeBinomialP | -0.800464995130165 | -0.800490700364435 | relative 0.0001 | pass |
-| zero: chronic | statsmodels ZeroInflatedNegativeBinomialP | -1.24789708597445 | -1.24793581168842 | relative 0.0001 | pass |
+| count: hospital | Zeileis et al. (2008), Table 2 | 0.201476829498612 | 0.201 | within 0.0005 (printed rounding) | pass |
+| count: health poor | Zeileis et al. (2008), Table 2 | 0.285132769246968 | 0.285 | within 0.0005 (printed rounding) | pass |
+| zero: hospital | Zeileis et al. (2008), Table 2 | -0.800464995130287 | -0.8 | within 0.0005 (printed rounding) | pass |
+| zero: chronic | Zeileis et al. (2008), Table 2 | -1.24789708597441 | -1.248 | within 0.0005 (printed rounding) | pass |
+| zero: gender male | Zeileis et al. (2008), Table 2 | 0.647660217015306 | 0.648 | within 0.0005 (printed rounding) | pass |
+| count: hospital | statsmodels ZeroInflatedNegativeBinomialP | 0.201476829498612 | 0.201476841187617 | relative 0.0001 | pass |
+| zero: hospital | statsmodels ZeroInflatedNegativeBinomialP | -0.800464995130287 | -0.800490700364446 | relative 0.0001 | pass |
+| zero: chronic | statsmodels ZeroInflatedNegativeBinomialP | -1.24789708597441 | -1.2479358116885 | relative 0.0001 | pass |
 
 Note: The paper's model fm_zinb (the zero part without health). simplydata runs R pscl itself, for its standard errors; statsmodels gives the same estimates.
 
@@ -569,17 +569,17 @@ Note: The paper's model fm_zinb (the zero part without health). simplydata runs 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| zero: intercept | Zeileis et al. (2008), Table 2 | 0.0159401738285058 | 0.016 | within 0.0005 (printed rounding) | pass |
-| zero: hospital | Zeileis et al. (2008), Table 2 | 0.318434481481662 | 0.318 | within 0.0005 (printed rounding) | pass |
+| zero: intercept | Zeileis et al. (2008), Table 2 | 0.0159401738285051 | 0.016 | within 0.0005 (printed rounding) | pass |
+| zero: hospital | Zeileis et al. (2008), Table 2 | 0.318434481481663 | 0.318 | within 0.0005 (printed rounding) | pass |
 | zero: chronic | Zeileis et al. (2008), Table 2 | 0.54783250793305 | 0.548 | within 0.0005 (printed rounding) | pass |
 | zero: insurance | Zeileis et al. (2008), Table 2 | 0.745720049336323 | 0.746 | within 0.0005 (printed rounding) | pass |
-| zero: school | Zeileis et al. (2008), Table 2 | 0.0570728152413954 | 0.057 | within 0.0005 (printed rounding) | pass |
+| zero: school | Zeileis et al. (2008), Table 2 | 0.0570728152413957 | 0.057 | within 0.0005 (printed rounding) | pass |
 | zero: gender male | Zeileis et al. (2008), Table 2 | -0.419147791025234 | -0.419 | within 0.0005 (printed rounding) | pass |
-| zero: intercept | statsmodels Logit (the first step on its own) | 0.0159401738285058 | 0.0159401718063209 | relative 1e-06 | pass |
-| zero: hospital | statsmodels Logit (the first step on its own) | 0.318434481481662 | 0.318434494004322 | relative 1e-06 | pass |
+| zero: intercept | statsmodels Logit (the first step on its own) | 0.0159401738285051 | 0.0159401718063212 | relative 1e-06 | pass |
+| zero: hospital | statsmodels Logit (the first step on its own) | 0.318434481481663 | 0.318434494004322 | relative 1e-06 | pass |
 | zero: chronic | statsmodels Logit (the first step on its own) | 0.54783250793305 | 0.547832508738329 | relative 1e-06 | pass |
 | zero: insurance | statsmodels Logit (the first step on its own) | 0.745720049336323 | 0.745720049922439 | relative 1e-06 | pass |
-| zero: school | statsmodels Logit (the first step on its own) | 0.0570728152413954 | 0.0570728147518849 | relative 1e-06 | pass |
+| zero: school | statsmodels Logit (the first step on its own) | 0.0570728152413957 | 0.0570728147518849 | relative 1e-06 | pass |
 | zero: gender male | statsmodels Logit (the first step on its own) | -0.419147791025234 | -0.419147791543225 | relative 1e-06 | pass |
 
 Note: The first step of a hurdle model is a logistic regression of zero or not, so statsmodels' Logit gives the same numbers as pscl's zero hurdle.
@@ -590,12 +590,12 @@ Note: The first step of a hurdle model is a logistic regression of zero or not, 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 2.98222857655474 | 2.98222867449863 | relative 2e-06 | pass |
-| c | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 0.481409615432056 | 0.481409945466304 | relative 2e-06 | pass |
-| d | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 7.79296184542426 | 7.79296232719357 | relative 2e-06 | pass |
-| ED10 | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 1.46370952427292 | 1.46370922438271 | relative 2e-06 | pass |
-| ED50 | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 3.05795586800215 | 3.05795516748209 | relative 2e-06 | pass |
-| ED90 | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 6.38862693422303 | 6.38862531612046 | relative 2e-06 | pass |
+| b | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 2.98222857655474 | 2.98222867450264 | relative 2e-06 | pass |
+| c | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 0.481409615432056 | 0.481409945390997 | relative 2e-06 | pass |
+| d | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 7.79296184542426 | 7.79296232712923 | relative 2e-06 | pass |
+| ED10 | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 1.46370952427292 | 1.46370922446201 | relative 2e-06 | pass |
+| ED50 | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 3.05795586800215 | 3.05795516764472 | relative 2e-06 | pass |
+| ED90 | SciPy curve_fit of the LL.4 curve, to 1e-15 (an independent fit) | 6.38862693422303 | 6.38862531645388 | relative 2e-06 | pass |
 | b | R | 2.98222857655474 | 2.98222857655474 | relative 1e-09 | pass |
 | c | R | 0.481409615432056 | 0.481409615432056 | relative 1e-09 | pass |
 | d | R | 7.79296184542426 | 7.79296184542426 | relative 1e-09 | pass |
@@ -613,7 +613,7 @@ Note: Python has no dose-response package with drc's ED intervals, so R drc itse
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | LD50 | Dobson & Barnett (2008) | 59.1181877103869 | 59.1186543855778 | within 0.01 (printed rounding) | pass |
-| LD50 | statsmodels GLM (binomial, logit) on log10 dose | 59.1181877103869 | 59.118167606485 | relative 1e-06 | pass |
+| LD50 | statsmodels GLM (binomial, logit) on log10 dose | 59.1181877103869 | 59.1181676064851 | relative 1e-06 | pass |
 | LD50 | R | 59.1181877103869 | 59.1181676064854 | relative 1e-06 | pass |
 
 Note: The 2 parameter log-logistic curve with binomial errors is logistic regression on log dose, so its LD50 is the published fit's; the tolerance allows the printed 3 decimals of the fit.
@@ -634,10 +634,10 @@ Note: The 2 parameter log-logistic curve with binomial errors is logistic regres
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| power | Box & Cox (1964) | -0.750162301479909 | -0.75 | within 0.01 (printed rounding) | pass |
+| power | Box & Cox (1964) | -0.750162301480205 | -0.75 | within 0.01 (printed rounding) | pass |
 | simple power | Box & Cox (1964) | -1 | -1 | within 0 (printed rounding) | pass |
-| power | R | -0.750162301479909 | -0.750162301479909 | relative 1e-06 | pass |
-| 95 % CI low | R | -1.13693054535237 | -1.13693054535237 | relative 1e-06 | pass |
+| power | R | -0.750162301480205 | -0.750162301480205 | relative 1e-06 | pass |
+| 95 % CI low | R | -1.13693054527241 | -1.13693054527241 | relative 1e-06 | pass |
 | simple power | R | -1 | -1 | relative 1e-06 | pass |
 
 Note: Box and Cox print a power of about -0.75 and suggest the reciprocal (power -1), the rate of dying.
@@ -648,9 +648,9 @@ Note: Box and Cox print a power of about -0.75 and suggest the reciprocal (power
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| power | SciPy stats.boxcox(alpha=0.05) | -0.360158442078502 | -0.360158442078502 | relative 1e-09 | pass |
-| 95 % CI low | SciPy stats.boxcox(alpha=0.05) | -0.961993862358217 | -0.961993862358217 | relative 1e-09 | pass |
-| power | R | -0.360158442078502 | -0.360158410727371 | relative 0.0001 | pass |
+| power | SciPy stats.boxcox(alpha=0.05) | -0.360158452952329 | -0.360158452952329 | relative 1e-09 | pass |
+| 95 % CI low | SciPy stats.boxcox(alpha=0.05) | -0.96199386235822 | -0.96199386235822 | relative 1e-09 | pass |
+| power | R | -0.360158452952329 | -0.360158410727371 | relative 0.0001 | pass |
 
 Note: car::powerTransform maximises the same likelihood with another optimiser (to about 1e-5).
 
@@ -660,9 +660,9 @@ Note: car::powerTransform maximises the same likelihood with another optimiser (
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 72.4622375757272 | 72.462237576 | at least 6 digits (LRE 11.4) | pass |
-| b2 | NIST certified | 2.61807684020193 | 2.6180768402 | at least 6 digits (LRE 12.1) | pass |
-| b3 | NIST certified | 0.0673592000657664 | 0.067359200066 | at least 6 digits (LRE 11.5) | pass |
+| b1 | NIST certified | 72.4622375921888 | 72.462237576 | at least 6 digits (LRE 9.7) | pass |
+| b2 | NIST certified | 2.61807683975716 | 2.6180768402 | at least 6 digits (LRE 9.8) | pass |
+| b3 | NIST certified | 0.0673592000341223 | 0.067359200066 | at least 6 digits (LRE 9.3) | pass |
 | residual sum of squares | NIST certified | 8.05652293381127 | 8.0565229338 | at least 6 digits (LRE 11.9) | pass |
 
 Note: NIST writes the curve as b1 / (1 + exp(b2 - b3 x)): b1 is Asym, b2 is xmid / scal and b3 is 1 / scal of R's SSlogis.
@@ -673,9 +673,9 @@ Note: NIST writes the curve as b1 / (1 + exp(b2 - b3 x)): b1 is Asym, b2 is xmid
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 238.942129159378 | 238.94212918 | at least 6 digits (LRE 10.1) | pass |
-| b2 | NIST certified | 0.00055015643185816 | 0.00055015643181 | at least 6 digits (LRE 10.1) | pass |
-| residual sum of squares | NIST certified | 0.12455138894439 | 0.12455138894 | at least 6 digits (LRE 10.5) | pass |
+| b1 | NIST certified | 238.942129159081 | 238.94212918 | at least 6 digits (LRE 10.1) | pass |
+| b2 | NIST certified | 0.000550156431858957 | 0.00055015643181 | at least 6 digits (LRE 10.1) | pass |
+| residual sum of squares | NIST certified | 0.124551388944394 | 0.12455138894 | at least 6 digits (LRE 10.5) | pass |
 
 Note: NIST writes the curve as b1 (1 - exp(-b2 x)): b1 is Asym and b2 is exp(lrc) of R's SSasympOrig.
 
@@ -683,8 +683,8 @@ Note: NIST writes the curve as b1 (1 - exp(-b2 x)): b1 is Asym and b2 is exp(lrc
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 213.809409008409 | 213.80940889 | at least 6 digits (LRE 9.3) | pass |
-| b2 | NIST certified | 0.547237484050054 | 0.54723748542 | at least 6 digits (LRE 8.6) | pass |
+| b1 | NIST certified | 213.809409439887 | 213.80940889 | at least 6 digits (LRE 8.6) | pass |
+| b2 | NIST certified | 0.547237479050524 | 0.54723748542 | at least 6 digits (LRE 7.9) | pass |
 | residual sum of squares | NIST certified | 1168.00887655555 | 1168.0088766 | at least 6 digits (LRE 10.4) | pass |
 
 Note: NIST writes the curve as b1 (1 - exp(-b2 x)): b1 is Asym and b2 is exp(lrc) of R's SSasympOrig.
@@ -695,28 +695,28 @@ Note: NIST writes the curve as b1 (1 - exp(-b2 x)): b1 is Asym and b2 is exp(lrc
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b0 | NIST certified | -1467.48961422975 | -1467.4896142298 | at least 9 digits (LRE 13.5) | pass |
-| b0 standard error | NIST certified | 298.08453099553 | 298.084530995537 | at least 9 digits (LRE 13.6) | pass |
-| b1 | NIST certified | -2772.17959193334 | -2772.17959193342 | at least 9 digits (LRE 13.5) | pass |
-| b1 standard error | NIST certified | 559.779865474937 | 559.77986547495 | at least 9 digits (LRE 13.6) | pass |
+| b0 | NIST certified | -1467.48961422976 | -1467.4896142298 | at least 9 digits (LRE 13.5) | pass |
+| b0 standard error | NIST certified | 298.084530995529 | 298.084530995537 | at least 9 digits (LRE 13.6) | pass |
+| b1 | NIST certified | -2772.17959193334 | -2772.17959193342 | at least 9 digits (LRE 13.6) | pass |
+| b1 standard error | NIST certified | 559.779865474936 | 559.77986547495 | at least 9 digits (LRE 13.6) | pass |
 | b2 | NIST certified | -2316.37108160886 | -2316.37108160893 | at least 9 digits (LRE 13.5) | pass |
-| b2 standard error | NIST certified | 466.477572127786 | 466.477572127796 | at least 9 digits (LRE 13.7) | pass |
-| b3 | NIST certified | -1127.97394098368 | -1127.97394098372 | at least 9 digits (LRE 13.5) | pass |
-| b3 standard error | NIST certified | 227.204274477746 | 227.204274477751 | at least 9 digits (LRE 13.7) | pass |
-| b4 | NIST certified | -354.478233703337 | -354.478233703349 | at least 9 digits (LRE 13.5) | pass |
-| b4 standard error | NIST certified | 71.6478660875912 | 71.6478660875927 | at least 9 digits (LRE 13.7) | pass |
-| b5 | NIST certified | -75.1242017393732 | -75.1242017393757 | at least 9 digits (LRE 13.5) | pass |
-| b5 standard error | NIST certified | 15.2897178747397 | 15.28971787474 | at least 9 digits (LRE 13.7) | pass |
-| b6 | NIST certified | -10.8753180355339 | -10.8753180355343 | at least 9 digits (LRE 13.4) | pass |
-| b6 standard error | NIST certified | 2.23691159816028 | 2.23691159816033 | at least 9 digits (LRE 13.7) | pass |
-| b7 | NIST certified | -1.06221498588943 | -1.06221498588947 | at least 9 digits (LRE 13.4) | pass |
-| b7 standard error | NIST certified | 0.221624321934223 | 0.221624321934227 | at least 9 digits (LRE 13.7) | pass |
-| b8 | NIST certified | -0.0670191154593385 | -0.0670191154593408 | at least 9 digits (LRE 13.5) | pass |
-| b8 standard error | NIST certified | 0.0142363763154721 | 0.0142363763154724 | at least 9 digits (LRE 13.7) | pass |
-| b9 | NIST certified | -0.0024678107827547 | -0.00246781078275479 | at least 9 digits (LRE 13.4) | pass |
-| b9 standard error | NIST certified | 0.00053561740888981 | 0.000535617408889821 | at least 9 digits (LRE 13.7) | pass |
-| b10 | NIST certified | -4.02962525080388e-05 | -4.02962525080404e-05 | at least 9 digits (LRE 13.4) | pass |
-| b10 standard error | NIST certified | 8.96632837373851e-06 | 8.96632837373868e-06 | at least 9 digits (LRE 13.7) | pass |
+| b2 standard error | NIST certified | 466.477572127785 | 466.477572127796 | at least 9 digits (LRE 13.6) | pass |
+| b3 | NIST certified | -1127.97394098368 | -1127.97394098372 | at least 9 digits (LRE 13.4) | pass |
+| b3 standard error | NIST certified | 227.204274477746 | 227.204274477751 | at least 9 digits (LRE 13.6) | pass |
+| b4 | NIST certified | -354.478233703336 | -354.478233703349 | at least 9 digits (LRE 13.4) | pass |
+| b4 standard error | NIST certified | 71.647866087591 | 71.6478660875927 | at least 9 digits (LRE 13.6) | pass |
+| b5 | NIST certified | -75.1242017393729 | -75.1242017393757 | at least 9 digits (LRE 13.4) | pass |
+| b5 standard error | NIST certified | 15.2897178747396 | 15.28971787474 | at least 9 digits (LRE 13.6) | pass |
+| b6 | NIST certified | -10.8753180355338 | -10.8753180355343 | at least 9 digits (LRE 13.4) | pass |
+| b6 standard error | NIST certified | 2.23691159816028 | 2.23691159816033 | at least 9 digits (LRE 13.6) | pass |
+| b7 | NIST certified | -1.06221498588942 | -1.06221498588947 | at least 9 digits (LRE 13.4) | pass |
+| b7 standard error | NIST certified | 0.221624321934222 | 0.221624321934227 | at least 9 digits (LRE 13.6) | pass |
+| b8 | NIST certified | -0.0670191154593381 | -0.0670191154593408 | at least 9 digits (LRE 13.4) | pass |
+| b8 standard error | NIST certified | 0.0142363763154721 | 0.0142363763154724 | at least 9 digits (LRE 13.6) | pass |
+| b9 | NIST certified | -0.00246781078275468 | -0.00246781078275479 | at least 9 digits (LRE 13.4) | pass |
+| b9 standard error | NIST certified | 0.000535617408889808 | 0.000535617408889821 | at least 9 digits (LRE 13.6) | pass |
+| b10 | NIST certified | -4.02962525080386e-05 | -4.02962525080404e-05 | at least 9 digits (LRE 13.4) | pass |
+| b10 standard error | NIST certified | 8.96632837373847e-06 | 8.96632837373868e-06 | at least 9 digits (LRE 13.6) | pass |
 
 Note: The hardest NIST linear problem (condition number of the powers 1.8e15). simplydata fits on x mapped onto [-1, 1] and turns the answer back into the raw powers with statsmodels t_test(); a QR fit on the raw powers (simplydata 0.2.0) gave no standard errors for b5 to b10, and R lm() drops two terms.
 
@@ -724,18 +724,18 @@ Note: The hardest NIST linear problem (condition number of the powers 1.8e15). s
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b0 | NIST certified | 0.999999998195563 | 1 | at least 9 digits (LRE 8.7) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b0 standard error | NIST certified | 1.17536756270587e-09 | 0 | at least 9 digits (LRE 8.9) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b1 | NIST certified | 1.00000000096043 | 1 | at least 9 digits (LRE 9.0) | pass |
-| b1 standard error | NIST certified | 1.29071605473089e-09 | 0 | at least 9 digits (LRE 8.9) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b2 | NIST certified | 0.9999999997126 | 1 | at least 9 digits (LRE 9.5) | pass |
-| b2 standard error | NIST certified | 4.2559305313212e-10 | 0 | at least 9 digits (LRE 9.4) | pass |
-| b3 | NIST certified | 1.00000000003502 | 1 | at least 9 digits (LRE 10.5) | pass |
-| b3 standard error | NIST certified | 5.5414935427256e-11 | 0 | at least 9 digits (LRE 10.3) | pass |
-| b4 | NIST certified | 0.999999999998107 | 1 | at least 9 digits (LRE 11.7) | pass |
-| b4 standard error | NIST certified | 3.0830510308914e-12 | 0 | at least 9 digits (LRE 11.5) | pass |
-| b5 | NIST certified | 1.00000000000004 | 1 | at least 9 digits (LRE 13.4) | pass |
-| b5 standard error | NIST certified | 6.13396741656262e-14 | 0 | at least 9 digits (LRE 13.2) | pass |
+| b0 | NIST certified | 1.00000000058208 | 1 | at least 9 digits (LRE 9.2) | pass |
+| b0 standard error | NIST certified | 1.55712885651003e-09 | 0 | at least 9 digits (LRE 8.8) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
+| b1 | NIST certified | 0.999999999708962 | 1 | at least 9 digits (LRE 9.5) | pass |
+| b1 standard error | NIST certified | 1.70994272613356e-09 | 0 | at least 9 digits (LRE 8.8) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
+| b2 | NIST certified | 0.999999999949068 | 1 | at least 9 digits (LRE 10.3) | pass |
+| b2 standard error | NIST certified | 5.63826368184418e-10 | 0 | at least 9 digits (LRE 9.2) | pass |
+| b3 | NIST certified | 1.00000000001637 | 1 | at least 9 digits (LRE 10.8) | pass |
+| b3 standard error | NIST certified | 7.34137964780744e-11 | 0 | at least 9 digits (LRE 10.1) | pass |
+| b4 | NIST certified | 0.999999999998805 | 1 | at least 9 digits (LRE 11.9) | pass |
+| b4 standard error | NIST certified | 4.08443101427947e-12 | 0 | at least 9 digits (LRE 11.4) | pass |
+| b5 | NIST certified | 1.00000000000003 | 1 | at least 9 digits (LRE 13.6) | pass |
+| b5 standard error | NIST certified | 8.12628999836708e-14 | 0 | at least 9 digits (LRE 13.1) | pass |
 
 Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exact) and turns the answer back into the raw powers with statsmodels t_test(). Where NIST certifies 0 (Wampler1 and Wampler2 lie exactly on the curve), the LRE counts the digits of 0 that agree. A number listed as an explained difference may fall a little short of 9 digits; the reason is given with it.
 
@@ -743,18 +743,18 @@ Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exac
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b0 | NIST certified | 0.999999999999975 | 1 | at least 9 digits (LRE 13.6) | pass |
-| b0 standard error | NIST certified | 2.09772532092002e-14 | 0 | at least 9 digits (LRE 13.7) | pass |
-| b1 | NIST certified | 0.100000000000016 | 0.1 | at least 9 digits (LRE 12.8) | pass |
-| b1 standard error | NIST certified | 2.30359237062298e-14 | 0 | at least 9 digits (LRE 13.6) | pass |
-| b2 | NIST certified | 0.00999999999999468 | 0.01 | at least 9 digits (LRE 12.3) | pass |
-| b2 standard error | NIST certified | 7.5957287940429e-15 | 0 | at least 9 digits (LRE 14.1) | pass |
-| b3 | NIST certified | 0.00100000000000068 | 0.001 | at least 9 digits (LRE 12.2) | pass |
-| b3 standard error | NIST certified | 9.89012432292142e-16 | 0 | at least 9 digits (LRE 15.0) | pass |
-| b4 | NIST certified | 9.99999999999629e-05 | 0.0001 | at least 9 digits (LRE 12.4) | pass |
-| b4 standard error | NIST certified | 5.50244401700223e-17 | 0 | at least 9 digits (LRE 15.0) | pass |
-| b5 | NIST certified | 1.00000000000007e-05 | 1e-05 | at least 9 digits (LRE 13.1) | pass |
-| b5 standard error | NIST certified | 1.09475360522959e-18 | 0 | at least 9 digits (LRE 15.0) | pass |
+| b0 | NIST certified | 1.00000000000001 | 1 | at least 9 digits (LRE 13.9) | pass |
+| b0 standard error | NIST certified | 3.12641750882078e-14 | 0 | at least 9 digits (LRE 13.5) | pass |
+| b1 | NIST certified | 0.0999999999999968 | 0.1 | at least 9 digits (LRE 13.5) | pass |
+| b1 standard error | NIST certified | 3.43323858890304e-14 | 0 | at least 9 digits (LRE 13.5) | pass |
+| b2 | NIST certified | 0.00999999999999818 | 0.01 | at least 9 digits (LRE 12.7) | pass |
+| b2 standard error | NIST certified | 1.13205572040932e-14 | 0 | at least 9 digits (LRE 13.9) | pass |
+| b3 | NIST certified | 0.00100000000000043 | 0.001 | at least 9 digits (LRE 12.4) | pass |
+| b3 standard error | NIST certified | 1.47400889617114e-15 | 0 | at least 9 digits (LRE 14.8) | pass |
+| b4 | NIST certified | 9.99999999999711e-05 | 0.0001 | at least 9 digits (LRE 12.5) | pass |
+| b4 standard error | NIST certified | 8.20075781347625e-17 | 0 | at least 9 digits (LRE 15.0) | pass |
+| b5 | NIST certified | 1.00000000000006e-05 | 1e-05 | at least 9 digits (LRE 13.2) | pass |
+| b5 standard error | NIST certified | 1.63160391167578e-18 | 0 | at least 9 digits (LRE 15.0) | pass |
 
 Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exact) and turns the answer back into the raw powers with statsmodels t_test(). Where NIST certifies 0 (Wampler1 and Wampler2 lie exactly on the curve), the LRE counts the digits of 0 that agree. A number listed as an explained difference may fall a little short of 9 digits; the reason is given with it.
 
@@ -762,18 +762,18 @@ Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exac
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b0 | NIST certified | 0.999999999825377 | 1 | at least 9 digits (LRE 9.8) | pass |
+| b0 | NIST certified | 1.0000000015134 | 1 | at least 9 digits (LRE 8.8) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
 | b0 standard error | NIST certified | 2152.32624678175 | 2152.3262467817 | at least 9 digits (LRE 13.6) | pass |
-| b1 | NIST certified | 1.00000000026193 | 1 | at least 9 digits (LRE 9.6) | pass |
-| b1 standard error | NIST certified | 2363.55173469686 | 2363.55173469681 | at least 9 digits (LRE 13.6) | pass |
-| b2 | NIST certified | 0.999999999843567 | 1 | at least 9 digits (LRE 9.8) | pass |
-| b2 standard error | NIST certified | 779.343524331603 | 779.343524331583 | at least 9 digits (LRE 13.6) | pass |
-| b3 | NIST certified | 1.00000000002319 | 1 | at least 9 digits (LRE 10.6) | pass |
-| b3 standard error | NIST certified | 101.475507550352 | 101.47550755035 | at least 9 digits (LRE 13.6) | pass |
-| b4 | NIST certified | 0.999999999998682 | 1 | at least 9 digits (LRE 11.9) | pass |
-| b4 standard error | NIST certified | 5.64566512170767 | 5.64566512170752 | at least 9 digits (LRE 13.6) | pass |
-| b5 | NIST certified | 1.00000000000003 | 1 | at least 9 digits (LRE 13.6) | pass |
-| b5 standard error | NIST certified | 0.112324854679315 | 0.112324854679312 | at least 9 digits (LRE 13.6) | pass |
+| b1 | NIST certified | 0.999999999592546 | 1 | at least 9 digits (LRE 9.4) | pass |
+| b1 standard error | NIST certified | 2363.55173469686 | 2363.55173469681 | at least 9 digits (LRE 13.7) | pass |
+| b2 | NIST certified | 0.999999999919964 | 1 | at least 9 digits (LRE 10.1) | pass |
+| b2 standard error | NIST certified | 779.3435243316 | 779.343524331583 | at least 9 digits (LRE 13.7) | pass |
+| b3 | NIST certified | 1.00000000002228 | 1 | at least 9 digits (LRE 10.7) | pass |
+| b3 standard error | NIST certified | 101.475507550352 | 101.47550755035 | at least 9 digits (LRE 13.8) | pass |
+| b4 | NIST certified | 0.999999999998442 | 1 | at least 9 digits (LRE 11.8) | pass |
+| b4 standard error | NIST certified | 5.64566512170763 | 5.64566512170752 | at least 9 digits (LRE 13.7) | pass |
+| b5 | NIST certified | 1.00000000000003 | 1 | at least 9 digits (LRE 13.5) | pass |
+| b5 standard error | NIST certified | 0.112324854679314 | 0.112324854679312 | at least 9 digits (LRE 13.7) | pass |
 
 Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exact) and turns the answer back into the raw powers with statsmodels t_test(). Where NIST certifies 0 (Wampler1 and Wampler2 lie exactly on the curve), the LRE counts the digits of 0 that agree. A number listed as an explained difference may fall a little short of 9 digits; the reason is given with it.
 
@@ -781,17 +781,17 @@ Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exac
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b0 | NIST certified | 0.999999997729901 | 1 | at least 9 digits (LRE 8.6) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b0 standard error | NIST certified | 215232.624678169 | 215232.62467817 | at least 9 digits (LRE 14.6) | pass |
-| b1 | NIST certified | 1.00000000162981 | 1 | at least 9 digits (LRE 8.8) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b1 standard error | NIST certified | 236355.173469681 | 236355.173469681 | at least 9 digits (LRE 14.7) | pass |
-| b2 | NIST certified | 0.999999999457941 | 1 | at least 9 digits (LRE 9.3) | pass |
-| b2 standard error | NIST certified | 77934.3524331584 | 77934.3524331583 | at least 9 digits (LRE 15.0) | pass |
-| b3 | NIST certified | 1.00000000007071 | 1 | at least 9 digits (LRE 10.2) | pass |
+| b0 | NIST certified | 1.00000000023283 | 1 | at least 9 digits (LRE 9.6) | pass |
+| b0 standard error | NIST certified | 215232.624678172 | 215232.62467817 | at least 9 digits (LRE 14.1) | pass |
+| b1 | NIST certified | 1.00000000008731 | 1 | at least 9 digits (LRE 10.1) | pass |
+| b1 standard error | NIST certified | 236355.173469681 | 236355.173469681 | at least 9 digits (LRE 15.0) | pass |
+| b2 | NIST certified | 0.999999999829015 | 1 | at least 9 digits (LRE 9.8) | pass |
+| b2 standard error | NIST certified | 77934.3524331584 | 77934.3524331583 | at least 9 digits (LRE 14.8) | pass |
+| b3 | NIST certified | 1.00000000003229 | 1 | at least 9 digits (LRE 10.5) | pass |
 | b3 standard error | NIST certified | 10147.550755035 | 10147.550755035 | at least 9 digits (LRE 14.6) | pass |
-| b4 | NIST certified | 0.999999999996129 | 1 | at least 9 digits (LRE 11.4) | pass |
+| b4 | NIST certified | 0.999999999997922 | 1 | at least 9 digits (LRE 11.7) | pass |
 | b4 standard error | NIST certified | 564.566512170752 | 564.566512170752 | at least 9 digits (LRE 15.0) | pass |
-| b5 | NIST certified | 1.00000000000008 | 1 | at least 9 digits (LRE 13.1) | pass |
+| b5 | NIST certified | 1.00000000000004 | 1 | at least 9 digits (LRE 13.4) | pass |
 | b5 standard error | NIST certified | 11.2324854679312 | 11.2324854679312 | at least 9 digits (LRE 15.0) | pass |
 
 Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exact) and turns the answer back into the raw powers with statsmodels t_test(). Where NIST certifies 0 (Wampler1 and Wampler2 lie exactly on the curve), the LRE counts the digits of 0 that agree. A number listed as an explained difference may fall a little short of 9 digits; the reason is given with it.
@@ -800,17 +800,17 @@ Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exac
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b0 | NIST certified | 0.999999973806553 | 1 | at least 9 digits (LRE 7.6) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b0 standard error | NIST certified | 21523262.467817 | 21523262.467817 | at least 9 digits (LRE 15.0) | pass |
-| b1 | NIST certified | 1.00000008297502 | 1 | at least 9 digits (LRE 7.1) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b1 standard error | NIST certified | 23635517.3469681 | 23635517.3469681 | at least 9 digits (LRE 14.7) | pass |
-| b2 | NIST certified | 0.999999966697942 | 1 | at least 9 digits (LRE 7.5) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
-| b2 standard error | NIST certified | 7793435.24331584 | 7793435.24331583 | at least 9 digits (LRE 15.0) | pass |
-| b3 | NIST certified | 1.00000000457021 | 1 | at least 9 digits (LRE 8.3) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
+| b0 | NIST certified | 1.00000001234002 | 1 | at least 9 digits (LRE 7.9) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
+| b0 standard error | NIST certified | 21523262.4678171 | 21523262.467817 | at least 9 digits (LRE 14.2) | pass |
+| b1 | NIST certified | 1.00000001394073 | 1 | at least 9 digits (LRE 7.9) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
+| b1 standard error | NIST certified | 23635517.3469681 | 23635517.3469681 | at least 9 digits (LRE 15.0) | pass |
+| b2 | NIST certified | 0.999999991876393 | 1 | at least 9 digits (LRE 8.1) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
+| b2 standard error | NIST certified | 7793435.24331584 | 7793435.24331583 | at least 9 digits (LRE 14.8) | pass |
+| b3 | NIST certified | 1.00000000125374 | 1 | at least 9 digits (LRE 8.9) | explained difference – precision limit: the fit runs on x mapped onto [-1, 1] and is turned back into the raw powers 1, x, ... x^5, which adds rounding of about 1e-9 relative (a limit of double precision); where the points lie exactly on the curve NIST certifies 0, so the LRE measures that rounding itself. How many digits are reached varies with the computer's linear-algebra library (on GitHub's runners down to 8.4 on Wampler1 and 7.1 on Wampler5) |
 | b3 standard error | NIST certified | 1014755.0755035 | 1014755.0755035 | at least 9 digits (LRE 14.6) | pass |
-| b4 | NIST certified | 0.999999999745376 | 1 | at least 9 digits (LRE 9.6) | pass |
+| b4 | NIST certified | 0.999999999925702 | 1 | at least 9 digits (LRE 10.1) | pass |
 | b4 standard error | NIST certified | 56456.6512170752 | 56456.6512170752 | at least 9 digits (LRE 15.0) | pass |
-| b5 | NIST certified | 1.00000000000496 | 1 | at least 9 digits (LRE 11.3) | pass |
+| b5 | NIST certified | 1.0000000000015 | 1 | at least 9 digits (LRE 11.8) | pass |
 | b5 standard error | NIST certified | 1123.24854679312 | 1123.24854679312 | at least 9 digits (LRE 15.0) | pass |
 
 Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exact) and turns the answer back into the raw powers with statsmodels t_test(). Where NIST certifies 0 (Wampler1 and Wampler2 lie exactly on the curve), the LRE counts the digits of 0 that agree. A number listed as an explained difference may fall a little short of 9 digits; the reason is given with it.
@@ -821,11 +821,11 @@ Note: simplydata fits the powers of x mapped onto [-1, 1] (what makes Filip exac
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| b1 | NIST certified | 0.201968660463479 | 0.20196866396 | at least 6 digits (LRE 7.8) | pass |
-| b2 | NIST certified | -6.19535109014974e-06 | -6.1953516256e-06 | at least 6 digits (LRE 7.1) | pass |
-| b3 | NIST certified | 1204.4556849908 | 1204.4556708 | at least 6 digits (LRE 7.9) | pass |
-| b4 | NIST certified | -181.342703101142 | -181.34269537 | at least 6 digits (LRE 7.4) | pass |
-| residual sum of squares | NIST certified | 0.000494848473309687 | 0.00049484847331 | at least 6 digits (LRE 12.2) | pass |
+| b1 | NIST certified | 0.201968660289891 | 0.20196866396 | at least 6 digits (LRE 7.7) | pass |
+| b2 | NIST certified | -6.19535106982268e-06 | -6.1953516256e-06 | at least 6 digits (LRE 7.0) | pass |
+| b3 | NIST certified | 1204.45568603596 | 1204.4556708 | at least 6 digits (LRE 7.9) | pass |
+| b4 | NIST certified | -181.342703290873 | -181.34269537 | at least 6 digits (LRE 7.4) | pass |
+| residual sum of squares | NIST certified | 0.000494848473309689 | 0.00049484847331 | at least 6 digits (LRE 12.2) | pass |
 
 Note: arctan is NumPy's arctan in the formula reader.
 
@@ -837,10 +837,10 @@ Note: arctan is NumPy's arctan in the formula reader.
 | K | Bates & Watts (1988) | 0.0641212816667231 | 0.06412 | within 5e-06 (printed rounding) | pass |
 | Vm | SciPy curve_fit (trust region) | 212.68374313303 | 212.68374313303 | relative 1e-07 | pass |
 | K | SciPy curve_fit (trust region) | 0.0641212816667231 | 0.0641212816667231 | relative 1e-07 | pass |
-| standard error of K | SciPy curve_fit (trust region) | 0.00828094949704612 | 0.00828094949704612 | relative 1e-07 | pass |
+| standard error of K | SciPy curve_fit (trust region) | 0.00828094949691471 | 0.00828094949691471 | relative 1e-07 | pass |
 | Vm | R | 212.68374313303 | 212.683743233544 | relative 1e-06 | pass |
 | K | R | 0.0641212816667231 | 0.0641212817850238 | relative 1e-06 | pass |
-| standard error of K | R | 0.00828094949704612 | 0.00828094957102507 | relative 1e-06 | pass |
+| standard error of K | R | 0.00828094949691471 | 0.00828094957102507 | relative 1e-06 | pass |
 
 ### `table.fit_curve of_kind="michaelis-menten"`
 
@@ -848,10 +848,10 @@ Note: arctan is NumPy's arctan in the formula reader.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Vm | Bates & Watts (1988) | 212.683743139373 | 212.7 | within 0.05 (printed rounding) | pass |
-| K | Bates & Watts (1988) | 0.0641212816766538 | 0.06412 | within 5e-06 (printed rounding) | pass |
-| Vm | R | 212.683743139373 | 212.683707477025 | relative 1e-05 | pass |
-| K | R | 0.0641212816766538 | 0.0641212261151318 | relative 1e-05 | pass |
+| Vm | Bates & Watts (1988) | 212.683742810028 | 212.7 | within 0.05 (printed rounding) | pass |
+| K | Bates & Watts (1988) | 0.0641212811635524 | 0.06412 | within 5e-06 (printed rounding) | pass |
+| Vm | R | 212.683742810028 | 212.683707332376 | relative 1e-05 | pass |
+| K | R | 0.0641212811635524 | 0.0641212258897697 | relative 1e-05 | pass |
 
 Note: R nls() stops at a relative offset of 1e-5, so it agrees to about 1e-5.
 
@@ -907,10 +907,10 @@ Note: The outlier pulls the least-squares slope to 0.500; the Theil-Sen slope st
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| bend 1 | R | 0.0411057838717026 | 0.0411057838717026 | relative 1e-09 | pass |
-| slope 1 | R | -0.422076814198344 | -0.422076814198344 | relative 1e-09 | pass |
-| slope 2 | R | -1.02056754472769 | -1.02056754472769 | relative 1e-09 | pass |
-| Davies p-value | R | 1.2908801233492e-17 | 1.2908801233492e-17 | relative 1e-09 | pass |
+| bend 1 | R | 0.0411057845539577 | 0.0411057845539577 | relative 1e-09 | pass |
+| slope 1 | R | -0.422076814402602 | -0.422076814402602 | relative 1e-09 | pass |
+| slope 2 | R | -1.02056754499518 | -1.02056754499518 | relative 1e-09 | pass |
+| Davies p-value | R | 1.29088012334925e-17 | 1.29088012334925e-17 | relative 1e-09 | pass |
 
 Note: Bacon and Watts fit a smooth transition; segmented fits the sharp bend, so R is the reference.
 
@@ -920,11 +920,11 @@ Note: Bacon and Watts fit a smooth transition; segmented fits the sharp bend, so
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| level change | statsmodels OLS with the two change columns | -457.768100628469 | -457.768100628469 | relative 1e-09 | pass |
-| slope change | statsmodels OLS with the two change columns | 19.2016179865778 | 19.2016179865778 | relative 1e-09 | pass |
+| level change | statsmodels OLS with the two change columns | -457.768100628468 | -457.768100628468 | relative 1e-09 | pass |
+| slope change | statsmodels OLS with the two change columns | 19.2016179865776 | 19.2016179865776 | relative 1e-09 | pass |
 | level change standard error | statsmodels OLS with the two change columns | 107.180651134372 | 107.180651134372 | relative 1e-09 | pass |
-| level change | R | -457.768100628469 | -457.768100628469 | relative 1e-09 | pass |
-| slope change | R | 19.2016179865778 | 19.2016179865777 | relative 1e-09 | pass |
+| level change | R | -457.768100628468 | -457.768100628469 | relative 1e-09 | pass |
+| slope change | R | 19.2016179865776 | 19.2016179865777 | relative 1e-09 | pass |
 | level change standard error | R | 107.180651134372 | 107.180651134372 | relative 1e-09 | pass |
 
 Note: A plain interrupted time series without the season, to check the arithmetic; Harvey and Durbin model the season and the trend too.
@@ -935,9 +935,9 @@ Note: A plain interrupted time series without the season, to check the arithmeti
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| jump | statsmodels GLM (Poisson) with the two change columns | 0.724689274189852 | 0.724689274189851 | relative 1e-07 | pass |
+| jump | statsmodels GLM (Poisson) with the two change columns | 0.724689274189851 | 0.724689274189852 | relative 1e-07 | pass |
 | slope change | statsmodels GLM (Poisson) with the two change columns | 1.0154100777643 | 1.0154100777643 | relative 1e-07 | pass |
-| jump | R | 0.724689274189852 | 0.724689274189851 | relative 1e-07 | pass |
+| jump | R | 0.724689274189851 | 0.724689274189851 | relative 1e-07 | pass |
 | slope change | R | 1.0154100777643 | 1.0154100777643 | relative 1e-07 | pass |
 
 ### `table.explain for_percentile=`
@@ -946,11 +946,11 @@ Note: A plain interrupted time series without the season, to check the arithmeti
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| intercept | statsmodels QuantReg (estimates only: its standard errors are not R's) | 67.3508720801297 | 67.3508508860644 | relative 1e-05 | pass |
-| income | statsmodels QuantReg (estimates only: its standard errors are not R's) | 0.686299480371905 | 0.686299496750445 | relative 1e-05 | pass |
+| intercept | statsmodels QuantReg (estimates only: its standard errors are not R's) | 67.3508720801297 | 67.3508507577411 | relative 1e-05 | pass |
+| income | statsmodels QuantReg (estimates only: its standard errors are not R's) | 0.686299480371905 | 0.68629949685196 | relative 1e-05 | pass |
 | intercept | R | 67.3508720801297 | 67.3508720801297 | relative 1e-09 | pass |
 | income | R | 0.686299480371905 | 0.686299480371905 | relative 1e-09 | pass |
-| income standard error | R | 0.0284907223757292 | 0.0284907223757292 | relative 1e-09 | pass |
+| income standard error | R | 0.0284907223757293 | 0.0284907223757293 | relative 1e-09 | pass |
 
 Note: statsmodels solves by iteratively reweighted least squares and R quantreg by the exact simplex; the lines agree to about 1e-7.
 
@@ -1000,9 +1000,9 @@ Note: R nlme::gls() is the reference: statsmodels has no variance functions. nlm
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| trend | R | -0.0194345899644702 | -0.0194345899644702 | relative 1e-05 | pass |
-| standard error | R | 0.0126641385380824 | 0.0126641385380824 | relative 1e-05 | pass |
-| phi | R | 0.824767413181072 | 0.824767413181072 | relative 1e-05 | pass |
+| trend | R | -0.0194345899685668 | -0.0194345899685668 | relative 1e-05 | pass |
+| standard error | R | 0.0126641385287768 | 0.0126641385287768 | relative 1e-05 | pass |
+| phi | R | 0.82476741303063 | 0.82476741303063 | relative 1e-05 | pass |
 
 ### `table.find_columns_that_predict`
 
@@ -1023,9 +1023,9 @@ Note: R glmnet with the same seed is the reference (the random split is made in 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | AICc of Fertility ~ Education | statsmodels OLS and eval_measures.aicc | 348.980436348024 | 348.980436348024 | relative 1e-09 | pass |
-| weight of the biggest | statsmodels OLS and eval_measures.aicc | 0.985031863347791 | 0.985031863347791 | relative 1e-09 | pass |
+| weight of the biggest | statsmodels OLS and eval_measures.aicc | 0.98503186334779 | 0.98503186334779 | relative 1e-09 | pass |
 | AICc of Fertility ~ Education | R | 348.980436348024 | 348.980436348024 | relative 1e-09 | pass |
-| weight of the biggest | R | 0.985031863347791 | 0.98503186334779 | relative 1e-09 | pass |
+| weight of the biggest | R | 0.98503186334779 | 0.98503186334779 | relative 1e-09 | pass |
 
 ### `table.compare_models check_on_left_out_rows=True`
 
@@ -1044,12 +1044,12 @@ Note: R boot::cv.glm with the same seed is the reference: the split is made by R
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Breusch-Pagan | statsmodels het_breuschpagan, het_white | 7.4268883603388 | 7.42688836034022 | relative 1e-09 | pass |
-| Breusch-Pagan p | statsmodels het_breuschpagan, het_white | 0.00642563574987153 | 0.00642563574986645 | relative 1e-09 | pass |
-| White | statsmodels het_breuschpagan, het_white | 7.95553731022935 | 7.95553731023029 | relative 1e-09 | pass |
-| Breusch-Pagan | R | 7.4268883603388 | 7.42688836033886 | relative 1e-08 | pass |
-| Breusch-Pagan p | R | 0.00642563574987153 | 0.00642563574987129 | relative 1e-08 | pass |
-| White | R | 7.95553731022935 | 7.95553731022924 | relative 1e-08 | pass |
+| Breusch-Pagan | statsmodels het_breuschpagan, het_white | 7.4268883603395 | 7.42688836033877 | relative 1e-09 | pass |
+| Breusch-Pagan p | statsmodels het_breuschpagan, het_white | 0.006425635749869 | 0.00642563574987162 | relative 1e-09 | pass |
+| White | statsmodels het_breuschpagan, het_white | 7.95553731022983 | 7.95553731022923 | relative 1e-09 | pass |
+| Breusch-Pagan | R | 7.4268883603395 | 7.42688836033915 | relative 1e-08 | pass |
+| Breusch-Pagan p | R | 0.006425635749869 | 0.00642563574987025 | relative 1e-08 | pass |
+| White | R | 7.95553731022983 | 7.95553731022953 | relative 1e-08 | pass |
 
 ### `table.check_model_of outcome="yes or no"`
 
@@ -1136,12 +1136,12 @@ Note: The book's three-level table (rats, preparations, readings) tests treatmen
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Pillai | statsmodels MANOVA | 0.988500527043341 | 0.988500527043341 | relative 1e-09 | pass |
-| F | statsmodels MANOVA | 71.8287954469342 | 71.8287954469342 | relative 1e-09 | pass |
-| Wilks | statsmodels MANOVA | 0.0398783132489484 | 0.0398783132489484 | relative 1e-09 | pass |
-| Pillai | R | 0.988500527043341 | 0.988500527043341 | relative 1e-10 | pass |
-| F | R | 71.8287954469342 | 71.8287954469341 | relative 1e-10 | pass |
-| Wilks | R | 0.0398783132489484 | 0.0398783132489471 | relative 1e-10 | pass |
+| Pillai | statsmodels MANOVA | 0.988500527043352 | 0.988500527043352 | relative 1e-09 | pass |
+| F | statsmodels MANOVA | 71.8287954469357 | 71.8287954469357 | relative 1e-09 | pass |
+| Wilks | statsmodels MANOVA | 0.0398783132489431 | 0.0398783132489431 | relative 1e-09 | pass |
+| Pillai | R | 0.988500527043352 | 0.988500527043337 | relative 1e-10 | pass |
+| F | R | 71.8287954469357 | 71.8287954469336 | relative 1e-10 | pass |
+| Wilks | R | 0.0398783132489431 | 0.0398783132489472 | relative 1e-10 | pass |
 
 ### `table.add_time_and_event_columns`
 
@@ -1311,8 +1311,8 @@ Note: 36 rows start at a death time (each patient's second row starts at the tra
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | statsmodels PHReg | 0.0130385698370914 | 0.0130385698370915 | relative 1e-06 | pass |
-| men vs women | statsmodels PHReg | -0.0251377892665885 | -0.0251377892665887 | relative 1e-06 | pass |
+| age | statsmodels PHReg | 0.0130385698370914 | 0.0130385698370916 | relative 1e-06 | pass |
+| men vs women | statsmodels PHReg | -0.0251377892665885 | -0.0251377892665881 | relative 1e-06 | pass |
 | age | R | 0.0130385698370914 | 0.0130385698249726 | relative 1e-06 | pass |
 | men vs women | R | -0.0251377892665885 | -0.025137789294278 | relative 1e-06 | pass |
 
@@ -1474,9 +1474,9 @@ Note: Paule-Mandel is found by iteration. simplydata runs metafor to 1e-10 (its 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | Q between | R | 1.86144494616318 | 1.86144494615464 | relative 1e-08 | pass |
-| p between | R | 0.3942687588839 | 0.394268758885585 | relative 1e-08 | pass |
+| p between | R | 0.394268758883901 | 0.394268758885584 | relative 1e-08 | pass |
 | random | R | 0.378717511421929 | 0.378717511421398 | relative 1e-08 | pass |
-| random tau2 | R | 0.392528006891837 | 0.392528006900774 | relative 1e-08 | pass |
+| random tau2 | R | 0.392528006891838 | 0.392528006900774 | relative 1e-08 | pass |
 
 Note: Each subgroup has its own between-study variance; the test of their difference uses each subgroup's estimate with its normal (z) standard error, as RevMan and R meta do (the next case checks it against meta), not metafor's rma(mods = ~ alloc), which shares one variance.
 
@@ -1485,7 +1485,7 @@ Note: Each subgroup has its own between-study variance; the test of their differ
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | Q between | R | 1.86144494616318 | 1.8614461412312 | relative 0.0001 | pass |
-| p between | R | 0.3942687588839 | 0.394268523294979 | relative 0.0001 | pass |
+| p between | R | 0.394268758883901 | 0.394268523294979 | relative 0.0001 | pass |
 
 Note: R meta (each subgroup its own between-study variance, REML) is a second package; meta's REML stops at its own tolerance, so the numbers agree to about 1e-5.
 
@@ -1496,8 +1496,8 @@ Note: R meta (each subgroup its own between-study variance, REML) is a second pa
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | slope | R | -0.029101725011181 | -0.0291017250116429 | relative 1e-08 | pass |
-| low | R | -0.0471529230265922 | -0.0471529230250807 | relative 1e-08 | pass |
-| p-value | R | 0.00456505154515336 | 0.0045650515415926 | relative 1e-08 | pass |
+| low | R | -0.0471529230265922 | -0.0471529230250808 | relative 1e-08 | pass |
+| p-value | R | 0.00456505154515336 | 0.00456505154159258 | relative 1e-08 | pass |
 
 ### `table.combine_studies estimates=`
 
@@ -1861,7 +1861,7 @@ Note: The shares are read from the printout (one decimal) and compared with R ro
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | PCo1 row 1 | R | 2.69778157533697 | 2.69778157533697 | relative 1e-08 | pass |
-| PCo2 row 70 | R | 0.0179984204752759 | 0.0179984204752759 | relative 1e-08 | pass |
+| PCo2 row 70 | R | 0.0179984204752766 | 0.0179984204752766 | relative 1e-08 | pass |
 
 ### `table.explain_profiles_of`
 
@@ -1884,7 +1884,7 @@ Note: The design check found adjusted R squared 0.0753 and marginal p-values 0.1
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| adjusted R squared | R | 0.0824713297170609 | 0.0824713297170609 | relative 1e-09 | pass |
+| adjusted R squared | R | 0.0824713297170611 | 0.0824713297170611 | relative 1e-09 | pass |
 | F all | R | 1.68911219341243 | 1.68911219341243 | relative 1e-09 | pass |
 | p all | R | 0.048 | 0.048 | relative 1e-09 | pass |
 
@@ -1896,7 +1896,7 @@ Note: The design check found adjusted R squared 0.0825.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| R squared | R | 0.309204040714596 | 0.309204040714596 | relative 1e-09 | pass |
+| R squared | R | 0.309204040714597 | 0.309204040714597 | relative 1e-09 | pass |
 | F all | R | 2.98403637676605 | 2.98403637676605 | relative 1e-09 | pass |
 | p Al | R | 0.001 | 0.001 | relative 1e-09 | pass |
 
@@ -2026,7 +2026,7 @@ Note: simplydata takes the shares of the trace from MASS's own print (4 decimals
 | CA2 % | Oksanen (2015), vegan tutorial: CA eigenvalues 0.5249 and 0.3568 of total inertia 2.083 | 17.1 | 17.1 | within 0.05 (printed rounding) | pass |
 | CA1 % | R | 25.2 | 25.2 | relative 1e-09 | pass |
 | CA2 % | R | 17.1 | 17.1 | relative 1e-09 | pass |
-| CA1 row 1 size | R | 0.108121658834307 | 0.108121658834307 | relative 1e-09 | pass |
+| CA1 row 1 size | R | 0.108121658834309 | 0.108121658834309 | relative 1e-09 | pass |
 
 Note: The tutorial gives the eigenvalues (0.5249 and 0.3568 of 2.083); the printout gives their shares.
 
@@ -2045,11 +2045,11 @@ Note: The tutorial gives the eigenvalues (0.5249 and 0.3568 of 2.083); the print
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| CA1 eigenvalue | Oksanen (2015), vegan tutorial: CA eigenvalues 0.5249 and 0.3568 of total inertia 2.083 | 0.524931994280495 | 0.5249 | within 5e-05 (printed rounding) | pass |
-| CA2 eigenvalue | Oksanen (2015), vegan tutorial: CA eigenvalues 0.5249 and 0.3568 of total inertia 2.083 | 0.356798023083954 | 0.3568 | within 5e-05 (printed rounding) | pass |
+| CA1 eigenvalue | Oksanen (2015), vegan tutorial: CA eigenvalues 0.5249 and 0.3568 of total inertia 2.083 | 0.524931994280496 | 0.5249 | within 5e-05 (printed rounding) | pass |
+| CA2 eigenvalue | Oksanen (2015), vegan tutorial: CA eigenvalues 0.5249 and 0.3568 of total inertia 2.083 | 0.356798023083953 | 0.3568 | within 5e-05 (printed rounding) | pass |
 | total inertia | Oksanen (2015), vegan tutorial: CA eigenvalues 0.5249 and 0.3568 of total inertia 2.083 | 2.08319828789077 | 2.083 | within 0.0005 (printed rounding) | pass |
-| CA1 eigenvalue | R | 0.524931994280495 | 0.524931994280495 | relative 1e-10 | pass |
-| CA2 eigenvalue | R | 0.356798023083954 | 0.356798023083954 | relative 1e-10 | pass |
+| CA1 eigenvalue | R | 0.524931994280496 | 0.524931994280496 | relative 1e-10 | pass |
+| CA2 eigenvalue | R | 0.356798023083953 | 0.356798023083953 | relative 1e-10 | pass |
 | total inertia | R | 2.08319828789077 | 2.08319828789077 | relative 1e-10 | pass |
 
 Note: The eigenvalues and the total inertia are vegan's own (summary(eigenvals()) and tot.chi), given back as numbers; the tutorial prints them to 4 and 3 decimals.
@@ -2060,13 +2060,13 @@ Note: The eigenvalues and the total inertia are vegan's own (summary(eigenvals()
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| x1 on factor 2 | R | 0.591615227616584 | 0.591615227616584 | relative 1e-08 | pass |
-| x4 on factor 1 | R | 0.846102782503992 | 0.846102782503992 | relative 1e-08 | pass |
-| x7 on factor 3 | R | 0.736544152684073 | 0.736544152684073 | relative 1e-08 | pass |
-| x9 on factor 2 | R | 0.382275730401817 | 0.382275730401817 | relative 1e-08 | pass |
-| x9 on factor 3 | R | 0.456359717134766 | 0.456359717134766 | relative 1e-08 | pass |
-| shared part of x1 | R | 0.476754007780125 | 0.476754007780125 | relative 1e-08 | pass |
-| shared part of x9 | R | 0.460461383517286 | 0.460461383517286 | relative 1e-08 | pass |
+| x1 on factor 2 | R | 0.591615227616624 | 0.591615227616624 | relative 1e-08 | pass |
+| x4 on factor 1 | R | 0.846102782504023 | 0.846102782504023 | relative 1e-08 | pass |
+| x7 on factor 3 | R | 0.736544152684171 | 0.736544152684171 | relative 1e-08 | pass |
+| x9 on factor 2 | R | 0.382275730401828 | 0.382275730401828 | relative 1e-08 | pass |
+| x9 on factor 3 | R | 0.456359717134707 | 0.456359717134707 | relative 1e-08 | pass |
+| shared part of x1 | R | 0.476754007780168 | 0.476754007780168 | relative 1e-08 | pass |
+| shared part of x9 | R | 0.460461383517208 | 0.460461383517208 | relative 1e-08 | pass |
 | factors | R | 3 | 3 | relative 1e-08 | pass |
 
 Note: Parallel analysis finds the three factors of Holzinger and Swineford's design (visual, verbal and speed); x9 goes with two of them, as the modification indices of the confirmatory model also show.
@@ -2077,13 +2077,13 @@ Note: Parallel analysis finds the three factors of Holzinger and Swineford's des
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| x1 on factor 2 | R | 0.591615227616584 | 0.591615227616584 | relative 1e-08 | pass |
-| x4 on factor 1 | R | 0.846102782503992 | 0.846102782503992 | relative 1e-08 | pass |
-| x7 on factor 3 | R | 0.736544152684073 | 0.736544152684073 | relative 1e-08 | pass |
-| x9 on factor 2 | R | 0.382275730401817 | 0.382275730401817 | relative 1e-08 | pass |
-| x9 on factor 3 | R | 0.456359717134766 | 0.456359717134766 | relative 1e-08 | pass |
-| shared part of x1 | R | 0.476754007780125 | 0.476754007780125 | relative 1e-08 | pass |
-| shared part of x9 | R | 0.460461383517286 | 0.460461383517286 | relative 1e-08 | pass |
+| x1 on factor 2 | R | 0.591615227616624 | 0.591615227616624 | relative 1e-08 | pass |
+| x4 on factor 1 | R | 0.846102782504023 | 0.846102782504023 | relative 1e-08 | pass |
+| x7 on factor 3 | R | 0.736544152684171 | 0.736544152684171 | relative 1e-08 | pass |
+| x9 on factor 2 | R | 0.382275730401828 | 0.382275730401828 | relative 1e-08 | pass |
+| x9 on factor 3 | R | 0.456359717134707 | 0.456359717134707 | relative 1e-08 | pass |
+| shared part of x1 | R | 0.476754007780168 | 0.476754007780168 | relative 1e-08 | pass |
+| shared part of x9 | R | 0.460461383517208 | 0.460461383517208 | relative 1e-08 | pass |
 | factors | R | 3 | 3 | relative 1e-08 | pass |
 
 Note: The oblimin rotation of GPArotation starts from random numbers, so both sides set R's seed first (unseeded, the loadings change in the sixth digit from run to run).
@@ -2094,7 +2094,7 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| x1 on factor 2 | R | 0.0390228442789628 | 0.0390228442789628 | relative 1e-08 | pass |
+| x1 on factor 2 | R | 0.0390228442789629 | 0.0390228442789629 | relative 1e-08 | pass |
 | x4 on factor 1 | R | 0.849737553166453 | 0.849737553166453 | relative 1e-08 | pass |
 | x7 on factor 3 | R | -0.226409506419214 | -0.226409506419214 | relative 1e-08 | pass |
 | x9 on factor 2 | R | 0.47660221600333 | 0.47660221600333 | relative 1e-08 | pass |
@@ -2109,28 +2109,28 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528033408569 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735986276689 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774344721202 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193110920364 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877377915212 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215942226392 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208681794411 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549778992269 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246302280115 | relative 1e-05 | pass |
-| own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
-| own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
-| own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
-| own part of x4 | R | 0.279193093920193 | 0.279193042201229 | relative 1e-05 | pass |
-| own part of x5 | R | 0.242877320676014 | 0.242877299279511 | relative 1e-05 | pass |
-| own part of x6 | R | 0.305215855558411 | 0.305215788140177 | relative 1e-05 | pass |
-| own part of x7 | R | 0.502207221916073 | 0.502208589415889 | relative 1e-05 | pass |
-| own part of x8 | R | 0.468550489794598 | 0.468549571050821 | relative 1e-05 | pass |
-| own part of x9 | R | 0.543247686483438 | 0.543246719035281 | relative 1e-05 | pass |
-| x1 on factor 2 | R | 0.622657847373775 | 0.622659197499037 | relative 1e-05 | pass |
-| x4 on factor 1 | R | 0.826999673867174 | 0.826999686293857 | relative 1e-05 | pass |
-| x7 on factor 3 | R | 0.695873917746764 | 0.695872958545316 | relative 1e-05 | pass |
-| x9 on factor 3 | R | 0.523617982828501 | 0.52361856724954 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.512528145964947 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748734901502351 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542774537636247 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279193054440151 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.242877583747869 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215571922796 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208846285887 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549388263299 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246385779942 | relative 1e-05 | pass |
+| own part of x1 | R | 0.512529527173449 | 0.512528062224596 | relative 1e-05 | pass |
+| own part of x2 | R | 0.748735160386899 | 0.748735775111145 | relative 1e-05 | pass |
+| own part of x3 | R | 0.542773290729753 | 0.542774360020361 | relative 1e-05 | pass |
+| own part of x4 | R | 0.279193093920191 | 0.279193042199911 | relative 1e-05 | pass |
+| own part of x5 | R | 0.242877320676011 | 0.242877299281568 | relative 1e-05 | pass |
+| own part of x6 | R | 0.305215855558411 | 0.305215788144815 | relative 1e-05 | pass |
+| own part of x7 | R | 0.50220722191608 | 0.502208589411399 | relative 1e-05 | pass |
+| own part of x8 | R | 0.468550489794592 | 0.468549571055329 | relative 1e-05 | pass |
+| own part of x9 | R | 0.54324768648344 | 0.543246719034091 | relative 1e-05 | pass |
+| x1 on factor 2 | R | 0.622657847373771 | 0.622659197499952 | relative 1e-05 | pass |
+| x4 on factor 1 | R | 0.826999673867176 | 0.826999686294711 | relative 1e-05 | pass |
+| x7 on factor 3 | R | 0.69587391774676 | 0.695872958548142 | relative 1e-05 | pass |
+| x9 on factor 3 | R | 0.5236179828285 | 0.523618567249556 | relative 1e-05 | pass |
 
 Note: The part of each column the factors do not share (the uniqueness) does not depend on the rotation and is checked against base R factanal and statsmodels; the varimax loadings are checked against factanal (the same factor order and signs here). Both references are run to convergence (factanal's optim with factr = 1, statsmodels to 1e-14); they then agree with simplydata (R psych::fa(fm = "ml") with its own stopping rule) to 3e-6, so the check allows 1e-5. With their default stopping rules the three differed by up to 1.6e-5, and the check allowed 1e-3.
 
@@ -2140,20 +2140,20 @@ Note: The part of each column the factors do not share (the uniqueness) does not
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| chi-square | Rosseel (2012), JSS 48(2) | 85.3055217699732 | 85.306 | within 0.0005 (printed rounding) | pass |
+| chi-square | Rosseel (2012), JSS 48(2) | 85.3055217699727 | 85.306 | within 0.0005 (printed rounding) | pass |
 | degrees of freedom | exact | 24 | 24 | within 0 | pass |
 | CFI | Rosseel (2012), JSS 48(2) | 0.930559651799336 | 0.931 | within 0.0005 (printed rounding) | pass |
-| TLI | Rosseel (2012), JSS 48(2) | 0.895839477699003 | 0.896 | within 0.0005 (printed rounding) | pass |
-| RMSEA | Rosseel (2012), JSS 48(2) | 0.092121484510169 | 0.092 | within 0.0005 (printed rounding) | pass |
-| RMSEA 90 % CI low | Rosseel (2012), JSS 48(2) | 0.0714184904399386 | 0.071 | within 0.0005 (printed rounding) | pass |
+| TLI | Rosseel (2012), JSS 48(2) | 0.895839477699004 | 0.896 | within 0.0005 (printed rounding) | pass |
+| RMSEA | Rosseel (2012), JSS 48(2) | 0.0921214845101686 | 0.092 | within 0.0005 (printed rounding) | pass |
+| RMSEA 90 % CI low | Rosseel (2012), JSS 48(2) | 0.0714184904399382 | 0.071 | within 0.0005 (printed rounding) | pass |
 | RMSEA 90 % CI high | Rosseel (2012), JSS 48(2) | 0.113678016811963 | 0.114 | within 0.0005 (printed rounding) | pass |
 | SRMR | Rosseel (2012), JSS 48(2) | 0.0652050571843865 | 0.065 | within 0.0005 (printed rounding) | pass |
-| chi-square | R | 85.3055217699732 | 85.3055217699732 | relative 1e-08 | pass |
+| chi-square | R | 85.3055217699727 | 85.3055217699727 | relative 1e-08 | pass |
 | degrees of freedom | R | 24 | 24 | relative 1e-08 | pass |
 | CFI | R | 0.930559651799336 | 0.930559651799336 | relative 1e-08 | pass |
-| TLI | R | 0.895839477699003 | 0.895839477699003 | relative 1e-08 | pass |
-| RMSEA | R | 0.092121484510169 | 0.092121484510169 | relative 1e-08 | pass |
-| RMSEA 90 % CI low | R | 0.0714184904399386 | 0.0714184904399386 | relative 1e-08 | pass |
+| TLI | R | 0.895839477699004 | 0.895839477699004 | relative 1e-08 | pass |
+| RMSEA | R | 0.0921214845101686 | 0.0921214845101686 | relative 1e-08 | pass |
+| RMSEA 90 % CI low | R | 0.0714184904399382 | 0.0714184904399382 | relative 1e-08 | pass |
 | RMSEA 90 % CI high | R | 0.113678016811963 | 0.113678016811963 | relative 1e-08 | pass |
 | SRMR | R | 0.0652050571843865 | 0.0652050571843865 | relative 1e-08 | pass |
 
@@ -2163,7 +2163,7 @@ Note: Rosseel (2012) prints the fit of this model to three decimals; the p-value
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| chi-square | R | 87.4018469694271 | 87.4018469694271 | relative 1e-08 | pass |
+| chi-square | R | 87.4018469694266 | 87.4018469694266 | relative 1e-08 | pass |
 | x1 loading | R | 0.791634162191103 | 0.791634162191103 | relative 1e-08 | pass |
 | CFI | R | 0.92794179373821 | 0.92794179373821 | relative 1e-08 | pass |
 
@@ -2176,9 +2176,9 @@ Note: Real data with 30 cells emptied on purpose (the first 30 rows of x1): ever
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | path | R | 0.460317218924395 | 0.460317218924395 | relative 1e-08 | pass |
-| its standard error | R | 0.0741697800420569 | 0.0741697800420569 | relative 1e-08 | pass |
-| chi-square | R | 47.4133581632695 | 47.4133581632695 | relative 1e-08 | pass |
-| CFI | R | 0.879367051234157 | 0.879367051234157 | relative 1e-08 | pass |
+| its standard error | R | 0.0741697800268379 | 0.0741697800268379 | relative 1e-08 | pass |
+| chi-square | R | 47.4133581632698 | 47.4133581632698 | relative 1e-08 | pass |
+| CFI | R | 0.879367051234156 | 0.879367051234156 | relative 1e-08 | pass |
 
 ### `table.find_average_direction_of`
 
@@ -2318,15 +2318,15 @@ Note: The exact ends: the profile log-likelihood of the 100-year level (the GEV 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| location | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 3.4.1 | 3.87474985466404 | 3.87 | within 0.005 (printed rounding) | pass |
-| scale | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 3.4.1 | 0.198043956699285 | 0.198 | within 0.0005 (printed rounding) | pass |
-| shape | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 3.4.1 | -0.0501095297651447 | -0.05 | within 0.0005 (printed rounding) | pass |
-| location | SciPy genextreme.fit run to 1e-14 (shape c = -xi) | 3.87474985466404 | 3.87474985805047 | relative 1e-06 | pass |
-| scale | SciPy genextreme.fit run to 1e-14 (shape c = -xi) | 0.198043956699285 | 0.198043958575381 | relative 1e-06 | pass |
-| shape | SciPy genextreme.fit run to 1e-14 (shape c = -xi) | -0.0501095297651447 | -0.0501095462385828 | relative 1e-06 | pass |
-| location | R | 3.87474985466404 | 3.87474985509283 | relative 1e-06 | pass |
-| scale | R | 0.198043956699285 | 0.198043956945225 | relative 1e-06 | pass |
-| shape | R | -0.0501095297651447 | -0.0501095325366495 | relative 1e-06 | pass |
+| location | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 3.4.1 | 3.87474985410054 | 3.87 | within 0.005 (printed rounding) | pass |
+| scale | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 3.4.1 | 0.198043956225498 | 0.198 | within 0.0005 (printed rounding) | pass |
+| shape | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 3.4.1 | -0.0501095278177458 | -0.05 | within 0.0005 (printed rounding) | pass |
+| location | SciPy genextreme.fit run to 1e-14 (shape c = -xi) | 3.87474985410054 | 3.87474985804743 | relative 1e-06 | pass |
+| scale | SciPy genextreme.fit run to 1e-14 (shape c = -xi) | 0.198043956225498 | 0.19804395857383 | relative 1e-06 | pass |
+| shape | SciPy genextreme.fit run to 1e-14 (shape c = -xi) | -0.0501095278177458 | -0.050109546237635 | relative 1e-06 | pass |
+| location | R | 3.87474985410054 | 3.87474985509283 | relative 1e-06 | pass |
+| scale | R | 0.198043956225498 | 0.198043956945225 | relative 1e-06 | pass |
+| shape | R | -0.0501095278177458 | -0.0501095325366495 | relative 1e-06 | pass |
 
 Note: SciPy's own fit stops a little short of the maximum (by up to 8e-5 here), so simplydata polishes it. Both references are run to 1e-14 (SciPy's fit with a tighter Nelder-Mead, R extRemes with optim's reltol 1e-14) and agree with simplydata to 1e-6; the shape, near 0, is the least precise (2e-7 relative). Before, the default fits were the references, at 5e-3 and 1e-4.
 
@@ -2349,10 +2349,10 @@ Note: Coles fits sigma 7.44 and xi 0.184 above 30 mm; simplydata gives them in i
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| scale | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 4.4.1 | 7.44026904808288 | 7.44 | within 0.005 (printed rounding) | pass |
-| shape | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 4.4.1 | 0.184499047010465 | 0.184 | within 0.0005 (printed rounding) | pass |
-| scale | R | 7.44026904808288 | 7.44025220565683 | relative 0.0001 | pass |
-| shape | R | 0.184499047010465 | 0.184497962931526 | relative 0.0001 | pass |
+| scale | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 4.4.1 | 7.44026894085537 | 7.44 | within 0.005 (printed rounding) | pass |
+| shape | Coles (2001), An Introduction to Statistical Modeling of Extreme Values, 4.4.1 | 0.18449906745455 | 0.184 | within 0.0005 (printed rounding) | pass |
+| scale | R | 7.44026894085537 | 7.44025220565683 | relative 0.0001 | pass |
+| shape | R | 0.18449906745455 | 0.184497962931526 | relative 0.0001 | pass |
 
 ### `draw_threshold_check`
 
@@ -2457,10 +2457,10 @@ Note: The order is Box and Jenkins's airline model; the two estimates are checke
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| pi0 | Storey & Tibshirani (2003), PNAS 100:9440-9445 | 0.669926026474841 | 0.67 | within 0.005 (printed rounding) | pass |
-| pi0 | R | 0.669926026474841 | 0.669926026474842 | relative 1e-09 | pass |
+| pi0 | Storey & Tibshirani (2003), PNAS 100:9440-9445 | 0.669926026474838 | 0.67 | within 0.005 (printed rounding) | pass |
+| pi0 | R | 0.669926026474838 | 0.669926026474838 | relative 1e-09 | pass |
 | q-values below 0.05 | R | 162 | 162 | relative 1e-09 | pass |
-| first q-value | R | 0.0881916317044278 | 0.0881916317044278 | relative 1e-09 | pass |
+| first q-value | R | 0.0881916317044274 | 0.0881916317044274 | relative 1e-09 | pass |
 
 Note: pi0 is read back from the table as the q-value of the largest p-value divided by that p-value (qvalue's last q-value is pi0 times it). The paper finds 160 genes at q < 0.05 on its own p-values; qvalue's copy of the p-values gives 162.
 
@@ -2471,8 +2471,8 @@ Note: pi0 is read back from the table as the q-value of the largest p-value divi
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | below 0.05 | R | 85 | 85 | relative 1e-09 | pass |
-| first | R | 0.168270194881528 | 0.168270194881528 | relative 1e-09 | pass |
-| smallest | R | 0.00656991586563362 | 0.00656991586563362 | relative 1e-09 | pass |
+| first | R | 0.168270194881526 | 0.168270194881526 | relative 1e-09 | pass |
+| smallest | R | 0.00656991586563374 | 0.00656991586563374 | relative 1e-09 | pass |
 
 ### `table.compare_each_pair_of matched_by=, test_method="nemenyi"`
 
@@ -2723,9 +2723,9 @@ Note: Heiberger & Robbins (2014): diverging bars centred on the middle answer.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| meals | R | -3.11062899440931 | -3.11062899440931 | relative 1e-09 | pass |
+| meals | R | -3.1106289944093 | -3.1106289944093 | relative 1e-09 | pass |
 | meals standard error | R | 0.275765488815881 | 0.275765488815881 | relative 1e-09 | pass |
-| ell p-value | R | 0.193873946007243 | 0.193873946007243 | relative 1e-09 | pass |
+| ell p-value | R | 0.193873946007242 | 0.193873946007243 | relative 1e-09 | pass |
 | intercept | R | 823.857925625161 | 823.857925625161 | relative 1e-09 | pass |
 
 ### `table.compare_averages_of after use_survey_design()`
@@ -2745,7 +2745,7 @@ Note: Heiberger & Robbins (2014): diverging bars centred on the middle answer.
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | F | R | 14.1694081180078 | 14.1694081180078 | relative 1e-09 | pass |
-| p-value | R | 2.08210867642843e-06 | 2.08210867642845e-06 | relative 1e-09 | pass |
+| p-value | R | 2.08210867642842e-06 | 2.08210867642845e-06 | relative 1e-09 | pass |
 | design degrees of freedom | R | 371.371769351819 | 371.371769351819 | relative 1e-09 | pass |
 
 ### `table.compare_balanced_groups_of`
@@ -2755,8 +2755,8 @@ Note: Heiberger & Robbins (2014): diverging bars centred on the middle answer.
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | effect | R | 224.676308271437 | 224.676308271437 | relative 1e-09 | pass |
-| standard error | R | 876.193185586486 | 876.193185586486 | relative 1e-09 | pass |
-| p-value | R | 0.797624033434651 | 0.797624033434651 | relative 1e-09 | pass |
+| standard error | R | 876.193185589196 | 876.193185589196 | relative 1e-09 | pass |
+| p-value | R | 0.797624033435263 | 0.797624033435263 | relative 1e-09 | pass |
 
 Note: The randomised NSW experiment found 1794 dollars (Dehejia & Wahba 1999); the survey comparison group is very unlike the trained men, so balancing on these columns does not recover it fully.
 
@@ -2784,7 +2784,7 @@ Note: The MatchIt vignette's own analysis of lalonde: ATT 894, clustered standar
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | effect | R | 1770.60290641026 | 1770.60290641026 | relative 1e-09 | pass |
-| standard error | R | 924.234347046258 | 924.234347046258 | relative 1e-09 | pass |
+| standard error | R | 924.234347046257 | 924.234347046257 | relative 1e-09 | pass |
 
 ### `table.compare_risks show="attributable fractions"`
 
@@ -2841,11 +2841,11 @@ Note: The ratio and the expected count from R epitools::ageadjust.indirect (a se
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| indirect effect | statsmodels Mediation (with_seed=1) | -0.0163155082561466 | -0.0163155082561466 | relative 1e-09 | pass |
-| indirect low | statsmodels Mediation (with_seed=1) | -0.0457537091325962 | -0.0457537091325962 | relative 1e-09 | pass |
-| total effect | statsmodels Mediation (with_seed=1) | -0.0554964945177594 | -0.0554964945177594 | relative 1e-09 | pass |
-| indirect effect | R | -0.0163155082561466 | -0.0157446450289033 | within 4 Monte Carlo SE (0.00185) | pass |
-| total effect | R | -0.0554964945177594 | -0.0560093450307454 | within 4 Monte Carlo SE (0.00584) | pass |
+| indirect effect | statsmodels Mediation (with_seed=1) | -0.0163155082561465 | -0.0163155082561465 | relative 1e-09 | pass |
+| indirect low | statsmodels Mediation (with_seed=1) | -0.0457537091325961 | -0.0457537091325961 | relative 1e-09 | pass |
+| total effect | statsmodels Mediation (with_seed=1) | -0.0554964945177591 | -0.0554964945177591 | relative 1e-09 | pass |
+| indirect effect | R | -0.0163155082561465 | -0.0157446450289033 | within 4 Monte Carlo SE (0.00185) | pass |
+| total effect | R | -0.0554964945177591 | -0.0560093450307454 | within 4 Monte Carlo SE (0.00584) | pass |
 
 Note: For two linear models without an interaction the indirect effect is the product of the two coefficients and the total effect the coefficient of treat without job_seek (base R lm): the exact values the simulation (1000 draws) estimates, so the difference may be 4 Monte Carlo standard errors of simplydata's mean of 1000 draws. statsmodels with the same seed gives the same numbers exactly. R mediation::mediate(sims = 1000) gave -0.0159 (-0.0422 to 0.0105) here; Tingley et al. (2014) analyse the same data.
 
@@ -3412,10 +3412,10 @@ Note: R's check is the Brown-Forsythe test written out: a one-way ANOVA of the d
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | PC1 of row 1 | statsmodels PCA (SVD) | -2.25714117564812 | -2.25714117564812 | relative 1e-09 | pass |
-| PC2 of row 1 | statsmodels PCA (SVD) | 0.478423832124898 | 0.478423832124899 | relative 1e-09 | pass |
+| PC2 of row 1 | statsmodels PCA (SVD) | 0.478423832124897 | 0.478423832124899 | relative 1e-09 | pass |
 | PC1 of row 150 | statsmodels PCA (SVD) | 0.957448488427992 | 0.957448488427994 | relative 1e-09 | pass |
 | PC1 of row 1 | R | -2.25714117564812 | -2.25714117564812 | relative 1e-09 | pass |
-| PC2 of row 1 | R | 0.478423832124898 | 0.478423832124899 | relative 1e-09 | pass |
+| PC2 of row 1 | R | 0.478423832124897 | 0.478423832124899 | relative 1e-09 | pass |
 | PC1 of row 150 | R | 0.957448488427992 | 0.957448488427993 | relative 1e-09 | pass |
 
 ### `table.add_predicted_column`
@@ -3747,7 +3747,7 @@ Note: R's qqnorm() puts the dots at slightly different places (Blom's, not Filli
 |---|---|---|---|---|---|
 | log scale | matplotlib set_yscale("log") | 1 | 1 | relative 1e-12 | pass |
 | bottom of the y axis | matplotlib set_yscale("log") | 17.52208300845 | 17.52208300845 | relative 1e-12 | pass |
-| top of the y axis | matplotlib set_yscale("log") | 42.8898398220214 | 42.8898398220214 | relative 1e-12 | pass |
+| top of the y axis | matplotlib set_yscale("log") | 42.8898398220215 | 42.8898398220215 | relative 1e-12 | pass |
 
 ### `draw_line_at_x`
 
@@ -6836,10 +6836,10 @@ Note: For a symmetric grid every matrix function is V f(L) V' with the eigenvalu
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy linalg.logm | -0.980277429432251 | -0.980277429432251 | relative 1e-10 | pass |
+| first | SciPy linalg.logm | -0.98027742943225 | -0.98027742943225 | relative 1e-10 | pass |
 | corner | SciPy linalg.logm | 0.658403493069478 | 0.658403493069478 | relative 1e-10 | pass |
 | total | SciPy linalg.logm | 1.66587783241544 | 1.66587783241544 | relative 1e-10 | pass |
-| first | R | -0.980277429432251 | -0.980277429432247 | relative 1e-09 | pass |
+| first | R | -0.98027742943225 | -0.980277429432247 | relative 1e-09 | pass |
 | corner | R | 0.658403493069478 | 0.65840349306948 | relative 1e-09 | pass |
 | total | R | 1.66587783241544 | 1.66587783241544 | relative 1e-09 | pass |
 
@@ -6896,10 +6896,10 @@ Note: For a symmetric grid every matrix function is V f(L) V' with the eigenvalu
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy linalg.tanm | 0.201121840337554 | 0.201121840337554 | relative 1e-10 | pass |
+| first | SciPy linalg.tanm | 0.201121840337555 | 0.201121840337555 | relative 1e-10 | pass |
 | corner | SciPy linalg.tanm | -0.0986331750394058 | -0.0986331750394058 | relative 1e-10 | pass |
 | total | SciPy linalg.tanm | 2.08498470608898 | 2.08498470608898 | relative 1e-10 | pass |
-| first | R | 0.201121840337554 | 0.201121840337554 | relative 1e-09 | pass |
+| first | R | 0.201121840337555 | 0.201121840337554 | relative 1e-09 | pass |
 | corner | R | -0.0986331750394058 | -0.0986331750394058 | relative 1e-09 | pass |
 | total | R | 2.08498470608898 | 2.08498470608897 | relative 1e-09 | pass |
 
@@ -6942,10 +6942,10 @@ Note: For a symmetric grid every matrix function is V f(L) V' with the eigenvalu
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | first | SciPy linalg.tanhm | 0.449786039377886 | 0.449786039377886 | relative 1e-10 | pass |
-| corner | SciPy linalg.tanhm | 0.247213517622958 | 0.247213517622958 | relative 1e-10 | pass |
+| corner | SciPy linalg.tanhm | 0.247213517622957 | 0.247213517622957 | relative 1e-10 | pass |
 | total | SciPy linalg.tanhm | 3.35519316893713 | 3.35519316893713 | relative 1e-10 | pass |
 | first | R | 0.449786039377886 | 0.449786039377886 | relative 1e-09 | pass |
-| corner | R | 0.247213517622958 | 0.247213517622958 | relative 1e-09 | pass |
+| corner | R | 0.247213517622957 | 0.247213517622958 | relative 1e-09 | pass |
 | total | R | 3.35519316893713 | 3.35519316893713 | relative 1e-09 | pass |
 
 Note: For a symmetric grid every matrix function is V f(L) V' with the eigenvalues L and eigenvectors V of base R eigen(); the correlations of iris have positive eigenvalues, so all are real.
@@ -6957,10 +6957,10 @@ Note: For a symmetric grid every matrix function is V f(L) V' with the eigenvalu
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | first | SciPy linalg.signm | 1 | 1 | relative 1e-10 | pass |
-| corner | SciPy linalg.signm | -1.5814060918424e-16 | -1.5814060918424e-16 | relative 1e-10 | pass |
+| corner | SciPy linalg.signm | -3.68066903506858e-18 | -3.68066903506858e-18 | relative 1e-10 | pass |
 | total | SciPy linalg.signm | 4 | 4 | relative 1e-10 | pass |
 | first | R | 1 | 1 | relative 1e-09 | pass |
-| corner | R | -1.5814060918424e-16 | 7.2203495623282e-17 | relative 1e-09 | pass |
+| corner | R | -3.68066903506858e-18 | 7.2203495623282e-17 | relative 1e-09 | pass |
 | total | R | 4 | 4 | relative 1e-09 | pass |
 
 Note: For a symmetric grid every matrix function is V f(L) V' with the eigenvalues L and eigenvectors V of base R eigen(); the correlations of iris have positive eigenvalues, so all are real.
@@ -7023,10 +7023,10 @@ Note: The rotation is U V' from the singular value decomposition of a'b (Schonem
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| biggest | SciPy linalg.subspace_angles | 66.5640060013056 | 66.5640060013056 | relative 1e-09 | pass |
+| biggest | SciPy linalg.subspace_angles | 66.5640060013057 | 66.5640060013057 | relative 1e-09 | pass |
 | smallest | SciPy linalg.subspace_angles | 7.65282624893822 | 7.65282624893822 | relative 1e-09 | pass |
-| biggest | R | 66.5640060013056 | 66.5640060013057 | relative 1e-07 | pass |
-| smallest | R | 7.65282624893822 | 7.65282624893798 | relative 1e-07 | pass |
+| biggest | R | 66.5640060013057 | 66.5640060013057 | relative 1e-07 | pass |
+| smallest | R | 7.65282624893822 | 7.65282624893807 | relative 1e-07 | pass |
 
 Note: R works the angles out as acos of the singular values of Qa'Qb (Bjorck & Golub 1973); SciPy uses the sine for small angles, so the two agree to about 1e-8 relative.
 
@@ -7040,7 +7040,7 @@ Note: R works the angles out as acos of the singular values of Qa'Qb (Bjorck & G
 | corner | SciPy linalg.solve_continuous_lyapunov | -1.81148030572417 | -1.81148030572417 | relative 1e-10 | pass |
 | total | SciPy linalg.solve_continuous_lyapunov | -2.17724382934301 | -2.17724382934301 | relative 1e-10 | pass |
 | first | R | -3.53636100696981 | -3.53636100696976 | relative 1e-09 | pass |
-| corner | R | -1.81148030572417 | -1.81148030572411 | relative 1e-09 | pass |
+| corner | R | -1.81148030572417 | -1.81148030572412 | relative 1e-09 | pass |
 | total | R | -2.17724382934301 | -2.177243829343 | relative 1e-09 | pass |
 
 Note: vec(a X + X a') = (I x a + a x I) vec(X), a linear equation base R solve() answers.
@@ -7055,7 +7055,7 @@ Note: vec(a X + X a') = (I x a + a x I) vec(X), a linear equation base R solve()
 | corner | SciPy linalg.solve_sylvester | 0.192999951327506 | 0.192999951327506 | relative 1e-10 | pass |
 | total | SciPy linalg.solve_sylvester | 3.60114920325321 | 3.60114920325321 | relative 1e-10 | pass |
 | first | R | 0.22254413455575 | 0.222544134555749 | relative 1e-09 | pass |
-| corner | R | 0.192999951327506 | 0.192999951327506 | relative 1e-09 | pass |
+| corner | R | 0.192999951327506 | 0.192999951327505 | relative 1e-09 | pass |
 | total | R | 3.60114920325321 | 3.60114920325322 | relative 1e-09 | pass |
 
 ### `grid.break_down test_method="rq"`
@@ -7064,7 +7064,7 @@ Note: vec(a X + X a') = (I x a + a x I) vec(X), a linear equation base R solve()
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| r11 | SciPy linalg.rq | 0.0738529571920455 | 0.0738529571920455 | relative 1e-10 | pass |
+| r11 | SciPy linalg.rq | 0.0738529571920454 | 0.0738529571920454 | relative 1e-10 | pass |
 | back total | SciPy linalg.rq | 7.48084902512196 | 7.48084902512196 | relative 1e-10 | pass |
 
 Note: R has no RQ decomposition in base R; SciPy itself and the product R Q = grid are the checks.
@@ -7325,7 +7325,7 @@ Note: Base R has no CS decomposition; SciPy itself is the reference.
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | block total | SciPy linalg.eig and cdf2rdf | 9.6 | 9.6 | relative 1e-10 | pass |
-| block total | R | 9.6 | 9.6 | relative 1e-09 | pass |
+| block total | R | 9.6 | 9.59999999999999 | relative 1e-09 | pass |
 
 Note: The blocks [[a, b], [-b, a]] add up to the sum of the real parts of the eigenvalues, which base R eigen() gives.
 
@@ -7400,12 +7400,12 @@ Note: The blocks [[a, b], [-b, a]] add up to the sum of the real parts of the ei
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy linalg.solve on the whole grid | 580.951560476033 | 580.951560476036 | relative 1e-10 | pass |
-| last | SciPy linalg.solve on the whole grid | 580.166968586959 | 580.166968586958 | relative 1e-10 | pass |
+| first | SciPy linalg.solve on the whole grid | 580.951560476036 | 580.951560476036 | relative 1e-10 | pass |
+| last | SciPy linalg.solve on the whole grid | 580.166968586961 | 580.16696858696 | relative 1e-10 | pass |
 | total | SciPy linalg.solve on the whole grid | 56742.4000000001 | 56742.4 | relative 1e-10 | pass |
-| first | R | 580.951560476033 | 580.951560476035 | relative 1e-10 | pass |
-| last | R | 580.166968586959 | 580.16696858696 | relative 1e-10 | pass |
-| total | R | 56742.4000000001 | 56742.4000000001 | relative 1e-10 | pass |
+| first | R | 580.951560476036 | 580.95156047603 | relative 1e-10 | pass |
+| last | R | 580.166968586961 | 580.16696858696 | relative 1e-10 | pass |
+| total | R | 56742.4000000001 | 56742.3999999999 | relative 1e-10 | pass |
 
 ### `grid.find_eigenvalues structure=`
 
@@ -7441,7 +7441,7 @@ Note: vec(a X a' - X + q) = 0 is (I - a x a) vec(X) = vec(q), which base R solve
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy linalg.solve_continuous_are | 0.622213763059171 | 0.622213763059171 | relative 1e-09 | pass |
+| first | SciPy linalg.solve_continuous_are | 0.62221376305917 | 0.62221376305917 | relative 1e-09 | pass |
 | corner | SciPy linalg.solve_continuous_are | -0.2001446171051 | -0.2001446171051 | relative 1e-09 | pass |
 | total | SciPy linalg.solve_continuous_are | 1.27689629571357 | 1.27689629571357 | relative 1e-09 | pass |
 
@@ -7453,9 +7453,9 @@ Note: Base R has no Riccati solver; SciPy itself is the reference.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy linalg.solve_discrete_are | 3.14960926510491 | 3.14960926510491 | relative 1e-09 | pass |
+| first | SciPy linalg.solve_discrete_are | 3.1496092651049 | 3.1496092651049 | relative 1e-09 | pass |
 | corner | SciPy linalg.solve_discrete_are | 2.2544941081518 | 2.2544941081518 | relative 1e-09 | pass |
-| total | SciPy linalg.solve_discrete_are | 19.8701376559445 | 19.8701376559445 | relative 1e-09 | pass |
+| total | SciPy linalg.solve_discrete_are | 19.8701376559444 | 19.8701376559444 | relative 1e-09 | pass |
 
 Note: Base R has no Riccati solver; SciPy itself is the reference.
 
@@ -8374,7 +8374,7 @@ Note: The basis itself is fixed only up to a rotation, so the projection q q' is
 | last | SciPy fft.dst | -22.9166666666667 | -22.9166666666667 | relative 1e-12 | pass |
 | first | R | 2972.02711652184 | 2972.02711652184 | relative 1e-10 | pass |
 | second | R | -1047.20011432894 | -1047.20011432894 | relative 1e-10 | pass |
-| last | R | -22.9166666666667 | -22.9166666666667 | relative 1e-10 | pass |
+| last | R | -22.9166666666667 | -22.9166666666666 | relative 1e-10 | pass |
 
 ### `nums.take_cosine_transform kind="hankel"`
 
@@ -8459,10 +8459,10 @@ Note: Base R has no fast Hankel transform (FFTLog), so the check is against SciP
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| total | SciPy special.eval_hermitenorm | -5.92851295426855 | -5.92851295426854 | relative 1e-12 | pass |
+| total | SciPy special.eval_hermitenorm | -5.92851295426854 | -5.92851295426854 | relative 1e-12 | pass |
 | biggest | SciPy special.eval_hermitenorm | 2.97481324268099 | 2.97481324268099 | relative 1e-12 | pass |
 | first | SciPy special.eval_hermitenorm | 2.86392091938876 | 2.86392091938876 | relative 1e-12 | pass |
-| total | R | -5.92851295426855 | -5.9285129542685 | relative 1e-10 | pass |
+| total | R | -5.92851295426854 | -5.9285129542685 | relative 1e-10 | pass |
 | biggest | R | 2.97481324268099 | 2.97481324268099 | relative 1e-10 | pass |
 | first | R | 2.86392091938876 | 2.86392091938876 | relative 1e-10 | pass |
 
@@ -8522,10 +8522,10 @@ Note: R optimize() is Brent's method (golden sections with parabolic steps); bot
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| mu | the closed-form maximum likelihood estimates (NumPy) | 20.0906250008294 | 20.090625 | relative 1e-06 | pass |
-| s | the closed-form maximum likelihood estimates (NumPy) | 5.93202955091941 | 5.93202955230122 | relative 1e-06 | pass |
-| mu | R | 20.0906250008294 | 20.0906247875623 | relative 1e-06 | pass |
-| s | R | 5.93202955091941 | 5.93202955459793 | relative 1e-06 | pass |
+| mu | the closed-form maximum likelihood estimates (NumPy) | 20.0906250008318 | 20.090625 | relative 1e-06 | pass |
+| s | the closed-form maximum likelihood estimates (NumPy) | 5.93202955091649 | 5.93202955230122 | relative 1e-06 | pass |
+| mu | R | 20.0906250008318 | 20.0906247875623 | relative 1e-06 | pass |
+| s | R | 5.93202955091649 | 5.93202955459793 | relative 1e-06 | pass |
 
 ### `sdata.find_where_smallest test_method="truncated newton"`
 
@@ -8760,9 +8760,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -8781,8 +8781,8 @@ Note: R has no Floater-Hormann interpolation in a common package.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1900 | SciPy interpolate.AAA | 580.426033264412 | 580.426033264411 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.AAA | 580.178646456233 | 580.178646456233 | relative 1e-09 | pass |
+| 1900 | SciPy interpolate.AAA | 580.426033264412 | 580.426033264412 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.AAA | 580.178646456232 | 580.178646456233 | relative 1e-09 | pass |
 
 Note: R has no AAA rational approximation in a common package.
 
@@ -8814,10 +8814,10 @@ Note: Runs at the same settings are averaged first, as find_values_at does. R in
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| 1900 | SciPy make_smoothing_spline on x rescaled to 0 to 1 | 579.293691159388 | 579.293691159388 | relative 1e-12 | pass |
-| 1950 | SciPy make_smoothing_spline on x rescaled to 0 to 1 | 578.836246010469 | 578.836246010469 | relative 1e-12 | pass |
-| 1900 | R | 579.293691159388 | 579.293689897163 | relative 0.0001 | pass |
-| 1950 | R | 578.836246010469 | 578.836248878811 | relative 0.0001 | pass |
+| 1900 | SciPy make_smoothing_spline on x rescaled to 0 to 1 | 579.293691159415 | 579.293691159415 | relative 1e-12 | pass |
+| 1950 | SciPy make_smoothing_spline on x rescaled to 0 to 1 | 578.836246010444 | 578.836246010444 | relative 1e-12 | pass |
+| 1900 | R | 579.293691159415 | 579.29368989713 | relative 0.0001 | pass |
+| 1950 | R | 578.836246010444 | 578.836248878843 | relative 0.0001 | pass |
 
 Note: R solves the same penalised sum in a B-spline basis with its own rounding (about 1e-5 apart, as for find_values_at(smoothness=)).
 
@@ -8840,8 +8840,8 @@ Note: FITPACK's choice of knots has no R equivalent in base R.
 |---|---|---|---|---|---|
 | 1910 | SciPy make_lsq_spline | 578.937882814246 | 578.937882814246 | relative 1e-10 | pass |
 | 1960 | SciPy make_lsq_spline | 578.096213774275 | 578.096213774275 | relative 1e-10 | pass |
-| 1910 | R | 578.937882814246 | 578.937882814245 | relative 1e-08 | pass |
-| 1960 | R | 578.096213774275 | 578.096213774275 | relative 1e-08 | pass |
+| 1910 | R | 578.937882814246 | 578.937882814246 | relative 1e-08 | pass |
+| 1960 | R | 578.096213774275 | 578.096213774276 | relative 1e-08 | pass |
 
 ### `sdata.curve_through_points slopes=`
 
@@ -8922,7 +8922,7 @@ Note: MATLAB spline() uses not-a-knot ends; R's spline(method = "fmm") uses othe
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | slope | R | 0.217316826982361 | 0.217316826982364 | relative 1e-09 | pass |
-| bend | R | 0.0138640991490934 | 0.0138640991490937 | relative 1e-09 | pass |
+| bend | R | 0.0138640991490945 | 0.0138640991490937 | relative 1e-09 | pass |
 
 ### `curve.find_area_between`
 
@@ -8938,9 +8938,9 @@ Note: MATLAB spline() uses not-a-knot ends; R's spline(method = "fmm") uses othe
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy PPoly.solve | 1892.31196693777 | 1892.31196693777 | relative 1e-10 | pass |
+| first | SciPy PPoly.solve | 1892.31196693778 | 1892.31196693778 | relative 1e-10 | pass |
 | count | SciPy PPoly.solve | 5 | 5 | relative 1e-10 | pass |
-| first | R | 1892.31196693777 | 1892.31196693778 | relative 1e-08 | pass |
+| first | R | 1892.31196693778 | 1892.31196693778 | relative 1e-08 | pass |
 
 ### `curve.turn_into_slope_curve`
 
@@ -8948,7 +8948,7 @@ Note: MATLAB spline() uses not-a-knot ends; R's spline(method = "fmm") uses othe
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| slope | R | -0.00633378345049067 | -0.00633378345048242 | relative 1e-09 | pass |
+| slope | R | -0.00633378345049209 | -0.00633378345048242 | relative 1e-09 | pass |
 
 ### `curve.turn_into_area_curve`
 
@@ -8994,7 +8994,7 @@ Note: R splinefun(method = "natural") keeps the same pieces inside (environment(
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| year 50 | SciPy signal.firls and filtfilt | 567.749622123906 | 567.749622123905 | relative 1e-12 | pass |
+| year 50 | SciPy signal.firls and filtfilt | 567.749622123906 | 567.749622123906 | relative 1e-12 | pass |
 | year 40 | SciPy signal.firls and filtfilt | 568.763858045417 | 568.763858045417 | relative 1e-12 | pass |
 | year 50 | R | 567.749622123906 | 567.749622123905 | relative 1e-09 | pass |
 | year 40 | R | 568.763858045417 | 568.763858045417 | relative 1e-09 | pass |
@@ -9193,8 +9193,8 @@ Note: R control::place gives other gains for this system (it warns that its pole
 |---|---|---|---|---|---|
 | first order at 1/8 | exact: (a cos w - a^2) / (1 - 2 a cos w + a^2), a = 0.5, w = pi / 4 | 0.190743569830546 | 0.190743569830546 | within 1e-12 (exact formula) | pass |
 | first order at 1/4 | exact: (0 - 0.25) / (1 + 0.25) at w = pi / 2 | -0.2 | -0.2 | within 1e-12 (exact formula) | pass |
-| delay at 1.5625 | SciPy signal.group_delay | 0.0416925296902897 | 0.0416925296902924 | relative 1e-09 | pass |
-| delay at 25 | SciPy signal.group_delay | 0.00757442363405798 | 0.00757442363405802 | relative 1e-09 | pass |
+| delay at 1.5625 | SciPy signal.group_delay | 0.0416925296902897 | 0.0416925296902885 | relative 1e-09 | pass |
+| delay at 25 | SciPy signal.group_delay | 0.00757442363405798 | 0.00757442363405797 | relative 1e-09 | pass |
 | delay at 1.5625 | R | 0.0416925296902897 | 0.0416925296902924 | relative 1e-08 | pass |
 | delay at 25 | R | 0.00757442363405798 | 0.00757442363405805 | relative 1e-08 | pass |
 | first order at 1/8 | R | 0.190743569830546 | 0.190743569830546 | relative 1e-08 | pass |
@@ -9305,8 +9305,8 @@ Note: The vector strength is the length of the average point on the circle of ph
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| value | SciPy stats.lmoment | 0.0187702241283515 | 0.0187702241283515 | relative 1e-12 | pass |
-| value | R | 0.0187702241283515 | 0.0187702241315593 | relative 1e-07 | pass |
+| value | SciPy stats.lmoment | 0.0187702241315593 | 0.0187702241315593 | relative 1e-12 | pass |
+| value | R | 0.0187702241315593 | 0.0187702241315593 | relative 1e-07 | pass |
 
 ### `table.find_summary_of show="l-moment k"`
 
@@ -9632,7 +9632,7 @@ Note: With Jeffreys' prior the credible interval of the average is the t interva
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| at -1 | SciPy stats.boxcox_normplot | 0.969760367970803 | 0.969760367970803 | relative 1e-09 | pass |
+| at -1 | SciPy stats.boxcox_normplot | 0.969760367970804 | 0.969760367970804 | relative 1e-09 | pass |
 | at 0.5 | SciPy stats.boxcox_normplot | 0.987389099308071 | 0.987389099308071 | relative 1e-09 | pass |
 
 ### `table.find_best_power_of show="best by normal plot"`
@@ -9641,7 +9641,7 @@ Note: With Jeffreys' prior the credible interval of the average is the t interva
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| power | SciPy stats.boxcox_normmax | 0.0564768984389117 | 0.0564768984389117 | relative 1e-09 | pass |
+| power | SciPy stats.boxcox_normmax | 0.0564769213423306 | 0.0564769213423306 | relative 1e-09 | pass |
 
 ### `table.find_best_power_of test_method="tukey lambda"`
 
@@ -9649,7 +9649,7 @@ Note: With Jeffreys' prior the credible interval of the average is the t interva
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| lambda | SciPy stats.ppcc_max | 0.0389633906421092 | 0.0389633906421092 | relative 1e-09 | pass |
+| lambda | SciPy stats.ppcc_max | 0.0389633838097878 | 0.0389633838097878 | relative 1e-09 | pass |
 
 ### `table.compare_distributions_for show="wasserstein distance"`
 
@@ -9670,8 +9670,8 @@ Note: With 50 flowers of each species the distance is the average gap between th
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| setosa-versicolor | SciPy stats.energy_distance | 0.974597352756512 | 0.974597352756512 | relative 1e-09 | pass |
-| setosa-versicolor | R | 0.974597352756512 | 0.974597352756511 | relative 1e-10 | pass |
+| setosa-versicolor | SciPy stats.energy_distance | 0.974597352756511 | 0.974597352756511 | relative 1e-09 | pass |
+| setosa-versicolor | R | 0.974597352756511 | 0.974597352756511 | relative 1e-10 | pass |
 
 ### `sdata.find_sensitivity_of`
 
@@ -9705,10 +9705,10 @@ Note: The line's numbers are R lm(mpg ~ wt + hp) on mtcars; the exact indices of
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| shape | SciPy weibull_min.fit(CensoredData) | 1.31684015419833 | 1.31684031526464 | relative 0.0001 | pass |
-| scale | SciPy weibull_min.fit(CensoredData) | 417.758654141712 | 417.758680822197 | relative 0.0001 | pass |
-| shape | R | 1.31684015419833 | 1.31684017160718 | relative 1e-05 | pass |
-| scale | R | 417.758654141712 | 417.758665363196 | relative 1e-05 | pass |
+| shape | SciPy weibull_min.fit(CensoredData) | 1.31684019985569 | 1.31684031526464 | relative 0.0001 | pass |
+| scale | SciPy weibull_min.fit(CensoredData) | 417.758666715587 | 417.758680822197 | relative 0.0001 | pass |
+| shape | R | 1.31684019985569 | 1.31684017160718 | relative 1e-05 | pass |
+| scale | R | 417.758666715587 | 417.758665363196 | relative 1e-05 | pass |
 
 Note: SciPy's search stops near the maximum; simplydata polishes it, so the fits agree to 4 or 5 digits.
 
@@ -10386,7 +10386,7 @@ Note: get_text_drawn() writes where each name points to 6 significant digits, he
 | frequencies | matplotlib mlab.phase_spectrum(window=window_none), in degrees | 50 | 50 | relative 1e-09 | pass |
 | phase at the 2nd | matplotlib mlab.phase_spectrum(window=window_none), in degrees | -46.2957869207093 | -46.2957869207102 | relative 1e-09 | pass |
 | phase at the last | matplotlib mlab.phase_spectrum(window=window_none), in degrees | -180 | -180 | relative 1e-09 | pass |
-| total | matplotlib mlab.phase_spectrum(window=window_none), in degrees | -171.429230874525 | -171.429230874986 | relative 1e-09 | pass |
+| total | matplotlib mlab.phase_spectrum(window=window_none), in degrees | -171.429230874524 | -171.429230874986 | relative 1e-09 | pass |
 
 ### `draw_spectrum show=`
 
@@ -11261,7 +11261,7 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | shapes numbers | pandas groupby mean (one value per place) + matplotlib TriAnalyzer + UniformTriRefiner(CubicTriInterpolator) + tricontourf | 17377 | 17377 | relative 1e-09 | pass |
-| shapes total | pandas groupby mean (one value per place) + matplotlib TriAnalyzer + UniformTriRefiner(CubicTriInterpolator) + tricontourf | 86266.5920989918 | 86266.5920989918 | relative 1e-09 | pass |
+| shapes total | pandas groupby mean (one value per place) + matplotlib TriAnalyzer + UniformTriRefiner(CubicTriInterpolator) + tricontourf | 86266.5920995825 | 86266.5920995825 | relative 1e-09 | pass |
 | colour_bars numbers | pandas groupby mean (one value per place) + matplotlib TriAnalyzer + UniformTriRefiner(CubicTriInterpolator) + tricontourf | 2 | 2 | relative 1e-09 | pass |
 | colour_bars total | pandas groupby mean (one value per place) + matplotlib TriAnalyzer + UniformTriRefiner(CubicTriInterpolator) + tricontourf | 9.6 | 9.6 | relative 1e-09 | pass |
 
@@ -11573,9 +11573,9 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| cell 1 | NumPy linalg.solve (the solution the reduced right side holds) | 0.595023440317346 | 0.595023440317346 | relative 1e-12 | pass |
+| cell 1 | NumPy linalg.solve (the solution the reduced right side holds) | 0.595023440317346 | 0.595023440317348 | relative 1e-12 | pass |
 | cell 2 | NumPy linalg.solve (the solution the reduced right side holds) | 0.807609087630725 | 0.807609087630724 | relative 1e-12 | pass |
-| cell 3 | NumPy linalg.solve (the solution the reduced right side holds) | -0.249549224666426 | -0.249549224666426 | relative 1e-12 | pass |
+| cell 3 | NumPy linalg.solve (the solution the reduced right side holds) | -0.249549224666426 | -0.249549224666427 | relative 1e-12 | pass |
 | cell 1 | R | 0.595023440317346 | 0.595023440317346 | relative 1e-09 | pass |
 | cell 2 | R | 0.807609087630725 | 0.807609087630724 | relative 1e-09 | pass |
 | cell 3 | R | -0.249549224666426 | -0.249549224666426 | relative 1e-09 | pass |
@@ -12038,14 +12038,14 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| eigenvalue 1 | NumPy eigvalsh | 0.0207148364286191 | 0.0207148364286192 | relative 1e-12 | pass |
+| eigenvalue 1 | NumPy eigvalsh | 0.0207148364286191 | 0.0207148364286191 | relative 1e-12 | pass |
 | eigenvalue 2 | NumPy eigvalsh | 0.146756875571315 | 0.146756875571315 | relative 1e-12 | pass |
-| eigenvalue 3 | NumPy eigvalsh | 0.914030471468071 | 0.914030471468072 | relative 1e-12 | pass |
+| eigenvalue 3 | NumPy eigvalsh | 0.91403047146807 | 0.914030471468071 | relative 1e-12 | pass |
 | eigenvalue 4 | NumPy eigvalsh | 2.918497816532 | 2.91849781653199 | relative 1e-12 | pass |
 | P D P^-1 back to the grid | NumPy eigvalsh | 1 | 1 | relative 1e-12 | pass |
 | eigenvalue 1 | R | 0.0207148364286191 | 0.0207148364286192 | relative 1e-09 | pass |
 | eigenvalue 2 | R | 0.146756875571315 | 0.146756875571315 | relative 1e-09 | pass |
-| eigenvalue 3 | R | 0.914030471468071 | 0.914030471468069 | relative 1e-09 | pass |
+| eigenvalue 3 | R | 0.91403047146807 | 0.914030471468069 | relative 1e-09 | pass |
 | eigenvalue 4 | R | 2.918497816532 | 2.91849781653199 | relative 1e-09 | pass |
 | P D P^-1 back to the grid | R | 1 | 1 | relative 1e-09 | pass |
 
@@ -53112,9 +53112,9 @@ Note: Named directions line up by name: the averages (species x measurement) are
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| total | NumPy cbrt | 0.0841420822996139 | 0.0841420822996139 | relative 1e-12 | pass |
+| total | NumPy cbrt | 0.0841420822996149 | 0.0841420822996149 | relative 1e-12 | pass |
 | smallest | NumPy cbrt | -0.612692567522858 | -0.612692567522858 | relative 1e-12 | pass |
-| total | R | 0.0841420822996139 | 0.0841420822996139 | relative 1e-12 | pass |
+| total | R | 0.0841420822996149 | 0.0841420822996139 | relative 1e-12 | pass |
 | smallest | R | -0.612692567522858 | -0.612692567522858 | relative 1e-12 | pass |
 
 ### `nums.show_as_fraction`
@@ -53458,10 +53458,10 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | x at 5 | exact: worked out by hand from the formula: exp(-c t / 2) (cos w t + c / (2 w) sin w t), within the solver's tolerance | -0.269073529836581 | -0.269074964990903 | within 0.0001 (exact formula) | pass |
-| x at 10 | exact: worked out by hand from the formula | 0.0534586829848371 | 0.0534595292542578 | within 0.0001 (exact formula) | pass |
+| x at 10 | exact: worked out by hand from the formula | 0.053458682984837 | 0.0534595292542578 | within 0.0001 (exact formula) | pass |
 | dx/dt at 5 | exact: worked out by hand from the formula | 0.275256501798637 | 0.275258478747504 | within 0.0001 (exact formula) | pass |
 | x at 5 | SciPy integrate.solve_ivp (RK45), as two first-order equations | -0.269073529836581 | -0.269073529836581 | relative 1e-12 | pass |
-| x at 10 | SciPy integrate.solve_ivp (RK45), as two first-order equations | 0.0534586829848371 | 0.0534586829848371 | relative 1e-12 | pass |
+| x at 10 | SciPy integrate.solve_ivp (RK45), as two first-order equations | 0.053458682984837 | 0.053458682984837 | relative 1e-12 | pass |
 | dx/dt at 5 | SciPy integrate.solve_ivp (RK45), as two first-order equations | 0.275256501798637 | 0.275256501798637 | relative 1e-12 | pass |
 
 ### `sdata.find_path_over_time equations="d2x/dt2 = ...", exactly=`
@@ -53494,7 +53494,7 @@ Note: Named directions line up by name: the averages (species x measurement) are
 |---|---|---|---|---|---|
 | determinant | SymPy Matrix.det | 3.70794963018776e+15 | 3.70794963018776e+15 | relative 1e-15 | pass |
 | whole number | SymPy Matrix.det | 1 | 1 | relative 1e-15 | pass |
-| determinant | R | 3.70794963018776e+15 | 3.70794963018789e+15 | relative 1e-09 | pass |
+| determinant | R | 3.70794963018776e+15 | 3.70794963018776e+15 | relative 1e-09 | pass |
 
 ### `grid.take_inverse`
 
@@ -53528,10 +53528,10 @@ Note: Named directions line up by name: the averages (species x measurement) are
 |---|---|---|---|---|---|
 | total | the eigenvalues of a correlation grid add up to its size | 4 | 4 | within 1e-12 (printed rounding) | pass |
 | biggest | SciPy linalg.eigvalsh | 2.91849781653199 | 2.91849781653199 | relative 1e-12 | pass |
-| smallest | SciPy linalg.eigvalsh | 0.0207148364286192 | 0.0207148364286192 | relative 1e-12 | pass |
+| smallest | SciPy linalg.eigvalsh | 0.0207148364286191 | 0.0207148364286191 | relative 1e-12 | pass |
 | total | SciPy linalg.eigvalsh | 4 | 4 | relative 1e-12 | pass |
 | biggest | R | 2.91849781653199 | 2.91849781653199 | relative 1e-09 | pass |
-| smallest | R | 0.0207148364286192 | 0.0207148364286192 | relative 1e-09 | pass |
+| smallest | R | 0.0207148364286191 | 0.0207148364286192 | relative 1e-09 | pass |
 | total | R | 4 | 4 | relative 1e-09 | pass |
 
 **AirPassengers, first 4 years x 4 months (not symmetric): in R eigen()'s order** (real data; data: AirPassengers)
@@ -53540,14 +53540,14 @@ Note: Named directions line up by name: the averages (species x measurement) are
 |---|---|---|---|---|---|
 | first | SciPy linalg.eigvals, by size | 596.752205660174 | 596.752205660174 | relative 1e-12 | pass |
 | second | SciPy linalg.eigvals, by size | -8.45635082694768 | -8.45635082694768 | relative 1e-12 | pass |
-| third | SciPy linalg.eigvals, by size | 4.35207258338689 | 4.35207258338689 | relative 1e-12 | pass |
-| third, imaginary | SciPy linalg.eigvals, by size | 0.890477718148822 | 0.890477718148822 | relative 1e-12 | pass |
-| fourth, imaginary | SciPy linalg.eigvals, by size | -0.890477718148822 | -0.890477718148822 | relative 1e-12 | pass |
+| third | SciPy linalg.eigvals, by size | 4.35207258338688 | 4.35207258338688 | relative 1e-12 | pass |
+| third, imaginary | SciPy linalg.eigvals, by size | 0.890477718148775 | 0.890477718148775 | relative 1e-12 | pass |
+| fourth, imaginary | SciPy linalg.eigvals, by size | -0.890477718148775 | -0.890477718148775 | relative 1e-12 | pass |
 | first | R | 596.752205660174 | 596.752205660174 | relative 1e-09 | pass |
 | second | R | -8.45635082694768 | -8.4563508269477 | relative 1e-09 | pass |
-| third | R | 4.35207258338689 | 4.35207258338688 | relative 1e-09 | pass |
-| third, imaginary | R | 0.890477718148822 | 0.890477718148813 | relative 1e-09 | pass |
-| fourth, imaginary | R | -0.890477718148822 | -0.890477718148813 | relative 1e-09 | pass |
+| third | R | 4.35207258338688 | 4.3520725833869 | relative 1e-09 | pass |
+| third, imaginary | R | 0.890477718148775 | 0.89047771814889 | relative 1e-09 | pass |
+| fourth, imaginary | R | -0.890477718148775 | -0.89047771814889 | relative 1e-09 | pass |
 
 ### `grid.find_eigenvalues exactly=`
 
@@ -53582,7 +53582,7 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | slope | NIST certified | 1.00211681802045 | 1.00211681802045 | at least 9 digits (LRE 14.4) | pass |
 | intercept | SciPy linalg.lstsq | -0.262323073773899 | -0.262323073773899 | relative 1e-10 | pass |
 | slope | SciPy linalg.lstsq | 1.00211681802045 | 1.00211681802045 | relative 1e-10 | pass |
-| intercept | R | -0.262323073773899 | -0.26232307377373 | relative 1e-10 | pass |
+| intercept | R | -0.262323073773899 | -0.262323073773899 | relative 1e-10 | pass |
 | slope | R | 1.00211681802045 | 1.00211681802045 | relative 1e-10 | pass |
 
 **standardised effects of three iris measurements on petal width (a square grid)** (real data; data: iris)
@@ -53602,12 +53602,12 @@ Note: Named directions line up by name: the averages (species x measurement) are
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| first | SciPy linalg.lstsq | -18.7855044073436 | -18.7855044073436 | relative 1e-06 | pass |
-| last | SciPy linalg.lstsq | 117.335945152044 | 117.335945152044 | relative 1e-06 | pass |
-| length | SciPy linalg.lstsq | 125.063744765139 | 125.063744765139 | relative 1e-06 | pass |
-| first | R | -18.7855044073436 | -18.7855044073597 | relative 1e-06 | pass |
-| last | R | 117.335945152044 | 117.335945152092 | relative 1e-06 | pass |
-| length | R | 125.063744765139 | 125.063744765198 | relative 1e-06 | pass |
+| first | SciPy linalg.lstsq | -18.7855044073578 | -18.7855044073578 | relative 1e-06 | pass |
+| last | SciPy linalg.lstsq | 117.33594515201 | 117.33594515201 | relative 1e-06 | pass |
+| length | SciPy linalg.lstsq | 125.063744765122 | 125.063744765122 | relative 1e-06 | pass |
+| first | R | -18.7855044073578 | -18.7855044073594 | relative 1e-06 | pass |
+| last | R | 117.33594515201 | 117.335945152092 | relative 1e-06 | pass |
+| length | R | 125.063744765122 | 125.063744765198 | relative 1e-06 | pass |
 
 ### `grid.solve_for between=`
 
@@ -53618,8 +53618,8 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | air flow | SciPy optimize.nnls | 0.285805705894181 | 0.285805705894181 | relative 1e-09 | pass |
 | water temperature | SciPy optimize.nnls | 0.0571515210521419 | 0.0571515210521419 | relative 1e-09 | pass |
 | acid concentration | SciPy optimize.nnls | 0 | 0 | relative 1e-09 | pass |
-| air flow | R | 0.285805705894181 | 0.285805705894181 | relative 1e-07 | pass |
-| water temperature | R | 0.0571515210521419 | 0.0571515210521425 | relative 1e-07 | pass |
+| air flow | R | 0.285805705894181 | 0.285805705894182 | relative 1e-07 | pass |
+| water temperature | R | 0.0571515210521419 | 0.0571515210521394 | relative 1e-07 | pass |
 | acid concentration | R | 0 | 0 | relative 1e-07 | pass |
 
 **between=[0, 1]: stack loss with every effect between 0 and 1 (bounded least squares)** (real data; data: stackloss)
@@ -53627,7 +53627,7 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | air flow | SciPy optimize.lsq_linear (bvls) | 0.285805705894181 | 0.285805705894181 | relative 1e-09 | pass |
-| water temperature | SciPy optimize.lsq_linear (bvls) | 0.0571515210521447 | 0.0571515210521447 | relative 1e-09 | pass |
+| water temperature | SciPy optimize.lsq_linear (bvls) | 0.0571515210521443 | 0.0571515210521443 | relative 1e-09 | pass |
 | acid concentration | SciPy optimize.lsq_linear (bvls) | 0 | 0 | relative 1e-09 | pass |
 
 ### `grid.solve_for exactly=`
@@ -53640,8 +53640,8 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | smallest | SymPy Matrix.LUsolve | 1 | 1 | relative 1e-15 | pass |
 | biggest | SymPy Matrix.LUsolve | 1 | 1 | relative 1e-15 | pass |
 | total | R | 12 | 12 | relative 1e-09 | pass |
-| smallest | R | 1 | 0.999999999999976 | relative 1e-09 | pass |
-| biggest | R | 1 | 1.00000000000003 | relative 1e-09 | pass |
+| smallest | R | 1 | 0.999999999999879 | relative 1e-09 | pass |
+| biggest | R | 1 | 1.00000000000019 | relative 1e-09 | pass |
 
 ### `grid.break_down`
 
@@ -53703,10 +53703,10 @@ Note: Named directions line up by name: the averages (species x measurement) are
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| product of U's diagonal | SciPy linalg.lu | 3.70794963018788e+15 | 3.70794963018788e+15 | relative 1e-12 | pass |
+| product of U's diagonal | SciPy linalg.lu | 3.70794963018797e+15 | 3.70794963018797e+15 | relative 1e-12 | pass |
 | first of U | SciPy linalg.lu | 417 | 417 | relative 1e-12 | pass |
 | multiplied back | SciPy linalg.lu | 1 | 1 | relative 1e-12 | pass |
-| product of U's diagonal | R | 3.70794963018788e+15 | 3.70794963018789e+15 | relative 1e-08 | pass |
+| product of U's diagonal | R | 3.70794963018797e+15 | 3.70794963018776e+15 | relative 1e-08 | pass |
 | first of U | R | 417 | 417 | relative 1e-08 | pass |
 | multiplied back | R | 1 | 1 | relative 1e-08 | pass |
 
@@ -53743,11 +53743,11 @@ Note: Named directions line up by name: the averages (species x measurement) are
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| smallest ratio | SciPy linalg.eigvals (the generalised eigenvalues) | 0.0291048003594296 | 0.0291048003594296 | relative 1e-09 | pass |
-| biggest ratio | SciPy linalg.eigvals (the generalised eigenvalues) | 22.3254805836951 | 22.3254805836951 | relative 1e-09 | pass |
+| smallest ratio | SciPy linalg.eigvals (the generalised eigenvalues) | 0.0291048003594299 | 0.0291048003594299 | relative 1e-09 | pass |
+| biggest ratio | SciPy linalg.eigvals (the generalised eigenvalues) | 22.325480583695 | 22.325480583695 | relative 1e-09 | pass |
 | total of ratios | SciPy linalg.eigvals (the generalised eigenvalues) | 28.3299745316017 | 28.3299745316017 | relative 1e-09 | pass |
-| smallest ratio | R | 0.0291048003594296 | 0.0291048003594294 | relative 1e-08 | pass |
-| biggest ratio | R | 22.3254805836951 | 22.3254805836951 | relative 1e-08 | pass |
+| smallest ratio | R | 0.0291048003594299 | 0.0291048003594294 | relative 1e-08 | pass |
+| biggest ratio | R | 22.325480583695 | 22.3254805836951 | relative 1e-08 | pass |
 | total of ratios | R | 28.3299745316017 | 28.3299745316018 | relative 1e-08 | pass |
 
 ### `sdata.make_spread_out_points`
@@ -54153,8 +54153,8 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 | first year | SciPy signal.detrend | 0.202164502164351 | 0.202164502164351 | relative 1e-09 | pass |
 | last year | SciPy signal.detrend | 2.12967223252963 | 2.12967223252963 | relative 1e-09 | pass |
 | total | SciPy signal.detrend | 2.27373675443232e-13 | 2.27373675443232e-13 | relative 1e-09 | pass |
-| first year | R | 0.202164502164351 | 0.20216450216436 | relative 1e-09 | pass |
-| last year | R | 2.12967223252963 | 2.12967223252941 | relative 1e-09 | pass |
+| first year | R | 0.202164502164351 | 0.202164502165233 | relative 1e-09 | pass |
+| last year | R | 2.12967223252963 | 2.12967223252943 | relative 1e-09 | pass |
 
 ### `table.add_trend_and_season`
 
@@ -54192,7 +54192,7 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 |---|---|---|---|---|---|
 | ADF statistic | R | -2.50692013839604 | -2.50692013839604 | relative 1e-09 | pass |
 | ADF p-value | R | 0.117094492257189 | 0.117094492257189 | relative 1e-09 | pass |
-| KPSS statistic | R | 0.995290114411602 | 0.995290114411602 | relative 1e-09 | pass |
+| KPSS statistic | R | 0.995290114411624 | 0.995290114411624 | relative 1e-09 | pass |
 
 ### `table.find_change_points_in`
 
@@ -54210,9 +54210,9 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| January 1961 | R | 453.497721751319 | 453.497721751319 | relative 1e-09 | pass |
-| January 1961, 95 % low | R | 428.415266965018 | 428.415266965018 | relative 1e-09 | pass |
-| December 1961 | R | 469.531518789794 | 469.531518789794 | relative 1e-09 | pass |
+| January 1961 | R | 453.497721751322 | 453.497721751322 | relative 1e-09 | pass |
+| January 1961, 95 % low | R | 428.41526696502 | 428.41526696502 | relative 1e-09 | pass |
+| December 1961 | R | 469.531518789793 | 469.531518789793 | relative 1e-09 | pass |
 
 ### `table.compare_forecasts_for`
 
@@ -54220,9 +54220,9 @@ Note: Spread-out points have no published answer; the same seed gives SciPy's po
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| best MASE | R | 0.379783839708431 | 0.379783839708431 | relative 1e-09 | pass |
+| best MASE | R | 0.379783839708638 | 0.379783839708638 | relative 1e-09 | pass |
 | worst MASE | R | 2.49589490968801 | 2.49589490968801 | relative 1e-09 | pass |
-| best MAE | R | 11.5644179191217 | 11.5644179191217 | relative 1e-09 | pass |
+| best MAE | R | 11.564417919128 | 11.564417919128 | relative 1e-09 | pass |
 
 ### `nums.find_each_peak_that`
 
@@ -54431,7 +54431,7 @@ Note: The years are one apart, so keep_below=0.1 keeps the cycles longer than 10
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | gain at 10 | exact: a Butterworth filter passes 1 / sqrt(2) at its cutoff | 0.707106781186548 | 0.707106781186548 | within 1e-12 (exact formula) | pass |
-| numerator total / denominator total | exact: a low-pass filter passes frequency 0 whole (gain 1 at z = 1) | 1.00000000000009 | 1 | within 1e-12 (exact formula) | pass |
+| numerator total / denominator total | exact: a low-pass filter passes frequency 0 whole (gain 1 at z = 1) | 1.00000000000002 | 1 | within 1e-12 (exact formula) | pass |
 | b0 | SciPy signal.butter (as numerator and denominator) | 0.000416599204406599 | 0.000416599204406599 | relative 1e-09 | pass |
 | a1 | SciPy signal.butter (as numerator and denominator) | -3.18063854887472 | -3.18063854887472 | relative 1e-09 | pass |
 | a4 | SciPy signal.butter (as numerator and denominator) | 0.43826514226198 | 0.43826514226198 | relative 1e-09 | pass |
@@ -54448,7 +54448,7 @@ Note: A filter has no data: the Butterworth design of order 4 at a tenth of the 
 | poles | SciPy signal.butter | 4 | 4 | relative 1e-09 | pass |
 | smallest distance | SciPy signal.butter | 0.745534401139538 | 0.745534401139538 | relative 1e-09 | pass |
 | biggest distance | SciPy signal.butter | 0.887975078375119 | 0.887975078375118 | relative 1e-09 | pass |
-| steady gain | SciPy signal.butter | 1.00000000000009 | 1 | relative 1e-09 | pass |
+| steady gain | SciPy signal.butter | 1.00000000000002 | 1 | relative 1e-09 | pass |
 | poles | R | 4 | 4 | relative 1e-09 | pass |
 | smallest distance | R | 0.745534401139538 | 0.745534401139538 | relative 1e-09 | pass |
 | biggest distance | R | 0.887975078375119 | 0.887975078375119 | relative 1e-09 | pass |
@@ -54720,9 +54720,9 @@ Note: R: the step response written out from the poles and residues of the formul
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| at time 10 / 199 x 31 | exact: exp(-t) sin(2t) / 2 | 0.00273906139735492 | 0.00273906139735484 | within 1e-07 (exact formula) | pass |
+| at time 10 / 199 x 31 | exact: exp(-t) sin(2t) / 2 | 0.00273906139735488 | 0.00273906139735484 | within 1e-07 (exact formula) | pass |
 | at time 10 | exact: exp(-t) sin(2t) / 2 | 2.07238251300142e-05 | 2.07238251300142e-05 | within 1e-07 (exact formula) | pass |
-| at time 10 / 199 x 31 | SciPy signal.impulse | 0.00273906139735492 | 0.00273906139735492 | relative 1e-12 | pass |
+| at time 10 / 199 x 31 | SciPy signal.impulse | 0.00273906139735488 | 0.00273906139735488 | relative 1e-12 | pass |
 | at time 10 | SciPy signal.impulse | 2.07238251300142e-05 | 2.07238251300142e-05 | relative 1e-12 | pass |
 
 **1 / (s^2 + 2 s + 5): the answer to a kick, 0 to 5 seconds** (real data; data: checks against R (no published example))
@@ -54730,11 +54730,11 @@ Note: R: the step response written out from the poles and residues of the formul
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | at 0.5 | python-control impulse_response | 0.255188975772286 | 0.255188975772286 | relative 1e-08 | pass |
-| at 2 | python-control impulse_response | -0.0512110400283368 | -0.0512110400283368 | relative 1e-08 | pass |
-| total | python-control impulse_response | 0.360101948231805 | 0.360101948231806 | relative 1e-08 | pass |
+| at 2 | python-control impulse_response | -0.0512110400283369 | -0.0512110400283368 | relative 1e-08 | pass |
+| total | python-control impulse_response | 0.360101948231806 | 0.360101948231806 | relative 1e-08 | pass |
 | at 0.5 | R | 0.255188975772286 | 0.255188975772286 | relative 1e-08 | pass |
-| at 2 | R | -0.0512110400283368 | -0.0512110400283369 | relative 1e-08 | pass |
-| total | R | 0.360101948231805 | 0.360101948231806 | relative 1e-08 | pass |
+| at 2 | R | -0.0512110400283369 | -0.0512110400283369 | relative 1e-08 | pass |
+| total | R | 0.360101948231806 | 0.360101948231806 | relative 1e-08 | pass |
 
 ### `system.find_response_to`
 
@@ -55067,8 +55067,8 @@ Note: A stick at shift s pairs the first column at month t with the second at mo
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | months drawn | R | 12 | 12 | relative 1e-09 | pass |
-| January 1961 | R | 453.497721751319 | 453.497721751319 | relative 1e-09 | pass |
-| December 1961 | R | 469.531518789794 | 469.531518789794 | relative 1e-09 | pass |
+| January 1961 | R | 453.497721751322 | 453.497721751322 | relative 1e-09 | pass |
+| December 1961 | R | 469.531518789793 | 469.531518789793 | relative 1e-09 | pass |
 
 **El Nino sea temperatures: the next 12 months by Holt-Winters, drawn after the line** (real data; data: El Nino sea surface temperatures)
 
@@ -55076,7 +55076,7 @@ Note: A stick at shift s pairs the first column at month t with the second at mo
 |---|---|---|---|---|---|
 | forecast points | R | 12 | 12 | relative 1e-09 | pass |
 | first month | R | 23.8701353286347 | 23.8701353286347 | relative 1e-09 | pass |
-| twelfth month | R | 21.9750442568466 | 21.9750442568466 | relative 1e-09 | pass |
+| twelfth month | R | 21.9750442568474 | 21.9750442568474 | relative 1e-09 | pass |
 
 Note: simplydata runs R HoltWinters through forecast::forecast; the reference is HoltWinters' own predict() in base R.
 
@@ -55578,10 +55578,10 @@ Note: Random numbers have no published answer; the check is that the same seed g
 |---|---|---|---|---|---|
 | PC1 standard deviation | NumPy linalg.svd | 1.70836114932762 | 1.70836114932762 | relative 1e-12 | pass |
 | PC1 share (%) | NumPy linalg.svd | 72.9624454132999 | 72.9624454132999 | relative 1e-12 | pass |
-| PC1 weight of petal length | NumPy linalg.svd | 0.580413095796295 | 0.580413095796295 | relative 1e-12 | pass |
+| PC1 weight of petal length | NumPy linalg.svd | 0.580413095796294 | 0.580413095796295 | relative 1e-12 | pass |
 | PC1 standard deviation | R | 1.70836114932762 | 1.70836114932762 | relative 1e-12 | pass |
 | PC1 share (%) | R | 72.9624454132999 | 72.9624454132999 | relative 1e-12 | pass |
-| PC1 weight of petal length | R | 0.580413095796295 | 0.580413095796295 | relative 1e-12 | pass |
+| PC1 weight of petal length | R | 0.580413095796294 | 0.580413095796295 | relative 1e-12 | pass |
 
 Note: The sign of a component is arbitrary, so the weight is compared without its sign.
 
@@ -58985,7 +58985,7 @@ Note: The numbers come back from what matplotlib drew; Anscombe prints the slope
 |---|---|---|---|---|---|
 | first row | Daniel & Wood (1980): observation 21 is the most influential | 20 | 20 | within 0 (printed rounding) | pass |
 | first row | R | 20 | 20 | relative 1e-09 | pass |
-| its Cook's distance | R | 0.691999916339513 | 0.69199991633951 | relative 1e-09 | pass |
+| its Cook's distance | R | 0.69199991633951 | 0.69199991633951 | relative 1e-09 | pass |
 | rows found | R | 1 | 1 | relative 1e-09 | pass |
 
 ### `sdata.get_example from_r_package=`
@@ -59004,21 +59004,21 @@ Note: The numbers come back from what matplotlib drew; Anscombe prints the slope
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| BP | R | 0.880722470178803 | 0.880722470178814 | relative 1e-09 | pass |
-| p | R | 0.643803814544345 | 0.643803814544341 | relative 1e-09 | pass |
+| BP | R | 0.880722470178817 | 0.880722470178813 | relative 1e-09 | pass |
+| p | R | 0.64380381454434 | 0.643803814544342 | relative 1e-09 | pass |
 
 **show="numbers": the RESET and Harvey-Collier tests of a straight line for fuel use against weight and horse power in 32 cars** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| RESET | statsmodels linear_reset and linear_harvey_collier | 7.23840393516547 | 7.23840393516491 | relative 1e-09 | pass |
-| RESET p | statsmodels linear_reset and linear_harvey_collier | 0.00304115761987022 | 0.00304115761987133 | relative 1e-09 | pass |
-| Harvey-Collier | statsmodels linear_reset and linear_harvey_collier | 0.867501718552923 | 0.867501718552923 | relative 1e-09 | pass |
-| Harvey-Collier p | statsmodels linear_reset and linear_harvey_collier | 0.3930413561521 | 0.3930413561521 | relative 1e-09 | pass |
-| RESET | R | 7.23840393516547 | 7.23840393515897 | relative 1e-07 | pass |
-| RESET p | R | 0.00304115761987022 | 0.0030411576198831 | relative 1e-07 | pass |
-| Harvey-Collier | R | 0.867501718552923 | 0.86750171855315 | relative 1e-07 | pass |
-| Harvey-Collier p | R | 0.3930413561521 | 0.393041356151978 | relative 1e-07 | pass |
+| RESET | statsmodels linear_reset and linear_harvey_collier | 7.23840393514669 | 7.23840393514846 | relative 1e-09 | pass |
+| RESET p | statsmodels linear_reset and linear_harvey_collier | 0.00304115761990739 | 0.00304115761990391 | relative 1e-09 | pass |
+| Harvey-Collier | statsmodels linear_reset and linear_harvey_collier | 0.867501718553062 | 0.867501718553062 | relative 1e-09 | pass |
+| Harvey-Collier p | statsmodels linear_reset and linear_harvey_collier | 0.393041356152025 | 0.393041356152025 | relative 1e-09 | pass |
+| RESET | R | 7.23840393514669 | 7.23840393515897 | relative 1e-07 | pass |
+| RESET p | R | 0.00304115761990739 | 0.00304115761988311 | relative 1e-07 | pass |
+| Harvey-Collier | R | 0.867501718553062 | 0.867501718553238 | relative 1e-07 | pass |
+| Harvey-Collier p | R | 0.393041356152025 | 0.393041356151931 | relative 1e-07 | pass |
 
 Note: statsmodels and R build the powers of the fitted values for RESET in their own way; they agree to about 1e-9.
 
@@ -59041,7 +59041,7 @@ Note: statsmodels and R build the powers of the fitted values for RESET in their
 |---|---|---|---|---|---|
 | partial r | residuals of statsmodels OLS, SciPy pearsonr (the definition) | -0.751204904961865 | -0.751204904961865 | relative 1e-09 | pass |
 | t | residuals of statsmodels OLS, SciPy pearsonr (the definition) | -6.12869521981042 | -6.12869521981042 | relative 1e-09 | pass |
-| p | residuals of statsmodels OLS, SciPy pearsonr (the definition) | 1.11964713620002e-06 | 1.11964713620003e-06 | relative 1e-09 | pass |
+| p | residuals of statsmodels OLS, SciPy pearsonr (the definition) | 1.11964713620002e-06 | 1.11964713620001e-06 | relative 1e-09 | pass |
 | rows | residuals of statsmodels OLS, SciPy pearsonr (the definition) | 32 | 32 | relative 1e-09 | pass |
 | partial r | R | -0.751204904961865 | -0.751204904961865 | relative 1e-09 | pass |
 | t | R | -6.12869521981042 | -6.12869521981042 | relative 1e-09 | pass |
@@ -59184,8 +59184,8 @@ Note: mpg has tied values, which statsmodels breaks both ways (keeping the large
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| statistic | statsmodels coint | -0.704099391143058 | -0.704099391143058 | relative 1e-09 | pass |
-| p-value | statsmodels coint | 0.946194480788908 | 0.946194480788908 | relative 1e-09 | pass |
+| statistic | statsmodels coint | -0.704099391143061 | -0.704099391143061 | relative 1e-09 | pass |
+| p-value | statsmodels coint | 0.946194480788907 | 0.946194480788907 | relative 1e-09 | pass |
 
 Note: R has the Engle-Granger test only in packages simplydata does not use; statsmodels is the parent (owner's judgement J4).
 
@@ -59207,12 +59207,12 @@ Note: R has the Engle-Granger test only in packages simplydata does not use; sta
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Pillai Sepal.Width | statsmodels MultivariateLS mv_test | 0.282388474303192 | 0.282388474303205 | relative 1e-08 | pass |
-| Pillai Species | statsmodels MultivariateLS mv_test | 0.951360523537438 | 0.951360523537433 | relative 1e-08 | pass |
-| p-value Sepal.Width | statsmodels MultivariateLS mv_test | 3.56436269788816e-11 | 3.56436269788344e-11 | relative 1e-08 | pass |
-| Pillai Sepal.Width | R | 0.282388474303192 | 0.282388474303205 | relative 1e-07 | pass |
-| Pillai Species | R | 0.951360523537438 | 0.951360523537433 | relative 1e-07 | pass |
-| p-value Sepal.Width | R | 3.56436269788816e-11 | 3.56436269788331e-11 | relative 1e-07 | pass |
+| Pillai Sepal.Width | statsmodels MultivariateLS mv_test | 0.282388474303235 | 0.28238847430323 | relative 1e-08 | pass |
+| Pillai Species | statsmodels MultivariateLS mv_test | 0.951360523537437 | 0.951360523537427 | relative 1e-08 | pass |
+| p-value Sepal.Width | statsmodels MultivariateLS mv_test | 3.5643626978728e-11 | 3.56436269787455e-11 | relative 1e-08 | pass |
+| Pillai Sepal.Width | R | 0.282388474303235 | 0.282388474303207 | relative 1e-07 | pass |
+| Pillai Species | R | 0.951360523537437 | 0.95136052353744 | relative 1e-07 | pass |
+| p-value Sepal.Width | R | 3.5643626978728e-11 | 3.56436269788262e-11 | relative 1e-07 | pass |
 
 ### `table.explain split_gap_between=`
 
@@ -59221,8 +59221,8 @@ Note: R has the Engle-Granger test only in packages simplydata does not use; sta
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | gap | statsmodels OaxacaBlinder two_fold | 7.24493927125506 | 7.24493927125506 | relative 1e-09 | pass |
-| explained part | statsmodels OaxacaBlinder two_fold | 5.16122914093204 | 5.16122914093178 | relative 1e-09 | pass |
-| part not explained | statsmodels OaxacaBlinder two_fold | 2.08371013032249 | 2.08371013032254 | relative 1e-09 | pass |
+| explained part | statsmodels OaxacaBlinder two_fold | 5.16122914093202 | 5.16122914093172 | relative 1e-09 | pass |
+| part not explained | statsmodels OaxacaBlinder two_fold | 2.08371013032259 | 2.08371013032261 | relative 1e-09 | pass |
 
 Note: R has the decomposition only in the oaxaca package, which simplydata does not use.
 
@@ -59244,7 +59244,7 @@ Note: R forecast::dm.test() is the parent (owner's judgement J3); statsmodels di
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | intercept | R | 122.802083333333 | 122.802083333333 | relative 1e-08 | pass |
-| edf | R | 5.57625343766721 | 5.57625343766721 | relative 1e-08 | pass |
+| edf | R | 5.57625343766722 | 5.57625343766722 | relative 1e-08 | pass |
 | F | R | 16.8362984992502 | 16.8362984992502 | relative 1e-08 | pass |
 
 Note: mgcv documents knots = list(x = c(0.5, 12.5)) for months 1 to 12; the word sets those ends itself.
@@ -59282,11 +59282,11 @@ Note: R NADA::ros() gives the same values (tests/test_statsmodels_batch1.py, whe
 |---|---|---|---|---|---|
 | Durbin-Watson | statsmodels.stats.diagnostic | 0.618361900792021 | 0.618361900792021 | relative 1e-09 | pass |
 | Breusch-Godfrey | statsmodels.stats.diagnostic | 138.212093479924 | 138.212093479924 | relative 1e-09 | pass |
-| Breusch-Godfrey p | statsmodels.stats.diagnostic | 1.37445362923608e-23 | 1.37445362923608e-23 | relative 1e-09 | pass |
+| Breusch-Godfrey p | statsmodels.stats.diagnostic | 1.37445362923606e-23 | 1.37445362923606e-23 | relative 1e-09 | pass |
 | Goldfeld-Quandt | statsmodels.stats.diagnostic | 0.604488994710956 | 0.604488994710956 | relative 1e-09 | pass |
 | Durbin-Watson | R | 0.618361900792021 | 0.618361900792022 | relative 1e-09 | pass |
 | Breusch-Godfrey | R | 138.212093479924 | 138.212093479924 | relative 1e-09 | pass |
-| Breusch-Godfrey p | R | 1.37445362923608e-23 | 1.37445362923603e-23 | relative 1e-09 | pass |
+| Breusch-Godfrey p | R | 1.37445362923606e-23 | 1.37445362923603e-23 | relative 1e-09 | pass |
 | Goldfeld-Quandt | R | 0.604488994710956 | 0.604488994710957 | relative 1e-09 | pass |
 
 Note: The rows come in month order; R gets them in the same order. (With the 0/1 law column the first half of the rows has no law months, so Goldfeld-Quandt's first regression would have a column of zeros; front-seat casualties are used instead.)
@@ -59297,12 +59297,12 @@ Note: The rows come in month order; R gets them in the same order. (With the 0/1
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Rainbow | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | 8.77700522226761 | 8.77700522226761 | relative 1e-09 | pass |
+| Rainbow | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | 8.77700522226763 | 8.77700522226762 | relative 1e-09 | pass |
 | Goldfeld-Quandt p | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | 0.919870246089155 | 0.919870246089155 | relative 1e-09 | pass |
-| Harvey-Collier | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | -1.2114853712062 | -1.21148537120817 | relative 1e-09 | pass |
-| Rainbow | R | 8.77700522226761 | 8.79585148896919 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
+| Harvey-Collier | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | -1.21148537121859 | -1.21148537121745 | relative 1e-09 | pass |
+| Rainbow | R | 8.77700522226763 | 8.79585148896917 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
 | Goldfeld-Quandt p | R | 0.919870246089155 | 0.931364285350364 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
-| Harvey-Collier | R | -1.2114853712062 | 1.21247026522813 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
+| Harvey-Collier | R | -1.21148537121859 | 1.21247026507803 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
 
 Note: The three explained differences are statsmodels' own settings; the word keeps statsmodels' numbers.
 
@@ -59325,7 +59325,7 @@ Note: The three explained differences are statsmodels' own settings; the word ke
 |---|---|---|---|---|---|
 | standard error (intercept) | statsmodels cov_cluster_2groups | 5.39005560188823 | 5.39005560188828 | relative 1e-09 | pass |
 | standard error (Days) | statsmodels cov_cluster_2groups | 1.04150478813199 | 1.04150478813199 | relative 1e-09 | pass |
-| standard error (intercept) | R | 5.39005560188823 | 5.39005560188835 | relative 1e-09 | pass |
+| standard error (intercept) | R | 5.39005560188823 | 5.39005560188836 | relative 1e-09 | pass |
 | standard error (Days) | R | 1.04150478813199 | 1.04150478813201 | relative 1e-09 | pass |
 
 ### `table.explain robust_errors=["a", "in time order"]`
@@ -59346,13 +59346,13 @@ Note: R sandwich has no estimator with the same weights (vcovPL is the Driscoll-
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | t (hp adds to wt) | statsmodels compare_j | 3.51871191020877 | 3.51871191020877 | relative 1e-09 | pass |
-| p (hp adds to wt) | statsmodels compare_j | 0.00145122853156948 | 0.00145122853156948 | relative 1e-09 | pass |
-| t (wt adds to hp) | statsmodels compare_j | 6.12869521981023 | 6.12869521981023 | relative 1e-09 | pass |
-| p (wt adds to hp) | statsmodels compare_j | 1.11964713620061e-06 | 1.11964713620061e-06 | relative 1e-09 | pass |
+| p (hp adds to wt) | statsmodels compare_j | 0.00145122853156946 | 0.00145122853156946 | relative 1e-09 | pass |
+| t (wt adds to hp) | statsmodels compare_j | 6.12869521981006 | 6.12869521981006 | relative 1e-09 | pass |
+| p (wt adds to hp) | statsmodels compare_j | 1.11964713620113e-06 | 1.11964713620113e-06 | relative 1e-09 | pass |
 | t (hp adds to wt) | R | 3.51871191020877 | 3.51871191020878 | relative 1e-08 | pass |
-| p (hp adds to wt) | R | 0.00145122853156948 | 0.00145122853156942 | relative 1e-08 | pass |
-| t (wt adds to hp) | R | 6.12869521981023 | 6.12869521981042 | relative 1e-08 | pass |
-| p (wt adds to hp) | R | 1.11964713620061e-06 | 1.11964713620003e-06 | relative 1e-08 | pass |
+| p (hp adds to wt) | R | 0.00145122853156946 | 0.00145122853156942 | relative 1e-08 | pass |
+| t (wt adds to hp) | R | 6.12869521981006 | 6.12869521981041 | relative 1e-08 | pass |
+| p (wt adds to hp) | R | 1.11964713620113e-06 | 1.11964713620004e-06 | relative 1e-08 | pass |
 
 ### `table.compare_models test_method="cox"`
 
@@ -59361,12 +59361,12 @@ Note: R sandwich has no estimator with the same weights (vcovPL is the Driscoll-
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | Cox z (wt right) | statsmodels compare_cox and compare_encompassing | -4.69306250817675 | -4.69306250817675 | relative 1e-09 | pass |
-| Cox z (hp right) | statsmodels compare_cox and compare_encompassing | -9.42778920771636 | -9.42778920771636 | relative 1e-09 | pass |
-| combined F (wt) | statsmodels compare_cox and compare_encompassing | 12.3813335070451 | 12.3813335070451 | relative 1e-09 | pass |
+| Cox z (hp right) | statsmodels compare_cox and compare_encompassing | -9.42778920771637 | -9.42778920771637 | relative 1e-09 | pass |
+| combined F (wt) | statsmodels compare_cox and compare_encompassing | 12.3813335070452 | 12.3813335070452 | relative 1e-09 | pass |
 | combined F (hp) | statsmodels compare_cox and compare_encompassing | 37.5609050973271 | 37.5609050973271 | relative 1e-09 | pass |
 | Cox z (wt right) | R | -4.69306250817675 | -4.69306250817675 | relative 1e-08 | pass |
-| Cox z (hp right) | R | -9.42778920771636 | -9.42778920771635 | relative 1e-08 | pass |
-| combined F (wt) | R | 12.3813335070451 | 12.3813335070451 | relative 1e-08 | pass |
+| Cox z (hp right) | R | -9.42778920771637 | -9.42778920771635 | relative 1e-08 | pass |
+| combined F (wt) | R | 12.3813335070452 | 12.3813335070451 | relative 1e-08 | pass |
 | combined F (hp) | R | 37.5609050973271 | 37.560905097327 | relative 1e-08 | pass |
 
 ### `table.forecast trend="automatic", season="automatic"`
@@ -59413,7 +59413,7 @@ Note: R forecast::Arima is the parent (J6). statsmodels SARIMAX(exog=) fits the 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | front 1 | statsmodels VAR | 743.354839255377 | 743.354839255377 | relative 1e-09 | pass |
-| front 12 | statsmodels VAR | 816.455615248659 | 816.455615248659 | relative 1e-09 | pass |
+| front 12 | statsmodels VAR | 816.45561524866 | 816.45561524866 | relative 1e-09 | pass |
 | rear 1 | statsmodels VAR | 467.819543023363 | 467.819543023363 | relative 1e-09 | pass |
 | rear 12 high | statsmodels VAR | 573.487670233573 | 573.487670233573 | relative 1e-09 | pass |
 
@@ -59427,12 +59427,12 @@ Note: simplydata does not use R vars; statsmodels is the parent.
 |---|---|---|---|---|---|
 | F (rear helps front) | statsmodels grangercausalitytests | 0.993847661703963 | 0.993847661703963 | relative 1e-09 | pass |
 | p (rear helps front) | statsmodels grangercausalitytests | 0.372117170008817 | 0.372117170008817 | relative 1e-09 | pass |
-| F (front helps rear) | statsmodels grangercausalitytests | 1.12990054527093 | 1.12990054527093 | relative 1e-09 | pass |
-| p (front helps rear) | statsmodels grangercausalitytests | 0.325284438016348 | 0.325284438016348 | relative 1e-09 | pass |
+| F (front helps rear) | statsmodels grangercausalitytests | 1.12990054527092 | 1.12990054527092 | relative 1e-09 | pass |
+| p (front helps rear) | statsmodels grangercausalitytests | 0.325284438016352 | 0.325284438016352 | relative 1e-09 | pass |
 | F (rear helps front) | R | 0.993847661703963 | 0.993847661704025 | relative 1e-09 | pass |
 | p (rear helps front) | R | 0.372117170008817 | 0.372117170008794 | relative 1e-09 | pass |
-| F (front helps rear) | R | 1.12990054527093 | 1.12990054527095 | relative 1e-09 | pass |
-| p (front helps rear) | R | 0.325284438016348 | 0.325284438016342 | relative 1e-09 | pass |
+| F (front helps rear) | R | 1.12990054527092 | 1.12990054527095 | relative 1e-09 | pass |
+| p (front helps rear) | R | 0.325284438016352 | 0.325284438016342 | relative 1e-09 | pass |
 
 ### `table.check_steady_over_time test_method="one break"`
 
@@ -59440,10 +59440,10 @@ Note: simplydata does not use R vars; statsmodels is the parent.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| statistic | statsmodels zivot_andrews | -3.22649760004365 | -3.22649760004365 | relative 1e-09 | pass |
-| p-value | statsmodels zivot_andrews | 0.828644680831716 | 0.828644680831716 | relative 1e-09 | pass |
+| statistic | statsmodels zivot_andrews | -3.22649760004369 | -3.22649760004369 | relative 1e-09 | pass |
+| p-value | statsmodels zivot_andrews | 0.828644680831698 | 0.828644680831698 | relative 1e-09 | pass |
 | rows back | statsmodels zivot_andrews | 13 | 13 | relative 1e-09 | pass |
-| statistic | R | -3.22649760004365 | -3.45110953484648 | relative 1e-09 | explained difference – statsmodels zivot_andrews searches for the break only in the middle 70 % of the readings (trim=0.15, as Zivot and Andrews 1992), R urca::ur.za at every reading; here R's smallest t-statistic lies at month 168, outside that middle part. Over the same middle part R's t-statistics give statsmodels' number. simplydata gives statsmodels' number, its parent's. |
+| statistic | R | -3.22649760004369 | -3.45110953484649 | relative 1e-09 | explained difference – statsmodels zivot_andrews searches for the break only in the middle 70 % of the readings (trim=0.15, as Zivot and Andrews 1992), R urca::ur.za at every reading; here R's smallest t-statistic lies at month 168, outside that middle part. Over the same middle part R's t-statistics give statsmodels' number. simplydata gives statsmodels' number, its parent's. |
 
 Note: R urca::ur.za takes the rows back as given (lag = 13, the number statsmodels chose by AIC). Its p-value is not reported by urca.
 
@@ -59455,8 +59455,8 @@ Note: R urca::ur.za takes the rows back as given (lag = 13, the number statsmode
 |---|---|---|---|---|---|
 | range statistic | statsmodels range_unit_root_test and leybourne | 0.793856620135735 | 0.793856620135735 | relative 1e-09 | pass |
 | range p-value | statsmodels range_unit_root_test and leybourne | 0.01 | 0.01 | relative 1e-09 | pass |
-| Leybourne statistic | statsmodels range_unit_root_test and leybourne | 0.757962090424636 | 0.757962090424636 | relative 1e-09 | pass |
-| Leybourne p-value | statsmodels range_unit_root_test and leybourne | 0.00934935689230657 | 0.00934935689230657 | relative 1e-09 | pass |
+| Leybourne statistic | statsmodels range_unit_root_test and leybourne | 0.757962090424634 | 0.757962090424634 | relative 1e-09 | pass |
+| Leybourne p-value | statsmodels range_unit_root_test and leybourne | 0.00934935689230668 | 0.00934935689230668 | relative 1e-09 | pass |
 
 Note: Neither test is in an R package simplydata uses; statsmodels is the parent.
 
@@ -59466,10 +59466,10 @@ Note: Neither test is in an R package simplydata uses; statsmodels is the parent
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| drivers.L1 | statsmodels ARDL | 0.770991015875621 | 0.770991015875621 | relative 1e-09 | pass |
+| drivers.L1 | statsmodels ARDL | 0.77099101587562 | 0.77099101587562 | relative 1e-09 | pass |
 | front.L0 | statsmodels ARDL | 1.37576687903894 | 1.37576687903894 | relative 1e-09 | pass |
 | front.L2 standard error | statsmodels ARDL | 0.143766831551603 | 0.143766831551603 | relative 1e-09 | pass |
-| drivers.L1 | R | 0.770991015875621 | 0.77099101587562 | relative 1e-09 | pass |
+| drivers.L1 | R | 0.77099101587562 | 0.77099101587562 | relative 1e-09 | pass |
 | front.L0 | R | 1.37576687903894 | 1.37576687903894 | relative 1e-09 | pass |
 | front.L2 standard error | R | 0.143766831551603 | 0.143766831551603 | relative 1e-09 | pass |
 
@@ -59504,10 +59504,10 @@ Note: R has no ARDL package simplydata uses; lm() on the lagged columns is the s
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| slope 12 | statsmodels RecursiveLS | 1.51245339035051 | 1.51245339035051 | relative 1e-08 | pass |
-| slope 192 | statsmodels RecursiveLS | 1.33709984702047 | 1.33709984702047 | relative 1e-08 | pass |
-| slope 12 | R | 1.51245339035051 | 1.51245338946572 | relative 1e-08 | pass |
-| slope 192 | R | 1.33709984702047 | 1.33709984702103 | relative 1e-08 | pass |
+| slope 12 | statsmodels RecursiveLS | 1.51245339035066 | 1.51245339035066 | relative 1e-08 | pass |
+| slope 192 | statsmodels RecursiveLS | 1.33709984702049 | 1.33709984702049 | relative 1e-08 | pass |
+| slope 12 | R | 1.51245339035066 | 1.51245338946572 | relative 1e-08 | pass |
+| slope 192 | R | 1.33709984702049 | 1.33709984702103 | relative 1e-08 | pass |
 
 Note: Recursive least squares gives, at each row, the least-squares slope of the rows so far.
 
@@ -59517,10 +59517,10 @@ Note: Recursive least squares gives, at each row, the least-squares slope of the
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| treat | statsmodels GLM Tweedie | -0.0696021016952196 | -0.0696021016952195 | relative 1e-09 | pass |
-| educ | statsmodels GLM Tweedie | 0.0717103198334737 | 0.0717103198334731 | relative 1e-09 | pass |
-| treat SE | statsmodels GLM Tweedie | 0.0957123058280293 | 0.095712305828029 | relative 1e-09 | pass |
-| educ p | statsmodels GLM Tweedie | 2.21721398826646e-05 | 2.21721398826679e-05 | relative 1e-09 | pass |
+| treat | statsmodels GLM Tweedie | -0.069602101695219 | -0.0696021016952249 | relative 1e-09 | pass |
+| educ | statsmodels GLM Tweedie | 0.0717103198334738 | 0.0717103198334734 | relative 1e-09 | pass |
+| treat SE | statsmodels GLM Tweedie | 0.0957123058280288 | 0.0957123058280288 | relative 1e-09 | pass |
+| educ p | statsmodels GLM Tweedie | 2.21721398826621e-05 | 2.21721398826652e-05 | relative 1e-09 | pass |
 
 Note: R statmod::tweedie is not an R package simplydata uses; its check (the same estimates to 6 digits) stays in tests/test_statsmodels_batch4.py, where it is installed.
 
@@ -59534,7 +59534,7 @@ Note: R statmod::tweedie is not an R package simplydata uses; its check (the sam
 | wt SE | statsmodels GLM InverseGaussian | 0.0252855171960863 | 0.0252855171960863 | relative 1e-09 | pass |
 | AIC | statsmodels GLM InverseGaussian | 160 | 160 | relative 1e-09 | pass |
 | wt | R | -0.256335497585978 | -0.256335496667306 | relative 1e-07 | pass |
-| wt SE | R | 0.0252855171960863 | 0.0252855171781601 | relative 1e-07 | pass |
+| wt SE | R | 0.0252855171960863 | 0.0252855171781602 | relative 1e-07 | pass |
 | AIC | R | 160 | 160 | relative 1e-07 | pass |
 
 Note: The printout gives AIC to 3 significant figures (rounded here on both sides); AIC as R logLik(), the dispersion taken as deviance / n and counted as one more value.
@@ -59546,10 +59546,10 @@ Note: The printout gives AIC to 3 significant figures (rounded here on both side
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | lwt | statsmodels GLM Binomial(Cauchy) | -0.0141091283219357 | -0.0141091283219357 | relative 1e-09 | pass |
-| smoke | statsmodels GLM Binomial(Cauchy) | 0.553616478527591 | 0.553616478527591 | relative 1e-09 | pass |
+| smoke | statsmodels GLM Binomial(Cauchy) | 0.55361647852759 | 0.55361647852759 | relative 1e-09 | pass |
 | smoke SE | statsmodels GLM Binomial(Cauchy) | 0.314850531881517 | 0.314850531881517 | relative 1e-09 | pass |
 | lwt | R | -0.0141091283219357 | -0.0141091362459215 | relative 1e-06 | pass |
-| smoke | R | 0.553616478527591 | 0.553616263035608 | relative 1e-06 | pass |
+| smoke | R | 0.55361647852759 | 0.553616263035608 | relative 1e-06 | pass |
 | smoke SE | R | 0.314850531881517 | 0.314850524514366 | relative 1e-06 | pass |
 
 ### `table.explain link="log-log"`
@@ -59558,10 +59558,10 @@ Note: The printout gives AIC to 3 significant figures (rounded here on both side
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| lwt | statsmodels GLM Binomial(LogLog) | -0.00757832782471416 | -0.00757832782471416 | relative 1e-09 | pass |
+| lwt | statsmodels GLM Binomial(LogLog) | -0.00757832782471417 | -0.00757832782471417 | relative 1e-09 | pass |
 | smoke | statsmodels GLM Binomial(LogLog) | 0.431832130082572 | 0.431832130082572 | relative 1e-09 | pass |
 | smoke SE | statsmodels GLM Binomial(LogLog) | 0.196953425356705 | 0.196953425356705 | relative 1e-09 | pass |
-| lwt | R | -0.00757832782471416 | -0.00757832738404976 | relative 1e-06 | pass |
+| lwt | R | -0.00757832782471417 | -0.00757832738404976 | relative 1e-06 | pass |
 | smoke | R | 0.431832130082572 | 0.431832203502716 | relative 1e-06 | pass |
 | smoke SE | R | 0.196953425356705 | 0.196953439864458 | relative 1e-06 | pass |
 
@@ -59584,8 +59584,8 @@ Note: R VGAM is not an R package simplydata uses; its check (the same estimates 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| chronic | statsmodels NegativeBinomialP(p=1) | 0.173833514060041 | 0.173833514060041 | relative 1e-08 | pass |
-| chronic SE | statsmodels NegativeBinomialP(p=1) | 0.00889355013209529 | 0.00889355013209527 | relative 1e-08 | pass |
+| chronic | statsmodels NegativeBinomialP(p=1) | 0.173833514060042 | 0.173833514060041 | relative 1e-08 | pass |
+| chronic SE | statsmodels NegativeBinomialP(p=1) | 0.00889355013209529 | 0.00889355013209526 | relative 1e-08 | pass |
 
 Note: No R check: the R packages with NB1 (glmmTMB, countreg) are not ones simplydata uses.
 
@@ -59596,7 +59596,7 @@ Note: No R check: the R packages with NB1 (glmmTMB, countreg) are not ones simpl
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | chronic | statsmodels TruncatedLFPoisson | 0.123217625930977 | 0.123217625930977 | relative 1e-08 | pass |
-| chronic SE | statsmodels TruncatedLFPoisson | 0.00439149489683413 | 0.00439149489683413 | relative 1e-08 | pass |
+| chronic SE | statsmodels TruncatedLFPoisson | 0.00439149515484235 | 0.00439149515484235 | relative 1e-08 | pass |
 
 Note: R VGAM is not an R package simplydata uses; its check (VGAM pospoisson, the same estimates and standard errors) stays in tests/test_statsmodels_batch4.py, where it is installed.
 
@@ -59607,7 +59607,7 @@ Note: R VGAM is not an R package simplydata uses; its check (VGAM pospoisson, th
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | chronic | statsmodels TruncatedLFNegativeBinomialP | 0.148619393535453 | 0.148619393535453 | relative 1e-08 | pass |
-| hospital | statsmodels TruncatedLFNegativeBinomialP | 0.235490577959549 | 0.235490577959549 | relative 1e-08 | pass |
+| hospital | statsmodels TruncatedLFNegativeBinomialP | 0.235490577959548 | 0.235490577959548 | relative 1e-08 | pass |
 
 Note: R VGAM is not an R package simplydata uses; its check (VGAM posnegbinomial, the same estimates) stays in tests/test_statsmodels_batch4.py, where it is installed.
 
@@ -59618,7 +59618,7 @@ Note: R VGAM is not an R package simplydata uses; its check (VGAM posnegbinomial
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | chronic | statsmodels ZeroInflatedGeneralizedPoisson(p=1) | 0.149019378755894 | 0.149019378755894 | relative 1e-08 | pass |
-| chronic (extra zeros) | statsmodels ZeroInflatedGeneralizedPoisson(p=1) | -0.587804686744782 | -0.58780468674478 | relative 1e-08 | pass |
+| chronic (extra zeros) | statsmodels ZeroInflatedGeneralizedPoisson(p=1) | -0.587804686744781 | -0.587804686744781 | relative 1e-08 | pass |
 
 Note: No R check: pscl's zeroinfl has no generalised Poisson count part.
 
@@ -59628,12 +59628,12 @@ Note: No R check: pscl's zeroinfl has no generalised Poisson count part.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| law | statsmodels ConditionalPoisson | -0.134219370132347 | -0.134219370132347 | relative 1e-09 | pass |
+| law | statsmodels ConditionalPoisson | -0.134219370132343 | -0.134219370132343 | relative 1e-09 | pass |
 | front | statsmodels ConditionalPoisson | 0.00107794235260702 | 0.00107794235260702 | relative 1e-09 | pass |
-| front SE | statsmodels ConditionalPoisson | 6.12922387417823e-05 | 6.12922387417823e-05 | relative 1e-09 | pass |
-| law | R | -0.134219370132347 | -0.134219370132345 | relative 1e-06 | pass |
+| front SE | statsmodels ConditionalPoisson | 6.12922388651511e-05 | 6.12922388651511e-05 | relative 1e-09 | pass |
+| law | R | -0.134219370132343 | -0.134219370132346 | relative 1e-06 | pass |
 | front | R | 0.00107794235260702 | 0.00107794235260702 | relative 1e-06 | pass |
-| front SE | R | 6.12922387417823e-05 | 6.12922391126233e-05 | relative 1e-06 | pass |
+| front SE | R | 6.12922388651511e-05 | 6.12922391126233e-05 | relative 1e-06 | pass |
 
 Note: For Poisson counts the conditional likelihood gives the same effects and standard errors as a Poisson model with one level per set.
 
@@ -59666,9 +59666,9 @@ Note: R rrcov::CovMMest is not an R package simplydata uses.
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| wt | statsmodels RLMDetSMM | -3.82854921717022 | -3.82854921717021 | relative 1e-09 | pass |
-| hp | statsmodels RLMDetSMM | -0.0294518168460092 | -0.0294518168460088 | relative 1e-09 | pass |
-| wt SE | statsmodels RLMDetSMM | 0.613576496790062 | 0.613576496790066 | relative 1e-09 | pass |
+| wt | statsmodels RLMDetSMM | -3.82854921717021 | -3.82854921717024 | relative 1e-09 | pass |
+| hp | statsmodels RLMDetSMM | -0.0294518168460066 | -0.0294518168460074 | relative 1e-09 | pass |
+| wt SE | statsmodels RLMDetSMM | 0.613576496790079 | 0.613576496790075 | relative 1e-09 | pass |
 
 Note: R robustbase::lmrob() starts from random subsets, statsmodels from deterministic ones (the effects agree to about 3 digits); R robustbase is not an R package simplydata uses; its check stays in tests/test_statsmodels_batch5.py, where it is installed.
 
@@ -59678,8 +59678,8 @@ Note: R robustbase::lmrob() starts from random subsets, statsmodels from determi
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| air flow | statsmodels RLMDetS | 0.744230990281573 | 0.744230990281572 | relative 1e-09 | pass |
-| water temperature | statsmodels RLMDetS | 0.36065643850562 | 0.360656438505623 | relative 1e-09 | pass |
+| air flow | statsmodels RLMDetS | 0.744230990281573 | 0.744230990281573 | relative 1e-09 | pass |
+| water temperature | statsmodels RLMDetS | 0.360656438505621 | 0.360656438505621 | relative 1e-09 | pass |
 
 Note: The subset size h is the one statsmodels RLMDetSMM uses by default, max(n // 2 + 1, columns + 1). R robustbase is not an R package simplydata uses; its check stays in tests/test_statsmodels_batch5.py, where it is installed.
 
@@ -59733,7 +59733,7 @@ Note: Chen's gamma kernel has no R function in an R package simplydata uses.
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | first year | statsmodels KernelReg | 580.38 | 580.38 | relative 1e-08 | pass |
-| year 50 | statsmodels KernelReg | 577.789960854546 | 577.789960854546 | relative 1e-08 | pass |
+| year 50 | statsmodels KernelReg | 577.789931172948 | 577.789931172948 | relative 1e-08 | pass |
 | last year | statsmodels KernelReg | 579.96 | 579.96 | relative 1e-08 | pass |
 
 Note: Local linear with the bandwidth by least-squares cross-validation (statsmodels' defaults); the cross-validation search stops at its own tolerance. R np::npreg is not an R package simplydata uses.
@@ -59919,7 +59919,7 @@ Note: R pwr's root search stops at about 6 digits.
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | lwt | statsmodels GLM(cov_type="HC0") | -0.0175045848053068 | -0.0175045848053068 | relative 1e-07 | pass |
-| lwt SE | statsmodels GLM(cov_type="HC0") | 0.00920057948890361 | 0.00920057948890361 | relative 1e-07 | pass |
+| lwt SE | statsmodels GLM(cov_type="HC0") | 0.00920057948890273 | 0.00920057948890273 | relative 1e-07 | pass |
 
 Note: statsmodels builds the sandwich on the observed Hessian, R sandwich::vcovHC on the expected information, so for the cauchit link the two differ a little; R's meat between statsmodels' bread is checked in tests/test_statsmodels_batch6.py.
 
@@ -59941,7 +59941,7 @@ Note: R geepack::geeglm(corstr = "unstructured") scales every pair of ages by on
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | statsmodels GEE(cov_struct=Stationary(max_lag=2, grid=True)) | -0.110701623197042 | -0.110701623197042 | relative 1e-09 | pass |
+| age | statsmodels GEE(cov_struct=Stationary(max_lag=2, grid=True)) | -0.110701623197043 | -0.110701623197043 | relative 1e-09 | pass |
 | smoke | statsmodels GEE(cov_struct=Stationary(max_lag=2, grid=True)) | 0.227977483863687 | 0.227977483863687 | relative 1e-09 | pass |
 | smoke SE | statsmodels GEE(cov_struct=Stationary(max_lag=2, grid=True)) | 0.183198500995403 | 0.183198500995403 | relative 1e-09 | pass |
 
@@ -59957,7 +59957,7 @@ Note: No R package simplydata uses has a correlation for each gap up to a longes
 | nitro SE | statsmodels GEE(cov_struct=Nested()).summary() | 5.5086912249958 | 5.5086912249958 | relative 1e-09 | pass |
 | between blocks | statsmodels GEE(cov_struct=Nested()).summary() | 166.325617283951 | 166.325617283951 | relative 1e-09 | pass |
 | between plots | statsmodels GEE(cov_struct=Nested()).summary() | 121.869907407407 | 121.869907407407 | relative 1e-09 | pass |
-| within | statsmodels GEE(cov_struct=Nested()).summary() | 175.369395943562 | 175.369395943562 | relative 1e-09 | pass |
+| within | statsmodels GEE(cov_struct=Nested()).summary() | 175.369395943563 | 175.369395943563 | relative 1e-09 | pass |
 
 Note: No R package simplydata uses has GEE with groups inside groups (R geepack has no nested structure). The mixed model (lme4 lmer(yield ~ nitro + (1 \| block/variety))) estimates the same parts by REML; GEE's are moment estimates from the Pearson residuals.
 
@@ -59969,7 +59969,7 @@ Note: No R package simplydata uses has GEE with groups inside groups (R geepack 
 |---|---|---|---|---|---|
 | trt | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | -1.1664027225234 | -1.1664027225234 | relative 1e-09 | pass |
 | day | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | -0.200131513629107 | -0.200131513629107 | relative 1e-09 | pass |
-| trt SE | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | 0.339176909095193 | 0.339176909095193 | relative 1e-09 | pass |
+| trt SE | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | 0.339176909095191 | 0.339176909095191 | relative 1e-09 | pass |
 | cut-point poor \| fair | statsmodels OrdinalGEE(cov_struct=GlobalOddsRatio("ordinal")) | -3.58122972591884 | -3.58122972591884 | relative 1e-09 | pass |
 
 Note: statsmodels gives the cut-points as intercepts of the chance of a higher group, with the other sign (R polr's zeta). No R package simplydata uses has the global odds ratio of statsmodels (R geepack has ordgee, Heagerty and Zeger's other estimating equations, whose estimates differ).
@@ -59985,9 +59985,9 @@ Note: statsmodels gives the cut-points as intercepts of the chance of a higher g
 | cut-point poor \| fair | statsmodels OrdinalGEE(cov_struct=OrdinalIndependence()) | -3.57882604808215 | -3.57882604808215 | relative 1e-09 | pass |
 | cut-point fair \| good | statsmodels OrdinalGEE(cov_struct=OrdinalIndependence()) | -0.810739097092594 | -0.810739097092594 | relative 1e-09 | pass |
 | trt | R | -1.16452078936328 | -1.16452078562888 | relative 1e-06 | pass |
-| day | R | -0.199943879830405 | -0.19994388061113 | relative 1e-06 | pass |
+| day | R | -0.199943879830405 | -0.199943880611131 | relative 1e-06 | pass |
 | cut-point poor \| fair | R | -3.57882604808215 | -3.57882605124274 | relative 1e-06 | pass |
-| cut-point fair \| good | R | -0.810739097092594 | -0.810739109834 | relative 1e-06 | pass |
+| cut-point fair \| good | R | -0.810739097092594 | -0.810739109833999 | relative 1e-06 | pass |
 
 Note: With independence the estimating equations are polr's score equations, so the estimates are R MASS::polr's (to the 1e-6 its optimiser reaches). The robust standard errors differ from R sandwich::vcovCL(polr) only by the bread (statsmodels the expected information, sandwich polr's observed Hessian), shown in tests/test_statsmodels_batch7.py.
 
@@ -60010,8 +60010,8 @@ Note: explain()'s GEE with within_groups="alike" (exchangeable), as the follow-u
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| statistic | statsmodels GEE.compare_score_test() | 2.0953058970375 | 2.0953058970375 | relative 1e-09 | pass |
-| p-value | statsmodels GEE.compare_score_test() | 0.147752136921629 | 0.147752136921629 | relative 1e-09 | pass |
+| statistic | statsmodels GEE.compare_score_test() | 2.09530589703751 | 2.09530589703751 | relative 1e-09 | pass |
+| p-value | statsmodels GEE.compare_score_test() | 0.147752136921628 | 0.147752136921628 | relative 1e-09 | pass |
 
 Note: GEE has no likelihood, so there is no likelihood-ratio test, AIC or BIC; R geepack's anova.geeglm gives a Wald test instead of the score test.
 
