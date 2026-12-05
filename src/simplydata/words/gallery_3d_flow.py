@@ -1133,6 +1133,8 @@ def draw_polar_more(ctx, table, n, fixed, degrees, full_turn, compass, transpare
         ax.legend(title=n["colour"], loc="upper left", bbox_to_anchor=(1.05, 1))
     to_radians = None if names else (2 * np.pi / full_turn if full_turn is not None else
                                      np.pi / 180 if degrees else 1.0)
+    if to_radians is not None:  # put_ticks_x, set_range_x and get_scales_drawn read angles in this turn
+        ax.simplydata_to_radians = to_radians
     ch._remember(ctx, "polar", table, {"x": n["angle"], "y": n["distance"], "colour": n["colour"]},
                  to_radians=to_radians, spokes=spokes)
 

@@ -5947,7 +5947,7 @@ One row per chart and scale, read back from what matplotlib drew:\\{}
 \codeline{name}\enspace the axis name (or the colour bar's)\\{}
 \codeline{low, high}\enspace the ends of the range shown (dates on a date axis)\\{}
 \codeline{kind}\enspace \code{\textquotedbl{}numbers\textquotedbl{}}, \code{\textquotedbl{}log\textquotedbl{}}, \code{\textquotedbl{}dates\textquotedbl{}}, \code{\textquotedbl{}groups\textquotedbl{}}, \code{\textquotedbl{}log through zero\textquotedbl{}}, \code{\textquotedbl{}steps\textquotedbl{}} (a colour scale cut\\{}
-into steps) ...\\{}
+into steps), \code{\textquotedbl{}angle\textquotedbl{}} (the angles of a round chart, in its own turn: degrees, or the turn of \code{draw\_\allowbreak{}polar(full\_\allowbreak{}turn=)}) ...\\{}
 \codeline{flipped}\enspace True when the axis runs from high to low (\code{flip\_\allowbreak{}x}, \code{flip\_\allowbreak{}y})\\{}
 \codeline{ticks}\enspace where the ticks are, and tick words: what is written there\\{}
 shared with  the other charts with the same scale over the same range\\{}
@@ -10616,7 +10616,7 @@ for (city, rows), colour in zip(df.groupby("city", sort=False), colours):
 \wordentry{chart.set\_range\_x()}{word:set-range-x}
 From where to where the x-axis goes. \code{chart.\allowbreak{}set\_\allowbreak{}range\_\allowbreak{}x(0,\allowbreak{} 10)}
 
-Use None to fix only one end: \code{chart.\allowbreak{}set\_\allowbreak{}range\_\allowbreak{}x(0,\allowbreak{} None)} starts at 0 and lets the top choose itself.
+Use None to fix only one end: \code{chart.\allowbreak{}set\_\allowbreak{}range\_\allowbreak{}x(0,\allowbreak{} None)} starts at 0 and lets the top choose itself. On a round chart (\code{draw\_\allowbreak{}polar}) the ends are angles in the chart's own turn: \code{chart.\allowbreak{}set\_\allowbreak{}range\_\allowbreak{}x(0,\allowbreak{} 180)} shows half a circle (matplotlib \code{set\_\allowbreak{}thetalim}).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -10805,7 +10805,7 @@ Where the marks on the x-axis go. \code{chart.\allowbreak{}put\_\allowbreak{}tic
 
 \code{labels=[\textquotedbl{}Jan\textquotedbl{},\allowbreak{} \textquotedbl{}Apr\textquotedbl{},\allowbreak{} \textquotedbl{}Jul\textquotedbl{},\allowbreak{} \textquotedbl{}Oct\textquotedbl{}]} writes your own words at those places. \code{every=5} puts a tick every 5 units; for dates \code{every=\textquotedbl{}month\textquotedbl{}} (or \code{\textquotedbl{}year\textquotedbl{}}, \code{\textquotedbl{}week\textquotedbl{}}, \code{\textquotedbl{}day\textquotedbl{}}, \code{\textquotedbl{}hour\textquotedbl{}}, \code{\textquotedbl{}3 months\textquotedbl{}} ...). \code{how\_\allowbreak{}many=5} asks for about 5 ticks at round numbers; \code{whole\_\allowbreak{}numbers=True} keeps them to whole numbers, for counts. \code{labels\_\allowbreak{}between=True} writes each name in the middle between its tick and the next, such as month names centred in their month: \code{chart.\allowbreak{}put\_\allowbreak{}ticks\_\allowbreak{}x(every=\textquotedbl{}month\textquotedbl{},\allowbreak{} labels\_\allowbreak{}between=True)}. \code{where=\textquotedbl{}top\textquotedbl{}} puts the ticks and their numbers on the top side instead, \code{\textquotedbl{}both\textquotedbl{}} on both sides (\code{\textquotedbl{}bottom\textquotedbl{}} is normal); after \code{add\_\allowbreak{}second\_\allowbreak{}x}, \code{where=\textquotedbl{}top\textquotedbl{}} sets the ticks of the top scale, in its units:\\{}
 \codeline{chart.put\_ticks\_x(0, 3.1416, 6.2832, labels=[\textquotedbl{}0\textquotedbl{}, \textquotedbl{}$\pi$\textquotedbl{}, \textquotedbl{}2$\pi$\textquotedbl{}], where=\textquotedbl{}top\textquotedbl{}).}\\{}
-\code{grouped\_\allowbreak{}by=\textquotedbl{}year\textquotedbl{}} writes a second row of names under the axis for the larger groups, with long lines between them (months under their years): \code{chart.\allowbreak{}put\_\allowbreak{}ticks\_\allowbreak{}x(grouped\_\allowbreak{}by=\textquotedbl{}year\textquotedbl{})}.
+\code{grouped\_\allowbreak{}by=\textquotedbl{}year\textquotedbl{}} writes a second row of names under the axis for the larger groups, with long lines between them (months under their years): \code{chart.\allowbreak{}put\_\allowbreak{}ticks\_\allowbreak{}x(grouped\_\allowbreak{}by=\textquotedbl{}year\textquotedbl{})}. On a round chart (\code{draw\_\allowbreak{}polar}) the places are angles in the chart's own turn (degrees, or the turn of \code{full\_\allowbreak{}turn=}): \code{chart.\allowbreak{}put\_\allowbreak{}ticks\_\allowbreak{}x(0,\allowbreak{} 90,\allowbreak{} 180,\allowbreak{} 270,\allowbreak{} labels=[\textquotedbl{}N\textquotedbl{},\allowbreak{} \textquotedbl{}E\textquotedbl{},\allowbreak{} \textquotedbl{}S\textquotedbl{},\allowbreak{} \textquotedbl{}W\textquotedbl{}])}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
