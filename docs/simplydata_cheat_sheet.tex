@@ -63,7 +63,7 @@
 {\fontsize{24}{28}\selectfont\sffamily\bfseries\color{brand} simplydata cheat sheet\par}
 \vspace{0.2em}
 {\sffamily Every command on one set of cards: type the command, read what it does, and see which package does the
-work. 753 commands in 67 cards, version 0.2.0.\par}
+work. 760 commands in 67 cards, version 0.2.0.\par}
 \vspace{0.2em}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
@@ -82,7 +82,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}show()}}{Show the chart in a window.}{matplotlib \code{barplot()}, \code{show()}}
 
-\cmd{\code{chart.\allowbreak{}save(\textquotedbl{}marks.\allowbreak{}png\textquotedbl{})}\opts{\code{file\_\allowbreak{}name}, \code{quality=}, \code{resolution=}, \code{dpi=}, \code{see\_\allowbreak{}through=}, \code{with\_\allowbreak{}more\_\allowbreak{}pages=}}}{Save the chart.}{matplotlib \code{barplot()}, \code{savefig()}, \code{path.\allowbreak{}join()}, \code{gettempdir()}}
+\cmd{\code{chart.\allowbreak{}save(\textquotedbl{}marks.\allowbreak{}png\textquotedbl{})}\opts{\code{file\_\allowbreak{}name}, \code{quality=}, \code{resolution=}, \code{dpi=}, \code{see\_\allowbreak{}through=}, \code{with\_\allowbreak{}more\_\allowbreak{}pages=}, \code{marks\_\allowbreak{}as\_\allowbreak{}picture=}}}{Save the chart.}{matplotlib \code{barplot()}, \code{savefig()}, \code{path.\allowbreak{}join()}, \code{gettempdir()}}
 
 \cmd{\code{chart.\allowbreak{}get\_\allowbreak{}numbers\_\allowbreak{}drawn()}}{A table of the numbers the chart drew.}{matplotlib \code{scatter()}, \code{collections.\allowbreak{}get\_\allowbreak{}offsets()}, \code{DataFrame()}}
 
@@ -100,17 +100,25 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}make\_\allowbreak{}copy()}}{Give back an independent copy of the chart.}{plain Python (copy.deepcopy of the steps and settings, as matplotlib \code{copy.\allowbreak{}deepcopy(fig)}); the copy is drawn again with matplotlib and seaborn}
 
+\cmd{\code{chart.\allowbreak{}start\_\allowbreak{}again()}}{Go back to the chart as it was at the start: its table, with no steps.}{matplotlib \code{scatter()}, \code{set\_\allowbreak{}title()}, \code{cla()}}
+
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}onto(left)}\opts{\code{ax}}}{Draw the chart on a matplotlib Axes you made (the opposite of \code{as\_\allowbreak{}matplotlib}).}{matplotlib \code{scatter()}}
+
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}border\_\allowbreak{}round\_\allowbreak{}page()}\opts{\code{colour=}, \code{thickness=}}}{A line round the whole page of the chart (or of a page of charts).}{matplotlib \code{scatter()}, \code{patch.\allowbreak{}set\_\allowbreak{}edgecolor()}, \code{patch.\allowbreak{}set\_\allowbreak{}linewidth()}}
+
+\cmd{\code{chart.\allowbreak{}get\_\allowbreak{}look\_\allowbreak{}drawn()}}{A table of the look the chart drew: colours, frame, shape, spacing and each layer's look.}{matplotlib \code{scatter()}, \code{set\_\allowbreak{}facecolor()}, \code{to\_\allowbreak{}hex()}, \code{get\_\allowbreak{}facecolor()}, \code{get\_\allowbreak{}frame\_\allowbreak{}on()}, \code{get\_\allowbreak{}axisbelow()}, \code{get\_\allowbreak{}aspect()}, \code{DataFrame()}, \code{values()}}
+
 \end{cardtable}
 
 \card{Chart types}{2}
 
 \begin{cardtable}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}bars(x=\textquotedbl{}name\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{colour=}, \code{show=}, \code{error=}, \code{stacked=}, \code{sideways=}, \code{transparency=}, \code{hatched=}, \code{drawn\_\allowbreak{}as=} and 3 more}}{Bars.}{seaborn \code{barplot()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}bars(x=\textquotedbl{}name\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{colour=}, \code{show=}, \code{error=}, \code{stacked=}, \code{sideways=}, \code{transparency=}, \code{hatched=}, \code{drawn\_\allowbreak{}as=} and 5 more}}{Bars.}{seaborn \code{barplot()}}
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}lines(x=\textquotedbl{}month\textquotedbl{},\allowbreak{} y=\textquotedbl{}temperature\textquotedbl{},\allowbreak{} colour=\textquotedbl{}city\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{colour=}, \code{show=}, \code{error=}, \code{with\_\allowbreak{}dots=}, \code{dashed=}, \code{thickness=}, \code{transparency=}, \code{joined\_\allowbreak{}by=} and 8 more}}{Lines.}{seaborn \code{lineplot()}}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}dots(x=\textquotedbl{}hours\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{colour=}, \code{size=}, \code{shape=}, \code{transparency=}, \code{hollow=}, \code{show=}, \code{error=}, \code{move\_\allowbreak{}layer\_\allowbreak{}by=} and 3 more}}{Dots (a scatter chart).}{seaborn \code{scatterplot()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}dots(x=\textquotedbl{}hours\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{colour=}, \code{size=}, \code{shape=}, \code{transparency=}, \code{hollow=}, \code{show=}, \code{error=}, \code{move\_\allowbreak{}layer\_\allowbreak{}by=} and 5 more}}{Dots (a scatter chart).}{seaborn \code{scatterplot()}}
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}area(x=\textquotedbl{}year\textquotedbl{},\allowbreak{} y=\textquotedbl{}population\textquotedbl{},\allowbreak{} colour=\textquotedbl{}country\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{colour=}, \code{stacked=}, \code{transparency=}, \code{thickness=}, \code{hatched=}, \code{joined\_\allowbreak{}by=}, \code{down\_\allowbreak{}to=}, \code{pattern\_\allowbreak{}colour=}}}{A line with the space under it coloured in.}{matplotlib \code{groupby().\allowbreak{}mean()}, \code{fill\_\allowbreak{}between()}, \code{plot()}, \code{set()}}
 
@@ -122,9 +130,9 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}heatmap(x=\textquotedbl{}month\textquotedbl{},\allowbreak{} y=\textquotedbl{}city\textquotedbl{},\allowbreak{} value=\textquotedbl{}rain\textquotedbl{},\allowbreak{} with\_\allowbreak{}numbers=True)}\opts{\code{x=}, \code{y=}, \code{value=}, \code{with\_\allowbreak{}numbers=}, \code{cluster=}, \code{transparency=}, \code{z=}, \code{smoothed=}, \code{with\_\allowbreak{}true\_\allowbreak{}spacing=}, \code{only\_\allowbreak{}non\_\allowbreak{}zero=} and 4 more}}{A grid of coloured squares, one colour for each number.}{seaborn \code{pivot\_\allowbreak{}table()}, \code{str()}, \code{max()}, \code{min()}, \code{floor()}, \code{log10()}, \code{abs()}, \code{rstrip().\allowbreak{}rstrip()}, \code{heatmap()}, \code{map().\allowbreak{}to\_\allowbreak{}numpy()}, \code{tick\_\allowbreak{}params()}}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}pie(labels=\textquotedbl{}fruit\textquotedbl{},\allowbreak{} values=\textquotedbl{}count\textquotedbl{})}\opts{\code{labels=}, \code{values=}, \code{transparency=}, \code{hatched=}, \code{x=}, \code{y=}, \code{hole=}, \code{pattern\_\allowbreak{}colour=}, \code{break\_\allowbreak{}down=}, \code{by=} and 2 more}}{A circle cut into slices, one slice per group.}{matplotlib \code{groupby().\allowbreak{}sum()}, \code{pie()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}pie(labels=\textquotedbl{}fruit\textquotedbl{},\allowbreak{} values=\textquotedbl{}count\textquotedbl{})}\opts{\code{labels=}, \code{values=}, \code{transparency=}, \code{hatched=}, \code{x=}, \code{y=}, \code{hole=}, \code{pattern\_\allowbreak{}colour=}, \code{break\_\allowbreak{}down=}, \code{by=} and 3 more}}{A circle cut into slices, one slice per group.}{matplotlib \code{groupby().\allowbreak{}sum()}, \code{pie()}}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}polar(angle=\textquotedbl{}wind\_\allowbreak{}direction\textquotedbl{},\allowbreak{} distance=\textquotedbl{}wind\_\allowbreak{}speed\textquotedbl{},\allowbreak{} colour=\textquotedbl{}city\textquotedbl{})}\opts{\code{angle=}, \code{distance=}, \code{colour=}, \code{degrees=}, \code{transparency=}, \code{full\_\allowbreak{}turn=}, \code{drawn\_\allowbreak{}as=}}}{Dots on a round chart: how far round, and how far out.}{matplotlib \code{set\_\allowbreak{}theta\_\allowbreak{}zero\_\allowbreak{}location()}, \code{set\_\allowbreak{}theta\_\allowbreak{}direction()}, \code{zip()}, \code{groupby()}, \code{scatter()}, \code{deg2rad()}, \code{legend()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}polar(angle=\textquotedbl{}wind\_\allowbreak{}direction\textquotedbl{},\allowbreak{} distance=\textquotedbl{}wind\_\allowbreak{}speed\textquotedbl{},\allowbreak{} colour=\textquotedbl{}city\textquotedbl{})}\opts{\code{angle=}, \code{distance=}, \code{colour=}, \code{degrees=}, \code{transparency=}, \code{full\_\allowbreak{}turn=}, \code{drawn\_\allowbreak{}as=}, \code{hole=}}}{Dots on a round chart: how far round, and how far out.}{matplotlib \code{set\_\allowbreak{}theta\_\allowbreak{}zero\_\allowbreak{}location()}, \code{set\_\allowbreak{}theta\_\allowbreak{}direction()}, \code{zip()}, \code{groupby()}, \code{scatter()}, \code{deg2rad()}, \code{legend()}}
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}contour(x=\textquotedbl{}east\textquotedbl{},\allowbreak{} y=\textquotedbl{}north\textquotedbl{},\allowbreak{} z=\textquotedbl{}height\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{z=}, \code{filled=}, \code{transparency=}, \code{thickness=}, \code{value=}, \code{with\_\allowbreak{}numbers=}, \code{with\_\allowbreak{}decimals=}, \code{hatched=} and 4 more}}{A map where each colour band joins places with the same height.}{matplotlib \code{groupby().\allowbreak{}mean().\allowbreak{}unstack()}, \code{meshgrid()}, \code{contourf()}, \code{to\_\allowbreak{}numpy()}, \code{contour()}, \code{colorbar()}, \code{set()}}
 
@@ -216,19 +224,19 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \begin{cardtable}
 
-\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}title\_\allowbreak{}on\_\allowbreak{}top(\textquotedbl{}My class marks\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}}}{A title above the chart.}{matplotlib \code{barplot()}, \code{set\_\allowbreak{}title()}}
+\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}title\_\allowbreak{}on\_\allowbreak{}top(\textquotedbl{}My class marks\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}, \code{bold=}, \code{italic=}, \code{edge\_\allowbreak{}colour=}}}{A title above the chart.}{matplotlib \code{barplot()}, \code{set\_\allowbreak{}title()}}
 
-\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}small\_\allowbreak{}title\_\allowbreak{}under\_\allowbreak{}title(\textquotedbl{}Class 2A,\allowbreak{} 2026\textquotedbl{})}\opts{\code{text}}}{A smaller line of text under the title (a subtitle).}{matplotlib}
+\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}small\_\allowbreak{}title\_\allowbreak{}under\_\allowbreak{}title(\textquotedbl{}Class 2A,\allowbreak{} 2026\textquotedbl{})}\opts{\code{text}, \code{bold=}, \code{italic=}, \code{edge\_\allowbreak{}colour=}}}{A smaller line of text under the title (a subtitle).}{matplotlib}
 
 \cmd{\code{chart.\allowbreak{}hide\_\allowbreak{}title()}}{No title above the chart, also one a \code{draw\_\allowbreak{}} word wrote by itself.}{matplotlib}
 
-\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}caption\_\allowbreak{}at\_\allowbreak{}bottom(\textquotedbl{}Data from 2026\textquotedbl{})}\opts{\code{text}}}{A small line of text under the whole chart.}{matplotlib \code{barplot()}, \code{annotate()}}
+\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}caption\_\allowbreak{}at\_\allowbreak{}bottom(\textquotedbl{}Data from 2026\textquotedbl{})}\opts{\code{text}, \code{bold=}, \code{italic=}, \code{edge\_\allowbreak{}colour=}}}{A small line of text under the whole chart.}{matplotlib \code{barplot()}, \code{annotate()}}
 
-\cmd{\code{chart.\allowbreak{}label\_\allowbreak{}x(\textquotedbl{}Student\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}}}{The name under the x-axis.}{matplotlib \code{scatterplot()}, \code{set\_\allowbreak{}xlabel()}}
+\cmd{\code{chart.\allowbreak{}label\_\allowbreak{}x(\textquotedbl{}Student\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}, \code{bold=}, \code{italic=}, \code{edge\_\allowbreak{}colour=}}}{The name under the x-axis.}{matplotlib \code{scatterplot()}, \code{set\_\allowbreak{}xlabel()}}
 
-\cmd{\code{chart.\allowbreak{}label\_\allowbreak{}y(\textquotedbl{}Marks\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}}}{The name beside the y-axis.}{matplotlib \code{scatterplot()}, \code{set\_\allowbreak{}ylabel()}}
+\cmd{\code{chart.\allowbreak{}label\_\allowbreak{}y(\textquotedbl{}Marks\textquotedbl{})}\opts{\code{text}, \code{where=}, \code{gap=}, \code{colour=}, \code{size=}, \code{bold=}, \code{italic=}, \code{edge\_\allowbreak{}colour=}}}{The name beside the y-axis.}{matplotlib \code{scatterplot()}, \code{set\_\allowbreak{}ylabel()}}
 
-\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}note(\textquotedbl{}Biggest\textquotedbl{},\allowbreak{} x=2024,\allowbreak{} y=49)}\opts{\code{text}, \code{x=}, \code{y=}, \code{with\_\allowbreak{}arrow=}, \code{where=}, \code{with\_\allowbreak{}box=}, \code{with\_\allowbreak{}curved\_\allowbreak{}arrow=}, \code{across\_\allowbreak{}chart=}, \code{z=}}}{A note on the chart at a place x, y.}{matplotlib \code{lineplot()}, \code{annotate()}}
+\cmd{\code{chart.\allowbreak{}write\_\allowbreak{}note(\textquotedbl{}Biggest\textquotedbl{},\allowbreak{} x=2024,\allowbreak{} y=49)}\opts{\code{text}, \code{x=}, \code{y=}, \code{with\_\allowbreak{}arrow=}, \code{where=}, \code{with\_\allowbreak{}box=}, \code{with\_\allowbreak{}curved\_\allowbreak{}arrow=}, \code{across\_\allowbreak{}chart=}, \code{z=}, \code{colour=} and 3 more}}{A note on the chart at a place x, y.}{matplotlib \code{lineplot()}, \code{annotate()}}
 
 \cmd{\code{chart.\allowbreak{}write\_\allowbreak{}numbers\_\allowbreak{}on\_\allowbreak{}bars()}\opts{\code{style=}, \code{with\_\allowbreak{}decimals=}, \code{starting\_\allowbreak{}with=}, \code{ending\_\allowbreak{}with=}}}{Write the value of each bar on it.}{matplotlib \code{barplot()}, \code{bar\_\allowbreak{}label()}, \code{margins()}, \code{autoscale\_\allowbreak{}view()}}
 
@@ -348,13 +356,13 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \begin{cardtable}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}one\_\allowbreak{}chart\_\allowbreak{}for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in(\textquotedbl{}class\textquotedbl{},\allowbreak{} per\_\allowbreak{}row=3)}\opts{\code{by=}, \code{down=}, \code{across=}, \code{per\_\allowbreak{}row=}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}}}{One small chart for each group.}{matplotlib \code{figure()}, \code{zip()}, \code{groupby()}, \code{scatterplot()}, \code{set\_\allowbreak{}title()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}one\_\allowbreak{}chart\_\allowbreak{}for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in(\textquotedbl{}class\textquotedbl{},\allowbreak{} per\_\allowbreak{}row=3)}\opts{\code{by=}, \code{down=}, \code{across=}, \code{per\_\allowbreak{}row=}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}, \code{gap=}, \code{same\_\allowbreak{}z=}}}{One small chart for each group.}{matplotlib \code{figure()}, \code{zip()}, \code{groupby()}, \code{scatterplot()}, \code{set\_\allowbreak{}title()}}
 
-\cmd{\code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side(a,\allowbreak{} b)}\opts{\code{charts.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}letters=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}no\_\allowbreak{}gaps=}, \code{with\_\allowbreak{}close\_\allowbreak{}up\_\allowbreak{}lines=}}}{Charts next to each other.}{matplotlib \code{figure()}, \code{add\_\allowbreak{}subplot()}, \code{subfigures()}, \code{barplot()}, \code{set\_\allowbreak{}title()}, \code{boxplot()}, \code{get\_\allowbreak{}ylim()}, \code{set\_\allowbreak{}ylim()}, \code{min()}, \code{max()}}
+\cmd{\code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side(a,\allowbreak{} b)}\opts{\code{charts.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}letters=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}no\_\allowbreak{}gaps=}, \code{with\_\allowbreak{}close\_\allowbreak{}up\_\allowbreak{}lines=}, \code{gap=}}}{Charts next to each other.}{matplotlib \code{figure()}, \code{add\_\allowbreak{}subplot()}, \code{subfigures()}, \code{barplot()}, \code{set\_\allowbreak{}title()}, \code{boxplot()}, \code{get\_\allowbreak{}ylim()}, \code{set\_\allowbreak{}ylim()}, \code{min()}, \code{max()}}
 
-\cmd{\code{sdata.\allowbreak{}put\_\allowbreak{}one\_\allowbreak{}above\_\allowbreak{}other(a,\allowbreak{} b)}\opts{\code{charts.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}letters=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}no\_\allowbreak{}gaps=}, \code{with\_\allowbreak{}close\_\allowbreak{}up\_\allowbreak{}lines=}}}{Charts on top of each other.}{matplotlib \code{figure()}, \code{add\_\allowbreak{}subplot()}, \code{subfigures()}, \code{lineplot()}, \code{barplot()}}
+\cmd{\code{sdata.\allowbreak{}put\_\allowbreak{}one\_\allowbreak{}above\_\allowbreak{}other(a,\allowbreak{} b)}\opts{\code{charts.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}letters=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}no\_\allowbreak{}gaps=}, \code{with\_\allowbreak{}close\_\allowbreak{}up\_\allowbreak{}lines=}, \code{gap=}}}{Charts on top of each other.}{matplotlib \code{figure()}, \code{add\_\allowbreak{}subplot()}, \code{subfigures()}, \code{lineplot()}, \code{barplot()}}
 
-\cmd{\code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns(a,\allowbreak{} b,\allowbreak{} c,\allowbreak{} d,\allowbreak{} per\_\allowbreak{}row=2)}\opts{\code{charts.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{per\_\allowbreak{}row=}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}letters=}, \code{widths=}, \code{heights=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}no\_\allowbreak{}gaps=}}}{Charts in rows and columns.}{matplotlib \code{figure()}, \code{add\_\allowbreak{}subplot()}, \code{subfigures()}, \code{barplot()}, \code{histplot()}, \code{set\_\allowbreak{}ylabel()}, \code{scatterplot()}, \code{boxplot()}, \code{suptitle()}}
+\cmd{\code{sdata.\allowbreak{}put\_\allowbreak{}in\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns(a,\allowbreak{} b,\allowbreak{} c,\allowbreak{} d,\allowbreak{} per\_\allowbreak{}row=2)}\opts{\code{charts.\allowbreak{}.\allowbreak{}.\allowbreak{}}, \code{per\_\allowbreak{}row=}, \code{same\_\allowbreak{}x=}, \code{same\_\allowbreak{}y=}, \code{with\_\allowbreak{}letters=}, \code{widths=}, \code{heights=}, \code{with\_\allowbreak{}one\_\allowbreak{}legend=}, \code{with\_\allowbreak{}one\_\allowbreak{}colour\_\allowbreak{}bar=}, \code{with\_\allowbreak{}no\_\allowbreak{}gaps=} and 1 more}}{Charts in rows and columns.}{matplotlib \code{figure()}, \code{add\_\allowbreak{}subplot()}, \code{subfigures()}, \code{barplot()}, \code{histplot()}, \code{set\_\allowbreak{}ylabel()}, \code{scatterplot()}, \code{boxplot()}, \code{suptitle()}}
 
 \cmd{\code{chart.\allowbreak{}add\_\allowbreak{}zoom\_\allowbreak{}box(x\_\allowbreak{}between=[2,\allowbreak{} 4],\allowbreak{} y\_\allowbreak{}between=[40,\allowbreak{} 60])}\opts{\code{x\_\allowbreak{}between=}, \code{y\_\allowbreak{}between=}, \code{where=}}}{A small box showing part of the chart close up.}{matplotlib \code{scatterplot()}, \code{inset\_\allowbreak{}axes()}, \code{set()}, \code{set\_\allowbreak{}zorder()}, \code{indicate\_\allowbreak{}inset\_\allowbreak{}zoom()}}
 
@@ -370,7 +378,7 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}wind\_\allowbreak{}rose(direction=\textquotedbl{}wind\_\allowbreak{}direction\textquotedbl{},\allowbreak{} speed=\textquotedbl{}wind\_\allowbreak{}speed\textquotedbl{})}\opts{\code{direction=}, \code{speed=}, \code{every=}, \code{transparency=}}}{Bars round a compass: how often each direction (and speed) occurs.}{NumPy and matplotlib \code{set\_\allowbreak{}theta\_\allowbreak{}zero\_\allowbreak{}location()}, \code{set\_\allowbreak{}theta\_\allowbreak{}direction()}, \code{mod()}, \code{MaxNLocator().\allowbreak{}tick\_\allowbreak{}values()}, \code{min()}, \code{max()}, \code{histogram2d()}, \code{arange()}, \code{zeros()}, \code{bar()}, \code{deg2rad()}}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}arrow(start=[2,\allowbreak{} 40],\allowbreak{} end=[4,\allowbreak{} 60])}\opts{\code{start=}, \code{end=}, \code{colour=}, \code{labelled=}, \code{thickness=}}}{An arrow from one place to another.}{matplotlib \code{scatterplot()}, \code{annotate()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}arrow(start=[2,\allowbreak{} 40],\allowbreak{} end=[4,\allowbreak{} 60])}\opts{\code{start=}, \code{end=}, \code{colour=}, \code{labelled=}, \code{thickness=}, \code{drawn\_\allowbreak{}as=}}}{An arrow from one place to another.}{matplotlib \code{scatterplot()}, \code{annotate()}}
 
 \cmd{\code{chart.\allowbreak{}put\_\allowbreak{}chart\_\allowbreak{}inside(detail,\allowbreak{} where=\textquotedbl{}top right\textquotedbl{})}\opts{\code{other\_\allowbreak{}chart}, \code{where=}, \code{size=}}}{Draw another chart small, inside this one.}{seaborn \code{lineplot()}, \code{inset\_\allowbreak{}axes()}, \code{barplot()}, \code{tick\_\allowbreak{}params()}}
 
@@ -466,6 +474,8 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}use\_\allowbreak{}scale\_\allowbreak{}z(\textquotedbl{}even\textquotedbl{})}\opts{\code{scale}}}{Another scale on the z-axis (the height) of a 3D chart: \code{\textquotedbl{}even\textquotedbl{}}, \code{\textquotedbl{}square root\textquotedbl{}}, \code{\textquotedbl{}logit\textquotedbl{}} or \code{\textquotedbl{}asinh\textquotedbl{}}.}{matplotlib \code{figure().\allowbreak{}add\_\allowbreak{}subplot()}, \code{scatter()}, \code{set()}, \code{set\_\allowbreak{}zscale()}}
 
+\cmd{\code{chart.\allowbreak{}flip\_\allowbreak{}z()}}{Turn the z-axis of a 3D chart upside down, for example for depth going down.}{matplotlib \code{figure().\allowbreak{}add\_\allowbreak{}subplot()}, \code{scatter()}, \code{invert\_\allowbreak{}zaxis()}}
+
 \end{cardtable}
 
 \card{Describing a chart}{14}
@@ -512,7 +522,11 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}rectangle(x\_\allowbreak{}between=[4,\allowbreak{} 6],\allowbreak{} y\_\allowbreak{}between=[60,\allowbreak{} 80])}\opts{\code{x\_\allowbreak{}between=}, \code{y\_\allowbreak{}between=}, \code{colour=}, \code{transparency=}, \code{hollow=}}}{A rectangle on the chart, to mark an area.}{matplotlib \code{scatterplot()}, \code{add\_\allowbreak{}patch()}, \code{Rectangle()}}
 
-\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}circle(centre=[5,\allowbreak{} 70],\allowbreak{} radius=1)}\opts{\code{centre=}, \code{radius=}, \code{colour=}, \code{transparency=}, \code{hollow=}}}{A circle on the chart, to mark a place.}{matplotlib \code{scatterplot()}, \code{add\_\allowbreak{}patch()}, \code{Circle()}}
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}circle(centre=[5,\allowbreak{} 70],\allowbreak{} radius=1)}\opts{\code{centre=}, \code{radius=}, \code{colour=}, \code{transparency=}, \code{hollow=}, \code{hole=}, \code{between=}}}{A circle on the chart, to mark a place.}{matplotlib \code{scatterplot()}, \code{add\_\allowbreak{}patch()}, \code{Circle()}}
+
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}oval(centre=[5,\allowbreak{} 70],\allowbreak{} width=2,\allowbreak{} height=10)}\opts{\code{centre=}, \code{width=}, \code{height=}, \code{angle=}, \code{colour=}, \code{transparency=}, \code{hollow=}}}{An oval (an ellipse) on the chart, to mark a place.}{matplotlib \code{scatter()}, \code{add\_\allowbreak{}patch()}, \code{Ellipse()}}
+
+\cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}polygon(corners=[[1,\allowbreak{} 40],\allowbreak{} [3,\allowbreak{} 80],\allowbreak{} [5,\allowbreak{} 50]])}\opts{\code{corners=}, \code{sides=}, \code{centre=}, \code{radius=}, \code{colour=}, \code{transparency=}, \code{hollow=}}}{A shape with straight sides (a polygon) on the chart.}{matplotlib \code{scatter()}, \code{add\_\allowbreak{}patch()}, \code{Polygon()}, \code{RegularPolygon()}}
 
 \cmd{\code{chart.\allowbreak{}draw\_\allowbreak{}residual\_\allowbreak{}dots(x=\textquotedbl{}hours\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{})}\opts{\code{x=}, \code{y=}, \code{colour=}, \code{transparency=}}}{What is left of y after a straight line on x, as dots round a line at 0.}{seaborn \code{residplot()}, \code{set\_\allowbreak{}ylabel()}}
 

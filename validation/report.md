@@ -1,10 +1,10 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-04. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-05. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50352 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50464 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528033408569 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735986276689 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774344721202 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193110920364 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877377915212 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215942226392 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208681794411 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549778992269 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246302280115 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528069724535 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735942336603 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774467787171 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192943932015 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877319480858 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215765084643 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208555591284 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549449715636 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246804899499 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -8760,9 +8760,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -12207,6 +12207,272 @@ Note: The oval's shape A A^T equals chi2.ppf(0.95, 2) times the covariance matri
 | cell 10 | NumPy insert | 145 | 145 | exact | pass |
 | cell 11 | NumPy insert | 150 | 150 | exact | pass |
 | cell 12 | NumPy insert | 178 | 178 | exact | pass |
+
+### `flip_z`
+
+**mtcars: fuel use over weight and horsepower, fuel use upside down** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| z_range numbers | matplotlib Axes3D.invert_zaxis | 2 | 2 | relative 1e-09 | pass |
+| z_range total | matplotlib Axes3D.invert_zaxis | 44.3 | 44.3 | relative 1e-09 | pass |
+
+### `draw_one_chart_for_each_group_in same_z=`
+
+**mtcars: one 3D chart for each number of cylinders, one fuel-use range for all** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| panels | matplotlib add_subplot(projection="3d", sharez=) | 3 | 3 | relative 1e-09 | pass |
+| lowest | matplotlib add_subplot(projection="3d", sharez=) | 9.75833333333333 | 9.75833333333333 | relative 1e-09 | pass |
+| highest | matplotlib add_subplot(projection="3d", sharez=) | 19.8416666666667 | 19.8416666666667 | relative 1e-09 | pass |
+| ranges | matplotlib add_subplot(projection="3d", sharez=) | 1 | 1 | relative 1e-09 | pass |
+
+### `draw_dots edge_colour=`
+
+**mtcars: fuel use by weight, each dot with a black line 0.5 points wide** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots numbers | matplotlib scatter(edgecolors=, linewidths=) | 64 | 64 | relative 1e-09 | pass |
+| dots total | matplotlib scatter(edgecolors=, linewidths=) | 745.852 | 745.852 | relative 1e-09 | pass |
+| edge colours | matplotlib scatter(edgecolors=, linewidths=) | 1 | 1 | relative 1e-09 | pass |
+| edge widths | matplotlib scatter(edgecolors=, linewidths=) | 0.5 | 0.5 | relative 1e-09 | pass |
+| black edges | matplotlib scatter(edgecolors=, linewidths=) | 0 | 0 | relative 1e-09 | pass |
+
+### `draw_bars edge_colour=`
+
+**warpbreaks: average breaks for each tension, bars with a black line 2 points wide** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| bars numbers | seaborn barplot(edgecolor=, linewidth=) | 12 | 12 | relative 1e-09 | pass |
+| bars total | seaborn barplot(edgecolor=, linewidth=) | 88.6444444444444 | 88.6444444444444 | relative 1e-09 | pass |
+| edge colours | seaborn barplot(edgecolor=, linewidth=) | 1 | 1 | relative 1e-09 | pass |
+| edge widths | seaborn barplot(edgecolor=, linewidth=) | 2 | 2 | relative 1e-09 | pass |
+| black edges | seaborn barplot(edgecolor=, linewidth=) | 0 | 0 | relative 1e-09 | pass |
+
+### `write_title_on_top edge_colour=`
+
+**mtcars: fuel use by weight, the title with a white line round the letters** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| bold texts | matplotlib patheffects.withStroke | 3 | 3 | relative 1e-09 | pass |
+| italic texts | matplotlib patheffects.withStroke | 0 | 0 | relative 1e-09 | pass |
+| letters with a line round | matplotlib patheffects.withStroke | 1 | 1 | relative 1e-09 | pass |
+
+### `write_title_on_top bold=`
+
+**mtcars: fuel use by weight, the title in plain sloping letters** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| bold texts | matplotlib set_title(fontweight=, fontstyle=) | 2 | 2 | relative 1e-09 | pass |
+| italic texts | matplotlib set_title(fontweight=, fontstyle=) | 1 | 1 | relative 1e-09 | pass |
+| letters with a line round | matplotlib set_title(fontweight=, fontstyle=) | 0 | 0 | relative 1e-09 | pass |
+
+### `draw_arrow drawn_as=`
+
+**mtcars: a two-headed arrow from the lightest to the heaviest car** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots numbers | matplotlib annotate(arrowprops=dict(arrowstyle="<->")) | 64 | 64 | relative 1e-09 | pass |
+| dots total | matplotlib annotate(arrowprops=dict(arrowstyle="<->")) | 745.852 | 745.852 | relative 1e-09 | pass |
+| two-headed arrows | matplotlib annotate(arrowprops=dict(arrowstyle="<->")) | 1 | 1 | relative 1e-09 | pass |
+
+### `draw_pie with_shadow=`
+
+**warpbreaks: breaks for each tension as a pie with a shadow** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| shapes numbers | matplotlib pie(shadow=True) | 186 | 186 | relative 1e-09 | pass |
+| shapes total | matplotlib pie(shadow=True) | 81.0891868285905 | 81.0891868285905 | relative 1e-09 | pass |
+
+### `draw_border_round_page`
+
+**mtcars: fuel use by weight, a grey line round the page** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| line width | matplotlib Figure.patch set_edgecolor + set_linewidth | 1 | 1 | relative 1e-09 | pass |
+| grey | matplotlib Figure.patch set_edgecolor + set_linewidth | 1 | 1 | relative 1e-09 | pass |
+
+### `draw_onto`
+
+**mtcars: fuel use by weight drawn on the left panel of a figure of two** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots numbers | matplotlib Axes.scatter on a given Axes | 64 | 64 | relative 1e-09 | pass |
+| dots total | matplotlib Axes.scatter on a given Axes | 745.852 | 745.852 | relative 1e-09 | pass |
+| dots on the right | matplotlib Axes.scatter on a given Axes | 0 | 0 | relative 1e-09 | pass |
+
+### `save marks_as_picture=`
+
+**mtcars: fuel use by weight saved as a .pdf with the dots stored as a picture** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| pictures | matplotlib Artist.set_rasterized(True), Figure.savefig | 2 | 2 | relative 1e-09 | pass |
+| text kept as text | matplotlib Artist.set_rasterized(True), Figure.savefig | 1 | 1 | relative 1e-09 | pass |
+
+### `get_look_drawn`
+
+**mtcars: fuel use by weight, half see-through dots, the look read back** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| transparency | matplotlib Artist.get_alpha, get_zorder, Axes.get_xmargin | 0.5 | 0.5 | relative 1e-09 | pass |
+| drawing order | matplotlib Artist.get_alpha, get_zorder, Axes.get_xmargin | 1 | 1 | relative 1e-09 | pass |
+| space x | matplotlib Artist.get_alpha, get_zorder, Axes.get_xmargin | 0.05 | 0.05 | relative 1e-09 | pass |
+
+### `draw_oval`
+
+**mtcars: an oval round the middle of the cars, as wide as their weights spread** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| shapes numbers | matplotlib patches.Ellipse | 53 | 53 | relative 1e-09 | pass |
+| shapes total | matplotlib patches.Ellipse | 24 | 24 | relative 1e-09 | pass |
+| centre x | matplotlib patches.Ellipse | 3.21725 | 3.21725 | relative 1e-09 | pass |
+| centre y | matplotlib patches.Ellipse | 20.090625 | 20.090625 | relative 1e-09 | pass |
+| width | matplotlib patches.Ellipse | 1.956 | 1.956 | relative 1e-09 | pass |
+| height | matplotlib patches.Ellipse | 12.05 | 12.05 | relative 1e-09 | pass |
+| angle | matplotlib patches.Ellipse | -15 | -15 | relative 1e-09 | pass |
+
+### `draw_polygon`
+
+**mtcars: a triangle through the lightest, the heaviest and the most frugal car, and a hexagon round the average car** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| shapes numbers | matplotlib patches.Polygon and patches.RegularPolygon | 24 | 24 | relative 1e-09 | pass |
+| shapes total | matplotlib patches.Polygon and patches.RegularPolygon | 127.385 | 127.385 | relative 1e-09 | pass |
+| hexagon corners | matplotlib patches.Polygon and patches.RegularPolygon | 279.540125 | 279.540125 | relative 1e-09 | pass |
+
+### `start_again`
+
+**mtcars: fuel use by weight with a title, started again and drawn by horsepower** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots numbers | matplotlib Axes.cla | 64 | 64 | relative 1e-09 | pass |
+| dots total | matplotlib Axes.cla | 5336.9 | 5336.9 | relative 1e-09 | pass |
+
+### `write_note colour=`
+
+**mtcars: a note in teal at the heaviest car** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots numbers | matplotlib Axes.annotate(color=) | 64 | 64 | relative 1e-09 | pass |
+| dots total | matplotlib Axes.annotate(color=) | 745.852 | 745.852 | relative 1e-09 | pass |
+| note red | matplotlib Axes.annotate(color=) | 0 | 0 | relative 1e-09 | pass |
+| note green | matplotlib Axes.annotate(color=) | 0.501960784313725 | 0.501960784313725 | relative 1e-09 | pass |
+| note blue | matplotlib Axes.annotate(color=) | 0.501960784313725 | 0.501960784313725 | relative 1e-09 | pass |
+
+### `draw_polar hole=`
+
+**Seatbelts: drivers killed round the year, the middle 0.3 of the radius empty** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots numbers | matplotlib PolarAxes.set_rorigin | 384 | 384 | relative 1e-09 | pass |
+| dots total | matplotlib PolarAxes.set_rorigin | 24130.9203070318 | 24130.9203070318 | relative 1e-09 | pass |
+| origin | matplotlib PolarAxes.set_rorigin | -87.8142857142857 | -87.8142857142857 | relative 1e-09 | pass |
+| rmin | matplotlib PolarAxes.set_rorigin | 0 | 0 | relative 1e-09 | pass |
+| rmax | matplotlib PolarAxes.set_rorigin | 204.9 | 204.9 | relative 1e-09 | pass |
+
+### `put_ticks_x on a round chart`
+
+**Seatbelts: drivers killed round the year, ticks at the four quarters (degrees)** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| tick_places numbers | matplotlib PolarAxes.set_thetagrids + set_thetalim | 14 | 14 | relative 1e-09 | pass |
+| tick_places total | matplotlib PolarAxes.set_thetagrids + set_thetalim | 1134.42477796077 | 1134.42477796077 | relative 1e-09 | pass |
+| limits numbers | matplotlib PolarAxes.set_thetagrids + set_thetalim | 4 | 4 | relative 1e-09 | pass |
+| limits total | matplotlib PolarAxes.set_thetagrids + set_thetalim | 210.659586531581 | 210.659586531581 | relative 1e-09 | pass |
+
+### `draw_circle hole=`
+
+**mtcars: a ring round the average car (weight, fuel use)** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| shapes numbers | matplotlib patches.Annulus | 201 | 201 | relative 1e-09 | pass |
+| shapes total | matplotlib patches.Annulus | 2409.979625 | 2409.979625 | relative 1e-09 | pass |
+
+### `draw_circle between=`
+
+**mtcars: a quarter arc and a slice round the average car** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| shapes numbers | matplotlib patches.Arc and patches.Wedge | 34 | 34 | relative 1e-09 | pass |
+| shapes total | matplotlib patches.Arc and patches.Wedge | 216.998004765898 | 216.998004765898 | relative 1e-09 | pass |
+
+### `write_ticks_x_as a Python function`
+
+**mtcars: weights written in tonnes by a Python function** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ticks written in tonnes | matplotlib FuncFormatter | 11 | 11 | relative 1e-09 | pass |
+| their numbers | matplotlib FuncFormatter | 17.45 | 17.45 | relative 1e-09 | pass |
+
+### `use_colour_scale stretch="asinh"`
+
+**Seatbelts: drivers killed by month and year, colours on an asinh stretch** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| colour_norms numbers | matplotlib colors.AsinhNorm | 3 | 3 | relative 1e-09 | pass |
+| colour_norms total | matplotlib colors.AsinhNorm | 258.641125264 | 258.641125264 | relative 1e-09 | pass |
+
+### `use_colour_scale stretch=(a formula)`
+
+**Seatbelts: drivers killed by month and year, colours stretched by x**3** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| colour_norms numbers | matplotlib colors.FuncNorm | 3 | 3 | relative 1e-09 | pass |
+| colour_norms total | matplotlib colors.FuncNorm | 258.25584266 | 258.25584266 | relative 1e-09 | pass |
+
+### `use_scale_x a formula`
+
+**mtcars: fuel use by horsepower, horsepower on a square-root scale from a formula** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| dots numbers | matplotlib Axes.set_xscale("function") | 64 | 64 | relative 1e-09 | pass |
+| dots total | matplotlib Axes.set_xscale("function") | 5336.9 | 5336.9 | relative 1e-09 | pass |
+| limits numbers | matplotlib Axes.set_xscale("function") | 4 | 4 | relative 1e-09 | pass |
+| limits total | matplotlib Axes.set_xscale("function") | 431.3 | 431.3 | relative 1e-09 | pass |
+| tick_places numbers | matplotlib Axes.set_xscale("function") | 16 | 16 | relative 1e-09 | pass |
+| tick_places total | matplotlib Axes.set_xscale("function") | 1580 | 1580 | relative 1e-09 | pass |
+| function scale | matplotlib Axes.set_xscale("function") | 1 | 1 | relative 1e-09 | pass |
+
+### `sdata.put_side_by_side gap=`
+
+**mtcars: fuel use by weight and by horsepower, 20 points apart** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| layout_pads numbers | matplotlib constrained layout pads | 4 | 4 | relative 1e-09 | pass |
+| layout_pads total | matplotlib constrained layout pads | 0.277777778 | 0.277777778 | relative 1e-09 | pass |
+
+### `nums.save a .png picture of a grid`
+
+**Seatbelts: drivers killed as a grid of years by months, saved as a picture** (real data; data: Seatbelts)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| pixels | matplotlib pyplot.imsave | 192 | 192 | relative 1e-09 | pass |
+| colour total | matplotlib pyplot.imsave | 429.61962890625 | 429.61962890625 | relative 1e-09 | pass |
 
 ### `nums.show`
 
@@ -62250,6 +62516,34 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.add_predicted_column effects=` | statsmodels | polars | table | relative 1e-09 | pass |
 | `table.compare_models effects=` | statsmodels | pandas | result | relative 1e-09 | pass |
 | `table.compare_models effects=` | statsmodels | polars | result | relative 1e-09 | pass |
+| `start_again` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `write_note colour=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_polar hole=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_circle hole=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_circle between=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `put_ticks_x on a round chart` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `write_ticks_x_as a Python function` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `use_colour_scale stretch="asinh"` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `use_colour_scale stretch=(a formula)` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `use_scale_x a formula` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `put_ticks_x every="10 seconds"` | - | - | none | relative 0 | pass |
+| `sdata.put_side_by_side gap=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `nums.save a .png picture of a grid` | matplotlib | pandas | value | relative 1e-09 | pass |
+| `save .mp4` | - | - | none | relative 0 | pass |
+| `flip_z` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_one_chart_for_each_group_in same_z=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_dots edge_colour=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_bars edge_colour=` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `write_title_on_top edge_colour=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `write_title_on_top bold=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_arrow drawn_as=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_pie with_shadow=` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_border_round_page` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_onto` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `save marks_as_picture=` | - | - | none | relative 0 | pass |
+| `get_look_drawn` | matplotlib | pandas | table | relative 1e-09 | pass |
+| `draw_oval` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `draw_polygon` | matplotlib | pandas | chart | relative 1e-09 | pass |
 
 How each kind is compared:
 
@@ -62258,7 +62552,7 @@ How each kind is compared:
 - **result**: the numbers in simplydata's result table (statistic, degrees of freedom, p-value ...) against the library's result
 - **chart**: the chart's data (bars, dots, lines, labels, limits ...), not its pixels
 - **printed**: for words that show something and give nothing back: every line the library code prints appears, in the same order, in what the word prints (spaces at the ends of lines left out)
-- **none** (55 words: `say_what_it_shows`, `table.undo`, `table.show_steps`, `table.start_again`, `nums.undo`, `nums.show_steps`, `nums.start_again`, `dist.show_parameters`, `sdata.help`, `sdata.show_all_words`, `sdata.show_day`, `sdata.show_lesson`, `sdata.show_packages_used`, `sdata.use_memory_up_to`, `sdata.hide_answer_lines`, `sdata.start_30_days`, `sdata.show_today`, `sdata.show_answers`, `sdata.go_to_next_day`, `undo`, `show_in_web_page`, `show_when_pointing`, `add_range_bar_x`, `block.find_direction_names`, `sdata.hide_stretching_notes`, `sdata.show_stretching_notes`, `sdata.show_whats_inside`, `f.undo`, `sdata.pick_colours_with_sliders`, `table.turn_into_numbers show_problems=`, `show_counts_on_colour_bar`, `draw_heatmap smoothed=`, `draw_contour hatched=`, `draw_contour mark_side=`, `draw_surface light_from=`, `use_frame_colour`, `hide_frame move_out=`, `put_ticks_x labels_between=`, `put_ticks_x where=`, `put_ticks_x grouped_by=`, `write_title_on_top where=`, `label_x where=`, `sdata.put_one_above_other with_close_up_lines=`, `sdata.put_one_above_other with_no_gaps=`, `save with_more_pages=`, `draw_dots with_oval=`, `draw_bars pattern_colour=`, `draw_area pattern_colour=`, `draw_histogram pattern_colour=`, `draw_pie pattern_colour=`, `draw_contour pattern_colour=`, `draw_cubes_3d drawn_as="outside faces"`, `draw_triangles_between_points smoothed=`, `look_from from_far_away=`, `draw_dots packed_together=`): help, learning, undo and show-steps words. They print help, a lesson, the packages used or the steps taken, or put a table back as it was; they compute no number, so there is nothing to compare them with. Their box is run to show that it runs.
+- **none** (58 words: `say_what_it_shows`, `table.undo`, `table.show_steps`, `table.start_again`, `nums.undo`, `nums.show_steps`, `nums.start_again`, `dist.show_parameters`, `sdata.help`, `sdata.show_all_words`, `sdata.show_day`, `sdata.show_lesson`, `sdata.show_packages_used`, `sdata.use_memory_up_to`, `sdata.hide_answer_lines`, `sdata.start_30_days`, `sdata.show_today`, `sdata.show_answers`, `sdata.go_to_next_day`, `undo`, `show_in_web_page`, `show_when_pointing`, `add_range_bar_x`, `block.find_direction_names`, `sdata.hide_stretching_notes`, `sdata.show_stretching_notes`, `sdata.show_whats_inside`, `f.undo`, `sdata.pick_colours_with_sliders`, `table.turn_into_numbers show_problems=`, `show_counts_on_colour_bar`, `draw_heatmap smoothed=`, `draw_contour hatched=`, `draw_contour mark_side=`, `draw_surface light_from=`, `use_frame_colour`, `hide_frame move_out=`, `put_ticks_x labels_between=`, `put_ticks_x where=`, `put_ticks_x grouped_by=`, `write_title_on_top where=`, `label_x where=`, `sdata.put_one_above_other with_close_up_lines=`, `sdata.put_one_above_other with_no_gaps=`, `save with_more_pages=`, `draw_dots with_oval=`, `draw_bars pattern_colour=`, `draw_area pattern_colour=`, `draw_histogram pattern_colour=`, `draw_pie pattern_colour=`, `draw_contour pattern_colour=`, `draw_cubes_3d drawn_as="outside faces"`, `draw_triangles_between_points smoothed=`, `look_from from_far_away=`, `draw_dots packed_together=`, `put_ticks_x every="10 seconds"`, `save .mp4`, `save marks_as_picture=`): help, learning, undo and show-steps words. They print help, a lesson, the packages used or the steps taken, or put a table back as it was; they compute no number, so there is nothing to compare them with. Their box is run to show that it runs.
 
 ## Choices simplydata makes
 
