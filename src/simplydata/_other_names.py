@@ -4972,8 +4972,8 @@ _STATSMODELS_WORD_FIRST = [(f"{word} {what}. Or {_WORD_FIRST} {call}", names) fo
      'table.add_row_number_column("trend", for_each_group_in="museum", sorted_by="month").change_column("trend", '
      '"trend + 1")',
      "adds the time trend 1, 2, 3 ... of each museum, the trend column of statsmodels add_trend(trend=\"t\") "
-     "(row numbers start at 0, so the formula adds 1); explain() adds the constant column itself, and "
-     'table.add_column("trend_squared", "trend ** 2") adds the squared trend of trend="ctt"',
+     "(row numbers start at 0, so the formula adds 1); explain() adds the constant column itself; "
+     'then table.add_column("trend_squared", "trend ** 2") adds the squared trend of trend="ctt"',
      'sm.tsa.add_trend(df[["visitors"]], trend="ct")'),
 ]]
 
