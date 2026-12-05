@@ -645,7 +645,8 @@ class BaseNumbers:
         time_step= the time between readings, or the one the numbers remember; bits=32 writes the numbers
         as they are (32-bit floating point), bits=16 writes 16-bit whole numbers: -1 to 1 times 32768,
         rounded, clipped to -32768 to 32767, so a 16-bit file read with sdata.number_list comes back the same;
-        SciPy io.wavfile).
+        SciPy io.wavfile). A grid also saves as a .png picture, one pixel for each cell in matplotlib's normal
+        colour scale: grid.save("heights.png") (matplotlib pyplot.imsave).
         """
         if not isinstance(file_name, (str, Path)):
             raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
@@ -655,8 +656,28 @@ class BaseNumbers:
             return self
         if time_step is not None or bits != 32:
             raise SimplydataError("time_step= and bits= go with a .wav file, such as numbers.save(\"tone.wav\", time_step=1/44100).")
+        if str(file_name).lower().endswith(".png"):  # matplotlib gaps, batch 2: a grid as a picture (imsave)
+            self._save_picture(file_name)
+            return self
         self.turn_into_table().save(file_name)
         return self
+
+    def _save_picture(self, file_name):
+        """grid.save("heights.png"): one pixel for each cell, coloured by matplotlib's normal colour scale from the
+        smallest number to the biggest, the first row at the top (matplotlib.pyplot.imsave). Empty cells are left
+        see-through."""
+        from matplotlib import image
+
+        values = np.asarray(self._values, dtype=float)
+        if values.ndim != 2:
+            raise SimplydataError("A .png picture is a grid of numbers, one pixel for each cell; these numbers are a "
+                                  "list. Make a grid first (sdata.number_grid([[1, 2], [3, 4]])), or save the list as "
+                                  ".csv, or draw it: numbers.start_chart().")
+        if not np.isfinite(values).any():
+            raise SimplydataError("The grid has no numbers to colour, so it cannot be saved as a picture.")
+        image.imsave(file_name, np.ma.masked_invalid(values))
+        print(f"Saved the grid as a picture of {values.shape[1]} x {values.shape[0]} pixels to {file_name} (one "
+              "pixel for each cell, matplotlib's normal colour scale).")
 
     def _save_wav(self, file_name, time_step, bits):
         from scipy.io import wavfile

@@ -242,7 +242,8 @@ class LayoutWords:
     # ------------------------------------------------------------ small multiples
     @friendly(renamed={"row": "down", "column": "across", "columns": "per_row"})
     def draw_one_chart_for_each_group_in(self: _Same, by=None, down=None, across=None, per_row=None, same_x=True,
-                                         same_y=True, with_one_colour_bar=False, with_one_legend=False) -> _Same:
+                                         same_y=True, with_one_colour_bar=False, with_one_legend=False,
+                                         gap=None, same_z=True) -> _Same:
         """One small chart for each group.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_one_chart_for_each_group_in("class", per_row=3)
@@ -250,14 +251,18 @@ class LayoutWords:
         per_row=3 puts 3 small charts in each row.
         down="class", across="subject" makes a table of charts: the classes go down (one
         row of charts each) and the subjects go across (one column of charts each).
-        same_x=False / same_y=False lets each small chart choose its own axis range.
+        same_x=False / same_y=False lets each small chart choose its own axis range; on 3D charts same_z=False
+        does the same for the height (normally the small 3D charts share it, matplotlib Axes3D.sharez).
         A colour group keeps one colour in every small chart, in the order of the whole table (as seaborn's
         small charts do), also when a small chart has only some of the groups.
         with_one_legend=True shows one legend for all the small charts, at the right of the page.
         with_one_colour_bar=True gives the small heatmaps (or contour maps ...) one colour scale and one colour bar
         beside them all, so one colour is one number in every chart; "each row" gives each row of charts its own
         bar, "each column" each column (under it).
+        gap=20 leaves 20 points between the small charts (with their names and numbers), as on
+        sdata.put_side_by_side (matplotlib's constrained layout pads).
         """
+        gap = check_gap(".draw_one_chart_for_each_group_in", gap)
         one_bar = check_one_colour_bar(".draw_one_chart_for_each_group_in", with_one_colour_bar)
         _check_bool("draw_one_chart_for_each_group_in", "with_one_legend", with_one_legend)
         row, column, columns = down, across, per_row
@@ -279,6 +284,7 @@ class LayoutWords:
                 raise SimplydataError(f"per_row= should be a whole number such as 2 or 3, not {columns!r}.")
         _check_bool("draw_one_chart_for_each_group_in", "same_x", same_x)
         _check_bool("draw_one_chart_for_each_group_in", "same_y", same_y)
+        _check_bool("draw_one_chart_for_each_group_in", "same_z", same_z)
         data = self._data
         if data is None or len(data.columns) == 0:
             raise SimplydataError(
@@ -299,7 +305,9 @@ class LayoutWords:
             ncols = data[column].nunique(dropna=True) if column else 1
         self._set(split=dict(by=by, row=row, column=column, columns=columns, same_x=same_x, same_y=same_y,
                              **({"one_colour_bar": one_bar} if one_bar else {}),
-                             **({"one_legend": True} if with_one_legend else {})))
+                             **({"one_legend": True} if with_one_legend else {}),
+                             **({"gap": gap} if gap is not None else {}),
+                             **({} if same_z else {"same_z": False})))
         if not self._settings.get("size_set"):  # about 4 x 3.3 inches for each small chart
             self._set(width=max(6.0, 4.0 * ncols + 1.0), height=max(4.5, 3.3 * nrows + 1.2))
         return self
@@ -360,6 +368,8 @@ class LayoutWords:
         chart.save("growth.gif")
         build_up=True builds the chart up: each picture also keeps the values before it (its old name keep= still
         works for one release).
+        chart.save("growth.mp4") saves a video instead (matplotlib FFMpegWriter; it needs the ffmpeg program, for
+        example conda install ffmpeg), and chart.save("growth.html") a web page with a play button.
         """
         data = self._data
         if data is None or len(data.columns) == 0:
@@ -424,16 +434,31 @@ class LayoutWords:
 
         s = self._settings
         seconds = s["animate"]["seconds"]
+        if str(path).lower().endswith(".mp4"):  # a video (matplotlib gaps, batch 2; J11): matplotlib FFMpegWriter
+            writer = _video_writer(1.0 / seconds)
+        else:
+            writer = PillowWriter(fps=1.0 / seconds)
         with chart_notes(), _style.context(s), matplotlib.rc_context({"savefig.bbox": None}):  # same size frames
             self._left_out_rows()
             limits = self._fixed_limits()
             fig = Figure(figsize=(s["width"], s["height"]), layout="constrained")
-            writer = PillowWriter(fps=1.0 / seconds)
             with writer.saving(fig, str(path), dpi=resolution):
                 for value, table in self._frames():
                     self._draw_frame(fig, value, table, limits)
                     writer.grab_frame()
         return self
+
+
+def _video_writer(fps):
+    """chart.save("growth.mp4"): matplotlib's FFMpegWriter, which needs the ffmpeg program (pip does not install
+    it with matplotlib). Without it, the save stops with how to get it (J11)."""
+    from matplotlib import animation
+
+    if not animation.writers.is_available("ffmpeg"):
+        raise SimplydataError("A .mp4 video is written by the ffmpeg program, which is not on this computer "
+                              "(matplotlib uses it; pip does not install it). Install it with conda install ffmpeg "
+                              "(or from ffmpeg.org), or save the moving chart as a .gif: chart.save(\"growth.gif\").")
+    return animation.FFMpegWriter(fps=fps)
 
 
 # ---------------------------------------------------------------- pages of several charts
@@ -567,12 +592,21 @@ class Page(ReadBackWords, WebWords, BaseChart):
             fig = Figure(figsize=self._page_size(), layout="constrained")
             if self._no_gaps:  # with_no_gaps=True: no room between the charts (constrained layout pads of 0)
                 fig.get_layout_engine().set(w_pad=0, h_pad=0, wspace=0, hspace=0)
-            self._draw_into(fig)
+            if self.__dict__.get("_gap") is not None:  # gap=20 (matplotlib gaps J10)
+                use_gap(fig, self._gap)
+            self._draw_into(fig, top=True)
+            from .mpl_gaps import page_border
+
+            page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
         return fig  # not cached: the charts on the page may still change
 
-    def _draw_into(self, fig):
+    def _draw_into(self, fig, top=False):
         """Draw the page into `fig`, a Figure or a sub-figure of a bigger page; returns its flat panels."""
         s = self._settings
+        if not top and self.__dict__.get("_gap") is not None:
+            raise SimplydataError("gap= sets the room between the charts of the whole page, so a page inside a page "
+                                  "cannot have its own: give gap= to the outer page, for example "
+                                  "sdata.put_side_by_side(sdata.put_one_above_other(a, b), c, gap=20).")
         # each chart gets its own sub-figure on a grid (Figure.subfigures does the same for equal cells); a
         # chart in several cells spans them (GridSpec slices), widths= and heights= are the grid's ratios
         rows, columns, widths, heights = self._rows, self._columns, self._widths, self._heights
@@ -656,7 +690,7 @@ class Page(ReadBackWords, WebWords, BaseChart):
         return all_panels
 
     def _save_animation(self, path, resolution=100):
-        raise SimplydataError("A page of charts cannot be saved as .gif. Save it as .png or .pdf instead.")
+        raise SimplydataError("A page of charts cannot be saved as .gif or .mp4. Save it as .png or .pdf instead.")
 
     def __repr__(self):
         return f"<simplydata page: {len(self._charts)} charts, {self._how}>"
@@ -958,9 +992,34 @@ def _named(page, word):
     return page
 
 
+def check_gap(step, gap, no_gaps=False):
+    """gap=20: the room between the charts, in points, as gap= on label_x / label_y / write_title_on_top (matplotlib
+    gaps J10). with_no_gaps=True also takes the inner numbers away, so the two together stop with "choose one"."""
+    if gap is None:
+        return None
+    if isinstance(gap, bool) or not isinstance(gap, numbers.Real) or not math.isfinite(gap) or gap < 0:
+        raise SimplydataError(f"gap= in {step}() is the room between the charts in points, 0 or more (such as gap=20), "
+                              f"not {gap!r}.")
+    if no_gaps:
+        raise SimplydataError(f"{step}() got gap= and with_no_gaps=True: with_no_gaps=True lets the charts touch and "
+                              "keeps the numbers on the outer ones only, gap= sets the room between them. Choose one.")
+    return float(gap)
+
+
+def use_gap(fig, gap):
+    """The room between the charts (with their names and numbers): matplotlib's constrained layout pads, half of it
+    round each chart, and no extra share of the chart size (w_pad, h_pad in inches; wspace, hspace 0)."""
+    fig.get_layout_engine().set(w_pad=gap / 72 / 2, h_pad=gap / 72 / 2, wspace=0, hspace=0)
+
+
+def _with_gap(page, gap):
+    page._gap = gap
+    return page
+
+
 @friendly(renamed={"letters": "with_letters"})
 def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False,
-                     with_one_colour_bar=False, with_no_gaps=False, with_close_up_lines=False):
+                     with_one_colour_bar=False, with_no_gaps=False, with_close_up_lines=False, gap=None):
     """Charts next to each other. sdata.put_side_by_side(a, b).save("both.png")
 
     same_y=True gives them all the same y range, so heights can be compared.
@@ -973,20 +1032,23 @@ def put_side_by_side(*charts, same_x=False, same_y=False, with_letters=False, wi
     with_close_up_lines=True: each chart shows part of the chart before it close up; that part is shaded and two
     lines join it to the close-up (its x range must sit inside the chart before; add_zoom_box does the same inside
     one chart).
+    gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
+    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
     charts = _page_charts("put_side_by_side", charts)
     _check_page_options("put_side_by_side", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
+    gap = check_gap("sdata.put_side_by_side", gap, with_no_gaps)
     _check_close_up("put_side_by_side", with_close_up_lines, charts)
     one_bar = check_one_colour_bar("sdata.put_side_by_side", with_one_colour_bar)
-    return _named(Page(charts, 1, len(charts), same_x, same_y, how="side by side", letters=with_letters,
+    return _with_gap(_named(Page(charts, 1, len(charts), same_x, same_y, how="side by side", letters=with_letters,
                        one_legend=with_one_legend, one_colour_bar=one_bar, no_gaps=with_no_gaps,
-                       close_up_lines=with_close_up_lines), "put_side_by_side")
+                       close_up_lines=with_close_up_lines), "put_side_by_side"), gap)
 
 
 @friendly(renamed={"letters": "with_letters"})
 def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False, with_one_legend=False,
-                        with_one_colour_bar=False, with_no_gaps=False, with_close_up_lines=False):
+                        with_one_colour_bar=False, with_no_gaps=False, with_close_up_lines=False, gap=None):
     """Charts on top of each other. sdata.put_one_above_other(a, b).save("both.png")
 
     same_x=True gives them all the same x range, which suits time series.
@@ -999,15 +1061,18 @@ def put_one_above_other(*charts, same_x=False, same_y=False, with_letters=False,
     with_close_up_lines=True: each chart shows part of the chart above it close up; that part is shaded and two
     lines join it to the close-up: sdata.put_one_above_other(year, january, with_close_up_lines=True) (its x range
     must sit inside the chart above; add_zoom_box does the same inside one chart).
+    gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
+    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
     charts = _page_charts("put_one_above_other", charts)
     _check_page_options("put_one_above_other", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
+    gap = check_gap("sdata.put_one_above_other", gap, with_no_gaps)
     _check_close_up("put_one_above_other", with_close_up_lines, charts)
     one_bar = check_one_colour_bar("sdata.put_one_above_other", with_one_colour_bar)
-    return _named(Page(charts, len(charts), 1, same_x, same_y, how="one above the other", letters=with_letters,
+    return _with_gap(_named(Page(charts, len(charts), 1, same_x, same_y, how="one above the other", letters=with_letters,
                        one_legend=with_one_legend, one_colour_bar=one_bar, no_gaps=with_no_gaps,
-                       close_up_lines=with_close_up_lines), "put_one_above_other")
+                       close_up_lines=with_close_up_lines), "put_one_above_other"), gap)
 
 
 def _is_layout(charts) -> bool:
@@ -1060,7 +1125,8 @@ def _check_ratios(name, values, count, what):
 
 @friendly(renamed={"columns": "per_row", "letters": "with_letters"})
 def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, with_letters=False, widths=None,
-                            heights=None, with_one_legend=False, with_one_colour_bar=False, with_no_gaps=False):
+                            heights=None, with_one_legend=False, with_one_colour_bar=False, with_no_gaps=False,
+                            gap=None):
     """Charts in rows and columns. sdata.put_in_rows_and_columns(a, b, c, d, per_row=2)
 
     per_row=2 (normal) puts 2 charts in each row.
@@ -1075,9 +1141,12 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
     each column (under it).
     with_no_gaps=True lets the charts touch, with no room between them (with same_x=True and same_y=True; only the
     charts at the bottom and on the left keep their numbers).
+    gap=20 leaves 20 points between the charts (with their names and numbers); normally constrained layout chooses
+    (matplotlib's constrained layout pads). It does not go with with_no_gaps=True.
     A page can itself be one of the charts, for a page inside a page: each keeps its own title.
     """
     _check_page_options("put_in_rows_and_columns", same_x, same_y, with_letters, with_one_legend, with_no_gaps)
+    gap = check_gap("sdata.put_in_rows_and_columns", gap, with_no_gaps)
     one_bar = check_one_colour_bar("sdata.put_in_rows_and_columns", with_one_colour_bar)
     if _is_layout(charts):
         if per_row is not None:
@@ -1086,19 +1155,19 @@ def put_in_rows_and_columns(*charts, per_row=None, same_x=False, same_y=False, w
         rows = charts[0] if len(charts) == 1 and isinstance(charts[0], (list, tuple)) and \
             all(isinstance(r, (list, tuple)) for r in charts[0]) else charts
         cells, n_rows, n_columns = _cells_of(rows)
-        return _named(Page([cell[0] for cell in cells], n_rows, n_columns, same_x, same_y,
+        return _with_gap(_named(Page([cell[0] for cell in cells], n_rows, n_columns, same_x, same_y,
                            how=f"{n_rows} rows and {n_columns} columns", letters=with_letters, cells=cells,
                            widths=_check_ratios("widths", widths, n_columns, "column"),
                            heights=_check_ratios("heights", heights, n_rows, "row"), one_legend=with_one_legend,
-                           one_colour_bar=one_bar, no_gaps=with_no_gaps), "put_in_rows_and_columns")
+                           one_colour_bar=one_bar, no_gaps=with_no_gaps), "put_in_rows_and_columns"), gap)
     charts = _page_charts("grid", charts)
     per_row = 2 if per_row is None else per_row
     if isinstance(per_row, bool) or not isinstance(per_row, int) or per_row < 1:
         raise SimplydataError(f"per_row= should be a whole number such as 2 or 3, not {per_row!r}.")
     columns = min(per_row, len(charts))
     rows = math.ceil(len(charts) / columns)
-    return _named(Page(charts, rows, columns, same_x, same_y,
+    return _with_gap(_named(Page(charts, rows, columns, same_x, same_y,
                        how=f"grid of {columns} columns", letters=with_letters,
                        widths=_check_ratios("widths", widths, columns, "column"),
                        heights=_check_ratios("heights", heights, rows, "row"), one_legend=with_one_legend,
-                       one_colour_bar=one_bar, no_gaps=with_no_gaps), "put_in_rows_and_columns")
+                       one_colour_bar=one_bar, no_gaps=with_no_gaps), "put_in_rows_and_columns"), gap)

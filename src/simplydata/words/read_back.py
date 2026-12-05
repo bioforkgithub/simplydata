@@ -85,6 +85,33 @@ class ReadBackWords:
         return table(frame)
 
     @friendly
+    def get_look_drawn(self) -> "Table":
+        """A table of the look the chart drew: colours, frame, shape, spacing and each layer's look.
+        look = chart.get_look_drawn() (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        One row per part and look, read back from what matplotlib drew (its own getters), as get_text_drawn() and
+        get_scales_drawn() read theirs:
+          panel   the chart number from 0, as in get_numbers_drawn() (empty: the whole page)
+          part    "page", "chart", "x", "y", "z" (an axis), or "layer 1 (dots)", "layer 2 (line)" ...
+          look    "background colour", "frame", "border round page colour", "border round page thickness",
+                  "grid under marks", "shape", "space around data"; for each layer "transparency", "drawing
+                  order" (higher is drawn on top), "shown", "edge" (a line round the letters or marks), "marks as
+                  picture", "hand drawn"; on a round chart "angle starts at" and "distance numbers at angle" (in
+                  the chart's own turn), "angle goes" (clockwise or anticlockwise), "hole" (the empty share of
+                  the radius) and "distance flipped"
+          value   what matplotlib gives (a colour as its code, such as "#fffff0")
+        Read one look with table words: look.keep_rows_where("look", is_equal_to="background colour").
+        """
+        from .._read_back import looks_drawn, looks_summary
+        from ..table.table import table
+
+        fig, look = self._drawn_figure()
+        with look:
+            frame = looks_drawn(fig)
+        print(looks_summary(frame))
+        return table(frame)
+
+    @friendly
     def get_size(self, unit="inches") -> tuple[float, float]:
         """The size of the saved chart as (width, height). chart.get_size(unit="cm")
 
@@ -121,6 +148,21 @@ class ReadBackWords:
         fig = self._render()
         object.__setattr__(self, "_cache", None)
         return fig
+
+    @friendly
+    def draw_onto(self: _Same, ax) -> _Same:
+        """Draw the chart on a matplotlib Axes you made (the opposite of as_matplotlib). chart.draw_onto(left)
+
+        figure, (left, right) = matplotlib.pyplot.subplots(1, 2), then chart.draw_onto(left) draws the chart in the
+        left panel of your figure, as seaborn's ax= does (as matplotlib plt.sca(ax) and then drawing). The figure is
+        yours: its size, layout, legend room and saving (figure.savefig) are matplotlib's. Words that need a
+        figure of the chart's own (set_size, draw_one_chart_for_each_group_in, draw_side_histograms, add_third_y,
+        break_between_y, animate, draw_border_round_page) stop with advice; a round or 3D chart needs an Axes made with projection="polar"
+        or "3d".
+        """
+        from .mpl_gaps import draw_onto
+
+        return draw_onto(self, ax)
 
     @friendly
     def undo(self: _Same) -> _Same:

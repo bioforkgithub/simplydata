@@ -1612,7 +1612,10 @@ def raw_step(chart, step) -> bool:
 
     kw = step.kwargs
     if step.name == "dots":
-        return getattr(step.func, "__name__", "") == "_draw_dots"  # not draw_dots(show=...): averages
+        from .words.mpl_gaps import with_edges
+
+        func = kw.get("draw") if step.func is with_edges else step.func  # draw_dots(edge_colour=): the drawing inside
+        return getattr(func, "__name__", "") == "_draw_dots"  # not draw_dots(show=...): averages
     if step.name != "lines" or kw.get("joined_by", "straight lines") not in RAW_LINE_JOINS or kw.get("error"):
         return False
     data = chart.__dict__.get("_data")
