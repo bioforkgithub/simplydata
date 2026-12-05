@@ -5,6 +5,22 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: a pie with other drawings (matplotlib gaps follow-up, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
+
+- **Changed:** `draw_pie` stops at the word when the chart already has a drawing on x and y axes (`draw_dots`,
+  `draw_bars`, `draw_lines` ...) or another pie, and a drawing after a pie stops the same way; the message gives
+  the working chain (the pie on a chart of its own, then `sdata.put_side_by_side(chart, pie)`). The pie was drawn
+  over the other drawing, and `draw_dots` + `draw_pie` + `use_log_scale_y` ended in a raw MemoryError ("bad
+  allocation") from matplotlib when drawn.
+- `use_log_scale_x` / `use_log_scale_y` and `draw_pie` on one chart stop at the word, in either order: a pie has no
+  axis of numbers.
+- `get_look_drawn()` names its layer kinds as `get_numbers_drawn()` does: a layer drawn with `fill_between`
+  (`draw_area`, violins) is "band" (was "area"), other polygons are "shapes" (was "area").
+- Reliability study: `save(marks_as_picture=True)` has a real-data case (mtcars as a .pdf), compared with matplotlib
+  `Artist.set_rasterized(True)` and `Figure.savefig`.
+
 ### Fixed: angles on a round chart (matplotlib gaps, bugs B1-B3, 2026-12-05)
 
 No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.

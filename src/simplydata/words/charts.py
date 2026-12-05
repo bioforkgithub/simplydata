@@ -2371,6 +2371,15 @@ def _draw_cumulative_share(ctx, x, colour, transparency=None, thickness=None):
 _KINDS = {"polar": "a round (polar) chart", "3d": "a 3D chart", None: "a flat chart"}
 
 
+def pie_log_error(axis):
+    """A log scale and a pie on one chart (chains check 2026-12-05): matplotlib ran out of memory when drawn."""
+    return SimplydataError(
+        f"A pie has no axis of numbers, so .use_log_scale_{axis}() and .draw_pie() cannot share one chart.\n"
+        f"Leave out .use_log_scale_{axis}() for the pie, and draw the numbers on a log scale on a chart of their own:\n"
+        "    other = sdata.chart(table)\n"
+        f"    other.draw_dots(...).use_log_scale_{axis}()")
+
+
 def _same_option(word, name, value, other, other_value):
     """Two names for one option (draw_pie's labels= and x=): either one, not both (charts phase, batch 2)."""
     if other_value is None:
@@ -3665,6 +3674,8 @@ class ChartWords:
         label beside its continent, in lighter shades of the continent's colour:
           chart.draw_pie(labels="country", values="people", grouped_by="continent", hole=0.3)
         with_shadow=True draws a shadow under the pie (matplotlib pie(shadow=True)).
+        A pie has no x or y axis, so it goes on a chart of its own (not with dots, bars, lines or a log scale); put
+        it beside another chart with sdata.put_side_by_side(chart, pie).
         """
         from .more_charts import check_hole
 
@@ -3685,6 +3696,10 @@ class ChartWords:
             extra["pattern_colour"] = pattern_colour
         if with_shadow:  # matplotlib gaps, batch 3 (J3)
             extra["shadow"] = True
+        self._pie_alone_check("pie", dict(labels=labels, values=values))  # before the log scale: the main clash
+        for s in self._steps:  # a log scale has no meaning on a pie (chains check 2026-12-05: a raw MemoryError)
+            if s.name in ("log_scale_x", "log_scale_y"):
+                raise pie_log_error(s.name[-1])
         self._need_axes("draw_pie")
         return self._add("pie", "draw", _draw_pie, labels=labels, values=values, transparency=transparency,
                          hatched=hatched, hole=hole, **extra)

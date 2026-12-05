@@ -488,8 +488,10 @@ def _layers(ax) -> list:
     collections (dots, areas, cells ...), the lines, the bars (one layer for each set), the pictures."""
     from matplotlib.container import BarContainer
 
-    names = {"PathCollection": "dots", "PolyCollection": "area", "QuadMesh": "cells", "LineCollection": "lines",
-             "FillBetweenPolyCollection": "area", "PatchCollection": "shapes"}
+    # the kinds of get_numbers_drawn(), one word for a layer of many (FOLLOWUP item 3): fill_between is a "band",
+    # other polygons are "shapes" there too
+    names = {"PathCollection": "dots", "PolyCollection": "shapes", "QuadMesh": "cells", "LineCollection": "lines",
+             "FillBetweenPolyCollection": "band", "PatchCollection": "shapes"}
     found = [(names.get(type(c).__name__, "shapes"), [c]) for c in ax.collections]
     found += [("line", [line]) for line in ax.lines if len(line.get_xdata())]
     in_bars = set()

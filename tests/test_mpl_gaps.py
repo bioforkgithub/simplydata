@@ -632,3 +632,104 @@ def test_draw_polygon_by_corners_or_by_sides():
         marks_dots().draw_polygon(corners=[[1, 40], [3, 80]])
     with pytest.raises(SimplydataError, match="sides="):
         marks_dots().draw_polygon(sides=2, centre=[5, 70], radius=1)
+
+
+# ====================================================================== follow-ups (FOLLOWUP_BRIEF)
+# F1. draw_dots + draw_pie + use_log_scale_y ended in a raw MemoryError "bad allocation" when drawn (ef5cf14, both
+# orders), and a pie with dots or a second pie was drawn over them in silence. A pie has no x or y axis: stop at the
+# word, with the working chain (the pie on a chart of its own, side by side).
+def _run_advice(message, table, chart):
+    code = "\n".join(line[4:] for line in message.splitlines() if line.startswith("    "))
+    space = {"sdata": sdata, "table": table, "chart": chart}
+    exec(code, space)  # the advice is code that runs when copied
+    return space
+
+
+@pytest.mark.parametrize("steps", [
+    lambda c: c.use_log_scale_y().draw_pie(labels="class", values="marks"),
+    lambda c: c.draw_pie(labels="class", values="marks").use_log_scale_y(),
+    lambda c: c.draw_lines(x="hours", y="marks").draw_pie(labels="class", values="marks"),
+])
+def test_f1_pie_after_dots_stops_at_the_pie_with_advice_that_runs(steps):
+    marks = sdata.get_example("marks")
+    with pytest.raises(SimplydataError, match=r"\.draw_pie\(\) draws a circle .* cannot share one chart") as stop:
+        steps(sdata.chart(marks).draw_dots(x="hours", y="marks"))
+    assert "on x and y axes" in str(stop.value)
+    space = _run_advice(str(stop.value), marks, sdata.chart(marks).draw_dots(x="hours", y="marks"))
+    fig = sdata.put_side_by_side(sdata.chart(marks).draw_dots(x="hours", y="marks"), space["pie"]).as_matplotlib()
+    assert len([ax for ax in fig.axes if ax.get_visible()]) == 2
+
+
+@pytest.mark.parametrize("second", [
+    lambda c: c.draw_dots(x="hours", y="marks"),
+    lambda c: c.draw_bars(x="class", y="marks"),
+    lambda c: c.draw_pie(labels="class", values="marks"),
+])
+def test_f1_a_drawing_after_a_pie_stops_at_its_word(second):
+    chart = sdata.chart(sdata.get_example("marks")).draw_pie(labels="class", values="marks")
+    with pytest.raises(SimplydataError, match=r"\.draw_pie\(\) draws a circle of slices with no x or y axis"):
+        second(chart)
+
+
+@pytest.mark.parametrize("steps", [
+    lambda c: c.draw_pie(labels="class", values="marks").use_log_scale_y(),
+    lambda c: c.use_log_scale_y().draw_pie(labels="class", values="marks"),
+    lambda c: c.use_log_scale_x(through_zero=True).draw_pie(labels="class", values="marks"),
+])
+def test_f1_a_log_scale_and_a_pie_stop_at_the_word(steps):
+    with pytest.raises(SimplydataError, match="A pie has no axis of numbers"):
+        steps(sdata.chart(sdata.get_example("marks")))
+
+
+def test_f1_a_pie_with_words_that_do_not_draw_on_axes_still_works():  # keeps working (passes on ef5cf14 too)
+    marks = sdata.get_example("marks")
+    fig = (sdata.chart(marks).draw_pie(labels="subject", values="marks").write_title_on_top("Marks")
+           .draw_one_chart_for_each_group_in("class").as_matplotlib())
+    assert sum(len(ax.patches) > 0 for ax in fig.axes) == marks.as_pandas()["class"].nunique()
+    undone = sdata.chart(marks).draw_dots(x="hours", y="marks").undo().draw_pie(labels="class", values="marks")
+    assert len(undone.as_matplotlib().axes[0].patches) == marks.as_pandas()["class"].nunique()
+
+
+# F2. use_colour_scale(stretch=) on draw_dots(colour=<number column>): the probe found no fault. seaborn colours the
+# dots itself (hue_norm=), so the dots' PathCollection keeps a plain Normalize with no numbers in it, but the dots'
+# colours and the colour bar follow matplotlib's own PowerNorm / AsinhNorm / LogNorm, in both orders of the two
+# words. Keeps working (passes on ef5cf14 too).
+@pytest.mark.parametrize("order", ["dots first", "scale first"])
+@pytest.mark.parametrize("scale, norm_name, extra", [
+    ({"stretch": 0.5}, "PowerNorm", {"gamma": 0.5}),
+    ({"stretch": "asinh"}, "AsinhNorm", {}),
+    ({"log_scale": True}, "LogNorm", {}),
+])
+def test_f2_stretch_reaches_the_dots_and_the_colour_bar(order, scale, norm_name, extra):
+    import matplotlib
+    import matplotlib.colors as mcolors
+
+    marks = sdata.get_example("marks")
+    chart = sdata.chart(marks)
+    if order == "dots first":
+        chart = chart.draw_dots(x="hours", y="marks", colour="height").use_colour_scale("viridis", **scale)
+    else:
+        chart = chart.use_colour_scale("viridis", **scale).draw_dots(x="hours", y="marks", colour="height")
+    fig = chart.as_matplotlib()
+    heights = marks.as_pandas()["height"].to_numpy(dtype=float)
+    norm = getattr(mcolors, norm_name)(vmin=heights.min(), vmax=heights.max(), **extra)
+    dots = fig.axes[0].collections[0].get_facecolors()[:, :3]
+    wanted = matplotlib.colormaps["viridis"](norm(heights))[:, :3]
+    assert np.allclose(np.sort(dots, axis=0), np.sort(wanted, axis=0), atol=1e-6)
+    bar = next(ax._colorbar for ax in fig.axes if getattr(ax, "_colorbar", None) is not None)
+    assert type(bar.norm) is type(norm)
+
+
+# F3. get_look_drawn's layer kinds reuse get_numbers_drawn's kinds (naming follow-up): fill_between was "area" here
+# but "band" there (draw_area, and seaborn's violins, which matplotlib 3.11 draws with fill_between); other polygons
+# were "area" here but "shape" there.
+@pytest.mark.parametrize("draw, look_kind, numbers_kind", [
+    (lambda c: c.draw_area(x="hours", y="marks"), "band", "band"),
+    (lambda c: c.draw_violins(x="class", y="marks"), "band", "band"),
+    (lambda c: c.draw_dots(x="hours", y="marks"), "dots", "dot"),
+])
+def test_f3_look_layer_kinds_are_the_kinds_of_numbers_drawn(draw, look_kind, numbers_kind):
+    chart = draw(sdata.chart(sdata.get_example("marks")))
+    parts = set(chart.get_look_drawn().as_pandas()["part"])
+    assert f"layer 1 ({look_kind})" in parts
+    assert numbers_kind in set(chart.get_numbers_drawn().as_pandas()["kind"])

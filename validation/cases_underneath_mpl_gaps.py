@@ -189,6 +189,28 @@ def _batch_3(Case):
               _library("figure, (ax, right) = plt.subplots(1, 2)", """
                 ax.scatter(data["wt"], data["mpg"])
               """, "dots", extra='"dots on the right": len(right.collections)'), "matplotlib Axes.scatter on a given Axes"),
+        _case(Case, "save", "mtcars: fuel use by weight saved as a .pdf with the dots stored as a picture", "mtcars",
+              _code("""
+                import os, tempfile
+                chart = sdata.chart(data).draw_dots(x="wt", y="mpg")
+                path = os.path.join(tempfile.mkdtemp(), "mtcars.pdf")
+                chart.save(path, marks_as_picture=True)
+                with open(path, "rb") as file:
+                    pdf = file.read()
+                {"pictures": float(pdf.count(b"/Subtype /Image")), "text kept as text": float(b"/Font" in pdf)}
+              """),
+              _code(LIBRARY, """
+                import os, tempfile
+                fig, ax = plt.subplots()
+                ax.scatter(data["wt"], data["mpg"]).set_rasterized(True)
+                ax.set_xlabel("wt")
+                ax.set_ylabel("mpg")
+                path = os.path.join(tempfile.mkdtemp(), "mtcars.pdf")
+                fig.savefig(path)
+                with open(path, "rb") as file:
+                    pdf = file.read()
+                {"pictures": float(pdf.count(b"/Subtype /Image")), "text kept as text": float(b"/Font" in pdf)}
+              """), "matplotlib Artist.set_rasterized(True), Figure.savefig", option="marks_as_picture="),
     ]
 
 

@@ -17,7 +17,7 @@ from .._data import is_listlike
 from .._errors import SimplydataError, column_error, friendly
 from .._style import palette
 from ._helpers import check
-from .charts import set_order
+from .charts import pie_log_error, set_order
 
 SECOND_KINDS = ("lines", "bars", "dots")
 
@@ -898,6 +898,8 @@ class AxesWords:
                     f"{'columns' if axis == 'x' else 'rows'} as groups, one square each.\n"
                     f"Leave out .use_log_scale_{axis}(). For the colours on a log scale: "
                     "chart.use_colour_scale(log_scale=True)")
+            if s.name == "pie":  # a pie has no axis of numbers (chains check 2026-12-05: a raw MemoryError)
+                raise pie_log_error(axis)
         if through_zero:  # 0 and numbers below it can be shown: no check that every value is above 0
             self._remember_for_undo(f"use_log_scale_{axis}")
             self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}_check", f"scale_{axis}")]

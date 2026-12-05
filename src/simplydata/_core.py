@@ -558,10 +558,35 @@ class BaseChart:
             raise _flat_only_error(self._flat_only(name, kwargs, projection), projection)
         if name in NEEDS_LAYER or (PHASES[phase] == PHASES["draw"] and _layer_kinds(name) is not None):
             self._layer_check(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))
+        if PHASES[phase] == PHASES["draw"] and scope == "axes":
+            self._pie_alone_check(name, kwargs)
         self._remember_for_undo(self._public_name(name))
         self._steps.append(Step(name, PHASES[phase], func, kwargs, scope, len(self._steps)))
         self._cache = None
         return self
+
+    def _pie_alone_check(self, name: str, kwargs: dict) -> None:
+        """A pie has no x and y axes, so it cannot share a chart with a drawing on x and y axes, or with a second
+        pie: they are drawn over each other (and with a log scale matplotlib ran out of memory). Stop at the word
+        with the working chain (chains check 2026-12-05: draw_dots + draw_pie + use_log_scale_y)."""
+        drawn = [s.name for s in self._steps if s.phase == PHASES["draw"] and s.scope == "axes"]
+        if "pie" not in drawn + [name] or not drawn:
+            return
+        others = [d for d in drawn + [name] if d != "pie"]
+        pie = kwargs if name == "pie" else next(s.kwargs for s in self._steps if s.name == "pie")
+        if others:
+            listed = ", ".join(f".{self._public_name(o)}()" for o in dict.fromkeys(others))
+            verb = "draws" if len(set(others)) == 1 else "draw"
+            clash = f"it cannot share one chart with {listed}, which {verb} on x and y axes"
+        else:
+            clash = "a second .draw_pie() on the same chart would be drawn over the first"
+        given = ", ".join(f'{k}="{pie[k]}"' if isinstance(pie[k], str) else f"{k}={pie[k]!r}"
+                          for k in ("labels", "values") if pie.get(k) is not None)
+        raise SimplydataError(
+            f".draw_pie() draws a circle of slices with no x or y axis, so {clash}.\n"
+            "Draw the pie on a chart of its own, and put the two charts side by side to show them together:\n"
+            f"    pie = sdata.chart(table).draw_pie({given})\n"
+            "    sdata.put_side_by_side(chart, pie)")
 
     def _replace(self, name: str, phase: str, func: Callable, scope: str = "axes", **kwargs):
         """Like _add, but a step with this name replaces an earlier one (e.g. write_title_on_top)."""
