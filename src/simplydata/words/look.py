@@ -427,7 +427,10 @@ class LookWords:
         colour_above="black" colour the values below and above the ends of between= (the colour bar shows them as
         arrows): chart.use_colour_scale("viridis", between=[0, 30], colour_below="white", colour_above="black").
         stretch="square root" gives more colours to the small numbers (or a number, the power: stretch=0.5 is the
-        square root, matplotlib's PowerNorm). log_scale="both signs" is a log scale for numbers on both sides of 0
+        square root, matplotlib's PowerNorm). stretch="asinh" is like a log scale that also shows 0 and numbers below
+        it, as use_scale_x("asinh") (matplotlib's AsinhNorm); a formula of one letter stretches the colours your own
+        way: stretch=sdata.formula("x**3") (matplotlib's FuncNorm; the way back comes from SymPy solve, so the formula
+        must go one way only over the numbers). log_scale="both signs" is a log scale for numbers on both sides of 0
         (matplotlib's SymLogNorm): straight between -log_from and log_from, log beyond; log_from=1 sets where the
         log part starts (without it, from the smallest size in the numbers, rounded down to a power of 10, but at
         most 6 powers of 10 below the biggest size).

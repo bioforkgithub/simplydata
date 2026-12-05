@@ -448,3 +448,144 @@ def scales_summary(frame) -> str:
     if len(said) > 6:
         said = said[:4] + [f"and {len(said) - 4} more"]
     return (f"Read {_plural(len(frame), 'scale')} on {_plural(charts, 'chart')}: " + ", ".join(said) + ".")
+
+
+# ---------------------------------------------------------------- the look (matplotlib gaps, batch 4)
+LOOK_COLUMNS = ("panel", "part", "look", "value")
+# What each look row is read from (matplotlib's getter), in the order of the table; the tests check every getter of
+# the batch has its row
+LOOK_GETTERS = {
+    "background colour": ("Axes.get_facecolor", "Figure.get_facecolor"),
+    "frame": ("Axes.get_frame_on", "Figure.get_frameon"),
+    "border round page colour": ("Figure.get_edgecolor",),
+    "border round page thickness": ("Figure.get_linewidth",),
+    "grid under marks": ("Axes.get_axisbelow",),
+    "shape": ("Axes.get_aspect", "Axes.get_box_aspect"),
+    "space around data": ("Axes.get_xmargin", "Axes.get_ymargin", "Axes3D.get_zmargin"),
+    "transparency": ("Artist.get_alpha",),
+    "drawing order": ("Artist.get_zorder",),
+    "shown": ("Artist.get_visible",),
+    "edge": ("Artist.get_path_effects",),
+    "marks as picture": ("Artist.get_rasterized",),
+    "hand drawn": ("Artist.get_sketch_params",),
+    "angle starts at": ("PolarAxes.get_theta_offset",),
+    "angle goes": ("PolarAxes.get_theta_direction",),
+    "hole": ("PolarAxes.get_rorigin",),
+    "distance flipped": ("PolarAxes.get_rsign",),
+    "distance numbers at angle": ("PolarAxes.get_rlabel_position",),
+}
+
+
+def _colour_text(colour) -> str:
+    from matplotlib.colors import to_hex
+
+    rgba = tuple(colour)
+    return "none" if len(rgba) == 4 and rgba[3] == 0 else to_hex(rgba, keep_alpha=rgba[3] < 1)
+
+
+def _layers(ax) -> list:
+    """(name, the artists of the layer) for what is drawn on a panel, in the order matplotlib keeps them: the
+    collections (dots, areas, cells ...), the lines, the bars (one layer for each set), the pictures."""
+    from matplotlib.container import BarContainer
+
+    # the kinds of get_numbers_drawn(), one word for a layer of many (FOLLOWUP item 3): fill_between is a "band",
+    # other polygons are "shapes" there too
+    names = {"PathCollection": "dots", "PolyCollection": "shapes", "QuadMesh": "cells", "LineCollection": "lines",
+             "FillBetweenPolyCollection": "band", "PatchCollection": "shapes"}
+    found = [(names.get(type(c).__name__, "shapes"), [c]) for c in ax.collections]
+    found += [("line", [line]) for line in ax.lines if len(line.get_xdata())]
+    in_bars = set()
+    for container in ax.containers:
+        if isinstance(container, BarContainer):
+            found.append(("bars", list(container.patches)))
+            in_bars.update(id(p) for p in container.patches)
+    found += [("picture", [image]) for image in ax.get_images()]
+    found += [("shape", [p]) for p in ax.patches if id(p) not in in_bars]
+    return found
+
+
+def _layer_rows(panel, ax) -> list:
+    rows = []
+    for number, (kind, artists) in enumerate(_layers(ax), 1):
+        first = artists[0]
+        part = f"layer {number} ({kind})"
+        alpha = first.get_alpha()
+        effects = first.get_path_effects()
+        rows += [
+            (panel, part, "transparency", 0.0 if alpha is None else round(1 - float(alpha), 9)),
+            (panel, part, "drawing order", float(first.get_zorder())),
+            (panel, part, "shown", bool(first.get_visible())),
+            (panel, part, "edge", ", ".join(type(e).__name__ for e in effects) if effects else "none"),
+            (panel, part, "marks as picture", bool(first.get_rasterized())),
+            (panel, part, "hand drawn", first.get_sketch_params() is not None),
+        ]
+    return rows
+
+
+def _polar_rows(panel, ax) -> list:
+    import math
+
+    to_radians = getattr(ax, "simplydata_to_radians", None) or math.pi / 180  # the chart's own turn (J7)
+    low, high = ax.get_rmin(), ax.get_rmax()
+    origin = ax.get_rorigin()
+    hole = (low - origin) / (high - origin) if high != origin else 0.0
+    return [
+        (panel, "chart", "angle starts at", round(float(ax.get_theta_offset()) / to_radians, 9)),
+        (panel, "chart", "angle goes", "clockwise" if ax.get_theta_direction() < 0 else "anticlockwise"),
+        (panel, "chart", "hole", round(float(hole), 9)),
+        (panel, "chart", "distance flipped", bool(ax.get_rsign() < 0)),
+        (panel, "chart", "distance numbers at angle",
+         round(float(ax.get_rlabel_position()) * math.pi / 180 / to_radians, 9)),
+    ]
+
+
+def looks_drawn(fig):
+    """A pandas table of the look of the drawn figure (LOOK_COLUMNS): the page, then each panel and its layers,
+    each value read from matplotlib's own getter (LOOK_GETTERS)."""
+    import pandas as pd
+
+    drawn(fig)
+    root = fig
+    rows = [(0, "page", "background colour", _colour_text(root.get_facecolor())),
+            (0, "page", "frame", bool(root.get_frameon())),
+            (0, "page", "border round page colour", _colour_text(root.get_edgecolor())),
+            (0, "page", "border round page thickness", float(root.get_linewidth()))]
+    for ax, panel, role, _ in numbered_panels(fig):
+        if role or ax.get_label() == "<colorbar>" or not panel:
+            continue
+        rows.append((panel, "chart", "background colour", _colour_text(ax.get_facecolor())))
+        if callable(getattr(ax, "get_frame_on", None)):  # a 3D chart has no frame (matplotlib Axes3D sets none)
+            rows.append((panel, "chart", "frame", bool(ax.get_frame_on())))
+        rows.append((panel, "chart", "grid under marks", ax.get_axisbelow() is True))
+        box = ax.get_box_aspect()
+        aspect = ax.get_aspect()
+        if box is not None and np.ndim(box):  # a 3D box: the lengths of its three sides
+            shape = "box " + " x ".join(f"{float(v):g}" for v in np.ravel(box))
+        else:
+            shape = ("square" if box == 1 else f"box {box:g}" if box is not None
+                     else "true shape" if aspect == 1 else aspect if isinstance(aspect, str) else float(aspect))
+        rows.append((panel, "chart", "shape", shape))
+        axes = ("x", "y", "z") if getattr(ax, "name", "") == "3d" else ("x", "y")
+        for axis in axes:
+            rows.append((panel, axis, "space around data", float(getattr(ax, f"get_{axis}margin")())))
+        if getattr(ax, "name", "") == "polar":
+            rows += _polar_rows(panel, ax)
+        rows += _layer_rows(panel, ax)
+    frame = pd.DataFrame(rows, columns=list(LOOK_COLUMNS))
+    frame["panel"] = _panels_from_0(frame["panel"])
+    frame["value"] = frame["value"].astype(object)
+    return frame
+
+
+def looks_summary(frame) -> str:
+    """One line: "Read 20 looks on 1 chart: background colour #ffffff, frame True, 1 layer (dots) ..."."""
+    if len(frame) == 0:
+        return "The chart has no look to read yet."
+    charts = max(frame["panel"].dropna().nunique(), 1)
+    layers = frame["part"].astype(str).str.startswith("layer ")
+    kinds = sorted(set(frame.loc[layers, "part"]))
+    chart_rows = frame[(frame["part"] == "chart") & (frame["look"] == "background colour")]
+    background = chart_rows["value"].iloc[0] if len(chart_rows) else frame["value"].iloc[0]
+    return (f"Read {_plural(len(frame), 'look')} on {_plural(charts, 'chart')}: background colour {background}, "
+            f"{_plural(len(kinds), 'layer')}" + (f" ({', '.join(k.split('(')[1].rstrip(')') for k in kinds[:4])})"
+                                                 if kinds else "") + ".")

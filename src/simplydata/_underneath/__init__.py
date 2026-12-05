@@ -1,6 +1,6 @@
-"""The same work in the packages underneath: tested entries for 720 of simplydata's 751 words.
+"""The same work in the packages underneath: tested entries for 727 of simplydata's 758 words.
 
-There are 1437 entries: one for each of 720 words (the other 31 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
+There are 1465 entries: one for each of 727 words (the other 31 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
 hide_small_ticks_y, hide_title, make_copy, nums.count_different_values, nums.find_correlation_with, nums.find_interval,
 nums.find_most_common, nums.find_summary, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
 sdata.use_colours, sdata.use_style, set_space_around_data, show_colour_bar, show_frame, show_ticks_x, show_ticks_y,
@@ -53,6 +53,8 @@ charts_gallery_1_2.py (matplotlib gallery, batches 1-2: the colour scale and the
 shading, lines and bands, the hat graph, error bars and spectra).
 charts_gallery_5_6.py (matplotlib gallery, batches 5-6: 3D charts, triangle meshes, flow arrows, Sankey bands and
 specialty charts).
+mpl_gaps.py (matplotlib gaps, 2026-12-05: options of existing chart words with a sibling's name and meaning, and the
+new words and options of the matplotlib gaps batches).
 charts_seaborn.py (seaborn's colour tools: show_colours, change_colour, the sliders, from_colour_list= and
 one_letter_colours=).
 full_tables.py (families for 100 %, batches 1-2: the table words and options for the pandas and Polars gaps, and the
@@ -116,7 +118,9 @@ CHART_FACTS = ("bars", "bar_colour_groups", "dots", "dot_size_shares", "dot_colo
                "colours", "tick_angles", "shapes", "cells", "every_panel", "line_styles", "text_places",
                "shape_colours", "panel_styles", "grid", "fonts", "polar_start", "in_3d", "segments", "insets",
                "colour_bars", "ax_lines", "tick_places", "background", "hexagons", "faces_3d",
-               "arrows", "lines_3d", "tables")  # matplotlib gallery batches 5-6
+               "arrows", "lines_3d", "tables",  # matplotlib gallery batches 5-6
+               "polar_origin", "colour_norms", "text_colours", "layout_pads",  # matplotlib gaps
+               "text_styles", "page_edge", "arrow_styles", "z_range", "mark_edges")
 
 R_LABEL = "R (simplydata runs this in R for you, through rpy2)"
 
@@ -202,7 +206,7 @@ class Entry:
 
 def _join() -> dict[str, Entry]:
     from . import (bayesian, causal, charts, charts_batch1, charts_batch3, charts_gallery_1_2, charts_gallery_3_4,
-                   charts_gallery_3_4_types, charts_gallery_5_6, charts_more,
+                   charts_gallery_3_4_types, charts_gallery_5_6, charts_more, mpl_gaps,
                    charts_seaborn, checking,
                    combining, communities, formula_algebra, formula_calculus, full_distributions, full_matrices,
                    full_numpy, full_optimize, full_options, full_pictures, full_polynomial, full_signals, full_stats,
@@ -219,7 +223,7 @@ def _join() -> dict[str, Entry]:
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
                    windows_groups, points_distances_files, charts_gallery_1_2, charts_gallery_3_4,
-                   charts_gallery_3_4_types, charts_gallery_5_6, statsmodels_batches):
+                   charts_gallery_3_4_types, charts_gallery_5_6, statsmodels_batches, mpl_gaps):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")

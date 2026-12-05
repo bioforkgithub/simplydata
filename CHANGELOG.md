@@ -5,6 +5,36 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: review of the matplotlib gaps (PR #112, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py (test_r1 to test_r4).
+
+- `draw_dots(edge_colour=, thickness=)` on a web page: `show_when_pointing()` shows each dot's row again; the dots
+  were taken for summaries of several rows.
+- `save(..., with_more_pages=[...], marks_as_picture=True)` stores the marks as a picture on every page; the option
+  was left out when the file had more pages.
+- `use_scale_x(sdata.formula(...))` / `use_scale_y` with `set_range_x` / `set_range_y` works in either order: a range
+  written after the scale is used to find the formula's way back. When the range given does not suit the formula,
+  the stop says so instead of advising the range again, and its example formula is never the user's own.
+- `draw_onto` stops with advice on a chart with `draw_border_round_page` (a line round the chart's own page), as it
+  does for the other words that need a figure of the chart's own; the border was left out without a word.
+
+### Fixed: a pie with other drawings (matplotlib gaps follow-up, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
+
+- **Changed:** `draw_pie` stops at the word when the chart already has a drawing on x and y axes (`draw_dots`,
+  `draw_bars`, `draw_lines` ...) or another pie, and a drawing after a pie stops the same way; the message gives
+  the working chain (the pie on a chart of its own, then `sdata.put_side_by_side(chart, pie)`). The pie was drawn
+  over the other drawing, and `draw_dots` + `draw_pie` + `use_log_scale_y` ended in a raw MemoryError ("bad
+  allocation") from matplotlib when drawn.
+- `use_log_scale_x` / `use_log_scale_y` and `draw_pie` on one chart stop at the word, in either order: a pie has no
+  axis of numbers.
+- `get_look_drawn()` names its layer kinds as `get_numbers_drawn()` does: a layer drawn with `fill_between`
+  (`draw_area`, violins) is "band" (was "area"), other polygons are "shapes" (was "area").
+- Reliability study: `save(marks_as_picture=True)` has a real-data case (mtcars as a .pdf), compared with matplotlib
+  `Artist.set_rasterized(True)` and `Figure.savefig`.
+
 ### Fixed: angles on a round chart (matplotlib gaps, bugs B1-B3, 2026-12-05)
 
 No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
@@ -17,6 +47,84 @@ No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
 - `get_scales_drawn()` on a round chart gives the angle scale in the chart's own turn (0 to 360 degrees, 0 to 24
   hours ...), read from matplotlib's `get_thetamin`/`get_thetamax`, with kind "angle"; it gave radians (0 to 6.283)
   with kind "numbers".
+
+### Added: the look read back, and two shapes (matplotlib gaps, batches 4 and 5, 2026-12-05)
+
+- `chart.get_look_drawn()`, a sibling of `get_text_drawn()` and `get_scales_drawn()`: a table (panel, part, look,
+  value) of the look the chart drew, each value read from matplotlib's own getter: the background colour, frame,
+  border round the page, grid under the marks, shape and space around the data of each chart, and for each layer
+  its transparency, drawing order, whether it is shown, its edge, marks as picture and hand drawn; on a round chart
+  where the angle starts, which way it goes, the hole, a flipped distance and where the distance numbers sit.
+  The look values "drawing order", "angle starts at" and "angle goes" were scored with the naming block (J12).
+- `chart.draw_oval(centre=, width=, height=, angle=0)` (matplotlib `patches.Ellipse`; `draw_ellipse` is its other
+  name) and `chart.draw_polygon(corners=[[x, y], ...])` or `draw_polygon(sides=6, centre=, radius=)` (matplotlib
+  `patches.Polygon`, `patches.RegularPolygon`). `sdata.help("Polygon")` now points to `draw_polygon` instead of
+  handing the job to matplotlib.
+
+### Added: small new names (matplotlib gaps, batch 3, 2026-12-05)
+
+Names scored with the naming block and accepted under the owner's standing approval (proposals.md section 11).
+Tests: tests/test_mpl_gaps.py.
+
+- `chart.flip_z()`: the height of a 3D chart upside down, the sibling of `flip_x` and `flip_y` (matplotlib
+  `Axes3D.invert_zaxis`).
+- `same_z=` on `draw_one_chart_for_each_group_in`, the sibling of `same_x=` and `same_y=`: small 3D charts now share
+  their height range (matplotlib `sharez`); `same_z=False` lets each choose its own. **Changed:** small 3D charts
+  used to choose their own height range each.
+- `edge_colour=` (and `edge_color=`) with `thickness=` on `draw_dots` and `draw_bars`: the line round each dot or bar
+  (matplotlib `scatter(edgecolors=, linewidths=)`, `bar(edgecolor=, linewidth=)`).
+- `edge_colour="white"` on `write_title_on_top`, `label_x`, `label_y`, `write_note`,
+  `write_small_title_under_title` and `write_caption_at_bottom`: a line round the letters (matplotlib
+  `patheffects.withStroke`); `bold=` and `italic=` on the same words (`fontweight=`, `fontstyle=`).
+- `save(..., marks_as_picture=True)`: a .pdf, .svg or .eps keeps its text as text and stores the marks as a picture,
+  so files with many dots stay small (matplotlib `Artist.set_rasterized`).
+- `draw_arrow(drawn_as="two heads")`, `"filled head"` and `"fat"` (matplotlib arrowstyle `<->`, `-|>`, `simple`).
+- `draw_pie(with_shadow=True)` (matplotlib `pie(shadow=True)`).
+- `chart.draw_border_round_page(colour="grey", thickness=1)`, on pages too: a line round the whole page (matplotlib
+  `Figure.patch`); it stays with `save(see_through=True)`.
+- `chart.draw_onto(ax)`: the chart drawn on a matplotlib Axes you made, the opposite of `as_matplotlib()` (as
+  `plt.sca(ax)` then drawing); words that need a figure of the chart's own stop with advice.
+
+### Added: options a sibling word already has, and fixes (matplotlib gaps, batch 2, 2026-12-05)
+
+No new name except `chart.start_again()`, the word `table.start_again()` and `numbers.start_again()` already have.
+Tests: tests/test_mpl_gaps.py.
+
+- `chart.start_again()` takes every step off the chart and keeps its table (matplotlib `ax.cla()`, `fig.clf()`);
+  `chart.undo()` brings the steps back.
+- `draw_polar(hole=0.3)` leaves the middle of a round chart empty, as `draw_pie(hole=)` (matplotlib `set_rorigin`).
+- `draw_circle(hole=0.5)` draws a ring (matplotlib `Annulus`); `draw_circle(between=[0, 90])` draws part of the
+  circle, angles in degrees from low to high: a slice (`Wedge`), or with `hollow=True` an arc (`Arc`).
+- `write_note(..., colour="teal")`, as `label_x`, `label_y` and `write_title_on_top` take it.
+- `write_ticks_x_as(lambda hours: f"{hours:g} h")`: a Python function writes each tick (matplotlib
+  `FuncFormatter`); a function that fails or gives no text stops naming the tick value.
+- `put_ticks_x(every="10 seconds")`, and "second", "millisecond", "microsecond" with a number in front (matplotlib
+  `SecondLocator`, `MicrosecondLocator`).
+- `use_colour_scale(stretch="asinh")` (matplotlib `AsinhNorm`, the meaning of `use_scale_x("asinh")`), and
+  `stretch=sdata.formula("x**3")` (matplotlib `FuncNorm`, the way back from SymPy `solve`).
+- `use_scale_x(sdata.formula("x**0.5"))` and `use_scale_y(...)`: a scale of your own from a formula (matplotlib's
+  "function" scale, the way back from SymPy `solve`); a formula that does not go one way only over the data stops
+  with advice.
+- `gap=20` on `sdata.put_side_by_side`, `put_one_above_other`, `put_in_rows_and_columns` and
+  `draw_one_chart_for_each_group_in`: the room between the charts in points (constrained layout pads), as `gap=`
+  on `label_x`. With `with_no_gaps=True` it stops: choose one.
+- `grid.save("heights.png")`: a grid as a picture, one pixel for each cell (matplotlib `pyplot.imsave`).
+- `chart.save("growth.mp4")` saves a moving chart as a video (matplotlib `FFMpegWriter`); without the ffmpeg
+  program it stops and says how to get it (conda install ffmpeg) or to save a .gif.
+
+### Changed: small charts line up their axis names and titles (matplotlib gaps J9)
+
+`draw_one_chart_for_each_group_in` lines up the axis names and titles of its small charts across rows and columns
+(matplotlib `Figure.align_labels` and `align_titles`), whatever the width of their tick numbers, as constrained
+layout always runs. Pictures of small charts with different tick widths move slightly. No option.
+
+### Added: matplotlib names that point to the word that already does it (matplotlib gaps, batch 1, 2026-12-05)
+
+No new word or option. `sdata.help("ax.set_rlim")` and 33 other matplotlib names (polar `set_rgrids`, `set_rlim`,
+`set_rscale`, `set_theta_offset`, `get_rmin` ... `get_thetamax`; 3D `semilogz`, `set_zmargin`, `shareview`,
+`get_w_lims`; `label_outer`, `set_sketch_params`, `set_fc`, `CirclePolygon`, `GridSpecFromSubplotSpec`,
+`ConnectionPatch`, `FancyBboxPatch`, `AnchoredText`, `HTMLWriter`, the asinh, symlog and logit locators, `gci`) now
+say which simplydata word does the job. Tests: tests/test_mpl_gaps.py.
 
 ### Fixed: chains 100 %, every chain works or stops at the word with advice (owner's rule, 2026-12-04)
 

@@ -222,6 +222,14 @@ UNDERNEATH = {
     "draw_time_bars": "matplotlib (Axes.barh with left=)",
     "draw_rectangle": "matplotlib (patches.Rectangle, Axes.add_patch)",
     "draw_circle": "matplotlib (patches.Circle, Axes.add_patch)",
+    # matplotlib gaps (2026-12-05)
+    "start_again": "matplotlib (a new Figure; the chart's steps are cleared, as Axes.clear)",
+    "draw_onto": "matplotlib (the chart's steps drawn on an Axes you made, as pyplot.sca)",
+    "draw_border_round_page": "matplotlib (Figure.patch edgecolor and linewidth, savefig edgecolor)",
+    "get_look_drawn": "matplotlib (the Artist, Axes and Figure getters: get_facecolor, get_zorder, get_alpha ...)",
+    "flip_z": "matplotlib (Axes3D.invert_zaxis)",
+    "draw_oval": "matplotlib (patches.Ellipse, Axes.add_patch)",
+    "draw_polygon": "matplotlib (patches.Polygon or patches.RegularPolygon, Axes.add_patch)",
     "draw_residual_dots": "seaborn (residplot)",
     "draw_event_lines": "matplotlib (Axes.eventplot)",
     "draw_bars_3d": "matplotlib (Axes3D.bar3d)",
@@ -1438,7 +1446,13 @@ _FACT_WORDS = {"bars": "the bars", "bar_colour_groups": "which bars share a colo
                "faces_3d": "the corners of the 3D shapes",
                # matplotlib gallery batches 5-6
                "arrows": "the arrows (where each starts and its parts)", "lines_3d": "the ends of the 3D lines",
-               "tables": "the words of the table in the chart"}
+               "tables": "the words of the table in the chart",
+               # matplotlib gaps (2026-12-05)
+               "polar_origin": "the hole in the middle of a round chart", "colour_norms": "the colour stretch",
+               "text_colours": "the text colours", "layout_pads": "the space between panels",
+               "text_styles": "the bold, italic and edge of the text", "page_edge": "the border round the page",
+               "arrow_styles": "the arrow styles", "z_range": "the z-axis range",
+               "mark_edges": "the edges round the marks"}
 
 
 def _checked(entry) -> str:
