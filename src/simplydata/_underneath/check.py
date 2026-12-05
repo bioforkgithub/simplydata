@@ -333,7 +333,8 @@ def _layout_pads(fig) -> tuple:
     if engine is None or not hasattr(engine, "get"):
         return ()
     got = engine.get()
-    return tuple(round(float(got[k]), 9) for k in ("w_pad", "h_pad", "wspace", "hspace"))
+    # a layout engine without these pads (a figure the user made, for draw_onto) gives only those it has
+    return tuple(round(float(got[k]), 9) for k in ("w_pad", "h_pad", "wspace", "hspace") if got.get(k) is not None)
 
 
 def _root_figure(fig):
