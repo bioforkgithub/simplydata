@@ -181,14 +181,6 @@ ENTRIES = [
             chart.draw_lines(x="clock", y="signal")
             chart.put_ticks_x(every="10 seconds")
         ''',
-        code={"matplotlib": '''
-            import matplotlib.pyplot as plt, matplotlib.dates as mdates, pandas as pd
-            df = pd.read_csv("sensor.csv")
-            fig, ax = plt.subplots()
-            ax.plot(df["time"], df["signal"])
-            # put_ticks_x(every="10 seconds")
-            ax.xaxis.set_major_locator(mdates.SecondLocator(interval=10))
-        '''},
         compare="none",
         note="checked in tests/test_mpl_gaps.py on times one second apart: the ticks come from matplotlib's "
              "SecondLocator(interval=10) (MicrosecondLocator for milliseconds and microseconds); the practice tables "

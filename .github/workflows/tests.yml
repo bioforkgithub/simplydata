@@ -143,6 +143,13 @@ jobs:
       # runners have 7 GB of memory for 3 processors (3 workers, each with R and rstanarm, starved one runner).
       # loadgroup keeps tests marked @pytest.mark.xdist_group(name) on one worker; every other test goes to
       # whichever worker is free.
+      # The ffmpeg program for .mp4 videos (chart.save("growth.mp4") uses matplotlib's FFMpegWriter); pip does not
+      # install it with matplotlib. imageio-ffmpeg carries a ready-made ffmpeg for each system; it is copied under the
+      # name matplotlib looks for and put on PATH, so the video is really written and checked on every job.
+      - name: Install ffmpeg for the video tests
+        run: |
+          python -m pip install "imageio-ffmpeg<1"
+          python -c "import imageio_ffmpeg, os, shutil, subprocess; d = os.path.join(os.environ['RUNNER_TEMP'], 'ffmpeg'); os.makedirs(d, exist_ok=True); exe = os.path.join(d, 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'); shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), exe); os.chmod(exe, 0o755); subprocess.run([exe, '-version'], check=True, stdout=subprocess.DEVNULL); open(os.environ['GITHUB_PATH'], 'a').write(d + chr(10))"
       - name: Run tests
         run: python -m pytest -q -n ${{ runner.os == 'macOS' && '2' || 'auto' }} --dist loadgroup
         env:
@@ -182,6 +189,13 @@ jobs:
           python -m pip install -e ".[test,systems,files,sql,web,xarray,exact]"
       # In parallel inside the job (pytest-xdist): one worker per processor of the runner. loadgroup keeps tests
       # marked @pytest.mark.xdist_group(name) on one worker; every other test goes to whichever worker is free.
+      # The ffmpeg program for .mp4 videos (chart.save("growth.mp4") uses matplotlib's FFMpegWriter); pip does not
+      # install it with matplotlib. imageio-ffmpeg carries a ready-made ffmpeg for each system; it is copied under the
+      # name matplotlib looks for and put on PATH, so the video is really written and checked on every job.
+      - name: Install ffmpeg for the video tests
+        run: |
+          python -m pip install "imageio-ffmpeg<1"
+          python -c "import imageio_ffmpeg, os, shutil, subprocess; d = os.path.join(os.environ['RUNNER_TEMP'], 'ffmpeg'); os.makedirs(d, exist_ok=True); exe = os.path.join(d, 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'); shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), exe); os.chmod(exe, 0o755); subprocess.run([exe, '-version'], check=True, stdout=subprocess.DEVNULL); open(os.environ['GITHUB_PATH'], 'a').write(d + chr(10))"
       - name: Run tests
         run: python -m pytest -q -n auto --dist loadgroup
         env:
