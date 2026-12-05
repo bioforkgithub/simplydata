@@ -296,7 +296,34 @@ def chart_facts(ax) -> dict:
                          if getattr(m, "get_array", None) is not None and m.get_array() is not None],
         "text_colours": sorted((_shown(t), _hex(t.get_color())) for t in ax.texts if _shown(t)),
         "layout_pads": _layout_pads(fig),
+        # batch 3: the look of the words (weight, slope, a line round the letters), the line round the page, the
+        # arrow styles, and the height range of a 3D chart in the order it runs (a flipped z runs high to low)
+        "text_styles": sorted((_shown(t), str(t.get_fontweight()), t.get_fontstyle(),
+                               tuple(type(e).__name__ for e in t.get_path_effects()))
+                              for t in [ax.title, ax.xaxis.label, ax.yaxis.label] + list(ax.texts) if _shown(t)),
+        "page_edge": ((_hex(_root_figure(fig).get_edgecolor()), float(_root_figure(fig).get_linewidth()))
+                      if fig is not None else ()),
+        "arrow_styles": sorted(type(t.arrow_patch.get_arrowstyle()).__name__ for t in ax.texts
+                               if getattr(t, "arrow_patch", None) is not None),
+        "z_range": tuple(map(float, ax.get_zlim())) if ax.name == "3d" else (),
+        "mark_edges": _mark_edges(ax),
     }
+
+
+def _mark_edges(ax) -> list:
+    """The colour and width of the line round the dots (PathCollections) and the bars (Rectangles), each kind once."""
+    from matplotlib.collections import PathCollection
+    from matplotlib.patches import Rectangle
+
+    found = set()
+    for c in ax.collections:
+        if isinstance(c, PathCollection) and len(c.get_offsets()):
+            colours = c.get_edgecolor()
+            found.add(("dots", _hex(colours[0]) if len(colours) else "none", float(np.ravel(c.get_linewidth())[0])))
+    for p in ax.patches:
+        if isinstance(p, Rectangle) and p.get_height() and p.get_width():
+            found.add(("bars", _hex(p.get_edgecolor()), float(p.get_linewidth())))
+    return sorted(found)
 
 
 def _layout_pads(fig) -> tuple:

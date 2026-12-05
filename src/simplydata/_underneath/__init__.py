@@ -119,7 +119,8 @@ CHART_FACTS = ("bars", "bar_colour_groups", "dots", "dot_size_shares", "dot_colo
                "shape_colours", "panel_styles", "grid", "fonts", "polar_start", "in_3d", "segments", "insets",
                "colour_bars", "ax_lines", "tick_places", "background", "hexagons", "faces_3d",
                "arrows", "lines_3d", "tables",  # matplotlib gallery batches 5-6
-               "polar_origin", "colour_norms", "text_colours", "layout_pads")  # matplotlib gaps
+               "polar_origin", "colour_norms", "text_colours", "layout_pads",  # matplotlib gaps
+               "text_styles", "page_edge", "arrow_styles", "z_range", "mark_edges")
 
 R_LABEL = "R (simplydata runs this in R for you, through rpy2)"
 

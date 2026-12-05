@@ -914,7 +914,7 @@ _CHART_4 = [
     # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "fill Polygon"),
+     'seaborn to simplydata\" shows how)', "fill"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
      "SubplotZero axisartist"),
@@ -5189,8 +5189,8 @@ _MPL_GAPS_CHART_2 = [
     ("chart.start_again(): the chart's table with no steps (chart.undo() brings them back)", "cla clf clear"),
     ('chart.write_ticks_x_as(lambda hours: f"{hours:g} h"): your own Python function writes each tick',
      "FuncFormatter"),
-    ('chart.put_ticks_x(every="10 seconds"), or every="100 milliseconds" or "100 microseconds", on an axis of '
-     "dates and times", "SecondLocator MicrosecondLocator"),
+    ('chart.put_ticks_x(every=) with "10 seconds", "100 milliseconds" or "100 microseconds", on an axis of dates '
+     "and times", "SecondLocator MicrosecondLocator"),
     ('chart.use_colour_scale("viridis", stretch="asinh"): like a log scale that also shows 0 and numbers below it',
      "AsinhNorm"),
     ('chart.use_colour_scale("viridis", stretch=sdata.formula("x**3")): the colours stretched by a formula',
@@ -5205,7 +5205,44 @@ _MPL_GAPS_CHART_2 = [
     ('chart.animate(over="year"), then chart.draw_lines(x="year", y="population", colour="country"), then '
      'chart.save("growth.mp4"): a video (it needs the ffmpeg program)', "FFMpegWriter FFMpegFileWriter"),
 ]
+# matplotlib gaps, batch 3 (2026-12-05): the small new names (scored with the naming block, accepted)
+_MPL_GAPS_CHART_3 = [
+    ('chart.draw_one_chart_for_each_group_in("class"): the small 3D charts share their height (same_z=True; '
+     "same_z=False lets each choose its own)", "sharez"),
+    ('chart.draw_dots(x="hours", y="marks", edge_colour="black", thickness=0.5): the line round each dot (on '
+     "draw_bars too)", "markeredgecolor markeredgewidth mec mew"),
+    ('chart.write_note("Peak", x=3, y=90, edge_colour="white"): a line round the letters (also on '
+     "write_title_on_top, label_x and label_y)", "set_path_effects withStroke patheffects"),
+    ('chart.write_title_on_top("Marks", bold=True, italic=True): bold or sloping letters (also on label_x, '
+     "label_y, write_note and the other words that write text)", "fontweight fontstyle set_fontweight "
+                                                               "set_fontstyle"),
+    ('chart.save("cloud.pdf", marks_as_picture=True): the dots and lines stored as a picture, the text as text',
+     "set_rasterized rasterized"),
+    ('chart.draw_pie(labels="fruit", values="count", with_shadow=True)', "Shadow"),
+    ('chart.draw_border_round_page(colour="grey", thickness=1): the line round the whole page; the line round '
+     'dots or bars: chart.draw_dots(x="hours", y="marks", edge_colour="black")', "set_edgecolor set_linewidth"),
+    ("chart.draw_onto(ax): the chart drawn on a matplotlib Axes you made (figure, (left, right) = "
+     "matplotlib.pyplot.subplots(1, 2), then chart.draw_onto(left))", "sca"),
+]
+# matplotlib gaps, batch 4 (2026-12-05): the look read back from matplotlib's own getters
+_MPL_GAPS_CHART_4 = [
+    ('chart.get_look_drawn(): the look the chart drew, one row for each look (look.keep_rows_where("look", '
+     'is_equal_to="background colour"))',
+     "get_facecolor get_fc get_frame_on get_frameon get_edgecolor get_linewidth get_axisbelow get_aspect "
+     "get_box_aspect get_xmargin get_ymargin get_zmargin get_alpha get_zorder get_visible get_path_effects "
+     "get_rasterized get_sketch_params get_theta_offset get_theta_direction get_rorigin get_rsign "
+     "get_rlabel_position"),
+]
+# matplotlib gaps, batch 5 (2026-12-05): shapes
+_MPL_GAPS_CHART_5 = [
+    ("chart.draw_oval(centre=[5, 70], width=2, height=10, angle=30): an oval (an ellipse)", "Ellipse ellipse draw_ellipse"),
+    ("chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]]): a shape with straight sides", "Polygon polygon"),
+    ("chart.draw_polygon(sides=6, centre=[5, 70], radius=1): a shape whose sides are all the same length",
+     "RegularPolygon"),
+]
 _MPL_GAPS_CHART_3D = [
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.flip_z(): the height upside down',
+     "invert_zaxis set_zinverted"),
     ('chart.get_scales_drawn() on a 3D chart gives the low and high ends of x, y and z: chart.draw_dots_3d('
      'x="hours", y="height", z="marks"), then chart.get_scales_drawn()', "get_w_lims"),
     ('chart.set_space_around_data(0.2) works on a 3D chart too: chart.draw_dots_3d(x="hours", y="height", '
@@ -5241,7 +5278,8 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SD
                                + _STATSMODELS_BATCH_7_TABLE + _STATSMODELS_FINISH_TABLE),
                "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
                                + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
-                               + _REFLEX_NAMES_CHART + _STATSMODELS_FINISH_CHART + _MPL_GAPS_CHART + _MPL_GAPS_CHART_2),
+                               + _REFLEX_NAMES_CHART + _STATSMODELS_FINISH_CHART + _MPL_GAPS_CHART + _MPL_GAPS_CHART_2 + _MPL_GAPS_CHART_3
+                               + _MPL_GAPS_CHART_4 + _MPL_GAPS_CHART_5),
                "chart3d": _build(_CHART_3D + _CHART_3D_5_6 + _MPL_GAPS_CHART_3D),
                "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),

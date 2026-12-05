@@ -347,8 +347,13 @@ def _chart_inside(ctx, other, where, size):
 
 
 # ====================================================================== arrows
-def _draw_arrow(ctx, start, end, colour, label, thickness):
-    """One arrow from start to end: matplotlib annotate with an arrow and no words (or the words at the start)."""
+# draw_arrow(drawn_as=) (matplotlib gaps, batch 3): matplotlib's arrow style for each value ("->" when left out)
+ARROW_DRAWN_AS = {"two heads": "<->", "filled head": "-|>", "fat": "simple"}
+
+
+def _draw_arrow(ctx, start, end, colour, label, thickness, drawn_as=None):
+    """One arrow from start to end: matplotlib annotate with an arrow and no words (or the words at the start);
+    drawn_as= picks matplotlib's arrowstyle (ARROW_DRAWN_AS)."""
     from .axes import tick_position
 
     ax = ctx.ax
@@ -357,7 +362,8 @@ def _draw_arrow(ctx, start, end, colour, label, thickness):
     finish = (tick_position(ax, "x", end[0]), tick_position(ax, "y", end[1]))
     ax.annotate(label or "", xy=finish, xytext=begin, xycoords="data", textcoords="data",
                 ha="center", va="center", color=colour, fontsize=matplotlib.rcParams["legend.fontsize"],
-                arrowprops=dict(arrowstyle="->", color=colour, linewidth=1.5 if thickness is None else thickness,
+                arrowprops=dict(arrowstyle=ARROW_DRAWN_AS.get(drawn_as, "->"), color=colour,
+                                linewidth=1.5 if thickness is None else thickness,
                                 shrinkA=4 if label else 0, shrinkB=0),
                 zorder=4)
 
@@ -710,6 +716,14 @@ def _range_z(ctx, low, high):
     ctx.ax.set_zlim(low, high)
 
 
+def _flip_z(ctx):
+    """flip_z(): the z-axis of a 3D chart turned upside down (matplotlib Axes3D.invert_zaxis), as flip_x and flip_y
+    turn theirs; a second flip_z() keeps it flipped, as they do."""
+    _need_3d(ctx, "flip_z")
+    if not ctx.ax.zaxis_inverted():
+        ctx.ax.invert_zaxis()
+
+
 def _ticks_z(ctx, values, labels):
     _need_3d(ctx, "put_ticks_z")
     ctx.ax.set_zticks(values, labels=labels)
@@ -1043,13 +1057,19 @@ class MoreChartWords:
 
     # -------------------------------------------------------------- arrow
     @friendly
-    def draw_arrow(self: _Same, start=None, end=None, colour=None, labelled=None, thickness=None) -> _Same:
+    def draw_arrow(self: _Same, start=None, end=None, colour=None, labelled=None, thickness=None,
+                   drawn_as=None) -> _Same:
         """An arrow from one place to another. chart.draw_arrow(start=[2, 40], end=[4, 60])
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
         start= and end= are [x, y] places on the chart; on bar charts x can be a name.
         labelled="Fastest" writes words at the start of the arrow. colour= and thickness= as on lines.
+        drawn_as="two heads" draws a head at both ends, "filled head" a filled head, "fat" a wide arrow filled all
+        along (matplotlib arrowstyle "<->", "-|>" and "simple"; left out, a plain "->"):
+          chart.draw_arrow(start=[2, 40], end=[4, 60], drawn_as="two heads")
         """
+        if drawn_as is not None:
+            self._check_choice("draw_arrow", "drawn_as", drawn_as, tuple(ARROW_DRAWN_AS))
         example = "draw_arrow(start=[2, 40], end=[4, 60])"
         for name, place in (("start", start), ("end", end)):
             if place is None or isinstance(place, (str, bytes)) or not is_listlike(place) or len(place) != 2:
@@ -1064,8 +1084,9 @@ class MoreChartWords:
         if colour is not None and not (isinstance(colour, str) and matplotlib.colors.is_color_like(colour)):
             raise SimplydataError(f'.draw_arrow() does not know the colour {colour!r}. Use a name such as "black".')
         thickness = check_thickness("draw_arrow", thickness)
+        more = {} if drawn_as is None else {"drawn_as": drawn_as}
         return self._add("draw_arrow", "extra", _draw_arrow, start=list(start), end=list(end), colour=colour,
-                         label=None if labelled is None else str(labelled), thickness=thickness)
+                         label=None if labelled is None else str(labelled), thickness=thickness, **more)
 
     # -------------------------------------------------------------- frame and ticks
     @friendly
@@ -1443,6 +1464,15 @@ class MoreChartWords:
         if text is None or isinstance(text, bool):
             raise SimplydataError('.label_z() needs some words, for example chart.label_z("Height (m)").')
         return self._replace("label_z", "text", _label_z, text=str(text))
+
+    @friendly
+    def flip_z(self: _Same) -> _Same:
+        """Turn the z-axis of a 3D chart upside down, for example for depth going down. chart.flip_z()
+        (with chart.draw_dots_3d(x="hours", y="height", z="marks") on sdata.get_example("marks"))
+
+        The z-axis sibling of flip_x and flip_y (matplotlib Axes3D.invert_zaxis).
+        """
+        return self._replace("flip_z", "axes", _flip_z)
 
     @friendly
     def set_range_z(self: _Same, low=None, high=None) -> _Same:

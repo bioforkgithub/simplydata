@@ -108,10 +108,183 @@ def formula_both_ways(word, formula, low, high):
 def formula_scale(ctx, axis, formula):
     """use_scale_x(sdata.formula("x**0.5")): matplotlib's "function" scale with the formula and its way back
     (formula_both_ways), over the range the axis shows."""
+    from .._errors import SimplydataError
+
     ax = ctx.ax
     low, high = sorted(getattr(ax, f"get_{axis}lim")())
-    forward, back = formula_both_ways(f"use_scale_{axis}", formula, low, high)
+    try:
+        forward, back = formula_both_ways(f"use_scale_{axis}", formula, low, high)
+    except SimplydataError as problem:  # the axis range (with its margin) may reach where the formula does not work
+        raise SimplydataError(f"{problem} The range is the one the {axis}-axis shows; to start it where the formula "
+                              f"works, add chart.set_range_{axis}(0, None) (an axis of numbers is needed: groups "
+                              "such as bar names sit at 0, 1, 2 ...).") from None
     getattr(ax, f"set_{axis}scale")("function", functions=(forward, back))
     getattr(ax, f"set_{axis}lim")(low, high)
     axis_obj = {"x": ax.xaxis, "y": ax.yaxis}.get(axis) or ax.zaxis
     axis_obj.simplydata_scale = f"formula {formula._expr}"  # read back by get_scales_drawn()
+
+
+def check_edges(word, edge_colour, thickness):
+    """edge_colour= (the line round each mark) and thickness= (its width in points) of draw_dots and draw_bars
+    (matplotlib gaps, batch 3): {} when neither is given."""
+    from .._errors import SimplydataError
+    from .look import check_colour
+
+    found = {}
+    if edge_colour is not None:
+        check_colour(edge_colour, word)
+        found["edge_colour"] = edge_colour
+    if thickness is not None:
+        if isinstance(thickness, bool) or not isinstance(thickness, (int, float)) or not np.isfinite(thickness) \
+                or thickness < 0:
+            raise SimplydataError(f".{word}() needs thickness= to be the width of the line round each mark in "
+                                  f"points, 0 or more (such as thickness=0.5), not {thickness!r}.")
+        found["edge_thickness"] = float(thickness)
+    return found
+
+
+def with_edges(ctx, draw, edge_colour=None, edge_thickness=None, **kwargs):
+    """draw_dots / draw_bars with edge_colour= and thickness=: the drawing as it is, then the line round each new
+    dot (matplotlib PathCollection.set_edgecolor / set_linewidth, as scatter(edgecolors=, linewidths=)) or bar
+    (Rectangle.set_edgecolor / set_linewidth, as bar(edgecolor=, linewidth=))."""
+    from matplotlib.collections import PathCollection
+    from matplotlib.patches import Rectangle
+
+    ax = ctx.ax
+    before = {id(a) for a in list(ax.collections) + list(ax.patches)}
+    draw(ctx, **kwargs)
+    marks = [c for c in ax.collections if id(c) not in before and isinstance(c, PathCollection)]
+    marks += [p for p in ax.patches if id(p) not in before and isinstance(p, Rectangle)]
+    for mark in marks:
+        if edge_colour is not None:
+            mark.set_edgecolor(edge_colour)
+        if edge_thickness is not None:
+            mark.set_linewidth(edge_thickness)
+
+
+def check_text_style(word, bold=None, italic=None, edge_colour=None):
+    """bold=, italic= and edge_colour= of the words that write text (matplotlib gaps, batch 3): {} when none is
+    given. bold= and italic= are True or False; edge_colour= is a colour name."""
+    from .._errors import SimplydataError
+    from .look import check_colour
+
+    found = {}
+    for name, value in (("bold", bold), ("italic", italic)):
+        if value is None:
+            continue
+        if not isinstance(value, bool):
+            raise SimplydataError(f".{word}() needs {name}=True or {name}=False, not {value!r}.")
+        found[name] = value
+    if edge_colour is not None:
+        check_colour(edge_colour, word)
+        found["edge_colour"] = edge_colour
+    return found
+
+
+EDGE_WIDTH = 3  # points: the line round the letters of edge_colour= (matplotlib's own example, withStroke(linewidth=3))
+
+
+def style_text(text, bold=None, italic=None, edge_colour=None):
+    """Bold or not (Text.set_fontweight), sloping letters or not (set_fontstyle "italic"), and a line round the
+    letters (patheffects.withStroke(linewidth=3, foreground=edge_colour)) on a matplotlib Text."""
+    if text is None:
+        return
+    if bold is not None:
+        text.set_fontweight("bold" if bold else "normal")
+    if italic is not None:
+        text.set_fontstyle("italic" if italic else "normal")
+    if edge_colour is not None:
+        from matplotlib import patheffects
+
+        text.set_path_effects([patheffects.withStroke(linewidth=EDGE_WIDTH, foreground=edge_colour)])
+
+
+def _texts_of(ctx):
+    from matplotlib.text import Text
+
+    fig = ctx.fig
+    found = list(fig.texts) + [a for a in fig.artists if isinstance(a, Text)]
+    found += [t for t in (getattr(fig, "_suptitle", None), getattr(fig, "_supxlabel", None)) if t is not None]
+    for ax in ctx.axes if getattr(ctx, "axes", None) else [ctx.ax]:
+        found += list(ax.texts)
+    return found
+
+
+def styled(ctx, draw, part, style, **kwargs):
+    """A text word with bold=, italic= or edge_colour=: the words written as they are, then styled (style_text) -
+    the new text that is the word's own part ("note", "small title", "caption")."""
+    before = {id(t) for t in _texts_of(ctx)}
+    draw(ctx, **kwargs)
+    for t in _texts_of(ctx):
+        if id(t) not in before and getattr(t, "simplydata_part", "") == part:
+            style_text(t, **style)
+
+
+def marks_as_picture(fig):
+    """save(marks_as_picture=True): the drawn marks of every chart (dots, lines, bars, shapes, cells) stored as a
+    picture inside a .pdf, .svg or .eps file (matplotlib Artist.set_rasterized(True)); text, axes and legends stay
+    as text and lines."""
+    figures = [fig]
+    while figures:
+        current = figures.pop()
+        figures.extend(getattr(current, "subfigs", []))
+        for ax in current.axes:
+            for artist in list(ax.collections) + list(ax.lines) + list(ax.patches) + list(ax.images):
+                artist.set_rasterized(True)
+
+
+def page_border(fig, settings):
+    """draw_border_round_page(colour=, thickness=): a line round the whole page, the figure's own edge (matplotlib
+    Figure.patch set_edgecolor and set_linewidth; savefig draws it, also on a trimmed page)."""
+    border = settings.get("page_border")
+    if border:
+        colour, thickness = border
+        fig.patch.set_edgecolor(colour)
+        fig.patch.set_linewidth(thickness)
+
+
+# draw_onto (J2): the steps and settings that need a whole figure of the chart's own, with what to do instead
+WHOLE_FIGURE_STEPS = {"side_histograms": "draw_side_histograms", "third_y": "add_third_y"}
+WHOLE_FIGURE_SETTINGS = {"split": "draw_one_chart_for_each_group_in", "y_break": "break_between_y",
+                         "animate": "animate", "size_set": "set_size"}
+
+
+def draw_onto(chart, ax):
+    """chart.draw_onto(ax): the chart's steps drawn on a matplotlib Axes the user made (the opposite of
+    as_matplotlib; as plt.sca(ax) and then drawing). The figure is the user's: its size, layout and saving are
+    theirs, so words that need a whole figure of the chart's own stop with advice."""
+    from matplotlib.axes import Axes
+
+    from .. import _style
+    from .._errors import SimplydataError
+
+    if "_charts" in chart.__dict__:
+        raise SimplydataError("A page of charts needs a figure of its own. Draw each chart onto an Axes of yours "
+                              "(chart.draw_onto(ax)), or save the page: page.save(\"page.png\").")
+    if not isinstance(ax, Axes):
+        raise SimplydataError("chart.draw_onto() needs a matplotlib Axes to draw on, for example: figure, (left, right) "
+                              "= matplotlib.pyplot.subplots(1, 2), then chart.draw_onto(left). (You gave "
+                              f"{type(ax).__name__}.)")
+    wanted = chart._settings.get("projection")
+    if (wanted or "rectilinear") != ax.name:
+        made = {"polar": 'a round chart (draw_polar)', "3d": "a 3D chart"}.get(wanted, "a flat chart")
+        raise SimplydataError(f"This is {made}, and the Axes you gave is {ax.name!r}. Make the Axes with "
+                              f"projection={wanted!r}: fig.add_subplot(projection={wanted!r}), then chart.draw_onto(ax)."
+                              if wanted else
+                              f"This is a flat chart, and the Axes you gave is {ax.name!r}. Give a flat Axes, such as "
+                              "one from matplotlib.pyplot.subplots().")
+    for name, word in WHOLE_FIGURE_SETTINGS.items():
+        if chart._settings.get(name):
+            raise SimplydataError(f"chart.{word}() needs a figure of the chart's own, so the chart cannot be drawn "
+                                  "onto your Axes. Leave it out for draw_onto, or save the chart itself: "
+                                  'chart.save("chart.png"), or take chart.as_matplotlib().')
+    for step in chart._steps:
+        if step.name in WHOLE_FIGURE_STEPS:
+            raise SimplydataError(f"chart.{WHOLE_FIGURE_STEPS[step.name]}() adds panels round the chart, in a figure "
+                                  "of its own, so the chart cannot be drawn onto your Axes. Leave it out for "
+                                  'draw_onto, or save the chart itself: chart.save("chart.png").')
+    fig = ax.figure
+    with _style.context(chart._settings):
+        ctx = chart._draw_panel(fig, ax)
+        chart._draw_figure_steps(fig, [ax], ctx)
+    return chart

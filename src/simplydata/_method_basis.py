@@ -3540,6 +3540,24 @@ BASIS["draw_one_chart_for_each_group_in"] = _b(
     "Showing results: small charts on the same scale can be compared at a glance; their own ranges would hide "
     "differences in size. Names that line up read as one figure, whatever the width of each chart's numbers.",
     (), "P5", "", "starting value")
+# matplotlib gaps (2026-12-05): the new defaults of batches 3 and 5
+BASIS["draw_one_chart_for_each_group_in same_z="] = _b(
+    "same_z=True: the small 3D charts share their height range (matplotlib Axes3D sharez), as same_x=True and "
+    "same_y=True share x and y.",
+    "same_z=False lets each small 3D chart choose its own height range.",
+    "Showing results: small charts on the same scale can be compared at a glance, the reason same_x and same_y are "
+    "on; the height of a 3D chart is its main value.", (), "P5", "Only on 3D charts; same_z=False on flat charts "
+    "stops.", "starting value")
+BASIS["draw_border_round_page"] = _b(
+    "A grey line 1 point wide round the whole page (matplotlib Figure.patch edge colour and line width).",
+    "colour= any colour, thickness= any width in points.",
+    "Showing results: a thin grey line marks the edge of the page without drawing the eye from the chart.", (), "P5",
+    "", "starting value")
+BASIS["draw_oval"] = _b(
+    "angle=0: the oval's width along the x-axis and its height along the y-axis, as matplotlib patches.Ellipse.",
+    "angle= in degrees turns it anticlockwise.",
+    "Matching the package: matplotlib's Ellipse starts unturned.", (), "P3", "width= and height= above 0.",
+    "convention")
 BASIS["sdata.put_side_by_side"] = _b(
     "Each chart in a part of the figure of its own, at 3/4 of its size, with its own ranges.",
     "same_x=True, same_y=True, with_letters=True.",

@@ -400,3 +400,235 @@ def test_a_moving_chart_as_a_video(tmp_path, monkeypatch):
     monkeypatch.setattr(animation.writers, "is_available", lambda name: False)
     with pytest.raises(SimplydataError, match="ffmpeg"):
         chart.save(tmp_path / "again.mp4")
+
+
+# ====================================================================== batch 3: small new names (scored, accepted)
+BATCH_3_POINTERS = [
+    ("Axes3D.invert_zaxis", "draw_dots_3d"), ("Axes3D.set_zinverted", "draw_dots_3d"),
+    ("Axes3D.sharez", "draw_one_chart_for_each_group_in"), ("plt.markeredgecolor", "draw_dots"),
+    ("ax.set_path_effects", "write_note"), ("plt.withStroke", "write_note"), ("plt.fontweight", "write_title_on_top"),
+    ("ax.set_rasterized", "save"), ("plt.Shadow", "draw_pie"), ("fig.set_edgecolor", "draw_border_round_page"),
+    ("fig.set_linewidth", "draw_border_round_page"), ("plt.sca", "draw_onto"), ("fig.sca", "draw_onto"),
+]
+
+
+@pytest.mark.parametrize("typed, word", BATCH_3_POINTERS)
+def test_batch_3_pointer_names_the_word(typed, word, capsys):
+    sdata.help(typed)
+    out = capsys.readouterr().out
+    assert "it is a name from other tools" in out, (typed, out)
+    assert f'sdata.help("{word}")' in out.splitlines()[-1], (typed, out)
+
+
+def dots_3d():
+    return sdata.chart(sdata.get_example("marks")).draw_dots_3d(x="hours", y="height", z="marks")
+
+
+def test_flip_z_turns_the_height_upside_down():
+    assert dots_3d().flip_z().as_matplotlib().axes[0].zaxis_inverted()
+    assert dots_3d().flip_z().flip_z().as_matplotlib().axes[0].zaxis_inverted()  # as flip_x: stays flipped
+    with pytest.raises(SimplydataError, match="3D charts"):
+        marks_dots().flip_z()
+
+
+def test_small_3d_charts_share_their_height_unless_same_z_false():
+    fig = dots_3d().draw_one_chart_for_each_group_in("class").as_matplotlib()
+    assert len({ax.get_zlim() for ax in fig.axes if ax.name == "3d"}) == 1
+    fig = dots_3d().draw_one_chart_for_each_group_in("class", same_z=False).as_matplotlib()
+    assert len({ax.get_zlim() for ax in fig.axes if ax.name == "3d"}) == 3
+    with pytest.raises(SimplydataError, match="flat"):
+        marks_dots().draw_one_chart_for_each_group_in("class", same_z=False).as_matplotlib()
+    with pytest.raises(SimplydataError, match="same_z"):
+        dots_3d().draw_one_chart_for_each_group_in("class", same_z="no")
+
+
+def test_edge_colour_and_thickness_on_dots_and_bars():
+    from matplotlib.colors import to_rgba
+
+    dots = marks_dots().draw_dots(x="hours", y="marks", edge_colour="black", thickness=0.5).as_matplotlib() \
+        .axes[0].collections[-1]
+    assert tuple(dots.get_edgecolor()[0]) == to_rgba("black") and dots.get_linewidth()[0] == 0.5
+    bars = sdata.chart(sdata.get_example("marks")).draw_bars(x="class", y="marks", edge_color="black", thickness=2) \
+        .as_matplotlib().axes[0].patches[0]
+    assert bars.get_edgecolor() == to_rgba("black") and bars.get_linewidth() == 2
+    with pytest.raises(SimplydataError, match="thickness="):
+        marks_dots().draw_dots(x="hours", y="marks", thickness=-1)
+    with pytest.raises(SimplydataError):
+        marks_dots().draw_dots(x="hours", y="marks", edge_colour="not a colour")
+
+
+def test_bold_italic_and_a_line_round_the_letters():
+    from matplotlib.patheffects import withStroke
+
+    ax = marks_dots().write_title_on_top("Marks", bold=False, edge_colour="white").label_x("hours", italic=True) \
+        .label_y("marks", bold=True).write_note("Peak", x=3, y=90, edge_colour="white", italic=True) \
+        .write_caption_at_bottom("Data", bold=True).as_matplotlib().axes[0]
+    assert ax.title.get_fontweight() == "normal"
+    assert isinstance(ax.title.get_path_effects()[0], withStroke)
+    assert ax.xaxis.label.get_fontstyle() == "italic" and ax.yaxis.label.get_fontweight() == "bold"
+    note = [t for t in ax.texts if t.get_text() == "Peak"][0]
+    assert note.get_fontstyle() == "italic" and isinstance(note.get_path_effects()[0], withStroke)
+    caption = [t for t in ax.texts if t.get_text() == "Data"][0]
+    assert caption.get_fontweight() == "bold"
+    with pytest.raises(SimplydataError, match="bold=True or bold=False"):
+        marks_dots().write_title_on_top("Marks", bold="yes")
+
+
+def test_marks_as_picture_keeps_a_pdf_small_and_its_text_as_text(tmp_path):
+    rng = np.random.default_rng(1)
+    cloud = pd.DataFrame({"x": rng.normal(size=100000), "y": rng.normal(size=100000)})
+    chart = sdata.chart(cloud).draw_dots(x="x", y="y").write_title_on_top("Cloud")
+    chart.save(tmp_path / "plain.pdf")
+    chart.save(tmp_path / "small.pdf", marks_as_picture=True)
+    small = (tmp_path / "small.pdf").read_bytes()
+    assert len(small) < (tmp_path / "plain.pdf").stat().st_size * 0.6
+    assert b"/Image" in small and b"/Font" in small  # the dots a picture, the title still text
+    chart.save(tmp_path / "again.pdf")  # the next save draws the dots as marks again
+    assert (tmp_path / "again.pdf").stat().st_size == (tmp_path / "plain.pdf").stat().st_size
+    with pytest.raises(SimplydataError, match="marks_as_picture"):
+        chart.save(tmp_path / "x.pdf", marks_as_picture="yes")
+
+
+@pytest.mark.parametrize("drawn_as, style", [("two heads", "CurveAB"), ("filled head", "CurveFilledB"),
+                                             ("fat", "Simple")])
+def test_arrow_drawn_as(drawn_as, style):
+    ax = marks_dots().draw_arrow(start=[2, 40], end=[4, 60], drawn_as=drawn_as).as_matplotlib().axes[0]
+    arrow = [t for t in ax.texts if t.arrow_patch is not None][0].arrow_patch
+    assert type(arrow.get_arrowstyle()).__name__ == style
+    with pytest.raises(SimplydataError, match="two heads"):
+        marks_dots().draw_arrow(start=[2, 40], end=[4, 60], drawn_as="double")
+
+
+def test_pie_with_a_shadow():
+    from matplotlib.patches import Shadow
+
+    pie = pd.DataFrame({"fruit": ["apple", "pear", "plum"], "count": [3.0, 2, 1]})
+    ax = sdata.chart(pie).draw_pie(labels="fruit", values="count", with_shadow=True).as_matplotlib().axes[0]
+    assert any(isinstance(p, Shadow) for p in ax.patches)
+    ax = sdata.chart(pie).draw_pie(labels="fruit", values="count").as_matplotlib().axes[0]
+    assert not any(isinstance(p, Shadow) for p in ax.patches)
+
+
+def test_border_round_the_page(tmp_path):
+    from matplotlib.colors import to_rgba
+    from matplotlib.image import imread
+
+    chart = marks_dots().draw_border_round_page(colour="red", thickness=3)
+    fig = chart.as_matplotlib()
+    assert fig.get_edgecolor() == to_rgba("red") and fig.get_linewidth() == 3
+    for name, see_through in (("b.png", False), ("t.png", True)):
+        chart.save(tmp_path / name, see_through=see_through)
+        picture = imread(tmp_path / name)
+        assert tuple(picture[0, picture.shape[1] // 2]) == pytest.approx(to_rgba("red"))
+    page = sdata.put_side_by_side(marks_dots(), marks_dots()).draw_border_round_page()
+    assert page.as_matplotlib().get_edgecolor() == to_rgba("grey")
+    with pytest.raises(SimplydataError, match="thickness="):
+        marks_dots().draw_border_round_page(thickness=0)
+
+
+def test_draw_onto_a_matplotlib_axes():
+    import matplotlib.pyplot as plt
+
+    figure, (left, right) = plt.subplots(1, 2)
+    marks_dots().write_title_on_top("Marks").draw_onto(left)
+    assert len(left.collections) == 1 and left.get_title() == "Marks" and not right.collections
+    plt.close(figure)
+    figure, flat = plt.subplots()
+    with pytest.raises(SimplydataError, match="projection='polar'"):
+        sdata.chart(sdata.get_example("weather")).draw_polar(angle="wind_direction", distance="wind_speed") \
+            .draw_onto(flat)
+    with pytest.raises(SimplydataError, match="figure of the chart's own"):
+        marks_dots().set_size(width=10, height=5).draw_onto(flat)
+    with pytest.raises(SimplydataError, match="matplotlib Axes"):
+        marks_dots().draw_onto("left")
+    plt.close(figure)
+
+
+# ====================================================================== batch 4: the look read back (J12 scored)
+LOOK_GETTER_NAMES = ["get_facecolor", "get_fc", "get_frame_on", "get_frameon", "get_edgecolor", "get_linewidth",
+                     "get_axisbelow", "get_aspect", "get_box_aspect", "get_xmargin", "get_ymargin", "get_zmargin",
+                     "get_alpha", "get_zorder", "get_visible", "get_path_effects", "get_rasterized",
+                     "get_sketch_params", "get_theta_offset", "get_theta_direction", "get_rorigin", "get_rsign",
+                     "get_rlabel_position"]
+
+
+@pytest.mark.parametrize("name", LOOK_GETTER_NAMES)
+def test_batch_4_getters_point_to_get_look_drawn(name, capsys):
+    sdata.help(f"ax.{name}")
+    out = capsys.readouterr().out
+    assert 'sdata.help("get_look_drawn")' in out.splitlines()[-1], (name, out)
+
+
+def test_every_getter_has_its_look_row():
+    from simplydata._read_back import LOOK_GETTERS
+
+    named = {getter.split(".")[1] for getters in LOOK_GETTERS.values() for getter in getters}
+    assert named == set(LOOK_GETTER_NAMES) - {"get_fc"}  # get_fc is matplotlib's short name of get_facecolor
+
+
+def look_of(chart):
+    frame = chart.get_look_drawn().as_pandas()
+    return {(part, look): value for part, look, value in zip(frame["part"], frame["look"], frame["value"])}
+
+
+def test_look_drawn_reads_matplotlib():
+    from matplotlib.colors import to_hex
+
+    chart = sdata.chart(sdata.get_example("marks")).draw_dots(x="hours", y="marks", transparency=0.5) \
+        .use_background_colour("ivory").draw_border_round_page(colour="red", thickness=2)
+    look = look_of(chart)
+    ax = chart.as_matplotlib().axes[0]
+    assert look[("chart", "background colour")] == to_hex("ivory") == to_hex(ax.get_facecolor())
+    assert look[("layer 1 (dots)", "transparency")] == pytest.approx(0.5)
+    assert look[("layer 1 (dots)", "drawing order")] == ax.collections[0].get_zorder()
+    assert look[("page", "border round page colour")] == to_hex("red")
+    assert look[("page", "border round page thickness")] == 2
+    assert look[("x", "space around data")] == pytest.approx(ax.get_xmargin())
+
+
+def test_look_drawn_of_3d_and_round_charts(weather):
+    look = look_of(sdata.chart(sdata.get_example("marks")).draw_dots_3d(x="hours", y="height", z="marks")
+                   .set_space_around_data(0.2))
+    assert look[("z", "space around data")] == pytest.approx(0.2)
+    look = look_of(sdata.chart(weather).draw_polar(angle="wind_direction", distance="wind_speed", hole=0.3))
+    assert look[("chart", "angle starts at")] == pytest.approx(90)  # 0 at the top: a quarter turn from the right
+    assert look[("chart", "angle goes")] == "clockwise"
+    assert look[("chart", "hole")] == pytest.approx(0.3)
+    assert not look[("chart", "distance flipped")]
+
+
+# ====================================================================== batch 5: shapes
+@pytest.mark.parametrize("typed, word", [("plt.Ellipse", "draw_oval"), ("draw_ellipse", "draw_oval"),
+                                         ("plt.Polygon", "draw_polygon"), ("plt.RegularPolygon", "draw_polygon")])
+def test_batch_5_pointer_names_the_word(typed, word, capsys):
+    sdata.help(typed)
+    out = capsys.readouterr().out
+    assert f'sdata.help("{word}")' in out.splitlines()[-1], (typed, out)
+
+
+def test_draw_oval_is_a_matplotlib_ellipse():
+    from matplotlib.patches import Ellipse
+
+    oval = marks_dots().draw_oval(centre=[5, 70], width=2, height=10, angle=30).as_matplotlib().axes[0].patches[0]
+    assert isinstance(oval, Ellipse)
+    assert (tuple(oval.center), oval.width, oval.height, oval.angle) == ((5, 70), 2, 10, 30)
+    for bad in ({"width": 0, "height": 1}, {"width": 2, "height": -1}):
+        with pytest.raises(SimplydataError):
+            marks_dots().draw_oval(centre=[5, 70], **bad)
+    with pytest.raises(SimplydataError, match="3D"):
+        dots_3d().draw_oval(centre=[5, 70], width=2, height=10)
+
+
+def test_draw_polygon_by_corners_or_by_sides():
+    from matplotlib.patches import Polygon, RegularPolygon
+
+    shape = marks_dots().draw_polygon(corners=[[1, 40], [3, 80], [5, 50]]).as_matplotlib().axes[0].patches[0]
+    assert isinstance(shape, Polygon) and len(shape.get_xy()) == 4  # closed: the first corner again at the end
+    hexagon = marks_dots().draw_polygon(sides=6, centre=[5, 70], radius=1).as_matplotlib().axes[0].patches[0]
+    assert isinstance(hexagon, RegularPolygon) and hexagon.numvertices == 6
+    with pytest.raises(SimplydataError, match="not both"):
+        marks_dots().draw_polygon(corners=[[1, 40], [3, 80], [5, 50]], sides=6)
+    with pytest.raises(SimplydataError, match="three or more"):
+        marks_dots().draw_polygon(corners=[[1, 40], [3, 80]])
+    with pytest.raises(SimplydataError, match="sides="):
+        marks_dots().draw_polygon(sides=2, centre=[5, 70], radius=1)

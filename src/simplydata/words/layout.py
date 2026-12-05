@@ -243,7 +243,7 @@ class LayoutWords:
     @friendly(renamed={"row": "down", "column": "across", "columns": "per_row"})
     def draw_one_chart_for_each_group_in(self: _Same, by=None, down=None, across=None, per_row=None, same_x=True,
                                          same_y=True, with_one_colour_bar=False, with_one_legend=False,
-                                         gap=None) -> _Same:
+                                         gap=None, same_z=True) -> _Same:
         """One small chart for each group.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_one_chart_for_each_group_in("class", per_row=3)
@@ -251,7 +251,8 @@ class LayoutWords:
         per_row=3 puts 3 small charts in each row.
         down="class", across="subject" makes a table of charts: the classes go down (one
         row of charts each) and the subjects go across (one column of charts each).
-        same_x=False / same_y=False lets each small chart choose its own axis range.
+        same_x=False / same_y=False lets each small chart choose its own axis range; on 3D charts same_z=False
+        does the same for the height (normally the small 3D charts share it, matplotlib Axes3D.sharez).
         A colour group keeps one colour in every small chart, in the order of the whole table (as seaborn's
         small charts do), also when a small chart has only some of the groups.
         with_one_legend=True shows one legend for all the small charts, at the right of the page.
@@ -283,6 +284,7 @@ class LayoutWords:
                 raise SimplydataError(f"per_row= should be a whole number such as 2 or 3, not {columns!r}.")
         _check_bool("draw_one_chart_for_each_group_in", "same_x", same_x)
         _check_bool("draw_one_chart_for_each_group_in", "same_y", same_y)
+        _check_bool("draw_one_chart_for_each_group_in", "same_z", same_z)
         data = self._data
         if data is None or len(data.columns) == 0:
             raise SimplydataError(
@@ -304,7 +306,8 @@ class LayoutWords:
         self._set(split=dict(by=by, row=row, column=column, columns=columns, same_x=same_x, same_y=same_y,
                              **({"one_colour_bar": one_bar} if one_bar else {}),
                              **({"one_legend": True} if with_one_legend else {}),
-                             **({"gap": gap} if gap is not None else {})))
+                             **({"gap": gap} if gap is not None else {}),
+                             **({} if same_z else {"same_z": False})))
         if not self._settings.get("size_set"):  # about 4 x 3.3 inches for each small chart
             self._set(width=max(6.0, 4.0 * ncols + 1.0), height=max(4.5, 3.3 * nrows + 1.2))
         return self
@@ -592,6 +595,9 @@ class Page(ReadBackWords, WebWords, BaseChart):
             if self.__dict__.get("_gap") is not None:  # gap=20 (matplotlib gaps J10)
                 use_gap(fig, self._gap)
             self._draw_into(fig, top=True)
+            from .mpl_gaps import page_border
+
+            page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
         return fig  # not cached: the charts on the page may still change
 
     def _draw_into(self, fig, top=False):

@@ -86,8 +86,156 @@ TICK_HOURS = '"ticks written in tonnes": sum(1 for t in f["ticks"][0] if t.endsw
              '"their numbers": sum(float(t[:-2]) for t in f["ticks"][0] if t.endswith(" t"))'
 
 
-def cases(Case):
+THREE_D = """
+    fig = plt.figure()
+    ax = fig.add_subplot(projection="3d")
+"""
+EDGES = '"edge colours": len(f["mark_edges"]), "edge widths": sum(e[2] for e in f["mark_edges"]), ' \
+        '"black edges": sum(1 for e in f["mark_edges"] if e[1] == "#000000")'
+STYLES = '"bold texts": sum(1 for t in f["text_styles"] if t[1] == "bold"), ' \
+         '"italic texts": sum(1 for t in f["text_styles"] if t[2] == "italic"), ' \
+         '"letters with a line round": sum(len(t[3]) for t in f["text_styles"])'
+
+
+def _batch_3(Case):
     return [
+        _case(Case, "flip_z", "mtcars: fuel use over weight and horsepower, fuel use upside down", "mtcars",
+              _ours('chart = sdata.chart(data).draw_dots_3d(x="wt", y="hp", z="mpg").flip_z()', "z_range"),
+              _library(THREE_D, """
+                ax.scatter(data["wt"], data["hp"], data["mpg"], depthshade=False)
+                ax.invert_zaxis()
+              """, "z_range"), "matplotlib Axes3D.invert_zaxis"),
+        _case(Case, "draw_one_chart_for_each_group_in", "mtcars: one 3D chart for each number of cylinders, one "
+              "fuel-use range for all", "mtcars",
+              _code(FACTS, """
+                chart = sdata.chart(data).draw_dots_3d(x="wt", y="hp", z="mpg")
+                chart.draw_one_chart_for_each_group_in("cyl", same_z=True)
+                fig = chart._render()
+                ranges = [a.get_zlim() for a in fig.axes if a.name == "3d" and a.get_visible()]
+                {"panels": len(ranges), "lowest": float(min(r[0] for r in ranges)), "highest": float(max(r[1] for r in ranges)), "ranges": len(set(ranges))}
+              """),
+              _code(LIBRARY, """
+                fig = plt.figure()
+                axes = []
+                for k, (name, part) in enumerate(data.groupby("cyl", sort=False)):
+                    ax = fig.add_subplot(1, 3, k + 1, projection="3d", **({"sharez": axes[0]} if axes else {}))
+                    ax.scatter(part["wt"], part["hp"], part["mpg"])
+                    axes.append(ax)
+                ranges = [a.get_zlim() for a in axes]
+                {"panels": len(ranges), "lowest": float(min(r[0] for r in ranges)), "highest": float(max(r[1] for r in ranges)), "ranges": len(set(ranges))}
+              """), "matplotlib add_subplot(projection=\"3d\", sharez=)", option="same_z="),
+        _case(Case, "draw_dots", "mtcars: fuel use by weight, each dot with a black line 0.5 points wide", "mtcars",
+              _ours('chart = sdata.chart(data).draw_dots(x="wt", y="mpg", edge_colour="black", thickness=0.5)',
+                    "dots", extra=EDGES),
+              _library("fig, ax = plt.subplots()", """
+                ax.scatter(data["wt"], data["mpg"], edgecolors="black", linewidths=0.5)
+              """, "dots", extra=EDGES), "matplotlib scatter(edgecolors=, linewidths=)", option="edge_colour="),
+        _case(Case, "draw_bars", "warpbreaks: average breaks for each tension, bars with a black line 2 points wide",
+              "warpbreaks",
+              _ours('chart = sdata.chart(data).draw_bars(x="tension", y="breaks", edge_colour="black", thickness=2)',
+                    "bars", extra=EDGES),
+              _code(LIBRARY, "import seaborn as sns", NUMBERS_IN, """
+                fig, ax = plt.subplots()
+                sns.barplot(data, x="tension", y="breaks", errorbar=None, edgecolor="black", linewidth=2, ax=ax)
+                f = chart_facts(ax)
+              """, _read("bars", extra=EDGES)), "seaborn barplot(edgecolor=, linewidth=)", option="edge_colour="),
+        _case(Case, "write_title_on_top", "mtcars: fuel use by weight, the title with a white line round the letters",
+              "mtcars", _ours(_code(MT, 'chart.write_title_on_top("Fuel use", edge_colour="white")'),
+                              extra=STYLES),
+              _library(FLAT, """
+                from matplotlib import patheffects
+                title = ax.set_title("Fuel use", fontweight="bold")
+                title.set_path_effects([patheffects.withStroke(linewidth=3, foreground="white")])
+                ax.set_xlabel("wt", fontweight="bold")
+                ax.set_ylabel("mpg", fontweight="bold")
+              """, extra=STYLES), "matplotlib patheffects.withStroke", option="edge_colour="),
+        _case(Case, "write_title_on_top", "mtcars: fuel use by weight, the title in plain sloping letters", "mtcars",
+              _ours(_code(MT, 'chart.write_title_on_top("Fuel use", bold=False, italic=True)'), extra=STYLES),
+              _library(FLAT, """
+                ax.set_title("Fuel use", fontweight="normal", fontstyle="italic")
+                ax.set_xlabel("wt", fontweight="bold")
+                ax.set_ylabel("mpg", fontweight="bold")
+              """, extra=STYLES), "matplotlib set_title(fontweight=, fontstyle=)", option="bold="),
+        _case(Case, "draw_arrow", "mtcars: a two-headed arrow from the lightest to the heaviest car", "mtcars",
+              _ours(_code(MT, 'chart.draw_arrow(start=[1.513, 30.4], end=[5.424, 10.4], drawn_as="two heads")'),
+                    "dots", extra='"two-headed arrows": f["arrow_styles"].count("CurveAB")'),
+              _library(FLAT, """
+                ax.annotate("", xy=(5.424, 10.4), xytext=(1.513, 30.4), arrowprops=dict(arrowstyle="<->"))
+              """, "dots", extra='"two-headed arrows": f["arrow_styles"].count("CurveAB")'),
+              "matplotlib annotate(arrowprops=dict(arrowstyle=\"<->\"))", option="drawn_as="),
+        _case(Case, "draw_pie", "warpbreaks: breaks for each tension as a pie with a shadow", "warpbreaks",
+              _ours('chart = sdata.chart(data).draw_pie(labels="tension", values="breaks", with_shadow=True)',
+                    "shapes"),
+              _library("fig, ax = plt.subplots()", """
+                sizes = data.groupby("tension", sort=False)["breaks"].sum()
+                ax.pie(sizes, labels=sizes.index, autopct="%1.0f%%", startangle=90, counterclock=False, shadow=True,
+                       wedgeprops=dict(edgecolor="white", linewidth=1.5))
+              """, "shapes"), "matplotlib pie(shadow=True)", option="with_shadow="),
+        _case(Case, "draw_border_round_page", "mtcars: fuel use by weight, a grey line round the page", "mtcars",
+              _ours(_code(MT, 'chart.draw_border_round_page(colour="grey", thickness=1)'),
+                    extra='"line width": f["page_edge"][1], "grey": float(f["page_edge"][0].startswith("#808080"))'),
+              _library(FLAT, """
+                fig.patch.set_edgecolor("grey")
+                fig.patch.set_linewidth(1)
+              """, extra='"line width": f["page_edge"][1], "grey": float(f["page_edge"][0].startswith("#808080"))'),
+              "matplotlib Figure.patch set_edgecolor + set_linewidth"),
+        _case(Case, "draw_onto", "mtcars: fuel use by weight drawn on the left panel of a figure of two", "mtcars",
+              _code(FACTS, NUMBERS_IN, """
+                import matplotlib.pyplot as plt
+                figure, (left, right) = plt.subplots(1, 2)
+                sdata.chart(data).draw_dots(x="wt", y="mpg").draw_onto(left)
+                f = chart_facts(left)
+              """, _read("dots", extra='"dots on the right": len(right.collections)')),
+              _library("figure, (ax, right) = plt.subplots(1, 2)", """
+                ax.scatter(data["wt"], data["mpg"])
+              """, "dots", extra='"dots on the right": len(right.collections)'), "matplotlib Axes.scatter on a given Axes"),
+    ]
+
+
+def _batch_4(Case):
+    read = """
+        {"transparency": float(look.get_cell_where('look == "transparency"', column="value")),
+         "drawing order": float(look.get_cell_where('look == "drawing order"', column="value")),
+         "space x": float(look.get_cell_where('part == "x"', column="value"))}
+    """
+    return [
+        Case("get_look_drawn", "mtcars: fuel use by weight, half see-through dots, the look read back", "mtcars",
+             "real data", ours=_code("""
+                chart = sdata.chart(data).draw_dots(x="wt", y="mpg", transparency=0.5)
+                look = chart.get_look_drawn()
+             """, read),
+             parent=_code(LIBRARY, """
+                fig, ax = plt.subplots()
+                dots = ax.scatter(data["wt"], data["mpg"], alpha=0.5)
+                {"transparency": 1 - dots.get_alpha(), "drawing order": float(dots.get_zorder()),
+                 "space x": float(ax.get_xmargin())}
+             """), parent_label="matplotlib Artist.get_alpha, get_zorder, Axes.get_xmargin", parent_tolerance=1e-9),
+    ]
+
+
+def _batch_5(Case):
+    return [
+        _case(Case, "draw_oval", "mtcars: an oval round the middle of the cars, as wide as their weights spread",
+              "mtcars", _ours(_code(MT, "chart.draw_oval(centre=[3.21725, 20.090625], width=1.956, height=12.05, "
+                                         "angle=-15)"), "shapes", extra='"centre x": float(ax.patches[0].center[0]), "centre y": float(ax.patches[0].center[1]), "width": float(ax.patches[0].width), "height": float(ax.patches[0].height), "angle": float(ax.patches[0].angle)'),
+              _library(FLAT, """
+                from matplotlib.patches import Ellipse
+                ax.add_patch(Ellipse((3.21725, 20.090625), 1.956, 12.05, angle=-15))
+              """, "shapes", extra='"centre x": float(ax.patches[0].center[0]), "centre y": float(ax.patches[0].center[1]), "width": float(ax.patches[0].width), "height": float(ax.patches[0].height), "angle": float(ax.patches[0].angle)'), "matplotlib patches.Ellipse"),
+        _case(Case, "draw_polygon", "mtcars: a triangle through the lightest, the heaviest and the most frugal car, "
+              "and a hexagon round the average car", "mtcars",
+              _ours(_code(MT, "chart.draw_polygon(corners=[[1.513, 30.4], [5.424, 10.4], [1.835, 33.9]])",
+                          "chart.draw_polygon(sides=6, centre=[3.21725, 20.090625], radius=1)"), "shapes", extra='"hexagon corners": numbers_in([p.get_patch_transform().transform(p.get_path().vertices).tolist() for p in ax.patches])[1]'),
+              _library(FLAT, """
+                from matplotlib.patches import Polygon, RegularPolygon
+                ax.add_patch(Polygon([[1.513, 30.4], [5.424, 10.4], [1.835, 33.9]], closed=True))
+                ax.add_patch(RegularPolygon((3.21725, 20.090625), numVertices=6, radius=1))
+              """, "shapes", extra='"hexagon corners": numbers_in([p.get_patch_transform().transform(p.get_path().vertices).tolist() for p in ax.patches])[1]'), "matplotlib patches.Polygon and patches.RegularPolygon"),
+    ]
+
+
+def cases(Case):
+    return _batch_3(Case) + _batch_4(Case) + _batch_5(Case) + [
         _case(Case, "start_again", "mtcars: fuel use by weight with a title, started again and drawn by horsepower",
               "mtcars", _ours(_code(MT, 'chart.write_title_on_top("Fuel use")', "chart.start_again()",
                                     'chart.draw_dots(x="hp", y="mpg")'), "dots"),

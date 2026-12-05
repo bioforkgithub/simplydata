@@ -334,6 +334,33 @@ def _draw_circle(ctx, centre, radius, colour, transparency, hollow, hole=None, b
     ax.autoscale_view()
 
 
+def _draw_oval(ctx, centre, width, height, angle, colour, transparency, hollow):
+    """draw_oval (matplotlib gaps, batch 5): matplotlib patches.Ellipse(centre, width, height, angle=), added with
+    add_patch (in the units of the axes; the angle in degrees, anticlockwise)."""
+    from matplotlib.patches import Ellipse
+
+    ax = ctx.ax
+    ax.add_patch(Ellipse((float(centre[0]), float(centre[1])), float(width), float(height), angle=float(angle),
+                         **_shape_colours(ctx, colour, transparency, hollow)))
+    ax.autoscale_view()
+
+
+def _draw_polygon(ctx, corners, sides, centre, radius, colour, transparency, hollow):
+    """draw_polygon (matplotlib gaps, batch 5): patches.Polygon through the corners given (closed), or
+    patches.RegularPolygon(centre, numVertices=sides, radius=) for a shape with sides of the same length."""
+    from matplotlib.patches import Polygon, RegularPolygon
+
+    ax = ctx.ax
+    look = _shape_colours(ctx, colour, transparency, hollow)
+    if corners is not None:
+        shape = Polygon([[float(x), float(y)] for x, y in corners], closed=True, **look)
+    else:
+        shape = RegularPolygon((float(centre[0]), float(centre[1])), numVertices=int(sides), radius=float(radius),
+                               **look)
+    ax.add_patch(shape)
+    ax.autoscale_view()
+
+
 # ====================================================================== residual dots, event lines
 def _draw_residual_dots(ctx, x, y, colour, transparency=None):
     """seaborn residplot: what is left of y after a straight line on x, as dots, with a line at 0."""
@@ -668,6 +695,77 @@ class ExtraChartWords:
             more["between"] = [float(v) for v in between]
         return self._add("draw_circle", "extra", _draw_circle, centre=[float(v) for v in centre],
                          radius=float(radius), colour=colour, transparency=transparency, hollow=hollow, **more)
+
+    @friendly
+    def draw_oval(self: _Same, centre=None, width=None, height=None, angle=0, colour=None, transparency=None,
+                  hollow=False) -> _Same:
+        """An oval (an ellipse) on the chart, to mark a place. chart.draw_oval(centre=[5, 70], width=2, height=10)
+        (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        centre=[x, y], width= (across) and height= (up) are in the units of the axes; angle=30 turns it 30 degrees
+        anticlockwise. colour=, transparency= and hollow=True as on draw_circle (matplotlib patches.Ellipse):
+          chart.draw_oval(centre=[5, 70], width=2, height=10, angle=30)
+        """
+        example = "draw_oval(centre=[5, 70], width=2, height=10)"
+        if (centre is None or isinstance(centre, (str, bytes)) or not is_listlike(centre) or len(centre) != 2
+                or not all(_is_number(v) for v in centre)):
+            raise SimplydataError(f".draw_oval() needs centre=[x, y], two numbers, not {centre!r}.\n"
+                                  f"For example chart.{example}")
+        for name, value in (("width", width), ("height", height)):
+            if not _is_number(value) or value <= 0:
+                raise SimplydataError(f".draw_oval() needs {name}=, a number bigger than 0, not {value!r}.\n"
+                                      f"For example chart.{example}")
+        if not _is_number(angle):
+            raise SimplydataError(f".draw_oval() needs angle= in degrees, such as angle=30, not {angle!r}.")
+        _check_colour_name("draw_oval", colour)
+        transparency = check_transparency("draw_oval", transparency)
+        cues.check_switch("draw_oval", "hollow", hollow)
+        return self._add("draw_oval", "extra", _draw_oval, centre=[float(v) for v in centre], width=float(width),
+                         height=float(height), angle=float(angle), colour=colour, transparency=transparency,
+                         hollow=hollow)
+
+    @friendly
+    def draw_polygon(self: _Same, corners=None, sides=None, centre=None, radius=None, colour=None, transparency=None,
+                     hollow=False) -> _Same:
+        """A shape with straight sides (a polygon) on the chart. chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]])
+        (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        corners=[[x, y], ...] are its corners in order, three or more, in the units of the axes; the last joins the
+        first (matplotlib patches.Polygon). Or sides=6 with centre=[x, y] and radius= draws a shape whose sides are
+        all the same length, its corners radius away from the centre (matplotlib patches.RegularPolygon):
+          chart.draw_polygon(sides=6, centre=[5, 70], radius=1)
+        colour=, transparency= and hollow=True as on draw_circle.
+        """
+        if corners is not None and (sides is not None or centre is not None or radius is not None):
+            raise SimplydataError(".draw_polygon() takes corners=, or sides= with centre= and radius=, not both. "
+                                  "For example chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]]) or "
+                                  "chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+        if corners is not None:
+            if (isinstance(corners, (str, bytes)) or not is_listlike(corners) or len(corners) < 3
+                    or not all(is_listlike(c) and not isinstance(c, (str, bytes)) and len(c) == 2
+                               and all(_is_number(v) for v in c) for c in corners)):
+                raise SimplydataError(".draw_polygon() needs corners= as a list of three or more [x, y] places, "
+                                      "such as corners=[[1, 40], [3, 80], [5, 50]].")
+            corners = [[float(x), float(y)] for x, y in corners]
+        else:
+            if sides is None:
+                raise SimplydataError(".draw_polygon() needs corners=[[x, y], ...], or sides= with centre= and "
+                                      "radius=, for example chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+            if isinstance(sides, bool) or not isinstance(sides, int) or sides < 3:
+                raise SimplydataError(f".draw_polygon() needs sides= a whole number, 3 or more, not {sides!r}.")
+            if (centre is None or isinstance(centre, (str, bytes)) or not is_listlike(centre) or len(centre) != 2
+                    or not all(_is_number(v) for v in centre)):
+                raise SimplydataError(".draw_polygon(sides=...) needs centre=[x, y], two numbers, such as "
+                                      "chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+            if not _is_number(radius) or radius <= 0:
+                raise SimplydataError(".draw_polygon(sides=...) needs radius=, a number bigger than 0, such as "
+                                      "chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+            centre, radius = [float(v) for v in centre], float(radius)
+        _check_colour_name("draw_polygon", colour)
+        transparency = check_transparency("draw_polygon", transparency)
+        cues.check_switch("draw_polygon", "hollow", hollow)
+        return self._add("draw_polygon", "extra", _draw_polygon, corners=corners, sides=sides, centre=centre,
+                         radius=radius, colour=colour, transparency=transparency, hollow=hollow)
 
     @friendly
     def draw_residual_dots(self: _Same, x=None, y=None, colour=None, transparency=None) -> _Same:

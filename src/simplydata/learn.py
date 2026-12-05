@@ -32,7 +32,12 @@ GROUPS = [
                               # missing-pieces names (approved by Manish 2026-11-30, D1): a copy of a chart or page
                               "make_copy",
                               # matplotlib gaps (2026-12-05): the table's and numbers' word, on a chart (ax.cla)
-                              "start_again"]),
+                              "start_again",
+                              # matplotlib gaps, batch 3 (names scored 2026-12-05, accepted under the standing
+                              # approval): draw on a matplotlib Axes; a line round the page
+                              "draw_onto", "draw_border_round_page",
+                              # matplotlib gaps, batch 4 (J12 look values scored 2026-12-05): the look read back
+                              "get_look_drawn"]),
     ("Chart types", ["draw_bars", "draw_lines", "draw_dots", "draw_area", "draw_histogram", "draw_boxes", "draw_violins",
                      "draw_heatmap", "draw_pie", "draw_polar", "draw_contour", "draw_surface", "draw_dots_3d",
                      "draw_band", "draw_map_of_empty_cells", "draw_sticks",
@@ -102,12 +107,16 @@ GROUPS = [
     ("3D charts", ["draw_lines_3d", "label_z", "set_range_z", "put_ticks_z", "look_from",
                    # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
                    "draw_contour_3d", "draw_sticks_3d", "draw_cubes_3d", "draw_flow_arrows_3d", "use_log_scale_z",
-                   "use_scale_z"]),  # pilot fixes (standing approval, 2026-12-03)
+                   "use_scale_z",  # pilot fixes (standing approval, 2026-12-03)
+                   # matplotlib gaps, batch 3 (names scored 2026-12-05, accepted under the standing approval)
+                   "flip_z"]),
     ("Describing a chart", ["say_what_it_shows"]),
     # charts phase, batch 3 (approved by Manish 2026-11-25)
     ("Web pages", ["show_in_web_page", "show_when_pointing", "add_range_bar_x"]),
     ("Breaks and other scales", ["break_between_y", "use_scale_x", "use_scale_y", "use_background_colour"]),
-    ("More marks", ["draw_hexagon_bins", "draw_time_bars", "draw_rectangle", "draw_circle", "draw_residual_dots",
+    ("More marks", ["draw_hexagon_bins", "draw_time_bars", "draw_rectangle", "draw_circle",
+                    # matplotlib gaps, batch 5 (names scored 2026-12-05, accepted; draw_polygon flagged, J13)
+                    "draw_oval", "draw_polygon", "draw_residual_dots",
                     "draw_event_lines", "draw_bars_3d",
                     # matplotlib gallery batches 5-6 (approved by Manish 2026-11-29)
                     "draw_triangles_between_points"]),
@@ -623,6 +632,17 @@ HELP_EXAMPLES = {
     "undo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()', "undo"),
     "redo": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.use_log_scale_y()\nchart.undo()\nchart.redo()',
                 "redo"),
+    "draw_onto": "\n".join([
+        "import simplydata as sdata", "import matplotlib.pyplot as plt", 'marks = sdata.get_example("marks")',
+        "chart = sdata.chart(marks)", 'chart.draw_dots(x="hours", y="marks")',
+        "figure, (left, right) = plt.subplots(1, 2)", "chart.draw_onto(left)",
+        'sdata.chart(marks).draw_histogram(x="marks").draw_onto(right)', 'figure.savefig("draw_onto.png", dpi=300)']),
+    "draw_border_round_page": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_border_round_page()',
+                                  "draw_border_round_page"),
+    "get_look_drawn": _ex("marks", 'chart.draw_dots(x="hours", y="marks", transparency=0.5)\n'
+                                   'chart.use_background_colour("ivory")\nlook = chart.get_look_drawn()\n'
+                                   'print(look.keep_rows_where("look", is_equal_to="background colour"))',
+                          "get_look_drawn"),
     "start_again": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.write_title_on_top("Marks")\n'
                                 'chart.start_again()\nchart.draw_bars(x="class", y="marks")', "start_again"),
     # charts finishing: hand the chart to matplotlib for a job no word does, then save it with matplotlib
@@ -1965,6 +1985,10 @@ HELP_EXAMPLES.update({
                           "chart.draw_rectangle(x_between=[4, 6], y_between=[60, 80])", "draw_rectangle"),
     "draw_circle": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
                        "chart.draw_circle(centre=[5, 70], radius=1)", "draw_circle"),
+    "draw_oval": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
+                     "chart.draw_oval(centre=[5, 70], width=2, height=10, angle=30)", "draw_oval"),
+    "draw_polygon": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
+                        "chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]])", "draw_polygon"),
     "draw_residual_dots": _ex("marks", 'chart.draw_residual_dots(x="hours", y="marks")', "draw_residual_dots"),
     "draw_event_lines": _ex("marks", 'chart.draw_event_lines(x="hours", y="class")', "draw_event_lines"),
     "draw_bars_3d": _ex("weather", 'chart.draw_bars_3d(x="month", y="city", z="rain")', "draw_bars_3d"),
@@ -2357,6 +2381,7 @@ HELP_EXAMPLES.update({
                                       'part_y="v", part_z="w")', 'chart.save("draw_flow_arrows_3d.png")']),
     "use_log_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()',
                            "use_log_scale_z"),
+    "flip_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.flip_z()', "flip_z"),
     "use_scale_z": _ex("marks", 'chart.draw_dots_3d(x="hours", y="height", z="marks")\nchart.use_log_scale_z()\n'
                        'chart.use_scale_z("even")', "use_scale_z"),
     "draw_triangles_between_points": _ex("stations", 'chart.draw_triangles_between_points(x="east", y="north")',

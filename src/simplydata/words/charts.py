@@ -1898,7 +1898,7 @@ def _lighter(colour, share):
     return tuple((1 - share) * c + share for c in to_rgb(colour))
 
 
-def _draw_nested_pie(ctx, labels, values, grouped_by, transparency, hatched, hole, pattern_colour):
+def _draw_nested_pie(ctx, labels, values, grouped_by, transparency, hatched, hole, pattern_colour, shadow=False):
     """draw_pie(grouped_by=) (matplotlib gallery batch 4, "Nested pie charts"): two pies of radius 0.7 and 1 with
     rings (wedgeprops width=): the inner one the totals of each larger group, the outer one each label of the group,
     beside its group, in lighter shades of the group's colour."""
@@ -1929,12 +1929,12 @@ def _draw_nested_pie(ctx, labels, values, grouped_by, transparency, hatched, hol
     inner_ring = {} if hole is None else {"width": middle - hole}
     inside = (middle + (0 if hole is None else hole)) / 2  # the group names sit in the middle of the inner ring
     _, group_texts = ax.pie(inner, radius=middle, labels=[str(g) for g in levels], colors=group_colours,
-                            labeldistance=inside / middle, startangle=90, counterclock=False,
+                            labeldistance=inside / middle, startangle=90, counterclock=False, shadow=shadow,
                             wedgeprops=dict(**edge, **inner_ring))
     for text in group_texts:
         text.set_horizontalalignment("center")
     ax.pie(outer, radius=1, labels=outer_names, colors=outer_colours, autopct="%1.0f%%",
-           pctdistance=1 - NESTED_OUTER / 2, startangle=90, counterclock=False,
+           pctdistance=1 - NESTED_OUTER / 2, startangle=90, counterclock=False, shadow=shadow,
            wedgeprops=dict(width=NESTED_OUTER, **edge))
     _slice_looks(ctx, ax, before, transparency, hatched, pattern_colour)
     ax.grid(False)
@@ -1943,9 +1943,10 @@ def _draw_nested_pie(ctx, labels, values, grouped_by, transparency, hatched, hol
 
 
 def _draw_pie(ctx, labels, values, transparency=None, hatched=False, hole=None, pattern_colour=None,
-              break_down=None, by=None, lines_to_names=False, grouped_by=None):
+              break_down=None, by=None, lines_to_names=False, grouped_by=None, shadow=False):
     if grouped_by is not None:  # rings of groups and their labels (matplotlib gallery batch 4)
-        return _draw_nested_pie(ctx, labels, values, grouped_by, transparency, hatched, hole, pattern_colour)
+        return _draw_nested_pie(ctx, labels, values, grouped_by, transparency, hatched, hole, pattern_colour,
+                                shadow)
     table, n = _frame(ctx, on_x=None, on_y=None, colour=labels, labels=labels, values=values, by=by)
     sizes = _pie_sizes(table, n["labels"], n["values"])
     ax = ctx.ax
@@ -1962,7 +1963,7 @@ def _draw_pie(ctx, labels, values, transparency=None, hatched=False, hole=None, 
         start = (shares[:k].sum() + shares[k] / 2) * 360
         explode = [BREAK_DOWN_EXPLODE if i == k else 0 for i in range(len(names))]
     ax.pie(sizes.to_numpy(dtype=float), labels=None if lines_to_names else names, colors=colours, autopct="%1.0f%%",
-           startangle=start, counterclock=False, explode=explode,
+           startangle=start, counterclock=False, explode=explode, shadow=shadow,
            wedgeprops=dict(edgecolor="white", linewidth=1.5, **ring), **places)
     wedges = [p for p in ax.patches if p not in before]
     _slice_looks(ctx, ax, before, transparency, hatched, pattern_colour)
@@ -2471,7 +2472,8 @@ class ChartWords:
     @friendly
     def draw_bars(self: _Same, x=None, y=None, colour=None, show=AVERAGE_BY_DEFAULT, error=None,
                   stacked=False, sideways=False, transparency=None, hatched=False, drawn_as="bars",
-                  pattern_colour=None, with_table_under=False, interval=None) -> _Same:
+                  pattern_colour=None, with_table_under=False, interval=None, edge_colour=None,
+                  thickness=None) -> _Same:
         """Bars.
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_bars(x="name", y="marks")
@@ -2500,6 +2502,8 @@ class ChartWords:
         before 2021), words in the order they first appear (chart.order_legend(...) changes it).
         with_table_under=True writes the numbers of the bars as a table under the chart: one row for each colour
         group, one column for each x (matplotlib Axes.table).
+        edge_colour="black" draws a line of that colour round each bar, and thickness=0.5 sets its width in points
+        (matplotlib bar(edgecolor=, linewidth=)): chart.draw_bars(x="class", y="marks", edge_colour="black").
         """
         from .more_charts import check_stacked
 
@@ -2509,7 +2513,13 @@ class ChartWords:
         if with_table_under and (sideways is not False or drawn_as != "bars"):
             raise SimplydataError("with_table_under=True puts a column of the table under each bar, so it needs "
                                   'upright bars: no sideways=True or drawn_as="hats".')
+        from .mpl_gaps import check_edges, with_edges
+
+        edges = check_edges("draw_bars", edge_colour, thickness)
         if drawn_as == "hats":
+            if edges:
+                raise SimplydataError('drawn_as="hats" draws each bar as a hat of its own lines; edge_colour= and '
+                                      "thickness= are for plain bars. Leave them out.")
             return self._hat_bars(x, y, colour, show, error, stacked, sideways, transparency, hatched)
         stacked = check_stacked("draw_bars", stacked)
         said_show = None if show is AVERAGE_BY_DEFAULT or show is None else show
@@ -2550,9 +2560,14 @@ class ChartWords:
             extra["interval"] = interval
         if said_show is None and SHOW[show] == "mean":  # rows averaged without a word: say so when drawn
             extra["say_average"] = True
-        self._add("bars", "draw", _draw_bars, x=x, y=y, colour=colour, show=show,
-                  error=error, stacked=stacked, sideways=sideways, transparency=transparency, hatched=hatched,
-                  **extra)
+        if edges:  # edge_colour= and thickness= (matplotlib gaps, batch 3): bar(edgecolor=, linewidth=)
+            self._add("bars", "draw", with_edges, draw=_draw_bars, **edges, x=x, y=y, colour=colour, show=show,
+                      error=error, stacked=stacked, sideways=sideways, transparency=transparency, hatched=hatched,
+                      **extra)
+        else:
+            self._add("bars", "draw", _draw_bars, x=x, y=y, colour=colour, show=show,
+                      error=error, stacked=stacked, sideways=sideways, transparency=transparency, hatched=hatched,
+                      **extra)
         if with_table_under:  # matplotlib gallery batches 5-6
             from .gallery_3d_flow import _table_under_bars
 
@@ -2709,7 +2724,7 @@ class ChartWords:
     @friendly(others={"with_ellipse": "with_oval"})
     def draw_dots(self: _Same, x=None, y=None, colour=None, size=None, shape=None, transparency=None,
                   hollow=False, show=None, error=None, move_layer_by=None, with_oval=None,
-                  packed_together=False, sizes_between=None) -> _Same:
+                  packed_together=False, sizes_between=None, edge_colour=None, thickness=None) -> _Same:
         """Dots (a scatter chart).
         chart = sdata.chart(sdata.get_example("marks"))
         chart.draw_dots(x="hours", y="marks")
@@ -2739,7 +2754,13 @@ class ChartWords:
         value the biggest, in seaborn's units: the area of a dot in square points (seaborn scatterplot(sizes=(15,
         200)); size=10 on its own is a dot 10 points wide, an area of 100):
           chart.draw_dots(x="total_bill", y="tip", size="size", sizes_between=[15, 200])
+        edge_colour="black" draws a line of that colour round each dot, and thickness=0.5 sets its width in points
+        (matplotlib scatter(edgecolors=, linewidths=)): chart.draw_dots(x="hours", y="marks", edge_colour="black",
+        thickness=0.5).
         """
+        from .mpl_gaps import check_edges, with_edges
+
+        edges = check_edges("draw_dots", edge_colour, thickness)
         oval = self._oval_share(with_oval)
         if sizes_between is not None:
             sizes_between = self._sizes_between(sizes_between, size)
@@ -2768,6 +2789,9 @@ class ChartWords:
                                       f"{len(self._data):,} rows. Keep the biggest first, for example with "
                                       "table.keep_rows_where(...).")
             self._need_axes("draw_dots")
+            if edges:
+                return self._add("dots", "draw", with_edges, draw=_draw_packed_dots, **edges, size=size,
+                                 colour=colour, transparency=transparency)
             return self._add("dots", "draw", _draw_packed_dots, size=size, colour=colour, transparency=transparency)
         x, y = single_list(x, y)
         if x is None or y is None:
@@ -2791,6 +2815,9 @@ class ChartWords:
                 say_error(error)
             from .more_charts import draw_average_dots
 
+            if edges:
+                return self._add("dots", "draw", with_edges, draw=draw_average_dots, **edges, x=x, y=y,
+                                 colour=colour, show=show, error=error, transparency=transparency, **extra)
             return self._add("dots", "draw", draw_average_dots, x=x, y=y, colour=colour, show=show, error=error,
                              transparency=transparency, **extra)
         group, _ = colour_role(self._data, colour)
@@ -2806,6 +2833,9 @@ class ChartWords:
             )
             extra["sizes_between"] = sizes_between
         self._need_axes("draw_dots")
+        if edges:  # edge_colour= and thickness= (matplotlib gaps, batch 3): scatter(edgecolors=, linewidths=)
+            return self._add("dots", "draw", with_edges, draw=_draw_dots, **edges, x=x, y=y, colour=colour,
+                             size=size, shape=shape, transparency=transparency, hollow=hollow, **extra)
         return self._add("dots", "draw", _draw_dots, x=x, y=y, colour=colour, size=size, shape=shape,
                          transparency=transparency, hollow=hollow, **extra)
 
@@ -3615,7 +3645,7 @@ class ChartWords:
     @friendly
     def draw_pie(self: _Same, labels=None, values=None, transparency=None, hatched=False, x=None, y=None,
                  hole=None, pattern_colour=None, break_down=None, by=None, with_lines_to_names=False,
-                 grouped_by=None) -> _Same:
+                 grouped_by=None, with_shadow=False) -> _Same:
         """A circle cut into slices, one slice per group.
         chart = sdata.chart(sdata.get_example("fruit"))
         chart.draw_pie(labels="fruit", values="count")
@@ -3634,9 +3664,11 @@ class ChartWords:
         grouped_by="continent" draws two rings (a nested pie): inside, one slice for each continent; outside, each
         label beside its continent, in lighter shades of the continent's colour:
           chart.draw_pie(labels="country", values="people", grouped_by="continent", hole=0.3)
+        with_shadow=True draws a shadow under the pie (matplotlib pie(shadow=True)).
         """
         from .more_charts import check_hole
 
+        cues.check_switch("draw_pie", "with_shadow", with_shadow)
         labels = _same_option("draw_pie", "labels", labels, "x", x)
         values = _same_option("draw_pie", "values", values, "y", y)
         hole = check_hole(hole)
@@ -3651,6 +3683,8 @@ class ChartWords:
         extra = self._pie_extras(labels, break_down, by, with_lines_to_names, grouped_by, hole)
         if pattern_colour is not None:
             extra["pattern_colour"] = pattern_colour
+        if with_shadow:  # matplotlib gaps, batch 3 (J3)
+            extra["shadow"] = True
         self._need_axes("draw_pie")
         return self._add("pie", "draw", _draw_pie, labels=labels, values=values, transparency=transparency,
                          hatched=hatched, hole=hole, **extra)

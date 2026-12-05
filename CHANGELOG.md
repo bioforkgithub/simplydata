@@ -18,6 +18,43 @@ No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
   hours ...), read from matplotlib's `get_thetamin`/`get_thetamax`, with kind "angle"; it gave radians (0 to 6.283)
   with kind "numbers".
 
+### Added: the look read back, and two shapes (matplotlib gaps, batches 4 and 5, 2026-12-05)
+
+- `chart.get_look_drawn()`, a sibling of `get_text_drawn()` and `get_scales_drawn()`: a table (panel, part, look,
+  value) of the look the chart drew, each value read from matplotlib's own getter: the background colour, frame,
+  border round the page, grid under the marks, shape and space around the data of each chart, and for each layer
+  its transparency, drawing order, whether it is shown, its edge, marks as picture and hand drawn; on a round chart
+  where the angle starts, which way it goes, the hole, a flipped distance and where the distance numbers sit.
+  The look values "drawing order", "angle starts at" and "angle goes" were scored with the naming block (J12).
+- `chart.draw_oval(centre=, width=, height=, angle=0)` (matplotlib `patches.Ellipse`; `draw_ellipse` is its other
+  name) and `chart.draw_polygon(corners=[[x, y], ...])` or `draw_polygon(sides=6, centre=, radius=)` (matplotlib
+  `patches.Polygon`, `patches.RegularPolygon`). `sdata.help("Polygon")` now points to `draw_polygon` instead of
+  handing the job to matplotlib.
+
+### Added: small new names (matplotlib gaps, batch 3, 2026-12-05)
+
+Names scored with the naming block and accepted under the owner's standing approval (proposals.md section 11).
+Tests: tests/test_mpl_gaps.py.
+
+- `chart.flip_z()`: the height of a 3D chart upside down, the sibling of `flip_x` and `flip_y` (matplotlib
+  `Axes3D.invert_zaxis`).
+- `same_z=` on `draw_one_chart_for_each_group_in`, the sibling of `same_x=` and `same_y=`: small 3D charts now share
+  their height range (matplotlib `sharez`); `same_z=False` lets each choose its own. **Changed:** small 3D charts
+  used to choose their own height range each.
+- `edge_colour=` (and `edge_color=`) with `thickness=` on `draw_dots` and `draw_bars`: the line round each dot or bar
+  (matplotlib `scatter(edgecolors=, linewidths=)`, `bar(edgecolor=, linewidth=)`).
+- `edge_colour="white"` on `write_title_on_top`, `label_x`, `label_y`, `write_note`,
+  `write_small_title_under_title` and `write_caption_at_bottom`: a line round the letters (matplotlib
+  `patheffects.withStroke`); `bold=` and `italic=` on the same words (`fontweight=`, `fontstyle=`).
+- `save(..., marks_as_picture=True)`: a .pdf, .svg or .eps keeps its text as text and stores the marks as a picture,
+  so files with many dots stay small (matplotlib `Artist.set_rasterized`).
+- `draw_arrow(drawn_as="two heads")`, `"filled head"` and `"fat"` (matplotlib arrowstyle `<->`, `-|>`, `simple`).
+- `draw_pie(with_shadow=True)` (matplotlib `pie(shadow=True)`).
+- `chart.draw_border_round_page(colour="grey", thickness=1)`, on pages too: a line round the whole page (matplotlib
+  `Figure.patch`); it stays with `save(see_through=True)`.
+- `chart.draw_onto(ax)`: the chart drawn on a matplotlib Axes you made, the opposite of `as_matplotlib()` (as
+  `plt.sca(ax)` then drawing); words that need a figure of the chart's own stop with advice.
+
 ### Added: options a sibling word already has, and fixes (matplotlib gaps, batch 2, 2026-12-05)
 
 No new name except `chart.start_again()`, the word `table.start_again()` and `numbers.start_again()` already have.

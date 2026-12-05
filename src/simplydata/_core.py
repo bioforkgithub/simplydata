@@ -46,7 +46,8 @@ PHASES = {
 # was drawn, with a raw error at save() (chain sweep 2026-11-30, cause 8). The check is at the word instead.
 FLAT_ONLY = {
     "3d": frozenset({"shade_between_x", "shade_between_y", "draw_rectangle", "add_second_y", "add_third_y",
-                     "draw_line_at_x labelled", "draw_line_at_y labelled", "draw_circle", "shade_where"}),
+                     "draw_line_at_x labelled", "draw_line_at_y labelled", "draw_circle", "shade_where",
+                     "draw_oval", "draw_polygon"}),  # matplotlib gaps, batch 5: patches are flat
     "polar": frozenset({"draw_line_with_slope", "add_second_y", "add_third_y", "use_log_scale_x", "make_square",
                         "shade_where"}),
 }
@@ -102,7 +103,7 @@ CHECKED_AT_WORD = frozenset({
     "draw_error_bars", "draw_side_histograms",
     "show_counts_on_colour_bar", "put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left",
     "put_colour_bar_inside", "label_colour_bar", "put_ticks_colour_bar",
-    "use_log_scale_z", "use_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from",
+    "use_log_scale_z", "use_scale_z", "put_ticks_z", "set_range_z", "label_z", "look_from", "flip_z",
     "write_numbers_on_bars", "write_names_at_end_of_lines", "use_colour_scale", "break_between_y", "order_x",
     "order_y", "order_legend", "label_legend", "add_zoom_box", "add_second_y", "put_axes_through_zero",
     "draw_line_at_x", "draw_line_at_y", "write_ticks_x_as", "write_ticks_y_as"})
@@ -275,7 +276,8 @@ _SETTING_WORDS = {"style": "use_style", "width": "set_size", "height": "set_size
                   "font_name": "use_font", "legend_title": "label_legend", "split": "draw_one_chart_for_each_group_in",
                   "animate": "animate", "shapes": "use_shapes", "title": "write_title_on_top",
                   # charts phase, batch 3
-                  "y_break": "break_between_y", "pointing": "show_when_pointing", "range_bar_x": "add_range_bar_x"}
+                  "y_break": "break_between_y", "pointing": "show_when_pointing", "range_bar_x": "add_range_bar_x",
+                  "page_border": "draw_border_round_page"}  # matplotlib gaps, batch 3
 
 
 @dataclass
@@ -360,6 +362,24 @@ class BaseChart:
         # sdata.use_style(...) and sdata.use_colours(...): the look of every chart made after them in this script
         settings.update(_style.script_settings())
         return settings
+
+    @friendly
+    def draw_border_round_page(self: _Same, colour="grey", thickness=1) -> _Same:
+        """A line round the whole page of the chart (or of a page of charts). chart.draw_border_round_page()
+        (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        colour= the colour of the line ("grey" when left out) and thickness= its width in points (1), as on lines:
+        chart.draw_border_round_page(colour="black", thickness=2) (matplotlib Figure set_edgecolor and
+        set_linewidth). The line stays with save(see_through=True).
+        """
+        from .words._helpers import check_thickness
+        from .words.look import check_colour
+
+        check_colour(colour, "draw_border_round_page")
+        thickness = check_thickness("draw_border_round_page", thickness)
+        self._set(page_border=(colour, float(thickness)))
+        object.__setattr__(self, "_cache", None)
+        return self
 
     @friendly
     def start_again(self: _Same) -> _Same:
@@ -700,6 +720,9 @@ class BaseChart:
                 axes, ctx = self._render_split(fig, split)
                 self._draw_figure_steps(fig, axes, ctx)
             _tidy_dates(fig)
+            from .words.mpl_gaps import page_border
+
+            page_border(fig, s)  # draw_border_round_page (matplotlib gaps, batch 3)
         self._cache = fig
         return fig
 
@@ -735,6 +758,19 @@ class BaseChart:
                 ctx.store["colour_bar"] = bars[0] if len(bars) == 1 else bars
         return axes, ctx
 
+    def _share_z(self, split, axes):
+        """same_z= (matplotlib gaps, batch 3): the small 3D charts share their height, as same_x and same_y share x
+        and y (matplotlib Axes3D.sharez); same_z=False on a flat chart has nothing to do, so it stops."""
+        same_z = split.get("same_z", True)
+        if self._settings["projection"] != "3d":
+            if not same_z:
+                raise SimplydataError("same_z=False lets each small 3D chart choose its own height range, but these "
+                                      "charts are flat (no z). Leave out same_z=, or use same_y=False.")
+            return
+        if same_z:
+            for ax in axes[1:]:
+                ax.sharez(axes[0])
+
     def _render_split_panels(self, fig, split):
         from .words._helpers import WHOLE_TABLE, WholeTable
 
@@ -755,6 +791,7 @@ class BaseChart:
             nrows = math.ceil(len(groups) / ncols)
             grid = fig.subplots(nrows, ncols, squeeze=False, subplot_kw={"projection": self._settings["projection"]}, **share)
             flat = list(grid.flat)
+            self._share_z(split, flat)
             for ax, g in zip(flat, groups):
                 ctx = self._draw_panel(fig, ax, part(data[by] == g), panel_title=f"{by} = {g}", axes=flat)
             for ax in flat[len(groups):]:
@@ -763,6 +800,7 @@ class BaseChart:
         rows = self._panel_groups(row) if row else [None]
         cols = self._panel_groups(column) if column else [None]
         grid = fig.subplots(len(rows), len(cols), squeeze=False, subplot_kw={"projection": self._settings["projection"]}, **share)
+        self._share_z(split, list(grid.flat))
         for i, r in enumerate(rows):
             for j, c in enumerate(cols):
                 mask = pd.Series(True, index=data.index)
@@ -779,7 +817,7 @@ class BaseChart:
     # ------------------------------------------------------------------ output
     @friendly
     def save(self, file_name, quality: str = "normal", resolution=None, dpi=None, see_through=False,
-             with_more_pages=None):
+             with_more_pages=None, marks_as_picture=False):
         """Save the chart. chart.save("marks.png") or chart.save("marks.tif", resolution=600)
 
         The end of the file name decides the format: "marks.png", "marks.pdf", "marks.svg", "marks.eps", or
@@ -791,10 +829,16 @@ class BaseChart:
         of another colour. Text in a .pdf, .svg or .eps file stays real text that editors and journals can read.
         with_more_pages=[b, c] saves one .pdf file with this chart on the first page and charts b and c on the
         next pages, one chart (or page of charts) on each: a.save("report.pdf", with_more_pages=[b, c]).
+        marks_as_picture=True keeps a .pdf, .svg or .eps file small when it holds many dots or lines: the marks are
+        stored as a picture at the resolution, while the text and axes stay as text and lines (matplotlib
+        Artist.set_rasterized): chart.save("cloud.pdf", marks_as_picture=True).
         """
         self._check_choice("save", "quality", quality, ("normal", "high"))
         if not isinstance(see_through, bool):
             raise SimplydataError(f".save() needs see_through=True or see_through=False, not {see_through!r}.")
+        if not isinstance(marks_as_picture, bool):
+            raise SimplydataError(f".save() needs marks_as_picture=True or marks_as_picture=False, not "
+                                  f"{marks_as_picture!r}.")
         if not isinstance(file_name, (str, Path)):
             raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
                                   f'{file_name!r}).\nFor example:  chart.save("marks.png")')
@@ -832,6 +876,10 @@ class BaseChart:
                   "them see-through.")
         s = self._settings
         self._see_through = see_through
+        self._marks_as_picture = marks_as_picture
+        if marks_as_picture and fmt not in ("pdf", "svg", "eps"):
+            print(f"Note: marks_as_picture=True keeps .pdf, .svg and .eps files small; a .{fmt} file is a picture "
+                  "already, so it is saved as usual.")
         if not s.get("size_set"):
             return self._save_now(path, fmt, resolution)
         # chart.set_size() was used: the file is exactly that size (no trimming of the edges)
@@ -990,8 +1038,16 @@ class BaseChart:
         extra = {"pil_kwargs": {"compression": "tiff_lzw"}} if fmt in ("tif", "tiff") else {}
         if self.__dict__.get("_see_through"):
             extra["transparent"] = True  # chart.save(..., see_through=True): no page or panel background
+            if self._settings.get("page_border"):  # draw_border_round_page: its line stays
+                extra["edgecolor"] = fig.get_edgecolor()
         if exact:
             extra["bbox_inches"] = fig.bbox_inches  # the whole page, exactly the size asked for
+        rasterized = self.__dict__.get("_marks_as_picture") and fmt in ("pdf", "svg", "eps")
+        if rasterized:
+            from .words.mpl_gaps import marks_as_picture
+
+            marks_as_picture(fig)
+            object.__setattr__(self, "_cache", None)  # the next save draws the marks as lines again
         with _style.context(self._settings), _plain_library_warnings():
             fig.savefig(path, dpi=resolution, format={"jpg": "jpeg", "tif": "tiff"}.get(fmt, fmt), **extra)
         return self
