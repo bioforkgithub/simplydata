@@ -284,7 +284,9 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            # (a table in the examples)
            "chart.draw_count_bars": "chart", "chart.draw_heatmap": "chart", "table.run": "table",
            # missing-pieces names (2026-11-30): the drawing word, then fit_line(one_line_for_all=True)
-           "chart.draw_dots": "chart"}
+           "chart.draw_dots": "chart",
+           # statsmodels close-out (2026-12-05): add_trend is the row-number column, then the formula adds 1
+           "table.add_row_number_column": "table"}
 
 
 def _calls(written: str) -> list[str]:

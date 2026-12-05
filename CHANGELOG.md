@@ -61,6 +61,23 @@ new word, option, value or result-column name. Tests: tests/test_chains_100.py.
   `fit_line` and the other words of one kind of layer stop at the drawing word after them when it is
   `draw_bars_3d`, `draw_sticks`, `draw_spectrum_over_time` or `draw_flow_arrows`, as for `draw_bars`.
 
+### Fixed: statsmodels close-out pointers (2026-12-05)
+
+Tests: tests/test_statsmodels_closeout.py. No new word, option or result column.
+
+- `sdata.help("fstat_to_wellek")` now leads with the word that gives it:
+  `table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)` with 3 or more groups gives
+  Wellek's psi squared as its "effect size" (statsmodels equivalence_oneway works it out as fstat_to_wellek does); the
+  statsmodels call stays after the word.
+- `sdata.help("add_trend")` now leads with the words that give statsmodels add_trend's trend column, 1, 2, 3 ...:
+  `table.add_row_number_column("trend", for_each_group_in="museum", sorted_by="month").change_column("trend",
+  "trend + 1")` (and `add_column("trend_squared", "trend ** 2")` for trend="ctt"); the statsmodels call stays after
+  the words.
+- The names left to statsmodels on purpose that had no pointer now hand over with the exact statsmodels call: `MI`,
+  `block_jackknife`, `confint_quantile_poisson`, `tolerance_int_poisson` and `nonequivalence_poisson_2indep`.
+- The `BayesGaussMI` pointer's `sm.MI(...)` call now gives `model_args_fn=lambda d: [d]`, without which statsmodels
+  stops when a formula is given.
+
 ### Fixed: small fixes left over from the statsmodels work (2026-12-04)
 
 Tests: tests/test_statsmodels_small_fixes.py and tests/test_numbers_batch4.py.
