@@ -5,6 +5,20 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: review of the matplotlib gaps (PR #112, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py (test_r1 to test_r4).
+
+- `draw_dots(edge_colour=, thickness=)` on a web page: `show_when_pointing()` shows each dot's row again; the dots
+  were taken for summaries of several rows.
+- `save(..., with_more_pages=[...], marks_as_picture=True)` stores the marks as a picture on every page; the option
+  was left out when the file had more pages.
+- `use_scale_x(sdata.formula(...))` / `use_scale_y` with `set_range_x` / `set_range_y` works in either order: a range
+  written after the scale is used to find the formula's way back. When the range given does not suit the formula,
+  the stop says so instead of advising the range again, and its example formula is never the user's own.
+- `draw_onto` stops with advice on a chart with `draw_border_round_page` (a line round the chart's own page), as it
+  does for the other words that need a figure of the chart's own; the border was left out without a word.
+
 ### Fixed: a pie with other drawings (matplotlib gaps follow-up, 2026-12-05)
 
 No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.

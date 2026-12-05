@@ -157,7 +157,7 @@ class ReadBackWords:
         left panel of your figure, as seaborn's ax= does (as matplotlib plt.sca(ax) and then drawing). The figure is
         yours: its size, layout, legend room and saving (figure.savefig) are matplotlib's. Words that need a
         figure of the chart's own (set_size, draw_one_chart_for_each_group_in, draw_side_histograms, add_third_y,
-        break_between_y, animate) stop with advice; a round or 3D chart needs an Axes made with projection="polar"
+        break_between_y, animate, draw_border_round_page) stop with advice; a round or 3D chart needs an Axes made with projection="polar"
         or "3d".
         """
         from .mpl_gaps import draw_onto

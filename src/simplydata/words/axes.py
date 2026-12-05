@@ -111,6 +111,7 @@ def _range(ctx, axis, low, high):
         set_lim(new_high, new_low)
     else:
         set_lim(new_low, new_high)
+    ctx.store[f"range_{axis}_set"] = True  # read by use_scale_x(sdata.formula(...)) for its advice
 
 
 # ---------------------------------------------------------------- log scales
@@ -851,7 +852,11 @@ class AxesWords:
                 "which cannot show 0 or negative numbers.\n"
                 f"Start above 0, for example chart.{step}(1, {high!r}), or use None for the low end."
             )
-        return self._replace(step, "axes", _range, axis=axis, low=low, high=high)
+        self._replace(step, "axes", _range, axis=axis, low=low, high=high)
+        from .mpl_gaps import range_before_formula_scale
+
+        range_before_formula_scale(self._steps, axis)
+        return self
 
     @friendly
     def set_space_around_data(self: _Same, amount=None) -> _Same:

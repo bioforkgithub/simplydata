@@ -856,7 +856,7 @@ class BaseChart:
         next pages, one chart (or page of charts) on each: a.save("report.pdf", with_more_pages=[b, c]).
         marks_as_picture=True keeps a .pdf, .svg or .eps file small when it holds many dots or lines: the marks are
         stored as a picture at the resolution, while the text and axes stay as text and lines (matplotlib
-        Artist.set_rasterized): chart.save("cloud.pdf", marks_as_picture=True).
+        Artist.set_rasterized): chart.save("cloud.pdf", marks_as_picture=True), on every page with with_more_pages=.
         """
         self._check_choice("save", "quality", quality, ("normal", "high"))
         if not isinstance(see_through, bool):
@@ -882,7 +882,7 @@ class BaseChart:
             if self.__dict__.get("_settings", {}).get("animate"):
                 raise SimplydataError("Page 1 is an animation, which a .pdf page cannot hold; save it as .gif.")
             resolution = self._save_resolution(fmt, quality, resolution, dpi)
-            return self._save_pages(path, [self] + more, resolution, see_through)
+            return self._save_pages(path, [self] + more, resolution, see_through, marks_as_picture)
         if fmt in WEB_FORMATS:  # a web page (charts phase, batch 3)
             from ._web import need_plotly, save_page
 
@@ -941,9 +941,10 @@ class BaseChart:
                 raise SimplydataError(f"Page {number} is an animation, which a .pdf page cannot hold; save it as .gif.")
         return more
 
-    def _save_pages(self, path, charts, resolution, see_through=False):
+    def _save_pages(self, path, charts, resolution, see_through=False, marks_as_picture=False):
         """One .pdf file, one chart on each page (matplotlib backend_pdf.PdfPages, savefig once for each figure, as
-        the gallery's "Multipage PDF"); each chart keeps its own look and size."""
+        the gallery's "Multipage PDF"); each chart keeps its own look and size. marks_as_picture=True: the marks of
+        every page stored as a picture, as chart.save() does for one page."""
         from matplotlib.backends.backend_pdf import PdfPages
 
         from ._web import picture_note
@@ -958,6 +959,11 @@ class BaseChart:
                 # chart.set_size(unit="pixels"): the page is that many pixels at this resolution, as chart.save() does
                 with chart._size_in_pixels(resolution):
                     fig = chart._render()
+                    if marks_as_picture:
+                        from .words.mpl_gaps import marks_as_picture as store_as_picture
+
+                        store_as_picture(fig)
+                        object.__setattr__(chart, "_cache", None)  # the next save draws the marks as lines again
                     extra = {"transparent": True} if see_through else {}
                     if chart._settings.get("size_set"):
                         extra["bbox_inches"] = fig.bbox_inches

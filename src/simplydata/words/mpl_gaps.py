@@ -68,10 +68,10 @@ def formula_both_ways(word, formula, low, high):
         ahead = np.asarray(forward(places), dtype=float) * np.ones_like(places)
     steps = np.diff(ahead)
     if not np.all(np.isfinite(ahead)) or not (np.all(steps > 0) or np.all(steps < 0)):
+        other = ('sdata.formula("x**3")' if shown != "x**3" else 'sdata.formula("x**0.5") for values above 0')
         raise SimplydataError(f'.{word}(sdata.formula("{shown}")) must go one way only (always up or always down) '
                               f"over the values, {low:g} to {high:g}, so that each colour or place stands for one "
-                              'value; it does not. Choose a formula that does, such as sdata.formula("x**0.5") for '
-                              "values above 0.")
+                              f"value; it does not. Choose a formula that does, such as {other}.")
     found = []
     def odd_roots_real(answer):  # y**(1/3) is SymPy's principal (complex) root; SymPy real_root gives the real one
         return answer.replace(lambda e: e.is_Pow and e.exp.is_Rational and not e.exp.is_Integer and e.exp.q % 2 == 1,
@@ -115,6 +115,9 @@ def formula_scale(ctx, axis, formula):
     try:
         forward, back = formula_both_ways(f"use_scale_{axis}", formula, low, high)
     except SimplydataError as problem:  # the axis range (with its margin) may reach where the formula does not work
+        if ctx.store.get(f"range_{axis}_set"):  # the chart's own set_range_x ran first (range_before_formula_scale)
+            raise SimplydataError(f"{problem} The range is the one chart.set_range_{axis}() gives; change its ends "
+                                  "to values where the formula works.") from None
         raise SimplydataError(f"{problem} The range is the one the {axis}-axis shows; to start it where the formula "
                               f"works, add chart.set_range_{axis}(0, None) (an axis of numbers is needed: groups "
                               "such as bar names sit at 0, 1, 2 ...).") from None
@@ -122,6 +125,16 @@ def formula_scale(ctx, axis, formula):
     getattr(ax, f"set_{axis}lim")(low, high)
     axis_obj = {"x": ax.xaxis, "y": ax.yaxis}.get(axis) or ax.zaxis
     axis_obj.simplydata_scale = f"formula {formula._expr}"  # read back by get_scales_drawn()
+
+
+def range_before_formula_scale(steps, axis):
+    """set_range_x written after use_scale_x(sdata.formula(...)): the range step runs first, as if written before
+    it, because the formula's way back is found over the range the axis shows (formula_scale). As with
+    use_log_scale_x, which is set in the "setup" phase before every range, the chain works in either order."""
+    scale = next((s for s in steps if s.name == f"scale_{axis}" and s.func is formula_scale), None)
+    wanted = next((s for s in steps if s.name == f"range_{axis}"), None)
+    if scale is not None and wanted is not None and wanted.order > scale.order:
+        wanted.order = scale.order - 0.5
 
 
 def check_edges(word, edge_colour, thickness):
@@ -246,7 +259,7 @@ def page_border(fig, settings):
 # draw_onto (J2): the steps and settings that need a whole figure of the chart's own, with what to do instead
 WHOLE_FIGURE_STEPS = {"side_histograms": "draw_side_histograms", "third_y": "add_third_y"}
 WHOLE_FIGURE_SETTINGS = {"split": "draw_one_chart_for_each_group_in", "y_break": "break_between_y",
-                         "animate": "animate", "size_set": "set_size"}
+                         "animate": "animate", "size_set": "set_size", "page_border": "draw_border_round_page"}
 
 
 def draw_onto(chart, ax):

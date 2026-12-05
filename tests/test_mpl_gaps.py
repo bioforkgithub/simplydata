@@ -733,3 +733,70 @@ def test_f3_look_layer_kinds_are_the_kinds_of_numbers_drawn(draw, look_kind, num
     parts = set(chart.get_look_drawn().as_pandas()["part"])
     assert f"layer 1 ({look_kind})" in parts
     assert numbers_kind in set(chart.get_numbers_drawn().as_pandas()["kind"])
+
+
+# ====================================================================== review of PR #112 (four findings)
+# R1. draw_dots(edge_colour=) keeps its function in kwargs["draw"] (with_edges): the web page took the dots for
+# summaries, so show_when_pointing() showed no row's columns on them.
+def test_r1_dots_with_edges_still_show_their_rows_when_pointing(tmp_path, monkeypatch, capsys, needs_plotly):
+    import webbrowser
+
+    monkeypatch.setattr(webbrowser, "open", lambda *a, **k: pytest.fail("a browser was opened"))
+    rows = pd.DataFrame({"month": [1, 1, 2], "y": [10.0, 20, 5], "patient": ["Ann", "Bob", "Cat"]})
+    sdata.chart(rows).draw_dots(x="month", y="y", edge_colour="black", thickness=1) \
+        .show_when_pointing("patient").save(tmp_path / "edges.html")
+    assert "summaries of several rows" not in capsys.readouterr().out
+    page = (tmp_path / "edges.html").read_text(encoding="utf-8")
+    assert all(f"patient: {name}" in page for name in rows["patient"])
+    sdata.chart(rows).draw_dots(x="month", y="y", show="average", edge_colour="black") \
+        .show_when_pointing("patient").save(tmp_path / "averages.html")  # averages with edges stay summaries
+    assert "summaries of several rows" in capsys.readouterr().out
+    assert "patient: Bob" not in (tmp_path / "averages.html").read_text(encoding="utf-8")
+
+
+# R2. save(with_more_pages=[...], marks_as_picture=True) left the marks as lines on every page.
+def test_r2_marks_as_picture_on_every_page_of_a_pdf(tmp_path):
+    first = marks_dots()
+    second = sdata.chart(sdata.get_example("marks")).draw_dots(x="height", y="marks")
+    first.save(tmp_path / "pages.pdf", with_more_pages=[second], marks_as_picture=True)
+    assert (tmp_path / "pages.pdf").read_bytes().count(b"/Subtype /Image") >= 2  # one picture on each page
+    first.save(tmp_path / "plain.pdf", with_more_pages=[second])  # the next save draws the marks as marks again
+    assert b"/Subtype /Image" not in (tmp_path / "plain.pdf").read_bytes()
+
+
+# R3. use_scale_x(sdata.formula(...)) found its way back over the range shown before a later set_range_x, so the
+# chain stopped and advised the very set_range_x it had; the stop also offered the user's own formula as one that works.
+@pytest.mark.parametrize("order", ["range first", "scale first"])
+def test_r3_formula_scale_with_a_range_in_either_order(order):
+    rows = pd.DataFrame({"a": [0.0, 1, 4, 9, 16], "b": [1.0, 2, 3, 4, 5]})
+    chart = sdata.chart(rows).draw_dots(x="a", y="b")
+    root = sdata.formula("x**0.5")
+    chart = chart.set_range_x(0, None).use_scale_x(root) if order == "range first" \
+        else chart.use_scale_x(root).set_range_x(0, None)
+    ax = chart.as_matplotlib().axes[0]
+    assert ax.get_xscale() == "function" and ax.get_xlim()[0] == 0
+    assert ax.xaxis.get_transform().transform(np.array([4.0]))[0] == pytest.approx(2.0)
+
+
+def test_r3_formula_scale_stop_gives_new_advice():
+    rows = pd.DataFrame({"a": [0.0, 1, 4, 9, 16], "b": [1.0, 2, 3, 4, 5]})
+    with pytest.raises(SimplydataError) as stop:  # no range: the margin reaches below 0
+        sdata.chart(rows).draw_dots(x="a", y="b").use_scale_x(sdata.formula("x**0.5")).as_matplotlib()
+    said = str(stop.value)
+    assert "set_range_x(0, None)" in said and 'such as sdata.formula("x**0.5")' not in said
+    with pytest.raises(SimplydataError) as stop:  # log(0) has no value: the range given does not suit the formula
+        sdata.chart(rows).draw_dots(x="a", y="b").use_scale_x(sdata.formula("log(x)")).set_range_x(0, None) \
+            .as_matplotlib()
+    said = str(stop.value)
+    assert "add chart.set_range_x(0, None)" not in said and "set_range_x" in said
+
+
+# R4. draw_onto left out draw_border_round_page without a word.
+def test_r4_draw_onto_stops_at_a_border_round_the_page():
+    import matplotlib.pyplot as plt
+
+    figure, ax = plt.subplots()
+    with pytest.raises(SimplydataError, match=r"draw_border_round_page\(\) needs a figure of the chart's own"):
+        marks_dots().draw_border_round_page(colour="red").draw_onto(ax)
+    assert not ax.collections
+    plt.close(figure)
