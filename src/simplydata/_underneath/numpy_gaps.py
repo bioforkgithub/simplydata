@@ -1,0 +1,133 @@
+"""NumPy gaps (2026-12-06; design proposals.md, decisions J1-J13 under the owner's standing approval): the options
+existing number words take with a sibling's name and meaning, NumPy's own files, the words of the gaps batches, each
+next to the same job in NumPy itself (Harris et al. 2020, Array programming with NumPy, Nature 585, 357-362,
+doi:10.1038/s41586-020-2649-2) or SciPy (Virtanen et al. 2020, SciPy 1.0, Nature Methods 17, 261-272,
+doi:10.1038/s41592-019-0686-2)."""
+
+from . import Entry
+
+SAID = "simplydata also says in a sentence what it did and which NumPy call did it."
+
+ENTRIES = [
+    # ---------------------------------------------------------------- B2: options a sibling already has
+    Entry(
+        word="nums.find_average", option="weights=",
+        ours="""
+            numbers = sdata.number_list([12, None, 9, 20, 14])
+            numbers.find_average(weights=[1, 2, 1, 3, 2])
+        """,
+        code={"NumPy": """
+            import numpy as np
+            values = np.array([12, np.nan, 9, 20, 14])
+            weights = np.array([1, 2, 1, 3, 2])
+            keep = ~np.isnan(values) & ~np.isnan(weights)
+            # find_average(weights=[1, 2, 1, 3, 2])
+            np.average(values[keep], weights=weights[keep])   # (1)
+        """},
+        compare="value", tolerance=1e-12,
+        choices=("a number or a weight that is empty is left out, and the sentence says how many; NumPy's np.average "
+                 "would give nan.",),
+        also="The same meaning as table.find_average_of(weights=); a weight below 0, or weights that add up to 0, stop "
+             "with advice. " + SAID,
+    ),
+    Entry(
+        word="nums.convolve_with", option="flip=",
+        ours="""
+            numbers = sdata.number_list([1, 2, 3, 0, 5])
+            numbers.convolve_with([0, 1, 0.5], flip=False, keep="overlap")
+        """,
+        code={"NumPy": """
+            import numpy as np
+            # convolve_with([0, 1, 0.5], flip=False, keep="overlap")
+            np.correlate([1, 2, 3, 0, 5], [0, 1, 0.5], mode="valid")
+        """},
+        compare="value", tolerance=1e-12,
+        also="simplydata runs SciPy signal.correlate, which gives the same numbers as np.correlate; flip=False has the "
+             "meaning it has on grid.convolve_with. " + SAID,
+    ),
+    Entry(
+        word="nums.turn_into_yes_or_no", option="within=",
+        ours="""
+            numbers = sdata.number_list([1.0, 2.0005, 3.0, None])
+            numbers.turn_into_yes_or_no(is_equal_to=[1.0, 2.0, 3.1, 4.0], within=0.001)
+        """,
+        code={"NumPy": """
+            import numpy as np
+            values = np.array([1.0, 2.0005, 3.0, np.nan])
+            # turn_into_yes_or_no(is_equal_to=[1.0, 2.0, 3.1, 4.0], within=0.001)
+            np.isclose(values, [1.0, 2.0, 3.1, 4.0], rtol=0, atol=0.001)   # (1)
+        """},
+        compare="value", tolerance=0.0,
+        choices=("within= is the difference allowed (atol), with no relative part (rtol=0), as check_if_same_as("
+                 "within=) uses np.allclose(rtol=0); an empty number is no.",),
+        also="is_equal_to= takes one number, or other numbers one for each. " + SAID,
+    ),
+    Entry(
+        word="nums.replace_each_number_that", option="with_value= (one for each)",
+        ours="""
+            numbers = sdata.number_list([1, 5, 2, 8])
+            numbers.replace_each_number_that(is_below=[3, 3, 4, 4], with_value=[3, 3, 4, 4])
+        """,
+        code={"NumPy": """
+            import numpy as np
+            # replace_each_number_that(is_below=other, with_value=other): the bigger of each pair
+            np.maximum([1, 5, 2, 8], [3, 3, 4, 4])
+        """},
+        compare="value", tolerance=0.0,
+        also="is_above=, is_below=, is_equal_to= ... and with_value= take one number, or other numbers one for each, "
+             "compared and taken place by place (NumPy np.where(values < other, other, values)). " + SAID,
+    ),
+    Entry(
+        word="nums.check_if_all_numbers", option="is_=",
+        ours="""
+            numbers = sdata.number_list([18.0, 21.5, float("inf"), 25.0])
+            numbers.check_if_all_numbers(is_="finite")
+        """,
+        code={"NumPy": """
+            import numpy as np
+            values = np.array([18.0, 21.5, np.inf, 25.0])
+            # check_if_all_numbers(is_="finite")
+            bool(np.isfinite(values).all())   # (1)
+        """},
+        compare="value", tolerance=0.0,
+        choices=("with is_= every number is tested, the empty ones too (an empty number is not finite), as "
+                 "np.asarray_chkfinite checks.",),
+        also="is_= takes the values of turn_into_yes_or_no(is_=); check_if_any_number(is_=) is np.any. " + SAID,
+    ),
+    Entry(
+        word="block.change_shape_to", option="fill=",
+        ours="""
+            block = sdata.number_block([[1, 2, 3], [4, 5, 6]])
+            block.change_shape_to(4, 2, fill=0)
+        """,
+        code={"NumPy": """
+            import numpy as np
+            a = np.array([[1, 2, 3], [4, 5, 6]])
+            # change_shape_to(4, 2, fill=0)
+            a.resize((4, 2), refcheck=False)
+            a
+        """},
+        compare="value", tolerance=0.0,
+        also='fill="repeat" repeats the numbers instead (NumPy np.resize); a number fills with that number after the '
+             "numbers run out (np.pad of the flat numbers, then reshape). " + SAID,
+    ),
+    Entry(
+        word="nums.count_in_bins", option="together_with=",
+        ours="""
+            numbers = sdata.number_list([1.0, 2.5, 3.1, 4.8, 2.2, 3.9])
+            numbers.count_in_bins(edges=2, together_with=[[10, 12, 15, 11, 13, 14], [0, 1, 0, 1, 1, 0]],
+                                  other_edges=[3, 2])
+        """,
+        code={"NumPy": """
+            import numpy as np
+            x = np.array([1.0, 2.5, 3.1, 4.8, 2.2, 3.9])
+            # count_in_bins(edges=2, together_with=[second, third], other_edges=[3, 2])
+            counts, edges = np.histogramdd(np.column_stack([x, [10, 12, 15, 11, 13, 14], [0, 1, 0, 1, 1, 0]]),
+                                           bins=[2, 3, 2])
+            counts
+        """},
+        compare="value", tolerance=0.0,
+        also="One other list counts the pairs in a grid of bins (NumPy histogram2d); several give a block, one "
+             "direction for each list. A set with an empty value is left out and counted in the sentence.",
+    ),
+]

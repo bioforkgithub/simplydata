@@ -118,6 +118,57 @@ class SummaryCore:
         _default_note(step)
         return answer
 
+    def _weighted_average(self, weights, in_each=None):
+        """find_average(weights=) (NumPy gaps B2, 2026-12-06): NumPy np.average(x, weights=w), with the same meaning
+        as table.find_average_of(weights=): each number counts as much as its weight. A number or a weight that is
+        empty is left out (and said); a weight below 0, or weights that add up to 0, stop with advice."""
+        from ._base import to_array
+
+        name = self._name
+        example = f"{name}.find_average(weights=[1, 2, 1])" if in_each is None else \
+            f'{name}.find_average(weights=other_grid, in_each="row")'
+        values = np.asarray(self._values, dtype=float)
+        w = np.asarray(weights._values if hasattr(weights, "_values") else
+                       to_array(weights, "find_average(weights=)", example), dtype=float)
+        if w.shape != values.shape:
+            raise SimplydataError(f"weights= needs one weight for each number: {amount(values.size)} here, "
+                                  f"{amount(w.size, 'weight')} given.\nFor example:  {example}")
+        if np.any(w < 0):
+            below = int(np.sum(w < 0))
+            raise SimplydataError(f"weights= cannot be below 0, but {amount(below, 'weight')} "
+                                  f"{'is' if below == 1 else 'are'}."
+                                  f"\nFor example:  {example}")
+        keep = ~(np.isnan(values) | np.isnan(w))
+        left_out = int(values.size - np.count_nonzero(keep))
+        if left_out:
+            print(f"Note: {amount(left_out, 'number')} with an empty number or an empty weight "
+                  f"{'was' if left_out == 1 else 'were'} left out.")
+        if in_each is None:
+            x, ww = values[keep], w[keep]
+            if ww.sum() == 0:
+                raise SimplydataError(f"The weights add up to 0, so there is no weighted average. Give at least one "
+                                      f"weight above 0.\nFor example:  {example}")
+            answer = plain(np.average(x, weights=ww))
+            print(f"The weighted average of the {self._noun} is {_say_number(answer)} ({amount(x.size)}; each counts "
+                  f"as much as its weight). NumPy: np.average({name}, weights=weights)")
+            return answer
+        if in_each not in IN_EACH:
+            raise choice_error("find_average", "in_each", in_each, IN_EACH)
+        axis = 1 if in_each == "row" else 0
+        ww = np.where(keep, w, 0.0)
+        totals = ww.sum(axis=axis)
+        if np.any(totals == 0):
+            raise SimplydataError(f"The weights of {int(np.sum(totals == 0))} {in_each}(s) add up to 0, so they have "
+                                  f"no weighted average. Give each {in_each} at least one weight above 0."
+                                  f"\nFor example:  {example}")
+        result = np.average(np.where(keep, values, 0.0), weights=ww, axis=axis)
+        answers = [_say_number(v) for v in np.asarray(result).ravel()]
+        listed = ", ".join(answers[:IN_SENTENCE]) + (f" ... and {len(answers) - IN_SENTENCE} more"
+                                                      if len(answers) > IN_SENTENCE else "")
+        print(f"The weighted average of each {in_each}: {listed}. NumPy: np.average({name}, weights=weights, "
+              f"axis={axis})")
+        return self._wrap(np.asarray(result))
+
     def _check_percent(self, percent):
         if not is_number(percent) or not 0 <= percent <= 100:
             raise SimplydataError(
@@ -144,7 +195,18 @@ def _make(step: str, func, doc: str, grid: bool):
 class SummaryWords(SummaryCore):
     """Summaries for a list of numbers."""
 
-    find_average = _make("average", *SUMMARIES["average"], grid=False)
+    @friendly
+    def find_average(self, weights=None):
+        """The average (mean) of the numbers; empty values are skipped.
+
+        numbers.find_average()
+        weights= gives the weighted average: each number counts as much as its weight, one weight for each number
+        (NumPy np.average(numbers, weights=weights); the same meaning as table.find_average_of(weights=)).
+        numbers.find_average(weights=[1, 2, 1])
+        """
+        if weights is not None:
+            return self._weighted_average(weights)
+        return self._summary("average", np.nanmean)
     find_median = _make("median", *SUMMARIES["median"], grid=False)
     find_total = _make("total", *SUMMARIES["total"], grid=False)
     find_smallest = _make("smallest", *SUMMARIES["smallest"], grid=False)
@@ -270,7 +332,18 @@ class SummaryWords(SummaryCore):
 class GridSummaryWords(SummaryCore):
     """Summaries for a grid: one answer, or one per row or column with in_each=."""
 
-    find_average = _make("average", *SUMMARIES["average"], grid=True)
+    @friendly(renamed={"for_each": "in_each"})
+    def find_average(self, in_each=None, weights=None):
+        """The average (mean) of the numbers; empty values are skipped.
+
+        grid.find_average()   or one answer per row or column:   grid.find_average(in_each="row")
+        weights= gives the weighted average: each number counts as much as its weight, a grid of weights of the same
+        shape (NumPy np.average(grid, weights=weights, axis=)).
+        grid.find_average(weights=weight_grid, in_each="row")
+        """
+        if weights is not None:
+            return self._weighted_average(weights, in_each)
+        return self._summary("average", np.nanmean, in_each)
     find_median = _make("median", *SUMMARIES["median"], grid=True)
     find_total = _make("total", *SUMMARIES["total"], grid=True)
     find_smallest = _make("smallest", *SUMMARIES["smallest"], grid=True)

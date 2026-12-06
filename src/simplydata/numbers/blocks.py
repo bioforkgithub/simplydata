@@ -680,7 +680,9 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         block.change_shape_to(8, "rest") makes 8 rows and as many columns as the numbers fill. one_row_per="image"
         keeps one row for each hour (the first direction) and puts the rest of its numbers in that row, as
-        scikit-learn needs. fill="repeat" fills a new shape of any size by repeating the numbers (NumPy resize).
+        scikit-learn needs. fill="repeat" fills a new shape of any size by repeating the numbers (NumPy resize);
+        a number for fill= fills it with that number after the numbers run out, and cuts the numbers when the shape is
+        smaller (fill=0 is NumPy ndarray.resize: the numbers row by row, then zeros).
         only_show_new_shape=True only says what the shape would be.
         """
         example = f'{self._name}.change_shape_to(8, "rest")'
@@ -712,16 +714,28 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             target = tuple(target)
             call = f"block.reshape{target}" if len(target) > 1 else f"block.reshape({target[0]})"
         if fill is not None:
-            if fill != "repeat":
-                raise choice_error("change_shape_to", "fill", fill, ["repeat"])
+            with_number = is_number(fill)
+            if not with_number and fill != "repeat":
+                raise SimplydataError(f'fill= takes "repeat" (repeat the numbers) or a number to fill with, such as '
+                                      f"fill=0 (you gave {fill!r}).\nFor example:  {self._name}.change_shape_to(4, 2, "
+                                      f"fill=0)")
             if -1 in target:
-                raise SimplydataError('fill="repeat" needs every size; "rest" cannot be worked out.')
-            new_shape = np.resize(self._stand_in(), target).shape
-            call = f"np.resize(block, {numpy_shape(target)})"
+                raise SimplydataError(f'fill={fill!r} needs every size; "rest" cannot be worked out.')
+            new_shape = tuple(int(n) for n in target)
+            call = (f"np.pad(block.ravel(), (0, more), constant_values={say(fill)}).reshape({numpy_shape(target)}) (as "
+                    f"block.resize({numpy_shape(target)}) for fill=0)" if with_number
+                    else f"np.resize(block, {numpy_shape(target)})")
             if only_show_new_shape:
                 self._preview(new_shape, default_names(len(new_shape)), call)
                 return self
-            new = np.resize(a, target)
+            if with_number:  # NumPy gaps B2 (2026-12-06): ndarray.resize pads with zeros
+                flat, wanted = a.ravel(), int(np.prod(target))
+                kind = np.result_type(a, np.asarray(fill))
+                flat = flat[:wanted] if wanted <= flat.size else np.pad(
+                    flat.astype(kind), (0, wanted - flat.size), constant_values=fill)
+                new = flat.astype(kind).reshape(target)
+            else:
+                new = np.resize(a, target)
         else:
             try:
                 new_shape = np.reshape(self._stand_in(), target).shape

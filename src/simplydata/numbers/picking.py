@@ -38,6 +38,24 @@ def _is(key: str) -> str:
     """The condition option as it is written now: above -> is_above (the old names still work)."""
     return key if key.startswith("is_") or key in ("contains", "starts_with", "ends_with") else f"is_{key}"
 
+def _one_for_each(x, values, option, example):
+    """Numbers given one for each number (a list, NumPy array or simplydata numbers of the same shape) as an array of
+    decimals; None for anything else (one number, which the caller checks). NumPy gaps J5 (2026-12-06): the is_ options
+    and with_value= take one number for each, compared place by place, as NumPy does (np.maximum(a, b) is
+    a.replace_each_number_that(is_below=b, with_value=b))."""
+    if isinstance(x, (str, bytes, bool)) or is_number(x) or x is None:
+        return None
+    if not isinstance(x, (list, tuple, np.ndarray)) and not hasattr(x, "_values"):
+        return None
+    found = to_array(x, f"{option}=", example)
+    if found.shape != np.shape(values):
+        has = (f"{found.size}" if found.size != np.size(values) else
+               f"the shape {tuple(found.shape)} against your {tuple(np.shape(values))}")
+        raise SimplydataError(f"{option}= takes one number, or one number for each of yours ({np.size(values)}); it has "
+                              f"{has}." + example)
+    return found.astype(float)
+
+
 class ReplacingWords:
     """Shared by numbers and grids: one condition on the numbers, and replace_each_number_that()."""
 
@@ -82,11 +100,16 @@ class ReplacingWords:
                     pass
             raise SimplydataError(f"{_is(option)}= needs a number (you gave {x!r}).{hint}" + self._example(example_code))
 
+        def number_or_each(x, example_code=example):
+            """One number, or (NumPy gaps J5, 2026-12-06) numbers one for each, compared place by place."""
+            each = _one_for_each(x, v, _is(option), self._example(example_code))
+            return (number(x, example_code), None) if each is None else (each, "the other numbers (one for each)")
+
         with np.errstate(invalid="ignore"):
             if option in ("above", "below", "at_least", "at_most"):
-                x = number(value)
+                x, each_words = number_or_each(value)
                 cond = {"above": v > x, "below": v < x, "at_least": v >= x, "at_most": v <= x}[option]
-                words = f"{option.replace('_', ' ')} {say(x)}"
+                words = f"{option.replace('_', ' ')} {each_words or say(x)}"
             elif option == "between":
                 ex = f"{step}(is_between=[40, 60])"
                 if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple)) or len(value) != 2:
@@ -106,11 +129,11 @@ class ReplacingWords:
                 values = [number(x, ex) for x in value]
                 cond, words = np.isin(v, values), "one of " + ", ".join(say(x) for x in values)
             else:  # equal_to, not_equal_to
-                x = number(value, f"{step}(is_equal_to=5)")
+                x, each_words = number_or_each(value, f"{step}(is_equal_to=5)")
                 if option == "equal_to":
-                    cond, words = v == x, f"equal to {say(x)}"
+                    cond, words = v == x, f"equal to {each_words or say(x)}"
                 else:
-                    cond, words = v != x, f"not equal to {say(x)}"
+                    cond, words = v != x, f"not equal to {each_words or say(x)}"
         return cond & ~empty, words
 
     @friendly(renamed={"above": "is_above", "below": "is_below", "at_least": "is_at_least", "at_most": "is_at_most",
@@ -150,10 +173,12 @@ class ReplacingWords:
             )
         if isinstance(with_value, str) and with_value.strip().lower() == "empty":
             with_value = None  # P37: "empty" says the same as None
-        if with_value is not None and not is_number(with_value):
+        each_value = None if with_value is None else _one_for_each(with_value, self._values, "with_value",
+                                                                   f"\nFor example:  {example}")
+        if with_value is not None and each_value is None and not is_number(with_value):
             raise SimplydataError(
-                f"with_value= needs a number, or None to make the numbers empty (you gave {with_value!r})."
-                + f"\nFor example:  {example}"
+                f"with_value= needs a number, or None to make the numbers empty, or one number for each of yours (you "
+                f"gave {with_value!r})." + f"\nFor example:  {example}"
             )
         if old is not NOT_GIVEN:
             if old is None or (is_number(old) and old != old):
@@ -175,6 +200,8 @@ class ReplacingWords:
         values = self._values
         if with_value is None:
             new, said = np.where(cond, np.nan, values.astype(float)), "empty"
+        elif each_value is not None:
+            new, said = np.where(cond, each_value, values), "the other numbers at the same places"
         else:
             new, said = np.where(cond, with_value, values), say(with_value)
         if with_value is None:

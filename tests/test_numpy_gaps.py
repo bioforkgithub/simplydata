@@ -160,3 +160,104 @@ def test_b1_moved_names_left_their_lists():
              ("numpy", "datetime_as_string"), ("numpy", "timedelta64"), ("numpy", "histogram2d"),
              ("numpy", "iscomplexobj"), ("numpy", "isrealobj"), ("numpy", "sort_complex")}
     assert not moved & listed
+
+
+# B2: options a sibling already has (no new name)
+def test_b2_weighted_average_equals_numpy_and_skips_empties():
+    assert sdata.number_list([1, 2, 3]).find_average(weights=[1, 2, 1]) == pytest.approx(
+        np.average([1, 2, 3], weights=[1, 2, 1]))
+    got = sdata.number_list([12, None, 9, 20, 14]).find_average(weights=[1, 2, 1, None, 2])
+    assert got == pytest.approx(np.average([12, 9, 14], weights=[1, 1, 2]))
+    grid = sdata.number_grid([[1, 2], [3, 4]])
+    np.testing.assert_allclose(list(grid.find_average(weights=[[1, 3], [1, 1]], in_each="row")),
+                               np.average([[1, 2], [3, 4]], weights=[[1, 3], [1, 1]], axis=1))
+    np.testing.assert_allclose(list(grid.find_average(weights=[[1, 3], [1, 1]], in_each="column")),
+                               np.average([[1, 2], [3, 4]], weights=[[1, 3], [1, 1]], axis=0))
+    assert sdata.number_list([1, 2, 3]).find_average() == 2  # without weights= unchanged
+
+
+@pytest.mark.parametrize("weights, says", [([1, 2], "one weight for each number"), ([-1, 1, 1], "below 0"),
+                                           ([0, 0, 0], "add up to 0")])
+def test_b2_weighted_average_stops_with_advice(weights, says):
+    with pytest.raises(sdata.SimplydataError, match=says):
+        sdata.number_list([1, 2, 3]).find_average(weights=weights)
+
+
+@pytest.mark.parametrize("keep, mode", [("overlap", "valid"), ("same", "same"), ("all", "full")])
+def test_b2_convolve_without_flip_equals_numpy_correlate(keep, mode):
+    a, v = [1.0, 2.0, 3.0, 0.0, 5.0], [0.0, 1.0, 0.5]
+    got = sdata.number_list(a).convolve_with(v, flip=False, keep=keep)
+    np.testing.assert_allclose(list(got), np.correlate(a, v, mode))
+    np.testing.assert_allclose(list(sdata.number_list(a).convolve_with(v, keep=keep)), np.convolve(a, v, mode))
+
+
+def test_b2_isclose_one_for_each():
+    got = sdata.number_list([1.0, 2.0005, 3.0, None]).turn_into_yes_or_no(is_equal_to=[1.0, 2.0, 3.1, 4.0],
+                                                                         within=0.001)
+    want = np.isclose([1.0, 2.0005, 3.0, np.nan], [1.0, 2.0, 3.1, 4.0], rtol=0, atol=0.001)
+    np.testing.assert_array_equal(np.asarray(list(got)), want)
+    with pytest.raises(sdata.SimplydataError, match="one number for each"):
+        sdata.number_list([1.0, 2.0]).turn_into_yes_or_no(is_equal_to=[1.0, 2.0, 3.0], within=0.1)
+    with pytest.raises(sdata.SimplydataError, match="within= goes with is_equal_to="):
+        sdata.number_list([1.0, 2.0]).turn_into_yes_or_no(is_above=1, within=0.1)
+
+
+def test_b2_j5_one_for_each_is_numpy_maximum_and_minimum():
+    a, b = [1, 5, 2, 8], [3, 3, 4, 4]
+    got = sdata.number_list(a).replace_each_number_that(is_below=b, with_value=b)
+    np.testing.assert_array_equal(np.asarray(list(got)), np.maximum(a, b))
+    got = sdata.number_list(a).replace_each_number_that(is_above=b, with_value=b)
+    np.testing.assert_array_equal(np.asarray(list(got)), np.minimum(a, b))
+    np.testing.assert_array_equal(np.asarray(list(sdata.number_list(a).turn_into_yes_or_no(is_above=b))),
+                                  np.greater(a, b))
+    assert sdata.number_list(a).count_numbers_that(is_equal_to=[1, 0, 2, 0]) == 2
+
+
+@pytest.mark.parametrize("values, finite", [([1.0, 2.0], True), ([1.0, float("inf")], False), ([1.0, None], False)])
+def test_b2_check_if_all_numbers_finite_equals_numpy(values, finite):
+    assert sdata.number_list(values).check_if_all_numbers(is_="finite") is finite
+    assert finite == bool(np.isfinite(np.array(values, dtype=float)).all())
+
+
+def test_b2_check_if_any_number_kind():
+    assert sdata.number_list([1.0, float("inf")]).check_if_any_number(is_="infinite") is True
+    assert sdata.number_list([1.0, 2.0]).check_if_any_number(is_="infinite") is False
+    with pytest.raises(sdata.SimplydataError, match="is_= alone"):
+        sdata.number_list([1.0]).check_if_all_numbers(is_above=0, is_="finite")
+
+
+@pytest.mark.parametrize("shape", [(4, 2), (2, 2), (3, 3)])
+def test_b2_change_shape_fill_number_equals_ndarray_resize(shape):
+    a = np.arange(1.0, 7.0).reshape(2, 3)
+    got = sdata.number_block(a.tolist()).change_shape_to(*shape, fill=0).as_numpy()
+    want = a.copy()
+    want.resize(shape, refcheck=False)
+    np.testing.assert_array_equal(got, want)
+    np.testing.assert_array_equal(sdata.number_block(a.tolist()).change_shape_to(4, 2, fill="repeat").as_numpy(),
+                                  np.resize(a, (4, 2)))
+
+
+def test_b2_count_in_bins_of_several_lists_equals_histogramdd():
+    rng = np.random.default_rng(1)
+    p, q, r = rng.normal(size=(3, 50))
+    got = sdata.number_list(p).count_in_bins(edges=3, together_with=[q, r], other_edges=[4, 2])
+    want, _ = np.histogramdd(np.column_stack([p, q, r]), bins=[3, 4, 2])
+    np.testing.assert_array_equal(got.as_numpy(), want)
+    two = sdata.number_list(p).count_in_bins(edges=3, together_with=q, other_edges=4)
+    np.testing.assert_array_equal(two.as_numpy(), np.histogram2d(p, q, bins=[3, 4])[0])
+
+
+@pytest.mark.parametrize("typed, says", [
+    ("np.average", "find_average(weights=[1, 2, 1])"),
+    ("np.correlate", "flip=False"),
+    ("np.isclose", "turn_into_yes_or_no(is_equal_to=other, within=0.001)"),
+    ("np.asarray_chkfinite", 'check_if_all_numbers(is_="finite")'),
+    ("ndarray.resize", "fill=0"),
+    ("np.resize", 'fill="repeat"'),
+    ("np.histogramdd", "together_with=[second, third]"),
+    ("np.maximum", "is_below=other, with_value=other"),
+    ("np.minimum", "is_above=other, with_value=other"),
+])
+def test_b2_pointer_names_the_option(typed, says, capsys):
+    out = _help(typed, capsys)
+    assert says in out and not any(phrase in out for phrase in HAND_OVER), out

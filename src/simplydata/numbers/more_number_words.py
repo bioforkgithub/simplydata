@@ -282,12 +282,16 @@ class MoreNumberWords:
     @friendly
     def turn_into_yes_or_no(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                             is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
-                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN, is_=NOT_GIVEN):
+                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN, is_=NOT_GIVEN,
+                            within=NOT_GIVEN):
         """New yes or no values, one for each number: yes where the number passes the test. warm = numbers.turn_into_yes_or_no(is_above=20)
 
         The same conditions as keep_each_number_that; empty numbers are no (except is_empty=True). Join tests with
         & (both), | (either) and ~ (not): warm & ~salty. The numbers themselves do not change.
-        NumPy: numbers > 20 (a bool array). is_= asks what kind of number each is (NumPy's is* words): "finite"
+        NumPy: numbers > 20 (a bool array). is_above=, is_below=, is_equal_to= ... take one number, or other numbers
+        one for each, compared place by place. within= (with is_equal_to=, as check_if_same_as(within=)) allows a
+        difference up to that much: numbers.turn_into_yes_or_no(is_equal_to=other_numbers, within=0.001) is NumPy
+        np.isclose(numbers, other, rtol=0, atol=0.001). is_= asks what kind of number each is (NumPy's is* words): "finite"
         (np.isfinite: not empty and not inf), "infinite" (np.isinf), "minus infinity" (np.isneginf), "plus
         infinity" (np.isposinf), "real" (np.isreal) and "complex" (np.iscomplex): simplydata numbers are real
         numbers, so "real" is always yes and "complex" always no; "not a time" (np.isnat) is always no, as numbers
@@ -304,26 +308,58 @@ class MoreNumberWords:
                 raise SimplydataError("turn_into_yes_or_no() takes is_= alone, without the other conditions."
                                       + self._example('turn_into_yes_or_no(is_="infinite")'))
             return self._number_kind(is_)
+        if within is not NOT_GIVEN:
+            return self._close_to(given, within)
         cond, words = self._condition_from("turn_into_yes_or_no", given, allow_none_for_yes_no=False)
         cond = np.asarray(cond, dtype=bool)
         print(f"{amount(cond.size, 'yes or no value')} (NumPy bool): {int(np.count_nonzero(cond))} yes "
               f"(the numbers that {words}).")
         return self._like(cond)
 
-    def _number_kind(self, kind):
-        """turn_into_yes_or_no(is_=...): NumPy's isfinite, isinf, isneginf, isposinf, isreal, iscomplex and isnat
-        (families for 100 %, plan section 2.3)."""
+    def _close_to(self, given, within):
+        """turn_into_yes_or_no(is_equal_to=..., within=) (NumPy gaps B2, 2026-12-06): NumPy np.isclose with rtol=0 and
+        atol=within, as check_if_same_as(within=) uses np.allclose; an empty number on either side is no."""
+        from .picking import _one_for_each
+
+        example = self._example("turn_into_yes_or_no(is_equal_to=other_numbers, within=0.001)")
+        others = [k for k, v in given.items() if v is not NOT_GIVEN and k != "is_equal_to"]
+        if others or given["is_equal_to"] is NOT_GIVEN:
+            raise SimplydataError("within= goes with is_equal_to= alone: the allowed difference from those numbers."
+                                  + example)
+        if not is_number(within) or within < 0:
+            raise SimplydataError("within= needs a number from 0 up, the biggest difference allowed." + example)
+        other = given["is_equal_to"]
+        each = _one_for_each(other, self._values, "is_equal_to", example)
+        if each is None and not is_number(other):
+            raise SimplydataError(f"is_equal_to= needs a number, or one number for each of yours (you gave {other!r})."
+                                  + example)
+        target = other if each is None else each
+        cond = np.isclose(np.asarray(self._values, dtype=float), target, rtol=0, atol=within)
+        cond = np.asarray(cond & ~np.isnan(np.asarray(self._values, dtype=float)), dtype=bool)
+        print(f"{amount(cond.size, 'yes or no value')} (NumPy bool): {int(np.count_nonzero(cond))} yes (the numbers "
+              f"within {say(within)} of {'the other numbers, one for each' if each is not None else say(other)}). "
+              f"NumPy: np.isclose({self._name}, other, rtol=0, atol={say(within)})")
+        return self._like(cond)
+
+    def _number_kind_test(self, kind, step="turn_into_yes_or_no"):
+        """The is_= test (NumPy's isfinite, isinf, isneginf, isposinf, isreal, iscomplex, isnat): (key, NumPy function
+        name, what it means, yes or no for each number)."""
         key = str(kind).strip().lower() if isinstance(kind, str) else None
         key = NUMBER_KIND_SPELLINGS.get(key, key)
         if key not in NUMBER_KINDS:
-            raise choice_error("turn_into_yes_or_no", "is_", kind, list(NUMBER_KINDS))
+            raise choice_error(step, "is_", kind, list(NUMBER_KINDS))
         function_name, about = NUMBER_KINDS[key]
         values = self._values
         if function_name == "isnat":
             cond = np.zeros(values.shape, dtype=bool)
         else:
             cond = getattr(np, function_name)(values.astype(float) if values.dtype.kind == "b" else values)
-        cond = np.asarray(cond, dtype=bool)
+        return key, function_name, about, np.asarray(cond, dtype=bool)
+
+    def _number_kind(self, kind):
+        """turn_into_yes_or_no(is_=...): NumPy's isfinite, isinf, isneginf, isposinf, isreal, iscomplex and isnat
+        (families for 100 %, plan section 2.3)."""
+        key, function_name, about, cond = self._number_kind_test(kind)
         print(f"{amount(cond.size, 'yes or no value')} (NumPy bool): {int(np.count_nonzero(cond))} yes (the numbers "
               f"that are {key}: {about}). NumPy: np.{function_name}({self._name})")
         return self._like(cond)
@@ -482,9 +518,17 @@ class MoreNumberWords:
         names = self._direction_names()
         return " and ".join(names[i] for i in axes)
 
-    def _check_all_or_any(self, step, which, given, over):
-        cond, words = self._condition_from(step, given)
+    def _check_all_or_any(self, step, which, given, over, kind=NOT_GIVEN):
         empty = self._empty_mask() if hasattr(self, "_empty_mask") else np.zeros(self._values.shape, dtype=bool)
+        if kind is not NOT_GIVEN:  # is_= (NumPy gaps B2, 2026-12-06): every number, empty ones too, is tested
+            if any(value is not NOT_GIVEN for value in given.values()):
+                raise SimplydataError(f"{step}() takes is_= alone, without the other conditions."
+                                      + self._example(f'{step}(is_="finite")'))
+            key, function_name, _, cond = self._number_kind_test(kind, step)
+            words = f"are {key}"
+            empty = np.zeros(self._values.shape, dtype=bool)
+        else:
+            cond, words = self._condition_from(step, given)
         axes = self._reduce_axes(step, over, None)
         func = np.all if which == "all" else np.any
         # empty numbers are skipped: for "all" they count as passing, for "any" as not passing
@@ -512,30 +556,35 @@ class MoreNumberWords:
     @friendly
     def check_if_all_numbers(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                              is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
-                             is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None):
+                             is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None, is_=NOT_GIVEN):
         """Check whether every number passes a test: it says so and gives back True or False. numbers.check_if_all_numbers(is_at_least=0)
 
         Empty numbers are skipped. over= gives one answer for each position of the other directions. NumPy np.all.
+        is_= asks what kind of number each is, as turn_into_yes_or_no(is_=): numbers.check_if_all_numbers(
+        is_="finite") says whether none is empty or infinite (NumPy np.isfinite(numbers).all(), the check of
+        np.asarray_chkfinite); here empty numbers are tested too.
         """
         if extra:
             raise SimplydataError("check_if_all_numbers() needs one condition, like is_at_least=0.")
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
                      is_equal_to=is_equal_to, is_not_equal_to=is_not_equal_to, is_between=is_between, is_one_of=is_one_of)
-        return self._check_all_or_any("check_if_all_numbers", "all", given, over)
+        return self._check_all_or_any("check_if_all_numbers", "all", given, over, is_)
 
     @friendly
     def check_if_any_number(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                             is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
-                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None):
+                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None, is_=NOT_GIVEN):
         """Check whether at least one number passes a test: it says so and gives back True or False. numbers.check_if_any_number(is_above=30)
 
         Empty numbers are skipped. over= gives one answer for each position of the other directions. NumPy np.any.
+        is_= asks what kind of number each is, as turn_into_yes_or_no(is_=): numbers.check_if_any_number(
+        is_="infinite") (NumPy np.isinf(numbers).any()); here empty numbers are tested too.
         """
         if extra:
             raise SimplydataError("check_if_any_number() needs one condition, like is_above=30.")
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
                      is_equal_to=is_equal_to, is_not_equal_to=is_not_equal_to, is_between=is_between, is_one_of=is_one_of)
-        return self._check_all_or_any("check_if_any_number", "any", given, over)
+        return self._check_all_or_any("check_if_any_number", "any", given, over, is_)
 
     # ------------------------------------------------------------------ comparing (decision 11)
     @friendly

@@ -5,6 +5,31 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: options a sibling word already has (NumPy gaps, B2, 2026-12-06)
+
+No new name: each option has the name and meaning it already has on a sibling word. Tests:
+tests/test_numpy_gaps.py (test_b2_...); underneath entries in _underneath/numpy_gaps.py; real-data cases in
+validation/cases_underneath_numpy_gaps.py (mtcars, AirPassengers, iris).
+
+- `numbers.find_average(weights=[1, 2, 1])` and `grid.find_average(weights=other_grid, in_each="row")`: the weighted
+  average, as `table.find_average_of(weights=)` (NumPy `np.average(x, weights=w)`); an empty number or weight is
+  left out and said; a weight below 0, or weights adding up to 0, stop with advice.
+- `numbers.convolve_with(other, flip=False)`: a correlation, as `grid.convolve_with(flip=False)` (SciPy
+  `signal.correlate`, equal to `np.correlate`).
+- `numbers.turn_into_yes_or_no(is_equal_to=other_numbers, within=0.001)`: one yes or no for each number (NumPy
+  `np.isclose(rtol=0, atol=)`, as `check_if_same_as(within=)` uses `np.allclose`).
+- J5: `is_above=`, `is_below=`, `is_equal_to=` ... and `with_value=` (on `replace_each_number_that`) take other numbers
+  one for each, compared place by place: `numbers.replace_each_number_that(is_below=other, with_value=other)` is
+  `np.maximum(numbers, other)`.
+- `numbers.check_if_all_numbers(is_="finite")` and `check_if_any_number(is_=)`, the values of
+  `turn_into_yes_or_no(is_=)` (the check of `np.asarray_chkfinite`).
+- `block.change_shape_to(4, 2, fill=0)`: a number for `fill=` fills a shape of any size with it (NumPy
+  `ndarray.resize`); `fill="repeat"` is unchanged.
+- `numbers.count_in_bins(together_with=[second, third], other_edges=[...])`: a block of counts (NumPy
+  `np.histogramdd`); one other list still gives the grid of `np.histogram2d`.
+- Help: `np.average`, `np.correlate`, `np.isclose`, `np.asarray_chkfinite`, `ndarray.resize` / `np.resize`,
+  `np.histogramdd` (left the LATER list), `np.maximum` / `np.minimum` name these options.
+
 ### Changed: NumPy names point to the words that do their job (NumPy gaps, B1, 2026-12-06)
 
 No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_b1_...).

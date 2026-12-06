@@ -1072,7 +1072,10 @@ _NUMBERS = [
     ("numbers.find_each_dip_that(is_at_most=-1)", "argrelmin find_valleys find_troughs"),
     ("numbers.take_fourier_transform()", "fft rfft dft fft2"),
     ("numbers.find_envelope()", "hilbert analytic_signal"),
-    ("numbers.convolve_with([1, 2, 1])", "convolve correlate"),
+    ("numbers.convolve_with([1, 2, 1])", "convolve"),
+    # NumPy gaps B2 (2026-12-06): flip=False, as grid.convolve_with
+    ('numbers.convolve_with([1, 2, 1], flip=False, keep="overlap") slides the other numbers without turning them round '
+     '(NumPy np.correlate; keep="overlap" is its "valid", keep="all" its "full")', "correlate"),
     ("numbers.deconvolve_by([1, 2, 3])", "deconvolve deconv"),
     ("numbers.change_time_step(to=0.01, time_step=0.005)", "resample resample_poly decimate downsample"),
     ("numbers.start_chart()", "plot hist"),
@@ -1090,7 +1093,11 @@ _NUMBERS = [
     ("numbers.count_numbers_that(is_above=25)", "count_nonzero nnz"),
     ("numbers.check_if_any_number(is_above=30)", "any sometrue"),
     ("numbers.check_if_all_numbers(is_at_least=0)", "all alltrue"),
-    ("numbers.check_if_same_as(other, within=0.001)", "isclose allclose array_equal array_equiv is_same_as"),
+    ("numbers.check_if_same_as(other, within=0.001)", "allclose array_equal array_equiv is_same_as"),
+    # NumPy gaps B2: one yes or no for each number
+    ("numbers.turn_into_yes_or_no(is_equal_to=other, within=0.001) gives one yes or no for each number (NumPy "
+     "np.isclose(numbers, other, rtol=0, atol=0.001)); numbers.check_if_same_as(other, within=0.001) one answer for all",
+     "isclose"),
     ("numbers.find_where_biggest()", "argmax nanargmax"),
     ("numbers.find_where_smallest()", "argmin nanargmin"),
     ("numbers.make_pair_table_with(other, by_subtracting=True)", "outer kron times_table_with bsxfun"),
@@ -1134,7 +1141,10 @@ _NUMBERS = [
 
 # block.<name> (blocks of numbers, NumPy + SciPy phase batch 1). The words of numbers above work on blocks too.
 _BLOCKS = [
-    ('block.change_shape_to(8, "rest")', "reshape flatten_to resize"),
+    ('block.change_shape_to(8, "rest")', "reshape flatten_to"),
+    # NumPy gaps B2: ndarray.resize fills with zeros, np.resize repeats
+    ('block.change_shape_to(4, 2, fill=0) gives a new shape of any size, filled with 0 after the numbers run out '
+     '(NumPy ndarray.resize); fill="repeat" repeats the numbers (np.resize)', "resize"),
     ('block.add_direction("image", at_position=0)', "expand_dims newaxis atleast_1d atleast_2d atleast_3d unsqueeze"),
     ("block.remove_directions_of_size_one()", "squeeze"),
     ('block.swap_directions("row", "column")', "swapaxes permute_dims permute"),
@@ -1422,9 +1432,9 @@ _NUMPY = [
      '"2026-12-26"]): Monday to Friday without those dates (count_working_days and add_working_days take '
      "skipping_dates= too)", "busdaycalendar"),
     ("numbers.find_average()", "mean nanmean"),
-    # B1 fixes (cause A04): np.average takes weights=, which numbers.find_average() has not
-    ('numbers.find_average(), as np.average(x); with weights, as np.average(x, weights=w), put both in a table: '
-     'table.find_average_of("marks", weights="people") (R weighted.mean())', "average"),
+    # NumPy gaps B2 (2026-12-06): find_average takes weights=, as table.find_average_of
+    ("numbers.find_average(), as np.average(x); with weights, numbers.find_average(weights=[1, 2, 1]), as "
+     'np.average(x, weights=w) (in a table: table.find_average_of("marks", weights="people"))', "average"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
     ("numbers.find_smallest()", "min amin nanmin"),
@@ -1454,9 +1464,12 @@ _NUMPY = [
     ("numbers.turn_into_yes_or_no(is_empty=True)", "isnan"),
     ("numbers.fill_empty_numbers(with_value=0)", "nan_to_num"),
     ("numbers.replace_each_number_that(is_above=100, with_value=100)", "clip"),
-    ("numbers.replace_each_number_that(is_below=0, with_value=0) to keep every number at 0 or above",
+    # NumPy gaps B2 (J5): is_below= and with_value= take other numbers too, one for each
+    ("numbers.replace_each_number_that(is_below=other, with_value=other) keeps the bigger of each pair (NumPy "
+     "np.maximum(numbers, other)); with one number, is_below=0, with_value=0 keeps every number at 0 or above",
      "maximum fmax"),
-    ("numbers.replace_each_number_that(is_above=100, with_value=100) to keep every number at 100 or below",
+    ("numbers.replace_each_number_that(is_above=other, with_value=other) keeps the smaller of each pair (NumPy "
+     "np.minimum(numbers, other)); with one number, is_above=100, with_value=100 keeps every number at 100 or below",
      "minimum fmin"),
     ('numbers.replace_each_number_that(is_above=100, with_value=100), or numbers.replace_numbers_where(yes_no, '
      'with_value=0) with a yes or no list', "where"),
@@ -1494,8 +1507,9 @@ _NUMPY = [
     ("numbers.turn_into_slopes(time_step=1)", "gradient"),
     ('numbers.count_in_bins(edges=[0, 10, 20, 50]), or numbers.count_in_bins(edges="sturges") for the edges by a rule',
      "histogram histogram_bin_edges"),
-    ("numbers.count_in_bins(edges=5, together_with=other_numbers): the pairs counted in a grid of bins (more than two "
-     "lists are left to NumPy: numbers.as_numpy())", "histogramdd"),
+    # NumPy gaps B2: several other lists give a block of counts
+    ("numbers.count_in_bins(edges=5, together_with=[second, third], other_edges=[5, 5]) counts the sets in a block of "
+     "bins, one direction for each list (NumPy np.histogramdd)", "histogramdd"),
     # NumPy gaps B1: count_in_bins(together_with=) is np.histogram2d
     ("numbers.count_in_bins(edges=5, together_with=other_numbers) counts the pairs in a grid of bins (NumPy "
      "np.histogram2d)", "histogram2d"),
@@ -1565,7 +1579,10 @@ _NUMPY = [
     ('sdata.make_window_shape("bartlett", how_many=64)', "bartlett"),
     ('sdata.make_window_shape(("kaiser", 5), how_many=64)', "kaiser"),
     ("sdata.number_list([3, 5, 2]) for a list, sdata.number_grid([[1, 2], [3, 4]]) for a grid (a copy of numbers: "
-     "sdata.number_list(numbers))", "asarray asanyarray asarray_chkfinite asmatrix copy fromiter frombuffer"),
+     "sdata.number_list(numbers))", "asarray asanyarray asmatrix copy fromiter frombuffer"),
+    # NumPy gaps B2: the check of asarray_chkfinite
+    ('numbers.check_if_all_numbers(is_="finite") says whether every number is finite (none empty or infinite), the '
+     "check NumPy asarray_chkfinite makes", "asarray_chkfinite"),
     (_NUMPY_HAND_OVER + ": numbers.as_numpy().astype(int) (simplydata keeps whole numbers and decimals itself; to "
      "change the values, numbers.round_to() or numbers.take_whole_part())", "astype"),
     # NumPy gaps B1 (2026-12-06): pointers to words that do the job
@@ -1575,6 +1592,8 @@ _NUMPY = [
     ("sdata.table(record_array): each field of a NumPy record array becomes a column", "recarray record"),
     ("numbers.turn_into_yes_or_no(is_above=20) gives yes or no values (NumPy bool); Python's True and False are "
      "yes and no", "bool bool_ True_ False_"),
+    ('block.change_shape_to(4, 2, fill="repeat") gives a new shape of any size, repeating the numbers (NumPy '
+     "np.resize); fill=0 fills with 0 instead (ndarray.resize)", "resize"),
     ("block.find_shape() says the shape in words; numbers.shape, grid.shape or block.shape gives NumPy's shape (a "
      "tuple)",
      "shape"),
@@ -3403,6 +3422,9 @@ _NDARRAY = [
      'dump dumps tobytes'),
     ('sdata.number_grid(rows=2, columns=3, filled_with=0) makes a grid of one number',
      'fill'),
+    # NumPy gaps B2: ndarray.resize fills with zeros (np.resize repeats)
+    ('block.change_shape_to(4, 2, fill=0) gives a new shape of any size, filled with 0 after the numbers run out, as '
+     'NumPy numbers.resize((4, 2)); fill="repeat" repeats them (np.resize)', 'resize'),
     # NumPy gaps B1: choose picks, position by position, from one of several lists
     ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
      "picks, for each position, the number from the list that picks names (NumPy picks.choose([first, second, "
