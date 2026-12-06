@@ -402,7 +402,9 @@ GROUPS = [
                                       "block.add_numbers_from", "block.split_into_pieces",
                                       "block.split_into_one_block_per", "sdata.stack_up"]),
     ("Blocks: stretching", ["block.show_how_it_lines_up_with", "block.stretch_to", "sdata.stretch_to_same_shape",
-                            "sdata.hide_stretching_notes", "sdata.show_stretching_notes"]),
+                            "sdata.hide_stretching_notes", "sdata.show_stretching_notes",
+                            # NumPy gaps B4 (2026-12-06, J2): the numbers' word on blocks, with over=
+                            "block.find_dot_product_with"]),
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25): netCDF files, labels, dates and places on blocks,
     # smoothing grids and blocks, chances and random picks
     ("Blocks: files", ["sdata.show_whats_inside", "block.save"]),
@@ -1741,6 +1743,10 @@ HELP_EXAMPLES = {
     "block.show_how_it_lines_up_with": _kx('other = sdata.number_block(of_shape=(8, 12), filled_with=0.05)\n'
                                            "block.show_how_it_lines_up_with(other)"),
     "block.stretch_to": _kx("block.stretch_to((2, 24, 8, 12))"),
+    "block.find_dot_product_with": _kx('weights = sdata.number_block(of_shape=(8, 12), filled_with=2, '
+                                       'directions_named=["row", "column"])\n'
+                                       'per_hour = block.find_dot_product_with(weights, over=["row", "column"])\n'
+                                       "print(per_hour)"),
     "sdata.stretch_to_same_shape": textwrap.dedent("""\
         import simplydata as sdata
         a = sdata.number_block([[1], [2], [3]])

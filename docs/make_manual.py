@@ -481,7 +481,7 @@ UNDERNEATH = {
                                    "between=)",
     "sdata.find_inverse_fourier_transform": "SciPy (fft.irfft, fft.ifft)",
     "nums.find_envelope": "SciPy (signal.hilbert)",
-    "nums.convolve_with": "SciPy (signal.convolve)",
+    "nums.convolve_with": "SciPy (signal.convolve; signal.correlate for flip=False, as NumPy correlate)",
     "nums.deconvolve_by": "SciPy (signal.deconvolve)",
     "nums.change_time_step": "SciPy (signal.resample, resample_poly, decimate, cspline1d_eval, qspline1d_eval)",
     "sdata.make_wave": "SciPy (signal.square, sawtooth, chirp, sweep_poly, gausspulse, unit_impulse, max_len_seq) and "
@@ -577,12 +577,15 @@ UNDERNEATH = {
     # numbers
     "sdata.make_random_numbers": "NumPy (random.default_rng; of_shape= for a block)",
     "sdata.number_list": "NumPy (arange, linspace); SciPy (io.wavfile) for .wav files; pandas (read_csv with na_values=) for "
-                     "text files",
+                     "text files; NumPy (load, allow_pickle=False) for .npy files",
     "nums.find_percentile": "NumPy (nanpercentile, the usual \"linear\" method, as pandas and R)",
     "sdata.number_block": "NumPy (asarray, full); pandas (reindex on every combination of the labels) for a table; "
                           "an xarray DataArray brings its names and labels; a netCDF file is read with xarray "
                           "(open_dataset, combine_by_coords for several files; h5netcdf or SciPy's netCDF-3 engine); "
-                          "a MATLAB file with SciPy (io.loadmat, whosmat)",
+                          "a MATLAB file with SciPy (io.loadmat, whosmat); a NumPy .npy or .npz file with NumPy "
+                          "(load with allow_pickle=False; mmap_mode=\"r\" for keep_on_disk=True); a tensor with NumPy "
+                          "from_dlpack",
+    "block.find_dot_product_with": "NumPy (einsum, one letter for each direction name, as tensordot)",
     "block.find_average": "NumPy (the nan summaries with axis=); xarray (groupby, resample) for in_each=\"month\" and "
                           "every=; NumPy reshape (as xarray coarsen) for in_groups_of=",
     "block.rotate": "NumPy (rot90); SciPy (ndimage.rotate) for by_degrees=",
@@ -595,8 +598,8 @@ UNDERNEATH = {
     # NumPy + SciPy phase, batch 2
     "sdata.show_whats_inside": "xarray (open_dataset: names, sizes, units and labels only), NumPy (np.lib.format "
                                "header readers) and openpyxl (read only)",
-    "block.save": "xarray (to_netcdf, h5netcdf engine, zlib) for .nc; SciPy (io.savemat) for .mat; pandas for table "
-                  "files",
+    "block.save": "xarray (to_netcdf, h5netcdf engine, zlib) for .nc; SciPy (io.savemat) for .mat; NumPy (save, "
+                  "savez_compressed) for .npy and .npz; pandas for table files",
     "block.get_labels_of": "xarray (coords)",
     "block.add_labels_to": "xarray (assign_coords)",
     "block.find_values_at": "SciPy (interpolate.interpn, as xarray interp); xarray interp for dates",
@@ -615,7 +618,7 @@ UNDERNEATH = {
     "sdata.count_ways_to_order": "SciPy (special.perm, exact=True)",
     "nums.turn_into_table": "pandas",
     "nums.start_chart": "matplotlib and seaborn, from a pandas table with one column called value",
-    "nums.save": "pandas (to_csv, to_excel ...)",
+    "nums.save": "pandas (to_csv, to_excel ...); NumPy (save, savez_compressed) for .npy and .npz",
     "nums.keep_random_numbers": "NumPy (random.default_rng)",
     "nums.fill_empty_numbers": "NumPy (interp for the line between neighbours)",
     # S3a-2: lines and curves (each also has a tested entry in simplydata._underneath)
@@ -788,8 +791,9 @@ UNDERNEATH = {
     # families for 100 %, batches 10-13 (approved by Manish 2026-11-28, plan section 2.4)
     "sdata.number_grid": "NumPy (array, full, reshape; eye, diag, tri, vander, block and fromfunction for kind= and "
                          "from_formula=); SciPy linalg (toeplitz, hankel, circulant, companion, hadamard, hilbert, "
-                         "pascal, leslie, helmert, block_diag ...) and SymPy rot_axis1-3 for kind=",
-    "nums.count_in_bins": "NumPy (histogram, histogram_bin_edges, histogram2d)",
+                         "pascal, leslie, helmert, block_diag ...) and SymPy rot_axis1-3 for kind=; NumPy (load, "
+                         "allow_pickle=False) for .npy files",
+    "nums.count_in_bins": "NumPy (histogram, histogram_bin_edges, histogram2d, histogramdd)",
     "nums.find_size": "NumPy (linalg.vector_norm)",
     "grid.find_size": "NumPy (linalg.matrix_norm)",
     "grid.multiply_as_matrix_by": "NumPy (matmul, matvec, vecmat, linalg.multi_dot)",

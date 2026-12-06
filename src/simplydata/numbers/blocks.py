@@ -525,6 +525,66 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     # ------------------------------------------------------------------ stretching (P04, B2-B6)
     @friendly
+    def find_dot_product_with(self, other=None, over=None):
+        """Multiply two blocks where their directions match by name, and total over the directions named in over=.
+
+        block.find_dot_product_with(weights, over=["row", "column"])
+        The numbers' word with the blocks' over= (NumPy gaps B4, 2026-12-06): a direction both blocks have and over=
+        names is multiplied and totalled (it goes); a direction both have that over= leaves out is multiplied place by
+        place (it stays); a direction only one has stays. Without over=, every direction both have is totalled (NumPy
+        tensordot over all of them). NumPy einsum, with one letter for each direction name (the sentence shows it), as
+        np.tensordot(a, b, axes=...) and np.einsum("tdc,dc->t", a, b). Gives a block, numbers when one direction is
+        left, or one number when none is. Empty values stop it. Nothing changes.
+        """
+        example = f'{self._name}.find_dot_product_with(other_block, over="{self._names[-1]}")'
+        if other is None:
+            raise SimplydataError(f"find_dot_product_with() needs the other block.\nFor example:  {example}")
+        b, b_names, _ = self._other_parts(other, "find_dot_product_with")
+        a, names = self._values, list(self._names)
+        b = np.asarray(b)
+        b_names = list(b_names)
+        shared = [n for n in names if n in b_names]
+        if not shared:
+            raise SimplydataError(f"The blocks share no direction by name (this one: {', '.join(names)}; the other: "
+                                  f"{', '.join(b_names)}), so nothing is multiplied together. Name the directions to "
+                                  f"match:  other = sdata.number_block(numbers, directions_named=[...])")
+        totalled = shared if over is None else [names[i] for i in self._axes("find_dot_product_with", over)]
+        for name in totalled:
+            if name not in b_names:
+                raise SimplydataError(f'The other block has no direction "{name}", so it cannot be totalled over. '
+                                      f"The directions both have: {', '.join(shared)}.\nFor example:  {example}")
+        sizes_b = dict(zip(b_names, b.shape))
+        for name in shared:
+            if a.shape[names.index(name)] != sizes_b[name]:
+                raise SimplydataError(f'"{name}" has {a.shape[names.index(name)]} in this block and {sizes_b[name]} in '
+                                      "the other, so they do not line up. See how they line up:  "
+                                      f"{self._name}.show_how_it_lines_up_with(other)")
+        if np.isnan(np.asarray(a, dtype=float)).any() or np.isnan(np.asarray(b, dtype=float)).any():
+            raise SimplydataError("find_dot_product_with() needs no empty values; fill or remove them first "
+                                  f"({self._name}.fill_empty_numbers(with_value=0)).")
+        letters = {}
+        for name in names + [n for n in b_names if n not in names]:
+            letters[name] = "abcdefghijklmnopqrstuvwxyz"[len(letters)]
+        kept = [n for n in names if n not in totalled] + [n for n in b_names if n not in names]
+        plan = (f"{''.join(letters[n] for n in names)},{''.join(letters[n] for n in b_names)}->"
+                f"{''.join(letters[n] for n in kept)}")
+        found = np.einsum(plan, a, b)
+        print(f"Multiplied where the directions match and totalled over {', '.join(totalled)}"
+              + (f"; {', '.join(kept)} remain" if kept else "") + f'. NumPy einsum("{plan}", block, other)')
+        if not kept:
+            return plain(found)
+        if len(kept) == 1:
+            from .numbers import Numbers
+
+            return Numbers(np.asarray(found))
+        labels = {n: v for n, v in self._labels.items() if n in kept}
+        if hasattr(other, "_labels"):
+            labels.update({n: v for n, v in other._labels.items() if n in kept and n not in labels})
+        named_by = dict(zip(names, self._named))
+        named_by.update({n: True for n in b_names if n not in named_by})
+        return NumberBlock(np.asarray(found), kept, [named_by.get(n, True) for n in kept], labels)
+
+    @friendly
     def show_how_it_lines_up_with(self, other=None):
         """Show how this block and another line up before combining them; nothing changes. block.show_how_it_lines_up_with(other)
 

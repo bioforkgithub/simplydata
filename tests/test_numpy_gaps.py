@@ -251,7 +251,7 @@ def test_b2_count_in_bins_of_several_lists_equals_histogramdd():
 
 
 @pytest.mark.parametrize("typed, says", [
-    ("np.average", "find_average(weights=[1, 2, 1])"),
+    ("np.average", "find_average(weights=other)"),
     ("np.correlate", "flip=False"),
     ("np.isclose", "turn_into_yes_or_no(is_equal_to=other, within=0.001)"),
     ("np.asarray_chkfinite", 'check_if_all_numbers(is_="finite")'),
@@ -362,5 +362,60 @@ def test_b3_dlpack_tensor_is_copied():
     ("np.from_dlpack", "sdata.number_block(tensor)"),
 ])
 def test_b3_pointer_names_the_file_word(typed, says, capsys):
+    out = _help(typed, capsys)
+    assert says in out and not any(phrase in out for phrase in HAND_OVER), out
+
+
+# B4: block.find_dot_product_with(over=) - the numbers' word on blocks (J2), NumPy einsum by direction names
+def _blocks():
+    a = np.arange(24.0).reshape(2, 3, 4)
+    w = np.array([[1.0, 2.0, 3.0, 4.0], [0.5, 0.5, 0.5, 0.5], [2.0, 1.0, 0.0, 1.0]])
+    block = sdata.number_block(a, directions_named=["time", "depth", "cell"])
+    weights = sdata.number_block(w, directions_named=["depth", "cell"])
+    return a, w, block, weights
+
+
+def test_b4_total_over_two_directions_equals_tensordot_axes_2():
+    a, w, block, weights = _blocks()
+    np.testing.assert_allclose(list(block.find_dot_product_with(weights, over=["depth", "cell"])),
+                               np.tensordot(a, w, axes=2))
+    np.testing.assert_allclose(list(block.find_dot_product_with(weights)), np.tensordot(a, w, axes=2))
+
+
+def test_b4_total_over_one_direction_keeps_the_other_place_by_place():
+    a, w, block, weights = _blocks()
+    got = block.find_dot_product_with(weights, over="depth")
+    np.testing.assert_allclose(got.as_numpy(), np.einsum("tdc,dc->tc", a, w))
+    assert got.find_direction_names() == ["time", "cell"]
+
+
+def test_b4_named_pairs_equal_tensordot_axes_1():
+    a = np.arange(6.0).reshape(2, 3)
+    b = np.arange(12.0).reshape(3, 4)
+    got = sdata.number_block(a, directions_named=["x", "k"]).find_dot_product_with(
+        sdata.number_block(b, directions_named=["k", "y"]), over="k")
+    np.testing.assert_allclose(got.as_numpy(), np.tensordot(a, b, axes=1))
+    whole = sdata.number_block(a, directions_named=["x", "k"]).find_dot_product_with(
+        sdata.number_block(a, directions_named=["x", "k"]))
+    assert whole == pytest.approx(float(np.tensordot(a, a, axes=2)))
+
+
+def test_b4_directions_that_do_not_line_up_stop_with_advice():
+    block = sdata.number_block(np.ones((2, 3)), directions_named=["time", "depth"])
+    other = sdata.number_block(np.ones((4,)), directions_named=["depth"])
+    with pytest.raises(sdata.SimplydataError, match="show_how_it_lines_up_with"):
+        block.find_dot_product_with(other, over="depth")
+    with pytest.raises(sdata.SimplydataError, match="share no direction"):
+        block.find_dot_product_with(sdata.number_block(np.ones(3), directions_named=["cell"]))
+
+
+def test_b4_numbers_word_unchanged():
+    assert sdata.number_list([1, 2, 3]).find_dot_product_with([4, 5, 6]) == 32
+
+
+@pytest.mark.parametrize("typed, says", [("np.einsum", "find_dot_product_with(other_block, over=\"depth\")"),
+                                         ("np.tensordot", "find_dot_product_with(other_block, over="),
+                                         ("np.linalg.tensordot", "find_dot_product_with(other_block, over=")])
+def test_b4_pointer_names_the_block_word(typed, says, capsys):
     out = _help(typed, capsys)
     assert says in out and not any(phrase in out for phrase in HAND_OVER), out

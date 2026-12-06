@@ -1433,8 +1433,8 @@ _NUMPY = [
      "skipping_dates= too)", "busdaycalendar"),
     ("numbers.find_average()", "mean nanmean"),
     # NumPy gaps B2 (2026-12-06): find_average takes weights=, as table.find_average_of
-    ("numbers.find_average(), as np.average(x); with weights, numbers.find_average(weights=[1, 2, 1]), as "
-     'np.average(x, weights=w) (in a table: table.find_average_of("marks", weights="people"))', "average"),
+    ("numbers.find_average(), as np.average(x); with weights, numbers.find_average(weights=other) (one weight for "
+     'each number), as np.average(x, weights=w) (in a table: table.find_average_of("marks", weights="people"))', "average"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
     ("numbers.find_smallest()", "min amin nanmin"),
@@ -1490,8 +1490,8 @@ _NUMPY = [
     ('numbers.save("numbers.csv")', "savetxt tofile"),
     ('sdata.number_list("readings.txt")', "fromfile"),
     # NumPy gaps B3 (2026-12-06): NumPy's own files
-    ('numbers.save("readings.npy") writes NumPy\'s own file (np.save); grid.save and block.save too',
-     "save"),
+    ('numbers.save("readings.npy") writes NumPy\'s own file (np.save); grid.save and block.save too; '
+     'numbers.save("numbers.csv") writes a table file', "save"),
     ('block.save("plate.npz") writes a compressed NumPy file of one array (np.savez_compressed, read back with '
      'sdata.number_block("plate.npz", values="values"))', "savez savez_compressed"),
     ('sdata.number_list("readings.npy") reads a NumPy file of one list (np.load, never Python objects); '
@@ -1530,10 +1530,18 @@ _NUMPY = [
     ('numbers.turn_into_running_total(show="product")', "cumprod nancumprod cumulative_prod"),
     ("numbers.find_dot_product_with(other_numbers)", "dot vdot inner vecdot"),
     ("grid.multiply_as_matrix_by(other_grid) (other numbers: NumPy matvec; other_first=True: vecmat; a list of "
-     "grids: multi_dot)", "matmul matvec vecmat tensordot"),
+     "grids: multi_dot)", "matmul matvec vecmat"),
+    # NumPy gaps B4 (2026-12-06): blocks multiply and total over named directions
+    ('block.find_dot_product_with(other_block, over=["row", "column"]) multiplies where the directions match by name '
+     "and totals over those named (NumPy np.tensordot; without over=, every direction both have)", "tensordot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
-    (_NUMPY_HAND_OVER + ": np.einsum(\"ij,jk->ik\", grid.as_numpy(), other.as_numpy()) (its own notation, left to "
-     "NumPy; grid.multiply_as_matrix_by(other_grid) covers the usual uses)", "einsum einsum_path"),
+    (_NUMPY_HAND_OVER + ": np.einsum_path(...) plans the order of an einsum (block.find_dot_product_with runs one)",
+     "einsum_path"),
+    # NumPy gaps B4: einsum by direction names
+    ('block.find_dot_product_with(other_block, over="depth") multiplies where the directions match by name and totals '
+     'over "depth" (NumPy np.einsum, one letter for each direction name; the sentence shows the letters); '
+     "grid.multiply_as_matrix_by(other_grid) is matmul, numbers.make_pair_table_with(other, by_multiplying=True) the "
+     'outer product, grid.get_part("diagonal") the diagonal', "einsum"),
     ('grid.get_part("diagonal").find_total()', "trace"),
     ('grid.get_part("diagonal")', "diagonal diag"),
     ('sdata.number_grid([1, 2, 3], kind="diagonal")', "diagflat"),
@@ -1653,7 +1661,9 @@ _LINALG = [
     ("grid.take_inverse(closest_possible=True)", "pinv pinvh"),
     ("grid.find_determinant(as_log=True)", "slogdet"),
     ("grid.multiply_as_matrix_by([second_grid, third_grid])", "multi_dot"),
-    ("grid.multiply_as_matrix_by(other_grid)", "matmul tensordot"),
+    ("grid.multiply_as_matrix_by(other_grid)", "matmul"),
+    ('block.find_dot_product_with(other_block, over=["row", "column"]) totals over the named directions (NumPy '
+     "linalg.tensordot; without over=, every direction both blocks have)", "tensordot"),
     ("numbers.find_dot_product_with(other_numbers)", "vecdot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
     ('grid.get_part("diagonal")', "diagonal"),
@@ -3436,7 +3446,7 @@ _NDARRAY = [
      'fill'),
     # NumPy gaps B2: ndarray.resize fills with zeros (np.resize repeats)
     ('block.change_shape_to(4, 2, fill=0) gives a new shape of any size, filled with 0 after the numbers run out, as '
-     'NumPy numbers.resize((4, 2)); fill="repeat" repeats them (np.resize)', 'resize'),
+     'NumPy a.resize((4, 2)); fill="repeat" repeats them (np.resize)', 'resize'),
     # NumPy gaps B1: choose picks, position by position, from one of several lists
     ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
      "picks, for each position, the number from the list that picks names (NumPy choose works the same: "

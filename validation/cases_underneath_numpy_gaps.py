@@ -204,4 +204,25 @@ def cases(Case):
              r="""
                  list(total = sum(mpg) + sum(wt), `first car mpg` = mpg[1])
              """, r_tolerance=1e-12),
+        # ---------------------------------------------------------------- B4: multiply and total over directions
+        Case("block.find_dot_product_with", "AirPassengers: the passengers of each year weighted by a month pattern "
+             "(more weight to the summer months), totalled over the months", "AirPassengers", "real data",
+             ours="""
+                 block = sdata.number_block(np.asarray(data["passengers"], dtype=float).reshape(12, 12).tolist(),
+                                            directions_named=["year", "month"])
+                 summer = sdata.number_block([[1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1]], directions_named=["one", "month"])
+                 found = block.find_dot_product_with(summer, over="month")
+                 {"1949": found.get_number_at(year=0, one=0), "1960": found.get_number_at(year=11, one=0),
+                  "total": found.find_total()}
+             """,
+             parent=_code(AIR_X, """
+                 w = np.array([1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1.0])
+                 t = np.tensordot(x.reshape(12, 12), w, axes=([1], [0]))
+                 {"1949": t[0], "1960": t[11], "total": t.sum()}
+             """), parent_label="NumPy tensordot", parent_tolerance=1e-12,
+             r="""
+                 g <- matrix(as.numeric(passengers), nrow = 12, byrow = TRUE)
+                 t <- as.vector(g %*% c(1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1))
+                 list(`1949` = t[1], `1960` = t[12], total = sum(t))
+             """, r_tolerance=1e-12),
     ]

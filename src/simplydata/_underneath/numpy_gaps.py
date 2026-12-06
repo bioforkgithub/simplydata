@@ -221,4 +221,28 @@ ENTRIES = [
         also="A tensor on a graphics card stops with the line that moves it to the computer's memory first "
              "(tensor.cpu()). " + SAID,
     ),
+
+    # ---------------------------------------------------------------- B4: multiply and total over named directions
+    Entry(
+        word="block.find_dot_product_with",
+        ours="""
+            import numpy as np
+            block = sdata.number_block(np.arange(24.0).reshape(2, 3, 4), directions_named=["time", "depth", "cell"])
+            weights = sdata.number_block([[1.0, 2.0, 3.0, 4.0], [0.5, 0.5, 0.5, 0.5], [2.0, 1.0, 0.0, 1.0]],
+                                         directions_named=["depth", "cell"])
+            block.find_dot_product_with(weights, over=["depth", "cell"])
+        """,
+        code={"NumPy": """
+            import numpy as np
+            a = np.arange(24.0).reshape(2, 3, 4)
+            w = np.array([[1.0, 2.0, 3.0, 4.0], [0.5, 0.5, 0.5, 0.5], [2.0, 1.0, 0.0, 1.0]])
+            # find_dot_product_with(weights, over=["depth", "cell"])
+            np.einsum("abc,bc->a", a, w)   # (1)   the same as np.tensordot(a, w, axes=2)
+        """},
+        compare="value", tolerance=1e-12,
+        choices=("the directions are matched by name, one letter each in einsum; without over=, every direction both "
+                 "blocks have is totalled (np.tensordot over all of them).",),
+        also="A direction both have that over= leaves out is multiplied place by place and kept; directions that do "
+             "not line up stop with block.show_how_it_lines_up_with(other) as the advice. " + SAID,
+    ),
 ]

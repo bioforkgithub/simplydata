@@ -5,6 +5,18 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: blocks multiply and total over named directions (NumPy gaps, B4, 2026-12-06)
+
+No new name (J2): the numbers' word `find_dot_product_with`, on blocks, with the blocks' `over=`. Tests:
+tests/test_numpy_gaps.py (test_b4_...).
+
+- `block.find_dot_product_with(other_block, over="depth")` multiplies where the two blocks' directions match by name
+  and totals over the directions `over=` names; a direction both have that `over=` leaves out is multiplied place by
+  place and kept; without `over=`, every direction both have is totalled. NumPy `np.einsum` with one letter for each
+  direction name (the sentence shows the letters), as `np.tensordot(a, b, axes=...)`. Directions of different sizes
+  stop with `block.show_how_it_lines_up_with(other)` as the advice.
+- Help: `np.einsum`, `np.tensordot` and `np.linalg.tensordot` name it (np.einsum is no longer a hand-over).
+
 ### Added: NumPy's own files and tensors (NumPy gaps, B3, 2026-12-06)
 
 No new name: the file types follow the end of the file name, as before; keep_on_disk= and values= keep their meaning.
