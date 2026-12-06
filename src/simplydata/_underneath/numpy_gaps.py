@@ -317,7 +317,8 @@ ENTRIES = [
         """,
         code={"NumPy": """
             import numpy as np
-            kind = np.array([3, 5, 2, 8]).dtype.kind   # find_kind_of_numbers(): NumPy dtype
+            # find_kind_of_numbers()
+            kind = np.array([3, 5, 2, 8]).dtype.kind   # NumPy dtype
             {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}[kind]
         """},
         compare="value", tolerance=0.0,
@@ -332,6 +333,7 @@ ENTRIES = [
         code={"NumPy": """
             import numpy as np
             import pandas as pd
+            # find_kind_of_numbers(show="biggest and smallest")
             info = np.finfo(np.array([2.5, 3.0]).dtype)   # np.iinfo for whole numbers
             pd.DataFrame({"kind_of_numbers": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)]})
         """},
