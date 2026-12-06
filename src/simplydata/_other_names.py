@@ -1569,8 +1569,9 @@ _NUMPY = [
     (_NUMPY_HAND_OVER + ": numbers.as_numpy().astype(int) (simplydata keeps whole numbers and decimals itself; to "
      "change the values, numbers.round_to() or numbers.take_whole_part())", "astype"),
     # NumPy gaps B1 (2026-12-06): pointers to words that do the job
-    ("inside = numbers.find_positions_where(is_not_equal_to=0), then numbers.keep_numbers_by_position(inside[0], "
-     "to=inside[-1]) removes the zeros at both ends (NumPy np.trim_zeros)", "trim_zeros"),
+    ("numbers.find_positions_where(is_not_equal_to=0) gives inside, the positions of the numbers that are not 0; then "
+     "numbers.keep_numbers_by_position(inside[0], to=inside[-1]) removes the zeros at both ends (NumPy np.trim_zeros)",
+     "trim_zeros"),
     ("sdata.table(record_array): each field of a NumPy record array becomes a column", "recarray record"),
     ("numbers.turn_into_yes_or_no(is_above=20) gives yes or no values (NumPy bool); Python's True and False are "
      "yes and no", "bool bool_ True_ False_"),
@@ -3230,8 +3231,8 @@ _NUMPY_FINAL = [
     ('numbers.turn_into_yes_or_no(is_="complex") checks every number; simplydata numbers are real numbers, so '
      "complex arrays are left to NumPy: " + _NUMPY_HAND_OVER, "real_if_close"),
     # NumPy gaps B1: simplydata numbers are always real numbers
-    ('simplydata numbers are always real numbers, so NumPy iscomplexobj is always False and isrealobj always True; '
-     'numbers.turn_into_yes_or_no(is_="complex") checks each number', "iscomplexobj isrealobj"),
+    ('numbers.turn_into_yes_or_no(is_="complex") checks each number; simplydata numbers are always real numbers, so '
+     "NumPy iscomplexobj is always False and isrealobj always True", "iscomplexobj isrealobj"),
     ("numbers.sort() (simplydata numbers are real numbers, so the order is the same as NumPy sort_complex)",
      "sort_complex"),
     ("numbers.round_to(with_decimals=0) gives whole numbers; NumPy's number types are left to NumPy: "
