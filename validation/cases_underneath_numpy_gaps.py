@@ -119,4 +119,89 @@ def cases(Case):
                  c, _ = np.histogramdd(data[["Sepal.Length", "Petal.Length", "Petal.Width"]].to_numpy(), bins=[3, 3, 2])
                  {"total": c.sum(), "biggest": c.max(), "first": c.ravel()[0]}
              """, parent_label="NumPy histogramdd", parent_tolerance=0.0),
+        # ---------------------------------------------------------------- B3: NumPy's own files, and tensors
+        Case("nums.save", "AirPassengers: the 144 months saved to a NumPy .npy file and read back", "AirPassengers",
+             "real data", option='".npy"',
+             ours=_code(AIR, """
+                 import os, tempfile
+                 path = os.path.join(tempfile.mkdtemp(), "passengers.npy")
+                 numbers.save(path)
+                 back = sdata.number_list(path)
+                 {"total": back.find_total(), "count": back.count(), "last": back.get_number_at(-1)}
+             """),
+             parent=_code(AIR_X, """
+                 import os, tempfile
+                 path = os.path.join(tempfile.mkdtemp(), "passengers.npy")
+                 np.save(path, x)
+                 a = np.load(path, allow_pickle=False)
+                 {"total": a.sum(), "count": a.size, "last": a[-1]}
+             """), parent_label="NumPy save and load", parent_tolerance=0,
+             r="""
+                 list(total = sum(passengers), count = length(passengers), last = passengers[144])
+             """, r_tolerance=0),
+        Case("block.save", "iris: the four measures of the 150 flowers as a block, saved to a compressed NumPy .npz "
+             "file and read back", "iris", "real data", option='".npz"',
+             ours="""
+                 import os, tempfile
+                 path = os.path.join(tempfile.mkdtemp(), "iris.npz")
+                 block = sdata.number_block(data[["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]]
+                                            .to_numpy().reshape(3, 50, 4).tolist())
+                 block.save(path)
+                 back = sdata.number_block(path, values="values")
+                 {"total": back.find_total(), "last": back.get_number_at(page=2, row=49, column=3)}
+             """,
+             parent="""
+                 import os, tempfile
+                 path = os.path.join(tempfile.mkdtemp(), "iris.npz")
+                 a = data[["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]].to_numpy().reshape(3, 50, 4)
+                 np.savez_compressed(path, values=a)
+                 b = np.load(path, allow_pickle=False)["values"]
+                 {"total": b.sum(), "last": b[2, 49, 3]}
+             """, parent_label="NumPy savez_compressed and load", parent_tolerance=1e-12,
+             r="""
+                 m <- cbind(Sepal.Length, Sepal.Width, Petal.Length, Petal.Width)
+                 list(total = sum(m), last = Petal.Width[150])
+             """, r_tolerance=1e-12),
+        Case("sdata.number_block", "AirPassengers: a .npy file of the 12 years x 12 months kept on disk until the "
+             "yearly totals are needed", "AirPassengers", "real data", option="keep_on_disk= (a .npy file)",
+             ours="""
+                 import os, tempfile
+                 path = os.path.join(tempfile.mkdtemp(), "passengers.npy")
+                 np.save(path, np.asarray(data["passengers"], dtype=float).reshape(12, 12))
+                 block = sdata.number_block(path, keep_on_disk=True, directions_named=["year", "month"])
+                 totals = block.find_total(over="month")
+                 {"1949": totals.get_number_at(0), "1960": totals.get_number_at(11), "all": totals.find_total()}
+             """,
+             parent=_code(AIR_X, """
+                 import os, tempfile
+                 path = os.path.join(tempfile.mkdtemp(), "passengers.npy")
+                 np.save(path, x.reshape(12, 12))
+                 t = np.load(path, mmap_mode="r").sum(axis=1)
+                 {"1949": t[0], "1960": t[11], "all": t.sum()}
+             """), parent_label="NumPy load(mmap_mode=\"r\")", parent_tolerance=1e-12,
+             r="""
+                 g <- matrix(as.numeric(passengers), nrow = 12, byrow = TRUE); t <- rowSums(g)
+                 list(`1949` = t[1], `1960` = t[12], all = sum(t))
+             """, r_tolerance=1e-12),
+        Case("sdata.number_block", "mtcars: the fuel use and weight of the cars handed over as a tensor (DLPack)",
+             "mtcars", "real data", option="a DLPack tensor",
+             ours="""
+                 class Tensor:  # stands in for a PyTorch, JAX or CuPy tensor in the computer's memory
+                     def __init__(self, a): self.a = a
+                     def __dlpack__(self, **how): return self.a.__dlpack__(**how)
+                     def __dlpack_device__(self): return self.a.__dlpack_device__()
+                 block = sdata.number_block(Tensor(data[["mpg", "wt"]].to_numpy()))
+                 {"total": block.find_total(), "first car mpg": block.get_number_at(row=0, column=0)}
+             """,
+             parent="""
+                 class Tensor:
+                     def __init__(self, a): self.a = a
+                     def __dlpack__(self, **how): return self.a.__dlpack__(**how)
+                     def __dlpack_device__(self): return self.a.__dlpack_device__()
+                 a = np.from_dlpack(Tensor(data[["mpg", "wt"]].to_numpy())).copy()
+                 {"total": a.sum(), "first car mpg": a[0, 0]}
+             """, parent_label="NumPy from_dlpack", parent_tolerance=1e-12,
+             r="""
+                 list(total = sum(mpg) + sum(wt), `first car mpg` = mpg[1])
+             """, r_tolerance=1e-12),
     ]

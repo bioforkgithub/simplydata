@@ -130,4 +130,95 @@ ENTRIES = [
         also="One other list counts the pairs in a grid of bins (NumPy histogram2d); several give a block, one "
              "direction for each list. A set with an empty value is left out and counted in the sentence.",
     ),
+    # ---------------------------------------------------------------- B3: NumPy's own files, and tensors
+    Entry(
+        word="nums.save", option='".npy"',
+        ours="""
+            import os, tempfile
+            path = os.path.join(tempfile.mkdtemp(), "readings.npy")
+            sdata.number_list([3.5, 5, None, 8]).save(path)
+            sdata.number_list(path)
+        """,
+        code={"NumPy": """
+            import os, tempfile
+            import numpy as np
+            path = os.path.join(tempfile.mkdtemp(), "readings.npy")
+            # numbers.save("readings.npy"), then sdata.number_list("readings.npy")
+            np.save(path, np.array([3.5, 5, np.nan, 8]))
+            np.load(path, allow_pickle=False)   # (1)
+        """},
+        compare="value", tolerance=0.0,
+        choices=("allow_pickle=False: a file that holds Python objects is refused, because reading it could run code.",),
+        also="A .npy file of a grid read with sdata.number_list stops and names sdata.number_grid (never flattened). "
+             + SAID,
+    ),
+    Entry(
+        word="block.save", option='".npz"',
+        ours="""
+            import os, tempfile
+            import numpy as np
+            path = os.path.join(tempfile.mkdtemp(), "plate.npz")
+            sdata.number_block(np.arange(24.0).reshape(2, 3, 4)).save(path)
+            sdata.number_block(path, values="values")
+        """,
+        code={"NumPy": """
+            import os, tempfile
+            import numpy as np
+            path = os.path.join(tempfile.mkdtemp(), "plate.npz")
+            # block.save("plate.npz"), then sdata.number_block("plate.npz", values="values")
+            np.savez_compressed(path, values=np.arange(24.0).reshape(2, 3, 4))   # (1)
+            np.load(path, allow_pickle=False)["values"]
+        """},
+        compare="value", tolerance=0.0,
+        choices=("compressed (np.savez_compressed, J6): the same arrays as np.savez, smaller; np.load reads both. The "
+                 "array is named as in the file the block came from, or \"values\".",),
+        also="values= names the array of a .npz file that holds several, as for a MATLAB file; " + SAID,
+    ),
+    Entry(
+        word="sdata.number_block", option="keep_on_disk= (a .npy file)",
+        ours="""
+            import os, tempfile
+            import numpy as np
+            path = os.path.join(tempfile.mkdtemp(), "big.npy")
+            np.save(path, np.arange(12.0).reshape(3, 4))
+            block = sdata.number_block(path, keep_on_disk=True)
+            block.find_total()
+        """,
+        code={"NumPy": """
+            import os, tempfile
+            import numpy as np
+            path = os.path.join(tempfile.mkdtemp(), "big.npy")
+            np.save(path, np.arange(12.0).reshape(3, 4))
+            # sdata.number_block("big.npy", keep_on_disk=True): a memory map, read when a word needs it
+            mapped = np.load(path, mmap_mode="r")   # (1)
+            float(np.nansum(mapped))
+        """},
+        compare="value", tolerance=0.0,
+        choices=("the file is mapped read-only (mmap_mode=\"r\"), and copied once a word needs the numbers, so the "
+                 "file itself is never written.",),
+        also="Its shape and names are known at once, as for a netCDF file kept on disk. " + SAID,
+    ),
+    Entry(
+        word="sdata.number_block", option="a DLPack tensor",
+        ours="""
+            import numpy as np
+            class Tensor:   # stands in for a PyTorch, JAX or CuPy tensor in the computer's memory
+                def __init__(self, a): self.a = a
+                def __dlpack__(self, **how): return self.a.__dlpack__(**how)
+                def __dlpack_device__(self): return self.a.__dlpack_device__()
+            sdata.number_block(Tensor(np.arange(6.0).reshape(2, 3)))
+        """,
+        code={"NumPy": """
+            import numpy as np
+            class Tensor:
+                def __init__(self, a): self.a = a
+                def __dlpack__(self, **how): return self.a.__dlpack__(**how)
+                def __dlpack_device__(self): return self.a.__dlpack_device__()
+            # sdata.number_block(tensor): DLPack, then a copy, so the tensor never changes
+            np.from_dlpack(Tensor(np.arange(6.0).reshape(2, 3))).copy()
+        """},
+        compare="value", tolerance=0.0,
+        also="A tensor on a graphics card stops with the line that moves it to the computer's memory first "
+             "(tensor.cpu()). " + SAID,
+    ),
 ]

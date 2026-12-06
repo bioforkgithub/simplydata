@@ -104,7 +104,10 @@ def test_step0_eig_pointer_gives_numpy_vectors_and_values():
 def test_b1_pointer_names_the_word_and_hands_nothing_over(typed, says, capsys):
     out = _help(typed, capsys)
     assert says in out, out
-    assert not any(phrase in out for phrase in HAND_OVER), out
+    # ndarray.tolist names numbers.as_numpy().tolist() as the NumPy call list(numbers) equals (a pointer test of
+    # 2026-11 asks for as_numpy() there); it hands nothing over
+    hand_over = HAND_OVER[1:] if typed == "ndarray.tolist" else HAND_OVER
+    assert not any(phrase in out for phrase in hand_over), out
 
 
 def test_b1_tolist_pointer_equals_numpy():
@@ -259,5 +262,105 @@ def test_b2_count_in_bins_of_several_lists_equals_histogramdd():
     ("np.minimum", "is_above=other, with_value=other"),
 ])
 def test_b2_pointer_names_the_option(typed, says, capsys):
+    out = _help(typed, capsys)
+    assert says in out and not any(phrase in out for phrase in HAND_OVER), out
+
+
+# B3: NumPy's own files (.npy, .npz), a .npy file kept on disk, and tensors by DLPack (no new name)
+def test_b3_npy_round_trip_equals_numpy(tmp_path):
+    path = tmp_path / "readings.npy"
+    sdata.number_list([3.5, 5, None, 8]).save(str(path))
+    np.testing.assert_array_equal(np.load(path), np.array([3.5, 5, np.nan, 8]))
+    np.testing.assert_array_equal(np.asarray(list(sdata.number_list(str(path)))), np.load(path))
+    grid_path = tmp_path / "grid.npy"
+    sdata.number_grid([[1, 2], [3, 4]]).save(str(grid_path))
+    np.testing.assert_array_equal(sdata.number_grid(str(grid_path)).as_numpy(), np.load(grid_path))
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["grid.npy", "readings.npy"]  # only the files asked for
+
+
+def test_b3_a_grid_file_into_number_list_stops_with_the_word_that_reads_it(tmp_path):
+    np.save(tmp_path / "grid.npy", np.ones((2, 3)))
+    with pytest.raises(sdata.SimplydataError, match=r'sdata.number_grid\("grid.npy"\)'):
+        sdata.number_list(str(tmp_path / "grid.npy"))
+    np.save(tmp_path / "list.npy", np.ones(3))
+    with pytest.raises(sdata.SimplydataError, match=r'sdata.number_list\("list.npy"\)'):
+        sdata.number_grid(str(tmp_path / "list.npy"))
+
+
+def test_b3_npz_is_compressed_and_values_picks_an_array(tmp_path):
+    a = np.arange(24.0).reshape(2, 3, 4)
+    path = tmp_path / "plate.npz"
+    sdata.number_block(a).save(str(path))
+    with np.load(path) as found:
+        assert found.files == ["values"]
+        np.testing.assert_array_equal(found["values"], a)
+    import zipfile
+
+    assert all(i.compress_type == zipfile.ZIP_DEFLATED for i in zipfile.ZipFile(path).infolist())  # J6
+    np.testing.assert_array_equal(sdata.number_block(str(path), values="values").as_numpy(), a)
+    np.savez(tmp_path / "two.npz", a=np.ones(3), b=np.zeros((2, 2)))
+    with pytest.raises(sdata.SimplydataError, match="values= says which one"):
+        sdata.number_block(str(tmp_path / "two.npz"))
+    np.testing.assert_array_equal(sdata.number_block(str(tmp_path / "two.npz"), values="b").as_numpy(),
+                                  np.zeros((2, 2)))
+
+
+def test_b3_a_file_of_python_objects_is_never_unpickled(tmp_path):
+    np.save(tmp_path / "objects.npy", np.array([{"a": 1}], dtype=object), allow_pickle=True)
+    for make in (sdata.number_list, sdata.number_block):
+        with pytest.raises(sdata.SimplydataError, match="could run code"):
+            make(str(tmp_path / "objects.npy"))
+
+
+def test_b3_npy_kept_on_disk_is_read_only_when_needed_and_never_written(tmp_path, capsys):
+    pytest.importorskip("xarray")
+    path = tmp_path / "big.npy"
+    np.save(path, np.arange(12.0).reshape(3, 4))
+    block = sdata.number_block(str(path), keep_on_disk=True)
+    assert object.__getattribute__(block, "_loaded") is None and block.shape == (3, 4)
+    capsys.readouterr()
+    assert block.find_total() == np.load(path, mmap_mode="r").sum()
+    assert "Reading" in capsys.readouterr().out
+    block.add(1)
+    np.testing.assert_array_equal(np.load(path), np.arange(12.0).reshape(3, 4))  # the file itself never changes
+
+
+class _Tensor:
+    """Stands in for a PyTorch, JAX or CuPy tensor in the computer's memory."""
+
+    def __init__(self, a):
+        self.a = a
+
+    def __dlpack__(self, **how):
+        return self.a.__dlpack__(**how)
+
+    def __dlpack_device__(self):
+        return self.a.__dlpack_device__()
+
+
+class _GpuTensor(_Tensor):
+    def __dlpack__(self, **how):
+        raise BufferError("Can't export tensors on a device other than CPU")
+
+
+def test_b3_dlpack_tensor_is_copied():
+    source = np.ones((2, 2))
+    block = sdata.number_block(_Tensor(source))
+    np.testing.assert_array_equal(block.as_numpy(), np.from_dlpack(_Tensor(source)))
+    block.add(5)
+    np.testing.assert_array_equal(source, np.ones((2, 2)))  # the tensor never changes
+    with pytest.raises(sdata.SimplydataError, match=r"tensor.cpu\(\)"):
+        sdata.number_block(_GpuTensor(source))
+
+
+@pytest.mark.parametrize("typed, says", [
+    ("np.load", 'sdata.number_list("readings.npy")'),
+    ("np.save", 'numbers.save("readings.npy")'),
+    ("np.savez", 'block.save("plate.npz")'),
+    ("np.savez_compressed", "np.savez_compressed"),
+    ("np.memmap", "keep_on_disk=True"),
+    ("np.from_dlpack", "sdata.number_block(tensor)"),
+])
+def test_b3_pointer_names_the_file_word(typed, says, capsys):
     out = _help(typed, capsys)
     assert says in out and not any(phrase in out for phrase in HAND_OVER), out

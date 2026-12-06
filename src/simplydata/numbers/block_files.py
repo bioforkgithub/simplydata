@@ -36,6 +36,9 @@ INSTALL = 'pip install "simplydata[xarray]"'
 NETCDF_ENDINGS = (".nc", ".nc4", ".cdf", ".netcdf")
 # batch 32 (S4, approved by Manish 2026-11-28): MATLAB files, read and written by SciPy io.loadmat, savemat, whosmat
 MAT_ENDINGS = (".mat",)
+# NumPy gaps B3 (2026-12-06): NumPy's own files, read with np.load(allow_pickle=False) and written with np.save /
+# np.savez_compressed (J6)
+NPY_ENDINGS = (".npy", ".npz")
 MAT_NUMBERS = ("double", "single", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
                "logical")
 _MAT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,62}$")  # a MATLAB variable name
@@ -244,9 +247,12 @@ def read_block(source, values=None, keep_on_disk=False, empty_values=None, direc
     text = os.fspath(source)
     if text.lower().endswith(MAT_ENDINGS):
         return read_mat(text, values, keep_on_disk, empty_values, directions_named)
+    if text.lower().endswith(NPY_ENDINGS):
+        return read_npy_block(text, values, keep_on_disk, empty_values, directions_named)
     if not text.lower().endswith(NETCDF_ENDINGS) and not any(ch in text for ch in "*?["):
         local_path(text, step)
-        raise SimplydataValueError(f'sdata.number_block() reads netCDF files (.nc) and MATLAB files (.mat). '
+        raise SimplydataValueError(f'sdata.number_block() reads netCDF files (.nc), MATLAB files (.mat) and NumPy '
+                                   f'files (.npy, .npz). '
                                    f'"{Path(text).name}" is another kind: for a table use sdata.table(...), for one list of '
                                    'numbers sdata.number_list(...).')
     files = _files(source, step)
@@ -308,6 +314,127 @@ def read_block(source, values=None, keep_on_disk=False, empty_values=None, direc
     block = NumberBlock(arr, names, [True] * len(names), labels)
     object.__setattr__(block, "_about", about)
     return block
+
+
+# ---------------------------------------------------------------------- NumPy files (NumPy gaps B3, 2026-12-06)
+def load_npy(text, step, values=None, keep_on_disk=False, example="sdata.number_block(\"x.npz\", values=\"a\")"):
+    """One array from a .npy file, or one named array of a .npz file: NumPy np.load(allow_pickle=False), so a file
+    that holds Python objects is refused (reading it could run code). keep_on_disk=True maps a .npy file without
+    reading it (np.load(mmap_mode="r")). Gives (array, name, path)."""
+    path = _existing(local_path(text, step), step)
+    if path.suffix.lower() == ".npz":
+        if keep_on_disk:
+            raise SimplydataError("keep_on_disk=True goes with a .npy file (NumPy maps one array); the arrays of a "
+                                  ".npz file are read one at a time.")
+        try:
+            archive = np.load(path, allow_pickle=False)
+        except (ValueError, OSError) as error:
+            raise SimplydataError(f'"{path.name}" is not a NumPy .npz file NumPy can read ({str(error).splitlines()[0]}).'
+                                  ) from None
+        with archive:
+            names = list(archive.files)
+            listing = ", ".join(names)
+            if not names:
+                raise SimplydataError(f'"{path.name}" holds no arrays.')
+            if values is None:
+                if len(names) > 1:
+                    raise SimplydataError(f"The file holds {len(names)} arrays: {listing}. values= says which one."
+                                          f'\nFor example:  sdata.number_block("{path.name}", values="{names[0]}")')
+                values = names[0]
+            if not isinstance(values, str):
+                raise SimplydataError(f"values= needs the name of one array in quotes; the arrays are: {listing}.")
+            if values not in names:
+                raise SimplydataError(f'The file has no array called "{values}". Its arrays are: {listing}.')
+            try:
+                array = archive[values]
+            except ValueError:
+                raise SimplydataError(f'"{values}" holds Python objects, which simplydata does not read: reading them '
+                                      "could run code (NumPy allow_pickle=False). Save numbers only.") from None
+        return array, values, path
+    if values is not None:
+        raise SimplydataError(f'values= names an array of a .npz file; "{path.name}" holds one array.')
+    try:
+        array = np.load(path, allow_pickle=False, mmap_mode="r" if keep_on_disk else None)
+    except ValueError as error:
+        if "pickle" in str(error).lower() or "object" in str(error).lower():
+            raise SimplydataError(f'"{path.name}" holds Python objects, which simplydata does not read: reading them '
+                                  "could run code (NumPy allow_pickle=False). Save numbers only.") from None
+        raise SimplydataError(f'"{path.name}" is not a NumPy .npy file NumPy can read ({str(error).splitlines()[0]}).'
+                              ) from None
+    except OSError as error:
+        raise SimplydataError(f'"{path.name}" is not a NumPy .npy file NumPy can read ({str(error).splitlines()[0]}).'
+                              ) from None
+    return array, path.stem, path
+
+
+def _numbers_only(array, name):
+    if array.dtype.kind == "c":
+        raise SimplydataError(f'"{name}" holds complex numbers; simplydata numbers are real numbers. To keep the real '
+                              "part: sdata.number_block(np.real(np.load(file)))")
+    if array.dtype.kind not in "biuf":
+        raise SimplydataError(f'"{name}" holds {array.dtype} values, not numbers; simplydata reads arrays of numbers.')
+
+
+def read_npy_block(text, values=None, keep_on_disk=False, empty_values=None, directions_named=None):
+    """sdata.number_block("x.npy") or ("x.npz", values="a"): NumPy np.load; keep_on_disk=True maps the .npy file and
+    reads it only when a word needs the numbers (np.memmap through np.load(mmap_mode="r"))."""
+    from ._directions import check_names, default_names
+    from .blocks import NumberBlock
+
+    step = "sdata.number_block()"
+    if not isinstance(keep_on_disk, bool):
+        raise SimplydataError("keep_on_disk= needs True or False (no quotes).")
+    array, name, path = load_npy(text, step, values, keep_on_disk)
+    _numbers_only(array, name)
+    if array.ndim == 0:
+        raise SimplydataError(f'"{path.name}" holds one number, not a block (it has no directions).')
+    names = default_names(array.ndim)
+    if directions_named is not None:
+        names = check_names(directions_named, array.ndim, "number_block", f'sdata.number_block("{path.name}", '
+                            'directions_named=["time", "row", "column"])')
+    named = [directions_named is not None] * array.ndim
+    if keep_on_disk:
+        try:
+            import xarray as xr
+        except ImportError:
+            raise SimplydataError(f"keep_on_disk=True needs xarray: {INSTALL}") from None
+        from .blocks import FileBlock
+
+        markers = _markers(empty_values) if empty_values is not None else None
+        lazy = xr.DataArray(array, dims=names, name=name)
+        print(describe(name, np.broadcast_to(0, array.shape), names, {}, {}) + ". The numbers stay in the file until a "
+              'word needs them (NumPy np.load(mmap_mode="r"), a memory map), not loaded')
+        block = FileBlock(lazy, names, {}, {"name": name, "attrs": {}, "variables": None}, path, None, markers)
+        object.__setattr__(block, "_named", named)
+        return block
+    arr = np.array(array)
+    if empty_values is not None:
+        markers = _markers(empty_values)
+        hits = np.isin(arr, markers)
+        arr = np.where(hits, np.nan, arr.astype(float))
+        count = int(hits.sum())
+        print(f"{count} value{'' if count == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
+              f"{'is' if count == 1 else 'are'} now empty (NumPy where).")
+    print(describe(name, arr, names, {}, {}) + f". NumPy np.load(\"{path.name}\", allow_pickle=False)")
+    block = NumberBlock(arr, names, named, {})
+    object.__setattr__(block, "_about", {"name": name, "attrs": {}, "variables": None})
+    return block
+
+
+def save_npy(values, file_name, step, name="numbers") -> None:
+    """numbers.save("x.npy"): NumPy np.save; ".npz": np.savez_compressed with one array named after the numbers
+    (J6: the same content as np.savez, smaller, and np.load reads both). Only the file named is written."""
+    path = local_path(file_name, step)
+    array = np.asarray(values)
+    if path.suffix.lower() == ".npz":
+        key = name if _MAT_NAME.match(str(name)) else "numbers"
+        np.savez_compressed(path, **{key: array})
+        print(f'Saved {array.size} numbers in the shape {tuple(array.shape)} to {path.name} as the array'
+              f' "{key}" (NumPy np.savez_compressed); sdata.number_block("{path.name}", values="{key}") '
+              "reads it back.")
+        return
+    np.save(path, array, allow_pickle=False)
+    print(f"Saved {array.size} numbers in the shape {tuple(array.shape)} to {path.name} (NumPy np.save).")
 
 
 # ---------------------------------------------------------------------- MATLAB files (batch 32, S4)

@@ -1487,8 +1487,18 @@ _NUMPY = [
      "cov"),
     ('numbers.find_correlation_with(other_numbers), or table.find_correlation_between("hours", "marks") on the '
      "columns of a table", "corrcoef"),
-    ('numbers.save("numbers.csv")', "save savetxt savez savez_compressed tofile"),
-    ('sdata.number_list("readings.txt")', "load fromfile"),
+    ('numbers.save("numbers.csv")', "savetxt tofile"),
+    ('sdata.number_list("readings.txt")', "fromfile"),
+    # NumPy gaps B3 (2026-12-06): NumPy's own files
+    ('numbers.save("readings.npy") writes NumPy\'s own file (np.save); grid.save and block.save too',
+     "save"),
+    ('block.save("plate.npz") writes a compressed NumPy file of one array (np.savez_compressed, read back with '
+     'sdata.number_block("plate.npz", values="values"))', "savez savez_compressed"),
+    ('sdata.number_list("readings.npy") reads a NumPy file of one list (np.load, never Python objects); '
+     'sdata.number_grid("grid.npy") a grid, sdata.number_block("plate.npz", values="a") one array of a .npz file',
+     "load"),
+    ("sdata.number_block(tensor) takes a PyTorch, JAX or CuPy tensor in the computer's memory (NumPy np.from_dlpack, "
+     "then a copy)", "from_dlpack"),
     # NumPy gaps step 0 (2026-12-06): np.fromstring reads numbers written in a text, not a file
     ('sdata.number_list([float(x) for x in "3 5 2 8".split()]) for numbers written in a text (NumPy '
      'np.fromstring("3 5 2 8", sep=" ")); numbers in a file: sdata.number_list("readings.txt")', "fromstring"),
@@ -3221,12 +3231,14 @@ _NUMPY_FINAL = [
      'to="2026-12-31", every="day") a run of them); dates on a block: sdata.number_block(..., '
      'directions_named=["time", "place"], with_labels={"time": dates})', "datetime64"),
     ('table.add_column("days", by_subtracting=["end", "start"], counted_in="days") gives time spans in days, or '
-     'table.turn_into_lengths_of_time("spent") turns a column into lengths of time', "timedelta64"),
+     'table.turn_into_lengths_of_time("seconds", counted_in="seconds") turns a column into lengths of time', "timedelta64"),
     ("numbers.round_to(with_decimals=2), then numbers.show() shows the numbers as you want them written",
      "array2string array_str array_repr format_float_positional format_float_scientific"),
     ('sdata.help("find_average") explains a word, with an example you can run', "info"),
-    ('sdata.number_block("big_file.nc") reads a big file of numbers; memory-mapped arrays are left to NumPy: '
-     + _NUMPY_HAND_OVER, "memmap"),
+    # NumPy gaps B3: a .npy file kept on disk is a memory map
+    ('sdata.number_block("big.npy", keep_on_disk=True) maps the file and reads it only when a word needs the numbers '
+     '(NumPy np.load(mmap_mode="r"), a memory map); a netCDF file too: sdata.number_block("big_file.nc", values="sst", '
+     "keep_on_disk=True)", "memmap"),
     ('numbers.take_function("hyperbolic sine") takes a function of every number; a formula of your own: '
      'sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2])', "frompyfunc"),
     ('sdata.formula("pi * r**2"): pi is written in a formula',
@@ -3416,7 +3428,7 @@ _NDARRAY = [
      'item'),
     # NumPy gaps B1 (2026-12-06): a Python list is list(numbers)
     ('sdata.number_list([1.5, 2.0]) works as a Python list already: list(numbers) gives a Python list of its '
-     'numbers (list(grid) a list of rows), as NumPy tolist()',
+     'numbers (list(grid) a list of rows), the same as NumPy numbers.as_numpy().tolist()',
      'tolist'),
     ('numbers.save("numbers.csv") writes the numbers to a file',
      'dump dumps tobytes'),
@@ -3427,8 +3439,9 @@ _NDARRAY = [
      'NumPy numbers.resize((4, 2)); fill="repeat" repeats them (np.resize)', 'resize'),
     # NumPy gaps B1: choose picks, position by position, from one of several lists
     ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
-     "picks, for each position, the number from the list that picks names (NumPy picks.choose([first, second, "
-     "third])); a yes or no list picks from two: numbers.replace_numbers_where(yes_no, with_value=0)",
+     "picks, for each position, the number from the list that picks names (NumPy choose works the same: "
+     "picks.choose([first, second, third])); a yes or no list picks from two: numbers.replace_numbers_where(yes_no, "
+     "with_value=0)",
      'choose'),
     (_NUMPY_HAND_OVER + ': its memory, types and devices (simplydata keeps plain decimals)',
      'base byteswap ctypes data device dtype flags getfield itemsize nbytes setfield setflags strides '

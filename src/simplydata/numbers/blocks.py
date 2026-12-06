@@ -1315,8 +1315,16 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         .csv, .xlsx, .parquet and the other table types write the block's long table (turn_into_table()).
         .mat writes a MATLAB file (compressed) with one variable, named as in the file the block came from (or
         "values"); SciPy io.savemat. MATLAB arrays have no direction names or labels, so those are not kept.
+        .npy writes NumPy's own file (np.save) and .npz a compressed one (np.savez_compressed), the numbers only.
         """
-        from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, is_file_name, save_block, save_mat
+        from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, NPY_ENDINGS, is_file_name, save_block, save_mat, save_npy
+
+        if is_file_name(file_name) and str(file_name).lower().endswith(NPY_ENDINGS):
+            if time_step is not None or bits != 32:
+                raise SimplydataError("time_step= and bits= go with a .wav file, not a .npy or .npz file.")
+            save_npy(self._values, file_name, f"{self._name}.save()",
+                     (getattr(self, "_about", None) or {}).get("name") or "values")
+            return self
 
         if is_file_name(file_name) and str(file_name).lower().endswith(NETCDF_ENDINGS + MAT_ENDINGS):
             if time_step is not None or bits != 32:
@@ -1420,8 +1428,13 @@ class FileBlock(NumberBlock):
 
     # the numbers: read from the file the first time a word needs them
     def _read(self, lazy):
-        print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (xarray load).")
-        found = lazy.load()
+        if isinstance(lazy.variable._data, np.memmap):  # a .npy file kept on disk (NumPy gaps B3): a copy, so the
+            print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (NumPy memory map, "
+                  "copied).")  # file itself is never written
+            found = lazy.copy(data=np.array(lazy.values))
+        else:
+            print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (xarray load).")
+            found = lazy.load()
         markers = object.__getattribute__(self, "_markers")
         if markers is not None:
             hits = int(found.isin(markers).sum())
@@ -1709,10 +1722,37 @@ number_block.__doc__ = """Make a block of numbers with any number of directions 
     sdata.number_block("experiment.mat", values="signals")    one variable of a MATLAB file (SciPy io.loadmat; the
         variables are listed when there are several and values= is left out; values=["a", "b"] stacks two of the
         same shape as a new direction "variable"). block.save("out.mat") writes one back (io.savemat).
+    sdata.number_block("plate.npy")                            a NumPy file (np.load, never Python objects); a .npz file:
+        sdata.number_block("plates.npz", values="a") (one array of it); keep_on_disk=True maps a .npy file and reads
+        it only when a word needs the numbers (np.load(mmap_mode="r")). block.save("plate.npz") writes one
+        (np.savez_compressed).
+    sdata.number_block(tensor)                                 a PyTorch, JAX or CuPy tensor in the computer's memory
+        (NumPy np.from_dlpack, then a copy: the tensor never changes)
     with_labels={"time": dates} gives directions labels (block.add_labels_to does it later).
     Without names the directions are called row and column (the last two), page, book, then direction a, b ...
     filled_with=None makes every number empty.
     """
+
+
+def _is_dlpack_tensor(source) -> bool:
+    """A tensor of PyTorch, JAX, CuPy ... that hands its numbers over by DLPack (NumPy gaps B3, 2026-12-06)."""
+    return hasattr(source, "__dlpack__") and not isinstance(source, (np.ndarray, BaseNumbers, list, tuple))
+
+
+def _from_dlpack(source):
+    """NumPy np.from_dlpack, then a copy, so the tensor itself never changes; a tensor on a graphics card stops with
+    the line that moves it to the computer's memory first."""
+    try:
+        found = np.from_dlpack(source)
+    except (RuntimeError, BufferError, TypeError, ValueError) as error:
+        raise SimplydataError("sdata.number_block() reads a tensor in the computer's memory (its CPU). This one is "
+                              f"elsewhere, such as on a graphics card ({str(error).splitlines()[0][:120]}). Move it to "
+                              "the computer's memory first:  sdata.number_block(tensor.cpu())") from None
+    if found.dtype.kind not in "biuf":
+        raise SimplydataError(f"The tensor holds {found.dtype} values; simplydata blocks hold real numbers.")
+    print(f"Read a tensor of shape {tuple(found.shape)} ({found.dtype}) by DLPack (NumPy np.from_dlpack), and copied "
+          "it: the tensor itself does not change.")
+    return np.array(found)
 
 
 def _number_block(source=None, of_shape=None, filled_with=0, like=None, directions_named=None,
@@ -1760,6 +1800,8 @@ def _number_block(source=None, of_shape=None, filled_with=0, like=None, directio
         elif _is_block(source):
             arr, names, named, labels = (source._values.copy(), list(source._names), list(source._named),
                                          dict(source._labels))
+        elif _is_dlpack_tensor(source):
+            arr = _from_dlpack(source)
         else:
             raw = np.asarray(source._values if isinstance(source, BaseNumbers) else source)                 if not isinstance(source, (list, tuple)) else None
             if raw is not None and raw.dtype.kind == "b":

@@ -5,6 +5,25 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: NumPy's own files and tensors (NumPy gaps, B3, 2026-12-06)
+
+No new name: the file types follow the end of the file name, as before; keep_on_disk= and values= keep their meaning.
+Tests: tests/test_numpy_gaps.py (test_b3_...); underneath entries and real-data cases as for B2.
+
+- `sdata.number_list("readings.npy")`, `sdata.number_grid("grid.npy")`, `sdata.number_block("plate.npy")` and
+  `sdata.number_block("plates.npz", values="a")` read NumPy's own files (NumPy `np.load(allow_pickle=False)`: a file of
+  Python objects is refused, as reading it could run code). A file of another shape stops with the word that reads
+  it (J13: `sdata.number_list` of a grid names `sdata.number_grid`; never flattened).
+- `numbers.save("x.npy")`, `grid.save`, `block.save("x.npz")` write them (`np.save`; `.npz` compressed with
+  `np.savez_compressed`, J6). Only the file named is written.
+- `sdata.number_block("big.npy", keep_on_disk=True)` maps the file and reads it only when a word needs the numbers
+  (`np.load(mmap_mode="r")`, NumPy's memory map; the file is never written). Needs simplydata[xarray], as for netCDF.
+- `sdata.number_block(tensor)` takes a PyTorch, JAX or CuPy tensor in the computer's memory (`np.from_dlpack`, then a
+  copy); one on a graphics card stops with `tensor.cpu()` as the advice.
+- Help: `np.load`, `np.save`, `np.savez`, `np.savez_compressed`, `np.memmap` (left its LEAVE list) and
+  `np.from_dlpack` name these. B1 follow-up: `np.timedelta64` names `turn_into_lengths_of_time("seconds",
+  counted_in="seconds")`, `ndarray.choose` and `ndarray.tolist` keep the phrases two earlier pointer tests ask for.
+
 ### Added: options a sibling word already has (NumPy gaps, B2, 2026-12-06)
 
 No new name: each option has the name and meaning it already has on a sibling word. Tests:
