@@ -1508,7 +1508,7 @@ class FileBlock(NumberBlock):
 
     # the numbers: read from the file the first time a word needs them
     def _read(self, lazy):
-        if isinstance(lazy.variable._data, np.memmap):  # a .npy file kept on disk (NumPy gaps B3): a copy, so the
+        if self._source.suffix.lower() == ".npy":  # a .npy file kept on disk (NumPy gaps B3): a copy, so the
             print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (NumPy memory map, "
                   "copied).")  # file itself is never written
             found = lazy.copy(data=np.array(lazy.values))
@@ -1532,8 +1532,9 @@ class FileBlock(NumberBlock):
 
     def _npy_with_markers(self, lazy):
         """A .npy file kept on disk with empty_values=: read, its numbers become decimal numbers (float64)."""
+        source = object.__getattribute__(self, "_source")  # the file's own ending, not how xarray wraps the map
         return (lazy is not None and object.__getattribute__(self, "_markers") is not None
-                and isinstance(lazy.variable._data, np.memmap))
+                and source is not None and source.suffix.lower() == ".npy")
 
     def _lazy_dtype(self):
         """find_kind_of_numbers on a block kept on disk: the kind from the file, without reading it (NumPy gaps B6);

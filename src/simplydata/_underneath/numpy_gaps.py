@@ -143,7 +143,7 @@ ENTRIES = [
             import os, tempfile
             import numpy as np
             path = os.path.join(tempfile.mkdtemp(), "readings.npy")
-            # numbers.save("readings.npy"), then sdata.number_list("readings.npy")
+            # save("readings.npy"), then read it back with number_list
             np.save(path, np.array([3.5, 5, np.nan, 8]))
             np.load(path, allow_pickle=False)   # (1)
         """},
@@ -165,7 +165,7 @@ ENTRIES = [
             import os, tempfile
             import numpy as np
             path = os.path.join(tempfile.mkdtemp(), "plate.npz")
-            # block.save("plate.npz"), then sdata.number_block("plate.npz", values="values")
+            # save("plate.npz"), then read it back with number_block("plate.npz", values="values")
             np.savez_compressed(path, values=np.arange(24.0).reshape(2, 3, 4))   # (1)
             np.load(path, allow_pickle=False)["values"]
         """},
@@ -189,7 +189,7 @@ ENTRIES = [
             import numpy as np
             path = os.path.join(tempfile.mkdtemp(), "big.npy")
             np.save(path, np.arange(12.0).reshape(3, 4))
-            # sdata.number_block("big.npy", keep_on_disk=True): a memory map, read when a word needs it
+            # number_block("big.npy", keep_on_disk=True): a memory map, read when a word needs it
             mapped = np.load(path, mmap_mode="r")   # (1)
             float(np.nansum(mapped))
         """},
@@ -214,7 +214,7 @@ ENTRIES = [
                 def __init__(self, a): self.a = a
                 def __dlpack__(self, **how): return self.a.__dlpack__(**how)
                 def __dlpack_device__(self): return self.a.__dlpack_device__()
-            # sdata.number_block(tensor): DLPack, then a copy, so the tensor never changes
+            # number_block(tensor): DLPack, then a copy, so the tensor never changes
             np.from_dlpack(Tensor(np.arange(6.0).reshape(2, 3))).copy()
         """},
         compare="value", tolerance=0.0,
