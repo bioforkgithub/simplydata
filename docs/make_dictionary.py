@@ -287,8 +287,8 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            "chart.draw_dots": "chart",
            # statsmodels close-out (2026-12-05): add_trend is the row-number column, then the formula adds 1
            "table.add_row_number_column": "table",
-           # NumPy gaps (2026-12-06): np.roots points to the polynomial's find_roots
-           "sdata.polynomial": "formula"}
+           # NumPy gaps (2026-12-06): np.roots is the polynomial's find_roots; np.datetime_as_string writes the labels
+           "sdata.polynomial": "formula", "block.get_labels_of": "table"}
 
 
 def _calls(written: str) -> list[str]:

@@ -77,3 +77,86 @@ def test_step0_eig_pointer_gives_numpy_vectors_and_values():
     want = vectors.real[:, order]
     np.testing.assert_allclose(np.abs(got_vectors), np.abs(want), atol=1e-12)  # equal up to sign
 
+
+# B1: pointers to words that already do the job (the names leave their 2026-11-28 LEAVE / LATER lists, J10)
+@pytest.mark.parametrize("typed, says", [
+    ("ndarray.choose", "get_numbers_from_each_row_at(columns=picks)"),
+    ("ndarray.tolist", "list(numbers)"),
+    ("np.recarray", "sdata.table(record_array)"),
+    ("np.record", "sdata.table(record_array)"),
+    ("np.iscomplexobj", "always real numbers"),
+    ("np.isrealobj", "isrealobj always True"),
+    ("np.sort_complex", "numbers.sort()"),
+    ("np.datetime64", 'make_run_of_dates("2026-01-01", how_many=1)'),
+    ("np.timedelta64", 'by_subtracting=["end", "start"], counted_in="days"'),
+    ("np.datetime_as_string", 'turn_into_text("time", written_like="31.12.2026")'),
+    ("np.trim_zeros", "keep_numbers_by_position(inside[0], to=inside[-1])"),
+    ("np.bool", "turn_into_yes_or_no(is_above=20)"),
+    ("np.bool_", "turn_into_yes_or_no(is_above=20)"),
+    ("np.True_", "True and False"),
+    ("np.False_", "True and False"),
+    ("np.shape", "block.shape"),
+    ("np.histogram2d", "np.histogram2d"),
+    ("np.fliplr", 'reverse(over="column")'),
+    ("np.corrcoef", "numbers.find_correlation_with(other_numbers)"),
+    ("np.zeros_like", "number_block(like=block"),
+])
+def test_b1_pointer_names_the_word_and_hands_nothing_over(typed, says, capsys):
+    out = _help(typed, capsys)
+    assert says in out, out
+    assert not any(phrase in out for phrase in HAND_OVER), out
+
+
+def test_b1_tolist_pointer_equals_numpy():
+    got = list(sdata.number_list([1.5, 2.0]))
+    assert got == np.array([1.5, 2.0]).tolist() and all(type(x) is float for x in got)
+    assert list(sdata.number_grid([[1, 2], [3, 4]])) == np.array([[1, 2], [3, 4]]).tolist()
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_b1_record_array_pointer_gives_a_table_on_both_engines(fast):
+    record = np.rec.array([(1, 2.5), (2, 3.5)], names="id,value")
+    got = sdata.table(record, fast=fast).as_pandas()
+    assert list(got.columns) == ["id", "value"]
+    np.testing.assert_array_equal(got["id"].to_numpy(), record["id"])
+    np.testing.assert_array_equal(got["value"].to_numpy(), record["value"])
+
+
+def test_b1_trim_zeros_pointer_equals_numpy():
+    values = [0, 0, 1, 2, 0, 3, 0]
+    numbers = sdata.number_list(values)
+    inside = numbers.find_positions_where(is_not_equal_to=0)
+    got = numbers.keep_numbers_by_position(inside[0], to=inside[-1])
+    np.testing.assert_array_equal(np.asarray(list(got)), np.trim_zeros(np.array(values)))
+
+
+def test_b1_trim_zeros_pointer_on_only_zeros_stops_with_a_plain_sentence():
+    inside = sdata.number_list([0, 0, 0]).find_positions_where(is_not_equal_to=0)
+    with pytest.raises(Exception) as info:
+        inside[0]
+    assert "Traceback" not in str(info.value)
+
+
+def test_b1_bool_pointer_equals_numpy():
+    values = [10, 25, 30]
+    got = sdata.number_list(values).turn_into_yes_or_no(is_above=20)
+    np.testing.assert_array_equal(np.asarray(list(got)), np.array(values) > 20)
+
+
+def test_b1_shape_and_complex_pointers_equal_numpy():
+    numbers = sdata.number_list([1.0, 2.0, 3.0])
+    assert numbers.shape == np.shape(np.array([1.0, 2.0, 3.0]))
+    assert not np.iscomplexobj(numbers.as_numpy()) and np.isrealobj(numbers.as_numpy())
+    assert not any(numbers.turn_into_yes_or_no(is_="complex"))
+    np.testing.assert_array_equal(np.asarray(list(sdata.number_list([3.0, 1.0, 2.0]).sort())),
+                                  np.sort_complex(np.array([3.0, 1.0, 2.0])).real)
+
+
+def test_b1_moved_names_left_their_lists():
+    from simplydata._hand_over_decisions import DECISIONS
+
+    listed = {(space, name) for _, space, _, names in DECISIONS for name in names.split()}
+    moved = {("ndarray", "choose"), ("ndarray", "tolist"), ("numpy", "trim_zeros"), ("numpy", "datetime64"),
+             ("numpy", "datetime_as_string"), ("numpy", "timedelta64"), ("numpy", "histogram2d"),
+             ("numpy", "iscomplexobj"), ("numpy", "isrealobj"), ("numpy", "sort_complex")}
+    assert not moved & listed

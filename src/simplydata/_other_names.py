@@ -138,7 +138,8 @@ _SDATA = [
     ("sdata.count_ways_to_order(3, out_of=10)", "perm perms"),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25)
     ("sdata.number_block(of_shape=(24, 8, 12), filled_with=0)",
-     "ndarray tensor zeros_like ones_like full_like empty_like empty DataArray"),
+     "ndarray tensor full_like empty DataArray"),
+    ("sdata.number_block(like=block, filled_with=0) makes a block of the same shape", "zeros_like ones_like empty_like"),
     ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack"),
     # B1 fixes (cause A04): column_stack puts lists side by side as the columns of a grid
     ("sdata.number_grid([a, b]).swap_rows_and_columns(): each list becomes a column, as NumPy column_stack((a, b))",
@@ -1138,7 +1139,8 @@ _BLOCKS = [
     ("block.remove_directions_of_size_one()", "squeeze"),
     ('block.swap_directions("row", "column")', "swapaxes permute_dims permute"),
     ('block.move_direction("colour", to_position=0)', "moveaxis movedim rollaxis"),
-    ('block.reverse(over="row")', "flip fliplr flipud"),
+    ('block.reverse(over="row")', "flip flipud"),
+    ('block.reverse(over="column") turns the order of the columns round', "fliplr"),
     ("block.rotate(by_quarter_turns=1)", "rot90"),
     ('block.move_round_by(3, over="hour")', "roll circshift"),
     ('block.insert_numbers(0, at_position=1, over="row")', "insert"),
@@ -1470,7 +1472,8 @@ _NUMPY = [
     ("numbers.turn_into_running_area(time_step=1), whose last number is the whole area", "trapezoid trapz"),
     ('table.find_correlation_between("hours", "marks", "height", show="covariance") on the columns of a table',
      "cov"),
-    ('table.find_correlation_between("hours", "marks") on the columns of a table', "corrcoef"),
+    ('numbers.find_correlation_with(other_numbers), or table.find_correlation_between("hours", "marks") on the '
+     "columns of a table", "corrcoef"),
     ('numbers.save("numbers.csv")', "save savetxt savez savez_compressed tofile"),
     ('sdata.number_list("readings.txt")', "load fromfile"),
     # NumPy gaps step 0 (2026-12-06): np.fromstring reads numbers written in a text, not a file
@@ -1492,7 +1495,10 @@ _NUMPY = [
     ('numbers.count_in_bins(edges=[0, 10, 20, 50]), or numbers.count_in_bins(edges="sturges") for the edges by a rule',
      "histogram histogram_bin_edges"),
     ("numbers.count_in_bins(edges=5, together_with=other_numbers): the pairs counted in a grid of bins (more than two "
-     "lists are left to NumPy: numbers.as_numpy())", "histogram2d histogramdd"),
+     "lists are left to NumPy: numbers.as_numpy())", "histogramdd"),
+    # NumPy gaps B1: count_in_bins(together_with=) is np.histogram2d
+    ("numbers.count_in_bins(edges=5, together_with=other_numbers) counts the pairs in a grid of bins (NumPy "
+     "np.histogram2d)", "histogram2d"),
     ("numbers.find_bin_of_each(edges=[0, 10, 20, 50])", "digitize"),
     ('numbers.find_bin_of_each(edges=sorted_numbers, bins_include="right edge"): NumPy searchsorted(a, v) is the bin '
      "of each v among the edges a", "searchsorted"),
@@ -1562,7 +1568,15 @@ _NUMPY = [
      "sdata.number_list(numbers))", "asarray asanyarray asarray_chkfinite asmatrix copy fromiter frombuffer"),
     (_NUMPY_HAND_OVER + ": numbers.as_numpy().astype(int) (simplydata keeps whole numbers and decimals itself; to "
      "change the values, numbers.round_to() or numbers.take_whole_part())", "astype"),
-    (_NUMPY_HAND_OVER + ": np.trim_zeros(numbers.as_numpy())", "trim_zeros"),
+    # NumPy gaps B1 (2026-12-06): pointers to words that do the job
+    ("inside = numbers.find_positions_where(is_not_equal_to=0), then numbers.keep_numbers_by_position(inside[0], "
+     "to=inside[-1]) removes the zeros at both ends (NumPy np.trim_zeros)", "trim_zeros"),
+    ("sdata.table(record_array): each field of a NumPy record array becomes a column", "recarray record"),
+    ("numbers.turn_into_yes_or_no(is_above=20) gives yes or no values (NumPy bool); Python's True and False are "
+     "yes and no", "bool bool_ True_ False_"),
+    ("block.find_shape() says the shape in words; numbers.shape, grid.shape or block.shape gives NumPy's shape (a "
+     "tuple)",
+     "shape"),
     # numpy.polynomial (np.polynomial.Legendre ...): the same polynomials as sdata.polynomial
     ('sdata.polynomial("legendre", degree=3)', "Legendre legval legfromroots"),
     ('sdata.polynomial("chebyshev", degree=3)', "Chebyshev chebval chebfromroots"),
@@ -3182,9 +3196,12 @@ _SDATA_FINAL = [
 _NUMPY_FINAL = [
     ('block.add_numbers_from(other, over="row") joins numbers in their order (the r_ and c_ shorthands of NumPy)',
      "r_ c_"),
-    ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes dates, and '
-     'table.add_column("days", by_subtracting=["end", "start"], counted_in="days") gives time spans; the date '
-     "types of NumPy are left to NumPy: " + _NUMPY_HAND_OVER, "datetime64 timedelta64"),
+    # NumPy gaps B1 (2026-12-06): dates and time spans have words
+    ('sdata.make_run_of_dates("2026-01-01", how_many=1) makes a date (sdata.make_run_of_dates("2026-01-01", '
+     'to="2026-12-31", every="day") a run of them); dates on a block: sdata.number_block(..., '
+     'directions_named=["time", "place"], with_labels={"time": dates})', "datetime64"),
+    ('table.add_column("days", by_subtracting=["end", "start"], counted_in="days") gives time spans in days, or '
+     'table.turn_into_lengths_of_time("spent") turns a column into lengths of time', "timedelta64"),
     ("numbers.round_to(with_decimals=2), then numbers.show() shows the numbers as you want them written",
      "array2string array_str array_repr format_float_positional format_float_scientific"),
     ('sdata.help("find_average") explains a word, with an example you can run', "info"),
@@ -3206,9 +3223,17 @@ _NUMPY_FINAL = [
     ('numbers.work_on_bits("and", with_numbers=1) works on the bits; writing them as text is left to NumPy: '
      + _NUMPY_HAND_OVER, "base_repr binary_repr"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes dates; dates in arrays are left to '
-     "NumPy: " + _NUMPY_HAND_OVER, "datetime_as_string datetime_data"),
+     "NumPy: " + _NUMPY_HAND_OVER, "datetime_data"),
+    # NumPy gaps B1: dates written as text
+    ('block.get_labels_of("time").turn_into_text("time", written_like="31.12.2026") writes the dates along a direction '
+     'of a block as text (NumPy np.datetime_as_string)', "datetime_as_string"),
     ('numbers.turn_into_yes_or_no(is_="complex") checks every number; simplydata numbers are real numbers, so '
-     "complex arrays are left to NumPy: " + _NUMPY_HAND_OVER, "iscomplexobj isrealobj real_if_close sort_complex"),
+     "complex arrays are left to NumPy: " + _NUMPY_HAND_OVER, "real_if_close"),
+    # NumPy gaps B1: simplydata numbers are always real numbers
+    ('simplydata numbers are always real numbers, so NumPy iscomplexobj is always False and isrealobj always True; '
+     'numbers.turn_into_yes_or_no(is_="complex") checks each number', "iscomplexobj isrealobj"),
+    ("numbers.sort() (simplydata numbers are real numbers, so the order is the same as NumPy sort_complex)",
+     "sort_complex"),
     ("numbers.round_to(with_decimals=0) gives whole numbers; NumPy's number types are left to NumPy: "
      + _NUMPY_HAND_OVER, "int_"),
 ]
@@ -3369,15 +3394,18 @@ _NDARRAY = [
      'flatten flat'),
     ('numbers.get_number_at(0) or numbers[0] gives one number (counting from 0)',
      'item'),
-    ('numbers.as_numpy() gives the numbers to NumPy, where .tolist() makes a Python list',
+    # NumPy gaps B1 (2026-12-06): a Python list is list(numbers)
+    ('sdata.number_list([1.5, 2.0]) works as a Python list already: list(numbers) gives a Python list of its '
+     'numbers (list(grid) a list of rows), as NumPy tolist()',
      'tolist'),
     ('numbers.save("numbers.csv") writes the numbers to a file',
      'dump dumps tobytes'),
     ('sdata.number_grid(rows=2, columns=3, filled_with=0) makes a grid of one number',
      'fill'),
-    (_NUMPY_HAND_OVER
-     + ' choose works (a value from one of several lists, by position); a yes or no list picks from '
-     'two: numbers.replace_numbers_where(yes_no, with_value=0)',
+    # NumPy gaps B1: choose picks, position by position, from one of several lists
+    ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
+     "picks, for each position, the number from the list that picks names (NumPy picks.choose([first, second, "
+     "third])); a yes or no list picks from two: numbers.replace_numbers_where(yes_no, with_value=0)",
      'choose'),
     (_NUMPY_HAND_OVER + ': its memory, types and devices (simplydata keeps plain decimals)',
      'base byteswap ctypes data device dtype flags getfield itemsize nbytes setfield setflags strides '

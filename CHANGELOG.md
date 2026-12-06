@@ -5,6 +5,22 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Changed: NumPy names point to the words that do their job (NumPy gaps, B1, 2026-12-06)
+
+No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_b1_...).
+
+- `sdata.help(...)` now names a word, not a hand-over, for `ndarray.choose`, `ndarray.tolist` (`list(numbers)`),
+  `np.recarray` / `np.record` (`sdata.table(record_array)`, both engines), `np.iscomplexobj` / `isrealobj` /
+  `sort_complex` (simplydata numbers are real numbers), `np.datetime64`, `np.timedelta64`, `np.datetime_as_string`,
+  `np.trim_zeros` (`find_positions_where(is_not_equal_to=0)` then `keep_numbers_by_position`), `np.bool` /
+  `np.bool_` / `np.True_` / `np.False_`, `np.shape` (answered nothing since 2026-12-01) and `np.histogram2d`
+  (`count_in_bins(together_with=)`, no longer "coming later").
+- Tidied: `np.fliplr` says `reverse(over="column")`, `np.corrcoef` names `numbers.find_correlation_with`,
+  `np.zeros_like` / `ones_like` / `empty_like` show `sdata.number_block(like=block, filled_with=0)`.
+- These names left their 2026-11-28 LEAVE / LATER lists (J10): ndarray.choose, ndarray.tolist, np.trim_zeros,
+  np.datetime64, np.datetime_as_string, np.timedelta64, np.histogram2d, np.iscomplexobj, np.isrealobj,
+  np.sort_complex.
+
 ### Fixed: NumPy names that pointed to the wrong word (NumPy gaps, step 0, 2026-12-06)
 
 No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_step0_...).
