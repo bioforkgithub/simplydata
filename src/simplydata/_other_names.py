@@ -1605,7 +1605,8 @@ _NUMPY = [
     ('numbers.check_if_all_numbers(is_="finite") says whether every number is finite (none empty or infinite), the '
      "check NumPy asarray_chkfinite makes", "asarray_chkfinite"),
     # NumPy gaps B6 (2026-12-06): kinds of numbers
-    ("numbers.turn_into_whole_numbers() (NumPy astype(np.int64)) or numbers.turn_into_decimal_numbers() (astype("
+    ("numbers.turn_into_whole_numbers() (NumPy astype(int), that is astype(np.int64)) or "
+     "numbers.turn_into_decimal_numbers() (astype("
      'np.float64)); numbers.turn_into_yes_or_no(is_above=0) for yes or no; numbers.find_kind_of_numbers() says the kind',
      "astype"),
     ("numbers.turn_into_whole_numbers() makes 64-bit whole numbers (NumPy int64, simplydata's whole numbers); round "
@@ -3472,7 +3473,8 @@ _NDARRAY = [
     (_NUMPY_HAND_OVER + ': its memory, types and devices (simplydata keeps plain decimals)',
      'base byteswap ctypes data device flags getfield setfield setflags strides to_device view'),
     # NumPy gaps B6-B7: the kind and the memory have words
-    ('numbers.find_kind_of_numbers() says "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype)', 'dtype'),
+    ('numbers.find_kind_of_numbers() says "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype; the '
+     'name NumPy gives: numbers.as_numpy().dtype, a grid too: grid.as_numpy().dtype)', 'dtype'),
     ("numbers.find_memory_used() gives the bytes the numbers take (NumPy nbytes) and says the bytes for each number "
      "(itemsize)", 'nbytes itemsize'),
 ]

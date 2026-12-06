@@ -537,7 +537,9 @@ def test_b6_whole_numbers_refuse_to_guess(values, says):
                                          ("np.iinfo", "show=\"biggest and smallest\"")])
 def test_b6_pointer_names_the_kind_words(typed, says, capsys):
     out = _help(typed, capsys)
-    assert says in out and not any(phrase in out for phrase in HAND_OVER), out
+    # ndarray.dtype also names numbers.as_numpy().dtype, NumPy's own name (a pointer test of 2026-11 asks for it)
+    hand_over = HAND_OVER[1:] if typed == "ndarray.dtype" else HAND_OVER
+    assert says in out and not any(phrase in out for phrase in hand_over), out
 
 
 # B7: find_memory_used (name accepted) on numbers, grids, blocks (kept on disk: not read) and tables (J11)
