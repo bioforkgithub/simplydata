@@ -1429,8 +1429,9 @@ _NUMPY = [
     ("numbers.find_biggest()", "max amax nanmax"),
     ("numbers.find_biggest() - numbers.find_smallest()", "ptp"),
     ("numbers.find_standard_deviation()", "std nanstd"),
-    ("numbers.find_standard_deviation() ** 2 for the variance (or sdata.distribution(...).find_variance())",
-     "var nanvar"),
+    # NumPy gaps step 0 (2026-12-06): the variance has its own word; n - 1 as pandas and R (J4)
+    ('numbers.find_summary(show=["variance"]) gives the variance, dividing by n - 1 as pandas and R do (the same as '
+     "NumPy np.var(x, ddof=1); empty numbers are left out, as np.nanvar)", "var nanvar"),
     ("numbers.find_percentile(90)", "percentile nanpercentile quantile nanquantile"),
     ("numbers.turn_into_running_total()", "cumsum nancumsum cumulative_sum"),
     ("numbers.take_square_root()", "sqrt"),
@@ -1471,7 +1472,19 @@ _NUMPY = [
      "cov"),
     ('table.find_correlation_between("hours", "marks") on the columns of a table', "corrcoef"),
     ('numbers.save("numbers.csv")', "save savetxt savez savez_compressed tofile"),
-    ('sdata.number_list("readings.txt")', "load fromfile fromregex fromstring"),
+    ('sdata.number_list("readings.txt")', "load fromfile"),
+    # NumPy gaps step 0 (2026-12-06): np.fromstring reads numbers written in a text, not a file
+    ('sdata.number_list([float(x) for x in "3 5 2 8".split()]) for numbers written in a text (NumPy '
+     'np.fromstring("3 5 2 8", sep=" ")); numbers in a file: sdata.number_list("readings.txt")', "fromstring"),
+    (_NUMPY_HAND_OVER + ': sdata.number_list(np.fromregex("log.txt", r"value=([0-9.]+)", [("v", float)])["v"]) '
+     "pulls numbers out of a text file with a pattern", "fromregex"),
+    # NumPy gaps step 0: np.choose picks, position by position, from one of several lists (not combinations)
+    ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
+     "picks, for each position, the number from the list that picks names (NumPy np.choose(picks, [first, second, "
+     "third]))", "choose"),
+    # NumPy gaps step 0: np.roots gives every root of a polynomial's numbers
+    ('sdata.polynomial("from numbers", numbers=[1, 0, -2]).find_roots() gives every root of the polynomial with '
+     "these numbers, highest power first (as NumPy np.roots([1, 0, -2]))", "roots"),
     # families for 100 %, batches 10-13 (approved by Manish 2026-11-28, plan section 2.4): lists and grids
     ("numbers.turn_into_changes() (rows_back=12 for a lag, how_many_times=2 for the changes of the changes)",
      "diff ediff1d"),
@@ -1517,9 +1530,15 @@ _NUMPY = [
      "polyadd polysub polymul"),
     ("formula.as_sympy() hands the formula to SymPy, where sp.div(first, second) divides one polynomial by another",
      "polydiv"),
-    ("grid.find_positions_where(is_above=30)", "argwhere nonzero unravel_index"),
+    ("grid.find_positions_where(is_above=30)", "argwhere nonzero"),
     ("numbers.find_positions_where(is_above=30), or grid.find_positions_where(is_above=30, show=\"position in list\")",
-     "flatnonzero ravel_multi_index"),
+     "flatnonzero"),
+    # NumPy gaps step 0: these turn given positions into one another (find_positions_where finds positions)
+    (_NUMPY_HAND_OVER + ": np.unravel_index(position, grid.shape) turns a position in the list into (row, column)",
+     "unravel_index"),
+    (_NUMPY_HAND_OVER + ": np.ravel_multi_index((rows, columns), grid.shape) turns (row, column) pairs into "
+     'positions in the list (grid.find_positions_where(is_above=30, show="position in list") gives those directly)',
+     "ravel_multi_index"),
     ("grid.keep_rows_by_position(0, to=1).keep_columns_by_position(1, to=2) for a block of rows and columns, or "
      "grid.get_numbers_at_pairs(rows=[0, 1], columns=[2, 2])", "ix_"),
     ("grid.add_border(width=2, with_value=0)", "pad"),
@@ -1559,7 +1578,10 @@ _GRID = "sdata.number_grid([[4, 2, 1], [2, 3, 0.5], [1, 0.5, 2]])"
 _LINALG = [
     (f"grid.solve_for([1, 2, 3]), on a grid made with {_GRID}",
      "solve solve_triangular solve_banded solveh_banded solve_toeplitz solve_circulant lu_solve cho_solve "
-     "tensorsolve mldivide"),
+     "mldivide"),
+    # NumPy gaps step 0: solve_for is 2-D; an n-D block is left to NumPy
+    (_NUMPY_HAND_OVER + ": np.linalg.tensorsolve(block.as_numpy(), b) solves with a block of more than two "
+     "directions (a grid: grid.solve_for([1, 2, 3]))", "tensorsolve"),
     ("grid.solve_for([6, 5, 7, 10]), on a grid that is not square (least squares)", "lstsq"),
     ('grid.break_down(test_method="svd")', "svd svdvals diagsvd"),
     ('grid.break_down(test_method="qr")', "qr"),
@@ -1572,7 +1594,10 @@ _LINALG = [
     (f'grid.break_down(test_method="qz", together_with={_GRID})', "qz ordqz"),
     ("grid.find_determinant()", "det"),
     ("grid.take_inverse()", "inv"),
-    ("grid.find_eigenvalues()", "eig eigh eigvals eigvalsh"),
+    ("grid.find_eigenvalues()", "eigvals eigvalsh"),
+    # NumPy gaps step 0: eig and eigh give the eigenvectors too
+    ('grid.find_eigenvalues() for the eigenvalues; grid.break_down(test_method="diagonal form") for the '
+     "eigenvectors (P, as columns) and the eigenvalues (D)", "eig eigh"),
     ("grid.find_null_space()", "null_space"),
     ("grid.take_matrix_exp()", "expm"),
     # families for 100 %, batches 11-12 (approved by Manish 2026-11-28, plan section 2.4)
@@ -1723,9 +1748,10 @@ _FFT = [
      "fft2 rfft2 fftn rfftn"),
     ("sdata.find_inverse_fourier_transform(table), on the table grid.take_fourier_transform gives",
      "ifft2 irfft2 ifftn irfftn"),
-    ("numbers.take_fourier_transform(): NumPy ihfft of real numbers is the conjugate of rfft divided by their count, "
-     "and hfft the real spectrum of a signal given by its half spectrum (sdata.find_inverse_fourier_transform turns "
-     "a half spectrum back)", "hfft ihfft hfft2 hfftn ihfft2 ihfftn"),
+    # NumPy gaps step 0: the Hermitian transforms are left to NumPy with the exact call
+    (_NUMPY_HAND_OVER + ": np.fft.hfft(half_spectrum) gives the real signal of a signal given by its half spectrum, "
+     "np.fft.ihfft(numbers.as_numpy()) the half spectrum (numbers.take_fourier_transform() and "
+     "sdata.find_inverse_fourier_transform cover the usual uses)", "hfft ihfft hfft2 hfftn ihfft2 ihfftn"),
     ('numbers.take_cosine_transform(inverse=True) (kind="sine" for idst)', "idct idst"),
     ("grid.take_cosine_transform() (kind=\"sine\" for dstn, inverse=True for idctn and idstn)",
      "dctn dstn idctn idstn"),

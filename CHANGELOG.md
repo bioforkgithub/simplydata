@@ -5,6 +5,22 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: NumPy names that pointed to the wrong word (NumPy gaps, step 0, 2026-12-06)
+
+No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_step0_...).
+
+- `sdata.help("np.choose")` named `sdata.count_ways_to_choose` (combinations); it now shows the picking chain
+  `sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks)`,
+  which equals `np.choose(picks, [first, second, third])`.
+- `np.fromstring` pointed to a file; it now shows `sdata.number_list([float(x) for x in "3 5 2 8".split()])`.
+- `np.roots` pointed to `sdata.solve(..., between=)` (one root in a range); it now shows
+  `sdata.polynomial("from numbers", numbers=[1, 0, -2]).find_roots()` (every root).
+- `np.var`, `np.nanvar`, `ndarray.var` showed the user's own maths (`find_standard_deviation() ** 2`); they now show
+  `numbers.find_summary(show=["variance"])` and say it divides by n - 1 (NumPy `np.var(x, ddof=1)`).
+- `np.linalg.eig` and `eigh` now also show `grid.break_down(test_method="diagonal form")` for the eigenvectors.
+- `np.fromregex`, `np.unravel_index`, `np.ravel_multi_index`, `np.fft.hfft` / `ihfft`, `np.linalg.tensorsolve`
+  pointed to words that do another job; they now show the exact NumPy call and say why it is left to NumPy.
+
 ### Fixed: review of the matplotlib gaps (PR #112, 2026-12-05)
 
 No new word, option or result-column name. Tests: tests/test_mpl_gaps.py (test_r1 to test_r4).
