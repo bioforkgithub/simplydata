@@ -497,7 +497,7 @@ def test_b6_find_kind_of_numbers_follows_the_numpy_dtype(values, words):
 
 def test_b6_biggest_and_smallest_equal_iinfo_and_finfo():
     table = sdata.number_list([3, 5]).find_kind_of_numbers(show="biggest and smallest").as_pandas()
-    assert list(table.columns) == ["kind", "smallest", "biggest"]
+    assert list(table.columns) == ["kind_of_numbers", "smallest", "biggest"]
     assert table["smallest"].iloc[0] == np.iinfo(np.int64).min and table["biggest"].iloc[0] == np.iinfo(np.int64).max
     table = sdata.number_grid([[1.5, 2.0]]).find_kind_of_numbers(show="biggest and smallest").as_pandas()
     assert table["biggest"].iloc[0] == np.finfo(np.float64).max
@@ -608,3 +608,115 @@ def test_b8_written_in_base_on_both_engines():
 def test_b8_pointer_names_the_fact(typed, capsys):
     out = _help(typed, capsys)
     assert 'find_number_fact("written in base", base=2)' in out and "left to the library on purpose" not in out, out
+
+
+# Review fixes (2026-12-06): each test fails on b4d8598
+@pytest.mark.parametrize("name", ["allow_pickle", "file"])
+def test_fix1_npz_of_an_array_named_like_a_numpy_option_keeps_the_numbers(name, tmp_path, capsys):
+    a = np.arange(6.0).reshape(2, 3)
+    np.save(tmp_path / f"{name}.npy", a)
+    block = sdata.number_block(str(tmp_path / f"{name}.npy"))
+    block.save(str(tmp_path / "out.npz"))
+    with np.load(tmp_path / "out.npz") as saved:
+        assert saved.files == ["values"]
+        np.testing.assert_array_equal(saved["values"], a)
+    assert 'as the array "values"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("values", [[2.0 ** 63, 1.0], [-(2.0 ** 64)], [2.0 ** 64]])
+def test_fix2_decimals_beyond_int64_stop_and_never_wrap(values):
+    with pytest.raises(sdata.SimplydataError, match="beyond the 64-bit"):
+        sdata.number_list(values).turn_into_whole_numbers()
+    assert sdata.number_list([-(2.0 ** 63)]).turn_into_whole_numbers().as_numpy()[0] == np.iinfo(np.int64).min
+
+
+def test_fix2_unsigned_whole_numbers_above_int64_stop_and_never_wrap(tmp_path):
+    np.save(tmp_path / "u64.npy", np.array([2 ** 64 - 1, 5], dtype=np.uint64))
+    with pytest.raises(sdata.SimplydataError, match="beyond the 64-bit"):
+        sdata.number_list(str(tmp_path / "u64.npy")).turn_into_whole_numbers()
+    np.save(tmp_path / "small.npy", np.array([7, 5], dtype=np.uint64))
+    got = sdata.number_list(str(tmp_path / "small.npy")).turn_into_whole_numbers().as_numpy()
+    np.testing.assert_array_equal(got, np.array([7, 5], dtype=np.uint64).astype(np.int64))
+
+
+def test_fix3_npy_kept_on_disk_with_empty_values_says_the_same_before_and_after_reading(tmp_path, capsys):
+    pytest.importorskip("xarray")
+    path = str(tmp_path / "level.npy")
+    np.save(path, np.array([[1, -999], [3, 4]], dtype=np.int16))
+    lazy = sdata.number_block(path, keep_on_disk=True, empty_values=[-999])
+    eager = sdata.number_block(path, empty_values=[-999])
+    capsys.readouterr()
+
+    def kind_and_memory(block):
+        block.find_kind_of_numbers()
+        block.find_memory_used()
+        return capsys.readouterr().out.replace(". The numbers are still in their file: this is what they will take "
+                                               "once read", "")
+
+    before = kind_and_memory(lazy)
+    numbers = lazy.as_numpy()
+    capsys.readouterr()  # the reading sentences
+    after = kind_and_memory(lazy)
+    assert before == after == kind_and_memory(eager), (before, after)
+    assert numbers.dtype == eager.as_numpy().dtype == np.float64
+    np.testing.assert_array_equal(numbers, eager.as_numpy())
+
+
+@pytest.mark.parametrize("file_name, make", [("UP.NPY", lambda: sdata.number_list([1.0, 2.0])),
+                                             ("UPZ.NPZ", lambda: sdata.number_list([1.0, 2.0])),
+                                             ("GRID.NPY", lambda: sdata.number_grid([[1.0, 2.0], [3.0, 4.0]])),
+                                             ("BLOCK.NPZ", lambda: sdata.number_block(np.ones((2, 2, 2))))])
+def test_fix4_upper_case_endings_write_exactly_the_name_given(file_name, make, tmp_path, capsys):
+    numbers = make()
+    numbers.save(str(tmp_path / file_name))
+    assert [p.name for p in tmp_path.iterdir()] == [file_name]
+    assert f"to {file_name}" in capsys.readouterr().out
+    loaded = np.load(tmp_path / file_name)
+    got = loaded[loaded.files[0]] if file_name.endswith(".NPZ") else loaded
+    np.testing.assert_array_equal(got, numbers.as_numpy())
+
+
+def test_fix6_own_summary_keeps_the_numbers_kind_as_apply_along_axis():
+    g = np.array([[1, 5], [2, 8]])
+    got = sdata.number_grid(g).find_summary(by_running=_spread, in_each="row").as_numpy()
+    want = np.apply_along_axis(_spread, 1, g)
+    np.testing.assert_array_equal(got, want)
+    assert got.dtype == want.dtype
+    block = sdata.number_block(np.arange(24).reshape(2, 3, 4), directions_named=["hour", "row", "column"])
+    got = block.find_summary(by_running=_spread, over="hour").as_numpy()
+    assert got.dtype == np.apply_along_axis(_spread, 0, np.arange(24).reshape(2, 3, 4)).dtype
+    big = 2 ** 53 + 1
+    answer = sdata.number_list([big, 1]).find_summary(by_running=lambda x: x[0])
+    assert answer == big and isinstance(answer, int)
+
+
+def test_fix7_one_list_in_a_list_counts_as_together_with_that_list():
+    x = sdata.number_list([1, 2, 3, 4, 5, 6])
+    y = [6, 5, 4, 3, 2, 1]
+    one = x.count_in_bins(edges=2, together_with=y)
+    listed = x.count_in_bins(edges=2, together_with=[y])
+    assert type(one) is type(listed)
+    np.testing.assert_array_equal(one.as_numpy(), listed.as_numpy())
+    listed = x.count_in_bins(edges=2, together_with=[y], other_edges=[3])
+    np.testing.assert_array_equal(listed.as_numpy(), x.count_in_bins(edges=2, together_with=y, other_edges=3)
+                                  .as_numpy())
+
+
+def test_fix8_wrong_shaped_weights_say_the_shapes():
+    grid = sdata.number_grid([[1.0, 2.0], [3.0, 4.0]])
+    with pytest.raises(sdata.SimplydataError, match=re.escape("(2, 2)")) as error:
+        grid.find_average(weights=[1, 2, 3, 4])
+    assert "(4,)" in str(error.value)
+
+
+@pytest.mark.parametrize("make, ndim", [(sdata.number_list, 1), (sdata.number_grid, 2)])
+def test_fix9_yes_or_no_from_a_npy_file_follows_the_rule_for_a_numpy_list(make, ndim, tmp_path):
+    values = np.array([True, False]) if ndim == 1 else np.array([[True, False], [False, True]])
+    np.save(tmp_path / "yes_no.npy", values)
+    outcomes = []
+    for given in (values, str(tmp_path / "yes_no.npy")):
+        try:
+            outcomes.append(("works", make(given).as_numpy().dtype.kind))
+        except Exception as error:  # the same kind of stop, with the same advice
+            outcomes.append((type(error).__name__, "not True/False" in str(error)))
+    assert outcomes[0] == outcomes[1], outcomes

@@ -262,6 +262,10 @@ class NumPyListWords:
 
         from ..table import Table
 
+        if together_with is not None and _several_lists(together_with) and len(together_with) == 1:
+            together_with = together_with[0]  # one list of other numbers: the same grid as together_with=that list
+            if isinstance(other_edges, (list, tuple)) and len(other_edges) == 1:
+                other_edges = other_edges[0]
         if together_with is not None and _several_lists(together_with):
             return self._count_in_bins_of_several(edges, how_many_bins, between, together_with, other_edges)
         if together_with is not None:

@@ -171,8 +171,9 @@ class MoreNumberWords:
         """The kind of numbers these are: "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype). numbers.find_kind_of_numbers()
 
         It says NumPy's own name for the kind too (int64, float64, bool: ndarray.dtype). show="biggest and smallest"
-        gives a table of the smallest and biggest number that kind can hold (NumPy np.iinfo for whole numbers,
-        np.finfo for decimal numbers). Nothing changes.
+        gives a table (columns kind_of_numbers, smallest, biggest) of the smallest and biggest number that kind can
+        hold: the limits of the kind, not of these numbers (NumPy np.iinfo for whole numbers, np.finfo for decimal
+        numbers). Nothing changes.
         """
         dtype = self._dtype_without_reading()
         words = {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}.get(
@@ -198,7 +199,7 @@ class MoreNumberWords:
             raise SimplydataError(f"Yes or no values hold only yes and no, so they have no biggest and smallest "
                                   f"number. {self._name}.turn_into_whole_numbers() makes them 1 and 0.")
         print(f"{words[0].upper()}{words[1:]} ({dtype}) go from {smallest:,} to {biggest:,} (NumPy {call}).")
-        return Table(pd.DataFrame({"kind": [words], "smallest": [smallest], "biggest": [biggest]}))
+        return Table(pd.DataFrame({"kind_of_numbers": [words], "smallest": [smallest], "biggest": [biggest]}))
 
     def _dtype_without_reading(self):
         """The dtype, without reading a block kept on disk."""
@@ -211,11 +212,17 @@ class MoreNumberWords:
 
         Round first when they have a part after the point: numbers.round_to().turn_into_whole_numbers(). Decimal numbers with a part after the point stop: it is never guessed which way to round (round_to(),
         round_down(), round_up() or take_whole_part() first). Empty numbers stop too (fill them first: a whole number
-        cannot be empty in NumPy); yes and no become 1 and 0. simplydata's whole numbers are 64-bit (NumPy int64).
+        cannot be empty in NumPy); yes and no become 1 and 0. simplydata's whole numbers are 64-bit (NumPy int64);
+        numbers beyond them stop, never wrapped round.
         Undo with numbers.undo().
         """
         values = np.asarray(self._values)
         name = self._name
+        limit = np.iinfo(np.int64)
+        beyond = (f"Some numbers are beyond the 64-bit whole numbers (from {limit.min:,} to {limit.max:,}), so they "
+                  "stay as they are: NumPy astype(np.int64) would wrap them round to other numbers.")
+        if values.dtype.kind == "u" and values.size and values.max() > limit.max:
+            raise SimplydataError(beyond)
         if values.dtype.kind in "iu":
             print(f"The numbers are whole numbers already ({values.dtype}).")
             return self._change("turn into whole numbers", values.astype(np.int64))
@@ -233,10 +240,8 @@ class MoreNumberWords:
             raise SimplydataError("Some numbers are infinite, which a whole number cannot be. Replace them first:  "
                                   f'{name}.replace_numbers_where({name}.turn_into_yes_or_no(is_="infinite"), '
                                   "with_value=0)")
-        limit = np.iinfo(np.int64)
-        if (floats > limit.max).any() or (floats < limit.min).any():
-            raise SimplydataError(f"Some numbers are beyond the 64-bit whole numbers (from {limit.min:,} to "
-                                  f"{limit.max:,}), so they stay decimal numbers.")
+        if (floats >= 2.0 ** 63).any() or (floats < -(2.0 ** 63)).any():  # 2.0**63 itself is one past int64's max
+            raise SimplydataError(beyond)
         parts = floats != np.trunc(floats)
         if parts.any():
             raise SimplydataError(f"{int(parts.sum())} of the numbers have a part after the point (such as "

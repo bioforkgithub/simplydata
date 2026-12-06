@@ -131,8 +131,9 @@ class SummaryCore:
         w = np.asarray(weights._values if hasattr(weights, "_values") else
                        to_array(weights, "find_average(weights=)", example), dtype=float)
         if w.shape != values.shape:
-            raise SimplydataError(f"weights= needs one weight for each number: {amount(values.size)} here, "
-                                  f"{amount(w.size, 'weight')} given.\nFor example:  {example}")
+            raise SimplydataError(f"weights= needs one weight for each number, in the same shape: "
+                                  f"{amount(values.size)} here in the shape {values.shape}, "
+                                  f"{amount(w.size, 'weight')} given in the shape {w.shape}.\nFor example:  {example}")
         if np.any(w < 0):
             below = int(np.sum(w < 0))
             raise SimplydataError(f"weights= cannot be below 0, but {amount(below, 'weight')} "
@@ -180,7 +181,8 @@ class SummaryCore:
 
 def own_summary(obj, by_running, over=None, in_each=None, show=None):
     """find_summary(by_running=) (NumPy gaps B5, 2026-12-06; J3): your own function on each line of numbers along
-    the directions over= names (in_each= the ones kept), one number per line. NumPy apply_along_axis; over several
+    the directions over= names (in_each= the ones kept), one number per line. NumPy apply_along_axis, which also
+    decides the kind of the answers (whole numbers in, whole numbers out, as NumPy gives); over several
     directions they are moved to the end and joined first (np.moveaxis, reshape), as np.apply_over_axes is used.
     Empty numbers go to the function as they are (NaN), and the sentence says so: it is never guessed which to drop."""
     from .._errors import SimplydataError
@@ -192,7 +194,7 @@ def own_summary(obj, by_running, over=None, in_each=None, show=None):
     if not callable(by_running) or isinstance(by_running, type):
         raise SimplydataError(f"by_running= needs a function you wrote, without brackets, such as:\n"
                               f"def spread(x):\n    return x.max() - x.min()\n{name}.find_summary(by_running=spread)")
-    values = np.asarray(obj._values, dtype=float)
+    values = np.asarray(obj._values)  # the numbers' own kind: NumPy decides the kind of the answers
     label = getattr(by_running, "__name__", "your function")
     advice = (f"find_summary keeps one number for each line. For more numbers, or text, use NumPy directly: "
               f"np.apply_along_axis({label}, axis, {name}.as_numpy())")
@@ -201,17 +203,16 @@ def own_summary(obj, by_running, over=None, in_each=None, show=None):
         got = by_running(line)
         if isinstance(got, (bool, np.bool_)) or isinstance(got, (str, bytes)) or np.ndim(got) != 0:
             raise SimplydataError(f"{label} gave back {type(got).__name__} {got!r:.60}, not one number. {advice}")
-        try:
-            return float(got)
-        except (TypeError, ValueError):
-            raise SimplydataError(f"{label} gave back {got!r:.60}, not a number. {advice}") from None
+        if np.asarray(got).dtype.kind not in "iuf":
+            raise SimplydataError(f"{label} gave back {got!r:.60}, not a number. {advice}")
+        return got
 
     axes = obj._reduce_axes("find_summary", over, in_each) if values.ndim > 1 else (
         None if over is None and in_each is None else obj._reduce_axes("find_summary", over, in_each))
-    empty = int(np.isnan(values).sum())
+    empty = int(np.isnan(values).sum()) if values.dtype.kind == "f" else 0
     said_empty = (f" {amount(empty, 'empty number')} went to the function as they are (NaN)." if empty else "")
     if axes is None or len(axes) == values.ndim:
-        answer = one_number(values.ravel())
+        answer = plain(one_number(values.ravel()))
         print(f"{label} of all {amount(values.size)}: {_say_number(answer)}.{said_empty} "
               f"NumPy: {label}({name}.as_numpy().ravel())")
         return answer

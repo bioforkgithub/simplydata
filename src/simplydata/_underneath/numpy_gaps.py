@@ -333,7 +333,7 @@ ENTRIES = [
             import numpy as np
             import pandas as pd
             info = np.finfo(np.array([2.5, 3.0]).dtype)   # np.iinfo for whole numbers
-            pd.DataFrame({"kind": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)]})
+            pd.DataFrame({"kind_of_numbers": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)]})
         """},
         compare="table", tolerance=0.0,
         also="It also says the smallest step near 1 (finfo eps) and the digits kept (finfo precision). " + SAID,

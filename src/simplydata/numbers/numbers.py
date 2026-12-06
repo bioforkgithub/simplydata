@@ -582,8 +582,12 @@ def _read_npy(file_name, step, ndim):
     another shape stops with the word that reads it (J13: never flattened without a word)."""
     from .block_files import _numbers_only, load_npy
 
+    from ._base import _bad_item
+
     array, name, path = load_npy(file_name, step)
     _numbers_only(array, path.name)
+    if array.dtype.kind == "b":  # the rule for True/False given as a NumPy list: refused, with the same advice
+        raise _bad_item(True, step, _NUMBERS_EXAMPLE if ndim == 1 else _GRID_EXAMPLE)
     if array.ndim != ndim:
         maker = {1: "sdata.number_list", 2: "sdata.number_grid"}
         better = maker.get(array.ndim, "sdata.number_block")

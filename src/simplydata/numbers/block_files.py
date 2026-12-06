@@ -428,12 +428,16 @@ def save_npy(values, file_name, step, name="numbers") -> None:
     array = np.asarray(values)
     if path.suffix.lower() == ".npz":
         key = name if _MAT_NAME.match(str(name)) else "numbers"
-        np.savez_compressed(path, **{key: array})
+        if key in ("file", "allow_pickle"):  # NumPy's own options of savez_compressed: never an array name
+            key = "values"
+        with open(path, "wb") as handle:  # a file handle: NumPy adds no ending, so the file has the name given
+            np.savez_compressed(handle, **{key: array})
         print(f'Saved {array.size} numbers in the shape {tuple(array.shape)} to {path.name} as the array'
               f' "{key}" (NumPy np.savez_compressed); sdata.number_block("{path.name}", values="{key}") '
               "reads it back.")
         return
-    np.save(path, array, allow_pickle=False)
+    with open(path, "wb") as handle:  # a file handle: NumPy adds no ".npy", so "UP.NPY" stays "UP.NPY"
+        np.save(handle, array, allow_pickle=False)
     print(f"Saved {array.size} numbers in the shape {tuple(array.shape)} to {path.name} (NumPy np.save).")
 
 

@@ -5,6 +5,26 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: review of the NumPy gaps branch (2026-12-06)
+
+Tests: tests/test_numpy_gaps.py (test_fix1_... to test_fix9_...), each failing before the fix.
+
+- `.save("x.npz")` of numbers named "allow_pickle" or "file" (NumPy's own options of `np.savez_compressed`) wrote an
+  empty file or stopped with a raw error; the array is now named "values", and the sentence says so.
+- `.save()` with an upper-case ending (`"UP.NPY"`, `"UP.NPZ"`) wrote `UP.NPY.npy`; the file now has exactly the name
+  given.
+- `turn_into_whole_numbers()` stops with advice for decimals from 2**63 up (2.0**63 wrapped to the smallest int64)
+  and for unsigned 64-bit numbers above the int64 maximum (from a .npy file); they are never wrapped round.
+- A .npy block kept on its file with `empty_values=` gives float64 numbers, as when it is read at once, and
+  `find_kind_of_numbers()` and `find_memory_used()` say the same before and after it is read.
+- `find_summary(by_running=)` keeps the numbers' own kind: NumPy `apply_along_axis` decides the kind of the answers
+  (whole numbers in, whole numbers out), and 2**53 + 1 keeps every digit.
+- `count_in_bins(together_with=[other])` (one list in a list) gives the same grid as `together_with=other`.
+- `find_average(weights=)` with weights of another shape says both shapes.
+- `sdata.number_list("yes_no.npy")` and `number_grid()` of a .npy file of True/False stop with the same advice as
+  a NumPy list of True/False does.
+- `block.find_dot_product_with()`: the help says whole numbers follow NumPy and can wrap round past 64 bits.
+
 ### Added: whole numbers written in another base (NumPy gaps, B8, 2026-12-06)
 
 New option value (scored and accepted): `numbers.find_number_fact("written in base", base=2)`. Tests:
@@ -22,7 +42,8 @@ New words (names scored and accepted under the owner's standing approval, J8): `
 `show="biggest and smallest"`. Tests: tests/test_numpy_gaps.py (test_b6_..., test_b7_...).
 
 - `numbers.find_kind_of_numbers()` (numbers, grid, block) says "whole numbers", "decimal numbers" or "yes or no" and
-  NumPy's dtype; `show="biggest and smallest"` gives a table (kind, smallest, biggest) from `np.iinfo` / `np.finfo`.
+  NumPy's dtype; `show="biggest and smallest"` gives a table (kind_of_numbers, smallest, biggest) from `np.iinfo` /
+  `np.finfo`: the limits of the kind, not of the numbers.
   A block kept on its file answers without reading it.
 - `numbers.turn_into_whole_numbers()` is NumPy `astype(np.int64)`; a part after the point stops with the rounding
   words (it is never guessed which way to round), and so do empty or infinite numbers; yes and no become 1 and 0.

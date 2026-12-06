@@ -552,7 +552,9 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         place (it stays); a direction only one has stays. Without over=, every direction both have is totalled (NumPy
         tensordot over all of them). NumPy einsum, with one letter for each direction name (the sentence shows it), as
         np.tensordot(a, b, axes=...) and np.einsum("tdc,dc->t", a, b). Gives a block, numbers when one direction is
-        left, or one number when none is. Empty values stop it. Nothing changes.
+        left, or one number when none is. Empty values stop it. Nothing changes. Whole numbers follow NumPy: their
+        answer stays whole numbers (int64) and can wrap round past 64 bits, as NumPy's does; turn_into_decimal_numbers()
+        first to avoid that.
         """
         example = f'{self._name}.find_dot_product_with(other_block, over="{self._names[-1]}")'
         if other is None:
@@ -1514,17 +1516,32 @@ class FileBlock(NumberBlock):
             print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (xarray load).")
             found = lazy.load()
         markers = object.__getattribute__(self, "_markers")
-        if markers is not None:
+        if markers is not None and self._npy_with_markers(lazy):  # as the .npy file read at once: NumPy where, float64
+            values = np.asarray(found.values)
+            hits = np.isin(values, markers)
+            found = found.copy(data=np.where(hits, np.nan, values.astype(float)))
+            count = int(hits.sum())
+            print(f"{count} value{'' if count == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
+                  f"{'is' if count == 1 else 'are'} now empty (NumPy where).")
+        elif markers is not None:
             hits = int(found.isin(markers).sum())
             found = found.where(~found.isin(markers))
             print(f"{hits} value{'' if hits == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
                   f"{'is' if hits == 1 else 'are'} now empty (xarray where).")
         return np.asarray(found.values)
 
+    def _npy_with_markers(self, lazy):
+        """A .npy file kept on disk with empty_values=: read, its numbers become decimal numbers (float64)."""
+        return (lazy is not None and object.__getattribute__(self, "_markers") is not None
+                and isinstance(lazy.variable._data, np.memmap))
+
     def _lazy_dtype(self):
-        """find_kind_of_numbers on a block kept on disk: the kind from the file, without reading it (NumPy gaps B6)."""
+        """find_kind_of_numbers on a block kept on disk: the kind from the file, without reading it (NumPy gaps B6);
+        float64 for a .npy file with empty_values=, the kind it has once read."""
         lazy = object.__getattribute__(self, "_lazy")
-        return np.dtype(lazy.dtype) if lazy is not None else np.asarray(self._values).dtype
+        if lazy is None:
+            return np.asarray(self._values).dtype
+        return np.dtype(np.float64) if self._npy_with_markers(lazy) else np.dtype(lazy.dtype)
 
     def _lazy_size(self):
         """find_memory_used on a block kept on disk: (how many numbers, bytes each, still in the file) (NumPy gaps
@@ -1533,7 +1550,7 @@ class FileBlock(NumberBlock):
         if lazy is None:
             values = np.asarray(self._values)
             return values.size, values.itemsize, False
-        return int(np.prod(lazy.shape)), np.dtype(lazy.dtype).itemsize, True
+        return int(np.prod(lazy.shape)), self._lazy_dtype().itemsize, True
 
     def _close_file(self):
         """Close the file once the numbers are read: the steps that cut it in the file can no longer be undone
