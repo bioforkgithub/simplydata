@@ -82,8 +82,6 @@ FACTS = {
                        "exact", None),
     "whole log": ("integer_log", "base", "pair", "the whole part of the log to base=, and whether it is exact", None),
     "number of digits": ("num_digits", "base", "number", "how many digits it has in base= (10 by itself)", None),
-    # NumPy gaps B8 (2026-12-06; the value scored and accepted): NumPy base_repr, not SymPy
-    "written in base": ("base_repr", "base", "text", "the number written in base= (2 to 36), as text", None),
     "trailing zero bits": ("trailing", None, "number", "how many 0s end it in binary (the power of 2 in it)", None),
     "continued fraction": ("continued_fraction", None, "numbers", "the terms of its continued fraction (as the "
                            "exact fraction the decimal stands for)", None),
@@ -277,9 +275,11 @@ class NumberTheoryWords:
         if name is None:
             raise SimplydataError('numbers.find_number_fact() needs the name of a fact, such as '
                                   'numbers.find_number_fact("divisors"). Names: ' + ", ".join(f'"{n}"' for n in FACTS))
-        key = _value(FACTS, FACT_SPELLINGS, name, "find_number_fact", "name")
-        if key == "written in base":  # NumPy gaps B8: NumPy's own job, so SymPy is not needed
+        # NumPy gaps B8 (2026-12-06; the value scored and accepted): NumPy's own job (base_repr), so it is not one
+        # of the SymPy FACTS and SymPy is not needed
+        if isinstance(name, str) and " ".join(name.strip().lower().replace("_", " ").split()) == "written in base":
             return self._written_in_base(base, {"other": other, "modulo": modulo, "power": power}, fast)
+        key = _value({**FACTS, "written in base": None}, FACT_SPELLINGS, name, "find_number_fact", "name")
         sp = need_sympy("numbers.find_number_fact()")
         function_name, needs, gives, about, most = FACTS[key]
         if function_name == "partition":  # sympy.functions.combinatorial.numbers (npartitions is deprecated)
