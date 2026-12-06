@@ -63,7 +63,7 @@
 {\fontsize{24}{28}\selectfont\sffamily\bfseries\color{brand} simplydata cheat sheet\par}
 \vspace{0.2em}
 {\sffamily Every command on one set of cards: type the command, read what it does, and see which package does the
-work. 760 commands in 67 cards, version 0.2.0.\par}
+work. 768 commands in 67 cards, version 0.2.0.\par}
 \vspace{0.2em}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
@@ -1550,7 +1550,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \begin{cardtable}
 
-\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}average()}}{The average (mean) of the numbers; empty values are skipped.}{NumPy \code{nanmean()}}
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}average()}\opts{\code{weights=}}}{The average (mean) of the numbers; empty values are skipped.}{NumPy \code{nanmean()}}
 
 \cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}median()}}{The middle number once the numbers are sorted; empty values are skipped.}{NumPy \code{nanmedian()}}
 
@@ -1568,7 +1568,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}most\_\allowbreak{}common()}}{The number that turns up most often (the mode); empty values are skipped.}{NumPy (functions that skip empty values, such as nanmean)}
 
-\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}summary()}\opts{\code{show=}}}{Several measures of the numbers at once, as a table with one row.}{NumPy (functions that skip empty values, such as nanmean)}
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}summary()}\opts{\code{show=}, \code{by\_\allowbreak{}running=}}}{Several measures of the numbers at once, as a table with one row.}{NumPy (functions that skip empty values, such as nanmean)}
 
 \cmd{\code{numbers.\allowbreak{}count\_\allowbreak{}different\_\allowbreak{}values()}}{How many different numbers there are; empty values are not counted.}{NumPy (functions that skip empty values, such as nanmean)}
 
@@ -1740,7 +1740,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \begin{cardtable}
 
-\cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no(is\_\allowbreak{}above=20)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}, \code{is\_\allowbreak{}=}}}{New yes or no values, one for each number: yes where the number passes the test.}{NumPy \code{array()}}
+\cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no(is\_\allowbreak{}above=20)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}, \code{is\_\allowbreak{}=} and 1 more}}{New yes or no values, one for each number: yes where the number passes the test.}{NumPy \code{array()}}
 
 \cmd{\code{numbers.\allowbreak{}keep\_\allowbreak{}numbers\_\allowbreak{}where(deep)}\opts{\code{yes\_\allowbreak{}no=}}}{Keep the numbers where the yes or no values say yes.}{NumPy \code{boolean indexing}}
 
@@ -1750,9 +1750,9 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{numbers.\allowbreak{}count\_\allowbreak{}numbers\_\allowbreak{}that(is\_\allowbreak{}above=25)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{is\_\allowbreak{}empty=}, \code{over=} and 1 more}}{How many numbers pass a test, for all of them or along a direction.}{NumPy \code{count\_\allowbreak{}nonzero()}}
 
-\cmd{\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}any\_\allowbreak{}number(is\_\allowbreak{}above=30)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{over=}}}{Check whether at least one number passes a test: it says so and gives back True or False.}{NumPy \code{bool()}, \code{any()}}
+\cmd{\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}any\_\allowbreak{}number(is\_\allowbreak{}above=30)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{over=}, \code{is\_\allowbreak{}=}}}{Check whether at least one number passes a test: it says so and gives back True or False.}{NumPy \code{bool()}, \code{any()}}
 
-\cmd{\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}all\_\allowbreak{}numbers(is\_\allowbreak{}at\_\allowbreak{}least=0)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{over=}}}{Check whether every number passes a test: it says so and gives back True or False.}{NumPy \code{bool()}, \code{all()}, \code{isnan()}}
+\cmd{\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}all\_\allowbreak{}numbers(is\_\allowbreak{}at\_\allowbreak{}least=0)}\opts{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}at\_\allowbreak{}least=}, \code{is\_\allowbreak{}at\_\allowbreak{}most=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}not\_\allowbreak{}equal\_\allowbreak{}to=}, \code{is\_\allowbreak{}between=}, \code{is\_\allowbreak{}one\_\allowbreak{}of=}, \code{over=}, \code{is\_\allowbreak{}=}}}{Check whether every number passes a test: it says so and gives back True or False.}{NumPy \code{bool()}, \code{all()}, \code{isnan()}}
 
 \cmd{\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as(other,\allowbreak{} within=0.\allowbreak{}001)}\opts{\code{other=}, \code{within=}}}{Check whether these numbers and others are the same: it says so and gives back True or False.}{NumPy \code{bool()}, \code{allclose()}}
 
@@ -1771,6 +1771,16 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \cmd{\code{numbers.\allowbreak{}round\_\allowbreak{}up()}}{Round every number up to a whole number: 2.1 becomes 3, -2.7 becomes -2 (NumPy ceil).}{NumPy \code{ceil()}}
 
 \cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}whole\_\allowbreak{}part()}}{Keep the whole part of every number, dropping the decimals: 2.7 becomes 2 and -2.7 becomes -2 (NumPy trunc).}{NumPy \code{trunc()}}
+
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}kind\_\allowbreak{}of\_\allowbreak{}numbers()}\opts{\code{show=}}}{The kind of numbers these are: \code{\textquotedbl{}whole numbers\textquotedbl{}}, \code{\textquotedbl{}decimal numbers\textquotedbl{}} or \code{\textquotedbl{}yes or no\textquotedbl{}} (NumPy dtype).}{NumPy \code{array()}}
+
+\cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}whole\_\allowbreak{}numbers()}}{Make the numbers whole numbers, as NumPy \code{astype(np.\allowbreak{}int64)}.}{NumPy \code{array().\allowbreak{}astype()}}
+
+\cmd{\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}decimal\_\allowbreak{}numbers()}}{Make the numbers decimal numbers, as NumPy \code{astype(np.\allowbreak{}float64)}.}{NumPy \code{array().\allowbreak{}astype()}}
+
+\cmd{\code{numbers.\allowbreak{}find\_\allowbreak{}memory\_\allowbreak{}used()}}{How much of the computer's memory the numbers take, in bytes (NumPy nbytes).}{NumPy \code{zeros()}}
+
+\cmd{\code{table.\allowbreak{}find\_\allowbreak{}memory\_\allowbreak{}used()}}{How much of the computer's memory the table takes, in bytes.}{Each library counts the memory its own way, and the sentence says which counted: a pandas table gives pandas \code{df.\allowbreak{}memory\_\allowbreak{}usage(deep=True)}.sum() (the text in the cells and the row labels too), a Polars table Polars \code{df.\allowbreak{}estimated\_\allowbreak{}size()}. The two counts differ by design, so one library answer cannot stand for both engines here; the reliability study compares each with its own library on real data.}
 
 \cmd{\code{numbers.\allowbreak{}take\_\allowbreak{}sin(full\_\allowbreak{}turn=360)}\opts{\code{full\_\allowbreak{}turn=}}}{The sine of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.}{NumPy \code{sin()}, \code{deg2rad()}}
 
@@ -1864,6 +1874,12 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \cmd{\code{sdata.\allowbreak{}show\_\allowbreak{}stretching\_\allowbreak{}notes()}}{Print the notes that say which numbers were used again when blocks are combined (the default).}{simplydata's own: the sentences that say which numbers were used again are printed (the default).}
 
+\cmd{\code{block.\allowbreak{}find\_\allowbreak{}dot\_\allowbreak{}product\_\allowbreak{}with(weights,\allowbreak{} over=[\textquotedbl{}row\textquotedbl{},\allowbreak{} \textquotedbl{}column\textquotedbl{}])}\opts{\code{other=}, \code{over=}}}{Multiply two blocks where their directions match by name, and total over the directions named in \code{over=}.}{NumPy \code{arange().\allowbreak{}reshape()}, \code{einsum()}}
+
+\cmd{\code{grid.\allowbreak{}find\_\allowbreak{}summary(by\_\allowbreak{}running=spread,\allowbreak{} in\_\allowbreak{}each=\textquotedbl{}row\textquotedbl{})}\opts{\code{by\_\allowbreak{}running=}, \code{in\_\allowbreak{}each=}, \code{over=}, \code{show=}}}{Your own summary of each row or column: a function you wrote gives one number for each.}{NumPy (\code{apply\_\allowbreak{}along\_\allowbreak{}axis})}
+
+\cmd{\code{block.\allowbreak{}find\_\allowbreak{}summary(by\_\allowbreak{}running=spread,\allowbreak{} over=\textquotedbl{}hour\textquotedbl{})}\opts{\code{by\_\allowbreak{}running=}, \code{over=}, \code{in\_\allowbreak{}each=}, \code{show=}}}{Your own summary along named directions: a function you wrote gives one number for each line.}{NumPy (\code{apply\_\allowbreak{}along\_\allowbreak{}axis}; moveaxis and reshape first over several directions)}
+
 \end{cardtable}
 
 \card{Blocks: files}{62}
@@ -1922,7 +1938,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 
 \begin{cardtable}
 
-\cmd{\code{numbers.\allowbreak{}convolve\_\allowbreak{}with([1,\allowbreak{} 2,\allowbreak{} 1])}\opts{\code{other}, \code{keep=}}}{Convolve the numbers with other numbers: each result is a sum of products as one list slides along.}{SciPy \code{convolve()}}
+\cmd{\code{numbers.\allowbreak{}convolve\_\allowbreak{}with([1,\allowbreak{} 2,\allowbreak{} 1])}\opts{\code{other}, \code{keep=}, \code{flip=}}}{Convolve the numbers with other numbers: each result is a sum of products as one list slides along.}{SciPy \code{convolve()}}
 
 \cmd{\code{numbers.\allowbreak{}deconvolve\_\allowbreak{}by([1,\allowbreak{} 2,\allowbreak{} 3])}\opts{\code{other}}}{Undo a convolution: the numbers divided by other numbers (polynomial division).}{SciPy \code{deconvolve()}}
 
