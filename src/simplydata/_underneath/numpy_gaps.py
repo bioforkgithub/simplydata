@@ -143,7 +143,7 @@ ENTRIES = [
             import os, tempfile
             import numpy as np
             path = os.path.join(tempfile.mkdtemp(), "readings.npy")
-            # save("readings.npy"), then read it back with number_list
+            # .save("readings.npy"), then read it back with number_list
             np.save(path, np.array([3.5, 5, np.nan, 8]))
             np.load(path, allow_pickle=False)   # (1)
         """},
@@ -165,7 +165,7 @@ ENTRIES = [
             import os, tempfile
             import numpy as np
             path = os.path.join(tempfile.mkdtemp(), "plate.npz")
-            # save("plate.npz"), then read it back with number_block("plate.npz", values="values")
+            # .save("plate.npz"), then read it back with number_block("plate.npz", values="values")
             np.savez_compressed(path, values=np.arange(24.0).reshape(2, 3, 4))   # (1)
             np.load(path, allow_pickle=False)["values"]
         """},
