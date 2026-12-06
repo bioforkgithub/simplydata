@@ -525,6 +525,86 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     # ------------------------------------------------------------------ stretching (P04, B2-B6)
     @friendly
+    def find_summary(self, by_running=None, over=None, in_each=None, show=None):
+        """Your own summary along named directions: a function you wrote gives one number for each line.
+
+        def spread(x): return x.max() - x.min()
+        block.find_summary(by_running=spread, over="hour")
+        The numbers' word with the block's over= (the directions that go) or in_each= (the ones kept), as
+        block.find_average(over=) (NumPy gaps B5): the function gets each line as a NumPy array (empty numbers as
+        they are, NaN) and gives back one number (NumPy apply_along_axis; over several directions they are joined
+        first, as np.apply_over_axes is used). For the usual measures: block.get_all_numbers().find_summary().
+        """
+        from .summaries import own_summary
+
+        if by_running is None:
+            raise SimplydataError(f"block.find_summary() needs by_running=, a function you wrote. For the usual "
+                                  f"measures of every number:  {self._name}.get_all_numbers().find_summary()")
+        return own_summary(self, by_running, over, in_each, show)
+
+    @friendly
+    def find_dot_product_with(self, other=None, over=None):
+        """Multiply two blocks where their directions match by name, and total over the directions named in over=.
+
+        block.find_dot_product_with(weights, over=["row", "column"])
+        The numbers' word with the blocks' over= (NumPy gaps B4, 2026-12-06): a direction both blocks have and over=
+        names is multiplied and totalled (it goes); a direction both have that over= leaves out is multiplied place by
+        place (it stays); a direction only one has stays. Without over=, every direction both have is totalled (NumPy
+        tensordot over all of them). NumPy einsum, with one letter for each direction name (the sentence shows it), as
+        np.tensordot(a, b, axes=...) and np.einsum("tdc,dc->t", a, b). Gives a block, numbers when one direction is
+        left, or one number when none is. Empty values stop it. Nothing changes. Whole numbers follow NumPy: their
+        answer stays whole numbers (int64) and can wrap round past 64 bits, as NumPy's does; turn_into_decimal_numbers()
+        first to avoid that.
+        """
+        example = f'{self._name}.find_dot_product_with(other_block, over="{self._names[-1]}")'
+        if other is None:
+            raise SimplydataError(f"find_dot_product_with() needs the other block.\nFor example:  {example}")
+        b, b_names, _ = self._other_parts(other, "find_dot_product_with")
+        a, names = self._values, list(self._names)
+        b = np.asarray(b)
+        b_names = list(b_names)
+        shared = [n for n in names if n in b_names]
+        if not shared:
+            raise SimplydataError(f"The blocks share no direction by name (this one: {', '.join(names)}; the other: "
+                                  f"{', '.join(b_names)}), so nothing is multiplied together. Name the directions to "
+                                  f"match:  other = sdata.number_block(numbers, directions_named=[...])")
+        totalled = shared if over is None else [names[i] for i in self._axes("find_dot_product_with", over)]
+        for name in totalled:
+            if name not in b_names:
+                raise SimplydataError(f'The other block has no direction "{name}", so it cannot be totalled over. '
+                                      f"The directions both have: {', '.join(shared)}.\nFor example:  {example}")
+        sizes_b = dict(zip(b_names, b.shape))
+        for name in shared:
+            if a.shape[names.index(name)] != sizes_b[name]:
+                raise SimplydataError(f'"{name}" has {a.shape[names.index(name)]} in this block and {sizes_b[name]} in '
+                                      "the other, so they do not line up. See how they line up:  "
+                                      f"{self._name}.show_how_it_lines_up_with(other)")
+        if np.isnan(np.asarray(a, dtype=float)).any() or np.isnan(np.asarray(b, dtype=float)).any():
+            raise SimplydataError("find_dot_product_with() needs no empty values; fill or remove them first "
+                                  f"({self._name}.fill_empty_numbers(with_value=0)).")
+        letters = {}
+        for name in names + [n for n in b_names if n not in names]:
+            letters[name] = "abcdefghijklmnopqrstuvwxyz"[len(letters)]
+        kept = [n for n in names if n not in totalled] + [n for n in b_names if n not in names]
+        plan = (f"{''.join(letters[n] for n in names)},{''.join(letters[n] for n in b_names)}->"
+                f"{''.join(letters[n] for n in kept)}")
+        found = np.einsum(plan, a, b)
+        print(f"Multiplied where the directions match and totalled over {', '.join(totalled)}"
+              + (f"; {', '.join(kept)} remain" if kept else "") + f'. NumPy einsum("{plan}", block, other)')
+        if not kept:
+            return plain(found)
+        if len(kept) == 1:
+            from .numbers import Numbers
+
+            return Numbers(np.asarray(found))
+        labels = {n: v for n, v in self._labels.items() if n in kept}
+        if hasattr(other, "_labels"):
+            labels.update({n: v for n, v in other._labels.items() if n in kept and n not in labels})
+        named_by = dict(zip(names, self._named))
+        named_by.update({n: True for n in b_names if n not in named_by})
+        return NumberBlock(np.asarray(found), kept, [named_by.get(n, True) for n in kept], labels)
+
+    @friendly
     def show_how_it_lines_up_with(self, other=None):
         """Show how this block and another line up before combining them; nothing changes. block.show_how_it_lines_up_with(other)
 
@@ -680,7 +760,9 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         block.change_shape_to(8, "rest") makes 8 rows and as many columns as the numbers fill. one_row_per="image"
         keeps one row for each hour (the first direction) and puts the rest of its numbers in that row, as
-        scikit-learn needs. fill="repeat" fills a new shape of any size by repeating the numbers (NumPy resize).
+        scikit-learn needs. fill="repeat" fills a new shape of any size by repeating the numbers (NumPy resize);
+        a number for fill= fills it with that number after the numbers run out, and cuts the numbers when the shape is
+        smaller (fill=0 is NumPy ndarray.resize: the numbers row by row, then zeros).
         only_show_new_shape=True only says what the shape would be.
         """
         example = f'{self._name}.change_shape_to(8, "rest")'
@@ -712,16 +794,28 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             target = tuple(target)
             call = f"block.reshape{target}" if len(target) > 1 else f"block.reshape({target[0]})"
         if fill is not None:
-            if fill != "repeat":
-                raise choice_error("change_shape_to", "fill", fill, ["repeat"])
+            with_number = is_number(fill)
+            if not with_number and fill != "repeat":
+                raise SimplydataError(f'fill= takes "repeat" (repeat the numbers) or a number to fill with, such as '
+                                      f"fill=0 (you gave {fill!r}).\nFor example:  {self._name}.change_shape_to(4, 2, "
+                                      f"fill=0)")
             if -1 in target:
-                raise SimplydataError('fill="repeat" needs every size; "rest" cannot be worked out.')
-            new_shape = np.resize(self._stand_in(), target).shape
-            call = f"np.resize(block, {numpy_shape(target)})"
+                raise SimplydataError(f'fill={fill!r} needs every size; "rest" cannot be worked out.')
+            new_shape = tuple(int(n) for n in target)
+            call = (f"np.pad(block.ravel(), (0, more), constant_values={say(fill)}).reshape({numpy_shape(target)}) (as "
+                    f"block.resize({numpy_shape(target)}) for fill=0)" if with_number
+                    else f"np.resize(block, {numpy_shape(target)})")
             if only_show_new_shape:
                 self._preview(new_shape, default_names(len(new_shape)), call)
                 return self
-            new = np.resize(a, target)
+            if with_number:  # NumPy gaps B2 (2026-12-06): ndarray.resize pads with zeros
+                flat, wanted = a.ravel(), int(np.prod(target))
+                kind = np.result_type(a, np.asarray(fill))
+                flat = flat[:wanted] if wanted <= flat.size else np.pad(
+                    flat.astype(kind), (0, wanted - flat.size), constant_values=fill)
+                new = flat.astype(kind).reshape(target)
+            else:
+                new = np.resize(a, target)
         else:
             try:
                 new_shape = np.reshape(self._stand_in(), target).shape
@@ -1301,8 +1395,16 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         .csv, .xlsx, .parquet and the other table types write the block's long table (turn_into_table()).
         .mat writes a MATLAB file (compressed) with one variable, named as in the file the block came from (or
         "values"); SciPy io.savemat. MATLAB arrays have no direction names or labels, so those are not kept.
+        .npy writes NumPy's own file (np.save) and .npz a compressed one (np.savez_compressed), the numbers only.
         """
-        from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, is_file_name, save_block, save_mat
+        from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, NPY_ENDINGS, is_file_name, save_block, save_mat, save_npy
+
+        if is_file_name(file_name) and str(file_name).lower().endswith(NPY_ENDINGS):
+            if time_step is not None or bits != 32:
+                raise SimplydataError("time_step= and bits= go with a .wav file, not a .npy or .npz file.")
+            save_npy(self._values, file_name, f"{self._name}.save()",
+                     (getattr(self, "_about", None) or {}).get("name") or "values")
+            return self
 
         if is_file_name(file_name) and str(file_name).lower().endswith(NETCDF_ENDINGS + MAT_ENDINGS):
             if time_step is not None or bits != 32:
@@ -1406,15 +1508,50 @@ class FileBlock(NumberBlock):
 
     # the numbers: read from the file the first time a word needs them
     def _read(self, lazy):
-        print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (xarray load).")
-        found = lazy.load()
+        if self._source.suffix.lower() == ".npy":  # a .npy file kept on disk (NumPy gaps B3): a copy, so the
+            print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (NumPy memory map, "
+                  "copied).")  # file itself is never written
+            found = lazy.copy(data=np.array(lazy.values))
+        else:
+            print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (xarray load).")
+            found = lazy.load()
         markers = object.__getattribute__(self, "_markers")
-        if markers is not None:
+        if markers is not None and self._npy_with_markers(lazy):  # as the .npy file read at once: NumPy where, float64
+            values = np.asarray(found.values)
+            hits = np.isin(values, markers)
+            found = found.copy(data=np.where(hits, np.nan, values.astype(float)))
+            count = int(hits.sum())
+            print(f"{count} value{'' if count == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
+                  f"{'is' if count == 1 else 'are'} now empty (NumPy where).")
+        elif markers is not None:
             hits = int(found.isin(markers).sum())
             found = found.where(~found.isin(markers))
             print(f"{hits} value{'' if hits == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
                   f"{'is' if hits == 1 else 'are'} now empty (xarray where).")
         return np.asarray(found.values)
+
+    def _npy_with_markers(self, lazy):
+        """A .npy file kept on disk with empty_values=: read, its numbers become decimal numbers (float64)."""
+        source = object.__getattribute__(self, "_source")  # the file's own ending, not how xarray wraps the map
+        return (lazy is not None and object.__getattribute__(self, "_markers") is not None
+                and source is not None and source.suffix.lower() == ".npy")
+
+    def _lazy_dtype(self):
+        """find_kind_of_numbers on a block kept on disk: the kind from the file, without reading it (NumPy gaps B6);
+        float64 for a .npy file with empty_values=, the kind it has once read."""
+        lazy = object.__getattribute__(self, "_lazy")
+        if lazy is None:
+            return np.asarray(self._values).dtype
+        return np.dtype(np.float64) if self._npy_with_markers(lazy) else np.dtype(lazy.dtype)
+
+    def _lazy_size(self):
+        """find_memory_used on a block kept on disk: (how many numbers, bytes each, still in the file) (NumPy gaps
+        B7)."""
+        lazy = object.__getattribute__(self, "_lazy")
+        if lazy is None:
+            values = np.asarray(self._values)
+            return values.size, values.itemsize, False
+        return int(np.prod(lazy.shape)), self._lazy_dtype().itemsize, True
 
     def _close_file(self):
         """Close the file once the numbers are read: the steps that cut it in the file can no longer be undone
@@ -1695,10 +1832,37 @@ number_block.__doc__ = """Make a block of numbers with any number of directions 
     sdata.number_block("experiment.mat", values="signals")    one variable of a MATLAB file (SciPy io.loadmat; the
         variables are listed when there are several and values= is left out; values=["a", "b"] stacks two of the
         same shape as a new direction "variable"). block.save("out.mat") writes one back (io.savemat).
+    sdata.number_block("plate.npy")                            a NumPy file (np.load, never Python objects); a .npz file:
+        sdata.number_block("plates.npz", values="a") (one array of it); keep_on_disk=True maps a .npy file and reads
+        it only when a word needs the numbers (np.load(mmap_mode="r")). block.save("plate.npz") writes one
+        (np.savez_compressed).
+    sdata.number_block(tensor)                                 a PyTorch, JAX or CuPy tensor in the computer's memory
+        (NumPy np.from_dlpack, then a copy: the tensor never changes)
     with_labels={"time": dates} gives directions labels (block.add_labels_to does it later).
     Without names the directions are called row and column (the last two), page, book, then direction a, b ...
     filled_with=None makes every number empty.
     """
+
+
+def _is_dlpack_tensor(source) -> bool:
+    """A tensor of PyTorch, JAX, CuPy ... that hands its numbers over by DLPack (NumPy gaps B3, 2026-12-06)."""
+    return hasattr(source, "__dlpack__") and not isinstance(source, (np.ndarray, BaseNumbers, list, tuple))
+
+
+def _from_dlpack(source):
+    """NumPy np.from_dlpack, then a copy, so the tensor itself never changes; a tensor on a graphics card stops with
+    the line that moves it to the computer's memory first."""
+    try:
+        found = np.from_dlpack(source)
+    except (RuntimeError, BufferError, TypeError, ValueError) as error:
+        raise SimplydataError("sdata.number_block() reads a tensor in the computer's memory (its CPU). This one is "
+                              f"elsewhere, such as on a graphics card ({str(error).splitlines()[0][:120]}). Move it to "
+                              "the computer's memory first:  sdata.number_block(tensor.cpu())") from None
+    if found.dtype.kind not in "biuf":
+        raise SimplydataError(f"The tensor holds {found.dtype} values; simplydata blocks hold real numbers.")
+    print(f"Read a tensor of shape {tuple(found.shape)} ({found.dtype}) by DLPack (NumPy np.from_dlpack), and copied "
+          "it: the tensor itself does not change.")
+    return np.array(found)
 
 
 def _number_block(source=None, of_shape=None, filled_with=0, like=None, directions_named=None,
@@ -1746,6 +1910,8 @@ def _number_block(source=None, of_shape=None, filled_with=0, like=None, directio
         elif _is_block(source):
             arr, names, named, labels = (source._values.copy(), list(source._names), list(source._named),
                                          dict(source._labels))
+        elif _is_dlpack_tensor(source):
+            arr = _from_dlpack(source)
         else:
             raw = np.asarray(source._values if isinstance(source, BaseNumbers) else source)                 if not isinstance(source, (list, tuple)) else None
             if raw is not None and raw.dtype.kind == "b":

@@ -4946,6 +4946,72 @@ BASIS["sdata.number_block keep_on_disk="] = _b(
     "Reading at once is what a beginner expects (every word works at once); xarray's lazy opening is kept for big files "
     "without needing dask.", (), "P5", "Several files (a pattern) are read at once; keep_on_disk= takes one file.",
     "starting value")
+# ---- NumPy gaps (2026-12-06, under the owner's standing approval): options a sibling has, NumPy's own files
+BASIS["nums.find_average weights="] = _b(
+    "Each number counts as much as its weight (NumPy np.average(x, weights=w)); a number or a weight that is empty "
+    "is left out, and the sentence says how many.",
+    "Leave out weights= for the plain average; table.find_average_of(weights=) for weights in a column.",
+    "The same meaning as table.find_average_of(weights=) (R weighted.mean()), so a list and a column give one answer; "
+    "leaving out the empty ones is what find_average does with them, said out loud rather than guessed.", (), "P3",
+    "A weight below 0, weights that add up to 0, or a different number of weights stop with advice.", "convention")
+BASIS["nums.turn_into_yes_or_no within="] = _b(
+    "Yes where the difference is at most within= (NumPy np.isclose with rtol=0 and atol=within); an empty number "
+    "is no.",
+    "Leave out within= for exact equality; numbers.check_if_same_as(other, within=) for one answer for all.",
+    "The same rule as check_if_same_as(within=) (np.allclose(rtol=0)): one difference you choose, with no hidden "
+    "relative part, so the answer does not change with the size of the numbers.", (), "P5",
+    "within= goes with is_equal_to= alone; it needs a number from 0 up.", "convention")
+BASIS["nums.check_if_all_numbers is_="] = _b(
+    "With is_= every number is tested, the empty ones too (an empty number is not finite), as np.asarray_chkfinite "
+    "checks.",
+    "The other conditions (is_above= ...) skip empty numbers, as before; numbers.count_empty_numbers() counts them.",
+    "Asking whether all numbers are finite is asking about the empty ones too, so they cannot be skipped.", (), "P5",
+    "is_= goes alone, without the other conditions.", "starting value")
+BASIS['nums.save ".npy"'] = _b(
+    "NumPy files are read with allow_pickle=False: a file that holds Python objects is refused.",
+    "Save numbers only (numbers.save(\"x.npy\")); other files: .csv, .parquet, .xlsx.",
+    "Reading a pickled array can run code, which is unsafe for sensitive data; NumPy itself made allow_pickle=False "
+    "its default for that reason.", (), "P4",
+    "A file of another shape stops with the word that reads it (number_list, number_grid or number_block). Web "
+    "addresses are refused.", "convention")
+BASIS['block.save ".npz"'] = _b(
+    "A .npz file is written compressed (np.savez_compressed) with one array, named as in the file the block came "
+    "from (or \"values\").",
+    ".npy writes the one array without the archive (np.save).",
+    "Compression loses nothing, and np.load reads compressed and plain .npz files the same way (J6).", (), "P5",
+    "Web addresses are refused: simplydata writes only the file you name.", "convention")
+BASIS["sdata.number_block keep_on_disk= (a .npy file)"] = _b(
+    "Off: the numbers are read at once. keep_on_disk=True maps the .npy file read-only (np.load(mmap_mode=\"r\")) "
+    "and copies the numbers the first time a word needs them.",
+    "keep_on_disk=True for a file bigger than memory.",
+    "As for a netCDF file kept on disk: reading at once is what a beginner expects; mapping read-only means the file "
+    "itself is never written.", (), "P5", "A .npz file is read whole, one array at a time (values=).",
+    "starting value")
+BASIS["block.find_dot_product_with"] = _b(
+    "Directions are matched by name; without over=, every direction both blocks have is totalled (NumPy tensordot "
+    "over all of them, through einsum with one letter for each name).",
+    "over= names the directions to total; a direction both have that over= leaves out is multiplied place by place.",
+    "Matching by name cannot mix up two directions of the same size, which matching by position can; the sentence "
+    "shows the einsum letters, so the NumPy call is visible.", (), "P5",
+    "Directions of different sizes stop with block.show_how_it_lines_up_with(other) as the advice; empty values stop.",
+    "starting value")
+BASIS["block.find_summary by_running="] = _b(
+    "One number for each line along the directions over= names (NumPy apply_along_axis); empty numbers go to your "
+    "function as they are (NaN).",
+    "in_each= names the directions kept instead; numbers.find_summary(by_running=) gives one number.",
+    "Which empty numbers to drop is the function's business, so none are dropped without being asked, and the "
+    "sentence says how many there were (J3).", (), "P5",
+    "A function giving several numbers or text stops with the advice to use np.apply_along_axis on as_numpy().",
+    "starting value")
+BASIS["nums.turn_into_whole_numbers"] = _b(
+    "64-bit whole numbers (NumPy int64); a part after the point, an empty or an infinite number stops with the word "
+    "that deals with it first.",
+    "numbers.round_to(), round_down(), round_up() or take_whole_part() first; "
+    "replace_each_number_that(is_empty=True, with_value=0) for the empty ones.",
+    "Which way to round is a choice only you can make: NumPy astype cuts the part after the point off without a word, "
+    "an error passing silently (refuse to guess). Smaller whole numbers (int8 ... int32) wrap round on overflow "
+    "(127 + 1 = -128), so simplydata keeps 64 bits (J7).", (), "P4",
+    "Numbers beyond the 64-bit range stay decimal numbers, with a sentence.", "starting value")
 BASIS["block.find_values_at"] = _b(
     "Straight lines between the neighbouring labels (test_method=\"linear\"), along each direction named; places "
     "outside the labels are empty.",
