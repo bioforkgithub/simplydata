@@ -5,6 +5,160 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: review of the NumPy gaps branch (2026-12-06)
+
+Tests: tests/test_numpy_gaps.py (test_fix1_... to test_fix9_...), each failing before the fix.
+
+- `.save("x.npz")` of numbers named "allow_pickle" or "file" (NumPy's own options of `np.savez_compressed`) wrote an
+  empty file or stopped with a raw error; the array is now named "values", and the sentence says so.
+- `.save()` with an upper-case ending (`"UP.NPY"`, `"UP.NPZ"`) wrote `UP.NPY.npy`; the file now has exactly the name
+  given.
+- `turn_into_whole_numbers()` stops with advice for decimals from 2**63 up (2.0**63 wrapped to the smallest int64)
+  and for unsigned 64-bit numbers above the int64 maximum (from a .npy file); they are never wrapped round.
+- A .npy block kept on its file with `empty_values=` gives float64 numbers, as when it is read at once, and
+  `find_kind_of_numbers()` and `find_memory_used()` say the same before and after it is read.
+- `find_summary(by_running=)` keeps the numbers' own kind: NumPy `apply_along_axis` decides the kind of the answers
+  (whole numbers in, whole numbers out), and 2**53 + 1 keeps every digit.
+- `count_in_bins(together_with=[other])` (one list in a list) gives the same grid as `together_with=other`.
+- `find_average(weights=)` with weights of another shape says both shapes.
+- `sdata.number_list("yes_no.npy")` and `number_grid()` of a .npy file of True/False stop with the same advice as
+  a NumPy list of True/False does.
+- `block.find_dot_product_with()`: the help says whole numbers follow NumPy and can wrap round past 64 bits.
+
+### Added: whole numbers written in another base (NumPy gaps, B8, 2026-12-06)
+
+New option value (scored and accepted): `numbers.find_number_fact("written in base", base=2)`. Tests:
+tests/test_numpy_gaps.py (test_b8_...).
+
+- Each whole number written as text in base= 2 to 36 (NumPy `np.base_repr`; base=2 is `np.binary_repr` without
+  `width=`, whose fixed-width two's complement stays with NumPy). A table: number, answer. SymPy is not needed for
+  this fact. Decimals stop ("whole numbers only", as `work_on_bits`); a base outside 2 to 36 stops.
+- Help: `np.base_repr` and `np.binary_repr` name it (they left their LEAVE list, J10).
+
+### Added: kinds of numbers and the memory they take (NumPy gaps, B6 and B7, 2026-12-06)
+
+New words (names scored and accepted under the owner's standing approval, J8): `find_kind_of_numbers`,
+`turn_into_whole_numbers`, `turn_into_decimal_numbers`, `find_memory_used`, and the option value
+`show="biggest and smallest"`. Tests: tests/test_numpy_gaps.py (test_b6_..., test_b7_...).
+
+- `numbers.find_kind_of_numbers()` (numbers, grid, block) says "whole numbers", "decimal numbers" or "yes or no" and
+  NumPy's dtype; `show="biggest and smallest"` gives a table (kind_of_numbers, smallest, biggest) from `np.iinfo` /
+  `np.finfo`: the limits of the kind, not of the numbers.
+  A block kept on its file answers without reading it.
+- `numbers.turn_into_whole_numbers()` is NumPy `astype(np.int64)`; a part after the point stops with the rounding
+  words (it is never guessed which way to round), and so do empty or infinite numbers; yes and no become 1 and 0.
+  `turn_into_decimal_numbers()` is `astype(np.float64)`. Both give the same object back (undo works). No `bits=`
+  option (J7: small whole numbers wrap round on overflow).
+- `numbers.find_memory_used()` (numbers, grid, block) gives the bytes (NumPy `nbytes`) and says the bytes for each
+  number (`itemsize`); a block kept on disk is not read. `table.find_memory_used()` (J11) gives each engine's own
+  count (pandas `memory_usage(deep=True).sum()`, Polars `estimated_size()`), and the sentence says which counted.
+- Help: `ndarray.astype` / `np.astype`, `ndarray.dtype`, `np.int_` / `int64` / `intp` / `longlong`, `np.float64` /
+  `double`, `np.finfo` / `iinfo`, `ndarray.nbytes` / `itemsize`, pandas `memory_usage` and Polars `estimated_size`
+  name these words. Left the 2026-11-28 LEAVE lists (J10): np.astype, np.int_, ndarray.dtype, ndarray.itemsize,
+  ndarray.nbytes, table memory_usage and estimated_size.
+
+### Added: your own summary along directions (NumPy gaps, B5, 2026-12-06)
+
+No new name (J2): the numbers' word `find_summary`, on grids and blocks, with the table's `by_running=` ("runs a
+function you wrote") and the objects' own `in_each=` / `over=`. Tests: tests/test_numpy_gaps.py (test_b5_...).
+
+- `block.find_summary(by_running=spread, over="hour")` runs your function on each line of numbers along "hour" (a
+  NumPy array) and keeps one number for each (NumPy `np.apply_along_axis`); over several directions they are joined
+  first (`np.moveaxis`, reshape), as `np.apply_over_axes` is used. `grid.find_summary(by_running=spread,
+  in_each="row")` for grids; `numbers.find_summary(by_running=spread)` gives one number.
+- J3: one number for each line; a function that gives several numbers or text stops with the advice to use
+  `np.apply_along_axis` on `as_numpy()`. Empty numbers go to the function as they are (NaN), and the sentence says
+  so. `show=` and `by_running=` go one at a time.
+- Help: `np.apply_along_axis` and `np.apply_over_axes` name it (no longer a hand-over).
+
+### Added: blocks multiply and total over named directions (NumPy gaps, B4, 2026-12-06)
+
+No new name (J2): the numbers' word `find_dot_product_with`, on blocks, with the blocks' `over=`. Tests:
+tests/test_numpy_gaps.py (test_b4_...).
+
+- `block.find_dot_product_with(other_block, over="depth")` multiplies where the two blocks' directions match by name
+  and totals over the directions `over=` names; a direction both have that `over=` leaves out is multiplied place by
+  place and kept; without `over=`, every direction both have is totalled. NumPy `np.einsum` with one letter for each
+  direction name (the sentence shows the letters), as `np.tensordot(a, b, axes=...)`. Directions of different sizes
+  stop with `block.show_how_it_lines_up_with(other)` as the advice.
+- Help: `np.einsum`, `np.tensordot` and `np.linalg.tensordot` name it (np.einsum is no longer a hand-over).
+
+### Added: NumPy's own files and tensors (NumPy gaps, B3, 2026-12-06)
+
+No new name: the file types follow the end of the file name, as before; keep_on_disk= and values= keep their meaning.
+Tests: tests/test_numpy_gaps.py (test_b3_...); underneath entries and real-data cases as for B2.
+
+- `sdata.number_list("readings.npy")`, `sdata.number_grid("grid.npy")`, `sdata.number_block("plate.npy")` and
+  `sdata.number_block("plates.npz", values="a")` read NumPy's own files (NumPy `np.load(allow_pickle=False)`: a file of
+  Python objects is refused, as reading it could run code). A file of another shape stops with the word that reads
+  it (J13: `sdata.number_list` of a grid names `sdata.number_grid`; never flattened).
+- `numbers.save("x.npy")`, `grid.save`, `block.save("x.npz")` write them (`np.save`; `.npz` compressed with
+  `np.savez_compressed`, J6). Only the file named is written.
+- `sdata.number_block("big.npy", keep_on_disk=True)` maps the file and reads it only when a word needs the numbers
+  (`np.load(mmap_mode="r")`, NumPy's memory map; the file is never written). Needs simplydata[xarray], as for netCDF.
+- `sdata.number_block(tensor)` takes a PyTorch, JAX or CuPy tensor in the computer's memory (`np.from_dlpack`, then a
+  copy); one on a graphics card stops with `tensor.cpu()` as the advice.
+- Help: `np.load`, `np.save`, `np.savez`, `np.savez_compressed`, `np.memmap` (left its LEAVE list) and
+  `np.from_dlpack` name these. B1 follow-up: `np.timedelta64` names `turn_into_lengths_of_time("seconds",
+  counted_in="seconds")`, `ndarray.choose` and `ndarray.tolist` keep the phrases two earlier pointer tests ask for.
+
+### Added: options a sibling word already has (NumPy gaps, B2, 2026-12-06)
+
+No new name: each option has the name and meaning it already has on a sibling word. Tests:
+tests/test_numpy_gaps.py (test_b2_...); underneath entries in _underneath/numpy_gaps.py; real-data cases in
+validation/cases_underneath_numpy_gaps.py (mtcars, AirPassengers, iris).
+
+- `numbers.find_average(weights=[1, 2, 1])` and `grid.find_average(weights=other_grid, in_each="row")`: the weighted
+  average, as `table.find_average_of(weights=)` (NumPy `np.average(x, weights=w)`); an empty number or weight is
+  left out and said; a weight below 0, or weights adding up to 0, stop with advice.
+- `numbers.convolve_with(other, flip=False)`: a correlation, as `grid.convolve_with(flip=False)` (SciPy
+  `signal.correlate`, equal to `np.correlate`).
+- `numbers.turn_into_yes_or_no(is_equal_to=other_numbers, within=0.001)`: one yes or no for each number (NumPy
+  `np.isclose(rtol=0, atol=)`, as `check_if_same_as(within=)` uses `np.allclose`).
+- J5: `is_above=`, `is_below=`, `is_equal_to=` ... and `with_value=` (on `replace_each_number_that`) take other numbers
+  one for each, compared place by place: `numbers.replace_each_number_that(is_below=other, with_value=other)` is
+  `np.maximum(numbers, other)`.
+- `numbers.check_if_all_numbers(is_="finite")` and `check_if_any_number(is_=)`, the values of
+  `turn_into_yes_or_no(is_=)` (the check of `np.asarray_chkfinite`).
+- `block.change_shape_to(4, 2, fill=0)`: a number for `fill=` fills a shape of any size with it (NumPy
+  `ndarray.resize`); `fill="repeat"` is unchanged.
+- `numbers.count_in_bins(together_with=[second, third], other_edges=[...])`: a block of counts (NumPy
+  `np.histogramdd`); one other list still gives the grid of `np.histogram2d`.
+- Help: `np.average`, `np.correlate`, `np.isclose`, `np.asarray_chkfinite`, `ndarray.resize` / `np.resize`,
+  `np.histogramdd` (left the LATER list), `np.maximum` / `np.minimum` name these options.
+
+### Changed: NumPy names point to the words that do their job (NumPy gaps, B1, 2026-12-06)
+
+No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_b1_...).
+
+- `sdata.help(...)` now names a word, not a hand-over, for `ndarray.choose`, `ndarray.tolist` (`list(numbers)`),
+  `np.recarray` / `np.record` (`sdata.table(record_array)`, both engines), `np.iscomplexobj` / `isrealobj` /
+  `sort_complex` (simplydata numbers are real numbers), `np.datetime64`, `np.timedelta64`, `np.datetime_as_string`,
+  `np.trim_zeros` (`find_positions_where(is_not_equal_to=0)` then `keep_numbers_by_position`), `np.bool` /
+  `np.bool_` / `np.True_` / `np.False_`, `np.shape` (answered nothing since 2026-12-01) and `np.histogram2d`
+  (`count_in_bins(together_with=)`, no longer "coming later").
+- Tidied: `np.fliplr` says `reverse(over="column")`, `np.corrcoef` names `numbers.find_correlation_with`,
+  `np.zeros_like` / `ones_like` / `empty_like` show `sdata.number_block(like=block, filled_with=0)`.
+- These names left their 2026-11-28 LEAVE / LATER lists (J10): ndarray.choose, ndarray.tolist, np.trim_zeros,
+  np.datetime64, np.datetime_as_string, np.timedelta64, np.histogram2d, np.iscomplexobj, np.isrealobj,
+  np.sort_complex.
+
+### Fixed: NumPy names that pointed to the wrong word (NumPy gaps, step 0, 2026-12-06)
+
+No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_step0_...).
+
+- `sdata.help("np.choose")` named `sdata.count_ways_to_choose` (combinations); it now shows the picking chain
+  `sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks)`,
+  which equals `np.choose(picks, [first, second, third])`.
+- `np.fromstring` pointed to a file; it now shows `sdata.number_list([float(x) for x in "3 5 2 8".split()])`.
+- `np.roots` pointed to `sdata.solve(..., between=)` (one root in a range); it now shows
+  `sdata.polynomial("from numbers", numbers=[1, 0, -2]).find_roots()` (every root).
+- `np.var`, `np.nanvar`, `ndarray.var` showed the user's own maths (`find_standard_deviation() ** 2`); they now show
+  `numbers.find_summary(show=["variance"])` and say it divides by n - 1 (NumPy `np.var(x, ddof=1)`).
+- `np.linalg.eig` and `eigh` now also show `grid.break_down(test_method="diagonal form")` for the eigenvectors.
+- `np.fromregex`, `np.unravel_index`, `np.ravel_multi_index`, `np.fft.hfft` / `ihfft`, `np.linalg.tensorsolve`
+  pointed to words that do another job; they now show the exact NumPy call and say why it is left to NumPy.
+
 ### Fixed: review of the matplotlib gaps (PR #112, 2026-12-05)
 
 No new word, option or result-column name. Tests: tests/test_mpl_gaps.py (test_r1 to test_r4).

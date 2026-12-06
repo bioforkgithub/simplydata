@@ -137,25 +137,34 @@ class FourierNumberWords:
         return found
 
     @friendly
-    def convolve_with(self: _Same, other, keep="all") -> _Same:
+    def convolve_with(self: _Same, other, keep="all", flip=True) -> _Same:
         """Convolve the numbers with other numbers: each result is a sum of products as one list slides along.
 
         numbers.convolve_with([1, 2, 1])
         keep="all" (every overlap, n + m - 1 numbers; R convolve(x, rev(y), type = "open")), "same" (the
         middle n) or "overlap" (only where they overlap fully; R type = "filter"). SciPy signal.convolve.
-        Sliding sums without the flip: numbers.convolve_with(other.reverse()). Undo with numbers.undo().
+        flip=False slides the other numbers without turning them round (a correlation, as grid.convolve_with(
+        flip=False); SciPy signal.correlate, the same as NumPy np.correlate: keep="overlap" is its "valid", "all" its
+        "full"). Undo with numbers.undo().
         """
         from scipy import signal
 
         if keep not in KEEPS:
             raise choice_error("convolve_with", "keep", keep, list(KEEPS))
+        if not isinstance(flip, bool):
+            raise SimplydataError("flip= should be True or False.")
         y = _other_numbers("convolve_with", other, "[1, 2, 1]")
         x = np.asarray(self._values, dtype=float).ravel()
         if not len(y):
             raise SimplydataError("convolve_with() needs some numbers to convolve with, such as [1, 2, 1].")
-        out = signal.convolve(x, y, mode=KEEPS[keep])
-        print(f"Convolved {len(x)} numbers with {len(y)}: {len(out)} numbers (keep=\"{keep}\").")
-        return self._change("convolve", out)
+        if flip:
+            out = signal.convolve(x, y, mode=KEEPS[keep])
+            print(f"Convolved {len(x)} numbers with {len(y)}: {len(out)} numbers (keep=\"{keep}\").")
+            return self._change("convolve", out)
+        out = signal.correlate(x, y, mode=KEEPS[keep])
+        print(f"Slid {len(y)} numbers along {len(x)} without turning them round (a correlation): {len(out)} numbers "
+              f"(keep=\"{keep}\"). SciPy signal.correlate(numbers, other, mode=\"{KEEPS[keep]}\"), as NumPy np.correlate.")
+        return self._change("correlate", out)
 
     @friendly
     def deconvolve_by(self: _Same, other) -> _Same:

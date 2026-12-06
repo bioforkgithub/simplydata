@@ -361,8 +361,8 @@ FULL_POINTERS = [
     ("merge_ordered", "join_with"), ("merge_sorted", "add_rows_from"), ("asof", "join_with"),
     ("read_html", "table"), ("read_fwf", "table"), ("pd.read_clipboard", "table"), ("json_normalize", "table"),
     ("combine", "add_column"), ("Series.cat", "turn_into_categories"), ("factorize", "add_rank_column"),
-    ("convert_dtypes", "describe_columns"), ("infer_objects", "describe_columns"), ("memory_usage", "count_rows"),
-    ("estimated_size", "count_rows"), ("shrink_to_fit", "count_rows"), ("shrink_dtype", "count_rows"),
+    ("convert_dtypes", "describe_columns"), ("infer_objects", "describe_columns"), ("memory_usage", "find_memory_used"),
+    ("estimated_size", "find_memory_used"), ("shrink_to_fit", "count_rows"), ("shrink_dtype", "count_rows"),
     ("to_numpy", "get_column"), ("to_xarray", "get_column"), ("to_jax", "get_column"),
     ("to_torch", "get_column"), ("dot", "number_grid"),
     # G12 (approved): left to pandas and Polars, with the hand-over

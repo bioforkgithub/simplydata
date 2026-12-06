@@ -506,8 +506,15 @@ def number_list(*values, to=None, step=None, how_many=None, channel=None, empty_
     sdata.number_list("readings.txt", empty_values=[-999])   one column of numbers from a text file (.txt, .csv, .tsv,
                                                  .dat); empty_values= are the markers that mean "no reading" (only
                                                  those: other text, "NA" too, is refused; pandas read_csv)
+    sdata.number_list("readings.npy")             a NumPy file of one list of numbers (NumPy np.load, which never
+                                                 reads Python objects); numbers.save("readings.npy") writes one
     None or NaN in a list is an empty (missing) value.
     """
+    if len(values) == 1 and isinstance(values[0], str) and values[0].lower().endswith(".npy"):
+        if to is not None or step is not None or how_many is not None or channel is not None or \
+                empty_values is not None:
+            raise SimplydataError("to=, step=, how_many=, channel= and empty_values= do not go with a .npy file.")
+        return Numbers(_read_npy(values[0], "sdata.number_list()", 1))
     if len(values) == 1 and isinstance(values[0], str) and values[0].lower().endswith(_TEXT_ENDINGS):
         if to is not None or step is not None or how_many is not None or channel is not None:
             raise SimplydataError("to=, step=, how_many= and channel= do not go with a text file.")
@@ -568,6 +575,30 @@ def number_list(*values, to=None, step=None, how_many=None, channel=None, empty_
 
 
 _TEXT_ENDINGS = (".txt", ".csv", ".tsv", ".dat")
+
+
+def _read_npy(file_name, step, ndim):
+    """A .npy file for number_list (ndim 1) or number_grid (ndim 2): NumPy np.load(allow_pickle=False). A file of
+    another shape stops with the word that reads it (J13: never flattened without a word)."""
+    from .block_files import _numbers_only, load_npy
+
+    from ._base import _bad_item
+
+    array, name, path = load_npy(file_name, step)
+    _numbers_only(array, path.name)
+    if array.dtype.kind == "b":  # the rule for True/False given as a NumPy list: refused, with the same advice
+        raise _bad_item(True, step, _NUMBERS_EXAMPLE if ndim == 1 else _GRID_EXAMPLE)
+    if array.ndim != ndim:
+        maker = {1: "sdata.number_list", 2: "sdata.number_grid"}
+        better = maker.get(array.ndim, "sdata.number_block")
+        raise SimplydataError(f'"{path.name}" holds {"a grid" if array.ndim == 2 else f"{array.ndim} directions" if array.ndim > 2 else "a list"} of '
+                              f"numbers (shape {tuple(array.shape)}), and {step} makes "
+                              f"{'one list' if ndim == 1 else 'a grid'}. Read it with {better}(\"{path.name}\")"
+                              + (f', or sdata.number_block("{path.name}")' if better != "sdata.number_block" else "")
+                              + ".")
+    print(f"Read {array.size} numbers in the shape {tuple(array.shape)} from {path.name} (NumPy np.load, "
+          "allow_pickle=False).")
+    return np.array(array)
 
 
 def _read_text_numbers(file_name, empty_values=None) -> Numbers:
@@ -811,6 +842,10 @@ def number_grid(values=None, rows=None, columns=None, filled_with=0, kind=None, 
     for option, value in (("rows=", rows), ("columns=", columns)):
         if value is not None:
             check_whole("make_number_grid", option, value, _GRID_EXAMPLE, smallest=1)
+    if isinstance(values, str) and values.lower().endswith(".npy"):  # NumPy gaps B3: a NumPy file of a grid
+        if rows is not None or columns is not None:
+            raise SimplydataError("rows= and columns= do not go with a .npy file: it keeps its own shape.")
+        return NumberGrid(_read_npy(values, "sdata.number_grid()", 2))
     if values is None:
         if rows is None or columns is None:
             raise SimplydataError(f"sdata.number_grid() needs your numbers, or rows= and columns=.\nFor example:  {_GRID_EXAMPLE}")
