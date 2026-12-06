@@ -396,4 +396,23 @@ ENTRIES = [
              "Polars df.estimated_size(). The two counts differ by design, so one library answer cannot stand for "
              "both engines here; the reliability study compares each with its own library on real data.",
     ),
+
+    # ---------------------------------------------------------------- B8: whole numbers written in another base
+    Entry(
+        word="nums.find_number_fact", option='name="written in base"',
+        ours="""
+            numbers = sdata.number_list([5, -5, 255, 0])
+            numbers.find_number_fact("written in base", base=2)
+        """,
+        code={"NumPy": """
+            import numpy as np
+            import pandas as pd
+            values = [5, -5, 255, 0]
+            # find_number_fact("written in base", base=2)
+            pd.DataFrame({"number": [float(v) for v in values], "answer": [np.base_repr(v, 2) for v in values]})
+        """},
+        compare="table", tolerance=0.0,
+        also="base= goes from 2 to 36; base=2 is np.binary_repr without width= (a fixed width in two's complement is "
+             "left to NumPy). Decimals stop: whole numbers only, as work_on_bits. " + SAID,
+    ),
 ]

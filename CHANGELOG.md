@@ -5,6 +5,16 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: whole numbers written in another base (NumPy gaps, B8, 2026-12-06)
+
+New option value (scored and accepted): `numbers.find_number_fact("written in base", base=2)`. Tests:
+tests/test_numpy_gaps.py (test_b8_...).
+
+- Each whole number written as text in base= 2 to 36 (NumPy `np.base_repr`; base=2 is `np.binary_repr` without
+  `width=`, whose fixed-width two's complement stays with NumPy). A table: number, answer. SymPy is not needed for
+  this fact. Decimals stop ("whole numbers only", as `work_on_bits`); a base outside 2 to 36 stops.
+- Help: `np.base_repr` and `np.binary_repr` name it (they left their LEAVE list, J10).
+
 ### Added: kinds of numbers and the memory they take (NumPy gaps, B6 and B7, 2026-12-06)
 
 New words (names scored and accepted under the owner's standing approval, J8): `find_kind_of_numbers`,

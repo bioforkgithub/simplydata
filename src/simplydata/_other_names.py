@@ -3276,8 +3276,10 @@ _NUMPY_FINAL = [
      "apply_along_axis apply_over_axes"),
     ('numbers.take_function("hyperbolic sine") takes a function of every number; a formula of your own: '
      'sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2])', "vectorize"),
-    ('numbers.work_on_bits("and", with_numbers=1) works on the bits; writing them as text is left to NumPy: '
-     + _NUMPY_HAND_OVER, "base_repr binary_repr"),
+    # NumPy gaps B8 (2026-12-06): whole numbers written in another base
+    ('numbers.find_number_fact("written in base", base=2) writes each whole number as text in that base (NumPy '
+     "np.base_repr; base=2 is np.binary_repr without width=, whose two's complement of a fixed width is left to "
+     "NumPy); numbers.work_on_bits works on the bits", "base_repr binary_repr"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes dates; dates in arrays are left to '
      "NumPy: " + _NUMPY_HAND_OVER, "datetime_data"),
     # NumPy gaps B1: dates written as text

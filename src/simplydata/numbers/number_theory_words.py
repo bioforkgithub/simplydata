@@ -82,6 +82,8 @@ FACTS = {
                        "exact", None),
     "whole log": ("integer_log", "base", "pair", "the whole part of the log to base=, and whether it is exact", None),
     "number of digits": ("num_digits", "base", "number", "how many digits it has in base= (10 by itself)", None),
+    # NumPy gaps B8 (2026-12-06; the value scored and accepted): NumPy base_repr, not SymPy
+    "written in base": ("base_repr", "base", "text", "the number written in base= (2 to 36), as text", None),
     "trailing zero bits": ("trailing", None, "number", "how many 0s end it in binary (the power of 2 in it)", None),
     "continued fraction": ("continued_fraction", None, "numbers", "the terms of its continued fraction (as the "
                            "exact fraction the decimal stands for)", None),
@@ -260,8 +262,9 @@ class NumberTheoryWords:
         (other=), "primitive root", "primitive root modulo", "quadratic residue modulo", "order modulo", "inverse
         modulo", "square roots modulo" (modulo=), "power residue modulo", "nth roots modulo" (modulo= and power=),
         "discrete log" (modulo= and base=), "quadratic residues", "whole nth root" (power=), "whole log" (base=),
-        "number of digits" (base=), "trailing zero bits", "continued fraction", "continued fraction convergents"
-        and "egyptian fraction". Of the whole list: "greatest common divisor", "least common multiple", "number from
+        "number of digits" (base=), "written in base" (base= from 2 to 36: the number written as text, NumPy
+        base_repr; base=2 is np.binary_repr), "trailing zero bits", "continued fraction", "continued fraction
+        convergents" and "egyptian fraction". Of the whole list: "greatest common divisor", "least common multiple", "number from
         continued fraction", "periodic continued fraction" ([p, q, d]) and "quadratic congruence" ([a, b, c],
         modulo=). SymPy's names work too ("divisor_count", "totient" is in formula text). A yes-or-no fact gives
         yes or no values; a one-number fact gives numbers (a table with exact digits when one is above 2**53); a
@@ -271,11 +274,13 @@ class NumberTheoryWords:
         from .._formula_algebra import _value
         from .numbers import Numbers
 
-        sp = need_sympy("numbers.find_number_fact()")
         if name is None:
             raise SimplydataError('numbers.find_number_fact() needs the name of a fact, such as '
                                   'numbers.find_number_fact("divisors"). Names: ' + ", ".join(f'"{n}"' for n in FACTS))
         key = _value(FACTS, FACT_SPELLINGS, name, "find_number_fact", "name")
+        if key == "written in base":  # NumPy gaps B8: NumPy's own job, so SymPy is not needed
+            return self._written_in_base(base, {"other": other, "modulo": modulo, "power": power}, fast)
+        sp = need_sympy("numbers.find_number_fact()")
         function_name, needs, gives, about, most = FACTS[key]
         if function_name == "partition":  # sympy.functions.combinatorial.numbers (npartitions is deprecated)
             from sympy.functions.combinatorial.numbers import partition as call
@@ -351,6 +356,35 @@ class NumberTheoryWords:
             from ..table import table
 
             return table(pd.DataFrame(columns=["number", "answer"]), fast=fast)
+        return _result_rows(rows, fast)
+
+    def _written_in_base(self, base, others: dict, fast):
+        """find_number_fact("written in base", base=2): each whole number written as text in that base (NumPy
+        np.base_repr; for base=2 the same as np.binary_repr without width=). A table: number, answer."""
+        from .._formula import _result_rows
+
+        example = 'numbers.find_number_fact("written in base", base=2)'
+        for option, value in others.items():
+            if value is not None:
+                raise SimplydataError(f'{option}= does not go with find_number_fact("written in base"); leave it out.')
+        if base is None:
+            raise SimplydataError(f'find_number_fact("written in base") needs base=, a whole number from 2 to 36.'
+                                  f"\nFor example:  {example}")
+        if isinstance(base, bool) or not isinstance(base, (int, np.integer)) or not 2 <= base <= 36:
+            raise SimplydataError(f"base= needs a whole number from 2 to 36 (NumPy base_repr writes digits 0-9 and "
+                                  f"then letters A-Z); you gave {base!r}.\nFor example:  {example}")
+        flat = np.asarray(self._values, dtype=float).ravel()
+        if np.isnan(flat).any() or (np.isfinite(flat) & (flat != np.trunc(flat))).any():
+            raise SimplydataError('find_number_fact("written in base") writes whole numbers only (as work_on_bits): '
+                                  "round them first, numbers.round_to(), and remove the empty ones "
+                                  "(numbers.remove_empty_numbers()).")
+        values = _whole_numbers(self._values, "find_number_fact")
+        written = [np.base_repr(int(v), int(base)) for v in values]
+        rows = [{"number": float(v), "answer": w} for v, w in zip(values, written)]
+        said = "; ".join(f"{v:g}: {w}" for v, w in list(zip(values, written))[:10])
+        call = "binary_repr" if base == 2 else "base_repr"
+        print(f'find_number_fact("written in base") (the numbers written in base {int(base)}, as text): {said}'
+              + (" ..." if len(values) > 10 else "") + f"   (NumPy {call})")
         return _result_rows(rows, fast)
 
     # ------------------------------------------------------------------------------------------- helpers

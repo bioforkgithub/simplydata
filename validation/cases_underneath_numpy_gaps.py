@@ -348,4 +348,23 @@ def cases(Case):
              parent="""
                  {"bytes": int(data.memory_usage(deep=True).sum())}
              """, parent_label="pandas memory_usage(deep=True)", parent_tolerance=0),
+        # ---------------------------------------------------------------- B8: written in another base
+        Case("nums.find_number_fact", "mtcars: the horsepower of the cars written in base 2 and in base 16",
+             "mtcars", "real data", option='name="written in base"',
+             ours="""
+                 numbers = sdata.number_list(data["hp"].tolist())
+                 two = numbers.find_number_fact("written in base", base=2)
+                 sixteen = numbers.find_number_fact("written in base", base=16)
+                 {"digits in base 2": float(sum(len(t) for t in two.get_column("answer"))),
+                  "first in base 16 is 6E": float(sixteen.get_column("answer")[0] == "6E")}
+             """,
+             parent="""
+                 hp = data["hp"].to_numpy()
+                 {"digits in base 2": float(sum(len(np.binary_repr(int(v))) for v in hp)),
+                  "first in base 16 is 6E": float(np.base_repr(int(hp[0]), 16) == "6E")}
+             """, parent_label="NumPy binary_repr and base_repr", parent_tolerance=0,
+             r="""
+                 b2 <- sapply(hp, function(v) nchar(paste(rev(as.integer(intToBits(v))[1:(floor(log2(v)) + 1)]), collapse = "")))
+                 list(`digits in base 2` = sum(b2), `first in base 16 is 6E` = as.numeric(toupper(as.hexmode(hp[1])) == "6E"))
+             """, r_tolerance=0),
     ]

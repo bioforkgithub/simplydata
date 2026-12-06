@@ -775,7 +775,8 @@ UNDERNEATH = {
     "sdata.list_ways_to_order": "SymPy (variations)",
     "nums.check_if_prime": "SymPy (isprime)",
     "nums.find_prime_factors": "SymPy (factorint; primefactors, factorrat)",
-    "nums.find_number_fact": "SymPy (sympy.ntheory: divisors, nextprime, primorial, mod_inverse ...)",
+    "nums.find_number_fact": "SymPy (sympy.ntheory: divisors, nextprime, primorial, mod_inverse ...); NumPy "
+                             "(base_repr) for \"written in base\"",
     "grid.find_permanent": "SymPy (Matrix.per)",
     "grid.make_columns_orthogonal": "SymPy (GramSchmidt)",
     # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps

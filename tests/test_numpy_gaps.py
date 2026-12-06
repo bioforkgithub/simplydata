@@ -574,3 +574,35 @@ def test_b7_table_memory_is_each_engines_own_count(fast, capsys):
 def test_b7_pointer_names_find_memory_used(typed, says, capsys):
     out = _help(typed, capsys)
     assert says in out and "left to the library" not in out, out
+
+
+# B8: find_number_fact("written in base", base=) (the value accepted), NumPy base_repr / binary_repr
+@pytest.mark.parametrize("base", [2, 3, 8, 16, 36])
+def test_b8_written_in_base_equals_base_repr(base):
+    values = [5, -5, 255, 0, 1234567]
+    table = sdata.number_list(values).find_number_fact("written in base", base=base).as_pandas()
+    assert list(table.columns) == ["number", "answer"]
+    assert list(table["answer"]) == [np.base_repr(v, base) for v in values]
+    if base == 2:
+        assert list(table["answer"]) == [np.binary_repr(v) for v in values]
+
+
+@pytest.mark.parametrize("values, options, says", [([2.5], {"base": 2}, "whole numbers only"),
+                                                    ([5], {"base": 1}, "from 2 to 36"),
+                                                    ([5], {"base": 37}, "from 2 to 36"),
+                                                    ([5], {}, "needs base="),
+                                                    ([5], {"base": 2, "modulo": 3}, "does not go with")])
+def test_b8_written_in_base_stops_with_advice(values, options, says):
+    with pytest.raises(sdata.SimplydataError, match=says):
+        sdata.number_list(values).find_number_fact("written in base", **options)
+
+
+def test_b8_written_in_base_on_both_engines():
+    got = sdata.number_list([5, 6]).find_number_fact("written in base", base=2, fast=True)
+    assert list(got.as_pandas()["answer"]) == ["101", "110"]
+
+
+@pytest.mark.parametrize("typed", ["np.base_repr", "np.binary_repr"])
+def test_b8_pointer_names_the_fact(typed, capsys):
+    out = _help(typed, capsys)
+    assert 'find_number_fact("written in base", base=2)' in out and "left to the library on purpose" not in out, out

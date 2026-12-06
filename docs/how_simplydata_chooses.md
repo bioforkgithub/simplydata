@@ -1293,16 +1293,11 @@ a word that chooses a method has no entry, or when this file is out of date.
 | `numbers.check_if_all_numbers()` | Empty numbers are skipped, and the sentence says how many were skipped. | count_empty_numbers() and replace_each_number_that(is_empty=True, with_value=...) first, to decide them yourself. | **P5.** The same rule as every simplydata summary (empty values are skipped, with a note); NumPy's np.all would say False for any nan. *Basis: starting value.* **Checks:** One condition at a time. |  |
 | `numbers.check_if_all_numbers()` `is_=` | With is_= every number is tested, the empty ones too (an empty number is not finite), as np.asarray_chkfinite checks. | The other conditions (is_above= ...) skip empty numbers, as before; numbers.count_empty_numbers() counts them. | **P5.** Asking whether all numbers are finite is asking about the empty ones too, so they cannot be skipped. *Basis: starting value.* **Checks:** is_= goes alone, without the other conditions. |  |
 
-## Numbers: kinds and memory
-
-| Word or option | Default | Alternatives | Why | References |
-|---|---|---|---|---|
-| `numbers.turn_into_whole_numbers()` | 64-bit whole numbers (NumPy int64); a part after the point, an empty or an infinite number stops with the word that deals with it first. | numbers.round_to(), round_down(), round_up() or take_whole_part() first; replace_each_number_that(is_empty=True, with_value=0) for the empty ones. | **P4.** Which way to round is a choice only you can make: NumPy astype cuts the part after the point off without a word, an error passing silently (refuse to guess). Smaller whole numbers (int8 ... int32) wrap round on overflow (127 + 1 = -128), so simplydata keeps 64 bits (J7). *Basis: starting value.* **Checks:** Numbers beyond the 64-bit range stay decimal numbers, with a sentence. |  |
-
 ## Numbers: rounding, angles and positions
 
 | Word or option | Default | Alternatives | Why | References |
 |---|---|---|---|---|
+| `numbers.turn_into_whole_numbers()` | 64-bit whole numbers (NumPy int64); a part after the point, an empty or an infinite number stops with the word that deals with it first. | numbers.round_to(), round_down(), round_up() or take_whole_part() first; replace_each_number_that(is_empty=True, with_value=0) for the empty ones. | **P4.** Which way to round is a choice only you can make: NumPy astype cuts the part after the point off without a word, an error passing silently (refuse to guess). Smaller whole numbers (int8 ... int32) wrap round on overflow (127 + 1 = -128), so simplydata keeps 64 bits (J7). *Basis: starting value.* **Checks:** Numbers beyond the 64-bit range stay decimal numbers, with a sentence. |  |
 | `numbers.take_sin()` | Angles in radians, as NumPy; full_turn=360 (or "degrees") for degrees. | full_turn=360, or 24 for hours; change_angles_to("degrees") or ("radians") to change the numbers themselves. | **P3.** Radians keep the printed NumPy line exactly the same as the word (owner decision 2026-11-25); the sentence says which unit was used every time. *Basis: convention.* **Checks:** full_turn= is a number above 0, "degrees" or "radians". |  |
 | `numbers.find_where_biggest()` | The position counted from 0, NumPy's own index; empty values skipped (np.nanargmax); on a tie, the first. | over= for one position along a direction of a grid or block. | **P5.** Positions count from 0 everywhere in simplydata, as in Python and NumPy (owner's decision 2026-12-01), so numbers[position] is the number found. *Basis: convention.* **Checks:** All-empty numbers are refused. |  |
 
