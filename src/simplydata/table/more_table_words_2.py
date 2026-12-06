@@ -100,6 +100,24 @@ class MoreTableWords2:
         print(f"The table has {n} column{'' if n == 1 else 's'}.")
         return n
 
+    @friendly
+    def find_memory_used(self) -> int:
+        """How much of the computer's memory the table takes, in bytes. table.find_memory_used()
+
+        Each library counts it its own way, and the sentence says which counted: pandas memory_usage(deep=True)
+        (the text in the cells too, and the row labels) or Polars estimated_size(). numbers.find_memory_used() does
+        the same for numbers (NumPy nbytes). Nothing changes.
+        """
+        from ..numbers.more_number_words import _say_bytes
+
+        native = self._frame.to_native()
+        if self._engine == "Polars":
+            total, call = int(native.estimated_size()), "Polars estimated_size()"
+        else:
+            total, call = int(native.memory_usage(deep=True).sum()), "pandas memory_usage(deep=True).sum()"
+        print(f"The table takes {_say_bytes(total)} ({len(self._columns)} columns; {call}, its own count).")
+        return total
+
     @friendly(others={"columns": "new_names", "mapper": "new_names", "prefix": "add_in_front",
                       "suffix": "add_at_end"})
     def rename_columns(self: _Same, new_names=None, add_in_front=None, add_at_end=None) -> _Same:

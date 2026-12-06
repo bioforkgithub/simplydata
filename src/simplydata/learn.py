@@ -388,6 +388,11 @@ GROUPS = [
                             "nums.check_if_all_numbers", "nums.check_if_same_as", "grid.keep_rows_where",
                             "grid.remove_rows_where"]),
     ("Numbers: rounding, angles and positions", ["nums.round_down", "nums.round_up", "nums.take_whole_part",
+                                                 # NumPy gaps B6-B7 (2026-12-06; names scored, accepted under the
+                                                 # standing approval): kinds of numbers and the memory they take
+                                                 "nums.find_kind_of_numbers", "nums.turn_into_whole_numbers",
+                                                 "nums.turn_into_decimal_numbers", "nums.find_memory_used",
+                                                 "table.find_memory_used",
                                                  "nums.take_sin", "nums.take_cos", "nums.take_tan",
                                                  "nums.change_angles_to", "nums.find_where_biggest",
                                                  "nums.find_where_smallest", "nums.make_pair_table_with"]),
@@ -1745,6 +1750,30 @@ HELP_EXAMPLES = {
     "block.show_how_it_lines_up_with": _kx('other = sdata.number_block(of_shape=(8, 12), filled_with=0.05)\n'
                                            "block.show_how_it_lines_up_with(other)"),
     "block.stretch_to": _kx("block.stretch_to((2, 24, 8, 12))"),
+    "nums.find_kind_of_numbers": textwrap.dedent("""\
+        import simplydata as sdata
+        numbers = sdata.number_list([3, 5, 2, 8])
+        print(numbers.find_kind_of_numbers())
+        print(numbers.find_kind_of_numbers(show="biggest and smallest"))"""),
+    "nums.turn_into_whole_numbers": textwrap.dedent("""\
+        import simplydata as sdata
+        numbers = sdata.number_list([2.6, 3.1, 4.5])
+        numbers.round_to()
+        numbers.turn_into_whole_numbers()
+        print(numbers.find_kind_of_numbers())"""),
+    "nums.turn_into_decimal_numbers": textwrap.dedent("""\
+        import simplydata as sdata
+        numbers = sdata.number_list([3, 5, 2, 8])
+        numbers.turn_into_decimal_numbers()
+        print(numbers.find_kind_of_numbers())"""),
+    "nums.find_memory_used": textwrap.dedent("""\
+        import simplydata as sdata
+        numbers = sdata.number_list(0, to=1, how_many=1000)
+        print(numbers.find_memory_used())"""),
+    "table.find_memory_used": textwrap.dedent("""\
+        import simplydata as sdata
+        table = sdata.get_example("marks")
+        print(table.find_memory_used())"""),
     "block.find_summary": _kx("def spread(x):\n    return x.max() - x.min()\n"
                               'per_cell = block.find_summary(by_running=spread, over="hour")\nprint(per_cell)'),
     "grid.find_summary": textwrap.dedent("""\

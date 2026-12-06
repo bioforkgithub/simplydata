@@ -277,4 +277,75 @@ def cases(Case):
                  r <- apply(g, 1, function(v) max(v) - min(v))
                  list(`1949` = r[1], `1960` = r[12], total = sum(r))
              """, r_tolerance=1e-12),
+        # ---------------------------------------------------------------- B6: kinds of numbers
+        Case("nums.find_kind_of_numbers", "mtcars: the kind of the cylinder counts and of the fuel use", "mtcars",
+             "real data",
+             ours="""
+                 cyl = sdata.number_list(data["cyl"].tolist()).find_kind_of_numbers()
+                 mpg = sdata.number_list(data["mpg"].tolist()).find_kind_of_numbers()
+                 {"cylinders whole": float(cyl == "whole numbers"), "mpg decimal": float(mpg == "decimal numbers")}
+             """,
+             parent="""
+                 {"cylinders whole": float(data["cyl"].to_numpy().dtype.kind in "iu"),
+                  "mpg decimal": float(data["mpg"].to_numpy().dtype.kind == "f")}
+             """, parent_label="NumPy dtype", parent_tolerance=0),
+        Case("nums.find_kind_of_numbers", "mtcars: the biggest and smallest number the kind of the fuel use can hold",
+             "mtcars", "real data", option='show="biggest and smallest"',
+             ours="""
+                 limits = sdata.number_list(data["mpg"].tolist()).find_kind_of_numbers(show="biggest and smallest")
+                 {"biggest": limits.get_column("biggest").get_number_at(0),
+                  "smallest": limits.get_column("smallest").get_number_at(0)}
+             """,
+             parent="""
+                 info = np.finfo(data["mpg"].to_numpy().dtype)
+                 {"biggest": float(info.max), "smallest": float(info.min)}
+             """, parent_label="NumPy finfo", parent_tolerance=0),
+        Case("nums.turn_into_whole_numbers", "AirPassengers: the passengers rounded and turned into whole numbers",
+             "AirPassengers", "real data",
+             ours=_code(AIR, """
+                 numbers.divide_by(7).round_to().turn_into_whole_numbers()
+                 {"total": numbers.find_total(), "first": numbers.get_number_at(0),
+                  "whole": float(numbers.find_kind_of_numbers() == "whole numbers")}
+             """),
+             parent=_code(AIR_X, """
+                 w = np.round(x / 7).astype(np.int64)
+                 {"total": w.sum(), "first": w[0], "whole": float(w.dtype.kind == "i")}
+             """), parent_label="NumPy round, astype(np.int64)", parent_tolerance=0,
+             r="""
+                 w <- as.integer(round(as.numeric(passengers) / 7))
+                 list(total = sum(w), first = w[1], whole = 1)
+             """, r_tolerance=0),
+        Case("nums.turn_into_decimal_numbers", "mtcars: the cylinder counts turned into decimal numbers and halved",
+             "mtcars", "real data",
+             ours="""
+                 numbers = sdata.number_list(data["cyl"].tolist()).turn_into_decimal_numbers().divide_by(2)
+                 {"total": numbers.find_total(), "decimal": float(numbers.find_kind_of_numbers() == "decimal numbers")}
+             """,
+             parent="""
+                 d = data["cyl"].to_numpy().astype(np.float64) / 2
+                 {"total": d.sum(), "decimal": float(d.dtype.kind == "f")}
+             """, parent_label="NumPy astype(np.float64)", parent_tolerance=0,
+             r="""
+                 list(total = sum(as.numeric(cyl) / 2), decimal = 1)
+             """, r_tolerance=0),
+        # ---------------------------------------------------------------- B7: memory used
+        Case("nums.find_memory_used", "AirPassengers: the memory the 144 months take as decimal numbers",
+             "AirPassengers", "real data",
+             ours=_code(AIR, """
+                 {"bytes": numbers.find_memory_used()}
+             """),
+             parent=_code(AIR_X, """
+                 {"bytes": x.nbytes}
+             """), parent_label="NumPy nbytes", parent_tolerance=0,
+             r="""
+                 list(bytes = 8 * length(passengers))
+             """, r_tolerance=0),
+        Case("table.find_memory_used", "mtcars: the memory the table of 32 cars takes, as pandas counts it", "mtcars",
+             "real data",
+             ours="""
+                 {"bytes": sdata.table(data).find_memory_used()}
+             """,
+             parent="""
+                 {"bytes": int(data.memory_usage(deep=True).sum())}
+             """, parent_label="pandas memory_usage(deep=True)", parent_tolerance=0),
     ]

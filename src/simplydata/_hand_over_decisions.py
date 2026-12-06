@@ -23,9 +23,6 @@ LATER_NOTE = "; coming later in simplydata"
 # (class, namespace list, reason, names)
 DECISIONS = [
     ('LEAVE', 'numpy',
-     'simplydata keeps whole numbers and decimals itself; round_to changes values',
-     'astype'),
-    ('LEAVE', 'numpy',
      'np.logical_xor(first, second) is one line of NumPy on yes or no values',
      'logical_xor'),
     ('LEAVE', 'scipy',
@@ -106,7 +103,7 @@ DECISIONS = [
     ('LEAVE', 'table',
      'memory layout, storage types and devices; simplydata chooses them itself, not a data job',
      'match_to_schema n_chunks rechunk chunk_lengths ext get_chunks reinterpret to_physical convert_dtypes '
-     'infer_objects memory_usage estimated_size shrink_to_fit shrink_dtype'),
+     'infer_objects shrink_to_fit shrink_dtype'),
     ('LEAVE', 'table',
      'table.as_polars().to_arrow() is one call',
      'to_arrow'),
@@ -126,8 +123,7 @@ DECISIONS = [
      'StreamingEngine StringCache Struct'),
     ('LEAVE', 'ndarray',
      'memory layout, storage types and devices; simplydata chooses them itself, not a data job',
-     'base byteswap ctypes data device dtype flags getfield itemsize nbytes setfield setflags strides to_device '
-     'view'),
+     'base byteswap ctypes data device flags getfield setfield setflags strides to_device view'),
     ('LEAVE', 'random',
      'random-number engines and their states; with_seed= gives the same numbers again, not a data job',
      'BitGenerator MT19937 PCG64 PCG64DXSM Philox SFC64 get_bit_generator get_state set_bit_generator set_state '
@@ -264,7 +260,7 @@ DECISIONS = [
      'base_repr binary_repr'),
     ('LEAVE', 'numpy',
      'storage types and units of dates and numbers: simplydata chooses them itself',
-     'datetime_data int_'),
+     'datetime_data'),
     ('LEAVE', 'numpy',
      'simplydata numbers and formulas are real numbers',
      'real_if_close'),

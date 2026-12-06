@@ -307,4 +307,93 @@ ENTRIES = [
         also="Numbers take it alone (one number), grids with in_each= or over=, blocks with over= or in_each=; over "
              "several directions they are joined first (np.moveaxis, reshape), as np.apply_over_axes is used. " + SAID,
     ),
+
+    # ---------------------------------------------------------------- B6: kinds of numbers
+    Entry(
+        word="nums.find_kind_of_numbers",
+        ours="""
+            numbers = sdata.number_list([3, 5, 2, 8])
+            numbers.find_kind_of_numbers()
+        """,
+        code={"NumPy": """
+            import numpy as np
+            kind = np.array([3, 5, 2, 8]).dtype.kind   # find_kind_of_numbers(): NumPy dtype
+            {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}[kind]
+        """},
+        compare="value", tolerance=0.0,
+        also="It says NumPy's own name for the kind too (int64, float64, bool). " + SAID,
+    ),
+    Entry(
+        word="nums.find_kind_of_numbers", option='show="biggest and smallest"',
+        ours="""
+            numbers = sdata.number_list([2.5, 3.0])
+            numbers.find_kind_of_numbers(show="biggest and smallest")
+        """,
+        code={"NumPy": """
+            import numpy as np
+            import pandas as pd
+            info = np.finfo(np.array([2.5, 3.0]).dtype)   # np.iinfo for whole numbers
+            pd.DataFrame({"kind": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)]})
+        """},
+        compare="table", tolerance=0.0,
+        also="It also says the smallest step near 1 (finfo eps) and the digits kept (finfo precision). " + SAID,
+    ),
+    Entry(
+        word="nums.turn_into_whole_numbers",
+        ours="""
+            numbers = sdata.number_list([2.0, 3.0, 7.0])
+            numbers.turn_into_whole_numbers()
+        """,
+        code={"NumPy": """
+            import numpy as np
+            # turn_into_whole_numbers()
+            np.array([2.0, 3.0, 7.0]).astype(np.int64)   # (1)
+        """},
+        compare="value", tolerance=0.0,
+        choices=("a part after the point stops with the rounding words (round_to, round_down, round_up, "
+                 "take_whole_part): NumPy astype would cut it off without a word; empty numbers stop too.",),
+        also="Yes and no become 1 and 0; undo() brings the decimal numbers back. " + SAID,
+    ),
+    Entry(
+        word="nums.turn_into_decimal_numbers",
+        ours="""
+            numbers = sdata.number_list([3, 5, 2])
+            numbers.turn_into_decimal_numbers()
+        """,
+        code={"NumPy": """
+            import numpy as np
+            # turn_into_decimal_numbers()
+            np.array([3, 5, 2]).astype(np.float64)
+        """},
+        compare="value", tolerance=0.0,
+        also="Decimal numbers can also be empty; undo() brings the whole numbers back. " + SAID,
+    ),
+    # ---------------------------------------------------------------- B7: memory used
+    Entry(
+        word="nums.find_memory_used",
+        ours="""
+            grid = sdata.number_grid(rows=300, columns=400, filled_with=0)
+            grid.find_memory_used()
+        """,
+        code={"NumPy": """
+            import numpy as np
+            # find_memory_used()
+            np.zeros((300, 400)).nbytes
+        """},
+        compare="value", tolerance=0.0,
+        also="It says the bytes for each number (itemsize) and kB or MB; a block kept on its file is not read. "
+             + SAID,
+    ),
+    Entry(
+        word="table.find_memory_used", data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.find_memory_used()
+        """,
+        compare="none",
+        note="Each library counts the memory its own way, and the sentence says which counted: a pandas table gives "
+             "pandas df.memory_usage(deep=True).sum() (the text in the cells and the row labels too), a Polars table "
+             "Polars df.estimated_size(). The two counts differ by design, so one library answer cannot stand for "
+             "both engines here; the reliability study compares each with its own library on real data.",
+    ),
 ]

@@ -1521,6 +1521,20 @@ class FileBlock(NumberBlock):
                   f"{'is' if hits == 1 else 'are'} now empty (xarray where).")
         return np.asarray(found.values)
 
+    def _lazy_dtype(self):
+        """find_kind_of_numbers on a block kept on disk: the kind from the file, without reading it (NumPy gaps B6)."""
+        lazy = object.__getattribute__(self, "_lazy")
+        return np.dtype(lazy.dtype) if lazy is not None else np.asarray(self._values).dtype
+
+    def _lazy_size(self):
+        """find_memory_used on a block kept on disk: (how many numbers, bytes each, still in the file) (NumPy gaps
+        B7)."""
+        lazy = object.__getattribute__(self, "_lazy")
+        if lazy is None:
+            values = np.asarray(self._values)
+            return values.size, values.itemsize, False
+        return int(np.prod(lazy.shape)), np.dtype(lazy.dtype).itemsize, True
+
     def _close_file(self):
         """Close the file once the numbers are read: the steps that cut it in the file can no longer be undone
         one by one (start_again opens it again)."""

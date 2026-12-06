@@ -5,7 +5,7 @@ averages, Holm's method when you adjust many p-values, REML and Hartung-Knapp in
 studies. This document answers the question a reviewer asks first: *how does simplydata know which method is
 right, and what logic does it use?*
 
-The answer is five principles, applied in order, and one entry for each of the 1019 choices simplydata
+The answer is five principles, applied in order, and one entry for each of the 1020 choices simplydata
 makes. Each entry gives the default, the alternatives (and the option that asks for them), why simplydata
 chose it, the published evidence, and what simplydata checks in your data before it uses the method.
 
@@ -26,9 +26,9 @@ chose it, the published evidence, and what simplydata checks in your data before
   checks in your data, and when it refuses or warns and says what to use instead.
 - **References**: short citations; the full list with links is at the end.
 
-The basis of each default is one of three kinds. *published*: published guideline or method comparison; *convention*: the package named does this, so that results agree with it; studies may prefer another method, and when they do the entry says so (and names the option, if there is one); *starting value*: simplydata's own starting value: no published rule fixes it; change it with the option named. Of the 1019 defaults, 169 rest on
+The basis of each default is one of three kinds. *published*: published guideline or method comparison; *convention*: the package named does this, so that results agree with it; studies may prefer another method, and when they do the entry says so (and names the option, if there is one); *starting value*: simplydata's own starting value: no published rule fixes it; change it with the option named. Of the 1020 defaults, 169 rest on
 published guidelines or method comparisons, 662 follow the convention of the package named so that
-results match it, and 188 are simplydata's own starting values, marked as such, each changed with the
+results match it, and 189 are simplydata's own starting values, marked as such, each changed with the
 option named.
 
 Every reference was checked before it was cited: each DOI was looked up in Crossref
@@ -1292,6 +1292,12 @@ a word that chooses a method has no entry, or when this file is out of date.
 | `numbers.turn_into_yes_or_no()` `within=` | Yes where the difference is at most within= (NumPy np.isclose with rtol=0 and atol=within); an empty number is no. | Leave out within= for exact equality; numbers.check_if_same_as(other, within=) for one answer for all. | **P5.** The same rule as check_if_same_as(within=) (np.allclose(rtol=0)): one difference you choose, with no hidden relative part, so the answer does not change with the size of the numbers. *Basis: convention.* **Checks:** within= goes with is_equal_to= alone; it needs a number from 0 up. |  |
 | `numbers.check_if_all_numbers()` | Empty numbers are skipped, and the sentence says how many were skipped. | count_empty_numbers() and replace_each_number_that(is_empty=True, with_value=...) first, to decide them yourself. | **P5.** The same rule as every simplydata summary (empty values are skipped, with a note); NumPy's np.all would say False for any nan. *Basis: starting value.* **Checks:** One condition at a time. |  |
 | `numbers.check_if_all_numbers()` `is_=` | With is_= every number is tested, the empty ones too (an empty number is not finite), as np.asarray_chkfinite checks. | The other conditions (is_above= ...) skip empty numbers, as before; numbers.count_empty_numbers() counts them. | **P5.** Asking whether all numbers are finite is asking about the empty ones too, so they cannot be skipped. *Basis: starting value.* **Checks:** is_= goes alone, without the other conditions. |  |
+
+## Numbers: kinds and memory
+
+| Word or option | Default | Alternatives | Why | References |
+|---|---|---|---|---|
+| `numbers.turn_into_whole_numbers()` | 64-bit whole numbers (NumPy int64); a part after the point, an empty or an infinite number stops with the word that deals with it first. | numbers.round_to(), round_down(), round_up() or take_whole_part() first; replace_each_number_that(is_empty=True, with_value=0) for the empty ones. | **P4.** Which way to round is a choice only you can make: NumPy astype cuts the part after the point off without a word, an error passing silently (refuse to guess). Smaller whole numbers (int8 ... int32) wrap round on overflow (127 + 1 = -128), so simplydata keeps 64 bits (J7). *Basis: starting value.* **Checks:** Numbers beyond the 64-bit range stay decimal numbers, with a sentence. |  |
 
 ## Numbers: rounding, angles and positions
 

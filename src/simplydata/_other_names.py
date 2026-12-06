@@ -737,8 +737,11 @@ _TABLE = [
     ('table.describe_columns() shows the kind of each column; turn_into_numbers, turn_into_text, turn_into_dates '
      "and turn_into_categories change them (memory and types are left to pandas: " + "table.as_pandas())",
      "convert_dtypes infer_objects"),
-    ("table.count_rows() and table.count_columns(); the memory a table takes is left to pandas and Polars: "
-     "table.as_pandas() or table.as_polars()", "memory_usage estimated_size shrink_to_fit shrink_dtype"),
+    ("table.count_rows() and table.count_columns(); the memory a table takes: table.find_memory_used(); the "
+     "storage is left to pandas and Polars: table.as_pandas() or table.as_polars()", "shrink_to_fit shrink_dtype"),
+    # NumPy gaps B7 (J11): each engine's own count
+    ("table.find_memory_used() gives the bytes the table takes, as its own library counts them (pandas "
+     "memory_usage(deep=True).sum(), Polars estimated_size())", "memory_usage estimated_size"),
     ("table.save(\"table_1.html\") for a web page table; table.save(\"report.html\", colour_scale_on=[\"marks\"]) "
      "colours the cells by their value (other formats of the cells are left to pandas: table.as_pandas(), then "
      "df.style)", "style"),
@@ -1601,8 +1604,16 @@ _NUMPY = [
     # NumPy gaps B2: the check of asarray_chkfinite
     ('numbers.check_if_all_numbers(is_="finite") says whether every number is finite (none empty or infinite), the '
      "check NumPy asarray_chkfinite makes", "asarray_chkfinite"),
-    (_NUMPY_HAND_OVER + ": numbers.as_numpy().astype(int) (simplydata keeps whole numbers and decimals itself; to "
-     "change the values, numbers.round_to() or numbers.take_whole_part())", "astype"),
+    # NumPy gaps B6 (2026-12-06): kinds of numbers
+    ("numbers.turn_into_whole_numbers() (NumPy astype(np.int64)) or numbers.turn_into_decimal_numbers() (astype("
+     'np.float64)); numbers.turn_into_yes_or_no(is_above=0) for yes or no; numbers.find_kind_of_numbers() says the kind',
+     "astype"),
+    ("numbers.turn_into_whole_numbers() makes 64-bit whole numbers (NumPy int64, simplydata's whole numbers); round "
+     "first: numbers.round_to().turn_into_whole_numbers()", "int64 intp longlong"),
+    ("numbers.turn_into_decimal_numbers() makes 64-bit decimal numbers (NumPy float64, simplydata's decimal numbers)",
+     "float64 double"),
+    ('numbers.find_kind_of_numbers(show="biggest and smallest") gives the smallest and biggest number of their kind '
+     "(NumPy np.iinfo for whole numbers, np.finfo for decimal numbers)", "finfo iinfo"),
     # NumPy gaps B1 (2026-12-06): pointers to words that do the job
     ("numbers.find_positions_where(is_not_equal_to=0) gives inside, the positions of the numbers that are not 0; then "
      "numbers.keep_numbers_by_position(inside[0], to=inside[-1]) removes the zeros at both ends (NumPy np.trim_zeros)",
@@ -3279,8 +3290,8 @@ _NUMPY_FINAL = [
      "NumPy iscomplexobj is always False and isrealobj always True", "iscomplexobj isrealobj"),
     ("numbers.sort() (simplydata numbers are real numbers, so the order is the same as NumPy sort_complex)",
      "sort_complex"),
-    ("numbers.round_to(with_decimals=0) gives whole numbers; NumPy's number types are left to NumPy: "
-     + _NUMPY_HAND_OVER, "int_"),
+    ("numbers.turn_into_whole_numbers() makes 64-bit whole numbers (NumPy int64, what np.int_ is); round first: "
+     "numbers.round_to().turn_into_whole_numbers()", "int_"),
 ]
 _RANDOM_FINAL = [
     ('sdata.distribution("rayleigh").make_random_numbers(how_many=100)', "rayleigh"),
@@ -3457,8 +3468,11 @@ _NDARRAY = [
      "with_value=0)",
      'choose'),
     (_NUMPY_HAND_OVER + ': its memory, types and devices (simplydata keeps plain decimals)',
-     'base byteswap ctypes data device dtype flags getfield itemsize nbytes setfield setflags strides '
-     'to_device view'),
+     'base byteswap ctypes data device flags getfield setfield setflags strides to_device view'),
+    # NumPy gaps B6-B7: the kind and the memory have words
+    ('numbers.find_kind_of_numbers() says "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype)', 'dtype'),
+    ("numbers.find_memory_used() gives the bytes the numbers take (NumPy nbytes) and says the bytes for each number "
+     "(itemsize)", 'nbytes itemsize'),
 ]
 _RANDOM_REVIEW = [
     ('sdata.make_random_numbers(how_many=100, between=[0, 1], with_seed=1)',

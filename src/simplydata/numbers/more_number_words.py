@@ -58,6 +58,14 @@ def _bool_array(value):
     return arr if arr.dtype.kind == "b" else None
 
 
+def _say_bytes(total: int) -> str:
+    """1234567 -> "1.2 MB (1,234,567 bytes)": kB and MB of 1000 bytes, as the computer's own file sizes."""
+    for size, unit in ((1e9, "GB"), (1e6, "MB"), (1e3, "kB")):
+        if total >= size:
+            return f"{total / size:.1f} {unit} ({total:,} bytes)"
+    return f"{total:,} bytes"
+
+
 class MoreNumberWords:
     """Shared by Numbers, NumberGrid and NumberBlock."""
 
@@ -151,6 +159,131 @@ class MoreNumberWords:
                 f"{symbol} joins yes or no values. Make them first with a test, such as:\n"
                 f"warm = sst.turn_into_yes_or_no(is_above=20); salty = salt.turn_into_yes_or_no(is_above=35); "
                 f"both = warm {symbol} salty")
+
+    # ------------------------------------------------------------------ kinds of numbers (NumPy gaps B6, 2026-12-06)
+    def _kind_words(self, values=None):
+        kind = np.asarray(self._values if values is None else values).dtype.kind
+        return {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}.get(
+            kind, "numbers")
+
+    @friendly
+    def find_kind_of_numbers(self, show=None):
+        """The kind of numbers these are: "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype). numbers.find_kind_of_numbers()
+
+        It says NumPy's own name for the kind too (int64, float64, bool: ndarray.dtype). show="biggest and smallest"
+        gives a table of the smallest and biggest number that kind can hold (NumPy np.iinfo for whole numbers,
+        np.finfo for decimal numbers). Nothing changes.
+        """
+        dtype = self._dtype_without_reading()
+        words = {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}.get(
+            dtype.kind, str(dtype))
+        if show is None:
+            print(f"These are {words} (NumPy dtype {dtype}).")
+            return words
+        if show != "biggest and smallest":
+            raise choice_error("find_kind_of_numbers", "show", show, ["biggest and smallest"])
+        import pandas as pd
+
+        from ..table import Table
+
+        if dtype.kind in "iu":
+            info, call = np.iinfo(dtype), f"np.iinfo(np.{dtype})"
+            smallest, biggest = int(info.min), int(info.max)
+        elif dtype.kind == "f":
+            info, call = np.finfo(dtype), f"np.finfo(np.{dtype})"
+            smallest, biggest = float(info.min), float(info.max)
+            print(f"The smallest step between two decimal numbers near 1 is {info.eps:g}, and they keep about "
+                  f"{info.precision} digits (NumPy finfo eps and precision).")
+        else:
+            raise SimplydataError(f"Yes or no values hold only yes and no, so they have no biggest and smallest "
+                                  f"number. {self._name}.turn_into_whole_numbers() makes them 1 and 0.")
+        print(f"{words[0].upper()}{words[1:]} ({dtype}) go from {smallest:,} to {biggest:,} (NumPy {call}).")
+        return Table(pd.DataFrame({"kind": [words], "smallest": [smallest], "biggest": [biggest]}))
+
+    def _dtype_without_reading(self):
+        """The dtype, without reading a block kept on disk."""
+        lazy = getattr(type(self), "_lazy_dtype", None)
+        return lazy(self) if lazy is not None else np.asarray(self._values).dtype
+
+    @friendly
+    def turn_into_whole_numbers(self: _Same) -> _Same:
+        """Make the numbers whole numbers, as NumPy astype(np.int64). numbers.turn_into_whole_numbers()
+
+        Round first when they have a part after the point: numbers.round_to().turn_into_whole_numbers(). Decimal numbers with a part after the point stop: it is never guessed which way to round (round_to(),
+        round_down(), round_up() or take_whole_part() first). Empty numbers stop too (fill them first: a whole number
+        cannot be empty in NumPy); yes and no become 1 and 0. simplydata's whole numbers are 64-bit (NumPy int64).
+        Undo with numbers.undo().
+        """
+        values = np.asarray(self._values)
+        name = self._name
+        if values.dtype.kind in "iu":
+            print(f"The numbers are whole numbers already ({values.dtype}).")
+            return self._change("turn into whole numbers", values.astype(np.int64))
+        if values.dtype.kind == "b":
+            new = values.astype(np.int64)
+            print(f"Yes and no became 1 and 0 ({amount(values.size)}, whole numbers now). NumPy: "
+                  f"{name}.astype(np.int64)")
+            return self._change("turn into whole numbers", new)
+        floats = values.astype(float)
+        if np.isnan(floats).any():
+            raise SimplydataError(f"{int(np.isnan(floats).sum())} of the numbers are empty, and a NumPy whole number "
+                                  f"cannot be empty. Fill them first:  {name}.replace_each_number_that(is_empty=True, "
+                                  "with_value=0)")
+        if not np.isfinite(floats).all():
+            raise SimplydataError("Some numbers are infinite, which a whole number cannot be. Replace them first:  "
+                                  f'{name}.replace_numbers_where({name}.turn_into_yes_or_no(is_="infinite"), '
+                                  "with_value=0)")
+        limit = np.iinfo(np.int64)
+        if (floats > limit.max).any() or (floats < limit.min).any():
+            raise SimplydataError(f"Some numbers are beyond the 64-bit whole numbers (from {limit.min:,} to "
+                                  f"{limit.max:,}), so they stay decimal numbers.")
+        parts = floats != np.trunc(floats)
+        if parts.any():
+            raise SimplydataError(f"{int(parts.sum())} of the numbers have a part after the point (such as "
+                                  f"{floats[parts][0]:g}), and which way to round is yours to say. Round first, then "
+                                  f"turn them into whole numbers:  {name}.round_to().turn_into_whole_numbers()  (or "
+                                  "round_down(), round_up(), take_whole_part())")
+        new = floats.astype(np.int64)
+        print(f"{amount(values.size)} are whole numbers now (int64). NumPy: {name}.astype(np.int64)")
+        return self._change("turn into whole numbers", new)
+
+    @friendly
+    def turn_into_decimal_numbers(self: _Same) -> _Same:
+        """Make the numbers decimal numbers, as NumPy astype(np.float64). numbers.turn_into_decimal_numbers()
+
+        Whole numbers and yes or no (1 and 0) become decimal numbers, which can also be empty. simplydata's decimal
+        numbers are 64-bit (NumPy float64). Undo with numbers.undo().
+        """
+        values = np.asarray(self._values)
+        name = self._name
+        if values.dtype.kind == "f":
+            print(f"The numbers are decimal numbers already ({values.dtype}).")
+            return self._change("turn into decimal numbers", values.astype(np.float64))
+        if values.dtype.kind not in "biu":
+            raise SimplydataError(f"These values are {values.dtype}, not numbers.")
+        new = values.astype(np.float64)
+        print(f"{amount(values.size)} are decimal numbers now (float64). NumPy: {name}.astype(np.float64)")
+        return self._change("turn into decimal numbers", new)
+
+    # ------------------------------------------------------------------ memory used (NumPy gaps B7, 2026-12-06)
+    @friendly
+    def find_memory_used(self):
+        """How much of the computer's memory the numbers take, in bytes (NumPy nbytes). numbers.find_memory_used()
+
+        The sentence says it in kB or MB too, with the bytes for each number (NumPy itemsize). A block kept on its
+        file (keep_on_disk=True) is not read: the answer is what it would take once read. Nothing changes.
+        """
+        lazy = getattr(type(self), "_lazy_size", None)
+        if lazy is not None:
+            count, each, on_disk = lazy(self)
+        else:
+            values = np.asarray(self._values)
+            count, each, on_disk = values.size, values.itemsize, False
+        total = int(count) * int(each)
+        print(f"{_say_bytes(total)} ({each} bytes per number, {count:,} numbers; NumPy nbytes)"
+              + (". The numbers are still in their file: this is what they will take once read" if on_disk else "")
+              + ".")
+        return total
 
     # ------------------------------------------------------------------ rounding (decision 4)
     def _whole(self, step, func, what):

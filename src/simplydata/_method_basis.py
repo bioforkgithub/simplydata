@@ -5003,6 +5003,15 @@ BASIS["block.find_summary by_running="] = _b(
     "sentence says how many there were (J3).", (), "P5",
     "A function giving several numbers or text stops with the advice to use np.apply_along_axis on as_numpy().",
     "starting value")
+BASIS["nums.turn_into_whole_numbers"] = _b(
+    "64-bit whole numbers (NumPy int64); a part after the point, an empty or an infinite number stops with the word "
+    "that deals with it first.",
+    "numbers.round_to(), round_down(), round_up() or take_whole_part() first; "
+    "replace_each_number_that(is_empty=True, with_value=0) for the empty ones.",
+    "Which way to round is a choice only you can make: NumPy astype cuts the part after the point off without a word, "
+    "an error passing silently (refuse to guess). Smaller whole numbers (int8 ... int32) wrap round on overflow "
+    "(127 + 1 = -128), so simplydata keeps 64 bits (J7).", (), "P4",
+    "Numbers beyond the 64-bit range stay decimal numbers, with a sentence.", "starting value")
 BASIS["block.find_values_at"] = _b(
     "Straight lines between the neighbouring labels (test_method=\"linear\"), along each direction named; places "
     "outside the labels are empty.",

@@ -5,6 +5,27 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: kinds of numbers and the memory they take (NumPy gaps, B6 and B7, 2026-12-06)
+
+New words (names scored and accepted under the owner's standing approval, J8): `find_kind_of_numbers`,
+`turn_into_whole_numbers`, `turn_into_decimal_numbers`, `find_memory_used`, and the option value
+`show="biggest and smallest"`. Tests: tests/test_numpy_gaps.py (test_b6_..., test_b7_...).
+
+- `numbers.find_kind_of_numbers()` (numbers, grid, block) says "whole numbers", "decimal numbers" or "yes or no" and
+  NumPy's dtype; `show="biggest and smallest"` gives a table (kind, smallest, biggest) from `np.iinfo` / `np.finfo`.
+  A block kept on its file answers without reading it.
+- `numbers.turn_into_whole_numbers()` is NumPy `astype(np.int64)`; a part after the point stops with the rounding
+  words (it is never guessed which way to round), and so do empty or infinite numbers; yes and no become 1 and 0.
+  `turn_into_decimal_numbers()` is `astype(np.float64)`. Both give the same object back (undo works). No `bits=`
+  option (J7: small whole numbers wrap round on overflow).
+- `numbers.find_memory_used()` (numbers, grid, block) gives the bytes (NumPy `nbytes`) and says the bytes for each
+  number (`itemsize`); a block kept on disk is not read. `table.find_memory_used()` (J11) gives each engine's own
+  count (pandas `memory_usage(deep=True).sum()`, Polars `estimated_size()`), and the sentence says which counted.
+- Help: `ndarray.astype` / `np.astype`, `ndarray.dtype`, `np.int_` / `int64` / `intp` / `longlong`, `np.float64` /
+  `double`, `np.finfo` / `iinfo`, `ndarray.nbytes` / `itemsize`, pandas `memory_usage` and Polars `estimated_size`
+  name these words. Left the 2026-11-28 LEAVE lists (J10): np.astype, np.int_, ndarray.dtype, ndarray.itemsize,
+  ndarray.nbytes, table memory_usage and estimated_size.
+
 ### Added: your own summary along directions (NumPy gaps, B5, 2026-12-06)
 
 No new name (J2): the numbers' word `find_summary`, on grids and blocks, with the table's `by_running=` ("runs a

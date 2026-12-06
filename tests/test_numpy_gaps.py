@@ -3,6 +3,8 @@ and words of batches B2-B8. Every help text names the right word, and every exam
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 
@@ -482,3 +484,93 @@ def test_b5_one_way_at_a_time():
 def test_b5_pointer_names_find_summary(typed, capsys):
     out = _help(typed, capsys)
     assert "find_summary(by_running=spread" in out and not any(p in out for p in HAND_OVER), out
+
+
+# B6: kinds of numbers (find_kind_of_numbers, turn_into_whole_numbers, turn_into_decimal_numbers: names accepted)
+@pytest.mark.parametrize("values, words", [([3, 5, 2], "whole numbers"), ([2.5, 1.0], "decimal numbers"),
+                                           (None, "yes or no")])
+def test_b6_find_kind_of_numbers_follows_the_numpy_dtype(values, words):
+    numbers = sdata.number_list(values) if values else sdata.number_list([1, 5]).turn_into_yes_or_no(is_above=2)
+    assert numbers.find_kind_of_numbers() == words
+    assert {"b": "yes or no", "i": "whole numbers", "f": "decimal numbers"}[numbers.as_numpy().dtype.kind] == words
+
+
+def test_b6_biggest_and_smallest_equal_iinfo_and_finfo():
+    table = sdata.number_list([3, 5]).find_kind_of_numbers(show="biggest and smallest").as_pandas()
+    assert list(table.columns) == ["kind", "smallest", "biggest"]
+    assert table["smallest"].iloc[0] == np.iinfo(np.int64).min and table["biggest"].iloc[0] == np.iinfo(np.int64).max
+    table = sdata.number_grid([[1.5, 2.0]]).find_kind_of_numbers(show="biggest and smallest").as_pandas()
+    assert table["biggest"].iloc[0] == np.finfo(np.float64).max
+    with pytest.raises(sdata.SimplydataError, match="no biggest and smallest"):
+        sdata.number_list([1, 5]).turn_into_yes_or_no(is_above=2).find_kind_of_numbers(show="biggest and smallest")
+
+
+def test_b6_whole_and_decimal_numbers_equal_astype_and_undo():
+    numbers = sdata.number_list([2.0, 3.0, 7.0])
+    numbers.turn_into_whole_numbers()
+    np.testing.assert_array_equal(numbers.as_numpy(), np.array([2.0, 3.0, 7.0]).astype(np.int64))
+    assert numbers.as_numpy().dtype == np.int64
+    numbers.undo()
+    assert numbers.as_numpy().dtype == np.float64
+    numbers.turn_into_whole_numbers().turn_into_decimal_numbers()
+    assert numbers.as_numpy().dtype == np.float64
+    yes_no = sdata.number_list([1, 5]).turn_into_yes_or_no(is_above=2).turn_into_whole_numbers()
+    np.testing.assert_array_equal(yes_no.as_numpy(), np.array([False, True]).astype(np.int64))
+    block = sdata.number_block(np.arange(6).reshape(2, 3)).turn_into_decimal_numbers()
+    assert block.as_numpy().dtype == np.float64
+
+
+@pytest.mark.parametrize("values, says", [([2.6], "round_to"), ([2.0, None], "is_empty=True"),
+                                          ([float("inf")], "is_=\"infinite\"")])
+def test_b6_whole_numbers_refuse_to_guess(values, says):
+    with pytest.raises(sdata.SimplydataError, match=re.escape(says)):
+        sdata.number_list(values).turn_into_whole_numbers()
+
+
+@pytest.mark.parametrize("typed, says", [("ndarray.astype", "turn_into_whole_numbers()"),
+                                         ("np.astype", "turn_into_decimal_numbers()"),
+                                         ("ndarray.dtype", "find_kind_of_numbers()"),
+                                         ("np.int64", "turn_into_whole_numbers()"), ("np.int_", "turn_into_whole"),
+                                         ("np.intp", "turn_into_whole"), ("np.longlong", "turn_into_whole"),
+                                         ("np.float64", "turn_into_decimal_numbers()"), ("np.double", "decimal"),
+                                         ("np.finfo", "show=\"biggest and smallest\""),
+                                         ("np.iinfo", "show=\"biggest and smallest\"")])
+def test_b6_pointer_names_the_kind_words(typed, says, capsys):
+    out = _help(typed, capsys)
+    assert says in out and not any(phrase in out for phrase in HAND_OVER), out
+
+
+# B7: find_memory_used (name accepted) on numbers, grids, blocks (kept on disk: not read) and tables (J11)
+def test_b7_memory_used_equals_nbytes():
+    grid = sdata.number_grid(rows=30, columns=40, filled_with=0)
+    assert grid.find_memory_used() == grid.as_numpy().nbytes
+    assert sdata.number_list([1, 2, 3]).find_memory_used() == np.array([1, 2, 3]).nbytes
+
+
+def test_b7_a_block_kept_on_disk_is_not_read(tmp_path):
+    pytest.importorskip("xarray")
+    np.save(tmp_path / "big.npy", np.arange(12.0).reshape(3, 4))
+    block = sdata.number_block(str(tmp_path / "big.npy"), keep_on_disk=True)
+    assert block.find_memory_used() == np.load(tmp_path / "big.npy").nbytes
+    assert block.find_kind_of_numbers() == "decimal numbers"
+    assert object.__getattribute__(block, "_loaded") is None
+
+
+@pytest.mark.parametrize("fast", [False, True])
+def test_b7_table_memory_is_each_engines_own_count(fast, capsys):
+    table = sdata.table(sdata.get_example("marks"), fast=fast)
+    got = table.find_memory_used()
+    if fast:
+        assert got == table.as_polars().estimated_size() and "Polars estimated_size()" in capsys.readouterr().out
+    else:
+        assert got == table.as_pandas().memory_usage(deep=True).sum()
+        assert "pandas memory_usage(deep=True)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("typed, says", [("ndarray.nbytes", "find_memory_used()"),
+                                         ("ndarray.itemsize", "find_memory_used()"),
+                                         ("pd.DataFrame.memory_usage", "table.find_memory_used()"),
+                                         ("pl.DataFrame.estimated_size", "table.find_memory_used()")])
+def test_b7_pointer_names_find_memory_used(typed, says, capsys):
+    out = _help(typed, capsys)
+    assert says in out and "left to the library" not in out, out

@@ -99,7 +99,9 @@ GROUP_UNDERNEATH = {
     "Numbers: yes or no": "NumPy (comparisons, logical_and, logical_or, logical_not, where, count_nonzero, any, all, "
                           "array_equal, allclose)",
     "Numbers: rounding, angles and positions": "NumPy (floor, ceil, trunc, sin, cos, tan, deg2rad, rad2deg, "
-                                               "nanargmax, nanargmin, unravel_index, ufunc.outer, kron)",
+                                               "nanargmax, nanargmin, unravel_index, ufunc.outer, kron; dtype, "
+                                               "astype, iinfo, finfo, nbytes, itemsize); pandas memory_usage and "
+                                               "Polars estimated_size for a table",
     "Blocks of numbers": "NumPy (an array with any number of directions: shape, ndim, indexing, take, delete, and the "
                          "nan summaries with axis=)",
     "Blocks: shape and directions": "NumPy (reshape, expand_dims, squeeze, swapaxes, moveaxis, rot90, roll, insert, "
@@ -587,6 +589,11 @@ UNDERNEATH = {
                           "from_dlpack",
     "block.find_dot_product_with": "NumPy (einsum, one letter for each direction name, as tensordot)",
     "block.find_summary": "NumPy (apply_along_axis; moveaxis and reshape first over several directions)",
+    "nums.find_kind_of_numbers": "NumPy (dtype; iinfo and finfo for show=\"biggest and smallest\")",
+    "nums.turn_into_whole_numbers": "NumPy (astype(np.int64), after checking there is nothing after the point)",
+    "nums.turn_into_decimal_numbers": "NumPy (astype(np.float64))",
+    "nums.find_memory_used": "NumPy (nbytes, itemsize)",
+    "table.find_memory_used": "pandas (memory_usage(deep=True)) or Polars (estimated_size), each its own count",
     "grid.find_summary": "NumPy (apply_along_axis)",
     "block.find_average": "NumPy (the nan summaries with axis=); xarray (groupby, resample) for in_each=\"month\" and "
                           "every=; NumPy reshape (as xarray coarsen) for in_groups_of=",
