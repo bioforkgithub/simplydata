@@ -646,7 +646,9 @@ class BaseNumbers:
         as they are (32-bit floating point), bits=16 writes 16-bit whole numbers: -1 to 1 times 32768,
         rounded, clipped to -32768 to 32767, so a 16-bit file read with sdata.number_list comes back the same;
         SciPy io.wavfile). A grid also saves as a .png picture, one pixel for each cell in matplotlib's normal
-        colour scale: grid.save("heights.png") (matplotlib pyplot.imsave).
+        colour scale: grid.save("heights.png") (matplotlib pyplot.imsave). .npy writes NumPy's own file (NumPy np.save;
+        sdata.number_list("x.npy") reads it back) and .npz a compressed NumPy file of one array named after the numbers
+        (np.savez_compressed).
         """
         if not isinstance(file_name, (str, Path)):
             raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
@@ -656,6 +658,11 @@ class BaseNumbers:
             return self
         if time_step is not None or bits != 32:
             raise SimplydataError("time_step= and bits= go with a .wav file, such as numbers.save(\"tone.wav\", time_step=1/44100).")
+        if str(file_name).lower().endswith((".npy", ".npz")):  # NumPy gaps B3 (2026-12-06): NumPy's own files
+            from .block_files import save_npy
+
+            save_npy(self._values, file_name, f"{self._name}.save()", self._name)
+            return self
         if str(file_name).lower().endswith(".png"):  # matplotlib gaps, batch 2: a grid as a picture (imsave)
             self._save_picture(file_name)
             return self

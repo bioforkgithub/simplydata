@@ -286,7 +286,11 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            # missing-pieces names (2026-11-30): the drawing word, then fit_line(one_line_for_all=True)
            "chart.draw_dots": "chart",
            # statsmodels close-out (2026-12-05): add_trend is the row-number column, then the formula adds 1
-           "table.add_row_number_column": "table"}
+           "table.add_row_number_column": "table",
+           # NumPy gaps (2026-12-06): np.roots is the polynomial's find_roots; np.datetime_as_string writes the labels
+           "sdata.polynomial": "formula", "block.get_labels_of": "table",
+           # np.int64 and its kin: round first, then turn into whole numbers (decimals with a part stop otherwise)
+           "numbers.round_to": "nums"}
 
 
 def _calls(written: str) -> list[str]:

@@ -37,6 +37,12 @@ SORT_SHOWS = ("numbers", "positions")
 RUNNING_SHOWS = ("total", "product")
 
 
+def _several_lists(value) -> bool:
+    """together_with=[second, third]: a list whose items are lists of numbers (NumPy gaps B2)."""
+    return isinstance(value, (list, tuple)) and len(value) > 0 and all(
+        hasattr(v, "_values") or isinstance(v, (list, tuple, np.ndarray)) for v in value)
+
+
 def _other(other, step: str, example: str) -> np.ndarray:
     """The other numbers of a word that takes two lists, as one NumPy list."""
     if other is None:
@@ -248,12 +254,20 @@ class NumPyListWords:
         "freedman-diaconis", "scott", "doane", "rice", "square root", "stone"; NumPy histogram_bin_edges), or
         how_many_bins= (10 when nothing is given) with between=[low, high]. together_with= other numbers (one for
         each) counts the pairs in a grid of bins: rows for these numbers, columns for the other ones (NumPy
-        histogram2d; other_edges= their bins). Empty values are left out. Nothing changes.
+        histogram2d; other_edges= their bins). together_with=[second, third] (several lists of other numbers) counts
+        in a block of bins, one direction for each list (NumPy histogramdd; other_edges=[second_edges, third_edges]).
+        Empty values are left out. Nothing changes.
         """
         import pandas as pd
 
         from ..table import Table
 
+        if together_with is not None and _several_lists(together_with) and len(together_with) == 1:
+            together_with = together_with[0]  # one list of other numbers: the same grid as together_with=that list
+            if isinstance(other_edges, (list, tuple)) and len(other_edges) == 1:
+                other_edges = other_edges[0]
+        if together_with is not None and _several_lists(together_with):
+            return self._count_in_bins_of_several(edges, how_many_bins, between, together_with, other_edges)
         if together_with is not None:
             other = _other(together_with, "count_in_bins", "numbers.count_in_bins(edges=5, together_with=other)")
             mine = np.asarray(self._values, dtype=float).ravel()
@@ -285,6 +299,35 @@ class NumPyListWords:
                  if outside else "")
               + "; each bin holds its left edge, the last one its right edge too (NumPy histogram).")
         return Table(pd.DataFrame({"from": found[:-1], "to": found[1:], "count": counts.astype(np.int64)}))
+
+    def _count_in_bins_of_several(self, edges, how_many_bins, between, together_with, other_edges):
+        """count_in_bins(together_with=[second, third, ...]) (NumPy gaps B2, 2026-12-06): NumPy histogramdd."""
+        from .blocks import NumberBlock
+
+        example = "numbers.count_in_bins(edges=5, together_with=[second, third], other_edges=[5, 5])"
+        mine = np.asarray(self._values, dtype=float).ravel()
+        others = [_other(o, "count_in_bins", example).astype(float).ravel() for o in together_with]
+        for o in others:
+            if o.size != mine.size:
+                raise SimplydataError(f"together_with= needs lists of one number for each of yours ({mine.size}); one "
+                                      f"has {o.size}.\nFor example:  {example}")
+        if other_edges is None:
+            other_edges = [None] * len(others)
+        elif not isinstance(other_edges, (list, tuple)) or len(other_edges) != len(others):
+            raise SimplydataError(f"other_edges= needs one set of edges (or a number of bins) for each list in "
+                                  f"together_with= ({len(others)}).\nFor example:  {example}")
+        keep = ~np.isnan(mine)
+        for o in others:
+            keep &= ~np.isnan(o)
+        if (~keep).any():
+            print(f"Note: {amount(int((~keep).sum()), 'set')} with an empty value {'was' if (~keep).sum() == 1 else 'were'} "
+                  "left out (count_in_bins counts sets of numbers, one from each list).")
+        bins = [self._bins(mine[keep], edges, how_many_bins, between, "count_in_bins")[0]]
+        bins += [self._bins(o[keep], e, None, None, "count_in_bins")[0] for o, e in zip(others, other_edges)]
+        counts, found = np.histogramdd(np.column_stack([mine[keep]] + [o[keep] for o in others]), bins=bins)
+        print(f"Counted {int(counts.sum())} of {int(keep.sum())} sets in {' x '.join(map(str, counts.shape))} bins "
+              f"(NumPy histogramdd): edges " + "; ".join(_show_numbers(e) for e in found) + ".")
+        return NumberBlock(counts.astype(np.int64))
 
     def _bins(self, values, edges, how_many_bins, between, step):
         """The bins= of NumPy histogram from edges=, how_many_bins= and between=, and the words for them."""
