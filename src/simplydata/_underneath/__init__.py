@@ -1,8 +1,8 @@
-"""The same work in the packages underneath: tested entries for 728 of simplydata's 759 words.
+"""The same work in the packages underneath: tested entries for 731 of simplydata's 761 words.
 
-There are 1477 entries: one for each of 728 words (the other 31 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
+There are 1480 entries: one for each of 731 words (the other 30 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
 hide_small_ticks_y, hide_title, make_copy, nums.count_different_values, nums.find_correlation_with, nums.find_interval,
-nums.find_most_common, nums.find_summary, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
+nums.find_most_common, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
 sdata.use_colours, sdata.use_style, set_space_around_data, show_colour_bar, show_frame, show_ticks_x, show_ticks_y,
 table.add_columns_from, table.redo, table.remove_biggest_rows, table.remove_smallest_rows, table.run,
 table.turn_into_lengths_of_time, table.turn_into_yes_or_no, write_small_title_under_title), plus

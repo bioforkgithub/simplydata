@@ -586,6 +586,8 @@ UNDERNEATH = {
                           "(load with allow_pickle=False; mmap_mode=\"r\" for keep_on_disk=True); a tensor with NumPy "
                           "from_dlpack",
     "block.find_dot_product_with": "NumPy (einsum, one letter for each direction name, as tensordot)",
+    "block.find_summary": "NumPy (apply_along_axis; moveaxis and reshape first over several directions)",
+    "grid.find_summary": "NumPy (apply_along_axis)",
     "block.find_average": "NumPy (the nan summaries with axis=); xarray (groupby, resample) for in_each=\"month\" and "
                           "every=; NumPy reshape (as xarray coarsen) for in_groups_of=",
     "block.rotate": "NumPy (rot90); SciPy (ndimage.rotate) for by_degrees=",

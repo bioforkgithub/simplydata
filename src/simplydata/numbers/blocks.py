@@ -525,6 +525,24 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     # ------------------------------------------------------------------ stretching (P04, B2-B6)
     @friendly
+    def find_summary(self, by_running=None, over=None, in_each=None, show=None):
+        """Your own summary along named directions: a function you wrote gives one number for each line.
+
+        def spread(x): return x.max() - x.min()
+        block.find_summary(by_running=spread, over="hour")
+        The numbers' word with the block's over= (the directions that go) or in_each= (the ones kept), as
+        block.find_average(over=) (NumPy gaps B5): the function gets each line as a NumPy array (empty numbers as
+        they are, NaN) and gives back one number (NumPy apply_along_axis; over several directions they are joined
+        first, as np.apply_over_axes is used). For the usual measures: block.get_all_numbers().find_summary().
+        """
+        from .summaries import own_summary
+
+        if by_running is None:
+            raise SimplydataError(f"block.find_summary() needs by_running=, a function you wrote. For the usual "
+                                  f"measures of every number:  {self._name}.get_all_numbers().find_summary()")
+        return own_summary(self, by_running, over, in_each, show)
+
+    @friendly
     def find_dot_product_with(self, other=None, over=None):
         """Multiply two blocks where their directions match by name, and total over the directions named in over=.
 

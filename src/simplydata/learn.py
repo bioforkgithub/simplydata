@@ -404,7 +404,9 @@ GROUPS = [
     ("Blocks: stretching", ["block.show_how_it_lines_up_with", "block.stretch_to", "sdata.stretch_to_same_shape",
                             "sdata.hide_stretching_notes", "sdata.show_stretching_notes",
                             # NumPy gaps B4 (2026-12-06, J2): the numbers' word on blocks, with over=
-                            "block.find_dot_product_with"]),
+                            "block.find_dot_product_with",
+                            # NumPy gaps B5 (J2): the numbers' word on grids and blocks, with by_running=
+                            "grid.find_summary", "block.find_summary"]),
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25): netCDF files, labels, dates and places on blocks,
     # smoothing grids and blocks, chances and random picks
     ("Blocks: files", ["sdata.show_whats_inside", "block.save"]),
@@ -1743,6 +1745,14 @@ HELP_EXAMPLES = {
     "block.show_how_it_lines_up_with": _kx('other = sdata.number_block(of_shape=(8, 12), filled_with=0.05)\n'
                                            "block.show_how_it_lines_up_with(other)"),
     "block.stretch_to": _kx("block.stretch_to((2, 24, 8, 12))"),
+    "block.find_summary": _kx("def spread(x):\n    return x.max() - x.min()\n"
+                              'per_cell = block.find_summary(by_running=spread, over="hour")\nprint(per_cell)'),
+    "grid.find_summary": textwrap.dedent("""\
+        import simplydata as sdata
+        grid = sdata.number_grid([[3, 9, 4], [10, 2, 7]])
+        def spread(x):
+            return x.max() - x.min()
+        print(grid.find_summary(by_running=spread, in_each="row"))"""),
     "block.find_dot_product_with": _kx('weights = sdata.number_block(of_shape=(8, 12), filled_with=2, '
                                        'directions_named=["row", "column"])\n'
                                        'per_hour = block.find_dot_product_with(weights, over=["row", "column"])\n'

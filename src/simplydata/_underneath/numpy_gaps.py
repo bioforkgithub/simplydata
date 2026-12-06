@@ -245,4 +245,66 @@ ENTRIES = [
         also="A direction both have that over= leaves out is multiplied place by place and kept; directions that do "
              "not line up stop with block.show_how_it_lines_up_with(other) as the advice. " + SAID,
     ),
+
+    # ---------------------------------------------------------------- B5: your own summary along directions
+    Entry(
+        word="nums.find_summary", option="by_running=",
+        ours="""
+            def spread(x):
+                return x.max() - x.min()
+            numbers = sdata.number_list([12, 15, 9, 20, 14])
+            numbers.find_summary(by_running=spread)
+        """,
+        code={"NumPy": """
+            import numpy as np
+            def spread(x):
+                return x.max() - x.min()
+            # find_summary(by_running=spread): the function on the numbers as a NumPy array
+            spread(np.array([12, 15, 9, 20, 14], dtype=float))
+        """},
+        compare="value", tolerance=1e-12,
+        also="The function must give back one number; show= (the usual measures) and by_running= go one at a time. "
+             + SAID,
+    ),
+    Entry(
+        word="grid.find_summary", option="by_running=",
+        ours="""
+            def spread(x):
+                return x.max() - x.min()
+            grid = sdata.number_grid([[3, 9, 4], [10, 2, 7]])
+            grid.find_summary(by_running=spread, in_each="row")
+        """,
+        code={"NumPy": """
+            import numpy as np
+            def spread(x):
+                return x.max() - x.min()
+            # find_summary(by_running=spread, in_each="row")
+            np.apply_along_axis(spread, 1, np.array([[3, 9, 4], [10, 2, 7]], dtype=float))
+        """},
+        compare="value", tolerance=1e-12,
+        also="in_each= keeps a row or a column for each answer, as grid.find_average(in_each=). " + SAID,
+    ),
+    Entry(
+        word="block.find_summary", option="by_running=",
+        ours="""
+            import numpy as np
+            def spread(x):
+                return x.max() - x.min()
+            block = sdata.number_block(np.arange(24.0).reshape(2, 3, 4) ** 1.5, directions_named=["hour", "row", "column"])
+            block.find_summary(by_running=spread, over="hour")
+        """,
+        code={"NumPy": """
+            import numpy as np
+            def spread(x):
+                return x.max() - x.min()
+            a = np.arange(24.0).reshape(2, 3, 4) ** 1.5
+            # find_summary(by_running=spread, over="hour")
+            np.apply_along_axis(spread, 0, a)   # (1)
+        """},
+        compare="value", tolerance=1e-12,
+        choices=("one number for each line; a function that gives several numbers or text stops with the advice to "
+                 "use np.apply_along_axis on block.as_numpy() (J3). Empty numbers go to the function as they are.",),
+        also="Numbers take it alone (one number), grids with in_each= or over=, blocks with over= or in_each=; over "
+             "several directions they are joined first (np.moveaxis, reshape), as np.apply_over_axes is used. " + SAID,
+    ),
 ]

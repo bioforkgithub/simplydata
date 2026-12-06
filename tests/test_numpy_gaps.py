@@ -419,3 +419,66 @@ def test_b4_numbers_word_unchanged():
 def test_b4_pointer_names_the_block_word(typed, says, capsys):
     out = _help(typed, capsys)
     assert says in out and not any(phrase in out for phrase in HAND_OVER), out
+
+
+# B5: find_summary(by_running=) on numbers, grids and blocks (J2, J3)
+def _spread(x):
+    return x.max() - x.min()
+
+
+def test_b5_block_summary_over_a_direction_equals_apply_along_axis():
+    a = np.arange(24.0).reshape(2, 3, 4) ** 1.5
+    block = sdata.number_block(a, directions_named=["hour", "row", "column"])
+    for over, axis in (("hour", 0), ("row", 1), ("column", 2)):
+        got = block.find_summary(by_running=_spread, over=over)
+        np.testing.assert_allclose(got.as_numpy(), np.apply_along_axis(_spread, axis, a))
+    got = block.find_summary(by_running=np.median, in_each="hour")
+    np.testing.assert_allclose(list(got), np.median(a.reshape(2, -1), axis=1))
+
+
+def test_b5_over_several_directions_joins_them_first():
+    a = np.arange(24.0).reshape(2, 3, 4) ** 1.5
+    block = sdata.number_block(a, directions_named=["hour", "row", "column"])
+    got = block.find_summary(by_running=_spread, over=["hour", "column"])
+    want = np.apply_along_axis(_spread, -1, np.moveaxis(a, [0, 2], [1, 2]).reshape(3, -1))
+    np.testing.assert_allclose(list(got), want)
+    np.testing.assert_allclose(list(got), np.ptp(a, axis=(0, 2)))
+
+
+def test_b5_grid_and_numbers():
+    g = np.array([[3.0, 9, 4], [10, 2, 7]])
+    grid = sdata.number_grid(g)
+    np.testing.assert_allclose(list(grid.find_summary(by_running=_spread, in_each="row")),
+                               np.apply_along_axis(_spread, 1, g))
+    np.testing.assert_allclose(list(grid.find_summary(by_running=_spread, in_each="column")),
+                               np.apply_along_axis(_spread, 0, g))
+    assert grid.find_summary(by_running=_spread) == 8.0
+    assert sdata.number_list([3, 9, 4]).find_summary(by_running=_spread) == 6.0
+    table = sdata.number_list([3, 9, 4]).find_summary(show=["average"])  # show= unchanged
+    assert table.as_pandas()["average"].iloc[0] == pytest.approx(16 / 3)
+
+
+def test_b5_empty_numbers_go_to_the_function_and_are_said(capsys):
+    got = sdata.number_list([3, None, 4]).find_summary(by_running=lambda x: float(np.isnan(x).sum()))
+    assert got == 1.0
+    assert "went to the function as they are" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("function", [lambda x: x * 2, lambda x: "text", lambda x: (1, 2)])
+def test_b5_a_function_giving_more_than_one_number_stops_with_advice(function):
+    block = sdata.number_block(np.ones((2, 3)), directions_named=["hour", "cell"])
+    with pytest.raises(sdata.SimplydataError, match="np.apply_along_axis"):
+        block.find_summary(by_running=function, over="hour")
+
+
+def test_b5_one_way_at_a_time():
+    with pytest.raises(sdata.SimplydataError, match="one at a time"):
+        sdata.number_list([1, 2]).find_summary(show=["average"], by_running=_spread)
+    with pytest.raises(sdata.SimplydataError, match="get_all_numbers"):
+        sdata.number_grid([[1, 2], [3, 4]]).find_summary()
+
+
+@pytest.mark.parametrize("typed", ["np.apply_along_axis", "np.apply_over_axes"])
+def test_b5_pointer_names_find_summary(typed, capsys):
+    out = _help(typed, capsys)
+    assert "find_summary(by_running=spread" in out and not any(p in out for p in HAND_OVER), out

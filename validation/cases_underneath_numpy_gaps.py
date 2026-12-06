@@ -225,4 +225,56 @@ def cases(Case):
                  t <- as.vector(g %*% c(1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1))
                  list(`1949` = t[1], `1960` = t[12], total = sum(t))
              """, r_tolerance=1e-12),
+        # ---------------------------------------------------------------- B5: your own summary along directions
+        Case("nums.find_summary", "mtcars: the spread of the fuel use (biggest less smallest), by a function of "
+             "your own", "mtcars", "real data", option="by_running=",
+             ours="""
+                 def spread(x):
+                     return x.max() - x.min()
+                 {"spread": sdata.number_list(data["mpg"].tolist()).find_summary(by_running=spread)}
+             """,
+             parent="""
+                 {"spread": float(np.ptp(data["mpg"].to_numpy()))}
+             """, parent_label="NumPy ptp", parent_tolerance=1e-12,
+             r="""
+                 list(spread = diff(range(mpg)))
+             """, r_tolerance=1e-12),
+        Case("block.find_summary", "AirPassengers: the spread of each month over the 12 years (12 years x 12 months "
+             "block), by a function of your own", "AirPassengers", "real data", option="by_running=",
+             ours="""
+                 def spread(x):
+                     return x.max() - x.min()
+                 block = sdata.number_block(np.asarray(data["passengers"], dtype=float).reshape(12, 12).tolist(),
+                                            directions_named=["year", "month"])
+                 by_month = block.find_summary(by_running=spread, over="year")
+                 {"January": by_month.get_number_at(0), "July": by_month.get_number_at(6),
+                  "total": by_month.find_total()}
+             """,
+             parent=_code(AIR_X, """
+                 r = np.apply_along_axis(lambda v: v.max() - v.min(), 0, x.reshape(12, 12))
+                 {"January": r[0], "July": r[6], "total": r.sum()}
+             """), parent_label="NumPy apply_along_axis", parent_tolerance=1e-12,
+             r="""
+                 g <- matrix(as.numeric(passengers), nrow = 12, byrow = TRUE)
+                 r <- apply(g, 2, function(v) max(v) - min(v))
+                 list(January = r[1], July = r[7], total = sum(r))
+             """, r_tolerance=1e-12),
+        Case("grid.find_summary", "AirPassengers: the range of each year (biggest month less smallest), by a function "
+             "of your own", "AirPassengers", "real data", option="by_running=",
+             ours="""
+                 def spread(x):
+                     return x.max() - x.min()
+                 grid = sdata.number_grid(np.asarray(data["passengers"], dtype=float).reshape(12, 12).tolist())
+                 ranges = grid.find_summary(by_running=spread, in_each="row")
+                 {"1949": ranges.get_number_at(0), "1960": ranges.get_number_at(11), "total": ranges.find_total()}
+             """,
+             parent=_code(AIR_X, """
+                 r = np.apply_along_axis(lambda v: v.max() - v.min(), 1, x.reshape(12, 12))
+                 {"1949": r[0], "1960": r[11], "total": r.sum()}
+             """), parent_label="NumPy apply_along_axis", parent_tolerance=1e-12,
+             r="""
+                 g <- matrix(as.numeric(passengers), nrow = 12, byrow = TRUE)
+                 r <- apply(g, 1, function(v) max(v) - min(v))
+                 list(`1949` = r[1], `1960` = r[12], total = sum(r))
+             """, r_tolerance=1e-12),
     ]

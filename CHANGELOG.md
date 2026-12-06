@@ -5,6 +5,20 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: your own summary along directions (NumPy gaps, B5, 2026-12-06)
+
+No new name (J2): the numbers' word `find_summary`, on grids and blocks, with the table's `by_running=` ("runs a
+function you wrote") and the objects' own `in_each=` / `over=`. Tests: tests/test_numpy_gaps.py (test_b5_...).
+
+- `block.find_summary(by_running=spread, over="hour")` runs your function on each line of numbers along "hour" (a
+  NumPy array) and keeps one number for each (NumPy `np.apply_along_axis`); over several directions they are joined
+  first (`np.moveaxis`, reshape), as `np.apply_over_axes` is used. `grid.find_summary(by_running=spread,
+  in_each="row")` for grids; `numbers.find_summary(by_running=spread)` gives one number.
+- J3: one number for each line; a function that gives several numbers or text stops with the advice to use
+  `np.apply_along_axis` on `as_numpy()`. Empty numbers go to the function as they are (NaN), and the sentence says
+  so. `show=` and `by_running=` go one at a time.
+- Help: `np.apply_along_axis` and `np.apply_over_axes` name it (no longer a hand-over).
+
 ### Added: blocks multiply and total over named directions (NumPy gaps, B4, 2026-12-06)
 
 No new name (J2): the numbers' word `find_dot_product_with`, on blocks, with the blocks' `over=`. Tests:

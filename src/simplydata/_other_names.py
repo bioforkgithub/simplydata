@@ -3258,8 +3258,11 @@ _NUMPY_FINAL = [
     ('sdata.find_area_under("exp(-x**2)", between=[0, "infinity"]): infinity is written "infinity"', "inf"),
     ("numbers.count_empty_numbers(): an empty number is written None or float(\"nan\")", "nan"),
     ('block.add_numbers_from(other, over="row") joins numbers in their order, as concatenate does', "concat"),
-    ('block.find_average(over="month") works along a named direction; a function of your own along one: '
-     + _NUMPY_HAND_OVER, "apply_along_axis apply_over_axes"),
+    # NumPy gaps B5 (2026-12-06): your own function along a direction
+    ('block.find_summary(by_running=spread, over="hour") runs a function you wrote on each line along "hour" and '
+     "keeps one number for each (NumPy np.apply_along_axis); over=[\"hour\", \"row\"] joins several directions first "
+     '(as np.apply_over_axes is used); grid.find_summary(by_running=spread, in_each="row") for a grid',
+     "apply_along_axis apply_over_axes"),
     ('numbers.take_function("hyperbolic sine") takes a function of every number; a formula of your own: '
      'sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2])', "vectorize"),
     ('numbers.work_on_bits("and", with_numbers=1) works on the bits; writing them as text is left to NumPy: '
