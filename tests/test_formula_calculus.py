@@ -207,7 +207,9 @@ def test_show_as_code_is_the_sympy_printer(language):
 def test_show_as_code_r_by_hand_and_tree_and_latex_options():
     sp = _sp()
     x = sp.Symbol("x")
-    assert _quiet(_formula("sin(x)**2 + exp(-x)").show_as_code, "r") == "sin(x)^2 + exp(-x)"
+    # SymPy rcode's own text of this exact expression; SymPy 1.15 writes the sum in another order than 1.14
+    assert _quiet(_formula("sin(x)**2 + exp(-x)").show_as_code, "r") == sp.rcode(sp.sin(x) ** 2 + sp.exp(-x))
+    assert _quiet(_formula("sin(x)**2").show_as_code, "r") == "sin(x)^2"  # by hand: R writes a power with ^
     from sympy.printing.tree import tree
 
     assert _quiet(_formula("x**2 + 1").show_as_tree) == tree(x ** 2 + 1, assumptions=False).rstrip("\n")
