@@ -436,7 +436,9 @@ def test_matrix_words_exactly_are_sympy_matrix(capsys):
     assert _listed(exact, "times") == [1, 2]
     assert sp.Matrix([[2, 1, 0], [0, 2, 0], [0, 0, 3]]).eigenvals() == {3: 1, 2: 2}
     roots = sdata.number_grid([[1, 1], [1, 0]]).find_eigenvalues(exactly=True)
-    assert _listed(roots, "eigenvalue exactly") == ["1/2 + sqrt(5)/2", "1/2 - sqrt(5)/2"]
+    # SymPy's own text of each exact eigenvalue; SymPy 1.15 writes the sum in another order than 1.14
+    assert _listed(roots, "eigenvalue exactly") == [str(sp.Rational(1, 2) + sp.sqrt(5) / 2),
+                                                    str(sp.Rational(1, 2) - sp.sqrt(5) / 2)]
     null = sdata.number_grid([[1, 2], [2, 4]]).find_null_space(exactly=True)
     assert null.as_numpy().tolist() == [[-2.0], [1.0]]
     assert "not of length 1" in capsys.readouterr().out
@@ -1364,8 +1366,9 @@ def test_review3_a_deeper_powers_are_refused_at_once(text):
 
 
 def test_review3_a_ordinary_formulas_are_read_as_before():
+    sp, x = _sp()
     expected = {"2**x": "2**x", "x**2 - 4*x + 1": "x**2 - 4*x + 1", "(x+1)**(1/2)": "sqrt(x + 1)",
-                "exp(-x/2)": "exp(-x/2)", "1/(1+exp(-x))": "1/(1 + exp(-x))", "10**(x/10)": "10**(x/10)",
+                "exp(-x/2)": "exp(-x/2)", "1/(1+exp(-x))": str(1 / (1 + sp.exp(-x))), "10**(x/10)": "10**(x/10)",
                 "x - 1": "x - 1", "2*x/3": "2*x/3", "-x**2": "-x**2", "gamma(x)*2": "2*gamma(x)", "gamma(5)*x": "24*x",
                 "x**0.5": "x**0.5", "(x+1)**0.5": "(x + 1)**0.5", "2**-x": "2**(-x)", "beta(2, 3)*x": "x/12",
                 "sinc(x)": "sinc(pi*x)", "a*exp(-b*t)": "a*exp(-b*t)", "3.5*x": "3.5*x", "0.1*x + 0.2": "0.1*x + 0.2",
