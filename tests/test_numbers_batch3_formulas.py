@@ -35,11 +35,23 @@ def test_formula_is_read_by_sympy_with_every_letter_a_symbol(capsys):
 @pytest.mark.parametrize("text, problem", [
     ("x = 2", "equation"), ("__import__('os')", "not a function"), ("_x + 1", "cannot be a letter"), ("x.real", "dot"),
     ("open(x)", "not a function"), ("2x", "cannot be read"), ("exp", "brackets"), ("'a'", "only numbers"),
-    ("x < 1", "equation"), ("lambda: 1", "not allowed"),
+    ("x < 1", "equation"), ("lambda: 1", "not allowed"), ("isinstance(x, x)", "not a function"),
 ])
 def test_formula_text_is_checked_before_sympy_reads_it(text, problem):
     with pytest.raises(sdata.SimplydataError, match=problem):
         sdata.formula(text)
+
+
+def test_a_division_is_read_by_sympy_1_15_too():
+    # SymPy 1.15 reads a division unevaluated (evaluate=False) through code that calls isinstance; the reader gets
+    # isinstance and no other Python builtin, so formula text still cannot reach __import__, open, eval or exec
+    sp, x = _sp()
+    y, z = sp.Symbol("y"), sp.Symbol("z")
+    assert sdata.formula("(x^2 - 1)/(x - 2)")._expr == (x ** 2 - 1) / (x - 2)
+    assert sdata.formula("x/y/z")._expr == x / (y * z)
+    from simplydata._maths_functions import sympy_functions
+
+    assert sympy_functions(evaluate=False)["cotdg"](x).doit() == 1 / sp.tan(sp.pi * x / 180)
 
 
 def test_formula_words_match_sympy():
