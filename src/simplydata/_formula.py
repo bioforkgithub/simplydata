@@ -987,8 +987,9 @@ def parse(text, what: str = "sdata.formula()", letters_known=None, symbols=None)
         local[name] = named[SPELLINGS.get(name, name)]
     local["pi"] = sp.pi
     local.update({name: value for name, value in _formula_names.constants().items()})  # Catalan ... (batches 22-23)
+    # no Python builtins but isinstance, which the code SymPy 1.15 makes for a division with evaluate=False calls
     safe = {"Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational, "Symbol": sp.Symbol,
-            "__builtins__": {}}
+            "__builtins__": {"isinstance": isinstance}}
     transformations = standard_transformations + (convert_xor,)
     # first unevaluated: nothing is worked out while the text is read (gamma(abs(-2000)) stays as it is)
     kept = _unevaluated_functions(sp)

@@ -1300,8 +1300,8 @@ def _sympy_maker(sp, spec: FormulaName, evaluate: bool):
 
             context = {n: getattr(sp, n) for n in re.findall(r"[A-Za-z_][A-Za-z_0-9]*", text)
                        if n not in names and hasattr(sp, n)}
-            return parse_expr(text, local_dict={**context, **local}, global_dict={"__builtins__": {}, **_SAFE(sp)},
-                              evaluate=evaluate)
+            return parse_expr(text, local_dict={**context, **local},
+                              global_dict={"__builtins__": {"isinstance": isinstance}, **_SAFE(sp)}, evaluate=evaluate)
         return built
     function = _implemented(sp, spec.entry)
 
@@ -1314,7 +1314,8 @@ def _sympy_maker(sp, spec: FormulaName, evaluate: bool):
     return numeric
 
 
-def _SAFE(sp) -> dict:  # noqa: N802 - the global names SymPy's reader needs
+def _SAFE(sp) -> dict:  # noqa: N802 - the global names SymPy's reader needs (of Python's builtins it is given only
+    # isinstance, which the code SymPy 1.15 makes for a division with evaluate=False calls)
     return {"Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational, "Symbol": sp.Symbol,
             "Add": sp.Add, "Mul": sp.Mul, "Pow": sp.Pow, "Tuple": sp.Tuple}
 
