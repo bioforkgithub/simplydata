@@ -136,7 +136,8 @@ _R_COX = ("dl <- lapply(seq_len(m), function(i) X[((i - 1) * n + 1):(i * n), , d
           "fits <- lapply(dl, function(x) survival::coxph(survival::Surv(time, status) ~ x, ties = \"efron\")); "
           "pooled <- mice::pool(mice::as.mira(fits)); "
           "s <- summary(pooled, conf.int = TRUE, exponentiate = TRUE); "
-          "list(hr = s$estimate, low = s[[\"2.5 %\"]], high = s[[\"97.5 %\"]], p = s$p.value, df = s$df, "
+          "ci <- if (is.null(s$conf.low)) c(\"2.5 %\", \"97.5 %\") else c(\"conf.low\", \"conf.high\"); "  # mice 3.20 renamed them
+          "list(hr = s$estimate, low = s[[ci[1]]], high = s[[ci[2]]], p = s$p.value, df = s$df, "
           "beta = pooled$pooled$estimate, se = s$std.error, lambda = pooled$pooled$lambda)")
 _R_HAZARD = "mice::nelsonaalen(data.frame(time = time, status = status), time, status)"
 

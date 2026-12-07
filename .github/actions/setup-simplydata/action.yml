@@ -70,6 +70,7 @@ runs:
         Rscript -e 'pkgs <- strsplit(Sys.getenv("PKGS"), ",")[[1]];
         missing <- setdiff(pkgs, rownames(installed.packages())); cat("installing:", missing, "\n");
         if (length(missing)) install.packages(missing);
+        if (!requireNamespace("epitools", quietly = TRUE)) install.packages("https://cran.r-project.org/src/contrib/Archive/epitools/epitools_0.5-10.1.tar.gz", repos = NULL, type = "source");
         if (!requireNamespace("qvalue", quietly = TRUE)) { install.packages("BiocManager");
         tryCatch(BiocManager::install("qvalue", update = FALSE, ask = FALSE), error = function(e)
         BiocManager::install("qvalue", version = "devel", update = FALSE, ask = FALSE)) };
