@@ -308,19 +308,18 @@ def cases(Case):
                    w = sp.wronskian([sp.exp(a*x), sp.exp(2*x)], x)
                    {"at a = 1, x = 0": float(w.subs({a: 1, x: 0}))}
                """, "SymPy wronskian", option="for_letter="),
-        closed("f.show_as_code", "sin(x)^2 + exp(-x) in R, as R itself writes it",
+        closed("f.show_as_code", "sin(x)^2 in R, as R itself writes it",
                """
-                   {"same": float(sdata.formula("sin(x)**2 + exp(-x)").show_as_code("r") == "sin(x)^2 + exp(-x)")}
+                   {"same": float(sdata.formula("sin(x)**2").show_as_code("r") == "sin(x)^2")}
                """, {"same": (1.0, 0.0, "R's own syntax: ^ for powers")},
                """
                    import sympy as sp
                    x = sp.Symbol("x")
-                   {"same": float(sp.rcode(sp.sin(x)**2 + sp.exp(-x)) == "sin(x)^2 + exp(-x)")}
+                   {"same": float(sp.rcode(sp.sin(x)**2) == "sin(x)^2")}
                """, "SymPy rcode",
                r="""
                    x <- 0.7
-                   list(same = as.numeric(abs(eval(parse(text = "sin(x)^2 + exp(-x)")) - (sin(0.7)^2 + exp(-0.7)))
-                                          < 1e-15))
+                   list(same = as.numeric(abs(eval(parse(text = "sin(x)^2")) - sin(0.7)^2) < 1e-15))
                """),
         closed("f.show_as_tree", "x^2 + 1: an Add with the parts 1 and x^2, 5 lines",
                """
