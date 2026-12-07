@@ -64,7 +64,7 @@ jobs:
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || inputs.ref }}
       - id: sha
@@ -78,7 +78,7 @@ jobs:
       matrix:
         part: ${{ fromJSON(inputs.whole && '["1/1", "underneath"]' || '["1/4", "2/4", "3/4", "4/4", "underneath"]') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.sha }}
       - uses: ./.github/actions/setup-simplydata
@@ -91,7 +91,7 @@ jobs:
           SIMPLYDATA_REQUIRE_R: "1"
       - id: name
         run: echo "name=examples-$(echo '${{ matrix.part }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.name.outputs.name }}
           path: |
@@ -104,7 +104,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.sha }}
       - uses: ./.github/actions/setup-simplydata
@@ -115,7 +115,7 @@ jobs:
         run: python validation/make_report.py
         env:
           SIMPLYDATA_REQUIRE_R: "1"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: report
           path: validation/report.md
@@ -125,7 +125,7 @@ jobs:
     needs: [plan, examples]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.sha }}
       - uses: ./.github/actions/setup-simplydata
@@ -137,7 +137,7 @@ jobs:
           xcolor colortbl caption booktabs tools enumitem needspace titlesec fancyhdr listings pgf tcolorbox environ
           trimspaces pdfcol tikzfill listingsutf8 hyperref bookmark tocloft refcount zref iftex xpatch upquote
           multirow l3packages l3kernel fp
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: examples-*
           path: ${{ runner.temp }}/parts
@@ -175,7 +175,7 @@ jobs:
         run: python docs/make_cheat_sheet.py
         env:
           SIMPLYDATA_LATEX_DIR: ${{ runner.temp }}/latex
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: manual
           path: |
@@ -193,15 +193,15 @@ jobs:
     needs: [plan, report, manual]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.sha }}
       - uses: ./.github/actions/setup-simplydata
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: manual
           path: ${{ runner.temp }}/manual
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: report
           path: validation
@@ -241,7 +241,7 @@ jobs:
             echo; echo "Checks of the rebuilt files: ${{ steps.check.outcome }}"
             echo; echo '```'; tail -15 "$RUNNER_TEMP/out/checks.txt"; echo '```'
           } | tee "$RUNNER_TEMP/out/summary.md" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rebuild
           path: ${{ runner.temp }}/out/
