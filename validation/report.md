@@ -1,10 +1,10 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-05. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-06. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50464 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50571 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528066659039 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735535187965 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.54277464347508 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193203586383 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877362171373 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215613869328 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220855830256 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549519387795 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246478608033 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528020608297 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736125920437 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.54277406784502 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192979344723 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877616909207 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215504046949 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208674296174 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549582646684 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246578845652 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -8760,9 +8760,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -54016,6 +54016,245 @@ Note: Named directions line up by name: the averages (species x measurement) are
 | biggest ratio | R | 22.3254805836951 | 22.3254805836951 | relative 1e-08 | pass |
 | total of ratios | R | 28.3299745316017 | 28.3299745316018 | relative 1e-08 | pass |
 
+### `nums.find_average weights=`
+
+**mtcars: the fuel use (mpg) of the cars, each weighted by its weight (wt)** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| weighted average | NumPy average(weights=) | 18.5499339498018 | 18.5499339498018 | relative 1e-12 | pass |
+| weighted average | R | 18.5499339498018 | 18.5499339498019 | relative 1e-12 | pass |
+
+### `nums.convolve_with flip=`
+
+**AirPassengers: the passengers slid against a three-month pattern without the flip (a correlation)** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| count | NumPy correlate(mode="valid") | 142 | 142 | relative 1e-12 | pass |
+| total | NumPy correlate(mode="valid") | -592 | -592 | relative 1e-12 | pass |
+| first | NumPy correlate(mode="valid") | -20 | -20 | relative 1e-12 | pass |
+| last | NumPy correlate(mode="valid") | 29 | 29 | relative 1e-12 | pass |
+| count | R | 142 | 142 | relative 1e-12 | pass |
+| total | R | -592 | -592 | relative 1e-12 | pass |
+| first | R | -20 | -20 | relative 1e-12 | pass |
+| last | R | 29 | 29 | relative 1e-12 | pass |
+
+### `nums.turn_into_yes_or_no within=`
+
+**AirPassengers: the months within 10 passengers of the same month a year before** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| close | NumPy isclose(rtol=0, atol=) | 19 | 19 | exact | pass |
+| close | R | 19 | 19 | exact | pass |
+
+### `nums.replace_each_number_that with_value= (one for each)`
+
+**AirPassengers: each month at least as busy as the same month a year before (the bigger of each pair)** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy maximum | 38860 | 38860 | relative 1e-12 | pass |
+| smallest | NumPy maximum | 114 | 114 | relative 1e-12 | pass |
+| total | R | 38860 | 38860 | relative 1e-12 | pass |
+| smallest | R | 114 | 114 | relative 1e-12 | pass |
+
+### `nums.check_if_all_numbers is_=`
+
+**mtcars: every log of the horsepower over the fuel use is a finite number** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| finite | NumPy isfinite().all() | 1 | 1 | exact | pass |
+| finite | R | 1 | 1 | exact | pass |
+
+### `block.change_shape_to fill=`
+
+**AirPassengers: the 144 months put in 13 rows of 12, the missing year filled with 0** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy ndarray.resize | 40363 | 40363 | relative 1e-12 | pass |
+| last row total | NumPy ndarray.resize | 0 | 0 | relative 1e-12 | pass |
+| shape rows | NumPy ndarray.resize | 13 | 13 | relative 1e-12 | pass |
+
+### `nums.count_in_bins together_with=`
+
+**iris: the flowers counted by sepal length, petal length and petal width at once** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy histogramdd | 150 | 150 | exact | pass |
+| biggest | NumPy histogramdd | 45 | 45 | exact | pass |
+| first | NumPy histogramdd | 45 | 45 | exact | pass |
+
+### `nums.save ".npy"`
+
+**AirPassengers: the 144 months saved to a NumPy .npy file and read back** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy save and load | 40363 | 40363 | exact | pass |
+| count | NumPy save and load | 144 | 144 | exact | pass |
+| last | NumPy save and load | 432 | 432 | exact | pass |
+| total | R | 40363 | 40363 | exact | pass |
+| count | R | 144 | 144 | exact | pass |
+| last | R | 432 | 432 | exact | pass |
+
+### `block.save ".npz"`
+
+**iris: the four measures of the 150 flowers as a block, saved to a compressed NumPy .npz file and read back** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy savez_compressed and load | 2078.7 | 2078.7 | relative 1e-12 | pass |
+| last | NumPy savez_compressed and load | 1.8 | 1.8 | relative 1e-12 | pass |
+| total | R | 2078.7 | 2078.7 | relative 1e-12 | pass |
+| last | R | 1.8 | 1.8 | relative 1e-12 | pass |
+
+### `sdata.number_block keep_on_disk= (a .npy file)`
+
+**AirPassengers: a .npy file of the 12 years x 12 months kept on disk until the yearly totals are needed** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 1949 | NumPy load(mmap_mode="r") | 1520 | 1520 | relative 1e-12 | pass |
+| 1960 | NumPy load(mmap_mode="r") | 5714 | 5714 | relative 1e-12 | pass |
+| all | NumPy load(mmap_mode="r") | 40363 | 40363 | relative 1e-12 | pass |
+| 1949 | R | 1520 | 1520 | relative 1e-12 | pass |
+| 1960 | R | 5714 | 5714 | relative 1e-12 | pass |
+| all | R | 40363 | 40363 | relative 1e-12 | pass |
+
+### `sdata.number_block a DLPack tensor`
+
+**mtcars: the fuel use and weight of the cars handed over as a tensor (DLPack)** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy from_dlpack | 745.852 | 745.852 | relative 1e-12 | pass |
+| first car mpg | NumPy from_dlpack | 21 | 21 | relative 1e-12 | pass |
+| total | R | 745.852 | 745.852 | relative 1e-12 | pass |
+| first car mpg | R | 21 | 21 | relative 1e-12 | pass |
+
+### `block.find_dot_product_with`
+
+**AirPassengers: the passengers of each year weighted by a month pattern (more weight to the summer months), totalled over the months** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 1949 | NumPy tensordot | 1951 | 1951 | relative 1e-12 | pass |
+| 1960 | NumPy tensordot | 7477 | 7477 | relative 1e-12 | pass |
+| total | NumPy tensordot | 52532 | 52532 | relative 1e-12 | pass |
+| 1949 | R | 1951 | 1951 | relative 1e-12 | pass |
+| 1960 | R | 7477 | 7477 | relative 1e-12 | pass |
+| total | R | 52532 | 52532 | relative 1e-12 | pass |
+
+### `nums.find_summary by_running=`
+
+**mtcars: the spread of the fuel use (biggest less smallest), by a function of your own** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| spread | NumPy ptp | 23.5 | 23.5 | relative 1e-12 | pass |
+| spread | R | 23.5 | 23.5 | relative 1e-12 | pass |
+
+### `block.find_summary by_running=`
+
+**AirPassengers: the spread of each month over the 12 years (12 years x 12 months block), by a function of your own** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| January | NumPy apply_along_axis | 305 | 305 | relative 1e-12 | pass |
+| July | NumPy apply_along_axis | 474 | 474 | relative 1e-12 | pass |
+| total | NumPy apply_along_axis | 4194 | 4194 | relative 1e-12 | pass |
+| January | R | 305 | 305 | relative 1e-12 | pass |
+| July | R | 474 | 474 | relative 1e-12 | pass |
+| total | R | 4194 | 4194 | relative 1e-12 | pass |
+
+### `grid.find_summary by_running=`
+
+**AirPassengers: the range of each year (biggest month less smallest), by a function of your own** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 1949 | NumPy apply_along_axis | 44 | 44 | relative 1e-12 | pass |
+| 1960 | NumPy apply_along_axis | 232 | 232 | relative 1e-12 | pass |
+| total | NumPy apply_along_axis | 1514 | 1514 | relative 1e-12 | pass |
+| 1949 | R | 44 | 44 | relative 1e-12 | pass |
+| 1960 | R | 232 | 232 | relative 1e-12 | pass |
+| total | R | 1514 | 1514 | relative 1e-12 | pass |
+
+### `nums.find_kind_of_numbers`
+
+**mtcars: the kind of the cylinder counts and of the fuel use** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| cylinders whole | NumPy dtype | 1 | 1 | exact | pass |
+| mpg decimal | NumPy dtype | 1 | 1 | exact | pass |
+
+### `nums.find_kind_of_numbers show="biggest and smallest"`
+
+**mtcars: the biggest and smallest number the kind of the fuel use can hold** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| biggest | NumPy finfo | 1.79769313486232e+308 | 1.79769313486232e+308 | exact | pass |
+| smallest | NumPy finfo | -1.79769313486232e+308 | -1.79769313486232e+308 | exact | pass |
+
+### `nums.turn_into_whole_numbers`
+
+**AirPassengers: the passengers rounded and turned into whole numbers** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy round, astype(np.int64) | 5771 | 5771 | exact | pass |
+| first | NumPy round, astype(np.int64) | 16 | 16 | exact | pass |
+| whole | NumPy round, astype(np.int64) | 1 | 1 | exact | pass |
+| total | R | 5771 | 5771 | exact | pass |
+| first | R | 16 | 16 | exact | pass |
+| whole | R | 1 | 1 | exact | pass |
+
+### `nums.turn_into_decimal_numbers`
+
+**mtcars: the cylinder counts turned into decimal numbers and halved** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| total | NumPy astype(np.float64) | 99 | 99 | exact | pass |
+| decimal | NumPy astype(np.float64) | 1 | 1 | exact | pass |
+| total | R | 99 | 99 | exact | pass |
+| decimal | R | 1 | 1 | exact | pass |
+
+### `nums.find_memory_used`
+
+**AirPassengers: the memory the 144 months take as decimal numbers** (real data; data: AirPassengers)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| bytes | NumPy nbytes | 1152 | 1152 | exact | pass |
+| bytes | R | 1152 | 1152 | exact | pass |
+
+### `table.find_memory_used`
+
+**mtcars: the memory the table of 32 cars takes, as pandas counts it** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| bytes | pandas memory_usage(deep=True) | 3585 | 3585 | exact | pass |
+
+### `nums.find_number_fact name="written in base"`
+
+**mtcars: the horsepower of the cars written in base 2 and in base 16** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| digits in base 2 | NumPy binary_repr and base_repr | 239 | 239 | exact | pass |
+| first in base 16 is 6E | NumPy binary_repr and base_repr | 1 | 1 | exact | pass |
+| digits in base 2 | R | 239 | 239 | exact | pass |
+| first in base 16 is 6E | R | 1 | 1 | exact | pass |
+
 ### `sdata.make_spread_out_points`
 
 **iris: 64 Sobol' points between the smallest and biggest sepal length and width** (real data; data: iris)
@@ -62544,6 +62783,28 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `get_look_drawn` | matplotlib | pandas | table | relative 1e-09 | pass |
 | `draw_oval` | matplotlib | pandas | chart | relative 1e-09 | pass |
 | `draw_polygon` | matplotlib | pandas | chart | relative 1e-09 | pass |
+| `nums.find_average weights=` | NumPy | pandas | value | relative 1e-12 | pass |
+| `nums.convolve_with flip=` | NumPy | pandas | value | relative 1e-12 | pass |
+| `nums.turn_into_yes_or_no within=` | NumPy | pandas | value | relative 0 | pass |
+| `nums.replace_each_number_that with_value= (one for each)` | NumPy | pandas | value | relative 0 | pass |
+| `nums.check_if_all_numbers is_=` | NumPy | pandas | value | relative 0 | pass |
+| `block.change_shape_to fill=` | NumPy | pandas | value | relative 0 | pass |
+| `nums.count_in_bins together_with=` | NumPy | pandas | value | relative 0 | pass |
+| `nums.save ".npy"` | NumPy | pandas | value | relative 0 | pass |
+| `block.save ".npz"` | NumPy | pandas | value | relative 0 | pass |
+| `sdata.number_block keep_on_disk= (a .npy file)` | NumPy | pandas | value | relative 0 | pass |
+| `sdata.number_block a DLPack tensor` | NumPy | pandas | value | relative 0 | pass |
+| `block.find_dot_product_with` | NumPy | pandas | value | relative 1e-12 | pass |
+| `nums.find_summary by_running=` | NumPy | pandas | value | relative 1e-12 | pass |
+| `grid.find_summary by_running=` | NumPy | pandas | value | relative 1e-12 | pass |
+| `block.find_summary by_running=` | NumPy | pandas | value | relative 1e-12 | pass |
+| `nums.find_kind_of_numbers` | NumPy | pandas | value | relative 0 | pass |
+| `nums.find_kind_of_numbers show="biggest and smallest"` | NumPy | pandas | table | relative 0 | pass |
+| `nums.turn_into_whole_numbers` | NumPy | pandas | value | relative 0 | pass |
+| `nums.turn_into_decimal_numbers` | NumPy | pandas | value | relative 0 | pass |
+| `nums.find_memory_used` | NumPy | pandas | value | relative 0 | pass |
+| `table.find_memory_used` | - | - | none | relative 0 | pass |
+| `nums.find_number_fact name="written in base"` | NumPy | pandas | table | relative 0 | pass |
 
 How each kind is compared:
 
@@ -62552,7 +62813,7 @@ How each kind is compared:
 - **result**: the numbers in simplydata's result table (statistic, degrees of freedom, p-value ...) against the library's result
 - **chart**: the chart's data (bars, dots, lines, labels, limits ...), not its pixels
 - **printed**: for words that show something and give nothing back: every line the library code prints appears, in the same order, in what the word prints (spaces at the ends of lines left out)
-- **none** (58 words: `say_what_it_shows`, `table.undo`, `table.show_steps`, `table.start_again`, `nums.undo`, `nums.show_steps`, `nums.start_again`, `dist.show_parameters`, `sdata.help`, `sdata.show_all_words`, `sdata.show_day`, `sdata.show_lesson`, `sdata.show_packages_used`, `sdata.use_memory_up_to`, `sdata.hide_answer_lines`, `sdata.start_30_days`, `sdata.show_today`, `sdata.show_answers`, `sdata.go_to_next_day`, `undo`, `show_in_web_page`, `show_when_pointing`, `add_range_bar_x`, `block.find_direction_names`, `sdata.hide_stretching_notes`, `sdata.show_stretching_notes`, `sdata.show_whats_inside`, `f.undo`, `sdata.pick_colours_with_sliders`, `table.turn_into_numbers show_problems=`, `show_counts_on_colour_bar`, `draw_heatmap smoothed=`, `draw_contour hatched=`, `draw_contour mark_side=`, `draw_surface light_from=`, `use_frame_colour`, `hide_frame move_out=`, `put_ticks_x labels_between=`, `put_ticks_x where=`, `put_ticks_x grouped_by=`, `write_title_on_top where=`, `label_x where=`, `sdata.put_one_above_other with_close_up_lines=`, `sdata.put_one_above_other with_no_gaps=`, `save with_more_pages=`, `draw_dots with_oval=`, `draw_bars pattern_colour=`, `draw_area pattern_colour=`, `draw_histogram pattern_colour=`, `draw_pie pattern_colour=`, `draw_contour pattern_colour=`, `draw_cubes_3d drawn_as="outside faces"`, `draw_triangles_between_points smoothed=`, `look_from from_far_away=`, `draw_dots packed_together=`, `put_ticks_x every="10 seconds"`, `save .mp4`, `save marks_as_picture=`): help, learning, undo and show-steps words. They print help, a lesson, the packages used or the steps taken, or put a table back as it was; they compute no number, so there is nothing to compare them with. Their box is run to show that it runs.
+- **none** (59 words: `say_what_it_shows`, `table.undo`, `table.show_steps`, `table.start_again`, `nums.undo`, `nums.show_steps`, `nums.start_again`, `dist.show_parameters`, `sdata.help`, `sdata.show_all_words`, `sdata.show_day`, `sdata.show_lesson`, `sdata.show_packages_used`, `sdata.use_memory_up_to`, `sdata.hide_answer_lines`, `sdata.start_30_days`, `sdata.show_today`, `sdata.show_answers`, `sdata.go_to_next_day`, `undo`, `show_in_web_page`, `show_when_pointing`, `add_range_bar_x`, `block.find_direction_names`, `sdata.hide_stretching_notes`, `sdata.show_stretching_notes`, `sdata.show_whats_inside`, `f.undo`, `sdata.pick_colours_with_sliders`, `table.turn_into_numbers show_problems=`, `show_counts_on_colour_bar`, `draw_heatmap smoothed=`, `draw_contour hatched=`, `draw_contour mark_side=`, `draw_surface light_from=`, `use_frame_colour`, `hide_frame move_out=`, `put_ticks_x labels_between=`, `put_ticks_x where=`, `put_ticks_x grouped_by=`, `write_title_on_top where=`, `label_x where=`, `sdata.put_one_above_other with_close_up_lines=`, `sdata.put_one_above_other with_no_gaps=`, `save with_more_pages=`, `draw_dots with_oval=`, `draw_bars pattern_colour=`, `draw_area pattern_colour=`, `draw_histogram pattern_colour=`, `draw_pie pattern_colour=`, `draw_contour pattern_colour=`, `draw_cubes_3d drawn_as="outside faces"`, `draw_triangles_between_points smoothed=`, `look_from from_far_away=`, `draw_dots packed_together=`, `put_ticks_x every="10 seconds"`, `save .mp4`, `save marks_as_picture=`, `table.find_memory_used`): help, learning, undo and show-steps words. They print help, a lesson, the packages used or the steps taken, or put a table back as it was; they compute no number, so there is nothing to compare them with. Their box is run to show that it runs.
 
 ## Choices simplydata makes
 
@@ -63870,6 +64131,15 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_likely_values_below_limit_of` (1): regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put back into the rows (statsmodels impute_ros, the same values as R NADA::ros); with too few measured values each value below a limit is half its limit, as statsmodels does.
 - `table.add_predicted_column effects=` (1): explain()'s GEE with within_groups="alike" (statsmodels GEE with an exchangeable working correlation), its fitted values; show="residuals" gives resid_response.
 - `table.compare_models effects=` (1): the generalised score test of the smaller GEE against the bigger (statsmodels GEE.compare_score_test()); GEE has no likelihood, so there is no AIC or BIC.
+- `nums.find_average weights=` (1): a number or a weight that is empty is left out, and the sentence says how many; NumPy's np.average would give nan.
+- `nums.turn_into_yes_or_no within=` (1): within= is the difference allowed (atol), with no relative part (rtol=0), as check_if_same_as(within=) uses np.allclose(rtol=0); an empty number is no.
+- `nums.check_if_all_numbers is_=` (1): with is_= every number is tested, the empty ones too (an empty number is not finite), as np.asarray_chkfinite checks.
+- `nums.save ".npy"` (1): allow_pickle=False: a file that holds Python objects is refused, because reading it could run code.
+- `block.save ".npz"` (1): compressed (np.savez_compressed, J6): the same arrays as np.savez, smaller; np.load reads both. The array is named as in the file the block came from, or "values".
+- `sdata.number_block keep_on_disk= (a .npy file)` (1): the file is mapped read-only (mmap_mode="r"), and copied once a word needs the numbers, so the file itself is never written.
+- `block.find_dot_product_with` (1): the directions are matched by name, one letter each in einsum; without over=, every direction both blocks have is totalled (np.tensordot over all of them).
+- `block.find_summary by_running=` (1): one number for each line; a function that gives several numbers or text stops with the advice to use np.apply_along_axis on block.as_numpy() (J3). Empty numbers go to the function as they are.
+- `nums.turn_into_whole_numbers` (1): a part after the point stops with the rounding words (round_to, round_down, round_up, take_whole_part): NumPy astype would cut it off without a word; empty numbers stop too.
 
 ## Datasets
 

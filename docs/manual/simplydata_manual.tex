@@ -39147,7 +39147,9 @@ Make a list of numbers.
 factor (NumPy geomspace; NumPy logspace gives the same from powers)\\{}
 \codeline{sdata.number\_list(\textquotedbl{}call.wav\textquotedbl{}, channel=0)}\enspace the readings of a sound file, scaled to -1 to 1 (they remember their time step)\\{}
 \codeline{sdata.number\_list(\textquotedbl{}readings.txt\textquotedbl{}, empty\_values=[-999])}\enspace one column of numbers from a text file (.txt, \code{.\allowbreak{}csv}, \code{.\allowbreak{}tsv},\\{}
-.dat); \code{empty\_\allowbreak{}values=} are the markers that mean \code{\textquotedbl{}no reading\textquotedbl{}} (only those: other text, \code{\textquotedbl{}NA\textquotedbl{}} too, is refused; pandas \code{read\_\allowbreak{}csv}) None or NaN in a list is an empty (missing) value.
+.dat); \code{empty\_\allowbreak{}values=} are the markers that mean \code{\textquotedbl{}no reading\textquotedbl{}} (only those: other text, \code{\textquotedbl{}NA\textquotedbl{}} too, is refused; pandas \code{read\_\allowbreak{}csv})\\{}
+\codeline{sdata.number\_list(\textquotedbl{}readings.npy\textquotedbl{})}\enspace a NumPy file of one list of numbers (NumPy np.load, which never\\{}
+reads Python objects); \code{numbers.\allowbreak{}save(\textquotedbl{}readings.\allowbreak{}npy\textquotedbl{})} writes one None or NaN in a list is an empty (missing) value.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -40393,7 +40395,7 @@ A fact of whole numbers from number theory, by name (SymPy's ntheory).\\{}
 \codeline{divisors = numbers.find\_number\_fact(\textquotedbl{}divisors\textquotedbl{})}
 
 \codeline{numbers = sdata.number\_list([12, 28]), then numbers.find\_number\_fact(\textquotedbl{}divisors\textquotedbl{}) gives the table of 1, 2, 3,}\\{}
-4, 6, 12 and 1, 2, 4, 7, 14, 28 (SymPy divisors). For each number: \code{\textquotedbl{}divisors\textquotedbl{}}, \code{\textquotedbl{}number of divisors\textquotedbl{}}, \code{\textquotedbl{}proper divisors\textquotedbl{}}, \code{\textquotedbl{}number of proper divisors\textquotedbl{}}, \code{\textquotedbl{}abundance\textquotedbl{}}, \code{\textquotedbl{}perfect\textquotedbl{}}, \code{\textquotedbl{}abundant\textquotedbl{}}, \code{\textquotedbl{}deficient\textquotedbl{}}, \code{\textquotedbl{}amicable with\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}carmichael\textquotedbl{}}, \code{\textquotedbl{}mersenne prime\textquotedbl{}}, \code{\textquotedbl{}perfect power\textquotedbl{}}, \code{\textquotedbl{}next prime\textquotedbl{}}, \code{\textquotedbl{}previous prime\textquotedbl{}}, \code{\textquotedbl{}nth prime\textquotedbl{}}, \code{\textquotedbl{}nth composite\textquotedbl{}}, \code{\textquotedbl{}primes up to\textquotedbl{}}, \code{\textquotedbl{}number of composites up to\textquotedbl{}}, \code{\textquotedbl{}primorial\textquotedbl{}}, \code{\textquotedbl{}partitions\textquotedbl{}}, \code{\textquotedbl{}nth mersenne exponent\textquotedbl{}}, \code{\textquotedbl{}binomial coefficients\textquotedbl{}}, \code{\textquotedbl{}multinomial coefficients\textquotedbl{}} (\code{other=} terms), \code{\textquotedbl{}times divisible by\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}primitive root\textquotedbl{}}, \code{\textquotedbl{}primitive root modulo\textquotedbl{}}, \code{\textquotedbl{}quadratic residue modulo\textquotedbl{}}, \code{\textquotedbl{}order modulo\textquotedbl{}}, \code{\textquotedbl{}inverse modulo\textquotedbl{}}, \code{\textquotedbl{}square roots modulo\textquotedbl{}} (\code{modulo=}), \code{\textquotedbl{}power residue modulo\textquotedbl{}}, \code{\textquotedbl{}nth roots modulo\textquotedbl{}} (\code{modulo=} and \code{power=}), \code{\textquotedbl{}discrete log\textquotedbl{}} (\code{modulo=} and \code{base=}), \code{\textquotedbl{}quadratic residues\textquotedbl{}}, \code{\textquotedbl{}whole nth root\textquotedbl{}} (\code{power=}), \code{\textquotedbl{}whole log\textquotedbl{}} (\code{base=}), \code{\textquotedbl{}number of digits\textquotedbl{}} (\code{base=}), \code{\textquotedbl{}trailing zero bits\textquotedbl{}}, \code{\textquotedbl{}continued fraction\textquotedbl{}}, \code{\textquotedbl{}continued fraction convergents\textquotedbl{}} and \code{\textquotedbl{}egyptian fraction\textquotedbl{}}. Of the whole list: \code{\textquotedbl{}greatest common divisor\textquotedbl{}}, \code{\textquotedbl{}least common multiple\textquotedbl{}}, \code{\textquotedbl{}number from continued fraction\textquotedbl{}}, \code{\textquotedbl{}periodic continued fraction\textquotedbl{}} ([p, q, d]) and \code{\textquotedbl{}quadratic congruence\textquotedbl{}} ([a, b, c], \code{modulo=}). SymPy's names work too (\code{\textquotedbl{}divisor\_\allowbreak{}count\textquotedbl{}}, \code{\textquotedbl{}totient\textquotedbl{}} is in formula text). A yes-or-no fact gives yes or no values; a one-number fact gives numbers (a table with exact digits when one is above 2**53); a fact with several answers gives a table: number, answer.
+4, 6, 12 and 1, 2, 4, 7, 14, 28 (SymPy divisors). For each number: \code{\textquotedbl{}divisors\textquotedbl{}}, \code{\textquotedbl{}number of divisors\textquotedbl{}}, \code{\textquotedbl{}proper divisors\textquotedbl{}}, \code{\textquotedbl{}number of proper divisors\textquotedbl{}}, \code{\textquotedbl{}abundance\textquotedbl{}}, \code{\textquotedbl{}perfect\textquotedbl{}}, \code{\textquotedbl{}abundant\textquotedbl{}}, \code{\textquotedbl{}deficient\textquotedbl{}}, \code{\textquotedbl{}amicable with\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}carmichael\textquotedbl{}}, \code{\textquotedbl{}mersenne prime\textquotedbl{}}, \code{\textquotedbl{}perfect power\textquotedbl{}}, \code{\textquotedbl{}next prime\textquotedbl{}}, \code{\textquotedbl{}previous prime\textquotedbl{}}, \code{\textquotedbl{}nth prime\textquotedbl{}}, \code{\textquotedbl{}nth composite\textquotedbl{}}, \code{\textquotedbl{}primes up to\textquotedbl{}}, \code{\textquotedbl{}number of composites up to\textquotedbl{}}, \code{\textquotedbl{}primorial\textquotedbl{}}, \code{\textquotedbl{}partitions\textquotedbl{}}, \code{\textquotedbl{}nth mersenne exponent\textquotedbl{}}, \code{\textquotedbl{}binomial coefficients\textquotedbl{}}, \code{\textquotedbl{}multinomial coefficients\textquotedbl{}} (\code{other=} terms), \code{\textquotedbl{}times divisible by\textquotedbl{}} (\code{other=}), \code{\textquotedbl{}primitive root\textquotedbl{}}, \code{\textquotedbl{}primitive root modulo\textquotedbl{}}, \code{\textquotedbl{}quadratic residue modulo\textquotedbl{}}, \code{\textquotedbl{}order modulo\textquotedbl{}}, \code{\textquotedbl{}inverse modulo\textquotedbl{}}, \code{\textquotedbl{}square roots modulo\textquotedbl{}} (\code{modulo=}), \code{\textquotedbl{}power residue modulo\textquotedbl{}}, \code{\textquotedbl{}nth roots modulo\textquotedbl{}} (\code{modulo=} and \code{power=}), \code{\textquotedbl{}discrete log\textquotedbl{}} (\code{modulo=} and \code{base=}), \code{\textquotedbl{}quadratic residues\textquotedbl{}}, \code{\textquotedbl{}whole nth root\textquotedbl{}} (\code{power=}), \code{\textquotedbl{}whole log\textquotedbl{}} (\code{base=}), \code{\textquotedbl{}number of digits\textquotedbl{}} (\code{base=}), \code{\textquotedbl{}written in base\textquotedbl{}} (\code{base=} from 2 to 36: the number written as text, NumPy \code{base\_\allowbreak{}repr}; \code{base=2} is np.binary\_repr), \code{\textquotedbl{}trailing zero bits\textquotedbl{}}, \code{\textquotedbl{}continued fraction\textquotedbl{}}, \code{\textquotedbl{}continued fraction convergents\textquotedbl{}} and \code{\textquotedbl{}egyptian fraction\textquotedbl{}}. Of the whole list: \code{\textquotedbl{}greatest common divisor\textquotedbl{}}, \code{\textquotedbl{}least common multiple\textquotedbl{}}, \code{\textquotedbl{}number from continued fraction\textquotedbl{}}, \code{\textquotedbl{}periodic continued fraction\textquotedbl{}} ([p, q, d]) and \code{\textquotedbl{}quadratic congruence\textquotedbl{}} ([a, b, c], \code{modulo=}). SymPy's names work too (\code{\textquotedbl{}divisor\_\allowbreak{}count\textquotedbl{}}, \code{\textquotedbl{}totient\textquotedbl{}} is in formula text). A yes-or-no fact gives yes or no values; a one-number fact gives numbers (a table with exact digits when one is above 2**53); a fact with several answers gives a table: number, answer.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -40464,6 +40466,19 @@ import sympy as sp
 [float(sp.discrete_log(41, 12, 7))]
 \end{lstlisting}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{name=\textquotedbl{}written in base\textquotedbl{}}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+import pandas as pd
+values = [5, -5, 255, 0]
+# find_number_fact("written in base", base=2)
+pd.DataFrame({"number": [float(v) for v in values], "answer": [np.base_repr(v, 2) for v in values]})
+\end{lstlisting}
+\undertext{\code{base=} goes from 2 to 36; \code{base=2} is np.binary\_repr without \code{width=} (a fixed width in two's complement is left to NumPy). Decimals stop: whole numbers only, as \code{work\_\allowbreak{}on\_\allowbreak{}bits}. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
 \end{underneathbox}
 \unsection{Numbers: choose, sort and fill}{group:Numbers-choose-sort-and-fill}
 \wordentry{numbers.keep\_each\_number\_that()}{word:nums.keep-each-number-that}
@@ -40834,6 +40849,17 @@ np.where(values > 100, 100, values)      # (1)
 \undertext{\code{replace\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that(-999,\allowbreak{} with\_\allowbreak{}value=None)} turns a code for \code{\textquotedbl{}missing\textquotedbl{}} into empty values (\code{np.\allowbreak{}where(values == -999,\allowbreak{} np.\allowbreak{}nan,\allowbreak{} values)}). simplydata also says how many it replaced.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{with\_\allowbreak{}value= (one for each)}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+# replace_each_number_that(is_below=other, with_value=other): the bigger of each pair
+np.maximum([1, 5, 2, 8], [3, 3, 4, 4])
+\end{lstlisting}
+\undertext{\code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=} ... and \code{with\_\allowbreak{}value=} take one number, or other numbers one for each, compared and taken place by place (NumPy \code{np.\allowbreak{}where(values \textless{} other,\allowbreak{} other,\allowbreak{} values)}). simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{numbers.fill\_empty\_numbers()}{word:nums.fill-empty-numbers}
 Fill the empty values with a number, or with the average, median, value above or value below.
 
@@ -40969,7 +40995,7 @@ values[::-1]
 \wordentry{numbers.count\_in\_bins()}{word:nums.count-in-bins}
 How many numbers fall in each bin. counts = \code{numbers.\allowbreak{}count\_\allowbreak{}in\_\allowbreak{}bins(edges=[0,\allowbreak{} 10,\allowbreak{} 20,\allowbreak{} 50])}
 
-Each bin holds its left edge, and the last bin its right edge too (NumPy histogram, as R \code{hist(x,\allowbreak{} right = FALSE,\allowbreak{} include.\allowbreak{}lowest = TRUE)}). Give \code{edges=} (a list of edges, or a rule: \code{\textquotedbl{}auto\textquotedbl{}}, \code{\textquotedbl{}sturges\textquotedbl{}}, \code{\textquotedbl{}freedman-diaconis\textquotedbl{}}, \code{\textquotedbl{}scott\textquotedbl{}}, \code{\textquotedbl{}doane\textquotedbl{}}, \code{\textquotedbl{}rice\textquotedbl{}}, \code{\textquotedbl{}square root\textquotedbl{}}, \code{\textquotedbl{}stone\textquotedbl{}}; NumPy \code{histogram\_\allowbreak{}bin\_\allowbreak{}edges}), or \code{how\_\allowbreak{}many\_\allowbreak{}bins=} (10 when nothing is given) with \code{between=[low,\allowbreak{} high]}. \code{together\_\allowbreak{}with=} other numbers (one for each) counts the pairs in a grid of bins: rows for these numbers, columns for the other ones (NumPy histogram2d; \code{other\_\allowbreak{}edges=} their bins). Empty values are left out. Nothing changes.
+Each bin holds its left edge, and the last bin its right edge too (NumPy histogram, as R \code{hist(x,\allowbreak{} right = FALSE,\allowbreak{} include.\allowbreak{}lowest = TRUE)}). Give \code{edges=} (a list of edges, or a rule: \code{\textquotedbl{}auto\textquotedbl{}}, \code{\textquotedbl{}sturges\textquotedbl{}}, \code{\textquotedbl{}freedman-diaconis\textquotedbl{}}, \code{\textquotedbl{}scott\textquotedbl{}}, \code{\textquotedbl{}doane\textquotedbl{}}, \code{\textquotedbl{}rice\textquotedbl{}}, \code{\textquotedbl{}square root\textquotedbl{}}, \code{\textquotedbl{}stone\textquotedbl{}}; NumPy \code{histogram\_\allowbreak{}bin\_\allowbreak{}edges}), or \code{how\_\allowbreak{}many\_\allowbreak{}bins=} (10 when nothing is given) with \code{between=[low,\allowbreak{} high]}. \code{together\_\allowbreak{}with=} other numbers (one for each) counts the pairs in a grid of bins: rows for these numbers, columns for the other ones (NumPy histogram2d; \code{other\_\allowbreak{}edges=} their bins). \code{together\_\allowbreak{}with=[second,\allowbreak{} third]} (several lists of other numbers) counts in a block of bins, one direction for each list (NumPy histogramdd; \code{other\_\allowbreak{}edges=[second\_\allowbreak{}edges,\allowbreak{} third\_\allowbreak{}edges]}). Empty values are left out. Nothing changes.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -41001,6 +41027,20 @@ pd.DataFrame({"from": edges[:-1], "to": edges[1:], "count": counts})
 \end{lstlisting}
 \undertext{Empty values are left out and counted; \code{edges=} also takes a rule (\code{\textquotedbl{}sturges\textquotedbl{}} ...: NumPy \code{histogram\_\allowbreak{}bin\_\allowbreak{}edges}) and \code{together\_\allowbreak{}with=} counts pairs (histogram2d).}
 \undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{together\_\allowbreak{}with=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+x = np.array([1.0, 2.5, 3.1, 4.8, 2.2, 3.9])
+# count_in_bins(edges=2, together_with=[second, third], other_edges=[3, 2])
+counts, edges = np.histogramdd(np.column_stack([x, [10, 12, 15, 11, 13, 14], [0, 1, 0, 1, 1, 0]]),
+                               bins=[2, 3, 2])
+counts
+\end{lstlisting}
+\undertext{One other list counts the pairs in a grid of bins (NumPy histogram2d); several give a block, one direction for each list. A set with an empty value is left out and counted in the sentence.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{numbers.find\_bin\_of\_each()}{word:nums.find-bin-of-each}
 For each number, the bin it falls in, numbered as NumPy digitize numbers them. bins = \code{numbers.\allowbreak{}find\_\allowbreak{}bin\_\allowbreak{}of\_\allowbreak{}each(edges=[0,\allowbreak{} 10,\allowbreak{} 20,\allowbreak{} 50])}
@@ -41192,9 +41232,14 @@ np.union1d([3, 5, 8, 5, 2], [5, 8, 13, 21])
 \wordentry{numbers.find\_average()}{word:nums.find-average}
 The average (mean) of the numbers; empty values are skipped.
 
-\codeline{numbers.find\_average()}
+\codeline{numbers.find\_average()}\\{}
+\code{weights=} gives the weighted average: each number counts as much as its weight, one weight for each number (NumPy \code{np.\allowbreak{}average(numbers,\allowbreak{} weights=weights)}; the same meaning as \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of(weights=)}).\\{}
+\codeline{numbers.find\_average(weights=[1, 2, 1])}
 
-\wordfield{Options}{none: just write the empty brackets.}
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{weights=} & \\
+\end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:nums.find-average]{How simplydata chooses methods}, page \pageref{basis:nums.find-average}: the default, the evidence and the checks.}
 \wordfield{Underneath}{NumPy \code{nanmean()}}
@@ -41215,6 +41260,22 @@ np.nanmean(values)                   # (1)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) empty values are skipped (np.nanmean); NumPy's np.mean would give nan.}
 \undertext{simplydata also says the average in a sentence, with how many numbers it used.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{weights=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+values = np.array([12, np.nan, 9, 20, 14])
+weights = np.array([1, 2, 1, 3, 2])
+keep = ~np.isnan(values) & ~np.isnan(weights)
+# find_average(weights=[1, 2, 1, 3, 2])
+np.average(values[keep], weights=weights[keep])   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a number or a weight that is empty is left out, and the sentence says how many; NumPy's np.average would give nan.}
+\undertext{The same meaning as \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of(weights=)}; a weight below 0, or weights that add up to 0, stop with advice. simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{numbers.find\_median()}{word:nums.find-median}
@@ -41449,11 +41510,12 @@ Several measures of the numbers at once, as a table with one row.
 \codeline{numbers = sdata.number\_list([3, 5, 5, 8])}\\{}
 \codeline{numbers.find\_summary()}\\{}
 \codeline{numbers.find\_summary(show=[\textquotedbl{}average\textquotedbl{}, \textquotedbl{}range\textquotedbl{}, \textquotedbl{}count\textquotedbl{}])}\\{}
-\code{show=} takes the measures of \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of(show=[.\allowbreak{}.\allowbreak{}.\allowbreak{}])} (\code{\textquotedbl{}average\textquotedbl{}}, \code{\textquotedbl{}median\textquotedbl{}}, \code{\textquotedbl{}range\textquotedbl{}}, \code{\textquotedbl{}standard deviation\textquotedbl{}}, \code{\textquotedbl{}percentile 25\textquotedbl{}} ...); without it the usual ones.
+\code{show=} takes the measures of \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of(show=[.\allowbreak{}.\allowbreak{}.\allowbreak{}])} (\code{\textquotedbl{}average\textquotedbl{}}, \code{\textquotedbl{}median\textquotedbl{}}, \code{\textquotedbl{}range\textquotedbl{}}, \code{\textquotedbl{}standard deviation\textquotedbl{}}, \code{\textquotedbl{}percentile 25\textquotedbl{}} ...); without it the usual ones. \code{by\_\allowbreak{}running=} runs a function you wrote on the numbers (a NumPy array) and gives its one number, as \code{table.\allowbreak{}add\_\allowbreak{}column(by\_\allowbreak{}running=)} runs yours on each row: def \code{spread(x)}: return \code{x.\allowbreak{}max()} - \code{x.\allowbreak{}min()}, then \code{numbers.\allowbreak{}find\_\allowbreak{}summary(by\_\allowbreak{}running=spread)}. Grids and blocks take it with \code{in\_\allowbreak{}each=} or \code{over=}, one number for each line.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{show=} & \\
+\code{by\_\allowbreak{}running=} & \\
 \end{optiontable}
 
 \wordfield{Underneath}{NumPy (functions that skip empty values, such as nanmean)}
@@ -41463,6 +41525,19 @@ import simplydata as sdata
 numbers = sdata.number_list([3, 5, 3, 8, 5, 3])
 numbers.find_summary(show=["average", "range", "count"])
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{by\_\allowbreak{}running=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+def spread(x):
+    return x.max() - x.min()
+# find_summary(by_running=spread): the function on the numbers as a NumPy array
+spread(np.array([12, 15, 9, 20, 14], dtype=float))
+\end{lstlisting}
+\undertext{The function must give back one number; \code{show=} (the usual measures) and \code{by\_\allowbreak{}running=} go one at a time. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{numbers.count\_different\_values()}{word:nums.count-different-values}
 How many different numbers there are; empty values are not counted.
 
@@ -45358,7 +45433,9 @@ sns.histplot(df, x="value", bins=10, ax=ax)   # draw_histogram's 10 bins
 \wordentry{numbers.save()}{word:nums.save}
 Save the numbers; the end of the file name decides the type. \code{numbers.\allowbreak{}save(\textquotedbl{}numbers.\allowbreak{}csv\textquotedbl{})}
 
-File types: \code{.\allowbreak{}csv}, \code{.\allowbreak{}tsv}, \code{.\allowbreak{}xlsx} (Excel), \code{.\allowbreak{}parquet} and \code{.\allowbreak{}json}, the same as tables, and .wav (sound: \code{time\_\allowbreak{}step=} the time between readings, or the one the numbers remember; \code{bits=32} writes the numbers as they are (32-bit floating point), \code{bits=16} writes 16-bit whole numbers: -1 to 1 times 32768, rounded, clipped to -32768 to 32767, so a 16-bit file read with \code{sdata.\allowbreak{}number\_\allowbreak{}list} comes back the same; SciPy io.wavfile). A grid also saves as a \code{.\allowbreak{}png} picture, one pixel for each cell in matplotlib's normal colour scale: \code{grid.\allowbreak{}save(\textquotedbl{}heights.\allowbreak{}png\textquotedbl{})} (matplotlib pyplot.imsave).
+File types: \code{.\allowbreak{}csv}, \code{.\allowbreak{}tsv}, \code{.\allowbreak{}xlsx} (Excel), \code{.\allowbreak{}parquet} and \code{.\allowbreak{}json}, the same as tables, and .wav (sound: \code{time\_\allowbreak{}step=} the time between readings, or the one the numbers remember; \code{bits=32} writes the numbers as they are (32-bit floating point), \code{bits=16} writes 16-bit whole numbers: -1 to 1 times 32768, rounded, clipped to -32768 to 32767, so a 16-bit file read with \code{sdata.\allowbreak{}number\_\allowbreak{}list} comes back the same; SciPy io.wavfile). A grid also saves as a \code{.\allowbreak{}png} picture, one pixel for each cell in matplotlib's normal colour scale: \code{grid.\allowbreak{}save(\textquotedbl{}heights.\allowbreak{}png\textquotedbl{})} (matplotlib pyplot.imsave). .npy writes NumPy's own file (NumPy np.save;\\{}
+\codeline{sdata.number\_list(\textquotedbl{}x.npy\textquotedbl{}) reads it back) and .npz a compressed NumPy file of one array named after the numbers}\\{}
+(np.savez\_compressed).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -45409,6 +45486,22 @@ imread(path)
 \end{lstlisting}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{\textquotedbl{}.\allowbreak{}npy\textquotedbl{}}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import os, tempfile
+import numpy as np
+path = os.path.join(tempfile.mkdtemp(), "readings.npy")
+# .save("readings.npy"), then read it back with number_list
+np.save(path, np.array([3.5, 5, np.nan, 8]))
+np.load(path, allow_pickle=False)   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{allow\_\allowbreak{}pickle=False}: a file that holds Python objects is refused, because reading it could run code.}
+\undertext{A .npy file of a grid read with \code{sdata.\allowbreak{}number\_\allowbreak{}list} stops and names \code{sdata.\allowbreak{}number\_\allowbreak{}grid} (never flattened). simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \wordentry{numbers.as\_numpy()}{word:nums.as-numpy}
 Give back the numbers as a plain NumPy array, for other Python tools. array = \code{numbers.\allowbreak{}as\_\allowbreak{}numpy()}
 
@@ -45456,7 +45549,7 @@ backup.show()
 \wordentry{numbers.turn\_into\_yes\_or\_no()}{word:nums.turn-into-yes-or-no}
 New yes or no values, one for each number: yes where the number passes the test. warm = \code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no(is\_\allowbreak{}above=20)}
 
-The same conditions as \code{keep\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that}; empty numbers are no (except \code{is\_\allowbreak{}empty=True}). Join tests with \& (both), \textbar{} (either) and \textasciitilde{} (not): warm \& \textasciitilde{}salty. The numbers themselves do not change. NumPy: numbers \textgreater{} 20 (a bool array). \code{is\_\allowbreak{}=} asks what kind of number each is (NumPy's is* words): \code{\textquotedbl{}finite\textquotedbl{}} (np.isfinite: not empty and not inf), \code{\textquotedbl{}infinite\textquotedbl{}} (np.isinf), \code{\textquotedbl{}minus infinity\textquotedbl{}} (np.isneginf), \code{\textquotedbl{}plus infinity\textquotedbl{}} (np.isposinf), \code{\textquotedbl{}real\textquotedbl{}} (np.isreal) and \code{\textquotedbl{}complex\textquotedbl{}} (np.iscomplex): simplydata numbers are real numbers, so \code{\textquotedbl{}real\textquotedbl{}} is always yes and \code{\textquotedbl{}complex\textquotedbl{}} always no; \code{\textquotedbl{}not a time\textquotedbl{}} (np.isnat) is always no, as numbers hold no dates (an empty date in a table column is \code{is\_\allowbreak{}empty=True} there).
+The same conditions as \code{keep\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that}; empty numbers are no (except \code{is\_\allowbreak{}empty=True}). Join tests with \& (both), \textbar{} (either) and \textasciitilde{} (not): warm \& \textasciitilde{}salty. The numbers themselves do not change. NumPy: numbers \textgreater{} 20 (a bool array). \code{is\_\allowbreak{}above=}, \code{is\_\allowbreak{}below=}, \code{is\_\allowbreak{}equal\_\allowbreak{}to=} ... take one number, or other numbers one for each, compared place by place. \code{within=} (with \code{is\_\allowbreak{}equal\_\allowbreak{}to=}, as \code{check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as(within=)}) allows a difference up to that much: \code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no(is\_\allowbreak{}equal\_\allowbreak{}to=other\_\allowbreak{}numbers,\allowbreak{} within=0.\allowbreak{}001)} is NumPy \code{np.\allowbreak{}isclose(numbers,\allowbreak{} other,\allowbreak{} rtol=0,\allowbreak{} atol=0.\allowbreak{}001)}. \code{is\_\allowbreak{}=} asks what kind of number each is (NumPy's is* words): \code{\textquotedbl{}finite\textquotedbl{}} (np.isfinite: not empty and not inf), \code{\textquotedbl{}infinite\textquotedbl{}} (np.isinf), \code{\textquotedbl{}minus infinity\textquotedbl{}} (np.isneginf), \code{\textquotedbl{}plus infinity\textquotedbl{}} (np.isposinf), \code{\textquotedbl{}real\textquotedbl{}} (np.isreal) and \code{\textquotedbl{}complex\textquotedbl{}} (np.iscomplex): simplydata numbers are real numbers, so \code{\textquotedbl{}real\textquotedbl{}} is always yes and \code{\textquotedbl{}complex\textquotedbl{}} always no; \code{\textquotedbl{}not a time\textquotedbl{}} (np.isnat) is always no, as numbers hold no dates (an empty date in a table column is \code{is\_\allowbreak{}empty=True} there).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -45470,6 +45563,7 @@ The same conditions as \code{keep\_\allowbreak{}each\_\allowbreak{}number\_\allo
 \code{is\_\allowbreak{}one\_\allowbreak{}of=} & \\
 \code{is\_\allowbreak{}empty=} & \\
 \code{is\_\allowbreak{}=} & \\
+\code{within=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:nums.turn-into-yes-or-no]{How simplydata chooses methods}, page \pageref{basis:nums.turn-into-yes-or-no}: the default, the evidence and the checks.}
@@ -45505,6 +45599,20 @@ values = np.array([1.0, np.inf, -np.inf, np.nan, 5.0])
 np.isfinite(values)
 \end{lstlisting}
 \undertext{\code{\textquotedbl{}infinite\textquotedbl{}} is np.isinf, \code{\textquotedbl{}minus infinity\textquotedbl{}} np.isneginf, \code{\textquotedbl{}plus infinity\textquotedbl{}} np.isposinf; \code{\textquotedbl{}real\textquotedbl{}}, \code{\textquotedbl{}complex\textquotedbl{}} and \code{\textquotedbl{}not a time\textquotedbl{}} are always yes, no and no for simplydata numbers, which are real numbers and hold no dates.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{within=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+values = np.array([1.0, 2.0005, 3.0, np.nan])
+# turn_into_yes_or_no(is_equal_to=[1.0, 2.0, 3.1, 4.0], within=0.001)
+np.isclose(values, [1.0, 2.0, 3.1, 4.0], rtol=0, atol=0.001)   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{within=} is the difference allowed (atol), with no relative part (\code{rtol=0}), as \code{check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as(within=)} uses \code{np.\allowbreak{}allclose(rtol=0)}; an empty number is no.}
+\undertext{\code{is\_\allowbreak{}equal\_\allowbreak{}to=} takes one number, or other numbers one for each. simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{numbers.keep\_numbers\_where()}{word:nums.keep-numbers-where}
@@ -45683,7 +45791,7 @@ np.count_nonzero(values > 20)
 \wordentry{numbers.check\_if\_any\_number()}{word:nums.check-if-any-number}
 Check whether at least one number passes a test: it says so and gives back True or False. \code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}any\_\allowbreak{}number(is\_\allowbreak{}above=30)}
 
-Empty numbers are skipped. \code{over=} gives one answer for each position of the other directions. NumPy np.any.
+Empty numbers are skipped. \code{over=} gives one answer for each position of the other directions. NumPy np.any. \code{is\_\allowbreak{}=} asks what kind of number each is, as \code{turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no(is\_\allowbreak{}=)}: \code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}any\_\allowbreak{}number( is\_\allowbreak{}=\textquotedbl{}infinite\textquotedbl{})} (NumPy \code{np.\allowbreak{}isinf(numbers)}.any()); here empty numbers are tested too.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -45696,6 +45804,7 @@ Empty numbers are skipped. \code{over=} gives one answer for each position of th
 \code{is\_\allowbreak{}between=} & \\
 \code{is\_\allowbreak{}one\_\allowbreak{}of=} & \\
 \code{over=} & \\
+\code{is\_\allowbreak{}=} & \\
 \end{optiontable}
 
 \wordfield{Underneath}{NumPy \code{bool()}, \code{any()}}
@@ -45719,7 +45828,7 @@ bool(np.any(values > 30))
 \wordentry{numbers.check\_if\_all\_numbers()}{word:nums.check-if-all-numbers}
 Check whether every number passes a test: it says so and gives back True or False. \code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}all\_\allowbreak{}numbers(is\_\allowbreak{}at\_\allowbreak{}least=0)}
 
-Empty numbers are skipped. \code{over=} gives one answer for each position of the other directions. NumPy np.all.
+Empty numbers are skipped. \code{over=} gives one answer for each position of the other directions. NumPy np.all. \code{is\_\allowbreak{}=} asks what kind of number each is, as \code{turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no(is\_\allowbreak{}=)}: \code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}all\_\allowbreak{}numbers( is\_\allowbreak{}=\textquotedbl{}finite\textquotedbl{})} says whether none is empty or infinite (NumPy \code{np.\allowbreak{}isfinite(numbers)}.all(), the check of np.asarray\_chkfinite); here empty numbers are tested too.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -45732,6 +45841,7 @@ Empty numbers are skipped. \code{over=} gives one answer for each position of th
 \code{is\_\allowbreak{}between=} & \\
 \code{is\_\allowbreak{}one\_\allowbreak{}of=} & \\
 \code{over=} & \\
+\code{is\_\allowbreak{}=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:nums.check-if-all-numbers]{How simplydata chooses methods}, page \pageref{basis:nums.check-if-all-numbers}: the default, the evidence and the checks.}
@@ -45753,6 +45863,20 @@ bool(np.all(values[~np.isnan(values)] > 0))   # (1)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) empty values are skipped: NumPy's \code{np.\allowbreak{}all(values \textgreater{} 0)} would say False because nan \textgreater{} 0 is False.}
 \undertext{It says the answer in a sentence and gives back True or False; \code{over=} gives one answer per position.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{is\_\allowbreak{}=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+values = np.array([18.0, 21.5, np.inf, 25.0])
+# check_if_all_numbers(is_="finite")
+bool(np.isfinite(values).all())   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) with \code{is\_\allowbreak{}=} every number is tested, the empty ones too (an empty number is not finite), as np.asarray\_chkfinite checks.}
+\undertext{\code{is\_\allowbreak{}=} takes the values of \code{turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no(is\_\allowbreak{}=)}; \code{check\_\allowbreak{}if\_\allowbreak{}any\_\allowbreak{}number(is\_\allowbreak{}=)} is np.any. simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{numbers.check\_if\_same\_as()}{word:nums.check-if-same-as}
@@ -45863,6 +45987,8 @@ g[~(g[:, 0] < 2)]
 \undertext{\code{column=} counts from 0, as in NumPy. The step can be undone.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\unchapter{Table words}{family:table}
+Steps on a table: \code{table = sdata.table(...)}, then \code{table.keep\_rows\_where(...)}. Table words work the same on pandas and Polars tables. Words that start with \code{sdata.} (finding and solving, planning a study) are called on simplydata itself, and words that start with \code{distribution.} are steps on a distribution: \code{distribution = sdata.distribution("normal")}.
 \unsection{Numbers: rounding, angles and positions}{group:Numbers-rounding-angles-and-positions}
 \wordentry{numbers.round\_down()}{word:nums.round-down}
 Round every number down to a whole number: 2.7 becomes 2 and -2.3 becomes -3 (NumPy floor). \code{numbers.\allowbreak{}round\_\allowbreak{}down()}
@@ -45939,6 +46065,141 @@ np.trunc(values)
 \undertext{The decimals go: 2.7 becomes 2 and -2.7 becomes -2 (towards 0).}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\wordentry{numbers.find\_kind\_of\_numbers()}{word:nums.find-kind-of-numbers}
+The kind of numbers these are: \code{\textquotedbl{}whole numbers\textquotedbl{}}, \code{\textquotedbl{}decimal numbers\textquotedbl{}} or \code{\textquotedbl{}yes or no\textquotedbl{}} (NumPy dtype). \code{numbers.\allowbreak{}find\_\allowbreak{}kind\_\allowbreak{}of\_\allowbreak{}numbers()}
+
+It says NumPy's own name for the kind too (int64, float64, bool: ndarray.dtype). \code{show=\textquotedbl{}biggest and smallest\textquotedbl{}} gives a table (columns \code{kind\_\allowbreak{}of\_\allowbreak{}numbers}, smallest, biggest) of the smallest and biggest number that kind can hold: the limits of the kind, not of these numbers (NumPy np.iinfo for whole numbers, np.finfo for decimal numbers). Nothing changes.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{show=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{NumPy \code{array()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+numbers = sdata.number_list([3, 5, 2, 8])
+print(numbers.find_kind_of_numbers())
+print(numbers.find_kind_of_numbers(show="biggest and smallest"))
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+# find_kind_of_numbers()
+kind = np.array([3, 5, 2, 8]).dtype.kind   # NumPy dtype
+{"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}[kind]
+\end{lstlisting}
+\undertext{It says NumPy's own name for the kind too (int64, float64, bool). simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{show=\textquotedbl{}biggest and smallest\textquotedbl{}}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+import pandas as pd
+# find_kind_of_numbers(show="biggest and smallest")
+info = np.finfo(np.array([2.5, 3.0]).dtype)   # np.iinfo for whole numbers
+pd.DataFrame({"kind_of_numbers": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)]})
+\end{lstlisting}
+\undertext{It also says the smallest step near 1 (finfo eps) and the digits kept (finfo precision). simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the table.}
+\end{underneathbox}
+\wordentry{numbers.turn\_into\_whole\_numbers()}{word:nums.turn-into-whole-numbers}
+Make the numbers whole numbers, as NumPy \code{astype(np.\allowbreak{}int64)}. \code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}whole\_\allowbreak{}numbers()}
+
+Round first when they have a part after the point: \code{numbers.\allowbreak{}round\_\allowbreak{}to()}.turn\_into\_whole\_numbers(). Decimal numbers with a part after the point stop: it is never guessed which way to round (\code{round\_\allowbreak{}to()}, \code{round\_\allowbreak{}down()}, \code{round\_\allowbreak{}up()} or \code{take\_\allowbreak{}whole\_\allowbreak{}part()} first). Empty numbers stop too (fill them first: a whole number cannot be empty in NumPy); yes and no become 1 and 0. simplydata's whole numbers are 64-bit (NumPy int64); numbers beyond them stop, never wrapped round. Undo with \code{numbers.\allowbreak{}undo()}.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Why this method}{\hyperref[basis:nums.turn-into-whole-numbers]{How simplydata chooses methods}, page \pageref{basis:nums.turn-into-whole-numbers}: the default, the evidence and the checks.}
+\wordfield{Underneath}{NumPy \code{array().\allowbreak{}astype()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+numbers = sdata.number_list([2.6, 3.1, 4.5])
+numbers.round_to()
+numbers.turn_into_whole_numbers()
+print(numbers.find_kind_of_numbers())
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+# turn_into_whole_numbers()
+np.array([2.0, 3.0, 7.0]).astype(np.int64)   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a part after the point stops with the rounding words (\code{round\_\allowbreak{}to}, \code{round\_\allowbreak{}down}, \code{round\_\allowbreak{}up}, \code{take\_\allowbreak{}whole\_\allowbreak{}part}): NumPy astype would cut it off without a word; empty numbers stop too.}
+\undertext{Yes and no become 1 and 0; \code{undo()} brings the decimal numbers back. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{numbers.turn\_into\_decimal\_numbers()}{word:nums.turn-into-decimal-numbers}
+Make the numbers decimal numbers, as NumPy \code{astype(np.\allowbreak{}float64)}. \code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}decimal\_\allowbreak{}numbers()}
+
+Whole numbers and yes or no (1 and 0) become decimal numbers, which can also be empty. simplydata's decimal numbers are 64-bit (NumPy float64). Undo with \code{numbers.\allowbreak{}undo()}.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{NumPy \code{array().\allowbreak{}astype()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+numbers = sdata.number_list([3, 5, 2, 8])
+numbers.turn_into_decimal_numbers()
+print(numbers.find_kind_of_numbers())
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+# turn_into_decimal_numbers()
+np.array([3, 5, 2]).astype(np.float64)
+\end{lstlisting}
+\undertext{Decimal numbers can also be empty; \code{undo()} brings the whole numbers back. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{numbers.find\_memory\_used()}{word:nums.find-memory-used}
+How much of the computer's memory the numbers take, in bytes (NumPy nbytes). \code{numbers.\allowbreak{}find\_\allowbreak{}memory\_\allowbreak{}used()}
+
+The sentence says it in kB or MB too, with the bytes for each number (NumPy itemsize). A block kept on its file (\code{keep\_\allowbreak{}on\_\allowbreak{}disk=True}) is not read: the answer is what it would take once read. Nothing changes.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{NumPy \code{zeros()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+numbers = sdata.number_list(0, to=1, how_many=1000)
+print(numbers.find_memory_used())
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+# find_memory_used()
+np.zeros((300, 400)).nbytes
+\end{lstlisting}
+\undertext{It says the bytes for each number (itemsize) and kB or MB; a block kept on its file is not read. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{table.find\_memory\_used()}{word:table.find-memory-used}
+How much of the computer's memory the table takes, in bytes. \code{table.\allowbreak{}find\_\allowbreak{}memory\_\allowbreak{}used()}
+
+Each library counts it its own way, and the sentence says which counted: pandas \code{memory\_\allowbreak{}usage(deep=True)} (the text in the cells too, and the row labels) or Polars \code{estimated\_\allowbreak{}size()}. \code{numbers.\allowbreak{}find\_\allowbreak{}memory\_\allowbreak{}used()} does the same for numbers (NumPy nbytes). Nothing changes.
+
+\wordfield{Options}{none: just write the empty brackets.}
+
+\wordfield{Underneath}{Each library counts the memory its own way, and the sentence says which counted: a pandas table gives pandas \code{df.\allowbreak{}memory\_\allowbreak{}usage(deep=True)}.sum() (the text in the cells and the row labels too), a Polars table Polars \code{df.\allowbreak{}estimated\_\allowbreak{}size()}. The two counts differ by design, so one library answer cannot stand for both engines here; the reliability study compares each with its own library on real data.}
+\wordfield{Example you can run}{(it uses the practice table \code{marks})}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+table = sdata.get_example("marks")
+print(table.find_memory_used())
+\end{lstlisting}
+\undertext{\textit{Nothing underneath:} Each library counts the memory its own way, and the sentence says which counted: a pandas table gives pandas \code{df.\allowbreak{}memory\_\allowbreak{}usage(deep=True)}.sum() (the text in the cells and the row labels too), a Polars table Polars \code{df.\allowbreak{}estimated\_\allowbreak{}size()}. The two counts differ by design, so one library answer cannot stand for both engines here; the reliability study compares each with its own library on real data.}
 \wordentry{numbers.take\_sin()}{word:nums.take-sin}
 The sine of every number; angles in radians, as NumPy, or \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.\\{}
 \codeline{numbers.take\_sin(full\_turn=360)}
@@ -46181,6 +46442,8 @@ linalg.khatri_rao(a, b)
 \undertext{simplydata also checks the two grids have the same number of columns.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\unchapter{Number words}{family:numbers}
+Steps on numbers, \code{numbers = sdata.number\_list([12, 15, 9, 20, 14])}, on grids of numbers, \code{grid = sdata.number\_grid([[3, 5, 2], [8, 6, 4]])}, on systems, \code{system = sdata.system("1 / (s**2 + 2*s + 5)")}, and on formulas, \code{formula = sdata.formula("(x + 2)**2 - 4")}.
 \unsection{Blocks of numbers}{group:Blocks-of-numbers}
 \wordentry{sdata.number\_block()}{word:sdata.number-block}
 Make a block of numbers with any number of directions (NumPy's n-D array, PyTorch's tensor).
@@ -46194,7 +46457,12 @@ directions' labels are the values of those columns\\{}
 \codeline{sdata.number\_block(\textquotedbl{}sst.nc\textquotedbl{}, values=\textquotedbl{}sst\textquotedbl{})}\enspace one variable of a netCDF file (\code{values=[\textquotedbl{}u\textquotedbl{},\allowbreak{} \textquotedbl{}v\textquotedbl{}]} stacks\\{}
 two as a new direction \code{\textquotedbl{}variable\textquotedbl{}}; \code{\textquotedbl{}argo\_\allowbreak{}*.\allowbreak{}nc\textquotedbl{}} joins several files; \code{keep\_\allowbreak{}on\_\allowbreak{}disk=True} leaves the numbers in the file until a word needs them; \code{empty\_\allowbreak{}values=[-999]} makes those numbers empty). Needs simplydata[xarray].\\{}
 \codeline{sdata.number\_block(\textquotedbl{}experiment.mat\textquotedbl{}, values=\textquotedbl{}signals\textquotedbl{})}\enspace one variable of a MATLAB file (SciPy io.loadmat; the\\{}
-variables are listed when there are several and \code{values=} is left out; \code{values=[\textquotedbl{}a\textquotedbl{},\allowbreak{} \textquotedbl{}b\textquotedbl{}]} stacks two of the same shape as a new direction \code{\textquotedbl{}variable\textquotedbl{}}). \code{block.\allowbreak{}save(\textquotedbl{}out.\allowbreak{}mat\textquotedbl{})} writes one back (io.savemat). \code{with\_\allowbreak{}labels=}\{\code{\textquotedbl{}time\textquotedbl{}}: dates\} gives directions labels (block.add\_labels\_to does it later). Without names the directions are called row and column (the last two), page, book, then direction a, b ... \code{filled\_\allowbreak{}with=None} makes every number empty.
+variables are listed when there are several and \code{values=} is left out; \code{values=[\textquotedbl{}a\textquotedbl{},\allowbreak{} \textquotedbl{}b\textquotedbl{}]} stacks two of the same shape as a new direction \code{\textquotedbl{}variable\textquotedbl{}}). \code{block.\allowbreak{}save(\textquotedbl{}out.\allowbreak{}mat\textquotedbl{})} writes one back (io.savemat).\\{}
+\codeline{sdata.number\_block(\textquotedbl{}plate.npy\textquotedbl{})}\enspace a NumPy file (np.load, never Python objects); a .npz file:\\{}
+\codeline{sdata.number\_block(\textquotedbl{}plates.npz\textquotedbl{}, values=\textquotedbl{}a\textquotedbl{}) (one array of it); keep\_on\_disk=True maps a .npy file and reads}\\{}
+it only when a word needs the numbers (\code{np.\allowbreak{}load(mmap\_\allowbreak{}mode=\textquotedbl{}r\textquotedbl{})}). \code{block.\allowbreak{}save(\textquotedbl{}plate.\allowbreak{}npz\textquotedbl{})} writes one (np.savez\_compressed).\\{}
+\codeline{sdata.number\_block(tensor)}\enspace a PyTorch, JAX or CuPy tensor in the computer's memory\\{}
+(NumPy np.from\_dlpack, then a copy: the tensor never changes) \code{with\_\allowbreak{}labels=}\{\code{\textquotedbl{}time\textquotedbl{}}: dates\} gives directions labels (block.add\_labels\_to does it later). Without names the directions are called row and column (the last two), page, book, then direction a, b ... \code{filled\_\allowbreak{}with=None} makes every number empty.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -46265,6 +46533,38 @@ loadmat(path, variable_names=["values"])["values"]   # (1)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) MATLAB's own size is kept (no \code{squeeze\_\allowbreak{}me}): a MATLAB column of 5 numbers is a block of 5 x 1.}
 \undertext{simplydata also lists the variables (SciPy whosmat) when \code{values=} is left out, refuses text, cells and structs plainly, and never opens a web address.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{keep\_\allowbreak{}on\_\allowbreak{}disk= (a .\allowbreak{}npy file)}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import os, tempfile
+import numpy as np
+path = os.path.join(tempfile.mkdtemp(), "big.npy")
+np.save(path, np.arange(12.0).reshape(3, 4))
+# number_block("big.npy", keep_on_disk=True): a memory map, read when a word needs it
+mapped = np.load(path, mmap_mode="r")   # (1)
+float(np.nansum(mapped))
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the file is mapped read-only (\code{mmap\_\allowbreak{}mode=\textquotedbl{}r\textquotedbl{}}), and copied once a word needs the numbers, so the file itself is never written.}
+\undertext{Its shape and names are known at once, as for a netCDF file kept on disk. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{a DLPack tensor}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+class Tensor:
+    def __init__(self, a): self.a = a
+    def __dlpack__(self, **how): return self.a.__dlpack__(**how)
+    def __dlpack_device__(self): return self.a.__dlpack_device__()
+# number_block(tensor): DLPack, then a copy, so the tensor never changes
+np.from_dlpack(Tensor(np.arange(6.0).reshape(2, 3))).copy()
+\end{lstlisting}
+\undertext{A tensor on a graphics card stops with the line that moves it to the computer's memory first (\code{tensor.\allowbreak{}cpu()}). simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{block.find\_shape()}{word:block.find-shape}
@@ -46582,7 +46882,7 @@ da.drop_sel(north=[0, 1]).values
 \wordentry{block.change\_shape\_to()}{word:block.change-shape-to}
 Give the numbers a new shape, row by row (NumPy reshape). \code{block.\allowbreak{}change\_\allowbreak{}shape\_\allowbreak{}to(one\_\allowbreak{}row\_\allowbreak{}per=\textquotedbl{}hour\textquotedbl{})}
 
-\code{block.\allowbreak{}change\_\allowbreak{}shape\_\allowbreak{}to(8,\allowbreak{} \textquotedbl{}rest\textquotedbl{})} makes 8 rows and as many columns as the numbers fill. \code{one\_\allowbreak{}row\_\allowbreak{}per=\textquotedbl{}image\textquotedbl{}} keeps one row for each hour (the first direction) and puts the rest of its numbers in that row, as scikit-learn needs. \code{fill=\textquotedbl{}repeat\textquotedbl{}} fills a new shape of any size by repeating the numbers (NumPy resize). \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=True} only says what the shape would be.
+\code{block.\allowbreak{}change\_\allowbreak{}shape\_\allowbreak{}to(8,\allowbreak{} \textquotedbl{}rest\textquotedbl{})} makes 8 rows and as many columns as the numbers fill. \code{one\_\allowbreak{}row\_\allowbreak{}per=\textquotedbl{}image\textquotedbl{}} keeps one row for each hour (the first direction) and puts the rest of its numbers in that row, as scikit-learn needs. \code{fill=\textquotedbl{}repeat\textquotedbl{}} fills a new shape of any size by repeating the numbers (NumPy resize); a number for \code{fill=} fills it with that number after the numbers run out, and cuts the numbers when the shape is smaller (\code{fill=0} is NumPy ndarray.resize: the numbers row by row, then zeros). \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=True} only says what the shape would be.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -46612,6 +46912,19 @@ a.reshape(2, -1)                     # (1)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) the numbers are read row by row (NumPy's C order); \code{one\_\allowbreak{}row\_\allowbreak{}per=} must be the first direction, so a reshape cannot mix up directions (\code{move\_\allowbreak{}direction} first otherwise).}
 \undertext{It prints the shape before and after; \code{only\_\allowbreak{}show\_\allowbreak{}new\_\allowbreak{}shape=True} runs the same reshape on a stand-in with no numbers (\code{np.\allowbreak{}broadcast\_\allowbreak{}to(0,\allowbreak{} shape)}) and changes nothing.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{fill=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+a = np.array([[1, 2, 3], [4, 5, 6]])
+# change_shape_to(4, 2, fill=0)
+a.resize((4, 2), refcheck=False)
+a
+\end{lstlisting}
+\undertext{\code{fill=\textquotedbl{}repeat\textquotedbl{}} repeats the numbers instead (NumPy np.resize); a number fills with that number after the numbers run out (np.pad of the flat numbers, then reshape). simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{block.add\_direction()}{word:block.add-direction}
@@ -47165,6 +47478,118 @@ import simplydata as sdata
 sdata.show_stretching_notes()
 \end{lstlisting}
 \undertext{\textit{Nothing underneath:} simplydata's own: the sentences that say which numbers were used again are printed (the default).}
+\wordentry{block.find\_dot\_product\_with()}{word:block.find-dot-product-with}
+Multiply two blocks where their directions match by name, and total over the directions named in \code{over=}.
+
+\code{block.\allowbreak{}find\_\allowbreak{}dot\_\allowbreak{}product\_\allowbreak{}with(weights,\allowbreak{} over=[\textquotedbl{}row\textquotedbl{},\allowbreak{} \textquotedbl{}column\textquotedbl{}])} The numbers' word with the blocks' \code{over=} (NumPy gaps B4, 2026-12-06): a direction both blocks have and \code{over=} names is multiplied and totalled (it goes); a direction both have that \code{over=} leaves out is multiplied place by place (it stays); a direction only one has stays. Without \code{over=}, every direction both have is totalled (NumPy tensordot over all of them). NumPy einsum, with one letter for each direction name (the sentence shows it), as \code{np.\allowbreak{}tensordot(a,\allowbreak{} b,\allowbreak{} axes=.\allowbreak{}.\allowbreak{}.\allowbreak{})} and \code{np.\allowbreak{}einsum(\textquotedbl{}tdc,\allowbreak{}dc-\textgreater{}t\textquotedbl{},\allowbreak{} a,\allowbreak{} b)}. Gives a block, numbers when one direction is left, or one number when none is. Empty values stop it. Nothing changes. Whole numbers follow NumPy: their answer stays whole numbers (int64) and can wrap round past 64 bits, as NumPy's does; \code{turn\_\allowbreak{}into\_\allowbreak{}decimal\_\allowbreak{}numbers()} first to avoid that.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{other=} & \\
+\code{over=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:block.find-dot-product-with]{How simplydata chooses methods}, page \pageref{basis:block.find-dot-product-with}: the default, the evidence and the checks.}
+\wordfield{Underneath}{NumPy \code{arange().\allowbreak{}reshape()}, \code{einsum()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+block = sdata.number_block(of_shape=(24, 8, 12), filled_with=0.5, directions_named=["hour", "row", "column"])
+weights = sdata.number_block(of_shape=(8, 12), filled_with=2, directions_named=["row", "column"])
+per_hour = block.find_dot_product_with(weights, over=["row", "column"])
+print(per_hour)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+a = np.arange(24.0).reshape(2, 3, 4)
+w = np.array([[1.0, 2.0, 3.0, 4.0], [0.5, 0.5, 0.5, 0.5], [2.0, 1.0, 0.0, 1.0]])
+# find_dot_product_with(weights, over=["depth", "cell"])
+np.einsum("abc,bc->a", a, w)   # (1)   the same as np.tensordot(a, w, axes=2)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the directions are matched by name, one letter each in einsum; without \code{over=}, every direction both blocks have is totalled (np.tensordot over all of them).}
+\undertext{A direction both have that \code{over=} leaves out is multiplied place by place and kept; directions that do not line up stop with \code{block.\allowbreak{}show\_\allowbreak{}how\_\allowbreak{}it\_\allowbreak{}lines\_\allowbreak{}up\_\allowbreak{}with(other)} as the advice. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{grid.find\_summary()}{word:grid.find-summary}
+Your own summary of each row or column: a function you wrote gives one number for each.
+
+def \code{spread(x)}: return \code{x.\allowbreak{}max()} - \code{x.\allowbreak{}min()}\\{}
+\codeline{grid.find\_summary(by\_running=spread, in\_each=\textquotedbl{}row\textquotedbl{})}\\{}
+The numbers' word with the grid's \code{in\_\allowbreak{}each=} (NumPy gaps B5): the function gets each line as a NumPy array (empty numbers as they are, NaN) and gives back one number (NumPy \code{apply\_\allowbreak{}along\_\allowbreak{}axis}). Without \code{in\_\allowbreak{}each=} or \code{over=}, one number from all the numbers. For the usual measures: \code{grid.\allowbreak{}get\_\allowbreak{}all\_\allowbreak{}numbers()}.find\_summary(\code{show=[.\allowbreak{}.\allowbreak{}.\allowbreak{}]}).
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{by\_\allowbreak{}running=} & \\
+\code{in\_\allowbreak{}each=} & \\
+\code{over=} & \\
+\code{show=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{NumPy (\code{apply\_\allowbreak{}along\_\allowbreak{}axis})}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+grid = sdata.number_grid([[3, 9, 4], [10, 2, 7]])
+def spread(x):
+    return x.max() - x.min()
+print(grid.find_summary(by_running=spread, in_each="row"))
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{by\_\allowbreak{}running=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+def spread(x):
+    return x.max() - x.min()
+# find_summary(by_running=spread, in_each="row")
+np.apply_along_axis(spread, 1, np.array([[3, 9, 4], [10, 2, 7]], dtype=float))
+\end{lstlisting}
+\undertext{\code{in\_\allowbreak{}each=} keeps a row or a column for each answer, as \code{grid.\allowbreak{}find\_\allowbreak{}average(in\_\allowbreak{}each=)}. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\wordentry{block.find\_summary()}{word:block.find-summary}
+Your own summary along named directions: a function you wrote gives one number for each line.
+
+def \code{spread(x)}: return \code{x.\allowbreak{}max()} - \code{x.\allowbreak{}min()} \code{block.\allowbreak{}find\_\allowbreak{}summary(by\_\allowbreak{}running=spread,\allowbreak{} over=\textquotedbl{}hour\textquotedbl{})} The numbers' word with the block's \code{over=} (the directions that go) or \code{in\_\allowbreak{}each=} (the ones kept), as \code{block.\allowbreak{}find\_\allowbreak{}average(over=)} (NumPy gaps B5): the function gets each line as a NumPy array (empty numbers as they are, NaN) and gives back one number (NumPy \code{apply\_\allowbreak{}along\_\allowbreak{}axis}; over several directions they are joined first, as np.apply\_over\_axes is used). For the usual measures: \code{block.\allowbreak{}get\_\allowbreak{}all\_\allowbreak{}numbers()}.find\_summary().
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{by\_\allowbreak{}running=} & \\
+\code{over=} & \\
+\code{in\_\allowbreak{}each=} & \\
+\code{show=} & \\
+\end{optiontable}
+
+\wordfield{Why this method}{\hyperref[basis:block.find-summary-by-running-eq]{How simplydata chooses methods}, page \pageref{basis:block.find-summary-by-running-eq}: the default, the evidence and the checks.}
+\wordfield{Underneath}{NumPy (\code{apply\_\allowbreak{}along\_\allowbreak{}axis}; moveaxis and reshape first over several directions)}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+block = sdata.number_block(of_shape=(24, 8, 12), filled_with=0.5, directions_named=["hour", "row", "column"])
+def spread(x):
+    return x.max() - x.min()
+per_cell = block.find_summary(by_running=spread, over="hour")
+print(per_cell)
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{by\_\allowbreak{}running=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+def spread(x):
+    return x.max() - x.min()
+a = np.arange(24.0).reshape(2, 3, 4) ** 1.5
+# find_summary(by_running=spread, over="hour")
+np.apply_along_axis(spread, 0, a)   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) one number for each line; a function that gives several numbers or text stops with the advice to use np.apply\_along\_axis on \code{block.\allowbreak{}as\_\allowbreak{}numpy()} (J3). Empty numbers go to the function as they are.}
+\undertext{Numbers take it alone (one number), grids with \code{in\_\allowbreak{}each=} or \code{over=}, blocks with \code{over=} or \code{in\_\allowbreak{}each=}; over several directions they are joined first (np.moveaxis, reshape), as np.apply\_over\_axes is used. simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \unsection{Blocks: files}{group:Blocks-files}
 \wordentry{sdata.show\_whats\_inside()}{word:sdata.show-whats-inside}
 Show what a file holds without loading its numbers: its variables, directions, sizes and units.
@@ -47190,7 +47615,7 @@ sdata.show_whats_inside("sst_monthly.nc")
 \wordentry{block.save()}{word:block.save}
 Save the block; the end of the file name decides the type. \code{block.\allowbreak{}save(\textquotedbl{}plate.\allowbreak{}csv\textquotedbl{})}
 
-.nc writes a netCDF-4 file (compressed), with the directions' names and labels and, for a block read from a netCDF file, its variable name and units (xarray \code{to\_\allowbreak{}netcdf} with the h5netcdf engine; simplydata[xarray]). \code{.\allowbreak{}csv}, \code{.\allowbreak{}xlsx}, \code{.\allowbreak{}parquet} and the other table types write the block's long table (\code{turn\_\allowbreak{}into\_\allowbreak{}table()}). .mat writes a MATLAB file (compressed) with one variable, named as in the file the block came from (or \code{\textquotedbl{}values\textquotedbl{}}); SciPy io.savemat. MATLAB arrays have no direction names or labels, so those are not kept.
+.nc writes a netCDF-4 file (compressed), with the directions' names and labels and, for a block read from a netCDF file, its variable name and units (xarray \code{to\_\allowbreak{}netcdf} with the h5netcdf engine; simplydata[xarray]). \code{.\allowbreak{}csv}, \code{.\allowbreak{}xlsx}, \code{.\allowbreak{}parquet} and the other table types write the block's long table (\code{turn\_\allowbreak{}into\_\allowbreak{}table()}). .mat writes a MATLAB file (compressed) with one variable, named as in the file the block came from (or \code{\textquotedbl{}values\textquotedbl{}}); SciPy io.savemat. MATLAB arrays have no direction names or labels, so those are not kept. .npy writes NumPy's own file (np.save) and .npz a compressed one (np.savez\_compressed), the numbers only.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -47247,6 +47672,22 @@ loadmat(path)["values"]
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) one compressed variable named as in the file the block came from, or \code{\textquotedbl{}values\textquotedbl{}}.}
 \undertext{simplydata also says that a MATLAB file keeps no direction names or labels (.nc keeps them).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{\textquotedbl{}.\allowbreak{}npz\textquotedbl{}}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import os, tempfile
+import numpy as np
+path = os.path.join(tempfile.mkdtemp(), "plate.npz")
+# .save("plate.npz"), then read it back with number_block("plate.npz", values="values")
+np.savez_compressed(path, values=np.arange(24.0).reshape(2, 3, 4))   # (1)
+np.load(path, allow_pickle=False)["values"]
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) compressed (np.savez\_compressed, J6): the same arrays as np.savez, smaller; np.load reads both. The array is named as in the file the block came from, or \code{\textquotedbl{}values\textquotedbl{}}.}
+\undertext{\code{values=} names the array of a .npz file that holds several, as for a MATLAB file; simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \unsection{Blocks: labels, dates and places}{group:Blocks-labels-dates-and-places}
@@ -47975,12 +48416,13 @@ import sympy as sp
 Convolve the numbers with other numbers: each result is a sum of products as one list slides along.
 
 \codeline{numbers.convolve\_with([1, 2, 1])}\\{}
-\code{keep=\textquotedbl{}all\textquotedbl{}} (every overlap, n + m - 1 numbers; R \code{convolve(x,\allowbreak{} rev(y),\allowbreak{} type = \textquotedbl{}open\textquotedbl{})}), \code{\textquotedbl{}same\textquotedbl{}} (the middle n) or \code{\textquotedbl{}overlap\textquotedbl{}} (only where they overlap fully; R type = \code{\textquotedbl{}filter\textquotedbl{}}). SciPy signal.convolve. Sliding sums without the flip: \code{numbers.\allowbreak{}convolve\_\allowbreak{}with(other.\allowbreak{}reverse())}. Undo with \code{numbers.\allowbreak{}undo()}.
+\code{keep=\textquotedbl{}all\textquotedbl{}} (every overlap, n + m - 1 numbers; R \code{convolve(x,\allowbreak{} rev(y),\allowbreak{} type = \textquotedbl{}open\textquotedbl{})}), \code{\textquotedbl{}same\textquotedbl{}} (the middle n) or \code{\textquotedbl{}overlap\textquotedbl{}} (only where they overlap fully; R type = \code{\textquotedbl{}filter\textquotedbl{}}). SciPy signal.convolve. \code{flip=False} slides the other numbers without turning them round (a correlation, as \code{grid.\allowbreak{}convolve\_\allowbreak{}with( flip=False)}; SciPy signal.correlate, the same as NumPy np.correlate: \code{keep=\textquotedbl{}overlap\textquotedbl{}} is its \code{\textquotedbl{}valid\textquotedbl{}}, \code{\textquotedbl{}all\textquotedbl{}} its \code{\textquotedbl{}full\textquotedbl{}}). Undo with \code{numbers.\allowbreak{}undo()}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{other} & needed\\
 \code{keep=} & normally \code{\textquotedbl{}all\textquotedbl{}}\\
+\code{flip=} & normally \code{True}\\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:nums.convolve-with]{How simplydata chooses methods}, page \pageref{basis:nums.convolve-with}: the default, the evidence and the checks.}
@@ -48001,6 +48443,17 @@ signal.convolve([1, 2, 3], [1, 2, 1], mode="full")   # (1)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) \code{keep=\textquotedbl{}all\textquotedbl{}}: every overlap, n + m - 1 numbers, as R \code{convolve(x,\allowbreak{} rev(y),\allowbreak{} type = \textquotedbl{}open\textquotedbl{})}; \code{\textquotedbl{}same\textquotedbl{}} keeps the middle n, \code{\textquotedbl{}overlap\textquotedbl{}} only full overlaps.}
 \undertext{simplydata also says how many numbers came out and remembers the step for \code{numbers.\allowbreak{}undo()}.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{NumPy}}
+\undertext{\textbf{With \code{flip=}}: the same job with this option.}
+\underlib{NumPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+# convolve_with([0, 1, 0.5], flip=False, keep="overlap")
+np.correlate([1, 2, 3, 0, 5], [0, 1, 0.5], mode="valid")
+\end{lstlisting}
+\undertext{simplydata runs SciPy signal.correlate, which gives the same numbers as np.correlate; \code{flip=False} has the meaning it has on \code{grid.\allowbreak{}convolve\_\allowbreak{}with}. simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{numbers.deconvolve\_by()}{word:nums.deconvolve-by}
@@ -50525,7 +50978,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1011 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 169 defaults rest on published guidelines or method comparisons, 658 follow the convention of the package named so that results match it, and 184 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1020 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 169 defaults rest on published guidelines or method comparisons, 662 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -56173,6 +56626,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{\code{remove\_\allowbreak{}empty\_\allowbreak{}numbers()} first, to see how many there were.}
 \wordfield{Why (P3)}{As R \code{mean(na.\allowbreak{}rm = TRUE)} and pandas: the sentence says how many numbers were used. \textit{Basis: convention.}}
 \wordfield{In the dictionary}{\hyperref[word:nums.find-average]{page \pageref{word:nums.find-average}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.find-average-weights-eq}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}find\_\allowbreak{}average()} \code{weights=}}\par\nopagebreak
+\wordfield{Default}{Each number counts as much as its weight (NumPy \code{np.\allowbreak{}average(x,\allowbreak{} weights=w)}); a number or a weight that is empty is left out, and the sentence says how many.}
+\wordfield{Alternatives}{Leave out \code{weights=} for the plain average; \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of(weights=)} for weights in a column.}
+\wordfield{Why (P3)}{The same meaning as \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of(weights=)} (R \code{weighted.\allowbreak{}mean()}), so a list and a column give one answer; leaving out the empty ones is what \code{find\_\allowbreak{}average} does with them, said out loud rather than guessed. \textit{Basis: convention.}}
+\wordfield{Checks}{A weight below 0, weights that add up to 0, or a different number of weights stop with advice.}
+\wordfield{In the dictionary}{\hyperref[word:nums.find-average]{page \pageref{word:nums.find-average}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.find-median}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}find\_\allowbreak{}median()}}\par\nopagebreak
 \wordfield{Default}{The middle value, empty values skipped (np.nanmedian); NumPy's np.median would give nan.}
 \wordfield{Alternatives}{\code{remove\_\allowbreak{}empty\_\allowbreak{}numbers()} first if you want them gone for later steps too.}
@@ -56628,6 +57087,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{A file without pandas' row labels reads back as it was with pandas \code{read\_\allowbreak{}csv} or R read.csv; simplydata's own reader needs \code{separator=\textquotedbl{},\allowbreak{}\textquotedbl{}} for a file of one column (a current limitation). \textit{Basis: convention.}}
 \wordfield{Checks}{\code{time\_\allowbreak{}step=} and \code{bits=} only go with a .wav file.}
 \wordfield{In the dictionary}{\hyperref[word:nums.save]{page \pageref{word:nums.save}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.save-.npy}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}save()} \code{\textquotedbl{}.\allowbreak{}npy\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{NumPy files are read with \code{allow\_\allowbreak{}pickle=False}: a file that holds Python objects is refused.}
+\wordfield{Alternatives}{Save numbers only (\code{numbers.\allowbreak{}save(\textquotedbl{}x.\allowbreak{}npy\textquotedbl{})}); other files: \code{.\allowbreak{}csv}, \code{.\allowbreak{}parquet}, \code{.\allowbreak{}xlsx}.}
+\wordfield{Why (P4)}{Reading a pickled array can run code, which is unsafe for sensitive data; NumPy itself made \code{allow\_\allowbreak{}pickle=False} its default for that reason. \textit{Basis: convention.}}
+\wordfield{Checks}{A file of another shape stops with the word that reads it (\code{number\_\allowbreak{}list}, \code{number\_\allowbreak{}grid} or \code{number\_\allowbreak{}block}). Web addresses are refused.}
+\wordfield{In the dictionary}{\hyperref[word:nums.save]{page \pageref{word:nums.save}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.as-numpy}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}as\_\allowbreak{}numpy()}}\par\nopagebreak
 \wordfield{Default}{A copy of the numbers as they are now.}
 \wordfield{Alternatives}{None.}
@@ -56640,13 +57105,31 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{As NumPy, where nan \textgreater{} 20 is False, so the answer matches the NumPy line; keeping the numbers lets the same values make several tests. \textit{Basis: convention.}}
 \wordfield{Checks}{One condition at a time, as \code{keep\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that}.}
 \wordfield{In the dictionary}{\hyperref[word:nums.turn-into-yes-or-no]{page \pageref{word:nums.turn-into-yes-or-no}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.turn-into-yes-or-no-within-eq}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no()} \code{within=}}\par\nopagebreak
+\wordfield{Default}{Yes where the difference is at most \code{within=} (NumPy np.isclose with \code{rtol=0} and \code{atol=within}); an empty number is no.}
+\wordfield{Alternatives}{Leave out \code{within=} for exact equality; \code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as(other,\allowbreak{} within=)} for one answer for all.}
+\wordfield{Why (P5)}{The same rule as \code{check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as(within=)} (\code{np.\allowbreak{}allclose(rtol=0)}): one difference you choose, with no hidden relative part, so the answer does not change with the size of the numbers. \textit{Basis: convention.}}
+\wordfield{Checks}{\code{within=} goes with \code{is\_\allowbreak{}equal\_\allowbreak{}to=} alone; it needs a number from 0 up.}
+\wordfield{In the dictionary}{\hyperref[word:nums.turn-into-yes-or-no]{page \pageref{word:nums.turn-into-yes-or-no}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.check-if-all-numbers}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}all\_\allowbreak{}numbers()}}\par\nopagebreak
 \wordfield{Default}{Empty numbers are skipped, and the sentence says how many were skipped.}
 \wordfield{Alternatives}{\code{count\_\allowbreak{}empty\_\allowbreak{}numbers()} and \code{replace\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that(is\_\allowbreak{}empty=True,\allowbreak{} with\_\allowbreak{}value=.\allowbreak{}.\allowbreak{}.\allowbreak{})} first, to decide them yourself.}
 \wordfield{Why (P5)}{The same rule as every simplydata summary (empty values are skipped, with a note); NumPy's np.all would say False for any nan. \textit{Basis: starting value.}}
 \wordfield{Checks}{One condition at a time.}
 \wordfield{In the dictionary}{\hyperref[word:nums.check-if-all-numbers]{page \pageref{word:nums.check-if-all-numbers}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.check-if-all-numbers-is--eq}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}check\_\allowbreak{}if\_\allowbreak{}all\_\allowbreak{}numbers()} \code{is\_\allowbreak{}=}}\par\nopagebreak
+\wordfield{Default}{With \code{is\_\allowbreak{}=} every number is tested, the empty ones too (an empty number is not finite), as np.asarray\_chkfinite checks.}
+\wordfield{Alternatives}{The other conditions (\code{is\_\allowbreak{}above=} ...) skip empty numbers, as before; \code{numbers.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}numbers()} counts them.}
+\wordfield{Why (P5)}{Asking whether all numbers are finite is asking about the empty ones too, so they cannot be skipped. \textit{Basis: starting value.}}
+\wordfield{Checks}{\code{is\_\allowbreak{}=} goes alone, without the other conditions.}
+\wordfield{In the dictionary}{\hyperref[word:nums.check-if-all-numbers]{page \pageref{word:nums.check-if-all-numbers}}}
 \unsection{Numbers: rounding, angles and positions}{basis-group:Numbers-rounding-angles-and-positions}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.turn-into-whole-numbers}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}whole\_\allowbreak{}numbers()}}\par\nopagebreak
+\wordfield{Default}{64-bit whole numbers (NumPy int64); a part after the point, an empty or an infinite number stops with the word that deals with it first.}
+\wordfield{Alternatives}{\code{numbers.\allowbreak{}round\_\allowbreak{}to()}, \code{round\_\allowbreak{}down()}, \code{round\_\allowbreak{}up()} or \code{take\_\allowbreak{}whole\_\allowbreak{}part()} first; \code{replace\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that(is\_\allowbreak{}empty=True,\allowbreak{} with\_\allowbreak{}value=0)} for the empty ones.}
+\wordfield{Why (P4)}{Which way to round is a choice only you can make: NumPy astype cuts the part after the point off without a word, an error passing silently (refuse to guess). Smaller whole numbers (int8 ... int32) wrap round on overflow (127 + 1 = -128), so simplydata keeps 64 bits (J7). \textit{Basis: starting value.}}
+\wordfield{Checks}{Numbers beyond the 64-bit range stay decimal numbers, with a sentence.}
+\wordfield{In the dictionary}{\hyperref[word:nums.turn-into-whole-numbers]{page \pageref{word:nums.turn-into-whole-numbers}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.take-sin}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}take\_\allowbreak{}sin()}}\par\nopagebreak
 \wordfield{Default}{Angles in radians, as NumPy; \code{full\_\allowbreak{}turn=360} (or \code{\textquotedbl{}degrees\textquotedbl{}}) for degrees.}
 \wordfield{Alternatives}{\code{full\_\allowbreak{}turn=360}, or 24 for hours; \code{change\_\allowbreak{}angles\_\allowbreak{}to(\textquotedbl{}degrees\textquotedbl{})} or (\code{\textquotedbl{}radians\textquotedbl{}}) to change the numbers themselves.}
@@ -56671,6 +57154,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{\code{keep\_\allowbreak{}on\_\allowbreak{}disk=True} for a file bigger than memory; cut it before the word that reads it.}
 \wordfield{Why (P5)}{Reading at once is what a beginner expects (every word works at once); xarray's lazy opening is kept for big files without needing dask. \textit{Basis: starting value.}}
 \wordfield{Checks}{Several files (a pattern) are read at once; \code{keep\_\allowbreak{}on\_\allowbreak{}disk=} takes one file.}
+\wordfield{In the dictionary}{\hyperref[word:sdata.number-block]{page \pageref{word:sdata.number-block}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.number-block-keep-on-disk-eq-a-.npy-file}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}number\_\allowbreak{}block()} \code{keep\_\allowbreak{}on\_\allowbreak{}disk= (a .\allowbreak{}npy file)}}\par\nopagebreak
+\wordfield{Default}{Off: the numbers are read at once. \code{keep\_\allowbreak{}on\_\allowbreak{}disk=True} maps the .npy file read-only (\code{np.\allowbreak{}load(mmap\_\allowbreak{}mode=\textquotedbl{}r\textquotedbl{})}) and copies the numbers the first time a word needs them.}
+\wordfield{Alternatives}{\code{keep\_\allowbreak{}on\_\allowbreak{}disk=True} for a file bigger than memory.}
+\wordfield{Why (P5)}{As for a netCDF file kept on disk: reading at once is what a beginner expects; mapping read-only means the file itself is never written. \textit{Basis: starting value.}}
+\wordfield{Checks}{A .npz file is read whole, one array at a time (\code{values=}).}
 \wordfield{In the dictionary}{\hyperref[word:sdata.number-block]{page \pageref{word:sdata.number-block}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:block.find-average}\noindent{\sffamily\bfseries\color{brand}\code{block.\allowbreak{}find\_\allowbreak{}average()}}\par\nopagebreak
 \wordfield{Default}{\code{over=} names the directions that go and \code{in\_\allowbreak{}each=} the ones kept; empty values are skipped (np.nanmean).}
@@ -56697,6 +57186,19 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P4)}{An empty corner is honest about places with no data, where SciPy's default would put 0, a number that was never measured. \textit{Basis: starting value.}}
 \wordfield{Checks}{Empty values are refused.}
 \wordfield{In the dictionary}{\hyperref[word:block.rotate]{page \pageref{word:block.rotate}}}
+\unsection{Blocks: stretching}{basis-group:Blocks-stretching}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:block.find-dot-product-with}\noindent{\sffamily\bfseries\color{brand}\code{block.\allowbreak{}find\_\allowbreak{}dot\_\allowbreak{}product\_\allowbreak{}with()}}\par\nopagebreak
+\wordfield{Default}{Directions are matched by name; without \code{over=}, every direction both blocks have is totalled (NumPy tensordot over all of them, through einsum with one letter for each name).}
+\wordfield{Alternatives}{\code{over=} names the directions to total; a direction both have that \code{over=} leaves out is multiplied place by place.}
+\wordfield{Why (P5)}{Matching by name cannot mix up two directions of the same size, which matching by position can; the sentence shows the einsum letters, so the NumPy call is visible. \textit{Basis: starting value.}}
+\wordfield{Checks}{Directions of different sizes stop with \code{block.\allowbreak{}show\_\allowbreak{}how\_\allowbreak{}it\_\allowbreak{}lines\_\allowbreak{}up\_\allowbreak{}with(other)} as the advice; empty values stop.}
+\wordfield{In the dictionary}{\hyperref[word:block.find-dot-product-with]{page \pageref{word:block.find-dot-product-with}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:block.find-summary-by-running-eq}\noindent{\sffamily\bfseries\color{brand}\code{block.\allowbreak{}find\_\allowbreak{}summary()} \code{by\_\allowbreak{}running=}}\par\nopagebreak
+\wordfield{Default}{One number for each line along the directions \code{over=} names (NumPy \code{apply\_\allowbreak{}along\_\allowbreak{}axis}); empty numbers go to your function as they are (NaN).}
+\wordfield{Alternatives}{\code{in\_\allowbreak{}each=} names the directions kept instead; \code{numbers.\allowbreak{}find\_\allowbreak{}summary(by\_\allowbreak{}running=)} gives one number.}
+\wordfield{Why (P5)}{Which empty numbers to drop is the function's business, so none are dropped without being asked, and the sentence says how many there were (J3). \textit{Basis: starting value.}}
+\wordfield{Checks}{A function giving several numbers or text stops with the advice to use np.apply\_along\_axis on \code{as\_\allowbreak{}numpy()}.}
+\wordfield{In the dictionary}{\hyperref[word:block.find-summary]{page \pageref{word:block.find-summary}}}
 \unsection{Blocks: files}{basis-group:Blocks-files}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:block.save}\noindent{\sffamily\bfseries\color{brand}\code{block.\allowbreak{}save()}}\par\nopagebreak
 \wordfield{Default}{A .nc file is written as netCDF-4 with the h5netcdf engine, every variable compressed (zlib, level 4), with the directions' names and labels.}
@@ -56708,6 +57210,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Default}{A .mat file is written by SciPy io.savemat with one compressed variable, named as in the file the block came from (or \code{\textquotedbl{}values\textquotedbl{}}).}
 \wordfield{Alternatives}{.nc keeps the directions' names and labels too.}
 \wordfield{Why (P5)}{MATLAB arrays have no direction names or labels, so the numbers alone go in; compression loses nothing. \textit{Basis: convention.}}
+\wordfield{Checks}{Web addresses are refused: simplydata writes only the file you name.}
+\wordfield{In the dictionary}{\hyperref[word:block.save]{page \pageref{word:block.save}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:block.save-.npz}\noindent{\sffamily\bfseries\color{brand}\code{block.\allowbreak{}save()} \code{\textquotedbl{}.\allowbreak{}npz\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{A .npz file is written compressed (np.savez\_compressed) with one array, named as in the file the block came from (or \code{\textquotedbl{}values\textquotedbl{}}).}
+\wordfield{Alternatives}{.npy writes the one array without the archive (np.save).}
+\wordfield{Why (P5)}{Compression loses nothing, and np.load reads compressed and plain .npz files the same way (J6). \textit{Basis: convention.}}
 \wordfield{Checks}{Web addresses are refused: simplydata writes only the file you name.}
 \wordfield{In the dictionary}{\hyperref[word:block.save]{page \pageref{word:block.save}}}
 \unsection{Blocks: labels, dates and places}{basis-group:Blocks-labels-dates-and-places}
@@ -57835,6 +58343,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:grid.find-distance-to-nearest}{grid.find\_distance\_to\_nearest()}
 \indexline{word:table.find-distances-between-rows}{table.find\_distances\_between\_rows()}
 \indexline{word:table.find-distances-to-rows-of}{table.find\_distances\_to\_rows\_of()}
+\indexline{word:block.find-dot-product-with}{block.find\_dot\_product\_with()}
 \indexline{word:nums.find-dot-product-with}{numbers.find\_dot\_product\_with()}
 \indexline{word:nums.find-each-dip-that}{numbers.find\_each\_dip\_that()}
 \indexline{word:table.find-each-dip-that}{table.find\_each\_dip\_that()}
@@ -57858,12 +58367,15 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:nums.find-interval}{numbers.find\_interval()}
 \indexline{word:table.find-interval-of}{table.find\_interval\_of()}
 \indexline{word:sdata.find-inverse-fourier-transform}{sdata.find\_inverse\_fourier\_transform()}
+\indexline{word:nums.find-kind-of-numbers}{numbers.find\_kind\_of\_numbers()}
 \indexline{word:table.find-likely-values-below-limit-of}{table.find\_likely\_values\_below\_limit\_of()}
 \indexline{word:f.find-limit-as}{formula.find\_limit\_as()}
 \indexline{word:table.find-limits-of-agreement}{table.find\_limits\_of\_agreement()}
 \indexline{word:dist.find-median}{distribution.find\_median()}
 \indexline{word:nums.find-median}{numbers.find\_median()}
 \indexline{word:table.find-median-of}{table.find\_median\_of()}
+\indexline{word:nums.find-memory-used}{numbers.find\_memory\_used()}
+\indexline{word:table.find-memory-used}{table.find\_memory\_used()}
 \indexline{word:dist.find-middle-range}{distribution.find\_middle\_range()}
 \indexline{word:table.find-model-averages-of}{table.find\_model\_averages\_of()}
 \indexline{word:nums.find-most-common}{numbers.find\_most\_common()}
@@ -57916,6 +58428,8 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:system.find-steady-gain}{system.find\_steady\_gain()}
 \indexline{word:system.find-step-response}{system.find\_step\_response()}
 \indexline{word:sdata.find-sum-of-series}{sdata.find\_sum\_of\_series()}
+\indexline{word:block.find-summary}{block.find\_summary()}
+\indexline{word:grid.find-summary}{grid.find\_summary()}
 \indexline{word:nums.find-summary}{numbers.find\_summary()}
 \indexline{word:table.find-summary-of}{table.find\_summary\_of()}
 \indexline{word:table.find-survival-over-time}{table.find\_survival\_over\_time()}
@@ -58281,6 +58795,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:block.turn-into-change-from-average}{block.turn\_into\_change\_from\_average()}
 \indexline{word:nums.turn-into-changes}{numbers.turn\_into\_changes()}
 \indexline{word:table.turn-into-dates}{table.turn\_into\_dates()}
+\indexline{word:nums.turn-into-decimal-numbers}{numbers.turn\_into\_decimal\_numbers()}
 \indexline{word:table.turn-into-lengths-of-time}{table.turn\_into\_lengths\_of\_time()}
 \indexline{word:nums.turn-into-log-odds}{numbers.turn\_into\_log\_odds()}
 \indexline{word:table.turn-into-lowercase}{table.turn\_into\_lowercase()}
@@ -58304,6 +58819,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.turn-into-text}{table.turn\_into\_text()}
 \indexline{word:table.turn-into-title-case}{table.turn\_into\_title\_case()}
 \indexline{word:table.turn-into-uppercase}{table.turn\_into\_uppercase()}
+\indexline{word:nums.turn-into-whole-numbers}{numbers.turn\_into\_whole\_numbers()}
 \indexline{word:nums.turn-into-yes-or-no}{numbers.turn\_into\_yes\_or\_no()}
 \indexline{word:table.turn-into-yes-or-no}{table.turn\_into\_yes\_or\_no()}
 \indexline{word:nums.turn-into-z-scores}{numbers.turn\_into\_z\_scores()}

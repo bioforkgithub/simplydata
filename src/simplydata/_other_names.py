@@ -138,7 +138,8 @@ _SDATA = [
     ("sdata.count_ways_to_order(3, out_of=10)", "perm perms"),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25)
     ("sdata.number_block(of_shape=(24, 8, 12), filled_with=0)",
-     "ndarray tensor zeros_like ones_like full_like empty_like empty DataArray"),
+     "ndarray tensor full_like empty DataArray"),
+    ("sdata.number_block(like=block, filled_with=0) makes a block of the same shape", "zeros_like ones_like empty_like"),
     ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack"),
     # B1 fixes (cause A04): column_stack puts lists side by side as the columns of a grid
     ("sdata.number_grid([a, b]).swap_rows_and_columns(): each list becomes a column, as NumPy column_stack((a, b))",
@@ -736,8 +737,11 @@ _TABLE = [
     ('table.describe_columns() shows the kind of each column; turn_into_numbers, turn_into_text, turn_into_dates '
      "and turn_into_categories change them (memory and types are left to pandas: " + "table.as_pandas())",
      "convert_dtypes infer_objects"),
-    ("table.count_rows() and table.count_columns(); the memory a table takes is left to pandas and Polars: "
-     "table.as_pandas() or table.as_polars()", "memory_usage estimated_size shrink_to_fit shrink_dtype"),
+    ("table.count_rows() and table.count_columns(); the memory a table takes: table.find_memory_used(); the "
+     "storage is left to pandas and Polars: table.as_pandas() or table.as_polars()", "shrink_to_fit shrink_dtype"),
+    # NumPy gaps B7 (J11): each engine's own count
+    ("table.find_memory_used() gives the bytes the table takes, as its own library counts them (pandas "
+     "memory_usage(deep=True).sum(), Polars estimated_size())", "memory_usage estimated_size"),
     ("table.save(\"table_1.html\") for a web page table; table.save(\"report.html\", colour_scale_on=[\"marks\"]) "
      "colours the cells by their value (other formats of the cells are left to pandas: table.as_pandas(), then "
      "df.style)", "style"),
@@ -1071,7 +1075,10 @@ _NUMBERS = [
     ("numbers.find_each_dip_that(is_at_most=-1)", "argrelmin find_valleys find_troughs"),
     ("numbers.take_fourier_transform()", "fft rfft dft fft2"),
     ("numbers.find_envelope()", "hilbert analytic_signal"),
-    ("numbers.convolve_with([1, 2, 1])", "convolve correlate"),
+    ("numbers.convolve_with([1, 2, 1])", "convolve"),
+    # NumPy gaps B2 (2026-12-06): flip=False, as grid.convolve_with
+    ('numbers.convolve_with([1, 2, 1], flip=False, keep="overlap") slides the other numbers without turning them round '
+     '(NumPy np.correlate; keep="overlap" is its "valid", keep="all" its "full")', "correlate"),
     ("numbers.deconvolve_by([1, 2, 3])", "deconvolve deconv"),
     ("numbers.change_time_step(to=0.01, time_step=0.005)", "resample resample_poly decimate downsample"),
     ("numbers.start_chart()", "plot hist"),
@@ -1089,7 +1096,11 @@ _NUMBERS = [
     ("numbers.count_numbers_that(is_above=25)", "count_nonzero nnz"),
     ("numbers.check_if_any_number(is_above=30)", "any sometrue"),
     ("numbers.check_if_all_numbers(is_at_least=0)", "all alltrue"),
-    ("numbers.check_if_same_as(other, within=0.001)", "isclose allclose array_equal array_equiv is_same_as"),
+    ("numbers.check_if_same_as(other, within=0.001)", "allclose array_equal array_equiv is_same_as"),
+    # NumPy gaps B2: one yes or no for each number
+    ("numbers.turn_into_yes_or_no(is_equal_to=other, within=0.001) gives one yes or no for each number (NumPy "
+     "np.isclose(numbers, other, rtol=0, atol=0.001)); numbers.check_if_same_as(other, within=0.001) one answer for all",
+     "isclose"),
     ("numbers.find_where_biggest()", "argmax nanargmax"),
     ("numbers.find_where_smallest()", "argmin nanargmin"),
     ("numbers.make_pair_table_with(other, by_subtracting=True)", "outer kron times_table_with bsxfun"),
@@ -1133,12 +1144,16 @@ _NUMBERS = [
 
 # block.<name> (blocks of numbers, NumPy + SciPy phase batch 1). The words of numbers above work on blocks too.
 _BLOCKS = [
-    ('block.change_shape_to(8, "rest")', "reshape flatten_to resize"),
+    ('block.change_shape_to(8, "rest")', "reshape flatten_to"),
+    # NumPy gaps B2: ndarray.resize fills with zeros, np.resize repeats
+    ('block.change_shape_to(4, 2, fill=0) gives a new shape of any size, filled with 0 after the numbers run out '
+     '(NumPy ndarray.resize); fill="repeat" repeats the numbers (np.resize)', "resize"),
     ('block.add_direction("image", at_position=0)', "expand_dims newaxis atleast_1d atleast_2d atleast_3d unsqueeze"),
     ("block.remove_directions_of_size_one()", "squeeze"),
     ('block.swap_directions("row", "column")', "swapaxes permute_dims permute"),
     ('block.move_direction("colour", to_position=0)', "moveaxis movedim rollaxis"),
-    ('block.reverse(over="row")', "flip fliplr flipud"),
+    ('block.reverse(over="row")', "flip flipud"),
+    ('block.reverse(over="column") turns the order of the columns round', "fliplr"),
     ("block.rotate(by_quarter_turns=1)", "rot90"),
     ('block.move_round_by(3, over="hour")', "roll circshift"),
     ('block.insert_numbers(0, at_position=1, over="row")', "insert"),
@@ -1420,17 +1435,18 @@ _NUMPY = [
      '"2026-12-26"]): Monday to Friday without those dates (count_working_days and add_working_days take '
      "skipping_dates= too)", "busdaycalendar"),
     ("numbers.find_average()", "mean nanmean"),
-    # B1 fixes (cause A04): np.average takes weights=, which numbers.find_average() has not
-    ('numbers.find_average(), as np.average(x); with weights, as np.average(x, weights=w), put both in a table: '
-     'table.find_average_of("marks", weights="people") (R weighted.mean())', "average"),
+    # NumPy gaps B2 (2026-12-06): find_average takes weights=, as table.find_average_of
+    ("numbers.find_average(), as np.average(x); with weights, numbers.find_average(weights=other) (one weight for "
+     'each number), as np.average(x, weights=w) (in a table: table.find_average_of("marks", weights="people"))', "average"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
     ("numbers.find_smallest()", "min amin nanmin"),
     ("numbers.find_biggest()", "max amax nanmax"),
     ("numbers.find_biggest() - numbers.find_smallest()", "ptp"),
     ("numbers.find_standard_deviation()", "std nanstd"),
-    ("numbers.find_standard_deviation() ** 2 for the variance (or sdata.distribution(...).find_variance())",
-     "var nanvar"),
+    # NumPy gaps step 0 (2026-12-06): the variance has its own word; n - 1 as pandas and R (J4)
+    ('numbers.find_summary(show=["variance"]) gives the variance, dividing by n - 1 as pandas and R do (the same as '
+     "NumPy np.var(x, ddof=1); empty numbers are left out, as np.nanvar)", "var nanvar"),
     ("numbers.find_percentile(90)", "percentile nanpercentile quantile nanquantile"),
     ("numbers.turn_into_running_total()", "cumsum nancumsum cumulative_sum"),
     ("numbers.take_square_root()", "sqrt"),
@@ -1451,9 +1467,12 @@ _NUMPY = [
     ("numbers.turn_into_yes_or_no(is_empty=True)", "isnan"),
     ("numbers.fill_empty_numbers(with_value=0)", "nan_to_num"),
     ("numbers.replace_each_number_that(is_above=100, with_value=100)", "clip"),
-    ("numbers.replace_each_number_that(is_below=0, with_value=0) to keep every number at 0 or above",
+    # NumPy gaps B2 (J5): is_below= and with_value= take other numbers too, one for each
+    ("numbers.replace_each_number_that(is_below=other, with_value=other) keeps the bigger of each pair (NumPy "
+     "np.maximum(numbers, other)); with one number, is_below=0, with_value=0 keeps every number at 0 or above",
      "maximum fmax"),
-    ("numbers.replace_each_number_that(is_above=100, with_value=100) to keep every number at 100 or below",
+    ("numbers.replace_each_number_that(is_above=other, with_value=other) keeps the smaller of each pair (NumPy "
+     "np.minimum(numbers, other)); with one number, is_above=100, with_value=100 keeps every number at 100 or below",
      "minimum fmin"),
     ('numbers.replace_each_number_that(is_above=100, with_value=100), or numbers.replace_numbers_where(yes_no, '
      'with_value=0) with a yes or no list', "where"),
@@ -1469,17 +1488,44 @@ _NUMPY = [
     ("numbers.turn_into_running_area(time_step=1), whose last number is the whole area", "trapezoid trapz"),
     ('table.find_correlation_between("hours", "marks", "height", show="covariance") on the columns of a table',
      "cov"),
-    ('table.find_correlation_between("hours", "marks") on the columns of a table', "corrcoef"),
-    ('numbers.save("numbers.csv")', "save savetxt savez savez_compressed tofile"),
-    ('sdata.number_list("readings.txt")', "load fromfile fromregex fromstring"),
+    ('numbers.find_correlation_with(other_numbers), or table.find_correlation_between("hours", "marks") on the '
+     "columns of a table", "corrcoef"),
+    ('numbers.save("numbers.csv")', "savetxt tofile"),
+    ('sdata.number_list("readings.txt")', "fromfile"),
+    # NumPy gaps B3 (2026-12-06): NumPy's own files
+    ('numbers.save("readings.npy") writes NumPy\'s own file (np.save); grid.save and block.save too; '
+     'numbers.save("numbers.csv") writes a table file', "save"),
+    ('block.save("plate.npz") writes a compressed NumPy file of one array (np.savez_compressed, read back with '
+     'sdata.number_block("plate.npz", values="values"))', "savez savez_compressed"),
+    ('sdata.number_list("readings.npy") reads a NumPy file of one list (np.load, never Python objects); '
+     'sdata.number_grid("grid.npy") a grid, sdata.number_block("plate.npz", values="a") one array of a .npz file',
+     "load"),
+    ("sdata.number_block(tensor) takes a PyTorch, JAX or CuPy tensor in the computer's memory (NumPy np.from_dlpack, "
+     "then a copy)", "from_dlpack"),
+    # NumPy gaps step 0 (2026-12-06): np.fromstring reads numbers written in a text, not a file
+    ('sdata.number_list([float(x) for x in "3 5 2 8".split()]) for numbers written in a text (NumPy '
+     'np.fromstring("3 5 2 8", sep=" ")); numbers in a file: sdata.number_list("readings.txt")', "fromstring"),
+    (_NUMPY_HAND_OVER + ': sdata.number_list(np.fromregex("log.txt", r"value=([0-9.]+)", [("v", float)])["v"]) '
+     "pulls numbers out of a text file with a pattern", "fromregex"),
+    # NumPy gaps step 0: np.choose picks, position by position, from one of several lists (not combinations)
+    ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
+     "picks, for each position, the number from the list that picks names (NumPy np.choose(picks, [first, second, "
+     "third]))", "choose"),
+    # NumPy gaps step 0: np.roots gives every root of a polynomial's numbers
+    ('sdata.polynomial("from numbers", numbers=[1, 0, -2]).find_roots() gives every root of the polynomial with '
+     "these numbers, highest power first (as NumPy np.roots([1, 0, -2]))", "roots"),
     # families for 100 %, batches 10-13 (approved by Manish 2026-11-28, plan section 2.4): lists and grids
     ("numbers.turn_into_changes() (rows_back=12 for a lag, how_many_times=2 for the changes of the changes)",
      "diff ediff1d"),
     ("numbers.turn_into_slopes(time_step=1)", "gradient"),
     ('numbers.count_in_bins(edges=[0, 10, 20, 50]), or numbers.count_in_bins(edges="sturges") for the edges by a rule',
      "histogram histogram_bin_edges"),
-    ("numbers.count_in_bins(edges=5, together_with=other_numbers): the pairs counted in a grid of bins (more than two "
-     "lists are left to NumPy: numbers.as_numpy())", "histogram2d histogramdd"),
+    # NumPy gaps B2: several other lists give a block of counts
+    ("numbers.count_in_bins(edges=5, together_with=[second, third], other_edges=[5, 5]) counts the sets in a block of "
+     "bins, one direction for each list (NumPy np.histogramdd)", "histogramdd"),
+    # NumPy gaps B1: count_in_bins(together_with=) is np.histogram2d
+    ("numbers.count_in_bins(edges=5, together_with=other_numbers) counts the pairs in a grid of bins (NumPy "
+     "np.histogram2d)", "histogram2d"),
     ("numbers.find_bin_of_each(edges=[0, 10, 20, 50])", "digitize"),
     ('numbers.find_bin_of_each(edges=sorted_numbers, bins_include="right edge"): NumPy searchsorted(a, v) is the bin '
      "of each v among the edges a", "searchsorted"),
@@ -1487,10 +1533,18 @@ _NUMPY = [
     ('numbers.turn_into_running_total(show="product")', "cumprod nancumprod cumulative_prod"),
     ("numbers.find_dot_product_with(other_numbers)", "dot vdot inner vecdot"),
     ("grid.multiply_as_matrix_by(other_grid) (other numbers: NumPy matvec; other_first=True: vecmat; a list of "
-     "grids: multi_dot)", "matmul matvec vecmat tensordot"),
+     "grids: multi_dot)", "matmul matvec vecmat"),
+    # NumPy gaps B4 (2026-12-06): blocks multiply and total over named directions
+    ('block.find_dot_product_with(other_block, over=["row", "column"]) multiplies where the directions match by name '
+     "and totals over those named (NumPy np.tensordot; without over=, every direction both have)", "tensordot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
-    (_NUMPY_HAND_OVER + ": np.einsum(\"ij,jk->ik\", grid.as_numpy(), other.as_numpy()) (its own notation, left to "
-     "NumPy; grid.multiply_as_matrix_by(other_grid) covers the usual uses)", "einsum einsum_path"),
+    (_NUMPY_HAND_OVER + ": np.einsum_path(...) plans the order of an einsum (block.find_dot_product_with runs one)",
+     "einsum_path"),
+    # NumPy gaps B4: einsum by direction names
+    ('block.find_dot_product_with(other_block, over="depth") multiplies where the directions match by name and totals '
+     'over "depth" (NumPy np.einsum, one letter for each direction name; the sentence shows the letters); '
+     "grid.multiply_as_matrix_by(other_grid) is matmul, numbers.make_pair_table_with(other, by_multiplying=True) the "
+     'outer product, grid.get_part("diagonal") the diagonal', "einsum"),
     ('grid.get_part("diagonal").find_total()', "trace"),
     ('grid.get_part("diagonal")', "diagonal diag"),
     ('sdata.number_grid([1, 2, 3], kind="diagonal")', "diagflat"),
@@ -1517,9 +1571,15 @@ _NUMPY = [
      "polyadd polysub polymul"),
     ("formula.as_sympy() hands the formula to SymPy, where sp.div(first, second) divides one polynomial by another",
      "polydiv"),
-    ("grid.find_positions_where(is_above=30)", "argwhere nonzero unravel_index"),
+    ("grid.find_positions_where(is_above=30)", "argwhere nonzero"),
     ("numbers.find_positions_where(is_above=30), or grid.find_positions_where(is_above=30, show=\"position in list\")",
-     "flatnonzero ravel_multi_index"),
+     "flatnonzero"),
+    # NumPy gaps step 0: these turn given positions into one another (find_positions_where finds positions)
+    (_NUMPY_HAND_OVER + ": np.unravel_index(position, grid.shape) turns a position in the list into (row, column)",
+     "unravel_index"),
+    (_NUMPY_HAND_OVER + ": np.ravel_multi_index((rows, columns), grid.shape) turns (row, column) pairs into "
+     'positions in the list (grid.find_positions_where(is_above=30, show="position in list") gives those directly)',
+     "ravel_multi_index"),
     ("grid.keep_rows_by_position(0, to=1).keep_columns_by_position(1, to=2) for a block of rows and columns, or "
      "grid.get_numbers_at_pairs(rows=[0, 1], columns=[2, 2])", "ix_"),
     ("grid.add_border(width=2, with_value=0)", "pad"),
@@ -1540,10 +1600,33 @@ _NUMPY = [
     ('sdata.make_window_shape("bartlett", how_many=64)', "bartlett"),
     ('sdata.make_window_shape(("kaiser", 5), how_many=64)', "kaiser"),
     ("sdata.number_list([3, 5, 2]) for a list, sdata.number_grid([[1, 2], [3, 4]]) for a grid (a copy of numbers: "
-     "sdata.number_list(numbers))", "asarray asanyarray asarray_chkfinite asmatrix copy fromiter frombuffer"),
-    (_NUMPY_HAND_OVER + ": numbers.as_numpy().astype(int) (simplydata keeps whole numbers and decimals itself; to "
-     "change the values, numbers.round_to() or numbers.take_whole_part())", "astype"),
-    (_NUMPY_HAND_OVER + ": np.trim_zeros(numbers.as_numpy())", "trim_zeros"),
+     "sdata.number_list(numbers))", "asarray asanyarray asmatrix copy fromiter frombuffer"),
+    # NumPy gaps B2: the check of asarray_chkfinite
+    ('numbers.check_if_all_numbers(is_="finite") says whether every number is finite (none empty or infinite), the '
+     "check NumPy asarray_chkfinite makes", "asarray_chkfinite"),
+    # NumPy gaps B6 (2026-12-06): kinds of numbers
+    ("numbers.turn_into_whole_numbers() (NumPy astype(int), that is astype(np.int64)) or "
+     "numbers.turn_into_decimal_numbers() (astype("
+     'np.float64)); numbers.turn_into_yes_or_no(is_above=0) for yes or no; numbers.find_kind_of_numbers() says the kind',
+     "astype"),
+    ("numbers.turn_into_whole_numbers() makes 64-bit whole numbers (NumPy int64, simplydata's whole numbers); round "
+     "first: numbers.round_to().turn_into_whole_numbers()", "int64 intp longlong"),
+    ("numbers.turn_into_decimal_numbers() makes 64-bit decimal numbers (NumPy float64, simplydata's decimal numbers)",
+     "float64 double"),
+    ('numbers.find_kind_of_numbers(show="biggest and smallest") gives the smallest and biggest number of their kind '
+     "(NumPy np.iinfo for whole numbers, np.finfo for decimal numbers)", "finfo iinfo"),
+    # NumPy gaps B1 (2026-12-06): pointers to words that do the job
+    ("numbers.find_positions_where(is_not_equal_to=0) gives inside, the positions of the numbers that are not 0; then "
+     "numbers.keep_numbers_by_position(inside[0], to=inside[-1]) removes the zeros at both ends (NumPy np.trim_zeros)",
+     "trim_zeros"),
+    ("sdata.table(record_array): each field of a NumPy record array becomes a column", "recarray record"),
+    ("numbers.turn_into_yes_or_no(is_above=20) gives yes or no values (NumPy bool); Python's True and False are "
+     "yes and no", "bool bool_ True_ False_"),
+    ('block.change_shape_to(4, 2, fill="repeat") gives a new shape of any size, repeating the numbers (NumPy '
+     "np.resize); fill=0 fills with 0 instead (ndarray.resize)", "resize"),
+    ("block.find_shape() says the shape in words; numbers.shape, grid.shape or block.shape gives NumPy's shape (a "
+     "tuple)",
+     "shape"),
     # numpy.polynomial (np.polynomial.Legendre ...): the same polynomials as sdata.polynomial
     ('sdata.polynomial("legendre", degree=3)', "Legendre legval legfromroots"),
     ('sdata.polynomial("chebyshev", degree=3)', "Chebyshev chebval chebfromroots"),
@@ -1559,7 +1642,10 @@ _GRID = "sdata.number_grid([[4, 2, 1], [2, 3, 0.5], [1, 0.5, 2]])"
 _LINALG = [
     (f"grid.solve_for([1, 2, 3]), on a grid made with {_GRID}",
      "solve solve_triangular solve_banded solveh_banded solve_toeplitz solve_circulant lu_solve cho_solve "
-     "tensorsolve mldivide"),
+     "mldivide"),
+    # NumPy gaps step 0: solve_for is 2-D; an n-D block is left to NumPy
+    (_NUMPY_HAND_OVER + ": np.linalg.tensorsolve(block.as_numpy(), b) solves with a block of more than two "
+     "directions (a grid: grid.solve_for([1, 2, 3]))", "tensorsolve"),
     ("grid.solve_for([6, 5, 7, 10]), on a grid that is not square (least squares)", "lstsq"),
     ('grid.break_down(test_method="svd")', "svd svdvals diagsvd"),
     ('grid.break_down(test_method="qr")', "qr"),
@@ -1572,7 +1658,10 @@ _LINALG = [
     (f'grid.break_down(test_method="qz", together_with={_GRID})', "qz ordqz"),
     ("grid.find_determinant()", "det"),
     ("grid.take_inverse()", "inv"),
-    ("grid.find_eigenvalues()", "eig eigh eigvals eigvalsh"),
+    ("grid.find_eigenvalues()", "eigvals eigvalsh"),
+    # NumPy gaps step 0: eig and eigh give the eigenvectors too
+    ('grid.find_eigenvalues() for the eigenvalues; grid.break_down(test_method="diagonal form") for the '
+     "eigenvectors (P, as columns) and the eigenvalues (D)", "eig eigh"),
     ("grid.find_null_space()", "null_space"),
     ("grid.take_matrix_exp()", "expm"),
     # families for 100 %, batches 11-12 (approved by Manish 2026-11-28, plan section 2.4)
@@ -1584,7 +1673,9 @@ _LINALG = [
     ("grid.take_inverse(closest_possible=True)", "pinv pinvh"),
     ("grid.find_determinant(as_log=True)", "slogdet"),
     ("grid.multiply_as_matrix_by([second_grid, third_grid])", "multi_dot"),
-    ("grid.multiply_as_matrix_by(other_grid)", "matmul tensordot"),
+    ("grid.multiply_as_matrix_by(other_grid)", "matmul"),
+    ('block.find_dot_product_with(other_block, over=["row", "column"]) totals over the named directions (NumPy '
+     "linalg.tensordot; without over=, every direction both blocks have)", "tensordot"),
     ("numbers.find_dot_product_with(other_numbers)", "vecdot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
     ('grid.get_part("diagonal")', "diagonal"),
@@ -1723,9 +1814,10 @@ _FFT = [
      "fft2 rfft2 fftn rfftn"),
     ("sdata.find_inverse_fourier_transform(table), on the table grid.take_fourier_transform gives",
      "ifft2 irfft2 ifftn irfftn"),
-    ("numbers.take_fourier_transform(): NumPy ihfft of real numbers is the conjugate of rfft divided by their count, "
-     "and hfft the real spectrum of a signal given by its half spectrum (sdata.find_inverse_fourier_transform turns "
-     "a half spectrum back)", "hfft ihfft hfft2 hfftn ihfft2 ihfftn"),
+    # NumPy gaps step 0: the Hermitian transforms are left to NumPy with the exact call
+    (_NUMPY_HAND_OVER + ": np.fft.hfft(half_spectrum) gives the real signal of a signal given by its half spectrum, "
+     "np.fft.ihfft(numbers.as_numpy()) the half spectrum (numbers.take_fourier_transform() and "
+     "sdata.find_inverse_fourier_transform cover the usual uses)", "hfft ihfft hfft2 hfftn ihfft2 ihfftn"),
     ('numbers.take_cosine_transform(inverse=True) (kind="sine" for idst)', "idct idst"),
     ("grid.take_cosine_transform() (kind=\"sine\" for dstn, inverse=True for idctn and idstn)",
      "dctn dstn idctn idstn"),
@@ -3156,14 +3248,19 @@ _SDATA_FINAL = [
 _NUMPY_FINAL = [
     ('block.add_numbers_from(other, over="row") joins numbers in their order (the r_ and c_ shorthands of NumPy)',
      "r_ c_"),
-    ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes dates, and '
-     'table.add_column("days", by_subtracting=["end", "start"], counted_in="days") gives time spans; the date '
-     "types of NumPy are left to NumPy: " + _NUMPY_HAND_OVER, "datetime64 timedelta64"),
+    # NumPy gaps B1 (2026-12-06): dates and time spans have words
+    ('sdata.make_run_of_dates("2026-01-01", how_many=1) makes a date (sdata.make_run_of_dates("2026-01-01", '
+     'to="2026-12-31", every="day") a run of them); dates on a block: sdata.number_block(..., '
+     'directions_named=["time", "place"], with_labels={"time": dates})', "datetime64"),
+    ('table.add_column("days", by_subtracting=["end", "start"], counted_in="days") gives time spans in days, or '
+     'table.turn_into_lengths_of_time("seconds", counted_in="seconds") turns a column into lengths of time', "timedelta64"),
     ("numbers.round_to(with_decimals=2), then numbers.show() shows the numbers as you want them written",
      "array2string array_str array_repr format_float_positional format_float_scientific"),
     ('sdata.help("find_average") explains a word, with an example you can run', "info"),
-    ('sdata.number_block("big_file.nc") reads a big file of numbers; memory-mapped arrays are left to NumPy: '
-     + _NUMPY_HAND_OVER, "memmap"),
+    # NumPy gaps B3: a .npy file kept on disk is a memory map
+    ('sdata.number_block("big.npy", keep_on_disk=True) maps the file and reads it only when a word needs the numbers '
+     '(NumPy np.load(mmap_mode="r"), a memory map); a netCDF file too: sdata.number_block("big_file.nc", values="sst", '
+     "keep_on_disk=True)", "memmap"),
     ('numbers.take_function("hyperbolic sine") takes a function of every number; a formula of your own: '
      'sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2])', "frompyfunc"),
     ('sdata.formula("pi * r**2"): pi is written in a formula',
@@ -3173,18 +3270,31 @@ _NUMPY_FINAL = [
     ('sdata.find_area_under("exp(-x**2)", between=[0, "infinity"]): infinity is written "infinity"', "inf"),
     ("numbers.count_empty_numbers(): an empty number is written None or float(\"nan\")", "nan"),
     ('block.add_numbers_from(other, over="row") joins numbers in their order, as concatenate does', "concat"),
-    ('block.find_average(over="month") works along a named direction; a function of your own along one: '
-     + _NUMPY_HAND_OVER, "apply_along_axis apply_over_axes"),
+    # NumPy gaps B5 (2026-12-06): your own function along a direction
+    ('block.find_summary(by_running=spread, over="hour") runs a function you wrote on each line along "hour" and '
+     "keeps one number for each (NumPy np.apply_along_axis); over=[\"hour\", \"row\"] joins several directions first "
+     '(as np.apply_over_axes is used); grid.find_summary(by_running=spread, in_each="row") for a grid',
+     "apply_along_axis apply_over_axes"),
     ('numbers.take_function("hyperbolic sine") takes a function of every number; a formula of your own: '
      'sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2])', "vectorize"),
-    ('numbers.work_on_bits("and", with_numbers=1) works on the bits; writing them as text is left to NumPy: '
-     + _NUMPY_HAND_OVER, "base_repr binary_repr"),
+    # NumPy gaps B8 (2026-12-06): whole numbers written in another base
+    ('numbers.find_number_fact("written in base", base=2) writes each whole number as text in that base (NumPy '
+     "np.base_repr; base=2 is np.binary_repr without width=, whose two's complement of a fixed width is left to "
+     "NumPy); numbers.work_on_bits works on the bits", "base_repr binary_repr"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes dates; dates in arrays are left to '
-     "NumPy: " + _NUMPY_HAND_OVER, "datetime_as_string datetime_data"),
+     "NumPy: " + _NUMPY_HAND_OVER, "datetime_data"),
+    # NumPy gaps B1: dates written as text
+    ('block.get_labels_of("time").turn_into_text("time", written_like="31.12.2026") writes the dates along a direction '
+     'of a block as text (NumPy np.datetime_as_string)', "datetime_as_string"),
     ('numbers.turn_into_yes_or_no(is_="complex") checks every number; simplydata numbers are real numbers, so '
-     "complex arrays are left to NumPy: " + _NUMPY_HAND_OVER, "iscomplexobj isrealobj real_if_close sort_complex"),
-    ("numbers.round_to(with_decimals=0) gives whole numbers; NumPy's number types are left to NumPy: "
-     + _NUMPY_HAND_OVER, "int_"),
+     "complex arrays are left to NumPy: " + _NUMPY_HAND_OVER, "real_if_close"),
+    # NumPy gaps B1: simplydata numbers are always real numbers
+    ('numbers.turn_into_yes_or_no(is_="complex") checks each number; simplydata numbers are always real numbers, so '
+     "NumPy iscomplexobj is always False and isrealobj always True", "iscomplexobj isrealobj"),
+    ("numbers.sort() (simplydata numbers are real numbers, so the order is the same as NumPy sort_complex)",
+     "sort_complex"),
+    ("numbers.turn_into_whole_numbers() makes 64-bit whole numbers (NumPy int64, what np.int_ is); round first: "
+     "numbers.round_to().turn_into_whole_numbers()", "int_"),
 ]
 _RANDOM_FINAL = [
     ('sdata.distribution("rayleigh").make_random_numbers(how_many=100)', "rayleigh"),
@@ -3343,19 +3453,30 @@ _NDARRAY = [
      'flatten flat'),
     ('numbers.get_number_at(0) or numbers[0] gives one number (counting from 0)',
      'item'),
-    ('numbers.as_numpy() gives the numbers to NumPy, where .tolist() makes a Python list',
+    # NumPy gaps B1 (2026-12-06): a Python list is list(numbers)
+    ('sdata.number_list([1.5, 2.0]) works as a Python list already: list(numbers) gives a Python list of its '
+     'numbers (list(grid) a list of rows), the same as NumPy numbers.as_numpy().tolist()',
      'tolist'),
     ('numbers.save("numbers.csv") writes the numbers to a file',
      'dump dumps tobytes'),
     ('sdata.number_grid(rows=2, columns=3, filled_with=0) makes a grid of one number',
      'fill'),
-    (_NUMPY_HAND_OVER
-     + ' choose works (a value from one of several lists, by position); a yes or no list picks from '
-     'two: numbers.replace_numbers_where(yes_no, with_value=0)',
+    # NumPy gaps B2: ndarray.resize fills with zeros (np.resize repeats)
+    ('block.change_shape_to(4, 2, fill=0) gives a new shape of any size, filled with 0 after the numbers run out, as '
+     'NumPy a.resize((4, 2)); fill="repeat" repeats them (np.resize)', 'resize'),
+    # NumPy gaps B1: choose picks, position by position, from one of several lists
+    ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
+     "picks, for each position, the number from the list that picks names (NumPy choose works the same: "
+     "picks.choose([first, second, third])); a yes or no list picks from two: numbers.replace_numbers_where(yes_no, "
+     "with_value=0)",
      'choose'),
     (_NUMPY_HAND_OVER + ': its memory, types and devices (simplydata keeps plain decimals)',
-     'base byteswap ctypes data device dtype flags getfield itemsize nbytes setfield setflags strides '
-     'to_device view'),
+     'base byteswap ctypes data device flags getfield setfield setflags strides to_device view'),
+    # NumPy gaps B6-B7: the kind and the memory have words
+    ('numbers.find_kind_of_numbers() says "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype; the '
+     'name NumPy gives: numbers.as_numpy().dtype, a grid too: grid.as_numpy().dtype)', 'dtype'),
+    ("numbers.find_memory_used() gives the bytes the numbers take (NumPy nbytes) and says the bytes for each number "
+     "(itemsize)", 'nbytes itemsize'),
 ]
 _RANDOM_REVIEW = [
     ('sdata.make_random_numbers(how_many=100, between=[0, 1], with_seed=1)',
