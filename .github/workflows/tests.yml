@@ -98,13 +98,16 @@ jobs:
       # packages not already in the kept library are installed; every package is ALWAYS loaded, so the step fails
       # when any package does not load, not later in the tests. The runner's own shell (PowerShell on Windows): on
       # Windows "bash" is Rtools' bash, in which R does not see the repositories setup-r set.
+      # epitools (the reliability study's independent check of standardised rates) was archived on CRAN on
+      # 2026-11-30, so it comes from the CRAN archive, pinned to 0.5-10.1, the version the reference values name.
       - name: Install R packages
         env:
           PKGS: ${{ steps.rlist.outputs.cran }}
         run: >-
           Rscript -e 'pkgs <- strsplit(Sys.getenv("PKGS"), ",")[[1]];
           missing <- setdiff(pkgs, rownames(installed.packages())); cat("installing:", missing, "\n");
-          if (length(missing)) install.packages(missing); for (p in pkgs) library(p, character.only = TRUE)'
+          if (length(missing)) install.packages(missing);
+          if (!requireNamespace("epitools", quietly = TRUE)) install.packages("https://cran.r-project.org/src/contrib/Archive/epitools/epitools_0.5-10.1.tar.gz", repos = NULL, type = "source"); for (p in pkgs) library(p, character.only = TRUE)'
       # S3d-3: Bayesian models (explain(bayesian=True)) run on rstanarm, a large package (about 400 MB with Stan and
       # its other packages). Ready-made builds come from CRAN (Windows, macOS) and Posit's public package manager
       # (Linux), so nothing is compiled here; the posterior package gives R-hat and the effective draws.
