@@ -173,6 +173,8 @@ def serve(jobs, answers) -> None:
             answer = ("error", error)
         try:
             answers.send(answer)
+        except OverflowError:  # too big to send back ("int too large to pickle"): the answer took too much memory, as
+            answers.send(("error", MemoryError()))  # when macOS ran it before the parent's watch saw the memory grow
         except Exception as error:  # SymPy's answer or error cannot be sent back as it is
             answers.send(("error", RuntimeError(f"{type(error).__name__}: {error}")))
 
