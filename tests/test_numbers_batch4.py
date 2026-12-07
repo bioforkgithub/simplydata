@@ -909,6 +909,43 @@ def test_review_suspected_the_helper_has_a_memory_limit():
         sdata.find_sum_of_series("2**(2**k)", between=[1, 36])
 
 
+def test_an_answer_too_big_to_send_back_is_a_memory_problem(monkeypatch):
+    # PR #97 macOS 3.11: the helper made 1 << 2**37 between two looks of the parent's memory watch and then could not
+    # send it back ("OverflowError: int too large to pickle"), which reached the user as a RuntimeError instead of
+    # the advice about memory. The helper's loop, run here with stand-in pipes: the answer that cannot be sent back
+    # becomes a MemoryError, which the parent turns into its memory message.
+    from simplydata import _sympy_worker
+
+    for name in ("_watch_parent", "_quiet_output"):
+        monkeypatch.setattr(_sympy_worker, name, lambda: None)
+    monkeypatch.setattr(_sympy_worker, "_limit_memory", lambda: 2 ** 30)
+    import signal
+
+    monkeypatch.setattr(signal, "signal", lambda *args: None)  # leave Ctrl+C to pytest
+
+    class Jobs:
+        def __init__(self):
+            self.waiting = [(operator.add, (1, 2), {}), None]
+
+        def recv(self):
+            return self.waiting.pop(0)
+
+    class Answers:
+        def __init__(self):
+            self.sent = []
+
+        def send(self, answer):
+            if answer[0] == "done":
+                raise OverflowError("int too large to pickle")
+            self.sent.append(answer)
+
+    answers = Answers()
+    _sympy_worker.serve(Jobs(), answers)
+    assert answers.sent[0] == ("ready", 2 ** 30)
+    status, error = answers.sent[1]
+    assert status == "error" and type(error) is MemoryError, answers.sent
+
+
 def test_the_helper_reports_its_memory_limit_when_it_is_ready():
     _sp()
     _time_limit.run_with_time_limit(operator.add, 1, 2)  # starts the helper
