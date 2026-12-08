@@ -37,7 +37,7 @@ with Python 3.11 to 3.13 for every change.
    that agree. A word must match at least 9 digits; for the nonlinear (curve) problems, at least 6, the
    level at which statistical software is judged on them (McCullough 1999).
    In these cases, made-up data are used only for edge cases that no real dataset tests (empty cells, no
-   rows left, an exact line): 3 of the 1685 cases, each labelled *made-up* in the report.
+   rows left, an exact line): 3 of the 1687 cases, each labelled *made-up* in the report.
    Words that take no data at all (a system, a wave, a window shape) are checked against the answer
    worked out by hand from their formula; the report labels them *closed form*.
 
@@ -61,12 +61,12 @@ with Python 3.11 to 3.13 for every change.
 3. **Choices simplydata makes.** Where simplydata's default differs from the package underneath (for
    example Welch's t-test where SciPy's `ttest_ind` assumes equal spreads, or 10 histogram bins), the report lists it, so a difference is never hidden.
 
-The study now has 1685 cases on 109 datasets (108 with a published or certified answer, 1418 compared with the
+The study now has 1687 cases on 109 datasets (108 with a published or certified answer, 1420 compared with the
 parent package and R, 3 made-up edge cases). The other 156 are closed-form checks: the exact answer is known from
 mathematics itself (a table of Laplace transforms, an OEIS sequence, the definition of a function).
 The "datasets" include published sources that hold no data (power
-manuals, design tables, worked examples): 29 of the 1418 are simulation and formula checks against R that use no data at
-all; the other 1389 run on real data. A word passes when it agrees with the reference to the stated, justified
+manuals, design tables, worked examples): 29 of the 1420 are simulation and formula checks against R that use no data at
+all; the other 1391 run on real data. A word passes when it agrees with the reference to the stated, justified
 tolerance. They cover 711 words, or 1465 words and options. Words are added with each release; a word counts as done only
 when its checks pass.
 
@@ -161,7 +161,7 @@ which table is in [DATA_LICENSES.md](../DATA_LICENSES.md).
 | lalonde (S3d-2) | not stored | LaLonde, R. J. (1986). American Economic Review 76, 604-620; Dehejia, R. H. & Wahba, S. (1999). Journal of the American Statistical Association 94, 1053-1062. The copy in the R package MatchIt (lalonde) | Public study data (US Department of Labor NSW); MatchIt's copy is GPL (>= 2); read from the installed package (`r_data.py`), so it needs R |
 | JOBS II (S3d-2) | not stored | Vinokur, A. D., Price, R. H. & Schul, Y. (1995). American Journal of Community Psychology 23, 39-74; Tingley, D. et al. (2014). Journal of Statistical Software 59(5). The copy in the R package mediation (jobs), 6 of its columns | Human-subject records distributed by ICPSR (study 2739), whose terms do not allow passing them on; GPL (>= 2) in mediation. Read from the installed mediation package, so it needs R. The practice table `job_search` is made up, with the same columns |
 | dry cat food and FLUTD (S3d-2) | `data/flutd.csv` | Willeberg, P. (1977). Acta Veterinaria Scandinavica 18 (Suppl. 64); the first example of R `epiR::epi.2by2` | Published counts (facts); stored unchanged |
-| Down syndrome by birth order (S3d-2) | `data/down_syndrome.csv` | Selvin, S. (2004). Statistical Analysis of Epidemiologic Data, 3rd ed.; the example of R `epitools::ageadjust.direct` | Published counts (facts); stored unchanged |
+| Down syndrome by birth order (S3d-2) | `data/down_syndrome.csv` | Selvin, S. (2004). Statistical Analysis of Epidemiologic Data, 3rd ed.; the example of R `epitools::ageadjust.direct`. Also checked, independently of epitools (archived on CRAN 2026-11-30), against the published formulas in base R: Fay, M. P. & Feuer, E. J. (1997). Statistics in Medicine 16, 791-801 for the direct interval, and R `poisson.test` for the SMR | Published counts (facts); stored unchanged |
 | bioequivalence reference datasets A, B, C (S3d-2) | not stored | Schütz, H., Labes, D. & Fuglsang, A. (2014). The AAPS Journal 16, 1292-1297, supplementary data sets A (Sauter et al. 1992), B (Clayton & Leslie 1981) and C (PMC4389751) | (c) AAPS 2014, no open licence, so not shipped. simplydata was tested on them on 2026-11-21: the three ratios and 90 % intervals equal Table II at its 2 printed decimals of percent, and R lm() to 1e-9. The cases read a local copy named by `SIMPLYDATA_SCHUTZ2014_FILE` and are skipped without it (DATA_LICENSES.md) |
 | airquality, lung (S3d-2) | not stored | Chambers, J. M. et al. (1983). Graphical Methods for Data Analysis (R datasets airquality); Loprinzi, C. L. et al. (1994). Journal of Clinical Oncology 12, 601-607 (R survival lung) | GPL-2 \| GPL-3 (R datasets), LGPL (survival); read from R, so they need R |
 | api stratified sample (S3d-1) | not stored | California Department of Education, Academic Performance Index 2000; the stratified sample of R's survey package (apistrat; Lumley, T. (2010). Complex Surveys. Wiley) | Public data; the survey copy is GPL-2 \| GPL-3; read from the installed package (`r_data.py`), so it needs R |
