@@ -46068,7 +46068,7 @@ np.trunc(values)
 \wordentry{numbers.find\_kind\_of\_numbers()}{word:nums.find-kind-of-numbers}
 The kind of numbers these are: \code{\textquotedbl{}whole numbers\textquotedbl{}}, \code{\textquotedbl{}decimal numbers\textquotedbl{}} or \code{\textquotedbl{}yes or no\textquotedbl{}} (NumPy dtype). \code{numbers.\allowbreak{}find\_\allowbreak{}kind\_\allowbreak{}of\_\allowbreak{}numbers()}
 
-It says NumPy's own name for the kind too (int64, float64, bool: ndarray.dtype). \code{show=\textquotedbl{}biggest and smallest\textquotedbl{}} gives a table (columns \code{kind\_\allowbreak{}of\_\allowbreak{}numbers}, smallest, biggest) of the smallest and biggest number that kind can hold: the limits of the kind, not of these numbers (NumPy np.iinfo for whole numbers, np.finfo for decimal numbers). Nothing changes.
+It says NumPy's own name for the kind too (int64, float64, bool: ndarray.dtype). \code{show=\textquotedbl{}biggest and smallest\textquotedbl{}} gives a table (columns \code{kind\_\allowbreak{}of\_\allowbreak{}numbers}, smallest, biggest, \code{step\_\allowbreak{}at\_\allowbreak{}one}, \code{digits\_\allowbreak{}it\_\allowbreak{}keeps}) of the smallest and biggest number that kind can hold: the limits of the kind, not of these numbers (NumPy np.iinfo for whole numbers, np.finfo for decimal numbers). For decimal numbers \code{step\_\allowbreak{}at\_\allowbreak{}one} is the step from 1 to the next decimal number (finfo eps) and \code{digits\_\allowbreak{}it\_\allowbreak{}keeps} about how many digits stay exact (finfo precision); whole numbers leave both empty, as np.iinfo has neither (they go in steps of 1 and keep every digit). Nothing changes.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -46102,9 +46102,10 @@ import numpy as np
 import pandas as pd
 # find_kind_of_numbers(show="biggest and smallest")
 info = np.finfo(np.array([2.5, 3.0]).dtype)   # np.iinfo for whole numbers
-pd.DataFrame({"kind_of_numbers": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)]})
+pd.DataFrame({"kind_of_numbers": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)],
+              "step_at_one": [float(info.eps)], "digits_it_keeps": [int(info.precision)]})
 \end{lstlisting}
-\undertext{It also says the smallest step near 1 (finfo eps) and the digits kept (finfo precision). simplydata also says in a sentence what it did and which NumPy call did it.}
+\undertext{\code{step\_\allowbreak{}at\_\allowbreak{}one} is finfo eps (the step from 1 to the next decimal number) and \code{digits\_\allowbreak{}it\_\allowbreak{}keeps} is finfo precision; whole numbers leave both empty, as np.iinfo has neither. simplydata also says in a sentence what it did and which NumPy call did it.}
 \undertext{\textit{Checked:} a test runs both and compares the table.}
 \end{underneathbox}
 \wordentry{numbers.turn\_into\_whole\_numbers()}{word:nums.turn-into-whole-numbers}

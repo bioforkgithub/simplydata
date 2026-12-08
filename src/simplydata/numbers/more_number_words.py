@@ -171,9 +171,12 @@ class MoreNumberWords:
         """The kind of numbers these are: "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype). numbers.find_kind_of_numbers()
 
         It says NumPy's own name for the kind too (int64, float64, bool: ndarray.dtype). show="biggest and smallest"
-        gives a table (columns kind_of_numbers, smallest, biggest) of the smallest and biggest number that kind can
-        hold: the limits of the kind, not of these numbers (NumPy np.iinfo for whole numbers, np.finfo for decimal
-        numbers). Nothing changes.
+        gives a table (columns kind_of_numbers, smallest, biggest, step_at_one, digits_it_keeps) of the smallest and
+        biggest number that kind can hold: the limits of the kind, not of these numbers (NumPy np.iinfo for whole
+        numbers, np.finfo for decimal numbers). For decimal numbers step_at_one is the step from 1 to the next
+        decimal number (finfo eps) and digits_it_keeps about how many digits stay exact (finfo precision); whole
+        numbers leave both empty, as np.iinfo has neither (they go in steps of 1 and keep every digit). Nothing
+        changes.
         """
         dtype = self._dtype_without_reading()
         words = {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}.get(
@@ -190,16 +193,21 @@ class MoreNumberWords:
         if dtype.kind in "iu":
             info, call = np.iinfo(dtype), f"np.iinfo(np.{dtype})"
             smallest, biggest = int(info.min), int(info.max)
+            step, digits = float("nan"), float("nan")  # np.iinfo has no eps and no precision
+            print("Whole numbers go in steps of 1 and keep every digit, so step_at_one and digits_it_keeps are empty "
+                  "(NumPy np.iinfo has no eps or precision).")
         elif dtype.kind == "f":
             info, call = np.finfo(dtype), f"np.finfo(np.{dtype})"
             smallest, biggest = float(info.min), float(info.max)
-            print(f"The smallest step between two decimal numbers near 1 is {info.eps:g}, and they keep about "
-                  f"{info.precision} digits (NumPy finfo eps and precision).")
+            step, digits = float(info.eps), int(info.precision)
+            print(f"The step from 1 to the next decimal number is {info.eps:g} (step_at_one), and they keep about "
+                  f"{info.precision} digits exact (digits_it_keeps): NumPy finfo eps and precision.")
         else:
             raise SimplydataError(f"Yes or no values hold only yes and no, so they have no biggest and smallest "
                                   f"number. {self._name}.turn_into_whole_numbers() makes them 1 and 0.")
         print(f"{words[0].upper()}{words[1:]} ({dtype}) go from {smallest:,} to {biggest:,} (NumPy {call}).")
-        return Table(pd.DataFrame({"kind_of_numbers": [words], "smallest": [smallest], "biggest": [biggest]}))
+        return Table(pd.DataFrame({"kind_of_numbers": [words], "smallest": [smallest], "biggest": [biggest],
+                                   "step_at_one": [step], "digits_it_keeps": [digits]}))
 
     def _dtype_without_reading(self):
         """The dtype, without reading a block kept on disk."""
