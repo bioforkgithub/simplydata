@@ -1,6 +1,6 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-06. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-08. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
@@ -524,9 +524,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -1011,7 +1011,7 @@ Note: R nlme::gls() is the reference: statsmodels has no variance functions. nlm
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | Education | R | -0.546450922371341 | -0.546450922371341 | relative 1e-09 | pass |
-| Infant.Mortality | R | 0.888743058811173 | 0.888743058811173 | relative 1e-09 | pass |
+| Infant.Mortality | R | 0.888743058811172 | 0.888743058811172 | relative 1e-09 | pass |
 | penalty | R | 1.53712315186009 | 1.53712315186009 | relative 1e-09 | pass |
 
 Note: R glmnet with the same seed is the reference (the random split is made in R). No published lasso fit of these data is used: a cross-validated penalty depends on the random split. The tests also check the effects against statsmodels' elastic net at the same penalty (to about 0.5 %, glmnet's convergence threshold).
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528020608297 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736125920437 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.54277406784502 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192979344723 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877616909207 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215504046949 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208674296174 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549582646684 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246578845652 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528227579756 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735417797464 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.54277433766811 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192755553237 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877482100218 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305216027125879 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208209519305 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549355306857 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246925898289 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -2881,7 +2881,7 @@ Note: R lm() gives NA for the sequence (subject lies within it), as the EMA mode
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| r | R | 0.666261392680928 | 0.668350258433025 | within 4 Monte Carlo SE (0.0165) | pass |
+| r | R | 0.666261392680928 | 0.667755537160058 | within 4 Monte Carlo SE (0.0144) | pass |
 
 Note: R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times (seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be 4 Monte Carlo standard errors, from the spread of R's runs (simplydata's one run of 20 tables is taken to vary as much as one of R's). The pooling itself is checked exactly in the same underneath.
 
@@ -2891,8 +2891,8 @@ Note: R mice fills in with its own random draws, so the check is within the simu
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| hazard ratio sex | R | 0.602376904402302 | 0.6022641172295 | within 4 Monte Carlo SE (0.000835) | pass |
-| hazard ratio ph.karno | R | 0.986281926886541 | 0.986241140925825 | within 4 Monte Carlo SE (0.000409) | pass |
+| hazard ratio sex | R | 0.602376904402302 | 0.602548780029281 | within 4 Monte Carlo SE (0.000963) | pass |
+| hazard ratio ph.karno | R | 0.986281926886541 | 0.986309501233947 | within 4 Monte Carlo SE (0.000506) | pass |
 
 Note: R mice with the event and the Nelson-Aalen hazard as predictors (White & Royston 2009) and its own random draws: R runs 10 times (seeds 1 to 10), the reference is their average, and the difference may be 4 Monte Carlo standard errors from the spread of R's runs.
 
@@ -2970,12 +2970,12 @@ Note: simplydata orders the groups as text ("V-shaped" before "straight"), so th
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| wt | R | -3.85951737319436 | -3.85951737319436 | relative 1e-09 | pass |
-| wt 95 % low | R | -5.17810665610186 | -5.17810665610186 | relative 1e-09 | pass |
-| wt 95 % high | R | -2.54937525695996 | -2.54937525695996 | relative 1e-09 | pass |
-| hp | R | -0.0317827715959909 | -0.0317827715959909 | relative 1e-09 | pass |
-| sigma | R | 2.66823086364637 | 2.66823086364637 | relative 1e-09 | pass |
-| wt R-hat | R | 1.00142834570208 | 1.00142834570208 | relative 1e-09 | pass |
+| wt | R | -3.85951737315735 | -3.85951737315735 | relative 1e-09 | pass |
+| wt 95 % low | R | -5.17810665610348 | -5.17810665610348 | relative 1e-09 | pass |
+| wt 95 % high | R | -2.54937525695956 | -2.54937525695956 | relative 1e-09 | pass |
+| hp | R | -0.0317827716455394 | -0.0317827716455394 | relative 1e-09 | pass |
+| sigma | R | 2.66823085963917 | 2.66823085963917 | relative 1e-09 | pass |
+| wt R-hat | R | 1.00143215504973 | 1.00143215504973 | relative 1e-09 | pass |
 
 Note: lm() gives -3.88 for wt and -0.0318 for hp; the posterior medians are close to them because rstanarm's priors are weak here.
 
@@ -2985,10 +2985,10 @@ Note: lm() gives -3.88 for wt and -0.0318 for hp; the posterior medians are clos
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Days | R | 10.4856060274156 | 10.4856060274156 | relative 1e-09 | pass |
-| Days 95 % low | R | 8.92680673314495 | 8.92680673314495 | relative 1e-09 | pass |
-| Days 95 % high | R | 12.0693679134866 | 12.0693679134866 | relative 1e-09 | pass |
-| intercept | R | 250.176303391735 | 250.176303391735 | relative 1e-09 | pass |
+| Days | R | 10.475593537464 | 10.475593537464 | relative 1e-09 | pass |
+| Days 95 % low | R | 8.91955474591739 | 8.91955474591739 | relative 1e-09 | pass |
+| Days 95 % high | R | 12.0071510819039 | 12.0071510819039 | relative 1e-09 | pass |
+| intercept | R | 251.203742026359 | 251.203742026359 | relative 1e-09 | pass |
 
 Note: lme4's REML estimates are 251.4 and 10.47 (Bates et al. 2015); the posterior medians are close.
 
@@ -2998,10 +2998,10 @@ Note: lme4's REML estimates are 251.4 and 10.47 (Bates et al. 2015); the posteri
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| data density at point 100 | R | 0.060520300921314 | 0.060520300921314 | relative 1e-09 | pass |
-| set 3 at point 100 | R | 0.0250130477338933 | 0.0250130477338933 | relative 1e-09 | pass |
-| set 50 at point 200 | R | 0.0327979199969501 | 0.0327979199969501 | relative 1e-09 | pass |
-| grid end | R | 37.0622730135315 | 37.0622730135315 | relative 1e-09 | pass |
+| data density at point 100 | R | 0.0605203009213107 | 0.0605203009213107 | relative 1e-09 | pass |
+| set 3 at point 100 | R | 0.0250130477338937 | 0.0250130477338937 | relative 1e-09 | pass |
+| set 50 at point 200 | R | 0.0327979199969549 | 0.0327979199969549 | relative 1e-09 | pass |
+| grid end | R | 37.0622730135303 | 37.0622730135303 | relative 1e-09 | pass |
 
 Note: The picture's lines are R stats::density() of the data and of each set made up by posterior_predict(), on one grid from the smallest to the largest value.
 
@@ -5910,7 +5910,7 @@ Note: The Figure is a copy: the note written on it in matplotlib is not on the s
 
 ### `f.show_as_code`
 
-**sin(x)^2 + exp(-x) in R, as R itself writes it** (closed form; data: closed form (no data))
+**sin(x)^2 in R, as R itself writes it** (closed form; data: closed form (no data))
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -8760,9 +8760,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
