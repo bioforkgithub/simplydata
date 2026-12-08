@@ -335,10 +335,12 @@ ENTRIES = [
             import pandas as pd
             # find_kind_of_numbers(show="biggest and smallest")
             info = np.finfo(np.array([2.5, 3.0]).dtype)   # np.iinfo for whole numbers
-            pd.DataFrame({"kind_of_numbers": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)]})
+            pd.DataFrame({"kind_of_numbers": ["decimal numbers"], "smallest": [float(info.min)], "biggest": [float(info.max)],
+                          "step_at_one": [float(info.eps)], "digits_it_keeps": [int(info.precision)]})
         """},
         compare="table", tolerance=0.0,
-        also="It also says the smallest step near 1 (finfo eps) and the digits kept (finfo precision). " + SAID,
+        also="step_at_one is finfo eps (the step from 1 to the next decimal number) and digits_it_keeps is finfo "
+             "precision; whole numbers leave both empty, as np.iinfo has neither. " + SAID,
     ),
     Entry(
         word="nums.turn_into_whole_numbers",
