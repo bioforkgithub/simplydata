@@ -497,12 +497,31 @@ def test_b6_find_kind_of_numbers_follows_the_numpy_dtype(values, words):
 
 def test_b6_biggest_and_smallest_equal_iinfo_and_finfo():
     table = sdata.number_list([3, 5]).find_kind_of_numbers(show="biggest and smallest").as_pandas()
-    assert list(table.columns) == ["kind_of_numbers", "smallest", "biggest"]
+    assert list(table.columns) == ["kind_of_numbers", "smallest", "biggest", "step_at_one", "digits_it_keeps"]
     assert table["smallest"].iloc[0] == np.iinfo(np.int64).min and table["biggest"].iloc[0] == np.iinfo(np.int64).max
     table = sdata.number_grid([[1.5, 2.0]]).find_kind_of_numbers(show="biggest and smallest").as_pandas()
     assert table["biggest"].iloc[0] == np.finfo(np.float64).max
     with pytest.raises(sdata.SimplydataError, match="no biggest and smallest"):
         sdata.number_list([1, 5]).turn_into_yes_or_no(is_above=2).find_kind_of_numbers(show="biggest and smallest")
+
+
+# kind-columns (2026-12-08): step_at_one (NumPy finfo eps) and digits_it_keeps (finfo precision)
+def test_kind_columns_equal_finfo_eps_and_precision():
+    numbers = sdata.number_list([1.5, 2.0])
+    table = numbers.find_kind_of_numbers(show="biggest and smallest").as_pandas()
+    assert list(table.columns) == ["kind_of_numbers", "smallest", "biggest", "step_at_one", "digits_it_keeps"]
+    kind = numbers.as_numpy().dtype.type
+    info = np.finfo(kind)
+    assert table["step_at_one"].iloc[0] == float(info.eps) == float(np.spacing(kind(1)))
+    assert table["digits_it_keeps"].iloc[0] == info.precision
+
+
+def test_kind_columns_are_empty_for_whole_numbers_as_iinfo_has_neither(capsys):
+    table = sdata.number_list([3, 5]).find_kind_of_numbers(show="biggest and smallest").as_pandas()
+    assert list(table.columns) == ["kind_of_numbers", "smallest", "biggest", "step_at_one", "digits_it_keeps"]
+    assert not hasattr(np.iinfo(np.int64), "eps") and not hasattr(np.iinfo(np.int64), "precision")
+    assert table["step_at_one"].isna().all() and table["digits_it_keeps"].isna().all()
+    assert "step_at_one and digits_it_keeps are empty" in capsys.readouterr().out
 
 
 def test_b6_whole_and_decimal_numbers_equal_astype_and_undo():

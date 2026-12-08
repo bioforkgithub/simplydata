@@ -1615,6 +1615,8 @@ _NUMPY = [
      "float64 double"),
     ('numbers.find_kind_of_numbers(show="biggest and smallest") gives the smallest and biggest number of their kind '
      "(NumPy np.iinfo for whole numbers, np.finfo for decimal numbers)", "finfo iinfo"),
+    ('numbers.find_kind_of_numbers(show="biggest and smallest") gives step_at_one, the step from 1 to the next '
+     "decimal number (NumPy np.finfo eps), and digits_it_keeps (finfo precision)", "machine_epsilon"),
     # NumPy gaps B1 (2026-12-06): pointers to words that do the job
     ("numbers.find_positions_where(is_not_equal_to=0) gives inside, the positions of the numbers that are not 0; then "
      "numbers.keep_numbers_by_position(inside[0], to=inside[-1]) removes the zeros at both ends (NumPy np.trim_zeros)",
