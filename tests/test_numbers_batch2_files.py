@@ -288,3 +288,31 @@ def test_block_from_a_file_is_an_ordinary_block(xr, tmp_path):
     block = sdata.number_block(str(tmp_path / "sst.nc"), values="sst")
     assert type(block) is NumberBlock
     np.testing.assert_allclose(block.find_average(over="time").as_numpy(), np.nanmean(SST, axis=0), rtol=1e-6)
+
+
+@pytest.mark.parametrize("kind", ["int16", "int32", "float32", "float64"])
+def test_netcdf_kept_on_disk_with_empty_values_says_the_same_kind_before_and_after_reading(xr, kind, tmp_path,
+                                                                                           capsys):
+    path = str(tmp_path / "level.nc")
+    xr.Dataset({"level": (("row", "column"), np.array([[1, -999], [3, 4]], dtype=kind))}).to_netcdf(
+        path, engine="h5netcdf")
+    with xr.open_dataset(path, engine="h5netcdf") as ds:  # the kind xarray gives once the empties are marked
+        expected = ds["level"].where(~ds["level"].isin([-999])).dtype
+    lazy = sdata.number_block(path, values="level", keep_on_disk=True, empty_values=[-999])
+    eager = sdata.number_block(path, values="level", empty_values=[-999])
+    capsys.readouterr()
+
+    def kind_and_memory(block):
+        block.find_kind_of_numbers()
+        block.find_memory_used()
+        return capsys.readouterr().out.replace(". The numbers are still in their file: this is what they will take "
+                                               "once read", "")
+
+    before = kind_and_memory(lazy)
+    numbers = lazy.as_numpy()
+    capsys.readouterr()  # the reading sentences
+    after = kind_and_memory(lazy)
+    assert before == after == kind_and_memory(eager), (before, after)
+    assert f"NumPy dtype {expected}" in before
+    assert numbers.dtype == eager.as_numpy().dtype == expected
+    np.testing.assert_array_equal(numbers, eager.as_numpy())

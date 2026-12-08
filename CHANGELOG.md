@@ -5,6 +5,13 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: a netCDF block kept on disk with empty_values= (2026-12-08)
+
+- A netCDF block kept on its file with `empty_values=` said the file's whole-number kind (for example int16) before it was read
+  and the decimal kind xarray `where` gives (float32 for int16, float64 for int32) after; `find_kind_of_numbers()` and
+  `find_memory_used()` now say xarray's kind before reading too, the same as the block read at once. Test:
+  tests/test_numbers_batch2_files.py (test_netcdf_kept_on_disk_with_empty_values_...), failing before the fix.
+
 ### Fixed: review of the NumPy gaps branch (2026-12-06)
 
 Tests: tests/test_numpy_gaps.py (test_fix1_... to test_fix9_...), each failing before the fix.

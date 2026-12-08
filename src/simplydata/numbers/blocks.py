@@ -1538,11 +1538,18 @@ class FileBlock(NumberBlock):
 
     def _lazy_dtype(self):
         """find_kind_of_numbers on a block kept on disk: the kind from the file, without reading it (NumPy gaps B6);
-        float64 for a .npy file with empty_values=, the kind it has once read."""
+        float64 for a .npy file with empty_values=, the kind it has once read; for a netCDF file with empty_values=,
+        the kind xarray where gives (asked on an empty cut of the variable, so nothing is read)."""
         lazy = object.__getattribute__(self, "_lazy")
         if lazy is None:
             return np.asarray(self._values).dtype
-        return np.dtype(np.float64) if self._npy_with_markers(lazy) else np.dtype(lazy.dtype)
+        if self._npy_with_markers(lazy):
+            return np.dtype(np.float64)
+        markers = object.__getattribute__(self, "_markers")
+        if markers is not None:
+            empty = lazy.isel({d: slice(0, 0) for d in lazy.dims})
+            return np.dtype(empty.where(~empty.isin(markers)).dtype)
+        return np.dtype(lazy.dtype)
 
     def _lazy_size(self):
         """find_memory_used on a block kept on disk: (how many numbers, bytes each, still in the file) (NumPy gaps
