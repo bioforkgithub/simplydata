@@ -258,10 +258,25 @@ def run_program_alone(chapter: plan.Chapter, program: plan.Program) -> tuple[lis
     answer = _work_folder() / f"{chapter.folder}__{program.file}.json"
     answer.unlink(missing_ok=True)
     subprocess.run([sys.executable, str(Path(__file__).resolve()), "--run-one", f"{chapter.folder}/{program.file}",
-                    str(answer)], check=True)
+                    str(answer)], check=True, env=_same_numbers_everywhere())
     prints, printed, pictures = json.loads(answer.read_text(encoding="utf-8"))
     answer.unlink()
     return [set(lines) for lines in prints], printed, pictures
+
+
+def _same_numbers_everywhere() -> dict:
+    """The environment of a program's process. OpenBLAS (under NumPy, and under R) picks its maths kernels for the
+    processor it runs on, and different kernels round differently in the last digits. That can change a step whose
+    numbers pass through many small model fits: GitHub gave the rebuild and the tests different processors, and
+    multiple imputation's filled-in values (predictive mean matching picks the nearest donors) came out different
+    (95 % CI 0.802 against 0.801). The book's programs therefore always use the Haswell kernels (AVX2, which every
+    x86-64 runner has), so the rebuild and the drift test print the same numbers on any x86-64 machine."""
+    import platform
+
+    env = dict(os.environ)
+    if platform.machine().lower() in ("x86_64", "amd64"):
+        env["OPENBLAS_CORETYPE"] = "Haswell"
+    return env
 
 
 def _run_one(argv: list[str]) -> None:
