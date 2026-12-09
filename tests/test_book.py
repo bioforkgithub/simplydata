@@ -228,8 +228,31 @@ def test_program_matches_what_make_book_writes(item):
     # Manish, 2026-11-30: every program also comes as a notebook, with the same comments in its cells
     beside = _program_path(chapter, program).with_suffix(".ipynb")
     assert beside.exists(), f"programs/{chapter.folder}/{program.file}.ipynb is missing: run python docs/make_book.py"
-    assert beside.read_text(encoding="utf-8") == notebook, \
+    written_notebook = beside.read_text(encoding="utf-8")
+    # the cells (code, comments, headings) are the same on every job, with or without R, on every OS
+    assert _without_outputs(written_notebook) == _without_outputs(notebook), \
         f"programs/{chapter.folder}/{program.file}.ipynb is out of date: run python docs/make_book.py"
+    # Manish, 2026-12-09: what a step prints can depend on R (a word adds R's numbers, or a note when R is missing),
+    # so the outputs are compared where they are written: the Linux rebuild with R (one builder, as for the manual)
+    if not _is_the_builder():
+        pytest.skip("outputs are written by the Linux rebuild with R; compared on that job "
+                    "(Linux with SIMPLYDATA_REQUIRE_R=1); the code cells and the .py file were compared here")
+    assert written_notebook == notebook, \
+        f"programs/{chapter.folder}/{program.file}.ipynb is out of date: run python docs/make_book.py"
+
+
+def _without_outputs(text: str) -> list:
+    """The notebook's cells with what each code cell printed taken out."""
+    import json
+
+    return [{k: v for k, v in c.items() if k != "outputs"} for c in json.loads(text)["cells"]]
+
+
+def _is_the_builder() -> bool:
+    """True on the job whose outputs the book keeps: Linux with R required (the rebuild's environment)."""
+    import os
+
+    return sys.platform.startswith("linux") and os.environ.get("SIMPLYDATA_REQUIRE_R") == "1"
 
 
 def test_book_tex_is_current():
