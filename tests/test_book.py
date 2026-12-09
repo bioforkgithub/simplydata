@@ -23,6 +23,7 @@ import plan  # noqa: E402
 import steps  # noqa: E402
 from simplydata import learn  # noqa: E402
 from simplydata._underneath import UNDERNEATH  # noqa: E402
+from simplydata.table import bayes_r  # noqa: E402
 
 LEARN_KEYS = {k for _, keys in learn.GROUPS for k in keys}
 PROGRAMS = ROOT / "programs"
@@ -218,10 +219,14 @@ def test_a_box_is_in_the_program_and_in_the_book():
 
 # ---------------------------------------------------------------- the files are what make_book.py writes now
 @pytest.mark.parametrize("item", _all_programs(), ids=_program_id)
-def test_program_matches_what_make_book_writes(item):
+def test_program_matches_what_make_book_writes(item, request):
     import make_book
 
     chapter, program = item
+    if chapter.key == "R":  # the R chapters run R: skipped where R or its packages are missing, except on CI with R
+        request.getfixturevalue("needs_r")
+        if chapter.folder == "r_bayesian":
+            _need_r_packages(bayes_r.LIGHT_PACKAGES + bayes_r.HEAVY_PACKAGES)
     text, notebook = make_book.build_program(chapter, program, keep=False)
     written = _program_path(chapter, program).read_text(encoding="utf-8")
     assert written == text, f"programs/{chapter.folder}/{program.file}.py is out of date: run python docs/make_book.py"
@@ -246,6 +251,18 @@ def _without_outputs(text: str) -> list:
     import json
 
     return [{k: v for k, v in c.items() if k != "outputs"} for c in json.loads(text)["cells"]]
+
+
+def _need_r_packages(packages) -> None:
+    """The Bayesian packages are not in the needs_r list (CI installs them in a step of their own)."""
+    import os
+
+    from simplydata._r import r_ready
+
+    if not r_ready(packages):
+        if os.environ.get("SIMPLYDATA_REQUIRE_R") == "1":
+            pytest.fail(f"SIMPLYDATA_REQUIRE_R=1 but R or {', '.join(packages)} is missing")
+        pytest.skip(f"needs R with {', '.join(packages)}")
 
 
 def _is_the_builder() -> bool:

@@ -385,16 +385,16 @@ R = [
      "These R packages fit models for data in groups, such as pupils in classes in schools, or the same person "
      "measured many times, and give the average of each group after the other columns are allowed for.",
      ["lme4", "lmerTest", "pbkrtest", "performance", "emmeans", "afex", "nlme", "geepack"], [
-        ("Pupils in classes in schools", "school",
-         ["doc:explain(grouped_by=, own_slope_for=) - lme4, lmerTest, pbkrtest", "table.explain crossed_with=",
+        ("Groups: pupils in schools, patients over time", "school",
+         ["doc:Nakagawa's R squared - performance",
+          "doc:explain(grouped_by=, own_slope_for=) - lme4, lmerTest, pbkrtest", "table.explain crossed_with=",
           "table.find_group_levels_of", "doc:show_rows_that_pull_model (groups that pull the model) - lme4",
-          "doc:Nakagawa's R squared - performance", "table.compare_averages_of grouped_by=",
-          "doc:compare_averages_of(matched_by=) repeated-measures ANOVA - afex"]),
+          "doc:compare_averages_of(matched_by=) repeated-measures ANOVA - afex", "table.compare_averages_of grouped_by=",
+          "doc:explain(effects=\"for the whole population\", within_groups=\"in time order\") - geepack"]),
         ("Model averages, unequal spread and rows in time order", "school",
          ["table.find_model_averages_of", "table.find_model_averages_of comparing=\"each with the first\"",
           "table.find_model_averages_of within_each_group_in=", "table.find_model_averages_of over_range_of=",
-          "table.explain spread_changes_with=", "table.explain neighbours_alike_in_order_of=",
-          "doc:explain(effects=\"for the whole population\", within_groups=\"in time order\") - geepack"]),
+          "table.explain spread_changes_with=", "table.explain neighbours_alike_in_order_of="]),
     ]),
     ("R2", "More kinds of models, lines and dose-response",
      "These R packages fit the models Python does not have, or does not fit the way R does: counts with many "
@@ -402,11 +402,11 @@ R = [
      "dose-response curves.",
      ["stats", "car", "nnet", "betareg", "pscl", "mgcv", "sandwich", "quantreg", "mice", "miceadds", "glmnet",
       "boot", "drc", "segmented", "smatr", "mcr"], [
-        ("Counts with many zeros, shares and percentiles", "fruit",
+        ("Counts with many zeros, shares and percentiles", "meadow",
          ["table.explain outcome=\"counts with many zeros that vary a lot\"", "table.explain outcome=\"counts in two steps\"",
-          "table.explain zero_part_using=", "doc:explain(outcome=\"shares\") - betareg",
-          "table.explain for_percentile=", "doc:explain(curve_for=) - mgcv", "table.explain repeats_every=", "doc:explain(robust_errors=True) - sandwich",
-          "doc:multinomial and ordered models refitted in R - nnet, MASS"]),
+          "table.explain zero_part_using=", "doc:explain(robust_errors=True) - sandwich",
+          "doc:multinomial and ordered models refitted in R - nnet, MASS", "doc:explain(outcome=\"shares\") - betareg",
+          "table.explain for_percentile=", "doc:explain(curve_for=) - mgcv", "table.explain repeats_every="]),
         ("Choosing columns and checking a model", "school",
          ["table.find_columns_that_predict", "table.compare_models check_on_left_out_rows=True",
           "table.explain interval_by=\"profile\"", "doc:explain(table_of_tests=\"type 2\") - car",
@@ -414,9 +414,10 @@ R = [
           "doc:explain(empty_cells=\"multiple imputation\") - mice",
           "table.find_correlation_between empty_cells=\"multiple imputation\""]),
         ("Lines for two methods, lines that bend, and dose-response", "toxicity",
-         ["table.fit_dose_response", "fit_dose_response", "table.fit_line test_method=\"deming\", y_error_over_x_error=",
-          "table.fit_line test_method=\"passing-bablok\"", "table.fit_line test_method=\"standardised major axis\"",
-          "table.fit_line with_bends=", "doc:fit_curve(of_kind=\"logistic growth\") self-starting curves - stats"]),
+         ["table.fit_dose_response", "fit_dose_response", "table.fit_line with_bends=",
+          "doc:fit_curve(of_kind=\"logistic growth\") self-starting curves - stats",
+          "table.fit_line test_method=\"deming\", y_error_over_x_error=",
+          "table.fit_line test_method=\"passing-bablok\"", "table.fit_line test_method=\"standardised major axis\""]),
     ]),
     ("R3", "Tests, pairs and effect sizes",
      "These R packages give the tests and measures that Python lacks: exact tests of small tables, pair tests after "
@@ -424,16 +425,16 @@ R = [
      ["effectsize", "Exact", "exact2x2", "BSDA", "nortest", "DescTools", "rstatix", "FSA", "PMCMRplus",
       "multcompView", "ppcor", "cocor", "outliers", "EnvStats", "qvalue"], [
         ("Comparing groups in pairs, and effect sizes", "clinic",
-         ["doc:compare_each_pair_of(test_method=) Scheffe, Games-Howell, Dunn, Conover - DescTools, rstatix, FSA",
-          "table.compare_each_pair_of matched_by=, test_method=\"nemenyi\"",
-          "table.compare_each_pair_of matched_by=, test_method=\"conover\"",
+         ["doc:effect sizes with intervals (Hedges' g, omega-squared, Cramer's V) - effectsize",
+          "doc:compare_each_pair_of(test_method=) Scheffe, Games-Howell, Dunn, Conover - DescTools, rstatix, FSA",
           "doc:compare_each_pair_of(show=\"letters\") - multcompView", "table.compare_matched_columns",
-          "doc:effect sizes with intervals (Hedges' g, omega-squared, Cramer's V) - effectsize"]),
+          "table.compare_each_pair_of matched_by=, test_method=\"nemenyi\"",
+          "table.compare_each_pair_of matched_by=, test_method=\"conover\""]),
         ("Exact tests, shapes and outliers", "clinic",
          ["sdata.compare_averages", "doc:compare_counts_of(test_method=\"barnard\") - Exact",
           "doc:the exact interval of McNemar's test - exact2x2", "doc:compare_shape_to(test_method=\"lilliefors\") - nortest",
           "doc:show_rows_with_outliers(test_method=\"grubbs\") - outliers, EnvStats", "table.compare_shapes_of two groups"]),
-        ("Correlations and many tests at once", "many_tests",
+        ("Correlations and many tests at once", "clinic",
          ["table.compare_correlations", "table.find_correlation_between allowing_for=, show=\"result table\"",
           "doc:Somers', Goodman-Kruskal and Lin's measures, intervals of medians - DescTools",
           "table.add_adjusted_p_value_column test_method=\"storey\"",
@@ -451,7 +452,9 @@ R = [
           "doc:the ICC - psych", "table.find_limits_of_agreement", "draw_difference_dots",
           "table.find_reliability_of"]),
         ("Hidden factors behind many questions", "ability_tests",
-         ["table.find_hidden_factors_behind", "table.check_hidden_factors"]),
+         ["table.find_hidden_factors_behind", "table.find_hidden_factors_behind how_many=",
+          "table.find_hidden_factors_behind rotation=", "table.find_hidden_factors_behind test_method=",
+          "table.check_hidden_factors", "table.check_hidden_factors formula="]),
     ]),
     ("R5", "Risks, rates, cause and effect, and combining studies",
      "These R packages work on the numbers of epidemiology: attributable fractions, rates standardised by age, "
@@ -572,7 +575,8 @@ class Chapter(NamedTuple):
 
 
 # The chapters whose programs are written. The others are pending: the plan is in, the steps come later.
-BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray", "scipy", "statsmodels", "sympy"}
+BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray", "scipy", "statsmodels", "sympy",
+         "r_tests", "r_mixed_models", "r_more_models", "r_bayesian", "r_agreement"}
 
 # File names of the programs, by hand where a short name reads better than the title (Q6 of the outline).
 FILE_NAMES = {

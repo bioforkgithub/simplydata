@@ -85,8 +85,20 @@ def _box_comment(text: str) -> list[str]:
     return [edge] + [f"# | {line.ljust(inner)} |" for line in lines] + [edge]
 
 
+def _package(chapter: plan.Chapter) -> str:
+    """Whose jobs the chapter shows: its package, or "R" in the R chapters (each step names its R package)."""
+    if chapter.key == "R":
+        return "R"
+    return chapter.packages[0] if chapter.packages else "simplydata"
+
+
+def _what_for(chapter: plan.Chapter) -> str:
+    named = "these R packages are" if chapter.key == "R" else f"{_package(chapter)} is"
+    return f"What {named} for: {chapter.what_for}"
+
+
 def _job_line(chapter: plan.Chapter, step: steps.Step) -> str:
-    who = "simplydata's own job" if step.own else f"{chapter.packages[0] if chapter.packages else 'simplydata'} job"
+    who = "simplydata's own job" if step.own else f"{step.who or _package(chapter)} job"
     return f"{who}: {step.job}"
 
 
@@ -108,10 +120,10 @@ def program_text(chapter: plan.Chapter, program: plan.Program, prints: list[set[
     """The text of one program. prints[i]: the lines of step i that get print(...) around them."""
     number = chapter.programs.index(program) + 1
     text = steps.PROGRAMS[f"{chapter.folder}/{program.file}"]
-    package = chapter.packages[0] if chapter.packages else "simplydata"
+    package = _package(chapter)
     head = [f'"""{title()}, chapter {chapter.number}: {chapter.title}',
             f"Program {number} of {len(chapter.programs)}: {program.title}", ""]
-    head += textwrap.wrap(f"What {package} is for: {chapter.what_for}", WIDTH) + [""]
+    head += textwrap.wrap(_what_for(chapter), WIDTH) + [""]
     head += textwrap.wrap(f"What this program does: {text.opening}", WIDTH) + [""]
     head += textwrap.wrap(f"Read it from the first line to the last. Each step says in plain words what it does and "
                           f"which {package} job it is. You do not need to know {package} to read it. Run it with: "
@@ -145,10 +157,10 @@ def notebook_text(chapter: plan.Chapter, program: plan.Program, prints: list[set
 
     number = chapter.programs.index(program) + 1
     text = steps.PROGRAMS[f"{chapter.folder}/{program.file}"]
-    package = chapter.packages[0] if chapter.packages else "simplydata"
+    package = _package(chapter)
     cells = [cell("markdown", f"# {title()}, chapter {chapter.number}: {chapter.title}\n\n"
                               f"## Program {number} of {len(chapter.programs)}: {program.title}\n\n"
-                              f"**What {package} is for:** {chapter.what_for}\n\n"
+                              f"**{_what_for(chapter).replace(': ', ':** ', 1)}\n\n"
                               f"**What this program does:** {text.opening}\n\n"
                               f"Run the cells from the first to the last (Shift+Enter). Each step says in plain words "
                               f"what it does and which {package} job it is."),
@@ -410,10 +422,9 @@ def _program_tex(chapter: plan.Chapter, program: plan.Program) -> str:
 
 
 def _chapter_tex(chapter: plan.Chapter) -> str:
-    package = chapter.packages[0] if chapter.packages else "simplydata"
     out = [r"\setcounter{chapter}{" + str(chapter.number - 1) + "}",
            r"\chapter{" + esc(chapter.title) + r"}\label{chapter:" + chapter.folder + "}",
-           r"\begin{goodtoknow}" + rich(f"What {package} is for: {chapter.what_for}") + r"\end{goodtoknow}",
+           r"\begin{goodtoknow}" + rich(_what_for(chapter)) + r"\end{goodtoknow}",
            rich(steps.CHAPTERS[chapter.folder])]
     out += [_program_tex(chapter, p) for p in chapter.programs]
     return "\n\n".join(out)

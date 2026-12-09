@@ -24,6 +24,7 @@ class Step(NamedTuple):
     code: str
     own: bool = False  # True: simplydata's own job (no package underneath does it)
     box: str = ""      # a key sentence, shown in a box (PDF) or a comment block (program)
+    who: str = ""      # whose job it is, when not the chapter's package: in the R chapters, "R (lme4)"
 
 
 class ProgramText(NamedTuple):
@@ -40,6 +41,11 @@ def _read(name: str, about: str, extra: str = "") -> Step:
                 f"This reads the practice table {name}: {about}" + (" " + extra if extra else ""),
                 "reading a table from a file (here, a file that comes with simplydata).",
                 f'table = sdata.get_example("{name}")' + ("\ntable.show_first_rows(3)" if not extra else ""))
+
+
+def _read_r(name: str, about: str) -> Step:
+    """The first step of an R chapter's program: reading the table is pandas' job, the rest is R's."""
+    return _read(name, about)._replace(who="pandas")
 
 
 # ------------------------------------------------------------------------------------------------ the front matter
@@ -109,6 +115,24 @@ CHAPTERS = {
     "sympy": (
         "SymPy does exact maths with letters. Its 7 programs make formulas, make them simpler, find slopes, areas "
         "and roots, add up series exactly, and work with whole numbers and grids without rounding."),
+    "r_tests": (
+        "From here on the book uses R. The words stay the same simplydata words: for some jobs simplydata runs a "
+        "package of R underneath, and each step names it. You need R and its packages for these programs "
+        "(pip install \"simplydata[r]\"). This chapter's 3 programs give pair tests, exact tests, outlier tests, "
+        "effect sizes and q-values."),
+    "r_mixed_models": (
+        "Its 2 programs fit models for rows that belong together, such as pupils in the same school or the same "
+        "patient measured three times, and give the average of each group with other columns allowed for."),
+    "r_more_models": (
+        "Its 3 programs fit models for counts with many zeros, groups, shares and percentiles, choose and check "
+        "columns, fill in empty cells, and fit dose-response curves and lines for comparing two methods."),
+    "r_bayesian": (
+        "Its 2 programs give Bayesian answers: a Bayes factor says how much better the data fit one idea than "
+        "another, and a credible interval is where the true value probably lies. The models of program 2 take a "
+        "minute or more each."),
+    "r_agreement": (
+        "Its 3 programs check a test against the truth, measure how raters and devices agree, check a "
+        "questionnaire, and find the hidden factors behind many test scores."),
 }
 
 # ------------------------------------------------------------------------------------------------ the steps
@@ -4487,6 +4511,563 @@ STEPS = {
         "The adjugate is the grid that, times the first grid, gives the determinant on the diagonal.",
         "the adjugate (adjugate).",
         'grid.find_fact("adjugate")'),
+    # ================================================================ the R chapters
+    # ---------------------------------------------------------------- 11.1 Pairs and effect sizes
+    "doc:effect sizes with intervals (Hedges' g, omega-squared, Cramer's V) - effectsize": Step(
+        "How big is the difference, with an interval",
+        "A p-value says whether a difference is likely real, not how big it is. Next to the test, R adds Hedges' g: "
+        "the difference between the two wards in standard deviations, with its 95 % interval.",
+        "effect sizes with their intervals (hedges_g, omega_squared, cramers_v).",
+        'table.compare_averages_of("crp", for_each_group_in="ward")',
+        who="R (effectsize)"),
+    "doc:compare_each_pair_of(test_method=) Scheffe, Games-Howell, Dunn, Conover - DescTools, rstatix, FSA": Step(
+        "Compare every pair of groups when the spreads differ",
+        "The three age groups are compared two at a time. Games-Howell's test does not need the groups to have the "
+        "same spread; \"scheffe\", \"dunn\" and \"conover\" are other choices for test_method=.",
+        "pair tests after an ANOVA or a rank test (games_howell_test, PostHocTest, dunnTest).",
+        'table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="games-howell")',
+        who="R (rstatix, DescTools, FSA)"),
+    'doc:compare_each_pair_of(show="letters") - multcompView': Step(
+        "Letters for groups that do not differ",
+        "Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.",
+        "a compact letter display (multcompLetters).",
+        'table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")',
+        who="R (multcompView)"),
+    "table.compare_matched_columns": Step(
+        "Compare three columns of the same patients",
+        "Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks "
+        "patient by patient, and Kendall's W says how alike the patients rank the weeks.",
+        "Friedman's test with Kendall's W and its interval (friedman.test, kendalls_w).",
+        'table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")',
+        who="R (effectsize)"),
+    'table.compare_each_pair_of matched_by=, test_method="nemenyi"': Step(
+        "Which weeks differ, patient by patient",
+        "First the three week columns go into one column, one row per patient and week. Then Nemenyi's test "
+        "compares each pair of weeks, matched by patient.",
+        "Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).",
+        'table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")\n'
+        'table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")',
+        who="R (PMCMRplus)"),
+    'table.compare_each_pair_of matched_by=, test_method="conover"': Step(
+        "The same pairs with Conover's test",
+        "Conover's test asks the same question as Nemenyi's and often finds a difference more easily.",
+        "Conover's pair test after Friedman's test (frdAllPairsConoverTest).",
+        'table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")',
+        who="R (PMCMRplus)"),
+    # ---------------------------------------------------------------- 11.2 Exact tests, shapes and outliers
+    "sdata.compare_averages": Step(
+        "Compare two averages when you only have the summary",
+        "A paper gives only the average, the standard deviation and the count of each group. That is enough for "
+        "Welch's t-test and the interval of the difference.",
+        "a t-test from summary numbers (tsum.test).",
+        "sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])",
+        who="R (BSDA)"),
+    'doc:compare_counts_of(test_method="barnard") - Exact': Step(
+        "An exact test of a small two-by-two table",
+        "Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and "
+        "often finds a real difference more easily.",
+        "Barnard's unconditional exact test (exact.test).",
+        'table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")',
+        who="R (Exact)"),
+    "doc:the exact interval of McNemar's test - exact2x2": Step(
+        "Yes or no before and after, in the same patients",
+        "Each patient said yes or no to being in pain, before and after. McNemar's test looks at the patients who "
+        "changed, and R adds the exact interval of the change in the percent.",
+        "the exact interval of the change in a paired percent (mcnemarExactDP).",
+        'table.compare_before_and_after("in_pain_before", "in_pain_after")',
+        who="R (exact2x2)"),
+    'doc:compare_shape_to(test_method="lilliefors") - nortest': Step(
+        "Is the column bell-shaped",
+        "The Lilliefors test compares the CRP values with a bell curve that has their own average and spread.",
+        "the Lilliefors test (lillie.test).",
+        'table.compare_shape_to("crp", test_method="lilliefors")',
+        who="R (nortest)"),
+    'doc:show_rows_with_outliers(test_method="grubbs") - outliers, EnvStats': Step(
+        "Test the value farthest from the rest",
+        "Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others. "
+        "\"dixon\" and \"rosner\" are other outlier tests.",
+        "outlier tests (grubbs.test, dixon.test, rosnerTest).",
+        'table.show_rows_with_outliers("crp", test_method="grubbs")',
+        who="R (outliers, EnvStats)"),
+    "table.compare_shapes_of two groups": Step(
+        "Do two groups have the same shape",
+        "This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, "
+        "R gives the exact p-value.",
+        "the two-sample Kolmogorov-Smirnov test (ks.test).",
+        'table.compare_shapes_of("crp", for_each_group_in="ward")',
+        who="R"),
+    # ---------------------------------------------------------------- 11.3 Correlations and many tests
+    "table.compare_correlations": Step(
+        "Is the correlation the same in two groups",
+        "CRP and procalcitonin go up together. This asks whether they go together as strongly in ward A as in ward B.",
+        "comparing two correlations (cocor.indep.groups).",
+        'table.compare_correlations("crp", "procalcitonin", for_each_group_in="ward")',
+        who="R (cocor)"),
+    'table.find_correlation_between allowing_for=, show="result table"': Step(
+        "A correlation with a third column set aside",
+        "Patients who stay longer may have higher values of both. The partial correlation takes the days in "
+        "hospital out first.",
+        "the partial correlation (pcor.test).",
+        'table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", show="result table")',
+        who="R (ppcor)"),
+    "doc:Somers', Goodman-Kruskal and Lin's measures, intervals of medians - DescTools": Step(
+        "Ordered scores, and the interval of a median",
+        "Pain scores are in order but are not true measurements, so Somers' d measures how they go together. The "
+        "median CRP of each ward then gets its exact interval.",
+        "measures for ordered values and exact intervals of medians (SomersDelta, MedianCI).",
+        'table.find_correlation_between("pain_week_0", "pain_week_4", test_method="somers")\n'
+        'table.find_median_of("crp", for_each_group_in="ward", interval=95)',
+        who="R (DescTools)"),
+    'table.add_adjusted_p_value_column test_method="storey"': Step(
+        "Q-values for many tests",
+        "A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share "
+        "of false finds you accept if you call that gene and all lower ones real.",
+        "Storey's q-values (qvalue).",
+        'genes = sdata.get_example("many_tests")\n'
+        'genes.add_adjusted_p_value_column("q_value", test_method="storey")\n'
+        "genes.show_first_rows(5)",
+        who="R (qvalue)"),
+    'table.add_adjusted_p_value_column test_method="local fdr"': Step(
+        "The chance that one gene is a false find",
+        "The local false discovery rate looks at each gene on its own: how likely is it that this gene has no real "
+        "difference.",
+        "the local false discovery rate (lfdr of qvalue).",
+        'genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")\n'
+        "genes.show_first_rows(5)",
+        who="R (qvalue)"),
+    # ---------------------------------------------------------------- 12.1 Pupils in schools, patients over time
+    "doc:Nakagawa's R squared - performance": Step(
+        "A model for pupils in schools",
+        "Pupils of the same school are alike, so grouped_by= gives each school its own starting level. R adds two R "
+        "squared values: one for hours alone, one for hours and the schools together.",
+        "a mixed model with Nakagawa's R squared (lmer, r2_nakagawa).",
+        'table.explain("marks", using=["hours"], grouped_by="school")',
+        who="R (lme4, performance)"),
+    "doc:explain(grouped_by=, own_slope_for=) - lme4, lmerTest, pbkrtest": Step(
+        "Each school with its own slope",
+        "own_slope_for= lets the effect of homework be a little different in each school. The tests use degrees of "
+        "freedom made for mixed models.",
+        "random slopes and their tests (lmer, lmerTest).",
+        'table.explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")',
+        who="R (lme4, lmerTest, pbkrtest)"),
+    "table.explain crossed_with=": Step(
+        "Two groupings at the same time",
+        "Every school has a red, a blue and a green class. crossed_with= gives the schools and the class colours each "
+        "their own level.",
+        "a mixed model with crossed groups (lmer).",
+        'table.explain("marks", using=["hours"], grouped_by="school", crossed_with="class")',
+        who="R (lme4)"),
+    "table.find_group_levels_of": Step(
+        "The level of each school",
+        "This gives each school's own level: how far above or below the average school it lies, with an interval.",
+        "the levels of each group (ranef, coef).",
+        'table.find_group_levels_of("marks", using=["hours"], grouped_by="school")',
+        who="R (lme4)"),
+    "doc:show_rows_that_pull_model (groups that pull the model) - lme4": Step(
+        "Schools that pull the model",
+        "Each school is left out in turn and the model fitted again. The schools that move it most are shown first.",
+        "the influence of each group (influence, cooks.distance).",
+        'table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")',
+        who="R (lme4)"),
+    "doc:compare_averages_of(matched_by=) repeated-measures ANOVA - afex": Step(
+        "The same patients measured three times",
+        "A second practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one "
+        "column. The repeated-measures ANOVA compares the weeks within each patient.",
+        "the repeated-measures ANOVA (aov_ez).",
+        'patients = sdata.get_example("clinic")\n'
+        'patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")\n'
+        'patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient")',
+        who="R (afex)"),
+    "table.compare_averages_of grouped_by=": Step(
+        "Patients inside wards",
+        "Each patient has three scores, so the rows are not independent. grouped_by= compares the wards with the "
+        "patients as the units.",
+        "the ANOVA of a nested design (aov with an error term).",
+        'patients.compare_averages_of("pain", for_each_group_in="ward", grouped_by="patient")',
+        who="R"),
+    'doc:explain(effects="for the whole population", within_groups="in time order") - geepack': Step(
+        "The average change over the weeks",
+        "This model gives the change in pain for patients on average. The rows are sorted by patient and week, "
+        "because scores close in time are more alike.",
+        "generalised estimating equations with neighbours in time (geeglm).",
+        'patients.sort_by("patient", "week")\n'
+        'patients.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population", '
+        'within_groups="in time order")',
+        who="R (geepack)"),
+    # ---------------------------------------------------------------- 12.2 Model averages
+    "table.find_model_averages_of": Step(
+        "The average of each class, other columns allowed for",
+        "Classes differ in homework too. This gives the average mark each class would have with the same hours, "
+        "and compares every pair of classes.",
+        "estimated marginal means and their pairs (emmeans, pairs).",
+        'table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])',
+        who="R (emmeans)"),
+    'table.find_model_averages_of comparing="each with the first"': Step(
+        "Each class against the first",
+        "comparing= \"each with the first\" compares each class only with the first one, so there are fewer tests.",
+        "comparisons against a control group (emmeans contrasts).",
+        'table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"], '
+        'comparing="each with the first")',
+        who="R (emmeans)"),
+    "table.find_model_averages_of within_each_group_in=": Step(
+        "Classes compared within breakfast groups",
+        "The effect of the class may depend on breakfast. This compares the classes separately for pupils with and "
+        "without breakfast.",
+        "model averages within each level of another column (emmeans by=).",
+        'table.find_model_averages_of("marks", for_each_group_in="class", using=["class * breakfast"], '
+        'within_each_group_in="breakfast")',
+        who="R (emmeans)"),
+    "table.find_model_averages_of over_range_of=": Step(
+        "Averages along a range of hours",
+        "over_range_of= gives the expected mark at several numbers of homework hours, with breakfast held even.",
+        "model averages at chosen values of a number column (emmeans at=).",
+        'table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"])',
+        who="R (emmeans)"),
+    "table.explain spread_changes_with=": Step(
+        "Some schools spread more than others",
+        "spread_changes_with= lets the marks in each school have their own spread, instead of one spread for all.",
+        "generalised least squares with a spread for each group (gls with varIdent).",
+        'table.explain("marks", using=["hours"], spread_changes_with="school")',
+        who="R (nlme)"),
+    "table.explain neighbours_alike_in_order_of=": Step(
+        "Rows next to each other are alike",
+        "When rows come in an order, such as the order in which pupils sat the test, neighbours can be alike. A row "
+        "number gives the order, and the model allows for neighbours.",
+        "generalised least squares with neighbours alike (gls with corAR1).",
+        'table.add_row_number_column("order")\n'
+        'table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")',
+        who="R (nlme)"),
+    # ---------------------------------------------------------------- 13.1 Counts with many zeros, shares
+    'table.explain outcome="counts with many zeros that vary a lot"': Step(
+        "Counts with many zeros",
+        "Thistles are missing from many plots. This model has a part for the extra zeros and a part for the counts, "
+        "which vary more than a plain count model allows.",
+        "the zero-inflated negative binomial model (zeroinfl).",
+        'table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros that vary a lot")',
+        who="R (pscl)"),
+    'table.explain outcome="counts in two steps"': Step(
+        "Counts in two steps",
+        "First: is there any thistle at all? Then, if there is: how many? Each step gets its own effects.",
+        "the hurdle model (hurdle).",
+        'table.explain("thistle", using=["grazed", "nettle"], outcome="counts in two steps")',
+        who="R (pscl)"),
+    "table.explain zero_part_using=": Step(
+        "Choose the columns of the zero part",
+        "zero_part_using= says which columns explain the extra zeros; here only grazing.",
+        "the zero part of a zero-inflated model (zeroinfl with a second formula).",
+        'table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros", '
+        'zero_part_using=["grazed"])',
+        who="R (pscl)"),
+    "doc:explain(robust_errors=True) - sandwich": Step(
+        "Standard errors that ask less of the model",
+        "robust_errors=True keeps the effects and only changes their standard errors, so they hold even when the "
+        "spread is not what the model expects.",
+        "robust standard errors (vcovHC).",
+        'table.explain("clover", using=["grazed"], outcome="counts", robust_errors=True)',
+        who="R (sandwich)"),
+    "doc:multinomial and ordered models refitted in R - nnet, MASS": Step(
+        "Which field is a plot in",
+        "The answer is one of three fields. The model gives the chance of each field from the clover and nettle "
+        "counts, with each field compared with the first.",
+        "the multinomial model (multinom).",
+        'table.explain("field", using=["clover", "nettle"], outcome="groups")',
+        who="R (nnet)"),
+    'doc:explain(outcome="shares") - betareg': Step(
+        "A share between 0 and 1",
+        "This works out the share of clover among four plants, then explains that share. Beta regression is made "
+        "for numbers between 0 and 1.",
+        "beta regression (betareg).",
+        'table.add_column("clover_share", "clover / (clover + daisy + buttercup + dandelion)")\n'
+        'table.explain("clover_share", using=["grazed"], outcome="shares")',
+        who="R (betareg)"),
+    "table.explain for_percentile=": Step(
+        "A line for the top of the values",
+        "for_percentile=90 fits the line for the high clover counts instead of the average ones.",
+        "quantile regression (rq).",
+        'table.explain("clover", using=["nettle"], for_percentile=90)',
+        who="R (quantreg)"),
+    "doc:explain(curve_for=) - mgcv": Step(
+        "Let a column follow a curve",
+        "curve_for= lets daisy follow a smooth curve instead of a straight line. The data decide how much it bends.",
+        "a generalised additive model (gam).",
+        'table.explain("clover", using=["daisy"], curve_for="daisy")',
+        who="R (mgcv)"),
+    "table.explain repeats_every=": Step(
+        "A curve that joins its end to its start",
+        "A second practice table has the temperature of each month. repeats_every=12 makes December join January.",
+        "a cyclic smooth curve (gam with a cyclic spline).",
+        'weather = sdata.get_example("weather")\n'
+        'weather.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12)',
+        who="R (mgcv)"),
+    # ---------------------------------------------------------------- 13.2 Choosing columns, checking a model
+    "table.find_columns_that_predict": Step(
+        "Which columns help to predict",
+        "The lasso keeps the columns that help to predict marks and shrinks the others to 0.",
+        "the lasso with cross-validation (cv.glmnet).",
+        'table.find_columns_that_predict("marks", using=["hours", "sleep", "days_absent"])',
+        who="R (glmnet)"),
+    "table.compare_models check_on_left_out_rows=True": Step(
+        "Check a model on rows it did not see",
+        "The rows are split into 10 parts. Each part is predicted by a model fitted to the other nine.",
+        "10-fold cross-validation (cv.glm).",
+        'table.compare_models("marks", using=["hours"], check_on_left_out_rows=True)',
+        who="R (boot)"),
+    'table.explain interval_by="profile"': Step(
+        "Better intervals for a yes-or-no model",
+        "interval_by=\"profile\" works out the interval of each odds ratio from the shape of the likelihood, which "
+        "suits small samples better.",
+        "profile likelihood intervals (confint of glm).",
+        'table.explain("passed", using=["hours"], outcome="yes or no", interval_by="profile")',
+        who="R"),
+    'doc:explain(table_of_tests="type 2") - car': Step(
+        "One test for each column",
+        "table_of_tests=\"type 2\" adds an ANOVA table: one test for each column, with the other column allowed for.",
+        "type 2 ANOVA tables (Anova).",
+        'table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2")',
+        who="R (car)"),
+    "doc:check_model_of variance inflation factors - car": Step(
+        "Are the columns too much alike",
+        "The pictures check the model, and each column gets a variance inflation factor. A big one means the column "
+        "is closely linked with the others.",
+        "variance inflation factors (vif).",
+        'table.check_model_of("marks", using=["hours", "sleep", "days_absent"])',
+        who="R (car)"),
+    "doc:find_best_power_of(using=) - car": Step(
+        "The best power for a model",
+        "using= finds the power of the marks that makes the leftovers of the model closest to a bell shape.",
+        "the Box-Cox power of a model (powerTransform).",
+        'table.find_best_power_of("marks", using=["breakfast"])',
+        who="R (car)"),
+    'doc:explain(empty_cells="multiple imputation") - mice': Step(
+        "A model when some cells are empty",
+        "Some pupils have no sleep value. Multiple imputation fills them in many times and puts the models together.",
+        "multiple imputation and pooling (mice, pool).",
+        'table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")',
+        who="R (mice)"),
+    'table.find_correlation_between empty_cells="multiple imputation"': Step(
+        "A correlation when some cells are empty",
+        "The same idea for a correlation: the empty sleep values are filled in many times and the answers pooled.",
+        "pooled correlations after imputation (micombine.cor).",
+        'table.find_correlation_between("sleep", "marks", empty_cells="multiple imputation")',
+        who="R (mice, miceadds)"),
+    # ---------------------------------------------------------------- 13.3 Lines for two methods, dose-response
+    "table.fit_dose_response": Step(
+        "The dose that halves the roots",
+        "This keeps chemical A and fits an S-shaped dose-response curve. The ED50 is the dose that gives half the "
+        "effect.",
+        "the 4 parameter log-logistic curve and the ED50 (drm, ED).",
+        'table.keep_rows_where("chemical", is_equal_to="A")\n'
+        'table.fit_dose_response(x="concentration", y="root_length")',
+        who="R (drc)"),
+    "fit_dose_response": Step(
+        "Draw the dose-response curve",
+        "The dots are the dishes and the line is the fitted curve.",
+        "the dose-response curve, for the chart (drm).",
+        "chart = sdata.chart(table)\n"
+        'chart.draw_dots(x="concentration", y="root_length").fit_dose_response()',
+        who="R (drc)"),
+    "table.fit_line with_bends=": Step(
+        "A line that bends",
+        "with_bends=1 lets the line change its slope once, and finds where.",
+        "a segmented line and its break point (segmented).",
+        'table.fit_line(x="concentration", y="root_length", with_bends=1)',
+        who="R (segmented)"),
+    'doc:fit_curve(of_kind="logistic growth") self-starting curves - stats': Step(
+        "A named curve that falls to a limit",
+        "of_kind= fits a curve with a meaning, here one that falls towards a lowest level. R finds the starting "
+        "values by itself.",
+        "self-starting nonlinear curves (nls with SSasymp).",
+        'table.fit_curve(x="concentration", y="root_length", of_kind="rise or fall to a limit")',
+        who="R"),
+    'table.fit_line test_method="deming", y_error_over_x_error=': Step(
+        "Compare two devices with a Deming line",
+        "A second practice table has blood pressure from two devices. Both have errors, so the Deming line allows "
+        "for errors in x as well as in y.",
+        "Deming regression (mcreg).",
+        'devices = sdata.get_example("clinic")\n'
+        'devices.fit_line(x="device_a", y="device_b", test_method="deming", y_error_over_x_error=1)',
+        who="R (mcr)"),
+    'table.fit_line test_method="passing-bablok"': Step(
+        "A Passing-Bablok line",
+        "This line uses the slopes between pairs of points, so a few wild values do not move it much.",
+        "Passing-Bablok regression (mcreg).",
+        'devices.fit_line(x="device_a", y="device_b", test_method="passing-bablok")',
+        who="R (mcr)"),
+    'table.fit_line test_method="standardised major axis"': Step(
+        "A line when neither column comes first",
+        "The standardised major axis treats the two devices the same way, neither as the cause.",
+        "standardised major axis lines (sma).",
+        'devices.fit_line(x="device_a", y="device_b", test_method="standardised major axis")',
+        who="R (smatr)"),
+    # ---------------------------------------------------------------- 14.1 Bayes factors
+    'table.compare_averages_of test_method="bayesian"': Step(
+        "A Bayes factor for two averages",
+        "Instead of a p-value, the Bayes factor says how many times better the data fit a difference between the "
+        "wards than no difference.",
+        "the Bayes factor of a t-test (ttestBF).",
+        'table.compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian")',
+        who="R (BayesFactor)"),
+    'table.compare_before_and_after test_method="bayesian"': Step(
+        "A Bayes factor for before and after",
+        "The same idea for the pain of each patient in week 0 and week 4.",
+        "the Bayes factor of a paired t-test (ttestBF with paired).",
+        'table.compare_before_and_after("pain_week_0", "pain_week_4", test_method="bayesian")',
+        who="R (BayesFactor)"),
+    'table.compare_average_to test_method="bayesian"': Step(
+        "A Bayes factor for one average and a number",
+        "Is the average CRP different from 5? The answer comes with a credible interval.",
+        "the Bayes factor of a one-sample t-test (ttestBF).",
+        'table.compare_average_to("crp", 5, test_method="bayesian")',
+        who="R (BayesFactor)"),
+    'table.compare_counts_of test_method="bayesian"': Step(
+        "A Bayes factor for a table of counts",
+        "Do infections depend on the ward? The Bayes factor weighs \"they depend\" against \"they do not\".",
+        "the Bayes factor of a table of counts (contingencyTableBF).",
+        'table.compare_counts_of("infected", for_each_group_in="ward", test_method="bayesian")',
+        who="R (BayesFactor)"),
+    'table.find_correlation_between test_method="bayesian"': Step(
+        "A Bayes factor for a correlation",
+        "How strongly do CRP and procalcitonin go together, and how much do the data support a correlation at all?",
+        "the Bayes factor of a correlation (correlationBF).",
+        'table.find_correlation_between("crp", "procalcitonin", test_method="bayesian")',
+        who="R (BayesFactor)"),
+    # ---------------------------------------------------------------- 14.2 Bayesian models
+    'table.explain test_method="bayesian"': Step(
+        "A Bayesian model",
+        "The model is fitted by drawing many likely values of each effect. Each effect gets a credible interval, "
+        "and the priors are printed.",
+        "Bayesian regression with Stan (stan_glm).",
+        'table.explain("marks", using=["hours", "breakfast"], test_method="bayesian")',
+        who="R (rstanarm, rstan, posterior)"),
+    'table.explain test_method="bayesian", grouped_by=': Step(
+        "A Bayesian model for pupils in schools",
+        "grouped_by= gives each school its own level, as in a mixed model, now with Bayesian answers.",
+        "a Bayesian mixed model (stan_glmer).",
+        'table.explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")',
+        who="R (rstanarm, rstan, posterior)"),
+    'table.check_model_of test_method="bayesian"': Step(
+        "Check a Bayesian model",
+        "The model makes many new sets of marks. If they look like the real marks, the model fits.",
+        "the posterior predictive check (pp_check).",
+        'table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")',
+        who="R (rstanarm, rstan, posterior)"),
+    'doc:check_model_of(test_method="bayesian", show="prior check") - rstanarm, posterior': Step(
+        "Check the priors before the data",
+        "show=\"prior check\" makes marks from the priors alone. They should be possible marks, not wild ones.",
+        "the prior predictive check (stan_glm with prior_PD).",
+        'table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian", show="prior check")',
+        who="R (rstanarm, posterior)"),
+    # ---------------------------------------------------------------- 15.1 Is a test right
+    "sdata.compare_to_truth": Step(
+        "A test checked from four counts",
+        "A test found 45 sick people and missed 5; it gave 30 false alarms and cleared 920 healthy people. This "
+        "gives how often it is right, and the likelihood ratios.",
+        "accuracy of a test from a two-by-two table (epi.tests).",
+        "sdata.compare_to_truth(found=45, missed=5, false_alarms=30, correct_negatives=920)",
+        who="R (epiR)"),
+    "table.compare_to_truth a column of numbers": Step(
+        "How well a number finds the truth",
+        "CRP is a number, not positive or negative. The ROC analysis tries every cut-off and gives the area under "
+        "the curve (AUC).",
+        "the ROC curve and its AUC (roc, ci.auc).",
+        'table.compare_to_truth("crp", truth="infected")',
+        who="R (pROC)"),
+    "table.compare_accuracy": Step(
+        "Which of two tests is better",
+        "DeLong's test compares the AUC of CRP and of procalcitonin on the same patients.",
+        "comparing two ROC curves (roc.test).",
+        'table.compare_accuracy("crp", "procalcitonin", truth="infected")',
+        who="R (pROC)"),
+    "draw_trade_off_curve": Step(
+        "Draw the ROC curve",
+        "The curve shows what you gain in found infections for each extra false alarm.",
+        "the ROC curve, for the chart (roc).",
+        "chart = sdata.chart(table)\n"
+        'chart.draw_trade_off_curve(score="crp", truth="infected")',
+        who="R (pROC)"),
+    # ---------------------------------------------------------------- 15.2 Raters and methods
+    "table.find_agreement_between columns of numbers": Step(
+        "Do two devices agree",
+        "For two columns of numbers this gives the intraclass correlation (ICC). The form of the ICC is always named.",
+        "the intraclass correlation (ICC).",
+        'table.find_agreement_between("device_a", "device_b")',
+        who="R (irr, psych)"),
+    "doc:Krippendorff's alpha - icr": Step(
+        "Agreement of two raters with Krippendorff's alpha",
+        "Krippendorff's alpha measures how much the nurse and the doctor agree, and still works when some answers "
+        "are missing.",
+        "Krippendorff's alpha (krippalpha).",
+        'table.find_agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")',
+        who="R (icr)"),
+    "doc:the ICC - psych": Step(
+        "Another form of the ICC",
+        "checking_for=\"consistency\" asks whether the devices rank the patients the same way, even if one reads "
+        "higher.",
+        "the intraclass correlation in its consistency form (ICC).",
+        'table.find_agreement_between("device_a", "device_b", checking_for="consistency")',
+        who="R (psych)"),
+    "table.find_limits_of_agreement": Step(
+        "Limits of agreement",
+        "For each patient this takes the difference between the devices. Most differences lie between the two "
+        "limits, each with its interval.",
+        "Bland-Altman limits of agreement (bland.altman.stats).",
+        'table.find_limits_of_agreement("device_a", "device_b")',
+        who="R (BlandAltmanLeh, DescTools)"),
+    "draw_difference_dots": Step(
+        "Draw the differences",
+        "Each dot is a patient: the average of the two devices across, the difference up, with the limits as lines.",
+        "the Bland-Altman plot, for the chart (bland.altman.stats).",
+        "chart = sdata.chart(table)\n"
+        'chart.draw_difference_dots(first="device_a", second="device_b")',
+        who="R (BlandAltmanLeh)"),
+    "table.find_reliability_of": Step(
+        "Is a questionnaire reliable",
+        "Five questions should measure the same thing. Cronbach's alpha says how well they hang together.",
+        "Cronbach's alpha and its interval (alpha, alpha.ci).",
+        'table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])',
+        who="R (psych)"),
+    # ---------------------------------------------------------------- 15.3 Hidden factors
+    "table.find_hidden_factors_behind": Step(
+        "Find hidden factors behind nine tests",
+        "Pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each test "
+        "belongs to each.",
+        "exploratory factor analysis with parallel analysis (fa, fa.parallel).",
+        'table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])',
+        who="R (psych, GPArotation)"),
+    "table.find_hidden_factors_behind how_many=": Step(
+        "Choose the number of factors",
+        "how_many=3 asks for three factors instead of letting the data decide.",
+        "factor analysis with a set number of factors (fa).",
+        'table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], how_many=3)',
+        who="R (psych, GPArotation)"),
+    "table.find_hidden_factors_behind rotation=": Step(
+        "Factors that do not go together",
+        "rotation=\"varimax\" keeps the factors unlinked; the default lets them be linked.",
+        "rotating the factors (fa with varimax).",
+        'table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], how_many=3, '
+        'rotation="varimax")',
+        who="R (psych)"),
+    "table.find_hidden_factors_behind test_method=": Step(
+        "Another way to find the factors",
+        "test_method=\"maximum likelihood\" finds the factors in another way and adds a test of the fit.",
+        "maximum likelihood factor analysis (fa with ml).",
+        'table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], how_many=3, '
+        'test_method="maximum likelihood")',
+        who="R (psych, GPArotation)"),
+    "table.check_hidden_factors": Step(
+        "Check factors you planned",
+        "Here you say which tests belong to which ability. The answer says how well that plan fits, with CFI, TLI, "
+        "RMSEA and SRMR.",
+        "confirmatory factor analysis (cfa).",
+        'table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual": ["x4", "x5", "x6"], '
+        '"speed": ["x7", "x8", "x9"]})',
+        who="R (lavaan)"),
+    "table.check_hidden_factors formula=": Step(
+        "A path between two factors",
+        "formula= writes the plan in lavaan's short form, and adds a path: speed goes with visual ability.",
+        "a structural equation model (sem).",
+        'table.check_hidden_factors(formula="visual =~ x1 + x2 + x3; speed =~ x7 + x8 + x9; speed ~ visual")',
+        who="R (lavaan)"),
 }
 
 
@@ -5124,4 +5705,91 @@ PROGRAMS = {
         None,
         "You can check what kind a grid is, find its staircase form and its permanent, make its columns orthogonal, "
         "and find a fact such as the adjugate."),
+    # ================================================================ the R chapters
+    "r_tests/01_comparing_groups_pairs_effect": ProgramText(
+        "It adds effect sizes with intervals to a test, compares every pair of groups, gives groups letters, and "
+        "compares three columns of the same patients, week by week.",
+        _read_r("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                          "infections."),
+        "You can see how big a difference is, compare every pair of groups with the test that suits them, show "
+        "the result as letters, and compare columns of the same patients, with the pairs after Friedman's test."),
+    "r_tests/02_exact_tests_shapes_outliers": ProgramText(
+        "It compares averages from a paper's summary, runs exact tests of yes-or-no answers, checks the shape of a "
+        "column, tests an outlier, and compares the shapes of two groups.",
+        _read_r("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                          "infections."),
+        "You can test averages from summary numbers, use exact tests for small tables and for yes or no before "
+        "and after, check for a bell shape, test an outlier, and compare the shapes of two groups."),
+    "r_tests/03_correlations_many_tests_at": ProgramText(
+        "It compares correlations, sets a third column aside, measures ordered scores, and adjusts thousands of "
+        "p-values at once.",
+        _read_r("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                          "infections."),
+        "You can compare two correlations, find a partial correlation, measure how ordered scores go together, "
+        "find the interval of a median, and turn many p-values into q-values and local false discovery rates."),
+    "r_mixed_models/01_groups_pupils_schools_patients": ProgramText(
+        "It fits models for pupils in schools, finds each school's level and the schools that pull the model, "
+        "then compares the same patients over three weeks.",
+        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        "You can fit a mixed model, with own slopes or crossed groups, see each group's level and the groups that "
+        "pull the model, and compare measurements of the same people over time."),
+    "r_mixed_models/02_model_averages_unequal_spread": ProgramText(
+        "It finds the average of each class with other columns allowed for, and fits models where the spread "
+        "changes or neighbouring rows are alike.",
+        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        "You can find model averages and compare them in pairs, against the first group or within other groups, "
+        "follow them along a number column, and allow for unequal spread and for neighbours that are alike."),
+    "r_more_models/01_counts_many_zeros_shares": ProgramText(
+        "It explains counts with many zeros, a choice between groups, a share, the high values of a column, and "
+        "curves, including one that repeats every year.",
+        _read_r("meadow", "30 plots in three fields, some grazed, with the number of each kind of plant."),
+        "You can choose a model for counts with many zeros, for groups and for shares, use robust standard errors, "
+        "fit a line for a percentile, and let a column follow a curve, also one that repeats."),
+    "r_more_models/02_choosing_columns_checking_model": ProgramText(
+        "It chooses the columns that help, checks a model on left-out rows and checks its columns, and fits models "
+        "when some cells are empty.",
+        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        "You can let the lasso choose columns, check a model on rows it did not see, get better intervals and an "
+        "ANOVA table, check the columns, find the best power, and work with empty cells by multiple imputation."),
+    "r_more_models/03_lines_two_methods_lines": ProgramText(
+        "It fits a dose-response curve, a line that bends and a named curve, then lines for comparing two "
+        "measuring devices.",
+        _read_r("toxicity", "seedlings grown in dishes with more and more of three chemicals, and the length of "
+                            "their roots."),
+        "You can find the dose that halves an effect and draw its curve, fit a line that bends or a named curve, "
+        "and compare two methods with Deming, Passing-Bablok and major axis lines."),
+    "r_bayesian/01_bayes_factors_everyday_tests": ProgramText(
+        "It gives Bayes factors and credible intervals for the everyday tests: two averages, before and after, one "
+        "average, counts and a correlation.",
+        _read_r("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                          "infections."),
+        "You can add test_method=\"bayesian\" to the everyday tests and read a Bayes factor and a credible "
+        "interval instead of a p-value."),
+    "r_bayesian/02_bayesian_models": ProgramText(
+        "It fits Bayesian models, also for pupils in schools, and checks them against the data and against the "
+        "priors.",
+        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        "You can fit a Bayesian model, with groups too, read its credible intervals and priors, and check the "
+        "model and its priors with new made-up data."),
+    "r_agreement/01_test_right": ProgramText(
+        "It checks a test against the truth, from counts and from a column of numbers, compares two tests and "
+        "draws the ROC curve.",
+        _read_r("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                          "infections."),
+        "You can check a test from four counts, find the AUC of a number, compare two tests on the same patients, "
+        "and draw the ROC curve."),
+    "r_agreement/02_two_raters_or_two": ProgramText(
+        "It measures how two devices and two raters agree, finds the limits of agreement and draws them, and "
+        "checks a questionnaire.",
+        _read_r("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                          "infections."),
+        "You can find the ICC in its forms and Krippendorff's alpha, the limits of agreement with their chart, "
+        "and Cronbach's alpha of a questionnaire."),
+    "r_agreement/03_hidden_factors_behind_many": ProgramText(
+        "It finds the hidden abilities behind nine tests, in several ways, then checks a plan of which tests belong "
+        "to which ability.",
+        _read_r("ability_tests", "301 pupils of two schools with their scores in nine tests of seeing shapes, "
+                                 "words and speed."),
+        "You can find hidden factors, choose how many, how to rotate them and how to find them, and check a plan "
+        "of factors, also with a path between two of them."),
 }
