@@ -1,0 +1,2 @@
+The formula sin(2*x), with the letter x.
+sin(2*x) repeats every pi in x   (SymPy periodicity)

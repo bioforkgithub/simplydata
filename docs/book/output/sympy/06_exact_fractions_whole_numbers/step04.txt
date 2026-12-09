@@ -1,0 +1,1 @@
+The prime factors: 12: 2, 3; 35: 5, 7; 360: 2, 3, 5   (SymPy primefactors)

@@ -1,0 +1,1 @@
+y = 3*exp(x) solves dy/dx = y: put in, it leaves 0   (SymPy checkodesol)

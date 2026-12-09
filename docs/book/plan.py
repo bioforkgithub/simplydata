@@ -270,7 +270,8 @@ SYMPY = ("SymPy", "simplydata and SymPy",
      ["sdata.find_sum_of_series", "sdata.find_product_of_series", "sdata.find_path_over_time",
       "sdata.list_ways_to_choose", "sdata.list_ways_to_order"]),
     ("Exact fractions and whole numbers", "-",
-     ["nums.show_as_fraction", "nums.check_if_prime", "nums.find_prime_factors", "nums.find_number_fact"]),
+     ["nums.show_as_fraction", "nums.check_if_prime", "nums.find_prime_factors", "nums.find_prime_factors show=",
+      "nums.find_number_fact"]),
     ("Exact grids", "-",
      ["grid.check_if_grid_is", "grid.find_staircase_form", "grid.find_permanent", "grid.make_columns_orthogonal",
       "grid.find_fact"]),
@@ -358,9 +359,11 @@ STATSMODELS = ("statsmodels", "simplydata and statsmodels (with patsy)",
      ["table.compare_risks", "sdata.compare_risks", "table.find_rate_of", "table.compare_to_truth",
       "table.find_agreement_between", "table.add_adjusted_p_value_column", "table.check_random_order"]),
     ("Survival: how long until something happens", "trial",
-     ["table.find_survival_over_time", "table.compare_survival", "table.explain_survival"]),
+     ["table.find_survival_over_time", "table.find_survival_over_time at_time_points=", "table.compare_survival",
+      "table.compare_survival allowing_for=", "table.explain_survival"]),
     ("Time series: trend, season and forecasts", "visitors",
-     ["table.add_trend_and_season", "table.find_autocorrelation_of", "nums.find_autocorrelation", "table.forecast"]),
+     ["table.add_trend_and_season", "table.find_autocorrelation_of", "table.forecast",
+      'table.forecast show="what helps predict"', "nums.find_autocorrelation"]),
     ("Principal components, and how many you need", "meadow",
      ["table.add_principal_components", "table.find_principal_components_of", "sdata.find_how_many_needed",
       "sdata.find_chance_of_finding"]),
@@ -569,7 +572,7 @@ class Chapter(NamedTuple):
 
 
 # The chapters whose programs are written. The others are pending: the plan is in, the steps come later.
-BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray", "scipy"}
+BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray", "scipy", "statsmodels", "sympy"}
 
 # File names of the programs, by hand where a short name reads better than the title (Q6 of the outline).
 FILE_NAMES = {

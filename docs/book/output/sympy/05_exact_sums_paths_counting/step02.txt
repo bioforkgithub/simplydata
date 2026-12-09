@@ -1,0 +1,2 @@
+The product of k/(k + 1) for k from 1 to n: factorial(n)/RisingFactorial(2, n)   (SymPy product)
+factorial(n)/RisingFactorial(2, n) written more simply (gamma functions): 1/(n + 1)   (SymPy gammasimp)

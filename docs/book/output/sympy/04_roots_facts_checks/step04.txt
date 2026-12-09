@@ -1,0 +1,2 @@
+The formula x**3, with the letter x.
+x**3 is always rising for x from -1 to 1: it never goes down (it may stay level for a while)   (SymPy is_increasing)

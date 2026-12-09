@@ -1,0 +1,1 @@
+(x + 2)**2 - 4 at x = 3: 21   (SymPy subs and evalf)

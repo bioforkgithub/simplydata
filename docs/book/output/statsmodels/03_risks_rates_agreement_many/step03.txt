@@ -1,0 +1,6 @@
+With the event: 20 of 60 (33.3 %) in new and 30 of 60 (50.0 %) in usual.
+Out of 100, about 17 fewer in new than in usual (risk difference -16.7 percentage points, 95 % CI -32.9 to 0.924).
+Risk ratio 0.667 (95 % CI 0.430 to 1.03): the risk in new is 0.667 times the risk in usual. Odds ratio 0.500 (95 % CI 0.239 to 1.05); odds are not risks: with an outcome this common (over 10 %) the odds ratio lies further from 1 than the risk ratio.
+Number needed for one event fewer: 6 (1 / 0.167, rounded up): for every 6 in new instead of usual, one event fewer (the NNTB, if the event is harmful, such as death). The interval of the difference includes 0, so the interval runs from 3.04 for one event fewer through infinity to 108 for one event more.
+If the risks were truly the same, a difference this big or bigger would turn up in about 10 of 100 studies like this one (p = 0.096). This does not show that the risks are the same.
+Method: the chi-square test with Yates' correction (SciPy, as R prop.test()) for the p-value; exact intervals for each risk, Newcombe's score interval for the difference (as R DescTools::BinomDiffCI(method = "score")), Wald intervals on the log scale for the ratios (statsmodels Table2x2, as R epitools::riskratio()).

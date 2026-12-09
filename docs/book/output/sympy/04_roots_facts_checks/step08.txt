@@ -1,0 +1,2 @@
+The formula exp(-2*t), with the letter t.
+The laplace transform of exp(-2*t) (the integral of f(t)*exp(-s*t) from 0 to infinity): 1/(s + 2), for Re(s) > -2   (SymPy laplace_transform)

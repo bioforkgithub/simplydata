@@ -1,0 +1,3 @@
+Fitted a gamma distribution to "hours" (180 values): shape = 3.99 (standard error 0.405), rate = 0.799 (0.0863). Log-likelihood -404.4, AIC 812.9.
+Method: maximum likelihood, as R MASS::fitdistr(x, "gamma"). To check whether the shape fits, use table.compare_shape_to("hours", "gamma").
+The chance of a value above 8 is 11.9 % (gamma, shape 3.99287, rate 0.798929; R: pgamma(8, shape = 3.992871238, rate = 0.7989293272, lower.tail = FALSE)).

@@ -1,0 +1,2 @@
+The formula x**3 - 2*x**2 - x + 2, with the letter x.
+The roots of x**3 - 2*x**2 - x + 2: -1, 1, 2   (SymPy all_roots)

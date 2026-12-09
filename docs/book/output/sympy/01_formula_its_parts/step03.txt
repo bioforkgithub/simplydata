@@ -1,0 +1,1 @@
+(x + 2)**2 - 4 with x = y + 1: (y + 3)**2 - 4   (SymPy subs)

@@ -1,0 +1,14 @@
+Likely values for the 5 of 10 values of "arsenic" flagged as below the limit in "below_limit".
+Method: regression on order statistics (Helsel 2005), statsmodels impute_ros with its defaults: the logs of the measured values fitted against their normal plotting positions (Hirsch-Stedinger), and each value below a limit read from that line, as R NADA::ros().
+The values come back as statsmodels gives them (the values below a limit first, then the measured ones, each part from small to large), not put back into rows: ROS gives likely values for the set, for averages, spreads and tests.
+    arsenic
+0  0.868954
+1  1.039680
+2  1.385635
+3  1.759782
+4  1.964234
+5  3.100000
+6  4.300000
+7  5.200000
+8  7.400000
+9  9.900000

@@ -1,0 +1,2 @@
+The formula sin(x)/x, with the letter x.
+As x goes to 0, sin(x)/x comes close to 1   (SymPy limit, from both sides)

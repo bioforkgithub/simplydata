@@ -1,0 +1,8 @@
+6 ways to choose 2 out of 4 (order does not matter)   (SymPy subsets)
+    1st   2nd
+0   Ana   Ben
+1   Ana  Chen
+2   Ana  Dina
+3   Ben  Chen
+4   Ben  Dina
+5  Chen  Dina

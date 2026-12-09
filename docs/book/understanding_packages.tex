@@ -261,7 +261,7 @@ This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seabo
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray) and Chapter 8 (simplydata and SciPy). The other chapters come next, in this order: 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
+The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray), Chapter 8 (simplydata and SciPy), Chapter 9 (simplydata and statsmodels (with patsy)) and Chapter 10 (simplydata and SymPy). The other chapters come next, in this order: 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
 
 \tableofcontents
 
@@ -7668,5 +7668,921 @@ sdata.count_ways_to_order(3, out_of=10)
 \printedoutput{output/scipy/21_blocks_chances_counting_ways/step08.txt}
 
 \begin{learnedbox}You can estimate values between the labels of a block, smooth it and give it a new size, turn chances into log-odds and back, and count the ways to choose and to order.\end{learnedbox}
+
+\setcounter{chapter}{8}
+
+\chapter{simplydata and statsmodels (with patsy)}\label{chapter:statsmodels}
+
+\begin{goodtoknow}What statsmodels is for: statsmodels fits statistical models: it explains one column by others and says how sure it is. It also has survival curves, risks and rates, time series and sample sizes. patsy, which comes with statsmodels, turns a short formula into the columns a model needs.\end{goodtoknow}
+
+statsmodels fits statistical models and runs the tests that go with them. Its 6 programs explain one column by others, compare groups, risks and rates, follow people over time, look at time series, and plan a study. patsy works inside it: it turns the columns you name into what a model needs.
+
+\section{Explaining one column by others}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 6: \code{programs/statsmodels/01\_\allowbreak{}explaining\_\allowbreak{}one\_\allowbreak{}column\_\allowbreak{}others.\allowbreak{}py}}\par\medskip
+
+It explains one column by others with a model, adds the values the model expects, checks the model, finds the rows that pull it, and compares two models.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/01_explaining_one_column_others/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Explain one column by others}\par\nopagebreak
+\code{explain()} fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says how much the marks change, with its interval and p-value.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: a linear model by least squares (OLS), from a formula made by patsy.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours", "breakfast"])
+\end{lstlisting}
+\printedoutput{output/statsmodels/01_explaining_one_column_others/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Add the marks the model expects}\par\nopagebreak
+This adds a column with the mark the model expects for each pupil, from their hours and breakfast.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the fitted values of a linear model (OLS).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_predicted_column("marks", using=["hours", "breakfast"])
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/01_explaining_one_column_others/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Check the model}\par\nopagebreak
+A model rests on a few rules: the leftovers should be bell-shaped, with the same spread everywhere. This checks them.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the residuals and their checks (OLS influence).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_model_of("marks", using=["hours", "breakfast"])
+\end{lstlisting}
+\printedoutput{output/statsmodels/01_explaining_one_column_others/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The rows that pull the model most}\par\nopagebreak
+Some pupils change the model more than others. This shows the rows that would move the effects most if they were left out.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: Cook's distance (OLSInfluence).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])
+\end{lstlisting}
+\printedoutput{output/statsmodels/01_explaining_one_column_others/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Compare a smaller and a bigger model}\par\nopagebreak
+Does breakfast add anything once the hours are in the model? The test compares the model with hours only against the model with both.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: an F test of two nested models (\code{anova\_\allowbreak{}lm}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])
+\end{lstlisting}
+\printedoutput{output/statsmodels/01_explaining_one_column_others/step06.txt}
+
+\begin{learnedbox}You can explain a column by others, add the predicted values, check the model, see the rows that pull it most, and compare a smaller model with a bigger one.\end{learnedbox}
+
+\section{Pairs of groups, spreads, percents and distributions}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 6: \code{programs/statsmodels/02\_\allowbreak{}pairs\_\allowbreak{}groups\_\allowbreak{}spreads\_\allowbreak{}percents.\allowbreak{}py}}\par\medskip
+
+It compares every pair of groups, the spreads of groups and a percent with a number, fits a distribution to a column, and finds likely values for readings below a limit.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Compare every pair of groups}\par\nopagebreak
+The pupils are in three classes: red, blue and green. This compares every pair of classes and corrects the p-values for making three comparisons.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: comparing every pair of groups, with a correction for many tests (multipletests).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("marks", for_each_group_in="class")
+\end{lstlisting}
+\printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare the spreads of groups}\par\nopagebreak
+Do the marks spread out more in one class than in another? This tests the spreads, not the averages.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: Levene's test of equal spreads.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_spreads_of("marks", for_each_group_in="class")
+\end{lstlisting}
+\printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Compare a percent with a number}\par\nopagebreak
+Did really more or fewer than half of the pupils pass?
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the exact binomial test (binomtest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_percent_to("passed", value="yes", percent=50)
+\end{lstlisting}
+\printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Fit a distribution to a column}\par\nopagebreak
+This fits a gamma distribution to the hours of homework. The fit is a distribution, so you can ask it chances, here the chance of more than 8 hours.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: fitting a distribution by maximum likelihood.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+fit = table.fit_distribution_to("hours", "gamma")
+fit.find_chance_that_value(is_above=8)
+\end{lstlisting}
+\printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Values reported only as below a limit}\par\nopagebreak
+A lab writes the detection limit when a reading is too small to measure. This small table of readings marks those rows, and the word gives likely values for them.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: regression on order statistics (ROS).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+lab = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],
+                   "below_limit": [True, True, True, False, True, False, False, True, False, False]})
+likely = lab.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
+likely.show()
+\end{lstlisting}
+\printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step06.txt}
+
+\begin{learnedbox}You can compare every pair of groups, compare spreads, compare a percent with a number, fit a distribution to a column, and find likely values for readings below a detection limit.\end{learnedbox}
+
+\section{Risks, rates, agreement and many p-values}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 6: \code{programs/statsmodels/03\_\allowbreak{}risks\_\allowbreak{}rates\_\allowbreak{}agreement\_\allowbreak{}many.\allowbreak{}py}}\par\medskip
+
+It compares risks, finds rates, checks a test against the truth and two raters against each other, adjusts p-values for many tests, and checks the order of values.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Compare risks between groups}\par\nopagebreak
+How much more often do patients in ward B catch an infection than in ward A? The answer gives the risk difference and the risk ratio.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: risks, their difference and their ratio (Table2x2).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_risks("caught_infection", for_each_group_in="ward", against="ward A")
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare risks from counts}\par\nopagebreak
+When you have only the counts: 20 of 60 people on a new medicine had the event, and 30 of 60 on the usual care.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: risks, their difference and their ratio from counts (Table2x2).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.compare_risks(events=[20, 30], out_of=[60, 60], names=["new", "usual"], against="usual")
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: A rate per 1000 days}\par\nopagebreak
+This gives the infections per 1000 patient days in each ward, with an exact interval.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: exact intervals of a rate (\code{confint\_\allowbreak{}poisson}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: How well a test finds the truth}\par\nopagebreak
+The rapid test says positive or negative; infected says what was really there. This gives the share of infections the test finds and the share of the others it clears.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: sensitivity, specificity and their intervals (\code{proportion\_\allowbreak{}confint}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_to_truth("rapid_test", truth="infected")
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Do two raters agree}\par\nopagebreak
+A nurse and a doctor rated each patient as mild, moderate or severe. Cohen's kappa says how much they agree beyond what chance would give.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: Cohen's kappa (\code{cohens\_\allowbreak{}kappa}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_agreement_between("nurse_rating", "doctor_rating")
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Adjust p-values for many tests}\par\nopagebreak
+This tests the correlation of every pair of four columns, one row per pair. The more tests you run, the more likely one looks real by chance, so the adjusted p-values allow for that.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: adjusting p-values (multipletests).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pairs = table.find_correlation_between("crp", "procalcitonin", "pain_week_0", "patient_days", show="each pair")
+pairs.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")
+pairs.show()
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Do the values come in a random order}\par\nopagebreak
+Each CRP value is above or below the median. Too few runs on one side means clumps, too many means the values flip back and forth.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the runs test (\code{runstest\_\allowbreak{}1samp}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_random_order("crp")
+\end{lstlisting}
+\printedoutput{output/statsmodels/03_risks_rates_agreement_many/step08.txt}
+
+\begin{learnedbox}You can compare risks from a table or from counts, find a rate, check a test against the truth, measure how two raters agree, adjust p-values for many tests, and check whether values come in a random order.\end{learnedbox}
+
+\section{Survival: how long until something happens}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 6: \code{programs/statsmodels/04\_\allowbreak{}survival\_\allowbreak{}long\_\allowbreak{}until\_\allowbreak{}something.\allowbreak{}py}}\par\medskip
+
+It follows patients until they die or the study ends: survival curves, survival at chosen times, the comparison of groups, also within age groups, and the columns that go with a higher risk.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table trial: made-up patients on a new medicine or usual care, the days each was followed, and whether they died.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/04_survival_long_until_something/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Survival curves}\par\nopagebreak
+This gives the share of patients still alive over time, in each group, with the median time.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the Kaplan-Meier estimate (SurvfuncRight).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment")
+\end{lstlisting}
+\printedoutput{output/statsmodels/04_survival_long_until_something/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Survival at chosen times}\par\nopagebreak
+\code{at\_\allowbreak{}time\_\allowbreak{}points=} gives the share still alive after one year and after two years.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading the Kaplan-Meier curve at chosen times.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", at_time_points=[365, 730])
+\end{lstlisting}
+\printedoutput{output/statsmodels/04_survival_long_until_something/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Compare survival between groups}\par\nopagebreak
+Do patients on the new medicine live longer? The log-rank test compares the two curves.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the log-rank test (survdiff).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_survival(time="days", event="died", for_each_group_in="treatment")
+\end{lstlisting}
+\printedoutput{output/statsmodels/04_survival_long_until_something/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Compare survival within age groups}\par\nopagebreak
+Older patients die sooner. This first sorts the patients into two age groups, then compares the treatments inside each age group.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the stratified log-rank test (survdiff with strata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_group_column("age_group", from_column="age", cut_at=[70], names=["up to 70", "over 70"])
+table.compare_survival(time="days", event="died", for_each_group_in="treatment", allowing_for="age_group")
+\end{lstlisting}
+\printedoutput{output/statsmodels/04_survival_long_until_something/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which columns go with a higher risk}\par\nopagebreak
+The Cox model gives a hazard ratio for each column: above 1 means a higher risk of dying at any moment.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the Cox proportional hazards model (PHReg).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain_survival(time="days", event="died", using=["treatment", "age"])
+\end{lstlisting}
+\printedoutput{output/statsmodels/04_survival_long_until_something/step06.txt}
+
+\begin{learnedbox}You can find survival curves and the survival at chosen times, compare groups, also within other groups, and find which columns go with a higher risk.\end{learnedbox}
+
+\section{Time series: trend, season and forecasts}
+
+\noindent{\sffamily\small\color{inkgrey}Program 5 of 6: \code{programs/statsmodels/05\_\allowbreak{}time\_\allowbreak{}series\_\allowbreak{}trend\_\allowbreak{}season.\allowbreak{}py}}\par\medskip
+
+It splits a series into trend and season, finds how much it is like itself months back, and forecasts the next year.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table visitors: the visitors of two made-up museums in each month for 12 years.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("visitors")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/05_time_series_trend_season/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Split into trend and season}\par\nopagebreak
+The visitors of each museum are split into a slow trend, a season that repeats every year, and the rest.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: a seasonal and trend split by loess (STL).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/05_time_series_trend_season/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: How much a column is like itself months back}\par\nopagebreak
+A pattern that repeats every year shows as a high correlation 12 months back.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the autocorrelation (acf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, for_each_group_in="museum")
+\end{lstlisting}
+\printedoutput{output/statsmodels/05_time_series_trend_season/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Forecast two museums together}\par\nopagebreak
+First each museum gets a column of its own visitors, one row for each month. Then the two are forecast together for the next 12 months, so the past of each one helps to forecast the other.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: a vector autoregression (VAR).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+museums = table.make_copy()
+museums.keep_columns("month", "museum", "visitors")
+museums.spread_into_columns(names_from="museum", values_from="visitors")
+together = museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, steps_ahead=12)
+together.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/05_time_series_trend_season/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Does one museum help to forecast the other}\par\nopagebreak
+\code{show=\textquotedbl{}what helps predict\textquotedbl{}} tests whether the past visitors of one museum help to forecast the other, beyond its own past.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the Granger causality test (grangercausalitytests).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, show="what helps predict")
+\end{lstlisting}
+\printedoutput{output/statsmodels/05_time_series_trend_season/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The same for a list of numbers}\par\nopagebreak
+This keeps one museum and takes its visitors as a list of numbers, in month order.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the autocorrelation (acf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_where("museum", is_equal_to="Harbour Museum")
+harbour = table.get_column("visitors")
+harbour.find_autocorrelation(rows_back=12)
+\end{lstlisting}
+\printedoutput{output/statsmodels/05_time_series_trend_season/step06.txt}
+
+\begin{learnedbox}You can split a column into trend, season and the rest, find the autocorrelation of a column or a list, and forecast the next values with an interval.\end{learnedbox}
+
+\section{Principal components, and how many you need}
+
+\noindent{\sffamily\small\color{inkgrey}Program 6 of 6: \code{programs/statsmodels/06\_\allowbreak{}principal\_\allowbreak{}components\_\allowbreak{}many\_\allowbreak{}you.\allowbreak{}py}}\par\medskip
+
+It turns many columns into a few principal components, and plans a study: how many it needs and what chance it has.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants in each plot.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/06_principal_components_many_you/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Add principal components}\par\nopagebreak
+Ten plant counts are many columns to look at. Two principal components hold most of their spread in two new columns, PC1 and PC2.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: principal component analysis (PCA).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+table.add_principal_components(columns=plants, how_many=2)
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/statsmodels/06_principal_components_many_you/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: How much each component holds}\par\nopagebreak
+This gives one row for each component: the share of the spread it holds, and the weight of each plant.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: principal component analysis (PCA).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_principal_components_of(columns=plants)
+\end{lstlisting}
+\printedoutput{output/statsmodels/06_principal_components_many_you/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: How many do I need}\par\nopagebreak
+Before a study: how many in each group are needed to find a medium difference (an effect size of 0.5)?
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the sample size for a t-test (TTestIndPower).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_how_many_needed(effect_size=0.5)
+\end{lstlisting}
+\printedoutput{output/statsmodels/06_principal_components_many_you/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The chance of finding a difference}\par\nopagebreak
+With only 30 in each group, what chance does the study have to find that difference?
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: the power of a t-test (TTestIndPower).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_chance_of_finding(effect_size=0.5, values_per_group=30)
+\end{lstlisting}
+\printedoutput{output/statsmodels/06_principal_components_many_you/step05.txt}
+
+\begin{learnedbox}You can add principal components and see what each holds, find how many a study needs, and find its chance of finding a difference.\end{learnedbox}
+
+\setcounter{chapter}{9}
+
+\chapter{simplydata and SymPy}\label{chapter:sympy}
+
+\begin{goodtoknow}What SymPy is for: SymPy does exact maths with letters, the way you do it on paper. It keeps 1/3 as 1/3, not 0.333. It can make a formula simpler, find its slope and its area, solve it, and work with whole numbers and grids exactly.\end{goodtoknow}
+
+SymPy does exact maths with letters. Its 7 programs make formulas, make them simpler, find slopes, areas and roots, add up series exactly, and work with whole numbers and grids without rounding.
+
+\section{A formula and its parts}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 7: \code{programs/sympy/01\_\allowbreak{}formula\_\allowbreak{}its\_\allowbreak{}parts.\allowbreak{}py}}\par\medskip
+
+It makes a formula, finds its value, puts in other formulas, shows it as decimals, LaTeX, a tree and code, and takes steps back and forward.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Make a formula}\par\nopagebreak
+A formula keeps its letters and works exactly. Write it as you would on paper, with ** for powers.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: a symbolic expression (sympify).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula = sdata.formula("(x + 2)**2 - 4")
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The value at a number}\par\nopagebreak
+When x is 3, the formula is 21.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: putting a number in for a letter (subs, evalf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.find_value_at(x=3)
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Put in another formula}\par\nopagebreak
+\code{put\_\allowbreak{}in()} puts y + 1 in place of x, and gives a new formula.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: putting a formula in for a letter (subs).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.put_in(x="y + 1")
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Many digits of a number}\par\nopagebreak
+The square root of 2 has no end of digits. This shows the first 30.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: working out a number to many digits (evalf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+root_two = sdata.formula("sqrt(2)")
+root_two.show_as_decimal(how_many_digits=30)
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The formula as LaTeX}\par\nopagebreak
+LaTeX is how papers write maths. You can paste this line into a paper.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: writing LaTeX (latex).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.show_as_latex()
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The terms of a sequence}\par\nopagebreak
+n squared for n from 1 to 5 gives 1, 4, 9, 16 and 25.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the terms of a sequence (sequence).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+squares = sdata.formula("n**2")
+squares.list_terms(between=[1, 5])
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The highest power}\par\nopagebreak
+The degree is the highest power of x once the brackets are multiplied out: here 2.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the degree of a polynomial (degree).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.find_degree()
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: The formula as a tree}\par\nopagebreak
+A formula is built from parts inside parts. The tree shows each part on its own line.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the tree of an expression (\code{print\_\allowbreak{}tree}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.show_as_tree()
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The formula as code of another language}\par\nopagebreak
+This writes the formula in R. Other languages, such as C and Julia, work the same way.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: writing code from an expression (rcode).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.show_as_code("r")
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: The SymPy formula itself}\par\nopagebreak
+\code{as\_\allowbreak{}sympy()} hands you the SymPy expression behind the formula, for SymPy's own words outside this book.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the SymPy expression.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+expression = formula.as_sympy()
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Take a step back}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}sum()} multiplies out the brackets, as the next program shows. \code{undo()} takes that step back.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: simplydata's own memory of the steps.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.turn_into_sum()
+formula.undo()
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Put the step back}\par\nopagebreak
+\code{redo()} puts back the step that \code{undo()} took back.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: simplydata's own memory of the steps.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+formula.redo()
+\end{lstlisting}
+\printedoutput{output/sympy/01_formula_its_parts/step12.txt}
+
+\begin{learnedbox}You can make a formula, find its value, put in a number or a formula, show a number to many digits, write a formula as LaTeX or code, list the terms of a sequence, find the degree, see the tree, hand it to SymPy, and undo and redo a step.\end{learnedbox}
+
+\section{Making a formula simpler}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 7: \code{programs/sympy/02\_\allowbreak{}making\_\allowbreak{}formula\_\allowbreak{}simpler.\allowbreak{}py}}\par\medskip
+
+It makes formulas simpler, multiplies out and factors them, gathers terms, splits and joins fractions, and divides polynomials.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Make a formula simpler}\par\nopagebreak
+x squared minus 1, over x minus 1, is simply x plus 1.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: simplifying (simplify).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+fraction = sdata.formula("(x**2 - 1) / (x - 1)")
+fraction.make_simpler()
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Multiply out the brackets}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}sum()} multiplies out the brackets, so the formula becomes a sum of terms.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: expanding (expand).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square = sdata.formula("(x + 2)**2 - 4")
+square.turn_into_sum()
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Write it as a product}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}product()} goes the other way: it finds the factors.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: factoring (factor).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.turn_into_product()
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Gather the terms by powers of x}\par\nopagebreak
+The terms with x squared go together, and so do the terms with x.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: collecting terms (collect).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+mixed = sdata.formula("a*x**2 + b*x**2 + a*x - x")
+mixed.group_by_powers_of("x")
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Split into simple fractions}\par\nopagebreak
+A fraction with a product at the bottom can be split into a sum of simpler fractions.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: partial fractions (apart).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+parts = sdata.formula("(3*x + 5) / ((x + 1)*(x + 2))")
+parts.turn_into_partial_fractions()
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Put it back over one fraction}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}one\_\allowbreak{}fraction()} adds the fractions up again, over one bottom.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: putting fractions together (together).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+parts.turn_into_one_fraction()
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The top and the bottom}\par\nopagebreak
+This gives the top and the bottom of the fraction as two formulas.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: splitting a fraction (fraction).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+parts.split_into_top_and_bottom()
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Parts that repeat}\par\nopagebreak
+x + 1 comes twice in this formula. The word gives it a short name, so it is worked out only once.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: common subexpression elimination (cse).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+repeats = sdata.formula("(x + 1)**2 + sin(x + 1)")
+repeats.find_repeated_parts()
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Divide one polynomial by another}\par\nopagebreak
+This divides by x - 1 and gives the quotient and the remainder, as in long division.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: polynomial division (div).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+cubic = sdata.formula("x**3 - 2*x + 5")
+cubic.divide_by("x - 1")
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: The greatest common factor}\par\nopagebreak
+Both formulas can be divided by x + 1.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the greatest common divisor of polynomials (gcd).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+full_square = sdata.formula("x**2 + 2*x + 1")
+full_square.find_common_factor_with("x**2 - 1")
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: The least common multiple}\par\nopagebreak
+The smallest formula that both formulas divide into.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the least common multiple of polynomials (lcm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+full_square.find_common_multiple_with("x**2 - 1")
+\end{lstlisting}
+\printedoutput{output/sympy/02_making_formula_simpler/step11.txt}
+
+\begin{learnedbox}You can make a formula simpler, write it as a sum or a product, gather it by powers, split it into simple fractions and put it back, find repeated parts, divide polynomials, and find their common factor and multiple.\end{learnedbox}
+
+\section{Slopes, areas and limits}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 7: \code{programs/sympy/03\_\allowbreak{}slopes\_\allowbreak{}areas\_\allowbreak{}limits.\allowbreak{}py}}\par\medskip
+
+It finds the formulas of slopes and areas, limits, Taylor series, turning points and the places where a formula has no value.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: The formula of the slope}\par\nopagebreak
+The slope of x cubed minus 3x is 3x squared minus 3, as a new formula.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: differentiating (diff).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curve = sdata.formula("x**3 - 3*x")
+curve.find_slope_formula()
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The formula of the area}\par\nopagebreak
+The area formula goes the other way: its slope is the curve again. You may add any constant to it.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: integrating (integrate).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curve.find_area_formula()
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: A limit}\par\nopagebreak
+\code{sin(x)} / x has no value at 0, but it comes closer and closer to 1 as x goes to 0.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: limits (limit).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+ratio = sdata.formula("sin(x) / x")
+ratio.find_limit_as("x", goes_to=0)
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The Taylor series}\par\nopagebreak
+Near 0, \code{exp(x)} is close to a sum of powers of x. This keeps the powers up to 4.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the Taylor series (series).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+growth = sdata.formula("exp(x)")
+growth.find_taylor_series(around=0, up_to_power=4)
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The turning points}\par\nopagebreak
+Where the slope is 0, the curve turns: here a highest point at -1 and a lowest point at 1.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: stationary points (\code{stationary\_\allowbreak{}points}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curve.find_turning_points()
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Where the formula has no value}\par\nopagebreak
+1 / (x**2 - 1) divides by 0 at -1 and 1.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: singularities (singularities).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+broken = sdata.formula("1/(x**2 - 1)")
+broken.find_where_undefined()
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The area along a path}\par\nopagebreak
+The formula is added up along a circle, each bit of the path times its length.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: a line integral (integrate along a path).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+bowl = sdata.formula("x**2 + y**2")
+bowl.find_area_along_path(path="x = cos(t), y = sin(t)", between=[0, "2*pi"])
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: The grid of second slopes}\par\nopagebreak
+With two letters there are four second slopes. The Hessian puts them in a grid.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the Hessian (hessian).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+surface = sdata.formula("x**2*y + y**3")
+surface.find_hessian()
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The Wronskian}\par\nopagebreak
+The Wronskian of \code{exp(x)} and \code{exp(2*x)} is never 0, so neither is a multiple of the other.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the Wronskian (wronskian).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+first = sdata.formula("exp(x)")
+first.find_wronskian(["exp(2*x)"])
+\end{lstlisting}
+\printedoutput{output/sympy/03_slopes_areas_limits/step09.txt}
+
+\begin{learnedbox}You can find the slope and the area as formulas, a limit, a Taylor series, the turning points, where a formula is undefined, the area along a path, the Hessian and the Wronskian.\end{learnedbox}
+
+\section{Roots, facts and checks}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 7: \code{programs/sympy/04\_\allowbreak{}roots\_\allowbreak{}facts\_\allowbreak{}checks.\allowbreak{}py}}\par\medskip
+
+It finds exact roots, checks a solution, finds facts of a polynomial, checks where a formula rises, and finds periods, Fourier series, residues and transforms.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: The roots of a polynomial}\par\nopagebreak
+The roots are where the polynomial is 0, exactly and as decimals.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the roots of a polynomial (roots).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+cubic = sdata.formula("x**3 - 2*x**2 - x + 2")
+cubic.find_roots()
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Check a solution}\par\nopagebreak
+Is y = 3 \code{exp(x)} a solution of dy/dx = y? Put in, it leaves 0, so the answer is True.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: checking the solution of a differential equation (checkodesol).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.check_solution("dy/dx = y", "y = 3*exp(x)")
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: A fact of a polynomial}\par\nopagebreak
+The discriminant says how many real roots a quadratic has: above 0 means two.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the discriminant (discriminant).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+quadratic = sdata.formula("x**2 - 3*x + 1")
+quadratic.find_fact("discriminant")
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Check if a formula is always rising}\par\nopagebreak
+x cubed never goes down between -1 and 1, even though it is flat at 0.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: checking where a function rises (\code{is\_\allowbreak{}increasing}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+cube = sdata.formula("x**3")
+cube.check_if_always("rising", between=[-1, 1])
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: How often it repeats}\par\nopagebreak
+\code{sin(2x)} repeats every pi.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the period (periodicity).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+wave = sdata.formula("sin(2*x)")
+wave.find_period()
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The Fourier series}\par\nopagebreak
+Between -pi and pi, the straight line x is close to a sum of sine waves. This gives the first three.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the Fourier series (\code{fourier\_\allowbreak{}series}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+line = sdata.formula("x")
+line.find_fourier_series(between=["-pi", "pi"])
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The residue at a point}\par\nopagebreak
+The residue is the number in front of 1/x near 0. It is used to find areas in complex maths.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the residue (residue).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pole = sdata.formula("exp(x)/x**3")
+pole.find_residue_at(0)
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: The Laplace transform}\par\nopagebreak
+The Laplace transform of \code{exp(-2t)} is 1 / (s + 2), the form used for systems in program 16 of SciPy.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the Laplace transform (\code{laplace\_\allowbreak{}transform}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+decay = sdata.formula("exp(-2*t)")
+decay.take_transform("laplace")
+\end{lstlisting}
+\printedoutput{output/sympy/04_roots_facts_checks/step08.txt}
+
+\begin{learnedbox}You can find the roots of a polynomial, check a solution, find a fact such as the discriminant, check if a formula always rises, and find its period, Fourier series, residue and Laplace transform.\end{learnedbox}
+
+\section{Exact sums, paths and counting}
+
+\noindent{\sffamily\small\color{inkgrey}Program 5 of 7: \code{programs/sympy/05\_\allowbreak{}exact\_\allowbreak{}sums\_\allowbreak{}paths\_\allowbreak{}counting.\allowbreak{}py}}\par\medskip
+
+It adds up and multiplies series exactly, finds a path from how fast it changes, and lists the ways to choose and to order.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: The sum of a series}\par\nopagebreak
+1 + 1/4 + 1/9 + ... adds up to exactly pi squared over 6.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: exact sums (summation).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_sum_of_series("1/k**2", between=[1, "infinity"])
+\end{lstlisting}
+\printedoutput{output/sympy/05_exact_sums_paths_counting/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The product of a series}\par\nopagebreak
+1/2 times 2/3 times 3/4 and so on up to n, as a formula of n. \code{make\_\allowbreak{}simpler()} then writes it as 1 / (n + 1).
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: exact products (product).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+product = sdata.find_product_of_series("k/(k + 1)", between=[1, "n"])
+product.make_simpler(by="gamma functions")
+\end{lstlisting}
+\printedoutput{output/sympy/05_exact_sums_paths_counting/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: A path from how fast it changes}\par\nopagebreak
+A population grows fast at first and slows near 1000, the most the place can hold. \code{at\_\allowbreak{}start=} gives the start and \code{known=} the growth rate and the limit.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: reading the equation (sympify); the path is worked out step by step by SciPy (\code{solve\_\allowbreak{}ivp}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+growth = sdata.find_path_over_time("dN/dt = r * N * (1 - N / K)", at_start={"N": 10}, between=[0, 50],
+                                   known={"r": 0.3, "K": 1000}, time_step=0.5)
+growth.show_last_rows(3)
+\end{lstlisting}
+\printedoutput{output/sympy/05_exact_sums_paths_counting/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: List the ways to choose}\par\nopagebreak
+Every way to choose 2 of 4 people for a team, when the order does not matter.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: listing subsets (subsets).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+teams = sdata.list_ways_to_choose(2, out_of=["Ana", "Ben", "Chen", "Dina"])
+teams.show()
+\end{lstlisting}
+\printedoutput{output/sympy/05_exact_sums_paths_counting/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: List the ways in order}\par\nopagebreak
+Every way to give a first and a second prize to 2 of 3 people.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: listing ordered choices (variations).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+prizes = sdata.list_ways_to_order(2, out_of=["Ana", "Ben", "Chen"])
+prizes.show()
+\end{lstlisting}
+\printedoutput{output/sympy/05_exact_sums_paths_counting/step05.txt}
+
+\begin{learnedbox}You can find the exact sum and product of a series, the path of a value over time, and list every way to choose and to order.\end{learnedbox}
+
+\section{Exact fractions and whole numbers}
+
+\noindent{\sffamily\small\color{inkgrey}Program 6 of 7: \code{programs/sympy/06\_\allowbreak{}exact\_\allowbreak{}fractions\_\allowbreak{}whole\_\allowbreak{}numbers.\allowbreak{}py}}\par\medskip
+
+It shows numbers as exact fractions, checks for primes, finds prime factors and other facts of whole numbers.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Show numbers as fractions}\par\nopagebreak
+0.25 is 1/4 and 0.125 is 1/8. The numbers themselves do not change.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: turning decimals into exact fractions (nsimplify).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shares = sdata.number_list([0.25, 0.5, 0.125])
+shares.show_as_fraction()
+\end{lstlisting}
+\printedoutput{output/sympy/06_exact_fractions_whole_numbers/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Check which numbers are prime}\par\nopagebreak
+A prime can be divided only by 1 and itself. 561 looks prime but is 3 times 11 times 17.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: testing for primes (isprime).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+numbers = sdata.number_list([2, 9, 11, 561])
+numbers.check_if_prime()
+\end{lstlisting}
+\printedoutput{output/sympy/06_exact_fractions_whole_numbers/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The prime factors}\par\nopagebreak
+360 is 2 times 2 times 2, times 3 times 3, times 5.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: factoring whole numbers (factorint).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+whole = sdata.number_list([12, 35, 360])
+whole.find_prime_factors()
+\end{lstlisting}
+\printedoutput{output/sympy/06_exact_fractions_whole_numbers/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Each prime once}\par\nopagebreak
+\code{show=\textquotedbl{}different primes\textquotedbl{}} lists each prime once, without how many times it divides the number.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the different prime factors (primefactors).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+whole.find_prime_factors(show="different primes")
+\end{lstlisting}
+\printedoutput{output/sympy/06_exact_fractions_whole_numbers/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A fact of whole numbers}\par\nopagebreak
+The divisors of 28 add up to 28 without the number itself, so 28 is a perfect number.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: number theory (divisors).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+perfect = sdata.number_list([12, 28])
+perfect.find_number_fact("divisors")
+\end{lstlisting}
+\printedoutput{output/sympy/06_exact_fractions_whole_numbers/step05.txt}
+
+\begin{learnedbox}You can show numbers as fractions, check which are prime, find their prime factors, with or without how many times each divides, and find facts such as the divisors.\end{learnedbox}
+
+\section{Exact grids}
+
+\noindent{\sffamily\small\color{inkgrey}Program 7 of 7: \code{programs/sympy/07\_\allowbreak{}exact\_\allowbreak{}grids.\allowbreak{}py}}\par\medskip
+
+It checks the kind of a grid, finds its staircase form, its permanent and its adjugate, and makes its columns orthogonal.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Check what kind of grid it is}\par\nopagebreak
+A symmetric grid is the same when its rows become its columns.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: checking a matrix for symmetry.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid = sdata.number_grid([[2, 1], [1, 2]])
+grid.check_if_grid_is("symmetric")
+\end{lstlisting}
+\printedoutput{output/sympy/07_exact_grids/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The staircase form}\par\nopagebreak
+Row steps leave zeros below the first number of each row, like a staircase.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the row echelon form (\code{echelon\_\allowbreak{}form}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+wide = sdata.number_grid([[1, 2, 3], [4, 5, 6]])
+wide.find_staircase_form()
+\end{lstlisting}
+\printedoutput{output/sympy/07_exact_grids/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The permanent}\par\nopagebreak
+The permanent is the determinant with every sign a plus: 1 times 4 plus 2 times 3.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the permanent (per).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square = sdata.number_grid([[1, 2], [3, 4]])
+square.find_permanent()
+\end{lstlisting}
+\printedoutput{output/sympy/07_exact_grids/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Columns at right angles}\par\nopagebreak
+Gram-Schmidt takes from each column the part along the columns before it, so the columns end up at right angles.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: Gram-Schmidt (GramSchmidt).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+columns = sdata.number_grid([[1, 1], [1, 0]])
+columns.make_columns_orthogonal()
+\end{lstlisting}
+\printedoutput{output/sympy/07_exact_grids/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A fact of a grid}\par\nopagebreak
+The adjugate is the grid that, times the first grid, gives the determinant on the diagonal.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: the adjugate (adjugate).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid.find_fact("adjugate")
+\end{lstlisting}
+\printedoutput{output/sympy/07_exact_grids/step05.txt}
+
+\begin{learnedbox}You can check what kind a grid is, find its staircase form and its permanent, make its columns orthogonal, and find a fact such as the adjugate.\end{learnedbox}
 
 \end{document}

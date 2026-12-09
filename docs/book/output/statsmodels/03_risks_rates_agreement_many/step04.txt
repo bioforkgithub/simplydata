@@ -1,0 +1,2 @@
+"infections" per 1000 "patient_days": 2.22 in ward A (95 % CI 0.604 to 5.68; 4 events in 1803) and 10.0 in ward B (95 % CI 5.72 to 16.2; 16 events in 1600).
+Method: exact Poisson intervals (statsmodels confint_poisson, as R poisson.test()).

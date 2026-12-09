@@ -1,0 +1,4 @@
+The columns made orthogonal (Gram-Schmidt, SymPy GramSchmidt):
+  [1, 1/2]
+  [1, -1/2]
+A new grid holds these columns as decimals; the grid itself is unchanged.

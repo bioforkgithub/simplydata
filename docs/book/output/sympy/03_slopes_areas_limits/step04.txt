@@ -1,0 +1,2 @@
+The formula exp(x), with the letter x.
+exp(x) near x = 0, up to the power 4: x**4/24 + x**3/6 + x**2/2 + x + 1   (SymPy series)

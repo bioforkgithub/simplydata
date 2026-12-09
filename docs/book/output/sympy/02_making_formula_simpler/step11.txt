@@ -1,0 +1,1 @@
+The least common multiple of x**2 + 2*x + 1 and x**2 - 1: x**3 + x**2 - x - 1   (SymPy lcm)

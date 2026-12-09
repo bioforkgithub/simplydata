@@ -1,0 +1,2 @@
+The formula x**2 - 3*x + 1, with the letter x.
+find_fact("discriminant") of x**2 - 3*x + 1: 5   (SymPy discriminant)

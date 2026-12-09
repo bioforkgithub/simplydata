@@ -1,0 +1,2 @@
+The formula x**2 + 2*x + 1, with the letter x.
+The greatest common factor of x**2 + 2*x + 1 and x**2 - 1: x + 1   (SymPy gcd)

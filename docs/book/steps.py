@@ -102,6 +102,13 @@ CHAPTERS = {
         "SciPy is a toolbox for science. Its 21 programs go from statistical tests and named distributions to "
         "fitting curves, solving equations, finding areas, filtering signals, systems, matrices and grids as "
         "pictures. Each program reads a practice table, or makes its own small numbers when the job is pure maths."),
+    "statsmodels": (
+        "statsmodels fits statistical models and runs the tests that go with them. Its 6 programs explain one column "
+        "by others, compare groups, risks and rates, follow people over time, look at time series, and plan a "
+        "study. patsy works inside it: it turns the columns you name into what a model needs."),
+    "sympy": (
+        "SymPy does exact maths with letters. Its 7 programs make formulas, make them simpler, find slopes, areas "
+        "and roots, add up series exactly, and work with whole numbers and grids without rounding."),
 }
 
 # ------------------------------------------------------------------------------------------------ the steps
@@ -4001,6 +4008,485 @@ STEPS = {
         "Now the order matters: the first station, the second and the third.",
         "counting permutations (perm).",
         "sdata.count_ways_to_order(3, out_of=10)"),
+
+    # ---------------------------------------------------------------- 9.1 Explaining one column by others
+    "table.explain": Step(
+        "Explain one column by others",
+        "explain() fits a model: the marks are explained by the hours of homework and by breakfast. Each effect says "
+        "how much the marks change, with its interval and p-value.",
+        "a linear model by least squares (OLS), from a formula made by patsy.",
+        'table.explain("marks", using=["hours", "breakfast"])'),
+    "table.add_predicted_column": Step(
+        "Add the marks the model expects",
+        "This adds a column with the mark the model expects for each pupil, from their hours and breakfast.",
+        "the fitted values of a linear model (OLS).",
+        'table.add_predicted_column("marks", using=["hours", "breakfast"])\ntable.show_first_rows(3)'),
+    "table.check_model_of": Step(
+        "Check the model",
+        "A model rests on a few rules: the leftovers should be bell-shaped, with the same spread everywhere. This "
+        "checks them.",
+        "the residuals and their checks (OLS influence).",
+        'table.check_model_of("marks", using=["hours", "breakfast"])'),
+    "table.show_rows_that_pull_model": Step(
+        "The rows that pull the model most",
+        "Some pupils change the model more than others. This shows the rows that would move the effects most if "
+        "they were left out.",
+        "Cook's distance (OLSInfluence).",
+        'table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])'),
+    "table.compare_models": Step(
+        "Compare a smaller and a bigger model",
+        "Does breakfast add anything once the hours are in the model? The test compares the model with hours only "
+        "against the model with both.",
+        "an F test of two nested models (anova_lm).",
+        'table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])'),
+    # ---------------------------------------------------------------- 9.2 Pairs of groups, spreads, percents, distributions
+    "table.compare_each_pair_of": Step(
+        "Compare every pair of groups",
+        "The pupils are in three classes: red, blue and green. This compares every pair of classes and corrects "
+        "the p-values for making three comparisons.",
+        "comparing every pair of groups, with a correction for many tests (multipletests).",
+        'table.compare_each_pair_of("marks", for_each_group_in="class")'),
+    "table.compare_spreads_of": Step(
+        "Compare the spreads of groups",
+        "Do the marks spread out more in one class than in another? This tests the spreads, not the averages.",
+        "Levene's test of equal spreads.",
+        'table.compare_spreads_of("marks", for_each_group_in="class")'),
+    "table.compare_percent_to": Step(
+        "Compare a percent with a number",
+        "Did really more or fewer than half of the pupils pass?",
+        "the exact binomial test (binomtest).",
+        'table.compare_percent_to("passed", value="yes", percent=50)'),
+    "table.fit_distribution_to": Step(
+        "Fit a distribution to a column",
+        "This fits a gamma distribution to the hours of homework. The fit is a distribution, so you can ask it "
+        "chances, here the chance of more than 8 hours.",
+        "fitting a distribution by maximum likelihood.",
+        'fit = table.fit_distribution_to("hours", "gamma")\nfit.find_chance_that_value(is_above=8)'),
+    "table.find_likely_values_below_limit_of": Step(
+        "Values reported only as below a limit",
+        "A lab writes the detection limit when a reading is too small to measure. This small table of readings "
+        "marks those rows, and the word gives likely values for them.",
+        "regression on order statistics (ROS).",
+        'lab = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],\n'
+        '                   "below_limit": [True, True, True, False, True, False, False, True, False, False]})\n'
+        'likely = lab.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")\nlikely.show()'),
+    # ---------------------------------------------------------------- 9.3 Risks, rates, agreement and many p-values
+    "table.compare_risks": Step(
+        "Compare risks between groups",
+        "How much more often do patients in ward B catch an infection than in ward A? The answer gives the risk "
+        "difference and the risk ratio.",
+        "risks, their difference and their ratio (Table2x2).",
+        'table.compare_risks("caught_infection", for_each_group_in="ward", against="ward A")'),
+    "sdata.compare_risks": Step(
+        "Compare risks from counts",
+        "When you have only the counts: 20 of 60 people on a new medicine had the event, and 30 of 60 on the usual "
+        "care.",
+        "risks, their difference and their ratio from counts (Table2x2).",
+        'sdata.compare_risks(events=[20, 30], out_of=[60, 60], names=["new", "usual"], against="usual")'),
+    "table.find_rate_of": Step(
+        "A rate per 1000 days",
+        "This gives the infections per 1000 patient days in each ward, with an exact interval.",
+        "exact intervals of a rate (confint_poisson).",
+        'table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")'),
+    "table.compare_to_truth": Step(
+        "How well a test finds the truth",
+        "The rapid test says positive or negative; infected says what was really there. This gives the share of "
+        "infections the test finds and the share of the others it clears.",
+        "sensitivity, specificity and their intervals (proportion_confint).",
+        'table.compare_to_truth("rapid_test", truth="infected")'),
+    "table.find_agreement_between": Step(
+        "Do two raters agree",
+        "A nurse and a doctor rated each patient as mild, moderate or severe. Cohen's kappa says how much they agree "
+        "beyond what chance would give.",
+        "Cohen's kappa (cohens_kappa).",
+        'table.find_agreement_between("nurse_rating", "doctor_rating")'),
+    "table.add_adjusted_p_value_column": Step(
+        "Adjust p-values for many tests",
+        "This tests the correlation of every pair of four columns, one row per pair. The more tests you run, the "
+        "more likely one looks real by chance, so the adjusted p-values allow for that.",
+        "adjusting p-values (multipletests).",
+        'pairs = table.find_correlation_between("crp", "procalcitonin", "pain_week_0", "patient_days", show="each pair")\n'
+        'pairs.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")\npairs.show()'),
+    "table.check_random_order": Step(
+        "Do the values come in a random order",
+        "Each CRP value is above or below the median. Too few runs on one side means clumps, too many means the "
+        "values flip back and forth.",
+        "the runs test (runstest_1samp).",
+        'table.check_random_order("crp")'),
+    # ---------------------------------------------------------------- 9.4 Survival
+    "table.find_survival_over_time": Step(
+        "Survival curves",
+        "This gives the share of patients still alive over time, in each group, with the median time.",
+        "the Kaplan-Meier estimate (SurvfuncRight).",
+        'table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment")'),
+    "table.find_survival_over_time at_time_points=": Step(
+        "Survival at chosen times",
+        "at_time_points= gives the share still alive after one year and after two years.",
+        "reading the Kaplan-Meier curve at chosen times.",
+        'table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", '
+        "at_time_points=[365, 730])"),
+    "table.compare_survival": Step(
+        "Compare survival between groups",
+        "Do patients on the new medicine live longer? The log-rank test compares the two curves.",
+        "the log-rank test (survdiff).",
+        'table.compare_survival(time="days", event="died", for_each_group_in="treatment")'),
+    "table.compare_survival allowing_for=": Step(
+        "Compare survival within age groups",
+        "Older patients die sooner. This first sorts the patients into two age groups, then compares the treatments "
+        "inside each age group.",
+        "the stratified log-rank test (survdiff with strata).",
+        'table.add_group_column("age_group", from_column="age", cut_at=[70], names=["up to 70", "over 70"])\n'
+        'table.compare_survival(time="days", event="died", for_each_group_in="treatment", allowing_for="age_group")'),
+    "table.explain_survival": Step(
+        "Which columns go with a higher risk",
+        "The Cox model gives a hazard ratio for each column: above 1 means a higher risk of dying at any moment.",
+        "the Cox proportional hazards model (PHReg).",
+        'table.explain_survival(time="days", event="died", using=["treatment", "age"])'),
+    # ---------------------------------------------------------------- 9.5 Time series
+    "table.add_trend_and_season": Step(
+        "Split into trend and season",
+        "The visitors of each museum are split into a slow trend, a season that repeats every year, and the rest.",
+        "a seasonal and trend split by loess (STL).",
+        'table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")\n'
+        "table.show_first_rows(3)"),
+    "table.find_autocorrelation_of": Step(
+        "How much a column is like itself months back",
+        "A pattern that repeats every year shows as a high correlation 12 months back.",
+        "the autocorrelation (acf).",
+        'table.find_autocorrelation_of("visitors", sorted_by="month", rows_back=24, for_each_group_in="museum")'),
+    "table.forecast": Step(
+        "Forecast two museums together",
+        "First each museum gets a column of its own visitors, one row for each month. Then the two are forecast "
+        "together for the next 12 months, so the past of each one helps to forecast the other.",
+        "a vector autoregression (VAR).",
+        'museums = table.make_copy()\nmuseums.keep_columns("month", "museum", "visitors")\n'
+        'museums.spread_into_columns(names_from="museum", values_from="visitors")\n'
+        'together = museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, steps_ahead=12)\n'
+        "together.show_first_rows(3)"),
+    'table.forecast show="what helps predict"': Step(
+        "Does one museum help to forecast the other",
+        'show="what helps predict" tests whether the past visitors of one museum help to forecast the other, '
+        "beyond its own past.",
+        "the Granger causality test (grangercausalitytests).",
+        'museums.forecast(["Harbour Museum", "Hill Gallery"], sorted_by="month", rows_back=12, '
+        'show="what helps predict")'),
+    "nums.find_autocorrelation": Step(
+        "The same for a list of numbers",
+        "This keeps one museum and takes its visitors as a list of numbers, in month order.",
+        "the autocorrelation (acf).",
+        'table.keep_rows_where("museum", is_equal_to="Harbour Museum")\nharbour = table.get_column("visitors")\n'
+        "harbour.find_autocorrelation(rows_back=12)"),
+    # ---------------------------------------------------------------- 9.6 Principal components, and how many you need
+    "table.add_principal_components": Step(
+        "Add principal components",
+        "Ten plant counts are many columns to look at. Two principal components hold most of their spread in two "
+        "new columns, PC1 and PC2.",
+        "principal component analysis (PCA).",
+        'plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]\n'
+        "table.add_principal_components(columns=plants, how_many=2)\ntable.show_first_rows(3)"),
+    "table.find_principal_components_of": Step(
+        "How much each component holds",
+        "This gives one row for each component: the share of the spread it holds, and the weight of each plant.",
+        "principal component analysis (PCA).",
+        "table.find_principal_components_of(columns=plants)"),
+    "sdata.find_how_many_needed": Step(
+        "How many do I need",
+        "Before a study: how many in each group are needed to find a medium difference (an effect size of 0.5)?",
+        "the sample size for a t-test (TTestIndPower).",
+        "sdata.find_how_many_needed(effect_size=0.5)"),
+    "sdata.find_chance_of_finding": Step(
+        "The chance of finding a difference",
+        "With only 30 in each group, what chance does the study have to find that difference?",
+        "the power of a t-test (TTestIndPower).",
+        "sdata.find_chance_of_finding(effect_size=0.5, values_per_group=30)"),
+    # ---------------------------------------------------------------- 10.1 A formula and its parts
+    "sdata.formula": Step(
+        "Make a formula",
+        "A formula keeps its letters and works exactly. Write it as you would on paper, with ** for powers.",
+        "a symbolic expression (sympify).",
+        'formula = sdata.formula("(x + 2)**2 - 4")'),
+    "f.find_value_at": Step(
+        "The value at a number",
+        "When x is 3, the formula is 21.",
+        "putting a number in for a letter (subs, evalf).",
+        "formula.find_value_at(x=3)"),
+    "f.put_in": Step(
+        "Put in another formula",
+        "put_in() puts y + 1 in place of x, and gives a new formula.",
+        "putting a formula in for a letter (subs).",
+        'formula.put_in(x="y + 1")'),
+    "f.show_as_decimal": Step(
+        "Many digits of a number",
+        "The square root of 2 has no end of digits. This shows the first 30.",
+        "working out a number to many digits (evalf).",
+        'root_two = sdata.formula("sqrt(2)")\nroot_two.show_as_decimal(how_many_digits=30)'),
+    "f.show_as_latex": Step(
+        "The formula as LaTeX",
+        "LaTeX is how papers write maths. You can paste this line into a paper.",
+        "writing LaTeX (latex).",
+        "formula.show_as_latex()"),
+    "f.list_terms": Step(
+        "The terms of a sequence",
+        "n squared for n from 1 to 5 gives 1, 4, 9, 16 and 25.",
+        "the terms of a sequence (sequence).",
+        'squares = sdata.formula("n**2")\nsquares.list_terms(between=[1, 5])'),
+    "f.find_degree": Step(
+        "The highest power",
+        "The degree is the highest power of x once the brackets are multiplied out: here 2.",
+        "the degree of a polynomial (degree).",
+        "formula.find_degree()"),
+    "f.show_as_tree": Step(
+        "The formula as a tree",
+        "A formula is built from parts inside parts. The tree shows each part on its own line.",
+        "the tree of an expression (print_tree).",
+        "formula.show_as_tree()"),
+    "f.show_as_code": Step(
+        "The formula as code of another language",
+        "This writes the formula in R. Other languages, such as C and Julia, work the same way.",
+        "writing code from an expression (rcode).",
+        'formula.show_as_code("r")'),
+    "f.as_sympy": Step(
+        "The SymPy formula itself",
+        "as_sympy() hands you the SymPy expression behind the formula, for SymPy's own words outside this book.",
+        "the SymPy expression.",
+        "expression = formula.as_sympy()"),
+    "f.undo": Step(
+        "Take a step back",
+        "turn_into_sum() multiplies out the brackets, as the next program shows. undo() takes that step back.",
+        "simplydata's own memory of the steps.",
+        "formula.turn_into_sum()\nformula.undo()",
+        own=True),
+    "f.redo": Step(
+        "Put the step back",
+        "redo() puts back the step that undo() took back.",
+        "simplydata's own memory of the steps.",
+        "formula.redo()",
+        own=True),
+    # ---------------------------------------------------------------- 10.2 Making a formula simpler
+    "f.make_simpler": Step(
+        "Make a formula simpler",
+        "x squared minus 1, over x minus 1, is simply x plus 1.",
+        "simplifying (simplify).",
+        'fraction = sdata.formula("(x**2 - 1) / (x - 1)")\nfraction.make_simpler()'),
+    "f.turn_into_sum": Step(
+        "Multiply out the brackets",
+        "turn_into_sum() multiplies out the brackets, so the formula becomes a sum of terms.",
+        "expanding (expand).",
+        'square = sdata.formula("(x + 2)**2 - 4")\nsquare.turn_into_sum()'),
+    "f.turn_into_product": Step(
+        "Write it as a product",
+        "turn_into_product() goes the other way: it finds the factors.",
+        "factoring (factor).",
+        "square.turn_into_product()"),
+    "f.group_by_powers_of": Step(
+        "Gather the terms by powers of x",
+        "The terms with x squared go together, and so do the terms with x.",
+        "collecting terms (collect).",
+        'mixed = sdata.formula("a*x**2 + b*x**2 + a*x - x")\nmixed.group_by_powers_of("x")'),
+    "f.turn_into_partial_fractions": Step(
+        "Split into simple fractions",
+        "A fraction with a product at the bottom can be split into a sum of simpler fractions.",
+        "partial fractions (apart).",
+        'parts = sdata.formula("(3*x + 5) / ((x + 1)*(x + 2))")\nparts.turn_into_partial_fractions()'),
+    "f.turn_into_one_fraction": Step(
+        "Put it back over one fraction",
+        "turn_into_one_fraction() adds the fractions up again, over one bottom.",
+        "putting fractions together (together).",
+        "parts.turn_into_one_fraction()"),
+    "f.split_into_top_and_bottom": Step(
+        "The top and the bottom",
+        "This gives the top and the bottom of the fraction as two formulas.",
+        "splitting a fraction (fraction).",
+        "parts.split_into_top_and_bottom()"),
+    "f.find_repeated_parts": Step(
+        "Parts that repeat",
+        "x + 1 comes twice in this formula. The word gives it a short name, so it is worked out only once.",
+        "common subexpression elimination (cse).",
+        'repeats = sdata.formula("(x + 1)**2 + sin(x + 1)")\nrepeats.find_repeated_parts()'),
+    "f.divide_by": Step(
+        "Divide one polynomial by another",
+        "This divides by x - 1 and gives the quotient and the remainder, as in long division.",
+        "polynomial division (div).",
+        'cubic = sdata.formula("x**3 - 2*x + 5")\ncubic.divide_by("x - 1")'),
+    "f.find_common_factor_with": Step(
+        "The greatest common factor",
+        "Both formulas can be divided by x + 1.",
+        "the greatest common divisor of polynomials (gcd).",
+        'full_square = sdata.formula("x**2 + 2*x + 1")\nfull_square.find_common_factor_with("x**2 - 1")'),
+    "f.find_common_multiple_with": Step(
+        "The least common multiple",
+        "The smallest formula that both formulas divide into.",
+        "the least common multiple of polynomials (lcm).",
+        'full_square.find_common_multiple_with("x**2 - 1")'),
+    # ---------------------------------------------------------------- 10.3 Slopes, areas and limits
+    "f.find_slope_formula": Step(
+        "The formula of the slope",
+        "The slope of x cubed minus 3x is 3x squared minus 3, as a new formula.",
+        "differentiating (diff).",
+        'curve = sdata.formula("x**3 - 3*x")\ncurve.find_slope_formula()'),
+    "f.find_area_formula": Step(
+        "The formula of the area",
+        "The area formula goes the other way: its slope is the curve again. You may add any constant to it.",
+        "integrating (integrate).",
+        "curve.find_area_formula()"),
+    "f.find_limit_as": Step(
+        "A limit",
+        "sin(x) / x has no value at 0, but it comes closer and closer to 1 as x goes to 0.",
+        "limits (limit).",
+        'ratio = sdata.formula("sin(x) / x")\nratio.find_limit_as("x", goes_to=0)'),
+    "f.find_taylor_series": Step(
+        "The Taylor series",
+        "Near 0, exp(x) is close to a sum of powers of x. This keeps the powers up to 4.",
+        "the Taylor series (series).",
+        'growth = sdata.formula("exp(x)")\ngrowth.find_taylor_series(around=0, up_to_power=4)'),
+    "f.find_turning_points": Step(
+        "The turning points",
+        "Where the slope is 0, the curve turns: here a highest point at -1 and a lowest point at 1.",
+        "stationary points (stationary_points).",
+        "curve.find_turning_points()"),
+    "f.find_where_undefined": Step(
+        "Where the formula has no value",
+        "1 / (x**2 - 1) divides by 0 at -1 and 1.",
+        "singularities (singularities).",
+        'broken = sdata.formula("1/(x**2 - 1)")\nbroken.find_where_undefined()'),
+    "f.find_area_along_path": Step(
+        "The area along a path",
+        "The formula is added up along a circle, each bit of the path times its length.",
+        "a line integral (integrate along a path).",
+        'bowl = sdata.formula("x**2 + y**2")\nbowl.find_area_along_path(path="x = cos(t), y = sin(t)", between=[0, "2*pi"])'),
+    "f.find_hessian": Step(
+        "The grid of second slopes",
+        "With two letters there are four second slopes. The Hessian puts them in a grid.",
+        "the Hessian (hessian).",
+        'surface = sdata.formula("x**2*y + y**3")\nsurface.find_hessian()'),
+    "f.find_wronskian": Step(
+        "The Wronskian",
+        "The Wronskian of exp(x) and exp(2*x) is never 0, so neither is a multiple of the other.",
+        "the Wronskian (wronskian).",
+        'first = sdata.formula("exp(x)")\nfirst.find_wronskian(["exp(2*x)"])'),
+    # ---------------------------------------------------------------- 10.4 Roots, facts and checks
+    "f.find_roots": Step(
+        "The roots of a polynomial",
+        "The roots are where the polynomial is 0, exactly and as decimals.",
+        "the roots of a polynomial (roots).",
+        'cubic = sdata.formula("x**3 - 2*x**2 - x + 2")\ncubic.find_roots()'),
+    "sdata.check_solution": Step(
+        "Check a solution",
+        "Is y = 3 exp(x) a solution of dy/dx = y? Put in, it leaves 0, so the answer is True.",
+        "checking the solution of a differential equation (checkodesol).",
+        'sdata.check_solution("dy/dx = y", "y = 3*exp(x)")'),
+    "f.find_fact": Step(
+        "A fact of a polynomial",
+        "The discriminant says how many real roots a quadratic has: above 0 means two.",
+        "the discriminant (discriminant).",
+        'quadratic = sdata.formula("x**2 - 3*x + 1")\nquadratic.find_fact("discriminant")'),
+    "f.check_if_always": Step(
+        "Check if a formula is always rising",
+        "x cubed never goes down between -1 and 1, even though it is flat at 0.",
+        "checking where a function rises (is_increasing).",
+        'cube = sdata.formula("x**3")\ncube.check_if_always("rising", between=[-1, 1])'),
+    "f.find_period": Step(
+        "How often it repeats",
+        "sin(2x) repeats every pi.",
+        "the period (periodicity).",
+        'wave = sdata.formula("sin(2*x)")\nwave.find_period()'),
+    "f.find_fourier_series": Step(
+        "The Fourier series",
+        "Between -pi and pi, the straight line x is close to a sum of sine waves. This gives the first three.",
+        "the Fourier series (fourier_series).",
+        'line = sdata.formula("x")\nline.find_fourier_series(between=["-pi", "pi"])'),
+    "f.find_residue_at": Step(
+        "The residue at a point",
+        "The residue is the number in front of 1/x near 0. It is used to find areas in complex maths.",
+        "the residue (residue).",
+        'pole = sdata.formula("exp(x)/x**3")\npole.find_residue_at(0)'),
+    "f.take_transform": Step(
+        "The Laplace transform",
+        "The Laplace transform of exp(-2t) is 1 / (s + 2), the form used for systems in program 16 of SciPy.",
+        "the Laplace transform (laplace_transform).",
+        'decay = sdata.formula("exp(-2*t)")\ndecay.take_transform("laplace")'),
+    # ---------------------------------------------------------------- 10.5 Exact sums, paths and counting
+    "sdata.find_sum_of_series": Step(
+        "The sum of a series",
+        "1 + 1/4 + 1/9 + ... adds up to exactly pi squared over 6.",
+        "exact sums (summation).",
+        'sdata.find_sum_of_series("1/k**2", between=[1, "infinity"])'),
+    "sdata.find_product_of_series": Step(
+        "The product of a series",
+        "1/2 times 2/3 times 3/4 and so on up to n, as a formula of n. make_simpler() then writes it as 1 / (n + 1).",
+        "exact products (product).",
+        'product = sdata.find_product_of_series("k/(k + 1)", between=[1, "n"])\n'
+        'product.make_simpler(by="gamma functions")'),
+    "sdata.find_path_over_time": Step(
+        "A path from how fast it changes",
+        "A population grows fast at first and slows near 1000, the most the place can hold. at_start= gives the "
+        "start and known= the growth rate and the limit.",
+        "reading the equation (sympify); the path is worked out step by step by SciPy (solve_ivp).",
+        'growth = sdata.find_path_over_time("dN/dt = r * N * (1 - N / K)", at_start={"N": 10}, between=[0, 50],\n'
+        '                                   known={"r": 0.3, "K": 1000}, time_step=0.5)\ngrowth.show_last_rows(3)'),
+    "sdata.list_ways_to_choose": Step(
+        "List the ways to choose",
+        "Every way to choose 2 of 4 people for a team, when the order does not matter.",
+        "listing subsets (subsets).",
+        'teams = sdata.list_ways_to_choose(2, out_of=["Ana", "Ben", "Chen", "Dina"])\nteams.show()'),
+    "sdata.list_ways_to_order": Step(
+        "List the ways in order",
+        "Every way to give a first and a second prize to 2 of 3 people.",
+        "listing ordered choices (variations).",
+        'prizes = sdata.list_ways_to_order(2, out_of=["Ana", "Ben", "Chen"])\nprizes.show()'),
+    # ---------------------------------------------------------------- 10.6 Exact fractions and whole numbers
+    "nums.show_as_fraction": Step(
+        "Show numbers as fractions",
+        "0.25 is 1/4 and 0.125 is 1/8. The numbers themselves do not change.",
+        "turning decimals into exact fractions (nsimplify).",
+        "shares = sdata.number_list([0.25, 0.5, 0.125])\nshares.show_as_fraction()"),
+    "nums.check_if_prime": Step(
+        "Check which numbers are prime",
+        "A prime can be divided only by 1 and itself. 561 looks prime but is 3 times 11 times 17.",
+        "testing for primes (isprime).",
+        "numbers = sdata.number_list([2, 9, 11, 561])\nnumbers.check_if_prime()"),
+    "nums.find_prime_factors": Step(
+        "The prime factors",
+        "360 is 2 times 2 times 2, times 3 times 3, times 5.",
+        "factoring whole numbers (factorint).",
+        "whole = sdata.number_list([12, 35, 360])\nwhole.find_prime_factors()"),
+    "nums.find_prime_factors show=": Step(
+        "Each prime once",
+        'show="different primes" lists each prime once, without how many times it divides the number.',
+        "the different prime factors (primefactors).",
+        'whole.find_prime_factors(show="different primes")'),
+    "nums.find_number_fact": Step(
+        "A fact of whole numbers",
+        "The divisors of 28 add up to 28 without the number itself, so 28 is a perfect number.",
+        "number theory (divisors).",
+        'perfect = sdata.number_list([12, 28])\nperfect.find_number_fact("divisors")'),
+    # ---------------------------------------------------------------- 10.7 Exact grids
+    "grid.check_if_grid_is": Step(
+        "Check what kind of grid it is",
+        "A symmetric grid is the same when its rows become its columns.",
+        "checking a matrix for symmetry.",
+        "grid = sdata.number_grid([[2, 1], [1, 2]])\ngrid.check_if_grid_is(\"symmetric\")"),
+    "grid.find_staircase_form": Step(
+        "The staircase form",
+        "Row steps leave zeros below the first number of each row, like a staircase.",
+        "the row echelon form (echelon_form).",
+        "wide = sdata.number_grid([[1, 2, 3], [4, 5, 6]])\nwide.find_staircase_form()"),
+    "grid.find_permanent": Step(
+        "The permanent",
+        "The permanent is the determinant with every sign a plus: 1 times 4 plus 2 times 3.",
+        "the permanent (per).",
+        "square = sdata.number_grid([[1, 2], [3, 4]])\nsquare.find_permanent()"),
+    "grid.make_columns_orthogonal": Step(
+        "Columns at right angles",
+        "Gram-Schmidt takes from each column the part along the columns before it, so the columns end up at right "
+        "angles.",
+        "Gram-Schmidt (GramSchmidt).",
+        "columns = sdata.number_grid([[1, 1], [1, 0]])\ncolumns.make_columns_orthogonal()"),
+    "grid.find_fact": Step(
+        "A fact of a grid",
+        "The adjugate is the grid that, times the first grid, gives the determinant on the diagonal.",
+        "the adjugate (adjugate).",
+        'grid.find_fact("adjugate")'),
 }
 
 
@@ -4556,4 +5042,86 @@ PROGRAMS = {
         _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
         "You can estimate values between the labels of a block, smooth it and give it a new size, turn chances into "
         "log-odds and back, and count the ways to choose and to order."),
+    "statsmodels/01_explaining_one_column_others": ProgramText(
+        "It explains one column by others with a model, adds the values the model expects, checks the model, finds "
+        "the rows that pull it, and compares two models.",
+        _read("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        "You can explain a column by others, add the predicted values, check the model, see the rows that pull it "
+        "most, and compare a smaller model with a bigger one."),
+    "statsmodels/02_pairs_groups_spreads_percents": ProgramText(
+        "It compares every pair of groups, the spreads of groups and a percent with a number, fits a distribution "
+        "to a column, and finds likely values for readings below a limit.",
+        _read("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        "You can compare every pair of groups, compare spreads, compare a percent with a number, fit a distribution "
+        "to a column, and find likely values for readings below a detection limit."),
+    "statsmodels/03_risks_rates_agreement_many": ProgramText(
+        "It compares risks, finds rates, checks a test against the truth and two raters against each other, adjusts "
+        "p-values for many tests, and checks the order of values.",
+        _read("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                        "infections."),
+        "You can compare risks from a table or from counts, find a rate, check a test against the truth, measure "
+        "how two raters agree, adjust p-values for many tests, and check whether values come in a random order."),
+    "statsmodels/04_survival_long_until_something": ProgramText(
+        "It follows patients until they die or the study ends: survival curves, survival at chosen times, the "
+        "comparison of groups, also within age groups, and the columns that go with a higher risk.",
+        _read("trial", "made-up patients on a new medicine or usual care, the days each was followed, and whether "
+                       "they died."),
+        "You can find survival curves and the survival at chosen times, compare groups, also within other groups, "
+        "and find which columns go with a higher risk."),
+    "statsmodels/05_time_series_trend_season": ProgramText(
+        "It splits a series into trend and season, finds how much it is like itself months back, and forecasts the "
+        "next year.",
+        _read("visitors", "the visitors of two made-up museums in each month for 12 years."),
+        "You can split a column into trend, season and the rest, find the autocorrelation of a column or a list, and "
+        "forecast the next values with an interval."),
+    "statsmodels/06_principal_components_many_you": ProgramText(
+        "It turns many columns into a few principal components, and plans a study: how many it needs and what "
+        "chance it has.",
+        _read("meadow", "30 made-up plots in two fields, with the count of 10 kinds of plants in each plot."),
+        "You can add principal components and see what each holds, find how many a study needs, and find its "
+        "chance of finding a difference."),
+    "sympy/01_formula_its_parts": ProgramText(
+        "It makes a formula, finds its value, puts in other formulas, shows it as decimals, LaTeX, a tree and code, "
+        "and takes steps back and forward.",
+        None,
+        "You can make a formula, find its value, put in a number or a formula, show a number to many digits, write "
+        "a formula as LaTeX or code, list the terms of a sequence, find the degree, see the tree, hand it to SymPy, "
+        "and undo and redo a step."),
+    "sympy/02_making_formula_simpler": ProgramText(
+        "It makes formulas simpler, multiplies out and factors them, gathers terms, splits and joins fractions, and "
+        "divides polynomials.",
+        None,
+        "You can make a formula simpler, write it as a sum or a product, gather it by powers, split it into simple "
+        "fractions and put it back, find repeated parts, divide polynomials, and find their common factor and "
+        "multiple."),
+    "sympy/03_slopes_areas_limits": ProgramText(
+        "It finds the formulas of slopes and areas, limits, Taylor series, turning points and the places where a "
+        "formula has no value.",
+        None,
+        "You can find the slope and the area as formulas, a limit, a Taylor series, the turning points, where a "
+        "formula is undefined, the area along a path, the Hessian and the Wronskian."),
+    "sympy/04_roots_facts_checks": ProgramText(
+        "It finds exact roots, checks a solution, finds facts of a polynomial, checks where a formula rises, and "
+        "finds periods, Fourier series, residues and transforms.",
+        None,
+        "You can find the roots of a polynomial, check a solution, find a fact such as the discriminant, check if a "
+        "formula always rises, and find its period, Fourier series, residue and Laplace transform."),
+    "sympy/05_exact_sums_paths_counting": ProgramText(
+        "It adds up and multiplies series exactly, finds a path from how fast it changes, and lists the ways to "
+        "choose and to order.",
+        None,
+        "You can find the exact sum and product of a series, the path of a value over time, and list every way to "
+        "choose and to order."),
+    "sympy/06_exact_fractions_whole_numbers": ProgramText(
+        "It shows numbers as exact fractions, checks for primes, finds prime factors and other facts of whole "
+        "numbers.",
+        None,
+        "You can show numbers as fractions, check which are prime, find their prime factors, with or without how "
+        "many times each divides, and find facts such as the divisors."),
+    "sympy/07_exact_grids": ProgramText(
+        "It checks the kind of a grid, finds its staircase form, its permanent and its adjugate, and makes its "
+        "columns orthogonal.",
+        None,
+        "You can check what kind a grid is, find its staircase form and its permanent, make its columns orthogonal, "
+        "and find a fact such as the adjugate."),
 }

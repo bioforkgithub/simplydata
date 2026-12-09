@@ -1,0 +1,3 @@
+"crp" in table order: 113 runs above and below the median (1.90) among 191 values, more runs than a random order usually gives: values tend to flip from one side of the median to the other.
+If the order were truly random, a number of runs this far from the usual or further would turn up in about 2 of 100 studies like this one (p = 0.017).
+Test: runs test (z = 2.39), as R randtests::runs.test(): values equal to the median left out, no continuity correction. statsmodels runstest_1samp(x, cutoff="median") counts them as below the median and corrects below 50 values, so its numbers can differ. 9 values were equal to the median and left out, as R does.

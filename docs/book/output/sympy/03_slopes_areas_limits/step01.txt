@@ -1,0 +1,2 @@
+The formula x**3 - 3*x, with the letter x.
+The slope of x**3 - 3*x as x changes: 3*x**2 - 3   (the derivative; SymPy diff)

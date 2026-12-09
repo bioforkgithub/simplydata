@@ -1,0 +1,5 @@
+The staircase form of the 2 x 3 grid (a staircase), as exact fractions (SymPy echelon_form):
+  [1, 2, 3]
+  [0, -3, -6]
+Pivot columns (where each step starts, counting from 0): 0, 1; the rank is 2.
+The answer is a new grid of these as decimals.
