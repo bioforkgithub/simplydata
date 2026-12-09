@@ -250,6 +250,30 @@ def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[
     return prints, printed, [[str(folder / p) for p in pics] for pics in pictures]
 
 
+def run_program_alone(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[int]], list[str], list[list[str]]]:
+    """run_program in a Python process of its own, started as a script, the way a reader runs the program (python
+    programs/<folder>/<file>.py). So what a program prints never depends on what ran before it in the same process:
+    the rebuild runs many programs one after another, the drift test runs each after other tests (R's session, the
+    R packages attached, pandas' view of an interactive session, which decides how wide tables are wrapped)."""
+    answer = _work_folder() / f"{chapter.folder}__{program.file}.json"
+    answer.unlink(missing_ok=True)
+    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--run-one", f"{chapter.folder}/{program.file}",
+                    str(answer)], check=True)
+    prints, printed, pictures = json.loads(answer.read_text(encoding="utf-8"))
+    answer.unlink()
+    return [set(lines) for lines in prints], printed, pictures
+
+
+def _run_one(argv: list[str]) -> None:
+    """--run-one <folder>/<file> <answer.json>: run one program here and write what run_program gives back."""
+    i = argv.index("--run-one")
+    folder, _, file = argv[i + 1].partition("/")
+    chapter = plan.chapter(folder)
+    program = next(p for p in chapter.programs if p.file == file)
+    prints, printed, pictures = run_program(chapter, program)
+    Path(argv[i + 2]).write_text(json.dumps([[sorted(s) for s in prints], printed, pictures]), encoding="utf-8")
+
+
 def _output_name(chapter: plan.Chapter, program: plan.Program, n: int) -> str:
     return f"output/{chapter.folder}/{program.file}/step{n:02d}.txt"
 
@@ -263,7 +287,7 @@ def build_program(chapter: plan.Chapter, program: plan.Program, review_folder: P
     """Run one program, write it to programs/ as a .py file and a notebook (and its review copy), keep its outputs
     and pictures for the book. Gives back the program's text and its notebook. keep=False only gives them back (the
     drift test)."""
-    prints, printed, pictures = run_program(chapter, program)
+    prints, printed, pictures = run_program_alone(chapter, program)
     text = program_text(chapter, program, prints)
     notebook = notebook_text(chapter, program, prints, printed)
     if not keep:
@@ -487,6 +511,9 @@ def _review_folder(argv: list[str]) -> Path | None:
 
 
 def main(argv: list[str]) -> None:
+    if "--run-one" in argv:
+        _run_one(argv)
+        return
     review = _review_folder(argv)
     if "--only-run" in argv:
         i = argv.index("--only-run") + 1
