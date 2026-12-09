@@ -1,0 +1,2 @@
+Impulse response over 200 times up to 10: the biggest output is 0.2571 at time 0.5528; at the last time it is 2.072e-05.
+Method: SciPy signal.impulse, as R control::impulse(sys, t).

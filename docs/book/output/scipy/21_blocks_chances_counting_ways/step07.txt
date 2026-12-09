@@ -1,0 +1,1 @@
+120 ways to choose 3 out of 10 (order does not matter). SciPy special.comb(10, 3, exact=True)

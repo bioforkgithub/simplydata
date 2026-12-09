@@ -1,0 +1,6 @@
+Straight lines of "forest" against "year" for each "country" (each slope with its 95 % CI and p-value in the table):
+  Applia (13 rows): forest = -0.574 * year + 1209; slope 95 % CI -0.672 to -0.477, p < 0.0001; R squared = 0.94.
+  Bananaland (13 rows): forest = -0.216 * year + 466; slope 95 % CI -0.299 to -0.132, p = 0.0001; R squared = 0.75.
+  Cherria (13 rows): forest = -0.819 * year + 1713; slope 95 % CI -0.893 to -0.744, p < 0.0001; R squared = 0.98.
+  Dateland (13 rows): forest = -0.0519 * year + 124; slope 95 % CI -0.142 to 0.0384, p = 0.232; R squared = 0.13.
+Method: least squares in each group, as R lm(forest ~ year) on each group. A link does not show that one thing causes the other.

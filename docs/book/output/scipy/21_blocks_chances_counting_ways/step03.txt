@@ -1,0 +1,2 @@
+Smoothed with the average of 3 neighbours along east and north; the first and last 1 along each have no full window, so they are empty. SciPy ndimage.uniform_filter(block, size=3, mode="reflect", axes=(0, 1))
+77.33333333333333

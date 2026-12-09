@@ -1,0 +1,8 @@
+Fourier transform of 1000 readings (time step 0.005 (200 readings per unit of time)): 501 frequencies from 0 to 100; the biggest size (after frequency 0) is at 5.
+Method: SciPy fft.rfft, as R Mod(fft(x)) and Arg(fft(x)).
+   frequency        size       phase   real part  imaginary part
+0        0.0  259.569400    0.000000  259.569400        0.000000
+1        0.2   78.777239   87.393314    3.582755       78.695726
+2        0.4   35.005109  103.798074   -8.348747       33.994942
+3        0.6   24.043038  109.004551   -7.829453       22.732517
+4        0.8   15.848004   84.378560    1.552396       15.771788

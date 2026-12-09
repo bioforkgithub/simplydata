@@ -1,0 +1,10 @@
+Smoothed with the average of 3 neighbours along row and column; the first and last 1 along each have no full window, so they are empty. SciPy ndimage.uniform_filter(block, size=3, mode="reflect", axes=(0, 1))
+[[        nan,         nan,         nan,         nan,         nan,
+          nan,         nan,         nan,         nan,         nan,
+          nan,         nan,         nan,         nan,         nan],
+ [        nan, -3.55555556, -2.11111111,  0.        ,  3.        ,
+   7.66666667, 13.66666667, 20.33333333, 25.44444444, 27.        ,
+  23.88888889, 17.22222222,  9.33333333,  2.55555556,         nan],
+ [        nan, -2.11111111,  0.        ,  3.11111111,  8.        ,
+  15.88888889, 26.77777778, 39.        , 48.77777778, 51.88888889,
+  46.55555556, 34.77777778, 21.        ,  9.33333333,         nan]]

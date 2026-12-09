@@ -1,0 +1,2 @@
+0 zeros.
+Method: SciPy (signal.lti / dlti zeros), as R control::pole / zero and damp(sys).

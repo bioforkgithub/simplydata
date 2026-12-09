@@ -1,0 +1,5 @@
+The 2 x 2 grid broken down by the Cholesky decomposition (SciPy linalg.cholesky): grid = U turned (Ut) times U.
+  U: an upper triangle with positive numbers on the diagonal
+Each part is in the dict this gives back, for example parts["U"].
+[[2.        , 1.        ],
+ [0.        , 1.41421356]]

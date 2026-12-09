@@ -1,0 +1,3 @@
+The null space has 1 direction: each column of the new grid is sent to 0 (SciPy linalg.null_space).
+[[-0.89442719],
+ [ 0.4472136 ]]

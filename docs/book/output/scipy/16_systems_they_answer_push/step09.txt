@@ -1,0 +1,4 @@
+In steps of 0.1 (zero order hold): output / input = (0.00466347*z + 0.00436231) / (z**2 - 1.7736*z + 0.818731).
+Method: SciPy signal.cont2discrete(method="zoh"), as R control::c2d(sys, 0.1).
+2 poles: 0.8868 +/- 0.1798i.
+Method: SciPy (signal.lti / dlti poles), as R control::pole / zero and damp(sys).

@@ -1,0 +1,6 @@
+Curves of degree 2 for each "country" (each value with its 95 % CI in the table):
+  Applia (13 rows): population = 26121 - 26.5 * year + 0.00671 * year**2; R squared = 1.00, adjusted 1.00.
+  Bananaland (13 rows): population = 18947 - 19.2 * year + 0.00488 * year**2; R squared = 0.99, adjusted 0.99.
+  Cherria (13 rows): population = 34511 - 34.7 * year + 0.00872 * year**2; R squared = 1.00, adjusted 1.00.
+  Dateland (13 rows): population = -4533 + 4.36 * year - 0.00104 * year**2; R squared = 0.95, adjusted 0.94.
+Method: least squares on powers of year, as R lm(population ~ poly(year, 2, raw = TRUE)).

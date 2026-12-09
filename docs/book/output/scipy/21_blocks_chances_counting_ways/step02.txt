@@ -1,0 +1,2 @@
+15 easts x 15 norths from the column height. pandas reindex on every combination, then NumPy reshape.
+Values at east 6.5, north 7.5 by linear interpolation between the labels. SciPy interpolate.interpn(method="linear") (as xarray interp)

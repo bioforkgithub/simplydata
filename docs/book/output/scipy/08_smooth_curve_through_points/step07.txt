@@ -1,0 +1,2 @@
+The slope of the curve: a spline of degree 2 (SciPy BSpline.derivative, as splder).
+The curve at x = 2011: slope of y = 0.374371.

@@ -1,0 +1,2 @@
+Step response: the output settles at 0.2, peaks at 0.2416 at time 1.558 (overshoot 20.8 %), rise time 0.7035 (10 % to 90 %), settling time 3.769 (within 2 %).
+Method: SciPy signal.step, as R control::step(sys, t); rise time, settling time and overshoot from python-control step_info(y, T, yfinal) on that response.

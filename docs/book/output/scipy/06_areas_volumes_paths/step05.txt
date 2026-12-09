@@ -1,0 +1,10 @@
+d2y/dx2 = -y: from x = 0 to 1.5, with y = 0 at the first end; y = 1 at the last end; 101 places in the table.
+The second-order equation was solved as two first-order ones, with the slope dy/dx as a second changing value (it is in the table too).
+Method: SciPy integrate.solve_bvp (4th-order collocation with control of the residual, Kierzenka and Shampine 2001), tolerance 1e-08, as MATLAB bvp4c and R bvpSolve::bvpcol().
+Search: collocation; it settled (converged) after 2 steps on 201 points (largest residual 2.4e-09), and the equations were worked out 25 times.
+       x         y     dy/dx
+0  0.000  0.000000  1.002511
+1  0.015  0.015037  1.002399
+2  0.030  0.030071  1.002060
+3  0.045  0.045098  1.001496
+4  0.060  0.060115  1.000707

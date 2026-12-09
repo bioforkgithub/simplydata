@@ -1,0 +1,4 @@
+Found 8 peaks in "signal" at least 2 high; the highest is 3.48 at time 3.885.
+Method: local tops (SciPy signal.find_peaks, with peak_prominences and peak_widths), as R pracma::findpeaks(x, minpeakheight = 2).
+Method: SciPy signal.vectorstrength (the length and angle of the average point on the circle of phases).
+Phase locking of 8 events to a cycle of 0.2: strength 0.9716 (1 = always at the same phase), gathered at phase 117.9 degrees.

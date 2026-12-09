@@ -1,0 +1,2 @@
+15 easts x 15 norths -> 29 easts x 29 norths by linear filling in (SciPy ndimage.zoom, order 1); number labels are filled in by straight lines, so they stay with their numbers.
+29 easts x 29 norths (NumPy shape (29, 29)).

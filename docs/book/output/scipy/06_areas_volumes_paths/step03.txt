@@ -1,0 +1,2 @@
+The area so far under 5 readings (time step 60 (0.0166667 readings per unit of time)), by the trapezoid rule (SciPy integrate.cumulative_trapezoid). The whole area is 750.
+[  0., 180., 420., 630., 750.]

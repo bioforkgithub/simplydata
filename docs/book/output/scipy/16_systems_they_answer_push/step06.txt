@@ -1,0 +1,2 @@
+2 poles: -1 +/- 2i.
+Method: SciPy (signal.lti / dlti poles), as R control::pole / zero and damp(sys).

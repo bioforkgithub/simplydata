@@ -1,0 +1,3 @@
+Which input of "a * x**2 + b" matters most over these ranges (total index, first order in brackets): b 0.77 (0.77 on its own), x 0.17 (0.13 on its own), a 0.10 (0.05 on its own).
+b matters most: about 77 % of the spread of the formula's values comes from it, with what it does together with the others.
+Method: Sobol' indices (SciPy stats.sobol_indices, Saltelli et al. 2010), each name varied evenly over its range on a Sobol' sample of 1024 points (seed 1; the same seed gives the same indices). Small negative indices are noise of the sample: read them as 0.

@@ -1,0 +1,3 @@
+8 weights of a symmetric hann window (SciPy get_window).
+[0.        , 0.1882551 , 0.61126047, 0.95048443, 0.95048443, 0.61126047,
+ 0.1882551 , 0.        ]

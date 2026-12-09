@@ -1,0 +1,2 @@
+New size by straight lines between neighbouring cells (SciPy ndimage.zoom, order 1): 15 rows x 15 columns -> 30 rows x 30 columns.
+(30, 30)

@@ -1,0 +1,2 @@
+The best pairing (smallest total): 0 with 1 (1); 1 with 0 (2); 2 with 2 (2). Total 5.
+Method: the linear assignment problem, solved exactly (SciPy optimize.linear_sum_assignment, shortest augmenting path), as R lpSolve::lp.assign(costs).

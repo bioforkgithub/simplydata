@@ -1,0 +1,5 @@
+The 3 points and weights of Gauss's rule for the legendre polynomial: from -1 to 1, the area under 1 * f is about the total of weight * f(point). SciPy: special.roots_legendre(3)
+      point    weight
+0 -0.774597  0.555556
+1  0.000000  0.888889
+2  0.774597  0.555556

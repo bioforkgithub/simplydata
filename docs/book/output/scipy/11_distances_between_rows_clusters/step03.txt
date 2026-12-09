@@ -1,0 +1,8 @@
+Kept 2 of 30 rows where plot is one of "NG1", "NG2". The table was changed (table.undo() takes it back).
+Bray-Curtis distances from 30 rows to the 2 rows of the other table, in clover, daisy, buttercup, dandelion, nettle, thistle, moss, fern, orchid and yarrow (SciPy spatial.distance.cdist, metric="braycurtis").
+  plot       NG1       NG2
+0  NG1  0.000000  0.336493
+1  NG2  0.336493  0.000000
+2  NG3  0.280576  0.400000
+3  NG4  0.342657  0.500000
+4  NG5  0.295455  0.291139

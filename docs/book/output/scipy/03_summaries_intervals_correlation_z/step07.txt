@@ -1,0 +1,2 @@
+18 numbers turned into z-scores: how many standard deviations each lies above (or, below 0, under) the average (SciPy zscore(ddof=1), as R scale()).
+[-0.10930377,  0.62849665,  1.1203636 ,  0.68998002, -0.97007092]

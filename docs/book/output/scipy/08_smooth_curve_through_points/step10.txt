@@ -1,0 +1,7 @@
+A spline of degree 3 with 19 knots and 15 coefficients (SciPy BSpline t, c, k).
+     knot  coefficient
+0  2000.0    12.000000
+1  2000.0    12.189688
+2  2000.0    12.569065
+3  2000.0    13.323741
+4  2002.0    14.535971

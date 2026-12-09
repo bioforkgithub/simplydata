@@ -1,0 +1,2 @@
+Drew 5 random numbers from the normal, average 64.9074, standard deviation 14.8876 distribution (with_seed=1; R: rnorm(5, mean = 64.90740741, sd = 14.88756443), whose numbers differ).
+[70.05231433, 77.13930046, 69.82681067, 45.50657015, 78.38595121]

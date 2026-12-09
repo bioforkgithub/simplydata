@@ -1,0 +1,4 @@
+Moved the poles to -3, -2 with the gains 3, 1: output / input = 1 / (s**2 + 5*s + 6).
+Method: SciPy signal.place_poles on the state-space form (signal.tf2ss), then signal.ss2tf; the new system's steady gain changes too (check it with find_steady_gain()).
+2 poles: -3, -2.
+Method: SciPy (signal.lti / dlti poles), as R control::pole / zero and damp(sys).

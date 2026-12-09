@@ -1,0 +1,1 @@
+The middle 95 % of the distribution lies between 138 and 162 (normal, average 150, standard deviation 6; R: c(qnorm(0.025, mean = 150, sd = 6), qnorm(0.025, mean = 150, sd = 6, lower.tail = FALSE))).

@@ -1,0 +1,1 @@
+{'average': 150.0, 'standard_deviation': 6.0}

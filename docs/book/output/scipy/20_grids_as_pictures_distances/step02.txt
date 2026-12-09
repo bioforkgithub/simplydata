@@ -1,0 +1,10 @@
+Straight-line (Euclidean) distance from each cell to the nearest cell that is above 0 (183 of 225 cells); the farthest is 3.60555 away. SciPy ndimage.distance_transform_edt(~targets)
+[[3.60555128, 2.82842712, 2.23606798, 1.41421356, 1.        , 0.        ,
+  0.        , 0.        , 0.        , 0.        , 0.        , 0.        ,
+  1.        , 1.        , 1.41421356],
+ [2.82842712, 2.23606798, 1.41421356, 1.        , 0.        , 0.        ,
+  0.        , 0.        , 0.        , 0.        , 0.        , 0.        ,
+  0.        , 0.        , 1.        ],
+ [2.23606798, 1.41421356, 1.        , 0.        , 0.        , 0.        ,
+  0.        , 0.        , 0.        , 0.        , 0.        , 0.        ,
+  0.        , 0.        , 1.        ]]

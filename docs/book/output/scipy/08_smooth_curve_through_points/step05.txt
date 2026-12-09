@@ -1,0 +1,1 @@
+The area under the curve for x from 2000 to 2010: 139.128 (SciPy BSpline.integrate, exact for the spline).

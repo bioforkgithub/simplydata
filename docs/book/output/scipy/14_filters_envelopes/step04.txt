@@ -1,0 +1,3 @@
+Kept the frequencies above 10 in 1000 readings (0.005 apart): Butterworth filter, steepness 4, run forwards and backwards so nothing moves in time (steepness 8 in effect).
+Method: SciPy, as R signal::filtfilt(signal::butter(4, 0.1, type = "high"), x) in the middle (SciPy's ends: odd reflection and a steady start, as MATLAB).
+[ 0.00883546,  0.69709881, -0.0534435 ]

@@ -1,0 +1,2 @@
+The error function of every number: erf(x). SciPy: special.erf(numbers).
+[0.        , 0.52049988, 0.84270079, 0.96610515, 0.99532227]

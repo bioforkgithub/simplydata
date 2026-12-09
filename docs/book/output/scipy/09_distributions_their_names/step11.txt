@@ -1,0 +1,1 @@
+The standard deviation of the distribution is 7.07 (gamma, shape 2, rate 0.2).

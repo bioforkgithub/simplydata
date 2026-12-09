@@ -1,0 +1,6 @@
+The envelope of "signal" in order of "time", from the analytic signal. Added "size".
+Method: SciPy signal.hilbert, as R gsignal::hilbert(x).
+    time  signal  vibration      slow      size
+0  0.000 -0.2379     0.0397 -0.246735  0.954709
+1  0.005  0.6642     0.0836 -0.032899  0.786531
+2  0.010  0.1215     0.0416  0.174943  0.555184

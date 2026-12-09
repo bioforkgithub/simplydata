@@ -1,0 +1,2 @@
+A sine wave of 100 readings (time step 0.01 (100 readings per unit of time)).
+[0.        , 0.30901699, 0.58778525, 0.80901699, 0.95105652]

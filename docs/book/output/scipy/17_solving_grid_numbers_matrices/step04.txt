@@ -1,0 +1,1 @@
+X solves a X + X at = q (SciPy linalg.solve_continuous_lyapunov): a 2 x 2 grid. The size left over (the biggest difference between the two sides) is 0.

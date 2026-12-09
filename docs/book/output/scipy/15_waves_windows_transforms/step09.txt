@@ -1,0 +1,2 @@
+Deconvolved by 3 numbers: 2 numbers left; the remainder's biggest size is 0. (As R pracma::deconv.)
+[1., 2.]

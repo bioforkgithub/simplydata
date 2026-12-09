@@ -1,0 +1,4 @@
+Comparing the counts in 2 rows and 2 columns (2 x 2 table, 120 counted): Cramer's V = 0.169 (unadjusted; 0 means no link, 1 a complete link). Unadjusted, as R effectsize::cramers_v(adjust = FALSE); effectsize's default (adjust = TRUE) corrects it for bias and gives a smaller V.
+If the rows and the columns were truly unrelated, differences this big or bigger would turn up in about 10 of 100 studies like this one (p = 0.096). This does not show that they are unrelated.
+Test: chi-square test of independence with Yates' continuity correction (as R chisq.test() does for 2 x 2 tables) (chi-square = 2.78, df = 1), the usual test for counts.
+Note: the 95 % CI of Cramer's V comes from the R package effectsize, which is not ready here; to add it: pip install "simplydata[r]", install R, then in R install.packages("effectsize").

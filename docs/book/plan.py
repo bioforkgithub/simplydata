@@ -194,9 +194,10 @@ SCIPY = ("SciPy", "simplydata and SciPy",
       "sdata.find_area_points"]),
     ("Areas, volumes and paths", "-",
      ["sdata.find_area_under", "sdata.find_volume_under", "nums.turn_into_running_area",
-      "sdata.find_path_between_ends"]),
+      "nums.turn_into_running_area test_method=", "sdata.find_path_between_ends"]),
     ("Values between known points", "island",
-     ["table.find_values_at", "table.make_map_of"]),
+     ["table.find_values_at", 'table.find_values_at joined_by="smooth triangles"', "table.make_map_of",
+      'table.find_values_at joined_by="rational curve"', 'table.find_values_at joined_by="polynomial"']),
     ("A smooth curve through points, and what it tells you", "growth",
      ["sdata.curve_through_points", "curve.find_value_at",
       "curve.find_slope_at", "curve.find_area_between", "curve.find_zeros", "curve.turn_into_slope_curve",
@@ -217,7 +218,7 @@ SCIPY = ("SciPy", "simplydata and SciPy",
       "table.find_triangles_between_points", "table.find_regions_around_points", "sdata.make_spread_out_points"]),
     ("Peaks, dips and spectra", "sensor",
      ["table.find_each_peak_that", "nums.find_each_peak_that", "table.find_each_dip_that", "nums.find_each_dip_that",
-      "nums.smooth", "nums.remove_trend", "nums.find_spectrum", "draw_spectrum"]),
+      "nums.find_spectrum", "draw_spectrum", "nums.remove_trend", "nums.smooth"]),
     ("Filters and envelopes", "sensor",
      ["sdata.frequency_filter", "table.add_filtered_column", "nums.keep_each_frequency_that",
       "nums.remove_each_frequency_that", "nums.find_envelope", "table.add_envelope_column",
@@ -231,7 +232,8 @@ SCIPY = ("SciPy", "simplydata and SciPy",
       "system.find_frequency_response", "system.find_poles", "system.find_zeros", "system.check_if_stable",
       "system.turn_into_steps", "system.turn_into_table", "system.move_poles_to"]),
     ("Solving with a grid of numbers (matrices, part 1)", "-",
-     ["grid.take_inverse", "grid.solve_for", "sdata.solve_matrix_equation", "grid.find_eigenvalues"]),
+     ["grid.solve_for", "grid.take_inverse", "grid.solve_for with_best_fit=", "sdata.solve_matrix_equation",
+      "grid.find_eigenvalues"]),
     ("Breaking a matrix down, and matrix functions (matrices, part 2)", "-",
      ["grid.break_down", "grid.find_null_space", "grid.find_column_space", "grid.take_matrix_exp", "grid.take_matrix_function",
       "grid.find_best_rotation_to", "grid.find_angles_to"]),
@@ -242,8 +244,8 @@ SCIPY = ("SciPy", "simplydata and SciPy",
      [ "grid.find_distance_to_nearest", "grid.change_size_to", "grid.rotate",
       "grid.move_and_stretch_by", "grid.convolve_with", "grid.find_envelope"]),
     ("Blocks, chances and counting the ways", "island",
-     ["block.find_values_at", "block.smooth", "block.change_size_to", "nums.turn_into_chances",
-      "nums.turn_into_log_odds", "sdata.count_ways_to_choose", "sdata.count_ways_to_order"]),
+     ["block.find_values_at", "block.smooth", "block.change_size_to", "nums.turn_into_log_odds",
+      "nums.turn_into_chances", "sdata.count_ways_to_choose", "sdata.count_ways_to_order"]),
 ])
 
 SYMPY = ("SymPy", "simplydata and SymPy",
@@ -567,7 +569,7 @@ class Chapter(NamedTuple):
 
 
 # The chapters whose programs are written. The others are pending: the plan is in, the steps come later.
-BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray"}
+BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray", "scipy"}
 
 # File names of the programs, by hand where a short name reads better than the title (Q6 of the outline).
 FILE_NAMES = {

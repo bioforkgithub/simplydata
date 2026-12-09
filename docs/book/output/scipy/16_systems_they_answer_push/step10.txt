@@ -1,0 +1,11 @@
+simplydata table: 9 rows, 4 columns
+  matrix  row  column  value
+0      A    0       0   -2.0
+1      A    0       1   -5.0
+2      A    1       0    1.0
+3      A    1       1    0.0
+4      B    0       0    1.0
+5      B    1       0    0.0
+6      C    0       0    0.0
+7      C    0       1    1.0
+8      D    0       0    0.0

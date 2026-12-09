@@ -1,0 +1,3 @@
+Smoothed the numbers with a moving average over 5 readings centred on each one; the first and last 2 readings have no full window, so they are empty.
+Method: as R stats::filter(x, rep(1 / 5, 5), sides = 2).
+[       nan,        nan, 0.45443901, 0.6660366 , 0.62947419]

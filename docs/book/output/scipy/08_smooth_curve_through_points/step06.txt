@@ -1,0 +1,1 @@
+The curve is 20 at x = 2016.99 (SciPy PPoly.solve on the pieces).

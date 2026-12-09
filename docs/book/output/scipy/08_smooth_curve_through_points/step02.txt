@@ -1,0 +1,2 @@
+Kept 13 of 52 rows where country is "Applia". The table was changed (table.undo() takes it back).
+A curve through 13 points, from x = 2000 to 2024: a spline of degree 3 through every point with natural ends (no bend at the first and last point) (SciPy make_interp_spline, as R splinefun(method = "natural")).

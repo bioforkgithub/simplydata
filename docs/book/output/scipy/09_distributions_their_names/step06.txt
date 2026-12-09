@@ -1,0 +1,1 @@
+90 % of the distribution is below 158 (normal, average 150, standard deviation 6; R: qnorm(0.9, mean = 150, sd = 6)).

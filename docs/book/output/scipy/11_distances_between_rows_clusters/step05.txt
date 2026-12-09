@@ -1,0 +1,3 @@
+Cluster tree of 30 rows from 10 columns: Bray-Curtis distances, average linkage. Cophenetic correlation 0.74: how well the heights of the tree keep the distances (1 = exactly).
+simplydata chooses linkage="average" for Bray-Curtis distances (the same as table.add_clusters).
+Note: the rows have very different totals (from 60 to 136); Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the counts into shares first, or use measure="aitchison".

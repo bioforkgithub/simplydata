@@ -98,6 +98,10 @@ CHAPTERS = {
         "xarray gives the directions of a block names and labels, such as time, depth or place. Its one program "
         "chooses by label, averages along a named direction, and reads and saves netCDF files, the usual files of "
         "weather and ocean data."),
+    "scipy": (
+        "SciPy is a toolbox for science. Its 21 programs go from statistical tests and named distributions to "
+        "fitting curves, solving equations, finding areas, filtering signals, systems, matrices and grids as "
+        "pictures. Each program reads a practice table, or makes its own small numbers when the job is pure maths."),
 }
 
 # ------------------------------------------------------------------------------------------------ the steps
@@ -3147,6 +3151,856 @@ STEPS = {
         "reading its numbers: its directions, sizes and labels.",
         "reading the header of a netCDF file (open_dataset).",
         'block.save("island.nc")\nsdata.show_whats_inside("island.nc")'),
+
+    # ---------------------------------------------------------------- 8.1 Comparing averages and shapes
+    "table.compare_averages_of": Step(
+        "Compare the averages of two groups",
+        "Is the average CRP, a blood test for inflammation, really different in ward A and ward B? The answer gives "
+        "both averages, the difference with its interval, and a p-value.",
+        "a t-test for two groups (Welch's t-test, ttest_ind).",
+        'table.compare_averages_of("crp", for_each_group_in="ward")'),
+    "table.compare_before_and_after": Step(
+        "Compare before and after, row by row",
+        "Each patient gave a pain score at the start and again after 8 weeks. This test works on the change in each "
+        "row, so every patient is compared with themselves.",
+        "a paired t-test (ttest_rel).",
+        'table.compare_before_and_after("pain_week_0", "pain_week_8")'),
+    "table.compare_average_to": Step(
+        "Compare an average with a number",
+        "The pain scale goes from 0 to 10. Is the average pain at the start really different from 5, the middle of "
+        "the scale?",
+        "a one-sample t-test (ttest_1samp).",
+        'table.compare_average_to("pain_week_0", 5)'),
+    "table.compare_shape_to": Step(
+        "Check for the bell shape",
+        "Many tests expect values with the bell shape of the normal curve. This checks whether CRP is too far from "
+        "that shape.",
+        "a test of whether values follow the normal curve.",
+        'table.compare_shape_to("crp", "normal")'),
+    "table.compare_shapes_of": Step(
+        "Compare the whole shapes of two groups",
+        "Two groups can have the same average and still differ: one can be spread wide and the other narrow. This "
+        "compares the whole shape of CRP in the two wards.",
+        "a test that compares the whole spread of values of two groups.",
+        'table.compare_shapes_of("crp", for_each_group_in="ward")'),
+    # ---------------------------------------------------------------- 8.2 Comparing counts and rates
+    "table.compare_counts_of": Step(
+        "Compare counts between groups",
+        "Are infections more common in one ward? This counts the yes and no answers in each ward and tests the "
+        "difference.",
+        "a chi-square test on a table of counts (chi2_contingency).",
+        'table.compare_counts_of("infected", for_each_group_in="ward")'),
+    "table.compare_counts_to": Step(
+        "Compare counts with the shares you expect",
+        "Did the patients come in the age groups you expected? Here you expect 40 % under 50 and 30 % in each of the "
+        "two older groups.",
+        "a chi-square goodness-of-fit test (chisquare).",
+        'table.compare_counts_to("age_group", expected={"under 50": 0.4, "50 to 69": 0.3, "70 or over": 0.3})'),
+    "sdata.compare_counts": Step(
+        "Test a table of counts you only have as numbers",
+        "Sometimes you have only the counts, not the rows. Give one list for each row of the count table.",
+        "a chi-square test of independence from counts (chi2_contingency).",
+        "sdata.compare_counts([[20, 40], [30, 30]])"),
+    "table.compare_rates": Step(
+        "Compare rates per day",
+        "Patients stay for different numbers of days, so plain counts of infections are not fair. This compares "
+        "infections per 1000 patient days in the two wards.",
+        "comparing how often events happen per unit of time in two groups.",
+        'table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A")'),
+    # ---------------------------------------------------------------- 8.3 Summaries with intervals, correlation, z-scores
+    "table.find_summary_of": Step(
+        "Several summaries at once",
+        "show= lists the summaries you want. Here you get the average, the standard deviation and the count of the "
+        "marks in each subject.",
+        "working out several summary numbers at once (describe).",
+        'table.find_summary_of("marks", for_each_group_in="subject", show=["average", "standard deviation", "count"])'),
+    "table.find_interval_of": Step(
+        "An interval for any summary",
+        "Each student is in the table three times, once for each subject, so this first keeps only Maths. Then it "
+        "finds a 95 % interval for the median mark of each class.",
+        "a bootstrap confidence interval (bootstrap).",
+        'table.keep_rows_where("subject", is_equal_to="Maths")\n'
+        'table.find_interval_of("marks", "median", for_each_group_in="class")'),
+    "nums.find_interval": Step(
+        "An interval for a list of numbers",
+        "The same works on a list of numbers. Here it is a 90 % interval for the average Maths mark.",
+        "a bootstrap confidence interval (bootstrap).",
+        'marks = table.get_column("marks")\nmarks.find_interval(summary="average", interval=90)'),
+    "table.find_correlation_between": Step(
+        "How strongly two columns go together",
+        "Do students who study more hours get higher Maths marks? An r near 1 means the two rise together, near 0 "
+        "that they are not linked.",
+        "Pearson's correlation with its test (pearsonr).",
+        'table.find_correlation_between("hours", "marks")'),
+    "nums.find_correlation_with": Step(
+        "The same for two lists of numbers",
+        'test_method="spearman" works on the ranks of the numbers, so one very high value counts less.',
+        "Spearman's rank correlation (spearmanr).",
+        'hours = table.get_column("hours")\nhours.find_correlation_with(marks, test_method="spearman")'),
+    "nums.turn_into_z_scores": Step(
+        "Turn numbers into z-scores",
+        "Each mark becomes its distance from the average, counted in standard deviations. A z-score of 2 is far "
+        "above the average.",
+        "z-scores (zscore).",
+        "marks.turn_into_z_scores()\nmarks.show_first_numbers(5)"),
+    # ---------------------------------------------------------------- 8.4 Fitting lines and curves
+    "table.fit_line": Step(
+        "Fit a straight line",
+        "This fits a straight line to the share of forest over the years, one line for each country. The slope says "
+        "how much forest each country gains or loses in a year.",
+        "fitting a straight line by least squares (linregress).",
+        'table.fit_line(x="year", y="forest", for_each_group_in="country")'),
+    "fit_line": Step(
+        "Draw the fitted lines on a chart",
+        "fit_line() after the dots draws the best straight line through the dots of each country.",
+        "fitting a straight line by least squares, for the chart.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="year", y="forest", colour="country")\nchart.fit_line()\n'
+        'chart.save("forest_lines.png")'),
+    "table.fit_curve": Step(
+        "Fit a curve that can bend",
+        "of_degree=2 adds a squared term, so the line can bend once. Here it follows the population of each country.",
+        "fitting a polynomial curve by least squares.",
+        'table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")'),
+    "table.fit_formula": Step(
+        "Fit your own formula",
+        "You can write the formula yourself. Names that are not columns, here a and b, are the values to find: a is "
+        "the population in 2000 and b the growth rate.",
+        "fitting a formula by nonlinear least squares (least_squares).",
+        'table.fit_formula("population = a * exp(b * (year - 2000))", for_each_group_in="country")'),
+    "fit_formula": Step(
+        "Draw the fitted formula on a chart",
+        "fit_formula() after the dots draws the fitted formula as a curve for each country.",
+        "fitting a formula by nonlinear least squares, for the chart.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="year", y="population", colour="country")\n'
+        'chart.fit_formula("population = a * exp(b * (year - 2000))")\nchart.save("population_curves.png")'),
+    "draw_curve": Step(
+        "Draw any formula as a curve",
+        "draw_curve() draws a formula you write, here your own guess of the growth, as a dashed line over the dots.",
+        "working out the formula at many places along x (for a distribution, from its SciPy curve).",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="year", y="population")\n'
+        'chart.draw_curve("y = 12 * exp(0.03 * (x - 2000))", dashed=True)\nchart.save("population_guess.png")'),
+    "table.find_best_power_of": Step(
+        "Find the power that gives a bell shape",
+        "Some tests want values with a bell shape. This finds the power that brings the population closest to it: "
+        "0.5 is the square root and 0 is the log.",
+        "the Box-Cox method (boxcox).",
+        'table.find_best_power_of("population")'),
+    # ---------------------------------------------------------------- 8.5 Finding the lowest point, and solving
+    "sdata.find_where_smallest": Step(
+        "Find where a formula is lowest",
+        "Where is this curve lowest, and how low is it? between= says where to look.",
+        "finding the lowest point of a function (minimize_scalar).",
+        'sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5])'),
+    "sdata.find_where_biggest": Step(
+        "Find the best plan within limits",
+        "A workshop earns 3 for each chair (x) and 2 for each stool (y). rules= gives the limits of wood and time, "
+        "and the word finds the plan that earns most.",
+        "linear programming (linprog).",
+        'sdata.find_where_biggest("3*x + 2*y", rules=["x + y <= 4", "x + 3*y <= 6", "x >= 0", "y >= 0"])'),
+    "sdata.solve": Step(
+        "Solve an equation",
+        "solve() finds the x that makes the two sides equal. Here it looks between 0 and 3.",
+        "finding where a function crosses zero (brentq).",
+        'sdata.solve("x**3 - 2*x = 5", between=[0, 3])'),
+    "sdata.find_zeros_of": Step(
+        "The zeros of a named maths function",
+        "Some maths functions go up and down like waves. This gives the first 3 places where the Bessel function of "
+        "order 0, the shape of a drum skin, is 0.",
+        "the zeros of special functions (jn_zeros).",
+        'sdata.find_zeros_of("bessel J", order=0, how_many=3)'),
+    "sdata.polynomial": Step(
+        "A named polynomial",
+        "Some polynomials have names, because they turn up again and again. This is the Legendre polynomial of "
+        "degree 3.",
+        "the named polynomials (legendre).",
+        'sdata.polynomial("legendre", degree=3)'),
+    "nums.take_function": Step(
+        "A maths function of every number",
+        "take_function() works out a named maths function for each number. The error function is used for chances "
+        "under the bell curve.",
+        "the special maths functions (scipy.special).",
+        'numbers = sdata.number_list(0, to=2, step=0.5)\nvalues = numbers.take_function("error function")\nvalues.show()'),
+    "sdata.find_sensitivity_of": Step(
+        "Which input matters most",
+        "Every name in the formula moves over its range at the same time. The spread of the answer is then shared "
+        "out among the names: the biggest share matters most.",
+        "Sobol' sensitivity indices (sobol_indices).",
+        'sdata.find_sensitivity_of("a * x**2 + b", ranges={"a": [0, 1], "b": [0, 5], "x": [0, 2]})'),
+    "sdata.find_best_pairing": Step(
+        "Pair workers with jobs",
+        "Three workers and three jobs: each number is the cost of one worker doing one job. Each worker gets one job, "
+        "for the smallest total cost.",
+        "the assignment problem (linear_sum_assignment).",
+        "sdata.find_best_pairing([[4, 1, 3], [2, 0, 5], [3, 2, 2]])"),
+    "sdata.find_area_points": Step(
+        "Points and weights for an area",
+        "An area can be worked out from a few chosen points and their weights. These are Gauss's points between -1 "
+        "and 1.",
+        "Gauss's points and weights (roots_legendre).",
+        'points = sdata.find_area_points("legendre", how_many=3)\npoints.show()'),
+    # ---------------------------------------------------------------- 8.6 Areas, volumes and paths
+    "sdata.find_area_under": Step(
+        "The area under a curve",
+        "The area under x squared from 0 to 3 is 9. An end can also be infinity, as in the second line.",
+        "numerical integration (quad).",
+        'sdata.find_area_under("x**2", between=[0, 3])\nsdata.find_area_under("exp(-x**2)", between=[0, "infinity"])'),
+    "sdata.find_volume_under": Step(
+        "The volume under a surface",
+        "With two letters the answer is a volume. between= gives a range for each letter.",
+        "a double integral (dblquad).",
+        'sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]})'),
+    "nums.turn_into_running_area": Step(
+        "The area so far",
+        "A pipe's flow in litres per second, read once a minute. The running area is the water that has passed so "
+        "far, and the last number is the total.",
+        "a running integral with straight lines between readings (cumulative_trapezoid).",
+        "flow = sdata.number_list([2, 4, 4, 3, 1])\nflow.turn_into_running_area(time_step=60)\nflow.show()"),
+    "nums.turn_into_running_area test_method=": Step(
+        "The area so far, with curves between readings",
+        'undo() brings the readings back. test_method="simpson" joins them with curves in place of straight lines, '
+        "so the answer changes a little.",
+        "a running integral with curves between readings (cumulative_simpson).",
+        'flow.undo()\nflow.turn_into_running_area(time_step=60, test_method="simpson")\nflow.show()'),
+    "sdata.find_path_between_ends": Step(
+        "A path with known ends",
+        "The equation says how the slope of y changes along x. at_ends= gives y at the two ends, 0 and 1, and the "
+        "word finds the path between them.",
+        "solving a boundary value problem (solve_bvp).",
+        'path = sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1.5])\n'
+        "path.show_first_rows(5)"),
+    # ---------------------------------------------------------------- 8.7 Values between known points
+    "table.find_values_at": Step(
+        "Estimate values between known points",
+        "The heights are known only at whole-number places. This estimates the height at two places in between by "
+        "joining the known points with straight lines along each direction.",
+        "interpolation on a full grid of points (interpn).",
+        'found = table.find_values_at("height", at={"east": [1.5, 2.5], "north": [3, 4.5]})\nfound.show()'),
+    'table.find_values_at joined_by="smooth triangles"': Step(
+        "Join the points more smoothly",
+        'joined_by="smooth triangles" joins the points with curved pieces in place of straight lines. The answers change '
+        "a little.",
+        "smooth interpolation over triangles (CloughTocher2DInterpolator).",
+        'found = table.find_values_at("height", at={"east": [1.5, 2.5], "north": [3, 4.5]}, joined_by="smooth triangles")\n'
+        "found.show()"),
+    "table.make_map_of": Step(
+        "Make a map of estimated values",
+        "make_map_of() estimates the height at evenly spaced places across the island, ready for a contour chart.",
+        "interpolation on a full grid of points (interpn).",
+        'heights = table.make_map_of("height", across=["east", "north"], steps=30)\nheights.count_rows()'),
+    'table.find_values_at joined_by="rational curve"': Step(
+        "Along one line: a rational curve",
+        "Along one line of the island (north 7) the points can be joined by one curve. A rational curve does not "
+        "swing wildly between the points.",
+        "the Floater-Hormann rational curve (FloaterHormannInterpolator).",
+        'line = table.make_copy()\nline.keep_rows_where("north", is_equal_to=7)\n'
+        'found = line.find_values_at("height", at={"east": [2.5, 6.5]}, joined_by="rational curve")\nfound.show()'),
+    'table.find_values_at joined_by="polynomial"': Step(
+        "Along one line: one polynomial",
+        'joined_by="polynomial" puts one polynomial through all 15 points. With many points it can swing far '
+        "between them, so compare the answers with the last step.",
+        "one polynomial through every point (BarycentricInterpolator).",
+        'found = line.find_values_at("height", at={"east": [2.5, 6.5]}, joined_by="polynomial")\nfound.show()'),
+    # ---------------------------------------------------------------- 8.8 A smooth curve through points
+    "sdata.curve_through_points": Step(
+        "A smooth curve through points",
+        "This keeps one country, Applia, and puts a smooth curve through its population in each year. The curve "
+        "goes through every point.",
+        "a cubic spline (make_interp_spline).",
+        'table.keep_rows_where("country", is_equal_to="Applia")\n'
+        'curve = sdata.curve_through_points(x=table.get_column("year"), y=table.get_column("population"))'),
+    "curve.find_value_at": Step(
+        "The value at any place",
+        "The population is known every other year. The curve gives it in a year between, here 2011.",
+        "working out the spline at a place.",
+        "curve.find_value_at(2011)"),
+    "curve.find_slope_at": Step(
+        "The slope at a place",
+        "The slope says how fast the population grows in 2011, in millions a year.",
+        "the slope of the spline (its derivative).",
+        "curve.find_slope_at(2011)"),
+    "curve.find_area_between": Step(
+        "The area under the curve",
+        "The area under the curve from 2000 to 2010, in millions of people times years.",
+        "the integral of the spline.",
+        "curve.find_area_between(2000, 2010)"),
+    "curve.find_zeros": Step(
+        "Where the curve reaches a value",
+        "where_value_is= finds the years when the population is 20 million.",
+        "where a spline reaches a value (PPoly.solve).",
+        "curve.find_zeros(where_value_is=20)"),
+    "curve.turn_into_slope_curve": Step(
+        "A curve of the slopes",
+        "turn_into_slope_curve() gives a new curve: the slope at each year. Its value in 2011 is the slope of the "
+        "step before.",
+        "the derivative of a spline as a new spline.",
+        "slopes = curve.turn_into_slope_curve()\nslopes.find_value_at(2011)"),
+    "curve.turn_into_area_curve": Step(
+        "A curve of the area so far",
+        "turn_into_area_curve() gives a new curve: the area from the first year. Its value in 2010 is the area found "
+        "before.",
+        "the antiderivative of a spline as a new spline.",
+        "areas = curve.turn_into_area_curve()\nareas.find_value_at(2010)"),
+    "curve.show_pieces": Step(
+        "The pieces of the curve",
+        "A spline is made of small polynomials, one for each gap between points. Here are the first 3 pieces.",
+        "turning a spline into its polynomial pieces (PPoly.from_spline).",
+        "pieces = curve.show_pieces()\npieces.show_first_rows(3)"),
+    "curve.show_knots": Step(
+        "The knots of the curve",
+        "The knots are the places where one piece ends and the next begins. The numbers beside them fix the curve.",
+        "the knots and the numbers of a B-spline.",
+        "knots = curve.show_knots()\nknots.show_first_rows(5)"),
+    "curve.as_scipy": Step(
+        "The SciPy curve itself",
+        "as_scipy() hands you the SciPy object behind the curve, for SciPy's own words outside this book.",
+        "the BSpline object.",
+        "spline = curve.as_scipy()"),
+    # ---------------------------------------------------------------- 8.9 Distributions by their names
+    "sdata.distribution": Step(
+        "Make a distribution",
+        "A distribution describes how values are spread. Here the heights of children are normal, with an average "
+        "of 150 cm and a standard deviation of 6 cm.",
+        "a named distribution (norm).",
+        'heights = sdata.distribution("normal", average=150, standard_deviation=6)'),
+    "dist.show_parameters": Step(
+        "Show the parameters",
+        "The parameters are the numbers that fix the distribution.",
+        "the parameters of a distribution.",
+        "heights.show_parameters()"),
+    "dist.show_summary": Step(
+        "Show a summary",
+        "The summary gives the average, the median, the spread, the shape and the lowest and highest possible "
+        "values.",
+        "the summary numbers of a distribution (stats, entropy).",
+        "heights.show_summary()"),
+    "dist.find_chance_that_value": Step(
+        "The chance of a range of values",
+        "What share of children are taller than 160 cm?",
+        "the area under the curve above a value (sf).",
+        "heights.find_chance_that_value(is_above=160)"),
+    "dist.find_density_at": Step(
+        "The height of the curve",
+        "The density is the height of the curve at a value. It is not a chance: a chance is an area under the curve.",
+        "the density (pdf).",
+        "heights.find_density_at(150)"),
+    "dist.find_percentile": Step(
+        "A percentile",
+        "90 % of children are shorter than this height.",
+        "the percentile (ppf).",
+        "heights.find_percentile(90)"),
+    "dist.find_cut_off": Step(
+        "A cut-off with a chance above it",
+        "Only 2.5 % of children are taller than this cut-off.",
+        "the value with a chance above it (isf).",
+        "heights.find_cut_off(with_chance_above=0.025)"),
+    "dist.find_middle_range": Step(
+        "The middle range",
+        "The middle 95 % of children are between these two heights.",
+        "the central interval (interval).",
+        "heights.find_middle_range(95)"),
+    "dist.find_average": Step(
+        "The average",
+        "Waiting times are often not bell-shaped. This makes a gamma distribution, which leans to the right, and "
+        "finds its average.",
+        "the mean of a distribution (mean).",
+        'waits = sdata.distribution("gamma", shape=2, rate=0.2)\nwaits.find_average()'),
+    "dist.find_median": Step(
+        "The median",
+        "Half of the waits are shorter than the median. It is below the average, because a few long waits pull the "
+        "average up.",
+        "the median of a distribution (median).",
+        "waits.find_median()"),
+    "dist.find_standard_deviation": Step(
+        "The standard deviation",
+        "The standard deviation says how far the waits usually are from the average.",
+        "the standard deviation of a distribution (std).",
+        "waits.find_standard_deviation()"),
+    "dist.find_variance": Step(
+        "The variance",
+        "The variance is the standard deviation squared.",
+        "the variance of a distribution (var).",
+        "waits.find_variance()"),
+    # ---------------------------------------------------------------- 8.10 Fitting a distribution, random numbers
+    "nums.fit_distribution": Step(
+        "Fit a distribution to numbers",
+        "This finds the normal curve that fits the marks best. It gives back a distribution, so you can ask it "
+        "questions.",
+        "fitting a distribution by maximum likelihood (fit).",
+        'marks = table.get_column("marks")\nfitted = marks.fit_distribution("normal")'),
+    "fit_distribution": Step(
+        "Draw the fitted curve over a histogram",
+        "fit_distribution() after a histogram draws the curve that fits best over the bars.",
+        "fitting a distribution by maximum likelihood, for the chart.",
+        'chart = sdata.chart(table)\nchart.draw_histogram(x="marks", show="density")\nchart.fit_distribution("normal")\n'
+        'chart.save("marks_normal.png")'),
+    "draw_qq_dots": Step(
+        "Check the shape with Q-Q dots",
+        "When the values follow the normal curve, the dots lie on the straight line. Dots that bend away at the ends "
+        "mean long or short tails.",
+        "a normal Q-Q plot (probplot).",
+        'chart = sdata.chart(table)\nchart.draw_qq_dots("marks")\nchart.save("marks_qq.png")'),
+    "table.compare_distributions_for": Step(
+        "Which distribution fits best",
+        "This fits several distributions to the marks and puts them in order: the smallest AIC fits best.",
+        "fitting several distributions by maximum likelihood (fit).",
+        'table.compare_distributions_for("marks")'),
+    "dist.make_random_numbers": Step(
+        "Random numbers from a distribution",
+        "Five made-up marks drawn from the fitted curve. with_seed=1 gives the same numbers every time.",
+        "random numbers from a distribution (rvs).",
+        "made_up = fitted.make_random_numbers(how_many=5, with_seed=1)\nmade_up.show()"),
+    "dist.take_function": Step(
+        "The distribution of the best mark",
+        "What is the best mark of 18 students likely to be? The order statistic with rank 18 out of 18 is the "
+        "highest of 18 values.",
+        "the distribution of an order statistic (order_statistic).",
+        'best = fitted.take_function("order statistic", rank=18, out_of=18)\nbest.find_average()'),
+    "sdata.find_parameter_that_gives": Step(
+        "Find the parameter that gives a chance",
+        "Which degrees of freedom put 97.5 % of the t distribution below 2.1? The one parameter you leave out is the "
+        "one found.",
+        "solving for a parameter of a distribution.",
+        'sdata.find_parameter_that_gives("t", chance_below=0.975, at_value=2.1)'),
+    # ---------------------------------------------------------------- 8.11 Distances between rows, and clusters
+    "table.find_distances_between_rows": Step(
+        "How different each plot is from each other plot",
+        "columns= lists the plants to compare the plots on. The Bray-Curtis distance is 0 for plots with the same "
+        "plants and 1 for plots with none in common.",
+        "distances between rows (pdist).",
+        'plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]\n'
+        'distances = table.find_distances_between_rows(columns=plants, names="plot")\ndistances.show_first_rows(3)'),
+    "table.find_distances_to_rows_of": Step(
+        "Distances to the rows of another table",
+        "This keeps two plots in a second table and finds how far every plot is from each of them.",
+        "distances between the rows of two tables (cdist).",
+        'two_plots = table.make_copy()\ntwo_plots.keep_rows_where("plot", is_one_of=["NG1", "NG2"])\n'
+        'to_two = table.find_distances_to_rows_of(two_plots, using=plants, test_method="bray-curtis", names="plot")\n'
+        "to_two.show_first_rows(5)"),
+    "table.add_clusters": Step(
+        "Sort the plots into groups",
+        "add_clusters() puts plots with similar plants in the same group, in a new column called cluster. "
+        'test_method="hierarchical" joins the closest plots step by step.',
+        "hierarchical clustering (linkage, fcluster).",
+        'table.add_clusters(columns=plants, how_many=3, test_method="hierarchical")\ntable.count_each("cluster")'),
+    "draw_cluster_tree": Step(
+        "Draw the cluster tree",
+        "The tree shows which plots join first and at what distance. Plots that join low down are much alike.",
+        "hierarchical clustering and its tree (linkage, dendrogram).",
+        'chart = sdata.chart(table)\nchart.draw_cluster_tree(columns=plants, measure="bray-curtis", names="plot")\n'
+        'chart.save("meadow_tree.png")'),
+    # ---------------------------------------------------------------- 8.12 Places, directions and spread-out points
+    "table.find_nearest_rows_to": Step(
+        "The nearest stations to a place",
+        "Which 3 stations are nearest to a boat at east 4000 and north 1000? The distance is in the units of the "
+        "columns.",
+        "a fast search for the nearest points (KDTree).",
+        'table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)'),
+    "table.find_average_direction_of": Step(
+        "The average direction",
+        "Directions cannot be averaged as plain numbers: the average of 350 and 10 degrees is 0, north. full_turn=360 "
+        "says the values are degrees.",
+        "the circular mean (circmean).",
+        'table.find_average_direction_of("current_direction", full_turn=360)'),
+    "table.find_fence_around": Step(
+        "The shortest fence around the stations",
+        "The fence goes round all the stations by the shortest way. The answer gives its corners in order, its "
+        "length and the area inside.",
+        "the convex hull (ConvexHull).",
+        'table.find_fence_around(x="east", y="north")'),
+    "table.find_triangles_between_points": Step(
+        "Join the stations into triangles",
+        "This joins the stations into triangles with no station inside any triangle. There is one row for each "
+        "triangle.",
+        "Delaunay triangles (Delaunay).",
+        'triangles = table.find_triangles_between_points(x="east", y="north")\ntriangles.count_rows()'),
+    "table.find_regions_around_points": Step(
+        "The region nearest each station",
+        "Each station gets the region of sea that is nearer to it than to any other station.",
+        "Voronoi regions (Voronoi).",
+        'regions = table.find_regions_around_points(x="east", y="north")\nregions.show_first_rows(3)'),
+    "sdata.make_spread_out_points": Step(
+        "Points that spread out evenly",
+        "Random points clump together and leave gaps. Sobol points fill the space evenly, which helps when you plan "
+        "where to sample.",
+        "quasi-random points (qmc.Sobol).",
+        'sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)'),
+    # ---------------------------------------------------------------- 8.13 Peaks, dips and spectra
+    "table.find_each_peak_that": Step(
+        "Find the peaks of a column",
+        "A peak is a reading higher than both neighbours. is_at_least= sets the lowest height that counts, and "
+        "apart= the shortest time between two peaks.",
+        "finding peaks (find_peaks).",
+        'table.find_each_peak_that("signal", sorted_by="time", is_at_least=2, apart=0.05)'),
+    "nums.find_each_peak_that": Step(
+        "Find the peaks of a list of numbers",
+        "The same for a list of numbers. Here apart= counts readings, not seconds.",
+        "finding peaks (find_peaks).",
+        'signal = table.get_column("signal")\nsignal.find_each_peak_that(is_at_least=2, apart=10)'),
+    "table.find_each_dip_that": Step(
+        "Find the dips of a column",
+        "A dip is a peak upside down: a reading lower than both neighbours. is_at_most= sets the highest value that "
+        "counts.",
+        "finding peaks in the values turned upside down (find_peaks).",
+        'table.find_each_dip_that("signal", sorted_by="time", is_at_most=-1.5, apart=0.05)'),
+    "nums.find_each_dip_that": Step(
+        "Find the dips of a list of numbers",
+        "The same for the list of numbers.",
+        "finding peaks in the values turned upside down (find_peaks).",
+        "signal.find_each_dip_that(is_at_most=-1.5, apart=10)"),
+    "nums.find_spectrum": Step(
+        "Which cycles the signal holds",
+        "The spectrum shows how strong each repeating cycle is. The readings are 0.005 seconds apart, so the "
+        "frequencies are in cycles per second.",
+        "the power spectrum (periodogram).",
+        "spectrum = signal.find_spectrum(time_step=0.005)\nspectrum.show_first_rows(5)"),
+    "draw_spectrum": Step(
+        "Draw the spectrum",
+        "The chart shows the power of each frequency, and labels the 3 strongest peaks with their period.",
+        "the power spectrum (periodogram), for the chart.",
+        'chart = sdata.chart(table)\nchart.draw_spectrum("signal", sorted_by="time")\nchart.save("spectrum.png")'),
+    "nums.remove_trend": Step(
+        "Take away the trend",
+        "remove_trend() takes away the best straight line, so only the ups and downs round it are left.",
+        "removing a straight-line trend (detrend).",
+        "signal.remove_trend()\nsignal.show_first_numbers(5)"),
+    "nums.smooth": Step(
+        "Smooth the numbers",
+        "Each reading becomes the average of the 5 readings around it, so the noise shrinks. The first and last 2 "
+        "readings have no full window, so they are empty.",
+        "a moving average (uniform_filter1d).",
+        "signal.smooth(window=5)\nsignal.show_first_numbers(5)"),
+    # ---------------------------------------------------------------- 8.14 Filters and envelopes
+    "sdata.frequency_filter": Step(
+        "Look at a filter before you use it",
+        "This makes a filter that keeps the cycles slower than 10 per second. You can look at it before you use it "
+        "on your readings.",
+        "designing a Butterworth filter (butter).",
+        "sdata.frequency_filter(keep_below=10, time_step=0.005)"),
+    "table.add_filtered_column": Step(
+        "Add a filtered column",
+        "This adds a copy of the signal with only its slow cycles, below 10 per second: a low-pass filter.",
+        "filtering forwards and backwards (butter, sosfiltfilt).",
+        'table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")\n'
+        "table.show_first_rows(3)"),
+    "nums.keep_each_frequency_that": Step(
+        "Keep only the fast cycles",
+        "is_above=10 keeps the cycles faster than 10 per second: a high-pass filter.",
+        "filtering forwards and backwards (butter, sosfiltfilt).",
+        'fast = table.get_column("signal")\nfast.keep_each_frequency_that(is_above=10, time_step=0.005)\n'
+        "fast.show_first_numbers(3)"),
+    "nums.remove_each_frequency_that": Step(
+        "Remove one frequency",
+        "The spectrum of program 13 showed cycles of 5, 20 and 50 per second. is_equal_to=50 removes the cycles "
+        "at 50 per second, like an electric hum, and keeps the rest: a notch filter.",
+        "a notch filter, run forwards and backwards (iirnotch, filtfilt).",
+        'cleaned = table.get_column("signal")\ncleaned.remove_each_frequency_that(is_equal_to=50, time_step=0.005)\n'
+        "cleaned.show_first_numbers(3)"),
+    "nums.find_envelope": Step(
+        "The envelope of the signal",
+        "The envelope says how big the wave is at each moment, so it follows the outline of the ups and downs.",
+        "the Hilbert transform (hilbert).",
+        'signal = table.get_column("signal")\nenvelope = signal.find_envelope()\nenvelope.show_first_numbers(3)'),
+    "table.add_envelope_column": Step(
+        "Add the envelope as a column",
+        "The same as a new column of the table.",
+        "the Hilbert transform (hilbert).",
+        'table.add_envelope_column("size", from_column="signal", sorted_by="time")\ntable.show_first_rows(3)'),
+    "nums.find_coherence_with": Step(
+        "How closely two recordings go together",
+        "The coherence goes from 0 to 1 for each frequency. Near 1, the signal and the vibration move together at "
+        "that frequency.",
+        "the coherence (coherence).",
+        'vibration = table.get_column("vibration")\ncoherence = signal.find_coherence_with(vibration, time_step=0.005)\n'
+        "coherence.show_first_rows(5)"),
+    "nums.find_phase_locking_to": Step(
+        "Do events keep time with a cycle",
+        "Here the events are the times of the peaks of the signal. The answer is near 1 when they come at the same "
+        "point of every cycle of the period.",
+        "the vector strength (vectorstrength).",
+        'peaks = table.find_each_peak_that("signal", sorted_by="time", is_at_least=2)\n'
+        'peak_times = peaks.get_column("time")\npeak_times.find_phase_locking_to(period=0.2)'),
+    # ---------------------------------------------------------------- 8.15 Waves, windows and transforms
+    "sdata.make_wave": Step(
+        "Make a wave",
+        "A sine wave of 5 cycles per second, 100 readings 0.01 seconds apart.",
+        "making a wave (sin, square, chirp).",
+        'wave = sdata.make_wave("sine", frequency=5, time_step=0.01, how_many=100)\nwave.show_first_numbers(5)'),
+    "sdata.make_window_shape": Step(
+        "The weights of a window",
+        "A window is high in the middle and low at the ends. It is used to soften the ends of a piece of a recording.",
+        "window weights (get_window).",
+        'weights = sdata.make_window_shape("hann", how_many=8)\nweights.show()'),
+    "nums.take_fourier_transform": Step(
+        "The signal as a sum of waves",
+        "The Fourier transform gives the size and the phase of each frequency in the signal.",
+        "the fast Fourier transform (rfft).",
+        'signal = table.get_column("signal")\nwaves = signal.take_fourier_transform(time_step=0.005)\n'
+        "waves.show_first_rows(5)"),
+    "sdata.find_inverse_fourier_transform": Step(
+        "From the waves back to the readings",
+        "The inverse transform adds the waves up again. The first readings are back, the same as in the table.",
+        "the inverse fast Fourier transform (irfft).",
+        "back = sdata.find_inverse_fourier_transform(waves)\nback.show_first_numbers(3)"),
+    "nums.take_cosine_transform": Step(
+        "The cosine transform",
+        "The cosine transform writes the numbers as a sum of cosine waves. Rounding to 3 decimals hides tiny "
+        "leftovers of the sums, such as 0.0000000000000005.",
+        "the discrete cosine transform (dct).",
+        "wave.take_cosine_transform()\nwave.round_to(with_decimals=3)\nwave.show_first_numbers(5)"),
+    "grid.take_fourier_transform": Step(
+        "The Fourier transform of a grid",
+        "A grid can be a sum of waves across its rows and its columns, as a picture. This small grid has a bump in "
+        "the middle.",
+        "the two-way fast Fourier transform (rfft2).",
+        "grid = sdata.number_grid([[1, 2, 1], [2, 4, 2], [1, 2, 1]])\ngrid_waves = grid.take_fourier_transform()\n"
+        "grid_waves.show()"),
+    "grid.take_cosine_transform": Step(
+        "The cosine transform of a grid",
+        "The same with cosine waves, both ways, rounded to 3 decimals.",
+        "the two-way discrete cosine transform (dctn).",
+        "grid.take_cosine_transform()\ngrid.round_to(with_decimals=3)\ngrid.show_first_rows()"),
+    "nums.deconvolve_by": Step(
+        "Undo a convolution",
+        "1, 4, 7, 6 is what you get when 1, 2 is convolved with 1, 2, 3. Deconvolving by 1, 2, 3 gives 1, 2 back.",
+        "deconvolution (deconvolve).",
+        "mixed = sdata.number_list([1, 4, 7, 6])\nmixed.deconvolve_by([1, 2, 3])\nmixed.show()"),
+    "nums.change_time_step": Step(
+        "Change the time between readings",
+        "This keeps a reading every 0.02 seconds in place of every 0.005 seconds, with a filter first.",
+        "resampling (resample).",
+        "fewer = signal.change_time_step(to=0.02, time_step=0.005)\nfewer.count()"),
+    # ---------------------------------------------------------------- 8.16 Systems: how they answer a push
+    "sdata.system": Step(
+        "Make a system",
+        "A system turns an input into an output, as a car spring turns a bump into a bounce. Its formula is written "
+        "in s.",
+        "a linear system (lti).",
+        'spring = sdata.system("1 / (s**2 + 2*s + 5)")'),
+    "system.find_step_response": Step(
+        "The answer to a step",
+        "The input jumps from 0 to 1 and stays there. The output rises, swings a little and settles.",
+        "the step response (step).",
+        "spring.find_step_response(until=10)"),
+    "system.find_impulse_response": Step(
+        "The answer to a kick",
+        "A short kick at time 0: the output jumps, swings and dies away.",
+        "the impulse response (impulse).",
+        "spring.find_impulse_response(until=10)"),
+    "system.find_response_to": Step(
+        "The answer to any input",
+        "Here the input is a square wave that switches on and off. The output follows it with a delay.",
+        "simulating a system (lsim).",
+        'push = sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400)\n'
+        "answer = spring.find_response_to(push)\nanswer.show_last_rows(3)"),
+    "system.find_frequency_response": Step(
+        "How much of each frequency gets through",
+        "The gain says how much of each frequency passes, and the phase how much it is delayed.",
+        "the frequency response (bode).",
+        "bode = spring.find_frequency_response(between=[0.1, 100])\nbode.show_first_rows(3)"),
+    "system.find_poles": Step(
+        "The poles",
+        "The poles are where the bottom of the formula is 0. They set how the system moves.",
+        "the poles of a system (lti poles).",
+        "spring.find_poles()"),
+    "system.find_zeros": Step(
+        "The zeros",
+        "The zeros are where the top of the formula is 0. This formula has 1 on top, so it has none.",
+        "the zeros of a system (lti zeros).",
+        "spring.find_zeros()"),
+    "system.check_if_stable": Step(
+        "Check if the system settles",
+        "A system is stable when every pole has a negative real part, so the output settles.",
+        "checking the poles.",
+        "spring.check_if_stable()"),
+    "system.turn_into_steps": Step(
+        "The system in steps of time",
+        "A computer reads and acts in steps. This writes the same system in steps of 0.1 seconds, and its poles change with it.",
+        "turning a system into discrete time (cont2discrete).",
+        "in_steps = spring.turn_into_steps(time_step=0.1)\nin_steps.find_poles()"),
+    "system.turn_into_table": Step(
+        "The system as a table",
+        'form="state space" gives the matrices of the system, one number in each row.',
+        "the state-space form (tf2ss).",
+        'spring.turn_into_table(form="state space")'),
+    "system.move_poles_to": Step(
+        "Move the poles",
+        "Feedback can move the poles. Poles at -2 and -3 make a system that settles fast and does not swing.",
+        "pole placement (place_poles).",
+        "faster = spring.move_poles_to([-2, -3])\nfaster.find_poles()"),
+    # ---------------------------------------------------------------- 8.17 Solving with a grid of numbers
+    "grid.solve_for": Step(
+        "Solve equations written as a grid",
+        "Two apples and a pear cost 5, and an apple and three pears cost 10. solve_for() finds the price of each: "
+        "the grid holds the left sides and the list the right sides.",
+        "solving linear equations (solve).",
+        "prices = sdata.number_grid([[2, 1], [1, 3]])\nprices.solve_for([5, 10])"),
+    "grid.take_inverse": Step(
+        "The inverse of a grid",
+        "The inverse is the grid that multiplies this one to give 1s on the diagonal and 0s elsewhere.",
+        "the matrix inverse (inv).",
+        "inverse = prices.make_copy()\ninverse.take_inverse()\ninverse.show_first_rows()"),
+    "grid.solve_for with_best_fit=": Step(
+        "More equations than unknowns",
+        "Three equations with two unknowns usually have no exact answer. with_best_fit=True gives the answer that "
+        "comes closest.",
+        "least squares (lstsq).",
+        "tall = sdata.number_grid([[1, 1], [1, 2], [1, 3]])\ntall.solve_for([1, 2, 2], with_best_fit=True)"),
+    "sdata.solve_matrix_equation": Step(
+        "Solve a matrix equation",
+        "Some equations have a whole grid as the unknown. This solves a Lyapunov equation, used to check that a "
+        "system settles.",
+        "the Lyapunov equation (solve_continuous_lyapunov).",
+        'sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])'),
+    "grid.find_eigenvalues": Step(
+        "The eigenvalues",
+        "The eigenvalues say how much the grid stretches its special directions.",
+        "eigenvalues (eigvals).",
+        "prices.find_eigenvalues()"),
+    # ---------------------------------------------------------------- 8.18 Breaking a matrix down, matrix functions
+    "grid.break_down": Step(
+        "Break a grid down",
+        'test_method="cholesky" writes the grid as a triangle grid times itself turned over.',
+        "the Cholesky decomposition (cholesky).",
+        'grid = sdata.number_grid([[4, 2], [2, 3]])\nparts = grid.break_down(test_method="cholesky")\n'
+        'parts["U"].show_first_rows()'),
+    "grid.find_null_space": Step(
+        "The directions that become zero",
+        "The second row of this grid is twice the first. So one direction is turned into zeros, and this finds it.",
+        "the null space (null_space).",
+        "flat = sdata.number_grid([[1, 2], [2, 4]])\nto_zero = flat.find_null_space()\nto_zero.show_first_rows()"),
+    "grid.find_column_space": Step(
+        "The directions the columns reach",
+        "The columns of the same grid reach only one direction, and this finds it.",
+        "the column space (orth).",
+        "reached = flat.find_column_space()\nreached.show_first_rows()"),
+    "grid.take_matrix_exp": Step(
+        "The matrix exponential",
+        "The grid holds the rates of moving between two states each day. Its matrix exponential gives the chances "
+        "of being in each state after one day.",
+        "the matrix exponential (expm).",
+        "rates = sdata.number_grid([[-0.2, 0.2], [0.1, -0.1]])\nrates.take_matrix_exp()\nrates.show_first_rows()"),
+    "grid.take_matrix_function": Step(
+        "The square root of a grid",
+        "The matrix square root, multiplied by itself as a matrix, gives the grid back.",
+        "the matrix square root (sqrtm).",
+        'root = grid.make_copy()\nroot.take_matrix_function("square root")\nroot.show_first_rows()'),
+    "grid.find_best_rotation_to": Step(
+        "The best rotation from one grid to another",
+        "Three points, and the same points turned a quarter turn and moved a little. This finds the rotation "
+        "that lines them up best.",
+        "the orthogonal Procrustes problem (orthogonal_procrustes).",
+        "points = sdata.number_grid([[1, 0], [0, 1], [1, 1]])\nturned = sdata.number_grid([[0, 1], [-1, 0], [-1, 1.2]])\n"
+        "rotation = points.find_best_rotation_to(turned)\nrotation.show_first_rows()"),
+    "grid.find_angles_to": Step(
+        "The angles between two grids",
+        "Each grid here has one column: one direction in space. The angle between the two directions is 45 "
+        "degrees.",
+        "the principal angles (subspace_angles).",
+        "one_way = sdata.number_grid([[1], [0], [0]])\nother_way = sdata.number_grid([[1], [1], [0]])\n"
+        "one_way.find_angles_to(other_way)"),
+    # ---------------------------------------------------------------- 8.19 Grids as pictures: smoothing, edges, patches
+    "grid.smooth": Step(
+        "Smooth the picture",
+        "This makes a grid of the heights, 15 by 15. Then each height becomes the average of the 3 by 3 cells round "
+        "it, as when a picture is blurred.",
+        "a moving average over the grid (uniform_filter).",
+        'grid = table.get_column("height").make_number_grid(columns=15)\nsmooth = grid.make_copy()\n'
+        "smooth.smooth(window=3)\nsmooth.show_first_rows(3)"),
+    "grid.find_edges": Step(
+        "Find the edges",
+        "Each cell becomes the size of the change round it: big at the coast and on steep slopes, 0 where it is "
+        "flat.",
+        "the Sobel edge filter (sobel).",
+        "edges = grid.find_edges()\nedges.show_first_rows(3)"),
+    "grid.find_each_patch_that": Step(
+        "Find patches of high ground",
+        "A patch is a group of touching cells that meet a condition. Here each patch is a hill above 100 metres.",
+        "labelling touching cells (label).",
+        "hills = grid.find_each_patch_that(is_above=100)\nhills.show()"),
+    "grid.split_touching_patches": Step(
+        "Split the land round starting points",
+        "This word needs whole numbers from 0, so 6 is added to every height first. Then water rising from each "
+        "starting point fills the low ground, and the border lies where two floods meet.",
+        "the watershed (watershed_ift).",
+        'levels = table.get_column("height")\nlevels.add(6)\nground = levels.make_number_grid(columns=15)\n'
+        "patches = ground.split_touching_patches(starting_points=[[2, 2], [12, 12]])\npatches.show_first_rows(3)"),
+    "grid.change_patch_shapes": Step(
+        "Grow the land by one cell",
+        "is_above=0 says the patches are land. grow makes each patch one cell bigger, and the grid becomes yes or no.",
+        "binary dilation (binary_dilation).",
+        'land = grid.make_copy()\nland.change_patch_shapes("grow", by=1, is_above=0)\nland.show_first_rows(3)'),
+    # ---------------------------------------------------------------- 8.20 Grids as pictures: distances, resizing, moving
+    "grid.find_distance_to_nearest": Step(
+        "The distance to the nearest land",
+        "This makes a grid of the heights. Then each cell gets its distance to the nearest land cell, counted in "
+        "cells: 0 on land.",
+        "the distance transform (distance_transform_edt).",
+        'grid = table.get_column("height").make_number_grid(columns=15)\n'
+        "distances = grid.find_distance_to_nearest(is_above=0)\ndistances.show_first_rows(3)"),
+    "grid.change_size_to": Step(
+        "Make the picture bigger",
+        "The grid becomes 30 by 30, and the new cells are filled in from their neighbours.",
+        "zooming a grid (zoom).",
+        "bigger = grid.make_copy()\nbigger.change_size_to(rows=30, columns=30)\nbigger.find_shape()"),
+    "grid.rotate": Step(
+        "Turn the picture",
+        "This turns the picture 15 degrees round its centre. Cells that come from outside the old grid are empty.",
+        "rotating a grid (rotate).",
+        "turned = grid.make_copy()\nturned.rotate(by_degrees=15)\nturned.show_first_rows(3)"),
+    "grid.move_and_stretch_by": Step(
+        "Move the picture",
+        "shift= moves the picture: each cell takes the number from 2 columns further on.",
+        "an affine transform (affine_transform).",
+        "moved = grid.make_copy()\nmoved.move_and_stretch_by(shift=[0, 2])\nmoved.show_first_rows(3)"),
+    "grid.convolve_with": Step(
+        "Filter the picture with weights",
+        'A small grid of weights slides over the picture. keep="same" keeps the picture the same size.',
+        "two-way convolution (convolve2d).",
+        'blurred = grid.make_copy()\nblurred.convolve_with([[0, 1, 0], [1, 4, 1], [0, 1, 0]], keep="same")\n'
+        "blurred.show_first_rows(3)"),
+    "grid.find_envelope": Step(
+        "The envelope of a picture",
+        "The envelope follows the outline of the waves and ripples in a picture.",
+        "the two-way Hilbert transform (hilbert2).",
+        "outline = grid.find_envelope()\noutline.show_first_rows(3)"),
+    # ---------------------------------------------------------------- 8.21 Blocks, chances and counting the ways
+    "block.find_values_at": Step(
+        "Values between the labels of a block",
+        "This makes a block of the heights with the directions east and north. Then it estimates the height at a "
+        "place between the labels.",
+        "interpolation on a grid of labels (interpn).",
+        'block = sdata.number_block(table, directions_named=["east", "north"], values="height")\n'
+        "block.find_values_at(east=6.5, north=7.5)"),
+    "block.smooth": Step(
+        "Smooth a block",
+        "over= names the directions to smooth along. Each number becomes the average of the 3 by 3 numbers round it.",
+        "a moving average over the block (uniform_filter).",
+        'smooth = block.make_copy()\nsmooth.smooth(over=["east", "north"], window=3)\nsmooth.get_number_at(east=7, north=7)'),
+    "block.change_size_to": Step(
+        "Give a block a new size",
+        "Each direction gets 29 places in place of 15, and the new numbers are filled in between.",
+        "zooming a block (zoom).",
+        "finer = block.make_copy()\nfiner.change_size_to(east=29, north=29)\nfiner.find_shape()"),
+    "nums.turn_into_log_odds": Step(
+        "Turn chances into log-odds",
+        "A chance of 0.5 has log-odds 0. Chances above 0.5 have log-odds above 0.",
+        "the logit (logit).",
+        "chances = sdata.number_list([0.1, 0.5, 0.8])\nchances.turn_into_log_odds()\nchances.show()"),
+    "nums.turn_into_chances": Step(
+        "Turn log-odds back into chances",
+        "turn_into_chances() takes the log-odds back to chances from 0 to 1.",
+        "the logistic function (expit).",
+        "chances.turn_into_chances()\nchances.show()"),
+    "sdata.count_ways_to_choose": Step(
+        "Count the ways to choose",
+        "How many ways are there to choose 3 hill tops out of 10 for weather stations? The order does not matter.",
+        "counting combinations (comb).",
+        "sdata.count_ways_to_choose(3, out_of=10)"),
+    "sdata.count_ways_to_order": Step(
+        "Count the ways in order",
+        "Now the order matters: the first station, the second and the third.",
+        "counting permutations (perm).",
+        "sdata.count_ways_to_order(3, out_of=10)"),
 }
 
 
@@ -3573,4 +4427,133 @@ PROGRAMS = {
         "You can find the names of the directions, give a direction labels and get them back, keep and remove parts "
         "by label, get the number nearest a place, average along a direction, take away the usual value of each "
         "month, and see what a netCDF file holds."),
+    "scipy/01_comparing_averages_shapes": ProgramText(
+        "It compares the averages of two groups, before and after, an average with a number, and the shape of the "
+        "values with the bell shape and between groups.",
+        _read("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                        "infections."),
+        "You can test whether two groups differ in their averages, whether values changed from before to after, "
+        "whether an average differs from a number, whether values have the bell shape, and whether two groups "
+        "differ in their whole shape."),
+    "scipy/02_comparing_counts_rates": ProgramText(
+        "It compares counts between groups, counts with the shares you expect, a table of counts you only have as "
+        "numbers, and rates of events per unit of time.",
+        _read("clinic", "200 made-up patients in two hospital wards, with their blood tests, pain scores and "
+                        "infections."),
+        "You can test counts between groups, counts against the shares you expect, a table of counts on its own, "
+        "and rates per unit of time."),
+    "scipy/03_summaries_intervals_correlation_z": ProgramText(
+        "It finds several summaries at once, an interval for any summary, how strongly two columns go together, "
+        "and z-scores.",
+        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        "You can find several summaries at once, an interval for a summary of a column or a list, the correlation "
+        "of two columns or two lists, and the z-score of each number."),
+    "scipy/04_fitting_lines_curves": ProgramText(
+        "It fits straight lines, bending curves and your own formulas to the points, draws them on charts, and finds "
+        "the power that gives a bell shape.",
+        _read("growth", "the population and the share of forest in four made-up countries over 25 years."),
+        "You can fit a straight line, a curve or your own formula, draw them over the dots, draw any formula as a "
+        "curve, and find the best power of a column."),
+    "scipy/05_finding_lowest_point_solving": ProgramText(
+        "It finds where a formula is lowest or highest, solves equations, works with named maths functions and "
+        "polynomials, finds which input matters most, and pairs workers with jobs.",
+        None,
+        "You can find the lowest and the highest point of a formula, solve an equation, find the zeros of a named "
+        "function, write a named polynomial, take a maths function of numbers, find which input matters most, pair "
+        "rows with columns, and find the points and weights for an area."),
+    "scipy/06_areas_volumes_paths": ProgramText(
+        "It finds the area under a curve, the volume under a surface, the area so far of readings, and a path with "
+        "known ends.",
+        None,
+        "You can find an area and a volume, turn readings into the area so far with straight lines or curves "
+        "between them, and find a path between two known ends."),
+    "scipy/07_values_between_known_points": ProgramText(
+        "It estimates values between known points, in two directions and along one line, and makes a map of "
+        "estimated values.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can estimate values between known points with flat or smooth triangles, make a map of them, and along "
+        "one line join the points with a rational curve or one polynomial."),
+    "scipy/08_smooth_curve_through_points": ProgramText(
+        "It puts a smooth curve through points and asks it for values, slopes, areas and zeros, turns it into new "
+        "curves, and shows how it is made.",
+        _read("growth", "the population and the share of forest in four made-up countries over 25 years."),
+        "You can put a smooth curve through points, find its value, slope, area and zeros, turn it into a slope "
+        "curve or an area curve, show its pieces and knots, and hand it to SciPy."),
+    "scipy/09_distributions_their_names": ProgramText(
+        "It makes distributions by their names and asks them for chances, percentiles, cut-offs, ranges and "
+        "summaries.",
+        None,
+        "You can make a distribution, show its parameters and summary, find chances, densities, percentiles, "
+        "cut-offs and middle ranges, and its average, median, standard deviation and variance."),
+    "scipy/10_fitting_distribution_random_numbers": ProgramText(
+        "It fits a distribution to numbers, draws and checks the fit, finds the best distribution, makes random "
+        "numbers, and finds a parameter from a chance.",
+        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        "You can fit a distribution, draw it over a histogram, check the shape with Q-Q dots, compare "
+        "distributions, make random numbers, find the distribution of the best value, and find a parameter that "
+        "gives a chance."),
+    "scipy/11_distances_between_rows_clusters": ProgramText(
+        "It finds how different the rows are from each other, sorts them into groups and draws the cluster tree.",
+        _read("meadow", "30 made-up plots in two fields, with the count of 10 kinds of plants in each plot."),
+        "You can find the distances between rows and to the rows of another table, sort rows into clusters, and "
+        "draw the cluster tree."),
+    "scipy/12_places_directions_spread_out": ProgramText(
+        "It finds the nearest places, the average direction, the fence round the points, triangles and regions "
+        "between them, and points that spread out evenly.",
+        _read("stations", "60 made-up sampling stations at sea, with their place, depth, current direction and the "
+                          "zinc in the mud."),
+        "You can find the nearest rows to a place, the average of directions, the fence around points, the "
+        "triangles and the regions between points, and make points that spread out evenly."),
+    "scipy/13_peaks_dips_spectra": ProgramText(
+        "It finds the peaks and dips of a signal, which cycles it holds, and smooths it and takes away its trend.",
+        _read("sensor", "a made-up signal and vibration, read every 0.005 seconds for 5 seconds."),
+        "You can find peaks and dips in a column or a list, find and draw the spectrum, smooth numbers and take "
+        "away their trend."),
+    "scipy/14_filters_envelopes": ProgramText(
+        "It filters a signal to keep or remove some cycles, finds its envelope, and checks how closely two "
+        "recordings or events go together.",
+        _read("sensor", "a made-up signal and vibration, read every 0.005 seconds for 5 seconds."),
+        "You can look at a filter, add a filtered column, keep or remove cycles, find the envelope of a list or a "
+        "column, find the coherence of two recordings, and check whether events keep time with a cycle."),
+    "scipy/15_waves_windows_transforms": ProgramText(
+        "It makes waves and windows, turns numbers and grids into sums of waves and back, undoes a convolution, and "
+        "changes the time between readings.",
+        _read("sensor", "a made-up signal and vibration, read every 0.005 seconds for 5 seconds."),
+        "You can make a wave and a window, take the Fourier and cosine transforms of a list or a grid and go back, "
+        "undo a convolution, and change the time between readings."),
+    "scipy/16_systems_they_answer_push": ProgramText(
+        "It makes a system and finds how it answers a step, a kick, any input and each frequency, looks at its "
+        "poles and zeros, and changes it.",
+        None,
+        "You can make a system, find its step, impulse and frequency responses and its answer to any input, find "
+        "its poles and zeros, check if it settles, write it in steps or as a table, and move its poles."),
+    "scipy/17_solving_grid_numbers_matrices": ProgramText(
+        "It solves equations written as a grid, takes the inverse, finds the best answer when there are more "
+        "equations than unknowns, solves a matrix equation and finds eigenvalues.",
+        None,
+        "You can solve equations written as a grid, exactly or with the best fit, take the inverse, solve a matrix "
+        "equation, and find the eigenvalues."),
+    "scipy/18_breaking_matrix_down_matrix": ProgramText(
+        "It breaks a grid down into parts, finds the directions it turns into zeros and the directions it reaches, "
+        "takes matrix functions, and lines up two grids.",
+        None,
+        "You can break a grid down, find its null space and column space, take the matrix exponential and other "
+        "matrix functions, and find the best rotation and the angles between two grids."),
+    "scipy/19_grids_as_pictures_smoothing": ProgramText(
+        "It treats a grid as a picture: it smooths it, finds its edges, finds and splits patches, and grows them.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can smooth a grid as a picture, find its edges, find patches that meet a condition, split the picture "
+        "round starting points, and change the shape of patches."),
+    "scipy/20_grids_as_pictures_distances": ProgramText(
+        "It finds distances in a picture, resizes, turns and moves it, filters it with weights, and finds its "
+        "envelope.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can find the distance to the nearest cell that meets a condition, change the size of a grid, turn and "
+        "move it, convolve it with weights, and find its envelope."),
+    "scipy/21_blocks_chances_counting_ways": ProgramText(
+        "It estimates and smooths values in a block, gives it a new size, turns chances into log-odds and back, and "
+        "counts the ways to choose and to order.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can estimate values between the labels of a block, smooth it and give it a new size, turn chances into "
+        "log-odds and back, and count the ways to choose and to order."),
 }

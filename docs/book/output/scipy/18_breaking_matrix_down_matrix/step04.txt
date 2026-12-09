@@ -1,0 +1,3 @@
+The matrix exponential of the 2 x 2 grid (SciPy linalg.expm; not e to the power of each number, which is take_exp).
+[[0.82721215, 0.17278785],
+ [0.08639393, 0.91360607]]

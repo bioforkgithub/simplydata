@@ -1,0 +1,4 @@
+The cosine transform of the 3 x 3 grid over rows and columns (SciPy fft.dctn, type 2, orthonormal).
+[[ 5.333,  0.   , -1.886],
+ [ 0.   ,  0.   ,  0.   ],
+ [-1.886,  0.   ,  0.667]]

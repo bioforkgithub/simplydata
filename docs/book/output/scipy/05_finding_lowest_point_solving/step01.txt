@@ -1,0 +1,3 @@
+The smallest value of x**2 - 4*x + 1 between 0 and 5 is -3, at x = 2.
+Method: Brent's method on the range, as R optimize().
+Search: Brent's method on the range; it settled (converged) after 6 steps, and the formula was worked out 256 times.

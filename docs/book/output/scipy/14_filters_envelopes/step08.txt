@@ -1,0 +1,8 @@
+Coherence of two recordings of 1000 readings (time step 0.005 (200 readings per unit of time)): at each frequency, 0 = unrelated, 1 = always moving together. The highest after frequency 0 is 0.999, at frequency 5.40541.
+Method: Welch's method, SciPy signal.coherence (Hann window, segments of 222 readings, half overlapping).
+   frequency  coherence
+0   0.000000   0.327229
+1   0.900901   0.586423
+2   1.801802   0.878131
+3   2.702703   0.772110
+4   3.603604   0.954581

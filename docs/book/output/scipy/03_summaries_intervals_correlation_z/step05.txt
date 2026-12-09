@@ -1,0 +1,2 @@
+The correlation between "hours" and "marks" is r = 0.88 (Pearson, 18 rows): very strong, going up; values from 0.702 to 0.955 fit the data (95 % CI).
+If there were truly no link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).

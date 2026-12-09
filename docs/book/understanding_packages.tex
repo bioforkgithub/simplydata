@@ -261,7 +261,7 @@ This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seabo
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy) and Chapter 7 (simplydata and xarray). The other chapters come next, in this order: 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
+The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray) and Chapter 8 (simplydata and SciPy). The other chapters come next, in this order: 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
 
 \tableofcontents
 
@@ -6048,5 +6048,1624 @@ sdata.show_whats_inside("island.nc")
 \printedoutput{output/xarray/01_blocks_named_directions/step10.txt}
 
 \begin{learnedbox}You can find the names of the directions, give a direction labels and get them back, keep and remove parts by label, get the number nearest a place, average along a direction, take away the usual value of each month, and see what a netCDF file holds.\end{learnedbox}
+
+\setcounter{chapter}{7}
+
+\chapter{simplydata and SciPy}\label{chapter:scipy}
+
+\begin{goodtoknow}What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like the normal curve), ways to fit lines and curves, to solve equations, to find areas, to filter signals and to work with grids as matrices or as pictures.\end{goodtoknow}
+
+SciPy is a toolbox for science. Its 21 programs go from statistical tests and named distributions to fitting curves, solving equations, finding areas, filtering signals, systems, matrices and grids as pictures. Each program reads a practice table, or makes its own small numbers when the job is pure maths.
+
+\section{Comparing averages and shapes}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 21: \code{programs/scipy/01\_\allowbreak{}comparing\_\allowbreak{}averages\_\allowbreak{}shapes.\allowbreak{}py}}\par\medskip
+
+It compares the averages of two groups, before and after, an average with a number, and the shape of the values with the bell shape and between groups.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/01_comparing_averages_shapes/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Compare the averages of two groups}\par\nopagebreak
+Is the average CRP, a blood test for inflammation, really different in ward A and ward B? The answer gives both averages, the difference with its interval, and a p-value.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a t-test for two groups (Welch's t-test, \code{ttest\_\allowbreak{}ind}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_averages_of("crp", for_each_group_in="ward")
+\end{lstlisting}
+\printedoutput{output/scipy/01_comparing_averages_shapes/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare before and after, row by row}\par\nopagebreak
+Each patient gave a pain score at the start and again after 8 weeks. This test works on the change in each row, so every patient is compared with themselves.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a paired t-test (\code{ttest\_\allowbreak{}rel}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_before_and_after("pain_week_0", "pain_week_8")
+\end{lstlisting}
+\printedoutput{output/scipy/01_comparing_averages_shapes/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Compare an average with a number}\par\nopagebreak
+The pain scale goes from 0 to 10. Is the average pain at the start really different from 5, the middle of the scale?
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a one-sample t-test (\code{ttest\_\allowbreak{}1samp}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_average_to("pain_week_0", 5)
+\end{lstlisting}
+\printedoutput{output/scipy/01_comparing_averages_shapes/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Check for the bell shape}\par\nopagebreak
+Many tests expect values with the bell shape of the normal curve. This checks whether CRP is too far from that shape.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a test of whether values follow the normal curve.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_shape_to("crp", "normal")
+\end{lstlisting}
+\printedoutput{output/scipy/01_comparing_averages_shapes/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Compare the whole shapes of two groups}\par\nopagebreak
+Two groups can have the same average and still differ: one can be spread wide and the other narrow. This compares the whole shape of CRP in the two wards.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a test that compares the whole spread of values of two groups.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_shapes_of("crp", for_each_group_in="ward")
+\end{lstlisting}
+\printedoutput{output/scipy/01_comparing_averages_shapes/step06.txt}
+
+\begin{learnedbox}You can test whether two groups differ in their averages, whether values changed from before to after, whether an average differs from a number, whether values have the bell shape, and whether two groups differ in their whole shape.\end{learnedbox}
+
+\section{Comparing counts and rates}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 21: \code{programs/scipy/02\_\allowbreak{}comparing\_\allowbreak{}counts\_\allowbreak{}rates.\allowbreak{}py}}\par\medskip
+
+It compares counts between groups, counts with the shares you expect, a table of counts you only have as numbers, and rates of events per unit of time.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/02_comparing_counts_rates/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Compare counts between groups}\par\nopagebreak
+Are infections more common in one ward? This counts the yes and no answers in each ward and tests the difference.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a chi-square test on a table of counts (\code{chi2\_\allowbreak{}contingency}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_counts_of("infected", for_each_group_in="ward")
+\end{lstlisting}
+\printedoutput{output/scipy/02_comparing_counts_rates/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare counts with the shares you expect}\par\nopagebreak
+Did the patients come in the age groups you expected? Here you expect 40 \% under 50 and 30 \% in each of the two older groups.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a chi-square goodness-of-fit test (chisquare).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_counts_to("age_group", expected={"under 50": 0.4, "50 to 69": 0.3, "70 or over": 0.3})
+\end{lstlisting}
+\printedoutput{output/scipy/02_comparing_counts_rates/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Test a table of counts you only have as numbers}\par\nopagebreak
+Sometimes you have only the counts, not the rows. Give one list for each row of the count table.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a chi-square test of independence from counts (\code{chi2\_\allowbreak{}contingency}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.compare_counts([[20, 40], [30, 30]])
+\end{lstlisting}
+\printedoutput{output/scipy/02_comparing_counts_rates/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Compare rates per day}\par\nopagebreak
+Patients stay for different numbers of days, so plain counts of infections are not fair. This compares infections per 1000 patient days in the two wards.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: comparing how often events happen per unit of time in two groups.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A")
+\end{lstlisting}
+\printedoutput{output/scipy/02_comparing_counts_rates/step05.txt}
+
+\begin{learnedbox}You can test counts between groups, counts against the shares you expect, a table of counts on its own, and rates per unit of time.\end{learnedbox}
+
+\section{Summaries with intervals, correlation and z-scores}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 21: \code{programs/scipy/03\_\allowbreak{}summaries\_\allowbreak{}intervals\_\allowbreak{}correlation\_\allowbreak{}z.\allowbreak{}py}}\par\medskip
+
+It finds several summaries at once, an interval for any summary, how strongly two columns go together, and z-scores.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Several summaries at once}\par\nopagebreak
+\code{show=} lists the summaries you want. Here you get the average, the standard deviation and the count of the marks in each subject.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: working out several summary numbers at once (describe).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_summary_of("marks", for_each_group_in="subject", show=["average", "standard deviation", "count"])
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: An interval for any summary}\par\nopagebreak
+Each student is in the table three times, once for each subject, so this first keeps only Maths. Then it finds a 95 \% interval for the median mark of each class.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a bootstrap confidence interval (bootstrap).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.find_interval_of("marks", "median", for_each_group_in="class")
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: An interval for a list of numbers}\par\nopagebreak
+The same works on a list of numbers. Here it is a 90 \% interval for the average Maths mark.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a bootstrap confidence interval (bootstrap).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks = table.get_column("marks")
+marks.find_interval(summary="average", interval=90)
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: How strongly two columns go together}\par\nopagebreak
+Do students who study more hours get higher Maths marks? An r near 1 means the two rise together, near 0 that they are not linked.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: Pearson's correlation with its test (pearsonr).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_correlation_between("hours", "marks")
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The same for two lists of numbers}\par\nopagebreak
+\code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}} works on the ranks of the numbers, so one very high value counts less.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: Spearman's rank correlation (spearmanr).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hours = table.get_column("hours")
+hours.find_correlation_with(marks, test_method="spearman")
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Turn numbers into z-scores}\par\nopagebreak
+Each mark becomes its distance from the average, counted in standard deviations. A z-score of 2 is far above the average.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: z-scores (zscore).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks.turn_into_z_scores()
+marks.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step07.txt}
+
+\begin{learnedbox}You can find several summaries at once, an interval for a summary of a column or a list, the correlation of two columns or two lists, and the z-score of each number.\end{learnedbox}
+
+\section{Fitting lines and curves}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 21: \code{programs/scipy/04\_\allowbreak{}fitting\_\allowbreak{}lines\_\allowbreak{}curves.\allowbreak{}py}}\par\medskip
+
+It fits straight lines, bending curves and your own formulas to the points, draws them on charts, and finds the power that gives a bell shape.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table growth: the population and the share of forest in four made-up countries over 25 years.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("growth")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/04_fitting_lines_curves/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Fit a straight line}\par\nopagebreak
+This fits a straight line to the share of forest over the years, one line for each country. The slope says how much forest each country gains or loses in a year.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a straight line by least squares (linregress).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.fit_line(x="year", y="forest", for_each_group_in="country")
+\end{lstlisting}
+\printedoutput{output/scipy/04_fitting_lines_curves/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw the fitted lines on a chart}\par\nopagebreak
+\code{fit\_\allowbreak{}line()} after the dots draws the best straight line through the dots of each country.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a straight line by least squares, for the chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="year", y="forest", colour="country")
+chart.fit_line()
+chart.save("forest_lines.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_04_fitting_lines_curves_step03_forest_lines.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Fit a curve that can bend}\par\nopagebreak
+\code{of\_\allowbreak{}degree=2} adds a squared term, so the line can bend once. Here it follows the population of each country.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a polynomial curve by least squares.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.fit_curve(x="year", y="population", of_degree=2, for_each_group_in="country")
+\end{lstlisting}
+\printedoutput{output/scipy/04_fitting_lines_curves/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Fit your own formula}\par\nopagebreak
+You can write the formula yourself. Names that are not columns, here a and b, are the values to find: a is the population in 2000 and b the growth rate.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a formula by nonlinear least squares (\code{least\_\allowbreak{}squares}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.fit_formula("population = a * exp(b * (year - 2000))", for_each_group_in="country")
+\end{lstlisting}
+\printedoutput{output/scipy/04_fitting_lines_curves/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw the fitted formula on a chart}\par\nopagebreak
+\code{fit\_\allowbreak{}formula()} after the dots draws the fitted formula as a curve for each country.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a formula by nonlinear least squares, for the chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="year", y="population", colour="country")
+chart.fit_formula("population = a * exp(b * (year - 2000))")
+chart.save("population_curves.png")
+\end{lstlisting}
+\printedoutput{output/scipy/04_fitting_lines_curves/step06.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_04_fitting_lines_curves_step06_population_curves.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw any formula as a curve}\par\nopagebreak
+\code{draw\_\allowbreak{}curve()} draws a formula you write, here your own guess of the growth, as a dashed line over the dots.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: working out the formula at many places along x (for a distribution, from its SciPy curve).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="year", y="population")
+chart.draw_curve("y = 12 * exp(0.03 * (x - 2000))", dashed=True)
+chart.save("population_guess.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_04_fitting_lines_curves_step07_population_guess.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find the power that gives a bell shape}\par\nopagebreak
+Some tests want values with a bell shape. This finds the power that brings the population closest to it: 0.5 is the square root and 0 is the log.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Box-Cox method (boxcox).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_best_power_of("population")
+\end{lstlisting}
+\printedoutput{output/scipy/04_fitting_lines_curves/step08.txt}
+
+\begin{learnedbox}You can fit a straight line, a curve or your own formula, draw them over the dots, draw any formula as a curve, and find the best power of a column.\end{learnedbox}
+
+\section{Finding the lowest point, and solving}
+
+\noindent{\sffamily\small\color{inkgrey}Program 5 of 21: \code{programs/scipy/05\_\allowbreak{}finding\_\allowbreak{}lowest\_\allowbreak{}point\_\allowbreak{}solving.\allowbreak{}py}}\par\medskip
+
+It finds where a formula is lowest or highest, solves equations, works with named maths functions and polynomials, finds which input matters most, and pairs workers with jobs.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Find where a formula is lowest}\par\nopagebreak
+Where is this curve lowest, and how low is it? \code{between=} says where to look.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: finding the lowest point of a function (\code{minimize\_\allowbreak{}scalar}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_where_smallest("x**2 - 4*x + 1", between=[0, 5])
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Find the best plan within limits}\par\nopagebreak
+A workshop earns 3 for each chair (x) and 2 for each stool (y). \code{rules=} gives the limits of wood and time, and the word finds the plan that earns most.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: linear programming (linprog).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_where_biggest("3*x + 2*y", rules=["x + y <= 4", "x + 3*y <= 6", "x >= 0", "y >= 0"])
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Solve an equation}\par\nopagebreak
+\code{solve()} finds the x that makes the two sides equal. Here it looks between 0 and 3.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: finding where a function crosses zero (brentq).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.solve("x**3 - 2*x = 5", between=[0, 3])
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The zeros of a named maths function}\par\nopagebreak
+Some maths functions go up and down like waves. This gives the first 3 places where the Bessel function of order 0, the shape of a drum skin, is 0.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the zeros of special functions (\code{jn\_\allowbreak{}zeros}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_zeros_of("bessel J", order=0, how_many=3)
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A named polynomial}\par\nopagebreak
+Some polynomials have names, because they turn up again and again. This is the Legendre polynomial of degree 3.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the named polynomials (legendre).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.polynomial("legendre", degree=3)
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: A maths function of every number}\par\nopagebreak
+\code{take\_\allowbreak{}function()} works out a named maths function for each number. The error function is used for chances under the bell curve.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the special maths functions (scipy.special).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+numbers = sdata.number_list(0, to=2, step=0.5)
+values = numbers.take_function("error function")
+values.show()
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Which input matters most}\par\nopagebreak
+Every name in the formula moves over its range at the same time. The spread of the answer is then shared out among the names: the biggest share matters most.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: Sobol' sensitivity indices (\code{sobol\_\allowbreak{}indices}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_sensitivity_of("a * x**2 + b", ranges={"a": [0, 1], "b": [0, 5], "x": [0, 2]})
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Pair workers with jobs}\par\nopagebreak
+Three workers and three jobs: each number is the cost of one worker doing one job. Each worker gets one job, for the smallest total cost.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the assignment problem (\code{linear\_\allowbreak{}sum\_\allowbreak{}assignment}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_best_pairing([[4, 1, 3], [2, 0, 5], [3, 2, 2]])
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Points and weights for an area}\par\nopagebreak
+An area can be worked out from a few chosen points and their weights. These are Gauss's points between -1 and 1.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: Gauss's points and weights (\code{roots\_\allowbreak{}legendre}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+points = sdata.find_area_points("legendre", how_many=3)
+points.show()
+\end{lstlisting}
+\printedoutput{output/scipy/05_finding_lowest_point_solving/step09.txt}
+
+\begin{learnedbox}You can find the lowest and the highest point of a formula, solve an equation, find the zeros of a named function, write a named polynomial, take a maths function of numbers, find which input matters most, pair rows with columns, and find the points and weights for an area.\end{learnedbox}
+
+\section{Areas, volumes and paths}
+
+\noindent{\sffamily\small\color{inkgrey}Program 6 of 21: \code{programs/scipy/06\_\allowbreak{}areas\_\allowbreak{}volumes\_\allowbreak{}paths.\allowbreak{}py}}\par\medskip
+
+It finds the area under a curve, the volume under a surface, the area so far of readings, and a path with known ends.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: The area under a curve}\par\nopagebreak
+The area under x squared from 0 to 3 is 9. An end can also be infinity, as in the second line.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: numerical integration (quad).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_area_under("x**2", between=[0, 3])
+sdata.find_area_under("exp(-x**2)", between=[0, "infinity"])
+\end{lstlisting}
+\printedoutput{output/scipy/06_areas_volumes_paths/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The volume under a surface}\par\nopagebreak
+With two letters the answer is a volume. \code{between=} gives a range for each letter.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a double integral (dblquad).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_volume_under("x * y", between={"x": [0, 1], "y": [0, 2]})
+\end{lstlisting}
+\printedoutput{output/scipy/06_areas_volumes_paths/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The area so far}\par\nopagebreak
+A pipe's flow in litres per second, read once a minute. The running area is the water that has passed so far, and the last number is the total.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a running integral with straight lines between readings (\code{cumulative\_\allowbreak{}trapezoid}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+flow = sdata.number_list([2, 4, 4, 3, 1])
+flow.turn_into_running_area(time_step=60)
+flow.show()
+\end{lstlisting}
+\printedoutput{output/scipy/06_areas_volumes_paths/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The area so far, with curves between readings}\par\nopagebreak
+\code{undo()} brings the readings back. \code{test\_\allowbreak{}method=\textquotedbl{}simpson\textquotedbl{}} joins them with curves in place of straight lines, so the answer changes a little.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a running integral with curves between readings (\code{cumulative\_\allowbreak{}simpson}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+flow.undo()
+flow.turn_into_running_area(time_step=60, test_method="simpson")
+flow.show()
+\end{lstlisting}
+\printedoutput{output/scipy/06_areas_volumes_paths/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A path with known ends}\par\nopagebreak
+The equation says how the slope of y changes along x. \code{at\_\allowbreak{}ends=} gives y at the two ends, 0 and 1, and the word finds the path between them.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: solving a boundary value problem (\code{solve\_\allowbreak{}bvp}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+path = sdata.find_path_between_ends("d2y/dx2 = -y", at_ends={"y": [0, 1]}, between=[0, 1.5])
+path.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/scipy/06_areas_volumes_paths/step05.txt}
+
+\begin{learnedbox}You can find an area and a volume, turn readings into the area so far with straight lines or curves between them, and find a path between two known ends.\end{learnedbox}
+
+\section{Values between known points}
+
+\noindent{\sffamily\small\color{inkgrey}Program 7 of 21: \code{programs/scipy/07\_\allowbreak{}values\_\allowbreak{}between\_\allowbreak{}known\_\allowbreak{}points.\allowbreak{}py}}\par\medskip
+
+It estimates values between known points, in two directions and along one line, and makes a map of estimated values.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/07_values_between_known_points/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Estimate values between known points}\par\nopagebreak
+The heights are known only at whole-number places. This estimates the height at two places in between by joining the known points with straight lines along each direction.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: interpolation on a full grid of points (interpn).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+found = table.find_values_at("height", at={"east": [1.5, 2.5], "north": [3, 4.5]})
+found.show()
+\end{lstlisting}
+\printedoutput{output/scipy/07_values_between_known_points/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Join the points more smoothly}\par\nopagebreak
+\code{joined\_\allowbreak{}by=\textquotedbl{}smooth triangles\textquotedbl{}} joins the points with curved pieces in place of straight lines. The answers change a little.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: smooth interpolation over triangles (CloughTocher2DInterpolator).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+found = table.find_values_at("height", at={"east": [1.5, 2.5], "north": [3, 4.5]}, joined_by="smooth triangles")
+found.show()
+\end{lstlisting}
+\printedoutput{output/scipy/07_values_between_known_points/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Make a map of estimated values}\par\nopagebreak
+\code{make\_\allowbreak{}map\_\allowbreak{}of()} estimates the height at evenly spaced places across the island, ready for a contour chart.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: interpolation on a full grid of points (interpn).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights = table.make_map_of("height", across=["east", "north"], steps=30)
+heights.count_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/07_values_between_known_points/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Along one line: a rational curve}\par\nopagebreak
+Along one line of the island (north 7) the points can be joined by one curve. A rational curve does not swing wildly between the points.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Floater-Hormann rational curve (FloaterHormannInterpolator).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+line = table.make_copy()
+line.keep_rows_where("north", is_equal_to=7)
+found = line.find_values_at("height", at={"east": [2.5, 6.5]}, joined_by="rational curve")
+found.show()
+\end{lstlisting}
+\printedoutput{output/scipy/07_values_between_known_points/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Along one line: one polynomial}\par\nopagebreak
+\code{joined\_\allowbreak{}by=\textquotedbl{}polynomial\textquotedbl{}} puts one polynomial through all 15 points. With many points it can swing far between them, so compare the answers with the last step.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: one polynomial through every point (BarycentricInterpolator).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+found = line.find_values_at("height", at={"east": [2.5, 6.5]}, joined_by="polynomial")
+found.show()
+\end{lstlisting}
+\printedoutput{output/scipy/07_values_between_known_points/step06.txt}
+
+\begin{learnedbox}You can estimate values between known points with flat or smooth triangles, make a map of them, and along one line join the points with a rational curve or one polynomial.\end{learnedbox}
+
+\section{A smooth curve through points, and what it tells you}
+
+\noindent{\sffamily\small\color{inkgrey}Program 8 of 21: \code{programs/scipy/08\_\allowbreak{}smooth\_\allowbreak{}curve\_\allowbreak{}through\_\allowbreak{}points.\allowbreak{}py}}\par\medskip
+
+It puts a smooth curve through points and asks it for values, slopes, areas and zeros, turns it into new curves, and shows how it is made.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table growth: the population and the share of forest in four made-up countries over 25 years.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("growth")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: A smooth curve through points}\par\nopagebreak
+This keeps one country, Applia, and puts a smooth curve through its population in each year. The curve goes through every point.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a cubic spline (\code{make\_\allowbreak{}interp\_\allowbreak{}spline}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_where("country", is_equal_to="Applia")
+curve = sdata.curve_through_points(x=table.get_column("year"), y=table.get_column("population"))
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The value at any place}\par\nopagebreak
+The population is known every other year. The curve gives it in a year between, here 2011.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: working out the spline at a place.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curve.find_value_at(2011)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The slope at a place}\par\nopagebreak
+The slope says how fast the population grows in 2011, in millions a year.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the slope of the spline (its derivative).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curve.find_slope_at(2011)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The area under the curve}\par\nopagebreak
+The area under the curve from 2000 to 2010, in millions of people times years.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the integral of the spline.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curve.find_area_between(2000, 2010)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Where the curve reaches a value}\par\nopagebreak
+\code{where\_\allowbreak{}value\_\allowbreak{}is=} finds the years when the population is 20 million.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: where a spline reaches a value (PPoly.solve).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curve.find_zeros(where_value_is=20)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A curve of the slopes}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}slope\_\allowbreak{}curve()} gives a new curve: the slope at each year. Its value in 2011 is the slope of the step before.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the derivative of a spline as a new spline.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+slopes = curve.turn_into_slope_curve()
+slopes.find_value_at(2011)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A curve of the area so far}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}area\_\allowbreak{}curve()} gives a new curve: the area from the first year. Its value in 2010 is the area found before.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the antiderivative of a spline as a new spline.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+areas = curve.turn_into_area_curve()
+areas.find_value_at(2010)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The pieces of the curve}\par\nopagebreak
+A spline is made of small polynomials, one for each gap between points. Here are the first 3 pieces.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: turning a spline into its polynomial pieces (PPoly.from\_spline).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pieces = curve.show_pieces()
+pieces.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: The knots of the curve}\par\nopagebreak
+The knots are the places where one piece ends and the next begins. The numbers beside them fix the curve.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the knots and the numbers of a B-spline.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+knots = curve.show_knots()
+knots.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/scipy/08_smooth_curve_through_points/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: The SciPy curve itself}\par\nopagebreak
+\code{as\_\allowbreak{}scipy()} hands you the SciPy object behind the curve, for SciPy's own words outside this book.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the BSpline object.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spline = curve.as_scipy()
+\end{lstlisting}
+
+\begin{learnedbox}You can put a smooth curve through points, find its value, slope, area and zeros, turn it into a slope curve or an area curve, show its pieces and knots, and hand it to SciPy.\end{learnedbox}
+
+\section{Distributions by their names}
+
+\noindent{\sffamily\small\color{inkgrey}Program 9 of 21: \code{programs/scipy/09\_\allowbreak{}distributions\_\allowbreak{}their\_\allowbreak{}names.\allowbreak{}py}}\par\medskip
+
+It makes distributions by their names and asks them for chances, percentiles, cut-offs, ranges and summaries.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Make a distribution}\par\nopagebreak
+A distribution describes how values are spread. Here the heights of children are normal, with an average of 150 cm and a standard deviation of 6 cm.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a named distribution (norm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights = sdata.distribution("normal", average=150, standard_deviation=6)
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Show the parameters}\par\nopagebreak
+The parameters are the numbers that fix the distribution.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the parameters of a distribution.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(heights.show_parameters())
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Show a summary}\par\nopagebreak
+The summary gives the average, the median, the spread, the shape and the lowest and highest possible values.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the summary numbers of a distribution (stats, entropy).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights.show_summary()
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The chance of a range of values}\par\nopagebreak
+What share of children are taller than 160 cm?
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the area under the curve above a value (sf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights.find_chance_that_value(is_above=160)
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The height of the curve}\par\nopagebreak
+The density is the height of the curve at a value. It is not a chance: a chance is an area under the curve.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the density (pdf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights.find_density_at(150)
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: A percentile}\par\nopagebreak
+90 \% of children are shorter than this height.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the percentile (ppf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights.find_percentile(90)
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A cut-off with a chance above it}\par\nopagebreak
+Only 2.5 \% of children are taller than this cut-off.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the value with a chance above it (isf).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights.find_cut_off(with_chance_above=0.025)
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: The middle range}\par\nopagebreak
+The middle 95 \% of children are between these two heights.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the central interval (interval).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights.find_middle_range(95)
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The average}\par\nopagebreak
+Waiting times are often not bell-shaped. This makes a gamma distribution, which leans to the right, and finds its average.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the mean of a distribution (mean).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+waits = sdata.distribution("gamma", shape=2, rate=0.2)
+waits.find_average()
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: The median}\par\nopagebreak
+Half of the waits are shorter than the median. It is below the average, because a few long waits pull the average up.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the median of a distribution (median).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+waits.find_median()
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: The standard deviation}\par\nopagebreak
+The standard deviation says how far the waits usually are from the average.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the standard deviation of a distribution (std).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+waits.find_standard_deviation()
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: The variance}\par\nopagebreak
+The variance is the standard deviation squared.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the variance of a distribution (var).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+waits.find_variance()
+\end{lstlisting}
+\printedoutput{output/scipy/09_distributions_their_names/step12.txt}
+
+\begin{learnedbox}You can make a distribution, show its parameters and summary, find chances, densities, percentiles, cut-offs and middle ranges, and its average, median, standard deviation and variance.\end{learnedbox}
+
+\section{Fitting a distribution, and random numbers from it}
+
+\noindent{\sffamily\small\color{inkgrey}Program 10 of 21: \code{programs/scipy/10\_\allowbreak{}fitting\_\allowbreak{}distribution\_\allowbreak{}random\_\allowbreak{}numbers.\allowbreak{}py}}\par\medskip
+
+It fits a distribution to numbers, draws and checks the fit, finds the best distribution, makes random numbers, and finds a parameter from a chance.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/10_fitting_distribution_random_numbers/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Fit a distribution to numbers}\par\nopagebreak
+This finds the normal curve that fits the marks best. It gives back a distribution, so you can ask it questions.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a distribution by maximum likelihood (fit).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks = table.get_column("marks")
+fitted = marks.fit_distribution("normal")
+\end{lstlisting}
+\printedoutput{output/scipy/10_fitting_distribution_random_numbers/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw the fitted curve over a histogram}\par\nopagebreak
+\code{fit\_\allowbreak{}distribution()} after a histogram draws the curve that fits best over the bars.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting a distribution by maximum likelihood, for the chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_histogram(x="marks", show="density")
+chart.fit_distribution("normal")
+chart.save("marks_normal.png")
+\end{lstlisting}
+\printedoutput{output/scipy/10_fitting_distribution_random_numbers/step03.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_10_fitting_distribution_random_numbers_step03_marks_normal.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Check the shape with Q-Q dots}\par\nopagebreak
+When the values follow the normal curve, the dots lie on the straight line. Dots that bend away at the ends mean long or short tails.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a normal Q-Q plot (probplot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_qq_dots("marks")
+chart.save("marks_qq.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_10_fitting_distribution_random_numbers_step04_marks_qq.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Which distribution fits best}\par\nopagebreak
+This fits several distributions to the marks and puts them in order: the smallest AIC fits best.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: fitting several distributions by maximum likelihood (fit).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_distributions_for("marks")
+\end{lstlisting}
+\printedoutput{output/scipy/10_fitting_distribution_random_numbers/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Random numbers from a distribution}\par\nopagebreak
+Five made-up marks drawn from the fitted curve. \code{with\_\allowbreak{}seed=1} gives the same numbers every time.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: random numbers from a distribution (rvs).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+made_up = fitted.make_random_numbers(how_many=5, with_seed=1)
+made_up.show()
+\end{lstlisting}
+\printedoutput{output/scipy/10_fitting_distribution_random_numbers/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The distribution of the best mark}\par\nopagebreak
+What is the best mark of 18 students likely to be? The order statistic with rank 18 out of 18 is the highest of 18 values.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the distribution of an order statistic (\code{order\_\allowbreak{}statistic}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+best = fitted.take_function("order statistic", rank=18, out_of=18)
+best.find_average()
+\end{lstlisting}
+\printedoutput{output/scipy/10_fitting_distribution_random_numbers/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find the parameter that gives a chance}\par\nopagebreak
+Which degrees of freedom put 97.5 \% of the t distribution below 2.1? The one parameter you leave out is the one found.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: solving for a parameter of a distribution.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_parameter_that_gives("t", chance_below=0.975, at_value=2.1)
+\end{lstlisting}
+\printedoutput{output/scipy/10_fitting_distribution_random_numbers/step08.txt}
+
+\begin{learnedbox}You can fit a distribution, draw it over a histogram, check the shape with Q-Q dots, compare distributions, make random numbers, find the distribution of the best value, and find a parameter that gives a chance.\end{learnedbox}
+
+\section{Distances between rows, and clusters}
+
+\noindent{\sffamily\small\color{inkgrey}Program 11 of 21: \code{programs/scipy/11\_\allowbreak{}distances\_\allowbreak{}between\_\allowbreak{}rows\_\allowbreak{}clusters.\allowbreak{}py}}\par\medskip
+
+It finds how different the rows are from each other, sorts them into groups and draws the cluster tree.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table meadow: 30 made-up plots in two fields, with the count of 10 kinds of plants in each plot.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/11_distances_between_rows_clusters/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: How different each plot is from each other plot}\par\nopagebreak
+\code{columns=} lists the plants to compare the plots on. The Bray-Curtis distance is 0 for plots with the same plants and 1 for plots with none in common.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: distances between rows (pdist).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+distances = table.find_distances_between_rows(columns=plants, names="plot")
+distances.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/11_distances_between_rows_clusters/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Distances to the rows of another table}\par\nopagebreak
+This keeps two plots in a second table and finds how far every plot is from each of them.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: distances between the rows of two tables (cdist).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+two_plots = table.make_copy()
+two_plots.keep_rows_where("plot", is_one_of=["NG1", "NG2"])
+to_two = table.find_distances_to_rows_of(two_plots, using=plants, test_method="bray-curtis", names="plot")
+to_two.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/scipy/11_distances_between_rows_clusters/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Sort the plots into groups}\par\nopagebreak
+\code{add\_\allowbreak{}clusters()} puts plots with similar plants in the same group, in a new column called cluster. \code{test\_\allowbreak{}method=\textquotedbl{}hierarchical\textquotedbl{}} joins the closest plots step by step.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: hierarchical clustering (linkage, fcluster).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_clusters(columns=plants, how_many=3, test_method="hierarchical")
+table.count_each("cluster")
+\end{lstlisting}
+\printedoutput{output/scipy/11_distances_between_rows_clusters/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw the cluster tree}\par\nopagebreak
+The tree shows which plots join first and at what distance. Plots that join low down are much alike.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: hierarchical clustering and its tree (linkage, dendrogram).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_cluster_tree(columns=plants, measure="bray-curtis", names="plot")
+chart.save("meadow_tree.png")
+\end{lstlisting}
+\printedoutput{output/scipy/11_distances_between_rows_clusters/step05.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_11_distances_between_rows_clusters_step05_meadow_tree.pdf}\end{center}
+
+\begin{learnedbox}You can find the distances between rows and to the rows of another table, sort rows into clusters, and draw the cluster tree.\end{learnedbox}
+
+\section{Places, directions and spread-out points}
+
+\noindent{\sffamily\small\color{inkgrey}Program 12 of 21: \code{programs/scipy/12\_\allowbreak{}places\_\allowbreak{}directions\_\allowbreak{}spread\_\allowbreak{}out.\allowbreak{}py}}\par\medskip
+
+It finds the nearest places, the average direction, the fence round the points, triangles and regions between them, and points that spread out evenly.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table stations: 60 made-up sampling stations at sea, with their place, depth, current direction and the zinc in the mud.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("stations")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/12_places_directions_spread_out/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The nearest stations to a place}\par\nopagebreak
+Which 3 stations are nearest to a boat at east 4000 and north 1000? The distance is in the units of the columns.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a fast search for the nearest points (KDTree).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+\end{lstlisting}
+\printedoutput{output/scipy/12_places_directions_spread_out/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The average direction}\par\nopagebreak
+Directions cannot be averaged as plain numbers: the average of 350 and 10 degrees is 0, north. \code{full\_\allowbreak{}turn=360} says the values are degrees.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the circular mean (circmean).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_average_direction_of("current_direction", full_turn=360)
+\end{lstlisting}
+\printedoutput{output/scipy/12_places_directions_spread_out/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The shortest fence around the stations}\par\nopagebreak
+The fence goes round all the stations by the shortest way. The answer gives its corners in order, its length and the area inside.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the convex hull (ConvexHull).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_fence_around(x="east", y="north")
+\end{lstlisting}
+\printedoutput{output/scipy/12_places_directions_spread_out/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Join the stations into triangles}\par\nopagebreak
+This joins the stations into triangles with no station inside any triangle. There is one row for each triangle.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: Delaunay triangles (Delaunay).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+triangles = table.find_triangles_between_points(x="east", y="north")
+triangles.count_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/12_places_directions_spread_out/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The region nearest each station}\par\nopagebreak
+Each station gets the region of sea that is nearer to it than to any other station.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: Voronoi regions (Voronoi).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+regions = table.find_regions_around_points(x="east", y="north")
+regions.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/12_places_directions_spread_out/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Points that spread out evenly}\par\nopagebreak
+Random points clump together and leave gaps. Sobol points fill the space evenly, which helps when you plan where to sample.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: quasi-random points (qmc.Sobol).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.make_spread_out_points("sobol", how_many=8, dimensions=2, between=[0, 1], with_seed=1)
+\end{lstlisting}
+\printedoutput{output/scipy/12_places_directions_spread_out/step07.txt}
+
+\begin{learnedbox}You can find the nearest rows to a place, the average of directions, the fence around points, the triangles and the regions between points, and make points that spread out evenly.\end{learnedbox}
+
+\section{Peaks, dips and spectra}
+
+\noindent{\sffamily\small\color{inkgrey}Program 13 of 21: \code{programs/scipy/13\_\allowbreak{}peaks\_\allowbreak{}dips\_\allowbreak{}spectra.\allowbreak{}py}}\par\medskip
+
+It finds the peaks and dips of a signal, which cycles it holds, and smooths it and takes away its trend.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5 seconds.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("sensor")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Find the peaks of a column}\par\nopagebreak
+A peak is a reading higher than both neighbours. \code{is\_\allowbreak{}at\_\allowbreak{}least=} sets the lowest height that counts, and \code{apart=} the shortest time between two peaks.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: finding peaks (\code{find\_\allowbreak{}peaks}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_each_peak_that("signal", sorted_by="time", is_at_least=2, apart=0.05)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the peaks of a list of numbers}\par\nopagebreak
+The same for a list of numbers. Here \code{apart=} counts readings, not seconds.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: finding peaks (\code{find\_\allowbreak{}peaks}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+signal = table.get_column("signal")
+signal.find_each_peak_that(is_at_least=2, apart=10)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find the dips of a column}\par\nopagebreak
+A dip is a peak upside down: a reading lower than both neighbours. \code{is\_\allowbreak{}at\_\allowbreak{}most=} sets the highest value that counts.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: finding peaks in the values turned upside down (\code{find\_\allowbreak{}peaks}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_each_dip_that("signal", sorted_by="time", is_at_most=-1.5, apart=0.05)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Find the dips of a list of numbers}\par\nopagebreak
+The same for the list of numbers.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: finding peaks in the values turned upside down (\code{find\_\allowbreak{}peaks}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+signal.find_each_dip_that(is_at_most=-1.5, apart=10)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which cycles the signal holds}\par\nopagebreak
+The spectrum shows how strong each repeating cycle is. The readings are 0.005 seconds apart, so the frequencies are in cycles per second.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the power spectrum (periodogram).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spectrum = signal.find_spectrum(time_step=0.005)
+spectrum.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw the spectrum}\par\nopagebreak
+The chart shows the power of each frequency, and labels the 3 strongest peaks with their period.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the power spectrum (periodogram), for the chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_spectrum("signal", sorted_by="time")
+chart.save("spectrum.png")
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step07.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/scipy_13_peaks_dips_spectra_step07_spectrum.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Take away the trend}\par\nopagebreak
+\code{remove\_\allowbreak{}trend()} takes away the best straight line, so only the ups and downs round it are left.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: removing a straight-line trend (detrend).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+signal.remove_trend()
+signal.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Smooth the numbers}\par\nopagebreak
+Each reading becomes the average of the 5 readings around it, so the noise shrinks. The first and last 2 readings have no full window, so they are empty.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a moving average (\code{uniform\_\allowbreak{}filter1d}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+signal.smooth(window=5)
+signal.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/scipy/13_peaks_dips_spectra/step09.txt}
+
+\begin{learnedbox}You can find peaks and dips in a column or a list, find and draw the spectrum, smooth numbers and take away their trend.\end{learnedbox}
+
+\section{Filters and envelopes}
+
+\noindent{\sffamily\small\color{inkgrey}Program 14 of 21: \code{programs/scipy/14\_\allowbreak{}filters\_\allowbreak{}envelopes.\allowbreak{}py}}\par\medskip
+
+It filters a signal to keep or remove some cycles, finds its envelope, and checks how closely two recordings or events go together.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5 seconds.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("sensor")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Look at a filter before you use it}\par\nopagebreak
+This makes a filter that keeps the cycles slower than 10 per second. You can look at it before you use it on your readings.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: designing a Butterworth filter (butter).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.frequency_filter(keep_below=10, time_step=0.005)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Add a filtered column}\par\nopagebreak
+This adds a copy of the signal with only its slow cycles, below 10 per second: a low-pass filter.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: filtering forwards and backwards (butter, sosfiltfilt).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Keep only the fast cycles}\par\nopagebreak
+\code{is\_\allowbreak{}above=10} keeps the cycles faster than 10 per second: a high-pass filter.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: filtering forwards and backwards (butter, sosfiltfilt).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+fast = table.get_column("signal")
+fast.keep_each_frequency_that(is_above=10, time_step=0.005)
+fast.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Remove one frequency}\par\nopagebreak
+The spectrum of program 13 showed cycles of 5, 20 and 50 per second. \code{is\_\allowbreak{}equal\_\allowbreak{}to=50} removes the cycles at 50 per second, like an electric hum, and keeps the rest: a notch filter.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a notch filter, run forwards and backwards (iirnotch, filtfilt).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+cleaned = table.get_column("signal")
+cleaned.remove_each_frequency_that(is_equal_to=50, time_step=0.005)
+cleaned.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The envelope of the signal}\par\nopagebreak
+The envelope says how big the wave is at each moment, so it follows the outline of the ups and downs.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Hilbert transform (hilbert).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+signal = table.get_column("signal")
+envelope = signal.find_envelope()
+envelope.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Add the envelope as a column}\par\nopagebreak
+The same as a new column of the table.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Hilbert transform (hilbert).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_envelope_column("size", from_column="signal", sorted_by="time")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: How closely two recordings go together}\par\nopagebreak
+The coherence goes from 0 to 1 for each frequency. Near 1, the signal and the vibration move together at that frequency.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the coherence (coherence).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+vibration = table.get_column("vibration")
+coherence = signal.find_coherence_with(vibration, time_step=0.005)
+coherence.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Do events keep time with a cycle}\par\nopagebreak
+Here the events are the times of the peaks of the signal. The answer is near 1 when they come at the same point of every cycle of the period.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the vector strength (vectorstrength).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+peaks = table.find_each_peak_that("signal", sorted_by="time", is_at_least=2)
+peak_times = peaks.get_column("time")
+peak_times.find_phase_locking_to(period=0.2)
+\end{lstlisting}
+\printedoutput{output/scipy/14_filters_envelopes/step09.txt}
+
+\begin{learnedbox}You can look at a filter, add a filtered column, keep or remove cycles, find the envelope of a list or a column, find the coherence of two recordings, and check whether events keep time with a cycle.\end{learnedbox}
+
+\section{Waves, windows and transforms}
+
+\noindent{\sffamily\small\color{inkgrey}Program 15 of 21: \code{programs/scipy/15\_\allowbreak{}waves\_\allowbreak{}windows\_\allowbreak{}transforms.\allowbreak{}py}}\par\medskip
+
+It makes waves and windows, turns numbers and grids into sums of waves and back, undoes a convolution, and changes the time between readings.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table sensor: a made-up signal and vibration, read every 0.005 seconds for 5 seconds.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("sensor")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make a wave}\par\nopagebreak
+A sine wave of 5 cycles per second, 100 readings 0.01 seconds apart.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: making a wave (sin, square, chirp).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+wave = sdata.make_wave("sine", frequency=5, time_step=0.01, how_many=100)
+wave.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The weights of a window}\par\nopagebreak
+A window is high in the middle and low at the ends. It is used to soften the ends of a piece of a recording.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: window weights (\code{get\_\allowbreak{}window}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+weights = sdata.make_window_shape("hann", how_many=8)
+weights.show()
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The signal as a sum of waves}\par\nopagebreak
+The Fourier transform gives the size and the phase of each frequency in the signal.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the fast Fourier transform (rfft).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+signal = table.get_column("signal")
+waves = signal.take_fourier_transform(time_step=0.005)
+waves.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: From the waves back to the readings}\par\nopagebreak
+The inverse transform adds the waves up again. The first readings are back, the same as in the table.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the inverse fast Fourier transform (irfft).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+back = sdata.find_inverse_fourier_transform(waves)
+back.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The cosine transform}\par\nopagebreak
+The cosine transform writes the numbers as a sum of cosine waves. Rounding to 3 decimals hides tiny leftovers of the sums, such as 0.0000000000000005.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the discrete cosine transform (dct).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+wave.take_cosine_transform()
+wave.round_to(with_decimals=3)
+wave.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The Fourier transform of a grid}\par\nopagebreak
+A grid can be a sum of waves across its rows and its columns, as a picture. This small grid has a bump in the middle.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the two-way fast Fourier transform (rfft2).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid = sdata.number_grid([[1, 2, 1], [2, 4, 2], [1, 2, 1]])
+grid_waves = grid.take_fourier_transform()
+grid_waves.show()
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: The cosine transform of a grid}\par\nopagebreak
+The same with cosine waves, both ways, rounded to 3 decimals.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the two-way discrete cosine transform (dctn).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid.take_cosine_transform()
+grid.round_to(with_decimals=3)
+grid.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Undo a convolution}\par\nopagebreak
+1, 4, 7, 6 is what you get when 1, 2 is convolved with 1, 2, 3. Deconvolving by 1, 2, 3 gives 1, 2 back.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: deconvolution (deconvolve).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+mixed = sdata.number_list([1, 4, 7, 6])
+mixed.deconvolve_by([1, 2, 3])
+mixed.show()
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Change the time between readings}\par\nopagebreak
+This keeps a reading every 0.02 seconds in place of every 0.005 seconds, with a filter first.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: resampling (resample).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+fewer = signal.change_time_step(to=0.02, time_step=0.005)
+print(fewer.count())
+\end{lstlisting}
+\printedoutput{output/scipy/15_waves_windows_transforms/step10.txt}
+
+\begin{learnedbox}You can make a wave and a window, take the Fourier and cosine transforms of a list or a grid and go back, undo a convolution, and change the time between readings.\end{learnedbox}
+
+\section{Systems: how they answer a push}
+
+\noindent{\sffamily\small\color{inkgrey}Program 16 of 21: \code{programs/scipy/16\_\allowbreak{}systems\_\allowbreak{}they\_\allowbreak{}answer\_\allowbreak{}push.\allowbreak{}py}}\par\medskip
+
+It makes a system and finds how it answers a step, a kick, any input and each frequency, looks at its poles and zeros, and changes it.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Make a system}\par\nopagebreak
+A system turns an input into an output, as a car spring turns a bump into a bounce. Its formula is written in s.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a linear system (lti).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spring = sdata.system("1 / (s**2 + 2*s + 5)")
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The answer to a step}\par\nopagebreak
+The input jumps from 0 to 1 and stays there. The output rises, swings a little and settles.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the step response (step).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spring.find_step_response(until=10)
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The answer to a kick}\par\nopagebreak
+A short kick at time 0: the output jumps, swings and dies away.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the impulse response (impulse).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spring.find_impulse_response(until=10)
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The answer to any input}\par\nopagebreak
+Here the input is a square wave that switches on and off. The output follows it with a delay.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: simulating a system (lsim).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+push = sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400)
+answer = spring.find_response_to(push)
+answer.show_last_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: How much of each frequency gets through}\par\nopagebreak
+The gain says how much of each frequency passes, and the phase how much it is delayed.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the frequency response (bode).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+bode = spring.find_frequency_response(between=[0.1, 100])
+bode.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The poles}\par\nopagebreak
+The poles are where the bottom of the formula is 0. They set how the system moves.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the poles of a system (lti poles).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spring.find_poles()
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The zeros}\par\nopagebreak
+The zeros are where the top of the formula is 0. This formula has 1 on top, so it has none.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the zeros of a system (lti zeros).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spring.find_zeros()
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Check if the system settles}\par\nopagebreak
+A system is stable when every pole has a negative real part, so the output settles.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: checking the poles.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+spring.check_if_stable()
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The system in steps of time}\par\nopagebreak
+A computer reads and acts in steps. This writes the same system in steps of 0.1 seconds, and its poles change with it.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: turning a system into discrete time (cont2discrete).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+in_steps = spring.turn_into_steps(time_step=0.1)
+in_steps.find_poles()
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: The system as a table}\par\nopagebreak
+\code{form=\textquotedbl{}state space\textquotedbl{}} gives the matrices of the system, one number in each row.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the state-space form (tf2ss).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(spring.turn_into_table(form="state space"))
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Move the poles}\par\nopagebreak
+Feedback can move the poles. Poles at -2 and -3 make a system that settles fast and does not swing.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: pole placement (\code{place\_\allowbreak{}poles}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+faster = spring.move_poles_to([-2, -3])
+faster.find_poles()
+\end{lstlisting}
+\printedoutput{output/scipy/16_systems_they_answer_push/step11.txt}
+
+\begin{learnedbox}You can make a system, find its step, impulse and frequency responses and its answer to any input, find its poles and zeros, check if it settles, write it in steps or as a table, and move its poles.\end{learnedbox}
+
+\section{Solving with a grid of numbers (matrices, part 1)}
+
+\noindent{\sffamily\small\color{inkgrey}Program 17 of 21: \code{programs/scipy/17\_\allowbreak{}solving\_\allowbreak{}grid\_\allowbreak{}numbers\_\allowbreak{}matrices.\allowbreak{}py}}\par\medskip
+
+It solves equations written as a grid, takes the inverse, finds the best answer when there are more equations than unknowns, solves a matrix equation and finds eigenvalues.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Solve equations written as a grid}\par\nopagebreak
+Two apples and a pear cost 5, and an apple and three pears cost 10. \code{solve\_\allowbreak{}for()} finds the price of each: the grid holds the left sides and the list the right sides.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: solving linear equations (solve).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+prices = sdata.number_grid([[2, 1], [1, 3]])
+prices.solve_for([5, 10])
+\end{lstlisting}
+\printedoutput{output/scipy/17_solving_grid_numbers_matrices/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The inverse of a grid}\par\nopagebreak
+The inverse is the grid that multiplies this one to give 1s on the diagonal and 0s elsewhere.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the matrix inverse (inv).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+inverse = prices.make_copy()
+inverse.take_inverse()
+inverse.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/17_solving_grid_numbers_matrices/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: More equations than unknowns}\par\nopagebreak
+Three equations with two unknowns usually have no exact answer. \code{with\_\allowbreak{}best\_\allowbreak{}fit=True} gives the answer that comes closest.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: least squares (lstsq).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+tall = sdata.number_grid([[1, 1], [1, 2], [1, 3]])
+tall.solve_for([1, 2, 2], with_best_fit=True)
+\end{lstlisting}
+\printedoutput{output/scipy/17_solving_grid_numbers_matrices/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Solve a matrix equation}\par\nopagebreak
+Some equations have a whole grid as the unknown. This solves a Lyapunov equation, used to check that a system settles.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Lyapunov equation (\code{solve\_\allowbreak{}continuous\_\allowbreak{}lyapunov}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.solve_matrix_equation("lyapunov", a=[[-1, 0], [0, -2]], q=[[1, 0], [0, 1]])
+\end{lstlisting}
+\printedoutput{output/scipy/17_solving_grid_numbers_matrices/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The eigenvalues}\par\nopagebreak
+The eigenvalues say how much the grid stretches its special directions.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: eigenvalues (eigvals).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+prices.find_eigenvalues()
+\end{lstlisting}
+\printedoutput{output/scipy/17_solving_grid_numbers_matrices/step05.txt}
+
+\begin{learnedbox}You can solve equations written as a grid, exactly or with the best fit, take the inverse, solve a matrix equation, and find the eigenvalues.\end{learnedbox}
+
+\section{Breaking a matrix down, and matrix functions (matrices, part 2)}
+
+\noindent{\sffamily\small\color{inkgrey}Program 18 of 21: \code{programs/scipy/18\_\allowbreak{}breaking\_\allowbreak{}matrix\_\allowbreak{}down\_\allowbreak{}matrix.\allowbreak{}py}}\par\medskip
+
+It breaks a grid down into parts, finds the directions it turns into zeros and the directions it reaches, takes matrix functions, and lines up two grids.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Break a grid down}\par\nopagebreak
+\code{test\_\allowbreak{}method=\textquotedbl{}cholesky\textquotedbl{}} writes the grid as a triangle grid times itself turned over.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Cholesky decomposition (cholesky).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid = sdata.number_grid([[4, 2], [2, 3]])
+parts = grid.break_down(test_method="cholesky")
+parts["U"].show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/18_breaking_matrix_down_matrix/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The directions that become zero}\par\nopagebreak
+The second row of this grid is twice the first. So one direction is turned into zeros, and this finds it.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the null space (\code{null\_\allowbreak{}space}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+flat = sdata.number_grid([[1, 2], [2, 4]])
+to_zero = flat.find_null_space()
+to_zero.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/18_breaking_matrix_down_matrix/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: The directions the columns reach}\par\nopagebreak
+The columns of the same grid reach only one direction, and this finds it.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the column space (orth).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+reached = flat.find_column_space()
+reached.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/18_breaking_matrix_down_matrix/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The matrix exponential}\par\nopagebreak
+The grid holds the rates of moving between two states each day. Its matrix exponential gives the chances of being in each state after one day.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the matrix exponential (expm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rates = sdata.number_grid([[-0.2, 0.2], [0.1, -0.1]])
+rates.take_matrix_exp()
+rates.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/18_breaking_matrix_down_matrix/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The square root of a grid}\par\nopagebreak
+The matrix square root, multiplied by itself as a matrix, gives the grid back.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the matrix square root (sqrtm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+root = grid.make_copy()
+root.take_matrix_function("square root")
+root.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/18_breaking_matrix_down_matrix/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The best rotation from one grid to another}\par\nopagebreak
+Three points, and the same points turned a quarter turn and moved a little. This finds the rotation that lines them up best.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the orthogonal Procrustes problem (\code{orthogonal\_\allowbreak{}procrustes}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+points = sdata.number_grid([[1, 0], [0, 1], [1, 1]])
+turned = sdata.number_grid([[0, 1], [-1, 0], [-1, 1.2]])
+rotation = points.find_best_rotation_to(turned)
+rotation.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/scipy/18_breaking_matrix_down_matrix/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The angles between two grids}\par\nopagebreak
+Each grid here has one column: one direction in space. The angle between the two directions is 45 degrees.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the principal angles (\code{subspace\_\allowbreak{}angles}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+one_way = sdata.number_grid([[1], [0], [0]])
+other_way = sdata.number_grid([[1], [1], [0]])
+one_way.find_angles_to(other_way)
+\end{lstlisting}
+\printedoutput{output/scipy/18_breaking_matrix_down_matrix/step07.txt}
+
+\begin{learnedbox}You can break a grid down, find its null space and column space, take the matrix exponential and other matrix functions, and find the best rotation and the angles between two grids.\end{learnedbox}
+
+\section{Grids as pictures: smoothing, edges and patches}
+
+\noindent{\sffamily\small\color{inkgrey}Program 19 of 21: \code{programs/scipy/19\_\allowbreak{}grids\_\allowbreak{}as\_\allowbreak{}pictures\_\allowbreak{}smoothing.\allowbreak{}py}}\par\medskip
+
+It treats a grid as a picture: it smooths it, finds its edges, finds and splits patches, and grows them.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/19_grids_as_pictures_smoothing/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Smooth the picture}\par\nopagebreak
+This makes a grid of the heights, 15 by 15. Then each height becomes the average of the 3 by 3 cells round it, as when a picture is blurred.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a moving average over the grid (\code{uniform\_\allowbreak{}filter}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid = table.get_column("height").make_number_grid(columns=15)
+smooth = grid.make_copy()
+smooth.smooth(window=3)
+smooth.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/19_grids_as_pictures_smoothing/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the edges}\par\nopagebreak
+Each cell becomes the size of the change round it: big at the coast and on steep slopes, 0 where it is flat.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the Sobel edge filter (sobel).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+edges = grid.find_edges()
+edges.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/19_grids_as_pictures_smoothing/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find patches of high ground}\par\nopagebreak
+A patch is a group of touching cells that meet a condition. Here each patch is a hill above 100 metres.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: labelling touching cells (label).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hills = grid.find_each_patch_that(is_above=100)
+hills.show()
+\end{lstlisting}
+\printedoutput{output/scipy/19_grids_as_pictures_smoothing/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Split the land round starting points}\par\nopagebreak
+This word needs whole numbers from 0, so 6 is added to every height first. Then water rising from each starting point fills the low ground, and the border lies where two floods meet.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the watershed (\code{watershed\_\allowbreak{}ift}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+levels = table.get_column("height")
+levels.add(6)
+ground = levels.make_number_grid(columns=15)
+patches = ground.split_touching_patches(starting_points=[[2, 2], [12, 12]])
+patches.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/19_grids_as_pictures_smoothing/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Grow the land by one cell}\par\nopagebreak
+\code{is\_\allowbreak{}above=0} says the patches are land. grow makes each patch one cell bigger, and the grid becomes yes or no.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: binary dilation (\code{binary\_\allowbreak{}dilation}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+land = grid.make_copy()
+land.change_patch_shapes("grow", by=1, is_above=0)
+land.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/19_grids_as_pictures_smoothing/step06.txt}
+
+\begin{learnedbox}You can smooth a grid as a picture, find its edges, find patches that meet a condition, split the picture round starting points, and change the shape of patches.\end{learnedbox}
+
+\section{Grids as pictures: distances, resizing and moving}
+
+\noindent{\sffamily\small\color{inkgrey}Program 20 of 21: \code{programs/scipy/20\_\allowbreak{}grids\_\allowbreak{}as\_\allowbreak{}pictures\_\allowbreak{}distances.\allowbreak{}py}}\par\medskip
+
+It finds distances in a picture, resizes, turns and moves it, filters it with weights, and finds its envelope.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/20_grids_as_pictures_distances/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The distance to the nearest land}\par\nopagebreak
+This makes a grid of the heights. Then each cell gets its distance to the nearest land cell, counted in cells: 0 on land.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the distance transform (\code{distance\_\allowbreak{}transform\_\allowbreak{}edt}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid = table.get_column("height").make_number_grid(columns=15)
+distances = grid.find_distance_to_nearest(is_above=0)
+distances.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/20_grids_as_pictures_distances/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Make the picture bigger}\par\nopagebreak
+The grid becomes 30 by 30, and the new cells are filled in from their neighbours.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: zooming a grid (zoom).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+bigger = grid.make_copy()
+bigger.change_size_to(rows=30, columns=30)
+print(bigger.find_shape())
+\end{lstlisting}
+\printedoutput{output/scipy/20_grids_as_pictures_distances/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Turn the picture}\par\nopagebreak
+This turns the picture 15 degrees round its centre. Cells that come from outside the old grid are empty.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: rotating a grid (rotate).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+turned = grid.make_copy()
+turned.rotate(by_degrees=15)
+turned.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/20_grids_as_pictures_distances/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Move the picture}\par\nopagebreak
+\code{shift=} moves the picture: each cell takes the number from 2 columns further on.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: an affine transform (\code{affine\_\allowbreak{}transform}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+moved = grid.make_copy()
+moved.move_and_stretch_by(shift=[0, 2])
+moved.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/20_grids_as_pictures_distances/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Filter the picture with weights}\par\nopagebreak
+A small grid of weights slides over the picture. \code{keep=\textquotedbl{}same\textquotedbl{}} keeps the picture the same size.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: two-way convolution (convolve2d).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+blurred = grid.make_copy()
+blurred.convolve_with([[0, 1, 0], [1, 4, 1], [0, 1, 0]], keep="same")
+blurred.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/20_grids_as_pictures_distances/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The envelope of a picture}\par\nopagebreak
+The envelope follows the outline of the waves and ripples in a picture.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the two-way Hilbert transform (hilbert2).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+outline = grid.find_envelope()
+outline.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/20_grids_as_pictures_distances/step07.txt}
+
+\begin{learnedbox}You can find the distance to the nearest cell that meets a condition, change the size of a grid, turn and move it, convolve it with weights, and find its envelope.\end{learnedbox}
+
+\section{Blocks, chances and counting the ways}
+
+\noindent{\sffamily\small\color{inkgrey}Program 21 of 21: \code{programs/scipy/21\_\allowbreak{}blocks\_\allowbreak{}chances\_\allowbreak{}counting\_\allowbreak{}ways.\allowbreak{}py}}\par\medskip
+
+It estimates and smooths values in a block, gives it a new size, turns chances into log-odds and back, and counts the ways to choose and to order.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Values between the labels of a block}\par\nopagebreak
+This makes a block of the heights with the directions east and north. Then it estimates the height at a place between the labels.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: interpolation on a grid of labels (interpn).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block = sdata.number_block(table, directions_named=["east", "north"], values="height")
+block.find_values_at(east=6.5, north=7.5)
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Smooth a block}\par\nopagebreak
+\code{over=} names the directions to smooth along. Each number becomes the average of the 3 by 3 numbers round it.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: a moving average over the block (\code{uniform\_\allowbreak{}filter}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+smooth = block.make_copy()
+smooth.smooth(over=["east", "north"], window=3)
+print(smooth.get_number_at(east=7, north=7))
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Give a block a new size}\par\nopagebreak
+Each direction gets 29 places in place of 15, and the new numbers are filled in between.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: zooming a block (zoom).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+finer = block.make_copy()
+finer.change_size_to(east=29, north=29)
+finer.find_shape()
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Turn chances into log-odds}\par\nopagebreak
+A chance of 0.5 has log-odds 0. Chances above 0.5 have log-odds above 0.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the logit (logit).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chances = sdata.number_list([0.1, 0.5, 0.8])
+chances.turn_into_log_odds()
+chances.show()
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Turn log-odds back into chances}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}chances()} takes the log-odds back to chances from 0 to 1.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: the logistic function (expit).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chances.turn_into_chances()
+chances.show()
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Count the ways to choose}\par\nopagebreak
+How many ways are there to choose 3 hill tops out of 10 for weather stations? The order does not matter.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: counting combinations (comb).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.count_ways_to_choose(3, out_of=10)
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Count the ways in order}\par\nopagebreak
+Now the order matters: the first station, the second and the third.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: counting permutations (perm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.count_ways_to_order(3, out_of=10)
+\end{lstlisting}
+\printedoutput{output/scipy/21_blocks_chances_counting_ways/step08.txt}
+
+\begin{learnedbox}You can estimate values between the labels of a block, smooth it and give it a new size, turn chances into log-odds and back, and count the ways to choose and to order.\end{learnedbox}
 
 \end{document}

@@ -1,0 +1,1 @@
+The Legendre polynomial of degree 3: 5*x**3/2 - 3*x/2   (SymPy legendre_poly, exact; the same in decimals: SciPy special.legendre, NumPy polynomial.Legendre)

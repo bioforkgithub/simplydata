@@ -1,0 +1,4 @@
+The area under x**2 for x from 0 to 3: 9 (error below 1e-13).
+Method: SciPy integrate.quad (adaptive Gauss-Kronrod, QUADPACK), as R integrate().
+The area under exp(-x**2) for x from 0 to infinity: 0.886227 (error below 7.1e-09).
+Method: SciPy integrate.quad (adaptive Gauss-Kronrod, QUADPACK), as R integrate().

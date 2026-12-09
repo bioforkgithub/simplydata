@@ -1,0 +1,2 @@
+Estimated "height" at 30 x 30 evenly spaced places across "east" and "north", joined by straight lines along each direction, because the points form a full grid (bilinear interpolation).
+The table has 900 rows.
