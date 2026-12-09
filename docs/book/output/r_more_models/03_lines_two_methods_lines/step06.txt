@@ -1,0 +1,4 @@
+"device_b" goes up by 1.01 for each 1 more "device_a" (95 % CI 0.958 to 1.05), by the deming line.
+Line: device_b = 1.01 * device_a + 1.48 (intercept 95 % CI -4.49 to 7.44), over 200 rows.
+This line answers another question than least squares: it compares two measurement methods that both carry error, with a known ratio of their error variances.
+Method: R mcr::mcreg(x, y, method.reg = "Deming", error.ratio = 1.00, method.ci = "analytical"): the variance of the errors in "device_b" is taken as 1.00 times that in "device_a" (y_error_over_x_error=1.00; mcr's error.ratio is x over y, so it gets 1 / 1.00). Intervals by mcr's analytical method.

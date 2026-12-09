@@ -1,5 +1,4 @@
-The average "pain_week_0" is 5.99, which is 0.990 higher than 5 (95 % CI of the average 5.75 to 6.23).
+The average "pain_week_0" is 5.99, which is 0.990 higher than 5 (95 % CI of the average 5.75 to 6.23; Cohen's d = 0.574 (95 % CI 0.424 to 0.723)).
 If the average were truly 5, a difference this big or bigger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
 Test: one-sample t-test (t = 8.12, df = 199), the usual test for one average against a fixed number.
-Note: Cohen's d and its 95 % CI come from the R package effectsize, which is not ready here; to add them: pip install "simplydata[r]", install R, then in R install.packages("effectsize").
 Note: the values of "pain_week_0" don't look bell-shaped (Shapiro-Wilk p = 0.0001), but with 200 values the average is close to bell-shaped anyway (the central limit theorem), so this test is usually still fine.

@@ -129,6 +129,13 @@ def test_every_word_of_a_built_chapter_has_its_step_and_program(chapter):
                 # a word such as show= is an option that many chart words share: its step writes it
                 used = rf"\b{re.escape(name)}" if name.endswith("=") else rf"\.{re.escape(name)}\("
                 assert re.search(used, block), f"step {n + offset + 1} of {key} does not use {item}"
+            elif item.startswith("doc:"):  # a use from docs/what_simplydata_handles.md: its word and options, if named
+                named = re.match(r"doc:(\w+)(?:\(([^)]*)\))?", item)
+                if named and named.group(1) in _word_names():
+                    assert re.search(rf"\.{re.escape(named.group(1))}\(", block), \
+                        f"step {n + offset + 1} of {key} does not use {named.group(1)}"
+                    for option in re.findall(r"\b(\w+)=", named.group(2) or ""):
+                        assert re.search(rf"\b{option}=", block), f"step {n + offset + 1} of {key} does not write {option}="
             else:  # an option entry of UNDERNEATH: its step uses the word (when it has one) and writes the option
                 entry = UNDERNEATH[item]
                 if entry.word in LEARN_KEYS:

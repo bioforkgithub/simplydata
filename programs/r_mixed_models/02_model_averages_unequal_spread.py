@@ -1,0 +1,62 @@
+"""Understanding 99 Packages, chapter 12: simplydata and R: Mixed models and model averages
+Program 2 of 2: Model averages, unequal spread and rows in time order
+
+What these R packages are for: These R packages fit models for data in groups, such as pupils in classes in
+schools, or the same person measured many times, and give the average of each group after the other columns
+are allowed for.
+
+What this program does: It finds the average of each class with other columns allowed for, and fits models
+where the spread changes or neighbouring rows are alike.
+
+Read it from the first line to the last. Each step says in plain words what it does and which R job it is. You
+do not need to know R to read it. Run it with: python
+programs/r_mixed_models/02_model_averages_unequal_spread.py
+"""
+import simplydata as sdata
+
+
+# ---- Step 1: Read the practice table
+# This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days
+# away from school.
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
+table = sdata.get_example("school")
+table.show_first_rows(3)
+
+# ---- Step 2: The average of each class, other columns allowed for
+# Classes differ in homework too. This gives the average mark each class would have with the same hours, and
+# compares every pair of classes.
+# R (emmeans) job: estimated marginal means and their pairs (emmeans, pairs).
+table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])
+
+# ---- Step 3: Each class against the first
+# comparing= "each with the first" compares each class only with the first one, so there are fewer tests.
+# R (emmeans) job: comparisons against a control group (emmeans contrasts).
+table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"], comparing="each with the first")
+
+# ---- Step 4: Classes compared within breakfast groups
+# The effect of the class may depend on breakfast. This compares the classes separately for pupils with and
+# without breakfast.
+# R (emmeans) job: model averages within each level of another column (emmeans by=).
+table.find_model_averages_of("marks", for_each_group_in="class", using=["class * breakfast"], within_each_group_in="breakfast")
+
+# ---- Step 5: Averages along a range of hours
+# over_range_of= gives the expected mark at several numbers of homework hours, with breakfast held even.
+# R (emmeans) job: model averages at chosen values of a number column (emmeans at=).
+table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"])
+
+# ---- Step 6: Some schools spread more than others
+# spread_changes_with= lets the marks in each school have their own spread, instead of one spread for all.
+# R (nlme) job: generalised least squares with a spread for each group (gls with varIdent).
+table.explain("marks", using=["hours"], spread_changes_with="school")
+
+# ---- Step 7: Rows next to each other are alike
+# When rows come in an order, such as the order in which pupils sat the test, neighbours can be alike. A row
+# number gives the order, and the model allows for neighbours.
+# R (nlme) job: generalised least squares with neighbours alike (gls with corAR1).
+table.add_row_number_column("order")
+table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")
+
+
+# ---- What you learned
+# You can find model averages and compare them in pairs, against the first group or within other groups,
+# follow them along a number column, and allow for unequal spread and for neighbours that are alike.

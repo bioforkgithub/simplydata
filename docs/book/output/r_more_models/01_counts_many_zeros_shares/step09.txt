@@ -1,0 +1,8 @@
+Explaining "clover" from "daisy" (30 rows), with a smooth curve for "daisy":
+  intercept: 16.7, the average "clover" on the curves (each smooth curve averages 0).
+  "daisy" as a smooth curve: 1.00 effective degrees of freedom (1 would be a straight line); is the curve flat? F = 1.47: about 24 of 100 studies would show this much if the curve were truly flat (p = 0.236).
+Method: generalised additive model, run in R: mgcv::gam(clover ~ s(daisy), family = gaussian, method = "REML") (thin plate regression splines, the smoothness chosen by REML). The other effects with t-tests and 95 % intervals, the curves with the approximate tests of R summary.gam().
+How well it fits: adjusted R squared 0.016, and 5.0 % of the deviance explained. AIC 244, BIC 248: smaller is better, but only to compare models of the same rows (compare_models).
+Method: adjusted R squared and deviance explained as R summary.gam(); AIC and BIC as R AIC(), BIC().
+Note: a curve's shape is best seen in a picture: chart.draw_dots(...) with chart.draw_smooth_line() shows it.
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.

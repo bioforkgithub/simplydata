@@ -1,0 +1,9 @@
+Explaining "temperature" from "month_number" (36 rows), with a smooth curve for "month_number":
+  intercept: 9.35, the average "temperature" on the curves (each smooth curve averages 0).
+  "month_number" as a smooth curve: 2.65 effective degrees of freedom (1 would be a straight line); is the curve flat? F = 2.99: fewer than 1 in 1000 studies would show this much if the curve were truly flat (p = 0.0001).
+"month_number" follows a cyclic curve whose end joins its start: its ends are 0.5 and 12.5, one cycle of 12 apart, starting half the smallest gap between its values before the first value (mgcv knots = list(month_number = c(0.5, 12.5))).
+Method: generalised additive model, run in R: mgcv::gam(temperature ~ s(month_number, bs = "cc"), family = gaussian, method = "REML", knots = ...) (cyclic cubic regression splines, the smoothness chosen by REML). The other effects with t-tests and 95 % intervals, the curves with the approximate tests of R summary.gam().
+How well it fits: adjusted R squared 0.406, and 45.1 % of the deviance explained. AIC 250, BIC 258: smaller is better, but only to compare models of the same rows (compare_models).
+Method: adjusted R squared and deviance explained as R summary.gam(); AIC and BIC as R AIC(), BIC().
+Note: a curve's shape is best seen in a picture: chart.draw_dots(...) with chart.draw_smooth_line() shows it.
+A link does not show that one thing causes the other.

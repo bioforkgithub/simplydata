@@ -1,0 +1,7 @@
+Explaining "marks" from "hours" and "sleep" (180 rows, 19 of them with empty cells filled in). Each effect below holds the other columns fixed:
+  intercept: 17.3, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 2.75 more "marks" (95 % CI 2.23 to 3.27); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  sleep: each 1 more "sleep" goes with 2.19 more "marks" (95 % CI 0.802 to 3.58); about 2 of 1000 studies would show this much if there were truly none (p = 0.002).
+Method: multiple imputation by chained equations (predictive mean matching with 5 donors, with_seed=1): the empty cells were filled in 20 times, the model was fitted to each of the 20 filled-in tables, and the results were pooled with Rubin's rules (t-based intervals with Barnard-Rubin degrees of freedom), as R pool(with(mice(...), lm(marks ~ hours + sleep))).
+The filling-in adds uncertainty: up to 6 % of the variance of an effect comes from the differences between the filled-in tables. Tests for whole group columns, R squared, AIC and BIC are not pooled here.
+A link does not show that one thing causes the other.

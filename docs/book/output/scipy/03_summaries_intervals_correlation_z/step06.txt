@@ -1,3 +1,2 @@
-The correlation between "numbers" and "other numbers" is r = 0.82 (Spearman, 18 rows): very strong, going up.
+The correlation between "numbers" and "other numbers" is r = 0.82 (Spearman, 18 rows): very strong, going up; values from 0.566 to 0.929 fit the data (95 % CI, Fisher's z, R DescTools).
 If there were truly no link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
-Note: the 95 % interval of Spearman comes from the R package DescTools, which is not ready here; interval_by="bootstrap" gives a bootstrap interval in Python, or: pip install "simplydata[r]", install R, then in R install.packages("DescTools").

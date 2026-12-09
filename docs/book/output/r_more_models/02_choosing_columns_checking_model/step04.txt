@@ -1,0 +1,10 @@
+Explaining "passed" from "hours" (180 rows). Each odds ratio below holds the other columns fixed:
+  intercept: 0.0614, the odds of yes when every number column is 0.
+  hours: each 1 more "hours" multiplies the odds of yes by 1.65 (95 % CI 1.40 to 1.98); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: logistic regression, as R glm(passed ~ hours, family = binomial); counted as yes: "passed" = "yes". profile-likelihood 95 % intervals (R confint()) and z-tests, as R summary().
+Residual deviance 200 on 178 df (with no columns: 246 on 179 df). The model as a whole (likelihood-ratio chi-square = 46.0, df = 1): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: pseudo R squared 0.187 (0 = no better than no columns); other pseudo R squared: Nagelkerke 0.303, Tjur 0.236 (each measures something different; none is a share explained). AIC 204, BIC 211: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); Nagelkerke's (Cox-Snell's, from statsmodels, scaled to reach 1) and Tjur's (the average chance among yes minus among no) as R performance::r2_nagelkerke() and r2_tjur(); AIC and BIC as R AIC(), BIC().
+Intervals: 95 % profile-likelihood intervals (the values whose log-likelihood is within 1.92 of the best), run in R: stats::confint() of the glm; safer than Wald intervals with few rows or effects far from 1. The p-values are the model's Wald z-tests.
+Note: 43 % of the rows are yes, so an odds ratio is not a risk ratio here (it is further from 1).
+A link does not show that one thing causes the other.

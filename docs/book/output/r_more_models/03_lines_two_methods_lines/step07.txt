@@ -1,0 +1,4 @@
+"device_b" goes up by 1.000 for each 1 more "device_a" (95 % CI 0.960 to 1.05), by the passing-bablok line.
+Line: device_b = 1.000 * device_a + 2.50 (intercept 95 % CI -4.26 to 7.60), over 200 rows.
+This line answers another question than least squares: it compares two measurement methods without assuming a shape for their errors, and outliers pull it little.
+Method: R mcr::mcreg(x, y, method.reg = "PaBa", method.ci = "analytical") (Passing & Bablok 1983); the intervals are Passing and Bablok's own, from the ranks of the slopes (no standard errors).

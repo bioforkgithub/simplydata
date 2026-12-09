@@ -1,0 +1,5 @@
+The correlation between "crp" and "procalcitonin", the Bayesian way (200 rows).
+The data are 18.1 times as likely if "crp" and "procalcitonin" are correlated as if they are not (Bayes factor for a correlation: 18.1, with a stretched beta prior on the correlation with width 0.333 ("medium", BayesFactor's default; Ly, Verhagen & Wagenmakers 2016); JASP's default width is 1, so its Bayes factors differ).
+Given the data and the prior, the correlation (Pearson's r in the population) is probably between 0.0788 and 0.340 (95 % credible interval: given the data and the prior, a 95 % chance that the value lies in it); its middle value (the posterior median) is 0.212.
+Method: R BayesFactor::correlationBF(y, x) (rscale = "medium"); the interval from 10,000 draws of the posterior (BayesFactor::posterior()), with_seed=1: the same seed gives the same draws again.
+A Bayes factor is not the chance that a hypothesis is true: it says how much the data shift the odds between the two (Wagenmakers et al. 2018). It depends on the prior width; prior_width="wide" shows how much. There is no p-value in a Bayesian answer.

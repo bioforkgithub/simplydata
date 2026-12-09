@@ -1,0 +1,4 @@
+The correlation between "crp" and "procalcitonin", allowing for "patient_days", is r = 0.21 (Pearson, 200 rows): weak, going up; without allowing for it, r = 0.22.
+If there were truly no link once "patient_days" is allowed for, a link this strong or stronger would turn up in about 2 of 1000 studies like this one (p = 0.002).
+Method: partial correlation, as R ppcor::pcor.test(method = "pearson"): the link that is left after taking out what both columns share with "patient_days". A correlation does not show that one thing causes the other.
+Gives back the result as a one-row table (show="result table").

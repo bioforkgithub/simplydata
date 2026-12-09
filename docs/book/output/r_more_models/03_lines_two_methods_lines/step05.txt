@@ -1,0 +1,4 @@
+Fitted a rise or fall to a limit curve, root_length = Asym + (R0 - Asym) * exp(-exp(lrc) * concentration), to 24 rows:
+  Asym = 5.32 (95 % CI 2.95 to 7.69): the level the curve goes to; R0 = 43.5 (95 % CI 41.5 to 45.4): the value at x = 0; lrc = -1.67 (95 % CI -1.88 to -1.46): the log of the rate it gets there.
+Residual standard error 2.35 on 21 degrees of freedom; AIC 114; R squared = 0.98 (only a rough guide for a curve).
+Method: nonlinear least squares, as R nls(root_length ~ SSasymp(concentration, Asym, R0, lrc)); start values from R's self-starting model SSasymp (stats::getInitial()), then trust region reflective (SciPy least_squares), as R nls() would. Intervals are estimate +/- t x standard error.

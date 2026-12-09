@@ -1,0 +1,10 @@
+Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 34.2, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 2.85 more "marks" (95 % CI 2.43 to 3.28); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: linear mixed model with a random intercept (its own starting level) for each "school", and its own starting level for each "class" (crossed with "school"), fitted by REML in R, as R lme4::lmer(marks ~ hours + (1 | school) + (1 | class)).
+12 groups in "school" and 3 in "class" (crossed: each "school" group meets several "class" groups). Variance between the "school" groups 30.6, between the "class" groups 2.48, and within 46.7: about 38 % of the differences in "marks" that the columns do not explain lies between the "school" groups and 3 % between the "class" groups.
+Note: only 3 groups in "class"; with fewer than 5 its variance is poorly estimated.
+P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R lmerTest) instead, which give slightly larger p-values when there are few groups.
+How well it fits: R squared 0.378 from the columns alone and 0.636 with the groups too. AIC 1241, BIC 1257: smaller is better, but only to compare models of the same rows (compare_models).
+Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
+A link does not show that one thing causes the other.

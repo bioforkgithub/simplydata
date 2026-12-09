@@ -1,0 +1,10 @@
+Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
+Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
+  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
+  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
+Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and neighbouring rows in a group more alike than distant ones ("AR-1", rows in table order), as R geepack::geeglm(pain ~ week, id = patient, family = gaussian, corstr = "ar1") (R geepack itself). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
+200 groups in "patient". Working correlation between rows of a group: 0.784. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
+GEE has no likelihood, so there is no AIC, BIC or R squared.
+A link does not show that one thing causes the other.

@@ -1,0 +1,8 @@
+Best power (Box-Cox): 0.893 (95 % CI 0.398 to 1.39): the power that brings the leftovers of the model explain("marks", using=['breakfast']) closest to a normal shape.
+A nearby simple choice: no change (power 1).
+  Log (power 0) is outside the interval.
+  No change (power 1) is inside the interval.
+Log: If the log (power 0) were truly right, a best power this far from 0 would turn up in fewer than 1 in 1000 studies like this one (p = 0.0002).
+No change: If no change (power 1) were truly right, a best power this far from 1 would turn up in about 67 of 100 studies like this one (p = 0.673). This does not show that no change is needed.
+Method: R car::powerTransform(lm(marks ~ breakfast), family = "bcPower"): the power by maximum likelihood with its Wald 95 % interval, the rounded power car suggests, and likelihood-ratio tests of power 0 and 1 (car::testTransform).
+Note: for counts or shares, a model made for them (explain(..., outcome="counts" or "shares")) is usually better than a power.

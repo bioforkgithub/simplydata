@@ -1,0 +1,9 @@
+"order" numbers the rows from 0, in the order the rows are in now.
+Explaining "marks" from "hours" (180 rows, with neighbouring rows in "order" order alike). Each effect below holds the other columns fixed:
+  intercept: 33.9, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 2.92 more "marks" (95 % CI 2.43 to 3.40); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Neighbours: rows next to each other in "order" order have a correlation of 0.342 (95 % CI 0.196 to 0.473); rows further apart are less alike (AR(1): the correlation to the power of the number of steps).
+Against the same model without this part: AIC 1276 against 1296 (lower is better; a difference under 2 means little). Likelihood-ratio test (chi-square = 21.8, df = 1): fewer than 1 in 1000 studies would show this much if neighbouring rows were truly not alike (p < 0.0001).
+Method: generalised least squares, as R nlme::gls(marks ~ hours, correlation = corAR1(form = ~ order), method = "REML"); t-tests and 95 % intervals as R summary() and intervals(); the comparison as R anova(m0, m) of the two REML fits (they have the same effects, so their REML fits can be compared).
+"order" is evenly spaced, so each step is one step of the AR(1) (corAR1); with uneven gaps simplydata would use corCAR1, which allows for the size of each gap.
+A link does not show that one thing causes the other.

@@ -261,7 +261,7 @@ This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seabo
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray), Chapter 8 (simplydata and SciPy), Chapter 9 (simplydata and statsmodels (with patsy)) and Chapter 10 (simplydata and SymPy). The other chapters come next, in this order: 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
+The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy), Chapter 7 (simplydata and xarray), Chapter 8 (simplydata and SciPy), Chapter 9 (simplydata and statsmodels (with patsy)), Chapter 10 (simplydata and SymPy), Chapter 11 (simplydata and R: Tests, pairs and effect sizes), Chapter 12 (simplydata and R: Mixed models and model averages), Chapter 13 (simplydata and R: More kinds of models, lines and dose-response), Chapter 14 (simplydata and R: Bayesian answers) and Chapter 15 (simplydata and R: Agreement, diagnostic tests and questionnaires). The other chapters come next, in this order: 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
 
 \tableofcontents
 
@@ -8584,5 +8584,919 @@ grid.find_fact("adjugate")
 \printedoutput{output/sympy/07_exact_grids/step05.txt}
 
 \begin{learnedbox}You can check what kind a grid is, find its staircase form and its permanent, make its columns orthogonal, and find a fact such as the adjugate.\end{learnedbox}
+
+\setcounter{chapter}{10}
+
+\chapter{simplydata and R: Tests, pairs and effect sizes}\label{chapter:r_tests}
+
+\begin{goodtoknow}What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of small tables, pair tests after an ANOVA or Friedman's test, outlier tests, partial correlation, effect sizes and q-values for many tests.\end{goodtoknow}
+
+From here on the book uses R. The words stay the same simplydata words: for some jobs simplydata runs a package of R underneath, and each step names it. You need R and its packages for these programs (pip install \code{\textquotedbl{}simplydata[r]\textquotedbl{}}). This chapter's 3 programs give pair tests, exact tests, outlier tests, effect sizes and q-values.
+
+\section{Comparing groups in pairs, and effect sizes}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 3: \code{programs/r\_\allowbreak{}tests/01\_\allowbreak{}comparing\_\allowbreak{}groups\_\allowbreak{}pairs\_\allowbreak{}effect.\allowbreak{}py}}\par\medskip
+
+It adds effect sizes with intervals to a test, compares every pair of groups, gives groups letters, and compares three columns of the same patients, week by week.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: How big is the difference, with an interval}\par\nopagebreak
+A p-value says whether a difference is likely real, not how big it is. Next to the test, R adds Hedges' g: the difference between the two wards in standard deviations, with its 95 \% interval.
+\par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: effect sizes with their intervals (\code{hedges\_\allowbreak{}g}, \code{omega\_\allowbreak{}squared}, \code{cramers\_\allowbreak{}v}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_averages_of("crp", for_each_group_in="ward")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare every pair of groups when the spreads differ}\par\nopagebreak
+The three age groups are compared two at a time. Games-Howell's test does not need the groups to have the same spread; \code{\textquotedbl{}scheffe\textquotedbl{}}, \code{\textquotedbl{}dunn\textquotedbl{}} and \code{\textquotedbl{}conover\textquotedbl{}} are other choices for \code{test\_\allowbreak{}method=}.
+\par\noindent{\sffamily\small\color{inkgrey}R (rstatix, DescTools, FSA) job: pair tests after an ANOVA or a rank test (\code{games\_\allowbreak{}howell\_\allowbreak{}test}, PostHocTest, dunnTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="games-howell")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Letters for groups that do not differ}\par\nopagebreak
+Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.
+\par\noindent{\sffamily\small\color{inkgrey}R (multcompView) job: a compact letter display (multcompLetters).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Compare three columns of the same patients}\par\nopagebreak
+Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks patient by patient, and Kendall's W says how alike the patients rank the weeks.
+\par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: Friedman's test with Kendall's W and its interval (friedman.test, \code{kendalls\_\allowbreak{}w}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which weeks differ, patient by patient}\par\nopagebreak
+First the three week columns go into one column, one row per patient and week. Then Nemenyi's test compares each pair of weeks, matched by patient.
+\par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The same pairs with Conover's test}\par\nopagebreak
+Conover's test asks the same question as Nemenyi's and often finds a difference more easily.
+\par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Conover's pair test after Friedman's test (frdAllPairsConoverTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step07.txt}
+
+\begin{learnedbox}You can see how big a difference is, compare every pair of groups with the test that suits them, show the result as letters, and compare columns of the same patients, with the pairs after Friedman's test.\end{learnedbox}
+
+\section{Exact tests, shapes and outliers}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 3: \code{programs/r\_\allowbreak{}tests/02\_\allowbreak{}exact\_\allowbreak{}tests\_\allowbreak{}shapes\_\allowbreak{}outliers.\allowbreak{}py}}\par\medskip
+
+It compares averages from a paper's summary, runs exact tests of yes-or-no answers, checks the shape of a column, tests an outlier, and compares the shapes of two groups.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Compare two averages when you only have the summary}\par\nopagebreak
+A paper gives only the average, the standard deviation and the count of each group. That is enough for Welch's t-test and the interval of the difference.
+\par\noindent{\sffamily\small\color{inkgrey}R (BSDA) job: a t-test from summary numbers (tsum.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: An exact test of a small two-by-two table}\par\nopagebreak
+Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and often finds a real difference more easily.
+\par\noindent{\sffamily\small\color{inkgrey}R (Exact) job: Barnard's unconditional exact test (exact.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Yes or no before and after, in the same patients}\par\nopagebreak
+Each patient said yes or no to being in pain, before and after. McNemar's test looks at the patients who changed, and R adds the exact interval of the change in the percent.
+\par\noindent{\sffamily\small\color{inkgrey}R (exact2x2) job: the exact interval of the change in a paired percent (mcnemarExactDP).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_before_and_after("in_pain_before", "in_pain_after")
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Is the column bell-shaped}\par\nopagebreak
+The Lilliefors test compares the CRP values with a bell curve that has their own average and spread.
+\par\noindent{\sffamily\small\color{inkgrey}R (nortest) job: the Lilliefors test (lillie.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_shape_to("crp", test_method="lilliefors")
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Test the value farthest from the rest}\par\nopagebreak
+Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others. \code{\textquotedbl{}dixon\textquotedbl{}} and \code{\textquotedbl{}rosner\textquotedbl{}} are other outlier tests.
+\par\noindent{\sffamily\small\color{inkgrey}R (outliers, EnvStats) job: outlier tests (grubbs.test, dixon.test, rosnerTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_rows_with_outliers("crp", test_method="grubbs")
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Do two groups have the same shape}\par\nopagebreak
+This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, R gives the exact p-value.
+\par\noindent{\sffamily\small\color{inkgrey}R job: the two-sample Kolmogorov-Smirnov test (ks.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_shapes_of("crp", for_each_group_in="ward")
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step07.txt}
+
+\begin{learnedbox}You can test averages from summary numbers, use exact tests for small tables and for yes or no before and after, check for a bell shape, test an outlier, and compare the shapes of two groups.\end{learnedbox}
+
+\section{Correlations and many tests at once}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 3: \code{programs/r\_\allowbreak{}tests/03\_\allowbreak{}correlations\_\allowbreak{}many\_\allowbreak{}tests\_\allowbreak{}at.\allowbreak{}py}}\par\medskip
+
+It compares correlations, sets a third column aside, measures ordered scores, and adjusts thousands of p-values at once.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Is the correlation the same in two groups}\par\nopagebreak
+CRP and procalcitonin go up together. This asks whether they go together as strongly in ward A as in ward B.
+\par\noindent{\sffamily\small\color{inkgrey}R (cocor) job: comparing two correlations (cocor.indep.groups).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_correlations("crp", "procalcitonin", for_each_group_in="ward")
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: A correlation with a third column set aside}\par\nopagebreak
+Patients who stay longer may have higher values of both. The partial correlation takes the days in hospital out first.
+\par\noindent{\sffamily\small\color{inkgrey}R (ppcor) job: the partial correlation (pcor.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", show="result table")
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Ordered scores, and the interval of a median}\par\nopagebreak
+Pain scores are in order but are not true measurements, so Somers' d measures how they go together. The median CRP of each ward then gets its exact interval.
+\par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: measures for ordered values and exact intervals of medians (SomersDelta, MedianCI).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_correlation_between("pain_week_0", "pain_week_4", test_method="somers")
+table.find_median_of("crp", for_each_group_in="ward", interval=95)
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Q-values for many tests}\par\nopagebreak
+A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of false finds you accept if you call that gene and all lower ones real.
+\par\noindent{\sffamily\small\color{inkgrey}R (qvalue) job: Storey's q-values (qvalue).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+genes = sdata.get_example("many_tests")
+genes.add_adjusted_p_value_column("q_value", test_method="storey")
+genes.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The chance that one gene is a false find}\par\nopagebreak
+The local false discovery rate looks at each gene on its own: how likely is it that this gene has no real difference.
+\par\noindent{\sffamily\small\color{inkgrey}R (qvalue) job: the local false discovery rate (lfdr of qvalue).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")
+genes.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step06.txt}
+
+\begin{learnedbox}You can compare two correlations, find a partial correlation, measure how ordered scores go together, find the interval of a median, and turn many p-values into q-values and local false discovery rates.\end{learnedbox}
+
+\setcounter{chapter}{11}
+
+\chapter{simplydata and R: Mixed models and model averages}\label{chapter:r_mixed_models}
+
+\begin{goodtoknow}What these R packages are for: These R packages fit models for data in groups, such as pupils in classes in schools, or the same person measured many times, and give the average of each group after the other columns are allowed for.\end{goodtoknow}
+
+Its 2 programs fit models for rows that belong together, such as pupils in the same school or the same patient measured three times, and give the average of each group with other columns allowed for.
+
+\section{Groups: pupils in schools, patients over time}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 2: \code{programs/r\_\allowbreak{}mixed\_\allowbreak{}models/01\_\allowbreak{}groups\_\allowbreak{}pupils\_\allowbreak{}schools\_\allowbreak{}patients.\allowbreak{}py}}\par\medskip
+
+It fits models for pupils in schools, finds each school's level and the schools that pull the model, then compares the same patients over three weeks.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: A model for pupils in schools}\par\nopagebreak
+Pupils of the same school are alike, so \code{grouped\_\allowbreak{}by=} gives each school its own starting level. R adds two R squared values: one for hours alone, one for hours and the schools together.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4, performance) job: a mixed model with Nakagawa's R squared (lmer, \code{r2\_\allowbreak{}nakagawa}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours"], grouped_by="school")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Each school with its own slope}\par\nopagebreak
+\code{own\_\allowbreak{}slope\_\allowbreak{}for=} lets the effect of homework be a little different in each school. The tests use degrees of freedom made for mixed models.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4, lmerTest, pbkrtest) job: random slopes and their tests (lmer, lmerTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Two groupings at the same time}\par\nopagebreak
+Every school has a red, a blue and a green class. \code{crossed\_\allowbreak{}with=} gives the schools and the class colours each their own level.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: a mixed model with crossed groups (lmer).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours"], grouped_by="school", crossed_with="class")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The level of each school}\par\nopagebreak
+This gives each school's own level: how far above or below the average school it lies, with an interval.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: the levels of each group (ranef, coef).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_group_levels_of("marks", using=["hours"], grouped_by="school")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Schools that pull the model}\par\nopagebreak
+Each school is left out in turn and the model fitted again. The schools that move it most are shown first.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: the influence of each group (influence, cooks.distance).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The same patients measured three times}\par\nopagebreak
+A second practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one column. The repeated-measures ANOVA compares the weeks within each patient.
+\par\noindent{\sffamily\small\color{inkgrey}R (afex) job: the repeated-measures ANOVA (\code{aov\_\allowbreak{}ez}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+patients = sdata.get_example("clinic")
+patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Patients inside wards}\par\nopagebreak
+Each patient has three scores, so the rows are not independent. \code{grouped\_\allowbreak{}by=} compares the wards with the patients as the units.
+\par\noindent{\sffamily\small\color{inkgrey}R job: the ANOVA of a nested design (aov with an error term).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+patients.compare_averages_of("pain", for_each_group_in="ward", grouped_by="patient")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The average change over the weeks}\par\nopagebreak
+This model gives the change in pain for patients on average. The rows are sorted by patient and week, because scores close in time are more alike.
+\par\noindent{\sffamily\small\color{inkgrey}R (geepack) job: generalised estimating equations with neighbours in time (geeglm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+patients.sort_by("patient", "week")
+patients.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population", within_groups="in time order")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step09.txt}
+
+\begin{learnedbox}You can fit a mixed model, with own slopes or crossed groups, see each group's level and the groups that pull the model, and compare measurements of the same people over time.\end{learnedbox}
+
+\section{Model averages, unequal spread and rows in time order}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 2: \code{programs/r\_\allowbreak{}mixed\_\allowbreak{}models/02\_\allowbreak{}model\_\allowbreak{}averages\_\allowbreak{}unequal\_\allowbreak{}spread.\allowbreak{}py}}\par\medskip
+
+It finds the average of each class with other columns allowed for, and fits models where the spread changes or neighbouring rows are alike.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The average of each class, other columns allowed for}\par\nopagebreak
+Classes differ in homework too. This gives the average mark each class would have with the same hours, and compares every pair of classes.
+\par\noindent{\sffamily\small\color{inkgrey}R (emmeans) job: estimated marginal means and their pairs (emmeans, pairs).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Each class against the first}\par\nopagebreak
+\code{comparing=} \code{\textquotedbl{}each with the first\textquotedbl{}} compares each class only with the first one, so there are fewer tests.
+\par\noindent{\sffamily\small\color{inkgrey}R (emmeans) job: comparisons against a control group (emmeans contrasts).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"], comparing="each with the first")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Classes compared within breakfast groups}\par\nopagebreak
+The effect of the class may depend on breakfast. This compares the classes separately for pupils with and without breakfast.
+\par\noindent{\sffamily\small\color{inkgrey}R (emmeans) job: model averages within each level of another column (emmeans \code{by=}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_model_averages_of("marks", for_each_group_in="class", using=["class * breakfast"], within_each_group_in="breakfast")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Averages along a range of hours}\par\nopagebreak
+\code{over\_\allowbreak{}range\_\allowbreak{}of=} gives the expected mark at several numbers of homework hours, with breakfast held even.
+\par\noindent{\sffamily\small\color{inkgrey}R (emmeans) job: model averages at chosen values of a number column (emmeans \code{at=}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "breakfast"])
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Some schools spread more than others}\par\nopagebreak
+\code{spread\_\allowbreak{}changes\_\allowbreak{}with=} lets the marks in each school have their own spread, instead of one spread for all.
+\par\noindent{\sffamily\small\color{inkgrey}R (nlme) job: generalised least squares with a spread for each group (gls with varIdent).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours"], spread_changes_with="school")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Rows next to each other are alike}\par\nopagebreak
+When rows come in an order, such as the order in which pupils sat the test, neighbours can be alike. A row number gives the order, and the model allows for neighbours.
+\par\noindent{\sffamily\small\color{inkgrey}R (nlme) job: generalised least squares with neighbours alike (gls with corAR1).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_row_number_column("order")
+table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step07.txt}
+
+\begin{learnedbox}You can find model averages and compare them in pairs, against the first group or within other groups, follow them along a number column, and allow for unequal spread and for neighbours that are alike.\end{learnedbox}
+
+\setcounter{chapter}{12}
+
+\chapter{simplydata and R: More kinds of models, lines and dose-response}\label{chapter:r_more_models}
+
+\begin{goodtoknow}What these R packages are for: These R packages fit the models Python does not have, or does not fit the way R does: counts with many zeros, shares, percentiles, smooth curves, the lasso, lines for comparing two methods, lines that bend and dose-response curves.\end{goodtoknow}
+
+Its 3 programs fit models for counts with many zeros, groups, shares and percentiles, choose and check columns, fill in empty cells, and fit dose-response curves and lines for comparing two methods.
+
+\section{Counts with many zeros, shares and percentiles}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 3: \code{programs/r\_\allowbreak{}more\_\allowbreak{}models/01\_\allowbreak{}counts\_\allowbreak{}many\_\allowbreak{}zeros\_\allowbreak{}shares.\allowbreak{}py}}\par\medskip
+
+It explains counts with many zeros, a choice between groups, a share, the high values of a column, and curves, including one that repeats every year.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table meadow: 30 plots in three fields, some grazed, with the number of each kind of plant.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Counts with many zeros}\par\nopagebreak
+Thistles are missing from many plots. This model has a part for the extra zeros and a part for the counts, which vary more than a plain count model allows.
+\par\noindent{\sffamily\small\color{inkgrey}R (pscl) job: the zero-inflated negative binomial model (zeroinfl).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros that vary a lot")
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Counts in two steps}\par\nopagebreak
+First: is there any thistle at all? Then, if there is: how many? Each step gets its own effects.
+\par\noindent{\sffamily\small\color{inkgrey}R (pscl) job: the hurdle model (hurdle).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("thistle", using=["grazed", "nettle"], outcome="counts in two steps")
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Choose the columns of the zero part}\par\nopagebreak
+\code{zero\_\allowbreak{}part\_\allowbreak{}using=} says which columns explain the extra zeros; here only grazing.
+\par\noindent{\sffamily\small\color{inkgrey}R (pscl) job: the zero part of a zero-inflated model (zeroinfl with a second formula).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros", zero_part_using=["grazed"])
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Standard errors that ask less of the model}\par\nopagebreak
+\code{robust\_\allowbreak{}errors=True} keeps the effects and only changes their standard errors, so they hold even when the spread is not what the model expects.
+\par\noindent{\sffamily\small\color{inkgrey}R (sandwich) job: robust standard errors (vcovHC).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("clover", using=["grazed"], outcome="counts", robust_errors=True)
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which field is a plot in}\par\nopagebreak
+The answer is one of three fields. The model gives the chance of each field from the clover and nettle counts, with each field compared with the first.
+\par\noindent{\sffamily\small\color{inkgrey}R (nnet) job: the multinomial model (multinom).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("field", using=["clover", "nettle"], outcome="groups")
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A share between 0 and 1}\par\nopagebreak
+This works out the share of clover among four plants, then explains that share. Beta regression is made for numbers between 0 and 1.
+\par\noindent{\sffamily\small\color{inkgrey}R (betareg) job: beta regression (betareg).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_column("clover_share", "clover / (clover + daisy + buttercup + dandelion)")
+table.explain("clover_share", using=["grazed"], outcome="shares")
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A line for the top of the values}\par\nopagebreak
+\code{for\_\allowbreak{}percentile=90} fits the line for the high clover counts instead of the average ones.
+\par\noindent{\sffamily\small\color{inkgrey}R (quantreg) job: quantile regression (rq).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("clover", using=["nettle"], for_percentile=90)
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Let a column follow a curve}\par\nopagebreak
+\code{curve\_\allowbreak{}for=} lets daisy follow a smooth curve instead of a straight line. The data decide how much it bends.
+\par\noindent{\sffamily\small\color{inkgrey}R (mgcv) job: a generalised additive model (gam).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("clover", using=["daisy"], curve_for="daisy")
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: A curve that joins its end to its start}\par\nopagebreak
+A second practice table has the temperature of each month. \code{repeats\_\allowbreak{}every=12} makes December join January.
+\par\noindent{\sffamily\small\color{inkgrey}R (mgcv) job: a cyclic smooth curve (gam with a cyclic spline).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+weather = sdata.get_example("weather")
+weather.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12)
+\end{lstlisting}
+\printedoutput{output/r_more_models/01_counts_many_zeros_shares/step10.txt}
+
+\begin{learnedbox}You can choose a model for counts with many zeros, for groups and for shares, use robust standard errors, fit a line for a percentile, and let a column follow a curve, also one that repeats.\end{learnedbox}
+
+\section{Choosing columns and checking a model}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 3: \code{programs/r\_\allowbreak{}more\_\allowbreak{}models/02\_\allowbreak{}choosing\_\allowbreak{}columns\_\allowbreak{}checking\_\allowbreak{}model.\allowbreak{}py}}\par\medskip
+
+It chooses the columns that help, checks a model on left-out rows and checks its columns, and fits models when some cells are empty.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Which columns help to predict}\par\nopagebreak
+The lasso keeps the columns that help to predict marks and shrinks the others to 0.
+\par\noindent{\sffamily\small\color{inkgrey}R (glmnet) job: the lasso with cross-validation (cv.glmnet).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_columns_that_predict("marks", using=["hours", "sleep", "days_absent"])
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Check a model on rows it did not see}\par\nopagebreak
+The rows are split into 10 parts. Each part is predicted by a model fitted to the other nine.
+\par\noindent{\sffamily\small\color{inkgrey}R (boot) job: 10-fold cross-validation (cv.glm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_models("marks", using=["hours"], check_on_left_out_rows=True)
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Better intervals for a yes-or-no model}\par\nopagebreak
+\code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}} works out the interval of each odds ratio from the shape of the likelihood, which suits small samples better.
+\par\noindent{\sffamily\small\color{inkgrey}R job: profile likelihood intervals (confint of glm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("passed", using=["hours"], outcome="yes or no", interval_by="profile")
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: One test for each column}\par\nopagebreak
+\code{table\_\allowbreak{}of\_\allowbreak{}tests=\textquotedbl{}type 2\textquotedbl{}} adds an ANOVA table: one test for each column, with the other column allowed for.
+\par\noindent{\sffamily\small\color{inkgrey}R (car) job: type 2 ANOVA tables (Anova).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2")
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Are the columns too much alike}\par\nopagebreak
+The pictures check the model, and each column gets a variance inflation factor. A big one means the column is closely linked with the others.
+\par\noindent{\sffamily\small\color{inkgrey}R (car) job: variance inflation factors (vif).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_model_of("marks", using=["hours", "sleep", "days_absent"])
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The best power for a model}\par\nopagebreak
+\code{using=} finds the power of the marks that makes the leftovers of the model closest to a bell shape.
+\par\noindent{\sffamily\small\color{inkgrey}R (car) job: the Box-Cox power of a model (powerTransform).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_best_power_of("marks", using=["breakfast"])
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A model when some cells are empty}\par\nopagebreak
+Some pupils have no sleep value. Multiple imputation fills them in many times and puts the models together.
+\par\noindent{\sffamily\small\color{inkgrey}R (mice) job: multiple imputation and pooling (mice, pool).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: A correlation when some cells are empty}\par\nopagebreak
+The same idea for a correlation: the empty sleep values are filled in many times and the answers pooled.
+\par\noindent{\sffamily\small\color{inkgrey}R (mice, miceadds) job: pooled correlations after imputation (micombine.cor).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_correlation_between("sleep", "marks", empty_cells="multiple imputation")
+\end{lstlisting}
+\printedoutput{output/r_more_models/02_choosing_columns_checking_model/step09.txt}
+
+\begin{learnedbox}You can let the lasso choose columns, check a model on rows it did not see, get better intervals and an ANOVA table, check the columns, find the best power, and work with empty cells by multiple imputation.\end{learnedbox}
+
+\section{Lines for two methods, lines that bend, and dose-response}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 3: \code{programs/r\_\allowbreak{}more\_\allowbreak{}models/03\_\allowbreak{}lines\_\allowbreak{}two\_\allowbreak{}methods\_\allowbreak{}lines.\allowbreak{}py}}\par\medskip
+
+It fits a dose-response curve, a line that bends and a named curve, then lines for comparing two measuring devices.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table toxicity: seedlings grown in dishes with more and more of three chemicals, and the length of their roots.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("toxicity")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_more_models/03_lines_two_methods_lines/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: The dose that halves the roots}\par\nopagebreak
+This keeps chemical A and fits an S-shaped dose-response curve. The ED50 is the dose that gives half the effect.
+\par\noindent{\sffamily\small\color{inkgrey}R (drc) job: the 4 parameter log-logistic curve and the ED50 (drm, ED).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.keep_rows_where("chemical", is_equal_to="A")
+table.fit_dose_response(x="concentration", y="root_length")
+\end{lstlisting}
+\printedoutput{output/r_more_models/03_lines_two_methods_lines/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw the dose-response curve}\par\nopagebreak
+The dots are the dishes and the line is the fitted curve.
+\par\noindent{\sffamily\small\color{inkgrey}R (drc) job: the dose-response curve, for the chart (drm).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="concentration", y="root_length").fit_dose_response()
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: A line that bends}\par\nopagebreak
+\code{with\_\allowbreak{}bends=1} lets the line change its slope once, and finds where.
+\par\noindent{\sffamily\small\color{inkgrey}R (segmented) job: a segmented line and its break point (segmented).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.fit_line(x="concentration", y="root_length", with_bends=1)
+\end{lstlisting}
+\printedoutput{output/r_more_models/03_lines_two_methods_lines/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A named curve that falls to a limit}\par\nopagebreak
+\code{of\_\allowbreak{}kind=} fits a curve with a meaning, here one that falls towards a lowest level. R finds the starting values by itself.
+\par\noindent{\sffamily\small\color{inkgrey}R job: self-starting nonlinear curves (nls with SSasymp).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.fit_curve(x="concentration", y="root_length", of_kind="rise or fall to a limit")
+\end{lstlisting}
+\printedoutput{output/r_more_models/03_lines_two_methods_lines/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Compare two devices with a Deming line}\par\nopagebreak
+A second practice table has blood pressure from two devices. Both have errors, so the Deming line allows for errors in x as well as in y.
+\par\noindent{\sffamily\small\color{inkgrey}R (mcr) job: Deming regression (mcreg).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+devices = sdata.get_example("clinic")
+devices.fit_line(x="device_a", y="device_b", test_method="deming", y_error_over_x_error=1)
+\end{lstlisting}
+\printedoutput{output/r_more_models/03_lines_two_methods_lines/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A Passing-Bablok line}\par\nopagebreak
+This line uses the slopes between pairs of points, so a few wild values do not move it much.
+\par\noindent{\sffamily\small\color{inkgrey}R (mcr) job: Passing-Bablok regression (mcreg).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+devices.fit_line(x="device_a", y="device_b", test_method="passing-bablok")
+\end{lstlisting}
+\printedoutput{output/r_more_models/03_lines_two_methods_lines/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: A line when neither column comes first}\par\nopagebreak
+The standardised major axis treats the two devices the same way, neither as the cause.
+\par\noindent{\sffamily\small\color{inkgrey}R (smatr) job: standardised major axis lines (sma).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+devices.fit_line(x="device_a", y="device_b", test_method="standardised major axis")
+\end{lstlisting}
+\printedoutput{output/r_more_models/03_lines_two_methods_lines/step08.txt}
+
+\begin{learnedbox}You can find the dose that halves an effect and draw its curve, fit a line that bends or a named curve, and compare two methods with Deming, Passing-Bablok and major axis lines.\end{learnedbox}
+
+\setcounter{chapter}{13}
+
+\chapter{simplydata and R: Bayesian answers}\label{chapter:r_bayesian}
+
+\begin{goodtoknow}What these R packages are for: These R packages give Bayesian answers: instead of a p-value, how much more the data support one idea than another, and a range where the true value probably lies, with the prior written out.\end{goodtoknow}
+
+Its 2 programs give Bayesian answers: a Bayes factor says how much better the data fit one idea than another, and a credible interval is where the true value probably lies. The models of program 2 take a minute or more each.
+
+\section{Bayes factors for the everyday tests}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 2: \code{programs/r\_\allowbreak{}bayesian/01\_\allowbreak{}bayes\_\allowbreak{}factors\_\allowbreak{}everyday\_\allowbreak{}tests.\allowbreak{}py}}\par\medskip
+
+It gives Bayes factors and credible intervals for the everyday tests: two averages, before and after, one average, counts and a correlation.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_bayesian/01_bayes_factors_everyday_tests/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: A Bayes factor for two averages}\par\nopagebreak
+Instead of a p-value, the Bayes factor says how many times better the data fit a difference between the wards than no difference.
+\par\noindent{\sffamily\small\color{inkgrey}R (BayesFactor) job: the Bayes factor of a t-test (ttestBF).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/01_bayes_factors_everyday_tests/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: A Bayes factor for before and after}\par\nopagebreak
+The same idea for the pain of each patient in week 0 and week 4.
+\par\noindent{\sffamily\small\color{inkgrey}R (BayesFactor) job: the Bayes factor of a paired t-test (ttestBF with paired).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_before_and_after("pain_week_0", "pain_week_4", test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/01_bayes_factors_everyday_tests/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: A Bayes factor for one average and a number}\par\nopagebreak
+Is the average CRP different from 5? The answer comes with a credible interval.
+\par\noindent{\sffamily\small\color{inkgrey}R (BayesFactor) job: the Bayes factor of a one-sample t-test (ttestBF).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_average_to("crp", 5, test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/01_bayes_factors_everyday_tests/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A Bayes factor for a table of counts}\par\nopagebreak
+Do infections depend on the ward? The Bayes factor weighs \code{\textquotedbl{}they depend\textquotedbl{}} against \code{\textquotedbl{}they do not\textquotedbl{}}.
+\par\noindent{\sffamily\small\color{inkgrey}R (BayesFactor) job: the Bayes factor of a table of counts (contingencyTableBF).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_counts_of("infected", for_each_group_in="ward", test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/01_bayes_factors_everyday_tests/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: A Bayes factor for a correlation}\par\nopagebreak
+How strongly do CRP and procalcitonin go together, and how much do the data support a correlation at all?
+\par\noindent{\sffamily\small\color{inkgrey}R (BayesFactor) job: the Bayes factor of a correlation (correlationBF).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_correlation_between("crp", "procalcitonin", test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/01_bayes_factors_everyday_tests/step06.txt}
+
+\begin{learnedbox}You can add \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} to the everyday tests and read a Bayes factor and a credible interval instead of a p-value.\end{learnedbox}
+
+\section{Bayesian models}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 2: \code{programs/r\_\allowbreak{}bayesian/02\_\allowbreak{}bayesian\_\allowbreak{}models.\allowbreak{}py}}\par\medskip
+
+It fits Bayesian models, also for pupils in schools, and checks them against the data and against the priors.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_bayesian/02_bayesian_models/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: A Bayesian model}\par\nopagebreak
+The model is fitted by drawing many likely values of each effect. Each effect gets a credible interval, and the priors are printed.
+\par\noindent{\sffamily\small\color{inkgrey}R (rstanarm, rstan, posterior) job: Bayesian regression with Stan (\code{stan\_\allowbreak{}glm}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours", "breakfast"], test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/02_bayesian_models/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: A Bayesian model for pupils in schools}\par\nopagebreak
+\code{grouped\_\allowbreak{}by=} gives each school its own level, as in a mixed model, now with Bayesian answers.
+\par\noindent{\sffamily\small\color{inkgrey}R (rstanarm, rstan, posterior) job: a Bayesian mixed model (\code{stan\_\allowbreak{}glmer}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/02_bayesian_models/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Check a Bayesian model}\par\nopagebreak
+The model makes many new sets of marks. If they look like the real marks, the model fits.
+\par\noindent{\sffamily\small\color{inkgrey}R (rstanarm, rstan, posterior) job: the posterior predictive check (\code{pp\_\allowbreak{}check}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/02_bayesian_models/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Check the priors before the data}\par\nopagebreak
+\code{show=\textquotedbl{}prior check\textquotedbl{}} makes marks from the priors alone. They should be possible marks, not wild ones.
+\par\noindent{\sffamily\small\color{inkgrey}R (rstanarm, posterior) job: the prior predictive check (\code{stan\_\allowbreak{}glm} with \code{prior\_\allowbreak{}PD}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian", show="prior check")
+\end{lstlisting}
+\printedoutput{output/r_bayesian/02_bayesian_models/step05.txt}
+
+\begin{learnedbox}You can fit a Bayesian model, with groups too, read its credible intervals and priors, and check the model and its priors with new made-up data.\end{learnedbox}
+
+\setcounter{chapter}{14}
+
+\chapter{simplydata and R: Agreement, diagnostic tests and questionnaires}\label{chapter:r_agreement}
+
+\begin{goodtoknow}What these R packages are for: These R packages answer: is a test right, do two raters or two methods agree, is a questionnaire reliable, and which hidden factors lie behind many questions.\end{goodtoknow}
+
+Its 3 programs check a test against the truth, measure how raters and devices agree, check a questionnaire, and find the hidden factors behind many test scores.
+
+\section{Is a test right?}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 3: \code{programs/r\_\allowbreak{}agreement/01\_\allowbreak{}test\_\allowbreak{}right.\allowbreak{}py}}\par\medskip
+
+It checks a test against the truth, from counts and from a column of numbers, compares two tests and draws the ROC curve.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_agreement/01_test_right/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: A test checked from four counts}\par\nopagebreak
+A test found 45 sick people and missed 5; it gave 30 false alarms and cleared 920 healthy people. This gives how often it is right, and the likelihood ratios.
+\par\noindent{\sffamily\small\color{inkgrey}R (epiR) job: accuracy of a test from a two-by-two table (epi.tests).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.compare_to_truth(found=45, missed=5, false_alarms=30, correct_negatives=920)
+\end{lstlisting}
+\printedoutput{output/r_agreement/01_test_right/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: How well a number finds the truth}\par\nopagebreak
+CRP is a number, not positive or negative. The ROC analysis tries every cut-off and gives the area under the curve (AUC).
+\par\noindent{\sffamily\small\color{inkgrey}R (pROC) job: the ROC curve and its AUC (roc, ci.auc).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_to_truth("crp", truth="infected")
+\end{lstlisting}
+\printedoutput{output/r_agreement/01_test_right/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Which of two tests is better}\par\nopagebreak
+DeLong's test compares the AUC of CRP and of procalcitonin on the same patients.
+\par\noindent{\sffamily\small\color{inkgrey}R (pROC) job: comparing two ROC curves (roc.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_accuracy("crp", "procalcitonin", truth="infected")
+\end{lstlisting}
+\printedoutput{output/r_agreement/01_test_right/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw the ROC curve}\par\nopagebreak
+The curve shows what you gain in found infections for each extra false alarm.
+\par\noindent{\sffamily\small\color{inkgrey}R (pROC) job: the ROC curve, for the chart (roc).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_trade_off_curve(score="crp", truth="infected")
+\end{lstlisting}
+
+\begin{learnedbox}You can check a test from four counts, find the AUC of a number, compare two tests on the same patients, and draw the ROC curve.\end{learnedbox}
+
+\section{Do two raters or two methods agree?}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 3: \code{programs/r\_\allowbreak{}agreement/02\_\allowbreak{}two\_\allowbreak{}raters\_\allowbreak{}or\_\allowbreak{}two.\allowbreak{}py}}\par\medskip
+
+It measures how two devices and two raters agree, finds the limits of agreement and draws them, and checks a questionnaire.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests, pain scores and infections.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_agreement/02_two_raters_or_two/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Do two devices agree}\par\nopagebreak
+For two columns of numbers this gives the intraclass correlation (ICC). The form of the ICC is always named.
+\par\noindent{\sffamily\small\color{inkgrey}R (irr, psych) job: the intraclass correlation (ICC).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_agreement_between("device_a", "device_b")
+\end{lstlisting}
+\printedoutput{output/r_agreement/02_two_raters_or_two/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Agreement of two raters with Krippendorff's alpha}\par\nopagebreak
+Krippendorff's alpha measures how much the nurse and the doctor agree, and still works when some answers are missing.
+\par\noindent{\sffamily\small\color{inkgrey}R (icr) job: Krippendorff's alpha (krippalpha).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")
+\end{lstlisting}
+\printedoutput{output/r_agreement/02_two_raters_or_two/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Another form of the ICC}\par\nopagebreak
+\code{checking\_\allowbreak{}for=\textquotedbl{}consistency\textquotedbl{}} asks whether the devices rank the patients the same way, even if one reads higher.
+\par\noindent{\sffamily\small\color{inkgrey}R (psych) job: the intraclass correlation in its consistency form (ICC).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_agreement_between("device_a", "device_b", checking_for="consistency")
+\end{lstlisting}
+\printedoutput{output/r_agreement/02_two_raters_or_two/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Limits of agreement}\par\nopagebreak
+For each patient this takes the difference between the devices. Most differences lie between the two limits, each with its interval.
+\par\noindent{\sffamily\small\color{inkgrey}R (BlandAltmanLeh, DescTools) job: Bland-Altman limits of agreement (bland.altman.stats).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_limits_of_agreement("device_a", "device_b")
+\end{lstlisting}
+\printedoutput{output/r_agreement/02_two_raters_or_two/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw the differences}\par\nopagebreak
+Each dot is a patient: the average of the two devices across, the difference up, with the limits as lines.
+\par\noindent{\sffamily\small\color{inkgrey}R (BlandAltmanLeh) job: the Bland-Altman plot, for the chart (bland.altman.stats).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_difference_dots(first="device_a", second="device_b")
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Is a questionnaire reliable}\par\nopagebreak
+Five questions should measure the same thing. Cronbach's alpha says how well they hang together.
+\par\noindent{\sffamily\small\color{inkgrey}R (psych) job: Cronbach's alpha and its interval (alpha, alpha.ci).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
+\end{lstlisting}
+\printedoutput{output/r_agreement/02_two_raters_or_two/step07.txt}
+
+\begin{learnedbox}You can find the ICC in its forms and Krippendorff's alpha, the limits of agreement with their chart, and Cronbach's alpha of a questionnaire.\end{learnedbox}
+
+\section{Hidden factors behind many questions}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 3: \code{programs/r\_\allowbreak{}agreement/03\_\allowbreak{}hidden\_\allowbreak{}factors\_\allowbreak{}behind\_\allowbreak{}many.\allowbreak{}py}}\par\medskip
+
+It finds the hidden abilities behind nine tests, in several ways, then checks a plan of which tests belong to which ability.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table \code{ability\_\allowbreak{}tests}: 301 pupils of two schools with their scores in nine tests of seeing shapes, words and speed.
+\par\noindent{\sffamily\small\color{inkgrey}pandas job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("ability_tests")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/r_agreement/03_hidden_factors_behind_many/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Find hidden factors behind nine tests}\par\nopagebreak
+Pupils took nine tests. This finds how many hidden abilities lie behind them, and how strongly each test belongs to each.
+\par\noindent{\sffamily\small\color{inkgrey}R (psych, GPArotation) job: exploratory factor analysis with parallel analysis (fa, fa.parallel).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])
+\end{lstlisting}
+\printedoutput{output/r_agreement/03_hidden_factors_behind_many/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Choose the number of factors}\par\nopagebreak
+\code{how\_\allowbreak{}many=3} asks for three factors instead of letting the data decide.
+\par\noindent{\sffamily\small\color{inkgrey}R (psych, GPArotation) job: factor analysis with a set number of factors (fa).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], how_many=3)
+\end{lstlisting}
+\printedoutput{output/r_agreement/03_hidden_factors_behind_many/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Factors that do not go together}\par\nopagebreak
+\code{rotation=\textquotedbl{}varimax\textquotedbl{}} keeps the factors unlinked; the default lets them be linked.
+\par\noindent{\sffamily\small\color{inkgrey}R (psych) job: rotating the factors (fa with varimax).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], how_many=3, rotation="varimax")
+\end{lstlisting}
+\printedoutput{output/r_agreement/03_hidden_factors_behind_many/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Another way to find the factors}\par\nopagebreak
+\code{test\_\allowbreak{}method=\textquotedbl{}maximum likelihood\textquotedbl{}} finds the factors in another way and adds a test of the fit.
+\par\noindent{\sffamily\small\color{inkgrey}R (psych, GPArotation) job: maximum likelihood factor analysis (fa with ml).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], how_many=3, test_method="maximum likelihood")
+\end{lstlisting}
+\printedoutput{output/r_agreement/03_hidden_factors_behind_many/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Check factors you planned}\par\nopagebreak
+Here you say which tests belong to which ability. The answer says how well that plan fits, with CFI, TLI, RMSEA and SRMR.
+\par\noindent{\sffamily\small\color{inkgrey}R (lavaan) job: confirmatory factor analysis (cfa).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual": ["x4", "x5", "x6"], "speed": ["x7", "x8", "x9"]})
+\end{lstlisting}
+\printedoutput{output/r_agreement/03_hidden_factors_behind_many/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: A path between two factors}\par\nopagebreak
+\code{formula=} writes the plan in lavaan's short form, and adds a path: speed goes with visual ability.
+\par\noindent{\sffamily\small\color{inkgrey}R (lavaan) job: a structural equation model (sem).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.check_hidden_factors(formula="visual =~ x1 + x2 + x3; speed =~ x7 + x8 + x9; speed ~ visual")
+\end{lstlisting}
+\printedoutput{output/r_agreement/03_hidden_factors_behind_many/step07.txt}
+
+\begin{learnedbox}You can find hidden factors, choose how many, how to rotate them and how to find them, and check a plan of factors, also with a path between two of them.\end{learnedbox}
 
 \end{document}

@@ -1,0 +1,15 @@
+Explaining "marks" from "class" and "breakfast" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 45.6, the expected "marks" when every number column is 0 and every group column is at its baseline.
+  class "green" against "blue": "marks" is 2.01 higher (95 % CI -2.01 to 6.04); about 33 of 100 studies would show this much if there were truly none (p = 0.325).
+  class "red" against "blue": "marks" is 0.571 higher (95 % CI -3.42 to 4.56); about 78 of 100 studies would show this much if there were truly none (p = 0.778).
+  breakfast "yes" against "no": "marks" is 3.14 higher (95 % CI -0.300 to 6.58); about 7 of 100 studies would show this much if there were truly none (p = 0.073).
+  class, all groups together: F test (F = 0.514, df = 2 and 176); about 60 of 100 studies would show this much if the groups truly did not differ (p = 0.599).
+Method: linear model by least squares, as R lm(marks ~ class + breakfast).
+R squared = 0.027 (adjusted 0.011): the model explains about 3 % of the differences in "marks". The model as a whole (F = 1.65, df = 3 and 176): about 18 of 100 studies would show this much if none of the columns truly mattered (p = 0.180).
+How well it fits: AIC 1382, BIC 1398: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+Tests for each column (type 2: each column after the others it does not belong with, as R car::Anova(type = 2)):
+  class: F = 0.514, df = 2 and 176, partial eta-squared 0.00581; about 60 of 100 studies would show this much if this column truly did not matter (p = 0.599).
+  breakfast: F = 3.25, df = 1 and 176, partial eta-squared 0.0181; about 7 of 100 studies would show this much if this column truly did not matter (p = 0.073).
+Partial eta-squared: the share of the variation in the outcome that a column explains once the other columns are set aside (R effectsize::eta_squared(partial = TRUE)).

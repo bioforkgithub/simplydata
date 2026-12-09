@@ -1,0 +1,15 @@
+A model with 2 hidden factors (visual and speed) in lavaan's syntax, fitted to 301 rows.
+If the model were exactly right, a gap between the model and the data this big or bigger would turn up in fewer than 1 in 1000 studies like this one (chi-square 29.5 with 8 degrees of freedom, p = 0.0003).
+A large p-value does not show the model is right; a small one is expected with many rows (300 or more) even for a useful model. Read the guides below.
+  CFI 0.950: how much better the model matches the data than a model in which the columns are unrelated (1 = as well as possible).
+  TLI 0.907: the same idea, with a penalty for each extra value the model estimates.
+  RMSEA 0.094 (90 % CI 0.059 to 0.132): the misfit for each degree of freedom (0 = none).
+  SRMR 0.054: the average gap between the correlations the model implies and those in the data.
+  Commonly used guides: CFI and TLI 0.95 or more, RMSEA 0.06 or less, SRMR 0.08 or less (Hu & Bentler 1999); treat them as guides, not pass marks.
+Standardised loadings (how strongly each column goes with its hidden factor, usually -1 to 1):
+  visual: x1 0.72, x2 0.62 and x3 0.58.
+  speed: x7 0.70, x8 0.75 and x9 0.75.
+Paths (standardised): speed explained by visual 0.46 (95 % CI 0.33 to 0.60).
+Note: where the model and the data disagree most (modification indices above 10, each about how much the chi-square would drop if that were added): visual may also be measured by x9 (25.7), x7 and x8 may share something the model leaves out (25.7) and visual may also be measured by x7 (12.4). Change the model only for a reason you can defend: a change fitted to these data makes the fit look better than it will be in new data.
+Method: R lavaan::sem(model, data, estimator = "ML"), then lavaan::fitMeasures(), lavaan::standardizedSolution() and lavaan::modindices(); the model in lavaan's syntax: visual =~ x1 + x2 + x3; speed =~ x7 + x8 + x9; speed ~ visual.
+simplydata chooses: maximum likelihood, and with empty cells missing = "ml" (lavaan alone would leave those rows out without a word).
