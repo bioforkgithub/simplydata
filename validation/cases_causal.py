@@ -9,9 +9,10 @@ and CASES and teaches load() the datasets read from R (airquality: R datasets; l
 
 Published answers: Schütz, Labes & Fuglsang (2014) for the three bioequivalence reference datasets (the ratio and its
 90 % interval, to the 2 decimals of percent they print). The other numbers are checked against R: the packages
-simplydata runs (WeightIt, MatchIt, epiR), independent ones (epitools for the standardised rates, base R lm for the
-crossover and for the product of coefficients that mediation estimates by simulation), and R mice with its own
-filling-in for multiple imputation (a looser tolerance, because two random fillings differ).
+simplydata runs (WeightIt, MatchIt, epiR), independent ones (epitools for the standardised rates, and beside it the
+published formulas worked out in base R, which no package archiving can remove; base R lm for the crossover and for
+the product of coefficients that mediation estimates by simulation), and R mice with its own filling-in for multiple
+imputation (a looser tolerance, because two random fillings differ).
 """
 
 from __future__ import annotations
@@ -245,6 +246,41 @@ def _cases(Case):
              """, r_packages=("epitools",), r_tolerance=1e-9,
              note="R epitools::ageadjust.direct is a separate package from epiR, which simplydata runs; the epitools "
                   "help gives 92.3 (80.4 to 105.8) per 100,000 for the first born."),
+        Case("table.find_rate_of", "standard_population=: the published formula in base R, Down syndrome by birth "
+             "order adjusted for the mother's age",
+             "Down syndrome by birth order", "real data",
+             ours="""
+                 r = sdata.table(data).find_rate_of("cases", time="births", for_each_group_in="birth_order",
+                                               allowing_for="mother_age", standard_population="whole table",
+                                               per=100000).as_pandas().set_index("group")
+                 {"adjusted, first born": r.loc["1", "adjusted rate"],
+                  "low, first born": r.loc["1", "adjusted rate 95 % CI low"],
+                  "high, first born": r.loc["1", "adjusted rate 95 % CI high"],
+                  "adjusted, fifth or later": r.loc["5+", "adjusted rate"],
+                  "crude, fifth or later": r.loc["5+", "crude rate"]}
+             """,
+             r="""
+                 k <- function(o) {
+                   keep <- birth_order == o; x <- cases[keep]; n <- births[keep]
+                   std <- tapply(births, mother_age, sum)[mother_age[keep]]
+                   w <- std / sum(std)                          # the share of the standard population in each band
+                   y <- sum(w * x / n)                          # the directly standardised rate
+                   v <- sum((w / n)^2 * x)                      # its variance, the counts taken as Poisson
+                   m <- max(w / n)                              # the largest weight on one count
+                   # Fay & Feuer: gamma limits, written with chi-square quantiles (gamma(a, scale b) = b / 2 chi2(2a))
+                   low <- v / (2 * y) * stats::qchisq(0.025, 2 * y^2 / v)
+                   high <- (v + m^2) / (2 * (y + m)) * stats::qchisq(0.975, 2 * (y + m)^2 / (v + m^2))
+                   c(adjusted = y, low = low, high = high, crude = sum(x) / sum(n)) * 1e5
+                 }
+                 one <- k("1"); five <- k("5+")
+                 list(`adjusted, first born` = one[["adjusted"]], `low, first born` = one[["low"]],
+                      `high, first born` = one[["high"]], `adjusted, fifth or later` = five[["adjusted"]],
+                      `crude, fifth or later` = five[["crude"]])
+             """, r_tolerance=1e-9,
+             note="Independent of epitools (archived on CRAN 2026-11-30) and of epiR: the published formula in base R "
+                  "(weights from the whole table's births in each age band; the gamma interval of Fay, M. P. & Feuer, "
+                  "E. J. (1997). Confidence intervals for directly standardized rates: a method based on the gamma "
+                  "distribution. Statistics in Medicine 16, 791-801)."),
         Case("table.compare_rates", "standard_rates=: Down syndrome by birth order against the pooled rates (SMR)",
              "Down syndrome by birth order", "real data",
              ours="""
@@ -273,6 +309,40 @@ def _cases(Case):
              note="The ratio and the expected count from R epitools::ageadjust.indirect (a separate package from epiR); "
                   "its log-normal interval differs, so the exact interval and p-value come from R poisson.test(). "
                   "The standard rates are the table's own pooled rates, worked out in the case code."),
+        Case("table.compare_rates", "standard_rates=: the published formula in base R, Down syndrome by birth order "
+             "against the pooled rates (SMR)",
+             "Down syndrome by birth order", "real data",
+             ours="""
+                 pooled = data.groupby("mother_age")[["cases", "births"]].sum()
+                 rates = (pooled["cases"] / pooled["births"] * 100000).to_dict()
+                 r = sdata.table(data).compare_rates("cases", time="births", for_each_group_in="birth_order",
+                                                     allowing_for="mother_age", standard_rates=rates,
+                                                     per=100000).as_pandas().set_index("group")
+                 {"observed / expected, first born": r.loc["1", "observed / expected"],
+                  "expected, first born": r.loc["1", "expected"],
+                  "low, first born": r.loc["1", "observed / expected 95 % CI low"],
+                  "p, first born": r.loc["1", "p-value"],
+                  "observed / expected, fifth or later": r.loc["5+", "observed / expected"]}
+             """,
+             r="""
+                 band_cases <- tapply(cases, mother_age, sum); band_births <- tapply(births, mother_age, sum)
+                 k <- function(o) {
+                   keep <- birth_order == o; a <- mother_age[keep]
+                   # expected: each band's births times the pooled rate of that band
+                   e <- sum(births[keep] * band_cases[a] / band_births[a])
+                   c(observed = sum(cases[keep]), expected = e)
+                 }
+                 one <- k("1"); five <- k("5+")
+                 pt <- stats::poisson.test(one[["observed"]], one[["expected"]])
+                 list(`observed / expected, first born` = one[["observed"]] / one[["expected"]],
+                      `expected, first born` = one[["expected"]], `low, first born` = pt$conf.int[1],
+                      `p, first born` = pt$p.value,
+                      `observed / expected, fifth or later` = five[["observed"]] / five[["expected"]])
+             """, r_tolerance=1e-9,
+             note="Independent of epitools (archived on CRAN 2026-11-30) and of epiR: the published formula in base R "
+                  "(the expected count is the sum over age bands of the group's births times the pooled rate; the "
+                  "ratio is observed / expected; the exact Poisson interval and p-value from R stats::poisson.test(), "
+                  "as in Breslow, N. E. & Day, N. E. (1987). Statistical Methods in Cancer Research, vol. II, IARC)."),
         # ---------------------------------------------------------------- AD07: mediation
         Case("table.explain", "through=: JOBS II, the workshop, job-search confidence and depression",
              "JOBS II (mediation)", "real data",
